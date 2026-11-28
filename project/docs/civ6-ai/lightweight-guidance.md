@@ -604,3 +604,23 @@ Timings use the 153 turn numbers with popup-free observations in both games. Ave
 **Where Madrid actually built.** The turn-200 save puts Madrid's Commercial Hub on plot **3082**, a river tile three hexes from its City Center. Its construction used 57 production on turn 147 and finished on turn 148. CSC suggested **2932**, an inland hill beside Tailors. The built site earns the stock Commercial Hub's **+2 Gold from a river**. Both sites border two districts at the endpoint. The district mix could have changed since turn 142. The river advantage was present throughout. Madrid therefore provides a concrete reason to keep the customer cue modest. A case with comparable real Gold adjacency on both sites would be more informative for tuning its strength. Toledo's later Harbor submission never reached its production queue.
 
 The [offline site reader](../../tools/native_ai/late_placement/saved_customer_site.py) matches coordinates, city ID and loaded district type in a retained save. It verifies the result against the game's physical census and a separate saved owner record. Both first-seed endpoints passed: all 44 distinct censused district plots in the treatment and all 28 in stock. The opening map supplies stable river geometry. This gives us an inexpensive way to audit completed customer placements while another game runs.
+
+**How the three Storekeepers earned their 186 turns.** Chalco operated for 110 turns between turns 85 and 200. Its sole Flax improvement was pillaged on turn 145. The same producer/customer link resumed on turn 151 after six inactive turns. Another chain operated for 39 turns. The last 37 came from Zitlaltepec, where the AI chose an excellent alternative to CSC's suggested footprint. Its Bakers on 1690 touched the same Bananas as the target on 1614 plus a second Bananas, and was adjacent to the City Center. Both inputs were improved at turn 200. Count this as a successful placement. Across the 22 foundations with an active suggestion, 20 followed the exact tile, Zitlaltepec delivered this viable alternative, and Seville built on an unsupplied hill.
+
+Eight of the twelve last-working-supplier losses happened because of pillage. The four last-deposit losses came from two Wonders, one Preserve and a change of ownership. No last-deposit loss matched a harvest on this run.
+
+#### Comparison with the full CE planner
+
+| Continents 281126037 through turn 200 | Stock AI | Dynamic proxies | Full CE |
+|---|---:|---:|---:|
+| Distinct Storekeeper chains | 0 | 3 | 6 |
+| Active Storekeeper chain-turns | 0 | 186 | 196 |
+| All other Service chain-turns | 0 | 0 | 0 |
+| Supplied Bakers / founded | 3/8 | 11/15 | 16/16 |
+| Supplied Tailors / founded | 0/8 | 10/10 | 1/1 |
+| Completed Quarters with both improved Base and a completed customer | 1 | 4 | 13 |
+| Mean / median turn, seconds | 4.00 / 3.60 | 4.19 / 3.53 | 4.92 / 4.25 |
+| 95th percentile / maximum turn, seconds | 8.70 / 13.10 | 9.85 / 12.09 | 10.09 / 14.12 |
+| Mean over turns 151–200, seconds | 6.48 | 6.97 | 8.20 |
+
+The three arms have 199 common Service observations and 150 common popup-free turn numbers. On this opening the lightweight treatment captured 95% of the full planner's additional active Service turns at 20% of its extra mean elapsed turn time. The full planner established twice as many distinct Storekeeper chains and ended with substantially more supplied customer pairs. The proxies distinguished substantially more Tailors sites. Both active treatments produced Storekeepers exclusively. The CE opening was generated separately and matched the stock opening's map signature, starting locations and roster. The controller retained all three endpoint saves and verified restoration of preferences.
