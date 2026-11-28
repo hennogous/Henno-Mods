@@ -109,8 +109,8 @@ for row in GameInfo.CSC_AI_LightSupply() do
         validHosts[q.Index]=hosts
     end
 end
-local function inspectRing(site,profile,pid,snapshot)
-    local ring={base=0,spec=0,baseWorking=0,specWorking=0,hosts={},open={}}
+local function inspectRing(site,profile,pid,snapshot,needsJobs)
+    local ring={base=0,spec=0,baseWorking=0,specWorking=0,baseJob=false,specJob=false,hosts={},open={}}
     for i=0,5 do
         local p=Map.GetAdjacentPlot(site:GetX(),site:GetY(),i)
         if p and PlayersVisibility[pid]:IsRevealed(p:GetX(),p:GetY()) then
@@ -118,15 +118,29 @@ local function inspectRing(site,profile,pid,snapshot)
             local visible=visibleResource(Players[pid],resource,snapshot.visibleResources)
             local owner=p:GetOwner()
             if p:GetDistrictType()>=0 and owner==pid then
-                ring.hosts[p:GetDistrictType()]=p
+                ring.hosts[#ring.hosts+1]=p
             elseif p:GetDistrictType()<0 and visible and owner==pid then
                 local imp=p:GetImprovementType()
                 local hosts=validHosts[profile.district.Index] or {}
-                local working=(hosts[resource] or {})[imp] and not p:IsImprovementPillaged()
+                local allowed=hosts[resource] or {}
+                local working=allowed[imp] and not p:IsImprovementPillaged()
+                local actionable=allowed[imp] and p:IsImprovementPillaged()
+                if needsJobs and not working and not actionable and imp<0 then
+                    for ix in pairs(allowed) do
+                        local def=GameInfo.Improvements[ix]
+                        local tech=def.PrereqTech and GameInfo.Technologies[def.PrereqTech]
+                        local civic=def.PrereqCivic and GameInfo.Civics[def.PrereqCivic]
+                        if (not tech or Players[pid]:GetTechs():HasTech(tech.Index))
+                            and (not civic or Players[pid]:GetCulture():HasCivic(civic.Index))
+                            and ImprovementBuilder.CanHaveImprovement(p,ix,pid) then actionable=true;break end
+                    end
+                end
                 for _,class in ipairs({'base','spec'}) do
                     local catalogue=class=='base' and profile.resources or profile.specialty
                     if catalogue[resource] then
                         ring[class]=ring[class]+1
+                        ring[class..'Plot']=p
+                        ring[class..'Job']=ring[class..'Job'] or actionable
                         if working then ring[class..'Working']=ring[class..'Working']+1 end
                     end
                 end
@@ -146,6 +160,13 @@ local function buildingOpportunities(city,player,turn,ix,ring,site)
     local buildings=city:GetBuildings()
     local queue=city:GetBuildQueue()
     local workerNeed=false
+    local readyStage={}
+    -- Alternative Mills share a stage; one functioning or available Mill
+    -- enables the partner request. Check all producers before all customers.
+    for _,r in ipairs(investments[ix] or {}) do
+        if r.role=='producer' and (buildings:HasBuilding(r.building.Index)
+            or queue:CanProduce(r.building.Hash,false,true)) then readyStage[r.stage]=true end
+    end
     for _,r in ipairs(investments[ix] or {}) do
         local supplied=ring.base>0 and (r.stage<4 or ring.spec>0)
         local working=ring.baseWorking>0 and (r.stage<4 or ring.specWorking>0)
@@ -153,14 +174,16 @@ local function buildingOpportunities(city,player,turn,ix,ring,site)
             if r.role=='producer' then
                 local exists=buildings:HasBuilding(r.building.Index)
                 local available=queue:CanProduce(r.building.Hash,false,true)
-                if (exists or available) and not working then workerNeed=true end
+                if (exists or available) and ((ring.baseWorking==0 and ring.baseJob)
+                    or (r.stage==4 and ring.specWorking==0 and ring.specJob)) then workerNeed=true end
                 if available and working then request(player,city,turn,r.building.BuildingType) end
-            elseif working then
-                for host,plot in pairs(ring.hosts) do
+            elseif working and readyStage[r.stage] then
+                for _,plot in ipairs(ring.hosts) do
+                    local host=plot:GetDistrictType()
                     if host==r.host or replacements[host]==r.host then
                         local buyer=Cities.GetPlotPurchaseCity(plot)
                         if buyer and buyer:GetBuildQueue():CanProduce(r.building.Hash,false,true) then
-                            request(player,city,turn,r.building.BuildingType)
+                            request(player,buyer,turn,r.building.BuildingType)
                         end
                     end
                 end
@@ -219,8 +242,15 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
         local d=city:GetDistricts():GetDistrict(profile.district.Index)
         local site=d and Map.GetPlot(d:GetX(),d:GetY()) or (plans[ix] and Map.GetPlotByIndex(plans[ix]))
         if site then
-            local ring=inspectRing(site,profile,pid,snapshot)
+            local ring=inspectRing(site,profile,pid,snapshot,d~=nil)
             if d then buildingOpportunities(city,Players[pid],turn,ix,ring,site) end
+            if not d then
+                -- Trace the exact exposed deposits before foundation. Stock
+                -- CityBuild supplies the separate city/type submission time.
+                print('CSC_LIGHT_PLAN_SUPPLY',turn,pid,city:GetID(),profile.district.DistrictType,
+                    site:GetIndex(),ring.base==1 and ring.basePlot:GetIndex() or -1,
+                    ring.spec==1 and ring.specPlot:GetIndex() or -1)
+            end
             if ring.base>0 then
                 for index,host in pairs(partners[ix] or {}) do
                     if not city:GetDistricts():HasDistrict(index) then

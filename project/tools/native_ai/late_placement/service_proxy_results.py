@@ -30,6 +30,43 @@ def decisions(folder):
     return {state:len(ids) for state,ids in contracts.items()}
 
 
+def planned_supply(folder):
+    """Count continuous plans exposing a sole deposit and its observed harvest."""
+    current={}
+    episodes=[]
+    for line in (folder/'Lua.log').read_text(encoding='utf-8-sig',errors='replace').splitlines():
+        if 'CSC_LIGHT_PLAN_SUPPLY\t' in line:
+            t,p,c,q,site,base,spec=line.split('CSC_LIGHT_PLAN_SUPPLY\t',1)[1].split()
+            for kind,deposit in [('base',base),('spec',spec)]:
+                key=(p,c,q,kind)
+                previous=current.get(key)
+                if previous and previous['identity']==(site,deposit):
+                    continue
+                current.pop(key,None)
+                if deposit!='-1':
+                    row=dict(identity=(site,deposit),player=p,kind=kind,turn=int(t),harvest=False)
+                    current[key]=row
+                    episodes.append(row)
+        elif 'CSC_FLOOR_REVIEW\t' in line:
+            t,p,c,q,_,_,_,site,_=line.split('CSC_FLOOR_REVIEW\t',1)[1].split()
+            if site=='-1':
+                for kind in ('base','spec'):
+                    current.pop((p,c,q,kind),None)
+        elif 'CSC_QUARTER_WATCH_HARVEST\t' in line:
+            fields=dict(s.split('=',1) for s in line.split('CSC_QUARTER_WATCH_HARVEST\t',1)[1].split())
+            for row in current.values():
+                if row['player']==fields['player'] and row['identity'][1]==fields['plot']:
+                    row['harvest']=True
+        elif 'CSC_QUARTER_WATCH_SITE\t' in line:
+            fields=dict(s.split('=',1) for s in line.split('CSC_QUARTER_WATCH_SITE\t',1)[1].split() if '=' in s)
+            if fields['event']=='foundation':
+                for kind in ('base','spec'):
+                    current.pop((fields['player'],fields['city'],fields['quarterType'],kind),None)
+    return {kind:dict(episodes=sum(r['kind']==kind for r in episodes),
+                       harvested=sum(r['kind']==kind and r['harvest'] for r in episodes))
+            for kind in ('base','spec')}
+
+
 def summarize(root):
     arms=['stock-t200','proxy-t200','full-t200']
     seeds=load(root/'study.json')['seeds']
@@ -78,6 +115,7 @@ def summarize(root):
             r['counts']=counts
             pooled_counts[arm].update(counts)
             if arm=='proxy-t200':
+                r['planned_sole_suppliers']=planned_supply(root/str(seed)/arm)
                 reviews=site_reviews(root/str(seed)/arm)
                 targeted=[f for f in reviews['foundations'] if 'target' in f]
                 r['active_target_foundations']=dict(total=len(targeted),exact=reviews['exact_foundations'],

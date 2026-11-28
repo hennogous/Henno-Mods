@@ -31,7 +31,7 @@ class ServiceInvestments(unittest.TestCase):
         profile={district=q,resources={[1]=true},specialty={},customers={[2]=true}};profiles={[1]=profile}
         local id='CSC_AI_CUSTOMER_HINT_HARBOR__RIVER'
         GameInfo={Districts={DISTRICT_CSC_TEST_QUARTER=q,HARBOR=h,[2]=h},Buildings={MILL=b},
-            Units={UNIT_BUILDER={Index=6}},Resources={GRAIN={Index=1}},Improvements={FARM={Index=1}},
+            Units={UNIT_BUILDER={Index=6}},Resources={GRAIN={Index=1}},Improvements={FARM={Index=1},[1]={Index=1}},
             CSC_AI_LightSupply=rows({{QuarterKey='TEST',ResourceType='GRAIN',ImprovementType='FARM'}}),
             Modifiers=rows({{ModifierId=id}}),DistrictReplaces=rows({}),
             CSC_AI_LightInvestments=rows({{QuarterKey='TEST',Stage=2,Role='producer',BuildingType='MILL',DistrictType=q.DistrictType}}),
@@ -48,6 +48,7 @@ class ServiceInvestments(unittest.TestCase):
         Map={GetAdjacentPlot=function(x,y,i) if i==0 then return land elseif i==1 then return water end end,
             GetPlot=function()return site end,GetPlotByIndex=function()return site end}
         visibleResource=function(_,r)return r>=0 end
+        ImprovementBuilder={CanHaveImprovement=function()return true end}
         local ds={GetDistrict=function()return site end,HasDistrict=function()return false end}
         city=props({GetID=function()return 9 end,GetDistricts=function()return ds end,
             GetBuildQueue=function()return {CanProduce=function()return true end}end,
@@ -72,4 +73,11 @@ class ServiceInvestments(unittest.TestCase):
         now=34;pillaged=true;servicePolicy.review(city,center,1,now,s,{})
         assert(callbacks.CSC_AI_WANT_UNIT_BUILDER(1));assert(not callbacks.CSC_AI_WANT_MILL(1))
         multi=true;assert(not callbacks.CSC_AI_WANT_UNIT_BUILDER(1))
+        """)
+
+    def test_no_worker_request_for_locked_improvement(self):
+        self.lua.execute("""
+        ImprovementBuilder.CanHaveImprovement=function()return false end
+        servicePolicy.review(city,center,1,now,s,{})
+        assert(not callbacks.CSC_AI_WANT_UNIT_BUILDER(1))
         """)
