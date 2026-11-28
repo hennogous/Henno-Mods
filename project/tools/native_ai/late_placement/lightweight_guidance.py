@@ -28,6 +28,8 @@ def stock_controls(database):
     """Read Firaxis's gameplay export after load, before the next game replaces it."""
     with closing(sqlite3.connect(database.resolve().as_uri()+'?mode=ro',uri=True)) as db:
         return dict(
+            service_types=[r[0] for r in db.execute("SELECT BuildingType FROM Buildings WHERE BuildingType GLOB 'BUILDING_CSC_*_STAGE_?_SERVICE*' ORDER BY 1")],
+            wonder_services=[r[0] for r in db.execute("SELECT ServiceType FROM CSC_QuarterWonderServices ORDER BY 1")],
             builder_priority=db.execute("""SELECT Favored,Value FROM AiFavoredItems
                 WHERE ListType='UnitPriorityBoosts' AND Item='UNIT_BUILDER'""").fetchall(),
             recruiting_city=db.execute("""SELECT n.NodeId,t.DefaultData FROM BehaviorTreeNodes n
@@ -108,7 +110,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            city_cue_probe=False,local_material_cues=False,as_installed=False,no_base_city=False,probe_no_base=False,
            observe_no_base=False,paired_layout=False,river_cue=False,layout_floor=None,frontier=False,
            release_ambiguous_floor=False, record_layouts=False, split_relief=False, third_relief=False,
-           vocabulary=False, probe_vocabulary=False):
+           vocabulary=False, probe_vocabulary=False, service_guidance=False):
     study=load(root/'study.json')
     floor_trial=layout_floor is not None
     require(not frontier or layout_floor in (6,8,10),'A frontier check needs positive site relief')
@@ -120,6 +122,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not vocabulary or (layout_floor==6 and release_ambiguous_floor and not split_relief and not record_layouts),
             'The full vocabulary is a separate city policy over the same floor')
     require(not probe_vocabulary or vocabulary,'A vocabulary readback requires the staged rules')
+    require(not service_guidance or vocabulary,'Service guidance extends the native vocabulary')
     release_trial=no_base_city or paired_layout or river_cue or floor_trial
     if release_trial:
         require(sum(map(bool,(no_base_city,paired_layout,river_cue,floor_trial)))==1,'Test each release overlay independently')
@@ -206,6 +209,11 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             active+=split_relief_sql()
         if vocabulary:
             active+=b'\n'+(HERE/'city_vocabulary_rules.sql').read_bytes()
+            if service_guidance:
+                # The current shipping connector loads after material hosts.
+                # Ordinary job rows and strategy lists reuse that final catalogue.
+                active+=b'\n'+(HERE/'supplier_job_candidate.sql').read_bytes()
+                active+=b'\n'+(HERE/'service_investment_rules.sql').read_bytes()
             (out/'vocabulary-connectors.sql').write_bytes(active)
     elif not as_installed and (deposit_cues or customer_buildings or supplier_jobs or city_cue_probe or local_material_cues):
         require(mode in ('native','advanced'),'The stock control must keep ordinary AI')
@@ -258,6 +266,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(-1,'pairPolicy.thirdRelief=true')
         if vocabulary:
             parts.insert(-1,read(HERE/'city_vocabulary.lua'))
+        if service_guidance:
+            parts.insert(-1,read(HERE/'service_investments.lua'))
         if record_layouts:
             parts.insert(-1,read(HERE/'observe_floor_geometry.lua'))
         if floor_trial:
@@ -272,7 +282,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         paired_layout=paired_layout,river_cue=river_cue,layout_floor=layout_floor,frontier=frontier,
         release_ambiguous_floor=release_ambiguous_floor,as_installed=as_installed,no_base_city=no_base_city,probe_no_base=probe_no_base,observe_no_base=observe_no_base,
         record_layouts=record_layouts,split_relief=split_relief,third_relief=third_relief,
-        vocabulary=vocabulary,probe_vocabulary=probe_vocabulary,
+        vocabulary=vocabulary,probe_vocabulary=probe_vocabulary,service_guidance=service_guidance,
         gameplay_sha256=hashlib.sha256(script_active).hexdigest() if script_active else None,
         material_hosts_sha256=hashlib.sha256(host_active).hexdigest() if host_active else None,active_file=staged_path.name,
         active_sha256=hashlib.sha256(active).hexdigest()))
@@ -337,8 +347,13 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                         OR ModifierId GLOB 'CSC_AI_PAIR_*__N_TERRAIN_*')
                         GROUP BY CAST(Value AS INTEGER) ORDER BY 1""").fetchall()
                     require(rows==[(-3,penalties),(3,penalties)],'Both terrain signs must cover every Quarter')
+            if service_guidance:
+                controls['investments']=db.execute("SELECT DISTINCT BuildingType FROM CSC_AI_LightInvestments ORDER BY 1").fetchall()
+                controls['strategies']=db.execute("SELECT COUNT(*) FROM StrategyConditions WHERE StringValue GLOB 'CSC_AI_WANT_*'").fetchone()[0]
+                require(len(controls['investments'])>0 and controls['strategies']==len(controls['investments'])+1,
+                        'Missing building or Builder strategy condition')
         require(bool(controls['customer_buildings'])==customer_buildings,'Customer building control differs')
-        require(bool(controls['supplier_jobs'])==supplier_jobs,'Supplier job control differs')
+        require(bool(controls['supplier_jobs'])==(supplier_jobs or service_guidance),'Supplier job control differs')
         write_json(out/'stock-controls.json',controls)
         if paired_layout or river_cue:
             with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
@@ -442,11 +457,12 @@ end)
         finally:
             if session.closed:
                 shutil.copyfile(user/'Logs/Lua.log',out/'Lua.log')
-                if release_trial or as_installed:
-                    for name in ('AI_CityBuild.csv','City_BuildQueue.csv'):
-                        path=user/'Logs'/name
-                        if path.is_file():
-                            shutil.copyfile(path,out/name)
+                # All three qualification arms need the same native queue
+                # and contract history to explain supplier and customer gaps.
+                for name in ('AI_CityBuild.csv','City_BuildQueue.csv'):
+                    path=user/'Logs'/name
+                    if path.is_file():
+                        shutil.copyfile(path,out/name)
             if not native_inventory():
                 for path,staged,prior in ((script_path,script_active,script_before),(host_path,host_active,host_before),
                                           (staged_path,active,original)):
@@ -511,6 +527,7 @@ if __name__=='__main__':
     p.add_argument('--third-relief',action='store_true',help='Try a third terrain term when two cannot isolate a supplied site')
     p.add_argument('--vocabulary',action='store_true',help='Use the full catalogue of native city-switchable spatial clues')
     p.add_argument('--probe-vocabulary',action='store_true',help='Test native preview changes after the endpoint save')
+    p.add_argument('--service-guidance',action='store_true',help='Add city-specific customer hints, supplier jobs and chain investment strategies')
     p.add_argument('--river-cue',action='store_true',help='Test the fixed private river cue separately')
     p.add_argument('--probe-no-base',action='store_true',help='Toggle and restore one active gate for an intra-turn native readback')
     p.add_argument('--observe-no-base',action='store_true',help='Run the identical opportunity review with its scoring action disabled')
@@ -518,4 +535,4 @@ if __name__=='__main__':
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
                            a.observe_no_base,a.paired_layout,a.river_cue,a.layout_floor,a.frontier,a.release_ambiguous_floor,
-                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary)
+                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance)

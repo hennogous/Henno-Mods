@@ -1,0 +1,264 @@
+-- Experimental stock-only decision adapters. A normal city review supplies
+-- owned deposits, planned Quarter footprints and actual buildings. Native
+-- strategy callbacks read short-lived demand and city modifiers add at most
+-- one private adjacency unit to an identified customer footprint.
+servicePolicy={}
+local partners,investments,roleItems={}, {}, {}
+local builder='UNIT_BUILDER'
+roleItems[builder]=true
+for row in GameInfo.CSC_AI_LightInvestments() do
+    local q=GameInfo.Districts['DISTRICT_CSC_'..row.QuarterKey..'_QUARTER']
+    local b=GameInfo.Buildings[row.BuildingType]
+    local host=GameInfo.Districts[row.DistrictType]
+    if q and host and b then
+        local list=investments[q.Index] or {}
+        list[#list+1]={building=b,host=host.Index,stage=row.Stage,role=row.Role}
+        investments[q.Index]=list
+        roleItems[b.BuildingType]=true
+    end
+end
+for edge in GameInfo.District_Adjacencies() do
+    if edge.YieldChangeId:sub(1,16)=='CSC_AI_CUSTOMER_' then
+        local rule=GameInfo.Adjacency_YieldChanges[edge.YieldChangeId]
+        local q=rule and GameInfo.Districts[rule.AdjacentDistrict]
+        local host=GameInfo.Districts[edge.DistrictType]
+        if q and host then
+            partners[q.Index]=partners[q.Index] or {}
+            partners[q.Index][host.Index]=host
+        end
+    end
+end
+local function listen(item)
+    local key='CSC_AI_WANT_'..item
+    local observed={}
+    GameEvents[key].Add(function(pid)
+        if not GameConfiguration or not GameConfiguration.IsAnyMultiplayer
+            or not GameConfiguration.IsHotseat or GameConfiguration.IsAnyMultiplayer()
+            or GameConfiguration.IsHotseat() then return false end
+        local player=Players[pid]
+        if not player or player:IsHuman() or Game:GetProperty('CSC_AI_OriginalHuman_'..pid)~=0 then return false end
+        local wanted=(player:GetProperty(key) or -1)>=Game.GetCurrentGameTurn()
+        if wanted and observed[pid]~=Game.GetCurrentGameTurn() then
+            -- The stock AI requested this condition. Selection is recorded
+            -- separately in AI_CityBuild and physical building observations.
+            observed[pid]=Game.GetCurrentGameTurn()
+            print('CSC_LIGHT_STRATEGY_QUERY',Game.GetCurrentGameTurn(),pid,item)
+        elseif observed[pid]==nil then
+            observed[pid]=-1
+            print('CSC_LIGHT_STRATEGY_REGISTERED',Game.GetCurrentGameTurn(),pid,item)
+        end
+        return wanted
+    end)
+end
+for item in pairs(roleItems) do listen(item) end
+
+local function request(player,city,turn,item)
+    -- Strategies apply to a whole player. Let a request lapse after a normal
+    -- review interval; another ready chain may independently renew it.
+    local key='CSC_AI_WANT_'..item
+    local previous=player:GetProperty(key) or -1
+    if previous<turn then
+        print('CSC_LIGHT_INVESTMENT',turn,player:GetID(),city:GetID(),item)
+    end
+    if previous~=turn+11 then player:SetProperty(key,turn+11) end
+end
+function servicePolicy.partnerValue(candidate,profile,g,pid,city,snapshot)
+    local mapped=partners[profile.district.Index] or {}
+    local credit=0
+    for _,d in ipairs(g.districts) do
+        if mapped[d] and not profile.customers[d] then credit=4;break end
+    end
+    -- The older geographic screen includes unowned water and inland lakes.
+    -- Distinguish a legal, owned Harbor footprint from longer-term potential.
+    -- Keep existing customers worth more than either coastal possibility.
+    if profile.coastal and g.clearCoast then
+        for i=0,5 do
+            local water=Map.GetAdjacentPlot(candidate.plot:GetX(),candidate.plot:GetY(),i)
+            if water and water:GetOwner()==pid and water:IsWater() and water:GetDistrictType()<0
+                and water:GetFeatureType()<0 and not visibleResource(Players[pid],water:GetResourceType(),snapshot.visibleResources) then
+                local owner=Cities.GetPlotPurchaseCity(water)
+                if owner and owner:GetID()==city:GetID() then
+                    for ix in pairs(profile.customers) do
+                        if flag(GameInfo.Districts[ix].Coast) and water:CanHaveDistrict(ix,pid,city:GetID()) then
+                            return credit+4
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return credit
+end
+local function hasLocalWorker(player,site)
+    local builderIndex=GameInfo.Units[builder].Index
+    for _,unit in player:GetUnits():Members() do
+        if unit:GetType()==builderIndex and unit:GetBuildCharges()>0
+            and Map.GetPlotDistance(site:GetX(),site:GetY(),unit:GetX(),unit:GetY())<=6 then return true end
+    end
+    return false
+end
+local validHosts={}
+for row in GameInfo.CSC_AI_LightSupply() do
+    local res=GameInfo.Resources[row.ResourceType]
+    local imp=GameInfo.Improvements[row.ImprovementType]
+    local q=GameInfo.Districts['DISTRICT_CSC_'..row.QuarterKey..'_QUARTER']
+    if q and res and imp then
+        local hosts=validHosts[q.Index] or {}
+        hosts[res.Index]=hosts[res.Index] or {}
+        hosts[res.Index][imp.Index]=true
+        validHosts[q.Index]=hosts
+    end
+end
+local function inspectRing(site,profile,pid,snapshot)
+    local ring={base=0,spec=0,baseWorking=0,specWorking=0,hosts={},open={}}
+    for i=0,5 do
+        local p=Map.GetAdjacentPlot(site:GetX(),site:GetY(),i)
+        if p and PlayersVisibility[pid]:IsRevealed(p:GetX(),p:GetY()) then
+            local resource=p:GetResourceType()
+            local visible=visibleResource(Players[pid],resource,snapshot.visibleResources)
+            local owner=p:GetOwner()
+            if p:GetDistrictType()>=0 and owner==pid then
+                ring.hosts[p:GetDistrictType()]=p
+            elseif p:GetDistrictType()<0 and visible and owner==pid then
+                local imp=p:GetImprovementType()
+                local hosts=validHosts[profile.district.Index] or {}
+                local working=(hosts[resource] or {})[imp] and not p:IsImprovementPillaged()
+                for _,class in ipairs({'base','spec'}) do
+                    local catalogue=class=='base' and profile.resources or profile.specialty
+                    if catalogue[resource] then
+                        ring[class]=ring[class]+1
+                        if working then ring[class..'Working']=ring[class..'Working']+1 end
+                    end
+                end
+            elseif p:GetDistrictType()<0 and not visible and (owner<0 or owner==pid) then
+                ring.open[p:GetIndex()]=true
+            end
+        end
+    end
+    return ring
+end
+local replacements={}
+for r in GameInfo.DistrictReplaces() do
+    local d,parent=GameInfo.Districts[r.CivUniqueDistrictType],GameInfo.Districts[r.ReplacesDistrictType]
+    if d and parent then replacements[d.Index]=parent.Index end
+end
+local function buildingOpportunities(city,player,turn,ix,ring,site)
+    local buildings=city:GetBuildings()
+    local queue=city:GetBuildQueue()
+    local workerNeed=false
+    for _,r in ipairs(investments[ix] or {}) do
+        local supplied=ring.base>0 and (r.stage<4 or ring.spec>0)
+        local working=ring.baseWorking>0 and (r.stage<4 or ring.specWorking>0)
+        if supplied then
+            if r.role=='producer' then
+                local exists=buildings:HasBuilding(r.building.Index)
+                local available=queue:CanProduce(r.building.Hash,false,true)
+                if (exists or available) and not working then workerNeed=true end
+                if available and working then request(player,city,turn,r.building.BuildingType) end
+            elseif working then
+                for host,plot in pairs(ring.hosts) do
+                    if host==r.host or replacements[host]==r.host then
+                        local buyer=Cities.GetPlotPurchaseCity(plot)
+                        if buyer and buyer:GetBuildQueue():CanProduce(r.building.Hash,false,true) then
+                            request(player,city,turn,r.building.BuildingType)
+                        end
+                    end
+                end
+            end
+        end
+    end
+    if workerNeed and not hasLocalWorker(player,site) then request(player,city,turn,builder) end
+end
+
+-- Keep one active customer switch per reviewed city. Reconstruct its identity
+-- from the native modifier's stable hash after a save/load or transfer.
+local ids={}
+for mod in GameInfo.Modifiers() do
+    if mod.ModifierId:sub(1,21)=='CSC_AI_CUSTOMER_HINT_' then ids[DB.MakeHash(mod.ModifierId)]=mod.ModifierId end
+end
+local key='CSC_AI_LIGHT_CUSTOMER_HASH'
+function servicePolicy.clear(city,center)
+    local id=ids[center:GetProperty(key)]
+    if id then center:SetProperty(id,0) end
+    center:SetProperty(key,nil)
+end
+local function customerCue(city,pid,host,desired,snapshot)
+    local good,bad,fog={}, {},false
+    for group,list in ipairs({snapshot.candidates,snapshot.frontier,snapshot.coastalFrontier}) do
+        for _,s in ipairs(list) do
+            if s.plot:CanHaveDistrict(host.Index,pid,city:GetID()) then
+                local g=s.geometry or geometry(s,pid,snapshot.visibleResources)
+                s.geometry=g
+                local priority=group==1 and desired[s.index]
+                if not g.known then fog=true end
+                for clue,n in pairs(g.clues) do
+                    if priority and n==1 then
+                        local old=good[clue]
+                        if not old or priority>old.priority or (priority==old.priority and s.index<old.plot) then
+                            good[clue]={clue=clue,plot=s.index,priority=priority}
+                        end
+                    elseif not priority or n>1 then bad[clue]=true end
+                end
+            end
+        end
+    end
+    local best
+    for clue,row in pairs(good) do
+        -- An unknown neighbor could repeat any spatial clue except river
+        -- access, which is a property of the visible footprint itself.
+        if not bad[clue] and (not fog or clue=='RIVER') and
+            (not best or row.priority>best.priority or (row.priority==best.priority and clue<best.clue)) then best=row end
+    end
+    return best
+end
+function servicePolicy.review(city,center,pid,turn,snapshot,plans)
+    local desired={}
+    local reserved={}
+    for _,plot in pairs(plans) do reserved[plot]=true end
+    for ix,profile in pairs(profiles) do
+        local d=city:GetDistricts():GetDistrict(profile.district.Index)
+        local site=d and Map.GetPlot(d:GetX(),d:GetY()) or (plans[ix] and Map.GetPlotByIndex(plans[ix]))
+        if site then
+            local ring=inspectRing(site,profile,pid,snapshot)
+            if d then buildingOpportunities(city,Players[pid],turn,ix,ring,site) end
+            if ring.base>0 then
+                for index,host in pairs(partners[ix] or {}) do
+                    if not city:GetDistricts():HasDistrict(index) then
+                        local sites=desired[index] or {}
+                        local priority=(d and 4 or 0)+(profile.customers[index] and 2 or 1)
+                        for plot in pairs(ring.open) do
+                            if not reserved[plot] then sites[plot]=math.max(priority,sites[plot] or 0) end
+                        end
+                        desired[index]=sites
+                    end
+                end
+            end
+        end
+    end
+    local best
+    local mapped,eligible=0,0
+    for index,sites in pairs(desired) do
+        local host=GameInfo.Districts[index]
+        if next(sites) then mapped=mapped+1 end
+        if next(sites) and city:GetBuildQueue():CanProduce(host.Hash,false,true) then
+            eligible=eligible+1
+            local row=customerCue(city,pid,host,sites,snapshot)
+            if row and (not best or row.priority>best.priority or
+                (row.priority==best.priority and host.DistrictType<best.host)) then
+                best=row;best.host=host.DistrictType
+            end
+        end
+    end
+    if mapped>0 then print('CSC_LIGHT_CUSTOMER_REVIEW',turn,pid,city:GetID(),mapped,eligible,best and best.host or '-') end
+    local id=best and 'CSC_AI_CUSTOMER_HINT_'..best.host..'__'..best.clue
+    local hash=id and DB.MakeHash(id)
+    if center:GetProperty(key)~=hash then
+        servicePolicy.clear(city,center)
+        if id then
+            if not city:GetProperty(id..'_BOUND') then city:AttachModifierByID(id);city:SetProperty(id..'_BOUND',1) end
+            center:SetProperty(id,1);center:SetProperty(key,hash)
+            center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',pid)
+        end
+    end
+    if best then print('CSC_LIGHT_CUSTOMER',turn,pid,city:GetID(),best.host,best.plot,best.clue,best.priority) end
+end

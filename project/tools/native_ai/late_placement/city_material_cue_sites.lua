@@ -1,6 +1,7 @@
 -- Shared by the controlled preview and the lightweight candidate. The map
 -- supplies the candidate sites and CSC's loaded gameplay tags identify Base.
 local pairPolicy -- Optional signed-cue adapter installed only in the paired experiment.
+local servicePolicy -- Optional downstream investment and customer experiment.
 local profiles, tags = {}, {}
 for row in GameInfo.CSC_QuarterMaterialAdjacencyConfig() do
     local district = GameInfo.Districts["DISTRICT_CSC_" .. row.QuarterKey .. "_QUARTER"]
@@ -42,7 +43,7 @@ end
 -- Discard the snapshot after the pass so an ownership or supplier change is
 -- visible on the next review without a separate map-invalidation system.
 local function citySites(city, player)
-    local snapshot = {candidates={}, frontier={}, visibleResources={}}
+    local snapshot = {candidates={}, frontier={}, coastalFrontier={}, visibleResources={}}
     local x, y, id = city:GetX(), city:GetY(), city:GetID()
     for dy = -3, 3 do
         for dx = -3, 3 do
@@ -54,10 +55,14 @@ local function citySites(city, player)
                 end
             elseif pairPolicy and pairPolicy.guardFrontier and p and p:GetOwner()<0
                     and PlayersVisibility[player]:IsRevealed(p:GetX(),p:GetY())
-                    and p:GetDistrictType()<0 and not p:IsWater() and not p:IsImpassable() then
+                    and p:GetDistrictType()<0 and not p:IsImpassable() then
                 -- A deposit on this land does not yet supply a Quarter. The
                 -- footprint itself can, however, compete before the next review.
-                snapshot.frontier[#snapshot.frontier+1] = {plot=p,index=p:GetIndex()}
+                if not p:IsWater() then
+                    snapshot.frontier[#snapshot.frontier+1] = {plot=p,index=p:GetIndex()}
+                elseif servicePolicy then
+                    snapshot.coastalFrontier[#snapshot.coastalFrontier+1] = {plot=p,index=p:GetIndex()}
+                end
             end
         end
     end
@@ -144,6 +149,9 @@ local function ownedSites(city, player, profile, snapshot)
             end
             for _, district in ipairs(g.districts) do
                 if profile.customers[district] then item.customerRank = 2; break end
+            end
+            if servicePolicy then
+                item.partnerValue=servicePolicy.partnerValue(candidate,profile,g,player,city,snapshot)
             end
             plots[#plots+1] = item
         end

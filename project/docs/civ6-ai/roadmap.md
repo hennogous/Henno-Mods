@@ -6,6 +6,8 @@
 
 ## Problems at a glance
 
+**Current lightweight qualification.** Before observing any new candidate results, select Continents map seeds **281126037, 281126041 and 281126053**, with game seed one higher, the same six seats, Small, Online, and a turn-200 endpoint. Compare CSC with guidance disabled, the city-specific native proxies and the normal full CE planner. Use five original AI players throughout. For 1.1–2.2 follow coastal customer opportunities and suppliers lost between contract submission and foundation. For 3.1–5.1 test native Builder and building incentives where cities can use them. Judge the candidate by active Service chain-turns and matched popup-free turn times. River remains a spatial clue and retains its authored economic benefit. The earlier fixed-river experiment produced a riverside Tailors without Base and provides no reason to stack another blanket bonus. [Prior signed-proxy evidence](lightweight-guidance.md#turn-200-placement-and-timing)
+
 | Topic | Description | Status |
 | --- | --- | --- |
 | [1. Quarter placement](#1-quarter-placement) | Choose productive, legal Quarter sites. Buy viable sites when justified and defer weak options. | Joint Bakers and Tailors planning enabled. Both build orders and paid customer follow-through have live evidence. |

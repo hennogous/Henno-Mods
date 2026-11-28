@@ -70,6 +70,7 @@ local function reviewPlayer(player, turn)
             -- Plot properties remain after conquest. Withdraw the old plan
             -- before the new owner's normal decisions, including human seats.
             for _, profile in ipairs(ordered) do update(city,center,id,profile,nil,turn) end
+            if servicePolicy then servicePolicy.clear(city,center) end
             center:SetProperty(ownerKey,nil)
         end
         if eligible then
@@ -85,6 +86,7 @@ local function reviewPlayer(player, turn)
     -- review first prevents large empires starving their newer cities.
     local evaluated, matched = 0, 0
     local snapshot
+    local plans={}
     for _, profile in ipairs(ordered) do
         local cue
         if not chosen:GetDistricts():HasDistrict(profile.district.Index) then
@@ -97,8 +99,12 @@ local function reviewPlayer(player, turn)
                 cue = selectMaterialCue(sites,terrainKeys)
             end
             if cue then matched = matched + 1 end
+            if servicePolicy and cue and cue.target then plans[profile.district.Index]=cue.target end
         end
         update(chosen,chosenCenter,id,profile,cue,turn)
+    end
+    if servicePolicy then
+        servicePolicy.review(chosen,chosenCenter,id,turn,snapshot or citySites(chosen,id),plans)
     end
     chosen:SetProperty(lastReview,turn)
     print('CSC_LOCAL_CUE_REVIEW',turn,id,chosen:GetID(),evaluated,matched)
@@ -125,6 +131,7 @@ local function advance()
                 for _, profile in ipairs(ordered) do
                     pcall(update,city,center,player:GetID(),profile,nil,turn)
                 end
+                if servicePolicy then pcall(servicePolicy.clear,city,center) end
             end
         end
     end
@@ -161,6 +168,7 @@ if pairPolicy and Events then
         if not city then return end
         local center = Map.GetPlot(city:GetX(),city:GetY())
         for _,profile in ipairs(ordered) do update(city,center,pid,profile,nil,Game.GetCurrentGameTurn()) end
+        if servicePolicy then servicePolicy.clear(city,center) end
         center:SetProperty(ownerKey,nil)
     end) end
 end

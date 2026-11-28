@@ -22,7 +22,7 @@ local function rank(site, spec)
     local terrainValue = math.max(math.floor((spec.river or 0)*site.plot:GetRiverCrossingCount()),
                                  site.plot:IsHills() and spec.hills or 0)
     return 1 + 32*site.customerRank + 8*(site.hasSpecialty and 1 or 0)
-           + 4*math.min(site.baseCount-1,1) + math.min(3,terrainValue)
+           + 4*math.min(site.baseCount-1,1) + math.min(3,terrainValue) + (site.partnerValue or 0)
 end
 
 function pairPolicy.choose(sites, city, player, profile, turn)
