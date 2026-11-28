@@ -627,6 +627,8 @@ The three arms have 199 common Service observations and 150 common popup-free tu
 
 CE opened the first Service on turn 69 and reached 82 active chain-turns by turn 150. The lightweight treatment opened on turn 85 and had 60 by turn 150. Its three chains contributed 126 turns in the final 50, against 114 for CE, narrowing the final gap. On turn 200 there were three active links with the proxies and five with CE.
 
+**The missing Innkeeper.** At turn 200 the lightweight game had five working Bakeries, one operating Bakery–Market pair and zero Innkeepers. Edinburgh's Bakers went down on turn 84 at plot 1089 with no adjacent Base material. Its owner already had Medieval Faires on turn 82. Its Bakery and adjacent Market both worked at the endpoint, but the Quarter still had no Base deposit. The opening map also contains no Bakers Base within reach of a land footprint adjacent to this particular Market. More Builder or Market priority in Edinburgh could not have supplied this placement.
+
 #### Release review
 
 Astra found a distinction the test implementation had lost. When a legal owned tile touched an unrevealed neighbor, the search returned an empty list. The selector interpreted that as a completed search with no Base opportunity and could lower every Quarter site in the city. In the first proxy game, all 718 owned Quarter surveys reached the frontier check, so this condition occurred **zero times**. The experimental comparison still uses its original build on every seed.
@@ -634,3 +636,25 @@ Astra found a distinction the test implementation had lost. When a legal owned t
 A [separate correction](https://github.com/hennogous/Henno-Mods/commit/d55c1307) closes the city's existing placement flags when its survey is incomplete. A completed survey with zero supplied sites still activates the penalty. Both regression cases failed before the correction and passed afterward, along with the other 13 placement checks. The next live check should include an ordinary save/reload and a newly acquired tile at the frontier.
 
 For release packaging, the current ordinary connector action also loads in advanced CE games. The trial's supplier-improvement SQL binds directly to normal improvements. Keep those rows exclusive to the intended lightweight mode, and start its Lua only in the eligible single-player branch. Check advanced CE, ordinary single player, old saves and a captured city for mode isolation and withdrawal of persistent city gates. Keep trial logging and preview observers in the research tools.
+
+### Second downstream full game, Continents 281126041
+
+| Turn 200 | Stock AI | Dynamic proxies |
+|---|---:|---:|
+| Storekeeper chains / active turns | 2 / 24 | 5 / 120 |
+| Innkeeper chains / active turns | 0 / 0 | 2 / 25 |
+| Dockmaster chains / active turns | 0 / 0 | 2 / 37 |
+| Ordinary Service turns, excluding Dockmaster and Wonder hosts | 24 | 145 |
+| Total active Service turns | 24 | 182 |
+| Supplied Bakers / founded | 4/13 | 14/16 |
+| Supplied Tailors / founded | 3/14 | 12/12 |
+| Completed Quarters with improved Base and a completed mapped customer | 3 | 13 |
+| Mean / median turn, seconds | 4.17 / 3.68 | 5.43 / 4.72 |
+| 95th percentile / maximum turn, seconds | 9.31 / 20.72 | 12.49 / 18.85 |
+| Mean over turns 151–200, seconds | 6.89 | 9.48 |
+
+All remaining Service types produced zero active turns. The first lightweight Dockmaster appeared on turn 86, Storekeeper on 142 and Innkeeper on 179. At the endpoint four Storekeepers, two Innkeepers and one Dockmaster were active. Stock opened its first Storekeeper on turn 181. In the stock game, Bilbao built both districts for a Dockmaster. Tailors finished on 159 and its Harbor on 190. The Textile Workshop and Lighthouse were operating at the endpoint. None of the land footprints alongside that Harbor had a Tailors Base next to it on the opening map.
+
+The lightweight game founded 22 Quarters on their exact active target. Four other active targets led to alternative sites with owned Base, and two foundations without an active target lacked Base. All 952 owned surveys completed the frontier check. The 51 customer clue windows covered 21 distinct sites. No later census found an exact suggested customer placement beside a mapped Quarter, even though the empire outcomes included operating Markets and Lighthouses. Four of 104 tracked sole-Base planning intervals saw a harvest. Standing Quarters lost their last deposit ten times, including seven district placements and two confirmed harvests.
+
+The 154 matched popup-free turns averaged 1.27 seconds longer with the treatment. At turn 200 the same five AI players controlled 46 cities and 492 population in the treatment, versus 37 cities and 377 population under stock AI. The elapsed time includes the cost of simulating those nine additional cities. The stock and treated AI queues completed 51 and 86 Builders respectively.

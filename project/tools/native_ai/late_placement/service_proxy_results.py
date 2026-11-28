@@ -8,7 +8,8 @@ from math import ceil
 from pathlib import Path
 from statistics import mean, median
 
-from full_game_results import quarter_rows
+from full_game_results import census, quarter_rows
+from later_stage_results import stage_census
 from lightweight_results import compare, load
 from vocabulary_outcomes import read as site_reviews
 
@@ -186,6 +187,14 @@ def summarize(root):
             for family,q in r['quarters'].items():
                 for metric in ('complete','working_base','mapped_customer','working_base_and_customer','stage2_chain_physical'):
                     counts[family+'_'+metric]=q[metric]
+            # The census can identify the actual operating buildings and
+            # their adjacency before an unlock or a missing material gates the
+            # Service. Keep the building pairs separate from active link-turns.
+            physical=stage_census(census(root/str(seed)/arm/'full-census-200.json',200)['rows'])
+            for family,details in physical.items():
+                for stage in details['stages']:
+                    for metric in ('working_producers','working_customer_hosts','physical_exchange_pairs'):
+                        counts[f"{family}_stage{stage['stage']}_{metric}"]=stage[metric]
             for key,n in (r['last_supplier_losses'] or {}).items():
                 counts['last_supplier_losses_'+key]=n
             counts.update(decisions(root/str(seed)/arm))
