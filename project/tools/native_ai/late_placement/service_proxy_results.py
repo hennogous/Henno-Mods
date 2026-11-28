@@ -102,6 +102,8 @@ def summarize(root):
             r['ordinary_service_turns']=sum(n for s,n in by_type.items() if s not in excluded)
             totals[arm].update(by_type)
             counts=dict(weak_foundations=r['no_usable_owned_base_at_foundation'])
+            counts['service_interruptions']=sum(r['service_interruptions'].values())
+            counts['service_resumptions']=sum(r['service_resumptions'].values())
             for family,placement in r['placement_by_quarter'].items():
                 counts[family+'_founded']=placement['founded']
                 counts[family+'_supplied_at_foundation']=placement['owned_base']

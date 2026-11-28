@@ -342,7 +342,7 @@ def compare(folders, through=None):
     turns = set.intersection(*(set(timing) for _,_,_,timing in arms.values()))
     if not sample or not turns:
         raise ValueError('No comparable Service or timing observations')
-    for report,_,links,timing in arms.values():
+    for report,intervals,links,timing in arms.values():
         contacts = defaultdict(set)
         active = defaultdict(int)
         for turn in sample:
@@ -352,6 +352,30 @@ def compare(folders, through=None):
                 active[service] += 1
         report['services'] = {s:dict(chains=len(c),active_chain_turns=active[s]) for s,c in sorted(contacts.items())}
         report['active_chain_turns'] = sum(active.values())
+        # Observe loss and recovery on the same physical producer/customer
+        # link. A gap in the observer or an unresolved recipient breaks the
+        # sequence. Final active turns still contribute to the usual totals.
+        outages=Counter()
+        resumptions=Counter()
+        down=set()
+        previous=None
+        last_turn=None
+        for t in sorted(sample):
+            if intervals[t][1] or last_turn!=t-1:
+                previous=None
+                down.clear()
+            if intervals[t][1]==0:
+                if previous is not None:
+                    lost=previous-links[t]
+                    back=down & links[t]
+                    outages.update(identity[3] for identity in lost)
+                    resumptions.update(identity[3] for identity in back)
+                    down.difference_update(back)
+                    down.update(lost)
+                previous=links[t]
+            last_turn=t
+        report['service_interruptions']=dict(outages)
+        report['service_resumptions']=dict(resumptions)
         peak = max(sorted(turns),key=timing.get)
         report['turn_seconds'] = dict(mean=mean(timing[t] for t in turns),maximum=timing[peak],max_turn=peak)
     return dict(common_service_samples=len(sample), common_popup_free_turns=len(turns),
