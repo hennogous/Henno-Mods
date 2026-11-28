@@ -10,13 +10,13 @@ def closed(folder):
     return (folder/'session-closed.json').is_file() and load(folder/'session-closed.json')['verified']
 
 
-def run(root):
+def run(root,diagnostic_label):
     study=load(root/'study.json')
     seeds=study['seeds']
     require(len(seeds)>=3 and seeds[0]==281126037,'Expected the preselected Continents campaign')
     package=Path(study['pins']['packages']['csc']['path'])
     pin=root/'qualification-package.json'
-    smoke=root/str(seeds[0])/'service-smoke-t100'
+    smoke=root/str(seeds[0])/diagnostic_label
     require(closed(smoke) and (smoke/'measured.json').is_file(),'Expected a completed stock strategy diagnostic')
     diagnostic=load(smoke/'protocol.json')
     for seed in seeds:
@@ -62,4 +62,6 @@ def run(root):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root',type=Path)
-    run(parser.parse_args().root)
+    parser.add_argument('--diagnostic',default='service-readback-t100')
+    args=parser.parse_args()
+    run(args.root,args.diagnostic)

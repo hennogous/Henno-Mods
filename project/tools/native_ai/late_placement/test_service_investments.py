@@ -41,6 +41,7 @@ class ServiceInvestments(unittest.TestCase):
         Game:SetProperty('CSC_AI_OriginalHuman_1',0)
         callbacks={};GameEvents=setmetatable({},{__index=function(_,k)return {Add=function(cb)callbacks[k]=cb end} end})
         GameConfiguration={IsAnyMultiplayer=function()return multi end,IsHotseat=function()return false end}
+        ExposedMembers={CSC_Adjacency={CanProduceItem=function()return true end}}
         localPlayer=props({GetID=function() return 1 end,IsHuman=function()return false end,
             GetUnits=function()return {Members=function()return function()end end}end});Players={[1]=localPlayer}
         PlayersVisibility={[1]={IsRevealed=function()return true end}}
@@ -58,6 +59,7 @@ class ServiceInvestments(unittest.TestCase):
             {plot=water,index=12,geometry={known=true,clues={RIVER=1}}}}}
         """)
         self.lua.execute(Path(__file__).with_name('service_investments.lua').read_text())
+        self.lua.execute("servicePolicy.isSinglePlayer=function()return not multi end")
 
     def test_supplier_and_cue_lifecycle(self):
         self.lua.execute("""

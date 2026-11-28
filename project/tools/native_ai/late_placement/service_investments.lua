@@ -32,9 +32,7 @@ local function listen(item)
     local key='CSC_AI_WANT_'..item
     local observed={}
     GameEvents[key].Add(function(pid)
-        if not GameConfiguration or not GameConfiguration.IsAnyMultiplayer
-            or not GameConfiguration.IsHotseat or GameConfiguration.IsAnyMultiplayer()
-            or GameConfiguration.IsHotseat() then return false end
+        if not servicePolicy.isSinglePlayer or not servicePolicy.isSinglePlayer() then return false end
         local player=Players[pid]
         if not player or player:IsHuman() or Game:GetProperty('CSC_AI_OriginalHuman_'..pid)~=0 then return false end
         local wanted=(player:GetProperty(key) or -1)>=Game.GetCurrentGameTurn()
@@ -158,14 +156,20 @@ for r in GameInfo.DistrictReplaces() do
 end
 local function buildingOpportunities(city,player,turn,ix,ring,site)
     local buildings=city:GetBuildings()
-    local queue=city:GetBuildQueue()
+    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+    if not ui or not ui.CanProduceItem then return end
+    -- CanProduce exists on the gameplay queue but throws "Not Implemented".
+    -- Read it through the same stock UI bridge as CSC's advanced planner.
+    local available={}
     local workerNeed=false
     local readyStage={}
     -- Alternative Mills share a stage; one functioning or available Mill
     -- enables the partner request. Check all producers before all customers.
     for _,r in ipairs(investments[ix] or {}) do
-        if r.role=='producer' and (buildings:HasBuilding(r.building.Index)
-            or queue:CanProduce(r.building.Hash,false,true)) then readyStage[r.stage]=true end
+        if r.role=='producer' then
+            available[r.building.Index]=ui.CanProduceItem(player:GetID(),city:GetID(),r.building.Hash)
+            if buildings:HasBuilding(r.building.Index) or available[r.building.Index] then readyStage[r.stage]=true end
+        end
     end
     for _,r in ipairs(investments[ix] or {}) do
         local supplied=ring.base>0 and (r.stage<4 or ring.spec>0)
@@ -173,16 +177,16 @@ local function buildingOpportunities(city,player,turn,ix,ring,site)
         if supplied then
             if r.role=='producer' then
                 local exists=buildings:HasBuilding(r.building.Index)
-                local available=queue:CanProduce(r.building.Hash,false,true)
-                if (exists or available) and ((ring.baseWorking==0 and ring.baseJob)
+                local canBuild=available[r.building.Index]
+                if (exists or canBuild) and ((ring.baseWorking==0 and ring.baseJob)
                     or (r.stage==4 and ring.specWorking==0 and ring.specJob)) then workerNeed=true end
-                if available and working then request(player,city,turn,r.building.BuildingType) end
+                if canBuild and working then request(player,city,turn,r.building.BuildingType) end
             elseif working and readyStage[r.stage] then
                 for _,plot in ipairs(ring.hosts) do
                     local host=plot:GetDistrictType()
                     if host==r.host or replacements[host]==r.host then
                         local buyer=Cities.GetPlotPurchaseCity(plot)
-                        if buyer and buyer:GetBuildQueue():CanProduce(r.building.Hash,false,true) then
+                        if buyer and ui.CanProduceItem(player:GetID(),buyer:GetID(),r.building.Hash) then
                             request(player,buyer,turn,r.building.BuildingType)
                         end
                     end
@@ -267,10 +271,11 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     end
     local best
     local mapped,eligible=0,0
+    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     for index,sites in pairs(desired) do
         local host=GameInfo.Districts[index]
         if next(sites) then mapped=mapped+1 end
-        if next(sites) and city:GetBuildQueue():CanProduce(host.Hash,false,true) then
+        if next(sites) and ui and ui.CanProduceItem and ui.CanProduceItem(pid,city:GetID(),host.Hash) then
             eligible=eligible+1
             local row=customerCue(city,pid,host,sites,snapshot)
             if row and (not best or row.priority>best.priority or

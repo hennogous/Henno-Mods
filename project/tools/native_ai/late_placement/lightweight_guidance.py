@@ -406,8 +406,17 @@ end)
             c.cmd("""Events.DistrictAddedToMap.Add(function(pid,did,cid,x,y,kind)
                 print('CSC_NO_BASE_DISTRICT_ADDED',Game.GetCurrentGameTurn(),pid,cid,x,y,kind)
             end)""",'CSC_AI_BakersGameplay','record-district-alternatives')
+        log_offset=0
         for turn in range(5,end+1,5):
             c.play(turn)
+            if service_guidance:
+                # A Lua adapter catches faults and hands control back to stock.
+                # Stop a diagnostic promptly if it would measure a disabled arm.
+                with (user/'Logs/Lua.log').open('rb') as stream:
+                    stream.seek(log_offset)
+                    recent=stream.read()
+                    log_offset=stream.tell()
+                require(b'CSC_LOCAL_CUE_FAULT\t' not in recent,'Stock city review fault; inspect the captured Lua log')
             # Keep full-game outcomes free of diagnostic property toggles.
             if paired_layout and end<=50 and turn in (25,50):
                 from paired_material_preview import observe

@@ -20,6 +20,7 @@ end
 local function activeKey(profile)
     return 'CSC_AI_LOCAL_ACTIVE_' .. profile.district.DistrictType
 end
+if servicePolicy then servicePolicy.isSinglePlayer=singlePlayer end
 
 local function update(city, center, player, profile, cue, turn)
     if pairPolicy then return pairPolicy.update(city,center,player,profile,cue,turn,ownerKey) end
