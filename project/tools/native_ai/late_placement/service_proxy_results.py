@@ -1,5 +1,6 @@
 """Summarize matched Service turns, supply chains and observed player turn times."""
 import argparse
+from bisect import bisect_right
 from collections import Counter, defaultdict
 import csv
 import json
@@ -7,6 +8,7 @@ from math import ceil
 from pathlib import Path
 from statistics import mean, median
 
+from full_game_results import quarter_rows
 from lightweight_results import compare, load
 from vocabulary_outcomes import read as site_reviews
 
@@ -21,13 +23,47 @@ def timing(turns):
 def decisions(folder):
     seats=set(load(folder/'source.json')['original_ai'])
     contracts=defaultdict(set)
+    city_seats=defaultdict(lambda:defaultdict(set))
     with (folder/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace') as stream:
         for row in csv.reader(stream,skipinitialspace=True):
-            if len(row)<10 or not row[1].isdigit() or int(row[1]) not in seats or row[6]!='UNIT_BUILDER':
+            if len(row)<7 or not row[0].isdigit() or not row[1].isdigit():
+                continue
+            city_seats[row[2]][int(row[0])].add(int(row[1]))
+            if int(row[1]) not in seats or row[6]!='UNIT_BUILDER':
                 continue
             if row[5] in ('SUBMITTED','COMPLETED'):
                 contracts[row[5]].add((row[1],row[4]))
-    return {state:len(ids) for state,ids in contracts.items()}
+    result={'builder_contracts_'+state.lower():len(ids) for state,ids in contracts.items()}
+    # Production rows carry a city name. Resolve ownership using the most
+    # recent same-city native build record; leave ambiguous transfer turns
+    # unattributed. Contract completion can also use a pre-existing worker.
+    owner_turns={city:sorted(history) for city,history in city_seats.items()}
+    queues=defaultdict(list)
+    with (folder/'City_BuildQueue.csv').open(encoding='utf-8-sig',errors='replace') as stream:
+        for row in csv.reader(stream,skipinitialspace=True):
+            if len(row)>=7 and row[0].isdigit():
+                queues[row[1]].append(row)
+    finished=unassigned=0
+    for city,rows in queues.items():
+        turns=owner_turns.get(city,[])
+        for i,row in enumerate(rows):
+            if row[3]!='UNIT_BUILDER' or float(row[4])<float(row[5]):
+                continue
+            # The CSV rounds progress to one decimal. A later continuation
+            # of the very same build disambiguates a displayed near-finish.
+            if i+1<len(rows):
+                after=rows[i+1]
+                if after[3]==row[3] and float(after[4])>float(row[4]) and after[5]==row[5]:
+                    continue
+            j=bisect_right(turns,int(row[0]))-1
+            owners=city_seats[city][turns[j]] if j>=0 else set()
+            if len(owners)!=1:
+                unassigned+=1
+            elif owners<=seats:
+                finished+=1
+    result['builder_queue_completions']=finished
+    result['builder_queue_unassigned']=unassigned
+    return result
 
 
 def planned_supply(folder):
@@ -65,6 +101,46 @@ def planned_supply(folder):
     return {kind:dict(episodes=sum(r['kind']==kind for r in episodes),
                        harvested=sum(r['kind']==kind and r['harvest'] for r in episodes))
             for kind in ('base','spec')}
+
+
+def customer_followthrough(folder):
+    """Join city clue windows to later physical customer districts at that exact plot."""
+    seats = set(load(folder / 'source.json')['original_ai'])
+    first_hint = {}
+    windows = Counter()
+    queries = set()
+    with (folder / 'Lua.log').open(encoding='utf-8-sig', errors='replace') as stream:
+        for line in stream:
+            if 'CSC_LIGHT_CUSTOMER\t' in line:
+                turn, pid, _, host, plot, _, _ = line.split('CSC_LIGHT_CUSTOMER\t', 1)[1].split()
+                if int(pid) in seats:
+                    key = (int(pid), host, int(plot))
+                    first_hint.setdefault(key, int(turn))
+                    windows[host] += 1
+            elif 'CSC_LIGHT_STRATEGY_QUERY\t' in line:
+                turn, pid, item = line.split('CSC_LIGHT_STRATEGY_QUERY\t', 1)[1].split()
+                if int(pid) in seats:
+                    queries.add((int(turn), int(pid), item))
+
+    # Census rows identify the two physical plots and their owner. The same
+    # customer can border several Quarters. Count it once. A clue could also
+    # precede both districts: the first observed pair need not be its foundation turn.
+    observed = set()
+    completed = set()
+    for path in folder.glob('full-census-*.json'):
+        turn = int(path.stem.rsplit('-', 1)[1])
+        for quarter in quarter_rows(path):
+            for plot, host, complete, _ in quarter['customer_hosts']:
+                key = (quarter['player'], host, int(plot))
+                if key in first_hint and first_hint[key] <= turn:
+                    observed.add(key)
+                    if complete == 'true':
+                        completed.add(key)
+    return dict(review_windows=dict(windows),
+                nominated_sites=dict(Counter(host for _, host, _ in first_hint)),
+                later_observed_paired=dict(Counter(host for _, host, _ in observed)),
+                later_observed_completed=dict(Counter(host for _, host, _ in completed)),
+                positive_strategy_player_turns=dict(Counter(item for _, _, item in queries)))
 
 
 def summarize(root):
@@ -112,12 +188,12 @@ def summarize(root):
                     counts[family+'_'+metric]=q[metric]
             for key,n in (r['last_supplier_losses'] or {}).items():
                 counts['last_supplier_losses_'+key]=n
-            for state,n in decisions(root/str(seed)/arm).items():
-                counts['builder_contracts_'+state.lower()]=n
+            counts.update(decisions(root/str(seed)/arm))
             r['counts']=counts
             pooled_counts[arm].update(counts)
             if arm=='proxy-t200':
                 r['planned_sole_suppliers']=planned_supply(root/str(seed)/arm)
+                r['customer_followthrough']=customer_followthrough(root/str(seed)/arm)
                 reviews=site_reviews(root/str(seed)/arm)
                 targeted=[f for f in reviews['foundations'] if 'target' in f]
                 r['active_target_foundations']=dict(total=len(targeted),exact=reviews['exact_foundations'],
