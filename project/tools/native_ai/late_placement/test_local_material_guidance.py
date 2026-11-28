@@ -91,7 +91,8 @@ class LocalMaterialGuidance(unittest.TestCase):
         assert(not a[1].hasSpecialty and b[1].hasSpecialty)
         local first=selectMaterialCue(a,terrainKeys);local second=selectMaterialCue(b,terrainKeys)
         assert(first.cutoff==2 and first.hits==1 and first.customerRank==1 and second.customerRank==0)
-        hide=true;assert(#ownedSites(city,2,profiles[1],citySites(city,2))==0)
+        hide=true;local partial=ownedSites(city,2,profiles[1],citySites(city,2))
+        assert(#partial==0 and partial.incomplete)
         hide=false;pairPolicy={guardFrontier=true}
         local neutral=plot(7,-1,0,-1)
         neutral.IsWater=function()return false end;neutral.IsImpassable=function()return false end

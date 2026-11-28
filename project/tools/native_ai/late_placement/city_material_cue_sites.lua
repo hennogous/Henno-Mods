@@ -137,7 +137,10 @@ local function ownedSites(city, player, profile, snapshot)
             candidate.geometry = g
             -- An unseen neighbor could make a material-free competitor reach
             -- the terrain cutoff. Defer this city's cue until the ring is known.
-            if not g.known then return {} end
+            -- Keep an incomplete survey distinct from a complete survey with
+            -- zero Base sites. The citywide floor needs positive evidence
+            -- that no owned footprint can use a Base material.
+            if not g.known then return {incomplete=true} end
             local item = {plot=candidate.plot,count=g.count,geometry=g,materialTerrain={},baseCount=0,
                 customerRank=profile.coastal and g.clearCoast and 1 or 0}
             for _, deposit in ipairs(g.materials) do
