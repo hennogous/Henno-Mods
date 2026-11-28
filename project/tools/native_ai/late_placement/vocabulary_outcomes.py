@@ -57,10 +57,21 @@ def read(folder):
                         row['turn']<=t and (row['until'] is None or t<row['until'])):
                     row['bids'].append((t,fields[9]))
     families=Counter()
+    clue_counts=Counter()
+    head_to_head=Counter()
     for row in records:
         families.update({rule.split('_')[1] for rule in row['rules']})
+        clue_counts[len(row['rules'])]+=1
+        ui=row.get('ui')
+        if ui and ui['other'] is not None:
+            # The rival was selected on the modeled *change*. This compares
+            # both plots' complete private previews, including ordinary rules.
+            difference=ui['preview']-ui['other']
+            result='ahead' if difference>0 else 'behind' if difference<0 else 'tied'
+            head_to_head[result]+=1
     return dict(reviews=len(records),site_count=len({(r['district'],r['plot']) for r in records}),
-                families=dict(families),native_previews=sum('ui' in r for r in records),
+                families=dict(families),clues_per_review=dict(sorted(clue_counts.items())),
+                target_vs_modeled_rival=dict(head_to_head),native_previews=sum('ui' in r for r in records),
                 eligible=sum(r.get('ui',{}).get('can',False) for r in records),
                 reviews_with_submissions=sum(bool(r['bids']) for r in records),
                 exact_foundations=sum(e.get('target')==e['plot'] for e in foundations),

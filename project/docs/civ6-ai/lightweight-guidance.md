@@ -528,3 +528,27 @@ Lua ranks owned legal sites beside an owned Base, then tests combinations of pos
 In the initial turn-25 switch check, a floodplains cue changed the stock preview by +18 and −18 on a site with three matching neighbors. One adjacent Pasture, river access and one adjacent district each applied ±6. All four restored their starting value when withdrawn. Grass and Coast showed the correct initial boost, but turning the pair of signed effects off also changed the existing separate −1 terrain floor on those sites. On five Grass neighbors the final preview was five higher than its starting value. The revised writer encodes the floor and the signed cue as one effective terrain amount (−7, −6, −1, +5 or +6) and disables an old switch before enabling its replacement. [Switch definitions](../../tools/native_ai/late_placement/city_vocabulary_rules.sql) · [City planner and writer](../../tools/native_ai/late_placement/city_vocabulary.lua)
 
 The corrected turn-25 replay passed all six checks. Five Grass neighbors gave +30 or −30 relative to neutral. Three Coast or three Grassland Floodplains neighbors gave ±18. A Pasture, a district and river access each gave ±6. All six returned to their original native preview, including the two sites with an existing terrain penalty. The live database registered 614 rules across Bakers and Tailors. Each city only attaches the ones it uses. Numeric plot flags survive between reviews. An in-memory list handles ordinary updates, and the first review after loading a save can reconstruct the list from those flags. The earlier attempt to persist a comma-separated list returned a number on readback and stopped reviews at turn 12. [Preview diagnostic](../../tools/native_ai/late_placement/vocabulary_preview.py)
+
+#### Turn-200 placement and timing
+
+Five original AI players, identical Continents start 281126037, no CE. “Supplied” means an adjacent owned Base deposit at foundation. The figures include 199 common Service samples and 153 common popup-free turn intervals, omitting controller handoffs. All four games use CSC.
+
+| Outcome | Ordinary lightweight | Terrain fallback | Up to three terrain clues | Wider vocabulary |
+|---|---:|---:|---:|---:|
+| Supplied Bakers / all Bakers | 8/13 | 7/12 | 3/6 | 8/11 |
+| Supplied Tailors / all Tailors | 1/10 | 2/8 | 3/6 | 7/9 |
+| Foundations without owned Base | 14 | 11 | 6 | 5 |
+| Foundations with +3 or higher starting adjacency | 5 | 2 | 1 | 4 |
+| Completed Quarters with improved Base and a completed customer | 2 | 2 | 0 | 2 |
+| Storekeepers / active chain-turns | 1/60 | 1/26 | 0/0 | 2/72 |
+| Mean / median turn (s) | 3.89 / 3.40 | 3.97 / 3.51 | 3.79 / 3.41 | 4.05 / 3.47 |
+| 95th percentile / maximum turn (s) | 8.17 / 10.24 | 8.79 / 10.70 | 7.57 / 12.01 | 9.25 / 12.37 |
+
+The planner issued 269 targeted site reviews covering 57 Quarter/plot combinations. In 133 reviews it used three to six clues. The stock private preview put the target above its closest modeled rival in 266 of 269 reviews. The city could produce that Quarter in 134 reviews; 15 review windows contained a native submission for that Quarter. Of 20 foundations, 15 had an active target and 13 used it. Four of the five weak foundations had no active target. Average matched turn times in successive 50-turn blocks were 1.95, 3.11, 4.41 and 6.69 seconds, compared with 1.85, 3.16, 4.22 and 6.29 for ordinary lightweight. These timings include each game's evolving city and unit workload and the candidate's read-only preview observer. [Review and placement analysis](../../tools/native_ai/late_placement/vocabulary_outcomes.py)
+
+- **Oslo and Shaat.** Oslo placed Tailors on the exact target on turn 125 beside two Sheep deposits, one already improved. Shaat placed Bakers on its target on turn 117 beside Maize and Sugar, supplying both material classes.
+- **Kerma.** The target was 2165 and Tailors landed on 2167. Both tiles touched the same Cotton at 2166. Count this as a successful material placement.
+- **El-Kurru.** On turns 77 and 80 the planner favored Bakers tile 2537. The city submitted its Bakers contract on turn 78. On turn 81 its Builder harvested Cattle at 2463, the original site's only mapped Base. On turn 84 the planner switched to 2685 and the native private preview favored the new site 10 to 2. On turn 85 the city used the turn-78 contract and founded on 2537. This is a concrete case for protecting suppliers between nomination and foundation.
+- **Tailors follow-through.** Two of the nine Tailors foundations had both owned Base and a clear coastal neighbor. At turn 200, seven of eight completed Tailors had their Stage 2 producer, two had a working Base, and none had an adjacent Stage 2 customer district. The next placement audit should follow those two coastal opportunities through the Harbor choice. Storekeeper was the only active Service on this seed.
+
+The game controller retained the turn-200 save, closed Civ and verified restoration of the player's mod preferences. Keep this as the leading stock-only experimental candidate and check a fresh seed before changing the release default.
