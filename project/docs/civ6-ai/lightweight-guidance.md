@@ -624,3 +624,13 @@ Eight of the twelve last-working-supplier losses happened because of pillage. Th
 | Mean over turns 151–200, seconds | 6.48 | 6.97 | 8.20 |
 
 The three arms have 199 common Service observations and 150 common popup-free turn numbers. On this opening the lightweight treatment captured 95% of the full planner's additional active Service turns at 20% of its extra mean elapsed turn time. The full planner established twice as many distinct Storekeeper chains and ended with substantially more supplied customer pairs. The proxies distinguished substantially more Tailors sites. Both active treatments produced Storekeepers exclusively. The CE opening was generated separately and matched the stock opening's map signature, starting locations and roster. The controller retained all three endpoint saves and verified restoration of preferences.
+
+CE opened the first Service on turn 69 and reached 82 active chain-turns by turn 150. The lightweight treatment opened on turn 85 and had 60 by turn 150. Its three chains contributed 126 turns in the final 50, against 114 for CE, narrowing the final gap. On turn 200 there were three active links with the proxies and five with CE.
+
+#### Release review
+
+Astra found a distinction the test implementation had lost. When a legal owned tile touched an unrevealed neighbor, the search returned an empty list. The selector interpreted that as a completed search with no Base opportunity and could lower every Quarter site in the city. In the first proxy game, all 718 owned Quarter surveys reached the frontier check, so this condition occurred **zero times**. The experimental comparison still uses its original build on every seed.
+
+A [separate correction](https://github.com/hennogous/Henno-Mods/commit/d55c1307) closes the city's existing placement flags when its survey is incomplete. A completed survey with zero supplied sites still activates the penalty. Both regression cases failed before the correction and passed afterward, along with the other 13 placement checks. The next live check should include an ordinary save/reload and a newly acquired tile at the frontier.
+
+For release packaging, the current ordinary connector action also loads in advanced CE games. The trial's supplier-improvement SQL binds directly to normal improvements. Keep those rows exclusive to the intended lightweight mode, and start its Lua only in the eligible single-player branch. Check advanced CE, ordinary single player, old saves and a captured city for mode isolation and withdrawal of persistent city gates. Keep trial logging and preview observers in the research tools.

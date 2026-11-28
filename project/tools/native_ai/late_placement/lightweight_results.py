@@ -94,9 +94,14 @@ def read_arm(folder, through=None):
     for line in (folder/'Lua.log').read_text(encoding='utf-8-sig',errors='replace').splitlines():
         if 'CSC_FLOOR_REVIEW\t' in line:
             stamp,pid,cid,q,n,good,floor,_,_=line.split('CSC_FLOOR_REVIEW\t',1)[1].split()
+            if int(stamp)>turn or int(pid) not in seats:
+                continue
             key=(int(pid),int(cid),q)
             floor_reviews[key]=(int(stamp),int(n),int(good),floor=='true')
             ambiguous_fallback.discard(key)
+            if protocol.get('frontier') and protocol.get('vocabulary'):
+                frontier_stats['owned_reviews']+=1
+                frontier_stats['owned_reviews_with_floor']+=floor=='true'
         elif 'CSC_FRONTIER_REVIEW\t' in line:
             stamp,pid,cid,q,weak,vetoes,target=line.split('CSC_FRONTIER_REVIEW\t',1)[1].split()
             if int(stamp)<=turn and int(pid) in seats:
@@ -111,6 +116,8 @@ def read_arm(folder, through=None):
                 reviewed,n,good,penalty=floor_reviews[key]
                 if reviewed!=int(stamp):
                     raise ValueError('Frontier and floor reviews belong to different turns')
+                if protocol.get('vocabulary'):
+                    frontier_stats['completed_surveys_with_floor']+=penalty
                 if good>0 and int(target)<0 and (n>good or int(weak)>0):
                     frontier_stats['ambiguous_supplied_reviews']+=1
                     if not penalty:
@@ -324,6 +331,13 @@ def read_arm(folder, through=None):
     if protocol.get('frontier'):
         if not frontier_stats['quarter_reviews']:
             raise ValueError('No frontier review receipts in the comparison window')
+        if protocol.get('vocabulary'):
+            # A complete owned-site pass creates the frontier list even when
+            # the list is empty. The only earlier return is an unrevealed
+            # neighbor at an owned legal site. This distinguishes the old
+            # fog-related floor from a real survey finding no supplied site.
+            frontier_stats['incomplete_owned_surveys']=frontier_stats['owned_reviews']-frontier_stats['quarter_reviews']
+            frontier_stats['incomplete_surveys_with_floor']=frontier_stats['owned_reviews_with_floor']-frontier_stats['completed_surveys_with_floor']
         report['frontier_guidance']=dict(frontier_stats)
     return report, intervals, links, timing
 
@@ -345,12 +359,23 @@ def compare(folders, through=None):
     for report,intervals,links,timing in arms.values():
         contacts = defaultdict(set)
         active = defaultdict(int)
-        for turn in sample:
+        first_active = {}
+        late_active = Counter()
+        endpoint = report['endpoint_turn']
+        for turn in sorted(sample):
             for identity in links[turn]:
                 service = identity[3]
                 contacts[service].add(identity)
                 active[service] += 1
-        report['services'] = {s:dict(chains=len(c),active_chain_turns=active[s]) for s,c in sorted(contacts.items())}
+                first_active.setdefault(service,turn)
+                if turn>endpoint-50:
+                    late_active[service]+=1
+        # Distinguish a few long-lived links from a late expansion whose
+        # benefits have only just started accumulating at the common endpoint.
+        at_endpoint=Counter(i[3] for i in links[endpoint]) if endpoint in sample and not intervals[endpoint][1] else None
+        report['services'] = {s:dict(chains=len(c),active_chain_turns=active[s],first_active=first_active[s],
+            last_50_chain_turns=late_active[s],active_at_endpoint=at_endpoint[s] if at_endpoint is not None else None)
+            for s,c in sorted(contacts.items())}
         report['active_chain_turns'] = sum(active.values())
         # Observe loss and recovery on the same physical producer/customer
         # link. A gap in the observer or an unresolved recipient breaks the
