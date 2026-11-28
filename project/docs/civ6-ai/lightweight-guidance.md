@@ -575,3 +575,28 @@ The first downstream diagnostic (`service-smoke-t100`) reached turn 100, but its
 The corrected matched replay (`service-readback-t100`) finished without a city-review fault. Over 99 common samples the new treatment delivered 16 active Storekeeper turns, the previous wider-vocabulary treatment zero and stock zero. Both placement treatments had five supplied Bakers out of seven and five supplied Tailors out of five. Stock had one supplied Bakers out of one and zero supplied Tailors out of three. The native AI queried 20 registered strategy conditions for each of the five AI players. It read a positive condition for six building types on 221 player/item/turn combinations, including 19 for Granary and 44 for Textile Workshop. Five city reviews identified a customer site eligible for the extra private unit (four Commercial Hub and one Harbor). No extra Builder recruitment request qualified in this short run. The full games measure realized Services and production competition.
 
 Both placement treatments founded Bakers for player 3 on plot 1457 on turn 37. In the earlier game a Campus covered its sole Flax at 1458 on turn 63. In the downstream replay the city (Chalco) finished its Granary on turn 56 and Wind Mill on turn 84. The native Service observer saw Storekeeper on turns 85–100; the turn-100 census confirms the Flax was improved. This paired case shows why a good foundation count alone misses the principal difference between the two games. The condition queries and the queue confirm the AI had distinct opportunities to act; both the job incentives and city production diverged in the bundled treatment.
+
+### First downstream full game, Continents 281126037
+
+The five AI players began from the same turn-one save and played through turn 200 on Online speed. We observed Services on 199 common turns. Three distinct Storekeeper chains operated for 186 chain-turns in the lightweight treatment. One chain went offline and resumed. Every other Service recorded zero turns in both games.
+
+| Measure | CSC with stock AI | Dynamic proxies and investment guidance |
+|---|---:|---:|
+| Bakers founded beside owned Base / all founded | 3 / 8 | 11 / 15 |
+| Tailors founded beside owned Base / all founded | 0 / 8 | 10 / 10 |
+| Foundations without owned Base | 13 | 4 |
+| Completed Bakers with working Base and completed mapped customer | 1 | 3 |
+| Completed Tailors with working Base and completed mapped customer | 0 | 1 |
+| Completed Tailors with working Base / total completed | 0 / 8 | 7 / 9 |
+| Adjacent completed Harbors at completed Tailors | 0 | 0 |
+| Builders completed in original AI city queues | 57 | 70 |
+| Storekeeper chain-turns | 0 | 186 |
+| Mean / median turn, seconds | 4.03 / 3.60 | 4.22 / 3.53 |
+| 95th percentile / maximum turn, seconds | 8.70 / 13.10 | 9.85 / 12.09 |
+| Mean turn over turns 151–200, seconds | 6.48 | 6.97 |
+
+Timings use the 153 turn numbers with popup-free observations in both games. Average elapsed turn time rose by 0.19 seconds (4.6%). The games developed different cities, units and districts. The lightweight game built on the exact target in 20 of the 22 Quarter foundations with an active suggestion. Of the other two, one landed next to two Base deposits and one next to none.
+
+**Customer decisions.** There were 23 positive city reviews covering eight distinct Commercial Hub sites and three Harbor sites. No later 25-turn census found a corresponding district on one of those exact sites beside a mapped Quarter. Nine of the eleven city/site cases had no subsequent submission for that customer district in that city. Toledo first highlighted a possible Harbor on turn 86 and submitted one on turn 166. Madrid is the best matched replay opportunity: on turn 142 the existing Tailors on plot 2859 had a supplied Commercial Hub site at 2932. The city submitted a 1,959-point Commercial Hub contract that turn and completed the contract on turn 148. Censuses on turns 150, 175 and 200 still showed the Theater Square as its only ordinary mapped neighbor. This separates a case where the city actually invested in the intended district from cases where the site guidance had no matching investment to steer.
+
+**Workforce and retention.** The stock AI completed 73 Builder contracts in each game. The light strategy's extra Builder preference was read on 92 distinct player-turns. At the endpoint, 16 of 21 Base deposits beside completed Quarters were improved across the two families, compared with one of six in stock (counted separately per family). There were no matching pre-foundation harvests in the 62 tracked sole-Base plan intervals. The treatment still recorded four losses of the last deposit at standing Quarters and twelve losses of the last working supplier. The saved games and per-turn receipts are in the `csc-service-proxies-20261128/281126037` study on Shadow. [Comparison and outcome definitions](../../tools/native_ai/late_placement/service_proxy_results.py)
