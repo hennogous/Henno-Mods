@@ -54,6 +54,20 @@ class CityVocabulary(unittest.TestCase):
         assert(choose({site(11,0,{RIVER=1})}).floor)
         """)
 
+    def test_unseen_owned_neighbor_withdraws_existing_floor(self):
+        self.vm.execute("""
+        local empty=choose({site(11,0,{RIVER=1})})
+        assert(empty.floor)
+        apply(empty)
+        assert(center:GetProperty(key..'__F_TERRAIN_GRASS')==1)
+        local deferred=choose({incomplete=true})
+        assert(not deferred.floor and not deferred.target)
+        apply(deferred)
+        assert(center:GetProperty(key..'__F_TERRAIN_GRASS')==0)
+        local complete=choose({site(10,1,{RIVER=1}),site(11,0,{})})
+        assert(complete.target==10)
+        """)
+
     def test_first_review_after_reload_retires_old_flags(self):
         self.vm.execute("""
         local mod=key..'__P_FEATURE_FOREST'

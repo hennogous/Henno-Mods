@@ -4,7 +4,7 @@
 -- Firaxis consumes these private yields in its ordinary district comparison.
 local signedUpdate = pairPolicy.update
 function pairPolicy.choose(sites, city, player, profile, turn)
-    local cue = {floor=true}
+    local cue = {floor=not sites.incomplete}
     local good = 0
     for _, site in ipairs(sites) do
         if site.baseCount > 0 then good = good + 1 end

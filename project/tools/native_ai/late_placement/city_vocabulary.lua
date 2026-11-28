@@ -135,7 +135,15 @@ local function findCue(sites,profile)
 end
 
 function pairPolicy.choose(sites,city,player,profile,turn)
-    local cue,good=findCue(sites,profile)
+    local cue,good
+    if sites.incomplete then
+        -- Withdrawal also closes any previously active target or citywide
+        -- floor. The normal bounded review will try again after exploration.
+        print('CSC_VOCAB_FOG_DEFERRED',turn,player,city:GetID(),profile.district.DistrictType)
+        cue,good={floor=false},0
+    else
+        cue,good=findCue(sites,profile)
+    end
     local district=profile.district.DistrictType
     print('CSC_FLOOR_REVIEW',turn,player,city:GetID(),district,#sites,good,cue.floor,cue.target or -1,
           cue.rules and cue.rules[1] or '-')
