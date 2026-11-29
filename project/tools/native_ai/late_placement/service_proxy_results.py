@@ -1,6 +1,6 @@
 """Summarize matched Service turns, supply chains and observed player turn times."""
 import argparse
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 import csv
 import json
@@ -225,6 +225,37 @@ def supply_guard_outcome(folder):
                 sampled_site_changes=dict(differences))
 
 
+def producer_review_delay(folder, producers, city_names, native_owners, seats, review_dates):
+    """Compare first physical production on a Stage 2 producer to the next city scan."""
+    identities = defaultdict(set)
+    for identity, names in city_names.items():
+        for name in names:
+            identities[name].add(identity)
+    starts = {}
+    with (folder / 'City_BuildQueue.csv').open(encoding='utf-8-sig', errors='replace') as stream:
+        for row in csv.reader(stream, skipinitialspace=True):
+            if len(row) < 7 or not row[0].isdigit():
+                continue
+            turn, name, item = int(row[0]), row[1], row[3]
+            if item not in producers or len(identities[name]) != 1:
+                continue
+            pid, cid = next(iter(identities[name]))
+            # The physical queue has no owner ID. Exclude ambiguous names
+            # and cities contested across owners in the native choice log.
+            if pid not in seats or native_owners[name] != {pid}:
+                continue
+            key = pid, cid, item
+            if key not in starts or turn < starts[key]['production']:
+                dates = sorted(set(review_dates[pid, cid]))
+                pos = bisect_left(dates, turn)
+                starts[key] = dict(city=name, building=item, production=turn,
+                                   next_review=dates[pos] if pos < len(dates) else None)
+    # A queue row includes first construction, repair and resumed work. Use
+    # the earliest physical investment observed in that city/building; only a
+    # dedicated queue event can establish the precise nomination timestamp.
+    return sorted(starts.values(), key=lambda row: (row['production'],row['city'],row['building']))
+
+
 def customer_followthrough(folder):
     """Join city clue windows to later physical customer districts at that exact plot."""
     opening = load(folder / 'source.json')
@@ -310,9 +341,11 @@ def customer_followthrough(folder):
     for (pid, _, host, plot), turn in first_hint.items():
         key = (pid, host, plot)
         first_physical[key] = min(turn, first_physical.get(key, turn))
+    stage_two_producers = set()
     for path in folder.glob('full-census-*.json'):
         turn = int(path.stem.rsplit('-', 1)[1])
         for quarter in quarter_rows(path):
+            stage_two_producers.update(item for stage, item, _ in quarter['producers'] if stage == '2')
             for plot, host, complete, _ in quarter['customer_hosts']:
                 dates = physical_hosts[quarter['player'], quarter['city'], quarter['plot'], host]
                 first_seen, first_complete = dates.get(int(plot), (turn, None))
@@ -330,8 +363,11 @@ def customer_followthrough(folder):
     # a turn, so use the latest review through that turn for this comparison.
     bids = defaultdict(set)
     choices = defaultdict(set)
+    native_owners = defaultdict(set)
     with (folder / 'AI_CityBuild.csv').open(encoding='utf-8-sig', errors='replace') as stream:
         for row in csv.reader(stream, skipinitialspace=True):
+            if len(row) > 5 and row[0].isdigit() and row[1].isdigit():
+                native_owners[row[2]].add(int(row[1]))
             if len(row) > 8 and row[5] == 'SUBMITTED' and row[8].startswith('DISTRICT_'):
                 bids[int(row[1]), row[2], row[8]].add(int(row[0]))
             elif len(row) > 6 and row[5].startswith('DISTRICT_') and row[0].isdigit() and row[1].isdigit():
@@ -397,6 +433,8 @@ def customer_followthrough(folder):
                    early_reasons=dict(wakes), turns_from_first_wake_to_review=dict(waits),
                    pending_at_endpoint=len(pending), timed_turns=len(pass_micros),
                    main_lua_pass_total_seconds=sum(pass_micros.values())/1e6)
+    cadence['stage_two_production_to_review'] = producer_review_delay(
+        folder, stage_two_producers, city_names, native_owners, seats, review_dates)
     return dict(review_cadence=cadence, review_windows=dict(windows), dynamic_units_by_review=dict(strength_windows), city_site_submission_cases=dict(cases),
                 city_site_selection_cases=dict(selected),
                 founded_quarter_submission_outcomes=paired_outcomes,

@@ -44,8 +44,12 @@ function servicePolicy.readyBuyer(city,pid,snapshot)
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     if not ui or not ui.CanProduceItem then return end
     local buildings=city:GetBuildings()
-    for _,host in city:GetDistricts():Members() do
-        if host:IsComplete() and not host:IsPillaged() then
+    -- The gameplay city collection exposes zero-based district slots,
+    -- including the City Center where the Granary is built.
+    local districts=city:GetDistricts()
+    for i=0,districts:GetNumDistricts()-1 do
+        local host=districts:GetDistrictByIndex(i)
+        if host and host:IsComplete() and not host:IsPillaged() then
             local kind=host:GetType()
             local function consider(rows)
                 for _,r in ipairs(rows or {}) do

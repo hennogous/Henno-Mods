@@ -33,7 +33,8 @@ class ProducerTrial(unittest.TestCase):
             Cities={GetPlotPurchaseCity=function()return source end}
             Map={GetAdjacentPlot=function(x,y,i) if i==1 then return quarter end end,GetPlot=function()return host end}
             hostCity={GetID=function()return 77 end,GetDistricts=function()
-                return {Members=function()return ipairs({host})end} end,
+                return {GetNumDistricts=function()return 1 end,
+                    GetDistrictByIndex=function(_,i)assert(i==0);return host end} end,
                 GetBuildings=function()return {HasBuilding=function()return hostBuilt end} end}
             canCityProduce=function(_,_,pid,cid,hash)assert(pid==1 and cid==77 and hash==33);return true end
             inspectRing=function()return {baseWorking=working}end

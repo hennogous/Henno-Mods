@@ -47,14 +47,23 @@ def assess(zero, four):
     treatment = production_prefix(four,cutoff)
     matching = control==treatment and bool(control)
     positive = [r for r in second if r[-2]>0]
+    # Every alive major and every mapped building is sampled. The observer
+    # writes a row when the flag, preview or actual private yield is nonzero,
+    # including for the original human seat while native autoplay controls it.
+    ai_seats = set(load(zero/'source.json')['original_ai'])
+    if ai_seats != set(load(four/'source.json')['original_ai']):
+        raise ValueError('Original AI seats differ between matched building trials')
+    foreign_flags = [r for r in first+second if r[1] not in ai_seats and (r[5] or r[-2] or r[-1])]
     local_value = bool(positive) and all(r[5] and not r[6] and r[-2]==4 for r in positive)
     clean = all(r[-1]==0 for r in first+second) and all(r[-2]==0 for r in first)
     # Select an input for a full-game test. Final adoption depends on the
     # sustained Service turns and timings from those independent games.
-    qualify = bool(a.get('city_buildings') and b.get('city_buildings') and matching and local_value and clean)
+    qualify = bool(a.get('city_buildings') and b.get('city_buildings') and matching and local_value and clean
+                   and not foreign_flags)
     return dict(first_flag_turn=cutoff, unflagged_queue_rows=sum(control.values()),
                 matching_early_production=matching, positive_previews=positive,
                 scoped_private_value=local_value, zero_realized_private_yield=all(r[-1]==0 for r in first+second),
+                observations_outside_original_ai=foreign_flags,
                 qualify_city_buildings=qualify)
 
 
