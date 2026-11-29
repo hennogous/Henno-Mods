@@ -112,9 +112,10 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            release_ambiguous_floor=False, record_layouts=False, split_relief=False, third_relief=False,
            vocabulary=False, probe_vocabulary=False, service_guidance=False, chain_opportunities=False, supply_guard=False,
            operating_customer=False,customer_standing=None,producer_value=None,selective_jobs=False,city_buildings=False,
-           observe_flax_campus=False,responsive_reviews=False,campus_threshold=False,early_slots=False):
+           observe_flax_campus=False,responsive_reviews=False,campus_threshold=False,early_slots=False,observe_early_slots=False):
     study=load(root/'study.json')
     require(not early_slots or (responsive_reviews and service_guidance), 'Early slots require responsive AI Lite')
+    require(not observe_early_slots or early_slots, 'Slot readback requires early-slot guidance')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
             'The historical Campus survey requires the 037 supplier-protection opening through turn 60')
@@ -324,6 +325,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(0,'local CSC_NO_BASE_OBSERVE_ONLY=true')
         if early_slots:
             parts.insert(-1,read(HERE/'ai_lite_early_slots.lua'))
+            if observe_early_slots:
+                parts.insert(-1,read(HERE/'observe_early_slot_yield.lua'))
         if responsive_reviews:
             parts.insert(-1,'servicePolicy.deferFirstReview=true')
             parts.append(read(HERE/'ai_lite_responsive_reviews.lua'))
@@ -353,7 +356,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     if supply_guard:
         require(script_active and read(HERE/'ai_lite_supply_guard.lua').encode() in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
-    write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,early_slots=early_slots,responsive_reviews=responsive_reviews,observe_flax_campus=observe_flax_campus,campus_threshold=campus_threshold,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
+    write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,early_slots=early_slots,observe_early_slots=observe_early_slots,responsive_reviews=responsive_reviews,observe_flax_campus=observe_flax_campus,campus_threshold=campus_threshold,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
         paired_layout=paired_layout,river_cue=river_cue,layout_floor=layout_floor,frontier=frontier,
@@ -748,10 +751,11 @@ if __name__=='__main__':
     p.add_argument('--city-buildings',action='store_true',help='Attach producer and Stage 2 buyer adjustments only to real eligible cities')
     p.add_argument('--observe-flax-campus',action='store_true',help='Read all Campus alternatives around the historical Xochicalco bid')
     p.add_argument('--campus-threshold',action='store_true',help='Test a bounded six-Plains cue before the historical Campus contract')
+    p.add_argument('--observe-early-slots',action='store_true',help='Read native private adjacency before and after a new pre-growth clue')
     p.add_argument('--early-slots',action='store_true',help='Prepare city placement clues one citizen before a district slot opens')
     p.add_argument('--responsive-reviews',action='store_true',help='Bring forward city reviews after a relevant local change')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
                            a.observe_no_base,a.paired_layout,a.river_cue,a.layout_floor,a.frontier,a.release_ambiguous_floor,
-                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs,a.city_buildings,a.observe_flax_campus,a.responsive_reviews,a.campus_threshold,a.early_slots)
+                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs,a.city_buildings,a.observe_flax_campus,a.responsive_reviews,a.campus_threshold,a.early_slots,a.observe_early_slots)
