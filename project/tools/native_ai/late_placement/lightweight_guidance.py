@@ -111,7 +111,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            observe_no_base=False,paired_layout=False,river_cue=False,layout_floor=None,frontier=False,
            release_ambiguous_floor=False, record_layouts=False, split_relief=False, third_relief=False,
            vocabulary=False, probe_vocabulary=False, service_guidance=False, chain_opportunities=False, supply_guard=False,
-           operating_customer=False,customer_standing=None):
+           operating_customer=False,customer_standing=None,producer_value=None):
     study=load(root/'study.json')
     floor_trial=layout_floor is not None
     require(not frontier or layout_floor in (6,8,10),'A frontier check needs positive site relief')
@@ -127,6 +127,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not chain_opportunities or service_guidance,'AI Lite chain priorities require the Service catalogue')
     require(not supply_guard or service_guidance,'AI Lite supplier protection requires the Service catalogue')
     require(not operating_customer or chain_opportunities,'Operating-customer ranking needs AI Lite investment definitions')
+    require(producer_value is None or (producer_value in (0,4) and chain_opportunities),
+            'A matched producer value trial needs chain opportunities and zero or four private units')
     require(customer_standing is None or (customer_standing in (1,2) and service_guidance),
             'Graded customer clues require native Service guidance and a standing weight of one or two')
     release_trial=no_base_city or paired_layout or river_cue or floor_trial
@@ -224,6 +226,10 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                     active+=b'\n'+(HERE/'ai_lite_investment_types.sql').read_bytes()
                 if supply_guard:
                     active+=b'\n'+(HERE/'ai_lite_supply_guard.sql').read_bytes()
+                if producer_value is not None:
+                    active+=b'\n'+(HERE/'ai_lite_producer_value.sql').read_bytes()
+                    if producer_value==0:
+                        active+=b"\nUPDATE ModifierArguments SET Value='0' WHERE ModifierId GLOB 'CSC_AI_READY_BUILDING_*' AND Name='Amount';\n"
                 if customer_standing is not None:
                     active+=b'\n'+(HERE/'ai_lite_customer_strength.sql').read_bytes()
                     if customer_standing==2:
@@ -290,6 +296,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(-1,read(HERE/'ai_lite_operating_customer.lua'))
         if supply_guard:
             parts.insert(-1,read(HERE/'ai_lite_supply_guard.lua'))
+        if producer_value is not None:
+            parts.insert(-1,read(HERE/'ai_lite_producer_value.lua'))
         if record_layouts:
             parts.insert(-1,read(HERE/'observe_floor_geometry.lua'))
         if floor_trial:
@@ -301,7 +309,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     if supply_guard:
         require(script_active and read(HERE/'ai_lite_supply_guard.lua').encode() in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
-    write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
+    write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
         paired_layout=paired_layout,river_cue=river_cue,layout_floor=layout_floor,frontier=frontier,
@@ -394,6 +402,12 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                         'Live AI Lite customer-site weights differ from the requested trial')
                 controls['customer_clue_weights']=weights
                 controls['customer_standing']=customer_standing
+            if producer_value is not None:
+                weights=db.execute("""SELECT DISTINCT CAST(Value AS INTEGER) FROM ModifierArguments
+                    WHERE ModifierId GLOB 'CSC_AI_READY_BUILDING_*' AND Name='Amount'""").fetchall()
+                require(weights==[(producer_value,)] and 'CSC_LITE_READY_PRODUCER_RULES' in read(user/'Logs/Lua.log'),
+                        'The stock game did not load the intended producer valuation')
+                controls['producer_value']=producer_value
         require(bool(controls['customer_buildings'])==customer_buildings,'Customer building control differs')
         require(bool(controls['supplier_jobs'])==(supplier_jobs or service_guidance),'Supplier job control differs')
         write_json(out/'stock-controls.json',controls)
@@ -451,6 +465,13 @@ end)
         log_offset=0
         for turn in range(5,end+1,5):
             c.play(turn)
+            if producer_value is not None and turn%25==0:
+                # Read-only UI sample for the private building-yield experiment.
+                # AI_CityBuild and City_BuildQueue separately record the native
+                # selection and actual production. The policy never reads this log.
+                sample=c.cmd(read(HERE/'observe_ready_producers.lua'),'PlotInfo',f'read-producer-yields-{turn}')
+                require('CSC_READY_YIELDS_END' in sample,'Incomplete producer yield observation')
+                (out/f'producer-yields-{turn}.txt').write_text(sample,encoding='utf-8')
             if service_guidance:
                 # A Lua adapter catches faults and hands control back to stock.
                 # Stop a diagnostic promptly if it would measure a disabled arm.
@@ -598,8 +619,9 @@ if __name__=='__main__':
     p.add_argument('--observe-no-base',action='store_true',help='Run the identical opportunity review with its scoring action disabled')
     p.add_argument('--operating-customer',action='store_true',help='Rank supplied sites near an already functioning mapped buyer')
     p.add_argument('--customer-standing',type=int,choices=(1,2),help='Trial ordinary customer adjacency plus dynamic headroom up to four')
+    p.add_argument('--producer-value',type=int,choices=(0,4),help='Private valuation of the next producer for an existing exchange')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
                            a.observe_no_base,a.paired_layout,a.river_cue,a.layout_floor,a.frontier,a.release_ambiguous_floor,
-                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing)
+                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value)
