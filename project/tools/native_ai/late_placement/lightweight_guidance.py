@@ -576,7 +576,7 @@ end)
         if probe_vocabulary:
             from vocabulary_preview import inspect
             inspect(c,out,end)
-        if supply_guard and (out/'checkpoint.json').is_file():
+        if supply_guard and not observe_flax_campus and (out/'checkpoint.json').is_file():
             # The endpoint is already archived. This reversible zero-turn
             # readback is independent of all qualification decisions and clocks.
             from customer_gate_preview import inspect_supply
@@ -620,19 +620,7 @@ end)
                 archive_censuses(read(out/'Lua.log'),out)
     summarize_finished(out,end,ce,no_base_city,local_material_cues or paired_layout or floor_trial)
     if observe_flax_campus:
-        # Only this historical replay needs the complete site survey. Save
-        # each native turn and leave its normal queue and timing records intact.
-        lines=[line.split('PlotInfo: ',1)[1] for line in read(out/'Lua.log').splitlines()
-               if 'PlotInfo: CSC_CAMPUS_' in line]
-        (out/'campus-sites.tsv').write_text('\n'.join(lines)+'\n',encoding='utf-8')
-        cities={int(line.split('\t')[1]) for line in lines if line.startswith('CSC_CAMPUS_CITY\t')}
-        require({47,54,55,56}<=cities,'Missing Xochicalco observations around its Campus submission')
-        temple=[line.split('PlotInfo: ',1)[1] for line in read(out/'Lua.log').splitlines()
-                if 'PlotInfo: CSC_TEMPLE_' in line]
-        (out/'temple-sites.tsv').write_text('\n'.join(temple)+'\n',encoding='utf-8')
-        if end>=75:
-            observed={int(line.split('\t')[1]) for line in temple if line.startswith('CSC_TEMPLE_CITY\t')}
-            require({72,73}<=observed,'Missing Temple alternatives around its turn-73 submission')
+        archive_site_surveys(out,end)
     if supply_guard:
         # Keep only the worker operations and planning nodes around confirmed
         # supplier harvests. This runs on closed logs after settings and files
@@ -653,6 +641,19 @@ end)
                 width = json.load(stream)['width']
             archive_prior_tiles(out,user/'Logs/AI_Behavior_Trees.csv',prior,width,
                                 set(load(out/'source.json')['original_ai']))
+
+
+def archive_site_surveys(out,end):
+    """Recover the read-only surveys from the retained log, including after a later diagnostic failure."""
+    log=read(out/'Lua.log').splitlines()
+    for district,dates in [('CAMPUS',{47,54,55,56}),('TEMPLE',{72,73})]:
+        if min(dates)>end:
+            continue
+        marker='CSC_'+district+'_'
+        rows=[line.split('PlotInfo: ',1)[1] for line in log if 'PlotInfo: '+marker in line]
+        observed={int(row.split('\t')[1]) for row in rows if row.startswith(marker+'CITY\t')}
+        require(dates<=observed,f'Missing {district} alternatives around the recorded submission')
+        (out/(district.lower()+'-sites.tsv')).write_text('\n'.join(rows)+'\n',encoding='utf-8')
 
 
 def keep_endpoint_autosave(out,saves,end,reason):

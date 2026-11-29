@@ -242,7 +242,8 @@ def supply_guard_outcome(folder):
             for value in case['sites'].values():
                 differences[value['active']-value['neutral']]+=1
     return dict(switches=sum(switches.values()),by_district=dict(switches),
-                sampled_site_changes=dict(differences))
+                sampled_site_changes=dict(differences),
+                failed_endpoint_previews=[case for case in comparisons if case['state']=='failed'])
 
 
 def producer_review_delay(folder, producers, city_names, native_owners, seats, review_dates):

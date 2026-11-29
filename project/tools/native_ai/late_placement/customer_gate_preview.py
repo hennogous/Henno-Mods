@@ -45,10 +45,12 @@ end end
 """,'CSC_AI_BakersGameplay','list-saved-supply-guards')
     matches=sorted(re.findall(r'ACTIVE_SUPPLY_GUARD\s+(\d+)\s+(\d+)\s+CSC_AI_GUARD_(DISTRICT_\w+?)__(\w+)',raw))
     samples=[((int(p),int(c)),(None,h,None,k)) for p,c,h,k in matches[:3]]
-    measure(controller,out,turn,samples,'CSC_AI_GUARD_','supply',require_site=False)
+    # Supply sampling runs only after the timed game and its save are complete.
+    # Record a failed preview beside that result and stop touching the map.
+    measure(controller,out,turn,samples,'CSC_AI_GUARD_','supply',require_site=False,after_save=True)
 
 
-def measure(controller,out,turn,hints,prefix,kind,require_site):
+def measure(controller,out,turn,hints,prefix,kind,require_site,after_save=False):
     cases = []
     for (pid, cid), (review, host, target, clue) in hints:
         require(re.fullmatch(r'DISTRICT_\w+', host) and re.fullmatch(r'\w+', clue), 'Unexpected hint identifier')
@@ -103,8 +105,17 @@ print('CUSTOMER_SCAN_DONE',count)
         finally:
             controller.cmd(setup+"center:SetProperty(rule,1)", 'CSC_AI_BakersGameplay', label+'-restore')
         restored = values('restored')
-        require(before == restored and before.keys() == off.keys(), 'City previews did not restore at the same turn')
-        require(all(gold == off[p][1] for p, (_, gold) in before.items()), 'Real Gold changed during the private probe')
+        failure = None
+        if before != restored or before.keys() != off.keys():
+            failure = 'City previews did not restore at the same turn'
+        elif any(gold != off[p][1] for p, (_, gold) in before.items()):
+            failure = 'Real Gold changed during the private probe'
+        if failure:
+            result.update(state='failed', reason=failure, active=before, neutral=off, restored=restored)
+            write_json(out/f'{kind}-gates.json', dict(turn=turn,cases=cases))
+            if after_save:
+                return
+            raise RuntimeError(failure)
         result.update(state='restored', sites={p:dict(active=v[0], neutral=off[p][0], gold=v[1])
                                                for p, v in before.items()})
         write_json(out/f'{kind}-gates.json', dict(turn=turn, cases=cases))
