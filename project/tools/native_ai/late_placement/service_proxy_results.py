@@ -22,14 +22,18 @@ def timing(turns):
 
 
 def halfway(stock, lite, full):
-    """Use the three arms' common observations. Smaller elapsed times are better."""
-    def comparison(a,b,c):
-        return dict(stock=a,lite=b,full=c,midpoint=(a+c)/2,
+    """Track 50/50 and 80/20 on the same observations, relative to stock."""
+    def comparison(a,b,c,stretch,lower_is_better=False):
+        midpoint=(a+c)/2
+        stretch_target=a+stretch*(c-a)
+        within=(lambda target:b<=target) if lower_is_better else (lambda target:b>=target)
+        return dict(stock=a,lite=b,full=c,midpoint=midpoint,stretch_target=stretch_target,
+                    meets_midpoint=within(midpoint),meets_stretch=within(stretch_target),
                     incremental_share=(b-a)/(c-a) if c>a else None)
-    return dict(all_service_turns=comparison(*(sum(r.values()) for r in
-                (stock['service_turns'],lite['service_turns'],full['service_turns']))),
-                ordinary_service_turns=comparison(*(r['ordinary_service_turns'] for r in (stock,lite,full))),
-                mean_seconds=comparison(*(r['timing']['mean'] for r in (stock,lite,full))))
+    arms=(stock,lite,full)
+    return dict(all_service_turns=comparison(*(sum(r['service_turns'].values()) for r in arms),stretch=.8),
+                ordinary_service_turns=comparison(*(r['ordinary_service_turns'] for r in arms),stretch=.8),
+                mean_seconds=comparison(*(r['timing']['mean'] for r in arms),stretch=.2,lower_is_better=True))
 
 
 def chain_funnel(path, seats):
