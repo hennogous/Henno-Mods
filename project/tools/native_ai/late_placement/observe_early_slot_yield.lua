@@ -25,14 +25,28 @@ end
 -- 3, 6 or 9. Preserve equal before/after values as evidence of a standing
 -- signal. Compare the preferred tile with its closest rival from the same
 -- survey. Later native submissions and actual construction are joined offline.
-function servicePolicy.observeEarlyQuarter(city,pid,profile,cue,snapshot,turn,before)
+local function previewCapacity(pid,city,snapshot)
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
-    if not ui or not ui.GetDistrictCapacity or not ui.GetDistrictAdjacency then return end
+    if not ui or not ui.GetDistrictCapacity then return end
     if snapshot.earlyTraceCapacity==nil then
         snapshot.earlyTraceCapacity=ui.GetDistrictCapacity(pid,city:GetID()) or false
     end
     local capacity=snapshot.earlyTraceCapacity
-    if not servicePolicy.isOneCitizenEarly(capacity) then return end
+    if servicePolicy.isOneCitizenEarly(capacity) then return capacity end
+end
+
+-- Record cities where we prepared no customer signal, too. This separates
+-- a missing layout from a mapped host whose stock site clue was ambiguous.
+function servicePolicy.observeSlotCustomers(city,pid,turn,snapshot,mapped,available,prospective,clues)
+    local c=previewCapacity(pid,city,snapshot)
+    if c then print('CSC_LITE_SLOT_CUSTOMERS',turn,pid,city:GetID(),city:GetName(),c.population,
+        c.used,c.allowed,c.turnsToGrowth,mapped,available,prospective,clues) end
+end
+
+function servicePolicy.observeEarlyQuarter(city,pid,profile,cue,snapshot,turn,before)
+    local capacity=previewCapacity(pid,city,snapshot)
+    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+    if not capacity or not ui or not ui.GetDistrictAdjacency then return end
     local function score(plot)
         if not plot or plot<0 then return '-' end
         local row=ui.GetDistrictAdjacency(pid,city:GetID(),plot,profile.district.Index)

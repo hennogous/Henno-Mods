@@ -277,7 +277,7 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
         end
     end
     local best
-    local mapped,eligible=0,0
+    local mapped,eligible,previewHosts,previewClues=0,0,0,0
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     for index,sites in pairs(desired) do
         local host=GameInfo.Districts[index]
@@ -292,6 +292,10 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
             snapshot.customerSiteOnly=preview
             local row=customerCue(city,pid,host,sites,snapshot)
             snapshot.customerSiteOnly=nil
+            if preview then
+                previewHosts=previewHosts+1
+                if row then previewClues=previewClues+1 end
+            end
             if row then row.siteOnly=preview==true end
             if row and (not best or (best.siteOnly and not row.siteOnly) or
                 (best.siteOnly==row.siteOnly and (row.priority>best.priority or
@@ -299,6 +303,9 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
                 best=row;best.host=host.DistrictType
             end
         end
+    end
+    if servicePolicy.observeSlotCustomers then
+        servicePolicy.observeSlotCustomers(city,pid,turn,snapshot,mapped,eligible,previewHosts,previewClues)
     end
     if mapped>0 then print('CSC_LIGHT_CUSTOMER_REVIEW',turn,pid,city:GetID(),mapped,eligible,best and best.host or '-') end
     local appliedClue=best and best.clue
