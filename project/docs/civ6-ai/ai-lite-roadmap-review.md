@@ -25,6 +25,10 @@ The turn-200 candidate delivered 325 Storekeeper, 42 Innkeeper and 56 Dockmaster
 
 The archived arm label `lite-investment-guard-t200` describes what was requested. Checking its archived gameplay script revealed that only the investment changes ran. Its protection SQL loaded but a misplaced checkpoint condition skipped the gameplay module at startup. Treat this arm as the investment comparison. The corrected protection trial verifies both the actual gameplay source and the stock game's startup receipt against its SQL catalogue before advancing the first turn.
 
+Two Aqueducts ended working chains on this seed. One covered the Sheep beside Tailors plot 2453 on turn 139, directly after 56 Dockmaster turns. The other covered Rice beside Bakers plot 1230 on turn 184 after 85 turns with an active Service there. These are separate from losses through pillage, harvest and Wonder construction. In the three earlier AI Lite games, the damage to working Base inputs where a raw Base remained came from pillage or removal of the improvement. An ordinary district covering one of multiple Base deposits was not the recurring pattern.
+
+A separate, opt-in placement experiment ranks a supplied Quarter footprint slightly higher when its adjacent mapped district already contains a functioning Stage 2 or 3 buyer. This applies to the real neighboring city and actual building location, including unique replacements. It changes the order in which AI Lite tries to describe sites. The native bid strength stays the same. This follows Astra's review of the early gap between good footprints and completed exchanges. It awaits a matched game.
+
 ### Placement, land and materials
 
 | Problem | What AI Lite does and what the games show | Candidate native control and priority |
