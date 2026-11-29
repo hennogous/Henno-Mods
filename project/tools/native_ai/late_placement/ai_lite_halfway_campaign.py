@@ -7,11 +7,27 @@ from service_proxy_campaign import closed
 from service_proxy_results import summarize
 
 
-def run(root, label, seeds):
+def check_variant(protocol, options):
+    # Early protection-only runs predate these keys. Missing means the feature
+    # was inactive. The zero-weight producer control still installs its local
+    # requirements, so it must remain distinct from an absent producer feature.
+    for key, requested in options.items():
+        default = False if key == 'operating_customer' else None
+        require(protocol.get(key, default) == requested,
+                f'{key} differs from the requested candidate. Use a separate campaign label.')
+
+
+def run(root, label, seeds, *, customer_standing=None, operating_customer=False, producer_value=None):
     study=load(root/'study.json')
     require(set(seeds)<=set(study['seeds']), 'Use the preselected benchmark seeds')
     package=Path(study['pins']['packages']['csc']['path'])
     pins=load(root/'qualification-package.json')
+    options = dict(customer_standing=customer_standing, operating_customer=operating_customer,
+                   producer_value=producer_value)
+    for previous in study['seeds']:
+        receipt = root/str(previous)/label/'protocol.json'
+        if receipt.is_file():
+            check_variant(load(receipt), options)
     for seed in seeds:
         base=root/str(seed)
         opening=load(base/'opening/source.json')
@@ -26,12 +42,17 @@ def run(root, label, seeds):
         if not (closed(out) and (out/'measured.json').exists()):
             replay(root,seed,'native',200,label=label,deposit_cues=True,layout_floor=6,
                    frontier=True,release_ambiguous_floor=True,vocabulary=True,service_guidance=True,
-                   chain_opportunities=True,supply_guard=True)
+                   chain_opportunities=True,supply_guard=True,**options)
         protocol=load(out/'protocol.json')
+        check_variant(protocol, options)
         require(closed(out) and protocol['chain_opportunities'] and protocol['supply_guard']
                 and protocol['turn']==200 and load(out/'source.json')==opening, 'Wrong AI Lite endpoint')
-        require(load(out/'stock-controls.json').get('supply_guard_rules',0)>0,
+        controls = load(out/'stock-controls.json')
+        require(controls.get('supply_guard_rules',0)>0,
                 'Protection was requested but never verified in the running game')
+        for key in ('customer_standing','producer_value'):
+            if options[key] is not None:
+                require(controls.get(key) == options[key], f'Running database did not confirm {key}')
         # The stock controls stay reusable while the candidate is under
         # development. Refuse to pool different revisions under one label.
         for previous in study['seeds']:
@@ -47,5 +68,9 @@ if __name__=='__main__':
     parser.add_argument('root',type=Path)
     parser.add_argument('label')
     parser.add_argument('seeds',nargs='+',type=int)
+    parser.add_argument('--customer-standing',type=int,choices=(1,2))
+    parser.add_argument('--operating-customer',action='store_true')
+    parser.add_argument('--producer-value',type=int,choices=(0,4))
     args=parser.parse_args()
-    run(args.root,args.label,args.seeds)
+    run(args.root,args.label,args.seeds,customer_standing=args.customer_standing,
+        operating_customer=args.operating_customer,producer_value=args.producer_value)

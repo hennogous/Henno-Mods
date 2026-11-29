@@ -195,11 +195,15 @@ def base_loss_cohort(folder):
                         cause=district_types.get(int(row['district']),cause)
                     elif cause=='resource_changed_or_removed' and harvests.get((pid,row['supplier'])) in (turn-1,turn):
                         cause='confirmed_harvest'
-                    losses[key]=(turn,cause)
+                    # The post-placement improvement is gone. Use the
+                    # watcher's previous working state to identify losses a
+                    # higher intact-improvement valuation could have reached.
+                    losses[key]=(turn,cause,row['lastWorking']=='true')
     previously_active=sum(any(t<turn for t in links[pid,foundations[pid,plot]])
-                          for (pid,plot),(turn,_) in losses.items())
+                          for (pid,plot),(turn,_,_) in losses.items())
     return dict(supplied_foundations=len(foundations),first_losses=len(losses),previously_active=previously_active,
-                first_loss_cause=dict(Counter(cause for _,cause in losses.values())))
+                first_loss_cause=dict(Counter(cause for _,cause,_ in losses.values())),
+                first_loss_from_working_base=dict(Counter(cause for _,cause,working in losses.values() if working)))
 
 
 def supply_guard_outcome(folder):
