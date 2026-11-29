@@ -95,9 +95,15 @@ end
 -- Wake the Quarter city only when the actual mapped supplier changes
 -- between working and down. Track the last observed state on its plot so
 -- repeated notifications and a save/reload do not cause extra reviews.
-local function improvementChanged(x,y)
+local function supplierChanged(x,y,removed)
     local p=Map.GetPlot(x,y)
-    local resource=p and p:GetResourceType()
+    if not p then return end
+    local current=p:GetResourceType()
+    -- The removal event supplies the former resource after a harvest.
+    -- An improvement event then sees an empty plot. A visibility refresh
+    -- can report removal while the deposit is still physically present.
+    if removed~=nil and current==removed then return end
+    local resource=removed or current
     if not sourceResources[resource] then return end
     local pid=p:GetOwner()
     if not eligibleSeat(pid) or not visibleResource(Players[pid],resource,{}) then return end
@@ -106,15 +112,23 @@ local function improvementChanged(x,y)
         local ix=q and q:GetDistrictType()
         local hosts=validHosts[ix] and validHosts[ix][resource]
         if hosts and q:GetOwner()==pid then
-            local state=hosts[p:GetImprovementType()] and not p:IsImprovementPillaged() and 1 or 0
+            -- Distinguish a lost deposit from a surviving, unimproved one:
+            -- the latter can still support a legal Builder job.
+            local state=0
+            if removed~=nil then
+                state=-1
+            elseif hosts[p:GetImprovementType()] and not p:IsImprovementPillaged() then
+                state=1
+            end
             local key='CSC_AI_LITE_SUPPLIER_STATE_'..q:GetIndex()
             if p:GetProperty(key)~=state then
                 p:SetProperty(key,state)
-                wakeCity(Cities.GetPlotPurchaseCity(q),'supplier_state')
+                wakeCity(Cities.GetPlotPurchaseCity(q),removed~=nil and 'supplier_removed' or 'supplier_state')
             end
         end
     end
 end
+local function improvementChanged(x,y) supplierChanged(x,y,nil) end
 if Events.CityPopulationChanged then Events.CityPopulationChanged.Add(populationChanged) end
 if Events.CityProductionChanged then Events.CityProductionChanged.Add(productionChanged) end
 if Events.BuildingAddedToMap then Events.BuildingAddedToMap.Add(buildingChanged) end
@@ -122,6 +136,11 @@ if Events.BuildingChanged then Events.BuildingChanged.Add(buildingChanged) end
 if Events.ImprovementAddedToMap then Events.ImprovementAddedToMap.Add(improvementChanged) end
 if Events.ImprovementChanged then Events.ImprovementChanged.Add(improvementChanged) end
 if Events.ImprovementRemovedFromMap then Events.ImprovementRemovedFromMap.Add(improvementChanged) end
+if Events.ResourceRemovedFromMap then
+    Events.ResourceRemovedFromMap.Add(function(x,y,resource)
+        if resource~=nil then supplierChanged(x,y,resource) end
+    end)
+end
 if GameEvents and GameEvents.OnImprovementPillaged then
     GameEvents.OnImprovementPillaged.Add(function(index)
         local plot=Map.GetPlotByIndex(index)

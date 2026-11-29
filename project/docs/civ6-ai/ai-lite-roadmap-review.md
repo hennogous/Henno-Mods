@@ -61,7 +61,7 @@ Some stock SQL inputs apply before Lua selects a planner. In particular, the ord
 
 The first direct-city control stopped at turn 5. Its customer-building scan had failed on turn 2 because it called `Members()` on the gameplay city's district collection. The game log located the error in the buyer lookup. The corrected scan uses the same indexed district enumeration as the working census, and the regression fixture now exposes that interface. Restart both weights from the original opening and exclude this attempt from the outcome comparison.
 
-The responsive review candidate detects a supplier going down while a mapped resource is still visible on the plot. A harvest can remove that resource before the improvement notification arrives. In that case the next ordinary city review reconciles the new layout. Qualification measures the delay and cost of the additional reviews.
+The responsive review candidate also listens for the stock resource-removal event. It supplies the former resource type even if harvesting has already cleared the plot. For a deposit the AI could see on its own land, the listener checks its six neighbors and wakes the city of each mapped Quarter. A visibility-only notification leaves the plan alone when the resource is still on the tile. An offline regression covers both cases and repeated notifications. The full-game report counts these harvest reviews separately from ordinary improvement changes. This can help replan after a loss; prevention still belongs to the earlier district and Builder decisions.
 
 ### Investment result on seed 281126053
 

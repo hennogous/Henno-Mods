@@ -15,7 +15,7 @@ class ResponsiveReviews(unittest.TestCase):
                 return e
             end
             Events={CityPopulationChanged=event(),CityProductionChanged=event(),BuildingChanged=event(),
-                ImprovementChanged=event()}
+                ImprovementChanged=event(),ResourceRemovedFromMap=event()}
             GameEvents={OnImprovementPillaged=event()}
             servicePolicy={};human=false; singlePlayer=function()return true end;advance=function()end
             Players={[2]={IsHuman=function()return human end}}
@@ -73,6 +73,18 @@ class ResponsiveReviews(unittest.TestCase):
         self.lua.execute("Events.BuildingChanged.fire(3,4,12,2,1)")
         self.assertEqual((self.lua.eval('customer.review'),self.lua.eval('producer.review')),(43,43))
         self.lua.execute("producer.review=54;Events.BuildingChanged.fire(3,4,12,2,1)")
+        self.assertEqual(self.lua.eval('producer.review'),54)
+
+    def test_harvest_wakes_mapped_owner_once_after_the_deposit_disappears(self):
+        self.lua.execute("Events.ResourceRemovedFromMap.fire(3,4,9)")
+        self.assertEqual(self.lua.eval('producer.review'),47)
+        self.lua.execute("resource=-1;Events.ResourceRemovedFromMap.fire(3,4,6)")
+        self.assertEqual(self.lua.eval('producer.review'),47)
+        self.lua.execute("visible=false;Events.ResourceRemovedFromMap.fire(3,4,9)")
+        self.assertEqual(self.lua.eval('producer.review'),47)
+        self.lua.execute("visible=true;Events.ResourceRemovedFromMap.fire(3,4,9)")
+        self.assertEqual(self.lua.eval('producer.review'),43)
+        self.lua.execute("producer.review=54;Events.ResourceRemovedFromMap.fire(3,4,9)")
         self.assertEqual(self.lua.eval('producer.review'),54)
 
     def test_optional_slot_honors_oldest_event_and_stable_city_tie(self):
