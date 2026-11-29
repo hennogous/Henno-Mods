@@ -313,7 +313,7 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
         -- The short verification replay samples Civ's own plot yield on either
         -- side of a new early clue. Ordinary games leave this reader absent.
         local verify=best and best.siteOnly and id and servicePolicy.previewReadback
-        local before=verify and verify(pid,city,best)
+        local before=verify and verify(pid,city,best,snapshot)
         clearCustomer(city,center)
         if id then
             if not city:GetProperty(id..'_BOUND') then city:AttachModifierByID(id);city:SetProperty(id..'_BOUND',1) end
@@ -321,8 +321,10 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
             center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',pid)
         end
         if verify then
+            local after=verify(pid,city,best,snapshot)
             print('CSC_LITE_EARLY_YIELD',turn,pid,city:GetID(),city:GetName(),city:GetPopulation(),
-                best.host,best.plot,before or '-',verify(pid,city,best) or '-')
+                best.host,best.plot,before.target or '-',after.target or '-',before.alternative or '-',
+                before.comparison or '-',after.comparison or '-')
         end
     end
     if appliedClue then print('CSC_LIGHT_CUSTOMER',turn,pid,city:GetID(),best.host,best.plot,appliedClue,best.priority) end
