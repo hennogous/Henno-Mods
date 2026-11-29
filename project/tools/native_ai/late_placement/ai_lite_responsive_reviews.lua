@@ -47,7 +47,9 @@ local function populationChanged(pid,cid)
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     if city and ui and ui.GetDistrictCapacity then
         local capacity=ui.GetDistrictCapacity(pid,cid)
-        if capacity and capacity.allowed and capacity.used and capacity.allowed>capacity.used then
+        if servicePolicy.slotPopulationChange then
+            servicePolicy.slotPopulationChange(city,capacity,wakeCity)
+        elseif capacity and capacity.allowed and capacity.used and capacity.allowed>capacity.used then
             wakeCity(city,'population_with_open_slot')
         end
     end

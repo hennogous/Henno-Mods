@@ -282,11 +282,20 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     for index,sites in pairs(desired) do
         local host=GameInfo.Districts[index]
         if next(sites) then mapped=mapped+1 end
-        if next(sites) and ui and ui.CanProduceItem and canCityProduce(ui,snapshot,pid,city:GetID(),host.Hash) then
-            eligible=eligible+1
+        local available=next(sites) and ui and ui.CanProduceItem and canCityProduce(ui,snapshot,pid,city:GetID(),host.Hash)
+        local preview=not available and next(sites) and servicePolicy.earlyCustomer
+            and servicePolicy.earlyCustomer(city,pid,host,snapshot)
+        if available or preview then
+            if available then eligible=eligible+1 end
+            -- Preview attaches only a spatial clue. Standing district demand
+            -- belongs to a city that can actually start the district.
+            snapshot.customerSiteOnly=preview
             local row=customerCue(city,pid,host,sites,snapshot)
-            if row and (not best or row.priority>best.priority or
-                (row.priority==best.priority and host.DistrictType<best.host)) then
+            snapshot.customerSiteOnly=nil
+            if row then row.siteOnly=preview==true end
+            if row and (not best or (best.siteOnly and not row.siteOnly) or
+                (best.siteOnly==row.siteOnly and (row.priority>best.priority or
+                (row.priority==best.priority and host.DistrictType<best.host)))) then
                 best=row;best.host=host.DistrictType
             end
         end
@@ -311,7 +320,10 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     if appliedClue then print('CSC_LIGHT_CUSTOMER',turn,pid,city:GetID(),best.host,best.plot,appliedClue,best.priority) end
     -- A supplied, already-founded Quarter has priority >= 5. Only then
     -- may AI Lite also express empire demand for the selected customer.
-    if best and best.priority>=5 and servicePolicy.wantDistrict then
+    if best and best.siteOnly and appliedClue then
+        print('CSC_LITE_EARLY_CUSTOMER',turn,pid,city:GetID(),best.host,best.plot,appliedClue)
+    end
+    if best and not best.siteOnly and best.priority>=5 and servicePolicy.wantDistrict then
         servicePolicy.wantDistrict(Players[pid],city,turn,best.host)
     end
 end

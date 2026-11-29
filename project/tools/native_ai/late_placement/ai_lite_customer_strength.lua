@@ -101,9 +101,10 @@ local chooseCustomerClue=customerCue
 customerCue=function(city,pid,host,desired,snapshot)
     local row=chooseCustomerClue(city,pid,host,desired,snapshot)
     if row then
-        if row.priority>=5 then snapshot.hasFoundedCustomerClue=true end
+        if not snapshot.customerSiteOnly and row.priority>=5 then snapshot.hasFoundedCustomerClue=true end
         return row
     end
+    if snapshot.customerSiteOnly then return end
     local cache={}
     for _,site in ipairs(snapshot.candidates) do
         local priority=desired[site.index]
