@@ -24,16 +24,41 @@ def last_hints(arm, turn):
 
 
 def inspect(controller, arm, out, turn):
+    hints=sorted(last_hints(arm,turn).items())
+    measure(controller,out,turn,hints,'CSC_AI_CUSTOMER_HINT_','customer',require_site=True)
+
+
+def inspect_supply(controller,out,turn):
+    """Read up to three persisted supply rules after saving the game."""
+    raw=controller.cmd("""
+local ids={}
+for m in GameInfo.Modifiers() do
+ if m.ModifierId:sub(1,13)=='CSC_AI_GUARD_' then ids[DB.MakeHash(m.ModifierId)]=m.ModifierId end
+end
+for _,p in ipairs(PlayerManager.GetAliveMajors()) do for _,c in p:GetCities():Members() do
+ local center=Map.GetPlot(c:GetX(),c:GetY())
+ for i=1,center:GetProperty('CSC_AI_LITE_GUARD_SLOT_COUNT') or 0 do
+  local rule=ids[center:GetProperty('CSC_AI_LITE_GUARD_SLOT_'..i)]
+  if rule and center:GetProperty(rule)==1 then print('ACTIVE_SUPPLY_GUARD',p:GetID(),c:GetID(),rule) end
+ end
+end end
+""",'CSC_AI_BakersGameplay','list-saved-supply-guards')
+    matches=sorted(re.findall(r'ACTIVE_SUPPLY_GUARD\s+(\d+)\s+(\d+)\s+CSC_AI_GUARD_(DISTRICT_\w+?)__(\w+)',raw))
+    samples=[((int(p),int(c)),(None,h,None,k)) for p,c,h,k in matches[:3]]
+    measure(controller,out,turn,samples,'CSC_AI_GUARD_','supply',require_site=False)
+
+
+def measure(controller,out,turn,hints,prefix,kind,require_site):
     cases = []
-    for (pid, cid), (review, host, target, clue) in sorted(last_hints(arm, turn).items()):
+    for (pid, cid), (review, host, target, clue) in hints:
         require(re.fullmatch(r'DISTRICT_\w+', host) and re.fullmatch(r'\w+', clue), 'Unexpected hint identifier')
-        rule = f'CSC_AI_CUSTOMER_HINT_{host}__{clue}'
+        rule = f'{prefix}{host}__{clue}'
         setup = f"""assert(Game.GetCurrentGameTurn()=={int(turn)})
 local city=CityManager.GetCity({pid},{cid})
 local center=city and Map.GetPlot(city:GetX(),city:GetY())
 local rule='{rule}'
 """
-        label = f'customer-{pid}-{cid}'
+        label = f'{kind}-{pid}-{cid}-{host}'
         raw = controller.cmd(setup+"print('CUSTOMER_GATE',center and center:GetProperty(rule) or 0)",
                              'CSC_AI_BakersGameplay', label+'-saved')
         result = dict(player=pid, city=cid, reviewed=review, host=host, target=target, clue=clue)
@@ -82,6 +107,7 @@ print('CUSTOMER_SCAN_DONE',count)
         require(all(gold == off[p][1] for p, (_, gold) in before.items()), 'Real Gold changed during the private probe')
         result.update(state='restored', sites={p:dict(active=v[0], neutral=off[p][0], gold=v[1])
                                                for p, v in before.items()})
-        write_json(out/'customer-gates.json', dict(turn=turn, cases=cases))
-    require(any(r.get('sites') for r in cases), 'No saved customer signal had a legal site available')
-    write_json(out/'customer-gates.json', dict(turn=turn, cases=cases))
+        write_json(out/f'{kind}-gates.json', dict(turn=turn, cases=cases))
+    if require_site:
+        require(any(r.get('sites') for r in cases), 'No saved customer signal had a legal site available')
+    write_json(out/f'{kind}-gates.json', dict(turn=turn, cases=cases))

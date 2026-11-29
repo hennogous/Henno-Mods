@@ -185,8 +185,8 @@ def customer_followthrough(folder):
                 positive_strategy_player_turns=dict(Counter(item for _, _, item in queries)))
 
 
-def summarize(root):
-    arms=['stock-t200','proxy-t200','full-t200']
+def summarize(root, lite_arm='proxy-t200'):
+    arms=['stock-t200',lite_arm,'full-t200']
     seeds=load(root/'study.json')['seeds']
     matches={}
     totals=defaultdict(Counter)
@@ -241,7 +241,7 @@ def summarize(root):
             counts.update(decisions(root/str(seed)/arm))
             r['counts']=counts
             pooled_counts[arm].update(counts)
-            if arm=='proxy-t200':
+            if arm==lite_arm:
                 r['planned_sole_suppliers']=planned_supply(root/str(seed)/arm)
                 r['customer_followthrough']=customer_followthrough(root/str(seed)/arm)
                 reviews=site_reviews(root/str(seed)/arm)
@@ -258,4 +258,6 @@ def summarize(root):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root',type=Path)
-    print(json.dumps(summarize(parser.parse_args().root),indent=2))
+    parser.add_argument('--lite-arm',default='proxy-t200',help='AI Lite arm recorded beside the same stock and AI Full openings')
+    args=parser.parse_args()
+    print(json.dumps(summarize(args.root,args.lite_arm),indent=2))

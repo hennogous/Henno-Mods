@@ -110,7 +110,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            city_cue_probe=False,local_material_cues=False,as_installed=False,no_base_city=False,probe_no_base=False,
            observe_no_base=False,paired_layout=False,river_cue=False,layout_floor=None,frontier=False,
            release_ambiguous_floor=False, record_layouts=False, split_relief=False, third_relief=False,
-           vocabulary=False, probe_vocabulary=False, service_guidance=False):
+           vocabulary=False, probe_vocabulary=False, service_guidance=False, chain_opportunities=False, supply_guard=False):
     study=load(root/'study.json')
     floor_trial=layout_floor is not None
     require(not frontier or layout_floor in (6,8,10),'A frontier check needs positive site relief')
@@ -123,6 +123,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             'The full vocabulary is a separate city policy over the same floor')
     require(not probe_vocabulary or vocabulary,'A vocabulary readback requires the staged rules')
     require(not service_guidance or vocabulary,'Service guidance extends the native vocabulary')
+    require(not chain_opportunities or service_guidance,'AI Lite chain priorities require the Service catalogue')
+    require(not supply_guard or service_guidance,'AI Lite supplier protection requires the Service catalogue')
     release_trial=no_base_city or paired_layout or river_cue or floor_trial
     if release_trial:
         require(sum(map(bool,(no_base_city,paired_layout,river_cue,floor_trial)))==1,'Test each release overlay independently')
@@ -214,6 +216,10 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 # Ordinary job rows and strategy lists reuse that final catalogue.
                 active+=b'\n'+(HERE/'supplier_job_candidate.sql').read_bytes()
                 active+=b'\n'+(HERE/'service_investment_rules.sql').read_bytes()
+                if chain_opportunities:
+                    active+=b'\n'+(HERE/'ai_lite_investment_types.sql').read_bytes()
+                if supply_guard:
+                    active+=b'\n'+(HERE/'ai_lite_supply_guard.sql').read_bytes()
             (out/'vocabulary-connectors.sql').write_bytes(active)
     elif not as_installed and (deposit_cues or customer_buildings or supplier_jobs or city_cue_probe or local_material_cues):
         require(mode in ('native','advanced'),'The stock control must keep ordinary AI')
@@ -268,6 +274,10 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(-1,read(HERE/'city_vocabulary.lua'))
         if service_guidance:
             parts.insert(-1,read(HERE/'service_investments.lua'))
+        if chain_opportunities:
+            parts.insert(-1,read(HERE/'ai_lite_chain_opportunities.lua'))
+        if supply_guard:
+            parts.insert(-1,read(HERE/'ai_lite_supply_guard.lua'))
         if record_layouts:
             parts.insert(-1,read(HERE/'observe_floor_geometry.lua'))
         if floor_trial:
@@ -276,7 +286,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(0,'local CSC_NO_BASE_OBSERVE_ONLY=true')
         script_active=('do\n'+'\n'.join(parts)+'\nend\n'+script_before.decode('utf-8-sig')).encode()
         (out/'local-gameplay.lua').write_bytes(script_active)
-    write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,shared_save=record['sha256'],
+    write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
         paired_layout=paired_layout,river_cue=river_cue,layout_floor=layout_floor,frontier=frontier,
@@ -350,7 +360,8 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
             if service_guidance:
                 controls['investments']=db.execute("SELECT DISTINCT BuildingType FROM CSC_AI_LightInvestments ORDER BY 1").fetchall()
                 controls['strategies']=db.execute("SELECT COUNT(*) FROM StrategyConditions WHERE StringValue GLOB 'CSC_AI_WANT_*'").fetchone()[0]
-                require(len(controls['investments'])>0 and controls['strategies']==len(controls['investments'])+1,
+                extra=db.execute('SELECT COUNT(*) FROM CSC_AI_LiteInvestmentTypes').fetchone()[0] if chain_opportunities else 0
+                require(len(controls['investments'])>0 and controls['strategies']==len(controls['investments'])+1+extra,
                         'Missing building or Builder strategy condition')
         require(bool(controls['customer_buildings'])==customer_buildings,'Customer building control differs')
         require(bool(controls['supplier_jobs'])==(supplier_jobs or service_guidance),'Supplier job control differs')
@@ -444,6 +455,11 @@ end)
         if probe_vocabulary:
             from vocabulary_preview import inspect
             inspect(c,out,end)
+        if supply_guard:
+            # The endpoint is already archived. This reversible zero-turn
+            # readback is independent of all qualification decisions and clocks.
+            from customer_gate_preview import inspect_supply
+            inspect_supply(c,out,end)
     except ObserverEliminated as error:
         # The native game can defeat the observer during a five-turn window.
         # Preserve a playable lead-in before the next game's autosave rotation.
@@ -537,6 +553,8 @@ if __name__=='__main__':
     p.add_argument('--vocabulary',action='store_true',help='Use the full catalogue of native city-switchable spatial clues')
     p.add_argument('--probe-vocabulary',action='store_true',help='Test native preview changes after the endpoint save')
     p.add_argument('--service-guidance',action='store_true',help='Add city-specific customer hints, supplier jobs and chain investment strategies')
+    p.add_argument('--chain-opportunities',action='store_true',help='Test AI Lite demand for investments that can open a supplied chain')
+    p.add_argument('--supply-guard',action='store_true',help='Test finite private district penalties on a last local supplier')
     p.add_argument('--river-cue',action='store_true',help='Test the fixed private river cue separately')
     p.add_argument('--probe-no-base',action='store_true',help='Toggle and restore one active gate for an intra-turn native readback')
     p.add_argument('--observe-no-base',action='store_true',help='Run the identical opportunity review with its scoring action disabled')
@@ -544,4 +562,4 @@ if __name__=='__main__':
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
                            a.observe_no_base,a.paired_layout,a.river_cue,a.layout_floor,a.frontier,a.release_ambiguous_floor,
-                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance)
+                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard)

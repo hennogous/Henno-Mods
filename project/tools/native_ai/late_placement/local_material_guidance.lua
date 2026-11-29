@@ -72,6 +72,7 @@ local function reviewPlayer(player, turn)
             -- before the new owner's normal decisions, including human seats.
             for _, profile in ipairs(ordered) do update(city,center,id,profile,nil,turn) end
             if servicePolicy then servicePolicy.clear(city,center) end
+            if servicePolicy and servicePolicy.clearProtection then servicePolicy.clearProtection(city,center) end
             center:SetProperty(ownerKey,nil)
         end
         if eligible then
@@ -105,7 +106,9 @@ local function reviewPlayer(player, turn)
         update(chosen,chosenCenter,id,profile,cue,turn)
     end
     if servicePolicy then
-        servicePolicy.review(chosen,chosenCenter,id,turn,snapshot or citySites(chosen,id),plans)
+        snapshot=snapshot or citySites(chosen,id)
+        servicePolicy.review(chosen,chosenCenter,id,turn,snapshot,plans)
+        if servicePolicy.guardSupply then servicePolicy.guardSupply(chosen,chosenCenter,id,turn,snapshot) end
     end
     chosen:SetProperty(lastReview,turn)
     print('CSC_LOCAL_CUE_REVIEW',turn,id,chosen:GetID(),evaluated,matched)
@@ -133,6 +136,7 @@ local function advance()
                     pcall(update,city,center,player:GetID(),profile,nil,turn)
                 end
                 if servicePolicy then pcall(servicePolicy.clear,city,center) end
+                if servicePolicy and servicePolicy.clearProtection then pcall(servicePolicy.clearProtection,city,center) end
             end
         end
     end
@@ -170,6 +174,7 @@ if pairPolicy and Events then
         local center = Map.GetPlot(city:GetX(),city:GetY())
         for _,profile in ipairs(ordered) do update(city,center,pid,profile,nil,Game.GetCurrentGameTurn()) end
         if servicePolicy then servicePolicy.clear(city,center) end
+        if servicePolicy and servicePolicy.clearProtection then servicePolicy.clearProtection(city,center) end
         center:SetProperty(ownerKey,nil)
     end) end
 end

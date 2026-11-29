@@ -248,6 +248,9 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
         if site then
             local ring=inspectRing(site,profile,pid,snapshot,d~=nil)
             if d then buildingOpportunities(city,Players[pid],turn,ix,ring,site) end
+            if servicePolicy.advanceChain then
+                servicePolicy.advanceChain(city,Players[pid],turn,profile,ring,d)
+            end
             if not d then
                 -- Trace the exact exposed deposits before foundation. Stock
                 -- CityBuild supplies the separate city/type submission time.
@@ -296,4 +299,9 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
         end
     end
     if best then print('CSC_LIGHT_CUSTOMER',turn,pid,city:GetID(),best.host,best.plot,best.clue,best.priority) end
+    -- A supplied, already-founded Quarter has priority >= 5. Only then
+    -- may AI Lite also express empire demand for the selected customer.
+    if best and best.priority>=5 and servicePolicy.wantDistrict then
+        servicePolicy.wantDistrict(Players[pid],city,turn,best.host)
+    end
 end

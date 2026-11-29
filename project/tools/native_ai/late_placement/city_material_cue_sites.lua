@@ -118,7 +118,7 @@ local function geometry(site, player, cache)
             if owner == player and district >= 0 then
                 g.districts[#g.districts+1] = district
             elseif owner == player and visibleResource(actor,resource,cache) then
-                g.materials[#g.materials+1] = {id=resource,terrain=key}
+                g.materials[#g.materials+1] = {id=resource,terrain=key,plot=near}
             end
             if key == 'TERRAIN_COAST' and district < 0 and (owner == player or owner < 0)
                     and near:GetFeatureType() < 0 and not visibleResource(actor,resource,cache) then
