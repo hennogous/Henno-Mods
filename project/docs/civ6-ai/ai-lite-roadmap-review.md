@@ -1,0 +1,66 @@
+# AI Lite opportunities by roadmap problem
+
+**AI Lite** uses Civ's stock scoring, district adjacency and strategy preferences. **AI Full** adds the CE decision adapters. The reference for this review is the [nine-game benchmark](lightweight-service-benchmark.md). The same three Online openings remain the comparison set. The objective is more turns of operating Services within the elapsed turn-time allowance.
+
+| Continents seed | AI Lite Service turns so far | Halfway target | AI Lite mean turn so far | Halfway time ceiling |
+|---|---:|---:|---:|---:|
+| 281126037 | 186 | 98 | 4.19 s | 4.46 s |
+| 281126041 | 182 | 546.5 | 5.40 s | 5.35 s |
+| 281126053 | 439 | 624.5 | 5.02 s | 5.53 s |
+| Pooled | 807 | 1,269 | 4.87 s | 5.12 s |
+
+### Where chains spent their time
+
+Across the three AI Lite games, the eight 25-turn censuses per seed recorded 193 observations of completed, operational Bakers. For Stage 2, 57 lacked owned Base, 26 had Base but no completed customer district, and 22 more had both footprints but no working Base. Of the other 88, **only 34 had both operating buildings**. Seventeen lacked only the Mill, 19 only the customer building, and 18 both. This makes starting the two buildings independently a promising early change. The same snapshots contained 139 completed Tailors observations. For Stage 2, 57 lacked Base and a further 78 lacked a Harbor. For Stage 3, 68 of the supplied observations lacked the mapped district, five needed their input improved, six needed producer or customer construction, and three had the physical pair. These are repeated observations of cities, each representing a progress check at a particular date.
+
+### Placement, land and materials
+
+| Problem | What AI Lite does and what the games show | Candidate native control and priority |
+|---|---|---|
+| 1.1 Material sites | Uses revealed, owned Base and Spec to select sites. 71/81 foundations had Base, but 28 lost their last deposit. | **Test now.** Increase the local rank of already improved Base and multiple independent suppliers. |
+| 1.2 Customers and providers | Favors Stage 2 hosts, including actual customers and potential coast. A Tailors–Holy Site with Cotton delivered 62 Sacristan turns. | **Test now.** Rank existing Stage 3 customers ahead of speculative coast. Keep provider tags in the shared customer mapping. |
+| 1.3 Rivers and Mills | Prices real geography and can use river as a city clue. A separate blanket reward previously attracted an unsupplied Tailors. | Retain the river clue. Use the actual Mill's building prerequisites when suggesting research. |
+| 1.4 Economic adjacency | Signed native clues led to 64 exact sites and six supplied alternatives in 71 targeted foundations. | Retain the cue strength range. Change the selected layout's economic rank first. |
+| 1.5 Tile purchases | Revealed frontier affects cue safety. Stock chooses acquisitions. The earlier Tenochtitlan case shows acquired land can change the winning tile. | Later, test tile-culture or native purchase preferences against competing acquisitions. Avoid increasing real land or treasury benefits. |
+| 1.6 Construction | Civ decides capacity and investment. A legal plot alone failed to induce a submission in Stirling. | **Test now.** Temporarily favor the Quarter district type when a supplied layout beside an existing customer is actually available to build. |
+| 1.7 Deferral | Complete negative surveys can discourage construction; ambiguous supplied sites revert to ordinary scoring. All 2,517 previous surveys completed the frontier pass. | Keep the incomplete-survey withdrawal and review as cities expand. |
+| 1.8 Weak sites | Weak foundations fell from 52 to 10. | Monitor unsupplied foundations under the new type preference, which can apply across an empire. |
+| 2.1 Customer sites | Private SQL plus one local spatial cue. Seven saved cues reached exactly seven targets, but only three of 47 site suggestions coincided with a matching district submission. | **Test now.** Add temporary district-type interest for a credible site beside a founded, supplied Quarter. Monitor displacement of better native sites. |
+| 2.2 District covers | Stock charges intact improvement loss. Of the 17 covered last Base tiles, ten became ordinary districts and seven became Wonders. | **Investigate now.** Use finite private deductions where an ordinary district has a safe alternative. Treat Wonder-site consumption separately. |
+| 3.1 Exact jobs | Private improvement adjacency values compatible jobs around Quarters. At the endpoint 34 completed Quarters had working Base, against eight in stock. | Retain the job incentive. Check working supply when the buyer is built and repair after pillage. |
+| 3.2 Builder recruitment | Conditional stock unit preference activates when a buyer can benefit and no local charged Builder exists. AI Lite cities completed 243 Builders, AI Full 198. | Keep existing recruitment initially. Prioritize work on the right input and reduce losses before increasing Builder numbers. |
+| 3.3 Improvement unlocks | Leaves supplier technology to stock. Full has a verified research path, but delayed improvement technology has been a lower priority. | Keep deferred. Inspect any persistent missing job with a blocked technology. |
+
+### Production and Service unlocks
+
+| Problem | What AI Lite does and what the games show | Candidate native control and priority |
+|---|---|---|
+| 4.1 Stage 2 producer research | Previously waited for the producer to be legal. Seventeen otherwise-ready Bakers observations lacked only the Mill. | **Test now.** Conditional Technologies/Civics lists for a viable producer unlock when working input and a customer exist. |
+| 4.2 Stage 2 producer construction | Existing preference waited for an improved input. A working or actionable deposit can mature during construction. | **Test now.** Request a legal producer in a supplied, mapped chain while input improvement proceeds. |
+| 5.1 Stage 2 customer construction | Previously required working supply and a legal or present producer before requesting the Granary or Lighthouse. | **Test now.** Let the neighboring city pursue its legal building as soon as a supplied Quarter is founded. Respect replacements and ordinary competition. |
+| 6.1 Stage 2 Service unlock | Stock research opened Storekeepers and two Dockmasters. AI Lite had 683 Storekeeper turns, AI Full 1,976. | Inspect already-operating physical pairs waiting for the specific Service civic. Try a conditional civic preference only if wait time matters. |
+| 6.2 Stage 2 strategy | No victory-specific utility. | Deferred. |
+| 7.1 Stage 3 producer research | Leaves Guilds and the corresponding Tailors research to stock. Six supplied Tailors/Holy Site observations needed construction. | Test reachability of a research preference when a matching Stage 3 customer exists. |
+| 7.2 Stage 3 producer construction | Stock Buildings lists currently activate on working input. | Test earlier requests for the Bakery or Tailor with an actual adjacent buyer. Compare foregone alternatives. |
+| 8.1 Stage 3 customers | Can request a Market or Temple, conditional on producer readiness. AI Lite had six working Stage 3 building pairs at turn 200 across the maps. | Test independent buyer requests once a suitable Quarter exists. |
+| 9.1 Stage 3 Service unlock | Achieved 25 Innkeeper and 62 Sacristan turns under stock research. | Diagnose the time between physical exchange and unlock. Reuse the Stage 2 civic mechanism where it can open a real chain. |
+| 9.2 Stage 3 strategy | No victory-specific utility. | Deferred. |
+| 10.1 Stage 4 producer research | Leaves research to stock. Only 21 of 193 Bakers and two of 139 Tailors observations had both required material classes. | Later. Require both materials and a credible buyer before applying a research preference. |
+| 10.2 Stage 4 producers | Requests available producers when both classes work. No Stage 4 Service operated. | Keep the existing gate. Inspect population and supply before strengthening construction demand. |
+| 11.1 Stage 4 customer buildings | Mapped ordinary hosts can request their buildings. Five operating producer/customer building pairs existed at the endpoints. | Track losses of Base or Spec and missing unlocks in these pairs. |
+| 11.2 Wonder hosts | Stock decides Wonder construction and footprint. No Wonder-hosted Service operated. | Situational. Check the Wonder's own site reader before investing in a private siting signal. |
+| 12.1 Stage 4 Service unlock | No direct research signal. No Stage 4 Service reached operation. | Later. Apply a preference only for a genuinely complete chain held up by its unlock. |
+| 12.2 Stage 4 strategy | No victory-specific utility. | Deferred. |
+
+### Recovery, coordination and trade
+
+| Problem | What AI Lite does and what the games show | Candidate native control and priority |
+|---|---|---|
+| 13.1 Repair | Native Builder and building decisions restored three interrupted links. AI Full restored five. | Trace the first broken component of established Services; favor the repair or its required workforce while it can restore operation. |
+| 13.2 Replan | Reviews refresh city clues and building demand after changes. Permanent loss can strand a finished Quarter. | Reassess surviving or newly acquired deposits before renewing investment demand. Prevention has first priority. |
+| 13.3 Harvest and replacement | Improvement value provides an indirect deterrent. Four of the 28 first final-Base losses matched harvest orders. Stock on seed 053 harvested the Wheat behind a 108-turn Storekeeper. | Investigate stock harvest valuation separately from district protection. Avoid changing the player's real harvest payout. |
+| 14.1 Sequence spending | The existing producer-first readiness check held back otherwise-ready customers. | **Test now.** Let improvements, producer and customer preparation proceed concurrently where the layout already exists. |
+| 14.2 Shared/conflicting plans | A city shares its terrain snapshot; repeated requests for an item renew the same player preference. A Hub can cover the supplier it intends to serve. | Preserve the supplier in both siting directions. Track district investment in other cities while a player preference is active. |
+| 14.3 Prospective Service benefits | Uses spatial eligibility and observed exchange opportunities. No standalone stock estimate for every Service effect. | Test a practical distinction first: existing earlier customers, existing later customers and speculative footprints. |
+| 15.1 Local production versus imports | Stock chooses trade routes. No explicit import-opportunity price in AI Lite. | Deferred. Keep the weak-site floor to avoid unnecessary same-family Quarters. |
+| 15.2 Trade destinations | No direct route preference for working Quarter destinations. | Deferred. Revisit the stock trade-route scorer when trade benefits become the objective. |

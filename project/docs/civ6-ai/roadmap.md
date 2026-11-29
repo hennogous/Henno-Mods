@@ -1,5 +1,7 @@
 # CSC AI roadmap
 
+**Current objective.** AI Lite uses stock Civilization VI controls. AI Full uses CE. The target for AI Lite is 1,269 active Service turns across the three matched openings with a mean popup-free turn of about 5.12 seconds or less. The [AI Lite review of every numbered problem](ai-lite-roadmap-review.md) records the starting evidence, candidate controls and priorities. The first tests address investment timing and losing a Quarter's last supplier.
+
 **Problems 1 and 2 layout milestone.** [The qualified planner is enabled for single player](#qualify-and-complete-quarter-layouts).
 
 **Workshop guidance without CE.** The installed fallback uses stock adjacency and Builder preferences. The newer dynamic candidate improved ordinary Service activity across all three preselected openings. Keep the existing default until a direct fallback comparison and mode-isolation checks. The table tracks the full planner; the lightweight results below identify which parts carry over to stock Civ VI. [Nine-game benchmark](lightweight-service-benchmark.md)
