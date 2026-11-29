@@ -10,6 +10,36 @@ HERE = Path(__file__).parent
 
 
 class ProducerTrial(unittest.TestCase):
+    def test_retiring_a_customer_site_keeps_other_building_adjustments_active(self):
+        vm = LuaRuntime()
+        vm.execute("""
+            local function empty() return function() end end
+            GameInfo={CSC_AI_LightInvestments=empty,District_Adjacencies=empty,
+                CSC_AI_LightSupply=empty,DistrictReplaces=empty,Modifiers=function()
+                    local row={ModifierId='CSC_AI_CUSTOMER_HINT_TEST'}
+                    return function() local current=row;row=nil;return current end
+                end}
+            DB={MakeHash=function()return 123 end}
+            GameEvents={CSC_AI_WANT_UNIT_BUILDER={Add=function() end}}
+            profiles={}
+            marker={CSC_AI_LIGHT_CUSTOMER_HASH=123,CSC_AI_CUSTOMER_HINT_TEST=1,producerActive=true}
+            center={GetProperty=function(_,k)return marker[k] end,
+                SetProperty=function(_,k,v)marker[k]=v end}
+        """)
+        vm.execute((HERE/'service_investments.lua').read_text())
+        vm.execute("""
+            local prior=servicePolicy.clear
+            servicePolicy.clear=function(city,tile)
+                prior(city,tile)
+                marker.producerActive=false
+            end
+            servicePolicy.review({},center,1,10,{}, {})
+            assert(marker.CSC_AI_LIGHT_CUSTOMER_HASH==nil and marker.CSC_AI_CUSTOMER_HINT_TEST==0)
+            assert(marker.producerActive)
+            servicePolicy.clear({},center)
+            assert(not marker.producerActive)
+        """)
+
     def test_sql_uses_an_independent_missing_building_gate(self):
         db = sqlite3.connect(':memory:')
         db.executescript("""

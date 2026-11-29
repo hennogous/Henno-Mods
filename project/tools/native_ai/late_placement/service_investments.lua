@@ -204,11 +204,15 @@ for mod in GameInfo.Modifiers() do
     if mod.ModifierId:sub(1,21)=='CSC_AI_CUSTOMER_HINT_' then ids[DB.MakeHash(mod.ModifierId)]=mod.ModifierId end
 end
 local key='CSC_AI_LIGHT_CUSTOMER_HASH'
-function servicePolicy.clear(city,center)
+local function clearCustomer(city,center)
     local id=ids[center:GetProperty(key)]
     if id then center:SetProperty(id,0) end
     center:SetProperty(key,nil)
 end
+-- Transfers and policy shutdown clear every adapter. Switching a customer
+-- site during an ordinary review touches only that site's adjacency, so a
+-- still-valid producer adjustment stays active throughout the native update.
+servicePolicy.clear=clearCustomer
 local function customerCue(city,pid,host,desired,snapshot)
     local good,bad,fog={}, {},false
     for group,list in ipairs({snapshot.candidates,snapshot.frontier,snapshot.coastalFrontier}) do
@@ -297,7 +301,7 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     local id=appliedClue and 'CSC_AI_CUSTOMER_HINT_'..best.host..'__'..appliedClue
     local hash=id and DB.MakeHash(id)
     if center:GetProperty(key)~=hash then
-        servicePolicy.clear(city,center)
+        clearCustomer(city,center)
         if id then
             if not city:GetProperty(id..'_BOUND') then city:AttachModifierByID(id);city:SetProperty(id..'_BOUND',1) end
             center:SetProperty(id,1);center:SetProperty(key,hash)
