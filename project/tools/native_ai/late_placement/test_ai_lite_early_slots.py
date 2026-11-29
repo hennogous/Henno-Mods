@@ -51,6 +51,8 @@ class EarlySlot(unittest.TestCase):
     def test_no_growth_and_existing_room_use_the_normal_production_path(self):
         self.lua.execute('c.population=6;c.turnsToGrowth=-1')
         self.assertFalse(self.lua.eval('preview({})'))
+        self.lua.execute('c.turnsToGrowth=0')
+        self.assertTrue(self.lua.eval('preview({})'))
         self.lua.execute('c.turnsToGrowth=1;c.used=1')
         self.assertFalse(self.lua.eval('preview({})'))
 

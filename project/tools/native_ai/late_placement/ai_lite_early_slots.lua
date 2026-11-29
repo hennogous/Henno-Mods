@@ -14,7 +14,9 @@ do
     local function beforeSlot(c)
         return c and step and step>=1 and c.population and c.population>0
             and c.used==c.allowed and c.allowed==math.ceil(c.population/step)
-            and c.population%step==0 and c.turnsToGrowth and c.turnsToGrowth>0
+            -- CitySupport uses -1 for a city that is not growing. A zero
+            -- estimate can still be the imminent transition we want.
+            and c.population%step==0 and c.turnsToGrowth and c.turnsToGrowth>=0
     end
 
     function servicePolicy.slotPopulationChange(city,c,wake)
