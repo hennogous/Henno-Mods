@@ -639,6 +639,11 @@ end)
         # have been restored, outside the measured turn window.
         from ai_lite_harvest_records import archive
         archive(out,user/'Logs',set(load(out/'source.json')['original_ai']))
+    if responsive_reviews:
+        from ai_lite_harvest_records import archive_observed_materials
+        opening = load(out/'source.json')
+        archive_observed_materials(out,user/'Logs/AI_Behavior_Trees.csv',opening['map_signature'][0],
+                                   set(opening['original_ai']))
     if selective_jobs:
         prior = out.parent/'lite-verified-supply-t200'
         geography = out.parent/'opening-map.json.gz'

@@ -1,15 +1,34 @@
 """Read historical city coordinates or follow a placement rival from a verified save."""
 import argparse
+import csv
 import re
 import shutil
 import time
 from hashlib import sha256
+from itertools import chain
 from pathlib import Path
 from types import SimpleNamespace
 
 from lightweight_guidance import (HERE, HeldProcess, NativeSession, launch, load, make_probe_controller,
                                  native_inventory, relief_sql, replace, require, restore_preferences, select_stack,
                                  sha, split_relief_sql, write_json)
+
+
+def archive_aqueduct_decisions(out, logs):
+    """Pair replay site surveys with the actual native decisions before log rotation."""
+    cities={'LOC_CITY_NAME_NAPATA','LOC_CITY_NAME_STAVANGER'}
+    decisions={}
+    for name, city_column in (('AI_CityBuild.csv',2),('City_BuildQueue.csv',1)):
+        with (logs/name).open(encoding='utf-8-sig',errors='replace') as stream:
+            rows=csv.reader(stream,skipinitialspace=True)
+            next(rows)
+            first=next(rows)
+            require(first[0]=='100','Aqueduct evidence must come from its turn-100 reload')
+            # Both CSVs repeat turn 100 after reload. Keep submissions,
+            # selections and effective production as separate original rows.
+            decisions[name]=[r for r in chain((first,),rows) if len(r)>city_column and r[0].isdigit()
+                             and 100<=int(r[0])<=172 and r[city_column] in cities and 'DISTRICT_AQUEDUCT' in r]
+    write_json(out/'aqueduct-decisions.json',decisions)
 
 
 def observe_teno(c, out, user):
@@ -137,6 +156,7 @@ def read_cities(study, receipt, native_save, out, sites=False, customer_preview=
                 require(f'CSC_AQUEDUCT_DONE\t{t}' in raw or re.search(r'CSC_AQUEDUCT_DONE\s+'+str(t)+r'\b',raw),
                         'Aqueduct survey did not complete at the requested game turn')
                 (out/f'aqueduct-{t}.txt').write_text(raw,encoding='utf-8')
+            archive_aqueduct_decisions(out,Path(pins['userdata'])/'Logs')
             return
         if customer_preview:
             from customer_gate_preview import inspect

@@ -162,6 +162,7 @@ def base_loss_cohort(folder):
     """Follow each originally supplied foundation under its founding owner."""
     seats=set(load(folder/'source.json')['original_ai'])
     foundations={}
+    at_foundation={}
     harvests={}
     district_types={}
     links=defaultdict(set)
@@ -184,6 +185,7 @@ def base_loss_cohort(folder):
                     continue
                 if event=='SITE' and row['event']=='foundation' and int(row['base'])>0:
                     foundations[pid,row['plot']]=row['districtID']
+                    at_foundation[pid,row['plot']] = (turn, int(row['base']), row['quarterType'])
                 elif event=='HARVEST':
                     harvests[pid,row['plot']]=turn
                 elif event=='SUPPLIER_LOSS' and row['class']=='base' and row['lastDeposit']=='true':
@@ -201,7 +203,25 @@ def base_loss_cohort(folder):
                     losses[key]=(turn,cause,row['lastWorking']=='true')
     previously_active=sum(any(t<turn for t in links[pid,foundations[pid,plot]])
                           for (pid,plot),(turn,_,_) in losses.items())
+    # Compare a common period after foundation. Later cities would otherwise
+    # appear better protected simply because the game ended before they
+    # faced later district and Builder decisions. Count each producer once
+    # even when several customers or Services were active on the same turn.
+    exposure = defaultdict(Counter)
+    endpoint = load(folder/'protocol.json')['turn']
+    for (pid,plot), (start, base, district) in at_foundation.items():
+        if start + 99 > endpoint:
+            continue
+        key = district + ('_multiple_base' if base > 1 else '_single_base')
+        group = exposure[key]
+        group['foundations'] += 1
+        loss = losses.get((pid,plot))
+        group['lost_last_base'] += int(loss is not None and start <= loss[0] < start+100)
+        operating = sum(start <= t < start+100 for t in links[pid,foundations[pid,plot]])
+        group['opened_service'] += int(operating > 0)
+        group['turns_with_service'] += operating
     return dict(supplied_foundations=len(foundations),first_losses=len(losses),previously_active=previously_active,
+                first_100_turns_by_initial_supply=dict(exposure),
                 first_loss_cause=dict(Counter(cause for _,cause,_ in losses.values())),
                 first_loss_from_working_base=dict(Counter(cause for _,cause,working in losses.values() if working)))
 

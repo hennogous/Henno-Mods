@@ -1,6 +1,8 @@
 """Retain native Builder decisions around an observed loss of a sole supplier."""
 import re
+import gzip
 from collections import defaultdict
+from contextlib import ExitStack
 
 
 def supplier_harvests(folder, ai_seats):
@@ -74,7 +76,26 @@ def archive(out, logs, ai_seats):
 def archive_prior_tiles(out, tree, prior, width, ai_seats):
     """Follow control-game suppliers even if the treatment never harvests them."""
     plots = {(pid, plot) for pid, plot, _, _ in supplier_harvests(prior, ai_seats)}
-    if not tree.is_file() or not plots:
+    archive_reservations(out/'previous-supplier-reservations.csv', tree, plots, width)
+
+
+def archive_observed_materials(out, tree, width, ai_seats):
+    """Keep ordinary native job rows for the materials seen beside actual Quarters."""
+    from full_game_results import quarter_rows
+    plots = set()
+    for census in out.glob('full-census-*.json'):
+        for quarter in quarter_rows(census):
+            if quarter['player'] in ai_seats:
+                plots.update((quarter['player'],int(material[0])) for material in quarter['materials'])
+    # Read after the game closes. Include earlier reservations so a supplier
+    # already working at foundation can be traced. The census gives the date
+    # of the Quarter relationship; an earlier job may have had another purpose.
+    archive_reservations(out/'observed-material-reservations.csv', tree, plots, width,
+                         competition=(out/'builder-competition.csv.gz',ai_seats))
+
+
+def archive_reservations(destination, tree, plots, width, competition=None):
+    if not tree.is_file() or (not plots and not competition):
         return
     # Firaxis writes the decoded improvement and the reserved coordinates on
     # separate rows for the same city/behavior tree during a turn. Keep the
@@ -82,16 +103,31 @@ def archive_prior_tiles(out, tree, prior, width, ai_seats):
     # can consume this extract. Clear stale intent at the next turn.
     decoded = {}
     previous_turn = None
-    with tree.open(encoding='utf-8-sig', errors='replace') as source, \
-            (out/'previous-supplier-reservations.csv').open('w', encoding='utf-8') as dest:
-        dest.write(source.readline())
+    with ExitStack() as files:
+        source = files.enter_context(tree.open(encoding='utf-8-sig', errors='replace'))
+        dest = files.enter_context(destination.open('w', encoding='utf-8'))
+        header = source.readline()
+        dest.write(header)
+        other = None
+        if competition:
+            other = files.enter_context(gzip.open(competition[0],'wt',encoding='utf-8'))
+            other.write(header)
+        # A material's missing reservation has several possible causes.
+        # Keep the same players' competing improvement jobs, worker searches,
+        # movement and execution so those causes can be checked after rotation.
+        nodes = {'Decode Trigger','Reserve Plot','Check Plot','Find Available Unit',
+                 'Move Unit','Clear Plot','Build Improvement','Build Unit'}
         for line in source:
-            if 'Decode Trigger,' not in line and 'Reserve Plot,' not in line:
+            if ('Decode Trigger,' not in line and 'Reserve Plot,' not in line and
+                    not (other and ', Build City Improvement, ' in line)):
                 continue
             fields = line.split(',', 6)
             if len(fields) != 7 or not fields[0].strip().isdigit() or not fields[1].strip().isdigit():
                 continue
             turn, player = int(fields[0]), int(fields[1])
+            if (other and player in competition[1] and fields[3].strip()=='Build City Improvement'
+                    and fields[4].strip()!='READY' and fields[5].strip() in nodes):
+                other.write(line)
             if turn != previous_turn:
                 decoded.clear()
                 previous_turn = turn
