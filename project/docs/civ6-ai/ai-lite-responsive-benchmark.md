@@ -19,6 +19,27 @@ Compared with the preceding supplier-protection build, 037 gained 204 turns, 041
 
 Across the three games, 84 of 98 founded Quarters had an owned Base at foundation. Thirty of those 84 lost their final deposit under the founding owner, including seven that had already operated a Service. At the endpoint 28 completed Quarters had both a working Base and a mapped customer. [Examples and protection work](ai-lite-roadmap-review.md#where-chains-spent-their-time)
 
+**Default recommendation.** Use the measured responsive candidate as the reference for AI Lite. It keeps the ordinary periodic city review, allows one additional city review per player after a relevant local change, and gives a city-local building preference when the producer or buyer can complete a real exchange. Keep the ordinary customer adjacency at +1 with stronger local clues for identifiable sites. The matched Nidaros replay showed that the +4 private building signal could change the building bid and production choice. The three full games measure these features together. [Building comparison and control](ai-lite-roadmap-review.md)
+
+The gain over the preceding build came entirely from 037 in the aggregate. Across 041 and 053 together, both builds scored 1,048 turns, or 43.6% of Full’s gain on those two maps. This makes 041 the map to revisit for reliability.
+
+## One citizen before the next slot
+
+On the same 037 opening through turn 100, the experimental scheduler requested 19 early reviews when a full city was one citizen from its next ordinary slot. It also received 44 requests on a slot opening and one on a changed forecast. The responsive control recorded 215 population requests while a slot was open. The experimental treatment changed both the review schedule and when a prospective customer could receive a site clue.
+
+| Through turn 100 | Responsive control | One citizen early |
+|---|---:|---:|
+| Full city reviews | 373 | 258 |
+| Quarters founded | 15 | 8 |
+| Founded beside owned Base | 14 | 7 |
+| Storekeeper turns | 11 | 5 |
+| All other Service turns | 0 | 0 |
+| Mean seconds, 77 common popup-free turns | 2.50 | 2.56 |
+
+Civ reflected the early signals. Across 42 full-city reviews one citizen before growth, 34 found a potential customer layout and 26 had a prospective district of the right type. Four reviews produced a safe customer clue, all for the same Madrid Commercial Hub. On turn 93 at population 9, plot 2785 rose from 0 to +1 private adjacency and comparison plot 2639 stayed at zero. Madrid submitted no Hub through turn 100. All 21 Quarter readbacks across eight distinct layouts placed the target ahead of its recorded rival. Eighteen already had that ordering and the same target value before the update. Stirling’s Bakers target moved from −4 to +8 on turn 54, twelve private units, while its rival rose from −4 to +2. Stirling submitted no Bakers during the measured window.
+
+Location plans could change before investment. Tenochtitlan preferred Bakers plot 1608 on turn 12, switched to 1607 on 14, submitted the district on 24 and founded it on a different supplied site, 1681, on 25. Keep the broader responsive schedule as the default. The experiment ran 31% fewer city reviews and yielded fewer supplied foundations. Its before-and-after native readbacks add diagnostic work, so this short timing comparison cannot isolate scheduler cost. The three-seed benchmark above used the broader schedule throughout.
+
 ## Services by type
 
 Each cell lists Stock / AI Lite / AI Full. A turn counts once per operating producer–customer pair.
@@ -57,6 +78,8 @@ Seconds per turn over the intervals available in all three variants on each seed
 | Pooled | AI Full | 451 | 6.05 | 5.35 | 14.41 | 28.09 | 10.75 |
 
 ## Reproducing the comparison
+
+The [qualified AI Lite source](https://github.com/hennogous/Henno-Mods/tree/codex/ai-lite-qualified) carries the measured Lua and SQL in the existing CSC ModBuddy actions. This is the reference configuration for new single-player CSC games using Firaxis’s core. The game reads the rules and attaches the city clues itself. The controller observed the games and measured outcomes. The broader CSC release still needs a mode selector so the two planners can ship together, plus a way to establish the original human seat when adding AI Lite to an older save.
 
 The study is `csc-service-proxies-20261128`, with the candidate labelled `lite-responsive-trade-repeat-t200`. Each seed has its own shared opening, original AI seats, verified end save and settings restoration receipt.
 
