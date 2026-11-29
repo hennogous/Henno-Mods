@@ -52,9 +52,11 @@ Events.TurnBegin.Add(sites)
     write_json(out/'rivals.json', rows)
 
 
-def read_cities(study, receipt, native_save, out, sites=False, customer_preview=False):
+def read_cities(study, receipt, native_save, out, sites=False, customer_preview=False, aqueducts=False):
     pins = load(study / 'study.json')['pins']
     checkpoint = load(receipt)
+    if 'receipt' in checkpoint:
+        checkpoint=checkpoint['receipt']
     require(not out.exists() and not native_inventory(), 'Output exists or the game is in use')
     out.mkdir()
     # Short handoff checkpoints live one level below the arm. Full-game
@@ -87,6 +89,12 @@ def read_cities(study, receipt, native_save, out, sites=False, customer_preview=
         c.study_endpoint=39
         c.observer_warning_senders=range(1,6)
         c.allow_observer_warning_dismissal=c.allow_observer_first_meet_dismissal=True
+    if aqueducts:
+        require(not sites and not customer_preview and protocol['seed']==281126041 and checkpoint['turn']==100,
+                'The Aqueduct audit requires the recorded turn-100 Continents 041 opening')
+        c.study_endpoint=172
+        c.observer_warning_senders=range(1,6)
+        c.allow_observer_warning_dismissal=c.allow_observer_first_meet_dismissal=True
     session = NativeSession(out, c, inventory=native_inventory, hold=HeldProcess, write=write_json)
     try:
         if not native_save.exists():
@@ -102,6 +110,28 @@ def read_cities(study, receipt, native_save, out, sites=False, customer_preview=
         session.issue_load_once(native_save, sha256=checkpoint['sha256'],
                                 native_directory=Path(pins['saves']), turn=checkpoint['turn'])
         session.wait_context('GameCore_Tuner')
+        if aqueducts:
+            from ce_replay import verify_modules
+            def includes_case():
+                raw=c.cmd("""local q=Map.GetPlotByIndex(2453)
+                    assert(q:GetOwner()==1 and q:GetDistrictType()==GameInfo.Districts.DISTRICT_CSC_TAILORS_QUARTER.Index)
+                    print('CSC_AQUEDUCT_SOURCE_MATCH')""",'GameCore_Tuner','check-napata-source')
+                return 'CSC_AQUEDUCT_SOURCE_MATCH' in raw
+            session.ready_after_issue(100,('PlotInfo','CSC_AI_BakersGameplay'),eligibility=includes_case)
+            verify_modules(session,None,out,pins['core_sha256'])
+            # Only the map reader is reused; the diagnostic never registers the
+            # production policy or duplicates its game callbacks. Sample the
+            # actual windows preceding the original submissions on 129 and 172.
+            query='do\n'+'\n'.join((HERE/n).read_text(encoding='utf-8-sig') for n in
+                ('city_material_cue_sites.lua','observe_aqueduct_alternatives.lua'))+'\nend'
+            for t in (100,125,128,135,165,171,172):
+                if t>100:
+                    c.play(t)
+                raw=c.cmd(query,'CSC_AI_BakersGameplay',f'aqueduct-alternatives-{t}')
+                require(f'CSC_AQUEDUCT_DONE\t{t}' in raw or re.search(r'CSC_AQUEDUCT_DONE\s+'+str(t)+r'\b',raw),
+                        'Aqueduct survey did not complete at the requested game turn')
+                (out/f'aqueduct-{t}.txt').write_text(raw,encoding='utf-8')
+            return
         if customer_preview:
             from customer_gate_preview import inspect
             require(not sites and protocol.get('service_guidance'), 'Expected the stock Service proxy package')
@@ -141,5 +171,6 @@ if __name__ == '__main__':
         p.add_argument(field, type=Path)
     p.add_argument('--sites',action='store_true',help='Track Tenochtitlan across its archived decision')
     p.add_argument('--customer-preview',action='store_true',help='Measure the saved city hint on each legal customer footprint without advancing')
+    p.add_argument('--aqueducts',action='store_true',help='Follow the two last-supplier Aqueducts from the recorded turn-100 opening')
     args = p.parse_args()
     read_cities(**vars(args))

@@ -202,6 +202,25 @@ def base_loss_cohort(folder):
                 first_loss_cause=dict(Counter(cause for _,cause in losses.values())))
 
 
+def supply_guard_outcome(folder):
+    """Report stock deductions separately from the supplier losses they aim to prevent."""
+    switches=Counter()
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
+        for line in stream:
+            if 'CSC_LITE_SUPPLY_GUARD\t' in line:
+                _,_,_,district,_=line.split('CSC_LITE_SUPPLY_GUARD\t',1)[1].split()
+                switches[district]+=1
+    path=folder/'supply-gates.json'
+    comparisons=load(path)['cases'] if path.is_file() else []
+    differences=Counter()
+    for case in comparisons:
+        if case['state']=='restored':
+            for value in case['sites'].values():
+                differences[value['active']-value['neutral']]+=1
+    return dict(switches=sum(switches.values()),by_district=dict(switches),
+                sampled_site_changes=dict(differences))
+
+
 def customer_followthrough(folder):
     """Join city clue windows to later physical customer districts at that exact plot."""
     opening = load(folder / 'source.json')
@@ -405,6 +424,8 @@ def summarize(root, lite_arm='proxy-t200'):
             if arm==lite_arm:
                 r['planned_sole_suppliers']=planned_supply(root/str(seed)/arm)
                 r['customer_followthrough']=customer_followthrough(root/str(seed)/arm)
+                if native.get('supply_guard_rules'):
+                    r['supply_guard']=supply_guard_outcome(root/str(seed)/arm)
                 reviews=site_reviews(root/str(seed)/arm)
                 targeted=[f for f in reviews['foundations'] if 'target' in f]
                 r['active_target_foundations']=dict(total=len(targeted),exact=reviews['exact_foundations'],
