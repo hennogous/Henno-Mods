@@ -1,13 +1,40 @@
 """Run the qualified three-way CSC benchmark on one pinned opening."""
 import argparse
 import shutil
+from statistics import mean
 import time
 from pathlib import Path
 
 from driver import load, require, sha, write_json
-from full_game_results import economy
+from full_game_results import census
+from later_stage_results import stage_census
 from lightweight_guidance import replay
 from lightweight_results import compare
+from service_proxy_results import base_loss_cohort, chain_funnel
+
+
+def benchmark_results(folders):
+    """Compare the same observed intervals and report each stage's physical bottlenecks."""
+    result = compare(folders)
+    clocks = {p.name: {int(t): value for t, value in load(p/'measured.json')['clean'].items()} for p in folders}
+    common = sorted(set.intersection(*(set(clock) for clock in clocks.values())))
+    require(len(common) == result['common_popup_free_turns'], 'Inconsistent matched timing scope')
+    for folder in folders:
+        arm = result['arms'][folder.name]
+        endpoint = arm['endpoint_turn']
+        path = folder/f'full-census-{endpoint}.json'
+        arm['physical_stages'] = stage_census(census(path,endpoint)['rows'])
+        arm['chain_funnel'] = chain_funnel(path,set(load(folder/'source.json')['original_ai']))
+        arm['base_retention'] = base_loss_cohort(folder)
+        arm['timing_by_50_turns'] = {}
+        for first in range(1,endpoint+1,50):
+            last = min(first+49,endpoint)
+            seconds = [clocks[folder.name][t] for t in common if first <= t <= last]
+            if seconds:
+                arm['timing_by_50_turns'][f'{first}-{last}'] = dict(
+                    samples=len(seconds),mean=mean(seconds),maximum=max(seconds))
+        arm[f'ai_economy_at_{endpoint}'] = arm['economy']
+    return result
 
 
 def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_resume_save=None,
@@ -78,10 +105,7 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
     folders = [folder / name for mode, name, _ in arms if not mode.startswith('prepare')]
     # Each arm has validated its full census and saved its usable timing
     # intervals. An endpoint autosave may precede the final UI clock.
-    result = compare(folders)
-    for arm in folders:
-        result['arms'][arm.name][f'ai_economy_at_{endpoint}'] = economy(arm / f'full-census-{endpoint}.json')[0]
-    write_json(root / 'comparison.json', result)
+    write_json(root / 'comparison.json', benchmark_results(folders))
 
 
 if __name__ == '__main__':

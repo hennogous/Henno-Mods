@@ -16,3 +16,9 @@ Count each active producer–customer Service link once per observed turn. Compa
 ## Large Standard progress
 
 Stock reached turn 500 with 122 active Service turns. Lite resumed from its turn-175 autosave after the original host command session exited. Its original Service record ends at 175 and the restored observer starts at 176. An offline comparison through turn 250 counted 712 active Service turns for Lite and 37 for stock across 249 matched observations. Mean times were 7.52 and 6.65 seconds respectively on 199 matched popup-free turns. AI Full supplies the third value needed to assess the target.
+
+## What to check on the new seeds
+
+On the earlier three Online seeds, Lite founded 84 Quarters beside owned Base. The game recorded 30 losing their last Base deposit under the founding owner. District placement accounted for 17 first losses, including six Commercial Hubs. Eight followed a recorded harvest, two followed an ownership change and three had an unresolved resource removal. Seven of the affected producers had already operated a Service. Full lost the last Base on one of 67 initially supplied foundations. These counts show how often an initially good placement lost part of its chain during the observed game.
+
+For Bakers at turn 200, Lite had 18 functioning Quarters with working Base and a mapped Stage 2 customer district. Eleven had both working buildings, five had only the producer and two had only the customer building. Full had 44 such sites, with both buildings at 31. Compare retention and building completion on the new seeds before choosing which part of that shortfall to address first. The Stage 4 comparison additionally requires working Specialty supply and checks the identity of a Wonder customer.

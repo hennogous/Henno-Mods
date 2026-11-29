@@ -48,20 +48,32 @@ def chain_funnel(path, seats):
         if quarter['player'] not in seats or not quarter['ready']:
             continue
         deposits = [m for m in quarter['materials'] if m[1] == 'BASE']
-        for stage in ('2', '3'):
+        specialty = [m for m in quarter['materials'] if m[1] == 'SPEC']
+        for stage in ('2', '3', '4'):
             key = quarter['profile'] + '_' + stage
             counts = result.setdefault(key, Counter())
             counts['quarters'] += 1
             if not deposits:
                 continue
             counts['base'] += 1
-            hosts = [h for h in quarter['customers'] if h[1] == stage and h[3] == 'true']
+            if stage == '4':
+                if not specialty:
+                    continue
+                counts['both_material_classes'] += 1
+            # Each ordinary building can still be constructed in its mapped
+            # district. A completed Wonder plot can only host its actual Wonder.
+            hosts = [h for h in quarter['customers'] if h[1] == stage and h[3] == 'true'
+                     and (h[2] != 'DISTRICT_WONDER' or h[4] != '0')]
             if not hosts:
                 continue
             counts['base_and_host'] += 1
             if not any(d[3] == 'true' for d in deposits):
                 continue
             counts['working_base_and_host'] += 1
+            if stage == '4':
+                if not any(d[3] == 'true' for d in specialty):
+                    continue
+                counts['working_both_material_classes_and_host'] += 1
             producer = any(p[0] == stage and p[2] == '2' for p in quarter['producers'])
             customer = any(h[4] == '2' for h in hosts)
             if producer and customer:
