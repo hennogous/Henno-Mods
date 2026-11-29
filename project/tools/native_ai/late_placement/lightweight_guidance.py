@@ -550,6 +550,12 @@ end)
             if eliminated and (out/'Lua.log').is_file():
                 archive_censuses(read(out/'Lua.log'),out)
     summarize_finished(out,end,ce,no_base_city,local_material_cues or paired_layout or floor_trial)
+    if supply_guard:
+        # Keep only the worker operations and planning nodes around confirmed
+        # supplier harvests. This runs on closed logs after settings and files
+        # have been restored, outside the measured turn window.
+        from ai_lite_harvest_records import archive
+        archive(out,user/'Logs',set(load(out/'source.json')['original_ai']))
 
 
 def keep_endpoint_autosave(out,saves,end,reason):
