@@ -32,6 +32,45 @@ def halfway(stock, lite, full):
                 mean_seconds=comparison(*(r['timing']['mean'] for r in (stock,lite,full))))
 
 
+def chain_funnel(path, seats):
+    """Count each functioning Quarter once per stage at this census date.
+
+    These nested counts locate the next physical investment. Both buildings
+    must be operational for the last gate. The per-turn Service observer
+    separately measures whether that investment actually paid off.
+    """
+    result = {}
+    for quarter in quarter_rows(path):
+        if quarter['player'] not in seats or not quarter['ready']:
+            continue
+        deposits = [m for m in quarter['materials'] if m[1] == 'BASE']
+        for stage in ('2', '3'):
+            key = quarter['profile'] + '_' + stage
+            counts = result.setdefault(key, Counter())
+            counts['quarters'] += 1
+            if not deposits:
+                continue
+            counts['base'] += 1
+            hosts = [h for h in quarter['customers'] if h[1] == stage and h[3] == 'true']
+            if not hosts:
+                continue
+            counts['base_and_host'] += 1
+            if not any(d[3] == 'true' for d in deposits):
+                continue
+            counts['working_base_and_host'] += 1
+            producer = any(p[0] == stage and p[2] == '2' for p in quarter['producers'])
+            customer = any(h[4] == '2' for h in hosts)
+            if producer and customer:
+                counts['both_buildings'] += 1
+            elif producer:
+                counts['producer_only'] += 1
+            elif customer:
+                counts['customer_only'] += 1
+            else:
+                counts['neither_building'] += 1
+    return result
+
+
 def decisions(folder):
     seats=set(load(folder/'source.json')['original_ai'])
     contracts=defaultdict(set)
@@ -296,6 +335,9 @@ def summarize(root, lite_arm='proxy-t200'):
             counts.update(decisions(root/str(seed)/arm))
             r['counts']=counts
             r['base_loss_cohort']=base_loss_cohort(root/str(seed)/arm)
+            seats=set(load(root/str(seed)/arm/'source.json')['original_ai'])
+            r['stage_funnel']={t:chain_funnel(root/str(seed)/arm/f'full-census-{t}.json',seats)
+                               for t in (50,100,150,200)}
             pooled_counts[arm].update(counts)
             if arm==lite_arm:
                 r['planned_sole_suppliers']=planned_supply(root/str(seed)/arm)

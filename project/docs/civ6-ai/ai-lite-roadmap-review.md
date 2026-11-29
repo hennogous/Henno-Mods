@@ -15,6 +15,8 @@ Across the three AI Lite games, the eight 25-turn censuses per seed recorded 193
 
 Matching those physical snapshots to the per-turn Service records found **40 ready Stage 2 or 3 Quarter/stage observations, and all 40 already had an active Service from that producer**. That includes 34 Storekeeper, two Innkeeper, one Dockmaster and three Sacristan observations. Short waits between census dates remain possible. For this benchmark the first investment is earlier physical completion and supply retention.
 
+The timing of those investments matters. Across the three benchmark seeds at turn 100, AI Lite already had **11 Bakers beside both a working Base and an operational City Center**. Only two of those had a functioning Mill and Granary. AI Full had 13 such layouts and eight building pairs at the same date. By turn 200 the counts were 16 layouts and ten pairs for AI Lite, against 44 layouts and 31 pairs for AI Full. The early gap is mostly what gets built on viable layouts. The late gap also reflects how few additional viable layouts AI Lite establishes and keeps. The comparison tool now reports these same gates at turns 50, 100, 150 and 200 for each Quarter, stage and original AI roster.
+
 Only five of the 28 Quarters losing their final Base had already operated a Service. Two lost the deposit to Aqueducts, one to a Wonder, and two through other removal. None of the five operated again. Keeping one link running at each from its loss through turn 200 would add at most 199 chain-turns. The pooled gap to halfway is 462. Protecting already-working chains needs to be combined with opening more chains or starting them sooner.
 
 ### Placement, land and materials
