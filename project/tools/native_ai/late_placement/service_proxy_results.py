@@ -200,12 +200,16 @@ def base_loss_cohort(folder):
 
 def customer_followthrough(folder):
     """Join city clue windows to later physical customer districts at that exact plot."""
-    seats = set(load(folder / 'source.json')['original_ai'])
+    opening = load(folder / 'source.json')
+    seats = set(opening['original_ai'])
+    width = opening['map_signature'][0]
     first_hint = {}
     windows = Counter()
     queries = set()
     city_names = defaultdict(set)
     reviews = defaultdict(dict)
+    priorities = {}
+    founded = defaultdict(dict)
     protection_registered = False
     protection_activations = Counter()
     with (folder / 'Lua.log').open(encoding='utf-8-sig', errors='replace') as stream:
@@ -217,12 +221,18 @@ def customer_followthrough(folder):
                 _, pid, _, district, _ = line.split('CSC_LITE_SUPPLY_GUARD\t', 1)[1].split()
                 if int(pid) in seats:
                     protection_activations[district] += 1
+            elif 'CSC_QUARTER_WATCH_SITE\t' in line:
+                tail = line.split('CSC_QUARTER_WATCH_SITE\t', 1)[1].strip()
+                fields = dict(s.split('=', 1) for s in tail.split('\t') if '=' in s)
+                if fields['event'] == 'foundation':
+                    founded[int(fields['player']), int(fields['city'])][int(fields['plot'])] = int(fields['turn'])
             elif 'CSC_LIGHT_CUSTOMER\t' in line:
-                turn, pid, cid, host, plot, _, _ = line.split('CSC_LIGHT_CUSTOMER\t', 1)[1].split()
+                turn, pid, cid, host, plot, _, priority = line.split('CSC_LIGHT_CUSTOMER\t', 1)[1].split()
                 if int(pid) in seats:
                     key = (int(pid), int(cid), host, int(plot))
                     first_hint.setdefault(key, int(turn))
                     reviews[key[:2]][int(turn)] = (host, int(plot))
+                    priorities[key[:2], int(turn)] = int(priority)
                     windows[host] += 1
             elif 'CSC_LOCAL_CUE_REVIEW\t' in line:
                 turn, pid, cid, _, _ = map(int, line.split('CSC_LOCAL_CUE_REVIEW\t', 1)[1].split())
@@ -242,6 +252,7 @@ def customer_followthrough(folder):
     # precede both districts: the first observed pair need not be its foundation turn.
     observed = set()
     completed = set()
+    physical_hosts = defaultdict(dict)
     # The census names the owner of the Quarter. A neighboring customer
     # can belong to a different city of that player, so match by player and plot.
     first_physical = {}
@@ -252,6 +263,11 @@ def customer_followthrough(folder):
         turn = int(path.stem.rsplit('-', 1)[1])
         for quarter in quarter_rows(path):
             for plot, host, complete, _ in quarter['customer_hosts']:
+                dates = physical_hosts[quarter['player'], quarter['city'], quarter['plot'], host]
+                first_seen, first_complete = dates.get(int(plot), (turn, None))
+                if complete == 'true':
+                    first_complete = turn if first_complete is None else min(turn, first_complete)
+                dates[int(plot)] = min(turn, first_seen), first_complete
                 key = (quarter['player'], host, int(plot))
                 if key in first_physical and first_physical[key] <= turn:
                     observed.add(key)
@@ -267,6 +283,7 @@ def customer_followthrough(folder):
             if len(row) > 8 and row[5] == 'SUBMITTED' and row[8].startswith('DISTRICT_'):
                 bids[int(row[1]), row[2], row[8]].add(int(row[0]))
     cases = Counter()
+    paired_outcomes = []
     for (pid, cid, host, plot), first in first_hint.items():
         names = city_names[pid, cid]
         if len(names) != 1:
@@ -278,15 +295,45 @@ def customer_followthrough(folder):
             continue
         history = reviews[pid, cid]
         turns = sorted(history)
-        coincided = any(history[turns[bisect_right(turns, t) - 1]] == (host, plot) for t in submissions)
+        matching = [(t, turns[bisect_right(turns, t) - 1]) for t in sorted(submissions)
+                    if history[turns[bisect_right(turns, t) - 1]] == (host, plot)]
+        coincided = bool(matching)
         category = 'latest_at_submission' if coincided else 'superseded_by_submission'
         cases[category] += 1
+        for submission, reviewed in matching:
+            if priorities[(pid, cid), reviewed] < 5:
+                continue
+            # The native request omits its plot. Ask whether a completed host
+            # appeared beside the same already-founded Quarter on *any* tile.
+            # Physical geometry suffices even for a host built by another city.
+            partners = []
+            for q, foundation_turn in founded[pid, cid].items():
+                if foundation_turn > reviewed or not adjacent_on_continents(q, plot, width):
+                    continue
+                for actual, (seen, finished) in sorted(physical_hosts[pid, cid, q, host].items()):
+                    if seen >= reviewed and finished is not None:
+                        partners.append(dict(quarter=q, actual=actual, first_census=seen, completed_census=finished))
+            paired_outcomes.append(dict(player=pid, city=next(iter(names)), district=host, target=plot,
+                                        review=reviewed, submission=submission, completed_partners=partners))
+            break
     return dict(review_windows=dict(windows), city_site_submission_cases=dict(cases),
+                founded_quarter_submission_outcomes=paired_outcomes,
                 protection_registered=protection_registered, protection_activations=dict(protection_activations),
                 nominated_sites=dict(Counter(host for _, host, _ in first_physical)),
                 later_observed_paired=dict(Counter(host for _, host, _ in observed)),
                 later_observed_completed=dict(Counter(host for _, host, _ in completed)),
                 positive_strategy_player_turns=dict(Counter(item for _, _, item in queries)))
+
+
+def adjacent_on_continents(first, second, width):
+    """Civ's odd-row map coordinates with horizontal wrap on the benchmark maps."""
+    y, x = divmod(first, width)
+    v, u = divmod(second, width)
+    dr = y-v
+    if abs(dr) > 1:
+        return False
+    dq = x-y//2-u+v//2
+    return any(max(abs(d), abs(dr), abs(d+dr)) == 1 for d in (dq-width, dq, dq+width))
 
 
 def summarize(root, lite_arm='proxy-t200'):

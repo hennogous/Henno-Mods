@@ -111,7 +111,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            observe_no_base=False,paired_layout=False,river_cue=False,layout_floor=None,frontier=False,
            release_ambiguous_floor=False, record_layouts=False, split_relief=False, third_relief=False,
            vocabulary=False, probe_vocabulary=False, service_guidance=False, chain_opportunities=False, supply_guard=False,
-           operating_customer=False):
+           operating_customer=False,customer_standing=None):
     study=load(root/'study.json')
     floor_trial=layout_floor is not None
     require(not frontier or layout_floor in (6,8,10),'A frontier check needs positive site relief')
@@ -127,6 +127,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not chain_opportunities or service_guidance,'AI Lite chain priorities require the Service catalogue')
     require(not supply_guard or service_guidance,'AI Lite supplier protection requires the Service catalogue')
     require(not operating_customer or chain_opportunities,'Operating-customer ranking needs AI Lite investment definitions')
+    require(customer_standing is None or (customer_standing in (1,2) and service_guidance),
+            'Graded customer clues require native Service guidance and a standing weight of one or two')
     release_trial=no_base_city or paired_layout or river_cue or floor_trial
     if release_trial:
         require(sum(map(bool,(no_base_city,paired_layout,river_cue,floor_trial)))==1,'Test each release overlay independently')
@@ -222,6 +224,10 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                     active+=b'\n'+(HERE/'ai_lite_investment_types.sql').read_bytes()
                 if supply_guard:
                     active+=b'\n'+(HERE/'ai_lite_supply_guard.sql').read_bytes()
+                if customer_standing is not None:
+                    active+=b'\n'+(HERE/'ai_lite_customer_strength.sql').read_bytes()
+                    if customer_standing==2:
+                        active+=b"\nUPDATE Adjacency_YieldChanges SET YieldChange=2 WHERE ID GLOB 'CSC_AI_CUSTOMER_*';\n"
             (out/'vocabulary-connectors.sql').write_bytes(active)
     elif not as_installed and (deposit_cues or customer_buildings or supplier_jobs or city_cue_probe or local_material_cues):
         require(mode in ('native','advanced'),'The stock control must keep ordinary AI')
@@ -276,6 +282,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(-1,read(HERE/'city_vocabulary.lua'))
         if service_guidance:
             parts.insert(-1,read(HERE/'service_investments.lua'))
+        if customer_standing is not None:
+            parts.insert(-1,read(HERE/'ai_lite_customer_strength.lua'))
         if chain_opportunities:
             parts.insert(-1,read(HERE/'ai_lite_chain_opportunities.lua'))
         if operating_customer:
@@ -293,7 +301,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     if supply_guard:
         require(script_active and read(HERE/'ai_lite_supply_guard.lua').encode() in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
-    write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
+    write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
         paired_layout=paired_layout,river_cue=river_cue,layout_floor=layout_floor,frontier=frontier,
@@ -376,6 +384,16 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                 expected=f"CSC_LITE_SUPPLY_READY\t{controls['supply_guard_rules']}\t"
                 require(controls['supply_guard_rules']>0 and expected in read(user/'Logs/Lua.log'),
                         'Live gameplay did not acknowledge the loaded supplier protection catalogue')
+            if customer_standing is not None:
+                weights=dict(db.execute("""SELECT CAST(Value AS INTEGER), COUNT(*) FROM ModifierArguments
+                    WHERE ModifierId GLOB 'CSC_AI_CUSTOMER_HINT_*' AND Name='Amount' GROUP BY 1"""))
+                edges=db.execute("""SELECT DISTINCT YieldChange FROM Adjacency_YieldChanges
+                    WHERE ID GLOB 'CSC_AI_CUSTOMER_*'""").fetchall()
+                require(set(weights)=={1,2,3} and len(set(weights.values()))==1
+                        and edges==[(customer_standing,)] and 'CSC_LITE_CUSTOMER_STRENGTH_READY' in read(user/'Logs/Lua.log'),
+                        'Live AI Lite customer-site weights differ from the requested trial')
+                controls['customer_clue_weights']=weights
+                controls['customer_standing']=customer_standing
         require(bool(controls['customer_buildings'])==customer_buildings,'Customer building control differs')
         require(bool(controls['supplier_jobs'])==(supplier_jobs or service_guidance),'Supplier job control differs')
         write_json(out/'stock-controls.json',controls)
@@ -579,8 +597,9 @@ if __name__=='__main__':
     p.add_argument('--probe-no-base',action='store_true',help='Toggle and restore one active gate for an intra-turn native readback')
     p.add_argument('--observe-no-base',action='store_true',help='Run the identical opportunity review with its scoring action disabled')
     p.add_argument('--operating-customer',action='store_true',help='Rank supplied sites near an already functioning mapped buyer')
+    p.add_argument('--customer-standing',type=int,choices=(1,2),help='Trial ordinary customer adjacency plus dynamic headroom up to four')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
                            a.observe_no_base,a.paired_layout,a.river_cue,a.layout_floor,a.frontier,a.release_ambiguous_floor,
-                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer)
+                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing)

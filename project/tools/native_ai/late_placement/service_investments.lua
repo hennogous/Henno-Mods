@@ -288,7 +288,13 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
         end
     end
     if mapped>0 then print('CSC_LIGHT_CUSTOMER_REVIEW',turn,pid,city:GetID(),mapped,eligible,best and best.host or '-') end
-    local id=best and 'CSC_AI_CUSTOMER_HINT_'..best.host..'__'..best.clue
+    local appliedClue=best and best.clue
+    if best and servicePolicy.customerStrength then
+        local amount=servicePolicy.customerStrength(best,city,pid,snapshot)
+        if amount==0 then appliedClue=nil
+        elseif amount>1 then appliedClue=best.clue..'_PLUS_'..amount end
+    end
+    local id=appliedClue and 'CSC_AI_CUSTOMER_HINT_'..best.host..'__'..appliedClue
     local hash=id and DB.MakeHash(id)
     if center:GetProperty(key)~=hash then
         servicePolicy.clear(city,center)
@@ -298,7 +304,7 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
             center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',pid)
         end
     end
-    if best then print('CSC_LIGHT_CUSTOMER',turn,pid,city:GetID(),best.host,best.plot,best.clue,best.priority) end
+    if appliedClue then print('CSC_LIGHT_CUSTOMER',turn,pid,city:GetID(),best.host,best.plot,appliedClue,best.priority) end
     -- A supplied, already-founded Quarter has priority >= 5. Only then
     -- may AI Lite also express empire demand for the selected customer.
     if best and best.priority>=5 and servicePolicy.wantDistrict then
