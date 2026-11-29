@@ -64,6 +64,21 @@ Each candidate's timing comparison uses the turns that were popup-free in all th
 
 On the current stock XP2 DLL (SHA-256 `4de40abf…`), the evaluator still reads the city's adjustment for this building from `GetYieldChange`, shifts a positive result into Q8, calls player yield normalization and adds the return to the building subtotal. The hotfix returns from these calls at RVAs `52bd5f` and `52bd81`. The intervening 29 bytes have one match in the installed file and the preceding and following loop instructions agree with the Ghidra reference (`324c51e9…`). This gives the trial a confirmed scoring route. Its effect on producer choice and Service turns needs the live comparison.
 
+### Results across all three supplier-protection games
+
+The corrected AI Lite candidate earned **1,115 Service turns**, up 28 over investment alone. The gain was 25 on seed 037 and three on 053. Stock earned 206 and AI Full 2,332. AI Lite reached **42.8% of the additional Service turns at 37.8% of the additional turn time**. It needs 154 more Service turns to reach halfway. Only 053 reached both halfway targets individually.
+
+| Seed | Stock / AI Lite / AI Full Service turns | Lite ordinary | Lite mean / median / p95 / maximum / last 50 (s) | Incremental benefit / time |
+|---|---|---:|---|---|
+| 037 | 0 / 67 / 196 | 67 | 4.19 / 3.76 / 9.26 / 15.89 / 7.17 | 34.2% / 21.4% |
+| 041 | 24 / 423 / 1,069 | 367 | 5.37 / 4.56 / 13.06 / 27.27 / 9.57 | 38.2% / 51.2% |
+| 053 | 182 / 625 / 1,067 | 625 | 5.05 / 4.25 / 12.37 / 22.09 / 9.09 | 50.1% / 29.9% |
+| Pooled | 206 / 1,115 / 2,332 | 1,059 | 4.87 / 4.06 / 11.84 / 27.27 / 8.64 | 42.8% / 37.8% |
+
+The totals were 935 Storekeeper, 52 Innkeeper, 56 Dockmaster and 72 Sacristan turns. Each of the six Stage 4 Services recorded zero. The three endpoint saves and their Load Game copies matched the checkpoint hashes. The controller verified restoration after every game. On the 454 shared popup-free intervals the pooled means were 4.17 s for stock and 6.02 s for AI Full. The halfway ceiling was 5.10 s and the 20% ceiling was 4.54 s.
+
+**Two Builder jobs removed three final suppliers on 037 (3.1, 13.3).** On turn 182 the stock improvement tree assigned Builder 5963793 to clear Cattle 1859 for a Farm valued at 261. At turn 175 Bakers 1933 already had its Wind Mill and adjacent Granary; their Cattle was unimproved. On turn 196 the same stock tree assigned Builder 7536642 to clear Sheep 1686 for a Wind Farm valued at 276. That Sheep was the sole Base for two Tailors. The tree's decoded job, reserved tile and clearing unit match the harvest observer in both cases. This makes resource-compatible improvement choice a practical alternative to changing harvest valuation. A general Farm incentive would strengthen the competing job in the first case. Test the Pasture's relative value and track the earlier reservation as well as final material retention.
+
 ### Placement, land and materials
 
 **A Campus moved and a Storekeeper lasted longer (053).** The first difference in the native production decision log came on turn 146 in Teotihuacan. Its Campus submission fell from 1,494 to 1,406. The city had activated a Campus deduction using the neighboring Reef. Both arms put production into the Campus on turn 153. In the original game it covered Wheat 1082, the only Base beside Bakers 1008. With the guard, the Wheat survived and that same Storekeeper ran from turns 82–168 instead of 82–152: **16 more active turns**. A Builder harvested the Wheat on 169 and the census recorded the last-supplier loss on 170. This identifies a specific follow-up on 13.3. District siting and the later harvest are separate decisions.
