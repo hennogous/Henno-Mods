@@ -12,19 +12,19 @@ def check_variant(protocol, options):
     # was inactive. The zero-weight producer control still installs its local
     # requirements, so it must remain distinct from an absent producer feature.
     for key, requested in options.items():
-        default = False if key in ('operating_customer', 'selective_jobs') else None
+        default = False if key in ('operating_customer', 'selective_jobs', 'city_buildings') else None
         require(protocol.get(key, default) == requested,
                 f'{key} differs from the requested candidate. Use a separate campaign label.')
 
 
 def run(root, label, seeds, *, customer_standing=None, operating_customer=False, producer_value=None,
-        selective_jobs=False):
+        selective_jobs=False,city_buildings=False):
     study=load(root/'study.json')
     require(set(seeds)<=set(study['seeds']), 'Use the preselected benchmark seeds')
     package=Path(study['pins']['packages']['csc']['path'])
     pins=load(root/'qualification-package.json')
     options = dict(customer_standing=customer_standing, operating_customer=operating_customer,
-                   producer_value=producer_value,selective_jobs=selective_jobs)
+                   producer_value=producer_value,selective_jobs=selective_jobs,city_buildings=city_buildings)
     for previous in study['seeds']:
         receipt = root/str(previous)/label/'protocol.json'
         if receipt.is_file():
@@ -56,6 +56,8 @@ def run(root, label, seeds, *, customer_standing=None, operating_customer=False,
                 require(controls.get(key) == options[key], f'Running database did not confirm {key}')
         if selective_jobs:
             require(controls.get('selective_jobs'), 'Missing native supplier-job weights')
+        if city_buildings:
+            require(controls.get('city_buildings'), 'Missing city-only building rules')
         # The stock controls stay reusable while the candidate is under
         # development. Refuse to pool different revisions under one label.
         for previous in study['seeds']:
@@ -75,7 +77,8 @@ if __name__=='__main__':
     parser.add_argument('--operating-customer',action='store_true')
     parser.add_argument('--producer-value',type=int,choices=(0,4))
     parser.add_argument('--selective-jobs',action='store_true')
+    parser.add_argument('--city-buildings',action='store_true')
     args=parser.parse_args()
     run(args.root,args.label,args.seeds,customer_standing=args.customer_standing,
         operating_customer=args.operating_customer,producer_value=args.producer_value,
-        selective_jobs=args.selective_jobs)
+        selective_jobs=args.selective_jobs,city_buildings=args.city_buildings)

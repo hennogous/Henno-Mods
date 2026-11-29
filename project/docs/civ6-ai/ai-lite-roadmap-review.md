@@ -2,12 +2,14 @@
 
 **AI Lite** uses Civ's stock scoring, district adjacency and strategy preferences. **AI Full** adds the CE decision adapters. The reference for this review is the [nine-game benchmark](lightweight-service-benchmark.md). The same three Online openings remain the comparison set. The objective is more turns of operating Services within the elapsed turn-time allowance.
 
-| Continents seed | AI Lite Service turns so far | Halfway target | AI Lite mean turn so far | Halfway time ceiling |
+The supplier-protection candidate is the latest version with three complete games. The original AI Lite benchmark delivered 807 Service turns at 4.87 seconds per turn. The current candidate gained 308 overall. Seed 037 fell from 186 to 67, while 041 rose from 182 to 423 and 053 from 439 to 625. [Per-seed results and native decisions](#results-across-all-three-supplier-protection-games)
+
+| Continents seed | Current AI Lite Service turns | Halfway target | Current mean turn | Halfway time ceiling |
 |---|---:|---:|---:|---:|
-| 281126037 | 186 | 98 | 4.19 s | 4.46 s |
-| 281126041 | 182 | 546.5 | 5.40 s | 5.35 s |
-| 281126053 | 439 | 624.5 | 5.02 s | 5.53 s |
-| Pooled | 807 | 1,269 | 4.87 s | 5.12 s |
+| 281126037 | 67 | 98 | 4.19 s | 4.45 s |
+| 281126041 | 423 | 546.5 | 5.37 s | 5.34 s |
+| 281126053 | 625 | 624.5 | 5.05 s | 5.49 s |
+| Pooled | 1,115 | 1,269 | 4.87 s | 5.10 s |
 
 ### Where chains spent their time
 
@@ -63,6 +65,14 @@ Each candidate's timing comparison uses the turns that were popup-free in all th
 **Next producer experiment (4.2, 7.2).** On seed 053 Madrid had a functioning Temple and improved Sheep beside Tailors on turn 50. It selected the Textile Workshop on 144, then the Tailor on 170. Each completed in one queue turn. Meroë recorded its first Workshop queue entry on 105 and a second on 138. It selected the Tailor on 177. Both cities had Guilds by turn 92. Astra recommended testing a local private yield on the next buildable producer where the customer already operates. The opt-in trial compares zero with four private units, reads the real Quarter and buyer locations, requires a functioning Base, and follows the gameplay prerequisite if the seller cannot yet be built. An independent native requirement withdraws the value when the city has the building. The two arms can be compared at the city's next production choice and in actual Service turns.
 
 On the current stock XP2 DLL (SHA-256 `4de40abf…`), the evaluator still reads the city's adjustment for this building from `GetYieldChange`, shifts a positive result into Q8, calls player yield normalization and adds the return to the building subtotal. The hotfix returns from these calls at RVAs `52bd5f` and `52bd81`. The intervening 29 bytes have one match in the installed file and the preceding and following loop instructions agree with the Ghidra reference (`324c51e9…`). This gives the trial a confirmed scoring route. Its effect on producer choice and Service turns needs the live comparison.
+
+### Temporary building valuations in a city
+
+On Continents 053 through turn 100, Civ displayed **four private potential yield** for Madrid's unbuilt Textile Workshop on turns 50 and 75. The actual yield was zero. At turn 75 Nidaros and Tenochtitlan also showed four on their nominated unbuilt Wind Mills. No other surveyed city/building returned a nonzero private value on those dates. The zero-weight arm showed zero even when its native modifier was active. This verifies that an actual city can receive a temporary building-specific valuation input.
+
+The two arms used identical gameplay scripts. The zero-weight arm reproduced the earlier control's 2,422 CityBuild and 1,951 production-queue records before turn 100. Changing the SQL weight to four also affected play before the first city opened its flag on turn 46. Tenochtitlan's Builder received 7.2 versus 9.6 production on turn 7, and it submitted Bakers on turn 12 instead of 18. Both arms registered the building modifiers on their district types throughout the game; the known hypothetical modifier interpreter can omit plot-property requirements. The early divergence makes that forecast path worth isolating. The four-unit game earned 58 Service turns against 54 at zero, but the two trajectories already differed before the first eligible building.
+
+The next trial registers the same stock building effect without attaching it to any district definition. Lua attaches it once to the actual eligible city, switches it through the City Center plot, and clears the value when the building exists or the chain loses its supplier or partner. Each city supports one building at a time. A functioning producer can also nominate the adjacent customer's next legal Granary or Lighthouse in the city that owns it. The comparison checks for matching play before activation, a change in the nominated building's own bid and subsequent construction.
 
 ### Results across all three supplier-protection games
 

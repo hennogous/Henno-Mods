@@ -4,7 +4,10 @@
 -- production choices for the outcome. No property or selection is changed.
 local types,marked={},{}
 for r in GameInfo.CSC_AI_LightInvestments() do
-    if r.Role=='producer' and r.Stage<=3 then types[r.BuildingType]=GameInfo.Buildings[r.BuildingType] end
+    if (r.Role=='producer' and r.Stage<=3) or (r.Role=='customer' and r.Stage==2
+            and GameInfo.Modifiers['CSC_AI_READY_'..r.BuildingType]) then
+        types[r.BuildingType]=GameInfo.Buildings[r.BuildingType]
+    end
 end
 for _,player in ipairs(PlayerManager.GetAliveMajors()) do
     for _,city in player:GetCities():Members() do

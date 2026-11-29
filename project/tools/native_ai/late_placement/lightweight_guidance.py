@@ -111,7 +111,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            observe_no_base=False,paired_layout=False,river_cue=False,layout_floor=None,frontier=False,
            release_ambiguous_floor=False, record_layouts=False, split_relief=False, third_relief=False,
            vocabulary=False, probe_vocabulary=False, service_guidance=False, chain_opportunities=False, supply_guard=False,
-           operating_customer=False,customer_standing=None,producer_value=None,selective_jobs=False):
+           operating_customer=False,customer_standing=None,producer_value=None,selective_jobs=False,city_buildings=False):
     study=load(root/'study.json')
     floor_trial=layout_floor is not None
     require(not frontier or layout_floor in (6,8,10),'A frontier check needs positive site relief')
@@ -128,6 +128,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not supply_guard or service_guidance,'AI Lite supplier protection requires the Service catalogue')
     require(not operating_customer or chain_opportunities,'Operating-customer ranking needs AI Lite investment definitions')
     require(not selective_jobs or service_guidance,'Selective Builder jobs need the material-host registrations')
+    require(not city_buildings or producer_value is not None,'City building adjustments need a trial yield')
     require(producer_value is None or (producer_value in (0,4) and chain_opportunities),
             'A matched producer value trial needs chain opportunities and zero or four private units')
     require(customer_standing is None or (customer_standing in (1,2) and service_guidance),
@@ -230,6 +231,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 if supply_guard:
                     active+=b'\n'+(HERE/'ai_lite_supply_guard.sql').read_bytes()
                 if producer_value is not None:
+                    if city_buildings:
+                        active+=b'\nCREATE TEMP TABLE CSC_AI_LiteCityBuildingTrial(Enabled INTEGER PRIMARY KEY); INSERT INTO CSC_AI_LiteCityBuildingTrial VALUES(1);\n'
                     active+=b'\n'+(HERE/'ai_lite_producer_value.sql').read_bytes()
                     if producer_value==0:
                         active+=b"\nUPDATE ModifierArguments SET Value='0' WHERE ModifierId GLOB 'CSC_AI_READY_BUILDING_*' AND Name='Amount';\n"
@@ -301,6 +304,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(-1,read(HERE/'ai_lite_supply_guard.lua'))
         if producer_value is not None:
             parts.insert(-1,read(HERE/'ai_lite_producer_value.lua'))
+            if city_buildings:
+                parts.insert(-1,read(HERE/'ai_lite_city_building_value.lua'))
         if record_layouts:
             parts.insert(-1,read(HERE/'observe_floor_geometry.lua'))
         if floor_trial:
@@ -312,7 +317,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     if supply_guard:
         require(script_active and read(HERE/'ai_lite_supply_guard.lua').encode() in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
-    write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
+    write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
         paired_layout=paired_layout,river_cue=river_cue,layout_floor=layout_floor,frontier=frontier,
@@ -417,6 +422,11 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                 require(weights==[(producer_value,)] and 'CSC_LITE_READY_PRODUCER_RULES' in read(user/'Logs/Lua.log'),
                         'The stock game did not load the intended producer valuation')
                 controls['producer_value']=producer_value
+                if city_buildings:
+                    auto=db.execute("SELECT COUNT(*) FROM DistrictModifiers WHERE ModifierId GLOB 'CSC_AI_READY_BUILDING_*'").fetchone()[0]
+                    require(auto==0 and 'CSC_LITE_CITY_BUILDING_RULES' in read(user/'Logs/Lua.log'),
+                            'City-local trial still has district attachments or the publisher is missing')
+                    controls['city_buildings']=True
         require(bool(controls['customer_buildings'])==customer_buildings,'Customer building control differs')
         require(bool(controls['supplier_jobs'])==(supplier_jobs or service_guidance),'Supplier job control differs')
         write_json(out/'stock-controls.json',controls)
@@ -645,8 +655,9 @@ if __name__=='__main__':
     p.add_argument('--customer-standing',type=int,choices=(1,2),help='Trial ordinary customer adjacency plus dynamic headroom up to four')
     p.add_argument('--producer-value',type=int,choices=(0,4),help='Private valuation of the next producer for an existing exchange')
     p.add_argument('--selective-jobs',action='store_true',help='Raise resource-bound supplier job adjacency from two to six')
+    p.add_argument('--city-buildings',action='store_true',help='Attach producer and Stage 2 buyer adjustments only to real eligible cities')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
                            a.observe_no_base,a.paired_layout,a.river_cue,a.layout_floor,a.frontier,a.release_ambiguous_floor,
-                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs)
+                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs,a.city_buildings)

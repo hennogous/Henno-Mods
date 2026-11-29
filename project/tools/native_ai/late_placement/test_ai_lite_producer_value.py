@@ -10,6 +10,44 @@ HERE = Path(__file__).parent
 
 
 class ProducerTrial(unittest.TestCase):
+    def test_local_buyer_requires_a_working_supplier_and_its_actual_seller(self):
+        vm = LuaRuntime()
+        vm.execute("""
+            local function district(kind,x)
+                return {GetType=function()return kind end,GetX=function()return x end,GetY=function()return 0 end,
+                    IsComplete=function()return true end,IsPillaged=function()return false end}
+            end
+            local host=district(12,20);local quarter=district(7,21)
+            quarter.GetOwner=function()return 1 end;quarter.GetDistrictType=function()return 7 end
+            quarter.GetIndex=function()return 21 end;host.GetIndex=function()return 20 end
+            local buyer={Index=3,Hash=33,BuildingType='UniqueBuyer'}
+            investments={[7]={{role='customer',stage=2,host=8,building=buyer},
+                {role='producer',stage=2,building={Index=9}},{role='producer',stage=2,building={Index=10}}}}
+            sellerForBuyer={[2]={[9]=true}};baseBuilding={[3]=2};replacements={[12]=8}
+            profiles={[7]={}};servicePolicy={};ExposedMembers={CSC_Adjacency={CanProduceItem=true}}
+            owned={[10]=true};working=1;sourceOwner=1;hostBuilt=false
+            local source={GetOwner=function()return sourceOwner end,
+                GetDistricts=function()return {GetDistrict=function()return quarter end}end,
+                GetBuildings=function()return {HasBuilding=function(_,i)return owned[i] end,
+                    IsPillaged=function()return false end,GetBuildingLocation=function()return 21 end} end}
+            Cities={GetPlotPurchaseCity=function()return source end}
+            Map={GetAdjacentPlot=function(x,y,i) if i==1 then return quarter end end,GetPlot=function()return host end}
+            hostCity={GetID=function()return 77 end,GetDistricts=function()
+                return {Members=function()return ipairs({host})end} end,
+                GetBuildings=function()return {HasBuilding=function()return hostBuilt end} end}
+            canCityProduce=function(_,_,pid,cid,hash)assert(pid==1 and cid==77 and hash==33);return true end
+            inspectRing=function()return {baseWorking=working}end
+            function choice()local s={};servicePolicy.readyBuyer(hostCity,1,s);return s.readyProducer end
+        """)
+        vm.execute((HERE/'ai_lite_city_building_value.lua').read_text())
+        vm.execute("""
+            assert(choice()==nil);owned[9]=true
+            assert(choice().building=='UniqueBuyer' and choice().plot==20)
+            sourceOwner=2;assert(choice()==nil);sourceOwner=1
+            working=0;assert(choice()==nil);working=1
+            hostBuilt=true;assert(choice()==nil)
+        """)
+
     def test_retiring_a_customer_site_keeps_other_building_adjustments_active(self):
         vm = LuaRuntime()
         vm.execute("""
@@ -61,6 +99,13 @@ class ProducerTrial(unittest.TestCase):
             ('REQUIREMENT_PLAYER_IS_HUMAN',1),('REQUIREMENT_PLOT_PROPERTY_MATCHES',0)])
         self.assertEqual(dict(db.execute('SELECT Name,Value FROM ModifierArguments')),
                          dict(BuildingType='P', YieldType='YIELD_CSC_AI_PLACEMENT', Amount='4'))
+        db.execute('DELETE FROM DistrictModifiers')
+        for table in ('Requirements','RequirementArguments','RequirementSets','RequirementSetRequirements','Modifiers','ModifierArguments'):
+            db.execute(f'DELETE FROM {table}')
+        db.executescript('CREATE TEMP TABLE CSC_AI_LiteCityBuildingTrial(Enabled); INSERT INTO CSC_AI_LiteCityBuildingTrial VALUES(1);')
+        db.executescript((HERE/'ai_lite_producer_value.sql').read_text())
+        self.assertFalse(db.execute('SELECT * FROM DistrictModifiers').fetchall())
+        self.assertEqual({r[0] for r in db.execute('SELECT ModifierId FROM Modifiers')},{'CSC_AI_READY_P','CSC_AI_READY_C'})
 
     def test_review_follows_the_next_legal_producer_and_clears_on_loss(self):
         vm = LuaRuntime()
@@ -127,4 +172,14 @@ class ProducerTrial(unittest.TestCase):
             assert(quarter:GetProperty('CSC_AI_READY_Workshop')==0)
             servicePolicy.clear(home,center);assert(quarter:GetProperty('CSC_AI_READY_Tailor')==0)
             owned[2]=true;check(nil)
+            -- The city-local variant attaches on real demand and reuses its
+            -- existing modifier after a lost supplier becomes available again.
+            servicePolicy.cityBuildingValue=true;owned[2]=nil
+            Map.GetPlotByIndex=function(i)if i==9 then return center end;return quarter end
+            home.GetProperty=center.GetProperty;home.SetProperty=center.SetProperty
+            local n=0
+            home.AttachModifierByID=function(_,k)assert(k=='CSC_AI_READY_Tailor');n=n+1 end
+            check('Tailor');check('Tailor');assert(n==1 and center:GetProperty('CSC_AI_READY_Tailor')==1)
+            ring.baseWorking=0;check(nil);assert(center:GetProperty('CSC_AI_READY_Tailor')==0)
+            ring.baseWorking=1;check('Tailor');assert(n==1)
         """)

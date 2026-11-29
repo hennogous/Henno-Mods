@@ -92,17 +92,28 @@ function servicePolicy.advanceChain(city,player,turn,profile,ring,district,snaps
     end
 end
 
-local function setProducer(center,best)
+local function setProducer(city,center,best)
     local oldPlot=center:GetProperty(producerPlotKey)
     local oldBuilding=center:GetProperty(producerTypeKey)
     local at=best and best.plot
     local building=best and best.building
-    if at==oldPlot and building==oldBuilding then return end
+    if at and servicePolicy.cityBuildingValue then at=center:GetIndex() end
+    if at==oldPlot and building==oldBuilding and
+            (not at or not servicePolicy.cityBuildingValue or city:GetProperty(propertyPrefix..building..'_BOUND')==1) then return end
     if oldPlot and oldBuilding then
         local p=Map.GetPlotByIndex(oldPlot)
         if p then p:SetProperty(propertyPrefix..oldBuilding,0) end
     end
-    if at then Map.GetPlotByIndex(at):SetProperty(propertyPrefix..building,1) end
+    if at then
+        local rule=propertyPrefix..building
+        if servicePolicy.cityBuildingValue and city:GetProperty(rule..'_BOUND')~=1 then
+            -- Only a city with a real eligible exchange ever receives this
+            -- modifier. A saved attachment reopens via its center property.
+            city:AttachModifierByID(rule)
+            city:SetProperty(rule..'_BOUND',1)
+        end
+        Map.GetPlotByIndex(at):SetProperty(rule,1)
+    end
     center:SetProperty(producerPlotKey,at)
     center:SetProperty(producerTypeKey,building)
     if at then center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',center:GetOwner()) end
@@ -111,11 +122,12 @@ end
 local priorClear=servicePolicy.clear
 function servicePolicy.clear(city,center)
     priorClear(city,center)
-    setProducer(center,nil)
+    setProducer(city,center,nil)
 end
 local priorReview=servicePolicy.review
 function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     priorReview(city,center,pid,turn,snapshot,plans)
-    setProducer(center,snapshot.readyProducer)
+    if servicePolicy.readyBuyer then servicePolicy.readyBuyer(city,pid,snapshot) end
+    setProducer(city,center,snapshot.readyProducer)
 end
 print('CSC_LITE_READY_PRODUCER_RULES')
