@@ -81,7 +81,7 @@ Seconds per turn over the intervals available in all three variants on each seed
 
 The [qualified AI Lite source](https://github.com/hennogous/Henno-Mods/tree/codex/ai-lite-qualified) carries the measured Lua and SQL in the existing CSC ModBuddy actions. This is the reference configuration for new single-player CSC games using Firaxis’s core. The game reads the rules and attaches the city clues itself. The controller observed the games and measured outcomes. The broader CSC release still needs a mode selector so the two planners can ship together, plus a way to establish the original human seat when adding AI Lite to an older save.
 
-The study is `csc-service-proxies-20261128`, with the candidate labelled `lite-responsive-trade-repeat-t200`. Each seed has its own shared opening, original AI seats, verified end save and settings restoration receipt.
+The study is `csc-service-proxies-20261128`, with the candidate labelled `lite-responsive-trade-repeat-t200`. Stock and AI Lite loaded the same turn-one save on each seed. AI Full used its CE-enabled turn-one save with the same recorded map signature, leaders, starting plots and original AI seats. All nine turn-200 saves were verified against their recorded hashes. Each run has a settings restoration receipt.
 
 | Seed | Inspectable AI Lite save | SHA-256 prefix |
 |---|---|---|
