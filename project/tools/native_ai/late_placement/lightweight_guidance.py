@@ -276,7 +276,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(-1,read(HERE/'service_investments.lua'))
         if chain_opportunities:
             parts.insert(-1,read(HERE/'ai_lite_chain_opportunities.lua'))
-        if supply_guard:
+        if supply_guard and (out/'checkpoint.json').is_file():
             parts.insert(-1,read(HERE/'ai_lite_supply_guard.lua'))
         if record_layouts:
             parts.insert(-1,read(HERE/'observe_floor_geometry.lua'))
@@ -504,7 +504,14 @@ def keep_endpoint_autosave(out,saves,end,reason):
     start_ns=int(load(out/'launch-bootstrap.json')['time']*1_000_000_000)
     receipt,=archive_autosave_window(saves,out/'endpoint-autosave',end,end,start_ns)
     require(receipt['status']=='archived','Current game has no matching endpoint autosave')
-    write_json(out/'endpoint-autosave.json',dict(receipt=receipt,manual_save=reason))
+    # Keep a permanent Load Game entry even when the inactive observer can
+    # only obtain the turn-boundary autosave. Civ rotates its auto directory.
+    archive=Path(receipt['archive'])
+    destination=saves/f'CSC_{out.parent.name}_T{end}_{receipt["sha256"][:12]}.Civ6Save'
+    if not destination.exists():
+        shutil.copy2(archive,destination)
+    require(sha(destination)==receipt['sha256'],'Load Game copy differs from archived endpoint')
+    write_json(out/'endpoint-autosave.json',dict(receipt=receipt,manual_save=reason,native_save=str(destination)))
 
 
 def summarize_finished(out,end,ce,no_base_city,local_material_cues):

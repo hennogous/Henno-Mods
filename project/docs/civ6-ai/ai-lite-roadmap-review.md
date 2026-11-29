@@ -13,6 +13,10 @@
 
 Across the three AI Lite games, the eight 25-turn censuses per seed recorded 193 observations of completed, operational Bakers. For Stage 2, 57 lacked owned Base, 26 had Base but no completed customer district, and 22 more had both footprints but no working Base. Of the other 88, **only 34 had both operating buildings**. Seventeen lacked only the Mill, 19 only the customer building, and 18 both. This makes starting the two buildings independently a promising early change. The same snapshots contained 139 completed Tailors observations. For Stage 2, 57 lacked Base and a further 78 lacked a Harbor. For Stage 3, 68 of the supplied observations lacked the mapped district, five needed their input improved, six needed producer or customer construction, and three had the physical pair. These are repeated observations of cities, each representing a progress check at a particular date.
 
+Matching those physical snapshots to the per-turn Service records found **40 ready Stage 2 or 3 Quarter/stage observations, and all 40 already had an active Service from that producer**. That includes 34 Storekeeper, two Innkeeper, one Dockmaster and three Sacristan observations. Short waits between census dates remain possible. For this benchmark the first investment is earlier physical completion and supply retention.
+
+Only five of the 28 Quarters losing their final Base had already operated a Service. Two lost the deposit to Aqueducts, one to a Wonder, and two through other removal. None of the five operated again. Keeping one link running at each from its loss through turn 200 would add at most 199 chain-turns. The pooled gap to halfway is 462. Protecting already-working chains needs to be combined with opening more chains or starting them sooner.
+
 ### Placement, land and materials
 
 | Problem | What AI Lite does and what the games show | Candidate native control and priority |
@@ -64,3 +68,7 @@ Across the three AI Lite games, the eight 25-turn censuses per seed recorded 193
 | 14.3 Prospective Service benefits | Uses spatial eligibility and observed exchange opportunities. No standalone stock estimate for every Service effect. | Test a practical distinction first: existing earlier customers, existing later customers and speculative footprints. |
 | 15.1 Local production versus imports | Stock chooses trade routes. No explicit import-opportunity price in AI Lite. | Deferred. Keep the weak-site floor to avoid unnecessary same-family Quarters. |
 | 15.2 Trade destinations | No direct route preference for working Quarter destinations. | Deferred. Revisit the stock trade-route scorer when trade benefits become the objective. |
+
+### First matched replay
+
+On seed 281126041, from the identical opening through the common Service window of turns 2–99, the first chain-investment trial delivered 33 Storekeeper and 17 Dockmaster turns. The previous AI Lite delivered 13 Dockmaster turns in that window. The new game founded 15 supplied Bakers, three supplied Tailors and one unsupplied Tailors by its turn-100 snapshot. The stock strategy system reported positive queries on 78 player-turns for Machinery, 173 for Bakers and 38 for the Commercial Hub. The controller retained the turn-100 autosave and restored the settings. The combined candidate adds a selective district-site deduction to this investment trial and is measured against the original full-game controls.

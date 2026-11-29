@@ -122,3 +122,7 @@ the two subtracts and one addition in disassembly. The analysis is static.
 The exact Q8 debit in a played city, the handling of individual CSC supplier
 effects in this helper, and the strength of a preservation adjustment still
 need a controlled comparison.
+
+### Steam 26595377 follow-up
+
+On 29 November, REA identified the installed Firaxis XP2 image by SHA-256 `4de40abf7c739f53c1f3f825863ace84dc220e5a42d87620e56fceaf3fbd4dc8`. The named reference in Ghidra was the earlier `324c51e9` image. In the current district NetValue at RVA `0x52a420`, the harvest-resource call is at `0x52a6b5` to `0x529510`. The intact-improvement branch calls improvement Value at `0x52a711` to `0x530670` and resource-copy Value at `0x52a744` to `0x5286e0` with quantity −1. The decompiler shows both results subtracted. The separate intrinsic district Value is added at the call at `0x52a860` to `0x52d4e0`. These are two different places a native rule can matter: improvement adjacency changes the value at stake for an intact improvement; district adjacency can also distinguish a footprint over an unbuilt deposit.
