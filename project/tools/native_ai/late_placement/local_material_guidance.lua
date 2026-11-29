@@ -66,7 +66,12 @@ local function reviewCity(chosen,chosenCenter,id,turn)
             if cue then matched = matched + 1 end
             if servicePolicy and cue and cue.target then plans[profile.district.Index]=cue.target end
         end
+        -- The diagnostic replay reads the two competing Quarter plots at a
+        -- pre-growth review. Ordinary AI Lite installs no diagnostic reader.
+        local observe=servicePolicy and servicePolicy.observeEarlyQuarter
+        local before=observe and cue and cue.target and observe(chosen,id,profile,cue,snapshot,turn)
         update(chosen,chosenCenter,id,profile,cue,turn)
+        if before then observe(chosen,id,profile,cue,snapshot,turn,before) end
     end
     if servicePolicy then
         snapshot=snapshot or citySites(chosen,id)

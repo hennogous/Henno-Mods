@@ -19,6 +19,8 @@ do
             and c.population%step==0 and c.turnsToGrowth and c.turnsToGrowth>=0
     end
 
+    servicePolicy.isOneCitizenEarly=beforeSlot
+
     function servicePolicy.slotPopulationChange(city,c,wake)
         if not c or not c.used or not c.allowed or not c.population then return end
         -- Properties survive a save/load. A new owner starts from its own

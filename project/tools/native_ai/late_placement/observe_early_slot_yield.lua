@@ -20,3 +20,26 @@ function servicePolicy.previewReadback(pid,city,best,snapshot)
     end
     return {target=read(best.plot),alternative=alternative,comparison=read(alternative)}
 end
+
+-- A Quarter clue can already be active when the city reaches population
+-- 3, 6 or 9. Preserve equal before/after values as evidence of a standing
+-- signal. Compare the preferred tile with its closest rival from the same
+-- survey. Later native submissions and actual construction are joined offline.
+function servicePolicy.observeEarlyQuarter(city,pid,profile,cue,snapshot,turn,before)
+    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+    if not ui or not ui.GetDistrictCapacity or not ui.GetDistrictAdjacency then return end
+    if snapshot.earlyTraceCapacity==nil then
+        snapshot.earlyTraceCapacity=ui.GetDistrictCapacity(pid,city:GetID()) or false
+    end
+    local capacity=snapshot.earlyTraceCapacity
+    if not servicePolicy.isOneCitizenEarly(capacity) then return end
+    local function score(plot)
+        if not plot or plot<0 then return '-' end
+        local row=ui.GetDistrictAdjacency(pid,city:GetID(),plot,profile.district.Index)
+        return row and row.yields and row.yields.YIELD_CSC_AI_PLACEMENT or '-'
+    end
+    local target,rival=score(cue.target),score(cue.rival)
+    if not before then return {target=target,rival=rival} end
+    print('CSC_LITE_EARLY_QUARTER',turn,pid,city:GetID(),city:GetName(),capacity.population,
+        profile.district.DistrictType,cue.target,before.target,target,cue.rival or -1,before.rival,rival)
+end
