@@ -1,6 +1,6 @@
 # CSC AI roadmap
 
-**Current objective.** AI Lite uses stock Civilization VI controls. AI Full uses CE. The target for AI Lite is half the additional Service turns for at most half the additional turn time. On the nine-game benchmark this means 1,269 active Service turns and about 5.12 seconds per popup-free turn. Track the stretch target of 80% of the added Service turns for 20% of the added time alongside it (1,907 turns and 4.56 seconds on that benchmark). Recalculate both targets for every seed and for the pooled common observation windows. The [AI Lite review of every numbered problem](ai-lite-roadmap-review.md) records the starting evidence, candidate controls and priorities. The first tests address investment timing and losing a Quarter's last supplier.
+**Current objective.** AI Lite should deliver 80% of AI Full’s additional active Service turns for at most 20% of Full’s added turn time. Both gains are measured against CSC with stock AI on the same opening. The qualified responsive build met the previous halfway target. Finish the Large Standard and Small Online comparisons with that build before changing its policy. Use the results to select the next numbered problem, then confirm the candidate on a fresh seed. [Benchmark plan and results](ai-lite-80-20.md) · [AI Lite roadmap review](ai-lite-roadmap-review.md)
 
 **Problems 1 and 2 layout milestone.** [The qualified planner is enabled for single player](#qualify-and-complete-quarter-layouts).
 

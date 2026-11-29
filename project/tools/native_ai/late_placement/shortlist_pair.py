@@ -64,7 +64,7 @@ def prepare(pins, seed, game, folder, *, stack=ARMS['combined'], advanced_option
         session.issue_once('host-shared-opening',setup,'MainMenu')
         session.ready_after_issue(1,('GameCore_Tuner','PlotInfo'),timeout=600,
             eligibility=lambda: read_opening(controller,folder,game['roster'],csc='csc' in stack,
-                                            cl='cl' in stack,ce='ce' in stack))
+                                            cl='cl' in stack,ce='ce' in stack,speed=game.get('speed','online')))
         if advanced_option is not None:
             expected=lua(advanced_option)
             raw=controller.cmd(f"""local value=GameConfiguration.GetValue('CSC_ADVANCED_AI_PLANNING')

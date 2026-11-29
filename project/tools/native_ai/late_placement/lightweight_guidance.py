@@ -112,7 +112,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            release_ambiguous_floor=False, record_layouts=False, split_relief=False, third_relief=False,
            vocabulary=False, probe_vocabulary=False, service_guidance=False, chain_opportunities=False, supply_guard=False,
            operating_customer=False,customer_standing=None,producer_value=None,selective_jobs=False,city_buildings=False,
-           observe_flax_campus=False,responsive_reviews=False,campus_threshold=False):
+           observe_flax_campus=False,responsive_reviews=False,campus_threshold=False,restore_profile=None,
+           resume_save=None):
     study=load(root/'study.json')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
@@ -361,6 +362,29 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         material_hosts_sha256=hashlib.sha256(host_active).hexdigest() if host_active else None,active_file=staged_path.name,
         active_sha256=hashlib.sha256(active).hexdigest()))
     eliminated = False
+    start_turn = 1
+    load_record = record
+    if resume_save is not None:
+        previous = resume_save.parent
+        start_turn = int(re.fullmatch(r'interrupted-T(\d+)\.Civ6Save',resume_save.name)[1])
+        require(1 < start_turn < end and start_turn % 5 == 0, 'Resume on a measured five-turn boundary')
+        earlier = load(previous/'protocol.json')
+        current = load(out/'protocol.json')
+        require(earlier == current and load(previous/'source.json') == load(source/'source.json'),
+                'The saved run used a different opening or treatment')
+        prefix = read(previous/'interrupted-Lua.log')
+        marker = re.search(r'^.*CSC_GUIDANCE_CLOCK '+str(start_turn)+r' [\d.]+\s*$', prefix, re.M)
+        require(marker is not None, 'No turn clock for this save')
+        prefix = prefix[:marker.end()]+'\n'
+        require(re.search(r'CSC_MILESTONE_SERVICE_END\s+'+str(start_turn)+r'\s+',prefix),
+                'No Service sample for this save')
+        (out/'previous-Lua.log').write_text(prefix,encoding='utf-8')
+        digest = sha(resume_save)
+        slot = saves / f'CSC_BENCH_{mode}_{seed}_T{start_turn}_{digest[:10]}.Civ6Save'
+        if not slot.exists():
+            shutil.copyfile(resume_save,slot)
+        load_record = dict(native_save=slot,sha256=digest)
+        write_json(out/'resumed.json',dict(turn=start_turn,prior=str(previous.resolve()),save_sha256=digest))
     try:
         if active!=original:replace(staged_path,active)
         if host_active is not None:replace(host_path,host_active)
@@ -368,9 +392,27 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         session.start(lambda:launch(SimpleNamespace(binary=Path(pins['binary'])),out))
         session.wait_context('MainMenu')
         select_stack(session,out,[pins['packages'][key]['id'] for key in enabled])
+        if restore_profile is not None:
+            # After a host restart the menu can still have the test stack.
+            # Restore the player's pre-interruption profile at shutdown.
+            shutil.copyfile(out/'original-preferences.json',out/'preferences-at-restart.json')
+            shutil.copyfile(restore_profile,out/'original-preferences.json')
         def eligible():
-            return read_opening(c,out,game['roster'],csc=True,cl=False,ce=ce)
-        session.load_once(record['native_save'],sha256=record['sha256'],native_directory=saves,turn=1,
+            if resume_save is not None:
+                width,height,_ = load(source/'source.json')['map_signature']
+                check = f"""local w,h=Map.GetGridSize();assert(w=={width} and h=={height})
+assert(Game.GetCurrentGameTurn()=={start_turn})
+for id,leader in pairs({lua({int(k):v for k,v in game['roster'].items()})}) do
+ assert(PlayerConfigurations[id]:GetLeaderTypeName()==leader)
+end
+print('CSC_BENCH_RESUMED')"""
+                raw = c.cmd(check,'GameCore_Tuner','verify-resumed-map-and-roster')
+                if 'CSC_BENCH_RESUMED' not in raw:
+                    return False
+                shutil.copyfile(previous/'source.json',out/'source.json')
+                return True
+            return read_opening(c,out,game['roster'],csc=True,cl=False,ce=ce,speed=game.get('speed','online'))
+        session.load_once(load_record['native_save'],sha256=load_record['sha256'],native_directory=saves,turn=start_turn,
             contexts=('GameCore_Tuner','PlotInfo','CSC_AI_BakersGameplay'),eligibility=eligible,timeout=600)
         require(load(source/'source.json')==load(out/'source.json'),'Map or seats differ')
         fork=Path(pins['packages']['ce']['path'])/'Binaries/Win64'/DLL if ce else None
@@ -540,7 +582,7 @@ end)
                 print('CSC_NO_BASE_DISTRICT_ADDED',Game.GetCurrentGameTurn(),pid,cid,x,y,kind)
             end)""",'CSC_AI_BakersGameplay','record-district-alternatives')
         log_offset=0
-        for turn in range(5,end+1,5):
+        for turn in range(start_turn-start_turn%5+5,end+1,5):
             c.play(turn)
             if observe_flax_campus and (46<=turn<=57 or 70<=turn<=75):
                 # The inactive handoff sometimes precedes the UI TurnBegin
@@ -630,6 +672,16 @@ end)
                         if current!=prior:replace(path,prior)
             if eliminated and (out/'Lua.log').is_file():
                 archive_censuses(read(out/'Lua.log'),out)
+    if resume_save is not None:
+        # Retain both raw segments. The original turn-start census, Service
+        # sample and clock cover the saved boundary once. Later observations
+        # begin after all passive observers have been installed on reload.
+        live_log = out/'Lua.log'
+        live_log.rename(out/'resumed-Lua.log')
+        tail = read(out/'resumed-Lua.log')
+        require(not re.search(r'CSC_GUIDANCE_CLOCK '+str(start_turn)+r' ',tail),
+                'Reload repeated the boundary clock; reconcile raw segments')
+        live_log.write_text(prefix+tail,encoding='utf-8')
     summarize_finished(out,end,ce,no_base_city,local_material_cues or paired_layout or floor_trial)
     if observe_flax_campus:
         archive_site_surveys(out,end)

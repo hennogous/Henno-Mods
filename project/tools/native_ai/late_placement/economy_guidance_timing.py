@@ -94,16 +94,20 @@ def observed_turns(out,endpoint,first=1):
         # Exclude both possible intervals rather than estimate delay length.
         for turn in (int(row[1]),int(row[1])+1):
             exclude(turn,row[2])
+    roots=[out]
+    if (out/'resumed.json').is_file():
+        resume=load(out/'resumed.json')
+        roots.append(Path(resume['prior']))
+        exclude(resume['turn'],'save-reload')
     for folder in ('blocker-diagnostics','session-dismissals','congress-reviews',
                    'endgame-continuations','natural-wonder-recoveries','project-built-recoveries'):
-        for file in (out/folder).glob('*.json'):
+        for file in (file for root in roots for file in (root/folder).glob('*.json')):
             evidence=load(file)
             core=evidence.get('core') or evidence.get('core_proof') or {}
             visible=evidence.get('native',{}).get('hidden') is False
             if 'turn' in core and (visible or evidence.get('requested') or evidence.get('cancelled_observer_conversation')):
                 exclude(core['turn'],folder)
-    releases=out/'playback-recoveries.ndjson'
-    if releases.is_file():
+    for releases in (root/'playback-recoveries.ndjson' for root in roots if (root/'playback-recoveries.ndjson').is_file()):
         for line in read(releases).splitlines():
             row=json.loads(line)
             if row['requested']:
