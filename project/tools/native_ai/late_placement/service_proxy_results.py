@@ -10,7 +10,7 @@ from statistics import mean, median
 
 from full_game_results import census, quarter_rows
 from later_stage_results import stage_census
-from lightweight_results import compare, load
+from lightweight_results import compare, load, supplier_tile_state
 from vocabulary_outcomes import read as site_reviews
 
 
@@ -19,6 +19,17 @@ def timing(turns):
     return dict(samples=len(ordered),mean=mean(ordered),median=median(ordered),
                 p95=ordered[ceil(len(ordered)*.95)-1],maximum=ordered[-1],
                 last_50_mean=mean(s for t,s in turns if t>=151))
+
+
+def halfway(stock, lite, full):
+    """Use the three arms' common observations. Smaller elapsed times are better."""
+    def comparison(a,b,c):
+        return dict(stock=a,lite=b,full=c,midpoint=(a+c)/2,
+                    incremental_share=(b-a)/(c-a) if c>a else None)
+    return dict(all_service_turns=comparison(*(sum(r.values()) for r in
+                (stock['service_turns'],lite['service_turns'],full['service_turns']))),
+                ordinary_service_turns=comparison(*(r['ordinary_service_turns'] for r in (stock,lite,full))),
+                mean_seconds=comparison(*(r['timing']['mean'] for r in (stock,lite,full))))
 
 
 def decisions(folder):
@@ -102,6 +113,50 @@ def planned_supply(folder):
     return {kind:dict(episodes=sum(r['kind']==kind for r in episodes),
                        harvested=sum(r['kind']==kind and r['harvest'] for r in episodes))
             for kind in ('base','spec')}
+
+
+def base_loss_cohort(folder):
+    """Follow each originally supplied foundation under its founding owner."""
+    seats=set(load(folder/'source.json')['original_ai'])
+    foundations={}
+    harvests={}
+    district_types={}
+    links=defaultdict(set)
+    losses={}
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
+        for line in stream:
+            if 'CSC_MILESTONE_SERVICE_LINK\t' in line:
+                turn,player,_,_,_,producer,_=line.split('CSC_MILESTONE_SERVICE_LINK\t',1)[1].split()
+                links[int(player),producer].add(int(turn))
+            elif 'CSC_QUARTER_WATCH_' in line:
+                event,_,tail=line.split('CSC_QUARTER_WATCH_',1)[1].partition('\t')
+                if event not in ('DISTRICT_INDEX','SITE','HARVEST','SUPPLIER_LOSS'):
+                    continue
+                row=dict(s.split('=',1) for s in tail.strip().split('\t') if '=' in s)
+                if event=='DISTRICT_INDEX':
+                    district_types[int(row['index'])]=row['districtType']
+                    continue
+                pid,turn=int(row['player']),int(row['turn'])
+                if pid not in seats:
+                    continue
+                if event=='SITE' and row['event']=='foundation' and int(row['base'])>0:
+                    foundations[pid,row['plot']]=row['districtID']
+                elif event=='HARVEST':
+                    harvests[pid,row['plot']]=turn
+                elif event=='SUPPLIER_LOSS' and row['class']=='base' and row['lastDeposit']=='true':
+                    key=pid,row['quarter']
+                    if key not in foundations or key in losses:
+                        continue
+                    cause=supplier_tile_state(row)
+                    if cause=='district_on_tile':
+                        cause=district_types.get(int(row['district']),cause)
+                    elif cause=='resource_changed_or_removed' and harvests.get((pid,row['supplier'])) in (turn-1,turn):
+                        cause='confirmed_harvest'
+                    losses[key]=(turn,cause)
+    previously_active=sum(any(t<turn for t in links[pid,foundations[pid,plot]])
+                          for (pid,plot),(turn,_) in losses.items())
+    return dict(supplied_foundations=len(foundations),first_losses=len(losses),previously_active=previously_active,
+                first_loss_cause=dict(Counter(cause for _,cause in losses.values())))
 
 
 def customer_followthrough(folder):
@@ -240,6 +295,7 @@ def summarize(root, lite_arm='proxy-t200'):
                 counts['last_supplier_losses_'+key]=n
             counts.update(decisions(root/str(seed)/arm))
             r['counts']=counts
+            r['base_loss_cohort']=base_loss_cohort(root/str(seed)/arm)
             pooled_counts[arm].update(counts)
             if arm==lite_arm:
                 r['planned_sole_suppliers']=planned_supply(root/str(seed)/arm)
@@ -248,11 +304,14 @@ def summarize(root, lite_arm='proxy-t200'):
                 targeted=[f for f in reviews['foundations'] if 'target' in f]
                 r['active_target_foundations']=dict(total=len(targeted),exact=reviews['exact_foundations'],
                     different_site_with_base=sum(e['plot']!=e['target'] and e['base']>0 for e in targeted))
+        matched['halfway']=halfway(*(matched['arms'][a] for a in arms))
         matches[seed]=matched
     pooled={a:dict(services=dict(totals[a]),counts=dict(pooled_counts[a]),ordinary_service_turns=sum(
         n for s,n in totals[a].items() if s not in excluded),timing=timing(pooled_turns[a]))
         for a in totals}
-    return dict(seeds_requested=seeds,matched_seeds=list(matches),by_seed=matches,pooled=pooled)
+    pooled_comparison=halfway(*(dict(pooled[a],service_turns=pooled[a]['services']) for a in arms)) if matches else None
+    return dict(seeds_requested=seeds,matched_seeds=list(matches),by_seed=matches,pooled=pooled,
+                pooled_halfway=pooled_comparison)
 
 
 if __name__=='__main__':
