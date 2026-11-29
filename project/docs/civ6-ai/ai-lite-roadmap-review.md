@@ -72,7 +72,15 @@ On Continents 053 through turn 100, Civ displayed **four private potential yield
 
 The two arms used identical gameplay scripts. The zero-weight arm reproduced the earlier control's 2,422 CityBuild and 1,951 production-queue records before turn 100. Changing the SQL weight to four also affected play before the first city opened its flag on turn 46. Tenochtitlan's Builder received 7.2 versus 9.6 production on turn 7, and it submitted Bakers on turn 12 instead of 18. Both arms registered the building modifiers on their district types throughout the game; the known hypothetical modifier interpreter can omit plot-property requirements. The early divergence makes that forecast path worth isolating. The four-unit game earned 58 Service turns against 54 at zero, but the two trajectories already differed before the first eligible building.
 
-The next trial registers the same stock building effect without attaching it to any district definition. Lua attaches it once to the actual eligible city, switches it through the City Center plot, and clears the value when the building exists or the chain loses its supplier or partner. Each city supports one building at a time. A functioning producer can also nominate the adjacent customer's next legal Granary or Lighthouse in the city that owns it. The comparison checks for matching play before activation, a change in the nominated building's own bid and subsequent construction.
+Two of the three cities showing +4 on turn 75 subsequently chose the nominated building. Both choices appeared as **Default Specialization** in Firaxis's city build log. A search limited to submitted contracts misses both.
+
+| City | Native choice | Production and Service |
+|---|---|---|
+| Nidaros | Wind Mill on turn 89, value 327.5 | Production on turns 90–91. The Storekeeper at Bakers plot 2200 operated on turns 92–100. |
+| Madrid | Textile Workshop on turn 92, value 325.2 | Workshop completed on turn 93. Madrid chose the Tailor on turn 96 and completed it on 97. Its Sacristan at Tailors plot 2904 operated on turn 100. |
+| Tenochtitlan | Wind Mill still showed +4 on turn 100 | No Wind Mill entered its production queue by the endpoint. |
+
+The zero-weight game had neither of those first two city/building pairs in production by turn 100. The early divergence described above is why the next trial attaches the same stock effect directly to the eligible city. Lua switches it through the City Center plot and clears the value when the building exists or the chain loses its supplier or partner. Each city supports one building at a time. A functioning producer can also nominate the adjacent customer's next legal Granary or Lighthouse in the city that owns it. Compare both ordinary specialization choices and explicit contracts, followed by queue progress and operating Service turns.
 
 ### Results across all three supplier-protection games
 

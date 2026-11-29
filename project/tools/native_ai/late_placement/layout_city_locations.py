@@ -95,6 +95,7 @@ def read_cities(study, receipt, native_save, out, sites=False, customer_preview=
         c.study_endpoint=172
         c.observer_warning_senders=range(1,6)
         c.allow_observer_warning_dismissal=c.allow_observer_first_meet_dismissal=True
+        c.allow_observer_congress_review=c.allow_one_more_turn=True
     session = NativeSession(out, c, inventory=native_inventory, hold=HeldProcess, write=write_json)
     try:
         if not native_save.exists():
@@ -125,8 +126,10 @@ def read_cities(study, receipt, native_save, out, sites=False, customer_preview=
             query='do\n'+'\n'.join((HERE/n).read_text(encoding='utf-8-sig') for n in
                 ('city_material_cue_sites.lua','observe_aqueduct_alternatives.lua'))+'\nend'
             for t in (100,125,128,135,165,171,172):
-                if t>100:
-                    c.play(t)
+                # Presentation recovery needs a finite operation of at most
+                # five turns, including between two distant survey dates.
+                while c.last_interval_turn<t:
+                    c.play(min(c.last_interval_turn+5,t))
                 raw=c.cmd(query,'CSC_AI_BakersGameplay',f'aqueduct-alternatives-{t}')
                 require(f'CSC_AQUEDUCT_DONE\t{t}' in raw or re.search(r'CSC_AQUEDUCT_DONE\s+'+str(t)+r'\b',raw),
                         'Aqueduct survey did not complete at the requested game turn')

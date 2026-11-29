@@ -35,6 +35,15 @@ for _,case in ipairs({{1,'LOC_CITY_NAME_NAPATA',2454},{2,'LOC_CITY_NAME_STAVANGE
         if city:GetName()==name then
             local snap=citySites(city,pid)
             local tile=Map.GetPlotByIndex(target)
+            -- A sole Aqueduct footprint can still be a sound investment in
+            -- a city short of housing. Record that competing need alongside
+            -- the supply loss before considering any city-wide deduction.
+            local center=Map.GetPlot(city:GetX(),city:GetY())
+            local growth=city:GetGrowth()
+            print('CSC_AQUEDUCT_HOUSING',Game.GetCurrentGameTurn(),name,city:GetPopulation(),
+                growth and growth.GetHousing and growth:GetHousing() or '-',
+                growth and growth.GetHousingFromWater and growth:GetHousingFromWater() or '-',
+                tostring(center:IsFreshWater()))
             print('CSC_AQUEDUCT_CITY',Game.GetCurrentGameTurn(),pid,city:GetID(),name,target,
                 tostring(ui and ui.CanProduceItem and ui.CanProduceItem(pid,city:GetID(),a.Hash)),
                 tile:GetOwner(),tile:GetDistrictType(),tile:GetResourceType())
