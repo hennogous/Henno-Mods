@@ -122,6 +122,12 @@ if Events.BuildingChanged then Events.BuildingChanged.Add(buildingChanged) end
 if Events.ImprovementAddedToMap then Events.ImprovementAddedToMap.Add(improvementChanged) end
 if Events.ImprovementChanged then Events.ImprovementChanged.Add(improvementChanged) end
 if Events.ImprovementRemovedFromMap then Events.ImprovementRemovedFromMap.Add(improvementChanged) end
+if GameEvents and GameEvents.OnImprovementPillaged then
+    GameEvents.OnImprovementPillaged.Add(function(index)
+        local plot=Map.GetPlotByIndex(index)
+        if plot then improvementChanged(plot:GetX(),plot:GetY()) end
+    end)
+end
 -- On load, process any saved urgent cities only after installing the same
 -- dispatcher that handles the following turns. The pass stamp deduplicates
 -- the subsequent LoadScreenClose callback.

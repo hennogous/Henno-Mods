@@ -16,6 +16,7 @@ class ResponsiveReviews(unittest.TestCase):
             end
             Events={CityPopulationChanged=event(),CityProductionChanged=event(),BuildingChanged=event(),
                 ImprovementChanged=event()}
+            GameEvents={OnImprovementPillaged=event()}
             servicePolicy={};human=false; singlePlayer=function()return true end;advance=function()end
             Players={[2]={IsHuman=function()return human end}}
             Game={GetCurrentGameTurn=function()return 55 end,GetProperty=function()return 0 end}
@@ -38,7 +39,9 @@ class ResponsiveReviews(unittest.TestCase):
             p={GetOwner=function()return 2 end,GetResourceType=function()return resource end,
                 GetImprovementType=function()return 4 end,IsImprovementPillaged=function()return pillaged end,
                 GetProperty=function(p,k)return p[k]end,SetProperty=function(p,k,v)p[k]=v end}
-            Map={GetPlot=function()return p end,GetAdjacentPlot=function(x,y,i)if i==1 then return q end end}
+            p.GetX=function()return 3 end;p.GetY=function()return 4 end
+            Map={GetPlot=function()return p end,GetPlotByIndex=function()return p end,
+                GetAdjacentPlot=function(x,y,i)if i==1 then return q end end}
         """)
         self.lua.execute(Path(__file__).with_name('ai_lite_responsive_reviews.lua').read_text())
 
@@ -59,7 +62,7 @@ class ResponsiveReviews(unittest.TestCase):
         self.assertEqual(self.lua.eval('producer.review'),43)
         self.lua.execute("producer.review=54;Events.ImprovementChanged.fire(3,4)")
         self.assertEqual(self.lua.eval('producer.review'),54)
-        self.lua.execute("pillaged=true;Events.ImprovementChanged.fire(3,4)")
+        self.lua.execute("pillaged=true;GameEvents.OnImprovementPillaged.fire(55,4)")
         self.assertEqual(self.lua.eval('producer.review'),43)
         self.lua.execute("producer.review=54;visible=false;pillaged=false;Events.ImprovementChanged.fire(3,4)")
         self.assertEqual(self.lua.eval('producer.review'),54)
