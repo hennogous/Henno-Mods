@@ -49,6 +49,9 @@ local function update(city, center, player, profile, cue, turn)
 end
 
 local function reviewCity(chosen,chosenCenter,id,turn)
+    if servicePolicy and servicePolicy.reconcileDistrictSignals then
+        servicePolicy.reconcileDistrictSignals(chosen,chosenCenter,ordered)
+    end
     local evaluated, matched = 0, 0
     local snapshot
     local plans={}

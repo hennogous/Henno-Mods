@@ -203,16 +203,39 @@ local ids={}
 for mod in GameInfo.Modifiers() do
     if mod.ModifierId:sub(1,21)=='CSC_AI_CUSTOMER_HINT_' then ids[DB.MakeHash(mod.ModifierId)]=mod.ModifierId end
 end
-local key='CSC_AI_LIGHT_CUSTOMER_HASH'
+local customerHashKey='CSC_AI_LIGHT_CUSTOMER_HASH'
 local function clearCustomer(city,center)
-    local id=ids[center:GetProperty(key)]
+    local id=ids[center:GetProperty(customerHashKey)]
     if id then center:SetProperty(id,0) end
-    center:SetProperty(key,nil)
+    center:SetProperty(customerHashKey,nil)
 end
 -- Transfers and policy shutdown clear every adapter. Switching a customer
 -- site during an ordinary review touches only that site's adjacency, so a
 -- still-valid producer adjustment stays active throughout the native update.
 servicePolicy.clear=clearCustomer
+-- The customer planner nominates one spatial clue per city. When supplier
+-- protection is active, both policies finish choosing before either publishes
+-- a replacement. Stock Civ removes matching adjacency records together.
+local function publishCustomer(city,center,signal)
+    local id=signal and signal.id
+    local hash=id and DB.MakeHash(id)
+    if center:GetProperty(customerHashKey)~=hash then
+        clearCustomer(city,center)
+        if id then
+            if not city:GetProperty(id..'_BOUND') then
+                city:AttachModifierByID(id)
+                city:SetProperty(id..'_BOUND',1)
+            end
+            center:SetProperty(id,1)
+            center:SetProperty(customerHashKey,hash)
+            center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',city:GetOwner())
+        end
+    end
+    if signal then
+        print('CSC_LIGHT_CUSTOMER',signal.turn,city:GetOwner(),city:GetID(),
+              signal.host,signal.plot,signal.applied,signal.priority)
+    end
+end
 local function customerCue(city,pid,host,desired,snapshot)
     local good,bad,fog={}, {},false
     for group,list in ipairs({snapshot.candidates,snapshot.frontier,snapshot.coastalFrontier}) do
@@ -298,17 +321,11 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
         if amount==0 then appliedClue=nil
         elseif amount>1 then appliedClue=best.clue..'_PLUS_'..amount end
     end
-    local id=appliedClue and 'CSC_AI_CUSTOMER_HINT_'..best.host..'__'..appliedClue
-    local hash=id and DB.MakeHash(id)
-    if center:GetProperty(key)~=hash then
-        clearCustomer(city,center)
-        if id then
-            if not city:GetProperty(id..'_BOUND') then city:AttachModifierByID(id);city:SetProperty(id..'_BOUND',1) end
-            center:SetProperty(id,1);center:SetProperty(key,hash)
-            center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',pid)
-        end
+    if appliedClue then
+        snapshot.customerSignal={id='CSC_AI_CUSTOMER_HINT_'..best.host..'__'..appliedClue,
+            turn=turn,host=best.host,plot=best.plot,clue=best.clue,applied=appliedClue,priority=best.priority}
     end
-    if appliedClue then print('CSC_LIGHT_CUSTOMER',turn,pid,city:GetID(),best.host,best.plot,appliedClue,best.priority) end
+    if not servicePolicy.guardSupply then publishCustomer(city,center,snapshot.customerSignal) end
     -- A supplied, already-founded Quarter has priority >= 5. Only then
     -- may AI Lite also express empire demand for the selected customer.
     if best and best.priority>=5 and servicePolicy.wantDistrict then

@@ -4,7 +4,10 @@
 local guardingDistricts,guardIds={},{}
 local registered=0
 for d in GameInfo.Districts() do
-    if flag(d.RequiresPlacement) and d.DistrictType~='DISTRICT_CITY_CENTER' and d.DistrictType~='DISTRICT_WONDER' then
+    -- The Quarter site planner owns its full vocabulary, including the poor-
+    -- site floor. A second terrain writer can erase that floor on withdrawal.
+    if flag(d.RequiresPlacement) and not profiles[d.Index]
+            and d.DistrictType~='DISTRICT_CITY_CENTER' and d.DistrictType~='DISTRICT_WONDER' then
         guardingDistricts[#guardingDistricts+1]=d
     end
 end
@@ -38,6 +41,45 @@ local function setGuards(city,center,wanted)
     if count~=#wanted then center:SetProperty(slot..'COUNT',#wanted) end
 end
 function servicePolicy.clearProtection(city,center) setGuards(city,center,{}) end
+
+-- This city may come from an older experimental save. Clear the legacy
+-- negative records first, then reassert the Quarter records they could have
+-- erased. The current review rebuilds the customer and supplier requests.
+-- Fresh cities have no saved native signals to cycle.
+function servicePolicy.reconcileDistrictSignals(city,center,ordered)
+    local version='CSC_AI_LITE_ADJACENCY_OWNER_V1'
+    if center:GetProperty(version)==1 then return end
+    if center:GetProperty('CSC_AI_LOCAL_CUE_OWNER')~=nil or center:GetProperty(slot..'COUNT') then
+        setGuards(city,center,{})
+        clearCustomer(city,center)
+        pairPolicy.restoreNativeCues(center,ordered)
+    end
+    center:SetProperty(version,1)
+end
+
+local function publishDistrictSignals(city,center,wanted,signal)
+    -- Both catalogues use the same private yield. For these generated rules,
+    -- the district and the typed clue identify the same native descriptor.
+    -- The optional strength suffix changes Amount only. A last supplier
+    -- takes precedence when it is also the target of a customer reward.
+    if signal then
+        local conflicting='CSC_AI_GUARD_'..signal.host..'__'..signal.clue
+        for _,rule in ipairs(wanted) do
+            if rule==conflicting then
+                print('CSC_LITE_CUSTOMER_GUARD_CONFLICT',signal.turn,city:GetOwner(),
+                      city:GetID(),signal.host,signal.clue)
+                signal=nil
+                break
+            end
+        end
+    end
+    local hash=signal and DB.MakeHash(signal.id)
+    if center:GetProperty(customerHashKey)~=hash then clearCustomer(city,center) end
+    -- Retire the old customer before replacing guards, then enable the
+    -- customer's effective record. An unchanged choice keeps its native entry.
+    setGuards(city,center,wanted)
+    publishCustomer(city,center,signal)
+end
 
 local function threatened(city,pid,snapshot)
     local targets,checked={},{}
@@ -126,7 +168,7 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
             end
         end
     end
-    setGuards(city,center,wanted)
+    publishDistrictSignals(city,center,wanted,snapshot.customerSignal)
 end
 -- Startup receipt distinguishes an installed policy from an eligible city
 -- actually activating a deduction during the game.

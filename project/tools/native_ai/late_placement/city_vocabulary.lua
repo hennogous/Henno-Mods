@@ -224,6 +224,22 @@ local function activeRules(center,key)
     end
     return slot
 end
+-- One-time upgrade from a build with independently owned supply guards.
+-- Their removal could erase a native entry while the Quarter's plot flag
+-- stayed on. Reassert only this city's already saved vocabulary records.
+function pairPolicy.restoreNativeCues(center,ordered)
+    for _,profile in ipairs(ordered) do
+        local key='CSC_AI_VOC_'..profile.district.DistrictType
+        if center:GetProperty(key..'_ACTIVE') then
+            for _,rule in ipairs(activeRules(center,key)[key]) do
+                local id=key..'__'..rule
+                center:SetProperty(id,0)
+                center:SetProperty(id,1)
+            end
+        end
+    end
+end
+
 function pairPolicy.update(city,center,player,profile,cue,turn,ownerKey)
     local key='CSC_AI_VOC_'..profile.district.DistrictType
     -- The saved list lets capture, foundation, reload and fallback withdraw
