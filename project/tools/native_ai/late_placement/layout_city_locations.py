@@ -52,12 +52,14 @@ Events.TurnBegin.Add(sites)
     write_json(out/'rivals.json', rows)
 
 
-def read_cities(study, receipt, native_save, out, sites=False):
+def read_cities(study, receipt, native_save, out, sites=False, customer_preview=False):
     pins = load(study / 'study.json')['pins']
     checkpoint = load(receipt)
     require(not out.exists() and not native_inventory(), 'Output exists or the game is in use')
     out.mkdir()
-    arm = receipt.parent.parent
+    # Short handoff checkpoints live one level below the arm. Full-game
+    # endpoints store their checkpoint next to the arm's own protocol.
+    arm = receipt.parent if (receipt.parent/'protocol.json').exists() else receipt.parent.parent
     protocol = load(arm/'protocol.json')
     package = Path(pins['packages']['csc']['path'])
     staged = {}
@@ -100,6 +102,13 @@ def read_cities(study, receipt, native_save, out, sites=False):
         session.issue_load_once(native_save, sha256=checkpoint['sha256'],
                                 native_directory=Path(pins['saves']), turn=checkpoint['turn'])
         session.wait_context('GameCore_Tuner')
+        if customer_preview:
+            from customer_gate_preview import inspect
+            require(not sites and protocol.get('service_guidance'), 'Expected the stock Service proxy package')
+            session.wait_context('PlotInfo')
+            session.wait_context('CSC_AI_BakersGameplay')
+            inspect(c, arm, out, checkpoint['turn'])
+            return
         if sites:
             session.wait_context('PlotInfo')
             observe_teno(c, out, Path(pins['userdata']))
@@ -131,5 +140,6 @@ if __name__ == '__main__':
     for field in ('study', 'receipt', 'native_save', 'out'):
         p.add_argument(field, type=Path)
     p.add_argument('--sites',action='store_true',help='Track Tenochtitlan across its archived decision')
+    p.add_argument('--customer-preview',action='store_true',help='Measure the saved city hint on each legal customer footprint without advancing')
     args = p.parse_args()
     read_cities(**vars(args))

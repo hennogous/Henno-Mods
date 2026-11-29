@@ -1,0 +1,83 @@
+"""Zero-turn diagnostic of the actual +1 customer adjacency used by the stock AI."""
+import re
+
+from driver import require, write_json
+
+
+def last_hints(arm, turn):
+    """Identify the most recent completed review per city before this checkpoint."""
+    active = {}
+    pending = {}
+    with (arm/'Lua.log').open(encoding='utf-8-sig', errors='replace') as stream:
+        for line in stream:
+            if 'CSC_LIGHT_CUSTOMER\t' in line:
+                t, p, c, host, plot, clue, _ = line.split('CSC_LIGHT_CUSTOMER\t', 1)[1].split()
+                pending[int(t), int(p), int(c)] = (host, int(plot), clue)
+            elif 'CSC_LOCAL_CUE_REVIEW\t' in line:
+                t, p, c, _, _ = map(int, line.split('CSC_LOCAL_CUE_REVIEW\t', 1)[1].split())
+                if t <= turn:
+                    active.pop((p, c), None)
+                    hint = pending.pop((t, p, c), None)
+                    if hint:
+                        active[p, c] = (t, *hint)
+    return active
+
+
+def inspect(controller, arm, out, turn):
+    cases = []
+    for (pid, cid), (review, host, target, clue) in sorted(last_hints(arm, turn).items()):
+        require(re.fullmatch(r'DISTRICT_\w+', host) and re.fullmatch(r'\w+', clue), 'Unexpected hint identifier')
+        rule = f'CSC_AI_CUSTOMER_HINT_{host}__{clue}'
+        setup = f"""assert(Game.GetCurrentGameTurn()=={int(turn)})
+local city=CityManager.GetCity({pid},{cid})
+local center=city and Map.GetPlot(city:GetX(),city:GetY())
+local rule='{rule}'
+"""
+        label = f'customer-{pid}-{cid}'
+        raw = controller.cmd(setup+"print('CUSTOMER_GATE',center and center:GetProperty(rule) or 0)",
+                             'CSC_AI_BakersGameplay', label+'-saved')
+        result = dict(player=pid, city=cid, reviewed=review, host=host, target=target, clue=clue)
+        cases.append(result)
+        gate = re.search(r'CUSTOMER_GATE\s+([01])\b', raw)
+        require(gate, 'Missing saved customer gate')
+        if gate[1] == '0':
+            result['state'] = 'no active saved gate'
+            continue
+
+        # PlotInfo reads the native UI adjacency engine on each eligible owned
+        # plot. The same city, build, turn and local economy remain in place.
+        # Gold stays beside private utility so a river premium remains visible.
+        query = setup + f"""
+local d=GameInfo.Districts.{host}.Index
+for dx=-3,3 do for dy=-3,3 do
+ local plot=Map.GetPlotXYWithRangeCheck(city:GetX(),city:GetY(),dx,dy,3)
+ if plot and plot:GetOwner()=={pid} and plot:GetDistrictType()<0 then
+  local owner=Cities.GetPlotPurchaseCity(plot)
+  if owner and owner:GetID()=={cid} and plot:CanHaveDistrict(d,{pid},{cid}) then
+   print('CUSTOMER_SITE_VALUE',plot:GetIndex(),plot:GetAdjacencyYield({pid},{cid},d,GameInfo.Yields.YIELD_CSC_AI_PLACEMENT.Index),
+         plot:GetAdjacencyYield({pid},{cid},d,GameInfo.Yields.YIELD_GOLD.Index))
+  end
+ end
+end end
+print('CUSTOMER_SCAN_DONE')
+"""
+        def values(name):
+            raw = controller.cmd(query, 'PlotInfo', label+'-'+name)
+            require('CUSTOMER_SCAN_DONE' in raw, 'Incomplete native customer-site readback')
+            return {int(p):(int(private), int(gold)) for p, private, gold in
+                    re.findall(r'CUSTOMER_SITE_VALUE\s+(\d+)\s+(-?\d+)\s+(-?\d+)', raw)}
+
+        before = values('active')
+        try:
+            controller.cmd(setup+"center:SetProperty(rule,0)", 'CSC_AI_BakersGameplay', label+'-withdraw')
+            off = values('neutral')
+        finally:
+            controller.cmd(setup+"center:SetProperty(rule,1)", 'CSC_AI_BakersGameplay', label+'-restore')
+        restored = values('restored')
+        require(before == restored and before.keys() == off.keys(), 'City previews did not restore at the same turn')
+        require(all(gold == off[p][1] for p, (_, gold) in before.items()), 'Real Gold changed during the private probe')
+        result.update(state='restored', sites={p:dict(active=v[0], neutral=off[p][0], gold=v[1])
+                                               for p, v in before.items()})
+        write_json(out/'customer-gates.json', dict(turn=turn, cases=cases))
+    require(any(r.get('sites') for r in cases), 'No saved customer signal had a legal site available')
+    write_json(out/'customer-gates.json', dict(turn=turn, cases=cases))
