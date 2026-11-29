@@ -110,14 +110,25 @@ def customer_followthrough(folder):
     first_hint = {}
     windows = Counter()
     queries = set()
+    city_names = defaultdict(set)
+    reviews = defaultdict(dict)
     with (folder / 'Lua.log').open(encoding='utf-8-sig', errors='replace') as stream:
         for line in stream:
             if 'CSC_LIGHT_CUSTOMER\t' in line:
-                turn, pid, _, host, plot, _, _ = line.split('CSC_LIGHT_CUSTOMER\t', 1)[1].split()
+                turn, pid, cid, host, plot, _, _ = line.split('CSC_LIGHT_CUSTOMER\t', 1)[1].split()
                 if int(pid) in seats:
-                    key = (int(pid), host, int(plot))
+                    key = (int(pid), int(cid), host, int(plot))
                     first_hint.setdefault(key, int(turn))
+                    reviews[key[:2]][int(turn)] = (host, int(plot))
                     windows[host] += 1
+            elif 'CSC_LOCAL_CUE_REVIEW\t' in line:
+                turn, pid, cid, _, _ = map(int, line.split('CSC_LOCAL_CUE_REVIEW\t', 1)[1].split())
+                # The review completion follows its optional positive clue.
+                # A blank review withdraws the earlier recommendation.
+                reviews[pid, cid].setdefault(turn, None)
+            elif 'CSC_VOCAB_SITE\t' in line:
+                _, pid, cid, name, *_ = line.split('CSC_VOCAB_SITE\t', 1)[1].split()
+                city_names[int(pid), int(cid)].add(name)
             elif 'CSC_LIGHT_STRATEGY_QUERY\t' in line:
                 turn, pid, item = line.split('CSC_LIGHT_STRATEGY_QUERY\t', 1)[1].split()
                 if int(pid) in seats:
@@ -128,17 +139,47 @@ def customer_followthrough(folder):
     # precede both districts: the first observed pair need not be its foundation turn.
     observed = set()
     completed = set()
+    # The census names the owner of the Quarter. A neighboring customer
+    # can belong to a different city of that player, so match by player and plot.
+    first_physical = {}
+    for (pid, _, host, plot), turn in first_hint.items():
+        key = (pid, host, plot)
+        first_physical[key] = min(turn, first_physical.get(key, turn))
     for path in folder.glob('full-census-*.json'):
         turn = int(path.stem.rsplit('-', 1)[1])
         for quarter in quarter_rows(path):
             for plot, host, complete, _ in quarter['customer_hosts']:
                 key = (quarter['player'], host, int(plot))
-                if key in first_hint and first_hint[key] <= turn:
+                if key in first_physical and first_physical[key] <= turn:
                     observed.add(key)
                     if complete == 'true':
                         completed.add(key)
-    return dict(review_windows=dict(windows),
-                nominated_sites=dict(Counter(host for _, host, _ in first_hint)),
+    # CityBuild records the district type and city name, but omits the plot.
+    # Count how often the game proposed this investment while this site was
+    # the latest recommendation. Native submission and Lua review can share
+    # a turn, so use the latest review through that turn for this comparison.
+    bids = defaultdict(set)
+    with (folder / 'AI_CityBuild.csv').open(encoding='utf-8-sig', errors='replace') as stream:
+        for row in csv.reader(stream, skipinitialspace=True):
+            if len(row) > 8 and row[5] == 'SUBMITTED' and row[8].startswith('DISTRICT_'):
+                bids[int(row[1]), row[2], row[8]].add(int(row[0]))
+    cases = Counter()
+    for (pid, cid, host, plot), first in first_hint.items():
+        names = city_names[pid, cid]
+        if len(names) != 1:
+            cases['unresolved_city'] += 1
+            continue
+        submissions = [t for t in bids[pid, next(iter(names)), host] if t >= first]
+        if not submissions:
+            cases['no_later_submission'] += 1
+            continue
+        history = reviews[pid, cid]
+        turns = sorted(history)
+        coincided = any(history[turns[bisect_right(turns, t) - 1]] == (host, plot) for t in submissions)
+        category = 'latest_at_submission' if coincided else 'superseded_by_submission'
+        cases[category] += 1
+    return dict(review_windows=dict(windows), city_site_submission_cases=dict(cases),
+                nominated_sites=dict(Counter(host for _, host, _ in first_physical)),
                 later_observed_paired=dict(Counter(host for _, host, _ in observed)),
                 later_observed_completed=dict(Counter(host for _, host, _ in completed)),
                 positive_strategy_player_turns=dict(Counter(item for _, _, item in queries)))
