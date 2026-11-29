@@ -662,3 +662,21 @@ The 154 matched popup-free turns averaged 1.27 seconds longer with the treatment
 **Both district orders produced a Dockmaster.** In El-Kurru, Tailors went down on its exact target on turn 32, beside Sheep. By turn 75 a Harbor stood on plot 2527 and a pasture worked one of the two neighboring Sheep. Dockmaster ran from turns 86–98. On turn 99 an Aqueduct covered the final Sheep deposit and the link went offline. In Napata, the Harbor already existed when Tailors followed the target on turn 140, beside improved Cotton. Dockmaster ran on turns 177–200. Neither Harbor was one of the extra dynamic customer cue's two suggested Harbor tiles.
 
 **Two different routes to an Innkeeper.** In Meroë the AI founded Bakers on 2605 instead of 2606, touching three Base deposits and the City Center. It later used 2606 for a Commercial Hub. That pair accounted for 22 Innkeeper turns, from 179 to 200. In Teayo, Bakers followed the exact target on turn 118 beside Wheat and Rice. A Commercial Hub covered the Rice, but the Wheat was working again by the endpoint. The other adjacent Hub was operating and the chain produced three Innkeeper turns, from 198 to 200. These cities illustrate the benefit of aiming for multiple suppliers and accepting comparably productive alternative layouts.
+
+#### Full CE on the second seed
+
+| Continents 281126041 through turn 200 | Stock AI | Dynamic proxies | Full CE |
+|---|---:|---:|---:|
+| Storekeeper turns | 24 | 120 | 939 |
+| Innkeeper turns | 0 | 25 | 91 |
+| Sacristan turns | 0 | 0 | 39 |
+| Dockmaster turns | 0 | 37 | 0 |
+| Ordinary Service turns | 24 | 145 | 1,069 |
+| Supplied Bakers / founded | 4/13 | 14/16 | 23/23 |
+| Supplied Tailors / founded | 3/14 | 12/12 | 5/5 |
+| Completed Quarters with improved Base and a completed mapped customer | 3 | 13 | 20 |
+| Mean / median turn, seconds | 4.14 / 3.67 | 5.40 / 4.67 | 6.56 / 5.90 |
+| 95th percentile / maximum turn, seconds | 9.31 / 20.72 | 12.49 / 18.85 | 14.76 / 19.38 |
+| Mean over turns 151–200, seconds | 6.84 | 9.45 | 11.31 |
+
+All three games shared 199 Service samples and 150 popup-free timing intervals. CE opened its first Storekeeper on turn 75, compared with turn 142 for the proxies. It sustained 14 distinct Storekeeper chains across the game, with 13 active at the endpoint. Earlier starts and more concurrent chains account for the much larger result. Across the first two matched seeds, the lightweight treatment delivered 307 additional ordinary Service turns over stock, versus 1,241 additional turns with CE. It captured 25% of the added ordinary Service activity at 43% of the extra mean turn time. The third seed remains part of the qualification.
