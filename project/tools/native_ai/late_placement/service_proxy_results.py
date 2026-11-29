@@ -307,25 +307,45 @@ def customer_followthrough(folder):
     # the latest recommendation. Native submission and Lua review can share
     # a turn, so use the latest review through that turn for this comparison.
     bids = defaultdict(set)
+    choices = defaultdict(set)
     with (folder / 'AI_CityBuild.csv').open(encoding='utf-8-sig', errors='replace') as stream:
         for row in csv.reader(stream, skipinitialspace=True):
             if len(row) > 8 and row[5] == 'SUBMITTED' and row[8].startswith('DISTRICT_'):
                 bids[int(row[1]), row[2], row[8]].add(int(row[0]))
+            elif len(row) > 6 and row[5].startswith('DISTRICT_') and row[0].isdigit() and row[1].isdigit():
+                choices[int(row[1]), row[2], row[5]].add(int(row[0]))
     cases = Counter()
+    selected = Counter()
     paired_outcomes = []
     for (pid, cid, host, plot), first in first_hint.items():
         names = city_names[pid, cid]
         if len(names) != 1:
             cases['unresolved_city'] += 1
+            selected['unresolved_city'] += 1
             continue
-        submissions = [t for t in bids[pid, next(iter(names)), host] if t >= first]
-        if not submissions:
-            cases['no_later_submission'] += 1
-            continue
+        key = pid, next(iter(names)), host
         history = reviews[pid, cid]
         turns = sorted(history)
-        matching = [(t, turns[bisect_right(turns, t) - 1]) for t in sorted(submissions)
-                    if history[turns[bisect_right(turns, t) - 1]] == (host, plot)]
+
+        def active_reviews(dates):
+            for t in sorted(dates):
+                if t >= first:
+                    reviewed = turns[bisect_right(turns, t) - 1]
+                    if history[reviewed] == (host, plot):
+                        yield t, reviewed
+
+        # A standing contract can be selected after a new site clue, even
+        # when the city never submits another contract for this district.
+        if any(active_reviews(choices[key])):
+            selected['latest_at_selection'] += 1
+        elif any(t >= first for t in choices[key]):
+            selected['superseded_by_selection'] += 1
+        else:
+            selected['no_later_selection'] += 1
+        if not any(t >= first for t in bids[key]):
+            cases['no_later_submission'] += 1
+            continue
+        matching = list(active_reviews(bids[key]))
         coincided = bool(matching)
         category = 'latest_at_submission' if coincided else 'superseded_by_submission'
         cases[category] += 1
@@ -346,6 +366,7 @@ def customer_followthrough(folder):
                                         review=reviewed, submission=submission, completed_partners=partners))
             break
     return dict(review_windows=dict(windows), dynamic_units_by_review=dict(strength_windows), city_site_submission_cases=dict(cases),
+                city_site_selection_cases=dict(selected),
                 founded_quarter_submission_outcomes=paired_outcomes,
                 protection_registered=protection_registered, protection_activations=dict(protection_activations),
                 nominated_sites=dict(Counter(host for _, host, _ in first_physical)),
