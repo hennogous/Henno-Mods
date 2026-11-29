@@ -481,8 +481,12 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                 local sampled=-1
                 function CSC_OBSERVE_FLAX_CAMPUS()
                     local t=Game.GetCurrentGameTurn()
-                    if t>=46 and t<=57 and sampled~=t then
+                    if sampled==t then return end
+                    if t>=46 and t<=57 then
                         surveySupplyDistrict('DISTRICT_CAMPUS',{{3,'LOC_CITY_NAME_XOCHICALCO',1458}},'CSC_CAMPUS')
+                        sampled=t
+                    elseif t>=70 and t<=75 then
+                        surveyTempleSites()
                         sampled=t
                     end
                 end
@@ -526,7 +530,7 @@ end)
         log_offset=0
         for turn in range(5,end+1,5):
             c.play(turn)
-            if observe_flax_campus and 46<=turn<=57:
+            if observe_flax_campus and (46<=turn<=57 or 70<=turn<=75):
                 # The inactive handoff sometimes precedes the UI TurnBegin
                 # callback. Cover the submission date once in either order.
                 c.cmd('CSC_OBSERVE_FLAX_CAMPUS()','PlotInfo',f'campus-handoff-{turn}')
@@ -623,6 +627,12 @@ end)
         (out/'campus-sites.tsv').write_text('\n'.join(lines)+'\n',encoding='utf-8')
         cities={int(line.split('\t')[1]) for line in lines if line.startswith('CSC_CAMPUS_CITY\t')}
         require({47,54,55,56}<=cities,'Missing Xochicalco observations around its Campus submission')
+        temple=[line.split('PlotInfo: ',1)[1] for line in read(out/'Lua.log').splitlines()
+                if 'PlotInfo: CSC_TEMPLE_' in line]
+        (out/'temple-sites.tsv').write_text('\n'.join(temple)+'\n',encoding='utf-8')
+        if end>=75:
+            observed={int(line.split('\t')[1]) for line in temple if line.startswith('CSC_TEMPLE_CITY\t')}
+            require({72,73}<=observed,'Missing Temple alternatives around its turn-73 submission')
     if supply_guard:
         # Keep only the worker operations and planning nodes around confirmed
         # supplier harvests. This runs on closed logs after settings and files

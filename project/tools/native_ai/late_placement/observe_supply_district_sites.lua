@@ -26,6 +26,35 @@ local function soleMaterial(p,pid,cache)
     end
     return false
 end
+
+-- Same historical game as the Campus survey. Tenochtitlan used its sole
+-- working Maize for Meenakshi Temple. Ask Civ which other plots were legal
+-- before the Wonder contract. This only reads the replay and its plot yields.
+local function surveyTempleSites()
+    local pid=3
+    local wonder=GameInfo.Buildings.BUILDING_MEENAKSHI_TEMPLE
+    local turn=Game.GetCurrentGameTurn()
+    for _,city in Players[pid]:GetCities():Members() do
+        if city:GetName()=='LOC_CITY_NAME_TENOCHTITLAN' then
+            local snap=citySites(city,pid)
+            local alternatives=0
+            local targetLegal=false
+            for _,site in ipairs(snap.candidates) do
+                local plot=site.plot
+                if plot:CanHaveWonder(wonder.Index,pid,city:GetID()) then
+                    local last=soleMaterial(plot,pid,snap.visibleResources)
+                    if site.index==1680 then targetLegal=true end
+                    if not last then alternatives=alternatives+1 end
+                    print('CSC_TEMPLE_SITE',turn,site.index,tostring(last),
+                        plot:GetResourceType(),plot:GetImprovementType(),
+                        plot:GetYield(GameInfo.Yields.YIELD_FOOD.Index),
+                        plot:GetYield(GameInfo.Yields.YIELD_PRODUCTION.Index))
+                end
+            end
+            print('CSC_TEMPLE_CITY',turn,city:GetID(),tostring(targetLegal),alternatives)
+        end
+    end
+end
 local function surveySupplyDistrict(district,cases,marker)
     local a=GameInfo.Districts[district]
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency

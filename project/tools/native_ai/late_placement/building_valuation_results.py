@@ -1,6 +1,6 @@
 """Read the matched building-yield trial before choosing a qualification package."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import csv
 import json
 from pathlib import Path
@@ -36,6 +36,57 @@ def production_prefix(folder, cutoff):
                        if row and row[0].isdigit() and int(row[0])<cutoff)
 
 
+def building_choices(folder, endpoint):
+    """Which building signals overlapped a native city selection or physical production?"""
+    names, windows, active = defaultdict(set), [], {}
+    pending = None
+    with (folder/'Lua.log').open(encoding='utf-8-sig', errors='replace') as stream:
+        for line in stream:
+            if 'CSC_VOCAB_SITE\t' in line:
+                _, pid, cid, name, *_ = line.split('CSC_VOCAB_SITE\t',1)[1].split()
+                names[pid,cid].add(name)
+            elif 'CSC_LITE_READY_PRODUCER\t' in line:
+                t, center, _, item = line.split('CSC_LITE_READY_PRODUCER\t',1)[1].split()
+                last = active.pop(center,None)
+                if last is not None:
+                    last['end_exclusive'] = int(t)
+                pending = None
+                if item != '-':
+                    pending = dict(start=int(t),end_exclusive=endpoint+1,center=int(center),building=item)
+                    active[center] = pending
+                    windows.append(pending)
+            elif 'CSC_LOCAL_CUE_REVIEW\t' in line and pending is not None:
+                t, pid, cid, *_ = line.split('CSC_LOCAL_CUE_REVIEW\t',1)[1].split()
+                # setProducer runs inside this city's review. The next review
+                # receipt identifies its owner even when the city owns many plots.
+                if int(t)==pending['start']:
+                    pending['identity'] = (pid,cid)
+                pending = None
+    decisions, owners, production = defaultdict(list), defaultdict(set), defaultdict(list)
+    with (folder/'AI_CityBuild.csv').open(encoding='utf-8-sig', errors='replace') as stream:
+        for row in csv.reader(stream,skipinitialspace=True):
+            if len(row)>6 and row[0].isdigit() and row[1].isdigit():
+                owners[row[2]].add(row[1])
+                if row[5].startswith(('BUILDING_','UNIT_','DISTRICT_','PROJECT_')):
+                    decisions[row[1],row[2]].append((int(row[0]),row[5],row[6]))
+    with (folder/'City_BuildQueue.csv').open(encoding='utf-8-sig', errors='replace') as stream:
+        for row in csv.reader(stream,skipinitialspace=True):
+            if len(row)>=7 and row[0].isdigit():
+                production[row[1],row[3]].append(int(row[0]))
+    for window in windows:
+        identity = window.pop('identity',None)
+        if identity is None or len(names[identity])!=1:
+            continue
+        pid,_ = identity
+        name, = names[identity]
+        start, end = window['start'], window['end_exclusive']
+        window['city'] = name
+        window['selections'] = [r for r in decisions[pid,name] if start<=r[0]<end]
+        if owners[name]=={pid}:
+            window['production_turns'] = [t for t in production[name,window['building']] if start<=t<end]
+    return windows
+
+
 def assess(zero, four):
     a, starts_a, first = read_trial(zero)
     b, starts_b, second = read_trial(four)
@@ -64,6 +115,7 @@ def assess(zero, four):
                 matching_early_production=matching, positive_previews=positive,
                 scoped_private_value=local_value, zero_realized_private_yield=all(r[-1]==0 for r in first+second),
                 observations_outside_original_ai=foreign_flags,
+                choices_while_flagged={'zero':building_choices(zero,a['turn']),'four':building_choices(four,b['turn'])},
                 qualify_city_buildings=qualify)
 
 
