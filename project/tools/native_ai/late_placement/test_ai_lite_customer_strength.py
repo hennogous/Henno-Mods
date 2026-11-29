@@ -34,6 +34,7 @@ class CustomerStrength(unittest.TestCase):
             PlayersVisibility={[1]={IsRevealed=function()return true end}}
             Map={GetAdjacentPlot=function(x,y,i)if x==1 and i<copies then return q end end}
             function inspectRing()return {baseWorking=base,specWorking=spec} end
+            function canSiteHost(site,...)return site.plot:CanHaveDistrict(...)end
             function candidate(x)return {geometry={clues={RIVER=1}},
               plot={GetX=function()return x end,GetY=function()return 1 end,CanHaveDistrict=function()return true end}} end
             function decide()

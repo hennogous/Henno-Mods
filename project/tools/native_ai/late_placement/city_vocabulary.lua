@@ -6,10 +6,22 @@ local function family(key)
     return key:match('^[^_]+')
 end
 
-local function patternFor(rows,keys,target,positive,floor,hits)
+local function patternQuality(gain,flags,unique)
+    return (unique and 10000 or 0)+100*math.min(12,gain)-4*flags-gain
+end
+
+local function patternFor(rows,keys,target,positive,floor,hits,incumbent)
     local wanted=rows[target]
     local gain=6*hits-(floor and wanted.g.neighbors or 0)
     if gain<6 or gain>18 then return end
+    -- On a revealed target the allowed deductions never change its gain.
+    -- Even a unique match with zero deductions cannot beat this upper bound.
+    -- Equal quality keeps the earlier pattern in the normal sorted search.
+    if incumbent and wanted.g.unknown==0 then
+        local minimumFlags=#positive+(floor and 1 or 0)
+        local ceiling=patternQuality(gain,minimumFlags,true)
+        if ceiling<=incumbent then return end
+    end
     local scores,negative={},{}
     local used,families,missingFamilies={},{},0
     for _,k in ipairs(positive) do
@@ -41,21 +53,29 @@ local function patternFor(rows,keys,target,positive,floor,hits)
         if bad==0 and margin>0 then
             return {gain=scores[target],margin=margin,negative=negative,rival=rival}
         end
-        local choice,most=nil,0
-        for _,k in ipairs(keys) do
-            -- Preserve the promised target gain. A deduction on a known
-            -- neighbor is safe under fog: unknown negatives only help.
-            if not used[k] and not wanted.g.clues[k] then
-                local benefit=0
-                for i,s in ipairs(rows) do
-                    local n=s.g.clues[k]
-                    if n and i~=target then
-                        local limit=s.supplied and scores[target]-1 or 0
-                        benefit=benefit+math.min(6*n,math.max(0,scores[i]-limit))
+        -- Only a rival above its allowed score can benefit from a deduction.
+        -- Visit that rival's actual clues once. Counts are small integers, so
+        -- summing through the sparse table preserves each benefit exactly.
+        local benefits={}
+        for i,s in ipairs(rows) do
+            if i~=target then
+                local limit=s.supplied and scores[target]-1 or 0
+                local excess=scores[i]-limit
+                if excess>0 then
+                    for k,n in pairs(s.g.clues) do
+                        if not used[k] and not wanted.g.clues[k] then
+                            benefits[k]=(benefits[k] or 0)+math.min(6*n,excess)
+                        end
                     end
                 end
-                if benefit>most then choice,most=k,benefit end
             end
+        end
+        -- Several clues can remove the same excess. Retain the original
+        -- alphabetical tie-break independently of the table iteration order.
+        local choice,most=nil,0
+        for _,k in ipairs(keys) do
+            local benefit=benefits[k] or 0
+            if benefit>most then choice,most=k,benefit end
         end
         if not choice then
             if bad==0 and margin==0 then return {gain=scores[target],margin=margin,negative=negative,rival=rival} end
@@ -109,12 +129,12 @@ local function findCue(sites,profile)
                 end
             else
                 for _,floor in ipairs({false,true}) do
-                    local p=patternFor(rows,keys,t.index,positive,floor,hits)
+                    local p=patternFor(rows,keys,t.index,positive,floor,hits,best and best.quality)
                     if p then
                         -- Prefer isolating the site, then reaching +12. Beyond
                         -- that use fewer flags and the smaller sufficient lift.
                         local n=#positive+#p.negative+(floor and 1 or 0)
-                        local quality=(p.margin>0 and 10000 or 0)+100*math.min(12,p.gain)-4*n-p.gain
+                        local quality=patternQuality(p.gain,n,p.margin>0)
                         if not best or quality>best.quality then
                             local rules={}
                             for _,k in ipairs(positive) do rules[#rules+1]='P_'..k end

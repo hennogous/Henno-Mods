@@ -19,6 +19,27 @@ for row in GameInfo.TypeTags() do
     if class and resource then class[resource.Index] = resource end
 end
 local function flag(value) return value == true or tonumber(value) == 1 end
+
+-- Candidate records belong to one synchronous review of one city's sites.
+-- Quarter, customer and protection passes can ask about the same footprint.
+-- Neither district legality nor production eligibility needs a second native
+-- read during that review. Discard both caches before the next city or turn.
+local function canSiteHost(site,district,pid,cid)
+    site.legal=site.legal or {}
+    if site.legal[district]==nil then
+        site.legal[district]=site.plot:CanHaveDistrict(district,pid,cid) or false
+    end
+    return site.legal[district]
+end
+local function canCityProduce(ui,snapshot,pid,cid,item)
+    -- A neighboring customer can belong to a different city of this player.
+    -- Include the actual queue owner so its result cannot leak to this city.
+    snapshot.queues=snapshot.queues or {}
+    local byItem=snapshot.queues[cid] or {}
+    snapshot.queues[cid]=byItem
+    if byItem[item]==nil then byItem[item]=ui.CanProduceItem(pid,cid,item)==true end
+    return byItem[item]
+end
 for row in GameInfo.CSC_QuarterCustomerBuildings() do
     local quarter = GameInfo.Districts["DISTRICT_CSC_" .. row.QuarterKey .. "_QUARTER"]
     local customer = GameInfo.Districts[row.DistrictType]
@@ -132,7 +153,7 @@ end
 local function ownedSites(city, player, profile, snapshot)
     local plots = {}
     for _, candidate in ipairs(snapshot.candidates) do
-        if candidate.plot:CanHaveDistrict(profile.district.Index,player,city:GetID()) then
+        if canSiteHost(candidate,profile.district.Index,player,city:GetID()) then
             local g = candidate.geometry or geometry(candidate,player,snapshot.visibleResources)
             candidate.geometry = g
             -- An unseen neighbor could make a material-free competitor reach
@@ -166,7 +187,7 @@ local function ownedSites(city, player, profile, snapshot)
         plots.frontierWeak={}
         if pairPolicy.vocabulary then plots.frontierAll={} end
         for _,candidate in ipairs(snapshot.frontier) do
-            if candidate.plot:CanHaveDistrict(profile.district.Index,player,city:GetID()) then
+            if canSiteHost(candidate,profile.district.Index,player,city:GetID()) then
                 local g=candidate.geometry or geometry(candidate,player,snapshot.visibleResources)
                 candidate.geometry=g
                 local supplied=false

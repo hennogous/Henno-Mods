@@ -55,7 +55,7 @@ local function threatened(city,pid,snapshot)
                     local baseOnly=profile.resources[resource] and ring.base==1
                     local specOnly=profile.specialty[resource] and ring.spec==1 and ring.base>0
                     if baseOnly or specOnly then
-                        targets[site.index]=true
+                        targets[site.index]=site
                         break
                     end
                 end
@@ -100,15 +100,15 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
         local cid=city:GetID()
         for _,d in ipairs(guardingDistricts) do
             local atRisk=false
-            for index in pairs(targets) do
-                if Map.GetPlotByIndex(index):CanHaveDistrict(d.Index,pid,cid) then atRisk=true;break end
+            for _,site in pairs(targets) do
+                if canSiteHost(site,d.Index,pid,cid) then atRisk=true;break end
             end
-            if atRisk and ui.CanProduceItem(pid,cid,d.Hash) then
+            if atRisk and canCityProduce(ui,snapshot,pid,cid,d.Hash) then
                 local rows={}
                 local ownedAlternative=false
                 for group,sites in ipairs({snapshot.candidates,snapshot.frontier,snapshot.coastalFrontier}) do
                     for _,site in ipairs(sites) do
-                        if site.plot:CanHaveDistrict(d.Index,pid,cid) then
+                        if canSiteHost(site,d.Index,pid,cid) then
                             site.geometry=site.geometry or geometry(site,pid,snapshot.visibleResources)
                             rows[#rows+1]={geometry=site.geometry,threatened=targets[site.index]}
                             if group==1 and not targets[site.index] then ownedAlternative=true end

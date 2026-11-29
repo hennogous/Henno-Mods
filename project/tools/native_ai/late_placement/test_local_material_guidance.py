@@ -6,6 +6,32 @@ from lupa.lua51 import LuaRuntime
 
 
 HERE = Path(__file__).parent
+
+
+class SurveyReads(unittest.TestCase):
+    def test_positive_negative_and_cross_city_results_expire_with_survey(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            local function empty()return function()end end
+            GameInfo={CSC_QuarterMaterialAdjacencyConfig=empty,TypeTags=empty,
+                      CSC_QuarterCustomerBuildings=empty,DistrictReplaces=empty,Terrains=empty}
+        """)
+        vm.execute((HERE/'city_material_cue_sites.lua').read_text()+"""
+            local reads=0
+            local ui={CanProduceItem=function(pid,cid,item)reads=reads+1;return cid==10 end}
+            local snap={}
+            assert(canCityProduce(ui,snap,1,10,60) and canCityProduce(ui,snap,1,10,60))
+            assert(not canCityProduce(ui,snap,1,11,60) and not canCityProduce(ui,snap,1,11,60))
+            assert(reads==2 and canCityProduce(ui,{},1,10,60) and reads==3)
+            local plots=0
+            local p={CanHaveDistrict=function(_,ix)plots=plots+1;return ix==4 end}
+            local site={plot=p}
+            assert(canSiteHost(site,4,1,10) and canSiteHost(site,4,1,10))
+            assert(not canSiteHost(site,8,1,10) and not canSiteHost(site,8,1,10))
+            assert(plots==2 and canSiteHost({plot=p},4,1,10) and plots==3)
+        """)
+
+
 POLICY = (HERE/'city_material_cue_choice.lua').read_text() + '\n' + (HERE/'local_material_guidance.lua').read_text()
 SETUP = """
 turn=1; connected=false; human=false; built=false; good=true; scans=0; attaches=0

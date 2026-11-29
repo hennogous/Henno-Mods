@@ -209,6 +209,7 @@ def customer_followthrough(folder):
     width = opening['map_signature'][0]
     first_hint = {}
     windows = Counter()
+    strength_windows = Counter()
     queries = set()
     city_names = defaultdict(set)
     reviews = defaultdict(dict)
@@ -231,13 +232,14 @@ def customer_followthrough(folder):
                 if fields['event'] == 'foundation':
                     founded[int(fields['player']), int(fields['city'])][int(fields['plot'])] = int(fields['turn'])
             elif 'CSC_LIGHT_CUSTOMER\t' in line:
-                turn, pid, cid, host, plot, _, priority = line.split('CSC_LIGHT_CUSTOMER\t', 1)[1].split()
+                turn, pid, cid, host, plot, clue, priority = line.split('CSC_LIGHT_CUSTOMER\t', 1)[1].split()
                 if int(pid) in seats:
                     key = (int(pid), int(cid), host, int(plot))
                     first_hint.setdefault(key, int(turn))
                     reviews[key[:2]][int(turn)] = (host, int(plot))
                     priorities[key[:2], int(turn)] = int(priority)
                     windows[host] += 1
+                    strength_windows[int(clue.rsplit('_PLUS_', 1)[1]) if '_PLUS_' in clue else 1] += 1
             elif 'CSC_LOCAL_CUE_REVIEW\t' in line:
                 turn, pid, cid, _, _ = map(int, line.split('CSC_LOCAL_CUE_REVIEW\t', 1)[1].split())
                 # The review completion follows its optional positive clue.
@@ -320,7 +322,7 @@ def customer_followthrough(folder):
             paired_outcomes.append(dict(player=pid, city=next(iter(names)), district=host, target=plot,
                                         review=reviewed, submission=submission, completed_partners=partners))
             break
-    return dict(review_windows=dict(windows), city_site_submission_cases=dict(cases),
+    return dict(review_windows=dict(windows), dynamic_units_by_review=dict(strength_windows), city_site_submission_cases=dict(cases),
                 founded_quarter_submission_outcomes=paired_outcomes,
                 protection_registered=protection_registered, protection_activations=dict(protection_activations),
                 nominated_sites=dict(Counter(host for _, host, _ in first_physical)),

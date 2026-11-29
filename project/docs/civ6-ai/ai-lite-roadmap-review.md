@@ -43,6 +43,8 @@ The opt-in customer strength trial now reads the exact producer–buyer pair fro
 
 ### Placement, land and materials
 
+**Cost of describing a site.** On 300 reproducible synthetic city surveys, skipping clues that cannot change the winner reduced the selector's CPU time from 1.375 to 1.000 seconds in total. All 300 chose the same target, rival and ordered clues. During a city survey AI Lite also reuses the results of tile legality and production checks. Each new survey reads the game state afresh. The matched games measure how much these changes save across a whole turn.
+
 | Problem | What AI Lite does and what the games show | Candidate native control and priority |
 |---|---|---|
 | 1.1 Material sites | Uses revealed, owned Base and Spec to select sites. 71/81 foundations had Base, but 28 lost their last deposit. | **Test now.** Increase the local rank of already improved Base and multiple independent suppliers. |

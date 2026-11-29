@@ -65,7 +65,7 @@ local function unlockProducer(player,city,turn,building)
     if civic and not player:GetCulture():HasCivic(civic.Index) then request(player,city,turn,civic.CivicType) end
 end
 
-function servicePolicy.advanceChain(city,player,turn,profile,ring,district)
+function servicePolicy.advanceChain(city,player,turn,profile,ring,district,snapshot)
     if ring.base==0 then return end
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     if not ui or not ui.CanProduceItem then return end
@@ -84,7 +84,7 @@ function servicePolicy.advanceChain(city,player,turn,profile,ring,district)
                     nearStage[r.stage]=true
                     if district then
                         local host=Cities.GetPlotPurchaseCity(plot)
-                        if host and ui.CanProduceItem(pid,host:GetID(),r.building.Hash) then
+                        if host and canCityProduce(ui,snapshot,pid,host:GetID(),r.building.Hash) then
                             request(player,host,turn,r.building.BuildingType)
                         end
                     end
@@ -93,7 +93,7 @@ function servicePolicy.advanceChain(city,player,turn,profile,ring,district)
         end
     end
     if not district then
-        if (nearStage[2] or nearStage[3]) and ui.CanProduceItem(pid,city:GetID(),profile.district.Hash) then
+        if (nearStage[2] or nearStage[3]) and canCityProduce(ui,snapshot,pid,city:GetID(),profile.district.Hash) then
             servicePolicy.wantDistrict(player,city,turn,profile.district.DistrictType)
         end
         return
@@ -110,7 +110,7 @@ function servicePolicy.advanceChain(city,player,turn,profile,ring,district)
                 -- Firaxis retains terrain/prerequisite and exclusive-Mill
                 -- checks for construction. Research demand for alternative
                 -- Mills is handled separately from this physical eligibility.
-                if ui.CanProduceItem(pid,city:GetID(),r.building.Hash) then
+                if canCityProduce(ui,snapshot,pid,city:GetID(),r.building.Hash) then
                     request(player,city,turn,r.building.BuildingType)
                 elseif ring.baseWorking>0 and not builtStage[r.stage] then
                     unlockProducer(player,city,turn,r.building)

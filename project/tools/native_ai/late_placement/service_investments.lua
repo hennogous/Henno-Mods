@@ -154,7 +154,7 @@ for r in GameInfo.DistrictReplaces() do
     local d,parent=GameInfo.Districts[r.CivUniqueDistrictType],GameInfo.Districts[r.ReplacesDistrictType]
     if d and parent then replacements[d.Index]=parent.Index end
 end
-local function buildingOpportunities(city,player,turn,ix,ring,site)
+local function buildingOpportunities(city,player,turn,ix,ring,site,snapshot)
     local buildings=city:GetBuildings()
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     if not ui or not ui.CanProduceItem then return end
@@ -167,7 +167,7 @@ local function buildingOpportunities(city,player,turn,ix,ring,site)
     -- enables the partner request. Check all producers before all customers.
     for _,r in ipairs(investments[ix] or {}) do
         if r.role=='producer' then
-            available[r.building.Index]=ui.CanProduceItem(player:GetID(),city:GetID(),r.building.Hash)
+            available[r.building.Index]=canCityProduce(ui,snapshot,player:GetID(),city:GetID(),r.building.Hash)
             if buildings:HasBuilding(r.building.Index) or available[r.building.Index] then readyStage[r.stage]=true end
         end
     end
@@ -186,7 +186,7 @@ local function buildingOpportunities(city,player,turn,ix,ring,site)
                     local host=plot:GetDistrictType()
                     if host==r.host or replacements[host]==r.host then
                         local buyer=Cities.GetPlotPurchaseCity(plot)
-                        if buyer and ui.CanProduceItem(player:GetID(),buyer:GetID(),r.building.Hash) then
+                        if buyer and canCityProduce(ui,snapshot,player:GetID(),buyer:GetID(),r.building.Hash) then
                             request(player,buyer,turn,r.building.BuildingType)
                         end
                     end
@@ -213,7 +213,7 @@ local function customerCue(city,pid,host,desired,snapshot)
     local good,bad,fog={}, {},false
     for group,list in ipairs({snapshot.candidates,snapshot.frontier,snapshot.coastalFrontier}) do
         for _,s in ipairs(list) do
-            if s.plot:CanHaveDistrict(host.Index,pid,city:GetID()) then
+            if canSiteHost(s,host.Index,pid,city:GetID()) then
                 local g=s.geometry or geometry(s,pid,snapshot.visibleResources)
                 s.geometry=g
                 local priority=group==1 and desired[s.index]
@@ -247,9 +247,9 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
         local site=d and Map.GetPlot(d:GetX(),d:GetY()) or (plans[ix] and Map.GetPlotByIndex(plans[ix]))
         if site then
             local ring=inspectRing(site,profile,pid,snapshot,d~=nil)
-            if d then buildingOpportunities(city,Players[pid],turn,ix,ring,site) end
+            if d then buildingOpportunities(city,Players[pid],turn,ix,ring,site,snapshot) end
             if servicePolicy.advanceChain then
-                servicePolicy.advanceChain(city,Players[pid],turn,profile,ring,d)
+                servicePolicy.advanceChain(city,Players[pid],turn,profile,ring,d,snapshot)
             end
             if not d then
                 -- Trace the exact exposed deposits before foundation. Stock
@@ -278,7 +278,7 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     for index,sites in pairs(desired) do
         local host=GameInfo.Districts[index]
         if next(sites) then mapped=mapped+1 end
-        if next(sites) and ui and ui.CanProduceItem and ui.CanProduceItem(pid,city:GetID(),host.Hash) then
+        if next(sites) and ui and ui.CanProduceItem and canCityProduce(ui,snapshot,pid,city:GetID(),host.Hash) then
             eligible=eligible+1
             local row=customerCue(city,pid,host,sites,snapshot)
             if row and (not best or row.priority>best.priority or

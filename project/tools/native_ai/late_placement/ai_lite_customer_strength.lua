@@ -81,7 +81,7 @@ function servicePolicy.customerStrength(best,city,pid,snapshot)
     -- other legal owned or frontier sites, including uncertain frontier clues.
     for _,site in ipairs(snapshot.candidates) do
         local g=site.geometry
-        if g and g.clues[best.clue] and site.plot:CanHaveDistrict(host,pid,city:GetID()) then
+        if g and g.clues[best.clue] and canSiteHost(site,host,pid,city:GetID()) then
             seen=true
             amount=math.min(amount,siteAllowance(site.plot,host,pid,snapshot,cache))
         end
