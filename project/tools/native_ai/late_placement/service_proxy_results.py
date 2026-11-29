@@ -206,9 +206,18 @@ def customer_followthrough(folder):
     queries = set()
     city_names = defaultdict(set)
     reviews = defaultdict(dict)
+    protection_registered = False
+    protection_activations = Counter()
     with (folder / 'Lua.log').open(encoding='utf-8-sig', errors='replace') as stream:
         for line in stream:
-            if 'CSC_LIGHT_CUSTOMER\t' in line:
+            if 'CSC_LITE_SUPPLY_READY\t' in line:
+                rules, districts = map(int, line.split('CSC_LITE_SUPPLY_READY\t', 1)[1].split())
+                protection_registered = rules > 0 and districts > 0
+            elif 'CSC_LITE_SUPPLY_GUARD\t' in line:
+                _, pid, _, district, _ = line.split('CSC_LITE_SUPPLY_GUARD\t', 1)[1].split()
+                if int(pid) in seats:
+                    protection_activations[district] += 1
+            elif 'CSC_LIGHT_CUSTOMER\t' in line:
                 turn, pid, cid, host, plot, _, _ = line.split('CSC_LIGHT_CUSTOMER\t', 1)[1].split()
                 if int(pid) in seats:
                     key = (int(pid), int(cid), host, int(plot))
@@ -273,6 +282,7 @@ def customer_followthrough(folder):
         category = 'latest_at_submission' if coincided else 'superseded_by_submission'
         cases[category] += 1
     return dict(review_windows=dict(windows), city_site_submission_cases=dict(cases),
+                protection_registered=protection_registered, protection_activations=dict(protection_activations),
                 nominated_sites=dict(Counter(host for _, host, _ in first_physical)),
                 later_observed_paired=dict(Counter(host for _, host, _ in observed)),
                 later_observed_completed=dict(Counter(host for _, host, _ in completed)),

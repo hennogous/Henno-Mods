@@ -19,6 +19,12 @@ The timing of those investments matters. Across the three benchmark seeds at tur
 
 Only five of the 28 Quarters losing their final Base had already operated a Service. Two lost the deposit to Aqueducts, one to a Wonder, and two through other removal. None of the five operated again. Keeping one link running at each from its loss through turn 200 would add at most 199 chain-turns. The pooled gap to halfway is 462. Protecting already-working chains needs to be combined with opening more chains or starting them sooner.
 
+### New investment preferences on seed 281126041
+
+The turn-200 candidate delivered 325 Storekeeper, 42 Innkeeper and 56 Dockmaster turns, **423 total**. Stock delivered 24, the earlier AI Lite delivered 182 and AI Full delivered 1,069. The candidate earned 38% of AI Full's extra Service turns and used 44% of the extra time (5.19 seconds per turn, stock 4.13 and AI Full 6.55, 150 matched popup-free intervals). By turn 100, five Bakers had working Base beside an operational City Center and two had both buildings. By turn 200 those counts were six and two. Thirteen of the 30 originally supplied Quarters lost their last Base. Eight of those losses came from ordinary districts, one from a Wonder and four from confirmed harvests.
+
+The archived arm label `lite-investment-guard-t200` describes what was requested. Checking its archived gameplay script revealed that only the investment changes ran. Its protection SQL loaded but a misplaced checkpoint condition skipped the gameplay module at startup. Treat this arm as the investment comparison. The corrected protection trial verifies both the actual gameplay source and the stock game's startup receipt against its SQL catalogue before advancing the first turn.
+
 ### Placement, land and materials
 
 | Problem | What AI Lite does and what the games show | Candidate native control and priority |

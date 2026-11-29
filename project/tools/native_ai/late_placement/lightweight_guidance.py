@@ -276,7 +276,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(-1,read(HERE/'service_investments.lua'))
         if chain_opportunities:
             parts.insert(-1,read(HERE/'ai_lite_chain_opportunities.lua'))
-        if supply_guard and (out/'checkpoint.json').is_file():
+        if supply_guard:
             parts.insert(-1,read(HERE/'ai_lite_supply_guard.lua'))
         if record_layouts:
             parts.insert(-1,read(HERE/'observe_floor_geometry.lua'))
@@ -286,6 +286,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(0,'local CSC_NO_BASE_OBSERVE_ONLY=true')
         script_active=('do\n'+'\n'.join(parts)+'\nend\n'+script_before.decode('utf-8-sig')).encode()
         (out/'local-gameplay.lua').write_bytes(script_active)
+    if supply_guard:
+        require(script_active and read(HERE/'ai_lite_supply_guard.lua').encode() in script_active,
+                'The staged game is missing the requested AI Lite supplier protection')
     write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
@@ -363,6 +366,12 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                 extra=db.execute('SELECT COUNT(*) FROM CSC_AI_LiteInvestmentTypes').fetchone()[0] if chain_opportunities else 0
                 require(len(controls['investments'])>0 and controls['strategies']==len(controls['investments'])+1+extra,
                         'Missing building or Builder strategy condition')
+            if supply_guard:
+                controls['supply_guard_rules']=db.execute(
+                    "SELECT COUNT(*) FROM Modifiers WHERE ModifierId GLOB 'CSC_AI_GUARD_*'").fetchone()[0]
+                expected=f"CSC_LITE_SUPPLY_READY\t{controls['supply_guard_rules']}\t"
+                require(controls['supply_guard_rules']>0 and expected in read(user/'Logs/Lua.log'),
+                        'Live gameplay did not acknowledge the loaded supplier protection catalogue')
         require(bool(controls['customer_buildings'])==customer_buildings,'Customer building control differs')
         require(bool(controls['supplier_jobs'])==(supplier_jobs or service_guidance),'Supplier job control differs')
         write_json(out/'stock-controls.json',controls)
@@ -455,7 +464,7 @@ end)
         if probe_vocabulary:
             from vocabulary_preview import inspect
             inspect(c,out,end)
-        if supply_guard:
+        if supply_guard and (out/'checkpoint.json').is_file():
             # The endpoint is already archived. This reversible zero-turn
             # readback is independent of all qualification decisions and clocks.
             from customer_gate_preview import inspect_supply

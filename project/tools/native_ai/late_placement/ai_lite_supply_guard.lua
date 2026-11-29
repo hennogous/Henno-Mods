@@ -2,6 +2,7 @@
 -- of a last supplier. This includes raw deposits and suppliers owned by a
 -- different city from their Quarter. The stock AI still rules on the bid.
 local guardingDistricts,guardIds={},{}
+local registered=0
 for d in GameInfo.Districts() do
     if flag(d.RequiresPlacement) and d.DistrictType~='DISTRICT_CITY_CENTER' and d.DistrictType~='DISTRICT_WONDER' then
         guardingDistricts[#guardingDistricts+1]=d
@@ -9,7 +10,10 @@ for d in GameInfo.Districts() do
 end
 table.sort(guardingDistricts,function(a,b) return a.DistrictType<b.DistrictType end)
 for m in GameInfo.Modifiers() do
-    if m.ModifierId:sub(1,13)=='CSC_AI_GUARD_' then guardIds[DB.MakeHash(m.ModifierId)]=m.ModifierId end
+    if m.ModifierId:sub(1,13)=='CSC_AI_GUARD_' then
+        guardIds[DB.MakeHash(m.ModifierId)]=m.ModifierId
+        registered=registered+1
+    end
 end
 local slot='CSC_AI_LITE_GUARD_SLOT_'
 local function setGuards(city,center,wanted)
@@ -124,3 +128,6 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
     end
     setGuards(city,center,wanted)
 end
+-- Startup receipt distinguishes an installed policy from an eligible city
+-- actually activating a deduction during the game.
+print('CSC_LITE_SUPPLY_READY',registered,#guardingDistricts)

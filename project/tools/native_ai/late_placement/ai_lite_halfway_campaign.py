@@ -30,6 +30,8 @@ def run(root, label, seeds):
         protocol=load(out/'protocol.json')
         require(closed(out) and protocol['chain_opportunities'] and protocol['supply_guard']
                 and protocol['turn']==200 and load(out/'source.json')==opening, 'Wrong AI Lite endpoint')
+        require(load(out/'stock-controls.json').get('supply_guard_rules',0)>0,
+                'Protection was requested but never verified in the running game')
         # The stock controls stay reusable while the candidate is under
         # development. Refuse to pool different revisions under one label.
         for previous in study['seeds']:
