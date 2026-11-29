@@ -82,6 +82,10 @@ local function publishDistrictSignals(city,center,wanted,signal)
 end
 
 local function threatened(city,pid,snapshot)
+    -- Quarter selection and district protection consume the same inventory.
+    -- The snapshot belongs to one city survey, so an annexation, improvement
+    -- or harvest is reflected the next time this city is reviewed.
+    if snapshot.lastSupplierSites then return snapshot.lastSupplierSites end
     local targets,checked={},{}
     for _,site in ipairs(snapshot.candidates) do
         local plot=site.plot
@@ -104,8 +108,10 @@ local function threatened(city,pid,snapshot)
             end
         end
     end
+    snapshot.lastSupplierSites=targets
     return targets
 end
+servicePolicy.lastSupplierSites=threatened
 
 -- All affected non-supplier alternatives must retain their original
 -- private score. Unknown neighboring terrain could repeat an apparent

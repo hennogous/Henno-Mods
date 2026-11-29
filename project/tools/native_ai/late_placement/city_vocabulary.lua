@@ -94,8 +94,12 @@ local function findCue(sites,profile)
         for k in pairs(g.clues) do seen[k]=true end
     end
     for _,s in ipairs(sites) do
-        row(s.geometry,s.baseCount>0)
-        if s.baseCount>0 then
+        -- This footprint may have excellent inputs of its own while covering
+        -- the final input to another founded Quarter. Keep it in the rival
+        -- set with the same zero-spill limit as any other destructive site.
+        local eligible=s.baseCount>0 and not s.lastSupplier
+        row(s.geometry,eligible)
+        if eligible then
             targets[#targets+1]={index=#rows,value=rank(s,landscape[profile.district.Index] or {})}
         end
     end

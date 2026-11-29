@@ -152,6 +152,8 @@ end
 
 local function ownedSites(city, player, profile, snapshot)
     local plots = {}
+    local protected=servicePolicy and servicePolicy.lastSupplierSites
+        and servicePolicy.lastSupplierSites(city,player,snapshot)
     for _, candidate in ipairs(snapshot.candidates) do
         if canSiteHost(candidate,profile.district.Index,player,city:GetID()) then
             local g = candidate.geometry or geometry(candidate,player,snapshot.visibleResources)
@@ -163,6 +165,7 @@ local function ownedSites(city, player, profile, snapshot)
             -- that no owned footprint can use a Base material.
             if not g.known then return {incomplete=true} end
             local item = {plot=candidate.plot,count=g.count,geometry=g,materialTerrain={},baseCount=0,
+                lastSupplier=protected and protected[candidate.index]~=nil,
                 customerRank=profile.coastal and g.clearCoast and 1 or 0}
             for _, deposit in ipairs(g.materials) do
                 if profile.resources[deposit.id] then

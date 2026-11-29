@@ -27,6 +27,16 @@ class CityVocabulary(unittest.TestCase):
         """)
         self.vm.execute(Path(__file__).with_name('city_vocabulary.lua').read_text())
 
+    def test_other_quarters_last_material_is_never_a_positive_target(self):
+        self.vm.execute("""
+            scarce=site(11,3,{RIVER=1,HILL=1}); scarce.lastSupplier=true
+            safe=site(22,1,{WOODS=2}); empty=site(33,0,{PLAINS=1})
+        """)
+        self.assertEqual(self.vm.eval('choose({scarce,safe,empty}).target'),22)
+        self.assertIsNone(self.vm.eval('choose({scarce,empty}).target'))
+        self.vm.execute('safe.geometry.clues=scarce.geometry.clues')
+        self.assertIsNone(self.vm.eval('choose({scarce,safe,empty}).target'))
+
     def test_feature_signal_and_retirement(self):
         self.vm.execute("""
         local s={site(1,1,{TERRAIN_GRASS=6,FEATURE_FOREST=2}),site(2,0,{TERRAIN_GRASS=6})}
