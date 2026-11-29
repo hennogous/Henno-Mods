@@ -4,7 +4,7 @@
 -- This file is excluded from qualification and all player-facing packages.
 do
     local gate = 'CSC_AI_TRIAL_CAMPUS_ENABLED'
-    Events.TurnBegin.Add(function()
+    GameEvents.OnGameTurnStarted.Add(function()
         local turn = Game.GetCurrentGameTurn()
         if turn ~= 50 and turn ~= 62 then return end
         local owner = 3
