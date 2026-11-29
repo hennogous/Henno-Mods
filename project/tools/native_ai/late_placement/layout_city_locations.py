@@ -124,7 +124,10 @@ def read_cities(study, receipt, native_save, out, sites=False, customer_preview=
             # production policy or duplicates its game callbacks. Sample the
             # actual windows preceding the original submissions on 129 and 172.
             query='do\n'+'\n'.join((HERE/n).read_text(encoding='utf-8-sig') for n in
-                ('city_material_cue_sites.lua','observe_aqueduct_alternatives.lua'))+'\nend'
+                ('city_material_cue_sites.lua','observe_supply_district_sites.lua'))+"""
+                surveySupplyDistrict('DISTRICT_AQUEDUCT',
+                    {{1,'LOC_CITY_NAME_NAPATA',2454},{2,'LOC_CITY_NAME_STAVANGER',1229}},'CSC_AQUEDUCT')
+                end"""
             for t in (100,125,128,135,165,171,172):
                 # Presentation recovery needs a finite operation of at most
                 # five turns, including between two distant survey dates.

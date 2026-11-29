@@ -111,9 +111,12 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            observe_no_base=False,paired_layout=False,river_cue=False,layout_floor=None,frontier=False,
            release_ambiguous_floor=False, record_layouts=False, split_relief=False, third_relief=False,
            vocabulary=False, probe_vocabulary=False, service_guidance=False, chain_opportunities=False, supply_guard=False,
-           operating_customer=False,customer_standing=None,producer_value=None,selective_jobs=False,city_buildings=False):
+           operating_customer=False,customer_standing=None,producer_value=None,selective_jobs=False,city_buildings=False,
+           observe_flax_campus=False):
     study=load(root/'study.json')
     floor_trial=layout_floor is not None
+    require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
+            'The historical Campus survey requires the 037 supplier-protection opening through turn 60')
     require(not frontier or layout_floor in (6,8,10),'A frontier check needs positive site relief')
     require(not release_ambiguous_floor or frontier,'The ordinary-score fallback requires the frontier check')
     require(not record_layouts or frontier,'Layout observations need frontier geometry')
@@ -317,7 +320,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     if supply_guard:
         require(script_active and read(HERE/'ai_lite_supply_guard.lua').encode() in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
-    write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
+    write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,observe_flax_campus=observe_flax_campus,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
         paired_layout=paired_layout,river_cue=river_cue,layout_floor=layout_floor,frontier=frontier,
@@ -449,6 +452,24 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
             except (ValueError, RuntimeError, OSError, KeyError) as exc:
                 write_json(out/'opening-map-error.json',dict(error=str(exc)))
         observers(c,range(1,len(game['roster'])))
+        if observe_flax_campus:
+            # Sample both the type's eligibility and site geometry on each side
+            # of Xochicalco's turn-55 submission. The ordinary five-turn
+            # handoffs and the installed gameplay package are identical.
+            query='do\n'+read(HERE/'city_material_cue_sites.lua')+'\n'+read(HERE/'observe_supply_district_sites.lua')+"""
+                local sampled=-1
+                function CSC_OBSERVE_FLAX_CAMPUS()
+                    local t=Game.GetCurrentGameTurn()
+                    if t>=46 and t<=57 and sampled~=t then
+                        surveySupplyDistrict('DISTRICT_CAMPUS',{{3,'LOC_CITY_NAME_XOCHICALCO',1458}},'CSC_CAMPUS')
+                        sampled=t
+                    end
+                end
+                Events.TurnBegin.Add(CSC_OBSERVE_FLAX_CAMPUS)
+                print('CSC_CAMPUS_SURVEY_READY')
+            end"""
+            raw=c.cmd(query,'PlotInfo','observe-sole-flax-campus')
+            require('CSC_CAMPUS_SURVEY_READY' in raw,'Campus survey did not register')
         if vocabulary and not probe_vocabulary:
             raw=c.cmd(read(HERE/'vocabulary_watch.lua'),'PlotInfo','read-vocabulary-sites')
             require('CSC_VOCAB_WATCH_READY' in raw,'Vocabulary preview observer failed')
@@ -484,6 +505,10 @@ end)
         log_offset=0
         for turn in range(5,end+1,5):
             c.play(turn)
+            if observe_flax_campus and 46<=turn<=57:
+                # The inactive handoff sometimes precedes the UI TurnBegin
+                # callback. Cover the submission date once in either order.
+                c.cmd('CSC_OBSERVE_FLAX_CAMPUS()','PlotInfo',f'campus-handoff-{turn}')
             if producer_value is not None and turn%25==0:
                 # Read-only UI sample for the private building-yield experiment.
                 # AI_CityBuild and City_BuildQueue separately record the native
@@ -569,6 +594,14 @@ end)
             if eliminated and (out/'Lua.log').is_file():
                 archive_censuses(read(out/'Lua.log'),out)
     summarize_finished(out,end,ce,no_base_city,local_material_cues or paired_layout or floor_trial)
+    if observe_flax_campus:
+        # Only this historical replay needs the complete site survey. Save
+        # each native turn and leave its normal queue and timing records intact.
+        lines=[line.split('PlotInfo: ',1)[1] for line in read(out/'Lua.log').splitlines()
+               if 'PlotInfo: CSC_CAMPUS_' in line]
+        (out/'campus-sites.tsv').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+        cities={int(line.split('\t')[1]) for line in lines if line.startswith('CSC_CAMPUS_CITY\t')}
+        require({47,54,55,56}<=cities,'Missing Xochicalco observations around its Campus submission')
     if supply_guard:
         # Keep only the worker operations and planning nodes around confirmed
         # supplier harvests. This runs on closed logs after settings and files
@@ -656,8 +689,9 @@ if __name__=='__main__':
     p.add_argument('--producer-value',type=int,choices=(0,4),help='Private valuation of the next producer for an existing exchange')
     p.add_argument('--selective-jobs',action='store_true',help='Raise resource-bound supplier job adjacency from two to six')
     p.add_argument('--city-buildings',action='store_true',help='Attach producer and Stage 2 buyer adjustments only to real eligible cities')
+    p.add_argument('--observe-flax-campus',action='store_true',help='Read all Campus alternatives around the historical Xochicalco bid')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
                            a.observe_no_base,a.paired_layout,a.river_cue,a.layout_floor,a.frontier,a.release_ambiguous_floor,
-                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs,a.city_buildings)
+                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs,a.city_buildings,a.observe_flax_campus)
