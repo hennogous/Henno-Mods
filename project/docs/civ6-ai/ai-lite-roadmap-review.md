@@ -2,14 +2,14 @@
 
 **AI Lite** uses Civ's stock scoring, district adjacency and strategy preferences. **AI Full** adds the CE decision adapters. The reference for this review is the [nine-game benchmark](lightweight-service-benchmark.md). The same three Online openings remain the comparison set. The objective is more turns of operating Services within the elapsed turn-time allowance.
 
-The supplier-protection candidate is the latest version with three complete games. The original AI Lite benchmark delivered 807 Service turns at 4.87 seconds per turn. The current candidate gained 308 overall. Seed 037 fell from 186 to 67, while 041 rose from 182 to 423 and 053 from 439 to 625. [Per-seed results and native decisions](#results-across-all-three-supplier-protection-games)
+The responsive AI Lite candidate completed the preselected three-seed comparison. It earned **1,319 Service turns at 4.92 seconds per turn**, or 52.4% of AI Full's incremental benefit for 38.8% of its incremental time. Its predecessor earned 1,115 Service turns. The earlier nine-game benchmark gave the original AI Lite 807. [All Service types, timing distributions and inspectable saves](ai-lite-responsive-benchmark.md)
 
-| Continents seed | Current AI Lite Service turns | Halfway target | Current mean turn | Halfway time ceiling |
+| Continents seed | AI Lite Service turns | Halfway target | AI Lite mean turn | Halfway time ceiling |
 |---|---:|---:|---:|---:|
-| 281126037 | 67 | 98 | 4.19 s | 4.45 s |
-| 281126041 | 423 | 546.5 | 5.37 s | 5.34 s |
-| 281126053 | 625 | 624.5 | 5.05 s | 5.49 s |
-| Pooled | 1,115 | 1,269 | 4.87 s | 5.10 s |
+| 281126037 | 271 | 98 | 4.23 s | 4.44 s |
+| 281126041 | 357 | 546.5 | 5.15 s | 5.32 s |
+| 281126053 | 691 | 624.5 | 5.36 s | 5.59 s |
+| Pooled | 1,319 | 1,269 | 4.92 s | 5.12 s |
 
 ### Where chains spent their time
 
