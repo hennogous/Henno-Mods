@@ -11,7 +11,7 @@ class CustomerStrength(unittest.TestCase):
         self.vm.execute("""
             local function rows(t)return function()
                 local n=0;return function()n=n+1;return t[n] end end end
-            local host={Index=6};local quarter={Index=36}
+            local host={Index=6,DistrictType='H'};local quarter={Index=36}
             local building={Index=12,PrereqDistrict='Q'};local buyer={Index=18,PrereqDistrict='H'}
             local edge={YieldChangeId='CSC_AI_CUSTOMER_Q',DistrictType='H'}
             GameInfo={CSC_QuarterFlowBuildings=rows({{BuildingType='P',Stage=2}}),
@@ -37,6 +37,18 @@ class CustomerStrength(unittest.TestCase):
             function canSiteHost(site,...)return site.plot:CanHaveDistrict(...)end
             function candidate(x)return {geometry={clues={RIVER=1}},
               plot={GetX=function()return x end,GetY=function()return 1 end,CanHaveDistrict=function()return true end}} end
+            Players={[1]={}}
+            function customerCue()return priorClue end
+            function servicePolicy.review()end
+            function servicePolicy.wantDistrict(_,_,_,item)demand=item end
+            function standingDemand(priority)
+              local site=candidate(1);site.index=9;site.legal={[6]=legal}
+              local snapshot={candidates={site}}
+              demand=nil
+              customerCue(city,1,host,{[9]=priority},snapshot)
+              servicePolicy.review(city,nil,1,55,snapshot,{})
+              return demand
+            end
             function decide()
               local sites={candidate(1)};if other then table.insert(sites,candidate(2)) end
               return servicePolicy.customerStrength({host='H',clue='RIVER'},city,1,{candidates=sites})
@@ -56,3 +68,13 @@ class CustomerStrength(unittest.TestCase):
                                ('copies=1;other=true',1),('other=false;down=true',1)]:
             self.vm.execute(state)
             self.assertEqual(self.vm.globals().decide(),expected)
+
+    def test_standing_edge_can_request_type_without_new_placement_clue(self):
+        self.vm.execute('legal=true;copies=4')
+        demand=self.vm.globals().standingDemand
+        self.assertEqual(demand(5),'H')  # The standing edges already exhaust the spatial bonus cap.
+        self.assertIsNone(demand(2))    # A prospective Quarter has no trading seller yet.
+        for state in ('priorClue={priority=6}', 'priorClue=nil;legal=false', 'legal=true;base=0',
+                      'base=1;down=true','down=false;owner=2'):
+            self.vm.execute(state)
+            self.assertIsNone(demand(5))

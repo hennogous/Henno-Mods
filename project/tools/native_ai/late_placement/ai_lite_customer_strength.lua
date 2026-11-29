@@ -1,6 +1,7 @@
 -- AI Lite gives a customer site extra weight when a neighboring supplier can
--- trade as soon as the buyer is built. Ordinary citywide demand stays as it
--- was. The stock district scorer consumes the chosen private adjacency amount.
+-- trade as soon as the buyer is built. The district scorer consumes spatial
+-- bonuses. A separate stock strategy can express interest in the district
+-- type when its standing adjacency already marks a real trading opportunity.
 local sellers,stageByBuilding,standing={},{},{}
 for row in GameInfo.CSC_QuarterFlowBuildings() do stageByBuilding[row.BuildingType]=row.Stage end
 for row in GameInfo.CSC_BuildingTransactions() do
@@ -52,7 +53,7 @@ local function readySeller(plot,profile,pid,snapshot,sources)
 end
 
 local function siteAllowance(plot,host,pid,snapshot,cache)
-    local paid,ready=0,false
+    local paid,ready,readyStanding=0,false,false
     for direction=0,5 do
         local q=Map.GetAdjacentPlot(plot:GetX(),plot:GetY(),direction)
         if q then
@@ -60,17 +61,19 @@ local function siteAllowance(plot,host,pid,snapshot,cache)
             -- potential premium and its headroom can be evaluated together.
             if not PlayersVisibility[pid]:IsRevealed(q:GetX(),q:GetY()) then return 1 end
             local ix=q:GetDistrictType()
-            paid=paid+((standing[host] or {})[ix] or 0)
+            local edge=(standing[host] or {})[ix] or 0
+            paid=paid+edge
             local choices=sellers[ix]
             local sources=choices and (choices[host] or choices[replacements[host]])
             if sources and profiles[ix] and q:GetOwner()==pid then
                 local at=q:GetIndex()
                 if cache[at]==nil then cache[at]=readySeller(q,profiles[ix],pid,snapshot,sources) end
                 ready=ready or cache[at]
+                readyStanding=readyStanding or (cache[at] and edge>0)
             end
         end
     end
-    return math.max(0,math.min(4-paid,ready and 3 or 1))
+    return math.max(0,math.min(4-paid,ready and 3 or 1)),readyStanding
 end
 
 function servicePolicy.customerStrength(best,city,pid,snapshot)
@@ -83,10 +86,52 @@ function servicePolicy.customerStrength(best,city,pid,snapshot)
         local g=site.geometry
         if g and g.clues[best.clue] and canSiteHost(site,host,pid,city:GetID()) then
             seen=true
-            amount=math.min(amount,siteAllowance(site.plot,host,pid,snapshot,cache))
+            local allowance=siteAllowance(site.plot,host,pid,snapshot,cache)
+            amount=math.min(amount,allowance)
         end
     end
     return seen and amount or 1
+end
+
+-- The ordinary clue search already checks city and plot legality. On a
+-- crowded map it can find a good trading site but no clue that singles it
+-- out. Keep one such opportunity for this review. The existing SQL edge
+-- still steers placement, and the city pays the normal district slot cost.
+local chooseCustomerClue=customerCue
+customerCue=function(city,pid,host,desired,snapshot)
+    local row=chooseCustomerClue(city,pid,host,desired,snapshot)
+    if row then
+        if row.priority>=5 then snapshot.hasFoundedCustomerClue=true end
+        return row
+    end
+    local cache={}
+    for _,site in ipairs(snapshot.candidates) do
+        local priority=desired[site.index]
+        -- Priority five begins the existing founded-Quarter band. Desired
+        -- plots already exclude deposits, planned Quarters and frontier land.
+        -- The preceding clue search filled the legal-site cache for this host.
+        if priority and priority>=5 and site.legal and site.legal[host.Index] then
+            local _,ready=siteAllowance(site.plot,host.Index,pid,snapshot,cache)
+            local best=snapshot.standingCustomer
+            if ready and (not best or priority>best.priority or
+                    (priority==best.priority and (host.DistrictType<best.host or
+                    (host.DistrictType==best.host and site.index<best.plot)))) then
+                snapshot.standingCustomer={priority=priority,host=host.DistrictType,plot=site.index}
+            end
+        end
+    end
+end
+
+local reviewCustomerSites=servicePolicy.review
+function servicePolicy.review(city,center,pid,turn,snapshot,plans)
+    reviewCustomerSites(city,center,pid,turn,snapshot,plans)
+    local best=snapshot.standingCustomer
+    if best and not snapshot.hasFoundedCustomerClue and servicePolicy.wantDistrict then
+        -- Reuse the same expiring player preference and its next native
+        -- strategy callback. No extra tile value or production order is issued.
+        servicePolicy.wantDistrict(Players[pid],city,turn,best.host)
+        print('CSC_LITE_STANDING_CUSTOMER',turn,pid,city:GetID(),best.host,best.plot)
+    end
 end
 -- The replay can check this receipt before autoplay. Game policy consumes
 -- only the named native city properties and the loaded gameplay tables.
