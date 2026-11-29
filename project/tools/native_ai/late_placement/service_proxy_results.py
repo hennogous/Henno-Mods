@@ -240,9 +240,26 @@ def customer_followthrough(folder):
     founded = defaultdict(dict)
     protection_registered = False
     protection_activations = Counter()
+    wakes, waits, pending = Counter(), Counter(), {}
+    extra_reviews = 0
+    review_dates = defaultdict(list)
+    pass_micros = Counter()
     with (folder / 'Lua.log').open(encoding='utf-8-sig', errors='replace') as stream:
         for line in stream:
-            if 'CSC_LITE_SUPPLY_READY\t' in line:
+            if 'CSC_LITE_REVIEW_DUE\t' in line:
+                turn, pid, cid, reason = line.split('CSC_LITE_REVIEW_DUE\t', 1)[1].split()
+                if int(pid) in seats:
+                    wakes[reason] += 1
+                    pending.setdefault((int(pid), int(cid)), int(turn))
+            elif 'CSC_LITE_EXTRA_REVIEW\t' in line:
+                _, pid, _, _ = line.split('CSC_LITE_EXTRA_REVIEW\t',1)[1].split()
+                if int(pid) in seats:
+                    extra_reviews += 1
+            elif 'CSC_LOCAL_CUE_LUA_MICROS\t' in line:
+                t, micros = map(int, line.split('CSC_LOCAL_CUE_LUA_MICROS\t', 1)[1].split())
+                if t >= 2:
+                    pass_micros[t] += micros
+            elif 'CSC_LITE_SUPPLY_READY\t' in line:
                 rules, districts = map(int, line.split('CSC_LITE_SUPPLY_READY\t', 1)[1].split())
                 protection_registered = rules > 0 and districts > 0
             elif 'CSC_LITE_SUPPLY_GUARD\t' in line:
@@ -268,6 +285,11 @@ def customer_followthrough(folder):
                 # The review completion follows its optional positive clue.
                 # A blank review withdraws the earlier recommendation.
                 reviews[pid, cid].setdefault(turn, None)
+                if pid in seats:
+                    review_dates[pid, cid].append(turn)
+                    due = pending.pop((pid, cid), None)
+                    if due is not None:
+                        waits[turn - due] += 1
             elif 'CSC_VOCAB_SITE\t' in line:
                 _, pid, cid, name, *_ = line.split('CSC_VOCAB_SITE\t', 1)[1].split()
                 city_names[int(pid), int(cid)].add(name)
@@ -365,7 +387,17 @@ def customer_followthrough(folder):
             paired_outcomes.append(dict(player=pid, city=next(iter(names)), district=host, target=plot,
                                         review=reviewed, submission=submission, completed_partners=partners))
             break
-    return dict(review_windows=dict(windows), dynamic_units_by_review=dict(strength_windows), city_site_submission_cases=dict(cases),
+    gaps = [b-a for dates in review_dates.values() for a,b in zip(dates,dates[1:])]
+    # Civ rounds this callback's clock to whole seconds. Summing over many
+    # turns gives a rough cost for the main Lua pass. Popup-free elapsed
+    # turns remain the budget and include work outside that callback.
+    player_turns = Counter((pid,t) for (pid,_),dates in review_dates.items() for t in dates)
+    cadence = dict(reviews=sum(map(len,review_dates.values())), gaps=dict(Counter(gaps)),
+                   extra_reviews=extra_reviews, max_scans_per_player_turn=max(player_turns.values(),default=0),
+                   early_reasons=dict(wakes), turns_from_first_wake_to_review=dict(waits),
+                   pending_at_endpoint=len(pending), timed_turns=len(pass_micros),
+                   main_lua_pass_total_seconds=sum(pass_micros.values())/1e6)
+    return dict(review_cadence=cadence, review_windows=dict(windows), dynamic_units_by_review=dict(strength_windows), city_site_submission_cases=dict(cases),
                 city_site_selection_cases=dict(selected),
                 founded_quarter_submission_outcomes=paired_outcomes,
                 protection_registered=protection_registered, protection_activations=dict(protection_activations),

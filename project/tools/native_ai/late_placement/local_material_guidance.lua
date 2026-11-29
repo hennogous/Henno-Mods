@@ -48,6 +48,35 @@ local function update(city, center, player, profile, cue, turn)
         cue and cue.hits or 0,cue and cue.total or 0,cue and cue.customerRank or 0)
 end
 
+local function reviewCity(chosen,chosenCenter,id,turn)
+    local evaluated, matched = 0, 0
+    local snapshot
+    local plans={}
+    for _, profile in ipairs(ordered) do
+        local cue
+        if not chosen:GetDistricts():HasDistrict(profile.district.Index) then
+            snapshot = snapshot or citySites(chosen,id)
+            local sites = ownedSites(chosen,id,profile,snapshot)
+            evaluated = evaluated + #sites
+            if pairPolicy then
+                cue = pairPolicy.choose(sites,chosen,id,profile,turn)
+            else
+                cue = selectMaterialCue(sites,terrainKeys)
+            end
+            if cue then matched = matched + 1 end
+            if servicePolicy and cue and cue.target then plans[profile.district.Index]=cue.target end
+        end
+        update(chosen,chosenCenter,id,profile,cue,turn)
+    end
+    if servicePolicy then
+        snapshot=snapshot or citySites(chosen,id)
+        servicePolicy.review(chosen,chosenCenter,id,turn,snapshot,plans)
+        if servicePolicy.guardSupply then servicePolicy.guardSupply(chosen,chosenCenter,id,turn,snapshot) end
+    end
+    chosen:SetProperty(lastReview,turn)
+    print('CSC_LOCAL_CUE_REVIEW',turn,id,chosen:GetID(),evaluated,matched)
+end
+
 local function reviewPlayer(player, turn)
     local id = player:GetID()
     -- Record initial humans while the original seats are intact. Autoplay
@@ -84,34 +113,12 @@ local function reviewPlayer(player, turn)
         end
     end
     if not chosen then return end
-    -- At most one radius-three city scan per major AI per turn. Oldest
-    -- review first prevents large empires starving their newer cities.
-    local evaluated, matched = 0, 0
-    local snapshot
-    local plans={}
-    for _, profile in ipairs(ordered) do
-        local cue
-        if not chosen:GetDistricts():HasDistrict(profile.district.Index) then
-            snapshot = snapshot or citySites(chosen,id)
-            local sites = ownedSites(chosen,id,profile,snapshot)
-            evaluated = evaluated + #sites
-            if pairPolicy then
-                cue = pairPolicy.choose(sites,chosen,id,profile,turn)
-            else
-                cue = selectMaterialCue(sites,terrainKeys)
-            end
-            if cue then matched = matched + 1 end
-            if servicePolicy and cue and cue.target then plans[profile.district.Index]=cue.target end
-        end
-        update(chosen,chosenCenter,id,profile,cue,turn)
+    -- The ordinary pass always serves the oldest due city. A consequential
+    -- change can justify one additional scan in the responsive trial.
+    reviewCity(chosen,chosenCenter,id,turn)
+    if servicePolicy and servicePolicy.reviewUrgentCity then
+        servicePolicy.reviewUrgentCity(player,turn,chosen)
     end
-    if servicePolicy then
-        snapshot=snapshot or citySites(chosen,id)
-        servicePolicy.review(chosen,chosenCenter,id,turn,snapshot,plans)
-        if servicePolicy.guardSupply then servicePolicy.guardSupply(chosen,chosenCenter,id,turn,snapshot) end
-    end
-    chosen:SetProperty(lastReview,turn)
-    print('CSC_LOCAL_CUE_REVIEW',turn,id,chosen:GetID(),evaluated,matched)
 end
 
 local disabled = false
@@ -181,5 +188,5 @@ end
 if Events and Events.LoadScreenClose then Events.LoadScreenClose.Add(advance) end
 -- The normal game-load callback runs before the controller starts autoplay.
 -- Capture the original seats here as well as at the first turn boundary.
-advance()
+if not (servicePolicy and servicePolicy.deferFirstReview) then advance() end
 print('CSC_LOCAL_CUE_INSTALLED',#ordered)

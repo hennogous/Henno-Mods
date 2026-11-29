@@ -112,7 +112,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            release_ambiguous_floor=False, record_layouts=False, split_relief=False, third_relief=False,
            vocabulary=False, probe_vocabulary=False, service_guidance=False, chain_opportunities=False, supply_guard=False,
            operating_customer=False,customer_standing=None,producer_value=None,selective_jobs=False,city_buildings=False,
-           observe_flax_campus=False):
+           observe_flax_campus=False,responsive_reviews=False):
     study=load(root/'study.json')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
@@ -129,6 +129,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not service_guidance or vocabulary,'Service guidance extends the native vocabulary')
     require(not chain_opportunities or service_guidance,'AI Lite chain priorities require the Service catalogue')
     require(not supply_guard or service_guidance,'AI Lite supplier protection requires the Service catalogue')
+    require(not responsive_reviews or service_guidance,'Earlier city reviews need the Service and material mappings')
     require(not operating_customer or chain_opportunities,'Operating-customer ranking needs AI Lite investment definitions')
     require(not selective_jobs or service_guidance,'Selective Builder jobs need the material-host registrations')
     require(not city_buildings or producer_value is not None,'City building adjustments need a trial yield')
@@ -315,12 +316,29 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(0,f'local reliefWeight={int(layout_floor)}')
         if observe_no_base:
             parts.insert(0,'local CSC_NO_BASE_OBSERVE_ONLY=true')
+        if responsive_reviews:
+            parts.insert(-1,'servicePolicy.deferFirstReview=true')
+            parts.append(read(HERE/'ai_lite_responsive_reviews.lua'))
         script_active=('do\n'+'\n'.join(parts)+'\nend\n'+script_before.decode('utf-8-sig')).encode()
+        if observe_flax_campus and not any((responsive_reviews,operating_customer,city_buildings,
+                                            producer_value is not None,customer_standing is not None,selective_jobs)):
+            # Reproduce the actual lost-Flax game despite later refactors of
+            # the scheduler. The read-only observer runs outside these bytes.
+            prior=source.parent/'lite-verified-supply-t200'
+            historical=load(prior/'protocol.json')
+            require(historical['shared_save']==record['sha256'] and
+                    historical['active_sha256']==hashlib.sha256(active).hexdigest()
+                    and historical['chain_opportunities']==chain_opportunities
+                    and historical['supply_guard']==supply_guard,
+                    'Campus control must use the original opening and SQL')
+            script_active=(prior/'local-gameplay.lua').read_bytes()
+            require(hashlib.sha256(script_active).hexdigest()==historical['gameplay_sha256'],
+                    'Campus control gameplay differs from the archived guard')
         (out/'local-gameplay.lua').write_bytes(script_active)
     if supply_guard:
         require(script_active and read(HERE/'ai_lite_supply_guard.lua').encode() in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
-    write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,observe_flax_campus=observe_flax_campus,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
+    write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,responsive_reviews=responsive_reviews,observe_flax_campus=observe_flax_campus,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
         paired_layout=paired_layout,river_cue=river_cue,layout_floor=layout_floor,frontier=frontier,
@@ -452,6 +470,9 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
             except (ValueError, RuntimeError, OSError, KeyError) as exc:
                 write_json(out/'opening-map-error.json',dict(error=str(exc)))
         observers(c,range(1,len(game['roster'])))
+        if responsive_reviews:
+            require('CSC_LITE_RESPONSIVE_REVIEWS_READY' in read(user/'Logs/Lua.log'),
+                    'The event-driven review policy did not register in gameplay')
         if observe_flax_campus:
             # Sample both the type's eligibility and site geometry on each side
             # of Xochicalco's turn-55 submission. The ordinary five-turn
@@ -690,8 +711,9 @@ if __name__=='__main__':
     p.add_argument('--selective-jobs',action='store_true',help='Raise resource-bound supplier job adjacency from two to six')
     p.add_argument('--city-buildings',action='store_true',help='Attach producer and Stage 2 buyer adjustments only to real eligible cities')
     p.add_argument('--observe-flax-campus',action='store_true',help='Read all Campus alternatives around the historical Xochicalco bid')
+    p.add_argument('--responsive-reviews',action='store_true',help='Bring forward city reviews after a relevant local change')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
                            a.observe_no_base,a.paired_layout,a.river_cue,a.layout_floor,a.frontier,a.release_ambiguous_floor,
-                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs,a.city_buildings,a.observe_flax_campus)
+                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs,a.city_buildings,a.observe_flax_campus,a.responsive_reviews)
