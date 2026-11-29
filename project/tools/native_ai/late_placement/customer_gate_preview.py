@@ -49,23 +49,27 @@ local rule='{rule}'
         # Gold stays beside private utility so a river premium remains visible.
         query = setup + f"""
 local d=GameInfo.Districts.{host}.Index
+local count=0
 for dx=-3,3 do for dy=-3,3 do
  local plot=Map.GetPlotXYWithRangeCheck(city:GetX(),city:GetY(),dx,dy,3)
  if plot and plot:GetOwner()=={pid} and plot:GetDistrictType()<0 then
   local owner=Cities.GetPlotPurchaseCity(plot)
   if owner and owner:GetID()=={cid} and plot:CanHaveDistrict(d,{pid},{cid}) then
+   count=count+1
    print('CUSTOMER_SITE_VALUE',plot:GetIndex(),plot:GetAdjacencyYield({pid},{cid},d,GameInfo.Yields.YIELD_CSC_AI_PLACEMENT.Index),
          plot:GetAdjacencyYield({pid},{cid},d,GameInfo.Yields.YIELD_GOLD.Index))
   end
  end
 end end
-print('CUSTOMER_SCAN_DONE')
+print('CUSTOMER_SCAN_DONE',count)
 """
         def values(name):
             raw = controller.cmd(query, 'PlotInfo', label+'-'+name)
-            require('CUSTOMER_SCAN_DONE' in raw, 'Incomplete native customer-site readback')
-            return {int(p):(int(private), int(gold)) for p, private, gold in
-                    re.findall(r'CUSTOMER_SITE_VALUE\s+(\d+)\s+(-?\d+)\s+(-?\d+)', raw)}
+            count = re.search(r'CUSTOMER_SCAN_DONE\s+(\d+)', raw)
+            sites = {int(p):(float(private), float(gold)) for p, private, gold in
+                     re.findall(r'CUSTOMER_SITE_VALUE\s+(\d+)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)', raw)}
+            require(count and len(sites) == int(count[1]), 'Incomplete native customer-site readback')
+            return sites
 
         before = values('active')
         try:
