@@ -1,5 +1,7 @@
 # Workshop AI guidance without CE
 
+**[Read the nine-game comparison](lightweight-service-benchmark.md)** for the current default recommendation, outcomes for each Service and turn time. The experiments below record how the candidate evolved.
+
 CSC offers one setup option, **Advanced CSC AI planning**. In a single-player game with compatible CE, its default runs the economic planner alongside Civ's normal AI. Turning it off skips the planner. A game without CE uses the stock AI controls below. Ordinary gameplay adjacencies, transaction payouts and Service requirements use their existing definitions in every mode.
 
 | Decision | Input used by the lightweight candidate |
