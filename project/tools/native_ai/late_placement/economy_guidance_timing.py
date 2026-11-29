@@ -95,9 +95,11 @@ def observed_turns(out,endpoint,first=1):
         for turn in (int(row[1]),int(row[1])+1):
             exclude(turn,row[2])
     roots=[out]
-    if (out/'resumed.json').is_file():
-        resume=load(out/'resumed.json')
-        roots.append(Path(resume['prior']))
+    while (roots[-1]/'resumed.json').is_file():
+        resume=load(roots[-1]/'resumed.json')
+        previous=Path(resume['prior'])
+        require(previous not in roots,'Cycle in resume history')
+        roots.append(previous)
         exclude(resume['turn'],'save-reload')
     for folder in ('blocker-diagnostics','session-dismissals','congress-reviews',
                    'endgame-continuations','natural-wonder-recoveries','project-built-recoveries'):

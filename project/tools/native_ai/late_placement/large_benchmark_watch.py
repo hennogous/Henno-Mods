@@ -15,6 +15,7 @@ from mature_guidance_replay import replace
 def recover(root, arm, pins, qualification):
     """Archive only this launch's autosave and logs before the game rotates either."""
     protocol = load(arm/'protocol.json')
+    observer_lost = (arm/'observer-eliminated.json').is_file()
     user = Path(pins['userdata'])
     launch = load(arm/'launch-bootstrap.json')['time']
     logfile = user/'Logs/Lua.log'
@@ -66,7 +67,8 @@ def recover(root, arm, pins, qualification):
     for target,source in repairs:
         replace(target,source.read_bytes())
     write_json(root/(arm.name+'-recovery.json'),dict(save=str(archive/dest),
-               preferences=str(archive/'original-preferences.json')))
+               preferences=str(archive/'original-preferences.json'),
+               surviving_observer=observer_lost))
     return turn
 
 

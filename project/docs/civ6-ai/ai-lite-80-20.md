@@ -15,7 +15,19 @@ Count each active producer–customer Service link once per observed turn. Compa
 
 ## Large Standard progress
 
-Stock reached turn 500 with 122 active Service turns. Lite resumed from its turn-175 autosave after the original host command session exited. Its original Service record ends at 175 and the restored observer starts at 176. An offline comparison through turn 250 counted 712 active Service turns for Lite and 37 for stock across 249 matched observations. Mean times were 7.52 and 6.65 seconds respectively on 199 matched popup-free turns. AI Full supplies the third value needed to assess the target.
+Stock and Lite reached turn 500. On the common Service window (turns 2–499), stock earned 121 operating link-turns and Lite earned 4,279. Stock’s own turn-500 reading adds one Innkeeper turn, bringing its individual total to 122. Lite earned 3,193 Storekeeper turns across 18 distinct links, 864 Innkeeper turns across six links and 222 Sacristan turns on one link. A turn-500 Core census and playable autosave exist for Lite. Its UI clock stopped at 499.
+
+| Large Standard metric | Stock | AI Lite |
+|---|---:|---:|
+| Mean seconds, 395 common popup-free intervals | 14.39 | 14.37 |
+| Maximum seconds | 68.00 | 64.40 |
+| Mean seconds, final 50 turns, 38 common intervals | 24.56 | 21.64 |
+| Turn-500 AI cities / population | 103 / 1,225 | 107 / 1,326 |
+| Production per turn | 4,537.7 | 4,982.6 |
+| Gross Gold / net Gold per turn | 5,807.1 / 2,429.1 | 7,587.0 / 3,554.0 |
+| Food surplus per turn | 356.8 | 634.3 |
+
+Lite resumed at turn 175 after its original host command session exited. The original spectator then lost its civilization on turn 407, which a replay from turn 405 reproduced. For the final 95 turns the controller assigned the eventual return seat to a living player and ran one continuous autoplay interval. All original AI seats remained in the measurement cohort. The game recorded autonomous turns after seat zero’s defeat and produced the exact turn-500 autosave. The timing comparison excludes both reload intervals and the usual five-turn controller handoffs across both games. AI Full supplies the third value needed to assess 80:20.
 
 ## What to check on the new seeds
 

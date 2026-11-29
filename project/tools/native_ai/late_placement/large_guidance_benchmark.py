@@ -92,6 +92,7 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
             if recovery.exists() and not opening:
                 paths = load(recovery)
                 flags.update(resume_save=Path(paths['save']), restore_profile=Path(paths['preferences']))
+                flags['surviving_observer'] = bool(paths.get('surviving_observer'))
             verify_package()
             print('Starting', label, flush=True)
             replay(root, seed, mode, 1 if opening else endpoint, label=label, **flags)

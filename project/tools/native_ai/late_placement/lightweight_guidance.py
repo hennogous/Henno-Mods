@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import sqlite3
+import time
 from types import SimpleNamespace
 import xml.etree.ElementTree as ET
 
@@ -113,7 +114,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            vocabulary=False, probe_vocabulary=False, service_guidance=False, chain_opportunities=False, supply_guard=False,
            operating_customer=False,customer_standing=None,producer_value=None,selective_jobs=False,city_buildings=False,
            observe_flax_campus=False,responsive_reviews=False,campus_threshold=False,restore_profile=None,
-           resume_save=None):
+           resume_save=None,surviving_observer=False):
     study=load(root/'study.json')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
@@ -582,7 +583,11 @@ end)
                 print('CSC_NO_BASE_DISTRICT_ADDED',Game.GetCurrentGameTurn(),pid,cid,x,y,kind)
             end)""",'CSC_AI_BakersGameplay','record-district-alternatives')
         log_offset=0
-        for turn in range(start_turn-start_turn%5+5,end+1,5):
+        if surviving_observer:
+            from surviving_observer import finish
+            require(resume_save is not None,'Surviving observer requires a verified checkpoint')
+            finish(c,start_turn,end,out)
+        for turn in (() if surviving_observer else range(start_turn-start_turn%5+5,end+1,5)):
             c.play(turn)
             if observe_flax_campus and (46<=turn<=57 or 70<=turn<=75):
                 # The inactive handoff sometimes precedes the UI TurnBegin
@@ -618,15 +623,24 @@ end)
         # Keep the native save name short even when the experimental arm
         # has a long descriptive directory. The checkpoint helper appends
         # a per-directory identifier to distinguish runs of the same mode.
-        try:
-            ck=save_inactive_boundary(c,turn=end,name=f'CSC_LIGHT_{seed}_{mode.upper()}_T{end}',
-                                      native_directory=saves,archive=out/'endpoint.Civ6Save')
-            write_json(out/'checkpoint.json',ck)
-        except (SaveFileUnavailable, SavePermissionUnavailable) as error:
+        if surviving_observer:
+            # Core can report the turn before the autosave write finishes.
+            deadline=time.monotonic()+120
+            auto=saves/'auto'/f'AutoSave_{end:04d}.Civ6Save'
+            while time.monotonic()<deadline and (not auto.is_file() or
+                    auto.stat().st_mtime < load(out/'launch-bootstrap.json')['time']):
+                time.sleep(1)
+            keep_endpoint_autosave(out,saves,end,'Final handoff assigned to a surviving player')
+        else:
             # An AI turn boundary can be fully observed while the local seat
             # lacks manual-save permission. Keep the native autosave from
             # this launch before rotation, along with the reason for fallback.
-            keep_endpoint_autosave(out,saves,end,str(error))
+            try:
+                ck=save_inactive_boundary(c,turn=end,name=f'CSC_LIGHT_{seed}_{mode.upper()}_T{end}',
+                                          native_directory=saves,archive=out/'endpoint.Civ6Save')
+                write_json(out/'checkpoint.json',ck)
+            except (SaveFileUnavailable, SavePermissionUnavailable) as error:
+                keep_endpoint_autosave(out,saves,end,str(error))
         if probe_vocabulary:
             from vocabulary_preview import inspect
             inspect(c,out,end)
