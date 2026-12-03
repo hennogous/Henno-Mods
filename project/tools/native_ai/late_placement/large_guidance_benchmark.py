@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 
 from driver import load, require, sha, write_json
+from economy_factorial import development_package_files, native_profile
 from full_game_results import census
 from later_stage_results import stage_census
 from lightweight_guidance import replay
@@ -80,6 +81,11 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
     def verify_package():
         differences = [name for name, digest in qualification.items() if sha(package / name) != digest]
         require(not differences, 'Installed CSC differs from qualified package: ' + ', '.join(differences))
+        pins = study['pins']
+        ce = pins['packages']['ce']
+        require(development_package_files(Path(ce['path'])) == ce['files'], 'Installed CE build changed')
+        require(native_profile(Path(pins['binary'])) == (pins['executable_sha256'],pins['core_sha256']),
+                'Civ executable or GameCore changed')
 
     verify_package()
     shutil.copyfile(reference / 'candidate.modinfo', root / 'candidate.modinfo')

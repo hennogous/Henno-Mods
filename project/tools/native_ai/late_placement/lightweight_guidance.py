@@ -413,8 +413,12 @@ print('CSC_BENCH_RESUMED')"""
                 shutil.copyfile(previous/'source.json',out/'source.json')
                 return True
             return read_opening(c,out,game['roster'],csc=True,cl=False,ce=ce,speed=game.get('speed','online'))
+        # A cold Large CE autosave can spend several minutes rebuilding
+        # GameCore state before the UI and tuner respond. Keep waiting on the
+        # original load request across both phases, with a bounded deadline.
+        load_timeout = 1500 if resume_save is not None and ce and game['size'] == 'large' else 600
         session.load_once(load_record['native_save'],sha256=load_record['sha256'],native_directory=saves,turn=start_turn,
-            contexts=('GameCore_Tuner','PlotInfo','CSC_AI_BakersGameplay'),eligibility=eligible,timeout=600)
+            contexts=('GameCore_Tuner','PlotInfo','CSC_AI_BakersGameplay'),eligibility=eligible,timeout=load_timeout)
         require(load(source/'source.json')==load(out/'source.json'),'Map or seats differ')
         fork=Path(pins['packages']['ce']['path'])/'Binaries/Win64'/DLL if ce else None
         verify_modules(session,fork,out,pins['core_sha256'])
