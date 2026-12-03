@@ -139,6 +139,19 @@ The per-review map cache shares revealed tile facts across adjacent footprints w
 
 Growth with an already open slot accounted for 271 of the 422 extra city reviews in that replay. Of those, 174 followed another review of the same city within three turns. In 145 of the 174 the recorded Quarter cues were identical to the previous review. The queued growth trial follows Astra’s suggestion to distinguish a newly available slot from growth at unchanged capacity. If capacity and open-slot status are unchanged and the last scan was within three turns, the city is marked due for its ordinary review four turns after the last scan. Further growth keeps that due date. A new slot or another meaningful event can still request immediate attention. Lua fixtures verify those boundaries. The matching game will measure changes in review count, late turn time, placements and Services.
 
+The completed growth replay on 31226089 kept the original +4 buyer values.
+It ran 1,026 city reviews instead of 1,250 and cut extra reviews from 422
+to 253. It selected 684 Quarter patterns against 673 and 81 dynamic
+customer cues against 77. Service turns through turn 200 rose from 548
+to 651, including 47 additional Storekeeper turns, nine Innkeeper turns
+and 47 Sacristan turns. Eleven links operated at turn 200 against eight.
+Supplied foundations fell from 35 to 33 and last-Base losses rose from
+six to nine. Across the same 159 timing intervals, mean seconds fell from
+5.516 to 5.471 and the maximum fell from 26.269 to 19.554. The last 50
+turns averaged 10.034 and 10.218 s. The schedule changed meaningful game
+decisions and improved Services on this seed. It needs a matched replay
+with the newer customer policy before treating the separate gains as additive.
+
 ### Native valuation of retained resources
 
 The installed RHAI5 beta uses a private yield in `Resource_YieldChanges` for several strategic resources and luxuries. In the archived Windows XP2 reference, Ghidra links that table to the per-resource collection at offsets `+0x148/+0x150`. REA’s Ghidra analysis confirmed the same loader and collection offsets in the installed XP2 DLL used for these benchmarks (SHA-256 prefix `4de40abf`). Its `HarvestResourceValue` routine evaluates those ordinary resource yields over two horizons alongside the distinct harvest payout and Builder charge cost. A controlled gameplay change can test whether this existing valuation is useful for retaining CSC resources. A database resource yield is global, so a replay should inspect unrelated improvements and placements as well as the threatened suppliers.
