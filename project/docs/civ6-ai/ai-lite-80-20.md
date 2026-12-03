@@ -35,7 +35,7 @@ All three games reached turn 500. On the common Service window (turns 2–499), 
 | Gross Gold / net Gold per turn | 5,807.1 / 2,429.1 | 7,587.0 / 3,554.0 | 5,548.8 / 1,506.8 |
 | Food surplus per turn | 356.8 | 634.3 | 659.3 |
 
-Stock finished with one Innkeeper. Lite’s turn-499 reading contained 14 Storekeepers, four Innkeepers and one Sacristan. Full finished with 16 Storekeepers and seven Innkeepers. Lite’s turn-500 Core census and save are available for an exact terminal Service read.
+Stock finished with one Innkeeper. Lite’s turn-499 reading contained 14 Storekeepers, four Innkeepers and one Sacristan. Full finished with 16 Storekeepers and seven Innkeepers. Reloading Lite’s terminal save produced Core turn 500 with the UI still at 499. The Core census describes the turn-500 economy. The live Service count for Lite remains at turn 499.
 
 Lite founded 86 Quarters, including 64 with usable owned Base. Twenty-seven of those supplied foundations later lost their last Base. Full founded 47 Quarters, all with Base, and one later lost its last deposit. At turn 500 Lite had 53 functioning Bakers, with Base at 20, adjacent Stage 2 customers at 16 of those, and working Base at all 16. Fourteen had both working buildings. Full had 45 functioning Bakers, with Base at 40, a customer at 38 of those, and working Base at 32. Sixteen had both buildings and 13 had only the producer. This run gives a reason to check both supplier survival and customer-building completion in the Online trio.
 
@@ -89,6 +89,10 @@ On seed 301126083, 544 of 790 repeated successful site reviews again selected th
 GPT-6.2 Astra’s first recommendation was a bounded cache for the vocabulary search. The experimental arm compares the ordered legal owned and frontier rows, their fog and neighbor counts, all clue names and counts, supplier eligibility, and the calculated rank of each owned target. A matching row set reuses the result and an incomplete survey still withdraws the cue. Every city still receives its fresh geometry survey and follows the ordinary publication and expiry path. The cache is in memory only and the qualified reference files remain separately reproducible.
 
 The Lua checks preserved the reference results after changes to rank, frontier ownership, supplier eligibility and fog. A generated 240-layout CPU check produced identical decisions with independently generated inputs, and with each input repeated three times. The three-review sequence reduced median selector CPU time from 0.99 to 0.33 seconds for that offline workload. Actual in-game hit rates and matched turn times determine whether the experiment is worth keeping.
+
+### Native valuation of retained resources
+
+The installed RHAI5 beta uses a private yield in `Resource_YieldChanges` for several strategic resources and luxuries. In the archived Windows XP2 reference, Ghidra links that table to the per-resource collection at offsets `+0x148/+0x150`. REA’s Ghidra analysis confirmed the same loader and collection offsets in the installed XP2 DLL used for these benchmarks (SHA-256 prefix `4de40abf`). Its `HarvestResourceValue` routine evaluates those ordinary resource yields over two horizons alongside the distinct harvest payout and Builder charge cost. A controlled gameplay change can test whether this existing valuation is useful for retaining CSC resources. A database resource yield is global, so a replay should inspect unrelated improvements and placements as well as the threatened suppliers.
 
 ## What to check on the new seeds
 
