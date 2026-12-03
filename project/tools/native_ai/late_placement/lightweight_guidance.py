@@ -107,6 +107,17 @@ WHERE Name='Amount' AND ModifierId GLOB 'CSC_AI_PAIR_*__N_TERRAIN_*';
 """
 
 
+def vocabulary_source(cue_cache):
+    source = read(HERE/'city_vocabulary.lua')
+    if not cue_cache:
+        return source
+    # Keep the qualified reference bytes intact for matched baselines.
+    hook, call = 'function pairPolicy.choose(', 'cue,good=findCue(sites,profile)'
+    require(source.count(hook)==1 and source.count(call)==1,'Vocabulary trial insertion points changed')
+    memo = read(HERE/'city_vocabulary_cache.lua')
+    return source.replace(hook,memo+'\n'+hook).replace(call,'cue,good=memoizedCue(sites,city,player,profile,turn)')
+
+
 def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,customer_buildings=False,supplier_jobs=False,
            city_cue_probe=False,local_material_cues=False,as_installed=False,no_base_city=False,probe_no_base=False,
            observe_no_base=False,paired_layout=False,river_cue=False,layout_floor=None,frontier=False,
@@ -114,8 +125,10 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            vocabulary=False, probe_vocabulary=False, service_guidance=False, chain_opportunities=False, supply_guard=False,
            operating_customer=False,customer_standing=None,producer_value=None,selective_jobs=False,city_buildings=False,
            observe_flax_campus=False,responsive_reviews=False,campus_threshold=False,restore_profile=None,
-           resume_save=None,surviving_observer=False):
+           resume_save=None,surviving_observer=False,cue_cache=False):
     study=load(root/'study.json')
+    require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
+            'The cue cache trial requires the responsive vocabulary')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
             'The historical Campus survey requires the 037 supplier-protection opening through turn 60')
@@ -302,7 +315,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if third_relief:
             parts.insert(-1,'pairPolicy.thirdRelief=true')
         if vocabulary:
-            parts.insert(-1,read(HERE/'city_vocabulary.lua'))
+            parts.insert(-1,vocabulary_source(cue_cache))
         if service_guidance:
             parts.insert(-1,read(HERE/'service_investments.lua'))
         if customer_standing is not None:
@@ -361,7 +374,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         vocabulary=vocabulary,probe_vocabulary=probe_vocabulary,service_guidance=service_guidance,
         gameplay_sha256=hashlib.sha256(script_active).hexdigest() if script_active else None,
         material_hosts_sha256=hashlib.sha256(host_active).hexdigest() if host_active else None,active_file=staged_path.name,
-        active_sha256=hashlib.sha256(active).hexdigest()))
+        active_sha256=hashlib.sha256(active).hexdigest(),
+        **({'cue_cache':True} if cue_cache else {})))
     eliminated = False
     start_turn = 1
     load_record = record
@@ -816,8 +830,10 @@ if __name__=='__main__':
     p.add_argument('--observe-flax-campus',action='store_true',help='Read all Campus alternatives around the historical Xochicalco bid')
     p.add_argument('--campus-threshold',action='store_true',help='Test a bounded six-Plains cue before the historical Campus contract')
     p.add_argument('--responsive-reviews',action='store_true',help='Bring forward city reviews after a relevant local change')
+    p.add_argument('--cue-cache',action='store_true',help='Reuse identical stock vocabulary searches without changing policy')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
                            a.observe_no_base,a.paired_layout,a.river_cue,a.layout_floor,a.frontier,a.release_ambiguous_floor,
-                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs,a.city_buildings,a.observe_flax_campus,a.responsive_reviews,a.campus_threshold)
+                           a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs,a.city_buildings,a.observe_flax_campus,a.responsive_reviews,a.campus_threshold,
+                           cue_cache=a.cue_cache)

@@ -82,6 +82,14 @@ All three Lite Bakers with multiple Base suppliers at foundation reached an oper
 
 The pooled time gives each common interval equal weight. On four seeds, 80:20 currently means at least 2,270 Service turns and at most 4.54 s per popup-free turn. Lite needs 489 more Service turns and a reduction of about 0.32 s per turn. The new seed offers a targeted first diagnostic. Check which real supplier losses can be prevented, while looking for duplicate work in placement reviews and distinguishing Lua execution from the resulting simulation workload.
 
+### First performance experiment
+
+On seed 301126083, 544 of 790 repeated successful site reviews again selected the same plot and native flags. The three prior Online seeds had 1,058 such repeats out of 1,482. Repeated outputs establish an opportunity to cache the search. Safe reuse requires identical inputs.
+
+GPT-6.2 Astra’s first recommendation was a bounded cache for the vocabulary search. The experimental arm compares the ordered legal owned and frontier rows, their fog and neighbor counts, all clue names and counts, supplier eligibility, and the calculated rank of each owned target. A matching row set reuses the result and an incomplete survey still withdraws the cue. Every city still receives its fresh geometry survey and follows the ordinary publication and expiry path. The cache is in memory only and the qualified reference files remain separately reproducible.
+
+The Lua checks preserved the reference results after changes to rank, frontier ownership, supplier eligibility and fog. A generated 240-layout CPU check produced identical decisions with independently generated inputs, and with each input repeated three times. The three-review sequence reduced median selector CPU time from 0.99 to 0.33 seconds for that offline workload. Actual in-game hit rates and matched turn times determine whether the experiment is worth keeping.
+
 ## What to check on the new seeds
 
 On the earlier three Online seeds, Lite founded 84 Quarters beside owned Base. The game recorded 30 losing their last Base deposit under the founding owner. District placement accounted for 17 first losses, including six Commercial Hubs. Eight followed a recorded harvest, two followed an ownership change and three had an unresolved resource removal. Seven of the affected producers had already operated a Service. Full lost the last Base on one of 67 initially supplied foundations. These counts show how often an initially good placement lost part of its chain during the observed game.

@@ -3,6 +3,8 @@ from pathlib import Path
 import unittest
 from lupa.lua51 import LuaRuntime
 
+from lightweight_guidance import vocabulary_source
+
 
 class CityVocabulary(unittest.TestCase):
     def setUp(self):
@@ -88,4 +90,40 @@ class CityVocabulary(unittest.TestCase):
                     site(4,0,{TERRAIN_GRASS=6,IMPROVEMENT_FARM=1})}
         local cue=choose(rows)
         assert(cue.floor and #cue.rules==3 and cue.target==1 and cue.gain==12 and cue.margin==12)
+        """)
+
+    def test_candidate_reuses_only_identical_ordered_searches(self):
+        self.vm.execute('referenceChoose=pairPolicy.choose\n'+vocabulary_source(True))
+        self.vm.execute("""
+        local function signature(c)
+            return table.concat({c.target or -1,c.rival or -1,c.gain or -1,c.margin or -1,c.rank or -1,
+                                 c.quality or -1,tostring(c.floor),table.concat(c.rules or {},',')},'/')
+        end
+        local function rows(variant)
+            local s = {site(1,1,{RIVER=1,FEATURE_FOREST=1}),site(2,0,{FEATURE_FOREST=1})}
+            s.frontierAll = {{geometry=site(3,0,{FEATURE_FOREST=1}).geometry,supplied=false}}
+            if variant==1 then s[1].rank=3 end
+            if variant==2 then s.frontierAll[1].geometry.unknown=2 end
+            if variant==3 then s.frontierAll[1].geometry.clues.RIVER=1 end
+            if variant==4 then s.frontierAll[1].supplied=true end
+            if variant==5 then s[3]=site(3,0,{FEATURE_FOREST=1});s.frontierAll={} end
+            if variant==6 then s.incomplete=true end
+            return s
+        end
+        local hits, misses
+        print=function(marker,_,h,m) if marker=='CSC_VOCAB_MEMO' then hits,misses=h,m end end
+        local function check(variant, turn)
+            local s=rows(variant)
+            local expected=referenceChoose(s,city,1,profile,turn)
+            local actual=pairPolicy.choose(s,city,1,profile,turn)
+            assert(signature(expected)==signature(actual))
+        end
+        check(0,25);assert(hits==0 and misses==1)
+        check(0,50);assert(hits==1 and misses==1)
+        for variant=1,5 do
+            check(variant,50+variant*25)
+            assert(hits==1 and misses==variant+1)
+        end
+        check(6,200)
+        check(5,225);assert(hits==2 and misses==6)
         """)
