@@ -92,9 +92,15 @@ The Lua checks preserved the reference results after changes to rank, frontier o
 
 The turn-100 screen on seed 301126083 reproduced all 383 city reviews, 289 selected site patterns, 16 foundations, one weak foundation and 13 active Service turns. The turn-100 census matched exactly. The memo reused 139 of 542 searches at the turn-100 reporting point. Across 77 common popup-free intervals, elapsed means were 2.72 s for the qualified run and 2.65 s for the trial. The native Lua clock showed three and five whole-second changes respectively. Keep the wall-time result provisional while the full-length replay tests late-game behavior.
 
+The full turn-250 replay reproduced all 1,499 city reviews, 859 selected site patterns, 42 foundations and 731 Service turns. The ten census snapshots had identical rows. Four serialized them in a different order. The memo reused 552 of 1,859 searches by its last reporting point. Across 194 intervals shared by the two Lite runs, the mean fell from 5.72 s to 5.55 s and the final-50 mean from 9.76 s to 9.45 s.
+
+Across the 187 intervals shared with the pinned stock and Full controls, the cache replay averaged 5.466 s against 5.288 s for stock and 6.237 s for Full. The resulting share of Full’s added time was **18.8%**, with the **81.0%** Service share preserved. The time result cleared the 5.478 s limit by 0.011 s. The coarse Lua trace yielded 26 one-second changes with the cache and 15 with qualified Lite, so the end-to-end timing difference needs another run on a fresh seed. The seed 301 result passes 80:20. The four-seed Service gap through turn 200 still calls for a policy improvement.
+
 ### First supplier-retention experiment
 
-GPT-6.2 Astra proposed adding 20 local ranking points to a site with an existing mapped customer and a second Base deposit. The qualified rank and partner model together give 16 points for going from one supplier to two. The trial raises this to 36 within the existing-customer tier. It uses the current supplier count and customer rank with the same native bid range. Compare the first changed site with the reference and check whether it was founded, kept a supplier, and opened a working chain. The Lua tests verify the extra rank applies once and only in the mapped-customer tier.
+GPT-6.2 Astra proposed adding 20 local ranking points to a site with an existing mapped customer and a second Base deposit. The qualified rank and partner model together give 16 points for going from one supplier to two. The trial raises this to 36 within the existing-customer tier. It uses the current supplier count and customer rank with the same native bid range. Compare the first changed site with the reference and check whether it was founded, kept a supplier, and opened a working chain. The Lua tests verify the extra rank applies once in the mapped-customer tier.
+
+The next fresh confirmation uses map seed `31226089` and game seed `31226090`, pinned before generating the opening. Use the same Small Continents roster and Online speed. The confirmation runner can pin the chosen Lite trial’s exact SQL and Lua fingerprints alongside the stock and Full presets.
 
 ### Native valuation of retained resources
 

@@ -56,7 +56,7 @@ def benchmark_results(folders, *, through=None):
 
 
 def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_resume_save=None,
-        full_resume_save=None, after=None):
+        full_resume_save=None, after=None, lite_reference=None):
     study = load(reference / 'study.json')
     game = load(roster_source)['game']
     endpoint = game['endpoint']
@@ -68,6 +68,20 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
     if game['speed'] == 'online':
         study['comparison'] = 'Stock, qualified responsive AI Lite and AI Full on Small Continents, Online.'
     study['pins']['seeds'] = {str(seed): game}
+    native = load(reference / '281126037' / 'lite-responsive-trade-t200' / 'protocol.json')
+    options = {k: native[k] for k in ('deposit_cues', 'layout_floor', 'frontier',
+               'release_ambiguous_floor', 'vocabulary', 'service_guidance', 'chain_opportunities',
+               'supply_guard', 'customer_standing', 'operating_customer', 'responsive_reviews',
+               'city_buildings', 'producer_value')}
+    if lite_reference is not None:
+        candidate = load(lite_reference)
+        require(candidate['mode']=='native' and candidate['active_sha256']==native['active_sha256']
+                and all(candidate[k]==value for k,value in options.items()), 'Unexpected Lite trial controls')
+        experiment = {k: True for k in ('cue_cache','redundant_base') if candidate.get(k) is True}
+        require(experiment, 'The Lite trial must select a screened policy')
+        options.update(experiment)
+        native = candidate
+        study['lite_candidate'] = dict(experiment=experiment,gameplay_sha256=native['gameplay_sha256'])
     root.mkdir(parents=True, exist_ok=True)
     if (root / 'study.json').exists():
         require(load(root / 'study.json') == study, 'Saved benchmark configuration differs')
@@ -91,14 +105,6 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
 
     verify_package()
     shutil.copyfile(reference / 'candidate.modinfo', root / 'candidate.modinfo')
-    fixture = reference / '281126037'
-    # Reuse the actual published qualification switches for each arm. The
-    # protocol also pins the generated Lite SQL/Lua bytes independent of seed.
-    native = load(fixture / 'lite-responsive-trade-t200' / 'protocol.json')
-    options = {k: native[k] for k in ('deposit_cues', 'layout_floor', 'frontier',
-               'release_ambiguous_floor', 'vocabulary', 'service_guidance', 'chain_opportunities',
-               'supply_guard', 'customer_standing', 'operating_customer', 'responsive_reviews',
-               'city_buildings', 'producer_value')}
     folder = root / str(seed)
     if lite_restore_profile is not None:
         require(lite_restore_profile.is_file(), 'Missing original player profile')
@@ -146,4 +152,5 @@ if __name__ == '__main__':
     parser.add_argument('--lite-resume-save', type=Path)
     parser.add_argument('--full-resume-save', type=Path)
     parser.add_argument('--after', type=Path, help='Wait for the preceding trio to finish before using Civ')
+    parser.add_argument('--lite-reference', type=Path, help='Pin an already screened Lite trial protocol on the new seed')
     run(**vars(parser.parse_args()))
