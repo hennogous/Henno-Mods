@@ -52,7 +52,22 @@ def benchmark_results(folders, *, through=None):
         for comparison in result['targets'].values():
             comparison['lite_added'] = comparison['lite']-comparison['stock']
             comparison['full_added'] = comparison['full']-comparison['stock']
+        elapsed = result['targets']['mean_seconds']
+        if elapsed['full_added'] > 0:
+            elapsed['practical_target'] = elapsed['stock'] + 0.30 * elapsed['full_added']
+            elapsed['meets_practical'] = elapsed['lite'] <= elapsed['practical_target']
     return result
+
+
+def lite_experiment(candidate):
+    flags = ('cue_cache','redundant_base','tile_facts_cache','coalesce_growth_reviews','customer_guard_threshold','retain_base')
+    experiment = {key: True for key in flags if candidate.get(key) is True}
+    buyer = candidate.get('ready_buyer_value')
+    if buyer is not None:
+        require(buyer in (8,12), 'Unexpected ready-buyer trial amount')
+        experiment['ready_buyer_value'] = buyer
+    require(experiment, 'The Lite trial must select a screened policy')
+    return experiment
 
 
 def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_resume_save=None,
@@ -75,13 +90,15 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
                'city_buildings', 'producer_value')}
     if lite_reference is not None:
         candidate = load(lite_reference)
-        require(candidate['mode']=='native' and candidate['active_sha256']==native['active_sha256']
-                and all(candidate[k]==value for k,value in options.items()), 'Unexpected Lite trial controls')
-        experiment = {k: True for k in ('cue_cache','redundant_base') if candidate.get(k) is True}
-        require(experiment, 'The Lite trial must select a screened policy')
+        require(candidate['mode']=='native' and all(candidate[k]==value for k,value in options.items()),
+                'Unexpected Lite trial controls')
+        experiment = lite_experiment(candidate)
         options.update(experiment)
+        options['lite_reference'] = lite_reference
+        study['lite_candidate'] = dict(experiment=experiment,gameplay_sha256=candidate['gameplay_sha256'])
+        if candidate['active_sha256'] != native['active_sha256']:
+            study['lite_candidate']['active_sha256'] = candidate['active_sha256']
         native = candidate
-        study['lite_candidate'] = dict(experiment=experiment,gameplay_sha256=native['gameplay_sha256'])
     root.mkdir(parents=True, exist_ok=True)
     if (root / 'study.json').exists():
         require(load(root / 'study.json') == study, 'Saved benchmark configuration differs')

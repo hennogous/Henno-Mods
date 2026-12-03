@@ -241,7 +241,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            observe_flax_campus=False,responsive_reviews=False,campus_threshold=False,restore_profile=None,
            resume_save=None,surviving_observer=False,cue_cache=False,redundant_base=False,observe_chalco_hub=False,
            observe_valladolid_supplier=False,tile_facts_cache=False,chalco_supplier_threshold=False,
-           coalesce_growth_reviews=False,customer_guard_threshold=False,ready_buyer_value=None,retain_base=False):
+           coalesce_growth_reviews=False,customer_guard_threshold=False,ready_buyer_value=None,retain_base=False,
+           lite_reference=None):
     study=load(root/'study.json')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
@@ -524,13 +525,19 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     if supply_guard:
         require(script_active and supply_guard_source(customer_guard_threshold).encode() in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
+    if lite_reference is not None:
+        reference = load(lite_reference)
+        require(mode=='native' and script_active and reference['mode']=='native'
+                and hashlib.sha256(active).hexdigest()==reference['active_sha256']
+                and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
+                'Fresh Lite qualification must stage the exact previously tested policy bytes')
     if observe_valladolid_supplier:
         reference = load(source.parent/'lite-cache-t250'/'protocol.json')
         require(record['sha256']==reference['shared_save']
                 and hashlib.sha256(active).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
                 'The Valladolid survey must retain the exact cached Lite SQL, Lua and opening')
-    if tile_facts_cache or coalesce_growth_reviews:
+    if lite_reference is None and (tile_facts_cache or coalesce_growth_reviews):
         reference = load(source.parent/'lite-t250'/'protocol.json')
         source_builder = city_sites_source if tile_facts_cache else responsive_reviews_source
         trial = source_builder(True).encode()
@@ -548,7 +555,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and hashlib.sha256(active[:-len(adjustment)]).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
                 'The dynamic-only Chalco replay may change only the standing customer weights')
-    if customer_guard_threshold or ready_buyer_value is not None:
+    if lite_reference is None and (customer_guard_threshold or ready_buyer_value is not None):
         control = 'lite-t250'
         if observe_chalco_hub:
             control = 'lite-chalco-dynamic-customer-t200' if customer_standing==0 else 'lite-chalco-hub-survey-t185'

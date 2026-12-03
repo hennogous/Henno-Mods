@@ -314,6 +314,14 @@ all copies of a material, so check unrelated improvements, city choices and
 late turn costs alongside last-supplier retention and active Services before
 using this rule in a wider benchmark.
 
+The next independent qualification opening is preselected as Small
+Continents map seed `41226091`, game seed `41226092`, with the same Online
+speed, six seats, roster and turn-250 endpoint as `31226089`. Choose its
+Lite candidate using the completed `31226089` comparisons. Pin that
+candidate's exact SQL and Lua fingerprints before starting the trio and
+check them before launching Lite. Study the new map only after choosing
+the policy. Stock and Full retain their qualified presets.
+
 ## Timing scope
 
 The 600 responsive callback samples on the earlier three seeds took only two reported values from gameplay Lua’s `os.clock()`. Seeds 037, 041 and 053 recorded 14, 17 and 18 one-second changes respectively. All other samples read zero. Use those readings in aggregate. The stock UI clock (`Automation.GetTime()` on `Events.TurnBegin`) resolved fractional seconds and supplies the matched turn-time metric. It includes game simulation, the effects of changed AI choices and observers running inside the turn. Lite’s extra native-preview observer sampled the first five AI seats in the Large run. The separate Service observer follows all nine original AI seats.
