@@ -32,12 +32,15 @@ def observed_sites(path, city, turn):
     return sites
 
 
-def screen(sites, target_plot, max_ordinary_gap):
+def screen(sites, target_plot, max_ordinary_gap, amount=1):
     """Keep the best comparable owned alternatives clear of the deduction.
 
     Rank spatial separation only. Ordinary adjacency gates comparability;
     private and ordinary yields are separate inputs to native valuation.
-    Count thresholds above one still need a native dynamic-modifier readback.
+    Civ prorates a dynamic terrain amount before integer truncation. One
+    unit at six matches preserves a four-match alternative. Two units at
+    that threshold also subtract one at four matches. Verify the proposed
+    descriptor and combined private yield with a native preview.
     """
     target = sites[target_plot]
     if not target.owned or not target.threatened or not target.known:
@@ -57,12 +60,12 @@ def screen(sites, target_plot, max_ordinary_gap):
     for clue, threshold in target.clues.items():
         if clue != 'RIVER' and any(not site.known for site in sites.values()):
             continue
-        affected = [site for site in sites.values() if site.clues.get(clue, 0) >= threshold]
-        if any(site.plot in protected for site in affected):
+        deductions = {site.plot: amount * site.clues.get(clue, 0) // threshold for site in sites.values()}
+        if any(deductions[index] for index in protected):
             continue
-        if any(site.clues[clue] >= 2 * threshold for site in affected):
+        if any(value > amount for value in deductions.values()):
             continue
-        weak = sorted(site.plot for site in affected if not site.threatened)
+        weak = sorted(site.plot for site in sites.values() if not site.threatened and deductions[site.plot])
         candidates.append((clue, threshold, weak))
     candidates.sort(key=lambda result: (len(result[2]), result[1], result[0]))
     return sorted(protected), candidates
@@ -75,16 +78,19 @@ def main():
     parser.add_argument('turn', type=int)
     parser.add_argument('target', type=int)
     parser.add_argument('--max-ordinary-gap', type=int, default=1)
+    parser.add_argument('--amount', type=int, default=1, help='Private points deducted at the full count')
     args = parser.parse_args()
+    if args.amount < 1:
+        parser.error('--amount must be positive')
     sites = observed_sites(args.survey, args.city, args.turn)
-    protected, candidates = screen(sites, args.target, args.max_ordinary_gap)
+    protected, candidates = screen(sites, args.target, args.max_ordinary_gap, args.amount)
     target = sites[args.target]
     print(f'Target {target.plot}: ordinary {target.ordinary}, private {target.private}')
     for index in protected:
         site = sites[index]
         print(f'Keep {site.plot}: ordinary {site.ordinary}, private {site.private}, owned {site.owned}')
     for clue, threshold, weak in candidates:
-        print(f'{clue} at {threshold}: also affects weaker alternatives {weak}')
+        print(f'{clue} at {threshold}, -{args.amount}: also affects weaker alternatives {weak}')
     if not candidates:
         print('No candidate separated this target from comparable sites.')
 

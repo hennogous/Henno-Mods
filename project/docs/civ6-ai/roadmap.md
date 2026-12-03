@@ -1370,7 +1370,10 @@ its rival would remove the last supplier. Use the existing city review, so a
 supplier, Quarter or customer change refreshes the same bounded evaluation.
 Check native localisation of the signal, placement and realised Services in
 matched games before changing the standing adjacency across all customers.
-[Chalco example and trial](ai-lite-80-20.md#which-stage-2-gaps-recur)
+The Chalco native threshold trial redirected one Hub to an equally good Gold
+site, saved the shared Flax for two Quarters and added 19 local Service turns.
+Check partial-match deductions and test the dynamic-only placement policy
+against that same opening. [Chalco evidence and follow-up](ai-lite-80-20.md#which-stage-2-gaps-recur)
 
 ### 3. Material work and Builder capacity
 
