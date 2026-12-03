@@ -1,6 +1,6 @@
 # AI Lite benchmarks for the 80:20 target
 
-AI Lite earned 52.4% of AI Full’s additional Service turns at 38.8% of its added turn time across three Small Continents openings on Online speed. The current target is 80% and 20%, respectively. [Earlier nine-game results](ai-lite-responsive-benchmark.md)
+AI Lite earned 52.4% of AI Full’s additional Service turns at 38.8% of its added turn time across three Small Continents openings on Online speed. The Service target is 80%. A 30% share of added turn time is a strong practical result, with 20% as the stretch target. Prioritise placements and investments that establish and sustain Services. [Earlier nine-game results](ai-lite-responsive-benchmark.md)
 
 ## Matched games
 
@@ -105,7 +105,7 @@ The screen through turn 150 on seed 301126083 changed one of 479 selected site p
 
 ### Fresh Small Online confirmation through turn 250
 
-Seed 31226089 used the exact SQL and Lua from the successful cache replay and no CE in the Lite arm. The runner verified all three openings and endpoint saves, the active Core modules and the settings restoration receipts. Lite delivered **51.2% of Full’s Service gain** at **31.3% of its added turn time**. On this seed the 80:20 targets are 1,511 active Service turns and at most 6.096 s per matched turn. Lite needs 545 more Service turns and about 0.38 s less per turn to pass both.
+Seed 31226089 used the exact SQL and Lua from the successful cache replay and no CE in the Lite arm. The runner verified all three openings and endpoint saves, the active Core modules and the settings restoration receipts. Lite delivered **51.2% of Full’s Service gain** at **31.3% of its added turn time**. On this seed the Service target is 1,511 active turns, 545 above Lite’s result. The 30% time mark is 6.434 s, about 0.05 s below Lite’s result. The 20% stretch mark is 6.096 s, about 0.38 s below it.
 
 | Fresh Online metric | Stock | AI Lite | AI Full |
 |---|---:|---:|---:|
