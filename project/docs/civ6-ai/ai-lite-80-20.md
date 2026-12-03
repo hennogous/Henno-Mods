@@ -13,23 +13,37 @@ The Small seed and roster were recorded before map generation. Each trio runs st
 
 Count each active producer–customer Service link once per observed turn. Compare elapsed seconds on turns with a usable clock in every arm, excluding popups, controller handoffs and the interval across any reload. For each metric calculate Lite’s incremental share as `(Lite − stock) / (Full − stock)`. Use the matched Online games to assess 80:20. Report absolute differences when the denominator is small or negative. Keep the Large Standard results as a separate comparison.
 
-## Large Standard progress
+## Large Standard through turn 500
 
-Stock and Lite reached turn 500. On the common Service window (turns 2–499), stock earned 121 operating link-turns and Lite earned 4,279. Stock’s own turn-500 reading adds one Innkeeper turn, bringing its individual total to 122. Lite earned 3,193 Storekeeper turns across 18 distinct links, 864 Innkeeper turns across six links and 222 Sacristan turns on one link. A turn-500 Core census and playable autosave exist for Lite. Its UI clock stopped at 499.
+All three games reached turn 500. On the common Service window (turns 2–499), Lite delivered **80.4% of Full’s gain** over stock. Lite was 0.01 s faster per matched turn than stock, and Full added 8.00 s per turn. Both endpoint saves and the settings restoration receipts were verified for the assisted games, along with the stock save and receipt.
 
-| Large Standard metric | Stock | AI Lite |
-|---|---:|---:|
-| Mean seconds, 395 common popup-free intervals | 14.39 | 14.37 |
-| Maximum seconds | 68.00 | 64.40 |
-| Mean seconds, final 50 turns, 38 common intervals | 24.56 | 21.64 |
-| Turn-500 AI cities / population | 103 / 1,225 | 107 / 1,326 |
-| Production per turn | 4,537.7 | 4,982.6 |
-| Gross Gold / net Gold per turn | 5,807.1 / 2,429.1 | 7,587.0 / 3,554.0 |
-| Food surplus per turn | 356.8 | 634.3 |
+| Large Standard metric | Stock | AI Lite | AI Full |
+|---|---:|---:|---:|
+| Active Service turns | 121 | 4,279 | 5,292 |
+| Bakers Storekeeper turns / distinct links | 109 / 2 | 3,193 / 18 | 4,058 / 24 |
+| Bakers Innkeeper turns / distinct links | 12 / 1 | 864 / 6 | 1,084 / 9 |
+| Tailors Sacristan turns / distinct links | 0 / 0 | 222 / 1 | 150 / 1 |
+| Links operating in final UI reading | 1 at T500 | 19 at T499 | 23 at T500 |
+| Mean seconds, 391 common popup-free intervals | 14.26 | 14.25 | 22.25 |
+| Maximum seconds | 68.00 | 64.40 | 83.88 |
+| Mean seconds, turns 351–400 | 27.75 | 23.83 | 37.15 |
+| Mean seconds, turns 401–450 | 23.99 | 21.17 | 39.66 |
+| Mean seconds, final 50 turns, 36 common intervals | 24.67 | 21.81 | 42.86 |
+| Turn-500 surviving original AIs | 9 | 9 | 8 |
+| Turn-500 AI cities / population | 103 / 1,225 | 107 / 1,326 | 113 / 1,361 |
+| Production per turn | 4,537.7 | 4,982.6 | 4,542.3 |
+| Gross Gold / net Gold per turn | 5,807.1 / 2,429.1 | 7,587.0 / 3,554.0 | 5,548.8 / 1,506.8 |
+| Food surplus per turn | 356.8 | 634.3 | 659.3 |
 
-Lite resumed at turn 175 after its original host command session exited. The original spectator then lost its civilization on turn 407, which a replay from turn 405 reproduced. For the final 95 turns the controller assigned the eventual return seat to a living player and ran one continuous autoplay interval. All original AI seats remained in the measurement cohort. The game recorded autonomous turns after seat zero’s defeat and produced the exact turn-500 autosave. The timing comparison excludes both reload intervals and the usual five-turn controller handoffs across both games. AI Full supplies the third value needed to assess 80:20.
+Stock finished with one Innkeeper. Lite’s turn-499 reading contained 14 Storekeepers, four Innkeepers and one Sacristan. Full finished with 16 Storekeepers and seven Innkeepers. Lite’s turn-500 Core census and save are available for an exact terminal Service read.
+
+Lite founded 86 Quarters, including 64 with usable owned Base. Twenty-seven of those supplied foundations later lost their last Base. Full founded 47 Quarters, all with Base, and one later lost its last deposit. At turn 500 Lite had 53 functioning Bakers, with Base at 20, adjacent Stage 2 customers at 16 of those, and working Base at all 16. Fourteen had both working buildings. Full had 45 functioning Bakers, with Base at 40, a customer at 38 of those, and working Base at 32. Sixteen had both buildings and 13 had only the producer. This run gives a reason to check both supplier survival and customer-building completion in the Online trio.
+
+Lite resumed at turn 175 after its original host command session exited. The original spectator then lost its civilization on turn 407, which a replay from turn 405 reproduced. For the final 95 turns the controller assigned the eventual return seat to a living player and ran one continuous autoplay interval. All original AI seats remained in the measurement cohort. The game recorded autonomous turns after seat zero’s defeat and produced the exact turn-500 autosave. The timing comparison excludes both reload intervals and the usual five-turn controller handoffs across all games.
 
 The interrupted Full run reached turn 67. A cold load of its turn-65 save exceeded the controller’s original ten-minute deadline, and the controller returned to the menu and restored the player settings. The replacement run uses the verified turn-one Full save on the same opening. Its first 200 turns produced 370 active Service turns, compared with 268 for Lite and zero for stock across 199 common observations. Mean elapsed turn times were 8.28 s for Full, 6.33 s for Lite and 5.67 s for stock across 159 common popup-free intervals. This early Standard window gives Lite 72.4% of Full’s added Service turns for 25.3% of its added turn time.
+
+Late in the Full run Windows reported about 56 GiB of committed memory against a 57 GiB limit and about 309 MB of available physical memory. Free disk space returned from 76.7 GiB to 101.6 GiB after Full exited. The Full late-game timing includes this host condition alongside simulation and guidance work.
 
 ## What to check on the new seeds
 
