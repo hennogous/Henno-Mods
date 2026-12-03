@@ -259,9 +259,10 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             'The Chalco survey requires the qualified 037 run through the contract window')
     require(not chalco_supplier_threshold or (observe_chalco_hub and mode=='native' and end==200),
             'The Chalco threshold requires the matched native survey through turn 200')
-    require(not customer_guard_threshold or (observe_chalco_hub and mode=='native' and end==200
-                and customer_standing in (0,1) and not chalco_supplier_threshold),
-            'The customer guard threshold requires a matched native customer survey through turn 200')
+    require(not customer_guard_threshold or (mode=='native' and supply_guard and responsive_reviews
+                and customer_standing in (0,1) and not any((chalco_supplier_threshold,tile_facts_cache,
+                    coalesce_growth_reviews,redundant_base,observe_valladolid_supplier))),
+            'The customer guard threshold requires its own matched native customer policy')
     require(not observe_valladolid_supplier or (seed==301126083 and end==165 and mode=='native'
                 and cue_cache and supply_guard and not any((resume_save,redundant_base,observe_chalco_hub))),
             'The Valladolid survey requires the cached Lite opening through turn 165')
@@ -543,24 +544,24 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and hashlib.sha256(active[:-len(adjustment)]).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
                 'The dynamic-only Chalco replay may change only the standing customer weights')
-    if customer_guard_threshold:
-        control = 'lite-chalco-dynamic-customer-t200' if customer_standing==0 else 'lite-chalco-hub-survey-t185'
+    if customer_guard_threshold or ready_buyer_value is not None:
+        control = 'lite-t250'
+        if observe_chalco_hub:
+            control = 'lite-chalco-dynamic-customer-t200' if customer_standing==0 else 'lite-chalco-hub-survey-t185'
         reference = load(source.parent/control/'protocol.json')
-        threshold_sql=b'\n'+(HERE/'ai_lite_customer_guard_threshold.sql').read_bytes()
-        new_guard=supply_guard_source(True).encode()
-        old_guard=script_active.replace(new_guard,supply_guard_source(False).encode(),1)
-        require(active.endswith(threshold_sql) and script_active.count(new_guard)==1
-                and record['sha256']==reference['shared_save']
-                and hashlib.sha256(active[:-len(threshold_sql)]).hexdigest()==reference['active_sha256']
-                and hashlib.sha256(old_guard).hexdigest()==reference['gameplay_sha256'],
-                'The customer threshold may change only the guard in its matched control')
-    if ready_buyer_value is not None:
-        reference = load(source.parent/'lite-t250'/'protocol.json')
-        buyer_sql = ready_buyer_sql(ready_buyer_value)
-        require(active.endswith(buyer_sql) and record['sha256']==reference['shared_save']
-                and hashlib.sha256(active[:-len(buyer_sql)]).hexdigest()==reference['active_sha256']
-                and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
-                'The ready-buyer trial may change only its SQL amounts')
+        added_sql = b''
+        original_script = script_active
+        if customer_guard_threshold:
+            added_sql += b'\n'+(HERE/'ai_lite_customer_guard_threshold.sql').read_bytes()
+            new_guard = supply_guard_source(True).encode()
+            require(script_active.count(new_guard)==1,'Expected one trial supplier guard module')
+            original_script = script_active.replace(new_guard,supply_guard_source(False).encode(),1)
+        if ready_buyer_value is not None:
+            added_sql += ready_buyer_sql(ready_buyer_value)
+        require(active.endswith(added_sql) and record['sha256']==reference['shared_save']
+                and hashlib.sha256(active[:-len(added_sql)]).hexdigest()==reference['active_sha256']
+                and hashlib.sha256(original_script).hexdigest()==reference['gameplay_sha256'],
+                'The customer trial may change only its declared guard and buyer inputs')
     write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,responsive_reviews=responsive_reviews,observe_flax_campus=observe_flax_campus,campus_threshold=campus_threshold,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,

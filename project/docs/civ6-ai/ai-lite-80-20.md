@@ -254,6 +254,43 @@ higher live preview repeatedly fails to produce queue starts, trace building
 nomination and fallback selection before trying a higher value. The four
 ready-but-missing Granaries explain only part of the fresh benchmark deficit.
 
+The +12 trial completed through turn 250 on seed 31226089. The 248 Service
+observations shared with stock and Full show a gain of **459 active turns**
+over Lite’s +4 control. Lite reached **75.5% of Full’s Service gain** at
+**34.4% of Full’s added mean turn time** across the 192 intervals common to
+all four games. The remaining distance to 80:30 on this seed is 86 active
+Service turns and about 0.15 s per turn. The replay retained the endpoint
+save and restored the settings.
+
+| Small Online, common T250 comparison | Stock | Lite +4 | Lite +12 buyer | Full |
+|---|---:|---:|---:|---:|
+| Active Service turns | 0 | 966 | 1,425 | 1,888 |
+| Bakers Storekeeper turns / distinct links | 0 / 0 | 705 / 9 | 1,080 / 16 | 1,623 / 20 |
+| Bakers Innkeeper turns / distinct links | 0 / 0 | 188 / 3 | 306 / 7 | 235 / 4 |
+| Tailors Dockmaster turns | 0 | 0 | 0 | 30 |
+| Tailors Sacristan turns | 0 | 73 | 39 | 0 |
+| Mean seconds per popup-free turn | 5.35 | 6.33 | 6.50 | 8.70 |
+| Maximum seconds | 16.16 | 26.27 | 32.13 | 32.87 |
+| Mean seconds over the final 50 turns | 9.15 | 10.62 | 11.02 | 15.61 |
+
+Edinburgh received the +12 cue and completed its Granary on turn 169. Its
+Storekeeper operated for 79 turns. The Bakers on plot 1713 in El Kurru,
+called Kawa in the control, got a native Granary contract on turn 212 and
+bought the building on 213. Its Storekeeper operated from turn 214 to 250.
+Buhen’s queue began a Granary during a different owner’s tenure and did not
+finish it. Malinalco still had no Granary queue record. At turn 250 nine
+Bakers had both working Stage 2 buildings and supply, against six under +4.
+
+The stronger building signal changed the wider game. Last-Base losses went
+from 13 of 37 supplied foundations to 20 of 36. Of those 20 losses, eight
+followed harvests, five followed ordinary districts, three followed Wonders
+and four lack a matched cause. The three Wonder losses and one Campus loss
+removed working suppliers, and three of those four Quarters had been running
+a Service on the preceding turn. The general customer guard addresses the
+mapped district choice. Harvest and Wonder placement remain separate routes.
+The combined replay checks whether +12 and the general guard can keep the
+building gains while protecting more suppliers under the same controls.
+
 ## Timing scope
 
 The 600 responsive callback samples on the earlier three seeds took only two reported values from gameplay Lua’s `os.clock()`. Seeds 037, 041 and 053 recorded 14, 17 and 18 one-second changes respectively. All other samples read zero. Use those readings in aggregate. The stock UI clock (`Automation.GetTime()` on `Events.TurnBegin`) resolved fractional seconds and supplies the matched turn-time metric. It includes game simulation, the effects of changed AI choices and observers running inside the turn. Lite’s extra native-preview observer sampled the first five AI seats in the Large run. The separate Service observer follows all nine original AI seats.
