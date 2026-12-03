@@ -356,7 +356,8 @@ def compare(folders, through=None):
     turns = set.intersection(*(set(timing) for _,_,_,timing in arms.values()))
     if not sample or not turns:
         raise ValueError('No comparable Service or timing observations')
-    for report,intervals,links,timing in arms.values():
+    for folder in folders:
+        report,intervals,links,timing = arms[folder.name]
         contacts = defaultdict(set)
         active = defaultdict(int)
         first_active = {}
@@ -373,6 +374,18 @@ def compare(folders, through=None):
         # Distinguish a few long-lived links from a late expansion whose
         # benefits have only just started accumulating at the common endpoint.
         at_endpoint=Counter(i[3] for i in links[endpoint]) if endpoint in sample and not intervals[endpoint][1] else None
+        # A missing UI clock in one arm shortens the common Service window.
+        # Report each arm's terminal state separately from that matched total.
+        if endpoint in intervals and not intervals[endpoint][1]:
+            actual = Counter(link[3] for link in links[endpoint])
+            report['endpoint_services'] = dict(source='live',turn=endpoint,counts=dict(actual))
+        elif (folder/'saved-service-endpoint.json').is_file():
+            saved = load(folder/'saved-service-endpoint.json')
+            receipt = (load(folder/'endpoint-autosave.json')['receipt'] if (folder/'endpoint-autosave.json').exists()
+                       else load(folder/'checkpoint.json'))
+            if saved['turn']==endpoint and saved['save_sha256']==receipt['sha256'] and not saved['unresolved']:
+                actual = Counter(link[4] for link in saved['links'])
+                report['endpoint_services'] = dict(source='reloaded save',turn=endpoint,counts=dict(actual))
         report['services'] = {s:dict(chains=len(c),active_chain_turns=active[s],first_active=first_active[s],
             last_50_chain_turns=late_active[s],active_at_endpoint=at_endpoint[s] if at_endpoint is not None else None)
             for s,c in sorted(contacts.items())}

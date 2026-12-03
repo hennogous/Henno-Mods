@@ -76,6 +76,8 @@ def watch(root, reference, task):
     study = load(root/'study.json')
     seed, = study['seeds']
     qualification = load(reference/'qualification-package.json')
+    planned = root/'planned-inputs.json'
+    predecessor = load(planned).get('predecessor') if planned.exists() else None
     while True:
         row = dict(time=datetime.now().astimezone().isoformat(),free_gib=round(shutil.disk_usage(root).free/2**30,1))
         try:
@@ -93,7 +95,9 @@ def watch(root, reference, task):
             # exited task and an idle native inventory permit automatic reload.
             query = subprocess.check_output(['schtasks','/Query','/TN',task,'/FO','LIST'],
                                              text=True,errors='replace')
-            if re.search(r'^Status:\s+Running\s*$',query,re.M|re.I):
+            if predecessor and not (Path(predecessor)/'comparison.json').is_file():
+                row['status'] = 'waiting for preceding comparison'
+            elif re.search(r'^Status:\s+Running\s*$',query,re.M|re.I):
                 row['status'] = 'controller running'
             elif native_inventory():
                 row['status'] = 'waiting for an idle game'
@@ -102,7 +106,18 @@ def watch(root, reference, task):
                 subprocess.run(['schtasks','/Run','/TN',task],check=True)
                 row['status'] = 'restarted from autosave'
             else:
-                row['status'] = 'inspect queue log'
+                # After the host restarts there may be no running worker and
+                # no interrupted arm yet. Let the usual worker apply its pins
+                # and skip completed games, including a pending comparison.
+                attempts = root/'pending-worker-restart.json'
+                stage = arm.name if arm else 'comparison'
+                previous = load(attempts) if attempts.is_file() else {}
+                if previous.get('stage') == stage and time.time()-previous['time'] < 3600:
+                    row['status'] = 'inspect queue log after unsuccessful worker restart'
+                else:
+                    subprocess.run(['schtasks','/Run','/TN',task],check=True)
+                    write_json(attempts,dict(stage=stage,time=time.time()))
+                    row['status'] = 'started pending worker'
         except Exception as exc:
             row['error'] = str(exc)
         finally:

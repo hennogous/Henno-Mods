@@ -10,7 +10,7 @@ from full_game_results import census
 from later_stage_results import stage_census
 from lightweight_guidance import replay
 from lightweight_results import compare
-from service_proxy_results import base_loss_cohort, chain_funnel
+from service_proxy_results import base_loss_cohort, chain_funnel, halfway
 
 
 def benchmark_results(folders):
@@ -34,6 +34,22 @@ def benchmark_results(folders):
                 arm['timing_by_50_turns'][f'{first}-{last}'] = dict(
                     samples=len(seconds),mean=mean(seconds),maximum=max(seconds))
         arm[f'ai_economy_at_{endpoint}'] = arm['economy']
+    if len(folders) == 3:
+        # Compute incremental shares within this seed and its common windows.
+        measures = {}
+        for folder in folders:
+            mode = load(folder/'protocol.json')['mode']
+            arm = result['arms'][folder.name]
+            wonders = set(load(folder/'stock-controls.json')['wonder_services'])
+            services = {key: row['active_chain_turns'] for key,row in arm['services'].items()}
+            ordinary = sum(value for key,value in services.items()
+                           if key != 'BUILDING_CSC_TAILORS_STAGE_2_SERVICE'
+                           and key not in wonders)
+            measures[mode] = dict(service_turns=services,ordinary_service_turns=ordinary,timing=arm['turn_seconds'])
+        result['targets'] = halfway(*(measures[mode] for mode in ('stock','native','advanced')))
+        for comparison in result['targets'].values():
+            comparison['lite_added'] = comparison['lite']-comparison['stock']
+            comparison['full_added'] = comparison['full']-comparison['stock']
     return result
 
 
