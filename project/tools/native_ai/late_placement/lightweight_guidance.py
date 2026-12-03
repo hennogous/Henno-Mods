@@ -118,6 +118,29 @@ def vocabulary_source(cue_cache):
     return source.replace(hook,memo+'\n'+hook).replace(call,'cue,good=memoizedCue(sites,city,player,profile,turn)')
 
 
+def city_sites_source(tile_facts_cache):
+    source = read(HERE/'city_material_cue_sites.lua')
+    if not tile_facts_cache:
+        return source
+    # Keep the qualified package bytes reproducible. Only the trial uses
+    # memoized tile reads. The geometry's order and policy stay the same.
+    hook = 'local function geometry(site, player, cache)'
+    geometry = {
+        'if near and not vision:IsRevealed(near:GetX(),near:GetY()) then':
+            'local facts = near and revealedTileFacts(near,vision,cache)\n        if near and not facts then',
+        'GameInfo.Terrains[near:GetTerrainType()].TerrainType': 'facts.terrain',
+        'near:GetOwner(), near:GetDistrictType(), near:GetResourceType()': 'facts.owner, facts.district, facts.resource',
+        'GameInfo.Features[near:GetFeatureType()]': 'GameInfo.Features[facts.featureType]',
+        'GameInfo.Improvements[near:GetImprovementType()]': 'GameInfo.Improvements[facts.improvementType]',
+        'and near:GetFeatureType() < 0': 'and facts.featureType < 0',
+        hook: read(HERE/'city_geometry_cache.lua')+'\n'+hook,
+    }
+    for before, after in geometry.items():
+        require(source.count(before)==1, f'Tile-read trial expression changed: {before}')
+        source = source.replace(before,after)
+    return source
+
+
 def paired_layout_source(redundant_base):
     source = read(HERE/'paired_material_layout.lua')
     if not redundant_base:
@@ -138,10 +161,12 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            operating_customer=False,customer_standing=None,producer_value=None,selective_jobs=False,city_buildings=False,
            observe_flax_campus=False,responsive_reviews=False,campus_threshold=False,restore_profile=None,
            resume_save=None,surviving_observer=False,cue_cache=False,redundant_base=False,observe_chalco_hub=False,
-           observe_valladolid_supplier=False):
+           observe_valladolid_supplier=False,tile_facts_cache=False):
     study=load(root/'study.json')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
+    require(not tile_facts_cache or (cue_cache and not any((observe_chalco_hub,observe_valladolid_supplier))),
+            'The tile-read trial requires the cached vocabulary and its own replay')
     require(not redundant_base or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The redundant Base trial requires the responsive vocabulary')
     require(not observe_chalco_hub or (seed==281126037 and end==185 and responsive_reviews
@@ -326,8 +351,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             scripts=('city_material_cue_sites.lua','paired_material_layout.lua','local_material_guidance.lua')
         if floor_trial:
             scripts=('city_material_cue_sites.lua','paired_material_layout.lua','layout_floor.lua','local_material_guidance.lua')
-        parts=[paired_layout_source(redundant_base) if name=='paired_material_layout.lua' else read(HERE/name)
-               for name in scripts]
+        sources = {'paired_material_layout.lua': lambda: paired_layout_source(redundant_base),
+                   'city_material_cue_sites.lua': lambda: city_sites_source(tile_facts_cache)}
+        parts = [sources[name]() if name in sources else read(HERE/name) for name in scripts]
         if frontier:
             parts.insert(-1,'pairPolicy.guardFrontier=true')
         if release_ambiguous_floor:
@@ -393,6 +419,15 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and hashlib.sha256(active).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
                 'The Valladolid survey must retain the exact cached Lite SQL, Lua and opening')
+    if tile_facts_cache:
+        reference = load(source.parent/'lite-t250'/'protocol.json')
+        trial_geometry = city_sites_source(True).encode()
+        require(script_active.count(trial_geometry)==1,'Expected one trial city geometry module')
+        original_geometry = script_active.replace(trial_geometry,city_sites_source(False).encode(),1)
+        require(reference.get('cue_cache') and record['sha256']==reference['shared_save']
+                and hashlib.sha256(active).hexdigest()==reference['active_sha256']
+                and hashlib.sha256(original_geometry).hexdigest()==reference['gameplay_sha256'],
+                'The tile-read trial may change only the cached Lite geometry module')
     write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,responsive_reviews=responsive_reviews,observe_flax_campus=observe_flax_campus,campus_threshold=campus_threshold,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
@@ -404,6 +439,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         material_hosts_sha256=hashlib.sha256(host_active).hexdigest() if host_active else None,active_file=staged_path.name,
         active_sha256=hashlib.sha256(active).hexdigest(),
         **({'cue_cache':True} if cue_cache else {}),
+        **({'tile_facts_cache':True} if tile_facts_cache else {}),
         **({'redundant_base':True} if redundant_base else {}),
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
         **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {})))
@@ -906,6 +942,7 @@ if __name__=='__main__':
     p.add_argument('--campus-threshold',action='store_true',help='Test a bounded six-Plains cue before the historical Campus contract')
     p.add_argument('--responsive-reviews',action='store_true',help='Bring forward city reviews after a relevant local change')
     p.add_argument('--cue-cache',action='store_true',help='Reuse identical stock vocabulary searches without changing policy')
+    p.add_argument('--tile-facts-cache',action='store_true',help='Read a map tile once per city geometry survey')
     p.add_argument('--redundant-base',action='store_true',help='Prefer two Base deposits beside an existing mapped customer')
     p.add_argument('--observe-chalco-hub',action='store_true',help='Read all Chalco Hub alternatives around contract 3950')
     p.add_argument('--observe-valladolid-supplier',action='store_true',help='Observe Valladolid supplier repair and Builder orders')
@@ -915,4 +952,4 @@ if __name__=='__main__':
                            a.observe_no_base,a.paired_layout,a.river_cue,a.layout_floor,a.frontier,a.release_ambiguous_floor,
                            a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs,a.city_buildings,a.observe_flax_campus,a.responsive_reviews,a.campus_threshold,
                            cue_cache=a.cue_cache,redundant_base=a.redundant_base,observe_chalco_hub=a.observe_chalco_hub,
-                           observe_valladolid_supplier=a.observe_valladolid_supplier)
+                           observe_valladolid_supplier=a.observe_valladolid_supplier,tile_facts_cache=a.tile_facts_cache)

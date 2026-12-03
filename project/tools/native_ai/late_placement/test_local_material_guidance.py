@@ -4,6 +4,8 @@ import unittest
 
 from lupa.lua51 import LuaRuntime
 
+from lightweight_guidance import city_sites_source
+
 
 HERE = Path(__file__).parent
 
@@ -74,6 +76,11 @@ print=function(kind,...)if kind=='CSC_LOCAL_CUE_FAULT' then fault=true end end
 
 class LocalMaterialGuidance(unittest.TestCase):
     def test_geometry_shared_across_quarters_and_hidden_rings_defer(self):
+        for tile_facts_cache in (False, True):
+            with self.subTest(tile_facts_cache=tile_facts_cache):
+                self.check_shared_geometry(tile_facts_cache)
+
+    def check_shared_geometry(self, tile_facts_cache):
         vm = LuaRuntime()
         vm.execute("""
         function catalogue(rows,key)
@@ -92,34 +99,44 @@ class LocalMaterialGuidance(unittest.TestCase):
             TypeTags=catalogue({{Type='COTTON',Tag='CLASS_CSC_A_BASE'},{Type='COTTON',Tag='CLASS_CSC_B_BASE'},
                 {Type='MOD_DYE',Tag='CLASS_CSC_B_SPEC'}}),
             Terrains=catalogue({{TerrainType='PLAINS',Index=0},{TerrainType='TERRAIN_COAST',Index=1,Water=1}},'TerrainType'),
+            Features=catalogue({{FeatureType='FEATURE_FOREST',Index=1}},'FeatureType'),
+            Improvements=catalogue({{ImprovementType='IMPROVEMENT_FARM',Index=1}},'ImprovementType'),
             CSC_QuarterCustomerBuildings=catalogue({{QuarterKey='A',ProducerStage=2,DistrictType='HARBOR'}}),
             DistrictReplaces=catalogue({})}
-        function plot(id,owner,terrain,resource)
+        function plot(id,owner,terrain,resource,feature,improvement)
            return {GetIndex=function()return id end,GetX=function()return id end,GetY=function()return 0 end,
-             GetOwner=function()return owner end,GetTerrainType=function()return terrain end,GetResourceType=function()return resource end,
-             GetDistrictType=function()return -1 end,GetFeatureType=function()return -1 end,CanHaveDistrict=function()return true end}
+             GetOwner=function()return owner end,GetTerrainType=function()terrainReads=terrainReads+1;return terrain end,
+             GetResourceType=function()return resource end,GetDistrictType=function()return -1 end,IsRiver=function()return id==1 end,
+             GetFeatureType=function()return feature or -1 end,GetImprovementType=function()return improvement or -1 end,
+             CanHaveDistrict=function()return true end}
         end
         local first=plot(1,2,0,-1);local second=plot(2,2,0,-1)
-        local cotton=plot(3,2,0,0);local coast=plot(4,-1,1,-1)
+        local cotton=plot(3,2,0,0,1,1);local coast=plot(4,-1,1,-1)
         local empty=plot(5,2,0,-1);local dye=plot(6,2,0,1)
         rings={{cotton,coast,empty,dye},{empty}}
         city={GetX=function()return 1 end,GetY=function()return 0 end,GetID=function()return 7 end}
-        Cities={GetPlotPurchaseCity=function()return city end}; reads=0;hide=false
+        Cities={GetPlotPurchaseCity=function()return city end}; reads=0;terrainReads=0;hide=false
         Map={GetPlotXYWithRangeCheck=function(x,y,dx,dy)if dy==0 and dx==1 then return first elseif dy==0 and dx==2 then return second end end,
             GetAdjacentPlot=function(x,y,d)reads=reads+1;return rings[x][d+1]end}
         Players={[2]={}};PlayersVisibility={[2]={IsRevealed=function(_,x,y)return not (hide and x==5)end}}
         """)
-        source = (HERE/'city_material_cue_choice.lua').read_text() + '\n' + (HERE/'city_material_cue_sites.lua').read_text()
+        vm.globals().expectedTerrainReads = 4 if tile_facts_cache else 5
+        source = (HERE/'city_material_cue_choice.lua').read_text() + '\n' + city_sites_source(tile_facts_cache)
         vm.execute(source + """
+        pairPolicy={vocabulary=true}
         local view=citySites(city,2)
         local a=ownedSites(city,2,profiles[1],view);local b=ownedSites(city,2,profiles[2],view)
         assert(reads==12 and #a==2 and #b==2)
+        assert(terrainReads==expectedTerrainReads)
+        local clues=a[1].geometry.clues
+        assert(clues.RIVER==1 and clues.FEATURE_FOREST==1 and clues.IMPROVEMENT_FARM==1)
+        assert(not a[2].geometry.clues.RIVER and not a[2].geometry.clues.FEATURE_FOREST)
         assert(not a[1].hasSpecialty and b[1].hasSpecialty)
         local first=selectMaterialCue(a,terrainKeys);local second=selectMaterialCue(b,terrainKeys)
         assert(first.cutoff==2 and first.hits==1 and first.customerRank==1 and second.customerRank==0)
         hide=true;local partial=ownedSites(city,2,profiles[1],citySites(city,2))
         assert(#partial==0 and partial.incomplete)
-        hide=false;pairPolicy={guardFrontier=true}
+        hide=false;pairPolicy={guardFrontier=true,vocabulary=true}
         local neutral=plot(7,-1,0,-1)
         neutral.IsWater=function()return false end;neutral.IsImpassable=function()return false end
         local original=Map.GetPlotXYWithRangeCheck
