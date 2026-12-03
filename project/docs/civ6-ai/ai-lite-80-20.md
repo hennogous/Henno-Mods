@@ -8,6 +8,7 @@ AI Lite earned 52.4% of AI Full’s additional Service turns at 38.8% of its add
 |---|---|---|---:|---:|
 | 291126073 | 291126074 | Large, Standard speed | 9 | 500 |
 | 301126083 | 301126084 | Small, Online speed | 5 | 250 |
+| 31226089 | 31226090 | Small, Online speed | 5 | 250 |
 
 The Small seed and roster were recorded before map generation. Each trio runs stock AI, qualified responsive AI Lite, then AI Full. All three play CSC on Prince. Stock and Lite share the same opening save. Full loads CE and must reproduce the opening map signature, leaders and starting plots. The game controller verifies the loaded guidance in each game. The benchmark uses standalone CSC with its ordinary gameplay rules.
 
@@ -102,7 +103,35 @@ GPT-6.2 Astra proposed adding 20 local ranking points to a site with an existing
 
 The screen through turn 150 on seed 301126083 changed one of 479 selected site patterns. On turn 79 Ayr’s Bakers recommendation moved from plot 764 to 616. The reference also chose 616 on turn 81. Both runs later submitted the district on turn 87 and founded it on 616 with one Base on turn 88. Both recorded 25 foundations, four first losses of a last Base and 170 active Service turns through turn 150. A larger local rank on this evidence has little reach. The confirmed change to the recommendation preceded the same native investment outcome.
 
-The fresh confirmation uses map seed `31226089` and game seed `31226090`, pinned before generating the opening. It runs stock, the exact-input cache candidate and Full through turn 250 on Small Continents at Online speed. The runner pins the screened Lite trial’s exact SQL and Lua fingerprints alongside the stock and Full presets.
+### Fresh Small Online confirmation through turn 250
+
+Seed 31226089 used the exact SQL and Lua from the successful cache replay and no CE in the Lite arm. The runner verified all three openings and endpoint saves, the active Core modules and the settings restoration receipts. Lite delivered **51.2% of Full’s Service gain** at **31.3% of its added turn time**. On this seed the 80:20 targets are 1,511 active Service turns and at most 6.096 s per matched turn. Lite needs 545 more Service turns and about 0.38 s less per turn to pass both.
+
+| Fresh Online metric | Stock | AI Lite | AI Full |
+|---|---:|---:|---:|
+| Active Service turns, 248 common observations | 0 | 966 | 1,888 |
+| Bakers Storekeeper turns / distinct links | 0 / 0 | 705 / 9 | 1,623 / 20 |
+| Bakers Innkeeper turns / distinct links | 0 / 0 | 188 / 3 | 235 / 4 |
+| Tailors Dockmaster turns / distinct links | 0 / 0 | 0 / 0 | 30 / 1 |
+| Tailors Sacristan turns / distinct links | 0 / 0 | 73 / 1 | 0 / 0 |
+| Links operating in final UI reading | 0 at T250 | 10 at T250 | 17 at T249 |
+| Mean seconds, 195 common popup-free intervals | 5.42 | 6.48 | 8.80 |
+| Maximum seconds | 16.16 | 26.27 | 32.87 |
+| Mean seconds, turns 1–50 | 1.90 | 2.21 | 2.23 |
+| Mean seconds, turns 51–100 | 3.45 | 4.03 | 5.21 |
+| Mean seconds, turns 101–150 | 4.96 | 5.62 | 8.49 |
+| Mean seconds, turns 151–200 | 7.81 | 10.00 | 12.80 |
+| Mean seconds, turns 201–250 | 9.13 | 10.71 | 15.56 |
+| Turn-250 AI cities / population | 47 / 525 | 51 / 636 | 46 / 557 |
+| Production per turn | 1,619.1 | 1,824.9 | 1,740.8 |
+| Gross Gold / net Gold per turn | 1,599.9 / 468.9 | 2,135.5 / 877.5 | 1,808.6 / 148.6 |
+| Food surplus per turn | 191.7 | 137.2 | 222.6 |
+
+Full supplied 34 foundations and recorded four first losses of a final Base. Lite supplied 37 and recorded 13 losses. Four ordinary districts and two Wonders accounted for six of those. Four distinct harvests between turns 216 and 235 accounted for six more, with one cause unresolved. Two affected Quarters had operated a Service earlier. At turn 250 Lite had 27 functioning Bakers. Sixteen still had Base, 13 of those had a working adjacent Stage 2 district, ten had a working supplier too, and six had both working buildings. Full went from 25 functioning Bakers to 22 with Base, 20 with a host too, 18 with working Base and 14 with both buildings. Stock had 13 functioning Bakers, three with Base, two also beside a host and zero with working Base at either. Storekeeper accounted for 918 of the 922 Service turns separating Lite and Full. The losses explain part of that gap. The next comparison needs to capture earlier placement and investment opportunities as well. Lite also had 16 functioning Tailors, seven with Base and none of those next to a working Harbor at the last census. Full had four functioning Tailors with Base and no working Harbor by then. Full’s Dockmaster had stopped by the final UI reading.
+
+Full reached Core turn 250 and retained the matching autosave after the inactive observer could not make a manual save. Its UI last reported 14 Storekeepers and three Innkeepers on turn 249. The matched Service comparison uses turns 2–249 for all three arms. Lite’s 976 through its own turn-250 reading includes ten links from that extra turn. The turn-250 economy census follows the surviving original players. All five survived in stock and Lite, and four in Full.
+
+On the common turn-200 horizon across five Online seeds, the three earlier responsive Lite builds and the two cached runs pooled **2,329 active Service turns**, against 206 for stock and 3,857 for Full. The incremental share was **58.1%**. Across 758 matched popup-free intervals, means were **4.29 / 4.95 / 6.07 s**, a **37.3%** share of Full’s added time. The pooled figure describes the tested builds and seeds. The exact cache preserved gameplay on 301126083 and avoided 572 of 1,447 vocabulary searches on 31226089. The fresh benchmark still calls for a Service policy improvement and faster reviews.
 
 ### Native valuation of retained resources
 
