@@ -137,12 +137,15 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            vocabulary=False, probe_vocabulary=False, service_guidance=False, chain_opportunities=False, supply_guard=False,
            operating_customer=False,customer_standing=None,producer_value=None,selective_jobs=False,city_buildings=False,
            observe_flax_campus=False,responsive_reviews=False,campus_threshold=False,restore_profile=None,
-           resume_save=None,surviving_observer=False,cue_cache=False,redundant_base=False):
+           resume_save=None,surviving_observer=False,cue_cache=False,redundant_base=False,observe_chalco_hub=False):
     study=load(root/'study.json')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
     require(not redundant_base or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The redundant Base trial requires the responsive vocabulary')
+    require(not observe_chalco_hub or (seed==281126037 and end==185 and responsive_reviews
+                and supply_guard and not any((cue_cache,redundant_base,observe_flax_campus))),
+            'The Chalco survey requires the qualified 037 run through turn 185')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
             'The historical Campus survey requires the 037 supplier-protection opening through turn 60')
@@ -391,7 +394,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         material_hosts_sha256=hashlib.sha256(host_active).hexdigest() if host_active else None,active_file=staged_path.name,
         active_sha256=hashlib.sha256(active).hexdigest(),
         **({'cue_cache':True} if cue_cache else {}),
-        **({'redundant_base':True} if redundant_base else {})))
+        **({'redundant_base':True} if redundant_base else {}),
+        **({'observe_chalco_hub':True} if observe_chalco_hub else {})))
     eliminated = False
     start_turn = 1
     load_record = record
@@ -559,6 +563,11 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
             except (ValueError, RuntimeError, OSError, KeyError) as exc:
                 write_json(out/'opening-map-error.json',dict(error=str(exc)))
         observers(c,range(1,len(game['roster'])))
+        if observe_chalco_hub:
+            scripts = ('city_material_cue_sites.lua','observe_supply_district_sites.lua','observe_chalco_hub.lua')
+            query = 'do\n'+'\n'.join(read(HERE/name) for name in scripts)+'\nend'
+            raw = c.cmd(query,'PlotInfo','observe-chalco-hub')
+            require('CSC_CHALCO_HUB_READY' in raw,'Chalco Hub observer did not register')
         if responsive_reviews:
             require('CSC_LITE_RESPONSIVE_REVIEWS_READY' in read(user/'Logs/Lua.log'),
                     'The event-driven review policy did not register in gameplay')
@@ -623,6 +632,8 @@ end)
             finish(c,start_turn,end,out)
         for turn in (() if surviving_observer else range(start_turn-start_turn%5+5,end+1,5)):
             c.play(turn)
+            if observe_chalco_hub and 175<=turn<=185:
+                c.cmd('CSC_OBSERVE_CHALCO_HUB()','PlotInfo',f'chalco-handoff-{turn}')
             if observe_flax_campus and (46<=turn<=57 or 70<=turn<=75):
                 # The inactive handoff sometimes precedes the UI TurnBegin
                 # callback. Cover the submission date once in either order.
@@ -738,6 +749,12 @@ end)
             for stamp,value in [(50,1),(62,0)]:
                 require(f'CSC_CAMPUS_THRESHOLD_SWITCH\t{stamp}\t131073\t{value}' in log,
                         f'Campus trial failed to switch its city property on turn {stamp}')
+    if observe_chalco_hub:
+        rows = [line.split('PlotInfo: ',1)[1] for line in read(out/'Lua.log').splitlines()
+                if 'PlotInfo: CSC_CHALCO_HUB_' in line]
+        dates = {int(row.split('\t')[1]) for row in rows if row.startswith('CSC_CHALCO_HUB_CITY\t')}
+        require(set(range(176,184)) <= dates,'Missing Chalco site survey around submission or placement')
+        (out/'chalco-hub-sites.tsv').write_text('\n'.join(rows)+'\n',encoding='utf-8')
     if supply_guard:
         # Keep only the worker operations and planning nodes around confirmed
         # supplier harvests. This runs on closed logs after settings and files
@@ -848,9 +865,10 @@ if __name__=='__main__':
     p.add_argument('--responsive-reviews',action='store_true',help='Bring forward city reviews after a relevant local change')
     p.add_argument('--cue-cache',action='store_true',help='Reuse identical stock vocabulary searches without changing policy')
     p.add_argument('--redundant-base',action='store_true',help='Prefer two Base deposits beside an existing mapped customer')
+    p.add_argument('--observe-chalco-hub',action='store_true',help='Read all Chalco Hub alternatives around contract 3950')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
                            a.observe_no_base,a.paired_layout,a.river_cue,a.layout_floor,a.frontier,a.release_ambiguous_floor,
                            a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs,a.city_buildings,a.observe_flax_campus,a.responsive_reviews,a.campus_threshold,
-                           cue_cache=a.cue_cache,redundant_base=a.redundant_base)
+                           cue_cache=a.cue_cache,redundant_base=a.redundant_base,observe_chalco_hub=a.observe_chalco_hub)

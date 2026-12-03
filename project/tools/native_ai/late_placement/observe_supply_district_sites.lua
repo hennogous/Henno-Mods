@@ -55,8 +55,9 @@ local function surveyTempleSites()
         end
     end
 end
-local function surveySupplyDistrict(district,cases,marker)
+local function surveySupplyDistrict(district,cases,marker,nativeYield)
     local a=GameInfo.Districts[district]
+    local ordinary=GameInfo.Yields[nativeYield or 'YIELD_SCIENCE'].Index
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     for _,case in ipairs(cases) do
         local pid,name,target=case[1],case[2],case[3]
@@ -83,14 +84,14 @@ local function surveySupplyDistrict(district,cases,marker)
                             local clues={}
                             for k,n in pairs(g.clues) do clues[#clues+1]=k..'='..n end
                             table.sort(clues)
-                            local science,private='-','-'
+                            local adjacency,private='-','-'
                             if s.plot.GetAdjacencyYield then
-                                science=s.plot:GetAdjacencyYield(pid,city:GetID(),a.Index,GameInfo.Yields.YIELD_SCIENCE.Index)
+                                adjacency=s.plot:GetAdjacencyYield(pid,city:GetID(),a.Index,ordinary)
                                 private=s.plot:GetAdjacencyYield(pid,city:GetID(),a.Index,GameInfo.Yields.YIELD_CSC_AI_PLACEMENT.Index)
                             end
                             print(marker..'_SITE',Game.GetCurrentGameTurn(),name,s.index,group,
                                 tostring(soleMaterial(s.plot,pid,snap.visibleResources)),tostring(g.known),
-                                table.concat(clues,','),science,private)
+                                table.concat(clues,','),adjacency,private)
                         end
                     end
                 end
