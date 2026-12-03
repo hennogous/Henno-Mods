@@ -1,6 +1,6 @@
 # CSC AI roadmap
 
-**Current objective.** AI Lite should deliver 80% of AI Full’s additional active Service turns for at most 20% of Full’s added turn time on Online speed. The qualified responsive build reached 81.0% and 36.2% on Small seed 301126083 through turn 250. Across the four Online seeds through turn 200, Lite reached 61.0% and 40.3%. Start with supplier retention and wasted placement-review work, then confirm the candidate on a fresh seed. [Benchmark results](ai-lite-80-20.md) · [AI Lite roadmap review](ai-lite-roadmap-review.md)
+**Current objective.** AI Lite should deliver 80% of AI Full’s additional active Service turns for at most 20% of Full’s added turn time on Online speed. On Small seed 301126083 through turn 250, the exact-input cache preserved Lite’s 81.0% Service share and brought its time share from 36.2% to 18.8%. Seed 31226089 is the fresh confirmation. Across four Online seeds through turn 200, the qualified responsive build reached 61.0% and 40.3%. The Stage 2 audit prioritises protecting the last Base for Bakers (2.2, 13.3), completing or repairing surviving supply (3.2, 13.1), and finding viable Harbor layouts for Tailors (1.2, 2.1). [Benchmark results](ai-lite-80-20.md) · [Recurring Stage 2 gaps](ai-lite-80-20.md#which-stage-2-gaps-recur)
 
 **Problems 1 and 2 layout milestone.** [The qualified planner is enabled for single player](#qualify-and-complete-quarter-layouts).
 

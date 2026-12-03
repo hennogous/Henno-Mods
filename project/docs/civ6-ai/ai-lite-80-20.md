@@ -116,6 +116,23 @@ On the four Online seeds with a common turn-200 endpoint, Lite went from 49 work
 
 For Bakers at turn 200, Lite had 18 functioning Quarters with working Base and a mapped Stage 2 customer district. Eleven had both working buildings, five had only the producer and two had only the customer building. Full had 44 such sites, with both buildings at 31. Compare retention and building completion on the new seeds before choosing which part of that shortfall to address first. The Stage 4 comparison additionally requires working Specialty supply and checks the identity of a Wonder customer.
 
+### Which Stage 2 gaps recur
+
+The four Online seeds provide five matching censuses from turns 100 through 200 at 25-turn intervals. Each row below counts observations of completed, unpillaged Quarters. A Quarter can appear at multiple censuses. An active Service also depends on research and its gameplay conditions.
+
+| Bakers at each observation | Stock | AI Lite | AI Full |
+|---|---:|---:|---:|
+| Completed and unpillaged | 147 | 279 | 259 |
+| No mapped Base deposit | 103 | 73 | 8 |
+| Base deposit, no working Stage 2 customer district | 13 | 46 | 32 |
+| Customer district and Base deposit, no working Base improvement | 17 | 46 | 42 |
+| Working Base and customer district, one or both buildings missing or pillaged | 7 | 40 | 64 |
+| Working Base and both working buildings | 7 | 74 | 113 |
+
+Of Lite’s 73 Bakers observations without a Base deposit, 52 already had a working customer district. A recorded loss of the last Base explained 38 of those 52 observations, including 13 after a Commercial Hub and eight after a confirmed harvest. Nine had no Base at foundation or in an earlier census, and five had had Base without a matched first-loss record. This puts supplier retention ahead of another general Builder recruitment increase for Bakers. There were also 15 observations with both working buildings and a surviving deposit where the improvement was down. Ten of those had already been down 25 turns earlier. Those are candidates for the Builder repair and completion work.
+
+For Tailors, the Stage 2 customer footprint dominated. Lite recorded 140 observations of functioning Tailors with Base, and 134 had no working mapped Harbor. Three of the six with a Harbor had both working buildings and Base. Full had 38 Tailors observations with Base and none with a Harbor. This comparison supports retaining the practical coastal-layout diagnostic as its own test. It gives little reason to raise Builder demand for Dockmaster chains.
+
 Astra’s read of the earlier Online games prioritises three questions. Check when working Base and a customer first coexist, how long the unlocked and legal customer building waits after the producer completes, and whether the chain keeps its last Base over a comparable exposure window. A replay candidate is seed 037. On turn 183 the watcher recorded a Commercial Hub on Flax 1458, removing the last working Base of both the Bakers on 1457 and the Tailors on 1459. The Bakers had an operating Service the previous turn. The Tailors had yet to activate a Service. The report now counts those two affected foundations and the one physical supplier loss separately. Test site guidance here only if the Hub had an owned, legal alternative with comparable ordinary adjacency when submitted. Follow the Hub through actual placement, then count supplier survival and Service turns. If the threatened site was the only strong option, test earlier Quarter siting with alternative suppliers instead.
 
 In that replay, check Chalco’s Hub contract 3950 when submitted on turn 178, when issued on 182, and when its new site appears in the watcher on 183. The passive observer reads all legal owned and frontier footprints, their ordinary Gold and private adjacency previews, and which Hub protection flags are active. This distinguishes a missing spatial clue from a published cue that loses to the native bid.
