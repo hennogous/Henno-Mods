@@ -197,6 +197,26 @@ Dynamic-only recorded no Hub-driven last-Base loss. It also lost 101 Service tur
 
 Astra reviewed a reusable guard based on the successful Hub move. The trial runs when the existing one-match guard has no usable clue. It requires an owned, legal alternative that preserves the threatened material, connects to the same mapped Quarter and matches or improves the threatened site's ordinary adjacency. The fallback can use a single −1 terrain descriptor with a count between two and six. It may affect weaker sites when the threatened site has an equal or higher value in every ordinary yield and a strictly higher value in at least one. It leaves equally strong, stronger and incomparable safe alternatives clear. The rules come from the loaded customer catalogue and the choice reuses the city survey. Lua fixtures check the captured Chalco geometry pattern, the need for a linked alternative and the refusal to penalise a stronger option. The matched game uses the original +1 standing bonus and tests whether the general rule reaches the same native comparison and protects working chains.
 
+The general guard ran on the matched seed through turn 200. It added ten
+guard activations across four cities and six city/district pairs. Chalco’s
+survey showed a −1 effect on the Flax and no effect on the +1 Gold alternatives.
+The native Hub still started on turn 182 and finished by 185. It occupied
+plot 1531, a different safe site with +0 ordinary Gold in the surveyed preview.
+The available +1 alternative stayed clear and Civ’s overall comparison chose
+the placement. At turn 200 both Quarters still had working Flax. Chalco’s
+Storekeeper added 18 local operating turns and the new Hub had no Market yet.
+
+Across the map, the general guard produced **305 active Service turns**
+against 271 in the standing control and 293 in the fixture. The split was
+288 Storekeeper and 17 Innkeeper turns. Five links operated on turn 200,
+compared with three in control. Lite founded 20 supplied Quarters in both
+runs. Last-Base losses fell from eight to five, including a fall from three
+observed Hub-driven losses to zero. The control had two Dockmaster turns
+and the general guard had zero. Mean elapsed time across the 155 turns
+shared with the standing control and fixture was 4.33 / 4.40 / 4.41 s for
+standing / general / fixture. Promote the rule only after another seed
+confirms more Services without an offsetting loss in other chains.
+
 ### Builder timing and supplier jobs
 
 Lite already wakes the city on a mapped building queue change and checks for legal work on the Quarter’s material tiles. Its temporary stock `Units` strategy opens a Builder preference when a producer exists or is buildable and a required supplier is down. Any charged Builder within six tiles currently suppresses that request. The distance check cannot tell whether the worker can reach the supplier or is committed to another job.

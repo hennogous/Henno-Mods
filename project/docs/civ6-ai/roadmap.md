@@ -1372,8 +1372,11 @@ Check native localisation of the signal, placement and realised Services in
 matched games before changing the standing adjacency across all customers.
 The Chalco native threshold trial redirected one Hub to an equally good Gold
 site, saved the shared Flax for two Quarters and added 19 local Service turns.
-Check partial-match deductions and test the dynamic-only placement policy
-against that same opening. [Chalco evidence and follow-up](ai-lite-80-20.md#which-stage-2-gaps-recur)
+The general guard kept that Flax too. It recorded ten activations across four
+cities and gained 34 map-wide Service turns on the same opening, including
+18 more local Storekeeper turns. The dynamic-only comparison lost 101 Service
+turns. Keep the standing bonus for the next qualification and verify the
+general guard on a different seed. [Chalco evidence and follow-up](ai-lite-80-20.md#which-stage-2-gaps-recur)
 
 ### 3. Material work and Builder capacity
 
