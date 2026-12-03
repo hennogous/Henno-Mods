@@ -98,9 +98,11 @@ Across the 187 intervals shared with the pinned stock and Full controls, the cac
 
 ### First supplier-retention experiment
 
-GPT-6.2 Astra proposed adding 20 local ranking points to a site with an existing mapped customer and a second Base deposit. The qualified rank and partner model together give 16 points for going from one supplier to two. The trial raises this to 36 within the existing-customer tier. It uses the current supplier count and customer rank with the same native bid range. Compare the first changed site with the reference and check whether it was founded, kept a supplier, and opened a working chain. The Lua tests verify the extra rank applies once in the mapped-customer tier.
+GPT-6.2 Astra proposed adding 20 local ranking points to a site with an existing mapped customer and a second Base deposit. The qualified rank and partner model together give 16 points for going from one supplier to two. The trial raises this to 36 within the existing-customer tier. It uses the current supplier count and customer rank with the same native bid range. The Lua tests verify that the extra rank applies once in that tier.
 
-The next fresh confirmation uses map seed `31226089` and game seed `31226090`, pinned before generating the opening. Use the same Small Continents roster and Online speed. The confirmation runner can pin the chosen Lite trial’s exact SQL and Lua fingerprints alongside the stock and Full presets.
+The screen through turn 150 on seed 301126083 changed one of 479 selected site patterns. On turn 79 Ayr’s Bakers recommendation moved from plot 764 to 616. The reference also chose 616 on turn 81. Both runs later submitted the district on turn 87 and founded it on 616 with one Base on turn 88. Both recorded 25 foundations, four first losses of a last Base and 170 active Service turns through turn 150. A larger local rank on this evidence has little reach. The confirmed change to the recommendation preceded the same native investment outcome.
+
+The fresh confirmation uses map seed `31226089` and game seed `31226090`, pinned before generating the opening. It runs stock, the exact-input cache candidate and Full through turn 250 on Small Continents at Online speed. The runner pins the screened Lite trial’s exact SQL and Lua fingerprints alongside the stock and Full presets.
 
 ### Native valuation of retained resources
 
