@@ -151,6 +151,10 @@ six to nine. Across the same 159 timing intervals, mean seconds fell from
 turns averaged 10.034 and 10.218 s. The schedule changed meaningful game
 decisions and improved Services on this seed. It needs a matched replay
 with the newer customer policy before treating the separate gains as additive.
+The outcome shifted between sites. Three Storekeeper sites gained 121,
+104 and 94 turns, while three others lost 107, 97 and 82. The replay
+therefore tests whether the scheduling choice produces better openings
+with the current policy and on the preselected fresh map.
 
 ### Native valuation of retained resources
 
@@ -317,6 +321,15 @@ value again. The six distinct harvest losses included ordinary Build City
 Improvement reservations on Sheep, Cattle, Wheat, Maize and Flax. Use the
 native resource-retention valuation from AI-N171 as a candidate for that
 specific route and keep Wonder placements separate.
+
+At turn 150 Lite already had eight operating Bakers building pairs versus
+seven for Full, with 12 working Base-and-customer layouts apiece. By turn
+250 Lite had nine working layouts and nine pairs. Full had 18 layouts
+and 14 pairs. All nine missing-Granary cases sampled in Lite received the
+private buyer signal during the game. A source review with Astra found
+that a seller or supplier event can leave a separate customer city on
+its ordinary review schedule. Test that timing if a matched trace shows
+it delays a ready customer, keeping the +12 weight and review budget fixed.
 
 The queued retention trial uses the combined replay as its exact control.
 It adds one private yield to harvestable Base resource definitions derived
