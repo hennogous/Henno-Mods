@@ -137,7 +137,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            vocabulary=False, probe_vocabulary=False, service_guidance=False, chain_opportunities=False, supply_guard=False,
            operating_customer=False,customer_standing=None,producer_value=None,selective_jobs=False,city_buildings=False,
            observe_flax_campus=False,responsive_reviews=False,campus_threshold=False,restore_profile=None,
-           resume_save=None,surviving_observer=False,cue_cache=False,redundant_base=False,observe_chalco_hub=False):
+           resume_save=None,surviving_observer=False,cue_cache=False,redundant_base=False,observe_chalco_hub=False,
+           observe_valladolid_supplier=False):
     study=load(root/'study.json')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
@@ -146,6 +147,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not observe_chalco_hub or (seed==281126037 and end==185 and responsive_reviews
                 and supply_guard and not any((cue_cache,redundant_base,observe_flax_campus))),
             'The Chalco survey requires the qualified 037 run through turn 185')
+    require(not observe_valladolid_supplier or (seed==301126083 and end==165 and mode=='native'
+                and cue_cache and supply_guard and not any((resume_save,redundant_base,observe_chalco_hub))),
+            'The Valladolid survey requires the cached Lite opening through turn 165')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
             'The historical Campus survey requires the 037 supplier-protection opening through turn 60')
@@ -383,6 +387,12 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     if supply_guard:
         require(script_active and read(HERE/'ai_lite_supply_guard.lua').encode() in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
+    if observe_valladolid_supplier:
+        reference = load(source.parent/'lite-cache-t250'/'protocol.json')
+        require(record['sha256']==reference['shared_save']
+                and hashlib.sha256(active).hexdigest()==reference['active_sha256']
+                and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
+                'The Valladolid survey must retain the exact cached Lite SQL, Lua and opening')
     write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,responsive_reviews=responsive_reviews,observe_flax_campus=observe_flax_campus,campus_threshold=campus_threshold,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
@@ -395,7 +405,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         active_sha256=hashlib.sha256(active).hexdigest(),
         **({'cue_cache':True} if cue_cache else {}),
         **({'redundant_base':True} if redundant_base else {}),
-        **({'observe_chalco_hub':True} if observe_chalco_hub else {})))
+        **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
+        **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {})))
     eliminated = False
     start_turn = 1
     load_record = record
@@ -568,6 +579,10 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
             query = 'do\n'+'\n'.join(read(HERE/name) for name in scripts)+'\nend'
             raw = c.cmd(query,'PlotInfo','observe-chalco-hub')
             require('CSC_CHALCO_HUB_READY' in raw,'Chalco Hub observer did not register')
+        if observe_valladolid_supplier:
+            raw = c.cmd('do\n'+read(HERE/'observe_valladolid_supplier.lua')+'\nend',
+                        'PlotInfo','observe-valladolid-supplier')
+            require('CSC_VALLADOLID_SUPPLIER_READY' in raw,'Valladolid supplier observer did not register')
         if responsive_reviews:
             require('CSC_LITE_RESPONSIVE_REVIEWS_READY' in read(user/'Logs/Lua.log'),
                     'The event-driven review policy did not register in gameplay')
@@ -634,6 +649,8 @@ end)
             c.play(turn)
             if observe_chalco_hub and 175<=turn<=185:
                 c.cmd('CSC_OBSERVE_CHALCO_HUB()','PlotInfo',f'chalco-handoff-{turn}')
+            if observe_valladolid_supplier and turn==165:
+                c.cmd('CSC_OBSERVE_VALLADOLID_SUPPLIER()','PlotInfo','valladolid-handoff-165')
             if observe_flax_campus and (46<=turn<=57 or 70<=turn<=75):
                 # The inactive handoff sometimes precedes the UI TurnBegin
                 # callback. Cover the submission date once in either order.
@@ -689,7 +706,7 @@ end)
         if probe_vocabulary:
             from vocabulary_preview import inspect
             inspect(c,out,end)
-        if supply_guard and not observe_flax_campus and (out/'checkpoint.json').is_file():
+        if supply_guard and not observe_flax_campus and not observe_valladolid_supplier and (out/'checkpoint.json').is_file():
             # The endpoint is already archived. This reversible zero-turn
             # readback is independent of all qualification decisions and clocks.
             from customer_gate_preview import inspect_supply
@@ -755,6 +772,8 @@ end)
         dates = {int(row.split('\t')[1]) for row in rows if row.startswith('CSC_CHALCO_HUB_CITY\t')}
         require(set(range(176,184)) <= dates,'Missing Chalco site survey around submission or placement')
         (out/'chalco-hub-sites.tsv').write_text('\n'.join(rows)+'\n',encoding='utf-8')
+    if observe_valladolid_supplier:
+        archive_valladolid_supplier(out,user/'Logs'/'UnitOperations.log')
     if supply_guard:
         # Keep only the worker operations and planning nodes around confirmed
         # supplier harvests. This runs on closed logs after settings and files
@@ -775,6 +794,29 @@ end)
                 width = json.load(stream)['width']
             archive_prior_tiles(out,user/'Logs/AI_Behavior_Trees.csv',prior,width,
                                 set(load(out/'source.json')['original_ai']))
+
+
+def archive_valladolid_supplier(out, operations):
+    """Keep every observed work turn and Spain's Builder orders in that window."""
+    marker = 'PlotInfo: CSC_VALLADOLID_SUPPLIER_'
+    rows = [line[line.index(marker)+len('PlotInfo: '):] for line in read(out/'Lua.log').splitlines()
+            if marker in line]
+    plots_by_turn = {}
+    for row in rows:
+        fields = row.split('\t')
+        if fields[0] == 'CSC_VALLADOLID_SUPPLIER_TILE':
+            plots_by_turn.setdefault(int(fields[1]), set()).add(int(fields[2]))
+    require(all(plots_by_turn.get(turn)=={2323,2397} for turn in range(117,166)),
+            'Missing Valladolid supplier observations around either pillage or reassignment')
+    (out/'valladolid-supplier.tsv').write_text('\n'.join(rows)+'\n',encoding='utf-8')
+    with operations.open(encoding='utf-8-sig',errors='replace') as source, \
+            (out/'valladolid-builder-operations.csv').open('w',encoding='utf-8') as dest:
+        dest.write(source.readline())
+        for line in source:
+            fields = line.split(',',4)
+            if (len(fields)==5 and fields[0].strip().isdigit() and 117<=int(fields[0])<=165
+                    and fields[2].strip()=='4' and fields[3].strip().startswith('UNIT_BUILDER (')):
+                dest.write(line)
 
 
 def archive_site_surveys(out,end):
@@ -866,9 +908,11 @@ if __name__=='__main__':
     p.add_argument('--cue-cache',action='store_true',help='Reuse identical stock vocabulary searches without changing policy')
     p.add_argument('--redundant-base',action='store_true',help='Prefer two Base deposits beside an existing mapped customer')
     p.add_argument('--observe-chalco-hub',action='store_true',help='Read all Chalco Hub alternatives around contract 3950')
+    p.add_argument('--observe-valladolid-supplier',action='store_true',help='Observe Valladolid supplier repair and Builder orders')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
                            a.observe_no_base,a.paired_layout,a.river_cue,a.layout_floor,a.frontier,a.release_ambiguous_floor,
                            a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs,a.city_buildings,a.observe_flax_campus,a.responsive_reviews,a.campus_threshold,
-                           cue_cache=a.cue_cache,redundant_base=a.redundant_base,observe_chalco_hub=a.observe_chalco_hub)
+                           cue_cache=a.cue_cache,redundant_base=a.redundant_base,observe_chalco_hub=a.observe_chalco_hub,
+                           observe_valladolid_supplier=a.observe_valladolid_supplier)
