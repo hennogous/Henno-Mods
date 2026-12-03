@@ -184,7 +184,18 @@ With the modifier, the native Hub contract still opened on turn 178 and began pr
 
 The separate dynamic-only trial sets `CSC_AI_CUSTOMER_*` standing private yields to zero and keeps their named trading edges for the Lua catalogue. The existing city cues still provide a private signal for eligible supplied sites, and the supplier guard and scored Quarter sites use their original rules. A standing-only fallback can no longer make an empire-wide customer district request. The stock `EFFECT_DISTRICT_ADJACENCY` cue accepts a receiving district type and a count threshold for neighboring districts. Its parser and apply path have no named neighbor argument. Lua can identify exact trading Quarters and express a safe footprint with available spatial cues. This trial measures the effect of replacing the standing signal before extending the cue vocabulary or its trade scoring.
 
-Astra reviewed a reusable guard based on the successful Hub move. The trial runs when the existing one-match guard has no usable clue. It requires an owned, legal alternative that preserves the threatened material, connects to the same mapped Quarter and matches or improves the threatened site's ordinary adjacency. The fallback can use a single −1 terrain descriptor with a count between two and six. It may affect weaker sites when the threatened site has an equal or higher value in every ordinary yield and a strictly higher value in at least one. It leaves equally strong, stronger and incomparable safe alternatives clear. The rules come from the loaded customer catalogue and the choice reuses the city survey. Lua fixtures check the captured Chalco geometry pattern, the need for a linked alternative and the refusal to penalise a stronger option. A matched game must show the general rule reaches the native comparison and protects working chains.
+| Seed 281126037 through turn 200 | Standing control | Chalco guard fixture | Dynamic-only customer cues |
+|---|---:|---:|---:|
+| Active Service turns | 271 | 293 | 170 |
+| Storekeeper / Innkeeper / Dockmaster turns | 263 / 6 / 2 | 284 / 7 / 2 | 170 / 0 / 0 |
+| Active links at turn 200 | 3 | 6 | 2 |
+| Supplied foundations / first last-Base losses | 20 / 8 | 20 / 7 | 18 / 4 |
+| Dynamic customer cues / standing requests | 42 / 25 | 38 / 25 | 74 / 0 |
+| Mean seconds, 152 matched popup-free turns | 4.36 | 4.43 | 4.56 |
+
+Dynamic-only recorded no Hub-driven last-Base loss. It also lost 101 Service turns and finished with no supplied Tailors adjacent to a working Stage 2 district. Chalco had no Hub contract in the observed window. A Theater took the Flax on turn 128. The dynamic cue count grew as the standing request path disappeared. This implementation cannot replace the standing guidance on this seed. Use the standing build as the next control and improve how its placement comparison prices threatened suppliers.
+
+Astra reviewed a reusable guard based on the successful Hub move. The trial runs when the existing one-match guard has no usable clue. It requires an owned, legal alternative that preserves the threatened material, connects to the same mapped Quarter and matches or improves the threatened site's ordinary adjacency. The fallback can use a single −1 terrain descriptor with a count between two and six. It may affect weaker sites when the threatened site has an equal or higher value in every ordinary yield and a strictly higher value in at least one. It leaves equally strong, stronger and incomparable safe alternatives clear. The rules come from the loaded customer catalogue and the choice reuses the city survey. Lua fixtures check the captured Chalco geometry pattern, the need for a linked alternative and the refusal to penalise a stronger option. The matched game uses the original +1 standing bonus and tests whether the general rule reaches the same native comparison and protects working chains.
 
 ### Builder timing and supplier jobs
 
