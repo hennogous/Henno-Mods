@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 from lupa.lua51 import LuaRuntime
 
-from lightweight_guidance import vocabulary_source
+from lightweight_guidance import paired_layout_source, vocabulary_source
 
 
 class CityVocabulary(unittest.TestCase):
@@ -126,4 +126,24 @@ class CityVocabulary(unittest.TestCase):
         end
         check(6,200)
         check(5,225);assert(hits==2 and misses==6)
+        """)
+
+    def test_redundant_base_trial_only_moves_sites_with_a_mapped_customer(self):
+        self.vm.execute("""
+        GameInfo.CSC_AdjacencyRules=function()return function()end end
+        plot={GetRiverCrossingCount=function()return 0 end,IsHills=function()return false end}
+        """)
+        for enabled,key in ((False,'stockRank'),(True,'trialRank')):
+            self.vm.globals()[key]=self.vm.execute(paired_layout_source(enabled)+'\nreturn rank')
+        self.vm.execute("""
+        local site={plot=plot,materialTerrain={TERRAIN_GRASS=true},baseCount=1,customerRank=2}
+        assert(trialRank(site,{})==stockRank(site,{}))
+        site.baseCount=2
+        assert(trialRank(site,{})==stockRank(site,{})+20)
+        site.baseCount=3
+        assert(trialRank(site,{})==stockRank(site,{})+20)
+        for _, prospective in ipairs({0,1}) do
+            site.customerRank=prospective
+            assert(trialRank(site,{})==stockRank(site,{}))
+        end
         """)
