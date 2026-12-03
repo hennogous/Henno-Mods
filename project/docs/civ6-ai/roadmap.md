@@ -1359,6 +1359,19 @@ until the active check closes or an explicit dependency needs attention.
   completion, later planning and a reusable exclusion before
   extending it to other new-district consumers.
 
+**AI Lite follow-up for 2.1 and 2.2.** Evaluate customer benefit and supplier
+loss against the same proposed footprint. Resolve trading partners through the
+loaded CSC gameplay catalogue, including replacements. Count the viable Base
+and Specialty inputs that will remain after construction and whether the
+neighbor's seller is operating, queued or still prospective. A site may
+connect several Quarters. Each contribution depends on the supply that remains
+for that Quarter. Favour a viable site with comparable ordinary adjacency when
+its rival would remove the last supplier. Use the existing city review, so a
+supplier, Quarter or customer change refreshes the same bounded evaluation.
+Check native localisation of the signal, placement and realised Services in
+matched games before changing the standing adjacency across all customers.
+[Chalco example and trial](ai-lite-80-20.md#which-stage-2-gaps-recur)
+
 ### 3. Material work and Builder capacity
 
 The active profiles cover Bakers and Tailors. Each reads its Base and
