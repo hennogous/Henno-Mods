@@ -291,6 +291,29 @@ mapped district choice. Harvest and Wonder placement remain separate routes.
 The combined replay checks whether +12 and the general guard can keep the
 building gains while protecting more suppliers under the same controls.
 
+The combined replay reproduced all 1,425 matched Service turns, the same
+20 last-Base losses and the same endpoint economy as the +12-only run.
+It activated the added customer guard ten times across four cities. The
+targeted Hub-loss class that responded on 037 did not occur in the +12 game
+on this seed. Combined Lite averaged 6.448 s on the same 192 intervals, or
+32.8% of Full’s added time. That puts 80:30 within 86 Service turns and
+0.094 s per turn here. The nine functioning Bakers with working Base and a
+working Stage 2 district all had both buildings on turn 250. Preserving
+and recovering supply now offers more room than increasing the buyer
+value again. The six distinct harvest losses included ordinary Build City
+Improvement reservations on Sheep, Cattle, Wheat, Maize and Flax. Use the
+native resource-retention valuation from AI-N171 as a candidate for that
+specific route and keep Wonder placements separate.
+
+The queued retention trial uses the combined replay as its exact control.
+It adds one private yield to harvestable Base resource definitions derived
+from loaded material transactions and tags. RHAI5 uses the same native
+resource-yield table for its private resource weighting. The trial leaves
+harvest payouts and real resource yields intact. Resource definitions cover
+all copies of a material, so check unrelated improvements, city choices and
+late turn costs alongside last-supplier retention and active Services before
+using this rule in a wider benchmark.
+
 ## Timing scope
 
 The 600 responsive callback samples on the earlier three seeds took only two reported values from gameplay Lua’s `os.clock()`. Seeds 037, 041 and 053 recorded 14, 17 and 18 one-second changes respectively. All other samples read zero. Use those readings in aggregate. The stock UI clock (`Automation.GetTime()` on `Events.TurnBegin`) resolved fractional seconds and supplies the matched turn-time metric. It includes game simulation, the effects of changed AI choices and observers running inside the turn. Lite’s extra native-preview observer sampled the first five AI seats in the Large run. The separate Service observer follows all nine original AI seats.
