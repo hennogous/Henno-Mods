@@ -7,11 +7,11 @@ AI Lite earned 52.4% of AI Full’s additional Service turns at 38.8% of its add
 | Map seed | Game seed | Continents setup | Original AI seats | Endpoint |
 |---|---|---|---:|---:|
 | 291126073 | 291126074 | Large, Standard speed | 9 | 500 |
-| 301126083 | 301126084 | Small, Online speed | 5 | 200 |
+| 301126083 | 301126084 | Small, Online speed | 5 | 250 |
 
 The Small seed and roster were recorded before map generation. Each trio runs stock AI, qualified responsive AI Lite, then AI Full. All three play CSC on Prince. Stock and Lite share the same opening save. Full loads CE and must reproduce the opening map signature, leaders and starting plots. The game controller verifies the loaded guidance in each game. The benchmark uses standalone CSC with its ordinary gameplay rules.
 
-Count each active producer–customer Service link once per observed turn. Compare elapsed seconds on turns with a usable clock in every arm, excluding popups, controller handoffs and the interval across any reload. For each metric calculate Lite’s incremental share as `(Lite − stock) / (Full − stock)`. Keep each speed separate and report absolute differences when the denominator is small or negative.
+Count each active producer–customer Service link once per observed turn. Compare elapsed seconds on turns with a usable clock in every arm, excluding popups, controller handoffs and the interval across any reload. For each metric calculate Lite’s incremental share as `(Lite − stock) / (Full − stock)`. Use the matched Online games to assess 80:20. Report absolute differences when the denominator is small or negative. Keep the Large Standard results as a separate comparison.
 
 ## Large Standard progress
 

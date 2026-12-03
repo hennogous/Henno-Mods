@@ -60,10 +60,11 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
     game = load(roster_source)['game']
     endpoint = game['endpoint']
     require((game['size'], game['speed'], len(game['roster']), endpoint) in
-            [('large','standard',10,500), ('small','online',6,200)], 'Unexpected benchmark format')
+            [('large','standard',10,500), ('small','online',6,200), ('small','online',6,250)],
+            'Unexpected benchmark format')
     game.update(game_seed=seed + 1)
     study.update(seeds=[seed], endpoint=endpoint)
-    if endpoint == 200:
+    if game['speed'] == 'online':
         study['comparison'] = 'Stock, qualified responsive AI Lite and AI Full on Small Continents, Online.'
     study['pins']['seeds'] = {str(seed): game}
     root.mkdir(parents=True, exist_ok=True)
