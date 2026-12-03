@@ -249,10 +249,13 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not tile_facts_cache or (cue_cache and not any((observe_chalco_hub,observe_valladolid_supplier))),
             'The tile-read trial requires the cached vocabulary and its own replay')
     require(not coalesce_growth_reviews or (cue_cache and not any((observe_valladolid_supplier,tile_facts_cache))),
-            'The growth trial requires the cached vocabulary and its own replay')
+            'The growth trial requires the cached vocabulary')
+    if coalesce_growth_reviews and (customer_guard_threshold or ready_buyer_value is not None):
+        require(customer_guard_threshold and ready_buyer_value==12,
+                'Test growth with the completed policy that pairs the guard with +12 buyer values')
     require(ready_buyer_value is None or (mode=='native' and city_buildings and producer_value==4 and cue_cache
-                and not any((tile_facts_cache,coalesce_growth_reviews,observe_valladolid_supplier,redundant_base))),
-            'The customer building value trial requires a separate cached Lite replay with city building adjustments')
+                and not any((tile_facts_cache,observe_valladolid_supplier,redundant_base))),
+            'The customer building value trial requires cached Lite with city building adjustments')
     require(not retain_base or (customer_guard_threshold and ready_buyer_value==12 and not observe_chalco_hub),
             'The Base retention trial requires the combined native customer policy')
     require(not redundant_base or (vocabulary and responsive_reviews and not observe_flax_campus),
@@ -264,7 +267,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             'The Chalco threshold requires the matched native survey through turn 200')
     require(not customer_guard_threshold or (mode=='native' and supply_guard and responsive_reviews
                 and customer_standing in (0,1) and not any((chalco_supplier_threshold,tile_facts_cache,
-                    coalesce_growth_reviews,redundant_base,observe_valladolid_supplier))),
+                    redundant_base,observe_valladolid_supplier))),
             'The customer guard threshold requires its own matched native customer policy')
     require(not observe_valladolid_supplier or (seed==301126083 and end==165 and mode=='native'
                 and cue_cache and supply_guard and not any((resume_save,redundant_base,observe_chalco_hub))),
@@ -538,7 +541,15 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
                 'The Valladolid survey must retain the exact cached Lite SQL, Lua and opening')
     if lite_reference is None and (tile_facts_cache or coalesce_growth_reviews):
-        reference = load(source.parent/'lite-t250'/'protocol.json')
+        # Compare growth scheduling with an already measured policy at the same
+        # buyer values. Remove just the review module change before verifying
+        # both prior input hashes so site or economic tuning cannot drift.
+        control = 'lite-t250'
+        if retain_base:
+            control = 'lite-retained-base-t250'
+        elif customer_guard_threshold:
+            control = 'lite-combined-customer-t250'
+        reference = load(source.parent/control/'protocol.json')
         source_builder = city_sites_source if tile_facts_cache else responsive_reviews_source
         trial = source_builder(True).encode()
         require(script_active.count(trial)==1,'Expected one trial city review module')
@@ -555,7 +566,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and hashlib.sha256(active[:-len(adjustment)]).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
                 'The dynamic-only Chalco replay may change only the standing customer weights')
-    if lite_reference is None and (customer_guard_threshold or ready_buyer_value is not None):
+    if lite_reference is None and not coalesce_growth_reviews and (customer_guard_threshold or ready_buyer_value is not None):
         control = 'lite-t250'
         if observe_chalco_hub:
             control = 'lite-chalco-dynamic-customer-t200' if customer_standing==0 else 'lite-chalco-hub-survey-t185'

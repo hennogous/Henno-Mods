@@ -327,6 +327,13 @@ all copies of a material, so check unrelated improvements, city choices and
 late turn costs alongside last-supplier retention and active Services before
 using this rule in a wider benchmark.
 
+The combined growth replay changes the scheduling module alone. It uses
+the completed +12 buyer and supplier-guard replay as its control, with
+Base retention included in both arms only if the retention replay earns
+a place in the candidate. The runner checks the control opening and the
+exact SQL and Lua fingerprints before issuing a game launch. Compare
+Services, supplied foundations, last-Base losses and late turn time.
+
 The next independent qualification opening is preselected as Small
 Continents map seed `41226091`, game seed `41226092`, with the same Online
 speed, six seats, roster and turn-250 endpoint as `31226089`. Choose its
