@@ -1,6 +1,6 @@
 # CSC AI roadmap
 
-**Current objective.** AI Lite should deliver 80% of AI Full’s additional active Service turns for at most 20% of Full’s added turn time. Both gains are measured against CSC with stock AI on the same opening. The qualified responsive build met the previous halfway target. Finish the Large Standard and Small Online comparisons with that build before changing its policy. Use the results to select the next numbered problem, then confirm the candidate on a fresh seed. [Benchmark plan and results](ai-lite-80-20.md) · [AI Lite roadmap review](ai-lite-roadmap-review.md)
+**Current objective.** AI Lite should deliver 80% of AI Full’s additional active Service turns for at most 20% of Full’s added turn time on Online speed. The qualified responsive build reached 81.0% and 36.2% on Small seed 301126083 through turn 250. Across the four Online seeds through turn 200, Lite reached 61.0% and 40.3%. Start with supplier retention and wasted placement-review work, then confirm the candidate on a fresh seed. [Benchmark results](ai-lite-80-20.md) · [AI Lite roadmap review](ai-lite-roadmap-review.md)
 
 **Problems 1 and 2 layout milestone.** [The qualified planner is enabled for single player](#qualify-and-complete-quarter-layouts).
 

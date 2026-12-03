@@ -45,6 +45,43 @@ The interrupted Full run reached turn 67. A cold load of its turn-65 save exceed
 
 Late in the Full run Windows reported about 56 GiB of committed memory against a 57 GiB limit and about 309 MB of available physical memory. Free disk space returned from 76.7 GiB to 101.6 GiB after Full exited. The Full late-game timing includes this host condition alongside simulation and guidance work.
 
+## Small Online through turn 250
+
+Lite delivered **81.0% of Full’s added Service turns** and used **36.2% of its added mean turn time**. It passed the Service target on this seed. The time target was 5.48 s per turn, 0.15 s below Lite’s observed mean. All three native endpoint saves and player settings restoration receipts verified.
+
+| Small Online metric | Stock | AI Lite | AI Full |
+|---|---:|---:|---:|
+| Active Service turns, 249 common observations | 0 | 731 | 903 |
+| Bakers Storekeeper turns / distinct links / operating at T250 | 0 / 0 / 0 | 636 / 9 / 4 | 903 / 13 / 9 |
+| Tailors Dockmaster turns / distinct links / operating at T250 | 0 / 0 / 0 | 95 / 1 / 1 | 0 / 0 / 0 |
+| Mean seconds, 187 common popup-free intervals | 5.29 | 5.63 | 6.24 |
+| Maximum seconds | 21.17 | 21.94 | 16.98 |
+| Mean seconds, turns 1–50 | 1.80 | 1.94 | 2.08 |
+| Mean seconds, turns 51–100 | 3.25 | 3.49 | 3.87 |
+| Mean seconds, turns 101–150 | 4.82 | 5.02 | 5.57 |
+| Mean seconds, turns 151–200 | 7.21 | 8.03 | 8.23 |
+| Mean seconds, turns 201–250 | 9.29 | 9.59 | 11.38 |
+| Turn-250 AI cities / population | 45 / 565 | 51 / 614 | 47 / 579 |
+| Production per turn | 1,415.3 | 1,810.2 | 1,685.9 |
+| Gross Gold / net Gold per turn | 1,871.0 / 620.0 | 2,540.4 / 1,312.4 | 1,909.2 / 839.2 |
+| Food surplus per turn | 219.0 | 302.2 | 362.0 |
+
+Stock, Lite and Full founded 30, 42 and 21 Quarters. Of those, 24, six and zero lacked usable owned Base at foundation. The respective first losses of a final Base deposit were 3 of 6, 11 of 36 and 1 of 21 supplied foundations.
+
+At turn 250 Lite had nine operating Bakers Quarters with an adjacent customer district and usable Base, down to five with an improved, working Base. Four of those five had both working buildings. Full had 12 in the first group, 11 with working Base and nine with both buildings. Stock had one such Quarter with working Base and an adjacent customer, with its producer built. Lite’s 731 Service turns included 95 Dockmaster turns, which brought the overall share up from 70.4% on Storekeeper alone. The Storekeeper observer recorded eight interruptions and three resumptions with Lite, and six and two with Full.
+
+All three Lite Bakers with multiple Base suppliers at foundation reached an operating Service in their first 100 turns and retained at least one Base over that window. Three of the 11 single-Base Bakers in the comparable cohort reached a Service and six lost their final Base. Five of Lite’s 11 first losses across both Quarters followed confirmed harvests. Six followed district placement. Three affected Quarters that had previously operated a Service and all three links were already inactive on the preceding observed turn.
+
+### Common 200-turn window across Online seeds
+
+| Scope | Stock / Lite / Full Service turns | Stock / Lite / Full mean seconds | Lite share of Service gain | Lite share of added time |
+|---|---:|---:|---:|---:|
+| Earlier three seeds | 206 / 1,319 / 2,332 | 4.20 / 4.92 / 6.05 | 52.4% | 38.8% |
+| New seed 301126083 | 0 / 462 / 454 | 4.30 / 4.65 / 4.97 | 101.8% | 52.7% |
+| All four seeds | 206 / 1,781 / 2,786 | 4.23 / 4.85 / 5.78 | 61.0% | 40.3% |
+
+The pooled time gives each common interval equal weight. On four seeds, 80:20 currently means at least 2,270 Service turns and at most 4.54 s per popup-free turn. Lite needs 489 more Service turns and a reduction of about 0.32 s per turn. The new seed offers a targeted first diagnostic. Check which real supplier losses can be prevented, while looking for duplicate work in placement reviews and distinguishing Lua execution from the resulting simulation workload.
+
 ## What to check on the new seeds
 
 On the earlier three Online seeds, Lite founded 84 Quarters beside owned Base. The game recorded 30 losing their last Base deposit under the founding owner. District placement accounted for 17 first losses, including six Commercial Hubs. Eight followed a recorded harvest, two followed an ownership change and three had an unresolved resource removal. Seven of the affected producers had already operated a Service. Full lost the last Base on one of 67 initially supplied foundations. These counts show how often an initially good placement lost part of its chain during the observed game.
