@@ -112,6 +112,22 @@ def customer_standing_sql(weight):
             "WHERE ID GLOB 'CSC_AI_CUSTOMER_*';\n").encode()
 
 
+def ready_buyer_sql(weight):
+    # Only an existing city-local gate can receive this change. Preserve the
+    # producer trial, including any type that serves in both roles.
+    return f'''
+UPDATE ModifierArguments SET Value = '{int(weight)}'
+WHERE Name = 'Amount' AND ModifierId IN (
+    SELECT 'CSC_AI_READY_' || buyer.BuildingType
+    FROM CSC_AI_LightInvestments buyer
+    WHERE buyer.Role = 'customer' AND buyer.Stage = 2 AND NOT EXISTS (
+        SELECT 1 FROM CSC_AI_LightInvestments seller
+        WHERE seller.BuildingType = buyer.BuildingType AND seller.Role = 'producer'
+    )
+);
+'''.encode()
+
+
 def vocabulary_source(cue_cache):
     source = read(HERE/'city_vocabulary.lua')
     if not cue_cache:
@@ -225,7 +241,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            observe_flax_campus=False,responsive_reviews=False,campus_threshold=False,restore_profile=None,
            resume_save=None,surviving_observer=False,cue_cache=False,redundant_base=False,observe_chalco_hub=False,
            observe_valladolid_supplier=False,tile_facts_cache=False,chalco_supplier_threshold=False,
-           coalesce_growth_reviews=False,customer_guard_threshold=False):
+           coalesce_growth_reviews=False,customer_guard_threshold=False,ready_buyer_value=None):
     study=load(root/'study.json')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
@@ -233,6 +249,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             'The tile-read trial requires the cached vocabulary and its own replay')
     require(not coalesce_growth_reviews or (cue_cache and not any((observe_valladolid_supplier,tile_facts_cache))),
             'The growth trial requires the cached vocabulary and its own replay')
+    require(ready_buyer_value is None or (mode=='native' and city_buildings and producer_value==4 and cue_cache
+                and not any((tile_facts_cache,coalesce_growth_reviews,observe_valladolid_supplier,redundant_base))),
+            'The customer building value trial requires a separate cached Lite replay with city building adjustments')
     require(not redundant_base or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The redundant Base trial requires the responsive vocabulary')
     require(not observe_chalco_hub or (seed==281126037 and end in (185,200) and responsive_reviews
@@ -386,6 +405,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                         active+=customer_standing_sql(customer_standing)
                 if customer_guard_threshold:
                     active+=b'\n'+(HERE/'ai_lite_customer_guard_threshold.sql').read_bytes()
+                if ready_buyer_value is not None:
+                    active+=ready_buyer_sql(ready_buyer_value)
             (out/'vocabulary-connectors.sql').write_bytes(active)
     elif not as_installed and (deposit_cues or customer_buildings or supplier_jobs or city_cue_probe or local_material_cues):
         require(mode in ('native','advanced'),'The stock control must keep ordinary AI')
@@ -533,6 +554,13 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and hashlib.sha256(active[:-len(threshold_sql)]).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(old_guard).hexdigest()==reference['gameplay_sha256'],
                 'The customer threshold may change only the guard in its matched control')
+    if ready_buyer_value is not None:
+        reference = load(source.parent/'lite-t250'/'protocol.json')
+        buyer_sql = ready_buyer_sql(ready_buyer_value)
+        require(active.endswith(buyer_sql) and record['sha256']==reference['shared_save']
+                and hashlib.sha256(active[:-len(buyer_sql)]).hexdigest()==reference['active_sha256']
+                and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
+                'The ready-buyer trial may change only its SQL amounts')
     write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,responsive_reviews=responsive_reviews,observe_flax_campus=observe_flax_campus,campus_threshold=campus_threshold,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
@@ -546,6 +574,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'cue_cache':True} if cue_cache else {}),
         **({'tile_facts_cache':True} if tile_facts_cache else {}),
         **({'coalesce_growth_reviews':True} if coalesce_growth_reviews else {}),
+        **({'ready_buyer_value':ready_buyer_value} if ready_buyer_value is not None else {}),
         **({'redundant_base':True} if redundant_base else {}),
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
         **({'chalco_supplier_threshold':True} if chalco_supplier_threshold else {}),
@@ -688,9 +717,21 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
             if producer_value is not None:
                 weights=db.execute("""SELECT DISTINCT CAST(Value AS INTEGER) FROM ModifierArguments
                     WHERE ModifierId GLOB 'CSC_AI_READY_BUILDING_*' AND Name='Amount'""").fetchall()
-                require(weights==[(producer_value,)] and 'CSC_LITE_READY_PRODUCER_RULES' in read(user/'Logs/Lua.log'),
+                expected_weights = {(producer_value,)}
+                if ready_buyer_value is not None:
+                    expected_weights.add((ready_buyer_value,))
+                require(set(weights)==expected_weights and 'CSC_LITE_READY_PRODUCER_RULES' in read(user/'Logs/Lua.log'),
                         'The stock game did not load the intended producer valuation')
                 controls['producer_value']=producer_value
+                if ready_buyer_value is not None:
+                    buyer_weights=db.execute("""SELECT DISTINCT CAST(a.Value AS INTEGER)
+                        FROM ModifierArguments a JOIN CSC_AI_LightInvestments i
+                            ON a.ModifierId='CSC_AI_READY_' || i.BuildingType
+                        WHERE a.Name='Amount' AND i.Role='customer' AND i.Stage=2 AND NOT EXISTS (
+                            SELECT 1 FROM CSC_AI_LightInvestments p
+                            WHERE p.BuildingType=i.BuildingType AND p.Role='producer')""").fetchall()
+                    require(buyer_weights==[(ready_buyer_value,)],'The city buyer value trial did not load the requested amount')
+                    controls['ready_buyer_value']=ready_buyer_value
                 if city_buildings:
                     auto=db.execute("SELECT COUNT(*) FROM DistrictModifiers WHERE ModifierId GLOB 'CSC_AI_READY_BUILDING_*'").fetchone()[0]
                     require(auto==0 and 'CSC_LITE_CITY_BUILDING_RULES' in read(user/'Logs/Lua.log'),
@@ -1050,6 +1091,7 @@ if __name__=='__main__':
     p.add_argument('--producer-value',type=int,choices=(0,4),help='Private valuation of the next producer for an existing exchange')
     p.add_argument('--selective-jobs',action='store_true',help='Raise resource-bound supplier job adjacency from two to six')
     p.add_argument('--city-buildings',action='store_true',help='Attach producer and Stage 2 buyer adjustments only to real eligible cities')
+    p.add_argument('--ready-buyer-value',type=int,choices=(8,12),help='Increase city-local value for an eligible Stage 2 buyer')
     p.add_argument('--observe-flax-campus',action='store_true',help='Read all Campus alternatives around the historical Xochicalco bid')
     p.add_argument('--campus-threshold',action='store_true',help='Test a bounded six-Plains cue before the historical Campus contract')
     p.add_argument('--responsive-reviews',action='store_true',help='Bring forward city reviews after a relevant local change')
@@ -1069,4 +1111,4 @@ if __name__=='__main__':
                            cue_cache=a.cue_cache,redundant_base=a.redundant_base,observe_chalco_hub=a.observe_chalco_hub,
                            observe_valladolid_supplier=a.observe_valladolid_supplier,tile_facts_cache=a.tile_facts_cache,
                            chalco_supplier_threshold=a.chalco_supplier_threshold,coalesce_growth_reviews=a.coalesce_growth_reviews,
-                           customer_guard_threshold=a.customer_guard_threshold)
+                           customer_guard_threshold=a.customer_guard_threshold,ready_buyer_value=a.ready_buyer_value)

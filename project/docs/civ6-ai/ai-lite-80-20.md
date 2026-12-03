@@ -209,6 +209,31 @@ The completed replay reproduced those reservations and movement results. An oppo
 
 First screen the last eligible supplier from the building queue event through plot job nomination, reservation, Builder acquisition and actual repair or improvement. Separate restoring a pillaged Farm from constructing a new improvement. Lite’s private `Improvement_Adjacencies` rule reaches the ordinary pre-reservation build valuation ([AI-N166](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n166)); check which parts of that value a repair uses before changing the weight. Measure turns from producer commitment or supplier damage to the first working supply, plus active Service turns. Real Strategy’s Lua-controlled strategies and the unit and improvement preferences in RHAI5 and AI+ illustrate native ways to change priorities. Broad changes to their weights would affect many jobs unrelated to CSC.
 
+### Ready customer buildings that lose production
+
+On fresh seed 31226089, four Lite Bakers had an operating Mill, working Base
+and an adjacent working City Center but no Granary at turn 250. Buhen was
+already in that state at turn 125. Malinalco and Edinburgh were there by turn
+200, and Kawa was there by turn 250. Stock UI readbacks showed the live +4
+private potential yield on the missing Granaries. None of the four entered
+production after the readbacks. The two recorded Edinburgh Granary submissions
+were on turns 105 and 112, before its observed ready chain. Buhen spent its
+production on units, districts, Wonders and multiple CSC buildings while the
+Granary remained missing. This is a downstream opportunity even when placement
+and the first working material succeed. Check the building nomination and the
+queue separately. Native queue fallback can select a building without a
+CityBuild contract.
+
+Astra recommended a matched turn-250 trial at +12 private yield for a ready
+Stage 2 customer building. Keep the existing readiness gate, producer values,
+strategy requests and review cadence. The inputs come from the live building
+catalogue and the adjustment ends when the city owns the building. Track how
+long the Granary signal is active, whether the native comparison or city queue
+selects it, first construction and the resulting Storekeeper turns. If the
+higher live preview repeatedly fails to produce queue starts, trace building
+nomination and fallback selection before trying a higher value. The four
+ready-but-missing Granaries explain only part of the fresh benchmark deficit.
+
 ## Timing scope
 
 The 600 responsive callback samples on the earlier three seeds took only two reported values from gameplay Lua’s `os.clock()`. Seeds 037, 041 and 053 recorded 14, 17 and 18 one-second changes respectively. All other samples read zero. Use those readings in aggregate. The stock UI clock (`Automation.GetTime()` on `Events.TurnBegin`) resolved fractional seconds and supplies the matched turn-time metric. It includes game simulation, the effects of changed AI choices and observers running inside the turn. Lite’s extra native-preview observer sampled the first five AI seats in the Large run. The separate Service observer follows all nine original AI seats.
