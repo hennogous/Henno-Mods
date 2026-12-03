@@ -183,6 +183,27 @@ def responsive_reviews_source(coalesce_growth_reviews):
     return source.replace(before,after)
 
 
+def supply_guard_source(customer_guard_threshold):
+    source = read(HERE/'ai_lite_supply_guard.lua')
+    if not customer_guard_threshold:
+        return source
+    # Preserve the normal guard and its publisher. The trial carries the
+    # already surveyed suppliers and legal plot identities to the fallback.
+    before = 'targets[site.index]=site\n                        break'
+    after = '''targets[site.index]=site
+                        site.suppliers=site.suppliers or {}
+                        site.suppliers[key]=profile.district.Index'''
+    rows = 'rows[#rows+1]={geometry=site.geometry,threatened=targets[site.index]}'
+    choose = 'local clue=ownedAlternative and guardClue(rows)'
+    require(all(source.count(point)==1 for point in (before,rows,choose)),
+            'Customer guard trial insertion points changed')
+    source = source.replace(before,after).replace(rows,
+        'rows[#rows+1]={geometry=site.geometry,threatened=targets[site.index],site=site,owned=group==1}')
+    source = source.replace(choose,
+        'local clue=ownedAlternative and (guardClue(rows) or servicePolicy.guardThreshold(city,pid,d,rows))')
+    return source+'\n'+read(HERE/'ai_lite_customer_guard_threshold.lua')
+
+
 def paired_layout_source(redundant_base):
     source = read(HERE/'paired_material_layout.lua')
     if not redundant_base:
@@ -204,7 +225,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            observe_flax_campus=False,responsive_reviews=False,campus_threshold=False,restore_profile=None,
            resume_save=None,surviving_observer=False,cue_cache=False,redundant_base=False,observe_chalco_hub=False,
            observe_valladolid_supplier=False,tile_facts_cache=False,chalco_supplier_threshold=False,
-           coalesce_growth_reviews=False):
+           coalesce_growth_reviews=False,customer_guard_threshold=False):
     study=load(root/'study.json')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
@@ -219,6 +240,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             'The Chalco survey requires the qualified 037 run through the contract window')
     require(not chalco_supplier_threshold or (observe_chalco_hub and mode=='native' and end==200),
             'The Chalco threshold requires the matched native survey through turn 200')
+    require(not customer_guard_threshold or (observe_chalco_hub and mode=='native' and end==200
+                and customer_standing==0 and not chalco_supplier_threshold),
+            'The customer guard threshold requires the native dynamic-only control through turn 200')
     require(not observe_valladolid_supplier or (seed==301126083 and end==165 and mode=='native'
                 and cue_cache and supply_guard and not any((resume_save,redundant_base,observe_chalco_hub))),
             'The Valladolid survey requires the cached Lite opening through turn 165')
@@ -360,6 +384,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                         # and removes their standing score. A dynamic hint
                         # can still add private yield on a supplied layout.
                         active+=customer_standing_sql(customer_standing)
+                if customer_guard_threshold:
+                    active+=b'\n'+(HERE/'ai_lite_customer_guard_threshold.sql').read_bytes()
             (out/'vocabulary-connectors.sql').write_bytes(active)
     elif not as_installed and (deposit_cues or customer_buildings or supplier_jobs or city_cue_probe or local_material_cues):
         require(mode in ('native','advanced'),'The stock control must keep ordinary AI')
@@ -423,7 +449,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if operating_customer:
             parts.insert(-1,read(HERE/'ai_lite_operating_customer.lua'))
         if supply_guard:
-            parts.insert(-1,read(HERE/'ai_lite_supply_guard.lua'))
+            parts.insert(-1,supply_guard_source(customer_guard_threshold))
         if producer_value is not None:
             parts.insert(-1,read(HERE/'ai_lite_producer_value.lua'))
             if city_buildings:
@@ -470,7 +496,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             (out/'vocabulary-connectors.sql').write_bytes(active)
         (out/'local-gameplay.lua').write_bytes(script_active)
     if supply_guard:
-        require(script_active and read(HERE/'ai_lite_supply_guard.lua').encode() in script_active,
+        require(script_active and supply_guard_source(customer_guard_threshold).encode() in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
     if observe_valladolid_supplier:
         reference = load(source.parent/'lite-cache-t250'/'protocol.json')
@@ -488,7 +514,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and hashlib.sha256(active).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(original_review).hexdigest()==reference['gameplay_sha256'],
                 'The city review trial must retain the cached Lite policy outside its trial module')
-    if observe_chalco_hub and customer_standing==0:
+    if observe_chalco_hub and customer_standing==0 and not customer_guard_threshold:
         reference = load(source.parent/'lite-chalco-hub-survey-t185'/'protocol.json')
         adjustment = customer_standing_sql(0)
         require(not chalco_supplier_threshold and active.endswith(adjustment)
@@ -496,6 +522,16 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and hashlib.sha256(active[:-len(adjustment)]).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
                 'The dynamic-only Chalco replay may change only the standing customer weights')
+    if customer_guard_threshold:
+        reference = load(source.parent/'lite-chalco-dynamic-customer-t200'/'protocol.json')
+        threshold_sql=b'\n'+(HERE/'ai_lite_customer_guard_threshold.sql').read_bytes()
+        new_guard=supply_guard_source(True).encode()
+        old_guard=script_active.replace(new_guard,supply_guard_source(False).encode(),1)
+        require(active.endswith(threshold_sql) and script_active.count(new_guard)==1
+                and record['sha256']==reference['shared_save']
+                and hashlib.sha256(active[:-len(threshold_sql)]).hexdigest()==reference['active_sha256']
+                and hashlib.sha256(old_guard).hexdigest()==reference['gameplay_sha256'],
+                'The customer threshold may change only the guard in its dynamic-only control')
     write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,responsive_reviews=responsive_reviews,observe_flax_campus=observe_flax_campus,campus_threshold=campus_threshold,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
@@ -512,6 +548,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'redundant_base':True} if redundant_base else {}),
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
         **({'chalco_supplier_threshold':True} if chalco_supplier_threshold else {}),
+        **({'customer_guard_threshold':True} if customer_guard_threshold else {}),
         **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {})))
     eliminated = False
     start_turn = 1
@@ -1021,6 +1058,7 @@ if __name__=='__main__':
     p.add_argument('--redundant-base',action='store_true',help='Prefer two Base deposits beside an existing mapped customer')
     p.add_argument('--observe-chalco-hub',action='store_true',help='Read all Chalco Hub alternatives around contract 3950')
     p.add_argument('--chalco-supplier-threshold',action='store_true',help='Test a native six-Plains supplier guard at Chalco')
+    p.add_argument('--customer-guard-threshold',action='store_true',help='Use mapped supplier-preserving alternatives to select a native guard threshold')
     p.add_argument('--observe-valladolid-supplier',action='store_true',help='Observe Valladolid supplier repair and Builder orders')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
@@ -1029,4 +1067,5 @@ if __name__=='__main__':
                            a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs,a.city_buildings,a.observe_flax_campus,a.responsive_reviews,a.campus_threshold,
                            cue_cache=a.cue_cache,redundant_base=a.redundant_base,observe_chalco_hub=a.observe_chalco_hub,
                            observe_valladolid_supplier=a.observe_valladolid_supplier,tile_facts_cache=a.tile_facts_cache,
-                           chalco_supplier_threshold=a.chalco_supplier_threshold,coalesce_growth_reviews=a.coalesce_growth_reviews)
+                           chalco_supplier_threshold=a.chalco_supplier_threshold,coalesce_growth_reviews=a.coalesce_growth_reviews,
+                           customer_guard_threshold=a.customer_guard_threshold)
