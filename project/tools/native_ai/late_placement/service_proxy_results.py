@@ -218,9 +218,18 @@ def base_loss_cohort(folder, *, through=None):
                     # The post-placement improvement is gone. Use the
                     # watcher's previous working state to identify losses a
                     # higher intact-improvement valuation could have reached.
-                    losses[key]=(turn,cause,row['lastWorking']=='true')
-    previously_active=sum(any(t<turn for t in links[pid,foundations[pid,plot]])
-                          for (pid,plot),(turn,_,_) in losses.items())
+                    losses[key]=(turn,cause,int(row['supplier']),row['lastWorking']=='true')
+    # One construction or harvest can remove the same supplier for
+    # several Quarters. Count the affected foundations and physical plot
+    # losses separately, and distinguish operating chains from prospects.
+    cases=[]
+    collisions=defaultdict(set)
+    for (pid,plot),(turn,cause,supplier,working) in sorted(losses.items()):
+        service_turns=links[pid,foundations[pid,plot]]
+        cases.append(dict(player=pid,quarter_plot=int(plot),supplier_plot=supplier,turn=turn,
+                          cause=cause,working_input=working,previously_active=any(t<turn for t in service_turns),
+                          active_previous_turn=turn-1 in service_turns))
+        collisions[cause].add((turn,supplier))
     # Compare a common period after foundation. Later cities would otherwise
     # appear better protected simply because the game ended before they
     # faced later district and Builder decisions. Count each producer once
@@ -237,10 +246,13 @@ def base_loss_cohort(folder, *, through=None):
         operating = sum(start <= t < start+100 for t in links[pid,foundations[pid,plot]])
         group['opened_service'] += int(operating > 0)
         group['turns_with_service'] += operating
-    return dict(supplied_foundations=len(foundations),first_losses=len(losses),previously_active=previously_active,
+    return dict(supplied_foundations=len(foundations),first_losses=len(losses),
+                previously_active=sum(case['previously_active'] for case in cases),
                 first_100_turns_by_initial_supply=dict(exposure),
-                first_loss_cause=dict(Counter(cause for _,cause,_ in losses.values())),
-                first_loss_from_working_base=dict(Counter(cause for _,cause,working in losses.values() if working)))
+                first_loss_cause=dict(Counter(case['cause'] for case in cases)),
+                first_loss_from_working_base=dict(Counter(case['cause'] for case in cases if case['working_input'])),
+                distinct_supplier_losses={cause:len(plots) for cause,plots in collisions.items()},
+                first_loss_cases=cases)
 
 
 def supply_guard_outcome(folder):
