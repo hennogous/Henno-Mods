@@ -1,12 +1,16 @@
 """Check which stock changes make an existing city review due."""
-from pathlib import Path
 import unittest
 
 from lupa.lua51 import LuaRuntime
 
+from lightweight_guidance import responsive_reviews_source
+
 
 class ResponsiveReviews(unittest.TestCase):
     def setUp(self):
+        self.make_lua(False)
+
+    def make_lua(self, coalesce_growth_reviews):
         self.lua = LuaRuntime()
         self.lua.execute("""
             local function event()
@@ -43,7 +47,7 @@ class ResponsiveReviews(unittest.TestCase):
             Map={GetPlot=function()return p end,GetPlotByIndex=function()return p end,
                 GetAdjacentPlot=function(x,y,i)if i==1 then return q end end}
         """)
-        self.lua.execute(Path(__file__).with_name('ai_lite_responsive_reviews.lua').read_text())
+        self.lua.execute(responsive_reviews_source(coalesce_growth_reviews))
 
     def test_slot_and_queue_wake_one_city(self):
         self.lua.execute("Events.CityPopulationChanged.fire(2,1)")
@@ -56,6 +60,24 @@ class ResponsiveReviews(unittest.TestCase):
         self.assertEqual(self.lua.eval('customer.review'),43)
         self.lua.execute("customer.review=54;human=true;Events.CityProductionChanged.fire(2,1,1,12)")
         self.assertEqual(self.lua.eval('customer.review'),54)
+
+    def test_growth_deferral_preserves_new_slots_and_other_wakes(self):
+        self.make_lua(True)
+        self.lua.execute("""
+            allowed=3;Events.CityPopulationChanged.fire(2,1)
+            assert(customer.review==43)
+            customer.review=54;customer.CSC_AI_LITE_URGENT_2=nil
+            Events.CityPopulationChanged.fire(2,1);Events.CityPopulationChanged.fire(2,1)
+            assert(customer.review==46 and customer.CSC_AI_LITE_URGENT_2==nil)
+            Events.CityProductionChanged.fire(2,1,1,12)
+            assert(customer.review==43 and customer.CSC_AI_LITE_URGENT_2==55)
+
+            customer.review=54;customer.CSC_AI_LITE_URGENT_2=nil
+            used=3;Events.CityPopulationChanged.fire(2,1)
+            assert(customer.review==54 and customer.CSC_AI_LITE_URGENT_2==nil)
+            used=2;Events.CityPopulationChanged.fire(2,1)
+            assert(customer.review==43 and customer.CSC_AI_LITE_URGENT_2==55)
+        """)
 
     def test_worked_plot_notification_and_pillage(self):
         self.lua.execute("Events.ImprovementChanged.fire(3,4)")

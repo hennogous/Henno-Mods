@@ -146,6 +146,43 @@ def city_sites_source(tile_facts_cache):
     return source
 
 
+def responsive_reviews_source(coalesce_growth_reviews):
+    source = read(HERE/'ai_lite_responsive_reviews.lua')
+    if not coalesce_growth_reviews:
+        return source
+    before = '''        if capacity and capacity.allowed and capacity.used and capacity.allowed>capacity.used then
+            wakeCity(city,'population_with_open_slot')
+        end
+'''
+    after = '''        if not capacity or not capacity.allowed or not capacity.used then return end
+        -- Normal reviews and supplier/production events keep their cadence.
+        -- Coalesce rapid growth at unchanged capacity into an ordinary review
+        -- due four turns after the last actual scan. Repeated growth keeps
+        -- that date. A new slot or a supplier/building event still wakes it.
+        local key='CSC_AI_LITE_GROWTH_CAPACITY_'..pid
+        local open=capacity.allowed>capacity.used
+        local state=2*capacity.allowed+(open and 1 or 0)
+        local prior=city:GetProperty(key)
+        if prior~=state then city:SetProperty(key,state) end
+        if not open then return end
+        local turn=Game.GetCurrentGameTurn()
+        local reviewed=city:GetProperty(lastReview)
+        local dueKey=key..'_DEFERRED'
+        if prior==state and reviewed then
+            if reviewed==city:GetProperty(dueKey) and turn<reviewed+reviewInterval then return end
+            if turn-reviewed<=3 then
+                local due=reviewed+4-reviewInterval
+                city:SetProperty(dueKey,due)
+                city:SetProperty(lastReview,due)
+                return
+            end
+        end
+        wakeCity(city,'population_with_open_slot')
+'''
+    require(source.count(before)==1, 'Expected one native growth review eligibility check')
+    return source.replace(before,after)
+
+
 def paired_layout_source(redundant_base):
     source = read(HERE/'paired_material_layout.lua')
     if not redundant_base:
@@ -166,12 +203,15 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            operating_customer=False,customer_standing=None,producer_value=None,selective_jobs=False,city_buildings=False,
            observe_flax_campus=False,responsive_reviews=False,campus_threshold=False,restore_profile=None,
            resume_save=None,surviving_observer=False,cue_cache=False,redundant_base=False,observe_chalco_hub=False,
-           observe_valladolid_supplier=False,tile_facts_cache=False,chalco_supplier_threshold=False):
+           observe_valladolid_supplier=False,tile_facts_cache=False,chalco_supplier_threshold=False,
+           coalesce_growth_reviews=False):
     study=load(root/'study.json')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
     require(not tile_facts_cache or (cue_cache and not any((observe_chalco_hub,observe_valladolid_supplier))),
             'The tile-read trial requires the cached vocabulary and its own replay')
+    require(not coalesce_growth_reviews or (cue_cache and not any((observe_valladolid_supplier,tile_facts_cache))),
+            'The growth trial requires the cached vocabulary and its own replay')
     require(not redundant_base or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The redundant Base trial requires the responsive vocabulary')
     require(not observe_chalco_hub or (seed==281126037 and end in (185,200) and responsive_reviews
@@ -396,7 +436,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(0,'local CSC_NO_BASE_OBSERVE_ONLY=true')
         if responsive_reviews:
             parts.insert(-1,'servicePolicy.deferFirstReview=true')
-            parts.append(read(HERE/'ai_lite_responsive_reviews.lua'))
+            parts.append(responsive_reviews_source(coalesce_growth_reviews))
         script_active=('do\n'+'\n'.join(parts)+'\nend\n'+script_before.decode('utf-8-sig')).encode()
         if observe_flax_campus and not any((responsive_reviews,operating_customer,city_buildings,
                                             producer_value is not None,customer_standing is not None,selective_jobs)):
@@ -438,15 +478,16 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and hashlib.sha256(active).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
                 'The Valladolid survey must retain the exact cached Lite SQL, Lua and opening')
-    if tile_facts_cache:
+    if tile_facts_cache or coalesce_growth_reviews:
         reference = load(source.parent/'lite-t250'/'protocol.json')
-        trial_geometry = city_sites_source(True).encode()
-        require(script_active.count(trial_geometry)==1,'Expected one trial city geometry module')
-        original_geometry = script_active.replace(trial_geometry,city_sites_source(False).encode(),1)
+        source_builder = city_sites_source if tile_facts_cache else responsive_reviews_source
+        trial = source_builder(True).encode()
+        require(script_active.count(trial)==1,'Expected one trial city review module')
+        original_review = script_active.replace(trial,source_builder(False).encode(),1)
         require(reference.get('cue_cache') and record['sha256']==reference['shared_save']
                 and hashlib.sha256(active).hexdigest()==reference['active_sha256']
-                and hashlib.sha256(original_geometry).hexdigest()==reference['gameplay_sha256'],
-                'The tile-read trial may change only the cached Lite geometry module')
+                and hashlib.sha256(original_review).hexdigest()==reference['gameplay_sha256'],
+                'The city review trial must retain the cached Lite policy outside its trial module')
     if observe_chalco_hub and customer_standing==0:
         reference = load(source.parent/'lite-chalco-hub-survey-t185'/'protocol.json')
         adjustment = customer_standing_sql(0)
@@ -467,6 +508,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         active_sha256=hashlib.sha256(active).hexdigest(),
         **({'cue_cache':True} if cue_cache else {}),
         **({'tile_facts_cache':True} if tile_facts_cache else {}),
+        **({'coalesce_growth_reviews':True} if coalesce_growth_reviews else {}),
         **({'redundant_base':True} if redundant_base else {}),
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
         **({'chalco_supplier_threshold':True} if chalco_supplier_threshold else {}),
@@ -975,6 +1017,7 @@ if __name__=='__main__':
     p.add_argument('--responsive-reviews',action='store_true',help='Bring forward city reviews after a relevant local change')
     p.add_argument('--cue-cache',action='store_true',help='Reuse identical stock vocabulary searches without changing policy')
     p.add_argument('--tile-facts-cache',action='store_true',help='Read a map tile once per city geometry survey')
+    p.add_argument('--coalesce-growth-reviews',action='store_true',help='Coalesce recent growth-only reviews when the city has the same district capacity')
     p.add_argument('--redundant-base',action='store_true',help='Prefer two Base deposits beside an existing mapped customer')
     p.add_argument('--observe-chalco-hub',action='store_true',help='Read all Chalco Hub alternatives around contract 3950')
     p.add_argument('--chalco-supplier-threshold',action='store_true',help='Test a native six-Plains supplier guard at Chalco')
@@ -986,4 +1029,4 @@ if __name__=='__main__':
                            a.record_layouts,a.split_relief,a.third_relief,a.vocabulary,a.probe_vocabulary,a.service_guidance,a.chain_opportunities,a.supply_guard,a.operating_customer,a.customer_standing,a.producer_value,a.selective_jobs,a.city_buildings,a.observe_flax_campus,a.responsive_reviews,a.campus_threshold,
                            cue_cache=a.cue_cache,redundant_base=a.redundant_base,observe_chalco_hub=a.observe_chalco_hub,
                            observe_valladolid_supplier=a.observe_valladolid_supplier,tile_facts_cache=a.tile_facts_cache,
-                           chalco_supplier_threshold=a.chalco_supplier_threshold)
+                           chalco_supplier_threshold=a.chalco_supplier_threshold,coalesce_growth_reviews=a.coalesce_growth_reviews)
