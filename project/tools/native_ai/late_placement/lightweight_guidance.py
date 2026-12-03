@@ -107,6 +107,11 @@ WHERE Name='Amount' AND ModifierId GLOB 'CSC_AI_PAIR_*__N_TERRAIN_*';
 """
 
 
+def customer_standing_sql(weight):
+    return (f"\nUPDATE Adjacency_YieldChanges SET YieldChange={int(weight)} "
+            "WHERE ID GLOB 'CSC_AI_CUSTOMER_*';\n").encode()
+
+
 def vocabulary_source(cue_cache):
     source = read(HERE/'city_vocabulary.lua')
     if not cue_cache:
@@ -203,8 +208,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not city_buildings or producer_value is not None,'City building adjustments need a trial yield')
     require(producer_value is None or (producer_value in (0,4) and chain_opportunities),
             'A matched producer value trial needs chain opportunities and zero or four private units')
-    require(customer_standing is None or (customer_standing in (1,2) and service_guidance),
-            'Graded customer clues require native Service guidance and a standing weight of one or two')
+    require(customer_standing is None or (customer_standing in (0,1,2) and service_guidance),
+            'Graded customer clues require native Service guidance and a standing weight of zero to two')
     release_trial=no_base_city or paired_layout or river_cue or floor_trial
     if release_trial:
         require(sum(map(bool,(no_base_city,paired_layout,river_cue,floor_trial)))==1,'Test each release overlay independently')
@@ -310,8 +315,11 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                         active+=b"\nUPDATE ModifierArguments SET Value='0' WHERE ModifierId GLOB 'CSC_AI_READY_BUILDING_*' AND Name='Amount';\n"
                 if customer_standing is not None:
                     active+=b'\n'+(HERE/'ai_lite_customer_strength.sql').read_bytes()
-                    if customer_standing==2:
-                        active+=b"\nUPDATE Adjacency_YieldChanges SET YieldChange=2 WHERE ID GLOB 'CSC_AI_CUSTOMER_*';\n"
+                    if customer_standing!=1:
+                        # Zero keeps the named partner rows readable by Lua
+                        # and removes their standing score. A dynamic hint
+                        # can still add private yield on a supplied layout.
+                        active+=customer_standing_sql(customer_standing)
             (out/'vocabulary-connectors.sql').write_bytes(active)
     elif not as_installed and (deposit_cues or customer_buildings or supplier_jobs or city_cue_probe or local_material_cues):
         require(mode in ('native','advanced'),'The stock control must keep ordinary AI')
@@ -439,6 +447,14 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and hashlib.sha256(active).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(original_geometry).hexdigest()==reference['gameplay_sha256'],
                 'The tile-read trial may change only the cached Lite geometry module')
+    if observe_chalco_hub and customer_standing==0:
+        reference = load(source.parent/'lite-chalco-hub-survey-t185'/'protocol.json')
+        adjustment = customer_standing_sql(0)
+        require(not chalco_supplier_threshold and active.endswith(adjustment)
+                and record['sha256']==reference['shared_save']
+                and hashlib.sha256(active[:-len(adjustment)]).hexdigest()==reference['active_sha256']
+                and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
+                'The dynamic-only Chalco replay may change only the standing customer weights')
     write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,responsive_reviews=responsive_reviews,observe_flax_campus=observe_flax_campus,campus_threshold=campus_threshold,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
@@ -950,7 +966,7 @@ if __name__=='__main__':
     p.add_argument('--probe-no-base',action='store_true',help='Toggle and restore one active gate for an intra-turn native readback')
     p.add_argument('--observe-no-base',action='store_true',help='Run the identical opportunity review with its scoring action disabled')
     p.add_argument('--operating-customer',action='store_true',help='Rank supplied sites near an already functioning mapped buyer')
-    p.add_argument('--customer-standing',type=int,choices=(1,2),help='Trial ordinary customer adjacency plus dynamic headroom up to four')
+    p.add_argument('--customer-standing',type=int,choices=(0,1,2),help='Standing private customer adjacency, with zero for dynamic clues only')
     p.add_argument('--producer-value',type=int,choices=(0,4),help='Private valuation of the next producer for an existing exchange')
     p.add_argument('--selective-jobs',action='store_true',help='Raise resource-bound supplier job adjacency from two to six')
     p.add_argument('--city-buildings',action='store_true',help='Attach producer and Stage 2 buyer adjustments only to real eligible cities')
