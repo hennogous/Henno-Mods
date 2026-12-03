@@ -170,9 +170,14 @@ def planned_supply(folder):
             for kind in ('base','spec')}
 
 
-def base_loss_cohort(folder):
+def base_loss_cohort(folder, *, through=None):
     """Follow each originally supplied foundation under its founding owner."""
     seats=set(load(folder/'source.json')['original_ai'])
+    endpoint = load(folder/'protocol.json')['turn']
+    if through is not None:
+        if not 0 < through <= endpoint:
+            raise ValueError(f'Base loss comparison turn {through} outside the run window')
+        endpoint = through
     foundations={}
     at_foundation={}
     harvests={}
@@ -183,7 +188,8 @@ def base_loss_cohort(folder):
         for line in stream:
             if 'CSC_MILESTONE_SERVICE_LINK\t' in line:
                 turn,player,_,_,_,producer,_=line.split('CSC_MILESTONE_SERVICE_LINK\t',1)[1].split()
-                links[int(player),producer].add(int(turn))
+                if int(turn) <= endpoint:
+                    links[int(player),producer].add(int(turn))
             elif 'CSC_QUARTER_WATCH_' in line:
                 event,_,tail=line.split('CSC_QUARTER_WATCH_',1)[1].partition('\t')
                 if event not in ('DISTRICT_INDEX','SITE','HARVEST','SUPPLIER_LOSS'):
@@ -193,7 +199,7 @@ def base_loss_cohort(folder):
                     district_types[int(row['index'])]=row['districtType']
                     continue
                 pid,turn=int(row['player']),int(row['turn'])
-                if pid not in seats:
+                if pid not in seats or turn>endpoint:
                     continue
                 if event=='SITE' and row['event']=='foundation' and int(row['base'])>0:
                     foundations[pid,row['plot']]=row['districtID']
@@ -220,7 +226,6 @@ def base_loss_cohort(folder):
     # faced later district and Builder decisions. Count each producer once
     # even when several customers or Services were active on the same turn.
     exposure = defaultdict(Counter)
-    endpoint = load(folder/'protocol.json')['turn']
     for (pid,plot), (start, base, district) in at_foundation.items():
         if start + 99 > endpoint:
             continue

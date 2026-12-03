@@ -14,10 +14,11 @@ from lightweight_results import compare
 from service_proxy_results import base_loss_cohort, chain_funnel, halfway
 
 
-def benchmark_results(folders):
-    """Compare the same observed intervals and report each stage's physical bottlenecks."""
-    result = compare(folders)
-    clocks = {p.name: {int(t): value for t, value in load(p/'measured.json')['clean'].items()} for p in folders}
+def benchmark_results(folders, *, through=None):
+    """Compare complete runs or a common earlier census, such as Online turn 200."""
+    result = compare(folders,through=through)
+    clocks = {p.name: {int(t): value for t, value in load(p/'measured.json')['clean'].items()
+                      if through is None or int(t)<through} for p in folders}
     common = sorted(set.intersection(*(set(clock) for clock in clocks.values())))
     require(len(common) == result['common_popup_free_turns'], 'Inconsistent matched timing scope')
     for folder in folders:
@@ -26,7 +27,7 @@ def benchmark_results(folders):
         path = folder/f'full-census-{endpoint}.json'
         arm['physical_stages'] = stage_census(census(path,endpoint)['rows'])
         arm['chain_funnel'] = chain_funnel(path,set(load(folder/'source.json')['original_ai']))
-        arm['base_retention'] = base_loss_cohort(folder)
+        arm['base_retention'] = base_loss_cohort(folder,through=endpoint)
         arm['timing_by_50_turns'] = {}
         for first in range(1,endpoint+1,50):
             last = min(first+49,endpoint)
@@ -130,6 +131,9 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
     # Each arm has validated its full census and saved its usable timing
     # intervals. An endpoint autosave may precede the final UI clock.
     write_json(root / 'comparison.json', benchmark_results(folders))
+    if game['speed'] == 'online' and endpoint > 200:
+        # Keep the new opening comparable with the three prior Online seeds.
+        write_json(root / 'comparison-through-200.json', benchmark_results(folders,through=200))
 
 
 if __name__ == '__main__':
