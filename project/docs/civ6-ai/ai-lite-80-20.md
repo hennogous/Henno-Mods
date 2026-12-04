@@ -1169,6 +1169,76 @@ to the Aztecs on turn 226. The full-game case has a different production
 and material history from the scoped replay that placed the Holy Site on
 1362.
 
+#### Matched bounded-policy result across both seeds
+
+Both Small Online games reached turn 250 and restored player settings.
+The campaign compares 248 shared Service samples on each seed, 367
+matched popup-free intervals overall and 74 in turns 201–250.
+
+| Policy | Non-Storekeeper turns | Storekeeper turns | All Service turns | Non-Storekeeper cities | Mean / max seconds | Late mean / max seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock | 0 | 17 | 17 | 0 | 5.05 / 16.16 | 8.71 / 16.16 |
+| Qualified Lite | 509 | 1,946 | 2,455 | 12 | 6.31 / 33.09 | 10.97 / 20.02 |
+| Bounded Lite | 591 | 1,948 | 2,539 | 12 | 7.01 / 37.78 | 12.46 / 21.76 |
+| Full | 788 | 3,763 | 4,551 | 10 | 8.47 / 32.87 | 15.43 / 32.87 |
+
+Bounded Lite reached 75.0% of Full's added non-Storekeeper turns and
+55.6% of Full's total gain for 57.2% of its added turn time. Qualified
+Lite reached 64.6% and 53.8% for 36.7% of the added time. The 30% time
+target on this matched sample is 6.08 seconds. Non-Storekeeper turns
+changed from 164 to 258 on `41226091` and from 345 to 333 on `31226089`.
+
+| Service | Qualified Lite turns / links / active at 250 | Bounded Lite turns / links / active at 250 | Full turns / links |
+| --- | ---: | ---: | ---: |
+| Innkeeper | 440 / 10 / 5 | 438 / 9 / 4 | 512 / 7 |
+| Sacristan | 69 / 2 / 0 | 150 / 2 / 1 | 246 / 3 |
+| Dockmaster | 0 / 0 / 0 | 3 / 1 / 1 | 30 / 1 |
+| Storekeeper | 1,946 / 26 / 15 | 1,948 / 21 / 10 | 3,763 / 38 |
+
+Full's final gameplay clock reached turn 250. Its last verified Service
+samples were at turn 249, with five Innkeepers and 30 Storekeepers
+across both maps. Stock's single observed Storekeeper link had ended by
+turn 250.
+
+On `31226089`, the reusable guard kept Stavanger's Rice through the
+Campus decision in the normal game. Qualified Lite lost the last Rice
+to the Campus on turn 187. Bounded Lite submitted the Campus at 1,887
+after applying the guard on turn 180. The Rice remained working at turn
+200 and later went under a Spaceport on turn 220. The Innkeeper ran for
+turns 180–219 versus 180–186 in the control. The Spaceport's first
+recorded proposal was turn 218 and had no operating guard receipt.
+
+Meroë's Tailors at 2450 was rated beside the working Holy Site at 2377
+from turn 154. The qualified and bounded arms both founded that Tailors
+on turn 163 and started its Sacristan on turn 191. It recorded 39 and 46
+active turns respectively. Bounded Lite lost the last Flax to a
+Neighborhood on turn 237. In the control the Flax improvement went
+away before the deposit was removed on turn 232. These were differences
+in how long the same layout could run.
+
+Across both seeds, qualified and bounded Lite had 33 and 32
+Quarter-first pairs, nine and 11 customer-first pairs, and one and two
+unresolved orders. Last Base deposit losses changed from 34 to 33,
+including seven and eight cases where a district covered the last
+working Base. Last Specialty deposit losses were zero in both arms.
+Across 167 distinct prospective layouts there were 38 exact-type
+Quarter foundations with an earlier matching plan. The only recorded
+prospective footprint observed complete was also built in the control.
+The planning trace records the first legal future partner, so this
+counts those named sites only. The customer-first rank in Meroë
+matched a layout the control also chose. The candidate issued 18
+additional operating-supplier deductions and zero cross-city fallback
+cues across both maps.
+
+Keep qualified Lite while following up on the placement and time gaps.
+Astra recommends separating the supplier guard from the speculative
+placement additions. Test Xochicalco's Hub with qualified Lite and only
+the reusable guard. For a cross-city placement, log the Meroë Hub's
+own-city cue competition, working supply, legal sites, ordinary
+adjacency and final footprint. A cheaper discovery path can begin with
+actual supplied neighboring Quarters and check only their eligible
+customers. Validate a single decision before widening the search.
+
 #### Cross-seed qualification and the Stirling Hub
 
 Use the same Small Continents Online format, with a fresh pinned opening

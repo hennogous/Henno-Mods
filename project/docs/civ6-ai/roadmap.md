@@ -1,6 +1,6 @@
 # CSC AI roadmap
 
-**Current objective.** AI Lite should establish more non-Storekeeper Services through adjacent, supplied layouts (1.2, 2.1) and supplier protection (2.2, 13.3). Keep Storekeeper as a regression measure. Aim for 80% of Full’s gain over stock at 30% of added turn time, with 20% as the stretch. The corrected reusable Stavanger guard preserved the last Rice and an active Innkeeper while the AI built the Campus on an equally strong site. The two matched turn-250 runs test that guard and the bounded placement cues for both build orders. A separate Dumbarton replay will give the Workshop cue an earlier chance to affect production. [Matched results and placement evidence](ai-lite-80-20.md#matched-turn-250-result-across-both-seeds)
+**Current objective.** AI Lite should establish more non-Storekeeper Services through adjacent, supplied layouts (1.2, 2.1) and supplier protection (2.2, 13.3). Keep Storekeeper as a regression measure. Aim for 80% of Full’s gain over stock at 30% of added turn time, with 20% as the stretch. The bounded two-seed candidate earned 75% of Full’s non-Storekeeper gain for 57% of its added time. The Stavanger guard bought 33 Innkeeper turns in the normal game. The positive placement additions need a focused native decision and construction test before further qualification. [Matched results and placement evidence](ai-lite-80-20.md#matched-bounded-policy-result-across-both-seeds)
 
 **Problems 1 and 2 layout milestone.** [The qualified planner is enabled for single player](#qualify-and-complete-quarter-layouts).
 
