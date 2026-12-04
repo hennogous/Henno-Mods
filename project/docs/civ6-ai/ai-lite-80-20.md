@@ -811,11 +811,16 @@ production choice. Read Workshop legality, native preview and the actual
 queue. If the Workshop wins, keep following the Tailor and Sacristan. A
 preview with no queue change leaves the selector's cached value unresolved.
 
-At the turn-135 check the two-turn +12 replay showed a legal Workshop
+The completed two-turn +12 replay showed a legal Workshop
 on turns 103 and 104. The trial modifier was active on both turns and
 the Workshop preview read +12 by turn 104. The city still queued the
 Cathedral at 803.6 through Default Specialization, then selected the
-same Kotoku-in contract on 109. The next timing comparison starts the
+same Kotoku-in contract on 109. All 7,298 city-build records and 4,680
+queue records before turn 150 matched the +4 control, as did the
+turn-150 census and 149 shared Service observations. Both readings had
+280 Storekeeper and 13 Sacristan turns, with no Workshop work in
+Dumbarton. The controller verified the endpoint and restored settings.
+The next timing comparison starts the
 same +12 while the committed Temple has four turns left. The observed
 decision settles by turn 110. This moves the input earlier in the
 valuation cycle while preserving its strength and building eligibility.
