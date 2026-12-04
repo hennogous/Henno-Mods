@@ -811,6 +811,15 @@ production choice. Read Workshop legality, native preview and the actual
 queue. If the Workshop wins, keep following the Tailor and Sacristan. A
 preview with no queue change leaves the selector's cached value unresolved.
 
+At the turn-135 check the two-turn +12 replay showed a legal Workshop
+on turns 103 and 104. The trial modifier was active on both turns and
+the Workshop preview read +12 by turn 104. The city still queued the
+Cathedral at 803.6 through Default Specialization, then selected the
+same Kotoku-in contract on 109. The next timing comparison starts the
+same +12 while the committed Temple has four turns left. The observed
+decision settles by turn 110. This moves the input earlier in the
+valuation cycle while preserving its strength and building eligibility.
+
 The general weighted-site candidate uses the same one raw unit and
 default weight six. It checks all revealed legal sites with terrain and
 feature terms, and only considers a completed Quarter with working

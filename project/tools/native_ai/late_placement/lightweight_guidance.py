@@ -496,16 +496,17 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(dumbarton_workshop_lead == 1 or dumbarton_producer_reference is not None,
             'The Workshop queue lead only applies to the matched timing trial')
     require(dumbarton_workshop_value == 4 or (dumbarton_workshop_value == 12
-                and dumbarton_producer_reference is not None and dumbarton_workshop_lead == 2),
-            'The Workshop value trial needs the matched two-turn lead')
+                and dumbarton_producer_reference is not None and dumbarton_workshop_lead in (2,4)),
+            'The Workshop value trial needs the matched two-turn or committed-Temple timing')
     if teotihuacan_reference:
         require(seed==41226091 and mode=='native' and end==75 and weighted_customer_sites
                 and not (observe_supplier_reservations or resume_save),
                 'The Industrial Zone survey requires the full weighted policy on the original seed through turn 75')
     if dumbarton_producer_reference:
-        require(seed==41226091 and mode=='native' and end==150 and dumbarton_customer_dose
-                and observe_supplier_reservations and not resume_save and dumbarton_workshop_lead in (1,2),
-                'The early Workshop trial needs the original Dumbarton customer cue through turn 150')
+        short_commitment_trial = end==110 and dumbarton_workshop_lead==4 and dumbarton_workshop_value==12
+        require(seed==41226091 and mode=='native' and (end==150 or short_commitment_trial) and dumbarton_customer_dose
+                and observe_supplier_reservations and not resume_save and dumbarton_workshop_lead in (1,2,4),
+                'The early Workshop trial needs the original Dumbarton cue through its production decision')
     if operating_supply_guard:
         require(mode=='native' and end==250 and lite_reference and operating_customer and customer_guard_threshold
                 and not (working_base_guard or weighted_customer_sites or as_installed),
@@ -970,9 +971,11 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and reference['active_sha256']==sha(archived_sql)
                 and reference['gameplay_sha256']==sha(archived_gameplay),
                 'The Workshop timing replay differs from the original Dumbarton customer cue')
-        # Default to the original one-turn policy. The second treatment
-        # changes only the lead after the first preview arrived too late.
-        parameters = b'' if dumbarton_workshop_lead==1 else b'local dumbartonWorkshopLead=2\n'
+        # The commitment replay gives ordinary valuation an earlier chance
+        # to read the same finite amount. Keep the archived city cue and
+        # ordinary recency gates when the completed Temple takes over.
+        parameters = (f'local dumbartonWorkshopLead={dumbarton_workshop_lead}\n'.encode()
+                      if dumbarton_workshop_lead!=1 else b'')
         active, script_active = append_scoped_trial(out, archived_sql.read_bytes(), archived_gameplay.read_bytes(),
                                                      script_before, 'dumbarton_workshop_timing', parameters)
         if dumbarton_workshop_value == 12:
@@ -1648,10 +1651,10 @@ if __name__=='__main__':
                    help='Test two isolated native deductions on the Rice and Flax footprints in that survey')
     p.add_argument('--dumbarton-workshop-timing', type=Path, metavar='PROTOCOL',
                    help='Advance the same Workshop yield before Temple completion in the recorded Dumbarton replay')
-    p.add_argument('--dumbarton-workshop-lead', type=int, choices=(1,2), default=1,
+    p.add_argument('--dumbarton-workshop-lead', type=int, choices=(1,2,4), default=1,
                    help='Signal the Workshop at this many confirmed turns left on the committed Temple')
     p.add_argument('--dumbarton-workshop-value', type=int, choices=(4,12), default=4,
-                   help='Compare the scoped two-turn Workshop signal at this many private yield units')
+                   help='Compare the scoped Workshop signal at this many private yield units')
     p.add_argument('--operating-supply-guard', action='store_true',
                    help='Protect materials that are supporting an operating Service before district reservation')
     p.add_argument('--bounded-service-placement', action='store_true',
