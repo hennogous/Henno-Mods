@@ -820,6 +820,24 @@ keeps both Lite gain and added-time shares comparable within a seed.
 Supplier losses distinguish Base from Specialty and record separately
 when the last working improvement stopped and when the deposit was lost.
 
+In both qualified Lite controls at turn 250, the main bottlenecks for
+the three ordinary non-Storekeeper chains were suppliers and placement.
+Count the first unmet condition per Quarter for the named Service.
+
+| Actual Service customer | Completed Quarters | Without working Base | Working Base, customer district absent or down | Working Base and district, required building missing | Both buildings working |
+|---|---:|---:|---:|---:|---:|
+| Bakers’ Market (Innkeeper) | 48 | 30 | 12 | 1 | 5 |
+| Tailors’ Temple (Sacristan) | 27 | 22 | 5 | 0 | 0 |
+| Tailors’ Lighthouse (Dockmaster) | 27 | 22 | 5 | 0 | 0 |
+
+The two Tailors rows count the same Quarters against different customers.
+At turn 150 eight Tailors across the same saves still had working Base.
+One of those bordered an operating Temple with both buildings working,
+and none bordered an operating Harbor. The counts measure material and
+building readiness. The native effect observer supplies the actual
+Service turns, including timing and era gates. This makes protecting
+working supply as important as finding an adjacent customer.
+
 ## Timing scope
 
 The 600 responsive callback samples on the earlier three seeds took only two reported values from gameplay Lua’s `os.clock()`. Seeds 037, 041 and 053 recorded 14, 17 and 18 one-second changes respectively. All other samples read zero. Use those readings in aggregate. The stock UI clock (`Automation.GetTime()` on `Events.TurnBegin`) resolved fractional seconds and supplies the matched turn-time metric. It includes game simulation, the effects of changed AI choices and observers running inside the turn. Lite’s extra native-preview observer sampled the first five AI seats in the Large run. The separate Service observer follows all nine original AI seats.
