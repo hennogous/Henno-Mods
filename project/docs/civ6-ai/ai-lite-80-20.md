@@ -1025,6 +1025,27 @@ adjacency on the Rice stayed at zero. The same Innkeeper link ran on
 turns 180–186 and was absent on turns 187–190. The controller verified
 the turn-190 save and restored the test setup.
 
+The one-unit treatment reached the native decision. The rule was active
+on turn 180. On the bid turn the Rice preview read −1 private adjacency
+and the safe site stayed at zero. Both still showed +2 Science. Contract
+4572 was submitted at 1,902 versus 1,935 in the saved control and was
+selected on turn 186 in both runs. The Campus again founded on the Rice
+by turn 187. The next paired arm keeps one raw unit on the same footprint
+and prices it at four times the original private yield weight. Keeping
+the descriptor at −1 preserves its two-neighbor threshold.
+
+The reusable guard candidate reads the Service's producer, recipient and
+material gates from CSC's gameplay catalogue. It can add one focused
+deduction for an uncovered supplier during the existing city review, even
+when a different rule already covers a nearby deposit. It checks for a
+comparable owned site without a resource and rejects feature clues that
+can spill onto other legal sites. Building and improvement changes wake
+the cities that own the adjacent suppliers through the existing review
+queue. The offline checks cover a buyer in another city, single Base and
+Specialty requirements, an existing guard on another site, and rejected
+alternatives. A separate replay option runs this policy from the same
+Stavanger save for a live timing and coverage check.
+
 #### Cross-seed qualification and the Stirling Hub
 
 Use the same Small Continents Online format, with a fresh pinned opening

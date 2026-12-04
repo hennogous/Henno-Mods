@@ -11,7 +11,8 @@ from driver import (HERE, HeldProcess, NativeSession, launch, load, lua, make_pr
 from ce_replay import DLL, verify_modules
 from economy_factorial import select_stack
 from full_game_controller.checkpoint import SaveFileUnavailable, SavePermissionUnavailable, save_inactive_boundary
-from lightweight_guidance import append_scoped_trial, keep_endpoint_autosave
+from lightweight_guidance import (append_scoped_trial, keep_endpoint_autosave, operating_supply_guard_sql,
+                                  responsive_reviews_source, supply_guard_source)
 from later_stage_results import SERVICE_END, SERVICE_LINK
 from mature_guidance_replay import replace
 
@@ -20,7 +21,7 @@ class EndpointUIUnavailable(RuntimeError):
     """The saved Core endpoint exists while the UI still shows another turn."""
 
 
-def stage_stavanger_trial(folder, out):
+def stage_stavanger_trial(folder, out, stavanger_penalty=1):
     sql = (folder/'vocabulary-connectors.sql').read_bytes()
     gameplay = (folder/'local-gameplay.lua').read_bytes()
     # The installed study package may already include a Lite module. Use the
@@ -30,7 +31,45 @@ def stage_stavanger_trial(folder, out):
     boundary = b'\nend\n'+entry
     require(gameplay.count(boundary) == 1, 'Expected one archived CSC gameplay boundary')
     main_gameplay = gameplay.split(boundary, 1)[1]
-    return append_scoped_trial(out, sql, gameplay, entry+main_gameplay, 'stavanger_campus_guard')
+    sql, gameplay = append_scoped_trial(out, sql, gameplay, entry+main_gameplay, 'stavanger_campus_guard')
+    if stavanger_penalty == 4:
+        # A larger raw amount prorates onto partial matches. Keep the
+        # verified one-unit shape and raise its separate yield price instead.
+        sql += b"""
+INSERT INTO Types (Type, Kind)
+VALUES ('YIELD_CSC_AI_STAVANGER_SUPPLIER', 'KIND_YIELD');
+
+INSERT INTO Yields (YieldType, Name, IconString, OccupiedCityChange, DefaultValue)
+SELECT 'YIELD_CSC_AI_STAVANGER_SUPPLIER', Name, IconString, OccupiedCityChange, DefaultValue * 4
+FROM Yields WHERE YieldType = 'YIELD_CSC_AI_PLACEMENT';
+
+INSERT INTO AiFavoredItems (ListType, Item, Favored, Value)
+SELECT ListType, 'YIELD_CSC_AI_STAVANGER_SUPPLIER', Favored, Value
+FROM AiFavoredItems WHERE ListType = 'DefaultYieldBias' AND Item = 'YIELD_CSC_AI_PLACEMENT';
+
+UPDATE ModifierArguments SET Value = 'YIELD_CSC_AI_STAVANGER_SUPPLIER'
+WHERE ModifierId = 'CSC_AI_TRIAL_STAVANGER_RICE' AND Name = 'YieldType';
+"""
+        (out/'vocabulary-connectors.sql').write_bytes(sql)
+    return sql, gameplay
+
+
+def stage_operating_guard_trial(folder, out, protocol):
+    # Replay the same city without naming it in policy. Replace the archived
+    # city review and guard with their standard candidate variants. Those
+    # are the same inputs that a subsequent fresh comparison runs.
+    coalesced = protocol.get('coalesce_growth_reviews', False)
+    overlays = (
+        (supply_guard_source(True), supply_guard_source(True, operating_supply_guard=True)),
+        (responsive_reviews_source(coalesced), responsive_reviews_source(coalesced, True)),
+    )
+    gameplay = (folder/'local-gameplay.lua').read_bytes()
+    for ordinary, trial in overlays:
+        require(gameplay.count(ordinary.encode()) == 1, 'Expected one archived city review and supplier guard')
+        gameplay = gameplay.replace(ordinary.encode(), trial.encode(), 1)
+    sql = (folder/'vocabulary-connectors.sql').read_bytes()+operating_supply_guard_sql()
+    (out/'vocabulary-connectors.sql').write_bytes(sql)
+    (out/'local-gameplay.lua').write_bytes(gameplay)
 
 
 def read_services(controller, out, seats, turn, save_digest, *, allow_ui_lag=False):
@@ -71,7 +110,8 @@ def read_services(controller, out, seats, turn, save_digest, *, allow_ui_lag=Fal
     return dict(turn=turn,save_sha256=save_digest,links=links,unresolved=int(end[2]))
 
 
-def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, protect_stavanger_rice=False):
+def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, protect_stavanger_rice=False,
+            stavanger_penalty=1, operating_guard=False):
     """Load a fingerprinted save with its recorded policy and any named trial."""
     study = load(root/'study.json')
     seed, = study['seeds']
@@ -84,6 +124,10 @@ def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, p
     require(through is None or (endpoint < through and endpoint % 5 == through % 5 == 0),
             'Follow-through requires later five-turn controller boundaries')
     require(not protect_stavanger_rice or survey_stavanger_campus, 'The Rice trial requires the Campus survey')
+    require(stavanger_penalty == 1 or (stavanger_penalty == 4 and protect_stavanger_rice),
+            'The larger penalty belongs to the matched Stavanger trial')
+    require(not operating_guard or (survey_stavanger_campus and not protect_stavanger_rice),
+            'Compare the reusable guard without the fixed site rules')
     survey_end = 250 if protect_stavanger_rice else 190
     require(not survey_stavanger_campus or (seed==31226089 and arm=='lite-stirling-service-site-t175'
                                           and endpoint==175 and through==survey_end),
@@ -95,12 +139,17 @@ def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, p
         checkpoint = load(folder/'checkpoint.json')
         save, digest = Path(checkpoint['native_save']), checkpoint['sha256']
     require(sha(save) == digest, 'Saved endpoint changed')
-    if protect_stavanger_rice:
+    if protect_stavanger_rice or operating_guard:
         control = folder/'follow-through-t190'
         require(load(control/'session-closed.json')['verified']
                 and load(control/'follow-through.json')['source']['save_sha256'] == digest,
                 'The Campus control used a different save')
-    out = folder/('endpoint-readback' if through is None else f'follow-through-t{through}')
+    label = 'endpoint-readback' if through is None else f'follow-through-t{through}'
+    if stavanger_penalty == 4:
+        label += '-rice-penalty-4'
+    if operating_guard:
+        label += '-operating-guard'
+    out = folder/label
     if out.exists():
         if through is not None:
             require(not (out/'follow-through.json').exists(), 'Follow-through already recorded')
@@ -124,7 +173,9 @@ def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, p
     if protect_stavanger_rice:
         # Stage an archived control plus one isolated rule. The game loads the
         # rule before replay and the controller restores the installed build.
-        stage_stavanger_trial(folder, out)
+        stage_stavanger_trial(folder, out, stavanger_penalty)
+    if operating_guard:
+        stage_operating_guard_trial(folder, out, protocol)
     staged = []
     controller = make_probe_controller(out,user_root=user)
     controller.study_endpoint = through or endpoint
@@ -134,6 +185,7 @@ def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, p
     controller.allow_observer_congress_review = controller.allow_one_more_turn = True
     session = NativeSession(out,controller,inventory=native_inventory,hold=HeldProcess,write=write_json)
     seats = load(folder/'source.json')['original_ai']
+    stop_reason = None
 
     def restore_staged():
         # A restore can run after normal exit or a partial startup. Accept a
@@ -152,7 +204,7 @@ def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, p
     try:
         if mode == 'native':
             for name, artifact, _ in native_files:
-                source = (out if protect_stavanger_rice else folder)/artifact
+                source = (out if protect_stavanger_rice or operating_guard else folder)/artifact
                 dest = package/name
                 original = dest.read_bytes()
                 replace(dest,source.read_bytes())
@@ -175,6 +227,9 @@ def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, p
         if protect_stavanger_rice:
             require('CSC_STAVANGER_CAMPUS_RICE_GUARD_READY' in read(user/'Logs/Lua.log'),
                     'Campus Rice guard did not register in gameplay')
+        if operating_guard:
+            require('CSC_LITE_OPERATING_SUPPLY_READY' in read(user/'Logs/Lua.log'),
+                    'Operating Service guard did not register in gameplay')
         result = read_services(controller, out, seats, endpoint, digest, allow_ui_lag=through is not None)
         if through is not None:
             # At the held endpoint, register evidence collection before
@@ -195,20 +250,31 @@ def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, p
                           +'\n'.join(read(HERE/name) for name in modules)+'\nend')
                 raw = controller.cmd(survey, 'PlotInfo', 'observe-stavanger-campus')
                 require('CSC_SUPPLIER_RESERVATIONS_READY' in raw, 'Campus site observer did not register')
+            observed_through = through
             for turn in range(endpoint + 5, through + 1, 5):
                 controller.play(turn)
                 if survey_stavanger_campus and turn in (180,185):
                     controller.cmd('CSC_OBSERVE_SUPPLIER_RESERVATIONS()', 'PlotInfo', f'campus-handoff-{turn}')
+                if stavanger_penalty == 4 and turn == 190:
+                    # Once the destructive tile already has the Campus, the
+                    # strength test is settled. Preserve that boundary. A
+                    # reroute or a later bid keeps the planned Service window.
+                    log = read(user/'Logs/Lua.log')
+                    sites = set(re.findall(r'CSC_STAVANGER_CAMPUS_ACTUAL\s+\d+\s+(\d+)',log))
+                    if sites == {'1461'}:
+                        stop_reason = 'campus_founded_on_rice'
+                        observed_through = turn
+                        break
             saves = Path(pins['saves'])
             try:
-                final = save_inactive_boundary(controller, turn=through, name=f'CSC_FOLLOW_{seed}_T{through}',
+                final = save_inactive_boundary(controller, turn=observed_through, name=f'CSC_FOLLOW_{seed}_T{observed_through}',
                                                native_directory=saves, archive=out/'endpoint.Civ6Save')
                 write_json(out/'checkpoint.json', final)
                 final_digest = final['sha256']
             except (SaveFileUnavailable, SavePermissionUnavailable) as error:
-                keep_endpoint_autosave(out, saves, through, str(error))
+                keep_endpoint_autosave(out, saves, observed_through, str(error))
                 final_digest = load(out/'endpoint-autosave.json')['receipt']['sha256']
-            final_readback = read_services(controller, out, seats, through, final_digest, allow_ui_lag=True)
+            final_readback = read_services(controller, out, seats, observed_through, final_digest, allow_ui_lag=True)
     finally:
         try:
             if session.owner is not None and session.owner.poll() is None:
@@ -231,8 +297,13 @@ def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, p
             guard = {int(turn):int(value) for turn,value in re.findall(r'CSC_STAVANGER_CAMPUS_RICE_GUARD\s+(\d+)\s+(\d+)',log)}
             require(set(range(180,188)) <= guard.keys(), 'Campus trial is missing guard readings')
         response = dict(source=result, endpoint=final_readback)
-        if protect_stavanger_rice:
+        if protect_stavanger_rice or operating_guard:
             response['policy_trial'] = {artifact: sha(out/artifact) for _, artifact, _ in native_files}
+        if protect_stavanger_rice:
+            response['raw_private_penalty'] = 1
+            response['relative_private_yield_weight'] = stavanger_penalty
+        if stop_reason:
+            response['stop_reason'] = stop_reason
         write_json(out/'follow-through.json', response)
 
 
@@ -246,4 +317,8 @@ if __name__ == '__main__':
                         help='Read legal Campus alternatives and the active supplier guard in the matched turn-175 save')
     parser.add_argument('--protect-stavanger-rice', action='store_true',
                         help='Add the city-local Campus guard to the audited checkpoint and follow it to turn 250')
+    parser.add_argument('--stavanger-penalty', type=int, choices=(1,4), default=1,
+                        help='Price the same Rice deduction at this multiple of the ordinary private yield')
+    parser.add_argument('--operating-guard', action='store_true',
+                        help='Use the reusable Service supplier policy in the matched turn-175 Campus survey')
     inspect(**vars(parser.parse_args()))

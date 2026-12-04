@@ -96,3 +96,90 @@ class SupplyGuard(unittest.TestCase):
                 self.lua.execute(f'{field}={value}')
                 self.assertIsNone(self.lua.eval('check()'))
                 self.lua.execute(f'{field}={reset}')
+
+    def test_operating_supplier_guard_extends_coverage_without_spill(self):
+        self.lua.execute("""
+            include=function()end
+            flag=function(value)return value==true or value==1 end
+            CSC_AI_EconomyFacts={ServiceCatalogue=function()return {byProducer={},replacements={}} end}
+            GameInfo.Features={FEATURE_JUNGLE={NaturalWonder=0}}
+            city={GetID=function()return 4 end}; host={Index=6}
+            safeScience=2; spill=1; safeResource=-1; known=true
+            ExposedMembers={CSC_Adjacency={GetDistrictAdjacency=function(pid,cid,index,district)
+                local science=index==1 and 2 or index==2 and safeScience or 0
+                return {available=true,plotDistrict=-1,yields={YIELD_FOOD=0,YIELD_PRODUCTION=0,
+                    YIELD_GOLD=0,YIELD_SCIENCE=science,YIELD_CULTURE=0,YIELD_FAITH=0}}
+            end}}
+            function check(oldCue)
+                local target={owned=true,threatened=true,site={operatingSupplierRisk=true},
+                    geometry={index=1,known=true,clues={FEATURE_JUNGLE=2}}}
+                local safe={owned=true,site={plot={GetResourceType=function()return safeResource end}},
+                    geometry={index=2,known=true,clues={RIVER=1}}}
+                local other={owned=false,site={},
+                    geometry={index=3,known=known,clues={IMPROVEMENT_MINE=1,FEATURE_JUNGLE=spill}}}
+                return servicePolicy.operatingGuardClue(city,2,host,{target,safe,other},oldCue)
+            end
+        """)
+        folder=Path(__file__).parent
+        threshold=(folder/'ai_lite_customer_guard_threshold.lua').read_text()
+        feature=(folder/'ai_lite_operating_supply_guard.lua').read_text()
+        self.lua.execute(threshold+'\n'+feature)
+        check=self.lua.globals().check
+        self.assertEqual(check('IMPROVEMENT_MINE'),'FEATURE_JUNGLE_AT_2')
+        self.assertIsNone(check('FEATURE_JUNGLE'))
+        for field,value,reset in (('spill',2,1),('safeScience',1,2),('safeResource',4,-1),
+                                  ('known','false','true')):
+            with self.subTest(field=field):
+                self.lua.execute(f'{field}={value}')
+                self.assertIsNone(check('IMPROVEMENT_MINE'))
+                self.lua.execute(f'{field}={reset}')
+
+    def test_operating_supplier_risk_reads_current_material_and_buyer_gates(self):
+        self.lua.execute("""
+            include=function()end
+            profile={district={Index=37},resources={[6]=true},specialty={[7]=true}}
+            effect={source='Producer',quarter='BAKERS',stage=3,service='Innkeeper',
+                owner={tags={CLASS_CSC_BAKERS_BASE=1},techs={},civics={Civic=true}},
+                subject={buildings={Buyer=true},districts={Hub=true}}}
+            CSC_AI_EconomyFacts={ServiceCatalogue=function()
+                return {byProducer={Producer={effect}},replacements={}}
+            end}
+            GameInfo.Buildings={Producer={Index=1,PrereqDistrict='Quarter'},Buyer={Index=2,PrereqDistrict='Hub'}}
+            GameInfo.Districts={Quarter=profile.district,Hub={DistrictType='Hub'},[11]={DistrictType='Hub'}}
+            GameInfo.Civics={Civic={Index=2}}
+            replacements={}
+            validHosts={[37]={[6]={[5]=true},[7]={[5]=true}}}
+            civicReady=true; buyerReady=true; inputPillaged=false; substituteBase=1
+            Players={[2]={GetCulture=function()return {HasCivic=function()return civicReady end}end}}
+            local producerBuilding={HasBuilding=function()return true end,IsPillaged=function()return false end,
+                GetBuildingLocation=function()return 100 end}
+            local quarterDistrict={GetX=function()return 3 end,GetY=function()return 4 end,
+                IsComplete=function()return true end,IsPillaged=function()return false end}
+            local producer={GetPopulation=function()return 10 end,GetBuildings=function()return producerBuilding end,
+                GetDistricts=function()return {GetDistrict=function()return quarterDistrict end}end}
+            local buyer={GetPopulation=function()return 10 end}
+            local quarter={GetX=function()return 3 end,GetY=function()return 4 end,GetIndex=function()return 100 end}
+            local host={GetDistrictType=function()return 11 end}
+            Cities={GetPlotPurchaseCity=function(plot) return plot==quarter and producer or buyer end}
+            operatingBuyer=function(plot,rows) if plot==host and buyerReady and rows[1].building.Index==2 then
+                return 8 end;return 0 end
+            local input={GetImprovementType=function()return 5 end,IsImprovementPillaged=function()return inputPillaged end}
+            function check(resource)
+                local ring={baseWorking=substituteBase,specWorking=1,hosts={host}}
+                return servicePolicy.operatingSupplierRisk(input,quarter,profile,2,ring,resource)
+            end
+        """)
+        folder=Path(__file__).parent
+        self.lua.execute((folder/'ai_lite_operating_supply_guard.lua').read_text())
+        check=self.lua.globals().check
+        self.assertTrue(check(6))
+        self.assertFalse(check(7))
+        for field,value,reset in (('civicReady','false','true'),('buyerReady','false','true'),
+                                  ('inputPillaged','true','false'),('substituteBase','2','1')):
+            with self.subTest(field=field):
+                self.lua.execute(f'{field}={value}')
+                self.assertFalse(check(6))
+                self.lua.execute(f'{field}={reset}')
+        self.lua.execute('effect.stage=4;effect.owner.tags.CLASS_CSC_BAKERS_SPEC=1')
+        self.lua.execute((folder/'ai_lite_operating_supply_guard.lua').read_text())
+        self.assertTrue(check(7))

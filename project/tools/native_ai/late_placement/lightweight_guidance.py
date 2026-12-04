@@ -162,8 +162,17 @@ def city_sites_source(tile_facts_cache):
     return source
 
 
-def responsive_reviews_source(coalesce_growth_reviews):
+def responsive_reviews_source(coalesce_growth_reviews, operating_supply_guard=False):
     source = read(HERE/'ai_lite_responsive_reviews.lua')
+    if operating_supply_guard:
+        events = (
+            ("wakeCity(city,'mapped_building')",'Map.GetPlot(x,y)'),
+            ("wakeCity(Cities.GetPlotPurchaseCity(q),'neighbor_building')",'q'),
+            ("wakeCity(Cities.GetPlotPurchaseCity(q),removed~=nil and 'supplier_removed' or 'supplier_state')",'q'),
+        )
+        for event, plot in events:
+            require(source.count(event)==1, 'Expected one relevant city review wake event')
+            source = source.replace(event,event+f'\n            servicePolicy.wakeSupplierCities({plot},pid,wakeCity)')
     if not coalesce_growth_reviews:
         return source
     before = '''        if capacity and capacity.allowed and capacity.used and capacity.allowed>capacity.used then
@@ -199,7 +208,7 @@ def responsive_reviews_source(coalesce_growth_reviews):
     return source.replace(before,after)
 
 
-def supply_guard_source(customer_guard_threshold, working_base_guard=False):
+def supply_guard_source(customer_guard_threshold, working_base_guard=False, operating_supply_guard=False):
     source = read(HERE/'ai_lite_supply_guard.lua')
     if not customer_guard_threshold:
         return source
@@ -218,6 +227,39 @@ def supply_guard_source(customer_guard_threshold, working_base_guard=False):
     source = source.replace(choose,
         'local clue=ownedAlternative and (guardClue(rows) or servicePolicy.guardThreshold(city,pid,d,rows))')
     threshold = read(HERE/'ai_lite_customer_guard_threshold.lua')
+    if operating_supply_guard:
+        # Preserve the selected rule and spend one more slot only when a
+        # separate footprint could sever a functioning Service. Native
+        # district reservations may lead the UI's current queue eligibility.
+        changes = {
+            'if baseOnly or specOnly then': '''local operating = servicePolicy.operatingSupplierRisk(plot,q,profile,pid,ring,resource)
+                    if operating then
+                        site.operatingSupplierRisk=true
+                        targets[site.index]=site
+                    end
+                    if baseOnly or specOnly then
+                        site.ordinarySupplierRisk=true''',
+            'if atRisk and canCityProduce(ui,snapshot,pid,cid,d.Hash) then': '''local eligible=atRisk and canCityProduce(ui,snapshot,pid,cid,d.Hash)
+            if atRisk and (eligible or servicePolicy.canProtectOperatingSupplier(city,pid,d,targets)) then''',
+            'threatened=targets[site.index],site=site,owned=group==1':
+                'threatened=site.ordinarySupplierRisk,site=site,owned=group==1',
+            'local clue=ownedAlternative and (guardClue(rows)':
+                'local clue=eligible and ownedAlternative and (guardClue(rows)',
+            'if clue then\n                    local rule=': '''local operating=ownedAlternative and servicePolicy.operatingGuardClue(city,pid,d,rows,clue)
+                if operating then
+                    local rule='CSC_AI_GUARD_'..d.DistrictType..'__'..operating
+                    wanted[#wanted+1]=rule
+                    if center:GetProperty(rule)~=1 then
+                        print('CSC_LITE_OPERATING_SUPPLY_GUARD',turn,pid,cid,d.DistrictType,operating)
+                    end
+                end
+                if clue then
+                    local rule=''',
+        }
+        for before, after in changes.items():
+            require(source.count(before)==1, f'Operating Service guard insertion point changed: {before}')
+            source = source.replace(before,after)
+        return source+'\n'+threshold+'\n'+read(HERE/'ai_lite_operating_supply_guard.lua')
     if not working_base_guard:
         return source+'\n'+threshold
     # Keep the optional fallback out of the byte-pinned comparison arm.
@@ -240,6 +282,28 @@ def supply_guard_source(customer_guard_threshold, working_base_guard=False):
                         end''').replace(candidate,
         'servicePolicy.guardThreshold(city,pid,d,rows) or servicePolicy.guardWorkingBase(city,pid,d,rows))')
     return source+'\n'+threshold+'\n'+read(HERE/'ai_lite_working_base_guard.lua')
+
+
+def operating_supply_guard_sql():
+    # Use the same signed threshold SQL for a Campus or Industrial Zone as
+    # for a mapped customer. Generate only placeable districts, leaving
+    # Wonder siting to its own native decision path.
+    original = (HERE/'ai_lite_working_base_guard.sql').read_bytes()
+    start = original.index(b'WITH Hosts(District) AS (')
+    end = original.index(b'), Counts(TilesRequired)',start)
+    create = original.index(b'CREATE TEMP TABLE')
+    expanded = b'''-- One signed feature deduction for a working Service's supplier tile.
+-- The city review confirms the exact footprint and an owned alternative.
+'''+original[create:start]+b'''WITH Hosts(District) AS (
+    SELECT DistrictType FROM Districts
+    WHERE RequiresPlacement = 1 AND DistrictType NOT IN ('DISTRICT_CITY_CENTER', 'DISTRICT_WONDER')
+'''+original[end:]
+    # One-use natural wonders and higher thresholds add thousands of rows
+    # across ordinary districts. Skip layouts that need those extra terms.
+    expanded = expanded.replace(b'(VALUES (2), (3), (4), (5), (6))',b'(VALUES (2), (3), (4))')
+    expanded = expanded.replace(b'FROM Hosts CROSS JOIN Features CROSS JOIN Counts;',
+                               b'FROM Hosts CROSS JOIN Features CROSS JOIN Counts WHERE NaturalWonder = 0;')
+    return b'\n'+expanded
 
 
 def service_customer_source(seed,end,neighboring_quarters=False,weighted_dose=False,linked_group=False,weighted_sites=False):
@@ -312,7 +376,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            service_customer_pattern=False,neighboring_service_quarters=False,dumbarton_customer_dose=False,
            operating_service_customer=False,linked_customer_sites=False,weighted_customer_sites=False,
            teotihuacan_reference=None,teotihuacan_material_guard=False,dumbarton_producer_reference=None,
-           dumbarton_workshop_lead=1,dumbarton_workshop_value=4):
+           dumbarton_workshop_lead=1,dumbarton_workshop_value=4,operating_supply_guard=False):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -332,6 +396,10 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         require(seed==41226091 and mode=='native' and end==150 and dumbarton_customer_dose
                 and observe_supplier_reservations and not resume_save and dumbarton_workshop_lead in (1,2),
                 'The early Workshop trial needs the original Dumbarton customer cue through turn 150')
+    if operating_supply_guard:
+        require(mode=='native' and end==250 and lite_reference and operating_customer and customer_guard_threshold
+                and not (working_base_guard or service_customer_pattern or operating_service_customer or as_installed),
+                'Compare operating supply protection independently against qualified Lite')
     policy_end = 250 if teotihuacan_reference else end
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
@@ -536,6 +604,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                     active+=b'\n'+(HERE/'ai_lite_retain_base.sql').read_bytes()
                 if working_base_guard:
                     active+=b'\n'+(HERE/'ai_lite_working_base_guard.sql').read_bytes()
+                if operating_supply_guard:
+                    active+=operating_supply_guard_sql()
                 if service_customer_pattern:
                     active+=service_customer_sql(dumbarton_customer_dose,weighted_customer_sites)
             (out/'vocabulary-connectors.sql').write_bytes(active)
@@ -603,7 +673,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if operating_service_customer:
             parts.insert(-1,operating_service_source(policy_end))
         if supply_guard:
-            parts.insert(-1,supply_guard_source(customer_guard_threshold,working_base_guard))
+            parts.insert(-1,supply_guard_source(customer_guard_threshold,working_base_guard,operating_supply_guard))
         if producer_value is not None:
             parts.insert(-1,read(HERE/'ai_lite_producer_value.lua'))
             if city_buildings:
@@ -619,7 +689,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(0,'local CSC_NO_BASE_OBSERVE_ONLY=true')
         if responsive_reviews:
             parts.insert(-1,'servicePolicy.deferFirstReview=true')
-            parts.append(responsive_reviews_source(coalesce_growth_reviews))
+            parts.append(responsive_reviews_source(coalesce_growth_reviews,operating_supply_guard))
         script_active=('do\n'+'\n'.join(parts)+'\nend\n'+script_before.decode('utf-8-sig')).encode()
         if observe_flax_campus and not any((responsive_reviews,operating_customer,city_buildings,
                                             producer_value is not None,customer_standing is not None,selective_jobs)):
@@ -653,11 +723,23 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             (out/'vocabulary-connectors.sql').write_bytes(active)
         (out/'local-gameplay.lua').write_bytes(script_active)
     if supply_guard:
-        require(script_active and supply_guard_source(customer_guard_threshold,working_base_guard).encode() in script_active,
+        guard = supply_guard_source(customer_guard_threshold,working_base_guard,operating_supply_guard).encode()
+        require(script_active and guard in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
     if lite_reference is not None:
         reference = load(lite_reference)
         comparable_sql, comparable_script = active,script_active
+        if operating_supply_guard:
+            overlay = operating_supply_guard_sql()
+            review_with_supplier_wake = responsive_reviews_source(coalesce_growth_reviews,True).encode()
+            require(active.endswith(overlay) and script_active.count(guard)==1,
+                    'Expected one declared operating Service supplier overlay')
+            require(script_active.count(review_with_supplier_wake)==1,
+                    'Expected the operating supplier wake to extend the original city review')
+            comparable_sql = active[:-len(overlay)]
+            comparable_script = script_active.replace(guard,supply_guard_source(True).encode(),1)
+            comparable_script = comparable_script.replace(review_with_supplier_wake,
+                                                          responsive_reviews_source(coalesce_growth_reviews).encode(),1)
         if working_base_guard:
             overlay = b'\n'+(HERE/'ai_lite_working_base_guard.sql').read_bytes()
             new_guard = supply_guard_source(True,True).encode()
@@ -801,6 +883,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            'dumbarton_workshop_value':dumbarton_workshop_value}
            if dumbarton_producer_reference else {}),
         **({'working_base_guard':True} if working_base_guard else {}),
+        **({'operating_supply_guard':True} if operating_supply_guard else {}),
         **({'service_customer_pattern':True} if service_customer_pattern else {}),
         **({'neighboring_service_quarters':True} if neighboring_service_quarters else {}),
         **({'dumbarton_customer_dose':True} if dumbarton_customer_dose else {}),
@@ -926,15 +1009,16 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                 expected=f"CSC_LITE_SUPPLY_READY\t{controls['supply_guard_rules']}\t"
                 require(controls['supply_guard_rules']>0 and expected in read(user/'Logs/Lua.log'),
                         'Live gameplay did not acknowledge the loaded supplier protection catalogue')
-                if working_base_guard:
+                if working_base_guard or operating_supply_guard:
                     feature_rules = db.execute("""SELECT CAST(a.Value AS INTEGER), CAST(t.Value AS INTEGER), COUNT(*)
                         FROM Modifiers m JOIN ModifierArguments a USING (ModifierId)
                         JOIN ModifierArguments t USING (ModifierId)
                         WHERE m.ModifierType='MODIFIER_CSC_VOC_FEATURE' AND m.ModifierId GLOB 'CSC_AI_GUARD_*__FEATURE_*'
                             AND a.Name='Amount' AND t.Name='TilesRequired'
                         GROUP BY 1,2 ORDER BY 1,2""").fetchall()
-                    require(len(feature_rules)==5 and all(amount==-1 and count>0
-                            for amount,_,count in feature_rules) and [t for _,t,_ in feature_rules]==[2,3,4,5,6],
+                    expected_thresholds = [2,3,4] if operating_supply_guard else [2,3,4,5,6]
+                    require(all(amount==-1 and count>0 for amount,_,count in feature_rules)
+                            and [t for _,t,_ in feature_rules]==expected_thresholds,
                             'Live database did not load each bounded working Base feature threshold')
                     controls['working_base_feature_rules'] = feature_rules
             if selective_jobs:
@@ -1430,6 +1514,8 @@ if __name__=='__main__':
                    help='Signal the Workshop at this many confirmed turns left on the committed Temple')
     p.add_argument('--dumbarton-workshop-value', type=int, choices=(4,12), default=4,
                    help='Compare the scoped two-turn Workshop signal at this many private yield units')
+    p.add_argument('--operating-supply-guard', action='store_true',
+                   help='Protect materials that are supporting an operating Service before district reservation')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
@@ -1450,4 +1536,5 @@ if __name__=='__main__':
                            teotihuacan_material_guard=a.teotihuacan_material_guard,
                            dumbarton_producer_reference=a.dumbarton_workshop_timing,
                            dumbarton_workshop_lead=a.dumbarton_workshop_lead,
-                           dumbarton_workshop_value=a.dumbarton_workshop_value)
+                           dumbarton_workshop_value=a.dumbarton_workshop_value,
+                           operating_supply_guard=a.operating_supply_guard)

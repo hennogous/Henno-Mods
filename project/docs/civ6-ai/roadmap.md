@@ -1387,6 +1387,15 @@ Campus can keep a working Innkeeper's last supplier when a comparable site
 exists. Screen those results before widening the cue search or assembling a
 new full-game candidate. [Matched totals and focused replays](ai-lite-80-20.md#matched-turn-250-result-across-both-seeds)
 
+For supplier retention, the existing guard may cover one deposit and leave
+a nearby operating chain exposed. Check coverage per footprint. Use the
+authored Service and supplier definitions to find the remaining working
+Base or Specialty input, including a deposit in another city. Reuse the
+city review and give it advance notice when a building or supplier change
+creates an operating link. Test a bounded deduction for an uncovered
+footprint when a comparable, material-safe owned site exists. Verify when
+the deduction reaches the preview and the native contract.
+
 ### 3. Material work and Builder capacity
 
 The active profiles cover Bakers and Tailors. Each reads its Base and
