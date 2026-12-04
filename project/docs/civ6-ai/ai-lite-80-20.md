@@ -776,6 +776,15 @@ An inverse native requirement prevents overlap with the usual +4 as
 the Temple becomes operational. Follow the first eligible Workshop
 comparison and the actual queue before judging the larger Sacristan chain.
 
+The stock `4de40abf` selector at RVA `3e3fd0` walks the building definitions
+and checks immediate eligibility in the queue path. Then it reads the
+cached building value and the sign of a separate planner preference.
+`Default Specialization` labels the fallback's winning item. The Workshop's
+`Buildings` strategy returned true on every turn 96–112 in the archived
+replay. Earlier Granary traces found that a strategy's callback and
+`Following` entry can coexist with zero preference at the native selector.
+The selector uses the preference sign. [Building preference routing](../research/mods/csc-ai-granary-priority-20261031.md#why-this-route-is-likely-ineffective)
+
 In the first timing replay, the Temple still had two turns left at the
 turn-103 read. Its Workshop gate opened on turn 104 when the queue said
 one turn left. The UI preview still showed zero on that turn. It showed
@@ -786,6 +795,21 @@ as did the turn-150 census and 293 observed Service turns across the
 map. The follow-up moves only the gate's queue lead to two turns and
 records whether its native modifier is active before the city compares
 the Workshop.
+
+The two-turn follow-up activated the modifier on 103. The native UI
+preview first showed +4 on 104, when Dumbarton again chose the Cathedral
+at 803.6 through Default Specialization. The diagnostic modifier was
+inactive on 105 and the ordinary preview remained +4. The later Kotoku-in
+contract also won as before. Both timing arms reached turn 150 with
+identical pre-endpoint decision and production records, the same census
+rows, 280 Storekeeper turns and 13 Sacristan turns elsewhere. The
+controller verified each save and restored the player's settings.
+
+Astra recommends one +12 test with the same two-turn lead and the same
+ordinary +4 handoff. The scope is a sensitivity test on the first city
+production choice. Read Workshop legality, native preview and the actual
+queue. If the Workshop wins, keep following the Tailor and Sacristan. A
+preview with no queue change leaves the selector's cached value unresolved.
 
 The general weighted-site candidate uses the same one raw unit and
 default weight six. It checks all revealed legal sites with terrain and

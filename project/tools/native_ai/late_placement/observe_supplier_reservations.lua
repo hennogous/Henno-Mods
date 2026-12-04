@@ -150,6 +150,10 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
                 city:GetBuildingPotentialYield(workshop.Hash, 'YIELD_CSC_AI_PLACEMENT'),
                 center:GetProperty('CSC_AI_TRIAL_EARLY_WORKSHOP') or 0,
                 center:GetProperty('CSC_AI_READY_BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP') or 0)
+            local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+            if ui and ui.CanProduceItem then
+                print('CSC_DUMBARTON_WORKSHOP_ELIGIBLE',turn,ui.CanProduceItem(5,262147,workshop.Hash))
+            end
             -- The strictly local trial has one attachment. A potential-yield
             -- preview can still lag this read of the actual modifier state.
             for _, id in ipairs(GameEffects.GetModifiers()) do
@@ -176,6 +180,15 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
                 local rice=Map.GetPlotByIndex(case.plot)
                 print('CSC_STAVANGER_CAMPUS_RICE',turn,rice:GetOwner(),rice:GetDistrictType(),
                     rice:GetResourceType(),rice:GetImprovementType(),tostring(rice:IsImprovementPillaged()))
+                -- The gameplay marker records the request. The effect and
+                -- plot preview show when the native modifier takes effect.
+                for _,id in ipairs(GameEffects.GetModifiers()) do
+                    local definition=GameEffects.GetModifierDefinition(id)
+                    if definition and definition.Id=='CSC_AI_TRIAL_STAVANGER_RICE' then
+                        print('CSC_STAVANGER_CAMPUS_RICE_EFFECT',turn,GameEffects.GetModifierActive(id))
+                        break
+                    end
+                end
             end
             if diagnosticOperatingService and not diagnosticIndustrialZone then
                 -- Published rank is a gameplay receipt. These are passive
