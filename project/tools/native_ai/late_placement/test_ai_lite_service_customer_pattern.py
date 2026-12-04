@@ -28,6 +28,17 @@ class ServiceCustomerPattern(unittest.TestCase):
                 return solveCustomerPattern({target,peer,rival},target)
             end
         """)
+        self.solve_group = LuaRuntime().execute(solver + """
+            return function(allow,spill,frontier,altCount)
+                local target={geometry={clues={A=1},unknown=0}}
+                local second={protect=true,geometry={clues={A=altCount},unknown=0}}
+                local rows={target,second,{protect=true,geometry={clues={B=1},unknown=0}}}
+                if spill then
+                    rows[4]={protect=true,frontier=frontier,geometry={clues={A=1},unknown=0}}
+                end
+                return solveCustomerPattern(rows,target,allow and {[target]=1,[second]=1})
+            end
+        """)
 
     def test_two_positive_cues_and_one_deduction_keep_both_rivals_unchanged(self):
         result = self.solve(0, False)
@@ -47,6 +58,17 @@ class ServiceCustomerPattern(unittest.TestCase):
 
     def test_generic_district_award_cannot_cancel_terrain_deduction_on_frontier(self):
         self.assertIsNone(self.solve_threshold(True))
+
+    def test_group_can_reward_two_linked_sites_with_their_shared_clue(self):
+        self.assertIsNone(self.solve_group(False, False, False, 1))
+        result = self.solve_group(True, False, False, 1)
+        self.assertEqual(result['gain'], 1)
+        self.assertEqual(len(result['terms']), 1)
+
+    def test_group_respects_individual_caps_and_rejects_unlinked_spill(self):
+        self.assertIsNone(self.solve_group(True, True, False, 1))
+        self.assertIsNone(self.solve_group(True, True, True, 1))
+        self.assertIsNone(self.solve_group(True, False, False, 2))
 
     def test_only_completed_owned_neighboring_quarters_are_visited_once(self):
         source = Path(__file__).with_name('ai_lite_service_customer_pattern.lua').read_text(encoding='utf-8-sig')

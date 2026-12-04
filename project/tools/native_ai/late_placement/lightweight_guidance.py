@@ -242,7 +242,7 @@ def supply_guard_source(customer_guard_threshold, working_base_guard=False):
     return source+'\n'+threshold+'\n'+read(HERE/'ai_lite_working_base_guard.lua')
 
 
-def service_customer_source(seed,end,neighboring_quarters=False,weighted_dose=False):
+def service_customer_source(seed,end,neighboring_quarters=False,weighted_dose=False,linked_group=False):
     # Keep causal replays at the recorded decisions. Turn-250 screens use
     # the same policy with ordinary reviews across the map.
     fixtures = {41226091: dict(player=5,city=262147,first=79,last=89),
@@ -253,6 +253,7 @@ def service_customer_source(seed,end,neighboring_quarters=False,weighted_dose=Fa
     return ('local serviceCustomerTrial='+fixture+'\n'
             +'local serviceCustomerNeighboringQuarters='+lua(neighboring_quarters)+'\n'
             +'local serviceCustomerDose='+lua(weighted_dose)+'\n'
+            +'local serviceCustomerLinkedGroup='+lua(linked_group)+'\n'
             +read(HERE/'ai_lite_service_customer_pattern.lua'))
 
 
@@ -295,7 +296,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            coalesce_growth_reviews=False,customer_guard_threshold=False,ready_buyer_value=None,retain_base=False,
            lite_reference=None,observe_supplier_reservations=False,working_base_guard=False,
            service_customer_pattern=False,neighboring_service_quarters=False,dumbarton_customer_dose=False,
-           operating_service_customer=False):
+           operating_service_customer=False,linked_customer_sites=False):
     study=load(root/'study.json')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
@@ -345,6 +346,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not dumbarton_customer_dose or (service_customer_pattern and observe_supplier_reservations
                 and seed==41226091 and end==225 and not neighboring_service_quarters),
             'The weighted cue is only for the matched Dumbarton diagnostic through the Tailor window')
+    require(not linked_customer_sites or (service_customer_pattern and not dumbarton_customer_dose),
+            'The linked customer fallback uses the ordinary cue weights')
     require(not operating_service_customer or (mode=='native' and operating_customer and lite_reference is not None
                 and (end==250 or (seed==31226089 and end==175 and observe_supplier_reservations))
                 and not (observe_supplier_reservations and neighboring_service_quarters)),
@@ -572,7 +575,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if floor_trial:
             parts.insert(0,f'local reliefWeight={int(layout_floor)}')
         if service_customer_pattern:
-            parts.insert(-1,service_customer_source(seed,end,neighboring_service_quarters,dumbarton_customer_dose))
+            parts.insert(-1,service_customer_source(seed,end,neighboring_service_quarters,dumbarton_customer_dose,
+                                                    linked_customer_sites))
         if observe_no_base:
             parts.insert(0,'local CSC_NO_BASE_OBSERVE_ONLY=true')
         if responsive_reviews:
@@ -625,7 +629,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             comparable_script = script_active.replace(new_guard,supply_guard_source(True).encode(),1)
         if service_customer_pattern:
             overlay = service_customer_sql(dumbarton_customer_dose)
-            module = b'\n'+service_customer_source(seed,end,neighboring_service_quarters,dumbarton_customer_dose).encode()
+            source = service_customer_source(seed,end,neighboring_service_quarters,dumbarton_customer_dose,
+                                             linked_customer_sites)
+            module = b'\n'+source.encode()
             require(active.endswith(overlay) and script_active.count(module)==1,
                     'Expected one declared Service customer siting overlay')
             comparable_sql = active[:-len(overlay)]
@@ -720,6 +726,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'neighboring_service_quarters':True} if neighboring_service_quarters else {}),
         **({'dumbarton_customer_dose':True} if dumbarton_customer_dose else {}),
         **({'operating_service_customer':True} if operating_service_customer else {}),
+        **({'linked_customer_sites':True} if linked_customer_sites else {}),
         **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {})))
     eliminated = False
     start_turn = 1
@@ -1302,6 +1309,8 @@ if __name__=='__main__':
                    help='Test one stronger site cue on Dumbarton’s pre-contract geometry')
     p.add_argument('--operating-service-customer',action='store_true',
                    help='Prefer supplied Quarter sites beside an operating non-City Center Service customer')
+    p.add_argument('--linked-customer-sites',action='store_true',
+                   help='Allow a bounded clue to reward several equally qualified Service sites when one cannot be isolated')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
@@ -1316,4 +1325,4 @@ if __name__=='__main__':
                            working_base_guard=a.working_base_guard,service_customer_pattern=a.service_customer_pattern,
                            neighboring_service_quarters=a.neighboring_service_quarters,
                            dumbarton_customer_dose=a.dumbarton_customer_dose,
-                           operating_service_customer=a.operating_service_customer)
+                           operating_service_customer=a.operating_service_customer,linked_customer_sites=a.linked_customer_sites)

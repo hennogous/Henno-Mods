@@ -1,8 +1,10 @@
 -- Fallback for an ordinary district that can complete a mapped Service.
 -- Reuse the stock geometry and priority from city review. The extra pattern
--- gives a safe owned site up to three private adjacency units. It leaves
--- all other sites unboosted and stronger ordinary sites wholly unchanged.
-local function solveCustomerPattern(sites, target)
+-- can give a safe owned site up to three private adjacency units. The optional
+-- group search can reward several linked sites, subject to their own caps.
+-- Ordinary alternatives outside the linked set receive no positive change.
+local function solveCustomerPattern(sites,target,allowed)
+    allowed=allowed or {}
     local rows={}
     for _,row in ipairs(sites) do
         rows[#rows+1]=row
@@ -48,10 +50,15 @@ local function solveCustomerPattern(sites, target)
         return math.floor(clueCount(row,term.clue,includeUnknown)/term.tiles)
     end
 
+    local function excess(row,score)
+        if row==target then return 0 end
+        return math.max(0,score-(allowed[row] or 0))
+    end
+
     local best
     local function consider(first,second)
         local gain=positiveScore(target,first)+positiveScore(target,second)
-        if gain>3 then return end
+        if gain>(allowed[target] or 3) then return end
         local terms={first}
         if second then terms[#terms+1]=second end
         local scores,minimum={},{}
@@ -61,11 +68,11 @@ local function solveCustomerPattern(sites, target)
         end
         local selected={}
         for attempt=1,3 do
-            local excess=0
+            local spill=0
             for i,row in ipairs(rows) do
-                if row~=target then excess=excess+math.max(0,scores[i]) end
+                spill=spill+excess(row,scores[i])
             end
-            if excess==0 then
+            if spill==0 then
                 -- A two-point signal is meaningful next to the standing
                 -- one-point private bonus. Use fewer records within that
                 -- band, then the smaller lift on an exact tie.
@@ -83,11 +90,11 @@ local function solveCustomerPattern(sites, target)
                     local sum,safe=0,true
                     for i,row in ipairs(rows) do
                         local count=clueCount(row,clue)
-                        if row.protect and minimum[i]-clueCount(row,clue,true)<0 then
+                        if (row.protect or allowed[row]) and minimum[i]-clueCount(row,clue,true)<0 then
                             safe=false;break
                         end
                         if count>0 then
-                            sum=sum+math.min(count,math.max(0,scores[i]))
+                            sum=sum+math.min(count,excess(row,scores[i]))
                         end
                     end
                     if safe and sum>benefit then choice,benefit=clue,sum end
@@ -110,6 +117,24 @@ local function solveCustomerPattern(sites, target)
         end
     end
     return best
+end
+
+local function solveLinkedCustomerSites(rows,target,host,pid,snapshot,cache)
+    local allowed={}
+    local alternatives=0
+    for _,row in ipairs(rows) do
+        -- Priority comes from this host's own Service-compatible neighboring
+        -- Quarter and supply. Site selection has already excluded deposits,
+        -- reserved Quarter footprints, unowned plots and fog from this set.
+        if row.priority and row.priority>=target.priority then
+            local cap=siteAllowance(row.site.plot,host.Index,pid,snapshot,cache)
+            if cap>0 then
+                allowed[row]=cap
+                if row~=target then alternatives=alternatives+1 end
+            end
+        end
+    end
+    if allowed[target] and alternatives>0 then return solveCustomerPattern(rows,target,allowed) end
 end
 
 -- Compile the same authored Service recipient gates as the economic model.
@@ -313,12 +338,15 @@ local function customerPatternPlan(city,pid,snapshot,plans)
                         -- Never publish a positive pattern at a material tile
                         -- or at a different future Quarter's planned plot.
                         local safe=group==1 and site.plot:GetResourceType()<0 and not reserved[site.index]
-                        local row={geometry=geo,owned=group==1,frontier=group~=1,
+                        local row={geometry=geo,site=site,owned=group==1,frontier=group~=1,
                             priority=safe and geo.known and sites[site.index]}
                         rows[#rows+1]=row
                     end
                 end
             end
+            -- The same legal host and city can compare several Quarter links.
+            -- Share the ready-seller facts only inside this host's review.
+            local readySellers=serviceCustomerLinkedGroup and {}
             for _,target in ipairs(rows) do
                 if target.priority and (not best or target.priority>=best.rank) then
                     local yields=ordinaryAdjacency(target,ui,pid,cid,host.Index)
@@ -342,7 +370,15 @@ local function customerPatternPlan(city,pid,snapshot,plans)
                     local pattern
                     if competitive then
                         if serviceCustomerDose then pattern=solveDumbartonDose(rows,target,host)
-                        else pattern=solveCustomerPattern(rows,target) end
+                        else
+                            pattern=solveCustomerPattern(rows,target)
+                            if not pattern and serviceCustomerLinkedGroup then
+                                -- Keep the verified single-site preference.
+                                -- Relax only the target set, with the original
+                                -- local private cap and stock comparison intact.
+                                pattern=solveLinkedCustomerSites(rows,target,host,pid,snapshot,readySellers)
+                            end
+                        end
                     end
                     if pattern and (not best or target.priority>best.rank or
                             #pattern.terms<#best.pattern.terms or

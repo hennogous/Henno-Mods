@@ -737,6 +737,15 @@ ordinary alternative. The independent replay therefore tests the screen's
 coverage and the real land trade-off. Dumbarton's next probe tests
 strength separately on an ordinary-adjacency tie.
 
+The opt-in linked-site fallback widens the target set only when a
+single-site cue is unavailable. Each rewarded plot must independently
+be owned, legal, deposit-free and at least equally qualified for that
+customer. It uses the existing per-site allowance after standing
+adjacency and protects stronger ordinary sites. Frontier plots are
+checked in both ownership states. The offline fixture has two linked
+plots with the same clue. It accepts their shared cue and rejects it if
+the same clue also reaches an unrelated or frontier plot.
+
 Stirling finished its Market on turn 131 in both arms. The replay reached
 turn 175, saved and verified settings restoration. Both arms recorded
 96 Innkeeper turns across three operating links at the endpoint, 524
