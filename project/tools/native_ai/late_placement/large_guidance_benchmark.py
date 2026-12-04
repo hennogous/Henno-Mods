@@ -1,4 +1,4 @@
-"""Run the qualified three-way CSC benchmark on one pinned opening."""
+"""Run the qualified CSC benchmark on one pinned opening."""
 import argparse
 import shutil
 from statistics import mean
@@ -12,6 +12,18 @@ from later_stage_results import stage_census
 from lightweight_guidance import replay
 from lightweight_results import compare
 from service_proxy_results import STOREKEEPER, base_loss_cohort, chain_funnel, customer_placement_orders, halfway
+
+
+def guidance_targets(stock,lite,full):
+    targets = halfway(stock,lite,full)
+    for comparison in targets.values():
+        comparison['lite_added'] = comparison['lite']-comparison['stock']
+        comparison['full_added'] = comparison['full']-comparison['stock']
+    elapsed = targets['mean_seconds']
+    if elapsed['full_added'] > 0:
+        elapsed['practical_target'] = elapsed['stock'] + 0.30 * elapsed['full_added']
+        elapsed['meets_practical'] = elapsed['lite'] <= elapsed['practical_target']
+    return targets
 
 
 def benchmark_results(folders, *, through=None):
@@ -57,15 +69,7 @@ def benchmark_results(folders, *, through=None):
     if len(measures['stock']) == len(measures['advanced']) == 1:
         stock = next(iter(measures['stock'].values()))
         full = next(iter(measures['advanced'].values()))
-        targets = {label:halfway(stock,lite,full) for label,lite in measures['native'].items()}
-        for arm_targets in targets.values():
-            for comparison in arm_targets.values():
-                comparison['lite_added'] = comparison['lite']-comparison['stock']
-                comparison['full_added'] = comparison['full']-comparison['stock']
-            elapsed = arm_targets['mean_seconds']
-            if elapsed['full_added'] > 0:
-                elapsed['practical_target'] = elapsed['stock'] + 0.30 * elapsed['full_added']
-                elapsed['meets_practical'] = elapsed['lite'] <= elapsed['practical_target']
+        targets = {label:guidance_targets(stock,lite,full) for label,lite in measures['native'].items()}
         if len(targets) == 1:
             result['targets'] = next(iter(targets.values()))
         elif targets:
@@ -84,8 +88,21 @@ def lite_experiment(candidate):
     return experiment
 
 
+def placement_trial_options(protocol,control_options):
+    flags = ('service_customer_pattern','neighboring_service_quarters','linked_customer_sites',
+             'weighted_customer_sites','operating_service_customer')
+    controls = {key:value for key,value in control_options.items() if key != 'lite_reference'}
+    require(protocol['mode']=='native' and protocol['turn']==250
+            and all(protocol.get(key)==value for key,value in controls.items())
+            and not any(protocol.get(key) for key in ('observe_supplier_reservations','dumbarton_customer_dose')),
+            'The placement candidate must match the ordinary Lite controls in a complete policy run')
+    placement = {key:True for key in flags if protocol.get(key) is True}
+    require(placement.get('service_customer_pattern'), 'The placement candidate is missing native site guidance')
+    return placement
+
+
 def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_resume_save=None,
-        full_resume_save=None, after=None, lite_reference=None):
+        full_resume_save=None, after=None, lite_reference=None, candidate_reference=None):
     study = load(reference / 'study.json')
     game = load(roster_source)['game']
     endpoint = game['endpoint']
@@ -113,6 +130,22 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
         if candidate['active_sha256'] != native['active_sha256']:
             study['lite_candidate']['active_sha256'] = candidate['active_sha256']
         native = candidate
+    placement_label = f'lite-placement-t{endpoint}'
+    if candidate_reference is not None:
+        # A fresh comparison reuses both policies byte for byte. The candidate
+        # builds from the qualified control's hashes, then adds its separately
+        # validated overlays. A fixture replay cannot serve as this reference.
+        require(lite_reference is not None and endpoint==250 and game['speed']=='online',
+                'The placement confirmation requires its qualified Lite control and a Small Online game')
+        prior=candidate_reference.parent
+        require((prior/'measured.json').is_file() and load(prior/'session-closed.json')['verified'],
+                'The placement reference must have completed and restored settings')
+        placement=load(candidate_reference)
+        placement_flags=placement_trial_options(placement,options)
+        placement_options={**options,**placement_flags}
+        study['comparison'] = 'Stock, qualified AI Lite, placement candidate and AI Full on Small Continents, Online.'
+        study['placement_candidate'] = dict(experiment=placement_flags,gameplay_sha256=placement['gameplay_sha256'],
+                                            active_sha256=placement['active_sha256'])
     root.mkdir(parents=True, exist_ok=True)
     if (root / 'study.json').exists():
         require(load(root / 'study.json') == study, 'Saved benchmark configuration differs')
@@ -145,6 +178,8 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
             ('native', f'lite-t{endpoint}', options), ('prepare-advanced', 'prepare-advanced', {}),
             ('advanced', f'full-t{endpoint}', dict(ce_opening=True, as_installed=True, deposit_cues=True,
                                            resume_save=full_resume_save))]
+    if candidate_reference is not None:
+        arms.insert(3,('native',placement_label,placement_options))
     for mode, label, flags in arms:
         opening = mode.startswith('prepare')
         receipt = folder / label / ('checkpoint.json' if opening else 'measured.json')
@@ -160,7 +195,8 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
         require(receipt.is_file(), 'Missing ' + str(receipt))
         if mode == 'native':
             actual = load(folder / label / 'protocol.json')
-            require(all(actual[k] == native[k] for k in ('gameplay_sha256', 'active_sha256')),
+            expected = placement if label==placement_label else native
+            require(all(actual[k] == expected[k] for k in ('gameplay_sha256', 'active_sha256')),
                     'Lite differs from the qualified treatment')
         print('Verified', label, flush=True)
     verify_package()
@@ -182,6 +218,7 @@ if __name__ == '__main__':
     parser.add_argument('--lite-restore-profile', type=Path)
     parser.add_argument('--lite-resume-save', type=Path)
     parser.add_argument('--full-resume-save', type=Path)
-    parser.add_argument('--after', type=Path, help='Wait for the preceding trio to finish before using Civ')
+    parser.add_argument('--after', type=Path, help='Wait for the preceding comparison to finish before using Civ')
     parser.add_argument('--lite-reference', type=Path, help='Pin an already screened Lite trial protocol on the new seed')
+    parser.add_argument('--candidate-reference', type=Path, help='Add a completed native placement candidate to the comparison')
     run(**vars(parser.parse_args()))

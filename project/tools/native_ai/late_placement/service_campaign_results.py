@@ -1,0 +1,123 @@
+"""Compare stock, qualified Lite, candidate Lite and Full across matched seeds."""
+import argparse
+from collections import Counter, defaultdict
+from pathlib import Path
+import json
+
+from driver import load, require, write_json
+from large_guidance_benchmark import benchmark_results, guidance_targets
+from service_proxy_results import STOREKEEPER
+
+
+ARMS = ('stock','qualified_lite','candidate_lite','full')
+
+
+def weighted_searches(path):
+    counts = Counter()
+    publishes = Counter()
+    with path.open(encoding='utf-8-sig',errors='replace') as stream:
+        for line in stream:
+            if 'CSC_LITE_WEIGHTED_SITE_SEARCH\t' in line:
+                _,_,_,_,terms,attempts = line.split('CSC_LITE_WEIGHTED_SITE_SEARCH\t',1)[1].split()
+                counts['reviews'] += 1
+                counts['max_vectors'] = max(counts['max_vectors'],int(terms))
+                counts['max_subsets'] = max(counts['max_subsets'],int(attempts))
+                counts['reviews_over_vector_limit'] += int(terms)>30
+            elif 'CSC_LITE_SERVICE_SITE_PATTERN\t' in line and 'CSC_AI_SERVICE_SITE_WEIGHTED_' in line:
+                _,_,_,host,_,_,_ = line.split('CSC_LITE_SERVICE_SITE_PATTERN\t',1)[1].split()
+                publishes[host] += 1
+    return dict(search_counts=counts,publications_by_customer=publishes)
+
+
+def compare_campaign(fixtures):
+    """Use each seed's four-way intersection, then pool sums and timings."""
+    trials = {}
+    for folders in fixtures:
+        protocols = [load(p/'protocol.json') for p in folders]
+        require([p['mode'] for p in protocols]==['stock','native','native','advanced'],
+                'Expected stock, qualified Lite, candidate Lite and Full in order')
+        seeds = {p['seed'] for p in protocols}
+        require(len(seeds)==1 and {p['turn'] for p in protocols}=={250},
+                'All four arms must use the same seed through turn 250')
+        require(all(load(p/'session-closed.json')['verified'] for p in folders),
+                'Each arm needs a completed controller session and restored settings')
+        seed = next(iter(seeds))
+        require(seed not in trials, 'A seed can only be pooled once')
+        result = benchmark_results(folders)
+        trials[seed] = dict(common_service_samples=result['common_service_samples'],
+            common_popup_free_turns=result['common_popup_free_turns'],
+            arms={arm:result['arms'][folder.name] for arm,folder in zip(ARMS,folders)},
+            qualified_targets=result['targets_by_lite_arm'][folders[1].name],
+            candidate_targets=result['targets_by_lite_arm'][folders[2].name],
+            weighted_site_searches=weighted_searches(folders[2]/'Lua.log'))
+
+    require(trials, 'Give at least one matched seed')
+    sample_count = sum(r['common_popup_free_turns'] for r in trials.values())
+    pooled = {}
+    for arm in ARMS:
+        services = defaultdict(Counter)
+        orders = defaultdict(Counter)
+        time_sum = late_sum = late_count = 0
+        max_time = late_max = 0
+        losses = defaultdict(Counter)
+        known_losses = known_endpoints = True
+        for result in trials.values():
+            row = result['arms'][arm]
+            endpoint = row.get('endpoint_services')
+            known_endpoints = known_endpoints and endpoint is not None
+            for name,service in row['services'].items():
+                services[name]['turns'] += service['active_chain_turns']
+                services[name]['distinct_links'] += service['chains']
+            if endpoint:
+                for name,count in endpoint['counts'].items():
+                    services[name]['active_at_endpoint'] += count
+            for host,counts in row['customer_placement_orders'].items():
+                orders[host].update(counts)
+            time_sum += row['turn_seconds']['mean']*result['common_popup_free_turns']
+            max_time = max(max_time,row['turn_seconds']['maximum'])
+            late = row['timing_by_50_turns'].get('201-250')
+            if late:
+                late_sum += late['mean']*late['samples']
+                late_count += late['samples']
+                late_max = max(late_max,late['maximum'])
+            known_losses = known_losses and row['last_supplier_losses_by_material'] is not None
+            for material,counts in (row['last_supplier_losses_by_material'] or {}).items():
+                losses[material].update(counts)
+        for service in services.values():
+            service.setdefault('turns',0)
+            service.setdefault('distinct_links',0)
+            service['active_at_endpoint'] = service['active_at_endpoint'] if known_endpoints else None
+        pooled[arm] = dict(services=dict(services),customer_placement_orders=dict(orders),
+            last_supplier_losses_by_material=dict(losses) if known_losses else None,
+            non_storekeeper_turns=sum(s['turns'] for k,s in services.items() if k!=STOREKEEPER),
+            storekeeper_turns=services.get(STOREKEEPER,{}).get('turns',0),
+            total_service_turns=sum(s['turns'] for s in services.values()),
+            timing=dict(mean=time_sum/sample_count,maximum=max_time,samples=sample_count,
+                        late_mean=late_sum/late_count if late_count else None,late_samples=late_count,
+                        late_maximum=late_max if late_count else None))
+
+    # Apply the same stock/Full denominators to both Lite arms. Sum Service
+    # turns and weight elapsed means by the number of comparable turns.
+    pooled_targets = {}
+    for lite,target_name in (('qualified_lite','qualified_targets'),('candidate_lite','candidate_targets')):
+        modes = ('stock',lite,'full')
+        names = ('stock','lite','full')
+        measures = [dict(service_turns={k:v['turns'] for k,v in pooled[mode]['services'].items()},
+                         timing=pooled[mode]['timing'],ordinary_service_turns=sum(
+                            result[target_name]['ordinary_service_turns'][name] for result in trials.values()))
+                    for mode,name in zip(modes,names)]
+        pooled_targets[lite] = guidance_targets(*measures)
+    return dict(seeds=trials,pooled=pooled,pooled_targets=pooled_targets)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--seed',dest='fixtures',type=Path,required=True,action='append',nargs=4,
+                        metavar=('STOCK','QUALIFIED_LITE','CANDIDATE_LITE','FULL'))
+    parser.add_argument('--output',type=Path)
+    args = parser.parse_args()
+    report=compare_campaign(args.fixtures)
+    if args.output:
+        write_json(args.output,report)
+    else:
+        print(json.dumps(report,indent=2))

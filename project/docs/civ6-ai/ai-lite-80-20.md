@@ -743,6 +743,12 @@ remains the causal strength test if earlier changes change its opening.
 Reserve the unplayed map seed 51226097 for confirmation before promotion.
 Use the same Small Continents Online format, with a fresh pinned opening
 shared by stock, qualified Lite, the candidate and Full.
+The benchmark runner accepts both completed policy protocols for this
+four-way confirmation and verifies the staged SQL and Lua hashes in
+each Lite arm. The campaign report pools the four-way matched windows
+within each seed. It sums observed Service turns and weights timing by
+the number of comparable turns, preserving both absolute gains and
+shares of Full's gain.
 
 Astra found the independent Innkeeper case on 31226089. On turns 110–125,
 Stirling had a resource-free Hub target at 718 beside Bakers 719. It
