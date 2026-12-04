@@ -137,6 +137,99 @@ local function solveLinkedCustomerSites(rows,target,host,pid,snapshot,cache)
     if allowed[target] and alternatives>0 then return solveCustomerPattern(rows,target,allowed) end
 end
 
+local function makeWeightedCustomerSolver(rows,host)
+    local seen,maxMatches={},{}
+    for _,row in ipairs(rows) do
+        if not row.geometry.known then return nil,0,0 end
+        for clue,n in pairs(row.geometry.clues) do
+            -- Terrain and feature counts retain the same meaning after a
+            -- frontier purchase. Generic district counts do not (AI-N176).
+            if clue:sub(1,8)=='TERRAIN_' or clue:sub(1,8)=='FEATURE_' then
+                maxMatches[clue]=math.max(maxMatches[clue] or 0,n)
+            end
+        end
+    end
+    local clues,terms,bytes={},{},{}
+    for clue in pairs(maxMatches) do clues[#clues+1]=clue end
+    table.sort(clues)
+    for _,clue in ipairs(clues) do
+        for tiles=1,math.min(4,maxMatches[clue]) do
+            for i,row in ipairs(rows) do bytes[i]=math.floor((row.geometry.clues[clue] or 0)/tiles) end
+            local vector=string.char(unpack(bytes))
+            if not seen[vector] then
+                seen[vector]=true
+                terms[#terms+1]={clue=clue,tiles=tiles,vector=vector}
+                -- With up to 30 unique terms, the lookup examines at most
+                -- 4,526 subsets including the empty one. Decline denser reviews.
+                if #terms>30 then return nil,#terms,0 end
+            end
+        end
+    end
+
+    local function add(left,right)
+        for i=1,#rows do bytes[i]=left:byte(i)+right:byte(i) end
+        return string.char(unpack(bytes))
+    end
+    local choices,byVector={},{}
+    local attempts=0
+    local function save(vector,first,second,third)
+        attempts=attempts+1
+        if byVector[vector] then return end
+        local combo={first,second,third,vector=vector}
+        byVector[vector]=combo
+        choices[#choices+1]=combo
+    end
+    -- Search a pair of small sums rather than all six-term signed patterns.
+    -- Each byte stores an already rounded integer contribution, <=18.
+    -- Ascending size and clue order retain a stable shortest representative.
+    save(string.rep(string.char(0),#rows))
+    for _,one in ipairs(terms) do save(one.vector,one) end
+    for i,one in ipairs(terms) do
+        for j=i+1,#terms do
+            local two=terms[j]
+            save(add(one.vector,two.vector),one,two)
+        end
+    end
+    for i,one in ipairs(terms) do
+        for j=i+1,#terms do
+            local two=terms[j]
+            local pair=add(one.vector,two.vector)
+            for k=j+1,#terms do
+                local three=terms[k]
+                save(add(pair,three.vector),one,two,three)
+            end
+        end
+    end
+
+    local rowIndex={}
+    for i,row in ipairs(rows) do rowIndex[row]=i end
+    return function(target)
+        local offset=rowIndex[target]
+        local positive,negative,count=nil,nil,7
+        for _,combo in ipairs(choices) do
+            if #combo>=count then break end
+            local gain=combo.vector:byte(offset)
+            if gain>0 then
+                local required=combo.vector:sub(1,offset-1)..string.char(gain-1)..combo.vector:sub(offset+1)
+                local subtract=byVector[required]
+                if subtract and #combo+#subtract<count then
+                    positive,negative,count=combo,subtract,#combo+#subtract
+                end
+            end
+        end
+        if not positive then return end
+        local rules={}
+        for _,sign in ipairs({'P_','N_'}) do
+            local combo=sign=='P_' and positive or negative
+            for _,term in ipairs(combo) do
+                local id='CSC_AI_SERVICE_SITE_WEIGHTED_'..host..'__'..sign..term.clue..'_AT_'..term.tiles
+                rules[#rules+1]={id=id,clue=term.clue,negative=sign=='N_',tiles=term.tiles}
+            end
+        end
+        return {terms=rules,gain=1}
+    end,#terms,attempts
+end
+
 -- Compile the same authored Service recipient gates as the economic model.
 -- Compile once per map. A Stage 3 transaction with a Market, for example,
 -- gives no new Holy Site signal unless the actual Service names that host.
@@ -259,9 +352,10 @@ local function addCustomerSites(desired,ix,quarterSite,built,pid,snapshot,reserv
     if not quarterSite or not profile then return end
     local ring=inspectRing(quarterSite,profile,pid,snapshot,false)
     if ring.base==0 then return end
-    local priority=(built and 4 or 0)+(ring.baseWorking>0 and 2 or 1)
     for host,stage in pairs(serviceHosts[ix]) do
         if stage<4 or ring.spec>0 then
+            local working=ring.baseWorking>0 and (stage<4 or ring.specWorking>0)
+            local priority=(built and 4 or 0)+(working and 2 or 1)
             local sites=desired[host] or {}
             for plot in pairs(ring.open) do
                 if not reserved[plot] then sites[plot]=math.max(priority,sites[plot] or 0) end
@@ -347,6 +441,7 @@ local function customerPatternPlan(city,pid,snapshot,plans)
             -- The same legal host and city can compare several Quarter links.
             -- Share the ready-seller facts only inside this host's review.
             local readySellers=serviceCustomerLinkedGroup and {}
+            local weightedSolver
             for _,target in ipairs(rows) do
                 if target.priority and (not best or target.priority>=best.rank) then
                     local yields=ordinaryAdjacency(target,ui,pid,cid,host.Index)
@@ -377,6 +472,18 @@ local function customerPatternPlan(city,pid,snapshot,plans)
                                 -- Relax only the target set, with the original
                                 -- local private cap and stock comparison intact.
                                 pattern=solveLinkedCustomerSites(rows,target,host,pid,snapshot,readySellers)
+                            end
+                            if not pattern and serviceCustomerWeighted and target.priority>=6 then
+                                -- This higher weight is for a completed and
+                                -- working supplier. Search once per host using
+                                -- every surveyed alternative, including frontier.
+                                if weightedSolver==nil then
+                                    local solve,terms,attempts=makeWeightedCustomerSolver(rows,host.DistrictType)
+                                    weightedSolver=solve or false
+                                    print('CSC_LITE_WEIGHTED_SITE_SEARCH',Game.GetCurrentGameTurn(),pid,cid,
+                                        host.DistrictType,terms,attempts)
+                                end
+                                pattern=weightedSolver and weightedSolver(target)
                             end
                         end
                     end

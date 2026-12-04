@@ -39,6 +39,15 @@ class ServiceCustomerPattern(unittest.TestCase):
                 return solveCustomerPattern(rows,target,allow and {[target]=1,[second]=1})
             end
         """)
+        self.solve_weighted = LuaRuntime().execute(solver + """
+            return function(known, sameRing)
+                local target={geometry={known=true,clues={FEATURE_FLOODPLAINS_PLAINS=2}}}
+                local rival={geometry={known=known,clues={FEATURE_FLOODPLAINS_PLAINS=2}}}
+                if not sameRing then rival.geometry.clues.FEATURE_FOREST=1 end
+                local build=makeWeightedCustomerSolver({target,rival},'DISTRICT_HOLY_SITE')
+                return build and build(target)
+            end
+        """)
 
     def test_two_positive_cues_and_one_deduction_keep_both_rivals_unchanged(self):
         result = self.solve(0, False)
@@ -69,6 +78,14 @@ class ServiceCustomerPattern(unittest.TestCase):
         self.assertIsNone(self.solve_group(True, True, False, 1))
         self.assertIsNone(self.solve_group(True, True, True, 1))
         self.assertIsNone(self.solve_group(True, False, False, 2))
+
+    def test_weighted_pattern_isolates_one_raw_unit_and_checks_rival_geometry(self):
+        result = self.solve_weighted(True, False)
+        self.assertEqual(result['gain'], 1)
+        clauses = [(row['clue'],row['tiles'],row['negative']) for _,row in result['terms'].items()]
+        self.assertEqual(clauses, [('FEATURE_FLOODPLAINS_PLAINS',2,False), ('FEATURE_FOREST',1,True)])
+        self.assertIsNone(self.solve_weighted(False, False))
+        self.assertIsNone(self.solve_weighted(True, True))
 
     def test_only_completed_owned_neighboring_quarters_are_visited_once(self):
         source = Path(__file__).with_name('ai_lite_service_customer_pattern.lua').read_text(encoding='utf-8-sig')

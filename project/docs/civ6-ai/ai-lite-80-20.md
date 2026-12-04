@@ -721,6 +721,26 @@ finished production on turn 104, against 98 in the control. This closes
 the placement question for the scoped probe. The game continues through
 the Tailor window to check the realised Sacristan effect and supplier.
 
+The general weighted-site candidate uses the same one raw unit and
+default weight six. It checks all revealed legal sites with terrain and
+feature terms, and only considers a completed Quarter with working
+material after the ordinary cues abstain. A separate yield preserves
+the integer rounding of each descriptor. The search compares the sums
+of up to three positive and three negative terms. Within each host
+review it deduplicates contribution vectors and stops before more than
+30 unique terms. A weighted cue must sum to zero on every other site,
+including the frontier. The same six-rule result was found on the
+recorded turns 79–83, with 20 distinct vectors and 1,351 subsets per
+review. The package registers four stock thresholds for actual Service
+district families. Runtime Lua attaches only the chosen terms.
+
+The two matched turn-250 candidate games use the weighted fallback, the
+linked-site and neighboring-Quarter discovery options, and the reverse
+rank for operating Service customers. They reuse the qualified controls
+on 41226091 and 31226089. This measures the combined placement treatment
+under normal production competition. The isolated Dumbarton fixture
+remains the causal strength test if earlier changes change its opening.
+
 Astra found the independent Innkeeper case on 31226089. On turns 110–125,
 Stirling had a resource-free Hub target at 718 beside Bakers 719. It
 submitted contract 2573 at turn 123, finished the Hub at turn 128 and
