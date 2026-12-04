@@ -1284,7 +1284,7 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
             scripts = ('city_material_cue_sites.lua','observe_supply_district_sites.lua','observe_supplier_reservations.lua')
             query = (f'do\nlocal diagnosticSeed={seed}\n'
                      f'local diagnosticNeighboringQuarters={lua(neighboring_service_quarters or meroe_placement_survey)}\n'
-                     f'local diagnosticOperatingService={lua(operating_service_customer)}\n'
+                     f'local diagnosticOperatingService={lua(operating_service_customer and not meroe_placement_survey)}\n'
                      f'local diagnosticIndustrialZone={lua(bool(teotihuacan_reference))}\n'
                      f'local diagnosticDumbartonProducer={lua(bool(dumbarton_producer_reference))}\n'
                      +'\n'.join(read(HERE/name) for name in scripts)+'\nend')
