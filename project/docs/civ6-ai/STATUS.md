@@ -1,6 +1,8 @@
 # Current CSC AI status
 
-**AI Lite benchmark paused after the Scottish survey.** At turn 82, Dumbarton chose to build a Holy Site and owned a legal site beside its supplied Tailors. It built the Holy Site farther away. The next useful customer-placement test is whether the bounded Quarter cue system can steer such a choice while protecting stronger ordinary sites. The larger numerical gap remains Bakers Storekeepers. [Paused stocktake and next tests](ai-lite-80-20.md#scottish-cotton-survey-and-paused-handoff)
+**AI Lite is testing safe placement of actual Service customers.** The current task prioritises Sacristan, Innkeeper, Dockmaster and later Services. Dumbarton’s short replay adds bounded signed customer cues around its recorded Holy Site decision. Its controller reads the legal sites, private adjacency and actual foundation. Stirling’s Commercial Hub is the independent case. [Active plan and control numbers](ai-lite-80-20.md#customer-placement-and-non-storekeeper-services)
+
+**The Scottish survey isolated a missed Holy Site placement.** At turn 82, Dumbarton chose to build a Holy Site and owned a legal site beside its supplied Tailors. It built the Holy Site farther away. [Survey and Astra’s stocktake](ai-lite-80-20.md#scottish-cotton-survey-and-paused-handoff)
 
 **AI Lite kept Xochicalco's Sacristan through turn 250.** A city-local feature threshold steered its Hub to an equally strong site and saved 74 Sacristan turns. Across the map Lite gained 41 Service turns and averaged 0.12 s longer per turn, with more supply losses elsewhere. [Matched native readback and full replay](ai-lite-80-20.md#full-turn-250-result-with-supplier-feature-guards)
 

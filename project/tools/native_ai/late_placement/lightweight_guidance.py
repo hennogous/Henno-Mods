@@ -242,6 +242,14 @@ def supply_guard_source(customer_guard_threshold, working_base_guard=False):
     return source+'\n'+threshold+'\n'+read(HERE/'ai_lite_working_base_guard.lua')
 
 
+def service_customer_source(end):
+    # Keep the first causal replay at the recorded decision. The turn-250
+    # screen uses the same policy with ordinary reviews across the map.
+    fixture = ('local serviceCustomerTrial={player=5,city=262147,first=79,last=89}\n'
+               if end < 250 else 'local serviceCustomerTrial=nil\n')
+    return fixture+read(HERE/'ai_lite_service_customer_pattern.lua')
+
+
 def paired_layout_source(redundant_base):
     source = read(HERE/'paired_material_layout.lua')
     if not redundant_base:
@@ -264,7 +272,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            resume_save=None,surviving_observer=False,cue_cache=False,redundant_base=False,observe_chalco_hub=False,
            observe_valladolid_supplier=False,tile_facts_cache=False,chalco_supplier_threshold=False,
            coalesce_growth_reviews=False,customer_guard_threshold=False,ready_buyer_value=None,retain_base=False,
-           lite_reference=None,observe_supplier_reservations=False,working_base_guard=False):
+           lite_reference=None,observe_supplier_reservations=False,working_base_guard=False,
+           service_customer_pattern=False):
     study=load(root/'study.json')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
@@ -300,6 +309,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not working_base_guard or (observe_supplier_reservations and customer_guard_threshold
                 and ready_buyer_value==12 and not retain_base),
             'The working Base feature guard requires the matched native supplier survey')
+    require(not service_customer_pattern or (observe_supplier_reservations and customer_guard_threshold
+                and ready_buyer_value==12 and not any((working_base_guard,retain_base))),
+            'The Service customer pattern requires the matched native siting survey')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
             'The historical Campus survey requires the 037 supplier-protection opening through turn 60')
@@ -446,6 +458,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                     active+=b'\n'+(HERE/'ai_lite_retain_base.sql').read_bytes()
                 if working_base_guard:
                     active+=b'\n'+(HERE/'ai_lite_working_base_guard.sql').read_bytes()
+                if service_customer_pattern:
+                    active+=b'\n'+(HERE/'ai_lite_service_customer_pattern.sql').read_bytes()
             (out/'vocabulary-connectors.sql').write_bytes(active)
     elif not as_installed and (deposit_cues or customer_buildings or supplier_jobs or city_cue_probe or local_material_cues):
         require(mode in ('native','advanced'),'The stock control must keep ordinary AI')
@@ -518,6 +532,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(-1,read(HERE/'observe_floor_geometry.lua'))
         if floor_trial:
             parts.insert(0,f'local reliefWeight={int(layout_floor)}')
+        if service_customer_pattern:
+            parts.insert(-1,service_customer_source(end))
         if observe_no_base:
             parts.insert(0,'local CSC_NO_BASE_OBSERVE_ONLY=true')
         if responsive_reviews:
@@ -568,6 +584,13 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                     'Expected one declared working Base guard overlay')
             comparable_sql = active[:-len(overlay)]
             comparable_script = script_active.replace(new_guard,supply_guard_source(True).encode(),1)
+        if service_customer_pattern:
+            overlay = b'\n'+(HERE/'ai_lite_service_customer_pattern.sql').read_bytes()
+            module = b'\n'+service_customer_source(end).encode()
+            require(active.endswith(overlay) and script_active.count(module)==1,
+                    'Expected one declared Service customer siting overlay')
+            comparable_sql = active[:-len(overlay)]
+            comparable_script = script_active.replace(module,b'',1)
         require(mode=='native' and script_active and reference['mode']=='native'
                 and hashlib.sha256(comparable_sql).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(comparable_script).hexdigest()==reference['gameplay_sha256'],
@@ -650,6 +673,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'customer_guard_threshold':True} if customer_guard_threshold else {}),
         **({'observe_supplier_reservations':True} if observe_supplier_reservations else {}),
         **({'working_base_guard':True} if working_base_guard else {}),
+        **({'service_customer_pattern':True} if service_customer_pattern else {}),
         **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {})))
     eliminated = False
     start_turn = 1
@@ -866,6 +890,9 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
         if responsive_reviews:
             require('CSC_LITE_RESPONSIVE_REVIEWS_READY' in read(user/'Logs/Lua.log'),
                     'The event-driven review policy did not register in gameplay')
+        if service_customer_pattern:
+            require('CSC_LITE_SERVICE_CUSTOMER_PATTERN_READY' in read(user/'Logs/Lua.log'),
+                    'The native Service customer pattern did not compile in gameplay')
         if observe_flax_campus:
             # Sample both the type's eligibility and site geometry on each side
             # of Xochicalco's turn-55 submission. The ordinary five-turn
@@ -1205,6 +1232,8 @@ if __name__=='__main__':
                    help='Read district alternatives at the recorded Supplier losses on seed 41226091')
     p.add_argument('--working-base-guard',action='store_true',
                    help='Screen a one-point feature guard for the last working Base of a completed Quarter')
+    p.add_argument('--service-customer-pattern',action='store_true',
+                   help='Screen bounded signed cues for an ordinary district that can host a CSC Service')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
@@ -1216,4 +1245,4 @@ if __name__=='__main__':
                            customer_guard_threshold=a.customer_guard_threshold,ready_buyer_value=a.ready_buyer_value,
                            retain_base=a.retain_base,lite_reference=a.observe_supplier_reservations,
                            observe_supplier_reservations=a.observe_supplier_reservations is not None,
-                           working_base_guard=a.working_base_guard)
+                           working_base_guard=a.working_base_guard,service_customer_pattern=a.service_customer_pattern)

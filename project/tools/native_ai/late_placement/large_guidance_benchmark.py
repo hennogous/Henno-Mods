@@ -11,7 +11,7 @@ from full_game_results import census
 from later_stage_results import stage_census
 from lightweight_guidance import replay
 from lightweight_results import compare
-from service_proxy_results import base_loss_cohort, chain_funnel, halfway
+from service_proxy_results import STOREKEEPER, base_loss_cohort, chain_funnel, halfway
 
 
 def benchmark_results(folders, *, through=None):
@@ -23,6 +23,11 @@ def benchmark_results(folders, *, through=None):
     require(len(common) == result['common_popup_free_turns'], 'Inconsistent matched timing scope')
     for folder in folders:
         arm = result['arms'][folder.name]
+        # A City Center is already present before its Bakers. Report the
+        # Services that need other customer placements as their own cohort.
+        storekeeper = arm['services'].get(STOREKEEPER,{}).get('active_chain_turns',0)
+        arm['storekeeper_service_turns'] = storekeeper
+        arm['non_storekeeper_service_turns'] = arm['active_chain_turns']-storekeeper
         endpoint = arm['endpoint_turn']
         path = folder/f'full-census-{endpoint}.json'
         arm['physical_stages'] = stage_census(census(path,endpoint)['rows'])

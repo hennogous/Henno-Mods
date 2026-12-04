@@ -4,6 +4,8 @@
 -- Bakers sites at Napata before it chose a layout without a Stage 2 host.
 -- The original gameplay Lua and SQL run unchanged in this replay.
 local cases={
+    {player=5,first=79,last=87,city='LOC_CITY_NAME_DUMBARTON',plot=1362,
+        district='DISTRICT_HOLY_SITE',yield='YIELD_FAITH',marker='CSC_DUMBARTON_HOLY_SITE'},
     {first=124,last=145,city='LOC_CITY_NAME_TEOTIHUACAN',plot=1786,
         district='DISTRICT_AQUEDUCT',yield='YIELD_FOOD',marker='CSC_TEOTIHUACAN_AQUEDUCT'},
     {first=165,last=177,city='LOC_CITY_NAME_XOCHICALCO',plot=1929,
@@ -122,14 +124,23 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
     if turn>=146 and turn<=151 then surveyNapata(turn) end
     for _,case in ipairs(cases) do
         if turn>=case.first and turn<=case.last then
-            surveySupplyDistrict(case.district,{{3,case.city,case.plot}},case.marker,case.yield)
-            for _,city in Players[3]:GetCities():Members() do
+            local pid=case.player or 3
+            surveySupplyDistrict(case.district,{{pid,case.city,case.plot}},case.marker,case.yield)
+            for _,city in Players[pid]:GetCities():Members() do
                 if city:GetName()==case.city then
                     local center=Map.GetPlot(city:GetX(),city:GetY())
                     local district=city:GetDistricts():GetDistrict(GameInfo.Districts[case.district].Index)
                     if district then
                         local plot=Map.GetPlot(district:GetX(),district:GetY())
                         print(case.marker..'_ACTUAL',turn,plot:GetIndex(),tostring(district:IsComplete()))
+                    end
+                    if case.player==5 then
+                        local prefix='CSC_AI_LITE_SERVICE_SITE_RULE_'
+                        local terms={}
+                        for i=1,center:GetProperty(prefix..'COUNT') or 0 do
+                            terms[#terms+1]=tostring(center:GetProperty(prefix..i))
+                        end
+                        print(case.marker..'_PATTERN',turn,table.concat(terms,','))
                     end
                     local slots='CSC_AI_LITE_GUARD_SLOT_'
                     local flags={}

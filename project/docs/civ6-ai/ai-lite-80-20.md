@@ -623,6 +623,41 @@ gain warrants held-out qualification. The original controller settings
 and both endpoint saves verified. The goal is paused and no further
 games have been started.
 
+## Customer placement and non-Storekeeper Services
+
+This resumed push gives first priority to the Services that need a customer
+district other than a City Center. There is only one Storekeeper build
+order. Track it as a regression alongside the total Service gains. The
+same qualified Lite policy starts with these matched turn-250 results.
+
+| Online seed | Stock non-Storekeeper | Lite non-Storekeeper | Full non-Storekeeper | Lite share of added turns |
+|---|---:|---:|---:|---:|
+| 31226089 | 0 | 345 | 265 | 130.2% |
+| 41226091 | 0 | 164 | 523 | 31.4% |
+| Pooled | 0 | 509 | 788 | 64.6% |
+
+The first candidate reuses stock signed spatial clues for a customer with
+an authored Service. It runs only if the existing single clue cannot
+choose a site. It derives partners from the actual gameplay modifier
+catalogue and requires an owned, legal, deposit-free site beside a
+supplied Quarter or an owned planned Quarter. The pattern uses at most
+two positive and two negative terms. No other surveyed site receives a
+positive lift, and stronger ordinary sites keep their original scores.
+It also abstains when a stronger owned ordinary alternative exists.
+The short replay applies this candidate only in Dumbarton around turn 82
+and holds the rest of the original starting policy fixed. Compare ordinary
+Holy Site adjacency, slot availability, the actual chosen plot, Temple
+construction and Sacristan operation.
+
+Astra found the independent Innkeeper case on 31226089. On turns 110–125,
+Stirling had a resource-free Hub target at 718 beside Bakers 719. It
+submitted contract 2573 at turn 123, finished the Hub at turn 128 and
+built a Market at turn 131. The Hub did not adjoin that Bakers. Its
+working Wheat 793 and Salt 645 were still present in both the turn-125 and
+turn-150 censuses. Check the competitive plots and native reservation
+around turns 122–125, including the other Quarters that use adjacent
+materials. Reuse the pinned case and full-game controls after that check.
+
 ## Timing scope
 
 The 600 responsive callback samples on the earlier three seeds took only two reported values from gameplay Lua’s `os.clock()`. Seeds 037, 041 and 053 recorded 14, 17 and 18 one-second changes respectively. All other samples read zero. Use those readings in aggregate. The stock UI clock (`Automation.GetTime()` on `Events.TurnBegin`) resolved fractional seconds and supplies the matched turn-time metric. It includes game simulation, the effects of changed AI choices and observers running inside the turn. Lite’s extra native-preview observer sampled the first five AI seats in the Large run. The separate Service observer follows all nine original AI seats.

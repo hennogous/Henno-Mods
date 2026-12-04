@@ -14,6 +14,9 @@ from lightweight_results import compare, load, supplier_tile_state
 from vocabulary_outcomes import read as site_reviews
 
 
+STOREKEEPER = 'BUILDING_CSC_BAKERS_STAGE_2_SERVICE'
+
+
 def timing(turns):
     ordered=sorted(seconds for _,seconds in turns)
     return dict(samples=len(ordered),mean=mean(ordered),median=median(ordered),
@@ -32,6 +35,8 @@ def halfway(stock, lite, full):
                     incremental_share=(b-a)/(c-a) if c>a else None)
     arms=(stock,lite,full)
     return dict(all_service_turns=comparison(*(sum(r['service_turns'].values()) for r in arms),stretch=.8),
+                non_storekeeper_service_turns=comparison(*(sum(turns for service,turns in r['service_turns'].items()
+                    if service != STOREKEEPER) for r in arms),stretch=.8),
                 ordinary_service_turns=comparison(*(r['ordinary_service_turns'] for r in arms),stretch=.8),
                 mean_seconds=comparison(*(r['timing']['mean'] for r in arms),stretch=.2,lower_is_better=True))
 
