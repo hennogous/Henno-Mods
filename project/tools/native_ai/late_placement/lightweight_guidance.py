@@ -354,7 +354,7 @@ def service_customer_sql(weighted_dose=False,weighted_sites=False):
     return overlay
 
 
-def service_investments_source(bounded_service_placement=False):
+def service_investments_source(bounded_service_placement=False, trace_meroe=False):
     source = read(HERE/'service_investments.lua')
     if not bounded_service_placement:
         return source
@@ -409,6 +409,27 @@ def service_investments_source(bounded_service_placement=False):
         end
     end
 '''
+    if trace_meroe:
+        # Record the live path's own-city winner and the exact cross-city
+        # footprint before the Hub decision. A skipped gate stays empty.
+        # The observer also reads the native adjacency and foundation.
+        discovery = '    local neighborCue=false\n'
+        fallback = fallback.replace(discovery, discovery+'''    local trace
+    if pid==1 and city:GetID()==65536 and turn>=96 and turn<=108 then
+        trace={host=GameInfo.Districts.DISTRICT_COMMERCIAL_HUB.Index,plot=2600,quarter=2675,
+            ownHost=best and best.host,ownPlot=best and best.plot}
+        snapshot.boundedCustomerTrace=trace
+    end
+''',1)
+        result = '    if snapshot.futureCustomerByQuarter or snapshot.workingCustomerByQuarter then\n'
+        fallback = fallback.replace(result, '''    if trace then
+        print('CSC_MEROE_CUSTOMER_GATE',turn,trace.ownHost or '-',trace.ownPlot or -1,
+            tostring(trace.hostAvailable),trace.neighborCity or -1,trace.base or -1,trace.spec or -1,
+            tostring(trace.legalLink),tostring(trace.comparableLink),best and best.host or '-',
+            best and best.plot or -1,best and best.clue or '-')
+        snapshot.boundedCustomerTrace=nil
+    end
+'''+result,1)
     return source[:review]+choose+source[review:select]+fallback+source[publish:]
 
 
@@ -513,16 +534,20 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     guard_only_survey = (seed==41226091 and end==180 and operating_supply_guard
                          and observe_supplier_reservations and not any((bounded_service_placement,
                              operating_service_customer,service_customer_pattern,resume_save)))
+    # Run the same full-game admissions through the recorded Meroë choice.
+    # The diagnostic logs a single city's gates and does not change policy.
+    meroe_placement_survey = (seed==31226089 and end==110 and bounded_service_placement
+                              and operating_supply_guard and observe_supplier_reservations and not resume_save)
     if operating_supply_guard:
-        require(mode=='native' and (end==250 or guard_only_survey) and lite_reference
+        require(mode=='native' and (end==250 or guard_only_survey or meroe_placement_survey) and lite_reference
                 and operating_customer and customer_guard_threshold
                 and not (working_base_guard or weighted_customer_sites or as_installed),
                 'Compare operating supplier protection in a full game or the archived Hub survey')
     if bounded_service_placement:
-        require(end==250 and operating_service_customer and customer_guard_threshold
+        require((end==250 or meroe_placement_survey) and operating_service_customer and customer_guard_threshold
                 and not (service_customer_pattern or working_base_guard or as_installed),
                 'Compare the bounded Service placement with the qualified native review')
-    policy_end = 250 if teotihuacan_reference else end
+    policy_end = 250 if teotihuacan_reference or meroe_placement_survey else end
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
     require(not tile_facts_cache or (cue_cache and not any((observe_chalco_hub,observe_valladolid_supplier))),
@@ -553,7 +578,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             'The Valladolid survey requires the cached Lite opening through turn 165')
     if observe_supplier_reservations:
         require(((seed,end) in ((41226091,100),(41226091,180),(41226091,225),(41226091,250),(31226089,175),(31226089,250))
-                 or dumbarton_producer_reference)
+                 or dumbarton_producer_reference or meroe_placement_survey)
                 and mode=='native' and lite_reference is not None,
                 'The supplier reservation survey requires the pinned fresh benchmark and a recorded case window')
     require(not working_base_guard or (observe_supplier_reservations and customer_guard_threshold
@@ -785,7 +810,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if vocabulary:
             parts.insert(-1,vocabulary_source(cue_cache))
         if service_guidance:
-            parts.insert(-1,service_investments_source(bounded_service_placement))
+            parts.insert(-1,service_investments_source(bounded_service_placement,meroe_placement_survey))
         if customer_standing is not None:
             parts.insert(-1,read(HERE/'ai_lite_customer_strength.lua'))
         if chain_opportunities:
@@ -887,7 +912,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             comparable_script = comparable_script.replace(module,b'',1)
         if bounded_service_placement:
             placement = b'\n'+bounded_service_placement_source(operating_supply_guard).encode()
-            paired_review = service_investments_source(True).encode()
+            paired_review = service_investments_source(True,meroe_placement_survey).encode()
             require(comparable_script.count(placement)==1 and comparable_script.count(paired_review)==1,
                     'Expected one bounded placement and customer review overlay')
             comparable_script = comparable_script.replace(placement,b'',1).replace(
@@ -1019,6 +1044,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            if dumbarton_producer_reference else {}),
         **({'working_base_guard':True} if working_base_guard else {}),
         **({'operating_supply_guard':True} if operating_supply_guard else {}),
+        **({'meroe_placement_survey':True} if meroe_placement_survey else {}),
         **({'service_customer_pattern':True} if service_customer_pattern else {}),
         **({'neighboring_service_quarters':True} if neighboring_service_quarters else {}),
         **({'dumbarton_customer_dose':True} if dumbarton_customer_dose else {}),
@@ -1257,7 +1283,7 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
         if observe_supplier_reservations or teotihuacan_reference:
             scripts = ('city_material_cue_sites.lua','observe_supply_district_sites.lua','observe_supplier_reservations.lua')
             query = (f'do\nlocal diagnosticSeed={seed}\n'
-                     f'local diagnosticNeighboringQuarters={lua(neighboring_service_quarters)}\n'
+                     f'local diagnosticNeighboringQuarters={lua(neighboring_service_quarters or meroe_placement_survey)}\n'
                      f'local diagnosticOperatingService={lua(operating_service_customer)}\n'
                      f'local diagnosticIndustrialZone={lua(bool(teotihuacan_reference))}\n'
                      f'local diagnosticDumbartonProducer={lua(bool(dumbarton_producer_reference))}\n'

@@ -150,6 +150,9 @@ end
 function servicePolicy.discoverNeighborCustomerSites(city,pid,snapshot,reserved,ui)
     local cid=city:GetID()
     local districts=city:GetDistricts()
+    -- The controlled replay supplies this observation record for one city.
+    -- It follows existing reads and never adds a target or writes a game property.
+    local trace=snapshot.boundedCustomerTrace
     local available={}
     for _,host in ipairs(customerHostDefinitions) do
         if servicePolicy.nativeDistrictType(pid,host) and not districts:HasDistrict(host.Index)
@@ -157,6 +160,7 @@ function servicePolicy.discoverNeighborCustomerSites(city,pid,snapshot,reserved,
             available[host.Index]=true
         end
     end
+    if trace then trace.hostAvailable=available[trace.host]==true end
     local desired={}
     if not next(available) or not ui.GetDistrictAdjacency then return desired end
 
@@ -180,9 +184,13 @@ function servicePolicy.discoverNeighborCustomerSites(city,pid,snapshot,reserved,
                         quarters[index]=viable
                         local seller=Cities.GetPlotPurchaseCity(q)
                         local building=seller and seller:GetID()~=cid and seller:GetDistricts():GetDistrict(kind)
+                        if trace and trace.quarter==index then trace.neighborCity=seller and seller:GetID() end
                         if building and building:IsComplete() and not building:IsPillaged()
                                 and building:GetX()==q:GetX() and building:GetY()==q:GetY() then
                             local ring=inspectRing(q,profiles[kind],pid,snapshot,false)
+                            if trace and trace.quarter==index then
+                                trace.base,trace.spec=ring.baseWorking,ring.specWorking
+                            end
                             if ring.baseWorking>0 then
                                 for host,services in pairs(hosts) do
                                     if available[host] and hasServiceInputs(services,ring.baseWorking,ring.specWorking,era) then
@@ -203,6 +211,7 @@ function servicePolicy.discoverNeighborCustomerSites(city,pid,snapshot,reserved,
             end
         end
     end
+    if trace then trace.legalLink=desired[trace.host] and desired[trace.host][trace.plot]~=nil end
 
     -- This runs only for a host with a linked, safe, legal target. Read
     -- ordinary values once, then leave stronger owned sites to stock. The
@@ -230,6 +239,7 @@ function servicePolicy.discoverNeighborCustomerSites(city,pid,snapshot,reserved,
             end
         end
     end
+    if trace then trace.comparableLink=desired[trace.host] and desired[trace.host][trace.plot]~=nil end
     return desired
 end
 
