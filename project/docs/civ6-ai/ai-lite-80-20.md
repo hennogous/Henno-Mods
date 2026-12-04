@@ -740,6 +740,9 @@ rank for operating Service customers. They reuse the qualified controls
 on 41226091 and 31226089. This measures the combined placement treatment
 under normal production competition. The isolated Dumbarton fixture
 remains the causal strength test if earlier changes change its opening.
+Reserve the unplayed map seed 51226097 for confirmation before promotion.
+Use the same Small Continents Online format, with a fresh pinned opening
+shared by stock, qualified Lite, the candidate and Full.
 
 Astra found the independent Innkeeper case on 31226089. On turns 110–125,
 Stirling had a resource-free Hub target at 718 beside Bakers 719. It
