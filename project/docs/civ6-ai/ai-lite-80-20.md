@@ -1030,7 +1030,9 @@ on turn 180. On the bid turn the Rice preview read −1 private adjacency
 and the safe site stayed at zero. Both still showed +2 Science. Contract
 4572 was submitted at 1,902 versus 1,935 in the saved control and was
 selected on turn 186 in both runs. The Campus again founded on the Rice
-by turn 187. The next paired arm keeps one raw unit on the same footprint
+by turn 187. The treatment reached turn 250 and saved with a verified
+readback. The Stavanger Innkeeper stayed down through the endpoint.
+The next paired arm keeps one raw unit on the same footprint
 and prices it at four times the original private yield weight. Keeping
 the descriptor at −1 preserves its two-neighbor threshold.
 

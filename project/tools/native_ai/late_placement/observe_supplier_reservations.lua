@@ -130,11 +130,26 @@ local function surveyCottonPair(turn)
     end
 end
 
-local lastTurn
+local lastTurn,stavangerFootprint
 function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
     local turn=Game.GetCurrentGameTurn()
     if turn==lastTurn then return end
     lastTurn=turn
+    if diagnosticStavangerCampus and turn>=190 then
+        -- The stronger guard may defer the original bid. Follow any later
+        -- foundation without reopening the full map or effects survey.
+        local city=CityManager.GetCity(2,262147)
+        if city and city:GetName()=='LOC_CITY_NAME_STAVANGER' then
+            local campus=city:GetDistricts():GetDistrict(GameInfo.Districts.DISTRICT_CAMPUS.Index)
+            if campus then
+                local index=Map.GetPlot(campus:GetX(),campus:GetY()):GetIndex()
+                if index~=stavangerFootprint then
+                    stavangerFootprint=index
+                    print('CSC_STAVANGER_CAMPUS_LATER_FOUNDATION',turn,index,tostring(campus:IsComplete()))
+                end
+            end
+        end
+    end
     if diagnosticDumbartonProducer and turn>=100 and turn<=112 then
         local city = CityManager.GetCity(5, 262147)
         if city and city:GetName() == 'LOC_CITY_NAME_DUMBARTON' then
