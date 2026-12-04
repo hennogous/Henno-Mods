@@ -386,9 +386,16 @@ player has died: a live test continued175->192 with local player-1/counter0.
 State replies now include observer liveness without another roundtrip. The core
 raises ObserverEliminated in active waits and ready checks; installed-profile
 drivers preserve the terminal journal, leave through the supported Menu and
-restore the test package/preferences. Never switch a studied AI into human
-control or relabel an overrun as a completed finite test. The early abort/cleanup
-is offline-tested and requires native integration confirmation in a future test.
+restore the test package/preferences. Keep studied AI seats autonomous
+through the endpoint and record overruns as partial runs.
+
+A Small Online Lite benchmark verified this exit after observer elimination
+during the turn-235 interval. The turn-230 autosave reloaded with a pending
+diplomacy warning. A normal guarded interval advanced to the last observed
+living turn, 234. A finite continuation then ran to 250 and returned control
+to a living seat at that endpoint. The original observer survived in the
+reloaded segment. The comparison excludes the reload and extra handoff from
+measured time and preserves the original and recovery records separately.
 Targeted fixtures: ../test paths are in project/tools/ai_tuning/
 test_observer_firstmeet.py and test_observer_elimination.py. Missing liveness in
 legacy fixtures is unknown, not proof the observer is alive.

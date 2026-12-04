@@ -869,7 +869,11 @@ reached 51.1% and 49.7% at 59.0% of its added turn time.
 
 At the endpoints, candidate Lite had three Innkeepers, one Dockmaster
 and 14 Storekeepers. Qualified Lite had five Innkeepers and 15
-Storekeepers. Both had zero active Sacristans. Madrid's Dockmaster used
+Storekeepers. Both had zero active Sacristans. Full's gameplay reached
+turn 250 on both maps. The Service UI stayed at turn 249 even after
+reloading the exact saves. It showed five Innkeepers and 30
+Storekeepers across both maps on that last observed turn.
+Madrid's Dockmaster used
 the existing ordinary Harbor cue on plot 2569. The candidate first
 offered that plot on turn 153 and Madrid submitted a Harbor contract on
 166. The control began offering the same plot on turn 169 and recorded

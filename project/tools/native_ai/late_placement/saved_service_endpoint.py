@@ -20,7 +20,7 @@ class EndpointUIUnavailable(RuntimeError):
     """The saved Core endpoint exists while the UI still shows another turn."""
 
 
-def read_services(controller, out, seats, turn, save_digest):
+def read_services(controller, out, seats, turn, save_digest, *, allow_ui_lag=False):
     clock = f"assert(Game.GetCurrentGameTurn()=={turn});print('CSC_ENDPOINT_CLOCK_OK')"
     require('CSC_ENDPOINT_CLOCK_OK' in controller.cmd(clock, 'GameCore_Tuner', 'verify-save-clock'),
             'Wrong Core turn')
@@ -36,7 +36,12 @@ def read_services(controller, out, seats, turn, save_digest):
             break
         if ui_turn > turn or time.monotonic() >= deadline:
             write_json(out/f'endpoint-ui-unavailable-{turn}.json', dict(core_turn=turn, ui_turn=ui_turn))
-            raise EndpointUIUnavailable(f'UI stayed at turn {ui_turn} for Core turn {turn}')
+            message = f'UI stayed at turn {ui_turn} for Core turn {turn}'
+            if allow_ui_lag:
+                # The verified Core save can drive autoplay. Keep its missing
+                # UI count explicit, including when it is the source boundary.
+                return dict(turn=turn, save_sha256=save_digest, ui_unavailable=message)
+            raise EndpointUIUnavailable(message)
         time.sleep(5)
     code = (f'assert(Game.GetCurrentGameTurn()=={turn})\n'
             +'local CSC_MILESTONE_SERVICE_EVERY_TURN=false\nlocal CSC_MILESTONE_SERVICE_PLAYERS='
@@ -135,7 +140,7 @@ def inspect(root, reference, arm, through=None):
             session.ready_after_issue(endpoint, contexts, eligibility=lambda: sha(save) == digest, timeout=600)
         fork = Path(pins['packages']['ce']['path'])/'Binaries/Win64'/DLL if mode=='advanced' else None
         verify_modules(session,fork,out,pins['core_sha256'])
-        result = read_services(controller,out,seats,endpoint,digest)
+        result = read_services(controller, out, seats, endpoint, digest, allow_ui_lag=through is not None)
         if through is not None:
             # At the held endpoint, register evidence collection before
             # continuing with stock autoplay. Keep this segment out of the
@@ -156,13 +161,7 @@ def inspect(root, reference, arm, through=None):
             except (SaveFileUnavailable, SavePermissionUnavailable) as error:
                 keep_endpoint_autosave(out, saves, through, str(error))
                 final_digest = load(out/'endpoint-autosave.json')['receipt']['sha256']
-            try:
-                final_readback = read_services(controller, out, seats, through, final_digest)
-            except EndpointUIUnavailable as error:
-                # Keep the new save and logged Service history when the UI
-                # has not reached the final Core clock. An exact endpoint
-                # count can be read from the save in a separate session.
-                final_readback = dict(turn=through, save_sha256=final_digest, ui_unavailable=str(error))
+            final_readback = read_services(controller, out, seats, through, final_digest, allow_ui_lag=True)
     finally:
         try:
             if session.owner is not None and session.owner.poll() is None:
@@ -173,7 +172,8 @@ def inspect(root, reference, arm, through=None):
             if staged and not native_inventory():
                 restore_staged()
     require(session.closed,'Endpoint inspection still owns the game')
-    write_json(folder/'saved-service-endpoint.json', result)
+    if 'links' in result:
+        write_json(folder/'saved-service-endpoint.json', result)
     if through is not None:
         require('CSC_MILESTONE_SERVICE_FAULT' not in read(out/'Lua.log'), 'Service follow-through observer faulted')
         write_json(out/'follow-through.json', dict(source=result, endpoint=final_readback))
