@@ -203,6 +203,11 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
                         print('CSC_STAVANGER_CAMPUS_RICE_EFFECT',turn,GameEffects.GetModifierActive(id))
                         break
                     end
+                    if definition and (definition.Id=='CSC_AI_GUARD_DISTRICT_CAMPUS__FEATURE_JUNGLE_AT_2'
+                            or definition.Id=='CSC_AI_GUARD_DISTRICT_OBSERVATORY__FEATURE_JUNGLE_AT_2') then
+                        print('CSC_STAVANGER_CAMPUS_FAMILY_EFFECT',turn,definition.Id,id,
+                            GameEffects.GetModifierOwner(id),GameEffects.GetModifierActive(id))
+                    end
                 end
             end
             if diagnosticOperatingService and not diagnosticIndustrialZone then

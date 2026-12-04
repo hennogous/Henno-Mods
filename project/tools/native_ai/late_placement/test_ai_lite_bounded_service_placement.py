@@ -64,7 +64,9 @@ class BoundedServicePlacement(unittest.TestCase):
                 return servicePolicy.partnerValue({plot=future},profile,{materials={{id=10}},districts={6}},2,city,survey())
             end
         """)
-        vm.execute(Path(__file__).with_name('ai_lite_bounded_service_placement.lua').read_text())
+        folder = Path(__file__).parent
+        vm.execute((folder/'ai_lite_native_districts.lua').read_text()+'\n'
+                   +(folder/'ai_lite_bounded_service_placement.lua').read_text())
 
     def test_completed_cross_city_quarter_only_guides_comparable_safe_site(self):
         self.assertEqual(self.vm.eval('forward()'), 6)

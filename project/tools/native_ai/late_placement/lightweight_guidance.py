@@ -262,7 +262,8 @@ def supply_guard_source(customer_guard_threshold, working_base_guard=False, oper
         for before, after in changes.items():
             require(source.count(before)==1, f'Operating Service guard insertion point changed: {before}')
             source = source.replace(before,after)
-        return source+'\n'+threshold+'\n'+read(HERE/'ai_lite_operating_supply_guard.lua')
+        return '\n'.join((source,threshold,read(HERE/'ai_lite_native_districts.lua'),
+                         read(HERE/'ai_lite_operating_supply_guard.lua')))
     if not working_base_guard:
         return source+'\n'+threshold
     # Keep the optional fallback out of the byte-pinned comparison arm.
@@ -409,6 +410,15 @@ def service_investments_source(bounded_service_placement=False):
     end
 '''
     return source[:review]+choose+source[review:select]+fallback+source[publish:]
+
+
+def bounded_service_placement_source(operating_supply_guard):
+    placement = read(HERE/'ai_lite_bounded_service_placement.lua')
+    if operating_supply_guard:
+        return placement
+    # Both adapters read the same district-family eligibility. The supply
+    # adapter has already installed it when that option is enabled.
+    return read(HERE/'ai_lite_native_districts.lua')+'\n'+placement
 
 
 def operating_service_source(end, ready_only=False):
@@ -779,7 +789,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if supply_guard:
             parts.insert(-1,supply_guard_source(customer_guard_threshold,working_base_guard,operating_supply_guard))
         if bounded_service_placement:
-            parts.insert(-1,read(HERE/'ai_lite_bounded_service_placement.lua'))
+            parts.insert(-1,bounded_service_placement_source(operating_supply_guard))
         if producer_value is not None:
             parts.insert(-1,read(HERE/'ai_lite_producer_value.lua'))
             if city_buildings:
@@ -868,7 +878,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             require(comparable_script.count(module)==1,'Expected one declared operating Service rank overlay')
             comparable_script = comparable_script.replace(module,b'',1)
         if bounded_service_placement:
-            placement = b'\n'+read(HERE/'ai_lite_bounded_service_placement.lua').encode()
+            placement = b'\n'+bounded_service_placement_source(operating_supply_guard).encode()
             paired_review = service_investments_source(True).encode()
             require(comparable_script.count(placement)==1 and comparable_script.count(paired_review)==1,
                     'Expected one bounded placement and customer review overlay')

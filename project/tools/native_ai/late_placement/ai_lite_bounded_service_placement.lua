@@ -132,7 +132,8 @@ function servicePolicy.partnerValue(candidate,profile,geo,pid,city,snapshot)
         local entry=plot and snapshot.ownedByIndex[plot:GetIndex()]
         if entry and not plot:IsWater() and safeFootprint(plot,pid) then
             for _,kind in ipairs(linkedHostOrder[profile.district.Index]) do
-                if not snapshot.builtServiceHosts[replacements[kind] or kind] and hasServiceInputs(hosts[kind],base,spec,era)
+                if servicePolicy.nativeDistrictType(pid,GameInfo.Districts[kind])
+                        and not snapshot.builtServiceHosts[replacements[kind] or kind] and hasServiceInputs(hosts[kind],base,spec,era)
                         and canSiteHost(entry,kind,pid,cid) then
                     snapshot.futureCustomerByQuarter=snapshot.futureCustomerByQuarter or {}
                     local suggestions=snapshot.futureCustomerByQuarter[profile.district.Index] or {}
@@ -151,7 +152,8 @@ function servicePolicy.discoverNeighborCustomerSites(city,pid,snapshot,reserved,
     local districts=city:GetDistricts()
     local available={}
     for _,host in ipairs(customerHostDefinitions) do
-        if not districts:HasDistrict(host.Index) and canCityProduce(ui,snapshot,pid,cid,host.Hash) then
+        if servicePolicy.nativeDistrictType(pid,host) and not districts:HasDistrict(host.Index)
+                and canCityProduce(ui,snapshot,pid,cid,host.Hash) then
             available[host.Index]=true
         end
     end

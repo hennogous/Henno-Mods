@@ -137,7 +137,7 @@ def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, p
     if stavanger_penalty == 4:
         label += '-rice-penalty-4'
     if operating_guard:
-        label += '-operating-guard'
+        label += '-operating-guard-native-family'
     out = folder/label
     if out.exists():
         if through is not None:

@@ -1064,6 +1064,15 @@ Specialty requirements, an existing guard on another site, and rejected
 alternatives. A separate replay option runs this policy from the same
 Stavanger save for a live timing and coverage check.
 
+In that replay the reusable rule discovered the Rice on turn 180 and
+the Campus followed the safe site again. Stavanger's Innkeeper was
+active in the verified turn-190 save. The preview showed two raw private
+points of deduction on the Rice. The early eligibility path had also
+activated an Observatory rule for Norway. Resolve the real district
+type from the player's civilization and inherited leader traits, then
+repeat the same replay to verify a single deduction. Both site guidance
+and the supplier guard use the same district-family check.
+
 #### Cross-seed qualification and the Stirling Hub
 
 Use the same Small Continents Online format, with a fresh pinned opening

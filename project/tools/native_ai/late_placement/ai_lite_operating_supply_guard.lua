@@ -99,6 +99,7 @@ function servicePolicy.operatingSupplierRisk(plot,quarter,profile,pid,ring,resou
 end
 
 function servicePolicy.canProtectOperatingSupplier(city,pid,district,targets)
+    if not servicePolicy.nativeDistrictType(pid,district) then return false end
     local player=Players[pid]
     local tech=district.PrereqTech and GameInfo.Technologies[district.PrereqTech]
     local civic=district.PrereqCivic and GameInfo.Civics[district.PrereqCivic]
@@ -157,7 +158,7 @@ end
 
 function servicePolicy.operatingGuardClue(city,pid,host,rows,ordinaryGuard)
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
-    if not ui or not ui.GetDistrictAdjacency then return end
+    if not ui or not ui.GetDistrictAdjacency or not servicePolicy.nativeDistrictType(pid,host) then return end
     local best,bestPlot
     for _,row in ipairs(rows) do if not row.geometry.known then return end end
     for _,target in ipairs(rows) do

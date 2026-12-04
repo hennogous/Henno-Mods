@@ -103,6 +103,7 @@ class SupplyGuard(unittest.TestCase):
             flag=function(value)return value==true or value==1 end
             CSC_AI_EconomyFacts={ServiceCatalogue=function()return {byProducer={},replacements={}} end}
             GameInfo.Features={FEATURE_JUNGLE={NaturalWonder=0}}
+            replacements={}
             city={GetID=function()return 4 end}; host={Index=6}
             safeScience=2; spill=1; safeResource=-1; known=true
             ExposedMembers={CSC_Adjacency={GetDistrictAdjacency=function(pid,cid,index,district)
@@ -124,8 +125,9 @@ class SupplyGuard(unittest.TestCase):
         """)
         folder=Path(__file__).parent
         threshold=(folder/'ai_lite_customer_guard_threshold.lua').read_text()
+        district_types=(folder/'ai_lite_native_districts.lua').read_text()
         feature=(folder/'ai_lite_operating_supply_guard.lua').read_text()
-        self.lua.execute(threshold+'\n'+feature)
+        self.lua.execute('\n'.join((threshold,district_types,feature)))
         check=self.lua.globals().check
         self.assertEqual(check('IMPROVEMENT_MINE'),('FEATURE_JUNGLE_AT_2',1))
         self.assertIsNone(check('FEATURE_JUNGLE'))
@@ -185,3 +187,34 @@ class SupplyGuard(unittest.TestCase):
         self.lua.execute('effect.stage=4;effect.owner.tags.CLASS_CSC_BAKERS_SPEC=1')
         self.lua.execute((folder/'ai_lite_operating_supply_guard.lua').read_text())
         self.assertTrue(check(7))
+
+    def test_native_district_family_uses_only_the_seats_actual_replacement(self):
+        self.lua.execute("""
+            local function tableRows(data)
+                return function()
+                    local i=0
+                    return function() i=i+1;return data[i] end
+                end
+            end
+            local function seat(civ,leader)
+                return {GetCivilizationTypeName=function()return civ end,GetLeaderTypeName=function()return leader end}
+            end
+            campus={Index=6}
+            observatory={Index=8,TraitType='OBSERVATORY'}
+            hansa={Index=9,TraitType='HANSA'}
+            industrial={Index=10}
+            replacements={[8]=6,[9]=10}
+            PlayerConfigurations={[2]=seat('NORWAY','NORWAY_LEADER'),[3]=seat('MAYA','MAYA_LEADER'),
+                [4]=seat('GERMANY','GERMANY_ALT')}
+            GameInfo.Districts=tableRows({campus,observatory,hansa,industrial})
+            GameInfo.CivilizationTraits=tableRows({{CivilizationType='MAYA',TraitType='OBSERVATORY'}})
+            GameInfo.LeaderTraits=tableRows({{LeaderType='GERMANY_LEADER',TraitType='HANSA'}})
+            GameInfo.Leaders={GERMANY_ALT={InheritFrom='GERMANY_LEADER'}}
+        """)
+        self.lua.execute(Path(__file__).with_name('ai_lite_native_districts.lua').read_text())
+        self.assertTrue(self.lua.eval('servicePolicy.nativeDistrictType(2,campus)'))
+        self.assertFalse(self.lua.eval('servicePolicy.nativeDistrictType(2,observatory)'))
+        self.assertTrue(self.lua.eval('servicePolicy.nativeDistrictType(3,observatory)'))
+        self.assertFalse(self.lua.eval('servicePolicy.nativeDistrictType(3,campus)'))
+        self.assertTrue(self.lua.eval('servicePolicy.nativeDistrictType(4,hansa)'))
+        self.assertFalse(self.lua.eval('servicePolicy.nativeDistrictType(4,industrial)'))
