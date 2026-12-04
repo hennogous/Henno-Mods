@@ -579,7 +579,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            operating_service_customer=False,linked_customer_sites=False,weighted_customer_sites=False,
            teotihuacan_reference=None,teotihuacan_material_guard=False,dumbarton_producer_reference=None,
            dumbarton_workshop_lead=1,dumbarton_workshop_value=4,operating_supply_guard=False,
-           bounded_service_placement=False,allow_weaker_guard_matches=False,customer_clue_limit=None):
+           bounded_service_placement=False,allow_weaker_guard_matches=False,customer_clue_limit=None,rhai5=False):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -725,14 +725,19 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         require(mode in ('native','advanced') and not city_cue_probe and label,
                 'An installed-build check needs a separate label and a real treatment')
     pins=study['pins'];game=pins['seeds'][str(seed)]
+    # RHAI5 must be present in the save's original mod stack as well as
+    # enabled on replay. The native Lite arm still uses Firaxis GameCore.
+    extras=('rhai5',) if rhai5 else ()
+    save_series='CSC_LIGHT_RHAI5' if rhai5 else 'CSC_LIGHT'
     source=root/str(seed)/'opening'
     if mode=='prepare':
-        return prepare(pins,seed,game,source,stack=('csc',))
+        return prepare(pins,seed,game,source,stack=('csc',)+extras,
+                       save_name=f'{save_series}_{seed}_START' if rhai5 else None)
     if mode in ('verify-off','prepare-advanced'):
         enabled=mode=='prepare-advanced'
         folder=source.parent/mode
-        prepare(pins,seed,game,folder,stack=('csc','ce'),advanced_option=enabled,
-                save_name=f'CSC_LIGHT_{seed}_{mode.upper()}_START')
+        prepare(pins,seed,game,folder,stack=('csc','ce')+extras,advanced_option=enabled,
+                save_name=f'{save_series}_{seed}_{mode.upper()}_START')
         require(load(source/'source.json')==load(folder/'source.json'),'Seeded opening map or seats differ')
         return
     if ce_opening:
@@ -749,7 +754,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not native_inventory() and not out.exists(),'Game in use or output exists')
     out.mkdir()
     ce=mode=='advanced'
-    enabled=['csc','ce'] if ce else ['csc']
+    enabled=(('csc','ce') if ce else ('csc',))+extras
     user=Path(pins['userdata']);saves=Path(pins['saves'])
     c=make_probe_controller(out,user_root=user);c.study_endpoint=end
     c.observer_warning_senders=range(1,len(game['roster']));c.autoplay_interval_seconds=2700
@@ -1141,7 +1146,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'customer_clue_limit':customer_clue_limit} if customer_clue_limit is not None else {}),
         **({'linked_customer_sites':True} if linked_customer_sites else {}),
         **({'weighted_customer_sites':True} if weighted_customer_sites else {}),
-        **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {})))
+        **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {}),
+        **({'rhai5':pins['packages']['rhai5']['id']} if rhai5 else {})))
     eliminated = False
     start_turn = 1
     load_record = record
@@ -1221,6 +1227,13 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
         # Confirm the ordinary AI actually loaded the exact customer-building
         # list generated for this treatment before attributing results to it.
         with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+            if rhai5:
+                # The menu enables the exact Workshop ID. Check that the
+                # loaded gameplay database actually contains RHAI5's rows.
+                controls['rhai5_yields']=[name for (name,) in db.execute(
+                    'SELECT YieldName FROM RHAITags ORDER BY YieldName')]
+                require('LOC_YIELD_PLACEMENT_RH_AI' in controls['rhai5_yields'],
+                        'RHAI5 placement yield did not load')
             controls['customer_buildings']=db.execute("""SELECT f.Item,f.Favored,f.Value
                 FROM AiLists a JOIN AiFavoredItems f USING(ListType)
                 WHERE a.ListType='CSC_AI_FIRST_CUSTOMER_BUILDINGS' AND a.System='Buildings'
@@ -1520,7 +1533,7 @@ end)
             # lacks manual-save permission. Keep the native autosave from
             # this launch before rotation, along with the reason for fallback.
             try:
-                ck=save_inactive_boundary(c,turn=end,name=f'CSC_LIGHT_{seed}_{mode.upper()}_T{end}',
+                ck=save_inactive_boundary(c,turn=end,name=f'{save_series}_{seed}_{mode.upper()}_T{end}',
                                           native_directory=saves,archive=out/'endpoint.Civ6Save')
                 write_json(out/'checkpoint.json',ck)
             except (SaveFileUnavailable, SavePermissionUnavailable) as error:

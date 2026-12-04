@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from driver import load, require, sha, write_json
-from economy_factorial import development_package_files, native_profile
+from economy_factorial import development_package_files, native_profile, package_identity
 from full_game_results import census
 from later_stage_results import stage_census
 from lightweight_guidance import replay, service_customer_source
@@ -144,7 +144,7 @@ def benchmark_placement_protocol(path):
 
 def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_resume_save=None,
         full_resume_save=None, after=None, lite_reference=None, candidate_reference=None,
-        candidate_only=False):
+        candidate_only=False, rhai5_pin=None):
     study = load(reference / 'study.json')
     game = load(roster_source)['game']
     endpoint = game['endpoint']
@@ -172,7 +172,8 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
         if candidate['active_sha256'] != native['active_sha256']:
             study['lite_candidate']['active_sha256'] = candidate['active_sha256']
         native = candidate
-    placement_label = f'lite-placement-t{endpoint}'
+    rhai5 = load(rhai5_pin) if rhai5_pin is not None else None
+    placement_label = f'lite-{"rhai5" if rhai5 else "placement"}-t{endpoint}'
     require(not candidate_only or candidate_reference is not None, 'Select the candidate to benchmark as Lite')
     if candidate_reference is not None:
         # A fresh comparison reuses both policies byte for byte. The candidate
@@ -192,6 +193,11 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
                                'Stock, qualified AI Lite, placement candidate and AI Full on Small Continents, Online.')
         study['placement_candidate'] = dict(experiment=placement_flags,gameplay_sha256=placement['gameplay_sha256'],
                                             active_sha256=placement['active_sha256'])
+    if rhai5:
+        require(candidate_only and after is not None, 'RHAI5 adds a pair to the matched candidate benchmark')
+        study['pins']['packages']['rhai5'] = rhai5
+        study['mods'].append(rhai5['name'])
+        study['comparison'] = 'AI Lite and AI Full with RHAI5 on the matching Small Continents seed.'
     root.mkdir(parents=True, exist_ok=True)
     if (root / 'study.json').exists():
         require(load(root / 'study.json') == study, 'Saved benchmark configuration differs')
@@ -201,6 +207,11 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
         print('Waiting for completed predecessor',after,flush=True)
         while not (after/'comparison.json').is_file():
             time.sleep(15*60)
+    if rhai5:
+        baseline = load(after/'study.json')
+        require(baseline['pins']['seeds']==study['pins']['seeds']
+                and baseline['placement_candidate']==study['placement_candidate'],
+                'RHAI5 requires the same seeds, roster and Lite policy as the original benchmark')
     package = Path(study['pins']['packages']['csc']['path'])
     qualification = load(reference / 'qualification-package.json')
 
@@ -210,6 +221,11 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
         pins = study['pins']
         ce = pins['packages']['ce']
         require(development_package_files(Path(ce['path'])) == ce['files'], 'Installed CE build changed')
+        if rhai5:
+            path = Path(rhai5['path'])
+            identity, metadata = package_identity(path)
+            require(identity==rhai5['id'] and metadata.attrib['version']==rhai5['version']
+                    and development_package_files(path)==rhai5['files'], 'Installed RHAI5 build changed')
         require(native_profile(Path(pins['binary'])) == (pins['executable_sha256'],pins['core_sha256']),
                 'Civ executable or GameCore changed')
 
@@ -229,6 +245,11 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
                                           **({'restore_profile':lite_restore_profile} if lite_restore_profile else {})})
     elif candidate_reference is not None:
         arms.insert(3,('native',placement_label,placement_options))
+    if rhai5:
+        # A separate turn-one save records RHAI5 as a game dependency from
+        # the start. Recreate it for CE and verify its generated map/seats.
+        arms = [(mode, f'full-rhai5-t{endpoint}' if mode=='advanced' else label, {**flags,'rhai5':True})
+                for mode,label,flags in arms if mode!='stock']
     for mode, label, flags in arms:
         opening = mode.startswith('prepare')
         receipt = folder / label / ('checkpoint.json' if opening else 'measured.json')
@@ -252,7 +273,17 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
     folders = [folder / name for mode, name, _ in arms if not mode.startswith('prepare')]
     # Each arm has validated its full census and saved its usable timing
     # intervals. An endpoint autosave may precede the final UI clock.
-    write_json(root / 'comparison.json', benchmark_results(folders))
+    result = benchmark_results(folders)
+    if rhai5:
+        baseline_folder = after / str(seed)
+        opening = load(baseline_folder/'opening/source.json')
+        rhai_opening = load(folder/'opening/source.json')
+        result['original_opening_matches'] = opening==rhai_opening
+        if result['original_opening_matches']:
+            originals = [baseline_folder/name for name in (
+                f'stock-t{endpoint}', f'lite-placement-t{endpoint}', f'full-t{endpoint}')]
+            write_json(root/'comparison-all-five.json', benchmark_results([*originals,*folders]))
+    write_json(root / 'comparison.json', result)
     if game['speed'] == 'online' and endpoint > 200:
         # Keep the new opening comparable with the three prior Online seeds.
         write_json(root / 'comparison-through-200.json', benchmark_results(folders,through=200))
@@ -271,4 +302,5 @@ if __name__ == '__main__':
     parser.add_argument('--lite-reference', type=Path, help='Pin an already screened Lite trial protocol on the new seed')
     parser.add_argument('--candidate-reference', type=Path, help='Pin a verified native placement candidate')
     parser.add_argument('--candidate-only', action='store_true', help='Use the candidate as the only Lite arm')
+    parser.add_argument('--rhai5-pin', type=Path, help='Add the pinned RHAI5 Lite and Full pair after the original comparison')
     run(**vars(parser.parse_args()))
