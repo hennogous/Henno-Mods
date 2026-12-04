@@ -727,6 +727,30 @@ by turn 225, with its Holy Site elsewhere. The changed game submitted the
 Workshop on turn 202 and had chosen a Spaceport by turn 209. This was a
 placement success with the Stage 3 producer still outstanding.
 
+The building valuation signal reached the city. Lite flagged the
+Workshop on turn 105 and the native preview read four extra private
+building yield units on turns 125, 175 and 200. Its turn-202 Workshop
+contract was 710. The city had selected a Seaport the previous turn and
+submitted a Spaceport bid of 3,347 on turn 202. Lite switched the local
+signal to the Tailor on turn 209 after the Workshop became available as
+its prerequisite. The native preview still read four extra units on
+turn 224. Ordinary production continued on the selected Spaceport.
+This case calls for earlier producer follow-through, with the native
+competition retained.
+
+Across the map, the matched turn-225 window recorded 129 versus 114
+non-Storekeeper turns for probe and control. The probe recorded 92
+Dockmaster turns from Madrid and Toledo and 37 Sacristan turns from
+Ixtapaluca, across three producer cities. The control recorded 84
+Innkeeper and 30 Sacristan turns across four cities. Storekeeper changed
+from 710 to 799. Over 165 matched popup-free turns, control and probe
+averaged 5.70 and 5.83 seconds and peaked at 17.18 and 21.33 seconds.
+The shared late window averaged 10.23 and 10.68 seconds. These are
+whole-game consequences of the scoped placement experiment, rather than
+an isolated timing estimate for the actual cue. The controller verified
+settings restoration and preserved an exact turn-225 autosave, with a
+hash-matched copy in the player's Load Game directory.
+
 The general weighted-site candidate uses the same one raw unit and
 default weight six. It checks all revealed legal sites with terrain and
 feature terms, and only considers a completed Quarter with working

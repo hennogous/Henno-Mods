@@ -237,7 +237,10 @@ def read_arm(folder, through=None):
     receipt = next((folder/'pending-commands').glob('*observe-foundations.lua'),None)
     observer = receipt.read_text(encoding='utf-8-sig') if receipt else ''
     watched = 'local CSC_OBSERVE_SUPPLIER_LOSS=' in observer
-    if through is None:
+    if turn==protocol['turn']:
+        # A controller-verified endpoint may be stored from its autosave
+        # before the last UI clock arrives. Use that arm's retained timings
+        # even when another arm is cropped to this explicit endpoint.
         measured=load(folder/'measured.json')
         timing = {int(k):v for k,v in measured['clean'].items()}
         processing = measured['direct']
