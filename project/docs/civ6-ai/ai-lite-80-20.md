@@ -1099,6 +1099,53 @@ This verifies the reusable rule on the pinned continuation. The two
 matched turn-250 runs test its effect alongside the bounded placement
 guidance in ordinary games.
 
+#### First matched bounded-policy result
+
+Small Online Continents seed `41226091` completed through turn 250 with
+stock Gathering Storm GameCore and no CE module loaded for candidate
+Lite. The comparison uses 248 shared Service samples and 175 matched
+popup-free intervals. The late window covers 37 matched intervals in
+turns 201–250.
+
+| Policy | Non-Storekeeper turns | Storekeeper turns | Total Service turns | Non-Storekeeper cities | Mean / max seconds | Late mean / max seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock | 0 | 17 | 17 | 0 | 4.73 / 16.16 | 8.27 / 16.16 |
+| Qualified Lite | 164 | 866 | 1,030 | 4 | 6.16 / 19.98 | 11.24 / 19.98 |
+| Bounded Lite | 258 | 837 | 1,095 | 5 | 6.88 / 21.76 | 12.92 / 21.76 |
+| Full | 523 | 2,140 | 2,663 | 5 | 8.22 / 26.23 | 15.24 / 26.23 |
+
+Bounded Lite reached 49.3% of Full's added non-Storekeeper turns and
+40.7% of Full's total gain for 61.7% of its added turn time on this seed.
+It added 94 non-Storekeeper turns and 65 total turns over qualified Lite.
+
+| Service | Qualified Lite turns / links / active at 250 | Bounded Lite turns / links / active at 250 |
+| --- | ---: | ---: |
+| Innkeeper | 134 / 3 / 2 | 151 / 3 / 2 |
+| Sacristan | 30 / 1 / 0 | 104 / 1 / 1 |
+| Dockmaster | 0 / 0 / 0 | 3 / 1 / 1 |
+| Storekeeper | 866 / 10 / 6 | 837 / 7 / 5 |
+
+Xochicalco's Sacristan linked the same Tailors and Temple in both arms
+and started on turn 146. The control's Commercial Hub covered the last
+working Flax on plot 1929 on turn 176. The candidate kept the Flax and
+the Sacristan was active in its exact turn-250 save. The candidate's
+additional guard reported the Flax from turn 184 for other district
+types. The Hub had already been selected on turn 176, so the record does
+not attribute its different footprint to that guard. Madrid's ordinary
+Harbor cue targeted plot 2569 from turn 166. The city completed the
+Harbor on turn 219, selected the Lighthouse on turn 244 and operated a
+Dockmaster from 247. The control also proposed the same footprint and
+recorded no Harbor contract in Madrid.
+
+Each Lite arm produced 15 Quarter-first and six customer-first adjacent
+pairs plus one unresolved order. District coverage of a last working
+Base fell from three to two, while all last Base deposit losses rose
+from 13 to 15. No last Specialty deposit loss was observed in either Lite
+arm. The candidate logged 12 distinct operating-supplier deductions and
+94 distinct Quarter plans with prospective customer space. It published
+no cross-city fallback cue on this seed. The two-seed comparison will
+show whether the gains recur and whether they justify the turn-time cost.
+
 #### Cross-seed qualification and the Stirling Hub
 
 Use the same Small Continents Online format, with a fresh pinned opening
