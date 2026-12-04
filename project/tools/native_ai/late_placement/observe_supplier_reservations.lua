@@ -10,7 +10,10 @@ local cases={
     {first=165,last=177,city='LOC_CITY_NAME_XOCHICALCO',plot=1929,
         district='DISTRICT_COMMERCIAL_HUB',yield='YIELD_GOLD',marker='CSC_XOCHICALCO_HUB'},
 }
-if diagnosticSeed==31226089 then
+if diagnosticNeighboringQuarters then
+    cases={{player=1,first=96,last=108,city='LOC_CITY_NAME_MEROE',plot=2600,
+        district='DISTRICT_COMMERCIAL_HUB',yield='YIELD_GOLD',marker='CSC_MEROE_CROSS_CITY_HUB'}}
+elseif diagnosticSeed==31226089 then
     cases={{player=5,first=119,last=133,city='LOC_CITY_NAME_STIRLING',plot=718,
         district='DISTRICT_COMMERCIAL_HUB',yield='YIELD_GOLD',marker='CSC_STIRLING_HUB'}}
 end
@@ -128,7 +131,7 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
     for _,case in ipairs(cases) do
         if turn>=case.first and turn<=case.last then
             local pid=case.player or 3
-            surveySupplyDistrict(case.district,{{pid,case.city,case.plot}},case.marker,case.yield,case.player==5)
+            surveySupplyDistrict(case.district,{{pid,case.city,case.plot}},case.marker,case.yield,case.player~=nil)
             for _,city in Players[pid]:GetCities():Members() do
                 if city:GetName()==case.city then
                     local center=Map.GetPlot(city:GetX(),city:GetY())
@@ -137,7 +140,7 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
                         local plot=Map.GetPlot(district:GetX(),district:GetY())
                         print(case.marker..'_ACTUAL',turn,plot:GetIndex(),tostring(district:IsComplete()))
                     end
-                    if case.player==5 then
+                    if case.player then
                         local prefix='CSC_AI_LITE_SERVICE_SITE_RULE_'
                         local terms={}
                         for i=1,center:GetProperty(prefix..'COUNT') or 0 do

@@ -242,13 +242,17 @@ def supply_guard_source(customer_guard_threshold, working_base_guard=False):
     return source+'\n'+threshold+'\n'+read(HERE/'ai_lite_working_base_guard.lua')
 
 
-def service_customer_source(seed,end):
+def service_customer_source(seed,end,neighboring_quarters=False):
     # Keep causal replays at the recorded decisions. Turn-250 screens use
     # the same policy with ordinary reviews across the map.
     fixtures = {41226091: dict(player=5,city=262147,first=79,last=89),
                 31226089: dict(player=5,city=65536,first=116,last=129)}
+    if neighboring_quarters:
+        fixtures[31226089] = dict(player=1,city=65536,first=96,last=103)
     fixture = lua(fixtures[seed]) if end<250 else 'nil'
-    return 'local serviceCustomerTrial='+fixture+'\n'+read(HERE/'ai_lite_service_customer_pattern.lua')
+    return ('local serviceCustomerTrial='+fixture+'\n'
+            +'local serviceCustomerNeighboringQuarters='+lua(neighboring_quarters)+'\n'
+            +read(HERE/'ai_lite_service_customer_pattern.lua'))
 
 
 def paired_layout_source(redundant_base):
@@ -274,7 +278,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            observe_valladolid_supplier=False,tile_facts_cache=False,chalco_supplier_threshold=False,
            coalesce_growth_reviews=False,customer_guard_threshold=False,ready_buyer_value=None,retain_base=False,
            lite_reference=None,observe_supplier_reservations=False,working_base_guard=False,
-           service_customer_pattern=False):
+           service_customer_pattern=False,neighboring_service_quarters=False):
     study=load(root/'study.json')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
@@ -318,6 +322,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and (end==250 or observe_supplier_reservations) and customer_guard_threshold
                 and ready_buyer_value==12 and not any((working_base_guard,retain_base))),
             'The Service customer pattern requires a pinned native control and a full game or matching short survey')
+    require(not neighboring_service_quarters or (service_customer_pattern and
+                (end==250 or (seed==31226089 and end==175))),
+            'Neighboring Service Quarters require the Meroe survey or a full-game Service comparison')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
             'The historical Campus survey requires the 037 supplier-protection opening through turn 60')
@@ -539,7 +546,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if floor_trial:
             parts.insert(0,f'local reliefWeight={int(layout_floor)}')
         if service_customer_pattern:
-            parts.insert(-1,service_customer_source(seed,end))
+            parts.insert(-1,service_customer_source(seed,end,neighboring_service_quarters))
         if observe_no_base:
             parts.insert(0,'local CSC_NO_BASE_OBSERVE_ONLY=true')
         if responsive_reviews:
@@ -592,7 +599,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             comparable_script = script_active.replace(new_guard,supply_guard_source(True).encode(),1)
         if service_customer_pattern:
             overlay = b'\n'+(HERE/'ai_lite_service_customer_pattern.sql').read_bytes()
-            module = b'\n'+service_customer_source(seed,end).encode()
+            module = b'\n'+service_customer_source(seed,end,neighboring_service_quarters).encode()
             require(active.endswith(overlay) and script_active.count(module)==1,
                     'Expected one declared Service customer siting overlay')
             comparable_sql = active[:-len(overlay)]
@@ -680,6 +687,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'observe_supplier_reservations':True} if observe_supplier_reservations else {}),
         **({'working_base_guard':True} if working_base_guard else {}),
         **({'service_customer_pattern':True} if service_customer_pattern else {}),
+        **({'neighboring_service_quarters':True} if neighboring_service_quarters else {}),
         **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {})))
     eliminated = False
     start_turn = 1
@@ -886,7 +894,9 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
             require('CSC_CHALCO_HUB_READY' in raw,'Chalco Hub observer did not register')
         if observe_supplier_reservations:
             scripts = ('city_material_cue_sites.lua','observe_supply_district_sites.lua','observe_supplier_reservations.lua')
-            query = f'do\nlocal diagnosticSeed={seed}\n'+'\n'.join(read(HERE/name) for name in scripts)+'\nend'
+            query = (f'do\nlocal diagnosticSeed={seed}\n'
+                     f'local diagnosticNeighboringQuarters={lua(neighboring_service_quarters)}\n'
+                     +'\n'.join(read(HERE/name) for name in scripts)+'\nend')
             raw = c.cmd(query,'PlotInfo','observe-supplier-reservations')
             require('CSC_SUPPLIER_RESERVATIONS_READY' in raw,'District reservation observer did not register')
         if observe_valladolid_supplier:
@@ -1243,6 +1253,8 @@ if __name__=='__main__':
                    help='Screen a one-point feature guard for the last working Base of a completed Quarter')
     p.add_argument('--service-customer-pattern',action='store_true',
                    help='Screen bounded signed cues for an ordinary district that can host a CSC Service')
+    p.add_argument('--neighboring-service-quarters',action='store_true',
+                   help='Allow a buyer site to link to a completed Quarter in another city of the same player')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
@@ -1254,4 +1266,5 @@ if __name__=='__main__':
                            customer_guard_threshold=a.customer_guard_threshold,ready_buyer_value=a.ready_buyer_value,
                            retain_base=a.retain_base,lite_reference=a.lite_reference or a.observe_supplier_reservations,
                            observe_supplier_reservations=a.observe_supplier_reservations is not None,
-                           working_base_guard=a.working_base_guard,service_customer_pattern=a.service_customer_pattern)
+                           working_base_guard=a.working_base_guard,service_customer_pattern=a.service_customer_pattern,
+                           neighboring_service_quarters=a.neighboring_service_quarters)

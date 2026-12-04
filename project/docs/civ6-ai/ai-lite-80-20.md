@@ -663,6 +663,17 @@ turn 84. On the qualified control, the Temple finished its production
 on turn 98 and the Tailor on turn 200. If a placement changes, follow it
 past that producer window to measure the realised Sacristan effect.
 
+Both short replays reproduced contract 1350 at value 680 and finished
+the Temple on turn 98. They reached turn 180, preserved endpoint saves
+and verified settings restoration. Through the common turn-175 census,
+the qualified Lite control and both trials each had 64 non-Storekeeper
+turns (34 Innkeeper and 30 Sacristan), 416 Storekeeper turns, seven
+completed Quarter-first Hub links and one customer-first Holy Site link.
+Each lost seven last Base deposits and zero last Specialty deposits.
+Across 134 popup-free turns, control, first signed trial and threshold
+trial averaged 4.70, 4.61 and 4.77 seconds and peaked at 17.18, 17.77 and
+18.02 seconds. The cue trial held normal production and placement here.
+
 The threshold trial exposed a land-ownership condition. Unowned plot
 1507 had +2 Faith and two adjacent districts. Its preview lost one
 private point from Forest because the dynamic generic district bonus
@@ -711,11 +722,13 @@ on turn 54 while the other city's future Hub plot 2600 was still owned,
 empty and resource-free. Meroë submitted its Hub at turn 100, completed
 it on 106 and finished the Market on 121. The Quarter's Innkeeper ran for
 98 turns from turn 122 through 219. This is a useful discovery control.
-The original signed planner starts from the buyer
-city's own Quarters. A future extension can reuse that city's candidate
-survey and look at the same owner's six neighboring plots for completed
-Quarters, without scanning the empire or maintaining cross-city plans.
-Stirling's comparison keeps the existing one-city scope.
+The original signed planner starts from the buyer city's own Quarters.
+The opt-in neighboring-Quarter trial reuses that city's candidate survey
+and looks at the same owner's six neighboring plots for completed,
+functioning Quarters. It runs each found Quarter through the same Service
+catalogue and material gates. It retains neither cross-city plans nor a
+secondary map cache. Stirling's comparison keeps the existing one-city
+scope. The separate Meroë fixture checks discovery before its Hub bid.
 
 The comparison now also checks the Quarter's original neighboring plots
 for each completed customer link found at a census. This records which

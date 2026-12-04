@@ -47,3 +47,38 @@ class ServiceCustomerPattern(unittest.TestCase):
 
     def test_generic_district_award_cannot_cancel_terrain_deduction_on_frontier(self):
         self.assertIsNone(self.solve_threshold(True))
+
+    def test_only_completed_owned_neighboring_quarters_are_visited_once(self):
+        source = Path(__file__).with_name('ai_lite_service_customer_pattern.lua').read_text(encoding='utf-8-sig')
+        helper = source.split('local function visitNeighboringQuarters', 1)[1].split('local function customerPatternPlan', 1)[0]
+        found = LuaRuntime().execute('local serviceHosts={[9]=true}\nlocal function visitNeighboringQuarters' + helper + """
+            local function plot(index,owner,district,resource)
+                return {GetIndex=function() return index end,GetX=function() return index end,
+                        GetY=function() return 0 end,GetOwner=function() return owner end,
+                        GetDistrictType=function() return district end,GetResourceType=function() return resource end}
+            end
+            local linked=plot(100,5,9,-1)
+            local localQuarter=plot(101,5,9,-1)
+            local foreign=plot(102,6,9,-1)
+            local incomplete=plot(103,5,9,-1)
+            local threatened=plot(104,5,9,-1)
+            local offsite=plot(105,5,9,-1)
+            local rings={{linked,localQuarter,foreign,incomplete,offsite},{linked},{threatened},{threatened}}
+            Map={GetAdjacentPlot=function(x,_,direction) return rings[x][direction+1] end}
+            Cities={GetPlotPurchaseCity=function(q)
+                local index=q:GetIndex()
+                return {GetID=function() return index==101 and 20 or 21 end,
+                        GetDistricts=function() return {GetDistrict=function()
+                            return {IsComplete=function() return index~=103 end, IsPillaged=function() return false end,
+                                    GetX=function() return index==105 and 106 or index end,GetY=function() return 0 end}
+                        end} end}
+            end}
+            local sites={}
+            for index=1,4 do
+                sites[index]={index=index,plot=plot(index,5,-1,index==3 and 10 or -1)}
+            end
+            local found={}
+            visitNeighboringQuarters(sites,5,20,{[4]=true},function(_,q) found[#found+1]=q:GetIndex() end)
+            return table.concat(found, ',')
+        """)
+        self.assertEqual(found, '100')

@@ -185,37 +185,76 @@ function servicePolicy.clear(city,center)
     previousClear(city,center)
 end
 
+local function addCustomerSites(desired,ix,quarterSite,built,pid,snapshot,reserved)
+    local profile=profiles[ix]
+    if not quarterSite or not profile then return end
+    local ring=inspectRing(quarterSite,profile,pid,snapshot,false)
+    if ring.base==0 then return end
+    local priority=(built and 4 or 0)+(ring.baseWorking>0 and 2 or 1)
+    for host,stage in pairs(serviceHosts[ix]) do
+        if stage<4 or ring.spec>0 then
+            local sites=desired[host] or {}
+            for plot in pairs(ring.open) do
+                if not reserved[plot] then sites[plot]=math.max(priority,sites[plot] or 0) end
+            end
+            desired[host]=sites
+        end
+    end
+end
+
+local function visitNeighboringQuarters(sites,pid,buyerID,reserved,visit)
+    local checked={}
+    for _,site in ipairs(sites) do
+        local plot=site.plot
+        if plot:GetResourceType()<0 and not reserved[site.index] then
+            for direction=0,5 do
+                local q=Map.GetAdjacentPlot(plot:GetX(),plot:GetY(),direction)
+                local ix=q and q:GetDistrictType()
+                if serviceHosts[ix] and q:GetOwner()==pid then
+                    local index=q:GetIndex()
+                    if not checked[index] then
+                        checked[index]=true
+                        local seller=Cities.GetPlotPurchaseCity(q)
+                        local district=seller and seller:GetID()~=buyerID and seller:GetDistricts():GetDistrict(ix)
+                        if district and district:IsComplete() and not district:IsPillaged()
+                                and district:GetX()==q:GetX() and district:GetY()==q:GetY() then
+                            visit(ix,q)
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
 local function customerPatternPlan(city,pid,snapshot,plans)
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     if not ui or not ui.GetDistrictAdjacency or not ui.CanProduceItem then return end
     local districts=city:GetDistricts()
     local desired,reserved={},{}
     for _,plot in pairs(plans) do reserved[plot]=true end
-    for ix,hosts in pairs(serviceHosts) do
-        local profile=profiles[ix]
+    for ix in pairs(serviceHosts) do
         local q=districts:GetDistrict(ix)
         local built=q and q:IsComplete() and not q:IsPillaged()
         local site=built and Map.GetPlot(q:GetX(),q:GetY()) or plans[ix] and Map.GetPlotByIndex(plans[ix])
-        if site and profile then
-            local ring=inspectRing(site,profile,pid,snapshot,false)
-            if ring.base>0 then
-                for host,stage in pairs(hosts) do
-                    if stage<4 or ring.spec>0 then
-                        local sites=desired[host] or {}
-                        local priority=(built and 4 or 0)+(ring.baseWorking>0 and 2 or 1)
-                        for plot in pairs(ring.open) do
-                            if not reserved[plot] then sites[plot]=math.max(priority,sites[plot] or 0) end
-                        end
-                        desired[host]=sites
-                    end
-                end
-            end
-        end
+        addCustomerSites(desired,ix,site,built,pid,snapshot,reserved)
     end
 
+    -- A customer can buy from the same owner's Quarter across a city boundary.
+    -- Look from this city's safe footprints; each can only touch six plots.
+    -- Material checks and legal-site screening still run before publication.
+    -- The review holds no cross-city plan or cache beyond this observation.
+    local cid=city:GetID()
+    if serviceCustomerNeighboringQuarters then
+        visitNeighboringQuarters(snapshot.candidates,pid,cid,reserved,function(ix,q)
+            addCustomerSites(desired,ix,q,true,pid,snapshot,reserved)
+            if serviceCustomerTrial then
+                print('CSC_LITE_SERVICE_SITE_NEIGHBOR',Game.GetCurrentGameTurn(),pid,cid,q:GetIndex())
+            end
+        end)
+    end
     if not next(desired) then return end
     local best
-    local cid=city:GetID()
     for host in GameInfo.Districts() do
         local sites=desired[host.Index] or desired[replacements[host.Index]]
         if sites and next(sites) and not districts:HasDistrict(host.Index)
