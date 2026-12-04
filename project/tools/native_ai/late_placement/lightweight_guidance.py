@@ -301,6 +301,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            service_customer_pattern=False,neighboring_service_quarters=False,dumbarton_customer_dose=False,
            operating_service_customer=False,linked_customer_sites=False,weighted_customer_sites=False):
     study=load(root/'study.json')
+    require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
     require(not tile_facts_cache or (cue_cache and not any((observe_chalco_hub,observe_valladolid_supplier))),
@@ -1028,8 +1029,17 @@ end)
         log_offset=0
         if surviving_observer:
             from surviving_observer import finish
-            require(resume_save is not None,'Surviving observer requires a verified checkpoint')
-            finish(c,start_turn,end,out)
+            elimination = previous/'observer-eliminated.json'
+            if elimination.is_file():
+                last_alive = load(elimination)['last_live_turn']
+                # The original observer can still receive a pending dialogue
+                # on reload. Use the controller's guarded short playback up to
+                # a turn where this run previously verified the observer alive.
+                if last_alive is not None and start_turn < last_alive < end:
+                    handoff = min(start_turn + 5, last_alive)
+                    c.play(handoff)
+                    write_json(out/'observer-recovery-handoff.json', dict(turn=handoff))
+            finish(c,c.last_interval_turn,end,out)
         for turn in (() if surviving_observer else range(start_turn-start_turn%5+5,end+1,5)):
             c.play(turn)
             if observe_chalco_hub and 175<=turn<=185:
@@ -1325,6 +1335,9 @@ if __name__=='__main__':
                    help='Allow a bounded clue to reward several equally qualified Service sites when one cannot be isolated')
     p.add_argument('--weighted-customer-sites',action='store_true',
                    help='Allow the proven weighted signal when a mature supplier has an exactly isolated customer site')
+    p.add_argument('--resume-save', type=Path, help='Continue from a measured checkpoint with identical policy hashes')
+    p.add_argument('--surviving-observer', action='store_true',
+                   help='Return control to a surviving player at the endpoint after resuming')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
@@ -1340,4 +1353,5 @@ if __name__=='__main__':
                            neighboring_service_quarters=a.neighboring_service_quarters,
                            dumbarton_customer_dose=a.dumbarton_customer_dose,
                            operating_service_customer=a.operating_service_customer,linked_customer_sites=a.linked_customer_sites,
-                           weighted_customer_sites=a.weighted_customer_sites)
+                           weighted_customer_sites=a.weighted_customer_sites,resume_save=a.resume_save,
+                           surviving_observer=a.surviving_observer)

@@ -101,6 +101,12 @@ def observed_turns(out,endpoint,first=1):
         require(previous not in roots,'Cycle in resume history')
         roots.append(previous)
         exclude(resume['turn'],'save-reload')
+    for root in roots:
+        handoff = root/'observer-recovery-handoff.json'
+        if handoff.is_file():
+            # A recovery may need a short handoff outside the usual multiple
+            # of five. Drop its reactivation gap from the matched timing.
+            exclude(load(handoff)['turn'],'observer-recovery-handoff')
     for folder in ('blocker-diagnostics','session-dismissals','congress-reviews',
                    'endgame-continuations','natural-wonder-recoveries','project-built-recoveries'):
         for file in (file for root in roots for file in (root/folder).glob('*.json')):
