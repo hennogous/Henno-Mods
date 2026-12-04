@@ -810,6 +810,32 @@ The native build log recorded no Commercial Hub contract in that city
 before the observer exit. The offers show where to place the district
 once chosen. Production interest and material retention can still decide
 whether the paired placement produces a Service.
+
+#### Independent weighted game through turn 250
+
+On 31226089, both Lite policies delivered 306 Innkeeper turns across
+seven links and 39 Sacristan turns from one link, all in eight producer
+cities. Both delivered 1,080 Storekeeper turns. Each ended with three
+active Innkeepers and nine active Storekeepers. The candidate matched
+Lite's observed customer placement order by district. Both lost 21
+last Base deposits, including four losses of a last *working* Base to a
+district. One extra last working Specialty improvement dropped out in
+the candidate.
+
+| Policy | Non-Storekeeper turns | Total Service turns | Mean / max seconds | Mean seconds, turns 201–250 |
+| --- | ---: | ---: | ---: | ---: |
+| Stock | 0 | 0 | 5.35 / 16.16 | 9.15 |
+| Qualified Lite | 345 | 1,425 | 6.45 / 33.09 | 10.71 |
+| Weighted Lite candidate | 345 | 1,425 | 7.10 / 35.97 | 12.01 |
+| Full | 265 | 1,888 | 8.70 / 32.87 | 15.61 |
+
+The table uses 248 common Service samples and 192 shared popup-free
+turn intervals. The candidate published 40 ordinary site cues and made
+25 weighted searches. Ten searches exceeded the term limit and no
+weighted cue was published on this seed. The added turn time measures
+the combined policy, including all its additional layout work. Keep
+the qualified Lite policy as the benchmark control and retain the
+released CSC policy.
 Use the same Small Continents Online format, with a fresh pinned opening
 shared by stock, qualified Lite, the candidate and Full.
 The benchmark runner accepts both completed policy protocols for this
