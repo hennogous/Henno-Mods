@@ -1152,6 +1152,15 @@ arm. The candidate logged 12 distinct operating-supplier deductions and
 no cross-city fallback cue on this seed. The two-seed comparison will
 show whether the gains recur and whether they justify the turn-time cost.
 
+Matching those 94 plans by player, city, Quarter type and both plots
+found 21 proposed layouts whose Quarter was subsequently founded as
+planned, across 19 distinct Quarters. One also had the exact prospective
+customer district complete at a sampled census. Both arms founded those
+Bakers on plot 1193 on turn 84 and had the Hub on plot 1118 by turn 175.
+The two layouts specifically ranked for an already operating customer
+did not reach Quarter foundation on their nominated plots. The first
+seed's strongest positive result was longer operation of existing links.
+
 In Dumbarton, the ordinary full-game candidate still built its Hub on 1362
 and left the Holy Site away from the Tailors at 1361. The Textile Workshop
 finished on turn 122 in both arms. Dumbarton in the candidate never
