@@ -328,24 +328,45 @@ seven for Full, with 12 working Base-and-customer layouts apiece. By turn
 and 14 pairs. All nine missing-Granary cases sampled in Lite received the
 private buyer signal during the game. A source review with Astra found
 that a seller or supplier event can leave a separate customer city on
-its ordinary review schedule. Test that timing if a matched trace shows
-it delays a ready customer, keeping the +12 weight and review budget fixed.
+its ordinary review schedule. At the next recorded census after each
+of the 15 published Granary activations, the buyer city owned the adjacent
+Bakers. Prioritise supplier survival in the next replay. If a separate-city
+readiness delay appears in a matched trace, test the event wake with the
++12 weight and review budget held fixed.
 
-The queued retention trial uses the combined replay as its exact control.
-It adds one private yield to harvestable Base resource definitions derived
-from loaded material transactions and tags. RHAI5 uses the same native
-resource-yield table for its private resource weighting. The trial leaves
-harvest payouts and real resource yields intact. Resource definitions cover
-all copies of a material, so check unrelated improvements, city choices and
-late turn costs alongside last-supplier retention and active Services before
-using this rule in a wider benchmark.
+The retention trial used the combined replay as its exact control. The
+live database had one private retained-yield point on seven harvestable
+Base resources. RHAI5 uses the same native resource-yield table for its
+private resource weighting. Harvest payouts and real resource yields were
+unchanged. The replay used the Firaxis core alone, saved at turn 250 and
+restored the player settings.
+
+| Small Online, common T250 comparison | Stock | Combined Lite | Lite with retention | Full |
+|---|---:|---:|---:|---:|
+| Active Service turns | 0 | 1,425 | 1,392 | 1,888 |
+| Storekeeper turns | 0 | 1,080 | 1,122 | 1,623 |
+| Innkeeper turns | 0 | 306 | 157 | 235 |
+| Sacristan turns | 0 | 39 | 113 | 0 |
+| Dockmaster turns | 0 | 0 | 0 | 30 |
+| Mean seconds, 188 matched popup-free turns | 5.33 | 6.42 | 6.90 | 8.66 |
+| Mean seconds, final 50 turns | 9.21 | 10.76 | 11.42 | 15.69 |
+
+Confirmed harvests took the last Base from eight to three Quarters and
+from six to three distinct plots. The three plots were different from the
+control's, so the aggregate shift includes changed layouts and decisions.
+Across the whole game, last-Base losses fell from 20 of 36 supplied
+foundations to 15 of 34. Among foundations with a full 100 turns of
+follow-up, first losses rose from seven of 29 to nine of 29, and the
+Storekeeper gain came from fewer distinct links (11 versus 16). Eleven
+Service links operated at the endpoint against 12 with the combined
+policy. Park the global resource yield. Continue with the growth schedule
+and the unchanged +12 buyer and supplier-guard policy.
 
 The combined growth replay changes the scheduling module alone. It uses
-the completed +12 buyer and supplier-guard replay as its control, with
-Base retention included in both arms only if the retention replay earns
-a place in the candidate. The runner checks the control opening and the
-exact SQL and Lua fingerprints before issuing a game launch. Compare
-Services, supplied foundations, last-Base losses and late turn time.
+the completed +12 buyer and supplier-guard replay as its control. The
+runner checks the control opening and the exact SQL and Lua fingerprints
+before issuing a game launch. Compare Services, supplied foundations,
+last-Base losses and late turn time.
 
 The next independent qualification opening is preselected as Small
 Continents map seed `41226091`, game seed `41226092`, with the same Online
