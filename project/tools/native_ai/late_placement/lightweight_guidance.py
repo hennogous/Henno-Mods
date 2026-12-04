@@ -634,9 +634,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             comparable_script = script_active.replace(new_guard,supply_guard_source(True).encode(),1)
         if service_customer_pattern:
             overlay = service_customer_sql(dumbarton_customer_dose,weighted_customer_sites)
-            source = service_customer_source(seed,end,neighboring_service_quarters,dumbarton_customer_dose,
-                                             linked_customer_sites,weighted_customer_sites)
-            module = b'\n'+source.encode()
+            module = b'\n'+service_customer_source(seed,end,neighboring_service_quarters,dumbarton_customer_dose,
+                                                   linked_customer_sites,weighted_customer_sites).encode()
             require(active.endswith(overlay) and script_active.count(module)==1,
                     'Expected one declared Service customer siting overlay')
             comparable_sql = active[:-len(overlay)]
