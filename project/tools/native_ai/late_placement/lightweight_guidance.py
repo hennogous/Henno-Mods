@@ -242,12 +242,13 @@ def supply_guard_source(customer_guard_threshold, working_base_guard=False):
     return source+'\n'+threshold+'\n'+read(HERE/'ai_lite_working_base_guard.lua')
 
 
-def service_customer_source(end):
-    # Keep the first causal replay at the recorded decision. The turn-250
-    # screen uses the same policy with ordinary reviews across the map.
-    fixture = ('local serviceCustomerTrial={player=5,city=262147,first=79,last=89}\n'
-               if end < 250 else 'local serviceCustomerTrial=nil\n')
-    return fixture+read(HERE/'ai_lite_service_customer_pattern.lua')
+def service_customer_source(seed,end):
+    # Keep causal replays at the recorded decisions. Turn-250 screens use
+    # the same policy with ordinary reviews across the map.
+    fixtures = {41226091: dict(player=5,city=262147,first=79,last=89),
+                31226089: dict(player=5,city=65536,first=116,last=129)}
+    fixture = lua(fixtures[seed]) if end<250 else 'nil'
+    return 'local serviceCustomerTrial='+fixture+'\n'+read(HERE/'ai_lite_service_customer_pattern.lua')
 
 
 def paired_layout_source(redundant_base):
@@ -304,7 +305,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and cue_cache and supply_guard and not any((resume_save,redundant_base,observe_chalco_hub))),
             'The Valladolid survey requires the cached Lite opening through turn 165')
     if observe_supplier_reservations:
-        require(seed==41226091 and mode=='native' and end in (100,180,250) and lite_reference is not None,
+        require((seed,end) in ((41226091,100),(41226091,180),(41226091,250),(31226089,175),(31226089,250))
+                and mode=='native' and lite_reference is not None,
                 'The supplier reservation survey requires the pinned fresh benchmark and a recorded case window')
     require(not working_base_guard or (observe_supplier_reservations and customer_guard_threshold
                 and ready_buyer_value==12 and not retain_base),
@@ -533,7 +535,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if floor_trial:
             parts.insert(0,f'local reliefWeight={int(layout_floor)}')
         if service_customer_pattern:
-            parts.insert(-1,service_customer_source(end))
+            parts.insert(-1,service_customer_source(seed,end))
         if observe_no_base:
             parts.insert(0,'local CSC_NO_BASE_OBSERVE_ONLY=true')
         if responsive_reviews:
@@ -586,7 +588,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             comparable_script = script_active.replace(new_guard,supply_guard_source(True).encode(),1)
         if service_customer_pattern:
             overlay = b'\n'+(HERE/'ai_lite_service_customer_pattern.sql').read_bytes()
-            module = b'\n'+service_customer_source(end).encode()
+            module = b'\n'+service_customer_source(seed,end).encode()
             require(active.endswith(overlay) and script_active.count(module)==1,
                     'Expected one declared Service customer siting overlay')
             comparable_sql = active[:-len(overlay)]
@@ -880,7 +882,7 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
             require('CSC_CHALCO_HUB_READY' in raw,'Chalco Hub observer did not register')
         if observe_supplier_reservations:
             scripts = ('city_material_cue_sites.lua','observe_supply_district_sites.lua','observe_supplier_reservations.lua')
-            query = 'do\n'+'\n'.join(read(HERE/name) for name in scripts)+'\nend'
+            query = f'do\nlocal diagnosticSeed={seed}\n'+'\n'.join(read(HERE/name) for name in scripts)+'\nend'
             raw = c.cmd(query,'PlotInfo','observe-supplier-reservations')
             require('CSC_SUPPLIER_RESERVATIONS_READY' in raw,'District reservation observer did not register')
         if observe_valladolid_supplier:
@@ -956,7 +958,7 @@ end)
             c.play(turn)
             if observe_chalco_hub and 175<=turn<=185:
                 c.cmd('CSC_OBSERVE_CHALCO_HUB()','PlotInfo',f'chalco-handoff-{turn}')
-            if observe_supplier_reservations and turn in (45,65,80,85,125,130,145,150,165,170,175):
+            if observe_supplier_reservations and turn in (45,65,80,85,120,125,130,145,150,165,170,175):
                 c.cmd('CSC_OBSERVE_SUPPLIER_RESERVATIONS()','PlotInfo',f'supplier-reservation-handoff-{turn}')
             if observe_valladolid_supplier and turn==165:
                 c.cmd('CSC_OBSERVE_VALLADOLID_SUPPLIER()','PlotInfo','valladolid-handoff-165')

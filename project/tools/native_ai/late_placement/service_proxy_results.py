@@ -8,7 +8,7 @@ from math import ceil
 from pathlib import Path
 from statistics import mean, median
 
-from full_game_results import census, quarter_rows
+from full_game_results import census, customer_coverage, quarter_rows
 from later_stage_results import stage_census
 from lightweight_results import compare, load, supplier_tile_state
 from vocabulary_outcomes import read as site_reviews
@@ -90,6 +90,63 @@ def chain_funnel(path, seats):
             else:
                 counts['neither_building'] += 1
     return result
+
+
+def customer_placement_orders(folder, endpoint):
+    """Use Quarter foundation rings to classify later observed customer plots."""
+    seats = set(load(folder/'source.json')['original_ai'])
+    districts = {}
+    foundations = {}
+    neighbors = {}
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
+        for line in stream:
+            if 'CSC_QUARTER_WATCH_' not in line:
+                continue
+            event, _, tail = line.split('CSC_QUARTER_WATCH_',1)[1].partition('\t')
+            if event not in ('DISTRICT_INDEX','SITE','NEIGHBOR'):
+                continue
+            fields = dict(v.split('=',1) for v in tail.strip().split('\t') if '=' in v)
+            if event=='DISTRICT_INDEX':
+                districts[int(fields['index'])] = fields['districtType']
+            elif fields['event']=='foundation':
+                plot, turn = fields['plot'], int(fields['turn'])
+                if event=='SITE':
+                    key = (int(fields['player']),plot)
+                    foundations[key] = min(turn,foundations.get(key,turn))
+                else:
+                    neighbors[turn,plot,fields['neighbor']] = (int(fields['owner']), int(fields['district']))
+    links = defaultdict(set)
+    for path in folder.glob('full-census-*.json'):
+        sample = int(path.stem.rsplit('-',1)[1])
+        if sample>endpoint:
+            continue
+        for quarter in quarter_rows(path):
+            player, plot = quarter['player'],str(quarter['plot'])
+            if player not in seats or not quarter['ready']:
+                continue
+            foundation = foundations.get((player,plot))
+            coverage = customer_coverage(quarter)
+            for host,_,district,_,_ in coverage['confirmed']:
+                if district=='DISTRICT_CITY_CENTER' or host not in coverage['complete']:
+                    continue
+                before = neighbors.get((foundation,plot,host))
+                if before is None:
+                    order = 'unresolved'
+                elif before[0]==player and districts.get(before[1])==district:
+                    order = 'customer_first'
+                elif before[1]<0:
+                    order = 'quarter_first'
+                else:
+                    order = 'unresolved'
+                links[quarter['profile'],plot,district,host].add(order)
+    counts = defaultdict(Counter)
+    for (_,_,kind,_),orders in links.items():
+        # A capture can introduce an unknown owner history. Keep any known
+        # original observation and distinguish conflicting rebuilds.
+        known = orders-{'unresolved'}
+        order = next(iter(known)) if len(known)==1 else 'unresolved'
+        counts[kind][order] += 1
+    return dict(counts)
 
 
 def decisions(folder):

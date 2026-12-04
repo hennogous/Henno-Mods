@@ -670,6 +670,16 @@ turn-150 censuses. Check the competitive plots and native reservation
 around turns 122–125, including the other Quarters that use adjacent
 materials. Reuse the pinned case and full-game controls after that check.
 
+The comparison now also checks the Quarter's original neighboring plots
+for each completed customer link found at a census. This records which
+district stood first without needing to infer an earlier contract from
+today's ownership. It deduplicates physical pairs across captures and
+leaves unavailable or conflicting order evidence unresolved. For the
+two controls combined, Lite observed 18 Commercial Hub links, 17 with
+the Quarter first, and three Holy Site links, two with the customer
+first and one unresolved. These are mapped physical links. The active
+Service totals use the separate native effect observer.
+
 ## Timing scope
 
 The 600 responsive callback samples on the earlier three seeds took only two reported values from gameplay Lua’s `os.clock()`. Seeds 037, 041 and 053 recorded 14, 17 and 18 one-second changes respectively. All other samples read zero. Use those readings in aggregate. The stock UI clock (`Automation.GetTime()` on `Events.TurnBegin`) resolved fractional seconds and supplies the matched turn-time metric. It includes game simulation, the effects of changed AI choices and observers running inside the turn. Lite’s extra native-preview observer sampled the first five AI seats in the Large run. The separate Service observer follows all nine original AI seats.

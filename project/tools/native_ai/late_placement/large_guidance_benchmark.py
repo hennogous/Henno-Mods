@@ -11,7 +11,7 @@ from full_game_results import census
 from later_stage_results import stage_census
 from lightweight_guidance import replay
 from lightweight_results import compare
-from service_proxy_results import STOREKEEPER, base_loss_cohort, chain_funnel, halfway
+from service_proxy_results import STOREKEEPER, base_loss_cohort, chain_funnel, customer_placement_orders, halfway
 
 
 def benchmark_results(folders, *, through=None):
@@ -33,6 +33,7 @@ def benchmark_results(folders, *, through=None):
         arm['physical_stages'] = stage_census(census(path,endpoint)['rows'])
         arm['chain_funnel'] = chain_funnel(path,set(load(folder/'source.json')['original_ai']))
         arm['base_retention'] = base_loss_cohort(folder,through=endpoint)
+        arm['customer_placement_orders'] = customer_placement_orders(folder,endpoint)
         arm['timing_by_50_turns'] = {}
         for first in range(1,endpoint+1,50):
             last = min(first+49,endpoint)

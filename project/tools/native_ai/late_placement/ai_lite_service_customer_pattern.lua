@@ -260,3 +260,14 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     else publishCustomerPattern(city,center,pid) end
 end
 print('CSC_LITE_SERVICE_CUSTOMER_PATTERN_READY')
+if serviceCustomerTrial then
+    local pairsFound={}
+    for quarter,hosts in pairs(serviceHosts) do
+        for host,stage in pairs(hosts) do
+            pairsFound[#pairsFound+1]=GameInfo.Districts[quarter].DistrictType..':'
+                ..GameInfo.Districts[host].DistrictType..':'..stage
+        end
+    end
+    table.sort(pairsFound)
+    print('CSC_LITE_SERVICE_SITE_CATALOGUE',table.concat(pairsFound,','))
+end

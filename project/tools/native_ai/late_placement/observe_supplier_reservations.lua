@@ -11,6 +11,10 @@ local cases={
     {first=165,last=177,city='LOC_CITY_NAME_XOCHICALCO',plot=1929,
         district='DISTRICT_COMMERCIAL_HUB',yield='YIELD_GOLD',marker='CSC_XOCHICALCO_HUB'},
 }
+if diagnosticSeed==31226089 then
+    cases={{player=5,first=119,last=133,city='LOC_CITY_NAME_STIRLING',plot=718,
+        district='DISTRICT_COMMERCIAL_HUB',yield='YIELD_GOLD',marker='CSC_STIRLING_HUB'}}
+end
 local guarded={}
 for _,case in ipairs(cases) do
     case.prefix='CSC_AI_GUARD_'..case.district..'__'
@@ -118,10 +122,10 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
     local turn=Game.GetCurrentGameTurn()
     if turn==lastTurn then return end
     lastTurn=turn
-    if (turn>=44 and turn<=49) or (turn>=61 and turn<=66) or (turn>=79 and turn<=85) then
+    if diagnosticSeed~=31226089 and ((turn>=44 and turn<=49) or (turn>=61 and turn<=66) or (turn>=79 and turn<=85)) then
         surveyCottonPair(turn)
     end
-    if turn>=146 and turn<=151 then surveyNapata(turn) end
+    if diagnosticSeed~=31226089 and turn>=146 and turn<=151 then surveyNapata(turn) end
     for _,case in ipairs(cases) do
         if turn>=case.first and turn<=case.last then
             local pid=case.player or 3
