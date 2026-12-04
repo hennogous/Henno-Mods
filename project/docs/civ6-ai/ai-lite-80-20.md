@@ -753,6 +753,26 @@ catalogue and material gates. It retains neither cross-city plans nor a
 secondary map cache. Stirling's comparison keeps the existing one-city
 scope. The separate Meroë fixture checks discovery before its Hub bid.
 
+For the reverse build order, a separate Lite trial lets an operating
+Service customer improve the Quarter planner's local site rank. It reads
+the actual benefit recipients from the gameplay catalogue, so a Market
+trade alone does not count as a Tailors Service. A working Base receives
+24 local rank points and an actionable supplier job receives 12. Stage 4
+also needs Specialty supply. The Dockmaster's naval era window comes
+from the latest unit era in its authored production effects. Ordinary
+trade scoring still applies. These points only select a layout for the
+existing native cue solver, and the strongest eligible recipient counts
+once. Each city's review caches buyer state for that review.
+
+Meroë is a positive control for the reverse rank. Its working Temple
+preceded Tailors contract 3676 on turn 156, and the Tailors founded on
+2450 beside Holy Site 2377 with working Base on turn 163. A matched
+replay can check that the new catalogue identifies this actual chain.
+That placement already occurs in control. Madrid initially looked like
+a missed opportunity, but its Holy Site at 2864 has no adjacent
+Quarter footprint beside a Tailors Base. Its only such neighbor at
+2863 is a Mountain. This map would not test a different legal choice.
+
 The comparison now also checks the Quarter's original neighboring plots
 for each completed customer link found at a census. This records which
 district stood first without needing to infer an earlier contract from

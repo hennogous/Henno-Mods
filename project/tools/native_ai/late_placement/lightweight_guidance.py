@@ -263,6 +263,13 @@ def service_customer_sql(weighted_dose=False):
     return overlay
 
 
+def operating_service_source(end):
+    # Meroe already completed the Temple before its Tailors bid. Use the
+    # recorded buyer and the native site quotes to verify the rank input.
+    fixture = lua(dict(player=1,city=65536,first=154,last=166)) if end<250 else 'nil'
+    return 'local operatingServiceFixture='+fixture+'\n'+read(HERE/'ai_lite_operating_service.lua')
+
+
 def paired_layout_source(redundant_base):
     source = read(HERE/'paired_material_layout.lua')
     if not redundant_base:
@@ -286,7 +293,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            observe_valladolid_supplier=False,tile_facts_cache=False,chalco_supplier_threshold=False,
            coalesce_growth_reviews=False,customer_guard_threshold=False,ready_buyer_value=None,retain_base=False,
            lite_reference=None,observe_supplier_reservations=False,working_base_guard=False,
-           service_customer_pattern=False,neighboring_service_quarters=False,dumbarton_customer_dose=False):
+           service_customer_pattern=False,neighboring_service_quarters=False,dumbarton_customer_dose=False,
+           operating_service_customer=False):
     study=load(root/'study.json')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
@@ -336,6 +344,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not dumbarton_customer_dose or (service_customer_pattern and observe_supplier_reservations
                 and seed==41226091 and end==225 and not neighboring_service_quarters),
             'The weighted cue is only for the matched Dumbarton diagnostic through the Tailor window')
+    require(not operating_service_customer or (mode=='native' and operating_customer and lite_reference is not None
+                and (end==250 or (seed==31226089 and end==175))),
+            'The customer-first rank requires the pinned Meroe opening or a full-game Lite control')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
             'The historical Campus survey requires the 037 supplier-protection opening through turn 60')
@@ -546,6 +557,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(-1,read(HERE/'ai_lite_chain_opportunities.lua'))
         if operating_customer:
             parts.insert(-1,read(HERE/'ai_lite_operating_customer.lua'))
+        if operating_service_customer:
+            parts.insert(-1,operating_service_source(end))
         if supply_guard:
             parts.insert(-1,supply_guard_source(customer_guard_threshold,working_base_guard))
         if producer_value is not None:
@@ -615,11 +628,15 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                     'Expected one declared Service customer siting overlay')
             comparable_sql = active[:-len(overlay)]
             comparable_script = script_active.replace(module,b'',1)
+        if operating_service_customer:
+            module = b'\n'+operating_service_source(end).encode()
+            require(comparable_script.count(module)==1,'Expected one declared operating Service rank overlay')
+            comparable_script = comparable_script.replace(module,b'',1)
         require(mode=='native' and script_active and reference['mode']=='native'
                 and hashlib.sha256(comparable_sql).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(comparable_script).hexdigest()==reference['gameplay_sha256'],
                 'Lite replay differs from the previously tested policy outside its declared change')
-        if observe_supplier_reservations:
+        if observe_supplier_reservations or (operating_service_customer and end<250):
             require(record['sha256']==reference['shared_save'],
                     'The reservation survey must replay the original opening')
     if observe_valladolid_supplier:
@@ -700,6 +717,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'service_customer_pattern':True} if service_customer_pattern else {}),
         **({'neighboring_service_quarters':True} if neighboring_service_quarters else {}),
         **({'dumbarton_customer_dose':True} if dumbarton_customer_dose else {}),
+        **({'operating_service_customer':True} if operating_service_customer else {}),
         **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {})))
     eliminated = False
     start_turn = 1
@@ -928,6 +946,9 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
         if service_customer_pattern:
             require('CSC_LITE_SERVICE_CUSTOMER_PATTERN_READY' in read(user/'Logs/Lua.log'),
                     'The native Service customer pattern did not compile in gameplay')
+        if operating_service_customer:
+            require('CSC_LITE_OPERATING_SERVICE_READY' in read(user/'Logs/Lua.log'),
+                    'The operating Service rank did not compile in gameplay')
         if observe_flax_campus:
             # Sample both the type's eligibility and site geometry on each side
             # of Xochicalco's turn-55 submission. The ordinary five-turn
@@ -1276,6 +1297,8 @@ if __name__=='__main__':
                    help='Allow a buyer site to link to a completed Quarter in another city of the same player')
     p.add_argument('--dumbarton-customer-dose',action='store_true',
                    help='Test one stronger site cue on Dumbarton’s pre-contract geometry')
+    p.add_argument('--operating-service-customer',action='store_true',
+                   help='Prefer supplied Quarter sites beside an operating non-City Center Service customer')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
@@ -1289,4 +1312,5 @@ if __name__=='__main__':
                            observe_supplier_reservations=a.observe_supplier_reservations is not None,
                            working_base_guard=a.working_base_guard,service_customer_pattern=a.service_customer_pattern,
                            neighboring_service_quarters=a.neighboring_service_quarters,
-                           dumbarton_customer_dose=a.dumbarton_customer_dose)
+                           dumbarton_customer_dose=a.dumbarton_customer_dose,
+                           operating_service_customer=a.operating_service_customer)
