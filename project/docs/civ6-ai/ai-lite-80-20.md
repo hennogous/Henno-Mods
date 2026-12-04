@@ -1272,6 +1272,23 @@ predicts no deduction before the original turn-169 proposal. The
 guard-only replay reads its separate weighted yield, the alternatives'
 current land yields and the actual foundation.
 
+An offline Lua 5.1 timing check used the recorded clue arrays from the
+six-site Xochicalco and 23-site Stirling Hub surveys. It held the target
+and geometry fixed, called the current single-clue solver and capped the
+signed solver at two or three total rules, including cancellations.
+
+| Recorded layout | One clue | Up to two clues | Up to three clues |
+| --- | ---: | ---: | ---: |
+| Xochicalco, six sites | 0.009 ms | 0.23 ms | 0.42 ms |
+| Stirling, 23 sites | 0.014 ms | 1.79 ms | 4.30 ms |
+
+The figures are medians from three batches of 100 searches on Shadow.
+They cover solving for one target with geometry already available.
+The Stirling candidate produced no safe cue in either bounded search.
+Use the larger search after a credible linked target passes the ordinary
+site comparison. Whole-turn performance also depends on how often the
+search runs, map reads, stock modifier evaluation and the resulting game.
+
 #### Cross-seed qualification and the Stirling Hub
 
 Use the same Small Continents Online format, with a fresh pinned opening
