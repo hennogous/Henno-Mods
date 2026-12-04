@@ -748,7 +748,9 @@ four-way confirmation and verifies the staged SQL and Lua hashes in
 each Lite arm. The campaign report pools the four-way matched windows
 within each seed. It sums observed Service turns and weights timing by
 the number of comparable turns, preserving both absolute gains and
-shares of Full's gain.
+shares of Full's gain. It also joins active non-Storekeeper effects to
+their producer cities and checks that corresponding arms used identical
+policy hashes across seeds before pooling them.
 
 Astra found the independent Innkeeper case on 31226089. On turns 110–125,
 Stirling had a resource-free Hub target at 718 beside Bakers 719. It

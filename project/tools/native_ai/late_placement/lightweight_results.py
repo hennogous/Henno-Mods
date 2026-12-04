@@ -419,7 +419,7 @@ def compare(folders, through=None):
         report['service_resumptions']=dict(resumptions)
         peak = max(sorted(turns),key=timing.get)
         report['turn_seconds'] = dict(mean=mean(timing[t] for t in turns),maximum=timing[peak],max_turn=peak)
-    return dict(common_service_samples=len(sample), common_popup_free_turns=len(turns),
+    return dict(common_service_samples=len(sample), common_service_turns=sorted(sample), common_popup_free_turns=len(turns),
         arms={name:data[0] for name,data in arms.items()})
 
 

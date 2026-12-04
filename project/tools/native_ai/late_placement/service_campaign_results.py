@@ -29,9 +29,36 @@ def weighted_searches(path):
     return dict(search_counts=counts,publications_by_customer=publishes)
 
 
+def operating_service_cities(path,matched_turns):
+    """Resolve each observed non-Storekeeper producer to its recorded city."""
+    cities = defaultdict(set)
+    active = defaultdict(set)
+    with path.open(encoding='utf-8-sig',errors='replace') as stream:
+        for line in stream:
+            if 'CSC_QUARTER_WATCH_SITE\t' in line:
+                fields = dict(token.split('=',1) for token in
+                    line.split('CSC_QUARTER_WATCH_SITE\t',1)[1].split('\t') if '=' in token)
+                if 'districtID' in fields:
+                    cities[int(fields['player']),fields['districtID']].add(int(fields['city']))
+            elif 'CSC_MILESTONE_SERVICE_LINK\t' in line:
+                turn,player,_,_,service,producer,_ = line.split('CSC_MILESTONE_SERVICE_LINK\t',1)[1].split()
+                if service!=STOREKEEPER and int(turn) in matched_turns:
+                    active[service].add((int(player),producer))
+    result = {}
+    all_cities = set()
+    for service,producers in active.items():
+        recognized = {(player,next(iter(cities[player,producer]))) for player,producer in producers
+                      if len(cities[player,producer])==1}
+        all_cities.update(recognized)
+        result[service] = dict(cities=sorted(recognized),unresolved_producers=sum(
+            len(cities[player,producer])!=1 for player,producer in producers))
+    return dict(by_service=result,distinct_cities=len(all_cities))
+
+
 def compare_campaign(fixtures):
     """Use each seed's four-way intersection, then pool sums and timings."""
     trials = {}
+    policy_hashes = None
     for folders in fixtures:
         protocols = [load(p/'protocol.json') for p in folders]
         require([p['mode'] for p in protocols]==['stock','native','native','advanced'],
@@ -41,15 +68,22 @@ def compare_campaign(fixtures):
                 'All four arms must use the same seed through turn 250')
         require(all(load(p/'session-closed.json')['verified'] for p in folders),
                 'Each arm needs a completed controller session and restored settings')
+        hashes = [(p['gameplay_sha256'],p['active_sha256']) for p in protocols]
+        if policy_hashes is None:
+            policy_hashes = hashes
+        require(hashes==policy_hashes, 'Campaign arms use different policy hashes across seeds')
         seed = next(iter(seeds))
         require(seed not in trials, 'A seed can only be pooled once')
         result = benchmark_results(folders)
+        matched_turns = set(result['common_service_turns'])
         trials[seed] = dict(common_service_samples=result['common_service_samples'],
             common_popup_free_turns=result['common_popup_free_turns'],
             arms={arm:result['arms'][folder.name] for arm,folder in zip(ARMS,folders)},
             qualified_targets=result['targets_by_lite_arm'][folders[1].name],
             candidate_targets=result['targets_by_lite_arm'][folders[2].name],
-            weighted_site_searches=weighted_searches(folders[2]/'Lua.log'))
+            weighted_site_searches=weighted_searches(folders[2]/'Lua.log'),
+            operating_service_cities={arm:operating_service_cities(folder/'Lua.log',matched_turns)
+                                      for arm,folder in zip(ARMS,folders)})
 
     require(trials, 'Give at least one matched seed')
     sample_count = sum(r['common_popup_free_turns'] for r in trials.values())
@@ -92,6 +126,7 @@ def compare_campaign(fixtures):
             non_storekeeper_turns=sum(s['turns'] for k,s in services.items() if k!=STOREKEEPER),
             storekeeper_turns=services.get(STOREKEEPER,{}).get('turns',0),
             total_service_turns=sum(s['turns'] for s in services.values()),
+            non_storekeeper_cities=sum(r['operating_service_cities'][arm]['distinct_cities'] for r in trials.values()),
             timing=dict(mean=time_sum/sample_count,maximum=max_time,samples=sample_count,
                         late_mean=late_sum/late_count if late_count else None,late_samples=late_count,
                         late_maximum=late_max if late_count else None))
