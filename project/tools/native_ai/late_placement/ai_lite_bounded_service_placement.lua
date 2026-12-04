@@ -231,4 +231,4 @@ function servicePolicy.discoverNeighborCustomerSites(city,pid,snapshot,reserved,
     return desired
 end
 
-print('CSC_LITE_BOUNDED_SERVICE_PLACEMENT_READY')
+print('CSC_LITE_BOUNDED_SERVICE_PLACEMENT_READY',#customerHostDefinitions)

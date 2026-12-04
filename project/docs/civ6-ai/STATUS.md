@@ -1,6 +1,6 @@
 # Current CSC AI status
 
-**Stavanger lost an operating Innkeeper to a Campus.** The city-local deduction reached the native bid and lowered it by 33 points. The Campus still went on the last working Rice, and the Innkeeper stayed down through the verified turn-250 save. An owned alternative offered the same +2 Science. The next paired replay gives the same one-tile cue four times the weight. [Site and contract audit](ai-lite-80-20.md#stavanger-is-an-independent-supplier-case)
+**The stronger Stavanger guard kept the last Rice and added 52 Innkeeper turns.** The Campus completed at the same time on another +2 Science site. The Innkeeper lapsed late, recovered after the AI put production into the Bakery, and was active in the verified turn-250 save. The next replay tests whether the reusable planner discovers the same supplier and protects it on time. [Site, contract and Service evidence](ai-lite-80-20.md#stavanger-is-an-independent-supplier-case)
 
 **The wider Lite placement candidate finished both turn-250 benchmarks.** It produced 403 non-Storekeeper Service turns versus 509 for qualified Lite, and averaged 7.04 seconds per matched turn versus 6.30. At Tenochtitlan it placed the marked Entertainment Complex beside Teotihuacan’s Bakers. An Industrial Zone then took the Bakers’ last Rice. Keep the existing released policy and carry the native cue into narrower tests that follow actual supply and building completion. [Matched results and placement evidence](ai-lite-80-20.md#matched-turn-250-result-across-both-seeds)
 

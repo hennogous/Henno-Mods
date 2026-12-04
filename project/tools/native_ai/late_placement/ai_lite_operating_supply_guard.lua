@@ -3,7 +3,7 @@
 -- could sever. Native site selection receives at most one extra private point
 -- of deduction per district, independent of the existing generic guard.
 include('CSC_AI_EconomyFacts')
-local serviceByQuarter={}
+local serviceByQuarter,compiledEffects={},0
 local serviceCatalogue=CSC_AI_EconomyFacts.ServiceCatalogue()
 local buyerReplacements={}
 for replacement,parent in pairs(serviceCatalogue.replacements) do
@@ -37,6 +37,7 @@ for source,definitions in pairs(serviceCatalogue.byProducer) do
                 end
                 rows[#rows+1]={definition=definition,buyers=buyers,base=base,spec=spec}
                 serviceByQuarter[quarter.Index]=rows
+                compiledEffects=compiledEffects+1
             end
         end
     end
@@ -180,4 +181,4 @@ function servicePolicy.operatingGuardClue(city,pid,host,rows,ordinaryGuard)
     return best,bestPlot
 end
 
-print('CSC_LITE_OPERATING_SUPPLY_READY')
+print('CSC_LITE_OPERATING_SUPPLY_READY',compiledEffects)

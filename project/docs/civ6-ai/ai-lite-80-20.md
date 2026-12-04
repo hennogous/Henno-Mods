@@ -1037,8 +1037,16 @@ priced it at four times the original private yield weight. At turn 182
 the weighted preview was −1 on the Rice and zero on the eight other
 legal sites. The Campus bid was 1,887, won on turn 186 and founded by
 turn 187 on the safe +2 Science site at 1684. The Campus was complete
-by turn 190. The Rice remained improved and the same Innkeeper link ran
-through the turn-225 check.
+by turn 190 and the Rice remained improved. The same Innkeeper gained
+52 observed turns after the destructive choice in the weaker arm. It ran
+on turns 187–235, lapsed through 247 and returned on 248 after the AI put
+production into the Bakery on 247. The link was active in the verified
+turn-250 save. Both runs restored the player's settings.
+
+Over the 63 shared Service samples on turns 187–249, the stronger arm
+recorded 286 non-Storekeeper turns and 490 Storekeeper turns, up from 209
+and 456 in the one-unit arm. These totals describe the two continuations
+from this save. The fresh matched games will measure the reusable policy.
 
 Qualified Lite already reviewed Stavanger on turn 180 after the Bakery
 completed. The initial Campus submission preceded the first working

@@ -217,7 +217,7 @@ def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, p
             require('CSC_STAVANGER_CAMPUS_RICE_GUARD_READY' in read(user/'Logs/Lua.log'),
                     'Campus Rice guard did not register in gameplay')
         if operating_guard:
-            require('CSC_LITE_OPERATING_SUPPLY_READY' in read(user/'Logs/Lua.log'),
+            require(re.search(r'CSC_LITE_OPERATING_SUPPLY_READY\s+[1-9]\d*',read(user/'Logs/Lua.log')),
                     'Operating Service guard did not register in gameplay')
         result = read_services(controller, out, seats, endpoint, digest, allow_ui_lag=through is not None)
         if through is not None:

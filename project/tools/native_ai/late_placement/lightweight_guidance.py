@@ -1143,7 +1143,7 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                     base_weight = db.execute("""SELECT DefaultValue FROM Yields
                         WHERE YieldType='YIELD_CSC_AI_PLACEMENT'""").fetchone()
                     require(weight and weight[0]==4*base_weight[0]
-                            and 'CSC_LITE_OPERATING_SUPPLY_READY' in read(user/'Logs/Lua.log'),
+                            and re.search(r'CSC_LITE_OPERATING_SUPPLY_READY\s+[1-9]\d*',read(user/'Logs/Lua.log')),
                             'Live database and gameplay did not acknowledge the calibrated supplier guard')
                     controls['operating_supply_yield_weight'] = weight[0]
             if selective_jobs:
@@ -1258,7 +1258,7 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
             require('CSC_LITE_OPERATING_SERVICE_READY' in read(user/'Logs/Lua.log'),
                     'The operating Service rank did not compile in gameplay')
         if bounded_service_placement:
-            require('CSC_LITE_BOUNDED_SERVICE_PLACEMENT_READY' in read(user/'Logs/Lua.log'),
+            require(re.search(r'CSC_LITE_BOUNDED_SERVICE_PLACEMENT_READY\s+[1-9]\d*', read(user/'Logs/Lua.log')),
                     'The bounded Service placement did not register in gameplay')
         if observe_flax_campus:
             # Sample both the type's eligibility and site geometry on each side
