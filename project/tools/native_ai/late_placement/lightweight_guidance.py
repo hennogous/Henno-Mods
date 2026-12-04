@@ -199,7 +199,7 @@ def responsive_reviews_source(coalesce_growth_reviews):
     return source.replace(before,after)
 
 
-def supply_guard_source(customer_guard_threshold):
+def supply_guard_source(customer_guard_threshold, working_base_guard=False):
     source = read(HERE/'ai_lite_supply_guard.lua')
     if not customer_guard_threshold:
         return source
@@ -217,7 +217,29 @@ def supply_guard_source(customer_guard_threshold):
         'rows[#rows+1]={geometry=site.geometry,threatened=targets[site.index],site=site,owned=group==1}')
     source = source.replace(choose,
         'local clue=ownedAlternative and (guardClue(rows) or servicePolicy.guardThreshold(city,pid,d,rows))')
-    return source+'\n'+read(HERE/'ai_lite_customer_guard_threshold.lua')
+    threshold = read(HERE/'ai_lite_customer_guard_threshold.lua')
+    if not working_base_guard:
+        return source+'\n'+threshold
+    # Keep the optional fallback out of the byte-pinned comparison arm.
+    # The existing ring census proves the threatened tile is the only Base
+    # and its improvement works. Check that the adjacent Quarter is actually
+    # complete before reading stock alternatives for this stronger policy.
+    supplier = 'site.suppliers[key]=profile.district.Index'
+    candidate = 'servicePolicy.guardThreshold(city,pid,d,rows))'
+    require(source.count(supplier)==1 and source.count(candidate)==1,
+            'Working Base guard trial insertion points changed')
+    source = source.replace(supplier,supplier+'''
+                        if baseOnly and ring.baseWorking==1 then
+                            local qCity=Cities.GetPlotPurchaseCity(q)
+                            local built=qCity and qCity:GetOwner()==pid and qCity:GetDistricts():GetDistrict(profile.district.Index)
+                            if built and built:IsComplete() and not built:IsPillaged()
+                                    and built:GetX()==q:GetX() and built:GetY()==q:GetY() then
+                                site.workingBaseSuppliers=site.workingBaseSuppliers or {}
+                                site.workingBaseSuppliers[profile.district.Index]=true
+                            end
+                        end''').replace(candidate,
+        'servicePolicy.guardThreshold(city,pid,d,rows) or servicePolicy.guardWorkingBase(city,pid,d,rows))')
+    return source+'\n'+threshold+'\n'+read(HERE/'ai_lite_working_base_guard.lua')
 
 
 def paired_layout_source(redundant_base):
@@ -242,7 +264,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            resume_save=None,surviving_observer=False,cue_cache=False,redundant_base=False,observe_chalco_hub=False,
            observe_valladolid_supplier=False,tile_facts_cache=False,chalco_supplier_threshold=False,
            coalesce_growth_reviews=False,customer_guard_threshold=False,ready_buyer_value=None,retain_base=False,
-           lite_reference=None,observe_supplier_reservations=False):
+           lite_reference=None,observe_supplier_reservations=False,working_base_guard=False):
     study=load(root/'study.json')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
@@ -275,6 +297,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     if observe_supplier_reservations:
         require(seed==41226091 and mode=='native' and end==180 and lite_reference is not None,
                 'The supplier reservation survey requires the pinned fresh benchmark through turn 180')
+    require(not working_base_guard or (observe_supplier_reservations and customer_guard_threshold
+                and ready_buyer_value==12 and not retain_base),
+            'The working Base feature guard requires the matched native supplier survey')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
             'The historical Campus survey requires the 037 supplier-protection opening through turn 60')
@@ -419,6 +444,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                     active+=ready_buyer_sql(ready_buyer_value)
                 if retain_base:
                     active+=b'\n'+(HERE/'ai_lite_retain_base.sql').read_bytes()
+                if working_base_guard:
+                    active+=b'\n'+(HERE/'ai_lite_working_base_guard.sql').read_bytes()
             (out/'vocabulary-connectors.sql').write_bytes(active)
     elif not as_installed and (deposit_cues or customer_buildings or supplier_jobs or city_cue_probe or local_material_cues):
         require(mode in ('native','advanced'),'The stock control must keep ordinary AI')
@@ -482,7 +509,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if operating_customer:
             parts.insert(-1,read(HERE/'ai_lite_operating_customer.lua'))
         if supply_guard:
-            parts.insert(-1,supply_guard_source(customer_guard_threshold))
+            parts.insert(-1,supply_guard_source(customer_guard_threshold,working_base_guard))
         if producer_value is not None:
             parts.insert(-1,read(HERE/'ai_lite_producer_value.lua'))
             if city_buildings:
@@ -529,14 +556,22 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             (out/'vocabulary-connectors.sql').write_bytes(active)
         (out/'local-gameplay.lua').write_bytes(script_active)
     if supply_guard:
-        require(script_active and supply_guard_source(customer_guard_threshold).encode() in script_active,
+        require(script_active and supply_guard_source(customer_guard_threshold,working_base_guard).encode() in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
     if lite_reference is not None:
         reference = load(lite_reference)
+        comparable_sql, comparable_script = active,script_active
+        if working_base_guard:
+            overlay = b'\n'+(HERE/'ai_lite_working_base_guard.sql').read_bytes()
+            new_guard = supply_guard_source(True,True).encode()
+            require(active.endswith(overlay) and script_active.count(new_guard)==1,
+                    'Expected one declared working Base guard overlay')
+            comparable_sql = active[:-len(overlay)]
+            comparable_script = script_active.replace(new_guard,supply_guard_source(True).encode(),1)
         require(mode=='native' and script_active and reference['mode']=='native'
-                and hashlib.sha256(active).hexdigest()==reference['active_sha256']
-                and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
-                'Fresh Lite qualification must stage the exact previously tested policy bytes')
+                and hashlib.sha256(comparable_sql).hexdigest()==reference['active_sha256']
+                and hashlib.sha256(comparable_script).hexdigest()==reference['gameplay_sha256'],
+                'Lite replay differs from the previously tested policy outside its declared change')
         if observe_supplier_reservations:
             require(record['sha256']==reference['shared_save'],
                     'The reservation survey must replay the original opening')
@@ -614,6 +649,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'chalco_supplier_threshold':True} if chalco_supplier_threshold else {}),
         **({'customer_guard_threshold':True} if customer_guard_threshold else {}),
         **({'observe_supplier_reservations':True} if observe_supplier_reservations else {}),
+        **({'working_base_guard':True} if working_base_guard else {}),
         **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {})))
     eliminated = False
     start_turn = 1
@@ -733,6 +769,17 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                 expected=f"CSC_LITE_SUPPLY_READY\t{controls['supply_guard_rules']}\t"
                 require(controls['supply_guard_rules']>0 and expected in read(user/'Logs/Lua.log'),
                         'Live gameplay did not acknowledge the loaded supplier protection catalogue')
+                if working_base_guard:
+                    feature_rules = db.execute("""SELECT CAST(a.Value AS INTEGER), CAST(t.Value AS INTEGER), COUNT(*)
+                        FROM Modifiers m JOIN ModifierArguments a USING (ModifierId)
+                        JOIN ModifierArguments t USING (ModifierId)
+                        WHERE m.ModifierType='MODIFIER_CSC_VOC_FEATURE' AND m.ModifierId GLOB 'CSC_AI_GUARD_*__FEATURE_*'
+                            AND a.Name='Amount' AND t.Name='TilesRequired'
+                        GROUP BY 1,2 ORDER BY 1,2""").fetchall()
+                    require(len(feature_rules)==5 and all(amount==-1 and count>0
+                            for amount,_,count in feature_rules) and [t for _,t,_ in feature_rules]==[2,3,4,5,6],
+                            'Live database did not load each bounded working Base feature threshold')
+                    controls['working_base_feature_rules'] = feature_rules
             if selective_jobs:
                 jobs=db.execute("""SELECT j.AdjacentDistrict,a.ImprovementType,j.YieldChange
                     FROM Improvement_Adjacencies a JOIN Adjacency_YieldChanges j ON j.ID=a.YieldChangeId
@@ -1156,6 +1203,8 @@ if __name__=='__main__':
     p.add_argument('--observe-valladolid-supplier',action='store_true',help='Observe Valladolid supplier repair and Builder orders')
     p.add_argument('--observe-supplier-reservations',type=Path,metavar='PROTOCOL',
                    help='Read district alternatives at the recorded Supplier losses on seed 41226091')
+    p.add_argument('--working-base-guard',action='store_true',
+                   help='Screen a one-point feature guard for the last working Base of a completed Quarter')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
@@ -1166,4 +1215,5 @@ if __name__=='__main__':
                            chalco_supplier_threshold=a.chalco_supplier_threshold,coalesce_growth_reviews=a.coalesce_growth_reviews,
                            customer_guard_threshold=a.customer_guard_threshold,ready_buyer_value=a.ready_buyer_value,
                            retain_base=a.retain_base,lite_reference=a.observe_supplier_reservations,
-                           observe_supplier_reservations=a.observe_supplier_reservations is not None)
+                           observe_supplier_reservations=a.observe_supplier_reservations is not None,
+                           working_base_guard=a.working_base_guard)

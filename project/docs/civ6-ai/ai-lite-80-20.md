@@ -402,12 +402,13 @@ Lua fingerprints. Stock and Full retain their qualified presets.
 
 All three games reached turn 250 and restored the player settings. The
 opening maps, seats and starting sites matched. The Firaxis Core loaded in
-all three, with the qualified CE build present only for Full. Full's Core
-census and verified autosave reached turn 250. Its live UI observer last
-reported 18 operating links at turn 249. The matched Service sum uses the
-248 shared observations through turn 249. The timing summary uses 177
-intervals with timestamp pairs in all three games, excluding observed
-popup and five-turn handoff intervals.
+all three, with the qualified CE build present only for Full. Its Core
+census and verified autosave reached turn 250, and reloading the save
+reproduced Core 250 and UI 249. The last verified Full Service count is
+18 on turn 249. Stock had zero active links and Lite eight at turn 250.
+The matched Service sum uses the 248 shared observations through turn
+249. The timing summary uses 177 intervals with timestamp pairs in all
+three games, excluding observed popup and five-turn handoff intervals.
 
 | Small Online seed 41226091 | Stock | AI Lite | AI Full |
 |---|---:|---:|---:|
@@ -452,6 +453,17 @@ with both a surviving Base and an adjacent completed Stage 2 host.
 Supply survival and continued access to that host explain more of the
 late gap than an initial preference for City Center adjacency alone.
 
+Joining the foundation to the same owner's endpoint census shows where
+the 25 Lite Bakers fell out. Six had a working Stage 2 chain. Of the rest,
+six lost their last Base, three founded without Base, five were absent,
+held by another owner, or out of operation, three lacked an operational
+Stage 2 host, one lacked a working improvement and one lacked one or both
+working buildings. Full finished 16 of 23. Its seven remaining cases
+included four with the producer alone, one without a working improvement,
+and two absent or out of operation. Six of Lite's 14 Tailors lost their
+last Base and four surviving supplied Tailors lacked a Harbor. Full also
+had four surviving supplied Tailors without a Harbor.
+
 Astra reviewed both routes. The optional terrain-threshold guard needs
 a mapped customer and a safe replacement beside the same Quarter, so it
 cannot help an unrelated Aqueduct. The existing Bakers rank already
@@ -464,6 +476,33 @@ footprints, Hub alternatives and active guards, and Napata's owned Base
 and Stage 2 geometry. Use any safer alternative to screen a subsequent
 policy change. The two recorded interruptions alone cannot make up the
 1,104-turn gap, so keep measuring how many working chains the AI opens.
+
+### Last working supplier at reservation
+
+The turn-180 diagnostic replay reproduced all three contracts. Teotihuacan
+had one legal Aqueduct tile on turns 127–128. It occupied its Rice.
+Napata's surveyed legal owned sites had either Base or an adjacent Stage 2
+host, with no site having both at submission. A different site weight
+could not give either city the missing alternative.
+
+Xochicalco had six legal owned Hub sites. On turn 168 the offered Flax
+site 1929 previewed +3 Gold and one private adjacency point. Safe site
+2004 had the same Gold at zero private adjacency. Safe site 1928 also
+bordered the Quarter and reached the full +3 Gold and one private point
+on turn 169. It had only +2 Gold at the prior city review and turn-168
+survey. The original guard showed zero active rules for this Hub. Every
+terrain clue with a multiple-match threshold on 1929 also hit a strong
+alternative. Four adjacent Plains Floodplains distinguish 1929 from both
+strong alternatives and also reach the weaker +2 Gold site 2003.
+
+The new matched trial keeps the existing guard, city review schedule and
+ready-buyer values. If the terrain guard finds no safe clue, it may use a
+signed feature threshold to deduct one private unit from a mapped customer
+target on the last working Base of a completed Quarter. An owned, legal
+substitute must match or exceed the target in every ordinary adjacency
+yield. No equal or stronger alternative can take the deduction. The
+fallback uses the existing city slots and native district comparison.
+Follow the Hub through reservation, construction and the Sacristan link.
 
 ## Timing scope
 

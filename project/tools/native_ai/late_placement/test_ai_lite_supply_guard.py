@@ -63,3 +63,36 @@ class SupplyGuard(unittest.TestCase):
         self.assertIsNone(self.lua.eval('check()'))
         self.lua.execute('tiedGold=1;linked=false')
         self.assertIsNone(self.lua.eval('check()'))
+
+    def test_feature_guard_keeps_an_equal_owned_alternative_for_working_base(self):
+        self.lua.execute("""
+            partners={[37]={[6]=true}}
+            city={GetID=function()return 4 end}; host={Index=6}
+            substituteGold=3; collateralGold=2; working=true; owned=true; known=true
+            ExposedMembers={CSC_Adjacency={GetDistrictAdjacency=function(pid,cid,index,district)
+                local gold=index==1929 and 3 or index==2004 and substituteGold or collateralGold
+                return {available=true,plotDistrict=-1,yields={YIELD_FOOD=0,YIELD_PRODUCTION=0,
+                    YIELD_GOLD=gold,YIELD_SCIENCE=0,YIELD_CULTURE=0,YIELD_FAITH=0}}
+            end}}
+            function check()
+                local risk={owned=true,threatened=true,site={workingBaseSuppliers=working and {[37]=true} or nil},
+                    geometry={index=1929,known=true,clues={FEATURE_FLOODPLAINS_PLAINS=4,TERRAIN_PLAINS=5}}}
+                local safe={owned=owned,site={},
+                    geometry={index=2004,known=known,clues={FEATURE_FLOODPLAINS_PLAINS=3,TERRAIN_PLAINS=6}}}
+                local spill={owned=true,site={},
+                    geometry={index=2003,known=true,clues={FEATURE_FLOODPLAINS_PLAINS=4,TERRAIN_PLAINS=6}}}
+                return servicePolicy.guardWorkingBase(city,3,host,{risk,safe,spill})
+            end
+        """)
+        folder=Path(__file__).parent
+        threshold=(folder/'ai_lite_customer_guard_threshold.lua').read_text()
+        feature=(folder/'ai_lite_working_base_guard.lua').read_text()
+        self.lua.execute(threshold+'\n'+feature)
+        self.assertEqual(self.lua.eval('check()'),'FEATURE_FLOODPLAINS_PLAINS_AT_4')
+        for field,value,reset in (('working','false','true'),('owned','false','true'),
+                                  ('known','false','true'),('substituteGold','2','3'),
+                                  ('collateralGold','3','2')):
+            with self.subTest(field=field):
+                self.lua.execute(f'{field}={value}')
+                self.assertIsNone(self.lua.eval('check()'))
+                self.lua.execute(f'{field}={reset}')
