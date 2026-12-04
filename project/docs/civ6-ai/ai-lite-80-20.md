@@ -776,6 +776,17 @@ An inverse native requirement prevents overlap with the usual +4 as
 the Temple becomes operational. Follow the first eligible Workshop
 comparison and the actual queue before judging the larger Sacristan chain.
 
+In the first timing replay, the Temple still had two turns left at the
+turn-103 read. Its Workshop gate opened on turn 104 when the queue said
+one turn left. The UI preview still showed zero on that turn. It showed
+exactly +4 from turn 105 when the ordinary rule also became eligible.
+Dumbarton chose the same Cathedral and then Kotoku-in. All 7,298 native
+city-build records and 4,680 queue records before turn 150 matched,
+as did the turn-150 census and 293 observed Service turns across the
+map. The follow-up moves only the gate's queue lead to two turns and
+records whether its native modifier is active before the city compares
+the Workshop.
+
 The general weighted-site candidate uses the same one raw unit and
 default weight six. It checks all revealed legal sites with terrain and
 feature terms, and only considers a completed Quarter with working
@@ -960,6 +971,38 @@ was complete at plot 1712 without the mapped customer building. The
 replay establishes site choice and working Base retention. Service
 performance still needs a naturally completed producer and buyer. The
 controller verified the turn-75 save and restored the test setup.
+
+#### Stavanger is an independent supplier case
+
+Across the two qualified Lite controls, districts occupied the last
+Base deposit on 15 occasions. Five affected a producer with an observed
+Service in the preceding five turns. Three of those producers operated a
+non-Storekeeper Service. Teotihuacan's Aqueduct ran over its Rice, the
+Xochicalco Hub covered Flax, and Stavanger's Campus took Rice plot 1461
+from Bakers plot 1536. Stavanger submitted Campus contract 4571 on
+turn 182, selected it on 186, and the same Innkeeper link last operated
+on turn 186. Its last working Base was removed by turn 187.
+
+The saved turn-175 Stirling replay gives a short, usable lead-in. It
+has the same seeded start, each of the 8,831 native city-build records
+and 5,669 queue records before turn 175, and the same turn-175 census
+rows as qualified Lite. It carried an extra scoped Stirling display
+and placement probe whose city window ended before turn 175.
+
+The saved control reproduced the Campus. On reload the native contract
+had ID 4572 and the same value of 1,935 and turn-182 submission. It won
+on turn 186 and founded on Rice 1461 by turn 187. Stavanger had an
+owned, resource-free alternative at 1684 with the same +2 Science.
+There were nine legal owned sites and no legal frontier sites on the
+bid turn. Only the Rice reached a threshold of two adjacent Rainforest
+tiles. The existing guard appeared on turn 184 and applied its penalty
+to plot 1760, a different Quarter's sole Base deposit. The private
+adjacency on the Rice stayed at zero. The same Innkeeper link ran on
+turns 180–186 and was absent on turns 187–190. The controller verified
+the turn-190 save and restored the test setup.
+
+#### Cross-seed qualification and the Stirling Hub
+
 Use the same Small Continents Online format, with a fresh pinned opening
 shared by stock, qualified Lite, the candidate and Full.
 The benchmark runner accepts both completed policy protocols for this

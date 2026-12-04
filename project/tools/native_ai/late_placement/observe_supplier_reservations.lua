@@ -10,7 +10,10 @@ local cases={
     {first=165,last=177,city='LOC_CITY_NAME_XOCHICALCO',plot=1929,
         district='DISTRICT_COMMERCIAL_HUB',yield='YIELD_GOLD',marker='CSC_XOCHICALCO_HUB'},
 }
-if diagnosticIndustrialZone then
+if diagnosticStavangerCampus then
+    cases={{player=2,first=179,last=189,city='LOC_CITY_NAME_STAVANGER',plot=1461,
+        district='DISTRICT_CAMPUS',yield='YIELD_SCIENCE',marker='CSC_STAVANGER_CAMPUS'}}
+elseif diagnosticIndustrialZone then
     -- This non-customer district took the last Rice while the adjacent
     -- Entertainment Complex remained intact. Read the original decision.
     cases={{player=3,first=68,last=75,city='LOC_CITY_NAME_TEOTIHUACAN',plot=1786,
@@ -147,6 +150,15 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
                 city:GetBuildingPotentialYield(workshop.Hash, 'YIELD_CSC_AI_PLACEMENT'),
                 center:GetProperty('CSC_AI_TRIAL_EARLY_WORKSHOP') or 0,
                 center:GetProperty('CSC_AI_READY_BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP') or 0)
+            -- The strictly local trial has one attachment. A potential-yield
+            -- preview can still lag this read of the actual modifier state.
+            for _, id in ipairs(GameEffects.GetModifiers()) do
+                local definition = GameEffects.GetModifierDefinition(id)
+                if definition and definition.Id == 'CSC_AI_TRIAL_EARLY_WORKSHOP' then
+                    print('CSC_DUMBARTON_WORKSHOP_EFFECT', turn, GameEffects.GetModifierActive(id))
+                    break
+                end
+            end
         end
     end
     if not diagnosticIndustrialZone and diagnosticSeed~=31226089 and
@@ -158,6 +170,13 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
         if turn>=case.first and turn<=case.last then
             local pid=case.player or 3
             surveySupplyDistrict(case.district,{{pid,case.city,case.plot}},case.marker,case.yield,case.player~=nil)
+            if diagnosticStavangerCampus then
+                -- Read the tile even after a Campus foundation removes it
+                -- from the list of legal alternatives.
+                local rice=Map.GetPlotByIndex(case.plot)
+                print('CSC_STAVANGER_CAMPUS_RICE',turn,rice:GetOwner(),rice:GetDistrictType(),
+                    rice:GetResourceType(),rice:GetImprovementType(),tostring(rice:IsImprovementPillaged()))
+            end
             if diagnosticOperatingService and not diagnosticIndustrialZone then
                 -- Published rank is a gameplay receipt. These are passive
                 -- facts about the alternative's purchase city, the other

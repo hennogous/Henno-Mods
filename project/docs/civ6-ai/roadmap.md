@@ -1378,6 +1378,15 @@ cities and gained 34 map-wide Service turns on the same opening, including
 turns. Keep the standing bonus for the next qualification and verify the
 general guard on a different seed. [Chalco evidence and follow-up](ai-lite-80-20.md#which-stage-2-gaps-recur)
 
+Current Lite priority is to convert supplied pairs into operating
+non-Storekeeper Services. The broader weighted placement experiment lost
+106 of those Service turns across two matched maps and increased mean turn
+time. Keep the qualified Lite control. The narrow follow-up tracks whether
+a correctly placed Holy Site gets its matching CSC producer and whether a
+Campus can keep a working Innkeeper's last supplier when a comparable site
+exists. Screen those results before widening the cue search or assembling a
+new full-game candidate. [Matched totals and focused replays](ai-lite-80-20.md#matched-turn-250-result-across-both-seeds)
+
 ### 3. Material work and Builder capacity
 
 The active profiles cover Bakers and Tailors. Each reads its Base and

@@ -1,5 +1,5 @@
 -- Diagnostic-only timing test. Advance the normal Workshop adjustment when
--- a qualifying Temple is one turn from completion. Keep it through the next
+-- a qualifying Temple is within the measured queue lead. Keep it through the next
 -- native queue decision, then let the ordinary ready marker take over.
 do
     local owner, cityID, centerIndex = 5, 262147, 1435
@@ -9,6 +9,7 @@ do
     local tailor = GameInfo.Buildings.BUILDING_CSC_TAILORS_TAILOR
     local quarterType = GameInfo.Districts.DISTRICT_CSC_TAILORS_QUARTER.Index
     local cotton = GameInfo.Resources.RESOURCE_COTTON.Index
+    local lead = dumbartonWorkshopLead or 1
     local declared = sellerForBuyer[temple.Index] and sellerForBuyer[temple.Index][tailor.Index]
     local parent = false
     for _, index in ipairs(prerequisites[tailor.Index] or {}) do
@@ -49,7 +50,8 @@ do
                 -- A completed Temple may carry the last precompletion offer
                 -- until the ordinary rule comes on. Civ suppresses overlap
                 -- at the yield consumer even if review callbacks interleave.
-                active = (queued and turns == 1) or (operatingTemple and center:GetProperty(gate) == 1)
+                active = (queued and turns > 0 and turns <= lead)
+                    or (operatingTemple and center:GetProperty(gate) == 1)
             end
         end
         if active and not city:GetProperty(gate .. '_BOUND') then
