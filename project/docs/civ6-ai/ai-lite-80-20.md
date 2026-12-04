@@ -701,6 +701,17 @@ with an operating Service customer. A stronger forecast needs a separate
 readback because changing a descriptor's amount changes its partial-match
 rounding. The candidate must preserve the stronger frontier sites.
 
+The prepared strength probe uses six signed terrain and feature
+descriptors. On all 80 recorded site previews from turns 79–83, their
+integer sum is one on 1362 and zero elsewhere. The diagnostic private
+yield weights that one unit by six before the native strategy weight.
+That preserves descriptor rounding and adds no value to an equal or
+stronger rival, including after frontier purchase. The Lua switch
+checks the current legal plots again and withdraws if it can no longer
+isolate 1362. Only the Dumbarton replay uses this diagnostic yield. Its
+turn-225 endpoint covers the control's turn-200 Tailor completion so a
+changed foundation can be followed through to the Sacristan effect.
+
 Astra found the independent Innkeeper case on 31226089. On turns 110–125,
 Stirling had a resource-free Hub target at 718 beside Bakers 719. It
 submitted contract 2573 at turn 123, finished the Hub at turn 128 and

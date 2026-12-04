@@ -242,7 +242,7 @@ def supply_guard_source(customer_guard_threshold, working_base_guard=False):
     return source+'\n'+threshold+'\n'+read(HERE/'ai_lite_working_base_guard.lua')
 
 
-def service_customer_source(seed,end,neighboring_quarters=False):
+def service_customer_source(seed,end,neighboring_quarters=False,weighted_dose=False):
     # Keep causal replays at the recorded decisions. Turn-250 screens use
     # the same policy with ordinary reviews across the map.
     fixtures = {41226091: dict(player=5,city=262147,first=79,last=89),
@@ -252,7 +252,15 @@ def service_customer_source(seed,end,neighboring_quarters=False):
     fixture = lua(fixtures[seed]) if end<250 else 'nil'
     return ('local serviceCustomerTrial='+fixture+'\n'
             +'local serviceCustomerNeighboringQuarters='+lua(neighboring_quarters)+'\n'
+            +'local serviceCustomerDose='+lua(weighted_dose)+'\n'
             +read(HERE/'ai_lite_service_customer_pattern.lua'))
+
+
+def service_customer_sql(weighted_dose=False):
+    overlay = b'\n'+(HERE/'ai_lite_service_customer_pattern.sql').read_bytes()
+    if weighted_dose:
+        overlay += b'\n'+(HERE/'dumbarton_customer_dose.sql').read_bytes()
+    return overlay
 
 
 def paired_layout_source(redundant_base):
@@ -278,7 +286,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            observe_valladolid_supplier=False,tile_facts_cache=False,chalco_supplier_threshold=False,
            coalesce_growth_reviews=False,customer_guard_threshold=False,ready_buyer_value=None,retain_base=False,
            lite_reference=None,observe_supplier_reservations=False,working_base_guard=False,
-           service_customer_pattern=False,neighboring_service_quarters=False):
+           service_customer_pattern=False,neighboring_service_quarters=False,dumbarton_customer_dose=False):
     study=load(root/'study.json')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
@@ -309,7 +317,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and cue_cache and supply_guard and not any((resume_save,redundant_base,observe_chalco_hub))),
             'The Valladolid survey requires the cached Lite opening through turn 165')
     if observe_supplier_reservations:
-        require((seed,end) in ((41226091,100),(41226091,180),(41226091,250),(31226089,175),(31226089,250))
+        require((seed,end) in ((41226091,100),(41226091,180),(41226091,225),(41226091,250),(31226089,175),(31226089,250))
                 and mode=='native' and lite_reference is not None,
                 'The supplier reservation survey requires the pinned fresh benchmark and a recorded case window')
     require(not working_base_guard or (observe_supplier_reservations and customer_guard_threshold
@@ -325,6 +333,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not neighboring_service_quarters or (service_customer_pattern and
                 (end==250 or (seed==31226089 and end==175))),
             'Neighboring Service Quarters require the Meroe survey or a full-game Service comparison')
+    require(not dumbarton_customer_dose or (service_customer_pattern and observe_supplier_reservations
+                and seed==41226091 and end==225 and not neighboring_service_quarters),
+            'The weighted cue is only for the matched Dumbarton diagnostic through the Tailor window')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
             'The historical Campus survey requires the 037 supplier-protection opening through turn 60')
@@ -472,7 +483,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 if working_base_guard:
                     active+=b'\n'+(HERE/'ai_lite_working_base_guard.sql').read_bytes()
                 if service_customer_pattern:
-                    active+=b'\n'+(HERE/'ai_lite_service_customer_pattern.sql').read_bytes()
+                    active+=service_customer_sql(dumbarton_customer_dose)
             (out/'vocabulary-connectors.sql').write_bytes(active)
     elif not as_installed and (deposit_cues or customer_buildings or supplier_jobs or city_cue_probe or local_material_cues):
         require(mode in ('native','advanced'),'The stock control must keep ordinary AI')
@@ -546,7 +557,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if floor_trial:
             parts.insert(0,f'local reliefWeight={int(layout_floor)}')
         if service_customer_pattern:
-            parts.insert(-1,service_customer_source(seed,end,neighboring_service_quarters))
+            parts.insert(-1,service_customer_source(seed,end,neighboring_service_quarters,dumbarton_customer_dose))
         if observe_no_base:
             parts.insert(0,'local CSC_NO_BASE_OBSERVE_ONLY=true')
         if responsive_reviews:
@@ -598,8 +609,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             comparable_sql = active[:-len(overlay)]
             comparable_script = script_active.replace(new_guard,supply_guard_source(True).encode(),1)
         if service_customer_pattern:
-            overlay = b'\n'+(HERE/'ai_lite_service_customer_pattern.sql').read_bytes()
-            module = b'\n'+service_customer_source(seed,end,neighboring_service_quarters).encode()
+            overlay = service_customer_sql(dumbarton_customer_dose)
+            module = b'\n'+service_customer_source(seed,end,neighboring_service_quarters,dumbarton_customer_dose).encode()
             require(active.endswith(overlay) and script_active.count(module)==1,
                     'Expected one declared Service customer siting overlay')
             comparable_sql = active[:-len(overlay)]
@@ -688,6 +699,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'working_base_guard':True} if working_base_guard else {}),
         **({'service_customer_pattern':True} if service_customer_pattern else {}),
         **({'neighboring_service_quarters':True} if neighboring_service_quarters else {}),
+        **({'dumbarton_customer_dose':True} if dumbarton_customer_dose else {}),
         **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {})))
     eliminated = False
     start_turn = 1
@@ -834,6 +846,13 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                         'Live AI Lite customer-site weights differ from the requested trial')
                 controls['customer_clue_weights']=weights
                 controls['customer_standing']=customer_standing
+            if dumbarton_customer_dose:
+                weight=db.execute("SELECT DefaultValue FROM Yields WHERE YieldType='YIELD_CSC_AI_CUSTOMER_DOSE'").fetchone()
+                rules=db.execute("""SELECT COUNT(*) FROM ModifierArguments
+                    WHERE ModifierId GLOB 'CSC_AI_SERVICE_SITE_DOSE_*' AND Name='YieldType'
+                    AND Value='YIELD_CSC_AI_CUSTOMER_DOSE'""").fetchone()[0]
+                require(weight==(6,) and rules==6,'Live database is missing the isolated Dumbarton strength probe')
+                controls['dumbarton_customer_dose']=dict(weight=weight[0],rules=rules)
             if retain_base:
                 retained=db.execute("""SELECT DISTINCT c.ResourceType,c.YieldChange
                     FROM Resource_YieldChanges c JOIN Resource_Harvests h USING (ResourceType)
@@ -1255,6 +1274,8 @@ if __name__=='__main__':
                    help='Screen bounded signed cues for an ordinary district that can host a CSC Service')
     p.add_argument('--neighboring-service-quarters',action='store_true',
                    help='Allow a buyer site to link to a completed Quarter in another city of the same player')
+    p.add_argument('--dumbarton-customer-dose',action='store_true',
+                   help='Test one stronger site cue on Dumbarton’s pre-contract geometry')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
@@ -1267,4 +1288,5 @@ if __name__=='__main__':
                            retain_base=a.retain_base,lite_reference=a.lite_reference or a.observe_supplier_reservations,
                            observe_supplier_reservations=a.observe_supplier_reservations is not None,
                            working_base_guard=a.working_base_guard,service_customer_pattern=a.service_customer_pattern,
-                           neighboring_service_quarters=a.neighboring_service_quarters)
+                           neighboring_service_quarters=a.neighboring_service_quarters,
+                           dumbarton_customer_dose=a.dumbarton_customer_dose)

@@ -61,6 +61,7 @@ local function surveySupplyDistrict(district,cases,marker,nativeYield,recordFoot
     local food=GameInfo.Yields.YIELD_FOOD.Index
     local production=GameInfo.Yields.YIELD_PRODUCTION.Index
     local gold=GameInfo.Yields.YIELD_GOLD.Index
+    local dose=GameInfo.Yields.YIELD_CSC_AI_CUSTOMER_DOSE
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     for _,case in ipairs(cases) do
         local pid,name,target=case[1],case[2],case[3]
@@ -95,6 +96,10 @@ local function surveySupplyDistrict(district,cases,marker,nativeYield,recordFoot
                             print(marker..'_SITE',Game.GetCurrentGameTurn(),name,s.index,group,
                                 tostring(soleMaterial(s.plot,pid,snap.visibleResources)),tostring(g.known),
                                 table.concat(clues,','),adjacency,private)
+                            if dose and s.plot.GetAdjacencyYield and marker=='CSC_DUMBARTON_HOLY_SITE' then
+                                print(marker..'_DOSE',Game.GetCurrentGameTurn(),s.index,
+                                    s.plot:GetAdjacencyYield(pid,city:GetID(),a.Index,dose.Index))
+                            end
                             if recordFootprints then
                                 -- These are the current tile's yields and workers,
                                 -- separate from the district adjacency above. The

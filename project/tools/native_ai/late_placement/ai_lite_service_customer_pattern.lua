@@ -137,13 +137,57 @@ for modifier in GameInfo.Modifiers() do
     local id=modifier.ModifierId
     if id:sub(1,20)=='CSC_AI_SERVICE_SITE_' then patternIds[DB.MakeHash(id)]=id end
 end
+
+local doseTerms={}
+if serviceCustomerDose then
+    -- Read the diagnostic rules from the loaded DB. Keeping the simulation
+    -- on the same Amount and TilesRequired as the native rules lets this
+    -- probe withdraw if an improvement, adjacency or ownership changed.
+    local arguments={}
+    for row in GameInfo.ModifierArguments() do
+        if row.ModifierId:sub(1,25)=='CSC_AI_SERVICE_SITE_DOSE_' then
+            local values=arguments[row.ModifierId] or {}
+            values[row.Name]=row.Value
+            arguments[row.ModifierId]=values
+        end
+    end
+    for id,values in pairs(arguments) do
+        local clue=values.TerrainType or values.FeatureType
+        local amount=tonumber(values.Amount)
+        if clue and (amount==1 or amount==-1) then
+            doseTerms[#doseTerms+1]={id=id,clue=clue,negative=amount==-1,
+                tiles=tonumber(values.TilesRequired) or 1}
+        end
+    end
+    table.sort(doseTerms,function(left,right) return left.id<right.id end)
+end
+
+local function solveDumbartonDose(rows,target,host)
+    if host.DistrictType~='DISTRICT_HOLY_SITE' or target.geometry.index~=1362 or #doseTerms~=6 then return end
+    -- The diagnostic uses only terrain and feature counts, whose explicit
+    -- preview has no generic-district ownership gate. Require a zero net
+    -- effect on every known alternative and abstain on any unseen ring.
+    for _,row in ipairs(rows) do
+        if not row.geometry.known then return end
+        local raw=0
+        for _,term in ipairs(doseTerms) do
+            local units=math.floor((row.geometry.clues[term.clue] or 0)/term.tiles)
+            raw=raw+(term.negative and -units or units)
+        end
+        if raw~=(row==target and 1 or 0) then return end
+    end
+    -- One raw diagnostic yield has DefaultValue 6. The native AI scales it
+    -- after rounding each geometry descriptor, then applies strategy weight.
+    return {terms=doseTerms,gain=1}
+end
+
 local function publishCustomerPattern(city,center,pid,host,pattern,target,turn)
     local wanted,hashes,keep={}, {},{}
     if pattern then
         for _,term in ipairs(pattern.terms) do
             local sign=term.negative and 'N_' or 'P_'
-            local id='CSC_AI_SERVICE_SITE_'..host.DistrictType..'__'..sign..term.clue
-                       ..(term.tiles>1 and '_AT_'..term.tiles or '')
+            local id=term.id or ('CSC_AI_SERVICE_SITE_'..host.DistrictType..'__'..sign..term.clue
+                       ..(term.tiles>1 and '_AT_'..term.tiles or ''))
             local hash=DB.MakeHash(id)
             if not patternIds[hash] then return publishCustomerPattern(city,center,pid) end
             wanted[#wanted+1]=id
@@ -295,7 +339,11 @@ local function customerPatternPlan(city,pid,snapshot,plans)
                             end
                         end
                     end
-                    local pattern=competitive and solveCustomerPattern(rows,target)
+                    local pattern
+                    if competitive then
+                        if serviceCustomerDose then pattern=solveDumbartonDose(rows,target,host)
+                        else pattern=solveCustomerPattern(rows,target) end
+                    end
                     if pattern and (not best or target.priority>best.rank or
                             #pattern.terms<#best.pattern.terms or
                             (#pattern.terms==#best.pattern.terms and host.Index<best.host.Index)) then
