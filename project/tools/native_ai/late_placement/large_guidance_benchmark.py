@@ -1,5 +1,6 @@
 """Run the qualified CSC benchmark on one pinned opening."""
 import argparse
+from hashlib import sha256
 import shutil
 from statistics import mean
 import time
@@ -9,7 +10,7 @@ from driver import load, require, sha, write_json
 from economy_factorial import development_package_files, native_profile
 from full_game_results import census
 from later_stage_results import stage_census
-from lightweight_guidance import replay
+from lightweight_guidance import replay, service_customer_source
 from lightweight_results import compare
 from service_proxy_results import STOREKEEPER, base_loss_cohort, chain_funnel, customer_placement_orders, halfway
 
@@ -108,8 +109,42 @@ def placement_trial_options(protocol,control_options):
     return placement
 
 
+def benchmark_placement_protocol(path):
+    """Unscope the verified three-clue replay and pin the resulting Lite bytes."""
+    protocol = load(path)
+    if protocol['turn'] == 250:
+        return protocol
+    require(protocol.get('observe_supplier_reservations') and protocol.get('customer_clue_limit') in (2,3)
+            and protocol.get('service_customer_pattern') and not protocol.get('dumbarton_customer_dose'),
+            'A short reference must be the observed reusable customer clue trial')
+    gameplay = (path.parent/'local-gameplay.lua').read_bytes()
+    require(sha256(gameplay).hexdigest()==protocol['gameplay_sha256']
+            and sha(path.parent/'vocabulary-connectors.sql')==protocol['active_sha256'],
+            'Archived customer trial inputs changed')
+
+    def module(endpoint):
+        return service_customer_source(
+            protocol['seed'], endpoint, protocol.get('neighboring_service_quarters',False),
+            linked_group=protocol.get('linked_customer_sites',False),
+            weighted_sites=protocol.get('weighted_customer_sites',False),
+            clue_limit=protocol['customer_clue_limit']).encode()
+
+    scoped, general = module(protocol['turn']), module(250)
+    fixture_line, _, body = scoped.partition(b'\n')
+    general_line, _, general_body = general.partition(b'\n')
+    # The short replay limits publication to one city and window. The
+    # benchmark removes this fixture and the passive observer, keeping
+    # the solver, eligibility and native SQL exactly as tested.
+    require(fixture_line.startswith(b'local serviceCustomerTrial={')
+            and general_line==b'local serviceCustomerTrial=nil' and body==general_body
+            and gameplay.count(scoped)==1, 'Expected one city-scoped customer trial module')
+    return {**protocol, 'turn':250, 'observe_supplier_reservations':False,
+            'gameplay_sha256':sha256(gameplay.replace(scoped,general,1)).hexdigest()}
+
+
 def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_resume_save=None,
-        full_resume_save=None, after=None, lite_reference=None, candidate_reference=None):
+        full_resume_save=None, after=None, lite_reference=None, candidate_reference=None,
+        candidate_only=False):
     study = load(reference / 'study.json')
     game = load(roster_source)['game']
     endpoint = game['endpoint']
@@ -138,19 +173,23 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
             study['lite_candidate']['active_sha256'] = candidate['active_sha256']
         native = candidate
     placement_label = f'lite-placement-t{endpoint}'
+    require(not candidate_only or candidate_reference is not None, 'Select the candidate to benchmark as Lite')
     if candidate_reference is not None:
         # A fresh comparison reuses both policies byte for byte. The candidate
         # builds from the qualified control's hashes, then adds its separately
-        # validated overlays. A fixture replay cannot serve as this reference.
+        # validated overlays. A short reference must show that its city
+        # fixture was the only gameplay difference from the general policy.
         require(lite_reference is not None and endpoint==250 and game['speed']=='online',
                 'The placement confirmation requires its qualified Lite control and a Small Online game')
         prior=candidate_reference.parent
         require((prior/'measured.json').is_file() and load(prior/'session-closed.json')['verified'],
                 'The placement reference must have completed and restored settings')
-        placement=load(candidate_reference)
+        placement=benchmark_placement_protocol(candidate_reference)
         placement_flags=placement_trial_options(placement,options)
         placement_options={**options,**placement_flags}
-        study['comparison'] = 'Stock, qualified AI Lite, placement candidate and AI Full on Small Continents, Online.'
+        study['comparison'] = ('Stock, AI Lite placement candidate and AI Full on Small Continents, Online.'
+                               if candidate_only else
+                               'Stock, qualified AI Lite, placement candidate and AI Full on Small Continents, Online.')
         study['placement_candidate'] = dict(experiment=placement_flags,gameplay_sha256=placement['gameplay_sha256'],
                                             active_sha256=placement['active_sha256'])
     root.mkdir(parents=True, exist_ok=True)
@@ -185,7 +224,10 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
             ('native', f'lite-t{endpoint}', options), ('prepare-advanced', 'prepare-advanced', {}),
             ('advanced', f'full-t{endpoint}', dict(ce_opening=True, as_installed=True, deposit_cues=True,
                                            resume_save=full_resume_save))]
-    if candidate_reference is not None:
+    if candidate_only:
+        arms[2]=('native',placement_label,{**placement_options,'resume_save':lite_resume_save,
+                                          **({'restore_profile':lite_restore_profile} if lite_restore_profile else {})})
+    elif candidate_reference is not None:
         arms.insert(3,('native',placement_label,placement_options))
     for mode, label, flags in arms:
         opening = mode.startswith('prepare')
@@ -227,5 +269,6 @@ if __name__ == '__main__':
     parser.add_argument('--full-resume-save', type=Path)
     parser.add_argument('--after', type=Path, help='Wait for the preceding comparison to finish before using Civ')
     parser.add_argument('--lite-reference', type=Path, help='Pin an already screened Lite trial protocol on the new seed')
-    parser.add_argument('--candidate-reference', type=Path, help='Add a completed native placement candidate to the comparison')
+    parser.add_argument('--candidate-reference', type=Path, help='Pin a verified native placement candidate')
+    parser.add_argument('--candidate-only', action='store_true', help='Use the candidate as the only Lite arm')
     run(**vars(parser.parse_args()))
