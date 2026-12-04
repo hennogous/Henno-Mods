@@ -87,6 +87,25 @@ class ServiceCustomerPattern(unittest.TestCase):
         self.assertIsNone(self.solve_weighted(False, False))
         self.assertIsNone(self.solve_weighted(True, True))
 
+    def test_bounded_weighted_search_needs_three_cues_for_this_layout(self):
+        from lightweight_guidance import service_customer_source
+
+        fixture = """
+            local target={geometry={known=true,clues={FEATURE_FOREST=1,TERRAIN_GRASS=1,FEATURE_MARSH=1}}}
+            local first={geometry={known=true,clues={FEATURE_FOREST=1,FEATURE_MARSH=1}}}
+            local second={geometry={known=true,clues={TERRAIN_GRASS=1,FEATURE_MARSH=1}}}
+            local solve=makeWeightedCustomerSolver({target,first,second},'DISTRICT_HOLY_SITE')
+            return solve(target)
+        """
+        results = []
+        for limit in (2,3):
+            source = service_customer_source(31226089,110,True,weighted_sites=True,clue_limit=limit)
+            solver = source.split("include('CSC_AI_EconomyFacts')",1)[0]
+            results.append(LuaRuntime().execute(solver+fixture))
+        self.assertIsNone(results[0])
+        self.assertEqual(results[1]['gain'],1)
+        self.assertEqual(len(results[1]['terms']),3)
+
     def test_only_completed_owned_neighboring_quarters_are_visited_once(self):
         source = Path(__file__).with_name('ai_lite_service_customer_pattern.lua').read_text(encoding='utf-8-sig')
         helper = source.split('local function visitNeighboringQuarters', 1)[1].split('local function customerPatternPlan', 1)[0]

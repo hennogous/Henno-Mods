@@ -343,7 +343,8 @@ def operating_supply_guard_sql():
     return weighted_supplier_yield_sql(yield_type)+expanded.replace(b'YIELD_CSC_AI_PLACEMENT',yield_type.encode())
 
 
-def service_customer_source(seed,end,neighboring_quarters=False,weighted_dose=False,linked_group=False,weighted_sites=False):
+def service_customer_source(seed,end,neighboring_quarters=False,weighted_dose=False,linked_group=False,
+                            weighted_sites=False,clue_limit=None):
     # Keep causal replays at the recorded decisions. Turn-250 screens use
     # the same policy with ordinary reviews across the map.
     fixtures = {41226091: dict(player=5,city=262147,first=79,last=89),
@@ -351,12 +352,55 @@ def service_customer_source(seed,end,neighboring_quarters=False,weighted_dose=Fa
     if neighboring_quarters:
         fixtures[31226089] = dict(player=1,city=65536,first=96,last=103)
     fixture = lua(fixtures[seed]) if end<250 else 'nil'
+    source = read(HERE/'ai_lite_service_customer_pattern.lua')
+    if clue_limit is not None:
+        # Preserve the recorded Lua for prior replays. The new fallback uses
+        # the same signed effect definitions and skips over-limit solutions.
+        # For an exact one-unit encoding with at most three terms, any
+        # cancellation has at most two terms on either side of the sum.
+        ceiling = 'if attempt==3 then return end'
+        best = 'local positive,negative,count=nil,nil,7'
+        triples = '    for i,one in ipairs(terms) do\n        for j=i+1,#terms do\n            local two=terms[j]\n            local pair=add(one.vector,two.vector)'
+        end_triples = '\n    local rowIndex={}'
+        require(all(source.count(point)==1 for point in (ceiling,best,triples,end_triples)),
+                'Expected one customer clue budget and exact sum search')
+        source = source.replace(ceiling,f'if attempt==3 or #terms>={clue_limit} then return end',1)
+        source = source.replace(best,f'local positive,negative,count=nil,nil,{clue_limit+1}',1)
+        start = source.index(triples)
+        after_triples = source.index(end_triples,start)
+        source = source[:start]+source[after_triples:]
+        # A regular cue for a different district keeps its existing priority.
+        # For the same district, try a more ready site only after it passes
+        # the ordinary comparison. One search per review bounds the cost.
+        plan = source.index('local function customerPatternPlan(')
+        prefix,review=source[:plan],source[plan:]
+        changes = {
+            '    local best\n    for host in GameInfo.Districts() do':
+                '    local incumbent=snapshot.singleCustomerSite\n    local best,searched\n    for host in GameInfo.Districts() do',
+            '        if sites and next(sites) and not districts:HasDistrict(host.Index)':
+                '        if not searched and (not incumbent or incumbent.host==host.DistrictType)\n'
+                '                and sites and next(sites) and not districts:HasDistrict(host.Index)',
+            '                if target.priority and (not best or target.priority>=best.rank) then':
+                '                local incumbentRank=incumbent and sites[incumbent.plot] or 0\n'
+                '                if not searched and target.priority and target.priority>=6 and target.priority>incumbentRank then',
+            '                    if competitive then\n                        if serviceCustomerDose':
+                '                    if competitive then\n                        searched=true\n                        if serviceCustomerDose',
+            'local best=eligible and not center:GetProperty(key) and customerPatternPlan(city,pid,snapshot,plans)':
+                'local best=eligible and customerPatternPlan(city,pid,snapshot,plans)',
+            '    if best then publishCustomerPattern(city,center,pid,best.host,best.pattern,best.target,turn)':
+                '    if best then\n        clearCustomer(city,center)\n'
+                '        publishCustomerPattern(city,center,pid,best.host,best.pattern,best.target,turn)',
+        }
+        for before,after in changes.items():
+            require(review.count(before)==1, f'Expected one bounded customer search point: {before}')
+            review=review.replace(before,after,1)
+        source=prefix+review
     return ('local serviceCustomerTrial='+fixture+'\n'
             +'local serviceCustomerNeighboringQuarters='+lua(neighboring_quarters)+'\n'
             +'local serviceCustomerDose='+lua(weighted_dose)+'\n'
             +'local serviceCustomerLinkedGroup='+lua(linked_group)+'\n'
             +'local serviceCustomerWeighted='+lua(weighted_sites)+'\n'
-            +read(HERE/'ai_lite_service_customer_pattern.lua'))
+            +source)
 
 
 def service_customer_sql(weighted_dose=False,weighted_sites=False):
@@ -368,9 +412,16 @@ def service_customer_sql(weighted_dose=False,weighted_sites=False):
     return overlay
 
 
-def service_investments_source(bounded_service_placement=False, trace_meroe=False):
+def service_investments_source(bounded_service_placement=False, trace_meroe=False, record_customer_hint=False):
     source = read(HERE/'service_investments.lua')
     if not bounded_service_placement:
+        if record_customer_hint:
+            marker='    if appliedClue then print('
+            require(source.count(marker)==1, 'Expected one native customer hint receipt')
+            # The signed fallback compares only this review's native hint.
+            # It remains free to look at more ready sites of the same host.
+            source=source.replace(marker,'''    if appliedClue then snapshot.singleCustomerSite={host=best.host,plot=best.plot} end
+'''+marker,1)
         return source
 
     # The fallback calls the same cue search, strength and publication path
@@ -521,7 +572,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            operating_service_customer=False,linked_customer_sites=False,weighted_customer_sites=False,
            teotihuacan_reference=None,teotihuacan_material_guard=False,dumbarton_producer_reference=None,
            dumbarton_workshop_lead=1,dumbarton_workshop_value=4,operating_supply_guard=False,
-           bounded_service_placement=False,allow_weaker_guard_matches=False):
+           bounded_service_placement=False,allow_weaker_guard_matches=False,customer_clue_limit=None):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -552,6 +603,11 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     # The diagnostic logs a single city's gates and does not change policy.
     meroe_placement_survey = (seed==31226089 and end==110 and bounded_service_placement
                               and operating_supply_guard and observe_supplier_reservations and not resume_save)
+    meroe_clue_trial = (seed==31226089 and end==110 and customer_clue_limit is not None
+                        and neighboring_service_quarters and observe_supplier_reservations and not resume_save)
+    require(customer_clue_limit is None or (customer_clue_limit in (2,3) and service_customer_pattern
+                                           and not dumbarton_customer_dose),
+            'The customer clue limit applies to the reusable signed cue search')
     if operating_supply_guard:
         require(mode=='native' and (end==250 or guard_only_survey or meroe_placement_survey) and lite_reference
                 and operating_customer and customer_guard_threshold
@@ -594,7 +650,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             'The Valladolid survey requires the cached Lite opening through turn 165')
     if observe_supplier_reservations:
         require(((seed,end) in ((41226091,100),(41226091,180),(41226091,225),(41226091,250),(31226089,175),(31226089,250))
-                 or dumbarton_producer_reference or meroe_placement_survey)
+                 or dumbarton_producer_reference or meroe_placement_survey or meroe_clue_trial)
                 and mode=='native' and lite_reference is not None,
                 'The supplier reservation survey requires the pinned fresh benchmark and a recorded case window')
     require(not working_base_guard or (observe_supplier_reservations and customer_guard_threshold
@@ -608,15 +664,16 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and ready_buyer_value==12 and not any((working_base_guard,retain_base))),
             'The Service customer pattern requires a pinned native control and a full game or matching short survey')
     require(not neighboring_service_quarters or (service_customer_pattern and
-                (policy_end==250 or (seed==31226089 and end==175))),
+                (policy_end==250 or (seed==31226089 and end==175) or meroe_clue_trial)),
             'Neighboring Service Quarters require the Meroe survey or a full-game Service comparison')
     require(not dumbarton_customer_dose or (service_customer_pattern and observe_supplier_reservations
                 and seed==41226091 and (end==225 or dumbarton_producer_reference) and not neighboring_service_quarters),
             'The weighted cue is only for the matched Dumbarton diagnostic through the Tailor window')
     require(not linked_customer_sites or (service_customer_pattern and not dumbarton_customer_dose),
             'The linked customer fallback uses the ordinary cue weights')
-    require(not weighted_customer_sites or (service_customer_pattern and policy_end==250 and not dumbarton_customer_dose),
-            'The general weighted-site search is a full-game comparison')
+    require(not weighted_customer_sites or (service_customer_pattern and (policy_end==250 or meroe_clue_trial)
+                                               and not dumbarton_customer_dose),
+            'The weighted-site search needs a full-game comparison or the pinned Meroe clue trial')
     require(not operating_service_customer or (mode=='native' and operating_customer and lite_reference is not None
                 and (policy_end==250 or (seed==31226089 and end==175 and observe_supplier_reservations))
                 and not (observe_supplier_reservations and neighboring_service_quarters)),
@@ -826,7 +883,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if vocabulary:
             parts.insert(-1,vocabulary_source(cue_cache))
         if service_guidance:
-            parts.insert(-1,service_investments_source(bounded_service_placement,meroe_placement_survey))
+            parts.insert(-1,service_investments_source(bounded_service_placement,meroe_placement_survey,
+                                                       customer_clue_limit is not None))
         if customer_standing is not None:
             parts.insert(-1,read(HERE/'ai_lite_customer_strength.lua'))
         if chain_opportunities:
@@ -850,7 +908,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(0,f'local reliefWeight={int(layout_floor)}')
         if service_customer_pattern:
             parts.insert(-1,service_customer_source(seed,policy_end,neighboring_service_quarters,dumbarton_customer_dose,
-                                                    linked_customer_sites,weighted_customer_sites))
+                                                    linked_customer_sites,weighted_customer_sites,customer_clue_limit))
         if observe_no_base:
             parts.insert(0,'local CSC_NO_BASE_OBSERVE_ONLY=true')
         if responsive_reviews:
@@ -901,11 +959,15 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if service_customer_pattern:
             overlay = service_customer_sql(dumbarton_customer_dose,weighted_customer_sites)
             module = b'\n'+service_customer_source(seed,policy_end,neighboring_service_quarters,dumbarton_customer_dose,
-                                                   linked_customer_sites,weighted_customer_sites).encode()
+                                                   linked_customer_sites,weighted_customer_sites,customer_clue_limit).encode()
             require(comparable_sql.endswith(overlay) and comparable_script.count(module)==1,
                     'Expected one declared Service customer siting overlay')
             comparable_sql = comparable_sql[:-len(overlay)]
             comparable_script = comparable_script.replace(module,b'',1)
+            if customer_clue_limit is not None:
+                attested=service_investments_source(record_customer_hint=True).encode()
+                require(comparable_script.count(attested)==1,'Expected one recorded single customer hint')
+                comparable_script=comparable_script.replace(attested,service_investments_source().encode(),1)
         if operating_supply_guard:
             overlay = operating_supply_guard_sql()
             review_with_supplier_wake = responsive_reviews_source(coalesce_growth_reviews,True).encode()
@@ -1069,6 +1131,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'dumbarton_customer_dose':True} if dumbarton_customer_dose else {}),
         **({'operating_service_customer':True} if operating_service_customer else {}),
         **({'bounded_service_placement':True} if bounded_service_placement else {}),
+        **({'customer_clue_limit':customer_clue_limit} if customer_clue_limit is not None else {}),
         **({'linked_customer_sites':True} if linked_customer_sites else {}),
         **({'weighted_customer_sites':True} if weighted_customer_sites else {}),
         **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {})))
@@ -1694,6 +1757,8 @@ if __name__=='__main__':
                    help='Allow a bounded clue to reward several equally qualified Service sites when one cannot be isolated')
     p.add_argument('--weighted-customer-sites',action='store_true',
                    help='Allow the proven weighted signal when a mature supplier has an exactly isolated customer site')
+    p.add_argument('--customer-clue-limit',type=int,choices=(2,3),
+                   help='Try one more-ready signed customer site per review with up to this many clues')
     p.add_argument('--resume-save', type=Path, help='Continue from a measured checkpoint with identical policy hashes')
     p.add_argument('--surviving-observer', action='store_true',
                    help='Return control to a surviving player at the endpoint after resuming')
@@ -1736,4 +1801,5 @@ if __name__=='__main__':
                            dumbarton_workshop_value=a.dumbarton_workshop_value,
                            operating_supply_guard=a.operating_supply_guard,
                            bounded_service_placement=a.bounded_service_placement,
-                           allow_weaker_guard_matches=a.allow_weaker_supplier_guard_matches)
+                           allow_weaker_guard_matches=a.allow_weaker_supplier_guard_matches,
+                           customer_clue_limit=a.customer_clue_limit)

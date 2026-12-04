@@ -1289,6 +1289,42 @@ Use the larger search after a credible linked target passes the ordinary
 site comparison. Whole-turn performance also depends on how often the
 search runs, map reads, stock modifier evaluation and the resulting game.
 
+A longer repeat timed the 17-site Industrial Zone layout from
+Teotihuacan as a third geometry sample. The single-clue solver took
+0.009 ms. The two-clue solver took 0.84 ms and returned no match.
+The three-clue solver took 1.92 ms and found a feasible three-rule
+encoding in the offline search. This measures the search on a recorded
+footprint. The in-game Industrial Zone test used the separate supplier
+deduction trial above.
+
+The Meroë replay found the first gate that blocked a cross-city cue.
+On turns 99 and 101 the ordinary review chose the Commercial Hub's
+single clue for plot 2303. The separate cross-city search was skipped,
+including for plots of that same district type. Plot 2600 beside the
+other city's Bakers was legal, empty and resource-free before the
+decision. Both sites offered +3 ordinary Gold and one standing private
+point on the submission turn, 100. The AI chose 2600 anyway and the
+Hub was complete by the turn-107 readback. This is a control for the
+admission path. A broader cue will need a missed layout to show a
+placement improvement.
+
+For Dumbarton's missed Holy Site, the archived 16-site layout returned
+no cue with the ordinary solver capped at two, three or four rules.
+The earlier exact signed six-rule fixture did work in-game. A short
+multi-clue search can cover some otherwise ambiguous sites. Keep its
+ordinary adjacency and supplier safeguards, and reserve the deeper
+search for especially valuable layouts that pass those checks.
+
+The next opt-in cue uses at most three rules and attempts one competitive
+site per city review. If the single clue already favors a candidate, the
+signed search can replace it only with a more ready site for the same
+district. It keeps existing district demand and evaluates every legal
+owned and frontier alternative before publishing. The exact weighted
+search enumerates only individual terms and pairs in this mode. A signed
+three-term solution cannot need three terms on either side of the sum.
+Run the Meroë fixture first to compare admission, native previews and the
+same planned district's actual footprint before testing a missed case.
+
 #### Cross-seed qualification and the Stirling Hub
 
 Use the same Small Continents Online format, with a fresh pinned opening
