@@ -16,22 +16,32 @@ local function solveCustomerPattern(rows, target)
     end
     table.sort(clues)
     table.sort(negatives)
+    local positives={}
+    for _,clue in ipairs(clues) do
+        positives[#positives+1]={clue=clue,negative=false,tiles=1}
+        if target.geometry.clues[clue]>=2 and clue~='RIVER' then
+            positives[#positives+1]={clue=clue,negative=false,tiles=2}
+        end
+    end
+
+    local function positiveScore(geometry,term)
+        if not term then return 0 end
+        local known=geometry.clues[term.clue] or 0
+        -- Each descriptor truncates its contribution on its own. Unknown
+        -- neighbors can match anything other than the footprint's river flag.
+        local unknown=term.clue=='RIVER' and 0 or geometry.unknown
+        return math.floor((known+unknown)/term.tiles)
+    end
 
     local best
     local function consider(first,second)
-        local gain=target.geometry.clues[first]+(second and target.geometry.clues[second] or 0)
+        local gain=positiveScore(target.geometry,first)+positiveScore(target.geometry,second)
         if gain>3 then return end
-        local terms={{clue=first,negative=false}}
-        if second then terms[#terms+1]={clue=second,negative=false} end
+        local terms={first}
+        if second then terms[#terms+1]=second end
         local scores={}
         for i,row in ipairs(rows) do
-            local g=row.geometry
-            local firstCount=g.clues[first] or 0
-            local secondCount=second and (g.clues[second] or 0) or 0
-            -- Treat each unknown neighbor as a possible match to each term.
-            -- Positive river access is known on the candidate plot itself.
-            local unknownTerms=(first~='RIVER' and 1 or 0)+(second and second~='RIVER' and 1 or 0)
-            scores[i]=firstCount+secondCount+g.unknown*unknownTerms
+            scores[i]=positiveScore(row.geometry,first)+positiveScore(row.geometry,second)
         end
         local selected={}
         for attempt=1,3 do
@@ -40,10 +50,13 @@ local function solveCustomerPattern(rows, target)
                 if row~=target then excess=excess+math.max(0,scores[i]) end
             end
             if excess==0 then
-                -- Prefer the fewest attached effects, then the stronger
-                -- bounded target. Iteration order settles equal patterns.
-                if not best or #terms<#best.terms or (#terms==#best.terms and gain>best.gain) then
-                    best={terms=terms,gain=gain}
+                -- A two-point signal is meaningful next to the standing
+                -- one-point private bonus. Use fewer records within that
+                -- band, then the smaller lift on an exact tie.
+                local band=math.min(gain,2)
+                if not best or band>best.band or (band==best.band and
+                        (#terms<#best.terms or (#terms==#best.terms and gain<best.gain))) then
+                    best={terms=terms,gain=gain,band=band}
                 end
                 return
             end
@@ -65,14 +78,17 @@ local function solveCustomerPattern(rows, target)
                 end
             end
             if not choice then return end
-            terms[#terms+1]={clue=choice,negative=true}
+            terms[#terms+1]={clue=choice,negative=true,tiles=1}
             selected[choice]=true
             for i,row in ipairs(rows) do scores[i]=scores[i]-(row.geometry.clues[choice] or 0) end
         end
     end
-    for i,first in ipairs(clues) do
+    for i,first in ipairs(positives) do
         consider(first)
-        for j=i+1,#clues do consider(first,clues[j]) end
+        for j=i+1,#positives do
+            local second=positives[j]
+            if first.clue~=second.clue then consider(first,second) end
+        end
     end
     return best
 end
@@ -108,6 +124,7 @@ local function publishCustomerPattern(city,center,pid,host,pattern,target,turn)
         for _,term in ipairs(pattern.terms) do
             local sign=term.negative and 'N_' or 'P_'
             local id='CSC_AI_SERVICE_SITE_'..host.DistrictType..'__'..sign..term.clue
+                       ..(term.tiles>1 and '_AT_'..term.tiles or '')
             local hash=DB.MakeHash(id)
             if not patternIds[hash] then return publishCustomerPattern(city,center,pid) end
             wanted[#wanted+1]=id

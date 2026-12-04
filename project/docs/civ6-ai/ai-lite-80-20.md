@@ -649,6 +649,18 @@ and holds the rest of the original starting policy fixed. Compare ordinary
 Holy Site adjacency, slot availability, the actual chosen plot, Temple
 construction and Sacristan operation.
 
+At turns 80 and 82 the native UI showed +1 Faith on both candidate 1362
+and the city's eventual plot 1509. The 1362 preview also carried the
+standing +1 private adjacency for its Tailors. Two unowned alternatives
+had +2 Faith. The first signed search found no Holy Site pattern and
+the city again founded at 1509. An offline search of all 16 surveyed
+footprints found a safe threshold pattern. Two adjacent districts and
+two Plains Floodplains each award one private point, while one point
+per adjacent Forest is subtracted. This puts +2 on 1362, −1 on weaker
+frontier plot 1583 and zero on every other site. The updated trial must
+verify those deltas in native previews before attributing a changed
+reservation to the new rule.
+
 Astra found the independent Innkeeper case on 31226089. On turns 110–125,
 Stirling had a resource-free Hub target at 718 beside Bakers 719. It
 submitted contract 2573 at turn 123, finished the Hub at turn 128 and

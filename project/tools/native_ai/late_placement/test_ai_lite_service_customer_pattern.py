@@ -19,6 +19,14 @@ class ServiceCustomerPattern(unittest.TestCase):
                 return solveCustomerPattern(rows,target)
             end
         """)
+        self.solve_threshold = LuaRuntime().execute(solver + """
+            return function()
+                local target={geometry={clues={ANY_DISTRICT=2},unknown=0}}
+                local peer={protect=true,geometry={clues={ANY_DISTRICT=1},unknown=0}}
+                local rival={protect=true,geometry={clues={ANY_DISTRICT=2,FEATURE_MARSH=1},unknown=0}}
+                return solveCustomerPattern({target,peer,rival},target)
+            end
+        """)
 
     def test_two_positive_cues_and_one_deduction_keep_both_rivals_unchanged(self):
         result = self.solve(0, False)
@@ -29,3 +37,9 @@ class ServiceCustomerPattern(unittest.TestCase):
     def test_unknown_terrain_or_a_protected_collateral_site_blocks_the_pattern(self):
         self.assertIsNone(self.solve(1, False))
         self.assertIsNone(self.solve(0, True))
+
+    def test_native_count_threshold_distinguishes_the_target_from_one_neighbor(self):
+        result = self.solve_threshold()
+        self.assertEqual(result['gain'], 1)
+        terms = [(row['clue'], row['negative'], row['tiles']) for _, row in result['terms'].items()]
+        self.assertEqual(terms, [('ANY_DISTRICT', False, 2), ('FEATURE_MARSH', True, 1)])
