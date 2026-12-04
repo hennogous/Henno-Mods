@@ -42,26 +42,34 @@ def benchmark_results(folders, *, through=None):
                 arm['timing_by_50_turns'][f'{first}-{last}'] = dict(
                     samples=len(seconds),mean=mean(seconds),maximum=max(seconds))
         arm[f'ai_economy_at_{endpoint}'] = arm['economy']
-    if len(folders) == 3:
-        # Compute incremental shares within this seed and its common windows.
-        measures = {}
-        for folder in folders:
-            mode = load(folder/'protocol.json')['mode']
-            arm = result['arms'][folder.name]
-            wonders = set(load(folder/'stock-controls.json')['wonder_services'])
-            services = {key: row['active_chain_turns'] for key,row in arm['services'].items()}
-            ordinary = sum(value for key,value in services.items()
-                           if key != 'BUILDING_CSC_TAILORS_STAGE_2_SERVICE'
-                           and key not in wonders)
-            measures[mode] = dict(service_turns=services,ordinary_service_turns=ordinary,timing=arm['turn_seconds'])
-        result['targets'] = halfway(*(measures[mode] for mode in ('stock','native','advanced')))
-        for comparison in result['targets'].values():
-            comparison['lite_added'] = comparison['lite']-comparison['stock']
-            comparison['full_added'] = comparison['full']-comparison['stock']
-        elapsed = result['targets']['mean_seconds']
-        if elapsed['full_added'] > 0:
-            elapsed['practical_target'] = elapsed['stock'] + 0.30 * elapsed['full_added']
-            elapsed['meets_practical'] = elapsed['lite'] <= elapsed['practical_target']
+    # Stock, one or more Lite arms and Full use the same common observation
+    # windows. Pairwise windows can otherwise credit different Service or
+    # popup-free turns to the control and treatment on the same seed.
+    measures = {'stock':{}, 'native':{}, 'advanced':{}}
+    for folder in folders:
+        mode = load(folder/'protocol.json')['mode']
+        arm = result['arms'][folder.name]
+        wonders = set(load(folder/'stock-controls.json')['wonder_services'])
+        services = {key: row['active_chain_turns'] for key,row in arm['services'].items()}
+        ordinary = sum(value for key,value in services.items()
+                       if key != 'BUILDING_CSC_TAILORS_STAGE_2_SERVICE' and key not in wonders)
+        measures[mode][folder.name] = dict(service_turns=services,ordinary_service_turns=ordinary,timing=arm['turn_seconds'])
+    if len(measures['stock']) == len(measures['advanced']) == 1:
+        stock = next(iter(measures['stock'].values()))
+        full = next(iter(measures['advanced'].values()))
+        targets = {label:halfway(stock,lite,full) for label,lite in measures['native'].items()}
+        for arm_targets in targets.values():
+            for comparison in arm_targets.values():
+                comparison['lite_added'] = comparison['lite']-comparison['stock']
+                comparison['full_added'] = comparison['full']-comparison['stock']
+            elapsed = arm_targets['mean_seconds']
+            if elapsed['full_added'] > 0:
+                elapsed['practical_target'] = elapsed['stock'] + 0.30 * elapsed['full_added']
+                elapsed['meets_practical'] = elapsed['lite'] <= elapsed['practical_target']
+        if len(targets) == 1:
+            result['targets'] = next(iter(targets.values()))
+        elif targets:
+            result['targets_by_lite_arm'] = targets
     return result
 
 

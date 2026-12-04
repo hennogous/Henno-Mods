@@ -311,9 +311,13 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not working_base_guard or (observe_supplier_reservations and customer_guard_threshold
                 and ready_buyer_value==12 and not retain_base),
             'The working Base feature guard requires the matched native supplier survey')
-    require(not service_customer_pattern or (observe_supplier_reservations and customer_guard_threshold
+    # Short replays use a fixed site observer and its original save. A full
+    # benchmark uses the same policy hashes without sampling one named city,
+    # so fresh seeds can measure Services and turn time on equal footing.
+    require(not service_customer_pattern or (mode=='native' and lite_reference is not None
+                and (end==250 or observe_supplier_reservations) and customer_guard_threshold
                 and ready_buyer_value==12 and not any((working_base_guard,retain_base))),
-            'The Service customer pattern requires the matched native siting survey')
+            'The Service customer pattern requires a pinned native control and a full game or matching short survey')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
             'The historical Campus survey requires the 037 supplier-protection opening through turn 60')
@@ -1230,8 +1234,11 @@ if __name__=='__main__':
     p.add_argument('--chalco-supplier-threshold',action='store_true',help='Test a native six-Plains supplier guard at Chalco')
     p.add_argument('--customer-guard-threshold',action='store_true',help='Use mapped supplier-preserving alternatives to select a native guard threshold')
     p.add_argument('--observe-valladolid-supplier',action='store_true',help='Observe Valladolid supplier repair and Builder orders')
-    p.add_argument('--observe-supplier-reservations',type=Path,metavar='PROTOCOL',
-                   help='Read district alternatives at the recorded Supplier losses on seed 41226091')
+    reference=p.add_mutually_exclusive_group()
+    reference.add_argument('--lite-reference',type=Path,metavar='PROTOCOL',
+                           help='Pin the ordinary Lite policy for a full-game comparison')
+    reference.add_argument('--observe-supplier-reservations',type=Path,metavar='PROTOCOL',
+                           help='Pin the original Lite replay and read district alternatives at recorded reservations')
     p.add_argument('--working-base-guard',action='store_true',
                    help='Screen a one-point feature guard for the last working Base of a completed Quarter')
     p.add_argument('--service-customer-pattern',action='store_true',
@@ -1245,6 +1252,6 @@ if __name__=='__main__':
                            observe_valladolid_supplier=a.observe_valladolid_supplier,tile_facts_cache=a.tile_facts_cache,
                            chalco_supplier_threshold=a.chalco_supplier_threshold,coalesce_growth_reviews=a.coalesce_growth_reviews,
                            customer_guard_threshold=a.customer_guard_threshold,ready_buyer_value=a.ready_buyer_value,
-                           retain_base=a.retain_base,lite_reference=a.observe_supplier_reservations,
+                           retain_base=a.retain_base,lite_reference=a.lite_reference or a.observe_supplier_reservations,
                            observe_supplier_reservations=a.observe_supplier_reservations is not None,
                            working_base_guard=a.working_base_guard,service_customer_pattern=a.service_customer_pattern)

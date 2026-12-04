@@ -703,6 +703,18 @@ compares ordinary and private adjacency alongside current plot yields,
 features, improvements, and worker counts. It tracks the actual foundation
 and follows the Market and Innkeeper separately.
 
+The endpoint save audit also verified completed cross-city links with
+working customer buildings. These include two Bakers–Market links and
+the Tailors–Temple link at 1855–1781 on seed 41226091. Astra checked the
+order against the foundation log. On 31226089, Bakers 2675 was complete
+on turn 54 while the other city's future Hub plot 2600 was still owned,
+empty and resource-free. This is a useful diagnostic control for
+cross-city discovery. The original signed planner starts from the buyer
+city's own Quarters. A future extension can reuse that city's candidate
+survey and look at the same owner's six neighboring plots for completed
+Quarters, without scanning the empire or maintaining cross-city plans.
+Stirling's comparison keeps the existing one-city scope.
+
 The comparison now also checks the Quarter's original neighboring plots
 for each completed customer link found at a census. This records which
 district stood first without needing to infer an earlier contract from
@@ -712,6 +724,12 @@ two controls combined, Lite observed 18 Commercial Hub links, 17 with
 the Quarter first, and three Holy Site links, two with the customer
 first and one unresolved. These are mapped physical links. The active
 Service totals use the separate native effect observer.
+
+A turn-250 candidate can use any pinned opening with `--lite-reference`
+and the same ordinary policy hashes, without installing the city-specific
+observer. A four-way comparison takes one common Service and popup-free
+turn window across stock, qualified Lite, candidate Lite and Full. This
+keeps both Lite gain and added-time shares comparable within a seed.
 
 ## Timing scope
 
