@@ -16,6 +16,10 @@ from later_stage_results import SERVICE_END, SERVICE_LINK
 from mature_guidance_replay import replace
 
 
+class EndpointUIUnavailable(RuntimeError):
+    """The saved Core endpoint exists while the UI still shows another turn."""
+
+
 def read_services(controller, out, seats, turn, save_digest):
     clock = f"assert(Game.GetCurrentGameTurn()=={turn});print('CSC_ENDPOINT_CLOCK_OK')"
     require('CSC_ENDPOINT_CLOCK_OK' in controller.cmd(clock, 'GameCore_Tuner', 'verify-save-clock'),
@@ -32,7 +36,7 @@ def read_services(controller, out, seats, turn, save_digest):
             break
         if ui_turn > turn or time.monotonic() >= deadline:
             write_json(out/f'endpoint-ui-unavailable-{turn}.json', dict(core_turn=turn, ui_turn=ui_turn))
-            raise RuntimeError(f'UI stayed at turn {ui_turn} for Core turn {turn}')
+            raise EndpointUIUnavailable(f'UI stayed at turn {ui_turn} for Core turn {turn}')
         time.sleep(5)
     code = (f'assert(Game.GetCurrentGameTurn()=={turn})\n'
             +'local CSC_MILESTONE_SERVICE_EVERY_TURN=false\nlocal CSC_MILESTONE_SERVICE_PLAYERS='
@@ -152,7 +156,13 @@ def inspect(root, reference, arm, through=None):
             except (SaveFileUnavailable, SavePermissionUnavailable) as error:
                 keep_endpoint_autosave(out, saves, through, str(error))
                 final_digest = load(out/'endpoint-autosave.json')['receipt']['sha256']
-            final_readback = read_services(controller, out, seats, through, final_digest)
+            try:
+                final_readback = read_services(controller, out, seats, through, final_digest)
+            except EndpointUIUnavailable as error:
+                # Keep the new save and logged Service history when the UI
+                # has not reached the final Core clock. An exact endpoint
+                # count can be read from the save in a separate session.
+                final_readback = dict(turn=through, save_sha256=final_digest, ui_unavailable=str(error))
     finally:
         try:
             if session.owner is not None and session.owner.poll() is None:
