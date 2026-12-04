@@ -1261,6 +1261,17 @@ adjacency and final footprint. A cheaper discovery path can begin with
 actual supplied neighboring Quarters and check only their eligible
 customers. Validate a single decision before widening the search.
 
+The archived Xochicalco preview already identifies a testable difference
+between the guard rules. On turn 168 the Hub had six legal, fully revealed
+sites. Plot 1929 held the last working Flax and offered +3 ordinary Gold.
+Plot 2004 offered the same +3. The four-floodplain threshold also matched
+plot 2003, a +2 Gold site, and that was the only qualifying feature cue on
+the Flax. The older Xochicalco trial allowed it and moved the Hub. The
+current reusable guard requires a unique feature match, so this geometry
+predicts no deduction before the original turn-169 proposal. The
+guard-only replay reads its separate weighted yield, the alternatives'
+current land yields and the actual foundation.
+
 #### Cross-seed qualification and the Stirling Hub
 
 Use the same Small Continents Online format, with a fresh pinned opening
