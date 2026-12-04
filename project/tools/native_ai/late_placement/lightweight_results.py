@@ -319,6 +319,9 @@ def read_arm(folder, through=None):
         placement_by_quarter=placement,local_material_guidance=dict(city_cue_stats) if protocol.get('local_material_cues') else None,
         no_usable_owned_base_at_foundation=len(poor), endpoint_turn=turn, start_save=protocol['shared_save'],
         last_supplier_losses={k:len(losses[k]) for k in ('working','working_district_covered','deposit')} if watched else None,
+        last_supplier_losses_by_material={material:{kind:sum(event[2]==material for event in losses[kind])
+            for kind in ('working','working_district_covered','deposit')}
+            for material in ('base','specialty')} if watched else None,
         supplier_tile_states_after_loss=state_counts if watched else None,
         district_types_covering_last_deposit=dict(Counter(
             ' + '.join(sorted(district_types[i] for i in indices)) for indices in covering_districts.values()

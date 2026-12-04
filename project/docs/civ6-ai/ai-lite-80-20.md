@@ -708,8 +708,10 @@ working customer buildings. These include two Bakers–Market links and
 the Tailors–Temple link at 1855–1781 on seed 41226091. Astra checked the
 order against the foundation log. On 31226089, Bakers 2675 was complete
 on turn 54 while the other city's future Hub plot 2600 was still owned,
-empty and resource-free. This is a useful diagnostic control for
-cross-city discovery. The original signed planner starts from the buyer
+empty and resource-free. Meroë submitted its Hub at turn 100, completed
+it on 106 and finished the Market on 121. The Quarter's Innkeeper ran for
+98 turns from turn 122 through 219. This is a useful discovery control.
+The original signed planner starts from the buyer
 city's own Quarters. A future extension can reuse that city's candidate
 survey and look at the same owner's six neighboring plots for completed
 Quarters, without scanning the empire or maintaining cross-city plans.
@@ -730,6 +732,8 @@ and the same ordinary policy hashes, without installing the city-specific
 observer. A four-way comparison takes one common Service and popup-free
 turn window across stock, qualified Lite, candidate Lite and Full. This
 keeps both Lite gain and added-time shares comparable within a seed.
+Supplier losses distinguish Base from Specialty and record separately
+when the last working improvement stopped and when the deposit was lost.
 
 ## Timing scope
 
