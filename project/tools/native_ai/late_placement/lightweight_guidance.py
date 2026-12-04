@@ -208,7 +208,8 @@ def responsive_reviews_source(coalesce_growth_reviews, operating_supply_guard=Fa
     return source.replace(before,after)
 
 
-def supply_guard_source(customer_guard_threshold, working_base_guard=False, operating_supply_guard=False):
+def supply_guard_source(customer_guard_threshold, working_base_guard=False, operating_supply_guard=False,
+                        allow_weaker_guard_matches=False):
     source = read(HERE/'ai_lite_supply_guard.lua')
     if not customer_guard_threshold:
         return source
@@ -262,8 +263,21 @@ def supply_guard_source(customer_guard_threshold, working_base_guard=False, oper
         for before, after in changes.items():
             require(source.count(before)==1, f'Operating Service guard insertion point changed: {before}')
             source = source.replace(before,after)
-        return '\n'.join((source,threshold,read(HERE/'ai_lite_native_districts.lua'),
-                         read(HERE/'ai_lite_operating_supply_guard.lua')))
+        operating = read(HERE/'ai_lite_operating_supply_guard.lua')
+        if allow_weaker_guard_matches:
+            # Keep the qualified guard byte-identical while it is under test.
+            # Prefer an exact clue, then the clue with the fewest weaker matches.
+            before = 'if unique and (not best or rule<best) then best,bestPlot=rule,geo.index end'
+            after = '''local affected=unique and 0 or weakerGuardMatches(target,rows,clue,threshold,
+                        ui,pid,city:GetID(),host.Index)
+                    if affected and (not best or affected<fewest or (affected==fewest and rule<best)) then
+                        best,bestPlot,fewest=rule,geo.index,affected
+                    end'''
+            require(operating.count(before)==1 and operating.count('local best,bestPlot\n')==1,
+                    'Expected one operating supplier clue comparison')
+            operating = operating.replace('local best,bestPlot\n','local best,bestPlot,fewest\n',1).replace(before,after,1)
+            operating = read(HERE/'ai_lite_operating_guard_weaker_sites.lua')+'\n'+operating
+        return '\n'.join((source,threshold,read(HERE/'ai_lite_native_districts.lua'),operating))
     if not working_base_guard:
         return source+'\n'+threshold
     # Keep the optional fallback out of the byte-pinned comparison arm.
@@ -507,7 +521,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            operating_service_customer=False,linked_customer_sites=False,weighted_customer_sites=False,
            teotihuacan_reference=None,teotihuacan_material_guard=False,dumbarton_producer_reference=None,
            dumbarton_workshop_lead=1,dumbarton_workshop_value=4,operating_supply_guard=False,
-           bounded_service_placement=False):
+           bounded_service_placement=False,allow_weaker_guard_matches=False):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -543,6 +557,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and operating_customer and customer_guard_threshold
                 and not (working_base_guard or weighted_customer_sites or as_installed),
                 'Compare operating supplier protection in a full game or the archived Hub survey')
+    require(not allow_weaker_guard_matches or operating_supply_guard,
+            'Allowing weaker matches requires the operating supplier guard')
     if bounded_service_placement:
         require((end==250 or meroe_placement_survey) and operating_service_customer and customer_guard_threshold
                 and not (service_customer_pattern or working_base_guard or as_installed),
@@ -820,7 +836,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if operating_service_customer:
             parts.insert(-1,operating_service_source(policy_end,bounded_service_placement))
         if supply_guard:
-            parts.insert(-1,supply_guard_source(customer_guard_threshold,working_base_guard,operating_supply_guard))
+            parts.insert(-1,supply_guard_source(customer_guard_threshold,working_base_guard,operating_supply_guard,
+                                                 allow_weaker_guard_matches))
         if bounded_service_placement:
             parts.insert(-1,bounded_service_placement_source(operating_supply_guard))
         if producer_value is not None:
@@ -872,7 +889,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             (out/'vocabulary-connectors.sql').write_bytes(active)
         (out/'local-gameplay.lua').write_bytes(script_active)
     if supply_guard:
-        guard = supply_guard_source(customer_guard_threshold,working_base_guard,operating_supply_guard).encode()
+        guard = supply_guard_source(customer_guard_threshold,working_base_guard,operating_supply_guard,
+                                    allow_weaker_guard_matches).encode()
         require(script_active and guard in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
     if lite_reference is not None:
@@ -1044,6 +1062,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            if dumbarton_producer_reference else {}),
         **({'working_base_guard':True} if working_base_guard else {}),
         **({'operating_supply_guard':True} if operating_supply_guard else {}),
+        **({'allow_weaker_guard_matches':True} if allow_weaker_guard_matches else {}),
         **({'meroe_placement_survey':True} if meroe_placement_survey else {}),
         **({'service_customer_pattern':True} if service_customer_pattern else {}),
         **({'neighboring_service_quarters':True} if neighboring_service_quarters else {}),
@@ -1690,6 +1709,8 @@ if __name__=='__main__':
                    help='Compare the scoped Workshop signal at this many private yield units')
     p.add_argument('--operating-supply-guard', action='store_true',
                    help='Protect materials that are supporting an operating Service before district reservation')
+    p.add_argument('--allow-weaker-supplier-guard-matches', action='store_true',
+                   help='Allow a supplier clue to reach strictly weaker native sites while leaving an equally good site clear')
     p.add_argument('--bounded-service-placement', action='store_true',
                    help='Guide both Service build orders using the ordinary native site cue')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
@@ -1714,4 +1735,5 @@ if __name__=='__main__':
                            dumbarton_workshop_lead=a.dumbarton_workshop_lead,
                            dumbarton_workshop_value=a.dumbarton_workshop_value,
                            operating_supply_guard=a.operating_supply_guard,
-                           bounded_service_placement=a.bounded_service_placement)
+                           bounded_service_placement=a.bounded_service_placement,
+                           allow_weaker_guard_matches=a.allow_weaker_supplier_guard_matches)

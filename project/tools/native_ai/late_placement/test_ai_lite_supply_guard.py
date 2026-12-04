@@ -105,9 +105,9 @@ class SupplyGuard(unittest.TestCase):
             GameInfo.Features={FEATURE_JUNGLE={NaturalWonder=0}}
             replacements={}
             city={GetID=function()return 4 end}; host={Index=6}
-            safeScience=2; spill=1; safeResource=-1; known=true
+            safeScience=2; spill=1; spillScience=0; spillOwned=false; safeResource=-1; known=true
             ExposedMembers={CSC_Adjacency={GetDistrictAdjacency=function(pid,cid,index,district)
-                local science=index==1 and 2 or index==2 and safeScience or 0
+                local science=index==1 and 2 or index==2 and safeScience or spillScience
                 return {available=true,plotDistrict=-1,yields={YIELD_FOOD=0,YIELD_PRODUCTION=0,
                     YIELD_GOLD=0,YIELD_SCIENCE=science,YIELD_CULTURE=0,YIELD_FAITH=0}}
             end}}
@@ -116,7 +116,7 @@ class SupplyGuard(unittest.TestCase):
                     geometry={index=1,known=true,clues={FEATURE_JUNGLE=2}}}
                 local safe={owned=true,site={plot={GetResourceType=function()return safeResource end}},
                     geometry={index=2,known=true,clues={RIVER=1}}}
-                local other={owned=false,site={},
+                local other={owned=spillOwned,site={plot={GetResourceType=function()return -1 end}},
                     geometry={index=3,known=known,clues={IMPROVEMENT_MINE=1,FEATURE_JUNGLE=spill}}}
                 local cue,supplier=servicePolicy.operatingGuardClue(city,2,host,{target,safe,other},oldCue)
                 if cue then return cue,supplier end
@@ -133,6 +133,17 @@ class SupplyGuard(unittest.TestCase):
         self.assertIsNone(check('FEATURE_JUNGLE'))
         for field,value,reset in (('spill',2,1),('safeScience',1,2),('safeResource',4,-1),
                                   ('known','false','true')):
+            with self.subTest(field=field):
+                self.lua.execute(f'{field}={value}')
+                self.assertIsNone(check('IMPROVEMENT_MINE'))
+                self.lua.execute(f'{field}={reset}')
+
+        from lightweight_guidance import supply_guard_source
+        self.lua.execute(supply_guard_source(True, operating_supply_guard=True, allow_weaker_guard_matches=True))
+        self.lua.execute('spill=2;spillOwned=true')
+        self.assertEqual(check('IMPROVEMENT_MINE'),('FEATURE_JUNGLE_AT_2',1))
+        for field,value,reset in (('spillScience',2,0),('spillScience',3,0),('spillOwned','false','true'),
+                                  ('spill',4,2),('safeScience',1,2),('known','false','true')):
             with self.subTest(field=field):
                 self.lua.execute(f'{field}={value}')
                 self.assertIsNone(check('IMPROVEMENT_MINE'))
