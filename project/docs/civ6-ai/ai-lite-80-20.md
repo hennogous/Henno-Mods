@@ -1343,6 +1343,21 @@ encoding and reproduced the earlier six-rule exact pattern when allowed
 to search deeper. The three-rule weighted test built 211 subset entries
 there, compared with 1,351 in the six-rule test.
 
+In the live Meroë replay, the three-rule limit found a two-rule cue on
+turn 99. A neighboring Mine added one private point and neighboring
+Forest removed one per match. The city withdrew its old single hint and
+the Hub site at 2600 showed two private units instead of one before the
+bid. The 16 legal sites kept their ordinary adjacency. The withdrawn
+hint and new subtraction lowered five other private readings. None
+received a positive spill. Contract 1820 again submitted on turn 100,
+at 1,398 instead of 1,367, and was selected on turn 101. The same Hub
+was founded at 2600 and completed its production on turn 106. This
+verifies delivery into the native comparison for a cross-city link.
+The control chose the same footprint and the live run stopped before
+the Market and Innkeeper window. Its turn-110 save was verified
+(`a4bc3a150011103f50408518684f466fea08d78a422cac538b9abeb92f6511c2`)
+and the controller restored settings.
+
 #### Cross-seed qualification and the Stirling Hub
 
 Use the same Small Continents Online format, with a fresh pinned opening
