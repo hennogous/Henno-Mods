@@ -128,7 +128,7 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
     for _,case in ipairs(cases) do
         if turn>=case.first and turn<=case.last then
             local pid=case.player or 3
-            surveySupplyDistrict(case.district,{{pid,case.city,case.plot}},case.marker,case.yield)
+            surveySupplyDistrict(case.district,{{pid,case.city,case.plot}},case.marker,case.yield,case.player==5)
             for _,city in Players[pid]:GetCities():Members() do
                 if city:GetName()==case.city then
                     local center=Map.GetPlot(city:GetX(),city:GetY())

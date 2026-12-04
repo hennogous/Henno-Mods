@@ -693,11 +693,15 @@ rounding. The candidate must preserve the stronger frontier sites.
 Astra found the independent Innkeeper case on 31226089. On turns 110–125,
 Stirling had a resource-free Hub target at 718 beside Bakers 719. It
 submitted contract 2573 at turn 123, finished the Hub at turn 128 and
-built a Market at turn 131. The Hub did not adjoin that Bakers. Its
-working Wheat 793 and Salt 645 were still present in both the turn-125 and
-turn-150 censuses. Check the competitive plots and native reservation
-around turns 122–125, including the other Quarters that use adjacent
-materials. Reuse the pinned case and full-game controls after that check.
+built a Market at turn 131. The endpoint save confirms the Hub at plot
+572, away from the Bakers. Both 572 and 718 are river sites on the opening
+map. The saved plot reader verified all 88 distinct censused district
+footprints before identifying Stirling's Hub. The Quarter's working Wheat
+793 and Salt 645 were still present in the turn-125 and turn-150 censuses.
+By turn 250 a Wonder stood on 793. Around turns 122–125, the replay
+compares ordinary and private adjacency alongside current plot yields,
+features, improvements, and worker counts. It tracks the actual foundation
+and follows the Market and Innkeeper separately.
 
 The comparison now also checks the Quarter's original neighboring plots
 for each completed customer link found at a census. This records which

@@ -55,9 +55,12 @@ local function surveyTempleSites()
         end
     end
 end
-local function surveySupplyDistrict(district,cases,marker,nativeYield)
+local function surveySupplyDistrict(district,cases,marker,nativeYield,recordFootprints)
     local a=GameInfo.Districts[district]
     local ordinary=GameInfo.Yields[nativeYield or 'YIELD_SCIENCE'].Index
+    local food=GameInfo.Yields.YIELD_FOOD.Index
+    local production=GameInfo.Yields.YIELD_PRODUCTION.Index
+    local gold=GameInfo.Yields.YIELD_GOLD.Index
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     for _,case in ipairs(cases) do
         local pid,name,target=case[1],case[2],case[3]
@@ -92,6 +95,17 @@ local function surveySupplyDistrict(district,cases,marker,nativeYield)
                             print(marker..'_SITE',Game.GetCurrentGameTurn(),name,s.index,group,
                                 tostring(soleMaterial(s.plot,pid,snap.visibleResources)),tostring(g.known),
                                 table.concat(clues,','),adjacency,private)
+                            if recordFootprints then
+                                -- These are the current tile's yields and workers,
+                                -- separate from the district adjacency above. The
+                                -- consumed feature or improvement can outweigh a
+                                -- better adjacency in the native site comparison.
+                                local p=s.plot
+                                print(marker..'_FOOTPRINT',Game.GetCurrentGameTurn(),s.index,p:GetOwner(),
+                                    p:GetTerrainType(),p:GetFeatureType(),p:GetResourceType(),p:GetImprovementType(),
+                                    tostring(p:IsImprovementPillaged()),p:GetWorkerCount(),
+                                    p:GetYield(food),p:GetYield(production),p:GetYield(gold))
+                            end
                         end
                     end
                 end
