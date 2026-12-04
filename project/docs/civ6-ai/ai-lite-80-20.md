@@ -1117,6 +1117,12 @@ turns 201–250.
 Bounded Lite reached 49.3% of Full's added non-Storekeeper turns and
 40.7% of Full's total gain for 61.7% of its added turn time on this seed.
 It added 94 non-Storekeeper turns and 65 total turns over qualified Lite.
+The main Lua review clock rounded to whole seconds. It recorded 19 and 22
+seconds in total over the 175 common popup-free turns, with 979 and 1,009
+city reviews respectively. The candidate ended with 48 AI cities versus
+45 for the control. Use the elapsed turn comparison for overall player
+impact. Separating Lua, native planning and later changes in the game
+state would require a finer timer and a common save.
 
 | Service | Qualified Lite turns / links / active at 250 | Bounded Lite turns / links / active at 250 |
 | --- | ---: | ---: |
@@ -1130,8 +1136,8 @@ and started on turn 146. The control's Commercial Hub covered the last
 working Flax on plot 1929 on turn 176. The candidate kept the Flax and
 the Sacristan was active in its exact turn-250 save. The candidate's
 additional guard reported the Flax from turn 184 for other district
-types. The Hub had already been selected on turn 176, so the record does
-not attribute its different footprint to that guard. Madrid's ordinary
+types. The Hub selection on turn 176 predates that guard's first
+recorded activation. Madrid's ordinary
 Harbor cue targeted plot 2569 from turn 166. The city completed the
 Harbor on turn 219, selected the Lighthouse on turn 244 and operated a
 Dockmaster from 247. The control also proposed the same footprint and
@@ -1145,6 +1151,14 @@ arm. The candidate logged 12 distinct operating-supplier deductions and
 94 distinct Quarter plans with prospective customer space. It published
 no cross-city fallback cue on this seed. The two-seed comparison will
 show whether the gains recur and whether they justify the turn-time cost.
+
+In Dumbarton, the ordinary full-game candidate still built its Hub on 1362
+and left the Holy Site away from the Tailors at 1361. The Textile Workshop
+finished on turn 122 in both arms. Dumbarton in the candidate never
+completed the Tailor, and ownership of the intact working Cotton shifted
+to the Aztecs on turn 226. The full-game case has a different production
+and material history from the scoped replay that placed the Holy Site on
+1362.
 
 #### Cross-seed qualification and the Stirling Hub
 
