@@ -385,6 +385,13 @@ def service_customer_source(seed,end,neighboring_quarters=False,weighted_dose=Fa
                 '                if not searched and target.priority and target.priority>=6 and target.priority>incumbentRank then',
             '                    if competitive then\n                        if serviceCustomerDose':
                 '                    if competitive then\n                        searched=true\n                        if serviceCustomerDose',
+            '                    if pattern and (not best or target.priority>best.rank or':
+                "                    if serviceCustomerTrial then\n"
+                "                        print('CSC_LITE_CAPPED_CUSTOMER_PROBE',Game.GetCurrentGameTurn(),pid,cid,\n"
+                "                            host.DistrictType,target.geometry.index,incumbent and incumbent.plot or -1,\n"
+                "                            tostring(competitive),pattern and #pattern.terms or 0)\n"
+                "                    end\n"
+                '                    if pattern and (not best or target.priority>best.rank or',
             'local best=eligible and not center:GetProperty(key) and customerPatternPlan(city,pid,snapshot,plans)':
                 'local best=eligible and customerPatternPlan(city,pid,snapshot,plans)',
             '    if best then publishCustomerPattern(city,center,pid,best.host,best.pattern,best.target,turn)':
