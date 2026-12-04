@@ -825,6 +825,28 @@ same +12 while the committed Temple has four turns left. The observed
 decision settles by turn 110. This moves the input earlier in the
 valuation cycle while preserving its strength and building eligibility.
 
+The commitment replay activated the +12 modifier on turn 101 while the
+Temple had four turns left. The native preview showed +12 on turns
+102–104, and the Workshop was eligible. The city still selected the
+Cathedral at 803.6 on turn 104 and Kotoku-in on turn 109. The +12 arms
+had identical pre-endpoint city-build and queue records, respectively
+4,069 and 2,770 rows, and identical turn-100 physical censuses. Across
+109 common Service observations both recorded 90 Storekeeper turns and
+zero non-Storekeeper turns. The controller verified the turn-110 save
+(`bc5fcf612cc45ccb857804be7a71df1889de21f5bbe26322d1070962445c9e87`)
+and restored settings.
+
+On the installed XP2 binary, the city analysis job's ordinary building
+call at `3e379d` enters NetValue at `52a030`. NetValue calls BuildingValue
+at `52b8e0`, and the ordinary path stores the result in the city-center
+plot row's building array. The queue selector at `3e3fd0` reads that
+prepared array and applies the separate favorite sign. Ghidra matched
+this writer/reader path to the shipped `4de40abf` image. The replay shows
+how long the Workshop adjustment was visible and which item won. A
+candidate-specific read of the prepared value would establish whether
+the Workshop was scored higher and how far it remained from the
+Cathedral. [AI-N026](https://github.com/hennogous/civ6-ai/blob/9340c6c/references/engine/findings.md#ai-n026)
+
 The general weighted-site candidate uses the same one raw unit and
 default weight six. It checks all revealed legal sites with terrain and
 feature terms, and only considers a completed Quarter with working
