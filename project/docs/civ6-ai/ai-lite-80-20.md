@@ -725,6 +725,18 @@ compares ordinary and private adjacency alongside current plot yields,
 features, improvements, and worker counts. It tracks the actual foundation
 and follows the Market and Innkeeper separately.
 
+Stirling reproduced contract 2573 at 1,278 and founded on plot 572 on
+the turn-126 readback. The signed switch stayed off. On turn 123, both
+572 and 718 offered +2 Gold, with zero and one private adjacency point
+respectively. Plot 718 was a worked Farm yielding 3 Food and 1 Production.
+Plot 572 yielded 2 Food and 1 Production with no improvement. The opening
+map places Oil on 572, separate from the Bakers' mapped materials. The
+same survey saw owned plot 721 at +3 Gold and one private point. The
+current screen withholds a reward to 718 in the presence of that stronger
+ordinary alternative. The independent replay therefore tests the screen's
+coverage and the real land trade-off. Dumbarton's next probe tests
+strength separately on an ordinary-adjacency tie.
+
 The endpoint save audit also verified completed cross-city links with
 working customer buildings. These include two Bakers–Market links and
 the Tailors–Temple link at 1855–1781 on seed 41226091. Astra checked the

@@ -1,6 +1,6 @@
 # Current CSC AI status
 
-**AI Lite is testing safe placement of actual Service customers.** Dumbarton’s city-local cues raised the requested Holy Site from +1 to +3 private adjacency before submission. The AI still used its original site. The replay exposed an ownership condition for generic district adjacency, and the candidate now screens frontier sites both before and after purchase. Stirling’s Commercial Hub is the independent case. [Active plan and control numbers](ai-lite-80-20.md#customer-placement-and-non-storekeeper-services)
+**AI Lite is testing safe placement of actual Service customers.** Dumbarton’s city-local cues raised the requested Holy Site from +1 to +3 private adjacency before submission, and the original site still won. Stirling also used its original Hub site. The linked site was a worked Farm and the city had a third site with stronger ordinary adjacency, so the signed switch stayed off. The next Dumbarton probe raises the private weight on one site and checks all rivals for collateral effects. [Replay results and control numbers](ai-lite-80-20.md#customer-placement-and-non-storekeeper-services)
 
 **The Scottish survey isolated a missed Holy Site placement.** At turn 82, Dumbarton chose to build a Holy Site and owned a legal site beside its supplied Tailors. It built the Holy Site farther away. [Survey and Astra’s stocktake](ai-lite-80-20.md#scottish-cotton-survey-and-paused-handoff)
 
