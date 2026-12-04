@@ -1087,6 +1087,18 @@ type from the player's civilization and inherited leader traits, then
 repeat the same replay to verify a single deduction. Both site guidance
 and the supplier guard use the same district-family check.
 
+The corrected turn-175 replay activated the Campus rule on turn 180.
+On turn 182 the live modifier list showed the Campus feature rule active
+and no Observatory copy in Stavanger. The native preview deducted one
+unit on Rice 1461 and zero on the eight other sites. Contract 4572 was
+submitted at 1,887, selected on turn 186 and founded on +2 Science plot
+1684 on turn 187. Construction completed on turn 189. The working Rice
+and Innkeeper both remained in the verified turn-190 save
+(`c44dfaf33027db041d387e065d4920f09da9ada37bd7b33094201365b413b05c`).
+This verifies the reusable rule on the pinned continuation. The two
+matched turn-250 runs test its effect alongside the bounded placement
+guidance in ordinary games.
+
 #### Cross-seed qualification and the Stirling Hub
 
 Use the same Small Continents Online format, with a fresh pinned opening

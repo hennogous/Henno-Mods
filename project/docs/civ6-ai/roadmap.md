@@ -1,6 +1,6 @@
 # CSC AI roadmap
 
-**Current objective.** AI Lite should establish more non-Storekeeper Services through adjacent, supplied layouts (1.2, 2.1) and supplier protection (2.2, 13.3). Keep Storekeeper as a regression measure. Aim for 80% of Full’s gain over stock at 30% of added turn time, with 20% as the stretch. Across two matched turn-250 games the wider candidate delivered 403 non-Storekeeper turns versus 509 for qualified Lite and averaged 7.04 seconds versus 6.30. Scoped native cues moved Dumbarton’s Holy Site beside its Tailors and redirected Teotihuacan’s Industrial Zone off both material plots. The current Dumbarton replay tests whether advancing the existing Workshop cue can complete the Sacristan chain. [Matched results and placement evidence](ai-lite-80-20.md#matched-turn-250-result-across-both-seeds)
+**Current objective.** AI Lite should establish more non-Storekeeper Services through adjacent, supplied layouts (1.2, 2.1) and supplier protection (2.2, 13.3). Keep Storekeeper as a regression measure. Aim for 80% of Full’s gain over stock at 30% of added turn time, with 20% as the stretch. The corrected reusable Stavanger guard preserved the last Rice and an active Innkeeper while the AI built the Campus on an equally strong site. The two matched turn-250 runs test that guard and the bounded placement cues for both build orders. A separate Dumbarton replay will give the Workshop cue an earlier chance to affect production. [Matched results and placement evidence](ai-lite-80-20.md#matched-turn-250-result-across-both-seeds)
 
 **Problems 1 and 2 layout milestone.** [The qualified planner is enabled for single player](#qualify-and-complete-quarter-layouts).
 
@@ -1381,11 +1381,12 @@ general guard on a different seed. [Chalco evidence and follow-up](ai-lite-80-20
 Current Lite priority is to convert supplied pairs into operating
 non-Storekeeper Services. The broader weighted placement experiment lost
 106 of those Service turns across two matched maps and increased mean turn
-time. Keep the qualified Lite control. The narrow follow-up tracks whether
-a correctly placed Holy Site gets its matching CSC producer and whether a
-Campus can keep a working Innkeeper's last supplier when a comparable site
-exists. Screen those results before widening the cue search or assembling a
-new full-game candidate. [Matched totals and focused replays](ai-lite-80-20.md#matched-turn-250-result-across-both-seeds)
+time. Keep the qualified Lite control. The bounded follow-up gives a
+Quarter credit for reachable customers and lets a city discover a supplied
+Quarter next door. Stavanger verified the accompanying supplier guard
+before the Campus bid, at foundation and after construction. The matched
+turn-250 runs compare full-game results, and Dumbarton still needs a
+separate check of early producer investment. [Matched totals and focused replays](ai-lite-80-20.md#matched-turn-250-result-across-both-seeds)
 
 For supplier retention, the existing guard may cover one deposit and leave
 a nearby operating chain exposed. Check coverage per footprint. Use the
