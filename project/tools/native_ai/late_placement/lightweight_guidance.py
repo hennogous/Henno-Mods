@@ -287,6 +287,17 @@ def paired_layout_source(redundant_base):
     return source.replace(score,'(site.customerRank==2 and 24 or 4)*math.min(site.baseCount-1,1)')
 
 
+def append_scoped_trial(out, sql, gameplay, base_gameplay, trial):
+    """Append a fixture after the caller has checked the archived control hashes."""
+    sql += b'\n'+(HERE/f'{trial}.sql').read_bytes()
+    scope_end = b'\nend\n'+base_gameplay.decode('utf-8-sig').encode()
+    require(gameplay.endswith(scope_end), 'Expected the trial gameplay module boundary')
+    gameplay = gameplay[:-len(scope_end)]+b'\n'+(HERE/f'{trial}.lua').read_bytes()+scope_end
+    (out/'vocabulary-connectors.sql').write_bytes(sql)
+    (out/'local-gameplay.lua').write_bytes(gameplay)
+    return sql, gameplay
+
+
 def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,customer_buildings=False,supplier_jobs=False,
            city_cue_probe=False,local_material_cues=False,as_installed=False,no_base_city=False,probe_no_base=False,
            observe_no_base=False,paired_layout=False,river_cue=False,layout_floor=None,frontier=False,
@@ -300,15 +311,21 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            lite_reference=None,observe_supplier_reservations=False,working_base_guard=False,
            service_customer_pattern=False,neighboring_service_quarters=False,dumbarton_customer_dose=False,
            operating_service_customer=False,linked_customer_sites=False,weighted_customer_sites=False,
-           teotihuacan_reference=None):
+           teotihuacan_reference=None,teotihuacan_material_guard=False,dumbarton_producer_reference=None):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
     # original opening. Never substitute the single-city diagnostic hooks.
+    require(not teotihuacan_material_guard or teotihuacan_reference is not None,
+            'The material guard requires the matched Industrial Zone survey')
     if teotihuacan_reference:
         require(seed==41226091 and mode=='native' and end==75 and weighted_customer_sites
                 and not (observe_supplier_reservations or resume_save),
                 'The Industrial Zone survey requires the full weighted policy on the original seed through turn 75')
+    if dumbarton_producer_reference:
+        require(seed==41226091 and mode=='native' and end==150 and dumbarton_customer_dose
+                and observe_supplier_reservations and not resume_save,
+                'The early Workshop trial needs the original Dumbarton customer cue through turn 150')
     policy_end = 250 if teotihuacan_reference else end
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
@@ -339,7 +356,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and cue_cache and supply_guard and not any((resume_save,redundant_base,observe_chalco_hub))),
             'The Valladolid survey requires the cached Lite opening through turn 165')
     if observe_supplier_reservations:
-        require((seed,end) in ((41226091,100),(41226091,180),(41226091,225),(41226091,250),(31226089,175),(31226089,250))
+        require(((seed,end) in ((41226091,100),(41226091,180),(41226091,225),(41226091,250),(31226089,175),(31226089,250))
+                 or dumbarton_producer_reference)
                 and mode=='native' and lite_reference is not None,
                 'The supplier reservation survey requires the pinned fresh benchmark and a recorded case window')
     require(not working_base_guard or (observe_supplier_reservations and customer_guard_threshold
@@ -356,7 +374,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 (policy_end==250 or (seed==31226089 and end==175))),
             'Neighboring Service Quarters require the Meroe survey or a full-game Service comparison')
     require(not dumbarton_customer_dose or (service_customer_pattern and observe_supplier_reservations
-                and seed==41226091 and end==225 and not neighboring_service_quarters),
+                and seed==41226091 and (end==225 or dumbarton_producer_reference) and not neighboring_service_quarters),
             'The weighted cue is only for the matched Dumbarton diagnostic through the Tailor window')
     require(not linked_customer_sites or (service_customer_pattern and not dumbarton_customer_dose),
             'The linked customer fallback uses the ordinary cue weights')
@@ -721,6 +739,26 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and reference['active_sha256']==hashlib.sha256(active).hexdigest()
                 and reference['gameplay_sha256']==hashlib.sha256(script_active).hexdigest(),
                 'The Industrial Zone survey differs from the original weighted gameplay inputs')
+        if teotihuacan_material_guard:
+            # Validate the complete archived policy above, then add just the
+            # two native descriptors and their guarded publisher to this arm.
+            active, script_active = append_scoped_trial(out, active, script_active, script_before,
+                                                         'teotihuacan_material_guard')
+    if dumbarton_producer_reference:
+        reference = load(dumbarton_producer_reference)
+        archived = dumbarton_producer_reference.parent
+        archived_sql = archived/'vocabulary-connectors.sql'
+        archived_gameplay = archived/'local-gameplay.lua'
+        # Source gained dormant options after the original probe. Reuse its
+        # verified policy bytes so the earlier Holy Site choice is reproducible.
+        require(reference['seed']==seed and reference['turn']==225 and reference.get('dumbarton_customer_dose')
+                and reference['shared_save']==record['sha256']
+                and load(archived/'session-closed.json')['verified'] and (archived/'measured.json').is_file()
+                and reference['active_sha256']==sha(archived_sql)
+                and reference['gameplay_sha256']==sha(archived_gameplay),
+                'The Workshop timing replay differs from the original Dumbarton customer cue')
+        active, script_active = append_scoped_trial(out, archived_sql.read_bytes(), archived_gameplay.read_bytes(),
+                                                     script_before, 'dumbarton_workshop_timing')
     write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,responsive_reviews=responsive_reviews,observe_flax_campus=observe_flax_campus,campus_threshold=campus_threshold,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
@@ -742,6 +780,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'customer_guard_threshold':True} if customer_guard_threshold else {}),
         **({'observe_supplier_reservations':True} if observe_supplier_reservations else {}),
         **({'teotihuacan_industrial_zone_survey':True} if teotihuacan_reference else {}),
+        **({'teotihuacan_material_guard':True} if teotihuacan_material_guard else {}),
+        **({'dumbarton_workshop_timing':True} if dumbarton_producer_reference else {}),
         **({'working_base_guard':True} if working_base_guard else {}),
         **({'service_customer_pattern':True} if service_customer_pattern else {}),
         **({'neighboring_service_quarters':True} if neighboring_service_quarters else {}),
@@ -973,6 +1013,7 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                      f'local diagnosticNeighboringQuarters={lua(neighboring_service_quarters)}\n'
                      f'local diagnosticOperatingService={lua(operating_service_customer)}\n'
                      f'local diagnosticIndustrialZone={lua(bool(teotihuacan_reference))}\n'
+                     f'local diagnosticDumbartonProducer={lua(bool(dumbarton_producer_reference))}\n'
                      +'\n'.join(read(HERE/name) for name in scripts)+'\nend')
             raw = c.cmd(query,'PlotInfo','observe-supplier-reservations')
             require('CSC_SUPPLIER_RESERVATIONS_READY' in raw,'District reservation observer did not register')
@@ -1363,6 +1404,10 @@ if __name__=='__main__':
                    help='Return control to a surviving player at the endpoint after resuming')
     p.add_argument('--observe-teotihuacan-industry', type=Path, metavar='PROTOCOL',
                    help='Read Industrial Zone alternatives through turn 75 using the exact weighted benchmark policy')
+    p.add_argument('--teotihuacan-material-guard', action='store_true',
+                   help='Test two isolated native deductions on the Rice and Flax footprints in that survey')
+    p.add_argument('--dumbarton-workshop-timing', type=Path, metavar='PROTOCOL',
+                   help='Advance the same Workshop yield before Temple completion in the recorded Dumbarton replay')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
@@ -1379,4 +1424,6 @@ if __name__=='__main__':
                            dumbarton_customer_dose=a.dumbarton_customer_dose,
                            operating_service_customer=a.operating_service_customer,linked_customer_sites=a.linked_customer_sites,
                            weighted_customer_sites=a.weighted_customer_sites,resume_save=a.resume_save,
-                           surviving_observer=a.surviving_observer,teotihuacan_reference=a.observe_teotihuacan_industry)
+                           surviving_observer=a.surviving_observer,teotihuacan_reference=a.observe_teotihuacan_industry,
+                           teotihuacan_material_guard=a.teotihuacan_material_guard,
+                           dumbarton_producer_reference=a.dumbarton_workshop_timing)

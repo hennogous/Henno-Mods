@@ -4,7 +4,7 @@
 
 **AI Lite moved Dumbarton’s Holy Site beside the Tailors.** A stronger native cue raised contract 1350 from 680 to 699 and changed the foundation from 1509 to 1362. The Temple finished on turn 104 and the Cotton was working at turn 225. The continued replay reached turn 255 with zero Sacristan turns. Dumbarton dropped its Spaceport and chose a Flood Barrier without submitting a Tailor contract in that window. [Replay results and control numbers](ai-lite-80-20.md#customer-placement-and-non-storekeeper-services)
 
-**Teotihuacan’s lost Rice had a real adjacency trade-off.** The city preferred a +5 Industrial Zone on the Bakers’ last Rice. The +4 alternative would take Tailors Flax. An owned +3 site had a Farm and no deposit. Lite delivered zero Industrial Zone guard rules during the decision. [Turn-72 placement survey](ai-lite-80-20.md#teotihuacans-industrial-zone-reservation)
+**Two native penalties kept the Industrial Zone off the Rice and Flax.** Teotihuacan selected the same contract and founded its district on the +3 Farm site by turn 74. The working Rice still supplied the Bakers on turn 75. The adjacent Entertainment Complex still needed its buyer. [Paired material guard and live readbacks](ai-lite-80-20.md#paired-material-guard-moves-the-industrial-zone)
 
 **The Scottish survey isolated a missed Holy Site placement.** At turn 82, Dumbarton chose to build a Holy Site and owned a legal site beside its supplied Tailors. It built the Holy Site farther away. [Survey and Astra’s stocktake](ai-lite-80-20.md#scottish-cotton-survey-and-paused-handoff)
 

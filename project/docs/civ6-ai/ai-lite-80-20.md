@@ -763,6 +763,19 @@ and at the exact turn-255 readback. The city chose a different competing
 investment once the Spaceport left the queue. An earlier producer decision
 is the next place to test a complete Sacristan chain.
 
+The original queue identifies a window before that long delay. The AI
+selected a Cathedral under Default Specialization on turn 104, before
+the Workshop first received its +4 local yield on turn 105. The city
+then selected Kotoku-in through a separate Wonder contract. The Scots
+had held Divine Right since 91 and Guilds since 96. The player-level
+Workshop preference had been queried since 74. REA and Ghidra reconfirmed
+the installed XP2 nomination and fallback calls and the live yield
+consumer described in AI-N025 and AI-N026. The next paired replay uses
+the same +4 in Dumbarton when its committed Temple has one turn left.
+An inverse native requirement prevents overlap with the usual +4 as
+the Temple becomes operational. Follow the first eligible Workshop
+comparison and the actual queue before judging the larger Sacristan chain.
+
 The general weighted-site candidate uses the same one raw unit and
 default weight six. It checks all revealed legal sites with terrain and
 feature terms, and only considers a completed Quarter with working
@@ -927,6 +940,26 @@ between real adjacency and material retention. A successful focused
 test needs to check both deposits. Merely moving the Industrial Zone
 to the next-highest-adjacency plot would exchange one supply risk for
 another.
+
+#### Paired material guard moves the Industrial Zone
+
+The treatment retained the archived control opening and policy, then
+enabled two city-bound deductions only for the recorded Industrial Zone
+decision. A grassland floodplain threshold isolated Rice plot 1786. A
+plains mountain threshold isolated Flax plot 1861. Both used Amount −1
+and the separate private yield with default value 6. The live preview
+on turns 69–73 showed −1 on each deposit and zero on the other 15 legal
+sites. Ordinary Production adjacency held. The same contract 1080 was
+submitted on turn 72 at 1,356 versus 1,570 in the control. Both were
+selected on turn 73. The treatment founded the Industrial Zone on
+the native +3 site, 1934, by turn 74. It covered neither deposit.
+
+At turn 75, working Rice and Honey still supplied Bakers plot 1711 in
+the treatment. In both arms its neighbouring Entertainment Complex
+was complete at plot 1712 without the mapped customer building. The
+replay establishes site choice and working Base retention. Service
+performance still needs a naturally completed producer and buyer. The
+controller verified the turn-75 save and restored the test setup.
 Use the same Small Continents Online format, with a fresh pinned opening
 shared by stock, qualified Lite, the candidate and Full.
 The benchmark runner accepts both completed policy protocols for this

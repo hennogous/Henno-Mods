@@ -132,6 +132,23 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
     local turn=Game.GetCurrentGameTurn()
     if turn==lastTurn then return end
     lastTurn=turn
+    if diagnosticDumbartonProducer and turn>=100 and turn<=112 then
+        local city = CityManager.GetCity(5, 262147)
+        if city and city:GetName() == 'LOC_CITY_NAME_DUMBARTON' then
+            local workshop = GameInfo.Buildings.BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP
+            local temple = GameInfo.Buildings.BUILDING_TEMPLE
+            local queue = city:GetBuildQueue()
+            local hash = queue:GetCurrentProductionTypeHash()
+            local item = hash and GameInfo.Buildings[hash]
+            local turns = item and queue:GetTurnsLeft(item.BuildingType) or -1
+            local center = Map.GetPlot(city:GetX(), city:GetY())
+            print('CSC_DUMBARTON_WORKSHOP_TIMING', turn, item and item.BuildingType or '-', turns,
+                city:GetBuildings():HasBuilding(temple.Index), city:GetBuildings():HasBuilding(workshop.Index),
+                city:GetBuildingPotentialYield(workshop.Hash, 'YIELD_CSC_AI_PLACEMENT'),
+                center:GetProperty('CSC_AI_TRIAL_EARLY_WORKSHOP') or 0,
+                center:GetProperty('CSC_AI_READY_BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP') or 0)
+        end
+    end
     if not diagnosticIndustrialZone and diagnosticSeed~=31226089 and
             ((turn>=44 and turn<=49) or (turn>=61 and turn<=66) or (turn>=79 and turn<=85)) then
         surveyCottonPair(turn)
