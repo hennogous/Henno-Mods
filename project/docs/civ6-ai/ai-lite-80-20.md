@@ -400,6 +400,71 @@ which had the strongest Service and timing outcome among those screens.
 The game controller started the fresh benchmark using its exact SQL and
 Lua fingerprints. Stock and Full retain their qualified presets.
 
+All three games reached turn 250 and restored the player settings. The
+opening maps, seats and starting sites matched. The Firaxis Core loaded in
+all three, with the qualified CE build present only for Full. Full's Core
+census and verified autosave reached turn 250. Its live UI observer last
+reported 18 operating links at turn 249. The matched Service sum uses the
+248 shared observations through turn 249. The timing summary uses 177
+intervals with timestamp pairs in all three games, excluding observed
+popup and five-turn handoff intervals.
+
+| Small Online seed 41226091 | Stock | AI Lite | AI Full |
+|---|---:|---:|---:|
+| Active Service turns | 17 | 1,030 | 2,663 |
+| Storekeeper turns / distinct links | 17 / 1 | 866 / 10 | 2,140 / 18 |
+| Innkeeper turns / distinct links | 0 / 0 | 134 / 3 | 277 / 3 |
+| Sacristan turns / distinct links | 0 / 0 | 30 / 1 | 246 / 3 |
+| Quarters founded beside owned Base / all foundations | 10 / 26 | 33 / 39 | 28 / 28 |
+| Supplied foundations that lost their last Base | 5 | 12 | 0 |
+| Functioning Bakers with Base and an adjacent Stage 2 host at turn 250 | 0 | 10 | 21 |
+| Of those, with an improved, unpillaged Base | 0 | 8 | 20 |
+| Of those, with both Stage 2 buildings working | 0 | 6 | 16 |
+| Mean / maximum matched seconds | 4.79 / 16.16 | 6.23 / 19.98 | 8.26 / 26.23 |
+| Mean / maximum matched seconds, turns 201–250 | 8.27 / 16.16 | 11.24 / 19.98 | 15.24 / 26.23 |
+| Endpoint AI survivors / cities / population | 4 / 40 / 379 | 4 / 45 / 501 | 5 / 51 / 598 |
+| Endpoint production / food surplus per turn | 1,262 / 127 | 1,581 / 224 | 2,131 / 184 |
+| Endpoint gross / net Gold per turn | 1,035 / 233 | 2,028 / 732 | 2,357 / 586 |
+
+Lite produced 1,013 additional Service turns for 1.44 more seconds per
+matched turn. Full added 2,646 Service turns and 3.48 seconds. Lite reached
+**38.3%** of Full's gain at **41.4%** of its added time. That leaves 1,104
+Service turns and 0.40 seconds per turn to the practical 80:30 target on
+this seed. The 80:20 timing target is 0.75 seconds below Lite's result.
+Pooling the exact same Lite policy on 31226089 and 41226091 gives 17 /
+2,455 / 4,551 Service turns and 5.08 / 6.34 / 8.49 seconds per matched
+turn, or **53.8%** of the added Services for **37.0%** of the added time.
+The earlier seed 301126083 pass used a different, weaker buyer policy.
+
+Lite guided initial placement well enough to put 33 of 39 foundations
+beside Base. Six of the 12 last-Base losses followed district placement,
+five followed confirmed harvests and one followed ownership change.
+Teotihuacan's Aqueduct contract 2667 appeared on turn 128 and removed its
+working Rice on turn 144, interrupting a Storekeeper. Xochicalco's Hub
+contract 4014 appeared on turn 169 and removed the last working Flax at
+plot 1929 on turn 176. The adjoining Tailors had a working Sacristan one
+turn earlier. Lite reviewed the city on turns 165 and 172, so a replay
+should inspect the eligible alternate footprints and guard coverage
+before changing weights. At foundation, 19 Lite Bakers and 22 Full
+Bakers already had both owned Base and an adjacent owned City Center.
+At turn 200, the gap had widened to 10 versus 18 functioning Bakers
+with both a surviving Base and an adjacent completed Stage 2 host.
+Supply survival and continued access to that host explain more of the
+late gap than an initial preference for City Center adjacency alone.
+
+Astra reviewed both routes. The optional terrain-threshold guard needs
+a mapped customer and a safe replacement beside the same Quarter, so it
+cannot help an unrelated Aqueduct. The existing Bakers rank already
+rewards Stage 2 hosts. A real Stage 3 partner and better materials can
+still outrank one. Napata, contract on turn 150 and foundation on plot
+1915 at turn 158, is the first joined placement to test that ranking.
+The diagnostic replay pins the fresh Lite SQL, Lua and opening and reads
+three cases through turn 180. It surveys Aqueduct housing and legal
+footprints, Hub alternatives and active guards, and Napata's owned Base
+and Stage 2 geometry. Use any safer alternative to screen a subsequent
+policy change. The two recorded interruptions alone cannot make up the
+1,104-turn gap, so keep measuring how many working chains the AI opens.
+
 ## Timing scope
 
 The 600 responsive callback samples on the earlier three seeds took only two reported values from gameplay Lua’s `os.clock()`. Seeds 037, 041 and 053 recorded 14, 17 and 18 one-second changes respectively. All other samples read zero. Use those readings in aggregate. The stock UI clock (`Automation.GetTime()` on `Events.TurnBegin`) resolved fractional seconds and supplies the matched turn-time metric. It includes game simulation, the effects of changed AI choices and observers running inside the turn. Lite’s extra native-preview observer sampled the first five AI seats in the Large run. The separate Service observer follows all nine original AI seats.

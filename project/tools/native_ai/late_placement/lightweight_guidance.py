@@ -242,7 +242,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            resume_save=None,surviving_observer=False,cue_cache=False,redundant_base=False,observe_chalco_hub=False,
            observe_valladolid_supplier=False,tile_facts_cache=False,chalco_supplier_threshold=False,
            coalesce_growth_reviews=False,customer_guard_threshold=False,ready_buyer_value=None,retain_base=False,
-           lite_reference=None):
+           lite_reference=None,observe_supplier_reservations=False):
     study=load(root/'study.json')
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
@@ -272,6 +272,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not observe_valladolid_supplier or (seed==301126083 and end==165 and mode=='native'
                 and cue_cache and supply_guard and not any((resume_save,redundant_base,observe_chalco_hub))),
             'The Valladolid survey requires the cached Lite opening through turn 165')
+    if observe_supplier_reservations:
+        require(seed==41226091 and mode=='native' and end==180 and lite_reference is not None,
+                'The supplier reservation survey requires the pinned fresh benchmark through turn 180')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
             'The historical Campus survey requires the 037 supplier-protection opening through turn 60')
@@ -534,6 +537,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and hashlib.sha256(active).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256'],
                 'Fresh Lite qualification must stage the exact previously tested policy bytes')
+        if observe_supplier_reservations:
+            require(record['sha256']==reference['shared_save'],
+                    'The reservation survey must replay the original opening')
     if observe_valladolid_supplier:
         reference = load(source.parent/'lite-cache-t250'/'protocol.json')
         require(record['sha256']==reference['shared_save']
@@ -607,6 +613,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
         **({'chalco_supplier_threshold':True} if chalco_supplier_threshold else {}),
         **({'customer_guard_threshold':True} if customer_guard_threshold else {}),
+        **({'observe_supplier_reservations':True} if observe_supplier_reservations else {}),
         **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {})))
     eliminated = False
     start_turn = 1
@@ -800,6 +807,11 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
             query = 'do\n'+'\n'.join(read(HERE/name) for name in scripts)+'\nend'
             raw = c.cmd(query,'PlotInfo','observe-chalco-hub')
             require('CSC_CHALCO_HUB_READY' in raw,'Chalco Hub observer did not register')
+        if observe_supplier_reservations:
+            scripts = ('city_material_cue_sites.lua','observe_supply_district_sites.lua','observe_supplier_reservations.lua')
+            query = 'do\n'+'\n'.join(read(HERE/name) for name in scripts)+'\nend'
+            raw = c.cmd(query,'PlotInfo','observe-supplier-reservations')
+            require('CSC_SUPPLIER_RESERVATIONS_READY' in raw,'District reservation observer did not register')
         if observe_valladolid_supplier:
             raw = c.cmd('do\n'+read(HERE/'observe_valladolid_supplier.lua')+'\nend',
                         'PlotInfo','observe-valladolid-supplier')
@@ -870,6 +882,8 @@ end)
             c.play(turn)
             if observe_chalco_hub and 175<=turn<=185:
                 c.cmd('CSC_OBSERVE_CHALCO_HUB()','PlotInfo',f'chalco-handoff-{turn}')
+            if observe_supplier_reservations and turn in (125,130,145,150,165,170,175):
+                c.cmd('CSC_OBSERVE_SUPPLIER_RESERVATIONS()','PlotInfo',f'supplier-reservation-handoff-{turn}')
             if observe_valladolid_supplier and turn==165:
                 c.cmd('CSC_OBSERVE_VALLADOLID_SUPPLIER()','PlotInfo','valladolid-handoff-165')
             if observe_flax_campus and (46<=turn<=57 or 70<=turn<=75):
@@ -1140,6 +1154,8 @@ if __name__=='__main__':
     p.add_argument('--chalco-supplier-threshold',action='store_true',help='Test a native six-Plains supplier guard at Chalco')
     p.add_argument('--customer-guard-threshold',action='store_true',help='Use mapped supplier-preserving alternatives to select a native guard threshold')
     p.add_argument('--observe-valladolid-supplier',action='store_true',help='Observe Valladolid supplier repair and Builder orders')
+    p.add_argument('--observe-supplier-reservations',type=Path,metavar='PROTOCOL',
+                   help='Read district alternatives at the recorded Supplier losses on seed 41226091')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
@@ -1149,4 +1165,5 @@ if __name__=='__main__':
                            observe_valladolid_supplier=a.observe_valladolid_supplier,tile_facts_cache=a.tile_facts_cache,
                            chalco_supplier_threshold=a.chalco_supplier_threshold,coalesce_growth_reviews=a.coalesce_growth_reviews,
                            customer_guard_threshold=a.customer_guard_threshold,ready_buyer_value=a.ready_buyer_value,
-                           retain_base=a.retain_base)
+                           retain_base=a.retain_base,lite_reference=a.observe_supplier_reservations,
+                           observe_supplier_reservations=a.observe_supplier_reservations is not None)

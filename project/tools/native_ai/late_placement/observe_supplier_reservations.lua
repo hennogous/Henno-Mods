@@ -1,0 +1,88 @@
+-- Controller-only study of two native contracts that interrupted working
+-- Services on 41226091. Read city-specific stock plot previews and the
+-- published guard flags around reservation. Also check the alternative
+-- Bakers sites at Napata before it chose a layout without a Stage 2 host.
+-- The original gameplay Lua and SQL run unchanged in this replay.
+local cases={
+    {first=124,last=145,city='LOC_CITY_NAME_TEOTIHUACAN',plot=1786,
+        district='DISTRICT_AQUEDUCT',yield='YIELD_FOOD',marker='CSC_TEOTIHUACAN_AQUEDUCT'},
+    {first=165,last=177,city='LOC_CITY_NAME_XOCHICALCO',plot=1929,
+        district='DISTRICT_COMMERCIAL_HUB',yield='YIELD_GOLD',marker='CSC_XOCHICALCO_HUB'},
+}
+local guarded={}
+for _,case in ipairs(cases) do
+    case.prefix='CSC_AI_GUARD_'..case.district..'__'
+    for modifier in GameInfo.Modifiers() do
+        local id=modifier.ModifierId
+        if id:sub(1,#case.prefix)==case.prefix then guarded[DB.MakeHash(id)]=id end
+    end
+end
+
+local bakers=GameInfo.Districts.DISTRICT_CSC_BAKERS_QUARTER
+local bakersProfile=profiles[bakers.Index]
+local baseHosts={}
+for row in GameInfo.CSC_AI_LightSupply() do
+    local resource=GameInfo.Resources[row.ResourceType]
+    local improvement=GameInfo.Improvements[row.ImprovementType]
+    if resource and improvement and bakersProfile.resources[resource.Index] and row.QuarterKey=='BAKERS' then
+        baseHosts[resource.Index]=baseHosts[resource.Index] or {}
+        baseHosts[resource.Index][improvement.Index]=true
+    end
+end
+
+local function surveyNapata(turn)
+    for _,city in Players[1]:GetCities():Members() do
+        if city:GetName()=='LOC_CITY_NAME_NAPATA' then
+            local snap=citySites(city,1)
+            for _,site in ipairs(snap.candidates) do
+                if canSiteHost(site,bakers.Index,1,city:GetID()) then
+                    local known=geometry(site,1,snap.visibleResources)
+                    local base,working,hasHost=0,0,false
+                    for _,kind in ipairs(known.districts) do
+                        if bakersProfile.customers[kind] then hasHost=true end
+                    end
+                    for _,deposit in ipairs(known.materials) do
+                        if bakersProfile.resources[deposit.id] then
+                            base=base+1
+                            local valid=baseHosts[deposit.id]
+                            if valid and valid[deposit.plot:GetImprovementType()] and not deposit.plot:IsImprovementPillaged() then
+                                working=working+1
+                            end
+                        end
+                    end
+                    print('CSC_NAPATA_BAKERS_SITE',turn,city:GetID(),site.index,base,working,tostring(hasHost),tostring(known.known))
+                end
+            end
+        end
+    end
+end
+
+local lastTurn
+function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
+    local turn=Game.GetCurrentGameTurn()
+    if turn==lastTurn then return end
+    lastTurn=turn
+    if turn>=146 and turn<=151 then surveyNapata(turn) end
+    for _,case in ipairs(cases) do
+        if turn>=case.first and turn<=case.last then
+            surveySupplyDistrict(case.district,{{3,case.city,case.plot}},case.marker,case.yield)
+            for _,city in Players[3]:GetCities():Members() do
+                if city:GetName()==case.city then
+                    local center=Map.GetPlot(city:GetX(),city:GetY())
+                    local slots='CSC_AI_LITE_GUARD_SLOT_'
+                    local flags={}
+                    for i=1,center:GetProperty(slots..'COUNT') or 0 do
+                        local id=guarded[center:GetProperty(slots..i)]
+                        if id and id:sub(1,#case.prefix)==case.prefix and center:GetProperty(id)==1 then
+                            flags[#flags+1]=id
+                        end
+                    end
+                    table.sort(flags)
+                    print(case.marker..'_GUARD',turn,#flags,table.concat(flags,','))
+                end
+            end
+        end
+    end
+end
+Events.TurnBegin.Add(CSC_OBSERVE_SUPPLIER_RESERVATIONS)
+print('CSC_SUPPLIER_RESERVATIONS_READY')
