@@ -188,7 +188,8 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
     for _,case in ipairs(cases) do
         if turn>=case.first and turn<=case.last then
             local pid=case.player or 3
-            surveySupplyDistrict(case.district,{{pid,case.city,case.plot}},case.marker,case.yield,case.player~=nil)
+            local recordFootprints=case.player~=nil or case.marker=='CSC_XOCHICALCO_HUB'
+            surveySupplyDistrict(case.district,{{pid,case.city,case.plot}},case.marker,case.yield,recordFootprints)
             if diagnosticStavangerCampus then
                 -- Read the tile even after a Campus foundation removes it
                 -- from the list of legal alternatives.

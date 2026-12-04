@@ -63,7 +63,8 @@ local function surveySupplyDistrict(district,cases,marker,nativeYield,recordFoot
     local gold=GameInfo.Yields.YIELD_GOLD.Index
     local dose=GameInfo.Yields.YIELD_CSC_AI_CUSTOMER_DOSE
     local weighted=GameInfo.Yields.YIELD_CSC_AI_CUSTOMER_SITE
-    local stavanger=GameInfo.Yields.YIELD_CSC_AI_STAVANGER_SUPPLIER or GameInfo.Yields.YIELD_CSC_AI_OPERATING_SUPPLIER
+    local supplierPenalty=GameInfo.Yields.YIELD_CSC_AI_STAVANGER_SUPPLIER
+        or GameInfo.Yields.YIELD_CSC_AI_OPERATING_SUPPLIER
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     for _,case in ipairs(cases) do
         local pid,name,target=case[1],case[2],case[3]
@@ -106,9 +107,13 @@ local function surveySupplyDistrict(district,cases,marker,nativeYield,recordFoot
                                 print(marker..'_WEIGHTED',Game.GetCurrentGameTurn(),s.index,
                                     s.plot:GetAdjacencyYield(pid,city:GetID(),a.Index,weighted.Index))
                             end
-                            if stavanger and s.plot.GetAdjacencyYield and marker=='CSC_STAVANGER_CAMPUS' then
+                            -- The operating guard has its own native yield price.
+                            -- The ordinary private preview above cannot show
+                            -- the size or footprint of this deduction.
+                            if supplierPenalty and s.plot.GetAdjacencyYield
+                                    and (marker=='CSC_STAVANGER_CAMPUS' or marker=='CSC_XOCHICALCO_HUB') then
                                 print(marker..'_WEIGHTED',Game.GetCurrentGameTurn(),s.index,
-                                    s.plot:GetAdjacencyYield(pid,city:GetID(),a.Index,stavanger.Index))
+                                    s.plot:GetAdjacencyYield(pid,city:GetID(),a.Index,supplierPenalty.Index))
                             end
                             if recordFootprints then
                                 -- These are the current tile's yields and workers,
