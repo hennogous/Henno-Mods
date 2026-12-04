@@ -464,6 +464,32 @@ and two absent or out of operation. Six of Lite's 14 Tailors lost their
 last Base and four surviving supplied Tailors lacked a Harbor. Full also
 had four surviving supplied Tailors without a Harbor.
 
+The one extra AI survivor in Full explains 329 of its 1,633 additional
+Service turns over Lite. The four seats alive in both games contributed
+1,304 of the gap. Scotland contributed 504 of those. In Lite it put a
+Tailors on plot 1361 on turn 65 and another on 1360 on turn 148. They
+shared the same Cotton. In Full the Tailors on 1360 began operating a
+Sacristan on turn 107. The turn-100 census already showed a Temple
+operating at the Holy Site on 1433, while the other neighboring Holy Site
+on 1361 was still unfinished. Later both carried qualifying Temples.
+Lite's Dumbarton Tailor was trading with a Market by the late censuses.
+That transaction is valid, but the Sacristan uses a mapped Temple. A
+Stage 3 trading host is therefore a wider category than a Service host.
+The two occupied tiles suggest checking whether Lite could keep a legal
+producer and Service customer footprint open before the early Quarter bid.
+The Lite planner proposed 1360 for Stirling on turn 63 and 1361 for
+Dumbarton on turn 64. Both proposals depended on sole Base 1286. It
+subsequently renewed the Stirling plan. The native readback had Stirling
+at two of two district slots on turn 63 and Dumbarton at zero of one on
+turn 64. Stirling had already submitted its Holy Site on turn 47.
+During Dumbarton's turn-64 review,
+four of its mapped customer district types were eligible, with no safe
+customer pattern selected. A priority change among already expressible
+patterns would leave that particular review unchanged. A short read-only
+replay now records both cities' ownership, sites, available district
+slots, and exact adjacency around the Holy Site and Quarter contracts so
+we can test the order and geography of a joint plan.
+
 Astra reviewed both routes. The optional terrain-threshold guard needs
 a mapped customer and a safe replacement beside the same Quarter, so it
 cannot help an unrelated Aqueduct. The existing Bakers rank already

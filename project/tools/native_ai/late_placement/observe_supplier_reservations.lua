@@ -57,11 +57,68 @@ local function surveyNapata(turn)
     end
 end
 
+-- Dumbarton and Stirling competed for a paired Tailors/Holy Site layout
+-- around the same Cotton. Track exact plot ownership and queue eligibility
+-- in both cities before the early Quarter bid and after each foundation.
+local tailors=GameInfo.Districts.DISTRICT_CSC_TAILORS_QUARTER
+local holy=GameInfo.Districts.DISTRICT_HOLY_SITE
+local function surveyCottonPair(turn)
+    local pid=5
+    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+    local names={LOC_CITY_NAME_DUMBARTON=true,LOC_CITY_NAME_STIRLING=true}
+    for _,index in ipairs({1286,1360,1361,1433}) do
+        local plot=Map.GetPlotByIndex(index)
+        if PlayersVisibility[pid]:IsRevealed(plot:GetX(),plot:GetY()) then
+            local owner=Cities.GetPlotPurchaseCity(plot)
+            print('CSC_COTTON_PAIR_PLOT',turn,index,plot:GetOwner(),owner and owner:GetName() or '-',
+                plot:GetDistrictType(),plot:GetResourceType(),plot:GetImprovementType(),tostring(plot:IsImprovementPillaged()))
+        end
+    end
+    for _,city in Players[pid]:GetCities():Members() do
+        local name,cid=city:GetName(),city:GetID()
+        if names[name] then
+            local snap=citySites(city,pid)
+            local capacity=ui and ui.GetDistrictCapacity and ui.GetDistrictCapacity(pid,cid)
+            local qReady=ui and ui.CanProduceItem and canCityProduce(ui,snap,pid,cid,tailors.Hash)
+            local hReady=ui and ui.CanProduceItem and canCityProduce(ui,snap,pid,cid,holy.Hash)
+            print('CSC_COTTON_PAIR_CITY',turn,name,cid,capacity and capacity.used or '-',
+                capacity and capacity.allowed or '-',tostring(qReady),tostring(hReady))
+            for _,district in ipairs({tailors,holy}) do
+                local built=city:GetDistricts():GetDistrict(district.Index)
+                if built then
+                    print('CSC_COTTON_PAIR_ACTUAL',turn,name,district.DistrictType,
+                        Map.GetPlot(built:GetX(),built:GetY()):GetIndex(),tostring(built:IsComplete()))
+                end
+            end
+            for _,list in ipairs({snap.candidates,snap.frontier}) do
+                for _,site in ipairs(list) do
+                    local qOK=canSiteHost(site,tailors.Index,pid,cid)
+                    local hOK=canSiteHost(site,holy.Index,pid,cid)
+                    if qOK or hOK then
+                        local near={}
+                        for direction=0,5 do
+                            local plot=Map.GetAdjacentPlot(site.plot:GetX(),site.plot:GetY(),direction)
+                            if plot and PlayersVisibility[pid]:IsRevealed(plot:GetX(),plot:GetY()) then
+                                near[#near+1]=plot:GetIndex()
+                            end
+                        end
+                        print('CSC_COTTON_PAIR_SITE',turn,name,site.index,site.plot:GetOwner(),
+                            tostring(qOK),tostring(hOK),table.concat(near,','))
+                    end
+                end
+            end
+        end
+    end
+end
+
 local lastTurn
 function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
     local turn=Game.GetCurrentGameTurn()
     if turn==lastTurn then return end
     lastTurn=turn
+    if (turn>=44 and turn<=49) or (turn>=61 and turn<=66) or (turn>=79 and turn<=85) then
+        surveyCottonPair(turn)
+    end
     if turn>=146 and turn<=151 then surveyNapata(turn) end
     for _,case in ipairs(cases) do
         if turn>=case.first and turn<=case.last then
