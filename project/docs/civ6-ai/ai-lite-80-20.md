@@ -745,11 +745,13 @@ Ixtapaluca, across three producer cities. The control recorded 84
 Innkeeper and 30 Sacristan turns across four cities. Storekeeper changed
 from 710 to 799. Over 165 matched popup-free turns, control and probe
 averaged 5.70 and 5.83 seconds and peaked at 17.18 and 21.33 seconds.
-The shared late window averaged 10.23 and 10.68 seconds. These are
-whole-game consequences of the scoped placement experiment, rather than
-an isolated timing estimate for the actual cue. The controller verified
-settings restoration and preserved an exact turn-225 autosave, with a
-hash-matched copy in the player's Load Game directory.
+The shared late window averaged 10.23 and 10.68 seconds. The timing
+comparison includes downstream game changes from the placement. The
+controller verified settings restoration and preserved an exact turn-225
+autosave, with a hash-matched copy in the player's Load Game directory.
+The saved Service reader can follow that same build from turn 225 while
+the game controller is free. It records the follow-through separately
+from the matched replay and requires the original save and package hashes.
 
 The general weighted-site candidate uses the same one raw unit and
 default weight six. It checks all revealed legal sites with terrain and
