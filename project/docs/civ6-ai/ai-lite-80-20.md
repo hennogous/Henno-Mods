@@ -836,6 +836,65 @@ weighted cue was published on this seed. The added turn time measures
 the combined policy, including all its additional layout work. Keep
 the qualified Lite policy as the benchmark control and retain the
 released CSC policy.
+
+#### Matched turn-250 result across both seeds
+
+The first seed resumed from its verified turn-230 save. The initial
+continuous replay stalled at a hidden diplomacy warning. A guarded
+controller interval to turn 234 cleared the warning, then continuous
+autoplay reached turn 250 and handed control to another living seat.
+The original observer survived in the recovered segment. The clean
+timings exclude the reload and the extra controller handoff. The
+uninterrupted turn-225 comparison already showed the candidate's deficit.
+
+| Policy | Non-Storekeeper turns | Storekeeper turns | Total Service turns | Non-Storekeeper producer cities | Mean / max seconds | Late mean seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock | 0 | 17 | 17 | 0 | 5.06 / 16.16 | 8.69 |
+| Qualified Lite | 509 | 1,946 | 2,455 | 12 | 6.30 / 33.09 | 10.88 |
+| Weighted Lite candidate | 403 | 1,866 | 2,269 | 10 | 7.04 / 41.43 | 12.63 |
+| Full | 788 | 3,763 | 4,551 | 10 | 8.43 / 32.87 | 15.33 |
+
+The comparison uses 248 common Service samples per seed, 366 shared
+popup-free intervals overall and 72 shared late intervals. Qualified
+Lite retained 64.6% of Full's added non-Storekeeper turns and 53.8% of
+its total Service gain, for 36.8% of its added turn time. The candidate
+reached 51.1% and 49.7% at 59.0% of its added turn time.
+
+| Service | Qualified Lite turns / distinct links | Candidate Lite turns / distinct links | Full turns / distinct links |
+| --- | ---: | ---: | ---: |
+| Innkeeper | 440 / 10 | 306 / 7 | 512 / 7 |
+| Sacristan | 69 / 2 | 39 / 1 | 246 / 3 |
+| Dockmaster | 0 / 0 | 58 / 2 | 30 / 1 |
+| Storekeeper | 1,946 / 26 | 1,866 / 28 | 3,763 / 38 |
+
+At the endpoints, candidate Lite had three Innkeepers, one Dockmaster
+and 14 Storekeepers. Qualified Lite had five Innkeepers and 15
+Storekeepers. Both had zero active Sacristans. Madrid's Dockmaster used
+the existing ordinary Harbor cue on plot 2569. The candidate first
+offered that plot on turn 153 and Madrid submitted a Harbor contract on
+166. The control began offering the same plot on turn 169 and recorded
+no Harbor contract in Madrid. The weighted fallback's three publications
+were for two other plots.
+
+Across the two games, qualified and candidate Lite recorded 33 and 31
+completed Quarter-first customer pairs. Customer-first pairs numbered
+nine and eight, with one and three unresolved orders. Last Base deposit
+losses rose from 34 to 41, and district placement over a last *working*
+Base rose from seven to eight. Full recorded five last Base deposit
+losses, and zero district placements over a last working Base.
+
+Keep the native site cue as a proven technique. Astra recommends
+Teotihuacan's Industrial Zone as the next paired supplier test. The
+general guard covers ordinary placeable districts, including Industrial
+Zones. The active threshold fallback and the separate working-Base
+feature trial require a mapped customer. An Industrial Zone next to
+these Bakers is outside both specialized paths. First read the legal
+alternatives and existing guard at the native reservation. Screen a
+narrow deduction if there is a competitive footprint that keeps the
+Rice. Track district placement, Rice survival, buyer completion and
+the realised Service individually. Use Dumbarton to check the native
+Tailor decision once its queue opens. Reserve seed 51226097 for a
+candidate that first improves the matched controls.
 Use the same Small Continents Online format, with a fresh pinned opening
 shared by stock, qualified Lite, the candidate and Full.
 The benchmark runner accepts both completed policy protocols for this
