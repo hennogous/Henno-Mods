@@ -362,19 +362,43 @@ Service links operated at the endpoint against 12 with the combined
 policy. Park the global resource yield. Continue with the growth schedule
 and the unchanged +12 buyer and supplier-guard policy.
 
-The combined growth replay changes the scheduling module alone. It uses
-the completed +12 buyer and supplier-guard replay as its control. The
-runner checks the control opening and the exact SQL and Lua fingerprints
-before issuing a game launch. Compare Services, supplied foundations,
-last-Base losses and late turn time.
+### Combining the growth schedule with stronger buyer guidance
 
-The next independent qualification opening is preselected as Small
+The turn-250 replay changed the scheduling module alone, with the
+completed +12 buyer and supplier-guard game as its control. The runner
+checked the opening and exact SQL and Lua fingerprints before launch.
+Both games completed and saved at turn 250 without CE. The growth run
+restored the player settings.
+
+| Small Online, common T250 comparison | Stock | Combined Lite | Lite with growth coalescing | Full |
+|---|---:|---:|---:|---:|
+| Active Service turns | 0 | 1,425 | 1,337 | 1,888 |
+| Storekeeper turns | 0 | 1,080 | 1,098 | 1,623 |
+| Innkeeper turns | 0 | 306 | 86 | 235 |
+| Sacristan turns | 0 | 39 | 119 | 0 |
+| Dockmaster turns | 0 | 0 | 0 | 30 |
+| Bakers Stage 4 Entertainment Service turns | 0 | 0 | 34 | 0 |
+| Mean seconds, 190 matched popup-free turns | 5.34 | 6.40 | 6.84 | 8.69 |
+| Mean seconds, final 50 turns | 9.15 | 10.71 | 12.07 | 15.61 |
+
+The change reduced city reviews from 1,684 to 1,514 and urgent reviews
+from 610 to 485. Supplied foundations rose from 36 to 39, with first
+last-Base losses rising from 20 to 21. At turn 250, nine Bakers had working
+Base, a working customer and both Stage 2 buildings in the combined game.
+The growth replay had four. Active Service links fell from 12 to seven.
+Keep the original schedule for fresh qualification. The new schedule's
+earlier gain depended on the policy and the turn window.
+
+### Independent qualification on 41226091
+
+The independent qualification opening is Small
 Continents map seed `41226091`, game seed `41226092`, with the same Online
-speed, six seats, roster and turn-250 endpoint as `31226089`. Choose its
-Lite candidate using the completed `31226089` comparisons. Pin that
-candidate's exact SQL and Lua fingerprints before starting the trio and
-check them before launching Lite. Study the new map only after choosing
-the policy. Stock and Full retain their qualified presets.
+speed, six seats, roster and turn-250 endpoint as `31226089`. The seed was
+chosen before the last two screens. The selected Lite policy is the
+completed `lite-combined-customer-t250` +12 buyer and supplier-guard run,
+which had the strongest Service and timing outcome among those screens.
+The game controller started the fresh benchmark using its exact SQL and
+Lua fingerprints. Stock and Full retain their qualified presets.
 
 ## Timing scope
 
