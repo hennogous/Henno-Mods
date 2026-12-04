@@ -773,6 +773,43 @@ on 41226091 and 31226089. This measures the combined placement treatment
 under normal production competition. The isolated Dumbarton fixture
 remains the causal strength test if earlier changes change its opening.
 Reserve the unplayed map seed 51226097 for confirmation before promotion.
+
+#### First weighted game through turn 225
+
+Seed 41226091 reached the matched census on turn 225. Its original
+observer civilisation was eliminated during the turn-235 interval. The
+controller closed the game, restored settings and retained a verified
+turn-230 autosave for continuation with the same Lite policy.
+
+| Policy | Non-Storekeeper turns | Storekeeper turns | Total Service turns | Non-Storekeeper producer cities | Mean / max seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stock | 0 | 17 | 17 | 0 | 4.25 / 12.33 |
+| Qualified Lite | 116 | 716 | 832 | 4 | 5.54 / 19.98 |
+| Weighted Lite candidate | 34 | 646 | 680 | 1 | 6.07 / 21.18 |
+| Full | 455 | 1,766 | 2,221 | 4 | 7.17 / 20.49 |
+
+The comparison uses 224 common Service samples and 157 shared popup-free
+turn intervals. The candidate produced 34 Dockmaster turns in Madrid.
+Qualified Lite produced 86 Innkeeper and 30 Sacristan turns. At turn 225
+the candidate had one active Dockmaster and five Storekeepers. Qualified
+Lite had two active Innkeepers and six Storekeepers.
+
+The weighted fallback ran 27 searches and issued three offers across two
+plots before exit. At Tenochtitlan it marked Entertainment Complex plot
+1712 on turn 58. Production started on turn 62 and the completed district
+was recorded alongside the neighbouring Bakers at 1711 by the turn-75
+census. Teotihuacan's Industrial Zone took the Bakers' last Rice on plot
+1786 by turn 74. Qualified Lite also lost the Rice eventually, on turn
+144 to a different district. Full kept it through turn 225. This chain
+had its intended customer footprint, a working Honey supplier and no
+remaining Base. The Entertainment Complex also still needed its buyer
+building at the final matched census.
+
+Napata's two weighted Commercial Hub offers both pointed to plot 1990.
+The native build log recorded no Commercial Hub contract in that city
+before the observer exit. The offers show where to place the district
+once chosen. Production interest and material retention can still decide
+whether the paired placement produces a Service.
 Use the same Small Continents Online format, with a fresh pinned opening
 shared by stock, qualified Lite, the candidate and Full.
 The benchmark runner accepts both completed policy protocols for this

@@ -1,5 +1,7 @@
 # Current CSC AI status
 
+**The weighted AI Lite candidate placed a mapped customer and lost its supply.** Tenochtitlan completed the marked Entertainment Complex beside Teotihuacan’s Bakers. An Industrial Zone took the Bakers’ last Rice by turn 74. At turn 225 the candidate had 34 non-Storekeeper Service turns versus 116 for qualified Lite on this seed. The matching second seed and the first game’s verified continuation are pending. [Turn-225 comparison and placement evidence](ai-lite-80-20.md#first-weighted-game-through-turn-225)
+
 **AI Lite moved Dumbarton’s Holy Site beside the Tailors.** A stronger, isolated native cue raised contract 1350 from 680 to 699 and changed the foundation from 1509 to 1362. The Temple finished on turn 104 and the Cotton was working at turn 225. The city still lacked a Tailor at the endpoint and had zero Sacristan turns. Two matched turn-250 games test the general placement policy and its Service outcomes across cities. [Replay results and control numbers](ai-lite-80-20.md#customer-placement-and-non-storekeeper-services)
 
 **The Scottish survey isolated a missed Holy Site placement.** At turn 82, Dumbarton chose to build a Holy Site and owned a legal site beside its supplied Tailors. It built the Holy Site farther away. [Survey and Astra’s stocktake](ai-lite-80-20.md#scottish-cotton-survey-and-paused-handoff)
