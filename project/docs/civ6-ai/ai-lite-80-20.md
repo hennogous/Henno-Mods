@@ -1324,6 +1324,12 @@ search enumerates only individual terms and pairs in this mode. A signed
 three-term solution cannot need three terms on either side of the sum.
 Run the Meroë fixture first to compare admission, native previews and the
 same planned district's actual footprint before testing a missed case.
+A direct dry run over the 16-site turn-99 Meroë survey found a safe
+two-rule encoding for plot 2600 with the ordinary signed solver. On the
+16-site Dumbarton survey the weighted solver found no three-rule
+encoding and reproduced the earlier six-rule exact pattern when allowed
+to search deeper. The three-rule weighted test built 211 subset entries
+there, compared with 1,351 in the six-rule test.
 
 #### Cross-seed qualification and the Stirling Hub
 

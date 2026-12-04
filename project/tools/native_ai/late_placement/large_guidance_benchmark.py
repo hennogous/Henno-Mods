@@ -91,13 +91,18 @@ def lite_experiment(candidate):
 def placement_trial_options(protocol,control_options):
     flags = ('service_customer_pattern','neighboring_service_quarters','linked_customer_sites',
              'weighted_customer_sites','operating_service_customer','operating_supply_guard',
-             'bounded_service_placement')
+             'bounded_service_placement','allow_weaker_guard_matches')
     controls = {key:value for key,value in control_options.items() if key != 'lite_reference'}
     require(protocol['mode']=='native' and protocol['turn']==250
             and all(protocol.get(key)==value for key,value in controls.items())
             and not any(protocol.get(key) for key in ('observe_supplier_reservations','dumbarton_customer_dose')),
             'The placement candidate must match the ordinary Lite controls in a complete policy run')
     placement = {key:True for key in flags if protocol.get(key) is True}
+    clue_limit = protocol.get('customer_clue_limit')
+    if clue_limit is not None:
+        require(clue_limit in (2,3) and placement.get('service_customer_pattern'),
+                'The signed customer candidate must retain its qualified clue limit')
+        placement['customer_clue_limit'] = clue_limit
     require(placement.get('service_customer_pattern') or placement.get('bounded_service_placement'),
             'The placement candidate is missing native site guidance')
     return placement

@@ -611,7 +611,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     if operating_supply_guard:
         require(mode=='native' and (end==250 or guard_only_survey or meroe_placement_survey) and lite_reference
                 and operating_customer and customer_guard_threshold
-                and not (working_base_guard or weighted_customer_sites or as_installed),
+                and not (working_base_guard or as_installed or (weighted_customer_sites and customer_clue_limit is None)),
                 'Compare operating supplier protection in a full game or the archived Hub survey')
     require(not allow_weaker_guard_matches or operating_supply_guard,
             'Allowing weaker matches requires the operating supplier guard')
