@@ -712,6 +712,15 @@ isolate 1362. Only the Dumbarton replay uses this diagnostic yield. Its
 turn-225 endpoint covers the control's turn-200 Tailor completion so a
 changed foundation can be followed through to the Sacristan effect.
 
+The live strength probe isolated 1362. Across turns 80–83 the native
+preview showed one raw diagnostic unit on 1362 and zero on every other
+surveyed site. On turn 82 Dumbarton submitted the same Holy Site contract
+1350 at 699 instead of 680. It selected the contract on turn 83 and the
+turn-84 readback showed a foundation on 1362 instead of 1509. The Temple
+finished production on turn 104, against 98 in the control. This closes
+the placement question for the scoped probe. The game continues through
+the Tailor window to check the realised Sacristan effect and supplier.
+
 Astra found the independent Innkeeper case on 31226089. On turns 110–125,
 Stirling had a resource-free Hub target at 718 beside Bakers 719. It
 submitted contract 2573 at turn 123, finished the Hub at turn 128 and
