@@ -106,6 +106,59 @@ class ServiceCustomerPattern(unittest.TestCase):
         self.assertEqual(results[1]['gain'],1)
         self.assertEqual(len(results[1]['terms']),3)
 
+    def test_bounded_review_searches_one_safer_candidate_for_the_incumbent_district(self):
+        from lightweight_guidance import service_customer_source
+
+        source = service_customer_source(31226089,110,True,clue_limit=3)
+        planner = source[source.index('local function customerPatternPlan'):source.index('local previousReview')]
+        fixture = """
+            local serviceHosts,replacements={},{}
+            local serviceCustomerNeighboringQuarters=true
+            local hub={Index=6,Hash=6,DistrictType='DISTRICT_COMMERCIAL_HUB'}
+            GameInfo={Districts=function()
+                local used=false
+                return function() if not used then used=true;return hub end end
+            end}
+            ExposedMembers={CSC_Adjacency={GetDistrictAdjacency=true,CanProduceItem=true}}
+            local function canCityProduce() return true end
+            local function canSiteHost() return true end
+            local function ordinaryAdjacency(row) return row.site.gold end
+            local function noWorse(left,right) return left>=right,left>right end
+            local function visitNeighboringQuarters(sites,pid,cid,reserved,visit) visit() end
+            local rank,attempts,canEncode
+            local function addCustomerSites(desired)
+                desired[6]={[10]=rank,[20]=6,[30]=6}
+            end
+            local function solveCustomerPattern(rows,target)
+                attempts=attempts+1
+                if canEncode then return {terms={{},{}}} end
+            end
+            local city={GetID=function()return 1 end,GetDistricts=function()
+                return {HasDistrict=function()return false end}
+            end}
+            local function site(index,gold,resource)
+                return {index=index,gold=gold,geometry={index=index,known=true},plot={
+                    GetResourceType=function()return resource and 1 or -1 end}}
+            end
+        """
+        run = LuaRuntime().execute(fixture+planner+"""
+            return function(incumbentHost,incumbentRank,stronger,material,encodable)
+                rank,attempts,canEncode=incumbentRank,0,encodable
+                local snap={singleCustomerSite={host=incumbentHost,plot=10},candidates={
+                    site(10,3),site(20,3,material),site(30,3),site(40,stronger and 4 or 3)},
+                    frontier={},coastalFrontier={}}
+                local plan=customerPatternPlan(city,1,snap,{})
+                return plan and plan.target,attempts
+            end
+        """)
+        hub = 'DISTRICT_COMMERCIAL_HUB'
+        self.assertEqual(run(hub,2,False,False,True),(20,1))
+        self.assertEqual(run(hub,2,False,True,True),(30,1))
+        self.assertEqual(run(hub,2,False,False,False),(None,1))
+        self.assertEqual(run(hub,2,True,False,True),(None,0))
+        self.assertEqual(run(hub,6,False,False,True),(None,0))
+        self.assertEqual(run('DISTRICT_CAMPUS',2,False,False,True),(None,0))
+
     def test_only_completed_owned_neighboring_quarters_are_visited_once(self):
         source = Path(__file__).with_name('ai_lite_service_customer_pattern.lua').read_text(encoding='utf-8-sig')
         helper = source.split('local function visitNeighboringQuarters', 1)[1].split('local function customerPatternPlan', 1)[0]
