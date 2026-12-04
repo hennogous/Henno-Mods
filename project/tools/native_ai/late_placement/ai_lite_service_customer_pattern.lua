@@ -2,7 +2,17 @@
 -- Reuse the stock geometry and priority from city review. The extra pattern
 -- gives a safe owned site up to three private adjacency units. It leaves
 -- all other sites unboosted and stronger ordinary sites wholly unchanged.
-local function solveCustomerPattern(rows, target)
+local function solveCustomerPattern(sites, target)
+    local rows={}
+    for _,row in ipairs(sites) do
+        rows[#rows+1]=row
+        -- Native generic district adjacency only counts for a plot the
+        -- evaluated player owns. Check frontier plots both before and after
+        -- acquisition so a cancellation stays safe in either state.
+        if row.frontier then
+            rows[#rows+1]={geometry=row.geometry,protect=row.protect,districtGateClosed=true}
+        end
+    end
     local clues, negatives={},{}
     for clue in pairs(target.geometry.clues) do clues[#clues+1]=clue end
     local seen={}
@@ -24,24 +34,30 @@ local function solveCustomerPattern(rows, target)
         end
     end
 
-    local function positiveScore(geometry,term)
-        if not term then return 0 end
-        local known=geometry.clues[term.clue] or 0
+    local function clueCount(row,clue,includeUnknown)
+        if row.districtGateClosed and clue=='ANY_DISTRICT' then return 0 end
+        local known=row.geometry.clues[clue] or 0
         -- Each descriptor truncates its contribution on its own. Unknown
         -- neighbors can match anything other than the footprint's river flag.
-        local unknown=term.clue=='RIVER' and 0 or geometry.unknown
-        return math.floor((known+unknown)/term.tiles)
+        local unknown=includeUnknown and clue~='RIVER' and row.geometry.unknown or 0
+        return known+unknown
+    end
+
+    local function positiveScore(row,term,includeUnknown)
+        if not term then return 0 end
+        return math.floor(clueCount(row,term.clue,includeUnknown)/term.tiles)
     end
 
     local best
     local function consider(first,second)
-        local gain=positiveScore(target.geometry,first)+positiveScore(target.geometry,second)
+        local gain=positiveScore(target,first)+positiveScore(target,second)
         if gain>3 then return end
         local terms={first}
         if second then terms[#terms+1]=second end
-        local scores={}
+        local scores,minimum={},{}
         for i,row in ipairs(rows) do
-            scores[i]=positiveScore(row.geometry,first)+positiveScore(row.geometry,second)
+            scores[i]=positiveScore(row,first,true)+positiveScore(row,second,true)
+            minimum[i]=positiveScore(row,first)+positiveScore(row,second)
         end
         local selected={}
         for attempt=1,3 do
@@ -66,8 +82,8 @@ local function solveCustomerPattern(rows, target)
                 if not selected[clue] then
                     local sum,safe=0,true
                     for i,row in ipairs(rows) do
-                        local count=row.geometry.clues[clue] or 0
-                        if row.protect and ((row.geometry.unknown>0 and clue~='RIVER') or scores[i]-count<0) then
+                        local count=clueCount(row,clue)
+                        if row.protect and minimum[i]-clueCount(row,clue,true)<0 then
                             safe=false;break
                         end
                         if count>0 then
@@ -80,7 +96,10 @@ local function solveCustomerPattern(rows, target)
             if not choice then return end
             terms[#terms+1]={clue=choice,negative=true,tiles=1}
             selected[choice]=true
-            for i,row in ipairs(rows) do scores[i]=scores[i]-(row.geometry.clues[choice] or 0) end
+            for i,row in ipairs(rows) do
+                scores[i]=scores[i]-clueCount(row,choice)
+                minimum[i]=minimum[i]-clueCount(row,choice,true)
+            end
         end
     end
     for i,first in ipairs(positives) do
@@ -211,7 +230,8 @@ local function customerPatternPlan(city,pid,snapshot,plans)
                         -- Never publish a positive pattern at a material tile
                         -- or at a different future Quarter's planned plot.
                         local safe=group==1 and site.plot:GetResourceType()<0 and not reserved[site.index]
-                        local row={geometry=geo,owned=group==1,priority=safe and geo.known and sites[site.index]}
+                        local row={geometry=geo,owned=group==1,frontier=group~=1,
+                            priority=safe and geo.known and sites[site.index]}
                         rows[#rows+1]=row
                     end
                 end

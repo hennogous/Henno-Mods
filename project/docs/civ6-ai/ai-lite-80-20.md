@@ -653,13 +653,29 @@ At turns 80 and 82 the native UI showed +1 Faith on both candidate 1362
 and the city's eventual plot 1509. The 1362 preview also carried the
 standing +1 private adjacency for its Tailors. Two unowned alternatives
 had +2 Faith. The first signed search found no Holy Site pattern and
-the city again founded at 1509. An offline search of all 16 surveyed
-footprints found a safe threshold pattern. Two adjacent districts and
-two Plains Floodplains each award one private point, while one point
-per adjacent Forest is subtracted. This puts +2 on 1362, −1 on weaker
-frontier plot 1583 and zero on every other site. The updated trial must
-verify those deltas in native previews before attributing a changed
-reservation to the new rule.
+the city again founded at 1509. The next replay published a threshold
+pattern on turn 80. Two adjacent districts and two Plains Floodplains
+each awarded one private point, and each adjacent Forest deducted one.
+Before submission, the native preview for 1362 rose from +1 to +3 private
+adjacency, with +1 Faith throughout. Plot 1509 kept +1 Faith and zero
+private adjacency, and Dumbarton still founded its Holy Site there by
+turn 84.
+
+The threshold trial exposed a land-ownership condition. Unowned plot
+1507 had +2 Faith and two adjacent districts. Its preview lost one
+private point from Forest because the dynamic generic district bonus
+only counted on a plot owned by the evaluated player. The reference
+Gathering Storm DLL `324c51e9` checks the plot owner before the generic
+district-count call in `GetPlayerYieldFrom`. The installed DLL
+`4de40abf` retains that instruction sequence, with the owner comparison
+at RVA `25f761` and the adjacent district-count entry at `260610`. The
+feature and terrain descriptors run separately. The solver now checks
+every frontier footprint in both ownership states. An offline search of
+the 16 surveyed Holy Site alternatives found no safe bundle of up to
+two positive clues and two deductions for 1362 on turns 80 or 82, even
+with positive thresholds of up to six neighbors. The native preview
+confirms delivery of the original cue. Per-site native comparison
+scores would be needed to say why its boost did not change the winner.
 
 Astra found the independent Innkeeper case on 31226089. On turns 110–125,
 Stirling had a resource-free Hub target at 718 beside Bakers 719. It

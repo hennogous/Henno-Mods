@@ -20,10 +20,11 @@ class ServiceCustomerPattern(unittest.TestCase):
             end
         """)
         self.solve_threshold = LuaRuntime().execute(solver + """
-            return function()
+            return function(frontier)
                 local target={geometry={clues={ANY_DISTRICT=2},unknown=0}}
                 local peer={protect=true,geometry={clues={ANY_DISTRICT=1},unknown=0}}
-                local rival={protect=true,geometry={clues={ANY_DISTRICT=2,FEATURE_MARSH=1},unknown=0}}
+                local rival={protect=true,frontier=frontier,
+                    geometry={clues={ANY_DISTRICT=2,FEATURE_MARSH=1},unknown=0}}
                 return solveCustomerPattern({target,peer,rival},target)
             end
         """)
@@ -39,7 +40,10 @@ class ServiceCustomerPattern(unittest.TestCase):
         self.assertIsNone(self.solve(0, True))
 
     def test_native_count_threshold_distinguishes_the_target_from_one_neighbor(self):
-        result = self.solve_threshold()
+        result = self.solve_threshold(False)
         self.assertEqual(result['gain'], 1)
         terms = [(row['clue'], row['negative'], row['tiles']) for _, row in result['terms'].items()]
         self.assertEqual(terms, [('ANY_DISTRICT', False, 2), ('FEATURE_MARSH', True, 1)])
+
+    def test_generic_district_award_cannot_cancel_terrain_deduction_on_frontier(self):
+        self.assertIsNone(self.solve_threshold(True))
