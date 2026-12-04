@@ -299,9 +299,17 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            coalesce_growth_reviews=False,customer_guard_threshold=False,ready_buyer_value=None,retain_base=False,
            lite_reference=None,observe_supplier_reservations=False,working_base_guard=False,
            service_customer_pattern=False,neighboring_service_quarters=False,dumbarton_customer_dose=False,
-           operating_service_customer=False,linked_customer_sites=False,weighted_customer_sites=False):
+           operating_service_customer=False,linked_customer_sites=False,weighted_customer_sites=False,
+           teotihuacan_reference=None):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
+    # This survey stops early but must replay the general policy and its
+    # original opening. Never substitute the single-city diagnostic hooks.
+    if teotihuacan_reference:
+        require(seed==41226091 and mode=='native' and end==75 and weighted_customer_sites
+                and not (observe_supplier_reservations or resume_save),
+                'The Industrial Zone survey requires the full weighted policy on the original seed through turn 75')
+    policy_end = 250 if teotihuacan_reference else end
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
     require(not tile_facts_cache or (cue_cache and not any((observe_chalco_hub,observe_valladolid_supplier))),
@@ -341,21 +349,21 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     # benchmark uses the same policy hashes without sampling one named city,
     # so fresh seeds can measure Services and turn time on equal footing.
     require(not service_customer_pattern or (mode=='native' and lite_reference is not None
-                and (end==250 or observe_supplier_reservations) and customer_guard_threshold
+                and (policy_end==250 or observe_supplier_reservations) and customer_guard_threshold
                 and ready_buyer_value==12 and not any((working_base_guard,retain_base))),
             'The Service customer pattern requires a pinned native control and a full game or matching short survey')
     require(not neighboring_service_quarters or (service_customer_pattern and
-                (end==250 or (seed==31226089 and end==175))),
+                (policy_end==250 or (seed==31226089 and end==175))),
             'Neighboring Service Quarters require the Meroe survey or a full-game Service comparison')
     require(not dumbarton_customer_dose or (service_customer_pattern and observe_supplier_reservations
                 and seed==41226091 and end==225 and not neighboring_service_quarters),
             'The weighted cue is only for the matched Dumbarton diagnostic through the Tailor window')
     require(not linked_customer_sites or (service_customer_pattern and not dumbarton_customer_dose),
             'The linked customer fallback uses the ordinary cue weights')
-    require(not weighted_customer_sites or (service_customer_pattern and end==250 and not dumbarton_customer_dose),
+    require(not weighted_customer_sites or (service_customer_pattern and policy_end==250 and not dumbarton_customer_dose),
             'The general weighted-site search is a full-game comparison')
     require(not operating_service_customer or (mode=='native' and operating_customer and lite_reference is not None
-                and (end==250 or (seed==31226089 and end==175 and observe_supplier_reservations))
+                and (policy_end==250 or (seed==31226089 and end==175 and observe_supplier_reservations))
                 and not (observe_supplier_reservations and neighboring_service_quarters)),
             'The customer-first rank requires the pinned Ixtapaluca survey or a full-game Lite control')
     floor_trial=layout_floor is not None
@@ -569,7 +577,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if operating_customer:
             parts.insert(-1,read(HERE/'ai_lite_operating_customer.lua'))
         if operating_service_customer:
-            parts.insert(-1,operating_service_source(end))
+            parts.insert(-1,operating_service_source(policy_end))
         if supply_guard:
             parts.insert(-1,supply_guard_source(customer_guard_threshold,working_base_guard))
         if producer_value is not None:
@@ -581,7 +589,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if floor_trial:
             parts.insert(0,f'local reliefWeight={int(layout_floor)}')
         if service_customer_pattern:
-            parts.insert(-1,service_customer_source(seed,end,neighboring_service_quarters,dumbarton_customer_dose,
+            parts.insert(-1,service_customer_source(seed,policy_end,neighboring_service_quarters,dumbarton_customer_dose,
                                                     linked_customer_sites,weighted_customer_sites))
         if observe_no_base:
             parts.insert(0,'local CSC_NO_BASE_OBSERVE_ONLY=true')
@@ -635,14 +643,14 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             comparable_script = script_active.replace(new_guard,supply_guard_source(True).encode(),1)
         if service_customer_pattern:
             overlay = service_customer_sql(dumbarton_customer_dose,weighted_customer_sites)
-            module = b'\n'+service_customer_source(seed,end,neighboring_service_quarters,dumbarton_customer_dose,
+            module = b'\n'+service_customer_source(seed,policy_end,neighboring_service_quarters,dumbarton_customer_dose,
                                                    linked_customer_sites,weighted_customer_sites).encode()
             require(active.endswith(overlay) and script_active.count(module)==1,
                     'Expected one declared Service customer siting overlay')
             comparable_sql = active[:-len(overlay)]
             comparable_script = script_active.replace(module,b'',1)
         if operating_service_customer:
-            module = b'\n'+operating_service_source(end).encode()
+            module = b'\n'+operating_service_source(policy_end).encode()
             require(comparable_script.count(module)==1,'Expected one declared operating Service rank overlay')
             comparable_script = comparable_script.replace(module,b'',1)
         require(mode=='native' and script_active and reference['mode']=='native'
@@ -706,6 +714,13 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and hashlib.sha256(active[:-len(added_sql)]).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(original_script).hexdigest()==reference['gameplay_sha256'],
                 'The customer trial may change only its declared guard and buyer inputs')
+    if teotihuacan_reference:
+        reference = load(teotihuacan_reference)
+        require(reference['seed']==seed and reference['turn']==250 and reference['mode']==mode
+                and reference['shared_save']==record['sha256']
+                and reference['active_sha256']==hashlib.sha256(active).hexdigest()
+                and reference['gameplay_sha256']==hashlib.sha256(script_active).hexdigest(),
+                'The Industrial Zone survey differs from the original weighted gameplay inputs')
     write_json(out/'protocol.json',dict(seed=seed,turn=end,mode=mode,responsive_reviews=responsive_reviews,observe_flax_campus=observe_flax_campus,campus_threshold=campus_threshold,city_buildings=city_buildings,selective_jobs=selective_jobs,producer_value=producer_value,customer_standing=customer_standing,operating_customer=operating_customer,chain_opportunities=chain_opportunities,supply_guard=supply_guard,shared_save=record['sha256'],
         opening=source.name,deposit_cues=deposit_cues,customer_buildings=customer_buildings,
         supplier_jobs=supplier_jobs,city_cue_probe=city_cue_probe,local_material_cues=local_material_cues,
@@ -726,6 +741,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'chalco_supplier_threshold':True} if chalco_supplier_threshold else {}),
         **({'customer_guard_threshold':True} if customer_guard_threshold else {}),
         **({'observe_supplier_reservations':True} if observe_supplier_reservations else {}),
+        **({'teotihuacan_industrial_zone_survey':True} if teotihuacan_reference else {}),
         **({'working_base_guard':True} if working_base_guard else {}),
         **({'service_customer_pattern':True} if service_customer_pattern else {}),
         **({'neighboring_service_quarters':True} if neighboring_service_quarters else {}),
@@ -951,11 +967,12 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
             query = 'do\n'+'\n'.join(read(HERE/name) for name in scripts)+'\nend'
             raw = c.cmd(query,'PlotInfo','observe-chalco-hub')
             require('CSC_CHALCO_HUB_READY' in raw,'Chalco Hub observer did not register')
-        if observe_supplier_reservations:
+        if observe_supplier_reservations or teotihuacan_reference:
             scripts = ('city_material_cue_sites.lua','observe_supply_district_sites.lua','observe_supplier_reservations.lua')
             query = (f'do\nlocal diagnosticSeed={seed}\n'
                      f'local diagnosticNeighboringQuarters={lua(neighboring_service_quarters)}\n'
                      f'local diagnosticOperatingService={lua(operating_service_customer)}\n'
+                     f'local diagnosticIndustrialZone={lua(bool(teotihuacan_reference))}\n'
                      +'\n'.join(read(HERE/name) for name in scripts)+'\nend')
             raw = c.cmd(query,'PlotInfo','observe-supplier-reservations')
             require('CSC_SUPPLIER_RESERVATIONS_READY' in raw,'District reservation observer did not register')
@@ -1046,6 +1063,8 @@ end)
                 c.cmd('CSC_OBSERVE_CHALCO_HUB()','PlotInfo',f'chalco-handoff-{turn}')
             if observe_supplier_reservations and turn in (45,65,80,85,120,125,130,145,150,165,170,175):
                 c.cmd('CSC_OBSERVE_SUPPLIER_RESERVATIONS()','PlotInfo',f'supplier-reservation-handoff-{turn}')
+            if teotihuacan_reference and turn in (70,75):
+                c.cmd('CSC_OBSERVE_SUPPLIER_RESERVATIONS()','PlotInfo',f'industrial-zone-handoff-{turn}')
             if observe_valladolid_supplier and turn==165:
                 c.cmd('CSC_OBSERVE_VALLADOLID_SUPPLIER()','PlotInfo','valladolid-handoff-165')
             if observe_flax_campus and (46<=turn<=57 or 70<=turn<=75):
@@ -1156,6 +1175,10 @@ end)
                 'Reload repeated the boundary clock; reconcile raw segments')
         live_log.write_text(prefix+tail,encoding='utf-8')
     summarize_finished(out,end,ce,no_base_city,local_material_cues or paired_layout or floor_trial)
+    if teotihuacan_reference:
+        log = read(out/'Lua.log')
+        sampled = {int(turn) for turn in re.findall(r'CSC_TEOTIHUACAN_INDUSTRY_CITY\s+(\d+)', log)}
+        require(set(range(70,75)) <= sampled, 'Missing Industrial Zone site readbacks around submission')
     if observe_flax_campus:
         archive_site_surveys(out,end)
         if campus_threshold:
@@ -1338,6 +1361,8 @@ if __name__=='__main__':
     p.add_argument('--resume-save', type=Path, help='Continue from a measured checkpoint with identical policy hashes')
     p.add_argument('--surviving-observer', action='store_true',
                    help='Return control to a surviving player at the endpoint after resuming')
+    p.add_argument('--observe-teotihuacan-industry', type=Path, metavar='PROTOCOL',
+                   help='Read Industrial Zone alternatives through turn 75 using the exact weighted benchmark policy')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
@@ -1354,4 +1379,4 @@ if __name__=='__main__':
                            dumbarton_customer_dose=a.dumbarton_customer_dose,
                            operating_service_customer=a.operating_service_customer,linked_customer_sites=a.linked_customer_sites,
                            weighted_customer_sites=a.weighted_customer_sites,resume_save=a.resume_save,
-                           surviving_observer=a.surviving_observer)
+                           surviving_observer=a.surviving_observer,teotihuacan_reference=a.observe_teotihuacan_industry)

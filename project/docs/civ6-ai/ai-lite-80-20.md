@@ -753,6 +753,16 @@ The saved Service reader can follow that same build from turn 225 while
 the game controller is free. It records the follow-through separately
 from the matched replay and requires the original save and package hashes.
 
+The saved follow-through reached turn 255 with the same CSC policy. On
+turn 227 Dumbarton's Spaceport contract was cancelled. The city put its
+production into a Flood Barrier from turn 228, reaching 839 of 960
+production in the last logged queue read. The build log recorded no
+Tailor contract or queue entry in Dumbarton from turn 225 onward. The
+Service observer recorded zero Scottish Sacristan turns during the replay
+and at the exact turn-255 readback. The city chose a different competing
+investment once the Spaceport left the queue. An earlier producer decision
+is the next place to test a complete Sacristan chain.
+
 The general weighted-site candidate uses the same one raw unit and
 default weight six. It checks all revealed legal sites with terrain and
 feature terms, and only considers a completed Quarter with working
@@ -899,6 +909,24 @@ Rice. Track district placement, Rice survival, buyer completion and
 the realised Service individually. Use Dumbarton to check the native
 Tailor decision once its queue opens. Reserve seed 51226097 for a
 candidate that first improves the matched controls.
+
+#### Teotihuacan's Industrial Zone reservation
+
+The turn-75 survey replayed the same opening, Lua and SQL hashes as the
+weighted benchmark. It reproduced Industrial Zone contract 1080 at 1,570
+on turn 72, selection on turn 73 and the foundation on Rice plot 1786 by
+turn 74. The in-game guard recorded zero active Industrial Zone rules on
+every surveyed turn from 68 through 75.
+
+On the submission turn, the city had ten legal owned sites and seven
+legal frontier sites. The Rice was the strongest ordinary-adjacency
+site at +5 Production. The +4 owned alternative on 1861 would consume
+Flax, a Tailors Base material. The +3 owned alternative on 1934 would
+consume an ordinary Farm and has no mapped deposit. Civ was choosing
+between real adjacency and material retention. A successful focused
+test needs to check both deposits. Merely moving the Industrial Zone
+to the next-highest-adjacency plot would exchange one supply risk for
+another.
 Use the same Small Continents Online format, with a fresh pinned opening
 shared by stock, qualified Lite, the candidate and Full.
 The benchmark runner accepts both completed policy protocols for this

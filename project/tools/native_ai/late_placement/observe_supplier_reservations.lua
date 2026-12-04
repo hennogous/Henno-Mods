@@ -10,7 +10,12 @@ local cases={
     {first=165,last=177,city='LOC_CITY_NAME_XOCHICALCO',plot=1929,
         district='DISTRICT_COMMERCIAL_HUB',yield='YIELD_GOLD',marker='CSC_XOCHICALCO_HUB'},
 }
-if diagnosticOperatingService then
+if diagnosticIndustrialZone then
+    -- This non-customer district took the last Rice while the adjacent
+    -- Entertainment Complex remained intact. Read the original decision.
+    cases={{player=3,first=68,last=75,city='LOC_CITY_NAME_TEOTIHUACAN',plot=1786,
+        district='DISTRICT_INDUSTRIAL_ZONE',yield='YIELD_PRODUCTION',marker='CSC_TEOTIHUACAN_INDUSTRY'}}
+elseif diagnosticOperatingService then
     cases={{player=3,first=125,last=136,city='LOC_CITY_NAME_IXTAPALUCA',plot=1350,
         district='DISTRICT_CSC_TAILORS_QUARTER',yield='YIELD_PRODUCTION',marker='CSC_IXTAPALUCA_TAILORS'}}
 elseif diagnosticNeighboringQuarters then
@@ -127,7 +132,8 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
     local turn=Game.GetCurrentGameTurn()
     if turn==lastTurn then return end
     lastTurn=turn
-    if diagnosticSeed~=31226089 and ((turn>=44 and turn<=49) or (turn>=61 and turn<=66) or (turn>=79 and turn<=85)) then
+    if not diagnosticIndustrialZone and diagnosticSeed~=31226089 and
+            ((turn>=44 and turn<=49) or (turn>=61 and turn<=66) or (turn>=79 and turn<=85)) then
         surveyCottonPair(turn)
     end
     if diagnosticSeed~=31226089 and turn>=146 and turn<=151 then surveyNapata(turn) end
@@ -135,7 +141,7 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
         if turn>=case.first and turn<=case.last then
             local pid=case.player or 3
             surveySupplyDistrict(case.district,{{pid,case.city,case.plot}},case.marker,case.yield,case.player~=nil)
-            if diagnosticOperatingService then
+            if diagnosticOperatingService and not diagnosticIndustrialZone then
                 -- Published rank is a gameplay receipt. These are passive
                 -- facts about the alternative's purchase city, the other
                 -- city's exact Temple and the specific Sheep deposit.
