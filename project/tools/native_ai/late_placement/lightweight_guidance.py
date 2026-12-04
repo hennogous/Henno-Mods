@@ -507,10 +507,17 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         require(seed==41226091 and mode=='native' and (end==150 or short_commitment_trial) and dumbarton_customer_dose
                 and observe_supplier_reservations and not resume_save and dumbarton_workshop_lead in (1,2,4),
                 'The early Workshop trial needs the original Dumbarton cue through its production decision')
+    # The archived Xochicalco control already covers the Hub reservation
+    # through turn 180. Replay the reusable guard without the positive
+    # placement additions and use the passive observer for both arms.
+    guard_only_survey = (seed==41226091 and end==180 and operating_supply_guard
+                         and observe_supplier_reservations and not any((bounded_service_placement,
+                             operating_service_customer,service_customer_pattern,resume_save)))
     if operating_supply_guard:
-        require(mode=='native' and end==250 and lite_reference and operating_customer and customer_guard_threshold
+        require(mode=='native' and (end==250 or guard_only_survey) and lite_reference
+                and operating_customer and customer_guard_threshold
                 and not (working_base_guard or weighted_customer_sites or as_installed),
-                'Compare operating supply protection with bounded native placement against qualified Lite')
+                'Compare operating supplier protection in a full game or the archived Hub survey')
     if bounded_service_placement:
         require(end==250 and operating_service_customer and customer_guard_threshold
                 and not (service_customer_pattern or working_base_guard or as_installed),
