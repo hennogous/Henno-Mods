@@ -551,6 +551,36 @@ both arms. Across 137 matched popup-free intervals, elapsed means were
 The treatment save's Core reached turn 180 and the settings restoration
 verified. The UI observer stopped one turn earlier.
 
+#### Full turn-250 result with supplier feature guards
+
+The longer replay reproduced the same Hub contract. The city put the
+foundation on safe plot 1928 by turn 176 and completed its Hub on turn
+180. Plot 1928 had the same +3 Gold as the protected Flax plot. The
+Sacristan remained active through turn 250. The treatment's save checksum
+and settings restoration verified, with CE absent.
+
+| Small Online seed 41226091 | Stock | Combined Lite | Lite with feature guard | Full |
+|---|---:|---:|---:|---:|
+| Active Service turns | 17 | 1,030 | 1,071 | 2,663 |
+| Storekeeper turns / distinct links | 17 / 1 | 866 / 10 | 788 / 10 | 2,140 / 18 |
+| Innkeeper turns / distinct links | 0 / 0 | 134 / 3 | 169 / 4 | 277 / 3 |
+| Dockmaster turns / distinct links | 0 / 0 | 0 / 0 | 10 / 1 | 0 / 0 |
+| Sacristan turns / distinct links | 0 / 0 | 30 / 1 | 104 / 1 | 246 / 3 |
+| Last-Base losses / supplied foundations | 5 / 10 | 12 / 33 | 14 / 35 | 0 / 28 |
+| Mean seconds, 177 shared popup-free intervals | 4.79 | 6.23 | 6.35 | 8.26 |
+| Final 50 turns, mean seconds | 8.27 | 11.24 | 12.00 | 15.24 |
+
+Nine Service links operated at turn 250, compared with eight in the Lite
+control. The feature guard's 74 additional Sacristan turns account for
+the improvement at Xochicalco. The wider game gained 41 Service turns,
+lost more Bakers supply in other locations, and averaged 0.117 seconds
+longer across the four-arm comparison. On its own comparison with stock
+and Full, the trial reached 39.8% of Full's gain at 44.7% of Full's added
+time. Keep the feature threshold as a proven local control and leave its
+general promotion pending. The next policy opportunity is creating viable
+producer and Service customer pairs earlier, which can gain more than
+protecting the isolated chains that already work.
+
 ## Timing scope
 
 The 600 responsive callback samples on the earlier three seeds took only two reported values from gameplay Lua’s `os.clock()`. Seeds 037, 041 and 053 recorded 14, 17 and 18 one-second changes respectively. All other samples read zero. Use those readings in aggregate. The stock UI clock (`Automation.GetTime()` on `Events.TurnBegin`) resolved fractional seconds and supplies the matched turn-time metric. It includes game simulation, the effects of changed AI choices and observers running inside the turn. Lite’s extra native-preview observer sampled the first five AI seats in the Large run. The separate Service observer follows all nine original AI seats.
