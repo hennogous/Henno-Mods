@@ -1,8 +1,7 @@
--- Controller-only study of two native contracts that interrupted working
--- Services on 41226091. Read city-specific stock plot previews and the
--- published guard flags around reservation. Also check the alternative
--- Bakers sites at Napata before it chose a layout without a Stage 2 host.
--- The original gameplay Lua and SQL run unchanged in this replay.
+-- Controller-only study of supplier losses and missed customer placements.
+-- Read stock plot previews, cue flags and actual foundations around the
+-- native decision. The replay driver chooses the pinned control or adds a
+-- separate policy trial. This observer never writes gameplay properties.
 local cases={
     {player=5,first=79,last=87,city='LOC_CITY_NAME_DUMBARTON',plot=1362,
         district='DISTRICT_HOLY_SITE',yield='YIELD_FAITH',marker='CSC_DUMBARTON_HOLY_SITE'},

@@ -659,7 +659,9 @@ each awarded one private point, and each adjacent Forest deducted one.
 Before submission, the native preview for 1362 rose from +1 to +3 private
 adjacency, with +1 Faith throughout. Plot 1509 kept +1 Faith and zero
 private adjacency, and Dumbarton still founded its Holy Site there by
-turn 84.
+turn 84. On the qualified control, the Temple finished its production
+on turn 98 and the Tailor on turn 200. If a placement changes, follow it
+past that producer window to measure the realised Sacristan effect.
 
 The threshold trial exposed a land-ownership condition. Unowned plot
 1507 had +2 Faith and two adjacent districts. Its preview lost one
@@ -676,6 +678,17 @@ two positive clues and two deductions for 1362 on turns 80 or 82, even
 with positive thresholds of up to six neighbors. The native preview
 confirms delivery of the original cue. Per-site native comparison
 scores would be needed to say why its boost did not change the winner.
+
+A second offline search allowed a deduction on the target itself when
+the bundle still gave it a net benefit. For example, +1 per two Plains
+Floodplains and +1 per five Plains, with −1 per Farm and −1 per three
+Plains, left the surveyed equal or stronger sites at zero and awarded
+1362 one point. This is a geometry result. The current trial still uses
+the smaller vocabulary. Astra recommended a single isolated strength
+check if Stirling is also inert, then checking the other build order
+with an operating Service customer. A stronger forecast needs a separate
+readback because changing a descriptor's amount changes its partial-match
+rounding. The candidate must preserve the stronger frontier sites.
 
 Astra found the independent Innkeeper case on 31226089. On turns 110–125,
 Stirling had a resource-free Hub target at 718 beside Bakers 719. It
