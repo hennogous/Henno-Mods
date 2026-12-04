@@ -504,6 +504,27 @@ yield. No equal or stronger alternative can take the deduction. The
 fallback uses the existing city slots and native district comparison.
 Follow the Hub through reservation, construction and the Sacristan link.
 
+#### Feature threshold reached the Xochicalco contract
+
+Through turn 180, the stock XP2 readback confirmed one private point
+subtracted on both four-Floodplains footprints. The Flax site 1929 went
+from +1 to zero private adjacency. Weaker site 2003 went from zero to
+−1. Sites with three or fewer qualifying features kept their private
+scores, and every site kept its ordinary Gold. The guard was active from
+turn 137 in Xochicalco. The same Hub contract 4014 arrived on turn 169
+at 2,925 instead of 2,932 and started on turn 175. On turn 176 the Flax
+survived and its Sacristan continued through the last UI sample on 179.
+The original Sacristan stopped on 175. The turn-250 replay also records
+the Hub's actual construction plot and completion.
+
+Across all 178 shared UI samples, the guard arm added one Service turn,
+from 508 to 509. Sacristan gained four turns while Storekeeper lost three.
+Last-Base losses fell from seven to six among 29 supplied foundations in
+both arms. Across 137 matched popup-free intervals, elapsed means were
+4.557 and 4.575 s. The local win warrants the full turn-250 comparison.
+The treatment save's Core reached turn 180 and the settings restoration
+verified. The UI observer stopped one turn earlier.
+
 ## Timing scope
 
 The 600 responsive callback samples on the earlier three seeds took only two reported values from gameplay Lua’s `os.clock()`. Seeds 037, 041 and 053 recorded 14, 17 and 18 one-second changes respectively. All other samples read zero. Use those readings in aggregate. The stock UI clock (`Automation.GetTime()` on `Events.TurnBegin`) resolved fractional seconds and supplies the matched turn-time metric. It includes game simulation, the effects of changed AI choices and observers running inside the turn. Lite’s extra native-preview observer sampled the first five AI seats in the Large run. The separate Service observer follows all nine original AI seats.

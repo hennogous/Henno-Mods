@@ -69,6 +69,11 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
             for _,city in Players[3]:GetCities():Members() do
                 if city:GetName()==case.city then
                     local center=Map.GetPlot(city:GetX(),city:GetY())
+                    local district=city:GetDistricts():GetDistrict(GameInfo.Districts[case.district].Index)
+                    if district then
+                        local plot=Map.GetPlot(district:GetX(),district:GetY())
+                        print(case.marker..'_ACTUAL',turn,plot:GetIndex(),tostring(district:IsComplete()))
+                    end
                     local slots='CSC_AI_LITE_GUARD_SLOT_'
                     local flags={}
                     for i=1,center:GetProperty(slots..'COUNT') or 0 do

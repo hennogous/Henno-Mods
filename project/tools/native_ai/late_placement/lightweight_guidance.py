@@ -295,8 +295,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and cue_cache and supply_guard and not any((resume_save,redundant_base,observe_chalco_hub))),
             'The Valladolid survey requires the cached Lite opening through turn 165')
     if observe_supplier_reservations:
-        require(seed==41226091 and mode=='native' and end==180 and lite_reference is not None,
-                'The supplier reservation survey requires the pinned fresh benchmark through turn 180')
+        require(seed==41226091 and mode=='native' and end in (180,250) and lite_reference is not None,
+                'The supplier reservation survey requires the pinned fresh benchmark through turn 180 or 250')
     require(not working_base_guard or (observe_supplier_reservations and customer_guard_threshold
                 and ready_buyer_value==12 and not retain_base),
             'The working Base feature guard requires the matched native supplier survey')
