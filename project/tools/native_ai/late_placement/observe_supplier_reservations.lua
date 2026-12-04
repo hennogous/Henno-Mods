@@ -10,7 +10,10 @@ local cases={
     {first=165,last=177,city='LOC_CITY_NAME_XOCHICALCO',plot=1929,
         district='DISTRICT_COMMERCIAL_HUB',yield='YIELD_GOLD',marker='CSC_XOCHICALCO_HUB'},
 }
-if diagnosticNeighboringQuarters then
+if diagnosticOperatingService then
+    cases={{player=3,first=125,last=136,city='LOC_CITY_NAME_IXTAPALUCA',plot=1350,
+        district='DISTRICT_CSC_TAILORS_QUARTER',yield='YIELD_PRODUCTION',marker='CSC_IXTAPALUCA_TAILORS'}}
+elseif diagnosticNeighboringQuarters then
     cases={{player=1,first=96,last=108,city='LOC_CITY_NAME_MEROE',plot=2600,
         district='DISTRICT_COMMERCIAL_HUB',yield='YIELD_GOLD',marker='CSC_MEROE_CROSS_CITY_HUB'}}
 elseif diagnosticSeed==31226089 then
@@ -132,6 +135,23 @@ function CSC_OBSERVE_SUPPLIER_RESERVATIONS()
         if turn>=case.first and turn<=case.last then
             local pid=case.player or 3
             surveySupplyDistrict(case.district,{{pid,case.city,case.plot}},case.marker,case.yield,case.player~=nil)
+            if diagnosticOperatingService then
+                -- Published rank is a gameplay receipt. These are passive
+                -- facts about the alternative's purchase city, the other
+                -- city's exact Temple and the specific Sheep deposit.
+                local target=Map.GetPlotByIndex(case.plot)
+                local owner=Cities.GetPlotPurchaseCity(target)
+                local host=Map.GetPlotByIndex(1424)
+                local buyer=Cities.GetPlotPurchaseCity(host)
+                local buildings=buyer and buyer:GetBuildings()
+                local temple=GameInfo.Buildings.BUILDING_TEMPLE.Index
+                local sheep=Map.GetPlotByIndex(1276)
+                print('CSC_IXTAPALUCA_CUSTOMER_FIRST',turn,target:GetOwner(),owner and owner:GetID() or -1,
+                    host:GetOwner(),buyer and buyer:GetID() or -1,host:GetDistrictType(),
+                    tostring(buildings and buildings:HasBuilding(temple) and not buildings:IsPillaged(temple)
+                        and buildings:GetBuildingLocation(temple)==1424),
+                    sheep:GetOwner(),sheep:GetResourceType(),sheep:GetImprovementType(),tostring(sheep:IsImprovementPillaged()))
+            end
             for _,city in Players[pid]:GetCities():Members() do
                 if city:GetName()==case.city then
                     local center=Map.GetPlot(city:GetX(),city:GetY())

@@ -264,9 +264,10 @@ def service_customer_sql(weighted_dose=False):
 
 
 def operating_service_source(end):
-    # Meroe already completed the Temple before its Tailors bid. Use the
-    # recorded buyer and the native site quotes to verify the rank input.
-    fixture = lua(dict(player=1,city=65536,first=154,last=166)) if end<250 else 'nil'
+    # Ixtapaluca selected a different site after a neighboring city had a
+    # working Temple. Keep the replay local until the plot checks resolve
+    # whether the alternative can be placed and supplied.
+    fixture = lua(dict(player=3,city=589831,first=125,last=134)) if end<250 else 'nil'
     return 'local operatingServiceFixture='+fixture+'\n'+read(HERE/'ai_lite_operating_service.lua')
 
 
@@ -345,8 +346,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and seed==41226091 and end==225 and not neighboring_service_quarters),
             'The weighted cue is only for the matched Dumbarton diagnostic through the Tailor window')
     require(not operating_service_customer or (mode=='native' and operating_customer and lite_reference is not None
-                and (end==250 or (seed==31226089 and end==175))),
-            'The customer-first rank requires the pinned Meroe opening or a full-game Lite control')
+                and (end==250 or (seed==31226089 and end==175 and observe_supplier_reservations))
+                and not (observe_supplier_reservations and neighboring_service_quarters)),
+            'The customer-first rank requires the pinned Ixtapaluca survey or a full-game Lite control')
     floor_trial=layout_floor is not None
     require(not observe_flax_campus or (seed==281126037 and supply_guard and end>=60),
             'The historical Campus survey requires the 037 supplier-protection opening through turn 60')
@@ -933,6 +935,7 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
             scripts = ('city_material_cue_sites.lua','observe_supply_district_sites.lua','observe_supplier_reservations.lua')
             query = (f'do\nlocal diagnosticSeed={seed}\n'
                      f'local diagnosticNeighboringQuarters={lua(neighboring_service_quarters)}\n'
+                     f'local diagnosticOperatingService={lua(operating_service_customer)}\n'
                      +'\n'.join(read(HERE/name) for name in scripts)+'\nend')
             raw = c.cmd(query,'PlotInfo','observe-supplier-reservations')
             require('CSC_SUPPLIER_RESERVATIONS_READY' in raw,'District reservation observer did not register')

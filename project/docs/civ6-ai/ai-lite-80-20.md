@@ -766,12 +766,22 @@ once. Each city's review caches buyer state for that review.
 
 Meroë is a positive control for the reverse rank. Its working Temple
 preceded Tailors contract 3676 on turn 156, and the Tailors founded on
-2450 beside Holy Site 2377 with working Base on turn 163. A matched
-replay can check that the new catalogue identifies this actual chain.
-That placement already occurs in control. Madrid initially looked like
+2450 beside Holy Site 2377 with working Base on turn 163. That placement
+already occurs in control. Madrid initially looked like
 a missed opportunity, but its Holy Site at 2864 has no adjacent
 Quarter footprint beside a Tailors Base. Its only such neighbor at
 2863 is a Mountain. This map would not test a different legal choice.
+
+Astra located a better reverse-order footprint on seed 31226089.
+Ixtapaluca had a slot and submitted Tailors contract 2774 on turn 129,
+then founded on 1275. Plot 1350 is within three tiles and beside both
+Antananarivo's Temple at 1424 and Sheep 1276. The same player held both
+plots by foundation. The site had a Batey, which makes the land cost
+important, and Sheep 1276 remained unimproved in the late control
+censuses. The focused replay records purchase-city assignment, legal
+Quarter options, exact Temple operation, the Sheep and any new ranking
+credit before comparing the actual foundation. This distinguishes a
+feasible chain from one linked by geometry alone.
 
 The comparison now also checks the Quarter's original neighboring plots
 for each completed customer link found at a census. This records which
