@@ -1272,6 +1272,18 @@ predicts no deduction before the original turn-169 proposal. The
 guard-only replay reads its separate weighted yield, the alternatives'
 current land yields and the actual foundation.
 
+The strict guard replay reproduced the original Hub decision. All six
+weighted previews were zero on turns 168 and 169. Contract 4014 again
+submitted at 2,932 on turn 169 and won on 175. The turn-176 readback
+showed the Hub foundation on the last working Flax at 1929. Both matched
+arms recorded 30 Xochicalco Sacristan turns, from 146 through 175. The
+controller verified the turn-180 save
+(`7311c329848d15e702d888768d53fec895f372d622709585dfe2a632e0194a0a`)
+and restored settings. The next guard keeps the same one-unit deduction
+and allows a second owned match only when it is strictly weaker in
+ordinary adjacency. The resource-free +3 alternative must stay clear of
+that deduction.
+
 An offline Lua 5.1 timing check used the recorded clue arrays from the
 six-site Xochicalco and 23-site Stirling Hub surveys. It held the target
 and geometry fixed, called the current single-clue solver and capped the
