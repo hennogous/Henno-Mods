@@ -9,7 +9,7 @@ class BoundedServicePlacement(unittest.TestCase):
     def setUp(self):
         vm = self.vm = LuaRuntime()
         vm.execute("""
-            service={stage=3}
+            service={stage=3,base=1,spec=0,building={BuildingType='MARKET'}}
             serviceBuyers={[37]={[6]={Innkeeper=service}}}
             servicePolicy={partnerValue=function()return 0 end}
             GameInfo={Districts={[6]={Index=6,Hash=600}}}
@@ -17,7 +17,7 @@ class BoundedServicePlacement(unittest.TestCase):
             profile={district={Index=37},resources={[10]=true},specialty={[20]=true}}
             profiles={[37]=profile}
             legal=true; otherOwned=true; isReserved=false; candidateResource=-1
-            readyBase=1; readySpec=0; alternative=2; quarterOwner=9; hasCustomer=false
+            readyBase=1; readySpec=0; alternative=2; quarterOwner=9; hasCustomer=false; buyerReady=true
             local function plot(index,x,kind,resource,owner)
                 return {GetIndex=function()return index end,GetX=function()return x end,
                     GetY=function()return 0 end,GetOwner=owner,GetResourceType=resource,IsWater=function()return false end,
@@ -30,6 +30,7 @@ class BoundedServicePlacement(unittest.TestCase):
             local rival=plot(102,2,-1,empty,sameOwner)
             local quarter=plot(200,3,37,empty,sameOwner)
             local future=plot(201,4,-1,empty,sameOwner)
+            local recipient=plot(202,5,6,empty,sameOwner)
             local districts={HasDistrict=function()return hasCustomer end}
             local city={GetID=function()return 1 end,GetDistricts=function()return districts end}
             local completed={IsComplete=function()return true end,IsPillaged=function()return false end,
@@ -44,7 +45,10 @@ class BoundedServicePlacement(unittest.TestCase):
             end}
             function canSiteHost(site) return legal or site.index~=101 end
             function canCityProduce() return true end
-            function inspectRing() return {baseWorking=readyBase,specWorking=readySpec} end
+            function inspectRing() return {baseWorking=readyBase,specWorking=readySpec,hosts={recipient}} end
+            function operatingBuyer(host,rows)
+                return buyerReady and host==recipient and rows[1].building.BuildingType=='MARKET' and 8 or 0
+            end
             function ordinaryAdjacency(row) return row.geometry.index==101 and 2 or alternative end
             function noWorse(left,right) return left>=right,left>right end
             local ui={GetDistrictAdjacency=function()end}
@@ -54,7 +58,10 @@ class BoundedServicePlacement(unittest.TestCase):
                 return result[6] and result[6][101]
             end
             function prospective()
-                return servicePolicy.partnerValue({plot=future},profile,{materials={{id=10}}},2,city,survey())
+                return servicePolicy.partnerValue({plot=future},profile,{materials={{id=10}},districts={}},2,city,survey())
+            end
+            function reverse()
+                return servicePolicy.partnerValue({plot=future},profile,{materials={{id=10}},districts={6}},2,city,survey())
             end
         """)
         vm.execute(Path(__file__).with_name('ai_lite_bounded_service_placement.lua').read_text())
@@ -69,7 +76,7 @@ class BoundedServicePlacement(unittest.TestCase):
                 self.vm.execute(f'{field}={value}')
                 self.assertIsNone(self.vm.eval('forward()'))
                 self.vm.execute(f'{field}={reset}')
-        self.vm.execute('service.stage=4')
+        self.vm.execute('service.stage=4;service.spec=1')
         self.assertIsNone(self.vm.eval('forward()'))
         self.vm.execute('readySpec=1')
         self.assertEqual(self.vm.eval('forward()'), 6)
@@ -84,3 +91,11 @@ class BoundedServicePlacement(unittest.TestCase):
                 self.vm.execute(f'{field}={value}')
                 self.assertEqual(self.vm.eval('prospective()'), 0)
                 self.vm.execute(f'{field}={reset}')
+
+    def test_existing_customer_preference_needs_the_authored_working_material_count(self):
+        self.vm.execute('legal=false; service.base=2')
+        self.assertEqual(self.vm.eval('reverse()'), 0)
+        self.vm.execute('readyBase=2')
+        self.assertEqual(self.vm.eval('reverse()'), 24)
+        self.vm.execute('buyerReady=false')
+        self.assertEqual(self.vm.eval('reverse()'), 0)

@@ -3,12 +3,34 @@
 -- room for a later customer, and a customer can discover a built Quarter
 -- across its purchase-city boundary. All data is local to one city review.
 
+local buyerReplacements={}
+if GameInfo.BuildingReplaces then
+    for row in GameInfo.BuildingReplaces() do
+        local building=GameInfo.Buildings[row.CivUniqueBuildingType]
+        if building then
+            local variants=buyerReplacements[row.ReplacesBuildingType] or {}
+            variants[#variants+1]=building
+            buyerReplacements[row.ReplacesBuildingType]=variants
+        end
+    end
+end
 local customerHostDefinitions,linkedHosts,linkedHostOrder,seenHosts={},{},{},{}
 for quarter,hosts in pairs(serviceBuyers) do
     local choices={}
-    for kind,services in pairs(hosts) do choices[kind]=services end
+    for kind,services in pairs(hosts) do
+        if next(services) then
+            choices[kind]=services
+            for _,service in pairs(services) do
+                local buyers={{building=service.building,stage=service.stage}}
+                for _,replacement in ipairs(buyerReplacements[service.building.BuildingType] or {}) do
+                    buyers[#buyers+1]={building=replacement,stage=service.stage}
+                end
+                service.buyers=buyers
+            end
+        end
+    end
     for replacement,parent in pairs(replacements) do
-        if hosts[parent] then choices[replacement]=hosts[parent] end
+        if choices[parent] then choices[replacement]=choices[parent] end
     end
     local order={}
     linkedHosts[quarter]=choices
@@ -29,9 +51,39 @@ local function safeFootprint(plot,pid,reserved)
         and not (reserved and reserved[plot:GetIndex()])
 end
 
-local function serviceStage(entries,hasSpec,era)
+local function hasServiceInputs(entries,base,spec,era)
     for _,row in pairs(entries) do
-        if (row.stage<4 or hasSpec) and (not row.expiry or era<=row.expiry) then return true end
+        if base>=row.base and spec>=row.spec and (not row.expiry or era<=row.expiry) then return true end
+    end
+    return false
+end
+
+local function hasWorkingRecipient(candidate,profile,geo,hosts,pid,snapshot,era)
+    local relevant=false
+    for _,kind in ipairs(geo.districts) do if hosts[kind] then relevant=true;break end end
+    if not relevant then return false end
+    local ring=inspectRing(candidate.plot,profile,pid,snapshot,false)
+    if ring.baseWorking==0 then return false end
+    snapshot.operatingCustomerPlots=snapshot.operatingCustomerPlots or {}
+    local typeIndex=profile.district.Index
+    local buyers=snapshot.operatingCustomerPlots[typeIndex] or {}
+    snapshot.operatingCustomerPlots[typeIndex]=buyers
+    for _,plot in ipairs(ring.hosts) do
+        local known=hosts[plot:GetDistrictType()]
+        if known then
+            -- Neighboring Quarter candidates can share one customer plot.
+            -- Cache its actually working buildings during this review only.
+            local index=plot:GetIndex()
+            local working=buyers[index]
+            if not working then
+                working={}
+                buyers[index]=working
+                for _,row in pairs(known) do
+                    if operatingBuyer(plot,row.buyers)>0 then working[#working+1]=row end
+                end
+            end
+            if hasServiceInputs(working,ring.baseWorking,ring.specWorking,era) then return index end
+        end
     end
     return false
 end
@@ -41,12 +93,21 @@ function servicePolicy.partnerValue(candidate,profile,geo,pid,city,snapshot)
     local prior=ordinaryPartnerValue(candidate,profile,geo,pid,city,snapshot)
     local hosts=linkedHosts[profile.district.Index]
     if not hosts or not safeFootprint(candidate.plot,pid) then return prior end
-    local hasBase,hasSpec=false,false
+    local base,spec=0,0
     for _,deposit in ipairs(geo.materials) do
-        hasBase=hasBase or profile.resources[deposit.id]~=nil
-        hasSpec=hasSpec or profile.specialty[deposit.id]~=nil
+        if profile.resources[deposit.id] then base=base+1 end
+        if profile.specialty[deposit.id] then spec=spec+1 end
     end
-    if not hasBase then return prior end
+    if base==0 then return prior end
+    local era=Players[pid]:GetEra()
+    local working=hasWorkingRecipient(candidate,profile,geo,hosts,pid,snapshot,era)
+    if working then
+        snapshot.workingCustomerByQuarter=snapshot.workingCustomerByQuarter or {}
+        local choices=snapshot.workingCustomerByQuarter[profile.district.Index] or {}
+        choices[candidate.plot:GetIndex()]=working
+        snapshot.workingCustomerByQuarter[profile.district.Index]=choices
+        prior=prior+24
+    end
 
     -- Check an owned future land site with the native placement rule. This
     -- is a small tie-break in Quarter layout rank. It changes no current
@@ -64,7 +125,6 @@ function servicePolicy.partnerValue(candidate,profile,geo,pid,city,snapshot)
         end
         snapshot.builtServiceHosts=built
     end
-    local era=Players[pid]:GetEra()
     local x,y=candidate.plot:GetX(),candidate.plot:GetY()
     local cid=city:GetID()
     for direction=0,5 do
@@ -72,7 +132,7 @@ function servicePolicy.partnerValue(candidate,profile,geo,pid,city,snapshot)
         local entry=plot and snapshot.ownedByIndex[plot:GetIndex()]
         if entry and not plot:IsWater() and safeFootprint(plot,pid) then
             for _,kind in ipairs(linkedHostOrder[profile.district.Index]) do
-                if not snapshot.builtServiceHosts[replacements[kind] or kind] and serviceStage(hosts[kind],hasSpec,era)
+                if not snapshot.builtServiceHosts[replacements[kind] or kind] and hasServiceInputs(hosts[kind],base,spec,era)
                         and canSiteHost(entry,kind,pid,cid) then
                     snapshot.futureCustomerByQuarter=snapshot.futureCustomerByQuarter or {}
                     local suggestions=snapshot.futureCustomerByQuarter[profile.district.Index] or {}
@@ -123,7 +183,7 @@ function servicePolicy.discoverNeighborCustomerSites(city,pid,snapshot,reserved,
                             local ring=inspectRing(q,profiles[kind],pid,snapshot,false)
                             if ring.baseWorking>0 then
                                 for host,services in pairs(hosts) do
-                                    if available[host] and serviceStage(services,ring.specWorking>0,era) then
+                                    if available[host] and hasServiceInputs(services,ring.baseWorking,ring.specWorking,era) then
                                         viable[#viable+1]=host
                                     end
                                 end

@@ -1032,12 +1032,20 @@ and the safe site stayed at zero. Both still showed +2 Science. Contract
 selected on turn 186 in both runs. The Campus again founded on the Rice
 by turn 187. The treatment reached turn 250 and saved with a verified
 readback. The Stavanger Innkeeper stayed down through the endpoint.
-The next paired arm keeps one raw unit on the same footprint
-and prices it at four times the original private yield weight. Keeping
-the descriptor at −1 preserves its two-neighbor threshold.
+The stronger paired arm kept one raw unit on the same footprint and
+priced it at four times the original private yield weight. At turn 182
+the weighted preview was −1 on the Rice and zero on the eight other
+legal sites. The Campus bid was 1,887, won on turn 186 and founded by
+turn 187 on the safe +2 Science site at 1684. The Campus was complete
+by turn 190. The Rice remained improved and the same Innkeeper link ran
+through the turn-225 check.
 
-The reusable guard candidate reads the Service's producer, recipient and
-material gates from CSC's gameplay catalogue. It can add one focused
+Qualified Lite already reviewed Stavanger on turn 180 after the Bakery
+completed. The initial Campus submission preceded the first working
+generic guard. The reusable candidate uses that existing review with an
+earlier eligibility check for the protected footprint. It applies the
+calibrated weight and reads the Service's producer, recipient and material
+gates from CSC's gameplay catalogue. It can add one focused
 deduction for an uncovered supplier during the existing city review, even
 when a different rule already covers a nearby deposit. It checks for a
 comparable owned site without a resource and rejects feature clues that

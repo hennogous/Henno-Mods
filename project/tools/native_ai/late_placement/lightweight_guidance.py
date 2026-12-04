@@ -245,12 +245,15 @@ def supply_guard_source(customer_guard_threshold, working_base_guard=False, oper
                 'threatened=site.ordinarySupplierRisk,site=site,owned=group==1',
             'local clue=ownedAlternative and (guardClue(rows)':
                 'local clue=eligible and ownedAlternative and (guardClue(rows)',
-            'if clue then\n                    local rule=': '''local operating=ownedAlternative and servicePolicy.operatingGuardClue(city,pid,d,rows,clue)
+            'if clue then\n                    local rule=': '''local operating,supplier
+                if ownedAlternative then
+                    operating,supplier=servicePolicy.operatingGuardClue(city,pid,d,rows,clue)
+                end
                 if operating then
                     local rule='CSC_AI_GUARD_'..d.DistrictType..'__'..operating
                     wanted[#wanted+1]=rule
                     if center:GetProperty(rule)~=1 then
-                        print('CSC_LITE_OPERATING_SUPPLY_GUARD',turn,pid,cid,d.DistrictType,operating)
+                        print('CSC_LITE_OPERATING_SUPPLY_GUARD',turn,pid,cid,d.DistrictType,supplier,operating)
                     end
                 end
                 if clue then
@@ -284,6 +287,23 @@ def supply_guard_source(customer_guard_threshold, working_base_guard=False, oper
     return source+'\n'+threshold+'\n'+read(HERE/'ai_lite_working_base_guard.lua')
 
 
+def weighted_supplier_yield_sql(yield_type):
+    # A signed one-unit descriptor has the verified spatial threshold.
+    # Score that unit at the weight that saved Stavanger's working Rice.
+    return f"""
+INSERT INTO Types (Type, Kind)
+VALUES ('{yield_type}', 'KIND_YIELD');
+
+INSERT INTO Yields (YieldType, Name, IconString, OccupiedCityChange, DefaultValue)
+SELECT '{yield_type}', Name, IconString, OccupiedCityChange, DefaultValue * 4
+FROM Yields WHERE YieldType = 'YIELD_CSC_AI_PLACEMENT';
+
+INSERT INTO AiFavoredItems (ListType, Item, Favored, Value)
+SELECT ListType, '{yield_type}', Favored, Value
+FROM AiFavoredItems WHERE ListType = 'DefaultYieldBias' AND Item = 'YIELD_CSC_AI_PLACEMENT';
+""".encode()
+
+
 def operating_supply_guard_sql():
     # Use the same signed threshold SQL for a Campus or Industrial Zone as
     # for a mapped customer. Generate only placeable districts, leaving
@@ -303,7 +323,9 @@ def operating_supply_guard_sql():
     expanded = expanded.replace(b'(VALUES (2), (3), (4), (5), (6))',b'(VALUES (2), (3), (4))')
     expanded = expanded.replace(b'FROM Hosts CROSS JOIN Features CROSS JOIN Counts;',
                                b'FROM Hosts CROSS JOIN Features CROSS JOIN Counts WHERE NaturalWonder = 0;')
-    return b'\n'+expanded
+    require(expanded.count(b'YIELD_CSC_AI_PLACEMENT')==1, 'Expected one operating supplier yield argument')
+    yield_type = 'YIELD_CSC_AI_OPERATING_SUPPLIER'
+    return weighted_supplier_yield_sql(yield_type)+expanded.replace(b'YIELD_CSC_AI_PLACEMENT',yield_type.encode())
 
 
 def service_customer_source(seed,end,neighboring_quarters=False,weighted_dose=False,linked_group=False,weighted_sites=False):
@@ -343,6 +365,9 @@ def service_investments_source(bounded_service_placement=False):
     source = source.replace(available, '''if not reserved[plot] and Map.GetPlotByIndex(plot):GetResourceType()<0 then
                                 sites[plot]=math.max(priority,sites[plot] or 0)
                             end''')
+    demand = 'if best and best.priority>=5 and servicePolicy.wantDistrict then'
+    require(source.count(demand)==1, 'Expected one ordinary customer type request')
+    source = source.replace(demand,'if best and best.priority>=5 and not neighborCue and servicePolicy.wantDistrict then')
     review = source.index('function servicePolicy.review(')
     select = source.index('    local best\n    local mapped,eligible=0,0\n',review)
     publish = source.index('    if mapped>0 then print(',select)
@@ -351,22 +376,34 @@ def service_investments_source(bounded_service_placement=False):
               +'    return best,mapped,eligible\nend\n\n')
     fallback = '''    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     local best,mapped,eligible=chooseCustomerCue(city,pid,snapshot,desired,ui)
+    local neighborCue=false
     if not best and ui and ui.CanProduceItem then
         local neighbors=servicePolicy.discoverNeighborCustomerSites(city,pid,snapshot,reserved,ui)
         if next(neighbors) then
+            -- Neighbor discovery adds a city-local site preference. Keep
+            -- the ordinary review's separate empire-level type demand.
+            local standing=snapshot.standingCustomer
+            local founded=snapshot.hasFoundedCustomerClue
             local extraMapped,extraEligible
             best,extraMapped,extraEligible=chooseCustomerCue(city,pid,snapshot,neighbors,ui)
+            snapshot.standingCustomer=standing
+            snapshot.hasFoundedCustomerClue=founded
+            neighborCue=best~=nil
             mapped=mapped+extraMapped
             eligible=eligible+extraEligible
             if best then print('CSC_LITE_NEIGHBOR_CUSTOMER',turn,pid,city:GetID(),best.host,best.plot) end
         end
     end
-    if snapshot.futureCustomerByQuarter then
+    if snapshot.futureCustomerByQuarter or snapshot.workingCustomerByQuarter then
         for quarter,plot in pairs(plans) do
-            local suggestions=snapshot.futureCustomerByQuarter[quarter]
+            local suggestions=snapshot.futureCustomerByQuarter and snapshot.futureCustomerByQuarter[quarter]
             local future=suggestions and suggestions[plot]
             if future then
                 print('CSC_LITE_QUARTER_CUSTOMER_SPACE',turn,pid,city:GetID(),quarter,plot,future.host,future.plot)
+            end
+            local working=snapshot.workingCustomerByQuarter and snapshot.workingCustomerByQuarter[quarter]
+            if working and working[plot] then
+                print('CSC_LITE_QUARTER_WORKING_CUSTOMER',turn,pid,city:GetID(),quarter,plot,working[plot])
             end
         end
     end
@@ -381,11 +418,23 @@ def operating_service_source(end, ready_only=False):
     fixture = lua(dict(player=3,city=589831,first=125,last=134)) if end<250 else 'nil'
     source = read(HERE/'ai_lite_operating_service.lua')
     if ready_only:
-        # Spend the local reverse preference on a working service input.
-        # A prospective Builder job remains in the ordinary layout model.
-        match = 'local available=ring.baseWorking>0 or ring.baseJob\n    local premium=ready and 24 or (available and 12 or 0)'
-        require(source.count(match)==1, 'Expected one operating customer rank')
-        source = source.replace(match,'local premium=ready and 24 or 0')
+        # Share the authored recipient catalogue with both sides of the
+        # bounded planner. That planner consumes the exact supply gates and
+        # only credits a working input when describing an operating buyer.
+        source = source[:source.index('\nlocal function operatingServiceStages(')]
+        match = 'entries[serviceType..\':\'..recipient]={building=buyer,stage=stage,expiry=navalExpiry}'
+        require(source.count(match)==1, 'Expected one authored Service recipient entry')
+        source = source.replace(match, '''local prefix='CLASS_CSC_'..service.quarter
+            local tags=effect.owner.tags
+            local known=true
+            for tag in pairs(tags) do
+                if tag~=prefix..'_BASE' and tag~=prefix..'_SPEC' then known=false;break end
+            end
+            if known and tags[prefix..'_BASE'] then
+                entries[serviceType..':'..recipient]={building=buyer,stage=stage,expiry=navalExpiry,
+                    base=tags[prefix..'_BASE'],spec=tags[prefix..'_SPEC'] or 0}
+            end''')
+        source += "\nprint('CSC_LITE_OPERATING_SERVICE_READY')\n"
     return 'local operatingServiceFixture='+fixture+'\n'+source
 
 
@@ -1088,6 +1137,15 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                             and [t for _,t,_ in feature_rules]==expected_thresholds,
                             'Live database did not load each bounded working Base feature threshold')
                     controls['working_base_feature_rules'] = feature_rules
+                if operating_supply_guard:
+                    weight = db.execute("""SELECT DefaultValue FROM Yields
+                        WHERE YieldType='YIELD_CSC_AI_OPERATING_SUPPLIER'""").fetchone()
+                    base_weight = db.execute("""SELECT DefaultValue FROM Yields
+                        WHERE YieldType='YIELD_CSC_AI_PLACEMENT'""").fetchone()
+                    require(weight and weight[0]==4*base_weight[0]
+                            and 'CSC_LITE_OPERATING_SUPPLY_READY' in read(user/'Logs/Lua.log'),
+                            'Live database and gameplay did not acknowledge the calibrated supplier guard')
+                    controls['operating_supply_yield_weight'] = weight[0]
             if selective_jobs:
                 jobs=db.execute("""SELECT j.AdjacentDistrict,a.ImprovementType,j.YieldChange
                     FROM Improvement_Adjacencies a JOIN Adjacency_YieldChanges j ON j.ID=a.YieldChangeId

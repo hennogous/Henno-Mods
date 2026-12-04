@@ -55,6 +55,31 @@ def operating_service_cities(path,matched_turns):
     return dict(by_service=result,distinct_cities=len(all_cities))
 
 
+def bounded_policy_receipts(path):
+    """Count the proposed decisions separately from confirmed construction and Services."""
+    markers = {
+        'CSC_LITE_NEIGHBOR_CUSTOMER': 'cross_city_customer_cues',
+        'CSC_LITE_QUARTER_CUSTOMER_SPACE': 'quarter_plans_with_customer_space',
+        'CSC_LITE_QUARTER_WORKING_CUSTOMER': 'quarter_plans_with_working_customer',
+        'CSC_LITE_OPERATING_SUPPLY_GUARD': 'operating_supplier_deductions',
+    }
+    counts = Counter()
+    identities = defaultdict(set)
+    with path.open(encoding='utf-8-sig',errors='replace') as stream:
+        for line in stream:
+            fields = line.rstrip().split('\t')
+            prefix = fields[0].rsplit(maxsplit=1)
+            marker = prefix[-1] if prefix else ''
+            if marker in markers and len(fields)>=5:
+                key = markers[marker]
+                counts[key] += 1
+                # The round is the first field after the marker. Remaining
+                # fields identify the city and the footprint or rule.
+                identities[key].add(tuple(fields[2:]))
+    return {key:dict(observations=counts[key],distinct_choices=len(identities[key]))
+            for key in markers.values()}
+
+
 def compare_campaign(fixtures):
     """Use each seed's four-way intersection, then pool sums and timings."""
     trials = {}
@@ -84,6 +109,8 @@ def compare_campaign(fixtures):
             weighted_site_searches=weighted_searches(folders[2]/'Lua.log'),
             operating_service_cities={arm:operating_service_cities(folder/'Lua.log',matched_turns)
                                       for arm,folder in zip(ARMS,folders)})
+        if protocols[2].get('bounded_service_placement') or protocols[2].get('operating_supply_guard'):
+            trials[seed]['bounded_policy_receipts'] = bounded_policy_receipts(folders[2]/'Lua.log')
 
     require(trials, 'Give at least one matched seed')
     sample_count = sum(r['common_popup_free_turns'] for r in trials.values())

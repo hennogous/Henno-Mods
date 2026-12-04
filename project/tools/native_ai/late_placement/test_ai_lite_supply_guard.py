@@ -117,7 +117,9 @@ class SupplyGuard(unittest.TestCase):
                     geometry={index=2,known=true,clues={RIVER=1}}}
                 local other={owned=false,site={},
                     geometry={index=3,known=known,clues={IMPROVEMENT_MINE=1,FEATURE_JUNGLE=spill}}}
-                return servicePolicy.operatingGuardClue(city,2,host,{target,safe,other},oldCue)
+                local cue,supplier=servicePolicy.operatingGuardClue(city,2,host,{target,safe,other},oldCue)
+                if cue then return cue,supplier end
+                return nil
             end
         """)
         folder=Path(__file__).parent
@@ -125,7 +127,7 @@ class SupplyGuard(unittest.TestCase):
         feature=(folder/'ai_lite_operating_supply_guard.lua').read_text()
         self.lua.execute(threshold+'\n'+feature)
         check=self.lua.globals().check
-        self.assertEqual(check('IMPROVEMENT_MINE'),'FEATURE_JUNGLE_AT_2')
+        self.assertEqual(check('IMPROVEMENT_MINE'),('FEATURE_JUNGLE_AT_2',1))
         self.assertIsNone(check('FEATURE_JUNGLE'))
         for field,value,reset in (('spill',2,1),('safeScience',1,2),('safeResource',4,-1),
                                   ('known','false','true')):

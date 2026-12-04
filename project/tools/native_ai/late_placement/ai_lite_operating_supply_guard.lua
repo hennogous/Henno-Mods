@@ -157,7 +157,7 @@ end
 function servicePolicy.operatingGuardClue(city,pid,host,rows,ordinaryGuard)
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     if not ui or not ui.GetDistrictAdjacency then return end
-    local best
+    local best,bestPlot
     for _,row in ipairs(rows) do if not row.geometry.known then return end end
     for _,target in ipairs(rows) do
         local geo=target.geometry
@@ -172,12 +172,12 @@ function servicePolicy.operatingGuardClue(city,pid,host,rows,ordinaryGuard)
                         if other~=target and (other.geometry.clues[clue] or 0)>=threshold then unique=false;break end
                     end
                     local rule=clue..'_AT_'..threshold
-                    if unique and (not best or rule<best) then best=rule end
+                    if unique and (not best or rule<best) then best,bestPlot=rule,geo.index end
                 end
             end
         end
     end
-    return best
+    return best,bestPlot
 end
 
 print('CSC_LITE_OPERATING_SUPPLY_READY')

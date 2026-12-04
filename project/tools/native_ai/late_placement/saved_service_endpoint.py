@@ -12,7 +12,7 @@ from ce_replay import DLL, verify_modules
 from economy_factorial import select_stack
 from full_game_controller.checkpoint import SaveFileUnavailable, SavePermissionUnavailable, save_inactive_boundary
 from lightweight_guidance import (append_scoped_trial, keep_endpoint_autosave, operating_supply_guard_sql,
-                                  responsive_reviews_source, supply_guard_source)
+                                  responsive_reviews_source, supply_guard_source, weighted_supplier_yield_sql)
 from later_stage_results import SERVICE_END, SERVICE_LINK
 from mature_guidance_replay import replace
 
@@ -35,18 +35,7 @@ def stage_stavanger_trial(folder, out, stavanger_penalty=1):
     if stavanger_penalty == 4:
         # A larger raw amount prorates onto partial matches. Keep the
         # verified one-unit shape and raise its separate yield price instead.
-        sql += b"""
-INSERT INTO Types (Type, Kind)
-VALUES ('YIELD_CSC_AI_STAVANGER_SUPPLIER', 'KIND_YIELD');
-
-INSERT INTO Yields (YieldType, Name, IconString, OccupiedCityChange, DefaultValue)
-SELECT 'YIELD_CSC_AI_STAVANGER_SUPPLIER', Name, IconString, OccupiedCityChange, DefaultValue * 4
-FROM Yields WHERE YieldType = 'YIELD_CSC_AI_PLACEMENT';
-
-INSERT INTO AiFavoredItems (ListType, Item, Favored, Value)
-SELECT ListType, 'YIELD_CSC_AI_STAVANGER_SUPPLIER', Favored, Value
-FROM AiFavoredItems WHERE ListType = 'DefaultYieldBias' AND Item = 'YIELD_CSC_AI_PLACEMENT';
-
+        sql += weighted_supplier_yield_sql('YIELD_CSC_AI_STAVANGER_SUPPLIER')+b"""
 UPDATE ModifierArguments SET Value = 'YIELD_CSC_AI_STAVANGER_SUPPLIER'
 WHERE ModifierId = 'CSC_AI_TRIAL_STAVANGER_RICE' AND Name = 'YieldType';
 """

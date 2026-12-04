@@ -63,7 +63,7 @@ local function surveySupplyDistrict(district,cases,marker,nativeYield,recordFoot
     local gold=GameInfo.Yields.YIELD_GOLD.Index
     local dose=GameInfo.Yields.YIELD_CSC_AI_CUSTOMER_DOSE
     local weighted=GameInfo.Yields.YIELD_CSC_AI_CUSTOMER_SITE
-    local stavanger=GameInfo.Yields.YIELD_CSC_AI_STAVANGER_SUPPLIER
+    local stavanger=GameInfo.Yields.YIELD_CSC_AI_STAVANGER_SUPPLIER or GameInfo.Yields.YIELD_CSC_AI_OPERATING_SUPPLIER
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     for _,case in ipairs(cases) do
         local pid,name,target=case[1],case[2],case[3]
