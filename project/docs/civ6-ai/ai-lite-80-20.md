@@ -737,6 +737,16 @@ ordinary alternative. The independent replay therefore tests the screen's
 coverage and the real land trade-off. Dumbarton's next probe tests
 strength separately on an ordinary-adjacency tie.
 
+Stirling finished its Market on turn 131 in both arms. The replay reached
+turn 175, saved and verified settings restoration. Both arms recorded
+96 Innkeeper turns across three operating links at the endpoint, 524
+Storekeeper turns, five completed Quarter-first Hub links and one
+customer-first Holy Site link. Both lost six last Base deposits and zero
+last Specialty deposits. Across 139 popup-free turns, control and replay
+averaged 4.83 and 4.72 seconds, with maxima of 15.89 and 15.75 seconds.
+They averaged 9.54 and 9.38 seconds over the shared turns 151–175. These
+timings cover the short, one-city replay and its unchanged decisions.
+
 The endpoint save audit also verified completed cross-city links with
 working customer buildings. These include two Bakers–Market links and
 the Tailors–Temple link at 1855–1781 on seed 41226091. Astra checked the
