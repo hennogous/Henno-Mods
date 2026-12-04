@@ -331,12 +331,62 @@ def service_customer_sql(weighted_dose=False,weighted_sites=False):
     return overlay
 
 
-def operating_service_source(end):
+def service_investments_source(bounded_service_placement=False):
+    source = read(HERE/'service_investments.lua')
+    if not bounded_service_placement:
+        return source
+
+    # The fallback calls the same cue search, strength and publication path
+    # as a local Quarter. Preserve the byte-pinned review when it is off.
+    available = 'if not reserved[plot] then sites[plot]=math.max(priority,sites[plot] or 0) end'
+    require(source.count(available)==1, 'Expected one ordinary customer footprint insertion')
+    source = source.replace(available, '''if not reserved[plot] and Map.GetPlotByIndex(plot):GetResourceType()<0 then
+                                sites[plot]=math.max(priority,sites[plot] or 0)
+                            end''')
+    review = source.index('function servicePolicy.review(')
+    select = source.index('    local best\n    local mapped,eligible=0,0\n',review)
+    publish = source.index('    if mapped>0 then print(',select)
+    search = source[select:publish].replace('    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency\n','')
+    choose = ('local function chooseCustomerCue(city,pid,snapshot,desired,ui)\n'+search
+              +'    return best,mapped,eligible\nend\n\n')
+    fallback = '''    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+    local best,mapped,eligible=chooseCustomerCue(city,pid,snapshot,desired,ui)
+    if not best and ui and ui.CanProduceItem then
+        local neighbors=servicePolicy.discoverNeighborCustomerSites(city,pid,snapshot,reserved,ui)
+        if next(neighbors) then
+            local extraMapped,extraEligible
+            best,extraMapped,extraEligible=chooseCustomerCue(city,pid,snapshot,neighbors,ui)
+            mapped=mapped+extraMapped
+            eligible=eligible+extraEligible
+            if best then print('CSC_LITE_NEIGHBOR_CUSTOMER',turn,pid,city:GetID(),best.host,best.plot) end
+        end
+    end
+    if snapshot.futureCustomerByQuarter then
+        for quarter,plot in pairs(plans) do
+            local suggestions=snapshot.futureCustomerByQuarter[quarter]
+            local future=suggestions and suggestions[plot]
+            if future then
+                print('CSC_LITE_QUARTER_CUSTOMER_SPACE',turn,pid,city:GetID(),quarter,plot,future.host,future.plot)
+            end
+        end
+    end
+'''
+    return source[:review]+choose+source[review:select]+fallback+source[publish:]
+
+
+def operating_service_source(end, ready_only=False):
     # Ixtapaluca selected a different site after a neighboring city had a
     # working Temple. Keep the replay local until the plot checks resolve
     # whether the alternative can be placed and supplied.
     fixture = lua(dict(player=3,city=589831,first=125,last=134)) if end<250 else 'nil'
-    return 'local operatingServiceFixture='+fixture+'\n'+read(HERE/'ai_lite_operating_service.lua')
+    source = read(HERE/'ai_lite_operating_service.lua')
+    if ready_only:
+        # Spend the local reverse preference on a working service input.
+        # A prospective Builder job remains in the ordinary layout model.
+        match = 'local available=ring.baseWorking>0 or ring.baseJob\n    local premium=ready and 24 or (available and 12 or 0)'
+        require(source.count(match)==1, 'Expected one operating customer rank')
+        source = source.replace(match,'local premium=ready and 24 or 0')
+    return 'local operatingServiceFixture='+fixture+'\n'+source
 
 
 def paired_layout_source(redundant_base):
@@ -376,7 +426,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            service_customer_pattern=False,neighboring_service_quarters=False,dumbarton_customer_dose=False,
            operating_service_customer=False,linked_customer_sites=False,weighted_customer_sites=False,
            teotihuacan_reference=None,teotihuacan_material_guard=False,dumbarton_producer_reference=None,
-           dumbarton_workshop_lead=1,dumbarton_workshop_value=4,operating_supply_guard=False):
+           dumbarton_workshop_lead=1,dumbarton_workshop_value=4,operating_supply_guard=False,
+           bounded_service_placement=False):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -398,8 +449,12 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 'The early Workshop trial needs the original Dumbarton customer cue through turn 150')
     if operating_supply_guard:
         require(mode=='native' and end==250 and lite_reference and operating_customer and customer_guard_threshold
-                and not (working_base_guard or service_customer_pattern or operating_service_customer or as_installed),
-                'Compare operating supply protection independently against qualified Lite')
+                and not (working_base_guard or weighted_customer_sites or as_installed),
+                'Compare operating supply protection with bounded native placement against qualified Lite')
+    if bounded_service_placement:
+        require(end==250 and operating_service_customer and customer_guard_threshold
+                and not (service_customer_pattern or working_base_guard or as_installed),
+                'Compare the bounded Service placement with the qualified native review')
     policy_end = 250 if teotihuacan_reference else end
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
@@ -663,7 +718,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if vocabulary:
             parts.insert(-1,vocabulary_source(cue_cache))
         if service_guidance:
-            parts.insert(-1,read(HERE/'service_investments.lua'))
+            parts.insert(-1,service_investments_source(bounded_service_placement))
         if customer_standing is not None:
             parts.insert(-1,read(HERE/'ai_lite_customer_strength.lua'))
         if chain_opportunities:
@@ -671,9 +726,11 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if operating_customer:
             parts.insert(-1,read(HERE/'ai_lite_operating_customer.lua'))
         if operating_service_customer:
-            parts.insert(-1,operating_service_source(policy_end))
+            parts.insert(-1,operating_service_source(policy_end,bounded_service_placement))
         if supply_guard:
             parts.insert(-1,supply_guard_source(customer_guard_threshold,working_base_guard,operating_supply_guard))
+        if bounded_service_placement:
+            parts.insert(-1,read(HERE/'ai_lite_bounded_service_placement.lua'))
         if producer_value is not None:
             parts.insert(-1,read(HERE/'ai_lite_producer_value.lua'))
             if city_buildings:
@@ -729,15 +786,25 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     if lite_reference is not None:
         reference = load(lite_reference)
         comparable_sql, comparable_script = active,script_active
+        # Peel the customer pattern registered last before checking the
+        # supplier overlay. Either can run alone against the same control.
+        if service_customer_pattern:
+            overlay = service_customer_sql(dumbarton_customer_dose,weighted_customer_sites)
+            module = b'\n'+service_customer_source(seed,policy_end,neighboring_service_quarters,dumbarton_customer_dose,
+                                                   linked_customer_sites,weighted_customer_sites).encode()
+            require(comparable_sql.endswith(overlay) and comparable_script.count(module)==1,
+                    'Expected one declared Service customer siting overlay')
+            comparable_sql = comparable_sql[:-len(overlay)]
+            comparable_script = comparable_script.replace(module,b'',1)
         if operating_supply_guard:
             overlay = operating_supply_guard_sql()
             review_with_supplier_wake = responsive_reviews_source(coalesce_growth_reviews,True).encode()
-            require(active.endswith(overlay) and script_active.count(guard)==1,
+            require(comparable_sql.endswith(overlay) and comparable_script.count(guard)==1,
                     'Expected one declared operating Service supplier overlay')
-            require(script_active.count(review_with_supplier_wake)==1,
+            require(comparable_script.count(review_with_supplier_wake)==1,
                     'Expected the operating supplier wake to extend the original city review')
-            comparable_sql = active[:-len(overlay)]
-            comparable_script = script_active.replace(guard,supply_guard_source(True).encode(),1)
+            comparable_sql = comparable_sql[:-len(overlay)]
+            comparable_script = comparable_script.replace(guard,supply_guard_source(True).encode(),1)
             comparable_script = comparable_script.replace(review_with_supplier_wake,
                                                           responsive_reviews_source(coalesce_growth_reviews).encode(),1)
         if working_base_guard:
@@ -747,18 +814,17 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                     'Expected one declared working Base guard overlay')
             comparable_sql = active[:-len(overlay)]
             comparable_script = script_active.replace(new_guard,supply_guard_source(True).encode(),1)
-        if service_customer_pattern:
-            overlay = service_customer_sql(dumbarton_customer_dose,weighted_customer_sites)
-            module = b'\n'+service_customer_source(seed,policy_end,neighboring_service_quarters,dumbarton_customer_dose,
-                                                   linked_customer_sites,weighted_customer_sites).encode()
-            require(active.endswith(overlay) and script_active.count(module)==1,
-                    'Expected one declared Service customer siting overlay')
-            comparable_sql = active[:-len(overlay)]
-            comparable_script = script_active.replace(module,b'',1)
         if operating_service_customer:
-            module = b'\n'+operating_service_source(policy_end).encode()
+            module = b'\n'+operating_service_source(policy_end,bounded_service_placement).encode()
             require(comparable_script.count(module)==1,'Expected one declared operating Service rank overlay')
             comparable_script = comparable_script.replace(module,b'',1)
+        if bounded_service_placement:
+            placement = b'\n'+read(HERE/'ai_lite_bounded_service_placement.lua').encode()
+            paired_review = service_investments_source(True).encode()
+            require(comparable_script.count(placement)==1 and comparable_script.count(paired_review)==1,
+                    'Expected one bounded placement and customer review overlay')
+            comparable_script = comparable_script.replace(placement,b'',1).replace(
+                paired_review,service_investments_source().encode(),1)
         require(mode=='native' and script_active and reference['mode']=='native'
                 and hashlib.sha256(comparable_sql).hexdigest()==reference['active_sha256']
                 and hashlib.sha256(comparable_script).hexdigest()==reference['gameplay_sha256'],
@@ -888,6 +954,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'neighboring_service_quarters':True} if neighboring_service_quarters else {}),
         **({'dumbarton_customer_dose':True} if dumbarton_customer_dose else {}),
         **({'operating_service_customer':True} if operating_service_customer else {}),
+        **({'bounded_service_placement':True} if bounded_service_placement else {}),
         **({'linked_customer_sites':True} if linked_customer_sites else {}),
         **({'weighted_customer_sites':True} if weighted_customer_sites else {}),
         **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {})))
@@ -1132,6 +1199,9 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
         if operating_service_customer:
             require('CSC_LITE_OPERATING_SERVICE_READY' in read(user/'Logs/Lua.log'),
                     'The operating Service rank did not compile in gameplay')
+        if bounded_service_placement:
+            require('CSC_LITE_BOUNDED_SERVICE_PLACEMENT_READY' in read(user/'Logs/Lua.log'),
+                    'The bounded Service placement did not register in gameplay')
         if observe_flax_campus:
             # Sample both the type's eligibility and site geometry on each side
             # of Xochicalco's turn-55 submission. The ordinary five-turn
@@ -1516,6 +1586,8 @@ if __name__=='__main__':
                    help='Compare the scoped two-turn Workshop signal at this many private yield units')
     p.add_argument('--operating-supply-guard', action='store_true',
                    help='Protect materials that are supporting an operating Service before district reservation')
+    p.add_argument('--bounded-service-placement', action='store_true',
+                   help='Guide both Service build orders using the ordinary native site cue')
     p.add_argument('--end',type=int,default=250);p.add_argument('--label')
     a=p.parse_args();replay(a.root,a.seed,a.mode,a.end,a.label,a.ce_opening,a.deposit_cues,a.customer_buildings,
                            a.supplier_jobs,a.city_cue_probe,a.local_material_cues,a.as_installed,a.no_base_city,a.probe_no_base,
@@ -1537,4 +1609,5 @@ if __name__=='__main__':
                            dumbarton_producer_reference=a.dumbarton_workshop_timing,
                            dumbarton_workshop_lead=a.dumbarton_workshop_lead,
                            dumbarton_workshop_value=a.dumbarton_workshop_value,
-                           operating_supply_guard=a.operating_supply_guard)
+                           operating_supply_guard=a.operating_supply_guard,
+                           bounded_service_placement=a.bounded_service_placement)

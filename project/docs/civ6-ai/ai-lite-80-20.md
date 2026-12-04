@@ -1187,6 +1187,29 @@ building readiness. The native effect observer supplies the actual
 Service turns, including timing and era gates. This makes protecting
 working supply as important as finding an adjacent customer.
 
+#### Bounded placement candidate for the next comparisons
+
+Use the qualified policy plus `--operating-service-customer` and
+`--bounded-service-placement`. In the customer-first direction the
+Quarter rank credits an operating recipient when the input already works.
+It also gives a small layout preference for an owned, empty, legal
+future land footprint for a mapped customer. Specialty supply gates the
+Stage 4 cases. In the Quarter-first direction the ordinary single-cue
+review checks its own Quarters first, then looks for a supplied, completed
+Quarter across a same-owner city boundary. It reads stock adjacency only
+for hosts with a legal linked target and keeps genuinely stronger owned
+placements in the ordinary competition. Recommended customer plots are
+free of deposits and other planned Quarter footprints. Both additions
+use the existing review cadence and the gameplay Service definitions.
+
+The focused checks cover both directions, including rejected resources,
+unowned land, an illegal land footprint, an existing customer district,
+the stronger ordinary alternative, and the required material class. Both
+qualified opening policies compile with either this placement change alone
+or the separately staged `--operating-supply-guard`. The live comparisons
+will measure customer-first and Quarter-first construction, material
+retention, realised Service turns and popup-free timing.
+
 ## Timing scope
 
 The 600 responsive callback samples on the earlier three seeds took only two reported values from gameplay Lua’s `os.clock()`. Seeds 037, 041 and 053 recorded 14, 17 and 18 one-second changes respectively. All other samples read zero. Use those readings in aggregate. The stock UI clock (`Automation.GetTime()` on `Events.TurnBegin`) resolved fractional seconds and supplies the matched turn-time metric. It includes game simulation, the effects of changed AI choices and observers running inside the turn. Lite’s extra native-preview observer sampled the first five AI seats in the Large run. The separate Service observer follows all nine original AI seats.
