@@ -581,6 +581,48 @@ general promotion pending. The next policy opportunity is creating viable
 producer and Service customer pairs earlier, which can gain more than
 protecting the isolated chains that already work.
 
+### Scottish Cotton survey and paused handoff
+
+The final read-only replay reproduced Lite's opening and native contracts
+through turn 100. At Stirling's turn-47 Holy Site submission, both of
+Full's eventual Holy Site tiles, 1361 and 1433, were unowned.
+Stirling placed its Holy Site on 1506 and had used both of its district
+slots by turn 63. It had acquired 1433 in the meantime, and an Industrial
+Zone claimed that tile before turn 82. Matching Full's first two sites
+would have required different land acquisition, slot timing or both.
+
+Dumbarton had a more direct opening on turn 82. Its completed Tailors at
+1361 still used the working Cotton at 1286. It submitted a Holy Site and
+owned legal adjacent sites, including 1362. The city-level customer review
+found no safe clue. Its native contract started at non-adjacent plot 1509.
+That gives a controlled case for moving a customer the AI already chose
+to build. Record the ordinary yield comparison before deciding whether
+the adjacent alternative was competitive. Record the Temple and actual
+Sacristan effect as separate follow-through checks.
+
+Astra's stocktake gives the largest payoff to making more early, durable
+Bakers pairs. Storekeeper accounts for 1,274 of the 1,633 Service-turn
+gap on the fresh seed, and 1,304 of the total gap came from the four
+seats that survived in both arms. The stronger +12 customer-building
+weight, exact-input cache and original city-review schedule remain the
+comparison policy. Retain the feature guard as a proven local option.
+On the pooled two-seed benchmark, 80:30 would take another 1,190 Service
+turns and about 0.24 s less per matched turn. The older seed that met
+80:20 used a different policy. Treat 80:30 as a stretch target pending a
+repeatable gain across maps.
+
+For a finite next push, first use the two existing seeds to count early
+owned, legal and supplied layouts with an actual Service customer. Split
+closed capacity and absent geometry from missed native placements and
+missing customer investment. Check City Center access from the Bakers
+Quarter side. For the Dumbarton-type district choice, test reusing the
+bounded Quarter cue search when a single customer clue cannot distinguish
+a competitive site. Screen one replay and one independent case before
+spending two matched full games on the candidate. A repeatable Service
+gain warrants held-out qualification. The original controller settings
+and both endpoint saves verified. The goal is paused and no further
+games have been started.
+
 ## Timing scope
 
 The 600 responsive callback samples on the earlier three seeds took only two reported values from gameplay Lua’s `os.clock()`. Seeds 037, 041 and 053 recorded 14, 17 and 18 one-second changes respectively. All other samples read zero. Use those readings in aggregate. The stock UI clock (`Automation.GetTime()` on `Events.TurnBegin`) resolved fractional seconds and supplies the matched turn-time metric. It includes game simulation, the effects of changed AI choices and observers running inside the turn. Lite’s extra native-preview observer sampled the first five AI seats in the Large run. The separate Service observer follows all nine original AI seats.
