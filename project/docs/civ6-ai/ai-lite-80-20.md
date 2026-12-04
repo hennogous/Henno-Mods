@@ -718,8 +718,14 @@ surveyed site. On turn 82 Dumbarton submitted the same Holy Site contract
 1350 at 699 instead of 680. It selected the contract on turn 83 and the
 turn-84 readback showed a foundation on 1362 instead of 1509. The Temple
 finished production on turn 104, against 98 in the control. This closes
-the placement question for the scoped probe. The game continues through
-the Tailor window to check the realised Sacristan effect and supplier.
+the placement question for the scoped probe. Through turn 225 the new
+pair produced zero Dumbarton Sacristan turns. Scotland had Divine Right
+on turn 91. Dumbarton's final census confirmed a working Temple at 1362,
+working Cotton at 1286 and the Textile Workshop at Tailors 1361, with no
+Tailor building. The control had the Workshop by turn 125 and the Tailor
+by turn 225, with its Holy Site elsewhere. The changed game submitted the
+Workshop on turn 202 and had chosen a Spaceport by turn 209. This was a
+placement success with the Stage 3 producer still outstanding.
 
 The general weighted-site candidate uses the same one raw unit and
 default weight six. It checks all revealed legal sites with terrain and

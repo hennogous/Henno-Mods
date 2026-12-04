@@ -1,6 +1,6 @@
 # Current CSC AI status
 
-**AI Lite moved Dumbarton’s Holy Site beside the Tailors.** A stronger, isolated native cue raised contract 1350 from 680 to 699 and changed the foundation from 1509 to 1362. All other surveyed sites kept their original values. The Temple finished on turn 104. Follow the Tailor and actual Sacristan effect through turn 225. Stirling kept its original Hub when the linked site would replace a worked Farm and a stronger ordinary site was available. [Replay results and control numbers](ai-lite-80-20.md#customer-placement-and-non-storekeeper-services)
+**AI Lite moved Dumbarton’s Holy Site beside the Tailors.** A stronger, isolated native cue raised contract 1350 from 680 to 699 and changed the foundation from 1509 to 1362. The Temple finished on turn 104 and the Cotton was working at turn 225. The city still lacked a Tailor at the endpoint and had zero Sacristan turns. Two matched turn-250 games test the general placement policy and its Service outcomes across cities. [Replay results and control numbers](ai-lite-80-20.md#customer-placement-and-non-storekeeper-services)
 
 **The Scottish survey isolated a missed Holy Site placement.** At turn 82, Dumbarton chose to build a Holy Site and owned a legal site beside its supplied Tailors. It built the Holy Site farther away. [Survey and Astra’s stocktake](ai-lite-80-20.md#scottish-cotton-survey-and-paused-handoff)
 
