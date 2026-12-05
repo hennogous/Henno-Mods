@@ -1398,7 +1398,7 @@ Lighthouse, but a Neighborhood took the Tailors' sole Sheep at turn
 comparison against Stock and Full. A matched Lite replay with the clue
 switch isolated can establish whether it moved either foundation.
 
-#### RHAI5 pair on seed 51226097
+#### RHAI5 comparison on seed 51226097
 
 The pinned Workshop v5.32 beta shares a mod ID with v4.21 and v4.4.
 Civ's menu verified the v5.32 subscription as enabled, but the
@@ -1409,7 +1409,7 @@ the v5.32 database tags and kept Lite on Firaxis GameCore.
 
 The RHAI5 opening used the same seed, speed, roster and terrain. All
 six starting plots and 34 resource tiles differed from the opening
-without RHAI5. Analyse Lite and Full within their RHAI5 opening.
+without RHAI5. Stock, Lite and Full matched within the RHAI5 opening.
 
 Lite + RHAI5 recorded 124 Service turns across two Storekeeper links
 and zero non-Storekeeper turns through the final UI sample at turn 249.
@@ -1429,8 +1429,11 @@ logs and exact saved endpoint are preserved.
 
 Full + RHAI5 lost the original observer after the turn-101 reading.
 The controller verified the turn-100 autosave and resumed with the
-surviving-seat handoff. Stock + RHAI5 follows from the same opening as
-Lite, with CSC gameplay and RHAI5 active and CSC guidance off.
+surviving-seat handoff. Stock + RHAI5 also lost its observer and
+automatically resumed from the turn-190 autosave. Both arms finished
+with zero Service turns. Across the 189 matched clean intervals,
+Stock averaged 9.71 seconds, Lite 11.92 and Full 11.29.
+See the [six-run comparison](benchmark-51226097.md) for all results.
 
 The benchmark runner now handles an observer defeat once per arm
 automatically. It requires a closed session and restored preferences,
