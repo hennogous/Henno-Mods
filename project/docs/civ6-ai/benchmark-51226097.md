@@ -115,6 +115,46 @@ where cues were published and followed by construction. Isolating
 their effect on a winning footprint needs a matched replay of the
 same Lite policy with that cue switched off.
 
+## Why Full + RHAI5 recorded zero Service turns
+
+The passive observer reported zero operating links and zero unreadable
+effects on every turn from 2 through 250, including the turn-100 reload
+boundary. All five original AI players unlocked Feudalism by turn 87.
+
+**Fewer planned sites became foundations.** Full with RHAI5 logged a
+positive site bid for 237 distinct player, city, Quarter and plot
+combinations, compared with 165 in standalone Full. Four of its 12
+foundations matched a previously logged positive bid on the exact plot.
+Those four were also the only foundations with owned Base. Their last
+positive bid was four to seven turns before the foundation observation.
+All 24 standalone Full foundations matched a positive bid on the same
+turn or the turn before. Native receipts recorded score writes in both
+runs. The join tracks bid and foundation alignment on each opening.
+
+**The best Bakers chains stalled on opposite buildings.** At turn 175,
+four intact Bakers had working Base and an adjacent operating City
+Center. Three had the Granary and still needed the Mill. El Kurru had
+bought its Wind Mill on turn 160 and still needed the Granary. Full's
+Granary offer there reached the native city queue. The census shows
+El Kurru still lacked its Granary at turn 225, by which point the
+Quarter and Mill were damaged. A Water Mill was also bought in Calcutta
+on turn 128, where the censuses found no adjacent Base. No census
+found a supplied Bakers Quarter with both buildings operating.
+
+The Stage 2 producer offers in this benchmark wrote to the standard
+building nomination score. The CSC producer adapter leaves the separate
+direct queue bid unset, which matches the Mill receipts. The Granary
+adapter can use that queue bid and did so in this run. For both Mill
+and Granary, the receipts measure a change to the native valuation.
+They can be joined to the order log to track the eventual investment.
+
+**Tailors never established a supplied customer pair.** Neither of
+the two foundations had owned Base, and no Harbor or Holy Site pair
+appeared in the physical censuses. Together these outcomes locate the
+failure at site conversion and building follow-through. RHAI5 changed
+the opening map and starts, so comparing standalone Full with Full +
+RHAI5 combines changes in geography and AI behaviour.
+
 ## Turn time
 
 These are elapsed game-turn intervals, including the game workload
