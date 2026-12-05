@@ -1,5 +1,6 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import time
 import unittest
 from unittest.mock import patch
 
@@ -62,3 +63,16 @@ class ObserverRecoveryTests(unittest.TestCase):
                 archive_for_recovery(self.arm,self.recovery)
         self.assertTrue(self.arm.is_dir())
         self.assertFalse(self.recovery.exists())
+
+    def test_find_measured_boundary_in_legacy_autosave_rotation(self):
+        write_json(self.arm/'observer-eliminated.json',dict(last_live_turn=104,autosaves=[]))
+        write_json(self.arm/'launch-bootstrap.json',dict(time=time.time()-60))
+        (self.arm/'Lua.log').write_text(
+            'PlotInfo: CSC_MILESTONE_SERVICE_END\t100\t0\t0\n'
+            'PlotInfo: CSC_GUIDANCE_CLOCK 100 140.5\n', encoding='utf-8')
+        saves = self.arm.parent/'Saves'
+        (saves/'auto').mkdir(parents=True)
+        (saves/'auto'/'AutoSave_0100.Civ6Save').write_bytes(b'CIV6 100')
+        with patch('surviving_observer.native_inventory',return_value=[]):
+            recovered = archive_for_recovery(self.arm,self.recovery,saves)
+        self.assertEqual(Path(recovered['save']).read_bytes(),b'CIV6 100')

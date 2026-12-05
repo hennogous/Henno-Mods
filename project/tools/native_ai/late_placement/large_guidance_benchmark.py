@@ -265,6 +265,7 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
             # Run the RHAI5 control from Lite's opening using only CSC
             # gameplay. No CE package or CSC guidance is enabled here.
             arms.append(('stock', f'stock-rhai5-t{endpoint}', {'rhai5':True}))
+    saves = Path(study['pins']['saves'])
     for mode, label, flags in arms:
         opening = mode.startswith('prepare')
         arm = folder / label
@@ -276,7 +277,7 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
             if not opening and not flags.get('surviving_observer') and (arm/'observer-eliminated.json').is_file():
                 # The launcher itself may have stopped after the game closed.
                 # A new invocation can finish the same recorded recovery.
-                flags.update(recovery_flags(archive_for_recovery(arm,recovery)))
+                flags.update(recovery_flags(archive_for_recovery(arm,recovery,saves)))
             verify_package()
             print('Starting', label, flush=True)
             try:
@@ -284,7 +285,7 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
             except ObserverEliminated:
                 if opening or flags.get('surviving_observer'):
                     raise
-                paths = archive_for_recovery(arm,recovery)
+                paths = archive_for_recovery(arm,recovery,saves)
                 verify_package()
                 print('Resuming', label, 'from', Path(paths['save']).stem, flush=True)
                 replay(root,seed,mode,endpoint,label=label,**{**flags,**recovery_flags(paths)})

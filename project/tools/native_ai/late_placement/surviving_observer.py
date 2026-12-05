@@ -5,10 +5,11 @@ import shutil
 import time
 
 from driver import load, native_inventory, read, require, sha, write_json
+from full_game_controller.checkpoint import archive_autosave_window
 from full_game_controller.transport import MissingAcknowledgment
 
 
-def archive_for_recovery(out, recovery_file):
+def archive_for_recovery(out, recovery_file, saves=None):
     """Keep the original attempt and prepare a verified five-turn restart."""
     out = Path(out)
     closed = out/'session-closed.json'
@@ -27,10 +28,21 @@ def archive_for_recovery(out, recovery_file):
         log = read(previous) + log
     clocks = {int(turn) for turn in re.findall(r'CSC_GUIDANCE_CLOCK\s+(\d+)\s+[\d.]+',log)}
     services = {int(turn) for turn in re.findall(r'CSC_MILESTONE_SERVICE_END\s+(\d+)\b',log)}
-    measured = clocks & services
-    candidates = [row for row in event['autosaves']
-                  if row['status']=='archived' and 5<=row['turn']<=last_resume_turn
-                  and row['turn']%5==0 and row['turn'] in measured]
+    measured = {turn for turn in clocks & services if 5<=turn<=last_resume_turn and turn%5==0}
+
+    def eligible(rows):
+        return [row for row in rows if row['status']=='archived' and row['turn'] in measured]
+
+    candidates = eligible(event['autosaves'])
+    if not candidates and saves is not None and measured:
+        # A launcher already running an older controller can archive only
+        # the immediate turns around defeat. Before Civ restarts, recover a
+        # recent measured boundary from the same launch's autosave rotation.
+        latest = max(measured)
+        launch = load(out/'launch-bootstrap.json')
+        backup = out/f'recovery-autosaves-{time.time_ns()}'
+        candidates = eligible(archive_autosave_window(saves,backup,
+                              max(5,latest-5),latest,int(launch['time']*1_000_000_000)))
     require(candidates, 'No measured five-turn autosave preceded observer elimination')
     receipt = max(candidates,key=lambda row:row['turn'])
     source = Path(receipt['archive']).resolve(strict=True)
