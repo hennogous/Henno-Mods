@@ -144,7 +144,7 @@ def benchmark_placement_protocol(path):
 
 def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_resume_save=None,
         full_resume_save=None, after=None, lite_reference=None, candidate_reference=None,
-        candidate_only=False, rhai5_pin=None):
+        candidate_only=False, rhai5_pin=None, rhai5_stock=False):
     study = load(reference / 'study.json')
     game = load(roster_source)['game']
     endpoint = game['endpoint']
@@ -173,6 +173,7 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
             study['lite_candidate']['active_sha256'] = candidate['active_sha256']
         native = candidate
     rhai5 = load(rhai5_pin) if rhai5_pin is not None else None
+    require(not rhai5_stock or rhai5 is not None, 'The RHAI5 stock control needs the pinned RHAI5 build')
     placement_label = f'lite-{"rhai5" if rhai5 else "placement"}-t{endpoint}'
     require(not candidate_only or candidate_reference is not None, 'Select the candidate to benchmark as Lite')
     if candidate_reference is not None:
@@ -250,6 +251,10 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
         # the start. Recreate it for CE and verify its generated map/seats.
         arms = [(mode, f'full-rhai5-t{endpoint}' if mode=='advanced' else label, {**flags,'rhai5':True})
                 for mode,label,flags in arms if mode!='stock']
+        if rhai5_stock:
+            # Run the RHAI5 control from Lite's opening using only CSC
+            # gameplay. No CE package or CSC guidance is enabled here.
+            arms.append(('stock', f'stock-rhai5-t{endpoint}', {'rhai5':True}))
     for mode, label, flags in arms:
         opening = mode.startswith('prepare')
         receipt = folder / label / ('checkpoint.json' if opening else 'measured.json')
@@ -282,7 +287,8 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
         if result['original_opening_matches']:
             originals = [baseline_folder/name for name in (
                 f'stock-t{endpoint}', f'lite-placement-t{endpoint}', f'full-t{endpoint}')]
-            write_json(root/'comparison-all-five.json', benchmark_results([*originals,*folders]))
+            all_arms = 'six' if rhai5_stock else 'five'
+            write_json(root/f'comparison-all-{all_arms}.json', benchmark_results([*originals,*folders]))
     write_json(root / 'comparison.json', result)
     if game['speed'] == 'online' and endpoint > 200:
         # Keep the new opening comparable with the three prior Online seeds.
@@ -303,4 +309,5 @@ if __name__ == '__main__':
     parser.add_argument('--candidate-reference', type=Path, help='Pin a verified native placement candidate')
     parser.add_argument('--candidate-only', action='store_true', help='Use the candidate as the only Lite arm')
     parser.add_argument('--rhai5-pin', type=Path, help='Add the pinned RHAI5 Lite and Full pair after the original comparison')
+    parser.add_argument('--rhai5-stock', action='store_true', help='Finish the RHAI5 benchmark with CSC guidance disabled')
     run(**vars(parser.parse_args()))
