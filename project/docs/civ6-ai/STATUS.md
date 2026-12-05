@@ -1,5 +1,7 @@
 # Current CSC AI status
 
+**Three-clue Lite finished its fresh benchmark on 51226097.** Lite delivered 198 non-Storekeeper Service turns and Full delivered 167. Total Service turns were 846 and 1,092. Lite used 68% of Full's added turn time over Stock. On the separate RHAI5 opening, Lite recorded 124 Storekeeper turns and reached turn 250. Full + RHAI5 is pending while Windows holds the exited test process. [Thresholds, timings and recovery](ai-lite-80-20.md#three-clue-lite-on-fresh-seed-51226097)
+
 **Current priority: turn safe customer placements into operating Services.** Across both matched games, bounded Lite delivered 591 non-Storekeeper turns against 509 for qualified Lite, and averaged 7.01 seconds per popup-free turn against 6.31. Retention in Xochicalco and Stavanger drove the largest gains. The two games showed little change in completed customer placement. Keep qualified Lite while tracing the next placement case. [Two-seed results](ai-lite-80-20.md#matched-bounded-policy-result-across-both-seeds)
 
 **Meroë's two-clue cue reached the native Hub bid.** It replaced a single clue for another footprint, raised the bid from 1,367 to 1,398 and strengthened the owned +3 Gold site next to another city's working Bakers. The AI built on the same plot as in the control. The next comparison needs a naturally missed placement to measure the effect on operating Services. [Replay and timing evidence](ai-lite-80-20.md#matched-bounded-policy-result-across-both-seeds)

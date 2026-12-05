@@ -1398,6 +1398,35 @@ Lighthouse, but a Neighborhood took the Tailors' sole Sheep at turn
 comparison against Stock and Full. A matched Lite replay with the clue
 switch isolated can establish whether it moved either foundation.
 
+#### RHAI5 pair on seed 51226097
+
+The pinned Workshop v5.32 beta shares a mod ID with v4.21 and v4.4.
+Civ's menu verified the v5.32 subscription as enabled, but the
+gameplay loader resolved that ID to v4.21. That setup failed validation
+on three Water Mill modifier attachments. A local test copy with only
+its manifest ID changed booted successfully. The controller verified
+the v5.32 database tags and kept Lite on Firaxis GameCore.
+
+The RHAI5 opening used the same seed, speed, roster and terrain. All
+six starting plots and 34 resource tiles differed from the opening
+without RHAI5. Analyse Lite and Full within their RHAI5 opening.
+
+Lite + RHAI5 recorded 124 Service turns across two Storekeeper links
+and zero non-Storekeeper turns through the final UI sample at turn 249.
+Its popup-free mean was 12.01 seconds and its maximum was 47.99 over
+195 clean intervals. The game reached turn 250 with 26 Bakers and 11
+Tailors. The native turn-250 autosave and the physical census were
+verified. The controller resumed from turn 160 after dismissing the
+exit-only colonial-war conversation. Scotland eliminated the observer
+at turn 162. The surviving-seat handoff let the AI play autonomously
+through turn 250.
+
+After restoring mod preferences, Civ acknowledged the exit but stayed
+in a Windows termination-pending state with one thread. Full + RHAI5
+requires the test process to clear before the controller can restore
+the staged Lite inputs and start it. The standalone benchmark report,
+raw continuation logs and exact saved endpoint are preserved.
+
 #### Cross-seed qualification and the Stirling Hub
 
 Use the same Small Continents Online format, with a fresh pinned opening
