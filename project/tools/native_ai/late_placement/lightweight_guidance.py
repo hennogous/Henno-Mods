@@ -1549,16 +1549,18 @@ end)
             inspect_supply(c,out,end)
     except ObserverEliminated as error:
         # The native game can defeat the observer during a five-turn window.
-        # Preserve a playable lead-in before the next game's autosave rotation.
-        # The last status belongs to the preceding live observer turn.
+        # Save up to two measured boundaries before autosaves rotate. The
+        # latest live turn may be between boundaries, and a boundary reached
+        # just before defeat can have a save but no Service or timing reading.
         eliminated = True
         status = out/'live-status.json'
         live = load(status)['turn'] if status.is_file() else None
         receipts = []
         if live is not None:
             start_ns = int(load(out/'launch-bootstrap.json')['time']*1_000_000_000)
+            first = max(1,live-live%5-5)
             receipts = archive_autosave_window(saves,out/'elimination-autosaves',
-                                               max(1,live-1),min(end,live+1),start_ns)
+                                               first,min(end,live+1),start_ns)
         write_json(out/'observer-eliminated.json',dict(last_live_turn=live,reason=str(error),autosaves=receipts))
         raise
     finally:

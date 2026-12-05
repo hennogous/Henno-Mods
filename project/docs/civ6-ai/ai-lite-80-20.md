@@ -1422,10 +1422,24 @@ at turn 162. The surviving-seat handoff let the AI play autonomously
 through turn 250.
 
 After restoring mod preferences, Civ acknowledged the exit but stayed
-in a Windows termination-pending state with one thread. Full + RHAI5
-requires the test process to clear before the controller can restore
-the staged Lite inputs and start it. The standalone benchmark report,
-raw continuation logs and exact saved endpoint are preserved.
+in a Windows termination-pending state with one thread. When Windows
+released that process, the controller restored the staged Lite inputs
+and started Full. The standalone benchmark report, raw continuation
+logs and exact saved endpoint are preserved.
+
+Full + RHAI5 lost the original observer after the turn-101 reading.
+The controller verified the turn-100 autosave and resumed with the
+surviving-seat handoff. Stock + RHAI5 follows from the same opening as
+Lite, with CSC gameplay and RHAI5 active and CSC guidance off.
+
+The benchmark runner now handles an observer defeat once per arm
+automatically. It requires a closed session and restored preferences,
+then verifies the latest preceding five-turn autosave with both timing
+and Service readings. It preserves the first attempt, resumes the same
+policy and keeps the original AI cohort. A replay of the archived
+turn-101 failure through the runner's offline harness selected the
+same turn-100 save and advanced to the queued stock control after the
+mock continuation completed.
 
 #### Cross-seed qualification and the Stirling Hub
 

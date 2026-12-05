@@ -8,11 +8,13 @@ from pathlib import Path
 
 from driver import load, require, sha, write_json
 from economy_factorial import development_package_files, native_profile, package_identity
+from full_game_controller.controller import ObserverEliminated
 from full_game_results import census
 from later_stage_results import stage_census
 from lightweight_guidance import replay, service_customer_source
 from lightweight_results import compare
 from service_proxy_results import STOREKEEPER, base_loss_cohort, chain_funnel, customer_placement_orders, halfway
+from surviving_observer import archive_for_recovery
 
 
 def guidance_targets(stock,lite,full):
@@ -142,6 +144,14 @@ def benchmark_placement_protocol(path):
             'gameplay_sha256':sha256(gameplay.replace(scoped,general,1)).hexdigest()}
 
 
+def recovery_flags(paths):
+    save = Path(paths['save'])
+    if 'save_sha256' in paths:
+        require(sha(save)==paths['save_sha256'], 'The archived recovery save changed')
+    return dict(resume_save=save,restore_profile=Path(paths['preferences']),
+                surviving_observer=bool(paths.get('surviving_observer')))
+
+
 def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_resume_save=None,
         full_resume_save=None, after=None, lite_reference=None, candidate_reference=None,
         candidate_only=False, rhai5_pin=None, rhai5_stock=False):
@@ -257,16 +267,27 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
             arms.append(('stock', f'stock-rhai5-t{endpoint}', {'rhai5':True}))
     for mode, label, flags in arms:
         opening = mode.startswith('prepare')
-        receipt = folder / label / ('checkpoint.json' if opening else 'measured.json')
+        arm = folder / label
+        receipt = arm / ('checkpoint.json' if opening else 'measured.json')
         if not receipt.is_file():
             recovery = root / (label + '-recovery.json')
             if recovery.exists() and not opening:
-                paths = load(recovery)
-                flags.update(resume_save=Path(paths['save']), restore_profile=Path(paths['preferences']))
-                flags['surviving_observer'] = bool(paths.get('surviving_observer'))
+                flags.update(recovery_flags(load(recovery)))
+            if not opening and not flags.get('surviving_observer') and (arm/'observer-eliminated.json').is_file():
+                # The launcher itself may have stopped after the game closed.
+                # A new invocation can finish the same recorded recovery.
+                flags.update(recovery_flags(archive_for_recovery(arm,recovery)))
             verify_package()
             print('Starting', label, flush=True)
-            replay(root, seed, mode, 1 if opening else endpoint, label=label, **flags)
+            try:
+                replay(root, seed, mode, 1 if opening else endpoint, label=label, **flags)
+            except ObserverEliminated:
+                if opening or flags.get('surviving_observer'):
+                    raise
+                paths = archive_for_recovery(arm,recovery)
+                verify_package()
+                print('Resuming', label, 'from', Path(paths['save']).stem, flush=True)
+                replay(root,seed,mode,endpoint,label=label,**{**flags,**recovery_flags(paths)})
         require(receipt.is_file(), 'Missing ' + str(receipt))
         if mode == 'native':
             actual = load(folder / label / 'protocol.json')

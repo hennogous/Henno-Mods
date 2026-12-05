@@ -1,0 +1,64 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from driver import load, sha, write_json
+from large_guidance_benchmark import recovery_flags
+from surviving_observer import archive_for_recovery
+
+
+class ObserverRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        self.arm = root/'full'
+        self.arm.mkdir()
+        self.recovery = root/'full-recovery.json'
+        write_json(self.arm/'session-closed.json', {'verified':True})
+        write_json(self.arm/'original-preferences.json', {})
+        write_json(self.arm/'protocol.json', {'turn':250})
+
+    def record_elimination(self, last_live):
+        autosaves = []
+        for turn in (95,100,104):
+            file = self.arm/f'AutoSave_{turn:04d}.Civ6Save'
+            file.write_bytes(f'CIV6 {turn}'.encode())
+            autosaves.append(dict(turn=turn,archive=str(file),status='archived',sha256=sha(file)))
+        write_json(self.arm/'observer-eliminated.json', dict(last_live_turn=last_live,autosaves=autosaves))
+
+    def test_select_latest_boundary_with_both_clock_and_service_observations(self):
+        self.record_elimination(104)
+        (self.arm/'previous-Lua.log').write_text(
+            'PlotInfo: CSC_GUIDANCE_CLOCK 95 120.5\n'
+            'PlotInfo: CSC_MILESTONE_SERVICE_END\t95\t0\t0\n', encoding='utf-8')
+        (self.arm/'Lua.log').write_text('PlotInfo: CSC_GUIDANCE_CLOCK 100 140.5\n',encoding='utf-8')
+        with patch('surviving_observer.native_inventory',return_value=[]):
+            archive_for_recovery(self.arm,self.recovery)
+        flags = recovery_flags(load(self.recovery))
+        self.assertTrue(flags['surviving_observer'])
+        self.assertEqual(flags['resume_save'].name,'interrupted-T95.Civ6Save')
+        self.assertEqual(flags['resume_save'].read_bytes(),b'CIV6 95')
+        interrupted = flags['resume_save'].parent/'interrupted-Lua.log'
+        self.assertIn('CSC_GUIDANCE_CLOCK 100',interrupted.read_text())
+        self.assertFalse(self.arm.exists())
+
+    def test_reject_changed_save_before_renaming_the_attempt(self):
+        self.record_elimination(101)
+        (self.arm/'Lua.log').write_text(
+            'PlotInfo: CSC_MILESTONE_SERVICE_END\t100\t0\t0\n'
+            'PlotInfo: CSC_GUIDANCE_CLOCK 100 140.5\n', encoding='utf-8')
+        (self.arm/'AutoSave_0100.Civ6Save').write_bytes(b'CIV6 changed')
+        with patch('surviving_observer.native_inventory',return_value=[]):
+            with self.assertRaisesRegex(RuntimeError,'differs from its receipt'):
+                archive_for_recovery(self.arm,self.recovery)
+        self.assertTrue(self.arm.is_dir())
+        self.assertFalse(self.recovery.exists())
+
+    def test_keep_existing_arm_when_native_owner_remains(self):
+        with patch('surviving_observer.native_inventory',return_value=[{'pid':1}]):
+            with self.assertRaisesRegex(RuntimeError,'must close and restore settings'):
+                archive_for_recovery(self.arm,self.recovery)
+        self.assertTrue(self.arm.is_dir())
+        self.assertFalse(self.recovery.exists())

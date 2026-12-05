@@ -1,8 +1,53 @@
-"""Finish a matched game whose original spectator dies during ordinary autoplay."""
+"""Recover a matched game whose original spectator dies during ordinary autoplay."""
+from pathlib import Path
+import re
+import shutil
 import time
 
-from driver import require, write_json
+from driver import load, native_inventory, read, require, sha, write_json
 from full_game_controller.transport import MissingAcknowledgment
+
+
+def archive_for_recovery(out, recovery_file):
+    """Keep the original attempt and prepare a verified five-turn restart."""
+    out = Path(out)
+    closed = out/'session-closed.json'
+    require(closed.is_file() and load(closed)['verified'] and not native_inventory(),
+            'The eliminated observer session must close and restore settings before recovery')
+    event = load(out/'observer-eliminated.json')
+    last_live = event['last_live_turn']
+    require(last_live is not None, 'No live observer turn was recorded')
+    last_resume_turn = min(last_live,load(out/'protocol.json')['turn']-1)
+
+    log = read(out/'Lua.log')
+    previous = out/'previous-Lua.log'
+    if previous.is_file():
+        # A manually resumed arm can be interrupted again. Retain the
+        # original measurement prefix when cutting a new save boundary.
+        log = read(previous) + log
+    clocks = {int(turn) for turn in re.findall(r'CSC_GUIDANCE_CLOCK\s+(\d+)\s+[\d.]+',log)}
+    services = {int(turn) for turn in re.findall(r'CSC_MILESTONE_SERVICE_END\s+(\d+)\b',log)}
+    measured = clocks & services
+    candidates = [row for row in event['autosaves']
+                  if row['status']=='archived' and 5<=row['turn']<=last_resume_turn
+                  and row['turn']%5==0 and row['turn'] in measured]
+    require(candidates, 'No measured five-turn autosave preceded observer elimination')
+    receipt = max(candidates,key=lambda row:row['turn'])
+    source = Path(receipt['archive']).resolve(strict=True)
+    directory = out.resolve(strict=True)
+    require(directory.parent==out.parent.resolve(strict=True) and source.is_relative_to(directory)
+            and sha(source)==receipt['sha256'], 'Observer recovery autosave differs from its receipt')
+    preferences = directory/'original-preferences.json'
+    require(preferences.is_file(), 'Observer recovery needs the original preferences')
+    archive = directory.with_name(f'{directory.name}-interrupted-observer-{time.time_ns()}')
+    save_name = f"interrupted-T{receipt['turn']}.Civ6Save"
+    shutil.copyfile(source,directory/save_name)
+    (directory/'interrupted-Lua.log').write_text(log,encoding='utf-8')
+    directory.rename(archive)
+    recovery = dict(save=str(archive/save_name),preferences=str(archive/preferences.name),
+                    save_sha256=receipt['sha256'],surviving_observer=True)
+    write_json(recovery_file,recovery)
+    return recovery
 
 
 def finish(controller, start, end, out):
