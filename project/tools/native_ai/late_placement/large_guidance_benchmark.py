@@ -161,6 +161,8 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
     require((game['size'], game['speed'], len(game['roster']), endpoint) in
             [('large','standard',10,500), ('small','online',6,200), ('small','online',6,250)],
             'Unexpected benchmark format')
+    map_name = f"{game['size'].title()} Continents"
+    map_settings = f"{map_name}, {game['speed'].title()}"
     game.update(game_seed=seed + 1)
     study.update(seeds=[seed], endpoint=endpoint)
     if game['speed'] == 'online':
@@ -191,24 +193,29 @@ def run(root, reference, roster_source, seed, lite_restore_profile=None,lite_res
         # builds from the qualified control's hashes, then adds its separately
         # validated overlays. A short reference must show that its city
         # fixture was the only gameplay difference from the general policy.
-        require(lite_reference is not None and endpoint==250 and game['speed']=='online',
-                'The placement confirmation requires its qualified Lite control and a Small Online game')
+        require(lite_reference is not None and endpoint>=250,
+                'The placement confirmation requires its qualified Lite control and a full benchmark')
         prior=candidate_reference.parent
         require((prior/'measured.json').is_file() and load(prior/'session-closed.json')['verified'],
                 'The placement reference must have completed and restored settings')
         placement=benchmark_placement_protocol(candidate_reference)
         placement_flags=placement_trial_options(placement,options)
         placement_options={**options,**placement_flags}
-        study['comparison'] = ('Stock, AI Lite placement candidate and AI Full on Small Continents, Online.'
+        study['comparison'] = (f'Stock, AI Lite placement candidate and AI Full on {map_settings}.'
                                if candidate_only else
-                               'Stock, qualified AI Lite, placement candidate and AI Full on Small Continents, Online.')
+                               f'Stock, qualified AI Lite, placement candidate and AI Full on {map_settings}.')
         study['placement_candidate'] = dict(experiment=placement_flags,gameplay_sha256=placement['gameplay_sha256'],
                                             active_sha256=placement['active_sha256'])
+        if game['size']=='large':
+            study['pins']['configuration'] = f'{map_settings}, Prince, Gathering Storm'
+            study['pins']['turns'] = list(range(25,endpoint+1,25))
     if rhai5:
         require(candidate_only and after is not None, 'RHAI5 adds a pair to the matched candidate benchmark')
         study['pins']['packages']['rhai5'] = rhai5
         study['mods'].append(rhai5['name'])
-        study['comparison'] = 'AI Lite and AI Full with RHAI5 on the matching Small Continents seed.'
+        study['comparison'] = f'AI Lite and AI Full with RHAI5 on the matching {map_name} seed.'
+        if game['size']=='large' and rhai5_stock:
+            study['comparison'] = f'Stock, AI Lite and AI Full with RHAI5 on {map_settings}.'
     root.mkdir(parents=True, exist_ok=True)
     if (root / 'study.json').exists():
         require(load(root / 'study.json') == study, 'Saved benchmark configuration differs')

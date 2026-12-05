@@ -667,18 +667,18 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     # benchmark uses the same policy hashes without sampling one named city,
     # so fresh seeds can measure Services and turn time on equal footing.
     require(not service_customer_pattern or (mode=='native' and lite_reference is not None
-                and (policy_end==250 or observe_supplier_reservations) and customer_guard_threshold
+                and (policy_end>=250 or observe_supplier_reservations) and customer_guard_threshold
                 and ready_buyer_value==12 and not any((working_base_guard,retain_base))),
             'The Service customer pattern requires a pinned native control and a full game or matching short survey')
     require(not neighboring_service_quarters or (service_customer_pattern and
-                (policy_end==250 or (seed==31226089 and end==175) or meroe_clue_trial)),
+                (policy_end>=250 or (seed==31226089 and end==175) or meroe_clue_trial)),
             'Neighboring Service Quarters require the Meroe survey or a full-game Service comparison')
     require(not dumbarton_customer_dose or (service_customer_pattern and observe_supplier_reservations
                 and seed==41226091 and (end==225 or dumbarton_producer_reference) and not neighboring_service_quarters),
             'The weighted cue is only for the matched Dumbarton diagnostic through the Tailor window')
     require(not linked_customer_sites or (service_customer_pattern and not dumbarton_customer_dose),
             'The linked customer fallback uses the ordinary cue weights')
-    require(not weighted_customer_sites or (service_customer_pattern and (policy_end==250 or meroe_clue_trial)
+    require(not weighted_customer_sites or (service_customer_pattern and (policy_end>=250 or meroe_clue_trial)
                                                and not dumbarton_customer_dose),
             'The weighted-site search needs a full-game comparison or the pinned Meroe clue trial')
     require(not operating_service_customer or (mode=='native' and operating_customer and lite_reference is not None
