@@ -71,27 +71,43 @@ def verify_pins(p):
         require(development_package_files(Path(item['path'])) == item['files'], f'Installed {key} build changed')
 
 
-def select_stack(session, out, enabled):
+def select_stack(session, out, enabled, *, workshop=()):
     c = session.controller
     previous = flags(c, 'original-economy-benchmark-preferences')
     write_json(out/'original-preferences.json', previous)
-    code = 'local keep='+lua({key: True for key in enabled})+'''
+    # Several subscriptions can share a mod ID. Keep the requested handle
+    # only, while retaining the complete original per-subscription profile.
+    subscriptions = {package['id']:Path(package['path']).name for package in workshop}
+    code = ('local keep='+lua({key: True for key in enabled})+'\n'
+            +'local subscriptions='+lua(subscriptions)+'''
 local disable={}
 for _,mod in ipairs(Modding.GetInstalledMods()) do
-    if mod.Source=='Mod' and not mod.Official and mod.Enabled and not keep[mod.Id] then
+    local requested=subscriptions[mod.Id]
+    if mod.Source=='Mod' and not mod.Official and mod.Enabled
+            and (not keep[mod.Id] or (requested and tostring(mod.SubscriptionId or '')~=requested)) then
         disable[#disable+1]=mod.Handle
     end
 end
 if #disable>0 then Modding.DisableMod(disable) end
-'''
+''')
     session.issue_once('disable-other-content', code, 'MainMenu')
     session.wait_context('MainMenu', 90)
     for identity in enabled:
-        if not flags(c, 'before-enable-'+identity)['mods'].get(identity):
-            enable(session, identity)
+        status = flags(c, 'before-enable-'+identity)
+        subscription = subscriptions.get(identity)
+        if subscription is None:
+            if not status['mods'].get(identity):
+                enable(session, identity)
+        elif not any(row['id']==identity and row['subscription']==subscription and row['enabled']
+                     for row in status['entries']):
+            enable(session, identity, subscription)
     actual = flags(c, 'verify-economy-benchmark-stack')
     require({key for key, status in actual['mods'].items() if status} == set(enabled), 'Unexpected active packages')
-    write_json(out/'native-menu-configuration.json', dict(verified=True, enabled_mod_ids=enabled))
+    for identity,subscription in subscriptions.items():
+        active = [row['subscription'] for row in actual['entries'] if row['id']==identity and row['enabled']]
+        require(active==[subscription], f'Unexpected active subscription(s) for {identity}: {active}')
+    write_json(out/'native-menu-configuration.json', dict(verified=True, enabled_mod_ids=enabled,
+               **({'workshop_subscriptions':subscriptions} if subscriptions else {})))
 
 
 def host_roster(seed, game):

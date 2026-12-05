@@ -320,15 +320,19 @@ def prepare(source, output, at, through, dependencies, *, read_only=False, mater
                             checkpoint, expected, packages, extras, binary, user_root, saves)
 
 
-def enable(session, identity):
-    session.issue_once('enable-'+identity, """
+def enable(session, identity, subscription=None):
+    session.issue_once('enable-'+identity, 'local id,subscription='+lua(identity)+','+lua(subscription)+'\n'+"""
 local chosen
 for _,m in ipairs(Modding.GetInstalledMods())do
- if m.Id=='__ID__'then assert(not chosen);chosen=m end
+ if m.Id==id and (not subscription or tostring(m.SubscriptionId or '')==subscription) then
+    assert(not chosen,'Multiple installed copies match the requested mod')
+    chosen=m
+ end
 end
-assert(chosen and Modding.CanEnableMod(chosen.Handle)=='OK')
+assert(chosen,'Requested mod or Workshop subscription is not installed')
+assert(Modding.CanEnableMod(chosen.Handle)=='OK','Requested mod cannot be enabled')
 Modding.EnableMod(chosen.Handle,true)
-""".replace('__ID__', identity), 'MainMenu')
+""", 'MainMenu')
     session.wait_context('MainMenu', 90)
 
 

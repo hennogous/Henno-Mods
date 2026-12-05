@@ -56,7 +56,8 @@ def prepare(pins, seed, game, folder, *, stack=ARMS['combined'], advanced_option
     try:
         session.start(lambda: launch(SimpleNamespace(binary=Path(pins['binary'])),folder))
         session.wait_context('MainMenu')
-        select_stack(session,folder,[pins['packages'][name]['id'] for name in stack])
+        workshop = [pins['packages']['rhai5']] if 'rhai5' in stack else ()
+        select_stack(session,folder,[pins['packages'][name]['id'] for name in stack],workshop=workshop)
         setup=host_roster(seed,game)
         if advanced_option is not None:
             setup=setup.replace('ReleasePlayerParameters()',

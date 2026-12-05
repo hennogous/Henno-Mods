@@ -1178,7 +1178,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if script_active is not None:replace(script_path,script_active)
         session.start(lambda:launch(SimpleNamespace(binary=Path(pins['binary'])),out))
         session.wait_context('MainMenu')
-        select_stack(session,out,[pins['packages'][key]['id'] for key in enabled])
+        select_stack(session,out,[pins['packages'][key]['id'] for key in enabled],
+                     workshop=[pins['packages'][key] for key in extras])
         if restore_profile is not None:
             # After a host restart the menu can still have the test stack.
             # Restore the player's pre-interruption profile at shutdown.
