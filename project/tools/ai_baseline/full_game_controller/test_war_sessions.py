@@ -21,7 +21,9 @@ ContextPtr={IsHidden=function()return true end};Close=function()error('hidden vi
    self.assertEqual(self.lua(setup),0,setup)
  def method(self,lines,replies):
   draft=(H/'controller.py').read_text();tree=ast.parse(draft);cls=next(x for x in tree.body if isinstance(x,ast.ClassDef)and x.name=='FullGameController');node=next(x for x in cls.body if isinstance(x,ast.FunctionDef)and x.name=='dismiss_observer_warning')
-  ns=dict(re=re,json=json,RESOURCE_ROOT=H,PASSIVE_OBSERVER_STATEMENTS=frozenset({'DIPLOMATIC_KUDO'}),CANCELLABLE_OBSERVER_PROMPTS=frozenset({'WARNING_STOP_SPYING_ON_ME'}),FIRST_MEET_OBSERVER_STATEMENTS=frozenset(),EXIT_ONLY_OBSERVER_WARS=frozenset({'DECLARE_SURPRISE_WAR','DECLARE_FORMAL_WAR'}));exec(textwrap.dedent(ast.get_source_segment(draft,node)),ns)
+  ns=dict(re=re,json=json,RESOURCE_ROOT=H,PASSIVE_OBSERVER_STATEMENTS=frozenset({'DIPLOMATIC_KUDO'}),CANCELLABLE_OBSERVER_PROMPTS=frozenset({'WARNING_STOP_SPYING_ON_ME'}),FIRST_MEET_OBSERVER_STATEMENTS=frozenset())
+  wars=next(x for x in tree.body if isinstance(x,ast.Assign) and x.targets[0].id=='EXIT_ONLY_OBSERVER_WARS')
+  exec(ast.get_source_segment(draft,wars),ns);exec(textwrap.dedent(ast.get_source_segment(draft,node)),ns)
   temp=tempfile.TemporaryDirectory(dir=os.environ.get('CSC_TEST_SCRATCH'));self.addCleanup(temp.cleanup);root=Path(temp.name);(root/'Logs').mkdir();(root/'Logs/DiplomacyManager.csv').write_text(lines)
   calls=[];answers=iter(replies)
   f=types.SimpleNamespace(allow_observer_warning_dismissal=True,game_pid=17712,seq=0,root=root,state={'DiplomacyActionView':9},states=lambda:None,state_read=lambda label:dict(turn=80,active=True,remaining=5,local_player=-1,player0_human=False),diagnostics=types.SimpleNamespace(USER=root,journal=lambda *a,**k:None,write=lambda *a:None))
@@ -35,6 +37,14 @@ ContextPtr={IsHidden=function()return true end};Close=function()error('hidden vi
   f,calls=self.method('80,3,0,3,DECLARE_SURPRISE_WAR\n80,5,0,5,DECLARE_FORMAL_WAR\n',['CSC_OBSERVER_WARNING_DISMISS_SKIPPED no_session','CSC_OBSERVER_WARNING_DISMISS_REQUESTED']);f.dismiss(85);self.assertEqual(len(calls),2)
  def test_newer_deal_for_same_participant_prevents_old_war_fallback(self):
   f,calls=self.method('80,5,0,5,DECLARE_FORMAL_WAR\n80,5,0,5,MAKE_DEAL\n',[]);f.dismiss(85);self.assertEqual(calls,[])
+ def test_hidden_colonial_war_uses_exit_only_guard(self):
+  f,calls=self.method('80,5,0,5,DECLARE_COLONIAL_WAR,NONE,INITIAL,Processing Immediately\n',
+                      ['CSC_OBSERVER_WARNING_DISMISS_REQUESTED'])
+  f.dismiss(85)
+  self.assertEqual(len(calls),1)
+  self.assertIn("row.Type=='DECLARE_WAR_FROM_AI'",calls[0])
+  self.assertIn('IsAtWarWith(from)',calls[0])
+  self.assertNotIn('AddResponse',calls[0])
  def test_ambiguous_transmission_never_resends(self):
   f,calls=self.method('80,5,0,5,DECLARE_FORMAL_WAR\n',['ACK true nil']);f.dismiss(85);f.dismiss(85);self.assertEqual(len(calls),1)
 if __name__=='__main__':unittest.main()

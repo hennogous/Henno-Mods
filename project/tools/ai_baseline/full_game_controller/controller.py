@@ -28,7 +28,10 @@ def make_controller(base_class,*,diagnostics,boundary_decision,tuner_port,prepar
   'tuner_port':staticmethod(tuner_port)if callable(tuner_port)else tuner_port,'prepare_output':staticmethod(prepare_output or(lambda out:None)),
   'state_discovery':staticmethod(state_discovery)if state_discovery else None})
 
-EXIT_ONLY_OBSERVER_WARS=frozenset(('DECLARE_SURPRISE_WAR','DECLARE_FORMAL_WAR'))
+# Stock declaration data and the loaded RHAI5 database give AI colonial war the
+# same exit-only selection as formal and surprise war. The Lua guard still
+# checks that war is already active and no response can be selected.
+EXIT_ONLY_OBSERVER_WARS=frozenset(('DECLARE_SURPRISE_WAR','DECLARE_FORMAL_WAR','DECLARE_COLONIAL_WAR'))
 FIRST_MEET_OBSERVER_STATEMENTS=frozenset(('FIRST_MEET_NEAR_RECIPIENT','FIRST_MEET_NEAR_INITIATOR','FIRST_MEET_NO_MANS'))
 PASSIVE_OBSERVER_STATEMENTS=frozenset(('WARNING_TOO_MANY_TROOPS_NEAR_ME','DIPLOMATIC_KUDO','DIPLOMATIC_WARNING','DIPLOMATIC_HIDDEN_AGENDA_KUDO','DIPLOMATIC_HIDDEN_AGENDA_WARNING'))
 # Choice-bearing prompts are NOT passive messages. This narrow opt-in uses the
