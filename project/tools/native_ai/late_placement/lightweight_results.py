@@ -3,9 +3,16 @@ import argparse
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
+import re
 from statistics import mean
 
 from full_game_results import economy, quarter_rows, summarize
+
+
+# RHAI5 v5.32 logs this record after its Lua planner has placed a district.
+# Its coordinates and CSC's plot index use the same zero-based map grid.
+RHAI5_FOUNDATION = re.compile(
+    r'RH_m028: .*?K243 T(\d+) P(\d+) .*? (DISTRICT_CSC_\w+_QUARTER)~00c~(\d+),(\d+)~')
 
 
 def load(path):
@@ -90,9 +97,17 @@ def read_arm(folder, through=None):
     ambiguous_fallback = set()
     city_cue_time = Counter()
     district_profiles = defaultdict(set)
-    seats = set(load(folder/'source.json')['original_ai'])
+    source = load(folder/'source.json')
+    seats = set(source['original_ai'])
+    rhai5_width = source['map_signature'][0] if protocol.get('rhai5') else None
+    rhai5_foundations = set()
     for line in (folder/'Lua.log').read_text(encoding='utf-8-sig',errors='replace').splitlines():
-        if 'CSC_FLOOR_REVIEW\t' in line:
+        if rhai5_width and 'RH_m028:' in line and 'K243 T' in line:
+            match = RHAI5_FOUNDATION.search(line)
+            if match:
+                stamp, player, district, x, y = match.groups()
+                rhai5_foundations.add((int(player), int(x) + int(y) * rhai5_width, int(stamp), district))
+        elif 'CSC_FLOOR_REVIEW\t' in line:
             stamp,pid,cid,q,n,good,floor,_,_=line.split('CSC_FLOOR_REVIEW\t',1)[1].split()
             if int(stamp)>turn or int(pid) not in seats:
                 continue
@@ -334,6 +349,13 @@ def read_arm(folder, through=None):
         losses_by_quarter={k:sum(profiles.get(x[1])==k for x in losses['working']) for k in result} if watched else None,
         unresolved_service_samples=sum(unknown for _,unknown in intervals.values()),
         planner_processing={k:processing[k] for k in ('turns','average_ms','max_ms')})
+    if rhai5_width:
+        # A match identifies the direct placer. Unmatched observations also
+        # include alternate RHAI callsites and versions with different logging.
+        matched = [row for key, row in foundations.items()
+                   if (*key, row.get('quarterType')) in rhai5_foundations]
+        report['rhai5_direct_foundation_matches'] = dict(
+            matched=len(matched), adjacent_owned_base=sum(int(row['base']) > 0 for row in matched))
     if protocol.get('frontier'):
         if not frontier_stats['quarter_reviews']:
             raise ValueError('No frontier review receipts in the comparison window')

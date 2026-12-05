@@ -121,15 +121,26 @@ The passive observer reported zero operating links and zero unreadable
 effects on every turn from 2 through 250, including the turn-100 reload
 boundary. All five original AI players unlocked Feudalism by turn 87.
 
-**Fewer planned sites became foundations.** Full with RHAI5 logged a
-positive site bid for 237 distinct player, city, Quarter and plot
-combinations, compared with 165 in standalone Full. Four of its 12
-foundations matched a previously logged positive bid on the exact plot.
-Those four were also the only foundations with owned Base. Their last
-positive bid was four to seven turns before the foundation observation.
-All 24 standalone Full foundations matched a positive bid on the same
-turn or the turn before. Native receipts recorded score writes in both
-runs. The join tracks bid and foundation alignment on each opening.
+**RHAI5 placed all 12 Quarter foundations directly.** The RHAI5 v5.32
+district planner (`RH_m028.lua`) calls `CreateIncompleteDistrict` after
+its own site comparison. Its `K243` placement records match all 12
+foundations by turn, player, district type and plot coordinate. At
+Meroë it placed both a Bakers and a Tailors on turn 14. The Tailors
+had no Base. Civ's production system could still pick up the district
+later, with its footprint already set by RHAI5.
+
+Full logged a positive bid for 237 distinct player, city, Quarter and
+plot combinations, compared with 165 in standalone Full. Four of the
+12 RHAI5 placements coincided with a previously backed site. Those
+were the only four with owned Base, and their last positive bid was
+four to seven turns before foundation. All 24 standalone Full
+foundations matched a positive bid on the same turn or the turn
+before. Native receipts recorded score writes in both runs. The
+RHAI5 placement records explain the gap between those writes and the
+actual foundations in the combined game. The same record matched 67
+of 68 Quarter foundations in Lite + RHAI5, including 61 beside Base.
+The next compatibility test can use RHAI5's existing adjacency reader
+to check whether a CSC site cue reaches its own comparison directly.
 
 **The best Bakers chains stalled on opposite buildings.** At turn 175,
 four intact Bakers had working Base and an adjacent operating City
@@ -151,9 +162,10 @@ They can be joined to the order log to track the eventual investment.
 **Tailors never established a supplied customer pair.** Neither of
 the two foundations had owned Base, and no Harbor or Holy Site pair
 appeared in the physical censuses. Together these outcomes locate the
-failure at site conversion and building follow-through. RHAI5 changed
-the opening map and starts, so comparing standalone Full with Full +
-RHAI5 combines changes in geography and AI behaviour.
+failure at footprint selection and building follow-through. RHAI5 changed
+the opening map and starts, so the Service gap between the full games
+combines geography and AI behaviour. The direct placement conflict
+is identified independently through the matched foundation records.
 
 ## Turn time
 
