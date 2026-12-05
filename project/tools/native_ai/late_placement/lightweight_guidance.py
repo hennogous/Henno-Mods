@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 from ce_replay import DLL, verify_modules
 from driver import (HERE, HeldProcess, NativeSession, launch, load, lua, make_probe_controller,
                     native_inventory, read, require, restore_preferences, sha, write_json)
-from economy_factorial import read_opening, select_stack
+from economy_factorial import read_opening, rhai5_stack_options, select_stack
 from economy_guidance_timing import install_clocks, observed_turns
 from full_game_controller.checkpoint import (SaveFileUnavailable, SavePermissionUnavailable,
                                             archive_autosave_window, save_inactive_boundary)
@@ -1179,7 +1179,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         session.start(lambda:launch(SimpleNamespace(binary=Path(pins['binary'])),out))
         session.wait_context('MainMenu')
         select_stack(session,out,[pins['packages'][key]['id'] for key in enabled],
-                     workshop=[pins['packages'][key] for key in extras])
+                     **rhai5_stack_options(pins,enabled))
         if restore_profile is not None:
             # After a host restart the menu can still have the test stack.
             # Restore the player's pre-interruption profile at shutdown.

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 from driver import (HERE, HeldProcess, NativeSession, launch, load, lua, make_probe_controller,
                     native_inventory, read, require, restore_preferences, sha, write_json)
-from economy_factorial import ARMS, host_roster, plan, play, read_opening, select_stack, verify_pins
+from economy_factorial import ARMS, host_roster, plan, play, read_opening, rhai5_stack_options, select_stack, verify_pins
 from full_game_controller.checkpoint import save_inactive_boundary
 from full_game_results import quarter_rows, summarize
 from shortlist_results import fields
@@ -56,8 +56,8 @@ def prepare(pins, seed, game, folder, *, stack=ARMS['combined'], advanced_option
     try:
         session.start(lambda: launch(SimpleNamespace(binary=Path(pins['binary'])),folder))
         session.wait_context('MainMenu')
-        workshop = [pins['packages']['rhai5']] if 'rhai5' in stack else ()
-        select_stack(session,folder,[pins['packages'][name]['id'] for name in stack],workshop=workshop)
+        select_stack(session,folder,[pins['packages'][name]['id'] for name in stack],
+                     **rhai5_stack_options(pins,stack))
         setup=host_roster(seed,game)
         if advanced_option is not None:
             setup=setup.replace('ReleasePlayerParameters()',

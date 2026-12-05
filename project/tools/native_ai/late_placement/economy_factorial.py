@@ -71,9 +71,17 @@ def verify_pins(p):
         require(development_package_files(Path(item['path'])) == item['files'], f'Installed {key} build changed')
 
 
-def select_stack(session, out, enabled, *, workshop=()):
+def select_stack(session, out, enabled, *, workshop=(), staged_mods=()):
     c = session.controller
     previous = flags(c, 'original-economy-benchmark-preferences')
+    # A runner-created local copy can be enabled by Civ on first discovery.
+    # Restore it disabled so it stays out of the player's regular mod stack.
+    for identity in staged_mods:
+        if identity in previous['mods']:
+            previous['mods'][identity] = False
+        for row in previous['entries']:
+            if row['id']==identity:
+                row['enabled'] = False
     write_json(out/'original-preferences.json', previous)
     # Several subscriptions can share a mod ID. Keep the requested handle
     # only, while retaining the complete original per-subscription profile.
@@ -108,6 +116,15 @@ if #disable>0 then Modding.DisableMod(disable) end
         require(active==[subscription], f'Unexpected active subscription(s) for {identity}: {active}')
     write_json(out/'native-menu-configuration.json', dict(verified=True, enabled_mod_ids=enabled,
                **({'workshop_subscriptions':subscriptions} if subscriptions else {})))
+
+
+def rhai5_stack_options(pins, stack):
+    if 'rhai5' not in stack:
+        return {}
+    package = pins['packages']['rhai5']
+    if package.get('workshop_source'):
+        return {'staged_mods':(package['id'],)}
+    return {'workshop':(package,)}
 
 
 def host_roster(seed, game):

@@ -1358,6 +1358,46 @@ the Market and Innkeeper window. Its turn-110 save was verified
 (`a4bc3a150011103f50408518684f466fea08d78a422cac538b9abeb92f6511c2`)
 and the controller restored settings.
 
+#### Three-clue Lite on fresh seed 51226097
+
+Stock, candidate Lite and Full ran on Small Continents at Online speed
+through turn 250 with the same roster, map and starting plots. The Lite
+arm used the Meroë policy with the city fixture removed. It kept the
+three-clue cap, neighboring Quarter discovery and weighted fallback.
+The separate weaker-match supplier trial was outside this comparison.
+The controller verified all three endpoint saves and restored settings.
+
+| Metric | Stock | Three-clue Lite | Full |
+|---|---:|---:|---:|
+| Non-Storekeeper Service turns | 0 | 198 | 167 |
+| Innkeeper turns | 0 | 106 | 148 |
+| Sacristan turns | 0 | 92 | 0 |
+| Dockmaster turns | 0 | 0 | 0 |
+| Groundskeeper turns | 0 | 0 | 19 |
+| Storekeeper turns | 0 | 648 | 925 |
+| Total Service turns | 0 | 846 | 1,092 |
+| Distinct Service links | 0 | 11 | 12 |
+| Active links at turn 250 | 0 | 7 | 12 |
+| Mean popup-free seconds | 6.10 | 7.17 | 7.67 |
+| Maximum popup-free seconds | 16.07 | 18.54 | 19.78 |
+| Mean popup-free seconds, turns 201–250 | 10.24 | 12.19 | 13.31 |
+| Surviving original AI players | 5 | 5 | 4 |
+
+Across 249 matched Service observations and 193 timed turns, Lite produced
+119% of Full's non-Storekeeper gains and 77% of its total gains, at 68%
+of its added time over Stock. The 30% timing target was 6.57 seconds.
+The timed measure includes differences in the workload of the resulting
+games. Full finished with 44 AI cities, Lite with 50 and Stock with 53.
+
+Lite published 22 signed patterns for ten distinct city, district and
+plot combinations. It completed the signaled Harbor at Peairt and the
+signaled Commercial Hub at Córdoba. Córdoba's corresponding Innkeeper
+was active at the endpoint. Peairt completed the Textile Workshop and
+Lighthouse, but a Neighborhood took the Tailors' sole Sheep at turn
+202 and the run recorded zero Dockmaster turns. This is a whole-policy
+comparison against Stock and Full. A matched Lite replay with the clue
+switch isolated can establish whether it moved either foundation.
+
 #### Cross-seed qualification and the Stirling Hub
 
 Use the same Small Continents Online format, with a fresh pinned opening
