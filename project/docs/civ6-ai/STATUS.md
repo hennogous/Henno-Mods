@@ -1,5 +1,7 @@
 # Current CSC AI status
 
+**RHAI5 directly placed every Quarter in two Full + RHAI5 games.** The combined runs both recorded zero Service turns. In the new same-seed comparison on `71226097`, standalone Full earned 2,471 Service turns on the shared window and placed 24/24 Quarters beside Base. The combined run placed 3/14 beside Base. The next test isolates RHAI5's Lua district planner on one saved opening. [Repeat results and compatibility work](rhai5-coexistence.md)
+
 **All six runs on 51226097 reached turn 250.** Standalone Lite delivered 198 non-Storekeeper Service turns and Full delivered 167. Total Service turns were 846 and 1,092. Lite used 68% of Full's added turn time over Stock. In the matched RHAI5 opening, Lite recorded 124 Storekeeper turns, while Stock and Full recorded zero Service turns. The Stock + RHAI5 run verified the automatic observer recovery in a live game. [Six-run comparison](benchmark-51226097.md)
 
 **Current priority: turn safe customer placements into operating Services.** Across both matched games, bounded Lite delivered 591 non-Storekeeper turns against 509 for qualified Lite, and averaged 7.01 seconds per popup-free turn against 6.31. Retention in Xochicalco and Stavanger drove the largest gains. The two games showed little change in completed customer placement. Keep qualified Lite while tracing the next placement case. [Two-seed results](ai-lite-80-20.md#matched-bounded-policy-result-across-both-seeds)
