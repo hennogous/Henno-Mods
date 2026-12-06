@@ -219,7 +219,14 @@ def rhai5_material_cluster_modules(established_customer=False):
     sites = city_sites_source(False)
     hook = '            plots[#plots+1] = item'
     require(sites.count(hook)==1, 'Expected one Quarter site insertion point')
-    sites = sites.replace(hook, '            item.materialCluster=servicePolicy.rhai5MaterialCluster(item,profile,player,snapshot)\n'+hook)
+    sites = sites.replace(hook, '''            item.materialCluster=servicePolicy.rhai5MaterialCluster(item,profile,player,snapshot)
+            -- Diagnostic only: retain one example and the number of qualified
+            -- plots during the existing survey, including when no clue wins.
+            if item.materialCluster then
+                plots.layoutCount=(plots.layoutCount or 0)+1
+                plots.firstLayout=plots.firstLayout or item.geometry.index
+            end
+'''+hook)
     vocabulary = vocabulary_source(True)
     changes = {
         'if gain<6 or gain>18 then return end':
@@ -238,6 +245,11 @@ def rhai5_material_cluster_modules(established_customer=False):
         'ipairs({false,true})': 'ipairs(cluster and {false,true} or {true})',
         'math.min(4,#candidates)': 'math.min(cluster and 2 or 1,#candidates)',
         'best.gain>=12': 'best.gain==6',
+        "    print('CSC_FLOOR_REVIEW'": """    if sites.layoutCount then
+        print('CSC_RHAI5_LAYOUT_REVIEW',turn,player,city:GetID(),district,sites.layoutCount,
+              sites.firstLayout,cue.target or -1,cue.gain or 0)
+    end
+    print('CSC_FLOOR_REVIEW'""",
         'local function add(geometry, supplied, score)': 'local function add(geometry, supplied, score, materialCluster)',
         'supplied=supplied, rank=score': 'supplied=supplied, rank=score, materialCluster=materialCluster',
         'supplied and rank(site,quarterLandscape) or nil)':

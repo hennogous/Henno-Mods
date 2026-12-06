@@ -29,9 +29,11 @@ def guidance_targets(stock,lite,full):
     return targets
 
 
-def benchmark_results(folders, *, through=None):
+def benchmark_results(folders, *, through=None, standalone_lite_reference=None):
     """Compare complete runs or a common earlier census, such as Online turn 200."""
-    result = compare(folders,through=through)
+    if standalone_lite_reference is not None:
+        folders = [*folders,standalone_lite_reference]
+    result = compare(folders,through=through,standalone_lite_reference=standalone_lite_reference)
     clocks = {p.name: {int(t): value for t, value in load(p/'measured.json')['clean'].items()
                       if through is None or int(t)<through} for p in folders}
     common = sorted(set.intersection(*(set(clock) for clock in clocks.values())))

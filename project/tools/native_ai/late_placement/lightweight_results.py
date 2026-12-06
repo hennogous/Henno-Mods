@@ -370,17 +370,44 @@ def read_arm(folder, through=None):
     return report, intervals, links, timing
 
 
-def compare(folders, through=None):
+def compare(folders, through=None, *, standalone_lite_reference=None):
+    """Compare matched openings, optionally including standalone Lite on the same nominal seed."""
     if len({folder.name for folder in folders}) != len(folders):
         raise ValueError('Use one folder per named arm on the same seed')
-    opening=load(folders[0]/'source.json')
-    for folder in folders[1:]:
+    matched = [folder for folder in folders if folder != standalone_lite_reference]
+    if not matched:
+        raise ValueError('A matched comparison needs a control')
+    opening=load(matched[0]/'source.json')
+    for folder in matched[1:]:
         if opening != load(folder/'source.json'):
             raise ValueError('Opening map, roster or starting sites differ')
+    if standalone_lite_reference is not None:
+        # RHAI5 changes map generation. Its controls and treatments share an
+        # exact turn-one save; standalone Lite supplies a player-facing target
+        # on the nominal seed. All three still use the same observed turns.
+        if standalone_lite_reference not in folders:
+            raise ValueError('The standalone reference must be included among the measured arms')
+        control = load(matched[0]/'protocol.json')
+        seed = str(control['seed'])
+        settings = load(matched[0].parent.parent/'study.json')['pins']['seeds'][seed]
+        for folder in folders:
+            protocol = load(folder/'protocol.json')
+            standalone = folder==standalone_lite_reference
+            same_opening = protocol['shared_save']==control['shared_save']
+            right_stack = (not protocol.get('rhai5') if standalone else
+                           bool(control.get('rhai5')) and protocol.get('rhai5')==control['rhai5'])
+            if (str(protocol['seed'])!=seed or protocol['mode']!='native' or not right_stack
+                    or not (standalone or same_opening)
+                    or load(folder.parent.parent/'study.json')['pins']['seeds'][seed]!=settings):
+                raise ValueError(f'Incompatible Lite benchmark settings or opening: {folder}')
     arms = {folder.name:read_arm(folder, through) for folder in folders}
     if len({arm[0]['endpoint_turn'] for arm in arms.values()}) != 1:
         raise ValueError('Endpoint turns differ')
     sample = set.intersection(*(set(intervals) for _,intervals,_,_ in arms.values()))
+    if standalone_lite_reference is not None:
+        # An unresolved recipient makes that turn's total a lower bound. Omit
+        # the same turn everywhere when calculating the release target.
+        sample = {turn for turn in sample if all(intervals[turn][1]==0 for _,intervals,_,_ in arms.values())}
     turns = set.intersection(*(set(timing) for _,_,_,timing in arms.values()))
     if not sample or not turns:
         raise ValueError('No comparable Service or timing observations')

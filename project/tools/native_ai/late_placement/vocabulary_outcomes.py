@@ -22,9 +22,15 @@ def read(folder):
     by_review={}
     records=[]
     foundations=[]
+    qualified_reviews=[]
     with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
         for line in stream:
-            if 'CSC_FLOOR_REVIEW\t' in line:
+            if 'CSC_RHAI5_LAYOUT_REVIEW\t' in line:
+                t,p,c,d,count,first,target,gain=line.split('CSC_RHAI5_LAYOUT_REVIEW\t',1)[1].split()
+                if int(p) in seats:
+                    qualified_reviews.append(dict(turn=int(t),player=p,city=c,district=d,count=int(count),
+                                                  example=int(first),target=int(target),gain=int(gain)))
+            elif 'CSC_FLOOR_REVIEW\t' in line:
                 t,p,c,d,_,_,_,_,_=line.split('CSC_FLOOR_REVIEW\t',1)[1].split()
                 old=active.pop((p,c,d),None)
                 if old is not None:
@@ -92,7 +98,12 @@ def read(folder):
             difference=ui['preview']-ui['other']
             result='ahead' if difference>0 else 'behind' if difference<0 else 'tied'
             head_to_head[result]+=1
+    script=folder/'local-gameplay.lua'
+    observed_layouts=bool(qualified_reviews) or (script.is_file() and b'CSC_RHAI5_LAYOUT_REVIEW' in script.read_bytes())
     return dict(reviews=len(records),site_count=len({(r['district'],r['plot']) for r in records}),
+                qualified_layout_reviews=len(qualified_reviews) if observed_layouts else None,
+                qualified_reviews_with_positive_cue=sum(r['gain']>0 for r in qualified_reviews) if observed_layouts else None,
+                qualified_layouts=qualified_reviews,
                 families=dict(families),clues_per_review=dict(sorted(clue_counts.items())),
                 target_vs_modeled_rival=dict(head_to_head),native_previews=sum('ui' in r for r in records),
                 eligible=sum(r.get('ui',{}).get('can',False) for r in records),
@@ -109,4 +120,5 @@ if __name__=='__main__':
     report=read(args.folder)
     if not args.details:
         report.pop('records')
+        report.pop('qualified_layouts')
     print(json.dumps(report,indent=2))

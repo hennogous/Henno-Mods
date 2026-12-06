@@ -167,6 +167,29 @@ had different starting positions and resources, so keep the same-save
 RHAI5 comparisons for causal attribution and use the cross-stack runs
 to assess the player-facing gap across seeds.
 
+Restrict all three arms to their shared Service samples (turns 2–249)
+for the parity calculation. Standalone then has 839 turns, including
+196 beyond Storekeeper. The producer-only treatment reached 52% of
+standalone total output and 40% of its non-Storekeeper output. The
+guarded +2 profile reached 18% and 25% respectively. Both standalone
+and producer-only established **11 distinct links**. They averaged 76
+and 39 active turns per link. The first Storekeeper started on turns
+67 and 99 respectively.
+
+Two losses show why protecting the layout is only part of keeping
+Services running. Heh's Storekeeper and Innkeeper last operated on
+turn 200. Its last working Banana Plantation was pillaged on turn 201.
+The Plantation was working again at the turn-225 census, but the
+Quarter, its producers and both customers were damaged at turns 225
+and 250. Madrid's Sacristan last operated on turn 189. The Cotton
+Plantation was recorded pillaged on turn 191. The build queue recorded
+the Tailors Quarter on turn 237, then the Shrine and Temple on turns
+238–239. By turn 250 the Quarter, Cotton and customers were functional,
+but the Textile Workshop and Tailor still needed repair. The current
+ready-producer cue tests for an absent building. Madrid provides a
+specific existing-building repair case to replay after placement
+calibration if the durability gap persists.
+
 Neutral placement removed 49 supplied foundations along with three
 unsupplied ones on the first opening. Closing the gap needs more
 supplied Quarters to enter production. Keep the local producer and
@@ -216,6 +239,19 @@ can qualify with one Base. A City Center alone receives the ordinary
 cluster treatment. Both replay variants passed the Lua fixtures and
 compiled with the archived gameplay script. The queued turn-75 replay
 uses the original cluster condition so we can measure it separately.
+
+The replay tools under `project/tools/native_ai/late_placement` use the
+archived control folder as their starting point. `rhai5_layout_replay.py`
+accepts that folder, the control's Lite reference protocol and the pinned
+CSC package manifest. Use `--verify-only` to check the opening and derive
+the candidate hashes offline. A qualified site review records how many
+layouts passed the survey and whether the signed clues could give one
+a positive bid. `vocabulary_outcomes.py --details` joins those reviews
+to native previews and placements. For the release comparison, pass
+`--seed-arms CONTROL TREATMENT STANDALONE` once per seed to
+`rhai5_parity_results.py`. It pools realised turns, validates the paired
+RHAI5 openings and compares all three arms on their common resolved
+Service samples and common popup-free turn intervals.
 
 ### A shared supplier lost to a Commercial Hub
 
