@@ -4,8 +4,44 @@ import json
 from pathlib import Path
 
 from driver import load, require, write_json
+from full_game_results import customer_coverage, quarter_rows
 from large_guidance_benchmark import benchmark_results
 from vocabulary_outcomes import read as site_choices
+
+
+def customer_history(folder, turns):
+    """Track physical links by host across the common 25-turn snapshots.
+
+    Stage alone groups Tailors' ordinary Market exchange with its Temple
+    Service path. Keep each actual host type visible. A Quarter can appear
+    under several hosts, or at many snapshots, but counts once per host/gate.
+    """
+    seats = set(load(folder/'source.json')['original_ai'])
+    groups = {}
+    for turn in turns:
+        for quarter in quarter_rows(folder/f'full-census-{turn}.json'):
+            if quarter['player'] not in seats:
+                continue
+            site = (quarter['player'],quarter['city'],quarter['plot'])
+            supply = {kind for _,kind,_,working in quarter['materials'] if working=='true'}
+            producers = {stage for stage,_,status in quarter['producers'] if status=='2'}
+            for _,stage,host,ready,status in customer_coverage(quarter)['confirmed']:
+                key = (quarter['profile'],stage,host)
+                gates = groups.setdefault(key,dict(adjacent=set(),supplied_pair=set(),
+                                                   working_customer=set(),both_buildings=set()))
+                gates['adjacent'].add(site)
+                if not quarter['ready'] or ready!='true' or 'BASE' not in supply:
+                    continue
+                if stage=='4' and 'SPEC' not in supply:
+                    continue
+                gates['supplied_pair'].add(site)
+                if status=='2':
+                    gates['working_customer'].add(site)
+                    if stage in producers:
+                        gates['both_buildings'].add(site)
+    return [dict(quarter=key[0],stage=int(key[1]),host=key[2],
+                 **{gate:len(sites) for gate,sites in gates.items()})
+            for key,gates in sorted(groups.items())]
 
 
 def parity(groups):
@@ -18,6 +54,9 @@ def parity(groups):
         # Use the same Service and clean clock intervals for all three arms.
         # The comparison validates the separate opening used by standalone.
         comparison = benchmark_results([control,treatment],standalone_lite_reference=standalone)
+        census_turns = [turn for turn in range(25,251,25) if all(
+            (arm/f'full-census-{turn}.json').is_file() for arm in (control,treatment,standalone))]
+        comparison['common_customer_censuses'] = census_turns
         results[seed] = comparison
         comparison['roles'] = {}
         for role,folder in [('control',control),('treatment',treatment),('standalone',standalone)]:
@@ -25,9 +64,15 @@ def parity(groups):
             version = (data['gameplay_sha256'],data['active_sha256'])
             require(versions.setdefault(role,version)==version, f'{role} policy differs between seeds')
             arm = comparison['arms'][folder.name]
+            arm['customer_history_by_host'] = customer_history(folder,census_turns)
             if role in ('control','treatment'):
                 decisions = site_choices(folder)
                 arm['positive_offer_placement_choices'] = decisions['positive_offer_placement_choices']
+                arm['positive_offer_rivals'] = [
+                    dict(city=row['name'],player=row['player'],offered=row['district'],target=row['plot'],
+                         review_turn=row['turn'],gain=row['gain'],winner=choice)
+                    for row in decisions['records'] for choice in row.get('rhai5_choices',[])
+                    if choice['outcome']!='quarter_on_target']
                 arm['districts_consuming_positive_targets'] = decisions['districts_consuming_positive_targets']
                 arm['foundations_before_first_recorded_review'] = decisions['before_first_review']
                 arm['shared_quarter_targets'] = decisions['shared_quarter_targets']

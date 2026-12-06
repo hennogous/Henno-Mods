@@ -59,7 +59,7 @@ without Base stayed at six. Use the capped +6 trial to restore worthwhile
 foundations. Preserve the local building guidance while testing placement:
 Innkeeper production and continuity improved in the combined treatment.
 
-**The Tailors bottleneck in Kerma and Napata was the Textile Workshop.**
+**Kerma and Napata were missing the Textile Workshop for an ordinary exchange.**
 At turn 250 both cities had functioning Tailors, working Base and an
 operating Commercial Hub buyer. The local Workshop cue lasted from turn
 127 in Kerma and turn 182 in Napata through the endpoint. Kerma made 43
@@ -69,6 +69,29 @@ the Workshop. Kerma repeatedly chose Industrial Zone projects. Napata
 built military units, a Spaceport and the Terrestrial Laser project.
 The preserved turn-150 position in Kerma can isolate what determines
 entry into the building comparison with the cue already active.
+
+The Market buys from a Tailor. The Sacristan needs a Temple in an
+adjacent Holy Site, and the Dockmaster needs a Lighthouse in an adjacent
+Harbor. This changes which intervention can deliver a Service on this
+seed. Across ten 25-turn censuses the +2 run had two working Tailors
+with working Base and an operating Market. It had **zero** with working
+Base and a functioning Holy Site or Harbor. In the control, five distinct
+Tailors touched a Holy Site and one touched a Harbor. Only Bilbao had a
+functioning Quarter, working Base and a Temple together, observed at
+every census from turn 100 through 225. The original seed's control had
+three such Temple opportunities and one Lighthouse opportunity.
+
+Ixtapaluca shows where a promising pair stalled. In the fresh +2 game
+its Tailors went down on turn 118 beside Cotton. RHAI5 founded a Holy
+Site beside it on turn 134. Cotton was working by turn 175, the Quarter
+finished on turn 204, and the Textile Workshop was operating by turn 250.
+The Holy Site was still unfinished. Civ submitted a Holy Site construction
+contract worth 8,040 on turn 161. From turns 134–249 the city's production
+queue recorded zero turns on the Holy Site, 17 on Machu Picchu and 25 on
+Cristo Redentor. For this layout the useful next decision is finishing a
+customer district the city already owns. The Kerma Workshop replay tests
+producer selection independently. The [comparison tool](../../tools/native_ai/late_placement/rhai5_parity_results.py)
+now follows each mapped host type separately across common census dates.
 
 The ordinary **Build City Building** tree submitted two building contracts
 in Kerma during its cue window (Amphitheater and Walls), and four in Napata
@@ -106,6 +129,25 @@ Edinburgh founded Bakers on turn 36 (RHAI5 score 43.5). In the +2 game
 it used its second slot on a Commercial Hub on turn 37 (41.1). Madrid's
 Holy Site retained its target against a promoted Tailors in both runs
 (75.5 for the Holy Site). Both runs placed one Tailors, in Tenochtitlan.
+Madrid had a second +6 Tailors offer. On turn 38 its private adjacency
+preview was +7 on plot 623 and the city had one free district slot.
+RHAI5 earmarked that slot for an Entertainment Complex on turn 38,
+founded it on plot 694 on turn 42 with score 32, and kept an adjacent
+Colosseum footprint free. In v5.32's ordinary district selection loop
+(`RH_m028.lua`, lines 8681–8691), a candidate with a retained slot and
+the minimum score takes priority over an ordinary candidate. Increasing
+the Tailors score during that reservation would leave the priority intact.
+The replay comparison now records the reservation turn alongside the
+winning district when the RHAI5 log identifies it.
+
+Through turn 75, four ordinary districts went down while a +6 Quarter
+offer was active in that city. Two used explicitly retained slots:
+Madrid's Entertainment Complex and Tlacopan's Theater Square (held since
+turn 29, built on turn 32). Tlacopan subsequently founded its promoted
+Bakers. In the two full control games the corresponding counts were 4 of
+60 and 2 of 31 distinct ordinary placements. These counts include choices
+on other tiles; a retained slot can delay a Quarter while its proposed
+footprint stays available.
 The upcoming existing-customer variant tests a single Base with a mapped
 non-City-Center host, a layout that the two-deposit rule misses.
 Both rules can publish +6. The replay now marks a selected plot when the

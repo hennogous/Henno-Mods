@@ -14,6 +14,7 @@ import re
 RHAI5_PLACEMENT = re.compile(
     r'K243 T(\d+) P(\d+) (.+?) (DISTRICT_\w+)~00c~(\d+),(\d+)~')
 RHAI5_FINAL_SCORE = re.compile(r'\| ~1i6~(-?[\d.]+)')
+RHAI5_HELD_SLOT = re.compile(r'into the slot kept for it since T(\d+)')
 
 
 def foundation_supply(folder, foundations, neighbors):
@@ -107,6 +108,12 @@ def read(folder):
                     # log format. They can still consume an offered tile.
                     choice=dict(turn=int(turn),district=d,plot=plot,
                                 score=float(score[1]) if score else None)
+                    held = RHAI5_HELD_SLOT.search(line)
+                    if held:
+                        # RH_DPL's ordinary district loop compares a qualifying
+                        # kept candidate before an unkept one, then their scores
+                        # within the same class. Only label explicit receipts.
+                        choice['slot_held_since'] = int(held[1])
                     direct[p,d,plot,int(turn)]=choice
                     for row in active.values():
                         if row['gain']<=0 or 'rhai5_resolved' in row or (row['player'],row['name'])!=(p,name):
