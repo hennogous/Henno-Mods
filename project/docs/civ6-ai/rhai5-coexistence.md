@@ -127,6 +127,26 @@ Quarters' dependence on that shared input is the missing cost to
 test. The archived turn-145 save precedes the choice and retains the
 same producer policy.
 
+A read-only replay from that save reproduced the same Hub, tile and
+score. Madrid's queue reported `CanProduceItem` false for the Hub on
+turns 152–155. The turn-155 survey saw population 12. Later that turn
+RHAI5 recorded population 13 and placed the Hub in the fifth slot.
+No CSC Hub guard had been active before the growth. The Flax site had +3 Gold
+and +3 private adjacency. Plot 548 was an owned, resource-free +3
+Gold alternative. Four neighboring Tundra Hills singled out the Flax
+among Madrid's 16 legal Hub footprints for a native terrain deduction.
+The original Storekeeper link disappeared from the turn-156 census.
+
+A matched replay activated the existing `−1` Tundra Hills rule only on
+the threatened footprint. Native readback fell from +3 to +2 private
+adjacency on the Flax and the alternative kept its score. On turn 155,
+RHAI5 chose a Theater Square on the resource-free plot 548. The Flax
+survived the placement, and its Bakers' Storekeeper remained active on
+turns 156–158. That Service was absent from the sample on turn 159.
+The recorded replay shows that the guard can change the district choice
+and protect the working supplier at the decision. The cause of the
+later interruption remains open.
+
 ## First working combined candidate
 
 On the original `51226097` opening, leaving RHAI5's planner enabled and

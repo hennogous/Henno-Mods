@@ -64,6 +64,51 @@ class SupplyGuard(unittest.TestCase):
         self.lua.execute('tiedGold=1;linked=false')
         self.assertIsNone(self.lua.eval('check()'))
 
+    def test_rhai5_early_guard_uses_only_an_isolated_working_supplier_rule(self):
+        from lightweight_guidance import supply_guard_source
+        self.lua.execute("""
+            DB={MakeHash=function(id)return id end}
+            district={DistrictType='DISTRICT_COMMERCIAL_HUB',Index=6,PrereqTech='TECH_CURRENCY'}
+            local rule='CSC_AI_GUARD_DISTRICT_COMMERCIAL_HUB__TERRAIN_TUNDRA_HILLS_AT_4'
+            GameInfo.Modifiers=function()
+                local used=false
+                return function()
+                    if used then return end
+                    used=true
+                    return {ModifierId=rule}
+                end
+            end
+            GameInfo.Technologies={TECH_CURRENCY={Index=10}}
+            researched=true; hasDistrict=false; working=true; rivalHills=2; rivalGold=3; known=true
+            Players={[4]={GetTechs=function()return {HasTech=function()return researched end} end}}
+            city={GetID=function()return 65536 end,
+                GetDistricts=function()return {HasDistrict=function()return hasDistrict end} end}
+            ExposedMembers={CSC_Adjacency={GetDistrictAdjacency=function(pid,cid,index,district)
+                local gold=index==620 and 3 or rivalGold
+                return {available=true,plotDistrict=-1,yields={YIELD_FOOD=0,YIELD_PRODUCTION=0,
+                    YIELD_GOLD=gold,YIELD_SCIENCE=0,YIELD_CULTURE=0,YIELD_FAITH=0}}
+            end}}
+            function check()
+                local supplier={owned=true,threatened=true,site={workingSupplierRisk=working},
+                    geometry={index=620,known=true,clues={TERRAIN_TUNDRA_HILLS=4}}}
+                local alternative={owned=true,site={plot={GetResourceType=function()return -1 end}},
+                    geometry={index=548,known=known,clues={TERRAIN_TUNDRA_HILLS=rivalHills}}}
+                if servicePolicy.rhai5CanPlanDistrict(city,4,district) then
+                    return servicePolicy.rhai5SupplyGuard(city,4,district,{supplier,alternative})
+                end
+            end
+        """)
+        self.lua.execute(supply_guard_source(True,rhai5_early_supply_guard=True))
+        self.lua.execute('servicePolicy.nativeDistrictType=function()return true end')
+        self.assertEqual(self.lua.eval('check()'),'TERRAIN_TUNDRA_HILLS_AT_4')
+        for field,value,reset in (('researched','false','true'),('hasDistrict','true','false'),
+                                  ('working','false','true'),('rivalHills','4','2'),
+                                  ('rivalGold','2','3'),('known','false','true')):
+            with self.subTest(field=field):
+                self.lua.execute(f'{field}={value}')
+                self.assertIsNone(self.lua.eval('check()'))
+                self.lua.execute(f'{field}={reset}')
+
     def test_feature_guard_keeps_an_equal_owned_alternative_for_working_base(self):
         self.lua.execute("""
             partners={[37]={[6]=true}}

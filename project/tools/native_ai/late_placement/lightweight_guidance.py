@@ -263,7 +263,7 @@ def responsive_reviews_source(coalesce_growth_reviews, operating_supply_guard=Fa
 
 
 def supply_guard_source(customer_guard_threshold, working_base_guard=False, operating_supply_guard=False,
-                        allow_weaker_guard_matches=False):
+                        allow_weaker_guard_matches=False, rhai5_early_supply_guard=False):
     source = read(HERE/'ai_lite_supply_guard.lua')
     if not customer_guard_threshold:
         return source
@@ -282,6 +282,34 @@ def supply_guard_source(customer_guard_threshold, working_base_guard=False, oper
     source = source.replace(choose,
         'local clue=ownedAlternative and (guardClue(rows) or servicePolicy.guardThreshold(city,pid,d,rows))')
     threshold = read(HERE/'ai_lite_customer_guard_threshold.lua')
+    if rhai5_early_supply_guard:
+        # RHAI5's foundation comparison can follow city growth in the same
+        # turn. Reuse the normal review and guard slots for an isolated
+        # deduction that is already in place when that comparison runs.
+        changes = {
+            'site.suppliers[key]=profile.district.Index': '''site.suppliers[key]=profile.district.Index
+                        if baseOnly and ring.baseWorking==1 or specOnly and ring.specWorking==1 then
+                            site.workingSupplierRisk=true
+                        end''',
+            'local atRisk=false': 'local atRisk,workingAtRisk=false,false',
+            'atRisk=true;break end': '''atRisk=true
+                        if site.workingSupplierRisk then workingAtRisk=true;break end
+                    end''',
+            'if atRisk and canCityProduce(ui,snapshot,pid,cid,d.Hash) then': '''local queueOpen=atRisk and canCityProduce(ui,snapshot,pid,cid,d.Hash)
+            local canPlan=workingAtRisk and servicePolicy.rhai5CanPlanDistrict(city,pid,d)
+            if queueOpen or canPlan then''',
+            'local clue=ownedAlternative and (guardClue(rows) or servicePolicy.guardThreshold(city,pid,d,rows))':
+                '''local clue=ownedAlternative and queueOpen and (guardClue(rows) or servicePolicy.guardThreshold(city,pid,d,rows))
+                if not clue and canPlan and ownedAlternative then
+                    clue=servicePolicy.rhai5SupplyGuard(city,pid,d,rows)
+                    if clue then print('CSC_LITE_RHAI5_SUPPLY_GUARD',turn,pid,cid,d.DistrictType,clue,queueOpen) end
+                end''',
+        }
+        for before, after in changes.items():
+            require(source.count(before)==1, f'RHAI5 supplier guard insertion point changed: {before}')
+            source = source.replace(before,after)
+        return '\n'.join((source,threshold,read(HERE/'ai_lite_native_districts.lua'),
+                          read(HERE/'ai_lite_rhai5_supply_guard.lua')))
     if operating_supply_guard:
         # Preserve the selected rule and spend one more slot only when a
         # separate footprint could sever a functioning Service. Native
@@ -634,7 +662,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            teotihuacan_reference=None,teotihuacan_material_guard=False,dumbarton_producer_reference=None,
            dumbarton_workshop_lead=1,dumbarton_workshop_value=4,operating_supply_guard=False,
            bounded_service_placement=False,allow_weaker_guard_matches=False,customer_clue_limit=None,rhai5=False,
-           ready_producer_value=None, neutral_quarter_cues=False, rhai5_ready_quarter_cue=False):
+           ready_producer_value=None, neutral_quarter_cues=False, rhai5_ready_quarter_cue=False,
+           rhai5_early_supply_guard=False):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -703,6 +732,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             'Neutral Quarter cues require the pinned RHAI5 vocabulary policy')
     require(not rhai5_ready_quarter_cue or (neutral_quarter_cues and operating_customer and cue_cache
                 and not tile_facts_cache), 'The ready Quarter cue requires the neutral RHAI5 policy and live buyer facts')
+    require(not rhai5_early_supply_guard or (rhai5 and mode=='native' and lite_reference is not None
+                and customer_guard_threshold and not (working_base_guard or operating_supply_guard)),
+            'The RHAI5 supplier guard requires the pinned native customer policy')
     ready_site_sources = rhai5_ready_cue_modules() if rhai5_ready_quarter_cue else None
     ready_site_sql = b'\n'+(HERE/'ai_lite_rhai5_ready_site.sql').read_bytes() if ready_site_sources else b''
     require(not retain_base or (customer_guard_threshold and ready_buyer_value==12 and not observe_chalco_hub),
@@ -978,7 +1010,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(-1,operating_service_source(policy_end,bounded_service_placement))
         if supply_guard:
             parts.insert(-1,supply_guard_source(customer_guard_threshold,working_base_guard,operating_supply_guard,
-                                                 allow_weaker_guard_matches))
+                                                allow_weaker_guard_matches,rhai5_early_supply_guard))
         if bounded_service_placement:
             parts.insert(-1,bounded_service_placement_source(operating_supply_guard))
         if producer_value is not None:
@@ -1031,20 +1063,23 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         (out/'local-gameplay.lua').write_bytes(script_active)
     if supply_guard:
         guard = supply_guard_source(customer_guard_threshold,working_base_guard,operating_supply_guard,
-                                    allow_weaker_guard_matches).encode()
+                                    allow_weaker_guard_matches,rhai5_early_supply_guard).encode()
         require(script_active and guard in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
     if lite_reference is not None:
         reference = load(lite_reference)
         comparable_sql, comparable_script = active,script_active
+        if rhai5_early_supply_guard:
+            require(comparable_script.count(guard)==1,'Expected one RHAI5 supplier guard')
+            comparable_script = comparable_script.replace(guard,supply_guard_source(True).encode(),1)
         if ready_site_sources:
             require(comparable_sql.endswith(ready_site_sql), 'Expected only the declared ready Quarter rules')
             comparable_sql = comparable_sql[:-len(ready_site_sql)]
             ordinary = (city_sites_source(False), read(HERE/'ai_lite_operating_customer.lua'), vocabulary_source(True,True))
-            for candidate, source in zip(ready_site_sources,ordinary):
+            for candidate, ordinary_module in zip(ready_site_sources,ordinary):
                 module = candidate.encode()
                 require(comparable_script.count(module)==1, 'Expected one ready Quarter module')
-                comparable_script = comparable_script.replace(module,source.encode(),1)
+                comparable_script = comparable_script.replace(module,ordinary_module.encode(),1)
         if ready_producer_value is not None:
             overlay = ready_producer_sql(ready_producer_value)
             require(comparable_sql.endswith(overlay), 'Expected only the declared producer valuation override')
@@ -1213,6 +1248,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'ready_producer_value':ready_producer_value} if ready_producer_value is not None else {}),
         **({'neutral_quarter_cues':True} if neutral_quarter_cues else {}),
         **({'rhai5_ready_quarter_cue':True} if rhai5_ready_quarter_cue else {}),
+        **({'rhai5_early_supply_guard':True} if rhai5_early_supply_guard else {}),
         **({'retain_base':True} if retain_base else {}),
         **({'redundant_base':True} if redundant_base else {}),
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
@@ -1325,7 +1361,7 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                     'SELECT YieldName FROM RHAITags ORDER BY YieldName')]
                 require('LOC_YIELD_PLACEMENT_RH_AI' in controls['rhai5_yields'],
                         'RHAI5 placement yield did not load')
-                if neutral_quarter_cues:
+                if neutral_quarter_cues or rhai5_early_supply_guard:
                     planner=db.execute("SELECT CAST(Value AS INTEGER) FROM GlobalParameters WHERE Name='RH_DPLAN_ENABLED'").fetchone()
                     require(planner==(1,), 'The RHAI5 direct placement planner must be enabled')
                 if rhai5_ready_quarter_cue:
@@ -1859,6 +1895,7 @@ if __name__=='__main__':
     p.add_argument('--ready-producer-value',type=int,choices=(12,),help='Test a stronger legal producer offer with pinned RHAI5')
     p.add_argument('--neutral-quarter-cues',action='store_true',help='Test Quarter cues with no net positive site bonus')
     p.add_argument('--rhai5-ready-quarter-cue',action='store_true',help='Allow at most +2 extra private adjacency beside a functioning mapped buyer')
+    p.add_argument('--rhai5-early-supply-guard',action='store_true',help='Prepare isolated supplier protection before the RHAI5 foundation decision')
     p.add_argument('--rhai5',action='store_true',help='Use the pinned RHAI5 package in the study')
     p.add_argument('--retain-base',action='store_true',help='Test a one-point private retained yield on harvestable Base materials')
     p.add_argument('--observe-flax-campus',action='store_true',help='Read all Campus alternatives around the historical Xochicalco bid')
@@ -1938,4 +1975,5 @@ if __name__=='__main__':
                            allow_weaker_guard_matches=a.allow_weaker_supplier_guard_matches,
                            customer_clue_limit=a.customer_clue_limit,rhai5=a.rhai5,
                            ready_producer_value=a.ready_producer_value,neutral_quarter_cues=a.neutral_quarter_cues,
-                           rhai5_ready_quarter_cue=a.rhai5_ready_quarter_cue)
+                           rhai5_ready_quarter_cue=a.rhai5_ready_quarter_cue,
+                           rhai5_early_supply_guard=a.rhai5_early_supply_guard)
