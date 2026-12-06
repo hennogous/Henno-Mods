@@ -86,10 +86,33 @@ placement change.
 
 All 230 published target cues in the changed run had zero net lift.
 The three exact matches were Meroë, Stirling and Heh. Each selected the
-same supplied Bakers footprint as the control on the same turn. The
-changes preserve a route to well-placed Quarters while curtailing the
-number RHAI5 commits early. The full comparison combines this placement
-policy with the verified `+12` producer value.
+same supplied Bakers footprint as the control on the same turn.
+
+The turn-250 replay combined neutral Quarter placement with the `+12`
+producer value on the same opening. It earned 150 Service turns across
+two chains. Quarter foundations dropped from 68 to 16, including drops
+from 62 to 13 with owned Base and from 16 to eight with +3 adjacency or
+better. Half of the new foundations met the +3 threshold, up from
+24%. Three foundations lacked Base, down from six.
+
+| Metric on the same opening | Original Lite | Producer +12 | Neutral placement and producer +12 |
+|---|---:|---:|---:|
+| Bakers / Tailors foundations | 42 / 26 | 47 / 35 | 10 / 6 |
+| Storekeeper turns | 124 | 355 | 101 |
+| Innkeeper turns | 0 | 40 | 49 |
+| Dockmaster turns | 0 | 30 | 0 |
+| Sacristan turns | 0 | 9 | 0 |
+| **Total Service turns, turns 2–249** | **124** | **434** | **150** |
+| First loss of last Base in retention cohort | 18/62 | 24/72 | 3/13 |
+| Mean elapsed turn on 190 common popup-free intervals | 12.03 s | 12.01 s | 10.96 s |
+| Maximum elapsed turn on those intervals | 47.99 s | 33.58 s | 30.52 s |
+
+The neutral policy reduced both weak placements and the pool of supplied
+Quarters available to convert. The next calibration adds a small isolated
+positive cue for a Quarter with Base and an operating mapped buyer. The
+neutral run's turn-250 autosave is archived with SHA-256 prefix
+`416a73ed0709`. The last shared Service sample on turn 249 recorded one
+operating Innkeeper.
 
 ### A shared supplier lost to a Commercial Hub
 
