@@ -128,6 +128,19 @@ WHERE Name = 'Amount' AND ModifierId IN (
 '''.encode()
 
 
+def ready_producer_sql(weight):
+    # The existing city gate attaches only for a legal next producer with
+    # working Base and an operating buyer. Match the screened buyer's +12
+    # private-yield band without increasing the global Buildings strategy.
+    return f'''
+UPDATE ModifierArguments SET Value = '{int(weight)}'
+WHERE Name = 'Amount' AND ModifierId IN (
+    SELECT 'CSC_AI_READY_' || BuildingType
+    FROM CSC_AI_LightInvestments WHERE Role = 'producer' AND Stage IN (2, 3)
+);
+'''.encode()
+
+
 def vocabulary_source(cue_cache):
     source = read(HERE/'city_vocabulary.lua')
     if not cue_cache:
@@ -579,7 +592,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            operating_service_customer=False,linked_customer_sites=False,weighted_customer_sites=False,
            teotihuacan_reference=None,teotihuacan_material_guard=False,dumbarton_producer_reference=None,
            dumbarton_workshop_lead=1,dumbarton_workshop_value=4,operating_supply_guard=False,
-           bounded_service_placement=False,allow_weaker_guard_matches=False,customer_clue_limit=None,rhai5=False):
+           bounded_service_placement=False,allow_weaker_guard_matches=False,customer_clue_limit=None,rhai5=False,
+           ready_producer_value=None):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -639,6 +653,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(ready_buyer_value is None or (mode=='native' and city_buildings and producer_value==4 and cue_cache
                 and not any((tile_facts_cache,observe_valladolid_supplier,redundant_base))),
             'The customer building value trial requires cached Lite with city building adjustments')
+    require(ready_producer_value is None or (ready_producer_value==12 and rhai5 and lite_reference is not None
+                and city_buildings and ready_buyer_value==12),
+            'The RHAI5 production test requires the pinned city-local Lite policy')
     require(not retain_base or (customer_guard_threshold and ready_buyer_value==12 and not observe_chalco_hub),
             'The Base retention trial requires the combined native customer policy')
     require(not redundant_base or (vocabulary and responsive_reviews and not observe_flax_campus),
@@ -840,6 +857,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                     active+=operating_supply_guard_sql()
                 if service_customer_pattern:
                     active+=service_customer_sql(dumbarton_customer_dose,weighted_customer_sites)
+                if ready_producer_value is not None:
+                    active+=ready_producer_sql(ready_producer_value)
             (out/'vocabulary-connectors.sql').write_bytes(active)
     elif not as_installed and (deposit_cues or customer_buildings or supplier_jobs or city_cue_probe or local_material_cues):
         require(mode in ('native','advanced'),'The stock control must keep ordinary AI')
@@ -966,6 +985,10 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     if lite_reference is not None:
         reference = load(lite_reference)
         comparable_sql, comparable_script = active,script_active
+        if ready_producer_value is not None:
+            overlay = ready_producer_sql(ready_producer_value)
+            require(comparable_sql.endswith(overlay), 'Expected only the declared producer valuation override')
+            comparable_sql = comparable_sql[:-len(overlay)]
         # Peel the customer pattern registered last before checking the
         # supplier overlay. Either can run alone against the same control.
         if service_customer_pattern:
@@ -1123,6 +1146,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'tile_facts_cache':True} if tile_facts_cache else {}),
         **({'coalesce_growth_reviews':True} if coalesce_growth_reviews else {}),
         **({'ready_buyer_value':ready_buyer_value} if ready_buyer_value is not None else {}),
+        **({'ready_producer_value':ready_producer_value} if ready_producer_value is not None else {}),
         **({'retain_base':True} if retain_base else {}),
         **({'redundant_base':True} if redundant_base else {}),
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
@@ -1336,12 +1360,20 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
             if producer_value is not None:
                 weights=db.execute("""SELECT DISTINCT CAST(Value AS INTEGER) FROM ModifierArguments
                     WHERE ModifierId GLOB 'CSC_AI_READY_BUILDING_*' AND Name='Amount'""").fetchall()
-                expected_weights = {(producer_value,)}
+                expected_weights = {(ready_producer_value or producer_value,)}
                 if ready_buyer_value is not None:
                     expected_weights.add((ready_buyer_value,))
                 require(set(weights)==expected_weights and 'CSC_LITE_READY_PRODUCER_RULES' in read(user/'Logs/Lua.log'),
                         'The stock game did not load the intended producer valuation')
                 controls['producer_value']=producer_value
+                if ready_producer_value is not None:
+                    producer_weights=db.execute("""SELECT DISTINCT CAST(a.Value AS INTEGER)
+                        FROM ModifierArguments a JOIN CSC_AI_LightInvestments i
+                            ON a.ModifierId='CSC_AI_READY_' || i.BuildingType
+                        WHERE a.Name='Amount' AND i.Role='producer' AND i.Stage IN (2, 3)""").fetchall()
+                    require(producer_weights==[(ready_producer_value,)],
+                            'The city producer value trial did not load the requested amount')
+                    controls['ready_producer_value']=ready_producer_value
                 if ready_buyer_value is not None:
                     buyer_weights=db.execute("""SELECT DISTINCT CAST(a.Value AS INTEGER)
                         FROM ModifierArguments a JOIN CSC_AI_LightInvestments i
@@ -1749,6 +1781,8 @@ if __name__=='__main__':
     p.add_argument('--selective-jobs',action='store_true',help='Raise resource-bound supplier job adjacency from two to six')
     p.add_argument('--city-buildings',action='store_true',help='Attach producer and Stage 2 buyer adjustments only to real eligible cities')
     p.add_argument('--ready-buyer-value',type=int,choices=(8,12),help='Increase city-local value for an eligible Stage 2 buyer')
+    p.add_argument('--ready-producer-value',type=int,choices=(12,),help='Test a stronger legal producer offer with pinned RHAI5')
+    p.add_argument('--rhai5',action='store_true',help='Use the pinned RHAI5 package in the study')
     p.add_argument('--retain-base',action='store_true',help='Test a one-point private retained yield on harvestable Base materials')
     p.add_argument('--observe-flax-campus',action='store_true',help='Read all Campus alternatives around the historical Xochicalco bid')
     p.add_argument('--campus-threshold',action='store_true',help='Test a bounded six-Plains cue before the historical Campus contract')
@@ -1825,4 +1859,4 @@ if __name__=='__main__':
                            operating_supply_guard=a.operating_supply_guard,
                            bounded_service_placement=a.bounded_service_placement,
                            allow_weaker_guard_matches=a.allow_weaker_supplier_guard_matches,
-                           customer_clue_limit=a.customer_clue_limit)
+                           customer_clue_limit=a.customer_clue_limit,rhai5=a.rhai5,ready_producer_value=a.ready_producer_value)

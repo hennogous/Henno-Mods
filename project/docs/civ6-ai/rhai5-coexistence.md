@@ -1,5 +1,40 @@
 # AI Full and RHAI5 coexistence
 
+## Lite with RHAI5
+
+On `51226097`, Lite + RHAI5 earned 124 Storekeeper turns across two
+links. It placed 68 Quarters, of which 62 had owned Base, 30 already
+had working Base, and 16 reached +3 adjacency at foundation.
+RHAI5's direct placement records matched 67 foundations. The volume
+of Quarters exceeded the number of usable supply chains.
+
+Eighteen of the 62 supplied foundations lost their last Base during
+the run. Seven losses were confirmed harvests, five were district or
+Wonder footprints, and three were ownership changes. At turn 250,
+16 of 31 intact Quarters had at least one working Base. Six of those
+Bakers had an adjacent functioning Stage 2 host, and four Tailors had
+a working Stage 3 customer building. None of those ten had both
+buildings functioning. All four Tailors lacked their producer.
+
+Calcutta is a production case. Lite requested the Textile Workshop
+repeatedly and published its city-local adjustment on turn 220. The
+recorded orders from then through turn 249 included Modern Armor,
+aircraft, a Campus and a Giant Death Robot. The Workshop never entered
+production. In Bergen, a supplied Tailors with a working Stave Church
+was still waiting for its Workshop while the city chose Send Aid and
+other orders. The loaded gameplay definitions already connect Stage 3
+buyers to their producers and include building replacements.
+
+The production experiment raises the existing city-local ready
+producer adjustment from four to twelve private yield units for
+Stage 2 and 3. It applies to the single legal producer chosen by the
+existing selector, including an eligible prerequisite building for an
+operating Stage 3 buyer. The trial leaves district cues, Builder values
+and ordinary production competition in place. The first acceptance
+check is earlier producer construction and more operating Services on
+the pinned RHAI5 Lite opening. Supplier losses and weak Quarter volume
+remain separate placement checks.
+
 ## First working combined candidate
 
 On the original `51226097` opening, leaving RHAI5's planner enabled and
