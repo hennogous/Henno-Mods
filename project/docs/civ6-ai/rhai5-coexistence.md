@@ -382,15 +382,25 @@ single local adjustment each time both qualify. The archived control
 records the winning cue; a new replay is needed to read the second
 building's eligibility and its native forecast in the same city.
 
-The optional `--second-building` replay lets one directly useful producer
-and one customer receive their own existing city-local adjustment. Both
+Heh on `51226097` also had two producers competing for the cue. In the
++12 producer run its Bakers **and** Tailors had a working Base, the
+first producer building and an operating Stage 3 customer at turns 125
+and 150. The Bakery held the city's cue from turn 103 through 161.
+Tailor received it on turn 162 and the city selected Tailor on turn 165.
+The saved turn-145 position puts both Quarters in reach of one short
+matched test.
+
+The optional `--second-building` replay lets two different Quarters'
+direct producers, or a direct producer and a customer building, receive
+their own existing city-local adjustment. Both
 must pass the normal building, supplier, partner and production checks.
 The primary tie-break stays intact, and the extra cue closes when its
 exchange loses a requirement. The replay logs both the extra offer and
 its native potential yield. Compare against the same placement profile
 without this switch, then check contracts, construction and Service turns.
 The Lua 5.1 regression covers both directions of transfer between slots,
-withdrawal and reuse of a city's saved modifier binding.
+withdrawal, reuse of a city's saved modifier binding, and stable priority
+when the two Quarters are reviewed in reverse order.
 
 The [saved building replay](../../tools/native_ai/late_placement/rhai5_saved_building_replay.py)
 reads a midgame autosave receipt from the original +12 arm. Run it with

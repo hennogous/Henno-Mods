@@ -10,6 +10,32 @@ HERE = Path(__file__).parent
 
 
 class ProducerTrial(unittest.TestCase):
+    def test_two_quarters_can_offer_distinct_sellers_in_either_review_order(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            servicePolicy={
+                advanceChain=function(_,_,_,profile,_,_,s) s.readyProducer=profile end,
+                readyBuyer=function(_,_,s) s.readyProducer=s.buyer end,
+                review=function()end,clear=function()end}
+            local function offer(name,merit) return {building=name,merit=merit} end
+            bakery=offer('Bakery',7); tailor=offer('Tailor',7)
+            granary=offer('Granary',8); prerequisite=offer('Mill',-2)
+            function check(producers,buyer,primary,second)
+                local s={buyer=buyer}
+                for _,item in ipairs(producers) do servicePolicy.advanceChain(nil,nil,150,item,nil,nil,s) end
+                servicePolicy.readyBuyer(nil,nil,s)
+                assert(s.readyProducer.building==primary and s.secondaryBuilding==second)
+            end
+        """)
+        vm.execute((HERE/'ai_lite_rhai5_second_building.lua').read_text())
+        vm.execute("""
+            check({bakery,tailor},nil,'Bakery','Tailor')
+            check({tailor,bakery},nil,'Bakery','Tailor')
+            check({tailor,bakery},granary,'Granary','Bakery')
+            check({tailor,prerequisite},nil,'Tailor',nil)
+            check({bakery,bakery},nil,'Bakery',nil)
+        """)
+
     def test_second_exchange_can_switch_slots_and_lose_its_supplier(self):
         vm = LuaRuntime()
         vm.execute("""
