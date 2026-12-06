@@ -166,8 +166,16 @@ RHAI5 chose a Theater Square on the resource-free plot 548. The Flax
 survived the placement, and its Bakers' Storekeeper remained active on
 turns 156–158. That Service was absent from the sample on turn 159.
 The recorded replay shows that the guard can change the district choice
-and protect the working supplier at the decision. The cause of the
-later interruption remains open.
+and protect the working supplier at the decision.
+
+The reusable guard reproduced the outcome on the same save. It
+selected the four-Tundra-Hills rule on turn 145 while the queue was
+closed. The native readback on turn 155 was +2 private adjacency on
+the Flax, down from +3 in the control. RHAI5 chose the Theater Square
+on plot 548. The Flax and working Farm survived through turn 165.
+The Mill and Granary both worked through turn 158, and the next
+sample showed the Wind Mill pillaged while the Granary and supplier
+still worked. The archived endpoint SHA-256 starts with `ee346cf2f682`.
 
 ## First working combined candidate
 
