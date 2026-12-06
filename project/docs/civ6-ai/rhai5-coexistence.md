@@ -16,6 +16,23 @@ at 70.28 seconds on turn 209. All ten physical censuses and the turn-250
 clock survived a host interruption after the endpoint save. Use the
 common resolved turns and popup-free intervals for the treatment comparison.
 
+The matched +2 treatment exposed two timing cases by turn 125. Of its
+14 foundations, five lacked owned adjacent Base. RHAI5's direct planner
+logged all five. At Kawa it founded the city on turn 42 and placed Bakers
+in the same player activation, before Lite's first city review. At Córdoba
+it bought the Bakers plot and placed the Quarter on turn 67, also before
+the first logged review for that Quarter. A stronger city cue alone cannot
+reach either decision at that timing.
+
+The other three cities already had a cue. At Meroë, Lite's target had a
+private adjacency preview of 4 against 2 on the plot RHAI5 chose. At
+Tenochtitlan the target trailed the chosen plot 0 to 1. At Madrid the
+observed rival differed from the plot RHAI5 ultimately chose. These are
+native private-yield previews from `CSC_VOCAB_NATIVE`. RHAI5's final
+scores for its selected sites (`K243`) also include its other siting
+preferences. Meroë is a useful replay for testing bid strength, while
+Kawa isolates whether a new city can receive guidance in time.
+
 The control founded 36 Bakers and 28 Tailors. Most started beside owned
 Base (34 Bakers and 24 Tailors). Among the 63 Quarters founded by turn
 200, nine finished construction within ten turns and 43 within fifty.
