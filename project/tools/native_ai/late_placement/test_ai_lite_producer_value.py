@@ -10,6 +10,47 @@ HERE = Path(__file__).parent
 
 
 class ProducerTrial(unittest.TestCase):
+    def test_second_exchange_can_switch_slots_and_lose_its_supplier(self):
+        vm = LuaRuntime()
+        vm.execute("""
+            GameInfo={CSC_BuildingTransactions=function()return function()end end,
+                BuildingReplaces=function()return function()end end}
+            local properties,bindings,attached={},{},{}
+            center={GetIndex=function()return 9 end,GetOwner=function()return 4 end,GetProperty=function(_,k)return properties[k] end,
+                SetProperty=function(_,k,v)properties[k]=v end}
+            city={GetProperty=function(_,k)return bindings[k] end,SetProperty=function(_,k,v)bindings[k]=v end,
+                AttachModifierByID=function(_,k)assert(not attached[k]);attached[k]=true end}
+            Map={GetPlotByIndex=function(i)assert(i==9);return center end}
+            Game={GetCurrentGameTurn=function()return 160 end}
+            servicePolicy={cityBuildingValue=true,advanceChain=function()end,clear=function()end,
+                review=function(_,_,_,_,snapshot)snapshot.readyProducer=producer end,
+                readyBuyer=function(_,_,snapshot)snapshot.readyProducer=buyer end}
+            function check(first,second)
+                servicePolicy.review(city,center,4,160,{}, {})
+                assert(properties.CSC_AI_LITE_READY_BUILDING==first)
+                assert(properties.CSC_AI_LITE_SECOND_READY_BUILDING==second)
+                for _,name in ipairs({'Tailor','Granary','Mill'}) do
+                    assert((properties['CSC_AI_READY_'..name]==1)==(name==first or name==second))
+                end
+            end
+        """)
+        # The assembled mod puts both modules in the same lexical scope.
+        vm.execute((HERE/'ai_lite_producer_value.lua').read_text()+'\n'+
+                   (HERE/'ai_lite_rhai5_second_building.lua').read_text())
+        vm.execute("""
+            producer={merit=7,building='Tailor',plot=18}
+            buyer={merit=8,building='Granary',plot=9}
+            check('Granary','Tailor');check('Granary','Tailor')
+            buyer=nil;check('Tailor',nil)
+            buyer={merit=8,building='Granary',plot=9};check('Granary','Tailor')
+            producer=nil;check('Granary',nil)
+            producer={merit=-2,building='Mill',plot=18};check('Granary',nil)
+            producer={merit=8,building='Mill',plot=18};check('Granary','Mill')
+            servicePolicy.clear(city,center)
+            assert(center:GetProperty('CSC_AI_READY_Mill')==0 and center:GetProperty('CSC_AI_READY_Granary')==0)
+            producer=nil;buyer=nil;check(nil,nil)
+        """)
+
     def test_local_buyer_requires_a_working_supplier_and_its_actual_seller(self):
         vm = LuaRuntime()
         vm.execute("""

@@ -745,7 +745,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            bounded_service_placement=False,allow_weaker_guard_matches=False,customer_clue_limit=None,rhai5=False,
            ready_producer_value=None, neutral_quarter_cues=False, rhai5_ready_quarter_cue=False,
            rhai5_early_supply_guard=False, rhai5_prospective_quarter_cue=False,
-           rhai5_material_cluster_cue=False,rhai5_established_customer=False):
+           rhai5_material_cluster_cue=False,rhai5_established_customer=False,rhai5_second_building=False):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -821,6 +821,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             'The RHAI5 cluster cue replaces the isolated cue and needs the full supplier survey')
     require(not rhai5_established_customer or rhai5_material_cluster_cue,
             'The established customer comparison extends the capped material cluster cue')
+    require(not rhai5_second_building or ready_producer_value==12,
+            'The second city building cue uses the matched RHAI5 +12 producer and buyer controls')
     require(not rhai5_early_supply_guard or (rhai5 and mode=='native' and lite_reference is not None
                 and customer_guard_threshold and not (working_base_guard or operating_supply_guard)),
             'The RHAI5 supplier guard requires the pinned native customer policy')
@@ -1109,6 +1111,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             parts.insert(-1,read(HERE/'ai_lite_producer_value.lua'))
             if city_buildings:
                 parts.insert(-1,read(HERE/'ai_lite_city_building_value.lua'))
+                if rhai5_second_building:
+                    parts.insert(-1,read(HERE/'ai_lite_rhai5_second_building.lua'))
         if record_layouts:
             parts.insert(-1,read(HERE/'observe_floor_geometry.lua'))
         if floor_trial:
@@ -1161,6 +1165,10 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     if lite_reference is not None:
         reference = load(lite_reference)
         comparable_sql, comparable_script = active,script_active
+        if rhai5_second_building:
+            addition = b'\n'+read(HERE/'ai_lite_rhai5_second_building.lua').encode()
+            require(comparable_script.count(addition)==1,'Expected one secondary building cue')
+            comparable_script = comparable_script.replace(addition,b'',1)
         if rhai5_early_supply_guard:
             require(comparable_script.count(guard)==1,'Expected one RHAI5 supplier guard')
             comparable_script = comparable_script.replace(guard,supply_guard_source(True).encode(),1)
@@ -1350,6 +1358,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'rhai5_prospective_quarter_cue':True} if rhai5_prospective_quarter_cue else {}),
         **({'rhai5_material_cluster_cue':True} if rhai5_material_cluster_cue else {}),
         **({'rhai5_established_customer':True} if rhai5_established_customer else {}),
+        **({'rhai5_second_building':True} if rhai5_second_building else {}),
         **({'retain_base':True} if retain_base else {}),
         **({'redundant_base':True} if redundant_base else {}),
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
@@ -1739,8 +1748,13 @@ end)
                 # Read-only UI sample for the private building-yield experiment.
                 # AI_CityBuild and City_BuildQueue separately record the native
                 # selection and actual production. The policy never reads this log.
-                sample=c.cmd(read(HERE/'observe_ready_producers.lua'),'PlotInfo',f'read-producer-yields-{turn}')
+                observer=read(HERE/'observe_ready_producers.lua')
+                if rhai5_second_building:
+                    observer+='\n'+read(HERE/'observe_second_building.lua')
+                sample=c.cmd(observer,'PlotInfo',f'read-producer-yields-{turn}')
                 require('CSC_READY_YIELDS_END' in sample,'Incomplete producer yield observation')
+                if rhai5_second_building:
+                    require('CSC_SECOND_READY_YIELDS_END' in sample,'Incomplete second building yield observation')
                 (out/f'producer-yields-{turn}.txt').write_text(sample,encoding='utf-8')
             if service_guidance:
                 # A Lua adapter catches faults and hands control back to stock.
@@ -2000,6 +2014,7 @@ if __name__=='__main__':
     p.add_argument('--rhai5-prospective-quarter-cue',action='store_true',help='Also allow a working Base and mapped host footprint to qualify for the bounded cue')
     p.add_argument('--rhai5-material-cluster-cue',action='store_true',help='Test a capped +6 cue for a supplied layout with a credible mapped customer')
     p.add_argument('--rhai5-established-customer',action='store_true',help='Also qualify one Base beside an existing mapped customer district beyond the City Center')
+    p.add_argument('--rhai5-second-building',action='store_true',help='Let a viable producer and a customer building compete in the same RHAI5 city')
     p.add_argument('--rhai5',action='store_true',help='Use the pinned RHAI5 package in the study')
     p.add_argument('--retain-base',action='store_true',help='Test a one-point private retained yield on harvestable Base materials')
     p.add_argument('--observe-flax-campus',action='store_true',help='Read all Campus alternatives around the historical Xochicalco bid')
@@ -2083,4 +2098,4 @@ if __name__=='__main__':
                            rhai5_early_supply_guard=a.rhai5_early_supply_guard,
                            rhai5_prospective_quarter_cue=a.rhai5_prospective_quarter_cue,
                            rhai5_material_cluster_cue=a.rhai5_material_cluster_cue,
-                           rhai5_established_customer=a.rhai5_established_customer)
+                           rhai5_established_customer=a.rhai5_established_customer,rhai5_second_building=a.rhai5_second_building)

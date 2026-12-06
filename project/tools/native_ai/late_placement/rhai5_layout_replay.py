@@ -21,7 +21,7 @@ CONTROL_OPTIONS = (
 )
 
 
-def expected_inputs(control, protocol, established):
+def expected_inputs(control, protocol, established, second_building=False):
     """Derive the two treatment files from the exact policy that played this opening."""
     for filename, key in [('local-gameplay.lua','gameplay_sha256'), ('vocabulary-connectors.sql','active_sha256')]:
         require(sha(control/filename)==protocol[key], f'Archived control changed: {filename}')
@@ -35,11 +35,16 @@ def expected_inputs(control, protocol, established):
         require(script.count(ordinary.encode())==1, 'Expected one pinned control module')
         script = script.replace(ordinary.encode(),treatment.encode(),1)
     sql = (control/'vocabulary-connectors.sql').read_bytes()+game.ready_producer_sql(12)
+    if second_building:
+        primary = game.read(game.HERE/'ai_lite_city_building_value.lua').encode()
+        secondary = game.read(game.HERE/'ai_lite_rhai5_second_building.lua').encode()
+        require(script.count(primary)==1, 'Expected one pinned city building selector')
+        script = script.replace(primary, primary+b'\n'+secondary, 1)
     return {'local-gameplay.lua':sha256(script).hexdigest(),
             'vocabulary-connectors.sql':sha256(sql).hexdigest()}
 
 
-def run(control, lite_reference, package_manifest, through, established_customer, verify_only):
+def run(control, lite_reference, package_manifest, through, established_customer, verify_only, second_building=False):
     root = control.parent.parent
     data = load(control/'protocol.json')
     seed = data['seed']
@@ -52,12 +57,14 @@ def run(control, lite_reference, package_manifest, through, established_customer
     require(checkpoint['verified'] and checkpoint['turn']==1 and
             data['shared_save']==checkpoint['sha256']==sha(Path(checkpoint['archive'])), 'Opening save changed')
     require(load(control/'source.json')==load(control.parent/'opening'/'source.json'), 'Opening seats or map changed')
-    expected = expected_inputs(control,data,established_customer)
+    expected = expected_inputs(control,data,established_customer,second_building)
     options = {key:data[key] for key in CONTROL_OPTIONS}
     options.update(lite_reference=lite_reference,rhai5=True,neutral_quarter_cues=True,
                    ready_producer_value=12,rhai5_material_cluster_cue=True,rhai5_early_supply_guard=True,
-                   rhai5_established_customer=established_customer)
+                   rhai5_established_customer=established_customer,rhai5_second_building=second_building)
     profile = 'established-customer' if established_customer else 'material-cluster'
+    if second_building:
+        profile += '-second-building'
     arm = control.parent/f'lite-rhai5-{profile}-t{through}'
     print(seed,profile,through,expected,flush=True)
     if verify_only:
@@ -110,5 +117,6 @@ if __name__=='__main__':
     parser.add_argument('package_manifest',type=Path,help='Pinned qualification-package.json')
     parser.add_argument('--through',type=int,choices=(75,125,150,250),default=250)
     parser.add_argument('--established-customer',action='store_true')
+    parser.add_argument('--second-building',action='store_true',help='Preserve both qualified exchanges in a city')
     parser.add_argument('--verify-only',action='store_true',help='Check the archived opening and derive treatment hashes offline')
     run(**vars(parser.parse_args()))

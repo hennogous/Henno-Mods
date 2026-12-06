@@ -267,6 +267,13 @@ the district. Lite's `reviewCity` withdraws its site clues once
 while there is no district. Neither is a completion offer for the
 already placed Quarter.
 
+RHAI5's `MarkProgress` reads the item already in production and marks
+the district when its type matches. `Started` uses that mark, the current
+item and actual district production progress. `Fix` and `Rejoin` use
+this information to decide whether to move an unfinished district.
+These routines preserve an investment that has started. The native
+construction contract remains the event to trace for an idle foundation.
+
 | Quarters founded by turn 200, seed 51226097 | Founded | Completed within 10 turns | Within 50 turns | Median wait among those completed by 250 |
 |---|---:|---:|---:|---:|
 | Standalone Lite | 36 | 29 | 35 | 4 turns |
@@ -297,6 +304,39 @@ It withdraws the fixture when the Quarter finishes or the supplier
 stops working. The control installs the same observers. Both runs
 retain ordinary construction competition and the same foundation
 planner. The mechanism still needs an in-game result.
+
+### Two exchanges competing for the city's building cue
+
+Bilbao on `81226097` shows how a good customer-first layout can stall.
+RHAI5 placed its Holy Site on turn 23. Lite repeatedly pointed to plot
+2505 for Tailors from turn 31. The city founded the Quarter there on
+turn 54 and finished it on turn 91. Spain had Guilds by turn 90.
+From the turn-100 census through turn 225, Bilbao had working Cotton
+and a functioning Holy Site buyer next door.
+
+Lite promoted the Textile Workshop on turn 96. A Workshop contract
+appeared on turn 154. At the turn-175, 200 and 225 censuses the
+Workshop was functioning and the Stage 3 Tailor was missing. The native
+yield previews in those windows showed the city's +12 on the Granary.
+Bilbao also had a Bakers. The published building cue had switched to
+the Granary on turn 155 and stayed there until turn 250. No Tailor
+contract appeared in the city's recorded production log.
+
+In the existing selector a directly useful Stage 3 producer has merit 7
+and a ready Stage 2 customer building has merit 8. The latter keeps the
+single local adjustment each time both qualify. The archived control
+records the winning cue; a new replay is needed to read the second
+building's eligibility and its native forecast in the same city.
+
+The optional `--second-building` replay lets one directly useful producer
+and one customer receive their own existing city-local adjustment. Both
+must pass the normal building, supplier, partner and production checks.
+The primary tie-break stays intact, and the extra cue closes when its
+exchange loses a requirement. The replay logs both the extra offer and
+its native potential yield. Compare against the same placement profile
+without this switch, then check contracts, construction and Service turns.
+The Lua 5.1 regression covers both directions of transfer between slots,
+withdrawal and reuse of a city's saved modifier binding.
 
 Neutral placement removed 49 supplied foundations along with three
 unsupplied ones on the first opening. Closing the gap needs more
