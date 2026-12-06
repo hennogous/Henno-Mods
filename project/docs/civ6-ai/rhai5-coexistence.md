@@ -9,6 +9,28 @@ applied when RHAI5's foundation planner is enabled. The bench currently
 selects the profile explicitly so each replay can hold the other
 settings fixed.
 
+On the fresh Small Online opening `81226097`, the existing Lite + RHAI5
+control reached turn 250 with **356 Service turns**. Storekeepers supplied
+336 and Innkeepers 20. Popup-free turns averaged 14.29 seconds and peaked
+at 70.28 seconds on turn 209. All ten physical censuses and the turn-250
+clock survived a host interruption after the endpoint save. Use the
+common resolved turns and popup-free intervals for the treatment comparison.
+
+The benchmark GameCore leaves a route for a future Workshop's value to
+feed back into district scoring after RHAI5 places an unfinished Tailors.
+The city checks for a **completed** prerequisite district, including its
+replacements. The unfinished foundation alone still passes the missing-
+district test. A positive building forecast can therefore reach this
+stage. The Atzcapotzalco replay tests the remaining question: does it
+bring forward the construction order for that particular foundation?
+
+Binary evidence for this check: in the benchmark XP2 DLL (SHA-256
+`4de40abf7c739f53c1f3f825863ace84dc220e5a42d87620e56fceaf3fbd4dc8`),
+the forecast routine starts at RVA `0x3df7f0`. At `0x3df9d1` it sets
+both district-count flags and calls `0x11ec40`. That getter checks the
+district completion byte at `+0x3f8` before counting it. The equivalent
+forecast routine in the older Ghidra reference starts at `0x3dfee0`.
+
 On `51226097`, Lite + RHAI5 earned 124 Storekeeper turns across two
 links. It placed 68 Quarters, of which 62 had owned Base, 30 already
 had working Base, and 16 reached +3 adjacency at foundation.
