@@ -175,6 +175,29 @@ frontier. The trial keeps the producer value and the early supplier
 guard. The first test uses the archived turn-one save through turn 75
 to check placement and competition around the earliest bids.
 
+The founding records also show why a single Base deserves a route to
+placement. On the original RHAI5 opening with the stronger producer
+cue, **all 79 non-Storekeeper Service turns** in the shared turns 2–249
+came from Quarters founded beside one owned Base and zero owned Spec.
+Joining the active link's player and producer district ID to the
+foundation and its six neighbors gives three examples:
+
+| Producer plot | Founded | Owned Base working then | Adjacent districts at foundation | Later Service turns |
+|---|---:|---|---|---:|
+| Heh Bakers, 1648 | 23 | No | City Center | 40 Innkeeper |
+| Atzcapotzalco Tailors, 1328 | 59 | Yes | City Center, Theater Square | 30 Dockmaster |
+| Madrid Tailors, 769 | 119 | No | Holy Site, Government Plaza, Commercial Hub | 9 Sacristan |
+
+Standalone Lite shows the same pattern on its own opening. Of its
+198 non-Storekeeper turns through turn 250, 110 came from single-Base
+foundations. A Tailors placed beside an existing Holy Site supplied 92
+Sacristan turns. Both that foundation and Madrid's had an unimproved
+Base when selected. Keep the two-material trial isolated. If it misses
+productive layouts, compare a second path that credits one usable Base
+and an existing mapped customer before the Base improvement is built.
+Track sites with a future customer separately. The Harbor at plot 1328's
+Dockmaster appeared after its Quarter.
+
 ### A shared supplier lost to a Commercial Hub
 
 In the `+12` producer replay, RHAI5 committed Madrid's Commercial Hub
