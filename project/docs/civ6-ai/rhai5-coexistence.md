@@ -71,6 +71,26 @@ the score of the third item gives a comparison point for the competition;
 the Workshop's own number remains unknown. The turn-175 save covers both
 Kerma's active cue and Napata's first Workshop cue on turn 182.
 
+### Capped material-cluster replay, seed 51226097
+
+Through turn 75 the selective +2 profile founded six Quarters, five
+beside Base. With the same opening, the capped +6 cluster profile founded
+eight, **all beside Base**. Four had at least +3 current adjacency, up from
+two. Popup-free turns averaged 4.24 seconds for +6, compared with 4.19 for
+the neutral-site profile on the common four-arm timing window.
+
+The +6 cue reached 25 city reviews covering nine distinct city/Quarter
+sites. Every one showed positive native private adjacency. RHAI5 founded
+four Bakers at promoted sites. Meroë and Tepexpan also chose those plots
+under +2. **Edinburgh and Tlacopan were additional foundations** on
+supplied sites that were still without Bakers at turn 75 under +2.
+Edinburgh founded Bakers on turn 36 (RHAI5 score 43.5). In the +2 game
+it used its second slot on a Commercial Hub on turn 37 (41.1). Madrid's
+Holy Site retained its target against a promoted Tailors in both runs
+(75.5 for the Holy Site). Both runs placed one Tailors, in Tenochtitlan.
+The upcoming existing-customer variant tests a single Base with a mapped
+non-City-Center host, a layout that the two-deposit rule misses.
+
 The matched +2 treatment exposed two timing cases by turn 125. Of its
 14 foundations, five lacked owned adjacent Base. RHAI5's direct planner
 logged all five. At Kawa it founded the city on turn 42 and placed Bakers

@@ -4,7 +4,10 @@
 +2 profile recorded 324 Service link-turns against 356 for the matched
 control. Innkeeper rose from 20 to 211 and four links were operating at
 the endpoint. Both arms founded six Quarters without owned Base. Supplied
-foundations fell from 58 to 12. The +6 placement replay is underway.
+foundations fell from 58 to 12. On the original seed the +6 replay
+founded eight Quarters by turn 75, all beside Base, against five supplied
+and one unsupplied foundation under +2. Edinburgh and Tlacopan gained
+supplied Bakers, while Madrid kept its strongly favored Holy Site.
 Kerma and Napata each kept a Workshop cue active for dozens of turns
 without a Workshop submission. [Numbers and next tests](rhai5-coexistence.md#lite-with-rhai5)
 
