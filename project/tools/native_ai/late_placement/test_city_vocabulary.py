@@ -196,6 +196,31 @@ class CityVocabulary(unittest.TestCase):
         self.vm.execute('resource=-1;coastOwner=2;siteUnderTest.geometry.districts={7}')
         self.assertTrue(self.vm.eval('qualified()'))
 
+    def test_single_base_extension_recognises_an_established_mapped_customer(self):
+        self.vm.execute("""
+        servicePolicy={}; partners={}; replacements={[14]=7}
+        investments={[1]={{role='customer',host=7},{role='customer',host=0},
+            {role='customer',host=5},{role='producer',host=8}}}
+        local districts={[0]={DistrictType='DISTRICT_CITY_CENTER'},[5]={DistrictType='DISTRICT_WONDER'},
+            [7]={DistrictType='DISTRICT_HOLY_SITE'},[8]={DistrictType='DISTRICT_CSC_TAILORS_QUARTER'}}
+        GameInfo.Districts=setmetatable(districts,{__call=function()return function()end end})
+        Players={[1]={}}; function visibleResource(_,resource)return resource>=0 end
+        resource=-1
+        candidate={baseCount=1,geometry={districts={14},materials={{id=6}}},
+            plot={GetResourceType=function()return resource end}}
+        function qualifies()return servicePolicy.rhai5MaterialCluster(candidate,profile,1,{visibleResources={}}) end
+        """)
+        self.vm.execute(rhai5_material_cluster_modules()[2])
+        self.assertFalse(self.vm.eval('qualifies()'))
+        self.vm.execute(rhai5_material_cluster_modules(established_customer=True)[2])
+        self.assertTrue(self.vm.eval('qualifies()'))
+        self.vm.execute('candidate.geometry.districts={0,5,8,17}')
+        self.assertFalse(self.vm.eval('qualifies()'))
+        self.vm.execute('candidate.geometry.districts={7}; resource=3')
+        self.assertFalse(self.vm.eval('qualifies()'))
+        self.vm.execute('resource=-1; candidate.baseCount=0')
+        self.assertFalse(self.vm.eval('qualifies()'))
+
     def test_candidate_reuses_only_identical_ordered_searches(self):
         self.vm.execute('referenceChoose=pairPolicy.choose\n'+vocabulary_source(True))
         self.vm.execute("""

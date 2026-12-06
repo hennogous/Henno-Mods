@@ -212,7 +212,7 @@ def rhai5_ready_cue_modules(prospective_buyers=False):
             buyer.replace('return prior+best',ready,1), vocabulary)
 
 
-def rhai5_material_cluster_modules():
+def rhai5_material_cluster_modules(established_customer=False):
     # Keep the older controls reproducible. The cluster trial reuses the
     # same native rules and signed-clue search with two possible outcomes:
     # restore ordinary value or give a certified strong layout +6.
@@ -256,7 +256,10 @@ def rhai5_material_cluster_modules():
     for before, after in changes.items():
         require(vocabulary.count(before)==1, 'Cluster cue insertion point changed: '+before)
         vocabulary = vocabulary.replace(before,after,1)
-    return sites,vocabulary,read(HERE/'ai_lite_rhai5_material_cluster.lua')
+    survey = read(HERE/'ai_lite_rhai5_material_cluster.lua')
+    if established_customer:
+        survey += '\n'+read(HERE/'ai_lite_rhai5_established_customer.lua')
+    return sites,vocabulary,survey
 
 
 def city_sites_source(tile_facts_cache):
@@ -730,7 +733,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            bounded_service_placement=False,allow_weaker_guard_matches=False,customer_clue_limit=None,rhai5=False,
            ready_producer_value=None, neutral_quarter_cues=False, rhai5_ready_quarter_cue=False,
            rhai5_early_supply_guard=False, rhai5_prospective_quarter_cue=False,
-           rhai5_material_cluster_cue=False):
+           rhai5_material_cluster_cue=False,rhai5_established_customer=False):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -804,11 +807,13 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(not rhai5_material_cluster_cue or (neutral_quarter_cues and cue_cache and frontier and service_guidance
                 and rhai5_early_supply_guard and not (rhai5_ready_quarter_cue or tile_facts_cache)),
             'The RHAI5 cluster cue replaces the isolated cue and needs the full supplier survey')
+    require(not rhai5_established_customer or rhai5_material_cluster_cue,
+            'The established customer comparison extends the capped material cluster cue')
     require(not rhai5_early_supply_guard or (rhai5 and mode=='native' and lite_reference is not None
                 and customer_guard_threshold and not (working_base_guard or operating_supply_guard)),
             'The RHAI5 supplier guard requires the pinned native customer policy')
     ready_site_sources = rhai5_ready_cue_modules(rhai5_prospective_quarter_cue) if rhai5_ready_quarter_cue else None
-    cluster_sources = rhai5_material_cluster_modules() if rhai5_material_cluster_cue else None
+    cluster_sources = rhai5_material_cluster_modules(rhai5_established_customer) if rhai5_material_cluster_cue else None
     ready_site_sql = b'\n'+(HERE/'ai_lite_rhai5_ready_site.sql').read_bytes() if ready_site_sources else b''
     require(not retain_base or (customer_guard_threshold and ready_buyer_value==12 and not observe_chalco_hub),
             'The Base retention trial requires the combined native customer policy')
@@ -1332,6 +1337,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'rhai5_early_supply_guard':True} if rhai5_early_supply_guard else {}),
         **({'rhai5_prospective_quarter_cue':True} if rhai5_prospective_quarter_cue else {}),
         **({'rhai5_material_cluster_cue':True} if rhai5_material_cluster_cue else {}),
+        **({'rhai5_established_customer':True} if rhai5_established_customer else {}),
         **({'retain_base':True} if retain_base else {}),
         **({'redundant_base':True} if redundant_base else {}),
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
@@ -1981,6 +1987,7 @@ if __name__=='__main__':
     p.add_argument('--rhai5-early-supply-guard',action='store_true',help='Prepare isolated supplier protection before the RHAI5 foundation decision')
     p.add_argument('--rhai5-prospective-quarter-cue',action='store_true',help='Also allow a working Base and mapped host footprint to qualify for the bounded cue')
     p.add_argument('--rhai5-material-cluster-cue',action='store_true',help='Test a capped +6 cue for a supplied layout with a credible mapped customer')
+    p.add_argument('--rhai5-established-customer',action='store_true',help='Also qualify one Base beside an existing mapped customer district beyond the City Center')
     p.add_argument('--rhai5',action='store_true',help='Use the pinned RHAI5 package in the study')
     p.add_argument('--retain-base',action='store_true',help='Test a one-point private retained yield on harvestable Base materials')
     p.add_argument('--observe-flax-campus',action='store_true',help='Read all Campus alternatives around the historical Xochicalco bid')
@@ -2063,4 +2070,5 @@ if __name__=='__main__':
                            rhai5_ready_quarter_cue=a.rhai5_ready_quarter_cue,
                            rhai5_early_supply_guard=a.rhai5_early_supply_guard,
                            rhai5_prospective_quarter_cue=a.rhai5_prospective_quarter_cue,
-                           rhai5_material_cluster_cue=a.rhai5_material_cluster_cue)
+                           rhai5_material_cluster_cue=a.rhai5_material_cluster_cue,
+                           rhai5_established_customer=a.rhai5_established_customer)

@@ -198,6 +198,15 @@ and an existing mapped customer before the Base improvement is built.
 Track sites with a future customer separately. The Harbor at plot 1328's
 Dockmaster appeared after its Quarter.
 
+The optional `--rhai5-established-customer` replay implements that
+second path with the same +6 cap. It reads the customer buildings'
+host districts from the gameplay-derived investment table and supports
+unique district replacements. An existing Holy Site beside Tailors
+can qualify with one Base. A City Center alone receives the ordinary
+cluster treatment. Both replay variants passed the Lua fixtures and
+compiled with the archived gameplay script. The queued turn-75 replay
+uses the original cluster condition so we can measure it separately.
+
 ### A shared supplier lost to a Commercial Hub
 
 In the `+12` producer replay, RHAI5 committed Madrid's Commercial Hub
