@@ -20,6 +20,7 @@ def read(folder):
     seats=set(source['original_ai'])
     width=source['map_signature'][0] if source.get('map_signature') else None
     active={}
+    reviewed=set()
     by_review={}
     records=[]
     foundations=[]
@@ -38,6 +39,7 @@ def read(folder):
                                                   example=int(first),target=int(target),gain=int(gain)))
             elif 'CSC_FLOOR_REVIEW\t' in line:
                 t,p,c,d,_,_,_,_,_=line.split('CSC_FLOOR_REVIEW\t',1)[1].split()
+                reviewed.add((p,c,d))
                 old=active.pop((p,c,d),None)
                 if old is not None:
                     old['until']=int(t)
@@ -103,6 +105,7 @@ def read(folder):
                 event=dict(turn=int(fields['turn']),plot=int(fields['plot']),base=int(fields['base']),
                            district=fields['quarterType'],player=fields['player'],city=fields['city'],
                            district_id=fields.get('districtID'))
+                event['previously_reviewed']=(event['player'],event['city'],event['district']) in reviewed
                 if row:
                     row['foundation']=event['plot']
                     row['until']=event['turn']+1
@@ -174,6 +177,8 @@ def read(folder):
                 exact_foundations=sum(e.get('target')==e['plot'] for e in foundations),
                 positive_offer_placement_choices=dict(placement_choices),
                 districts_consuming_positive_targets=dict(rival_districts),
+                before_first_review=dict(Counter('with_base' if e['base'] else 'without_base'
+                                                 for e in foundations if not e['previously_reviewed'])),
                 shared_quarter_targets=shared_targets,
                 foundations=foundations,records=records)
 

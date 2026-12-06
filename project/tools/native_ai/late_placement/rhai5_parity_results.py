@@ -29,6 +29,7 @@ def parity(groups):
                 decisions = site_choices(folder)
                 arm['positive_offer_placement_choices'] = decisions['positive_offer_placement_choices']
                 arm['districts_consuming_positive_targets'] = decisions['districts_consuming_positive_targets']
+                arm['foundations_before_first_recorded_review'] = decisions['before_first_review']
                 arm['shared_quarter_targets'] = decisions['shared_quarter_targets']
             require(arm['endpoint_turn']==250 and load(folder/'preferences-restored.json')['verified'],
                     'Use completed turn-250 runs with restored settings')

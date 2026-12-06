@@ -33,6 +33,14 @@ scores for its selected sites (`K243`) also include its other siting
 preferences. Meroë is a useful replay for testing bid strength, while
 Kawa isolates whether a new city can receive guidance in time.
 
+The completed controls put that timing issue in perspective. Across
+132 foundations, four appeared before any recorded city/Quarter review.
+Two of those four had adjacent Base. RHAI5's settlement module handles
+`GameEvents.CityBuilt` and logged Kawa's founding before its district
+module placed Bakers. That event is a candidate for an earlier local
+review if this loss recurs. Most weak placements in the controls
+(10 of 12) already had a preceding review.
+
 ### When both Quarters want the same tile
 
 The two completed Lite + RHAI5 controls show that CSC sometimes promotes
