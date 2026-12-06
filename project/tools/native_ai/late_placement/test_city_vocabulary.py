@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 from lupa.lua51 import LuaRuntime
 
-from lightweight_guidance import paired_layout_source, vocabulary_source
+from lightweight_guidance import paired_layout_source, rhai5_ready_cue_modules, vocabulary_source
 
 
 class CityVocabulary(unittest.TestCase):
@@ -115,6 +115,35 @@ class CityVocabulary(unittest.TestCase):
         rows.frontierAll={{geometry=site(3,0,{FEATURE_FOREST=1}).geometry,supplied=false}}
         rows.frontierAll[1].geometry.unknown=2
         assert(not choose(rows).target)
+        """)
+
+    def test_ready_buyer_reprices_the_memoized_target_and_retires_its_bonus(self):
+        self.vm.execute(rhai5_ready_cue_modules()[2])
+        self.vm.execute("""
+        local rows={site(1,1,{RIVER=1}),site(2,0,{})}
+        assert(choose(rows).gain==0)
+        rows[1].operatingBuyer=true
+        local cue=choose(rows)
+        assert(cue.target==1 and cue.gain==2 and #cue.rules==1 and cue.rules[1]=='L_RIVER')
+        apply(cue)
+        assert(center:GetProperty(key..'__L_RIVER')==1)
+        rows[1].operatingBuyer=false
+        apply(choose(rows))
+        assert(center:GetProperty(key..'__L_RIVER')==0 and center:GetProperty(key..'__P_RIVER')==1)
+        """)
+
+    def test_ready_buyer_bonus_requires_an_unambiguous_nonterrain_clue(self):
+        self.vm.execute(rhai5_ready_cue_modules()[2])
+        self.vm.execute("""
+        local target=site(1,1,{FEATURE_FOREST=1});target.operatingBuyer=true
+        local rows={target,site(2,0,{})}
+        assert(choose(rows).gain==2)
+        rows.frontierAll={{geometry=site(3,0,{}).geometry,supplied=false}}
+        rows.frontierAll[1].geometry.unknown=1
+        assert((choose(rows).gain or 0)==0)
+        rows.frontierAll=nil
+        target.geometry.clues={TERRAIN_GRASS=1}
+        assert(choose(rows).gain==0)
         """)
 
     def test_candidate_reuses_only_identical_ordered_searches(self):

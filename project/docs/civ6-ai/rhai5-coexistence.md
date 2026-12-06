@@ -1,6 +1,13 @@
-# AI Full and RHAI5 coexistence
+# CSC AI and RHAI5 coexistence
 
 ## Lite with RHAI5
+
+The compatibility policy is a profile of AI Lite. It uses the same
+gameplay definitions and native SQL/Lua guidance. For release, a
+`ModInUse` action can select the profile, with the direct-planner tuning
+applied when RHAI5's foundation planner is enabled. The bench currently
+selects the profile explicitly so each replay can hold the other
+settings fixed.
 
 On `51226097`, Lite + RHAI5 earned 124 Storekeeper turns across two
 links. It placed 68 Quarters, of which 62 had owned Base, 30 already
@@ -66,8 +73,36 @@ private adjacency. RHAI5 uses that in both its site and district-type
 comparison. This explains why a successful site cue can also encourage
 more Quarter foundations. The next short replay keeps the strongest
 expressible footprint at its ordinary value and penalises its weaker
-rivals. It leaves the original producer value in place to isolate the
+rivals. It left the original producer value in place to isolate the
 placement change.
+
+| Through turn 75, same opening | Original cues | No net positive cue |
+|---|---:|---:|
+| Quarter foundations | 22 | 6 |
+| Foundations beside owned Base | 20 | 5 |
+| Foundations at +3 adjacency or higher | 6 | 2 |
+| Foundations on Lite's latest target | 19 | 3 |
+| Mean elapsed turn on 57 common popup-free intervals | 4.52 s | 4.31 s |
+
+All 230 published target cues in the changed run had zero net lift.
+The three exact matches were Meroë, Stirling and Heh. Each selected the
+same supplied Bakers footprint as the control on the same turn. The
+changes preserve a route to well-placed Quarters while curtailing the
+number RHAI5 commits early. The full comparison combines this placement
+policy with the verified `+12` producer value.
+
+### A shared supplier lost to a Commercial Hub
+
+In the `+12` producer replay, RHAI5 committed Madrid's Commercial Hub
+on plot 620 on turn 155. Its placement receipt recorded a score of
+68.2, including deductions of 11 for the Farm and 15 for the Flax.
+The next material census recorded the loss of the last Base for two
+Bakers (619 and 621) and a Tailors (693) when the Hub occupied that
+footprint. The Bakers on 619 had an active Service before the removal.
+RHAI5 accounted for the tile's improvement and resource. The three
+Quarters' dependence on that shared input is the missing cost to
+test. The archived turn-145 save precedes the choice and retains the
+same producer policy.
 
 ## First working combined candidate
 

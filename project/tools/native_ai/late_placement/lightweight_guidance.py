@@ -167,6 +167,32 @@ def vocabulary_source(cue_cache, neutral_quarter_cues=False):
     return source.replace(hook,memo+'\n'+hook).replace(call,'cue,good=memoizedCue(sites,city,player,profile,turn)')
 
 
+def rhai5_ready_cue_modules():
+    # Carry the actual working-buyer read through the existing city snapshot.
+    # This qualification adds no district scan and invalidates the search
+    # cache when buyer operation changes independently of site rank.
+    sites = city_sites_source(False)
+    buyer = read(HERE/'ai_lite_operating_customer.lua')
+    vocabulary = vocabulary_source(True, True)
+    changes = {
+        'local vocabularyMemo = {}': read(HERE/'ai_lite_rhai5_ready_site.lua')+'\nlocal vocabularyMemo = {}',
+        'local function add(geometry, supplied, score)': 'local function add(geometry, supplied, score, operatingBuyer)',
+        'supplied=supplied, rank=score': 'supplied=supplied, rank=score, operatingBuyer=operatingBuyer',
+        'supplied and rank(site,quarterLandscape) or nil)':
+            'supplied and rank(site,quarterLandscape) or nil, site.operatingBuyer)',
+        'or a.rank ~= b.rank then': 'or a.rank ~= b.rank or a.operatingBuyer ~= b.operatingBuyer then',
+    }
+    require(sites.count('item.partnerValue=servicePolicy.partnerValue')==1
+            and buyer.count('return prior+best')==1,
+            'RHAI5 ready Quarter fact binding changed')
+    for before, after in changes.items():
+        require(vocabulary.count(before)==1, 'RHAI5 ready Quarter cache insertion point changed: '+before)
+        vocabulary = vocabulary.replace(before,after,1)
+    return (sites.replace('item.partnerValue=servicePolicy.partnerValue',
+                          'item.partnerValue,item.operatingBuyer=servicePolicy.partnerValue',1),
+            buyer.replace('return prior+best','return prior+best,best>0',1), vocabulary)
+
+
 def city_sites_source(tile_facts_cache):
     source = read(HERE/'city_material_cue_sites.lua')
     if not tile_facts_cache:
@@ -608,7 +634,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            teotihuacan_reference=None,teotihuacan_material_guard=False,dumbarton_producer_reference=None,
            dumbarton_workshop_lead=1,dumbarton_workshop_value=4,operating_supply_guard=False,
            bounded_service_placement=False,allow_weaker_guard_matches=False,customer_clue_limit=None,rhai5=False,
-           ready_producer_value=None, neutral_quarter_cues=False):
+           ready_producer_value=None, neutral_quarter_cues=False, rhai5_ready_quarter_cue=False):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -675,6 +701,10 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             'The RHAI5 production test requires the pinned city-local Lite policy')
     require(not neutral_quarter_cues or (mode=='native' and rhai5 and vocabulary and lite_reference is not None),
             'Neutral Quarter cues require the pinned RHAI5 vocabulary policy')
+    require(not rhai5_ready_quarter_cue or (neutral_quarter_cues and operating_customer and cue_cache
+                and not tile_facts_cache), 'The ready Quarter cue requires the neutral RHAI5 policy and live buyer facts')
+    ready_site_sources = rhai5_ready_cue_modules() if rhai5_ready_quarter_cue else None
+    ready_site_sql = b'\n'+(HERE/'ai_lite_rhai5_ready_site.sql').read_bytes() if ready_site_sources else b''
     require(not retain_base or (customer_guard_threshold and ready_buyer_value==12 and not observe_chalco_hub),
             'The Base retention trial requires the combined native customer policy')
     require(not redundant_base or (vocabulary and responsive_reviews and not observe_flax_campus),
@@ -878,6 +908,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                     active+=service_customer_sql(dumbarton_customer_dose,weighted_customer_sites)
                 if ready_producer_value is not None:
                     active+=ready_producer_sql(ready_producer_value)
+                active+=ready_site_sql
             (out/'vocabulary-connectors.sql').write_bytes(active)
     elif not as_installed and (deposit_cues or customer_buildings or supplier_jobs or city_cue_probe or local_material_cues):
         require(mode in ('native','advanced'),'The stock control must keep ordinary AI')
@@ -920,7 +951,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if floor_trial:
             scripts=('city_material_cue_sites.lua','paired_material_layout.lua','layout_floor.lua','local_material_guidance.lua')
         sources = {'paired_material_layout.lua': lambda: paired_layout_source(redundant_base),
-                   'city_material_cue_sites.lua': lambda: city_sites_source(tile_facts_cache)}
+                   'city_material_cue_sites.lua': lambda: ready_site_sources[0] if ready_site_sources
+                       else city_sites_source(tile_facts_cache)}
         parts = [sources[name]() if name in sources else read(HERE/name) for name in scripts]
         if frontier:
             parts.insert(-1,'pairPolicy.guardFrontier=true')
@@ -931,7 +963,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if third_relief:
             parts.insert(-1,'pairPolicy.thirdRelief=true')
         if vocabulary:
-            parts.insert(-1,vocabulary_source(cue_cache,neutral_quarter_cues))
+            parts.insert(-1,ready_site_sources[2] if ready_site_sources
+                         else vocabulary_source(cue_cache,neutral_quarter_cues))
         if service_guidance:
             parts.insert(-1,service_investments_source(bounded_service_placement,meroe_placement_survey,
                                                        customer_clue_limit is not None))
@@ -940,7 +973,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if chain_opportunities:
             parts.insert(-1,read(HERE/'ai_lite_chain_opportunities.lua'))
         if operating_customer:
-            parts.insert(-1,read(HERE/'ai_lite_operating_customer.lua'))
+            parts.insert(-1,ready_site_sources[1] if ready_site_sources else read(HERE/'ai_lite_operating_customer.lua'))
         if operating_service_customer:
             parts.insert(-1,operating_service_source(policy_end,bounded_service_placement))
         if supply_guard:
@@ -1004,6 +1037,14 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     if lite_reference is not None:
         reference = load(lite_reference)
         comparable_sql, comparable_script = active,script_active
+        if ready_site_sources:
+            require(comparable_sql.endswith(ready_site_sql), 'Expected only the declared ready Quarter rules')
+            comparable_sql = comparable_sql[:-len(ready_site_sql)]
+            ordinary = (city_sites_source(False), read(HERE/'ai_lite_operating_customer.lua'), vocabulary_source(True,True))
+            for candidate, source in zip(ready_site_sources,ordinary):
+                module = candidate.encode()
+                require(comparable_script.count(module)==1, 'Expected one ready Quarter module')
+                comparable_script = comparable_script.replace(module,source.encode(),1)
         if ready_producer_value is not None:
             overlay = ready_producer_sql(ready_producer_value)
             require(comparable_sql.endswith(overlay), 'Expected only the declared producer valuation override')
@@ -1171,6 +1212,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'ready_buyer_value':ready_buyer_value} if ready_buyer_value is not None else {}),
         **({'ready_producer_value':ready_producer_value} if ready_producer_value is not None else {}),
         **({'neutral_quarter_cues':True} if neutral_quarter_cues else {}),
+        **({'rhai5_ready_quarter_cue':True} if rhai5_ready_quarter_cue else {}),
         **({'retain_base':True} if retain_base else {}),
         **({'redundant_base':True} if redundant_base else {}),
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
@@ -1283,6 +1325,15 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                     'SELECT YieldName FROM RHAITags ORDER BY YieldName')]
                 require('LOC_YIELD_PLACEMENT_RH_AI' in controls['rhai5_yields'],
                         'RHAI5 placement yield did not load')
+                if neutral_quarter_cues:
+                    planner=db.execute("SELECT CAST(Value AS INTEGER) FROM GlobalParameters WHERE Name='RH_DPLAN_ENABLED'").fetchone()
+                    require(planner==(1,), 'The RHAI5 direct placement planner must be enabled')
+                if rhai5_ready_quarter_cue:
+                    amounts=db.execute("""SELECT DISTINCT CAST(Value AS INTEGER) FROM ModifierArguments
+                        WHERE Name='Amount' AND (ModifierId GLOB 'CSC_AI_VOC_*__B_*' OR ModifierId GLOB 'CSC_AI_VOC_*__L_*')
+                        ORDER BY 1""").fetchall()
+                    require(amounts==[(2,),(8,)], 'RHAI5 ready Quarter descriptors did not load')
+                    controls['rhai5_ready_quarter_amounts']=amounts
             controls['customer_buildings']=db.execute("""SELECT f.Item,f.Favored,f.Value
                 FROM AiLists a JOIN AiFavoredItems f USING(ListType)
                 WHERE a.ListType='CSC_AI_FIRST_CUSTOMER_BUILDINGS' AND a.System='Buildings'
@@ -1807,6 +1858,7 @@ if __name__=='__main__':
     p.add_argument('--ready-buyer-value',type=int,choices=(8,12),help='Increase city-local value for an eligible Stage 2 buyer')
     p.add_argument('--ready-producer-value',type=int,choices=(12,),help='Test a stronger legal producer offer with pinned RHAI5')
     p.add_argument('--neutral-quarter-cues',action='store_true',help='Test Quarter cues with no net positive site bonus')
+    p.add_argument('--rhai5-ready-quarter-cue',action='store_true',help='Allow at most +2 extra private adjacency beside a functioning mapped buyer')
     p.add_argument('--rhai5',action='store_true',help='Use the pinned RHAI5 package in the study')
     p.add_argument('--retain-base',action='store_true',help='Test a one-point private retained yield on harvestable Base materials')
     p.add_argument('--observe-flax-campus',action='store_true',help='Read all Campus alternatives around the historical Xochicalco bid')
@@ -1885,4 +1937,5 @@ if __name__=='__main__':
                            bounded_service_placement=a.bounded_service_placement,
                            allow_weaker_guard_matches=a.allow_weaker_supplier_guard_matches,
                            customer_clue_limit=a.customer_clue_limit,rhai5=a.rhai5,
-                           ready_producer_value=a.ready_producer_value,neutral_quarter_cues=a.neutral_quarter_cues)
+                           ready_producer_value=a.ready_producer_value,neutral_quarter_cues=a.neutral_quarter_cues,
+                           rhai5_ready_quarter_cue=a.rhai5_ready_quarter_cue)
