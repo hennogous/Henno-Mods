@@ -123,6 +123,13 @@ The City Center later received 113 Storekeeper turns. Two Commercial Hubs
 each received 100 Innkeeper turns. Tenochtitlan supplied the remaining 11
 Innkeeper turns.
 
+The matched control makes Meroë a useful check on the placement metric.
+RHAI5 founded Bakers on **the same plot, 1311**, three turns later. Its Flax
+was already owned and farmed on turn 14. The same layout consequently
+counted as supplied in the control and unsupplied in the treatment.
+Both times Lite had suggested plot 1236. RHAI5 chose 1311 itself, so the
+313 turns measure the economy that followed its choice.
+
 The foundation observer recorded six Quarters without owned Base in each
 arm. Their prospects differed when we joined the actual neighboring plots
 at foundation to the gameplay material tags.
