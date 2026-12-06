@@ -1,5 +1,13 @@
 # Current CSC AI status
 
+**Fresh Lite + RHAI5 comparison, Small Online turn 250.** The selective
++2 profile recorded 324 Service link-turns against 356 for the matched
+control. Innkeeper rose from 20 to 211 and four links were operating at
+the endpoint. Both arms founded six Quarters without owned Base. Supplied
+foundations fell from 58 to 12. The +6 placement replay is underway.
+Kerma and Napata each kept a Workshop cue active for dozens of turns
+without a Workshop submission. [Numbers and next tests](rhai5-coexistence.md#lite-with-rhai5)
+
 **Finishing a well-placed Quarter is a separate RHAI5 bottleneck.**
 The first seed's stronger-producer run finished 5 of 77 early foundations
 within ten turns. Standalone Lite finished 29 of 36. Heh waited 59 turns
@@ -9,7 +17,7 @@ policies. The next short diagnostic can use the existing turn-145 save
 to test promotion of an already-founded Tailors in Atzcapotzalco.
 [Construction records and Service timing](rhai5-coexistence.md#construction-after-an-rhai5-foundation)
 
-**Lite + RHAI5 is calibrating the balance between siting and investment.** On seed `51226097`, the stronger local producer value raised Service turns from 124 to 434 and foundations from 68 to 82. Removing the net placement lift reduced foundations to 16, of which eight reached +3 adjacency, and yielded 150 Service turns, including 49 Innkeeper turns. The combined profile with selective `+2` cues and early supplier guards matched those outcomes and averaged 10.90 seconds per popup-free turn versus 12.03 in the original control. A matched comparison on fresh seed `81226097` is running. [Results and follow-through](rhai5-coexistence.md#lite-with-rhai5)
+**Lite + RHAI5 is calibrating the balance between siting and investment.** On seed `51226097`, the stronger local producer value raised Service turns from 124 to 434 and foundations from 68 to 82. Removing the net placement lift reduced foundations to 16, of which eight reached +3 adjacency, and yielded 150 Service turns, including 49 Innkeeper turns. The combined profile with selective `+2` cues and early supplier guards matched those outcomes and averaged 10.90 seconds per popup-free turn versus 12.03 in the original control. [Results and follow-through](rhai5-coexistence.md#lite-with-rhai5)
 
 **Madrid's last supplier survived the district choice with an early native guard.** Turn-155 growth opened the district slot after Lite's queue check. Both the isolated and reusable guards applied `−1` private adjacency only to the Flax. RHAI5 chose a Theater Square on a resource-free tile. The working Farm survived through turn 165. The Storekeeper lasted three more turns before the Mill was pillaged. [Madrid readback and replay](rhai5-coexistence.md#a-shared-supplier-lost-to-a-commercial-hub)
 

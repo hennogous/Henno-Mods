@@ -16,6 +16,42 @@ at 70.28 seconds on turn 209. All ten physical censuses and the turn-250
 clock survived a host interruption after the endpoint save. Use the
 common resolved turns and popup-free intervals for the treatment comparison.
 
+The matched +2 treatment on this opening reached turn 250 and restored
+the game settings. Both arms covered 249 common Service turns and 184
+common popup-free turn intervals.
+
+| Small Online, seed 81226097 | Lite + RHAI5 control | Selective +2, stronger producer, early supplier protection |
+|---|---:|---:|
+| Storekeeper link-turns | 336 | 113 |
+| Innkeeper link-turns | 20 | 211 |
+| Tailors Service link-turns | 0 | 0 |
+| Total Service link-turns | 356 | 324 |
+| Active links at turn 250 | 0 | 4 |
+| Bakers / Tailors foundations | 36 / 28 | 13 / 5 |
+| Foundations beside owned Base / without Base | 58 / 6 | 12 / 6 |
+| Foundations at +3 adjacency or higher | 12 | 6 |
+| Initially supplied Quarters that lost their last Base | 29 of 58 | 3 of 12 |
+| Mean / longest popup-free turn, seconds | 14.18 / 70.28 | 12.30 / 41.30 |
+
+All four treatment links ran continuously from their individual activation
+through turn 250. RHAI5 placed zero Quarters on a currently positive +2
+target. An Aqueduct and an Aerodrome each consumed one such target.
+The selective profile removed 46 supplied foundations while the number
+without Base stayed at six. Use the capped +6 trial to restore worthwhile
+foundations. Preserve the local building guidance while testing placement:
+Innkeeper production and continuity improved in the combined treatment.
+
+**The Tailors bottleneck in Kerma and Napata was the Textile Workshop.**
+At turn 250 both cities had functioning Tailors, working Base and an
+operating Commercial Hub buyer. The local Workshop cue lasted from turn
+127 in Kerma and turn 182 in Napata through the endpoint. Kerma made 43
+city production selections and Napata made 23 during those windows.
+Among 126 and 115 submitted contracts respectively, neither city submitted
+the Workshop. Kerma repeatedly chose Industrial Zone projects. Napata
+built military units, a Spaceport and the Terrestrial Laser project.
+The preserved turn-150 position in Kerma can isolate what determines
+entry into the building comparison with the cue already active.
+
 The matched +2 treatment exposed two timing cases by turn 125. Of its
 14 foundations, five lacked owned adjacent Base. RHAI5's direct planner
 logged all five. At Kawa it founded the city on turn 42 and placed Bakers
