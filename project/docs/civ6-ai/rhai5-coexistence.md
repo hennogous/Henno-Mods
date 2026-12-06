@@ -61,6 +61,42 @@ native comparison that consumes the CSC site value and material penalty.
 
 ## Compatibility tests
 
+The turn-30 isolation replay used the original turn-one save on seed
+`51226097` in both arms. With RHAI5's direct district planner enabled, AI
+players placed six Quarter foundations, two beside owned Base. The
+replay reproduced the original four turn-14 placements. With the
+planner disabled, RHAI5's other data still loaded, and CSC recorded
+native score writes. The AI placed zero Quarters by turn 30. Meroë,
+Nidaros and Tenochtitlan continued to select units and buildings in this
+window. The full planner-disabled replay used the same opening through
+turn 250 and recovered from the observer's defeat with a turn-170 save.
+It founded one Quarter, a Bakers on turn 197 beside both Base and
+Specialty materials. It recorded zero Service turns. The original
+planner-enabled run had 12 Quarter foundations and also recorded zero
+Service turns. Turning off RHAI5's direct district planner removed the
+placement collision but did little to deliver competitive Quarter
+investments on this opening.
+
+The first cue replay kept RHAI5's direct planner enabled. It gave
+Nidaros and Tenochtitlan a city-specific +3 private river adjacency
+for Bakers through turn 20. The native preview rose by three on the
+intended river alternatives and the cue cleared on turn 21. RHAI5
+changed its preferred purchase to a river plot with nearby Bakers
+materials in both cities. Neither bought the plot in that window. Both
+placed the same unsupplied foundation as the control on turn 21,
+seven turns later. This shows a native preference can change RHAI5's
+site comparison and that ownership and cue lifetime affect follow-through.
+
+A second replay held the same cue through turn 50. Nidaros directly
+placed its Bakers on the owned, supplied plot 1342 on turn 47, the
+same plot Full had backed. Tenochtitlan's preferred unowned plot was
+still unpurchased, and it placed the original plot 1324 on turn 24
+while the cue was active. A signal can improve a real RHAI placement,
+and the better supplied site still has to get through RHAI's land and
+wait limits. The next full-game candidate reuses Lite's bounded
+Quarter placement cues with AI Full and RHAI5 present, leaving the
+other Lite interventions out of this comparison.
+
 1. **Isolate the direct planner.** On the same archived opening and
    with all other RHAI5 and CSC rules held fixed, set the existing
    `RH_DPLAN_ENABLED` parameter to `0` before gameplay initializes.
