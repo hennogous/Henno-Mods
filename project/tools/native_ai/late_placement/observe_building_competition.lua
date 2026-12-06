@@ -11,6 +11,10 @@ for row in GameInfo.CSC_AI_LightInvestments() do
     end
 end
 table.sort(types,function(a,b)return a.Index<b.Index end)
+local itemName={}
+for _,kind in ipairs({'Building','Unit','District','Project'}) do
+    for row in GameInfo[kind..'s']() do itemName[row.Hash]=row[kind..'Type'] end
+end
 local canProduce=assert(ExposedMembers.CSC_Adjacency.CanProduceItem)
 local function inspect()
     local turn=Game.GetCurrentGameTurn()
@@ -25,6 +29,14 @@ local function inspect()
             if primary or secondary then followed[pid][cid]=true end
             if followed[pid][cid] then
                 local buildings=city:GetBuildings()
+                -- The production panel reads up to three legal options from
+                -- the city AI cache. This read leaves the current order in
+                -- place. Each entry has its own native recommendation score.
+                local tips=city:GetCityAI():GetBuildRecommendations() or {}
+                print('CSC_BUILD_TIPS',turn,pid,cid,#tips)
+                for rank,tip in ipairs(tips) do
+                    print('CSC_BUILD_TIP',turn,pid,cid,rank,itemName[tip.BuildItemHash] or tip.BuildItemHash,tip.BuildItemScore)
+                end
                 for _,b in ipairs(types) do
                     local value=city:GetBuildingPotentialYield(b.Hash,'YIELD_CSC_AI_PLACEMENT')
                     local built=buildings:HasBuilding(b.Index)

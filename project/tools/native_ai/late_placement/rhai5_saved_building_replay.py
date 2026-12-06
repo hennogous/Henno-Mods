@@ -16,10 +16,25 @@ from mature_guidance_replay import replace
 from surviving_observer import finish
 
 
+def archive_building_trees(raw, out, seats, start, end):
+    """Keep the request tree's trigger, decoded item and validation steps for this replay."""
+    with raw.open(encoding='utf-8-sig',errors='replace') as source, out.open('w',encoding='utf-8',newline='') as target:
+        rows=csv.reader(source,skipinitialspace=True)
+        writer=csv.writer(target)
+        writer.writerow(next(rows))
+        for row in rows:
+            if (len(row)>=7 and row[0].isdigit() and start<=int(row[0])<=end and
+                    row[1].isdigit() and int(row[1]) in seats and row[2].startswith('City ') and
+                    row[3] in ('Build City Building','Build Trigger Building')):
+                writer.writerow(row)
+
+
 def compare(pair):
-    """For each actual secondary offer, follow that building in both native queues."""
+    """Follow primary and secondary offers through recommendations, requests and physical queues."""
     observations = {}
     candidates = set()
+    primary_candidates=set()
+    tips={}
     samples = {}
     resolved_services = {}
     service_links = {}
@@ -30,6 +45,7 @@ def compare(pair):
         stamps = set()
         resolved_services[arm] = set()
         service_links[arm] = defaultdict(set)
+        tips[arm]={}
         for line in read(pair/arm/'Lua.log').splitlines():
             if 'CSC_MILESTONE_SERVICE_END\t' in line:
                 stamp,_,unknown = map(int,line.split('CSC_MILESTONE_SERVICE_END\t',1)[1].split())
@@ -40,10 +56,18 @@ def compare(pair):
                 service_links[arm][int(stamp)].add((pid,kind,seller,buyer))
             if 'PlotInfo: CSC_BUILDING_COMPETITION_SAMPLE\t' in line:
                 stamps.add(int(line.rsplit('\t',1)[1]))
+            elif 'PlotInfo: CSC_BUILD_TIPS\t' in line:
+                stamp,pid,cid,_=map(int,line.split('CSC_BUILD_TIPS\t',1)[1].split())
+                tips[arm][pid,cid,stamp]=[]
+            elif 'PlotInfo: CSC_BUILD_TIP\t' in line:
+                stamp,pid,cid,rank,item,score=line.split('CSC_BUILD_TIP\t',1)[1].split()
+                tips[arm][int(pid),int(cid),int(stamp)].append(dict(rank=int(rank),item=item,score=int(score)))
             if 'PlotInfo: CSC_BUILDING_COMPETITION\t' in line:
                 stamp,pid,cid,city,building,primary,second,legal,value,working = line.split('COMPETITION\t',1)[1].split()
                 key = (int(pid),int(cid),city,building)
                 windows[key][int(stamp)] = (primary,second,legal,value,working)
+                if primary==building:
+                    primary_candidates.add(key)
                 if second!='-' and second==building:
                     require(arm=='two','The control published a secondary cue')
                     candidates.add(key)
@@ -62,7 +86,7 @@ def compare(pair):
                       and r[1].isdigit() and int(r[0]) in common]
         with (pair/arm/'City_BuildQueue.csv').open(encoding='utf-8-sig',errors='replace') as stream:
             queue=[r for r in csv.reader(stream,skipinitialspace=True) if len(r)>3 and r[0].isdigit() and int(r[0]) in common]
-        for key in sorted(candidates):
+        for key in sorted(candidates | primary_candidates):
             pid,cid,city,building=key
             facts=observations[arm][key]
             rows={t:v for t,v in facts.items() if t in common}
@@ -72,12 +96,18 @@ def compare(pair):
             # Share the name-level queue only for an unambiguous owner here.
             owners={int(r[1]) for r in city_log if r[2]==city}
             physical=[(int(r[0]),r[3]) for r in queue if r[1]==city] if owners=={pid} else None
+            recommendations={turn:tips[arm][pid,cid,turn] for turn in sorted(rows) if (pid,cid,turn) in tips[arm]}
+            # The AI may choose a Default Specialization item directly or
+            # serve a previously accepted contract. Keep its source label.
+            selections=[(int(r[0]),r[5],r[6],r[-1]) for r in city_log if len(r)>6 and
+                        (int(r[1]),r[2])==(pid,city) and r[5].startswith(('BUILDING_','UNIT_','PROJECT_','DISTRICT_'))]
             result.append(dict(arm=arm,player=pid,city_id=cid,city=city,building=building,
                 observed_turns=len(rows),secondary_turns=sum(v[1]==building for v in rows.values()),
+                primary_turns=sum(v[0]==building for v in rows.values()),
                 legal_turns=sum(v[2]=='true' for v in rows.values()),
                 positive_preview_turns=sum(float(v[3])>0 for v in rows.values() if v[3]!='nil'),
                 working_turns=sum(v[4]=='true' for v in rows.values()),submissions=submissions,
-                physical_queue=physical))
+                native_recommendations=recommendations,selected_items=selections,physical_queue=physical))
     service_sample=common & resolved_services['one'] & resolved_services['two']
     require(service_sample,'No common resolved Service turns in the matched building replay')
     service_turns={arm:dict(Counter(link[1] for t in service_sample for link in service_links[arm][t]))
@@ -174,6 +204,7 @@ def replay(source, receipt, manifest, end, extra):
                         replace(path,data)
                 for name in ('Lua.log','AI_CityBuild.csv','City_BuildQueue.csv'):
                     shutil.copy2(user/'Logs'/name,out/name)
+                archive_building_trees(user/'Logs/AI_Behavior_Trees.csv',out/'building-trees.csv',set(seats),start,end)
     require(session.closed and load(out/'preferences-restored.json')['verified'],'Settings were not restored')
     log=read(out/'Lua.log')
     require('CSC_BUILDING_COMPETITION_READY' in log and 'CSC_BUILDING_COMPETITION_FAULT' not in log and

@@ -52,6 +52,25 @@ built military units, a Spaceport and the Terrestrial Laser project.
 The preserved turn-150 position in Kerma can isolate what determines
 entry into the building comparison with the cue already active.
 
+The ordinary **Build City Building** tree submitted two building contracts
+in Kerma during its cue window (Amphitheater and Walls), and four in Napata
+(all Stock Exchange). The 66 production choices also include queue fallback
+and other contract types. On turns 137–143 Kerma's fallback picked Industrial
+Zone projects valued around 2,430–2,480. Its player returned a positive
+Workshop Buildings-strategy condition on every turn from 127 through 157.
+The Workshop's local yield and player preference therefore overlapped
+several decisions.
+
+The saved-position replay records the production panel's native top three
+items and their scores for every city it follows, including cities with
+only a primary cue. It also keeps the building request tree's decoded
+item and request outcome, submitted contracts, selected orders and
+physical production. If the Workshop enters the shortlist, compare its
+score and rank with the chosen item on that turn. If it stays outside,
+the score of the third item gives a comparison point for the competition;
+the Workshop's own number remains unknown. The turn-175 save covers both
+Kerma's active cue and Napata's first Workshop cue on turn 182.
+
 The matched +2 treatment exposed two timing cases by turn 125. Of its
 14 foundations, five lacked owned adjacent Base. RHAI5's direct planner
 logged all five. At Kawa it founded the city on turn 42 and placed Bakers
