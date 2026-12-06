@@ -1,0 +1,46 @@
+-- Read-only UI observer for the saved two-building comparison. Sample
+-- both roles in a city with a published cue, including a zero forecast
+-- on the other building. Continue following that city after its cue clears
+-- so a completed building or an interrupted chain remains visible.
+local types,seen,followed={},{},{}
+for row in GameInfo.CSC_AI_LightInvestments() do
+    local name=row.BuildingType
+    if not seen[name] and GameInfo.Modifiers['CSC_AI_READY_'..name] then
+        seen[name]=true
+        types[#types+1]=assert(GameInfo.Buildings[name])
+    end
+end
+table.sort(types,function(a,b)return a.Index<b.Index end)
+local canProduce=assert(ExposedMembers.CSC_Adjacency.CanProduceItem)
+local function inspect()
+    local turn=Game.GetCurrentGameTurn()
+    for _,p in ipairs(PlayerManager.GetAliveMajors()) do
+        local pid=p:GetID()
+        followed[pid]=followed[pid] or {}
+        for _,city in p:GetCities():Members() do
+            local cid=city:GetID()
+            local center=Map.GetPlot(city:GetX(),city:GetY())
+            local primary=center:GetProperty('CSC_AI_LITE_READY_BUILDING')
+            local secondary=center:GetProperty('CSC_AI_LITE_SECOND_READY_BUILDING')
+            if primary or secondary then followed[pid][cid]=true end
+            if followed[pid][cid] then
+                local buildings=city:GetBuildings()
+                for _,b in ipairs(types) do
+                    local value=city:GetBuildingPotentialYield(b.Hash,'YIELD_CSC_AI_PLACEMENT')
+                    local built=buildings:HasBuilding(b.Index)
+                    print('CSC_BUILDING_COMPETITION',turn,pid,cid,city:GetName(),b.BuildingType,
+                        primary or '-',secondary or '-',tostring(canProduce(pid,cid,b.Hash)),
+                        tostring(value),tostring(built and not buildings:IsPillaged(b.Index)))
+                end
+            end
+        end
+    end
+    print('CSC_BUILDING_COMPETITION_SAMPLE',turn)
+end
+local function checked()
+    local ok,reason=pcall(inspect)
+    if not ok then print('CSC_BUILDING_COMPETITION_FAULT',Game.GetCurrentGameTurn(),tostring(reason)) end
+end
+checked()
+Events.TurnBegin.Add(checked)
+print('CSC_BUILDING_COMPETITION_READY')

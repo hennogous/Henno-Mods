@@ -1,0 +1,197 @@
+"""Compare one and two local building cues from the same qualified RHAI5 midgame save."""
+import argparse
+from collections import Counter, defaultdict
+import csv
+from hashlib import sha256
+from pathlib import Path
+import shutil
+from types import SimpleNamespace
+
+from driver import (HERE, HeldProcess, NativeSession, launch, load, make_probe_controller,
+                    native_inventory, read, require, restore_preferences, sha, write_json)
+from economy_factorial import development_package_files, native_profile, rhai5_stack_options, select_stack
+from full_game_controller.checkpoint import archive_autosave_window
+from lightweight_guidance import observers, verify_modules
+from mature_guidance_replay import replace
+from surviving_observer import finish
+
+
+def compare(pair):
+    """For each actual secondary offer, follow that building in both native queues."""
+    observations = {}
+    candidates = set()
+    samples = {}
+    resolved_services = {}
+    service_links = {}
+    for arm in ('one','two'):
+        completed = load(pair/arm/'result.json')
+        inputs = completed['inputs']
+        windows = defaultdict(dict)
+        stamps = set()
+        resolved_services[arm] = set()
+        service_links[arm] = defaultdict(set)
+        for line in read(pair/arm/'Lua.log').splitlines():
+            if 'CSC_MILESTONE_SERVICE_END\t' in line:
+                stamp,_,unknown = map(int,line.split('CSC_MILESTONE_SERVICE_END\t',1)[1].split())
+                if unknown==0:
+                    resolved_services[arm].add(stamp)
+            elif 'CSC_MILESTONE_SERVICE_LINK\t' in line:
+                stamp,pid,_,_,kind,seller,buyer = line.split('CSC_MILESTONE_SERVICE_LINK\t',1)[1].split()
+                service_links[arm][int(stamp)].add((pid,kind,seller,buyer))
+            if 'PlotInfo: CSC_BUILDING_COMPETITION_SAMPLE\t' in line:
+                stamps.add(int(line.rsplit('\t',1)[1]))
+            if 'PlotInfo: CSC_BUILDING_COMPETITION\t' in line:
+                stamp,pid,cid,city,building,primary,second,legal,value,working = line.split('COMPETITION\t',1)[1].split()
+                key = (int(pid),int(cid),city,building)
+                windows[key][int(stamp)] = (primary,second,legal,value,working)
+                if second!='-' and second==building:
+                    require(arm=='two','The control published a secondary cue')
+                    candidates.add(key)
+        require(set(range(inputs['start'],inputs['end']))<=stamps,'Missing a building preview turn in '+arm)
+        samples[arm]=stamps
+        observations[arm]=windows
+    arms=[load(pair/name/'inputs.json') for name in ('one','two')]
+    require(all(arms[0][key]==arms[1][key] for key in ('save','start','end','source_script','sql'))
+            and arms[0]['script']==arms[0]['source_script'] and arms[1]['script']!=arms[0]['script'],
+            'The two building arms must share the same position and differ only by the registered policy')
+    common={t for t in samples['one'] & samples['two'] if arms[0]['start']<=t<=arms[0]['end']}
+    result=[]
+    for arm in ('one','two'):
+        with (pair/arm/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace') as stream:
+            city_log=[r for r in csv.reader(stream,skipinitialspace=True) if len(r)>2 and r[0].isdigit()
+                      and r[1].isdigit() and int(r[0]) in common]
+        with (pair/arm/'City_BuildQueue.csv').open(encoding='utf-8-sig',errors='replace') as stream:
+            queue=[r for r in csv.reader(stream,skipinitialspace=True) if len(r)>3 and r[0].isdigit() and int(r[0]) in common]
+        for key in sorted(candidates):
+            pid,cid,city,building=key
+            facts=observations[arm][key]
+            rows={t:v for t,v in facts.items() if t in common}
+            submissions=[dict(turn=int(r[0]),value=r[9]) for r in city_log
+                         if len(r)>9 and (int(r[1]),r[2],r[5],r[7])==(pid,city,'SUBMITTED',building)]
+            # The physical production log names the city, without its owner.
+            # Share the name-level queue only for an unambiguous owner here.
+            owners={int(r[1]) for r in city_log if r[2]==city}
+            physical=[(int(r[0]),r[3]) for r in queue if r[1]==city] if owners=={pid} else None
+            result.append(dict(arm=arm,player=pid,city_id=cid,city=city,building=building,
+                observed_turns=len(rows),secondary_turns=sum(v[1]==building for v in rows.values()),
+                legal_turns=sum(v[2]=='true' for v in rows.values()),
+                positive_preview_turns=sum(float(v[3])>0 for v in rows.values() if v[3]!='nil'),
+                working_turns=sum(v[4]=='true' for v in rows.values()),submissions=submissions,
+                physical_queue=physical))
+    service_sample=common & resolved_services['one'] & resolved_services['two']
+    require(service_sample,'No common resolved Service turns in the matched building replay')
+    service_turns={arm:dict(Counter(link[1] for t in service_sample for link in service_links[arm][t]))
+                   for arm in ('one','two')}
+    return dict(shared_save=arms[0]['save'],observed_turns=sorted(common),distinct_secondary_offers=len(candidates),
+                building_comparisons=result,common_service_turns=sorted(service_sample),service_turns=service_turns)
+
+
+def replay(source, receipt, manifest, end, extra):
+    protocol = load(source/'protocol.json')
+    checkpoint = load(receipt)
+    start = checkpoint['turn']
+    pins = load(source.parent.parent/'study.json')['pins']
+    archive = Path(checkpoint['archive'])
+    require(checkpoint['status']=='archived' and sha(archive)==checkpoint['sha256']
+            and checkpoint['native_owner']==load(source/'session-owner.json')
+            and checkpoint['opening_sha256']==protocol['shared_save'], 'Checkpoint provenance changed')
+    require(protocol['mode']=='native' and protocol['rhai5']==pins['packages']['rhai5']['id']
+            and protocol['ready_producer_value']==protocol['ready_buyer_value']==12
+            and not protocol.get('rhai5_second_building'), 'Expected the original RHAI5 one-building profile')
+    require(start<end<=protocol['turn'] and end-start<=25, 'Choose a short observed production window')
+    digest = checkpoint['sha256']
+    pair = source/f'building-slots-{start}-{end}'
+    out = pair/('two' if extra else 'one')
+    script = (source/'local-gameplay.lua').read_bytes()
+    sql = (source/'vocabulary-connectors.sql').read_bytes()
+    require(sha256(script).hexdigest()==protocol['gameplay_sha256'] and
+            sha256(sql).hexdigest()==protocol['active_sha256'], 'Archived policy changed')
+    if extra:
+        primary = read(HERE/'ai_lite_city_building_value.lua').encode()
+        require(script.count(primary)==1,'Cannot locate the original city building selector')
+        script = script.replace(primary, primary+b'\n'+read(HERE/'ai_lite_rhai5_second_building.lua').encode(), 1)
+    identity = dict(save=digest, start=start, end=end, source_script=protocol['gameplay_sha256'],
+                    sql=protocol['active_sha256'], script=sha256(script).hexdigest(), secondary=extra)
+    if (out/'result.json').is_file():
+        require(load(out/'result.json')['inputs']==identity and load(out/'session-closed.json')['verified'],
+                'Existing result belongs to a different replay')
+        return
+    require(load(source/'session-closed.json')['verified'] and not native_inventory(), 'Game controller is in use')
+    require(native_profile(Path(pins['binary']))==(pins['executable_sha256'],pins['core_sha256']), 'Game version changed')
+    rh = pins['packages']['rhai5']
+    require(development_package_files(Path(rh['path']))==rh['files'],'RHAI5 version changed')
+    install = Path(pins['packages']['csc']['path'])
+    require(all(sha(install/name)==value for name,value in load(manifest).items()),'CSC qualification package changed')
+    out.mkdir(parents=True)
+    write_json(out/'inputs.json',identity)
+    policy = {install/'Data/CSC_Q_ALL_AI_Connectors.sql':sql, install/'Lua_UI/AI/CSC_AI_BakersGameplay.lua':script}
+    original = {path:path.read_bytes() for path in policy}
+    for path, data in original.items():
+        (out/(path.name+'.bak')).write_bytes(data)
+    saves,user = Path(pins['saves']),Path(pins['userdata'])
+    slot = saves/f'CSC_BUILDING_REPLAY_T{start}_{digest[:12]}.Civ6Save'
+    if not slot.exists():
+        shutil.copy2(archive,slot)
+    require(sha(slot)==digest,'Native save slot differs from archived position')
+    c = make_probe_controller(out,user_root=user)
+    seats = load(source/'source.json')['original_ai']
+    c.study_endpoint=end
+    c.observer_warning_senders=seats
+    c.allow_observer_warning_dismissal=c.allow_observer_first_meet_dismissal=True
+    c.allow_observer_congress_review=c.allow_one_more_turn=True
+    c.autoplay_interval_seconds=2700
+    session=NativeSession(out,c,inventory=native_inventory,hold=HeldProcess,write=write_json)
+    try:
+        for path, data in policy.items():
+            replace(path,data)
+        session.start(lambda:launch(SimpleNamespace(binary=Path(pins['binary'])),out))
+        session.wait_context('MainMenu',600)
+        enabled=('csc','rhai5')
+        select_stack(session,out,[pins['packages'][key]['id'] for key in enabled],**rhai5_stack_options(pins,enabled))
+        session.load_once(slot,sha256=digest,native_directory=saves,turn=start,
+                          contexts=('GameCore_Tuner','PlotInfo','CSC_AI_BakersGameplay'),
+                          eligibility=lambda:sha(slot)==digest,timeout=600)
+        verify_modules(session,None,out,pins['core_sha256'])
+        observers(c,seats)
+        survey=read(HERE/'observe_building_competition.lua')
+        require('CSC_BUILDING_COMPETITION_READY' in c.cmd(survey,'PlotInfo','observe-building-competition'),
+                'Native building survey did not register')
+        finish(c,start,end,out)
+        launched=int(load(out/'launch-bootstrap.json')['time']*1e9)
+        endpoint,=archive_autosave_window(saves,out/'endpoint-autosave',end,end,launched)
+        require(endpoint['status']=='archived','Missing endpoint autosave')
+    finally:
+        try:
+            if session.owner is not None and session.owner.poll() is None:
+                session.close(restore_preferences=lambda:restore_preferences(c,out) if
+                              (out/'original-preferences.json').is_file() else None,menu_timeout=600)
+        finally:
+            if not native_inventory():
+                for path, data in original.items():
+                    current=path.read_bytes()
+                    require(current in (policy[path],data), 'Installed package changed during the replay')
+                    if current!=data:
+                        replace(path,data)
+                for name in ('Lua.log','AI_CityBuild.csv','City_BuildQueue.csv'):
+                    shutil.copy2(user/'Logs'/name,out/name)
+    require(session.closed and load(out/'preferences-restored.json')['verified'],'Settings were not restored')
+    log=read(out/'Lua.log')
+    require('CSC_BUILDING_COMPETITION_READY' in log and 'CSC_BUILDING_COMPETITION_FAULT' not in log and
+            'CSC_LOCAL_CUE_FAULT' not in log and 'CSC_MILESTONE_SERVICE_FAULT' not in log,'Replay observer or policy faulted')
+    write_json(out/'result.json',dict(inputs=identity,endpoint=endpoint))
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('source',type=Path,help='Completed +12 Lite/RHAI5 source arm')
+    parser.add_argument('receipt',type=Path,help='Midgame autosave receipt from that arm')
+    parser.add_argument('manifest',type=Path,help='Pinned qualification-package.json')
+    parser.add_argument('--end',type=int,required=True)
+    args=parser.parse_args()
+    for extra in (False,True):
+        replay(**vars(args),extra=extra)
+    start=load(args.receipt)['turn']
+    pair=args.source/f'building-slots-{start}-{args.end}'
+    comparison=compare(pair)
+    write_json(pair/'comparison.json',comparison)
+    print('Compared',comparison['distinct_secondary_offers'],'city/building offers',flush=True)

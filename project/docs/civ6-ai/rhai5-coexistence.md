@@ -338,6 +338,15 @@ without this switch, then check contracts, construction and Service turns.
 The Lua 5.1 regression covers both directions of transfer between slots,
 withdrawal and reuse of a city's saved modifier binding.
 
+The [saved building replay](../../tools/native_ai/late_placement/rhai5_saved_building_replay.py)
+reads a midgame autosave receipt from the original +12 arm. Run it with
+the source arm, receipt, qualification manifest and `--end` turn. Both
+arms play the same position for up to 25 turns. The second arm adds the
+extra building selector to the archived Lua. Both keep the same SQL.
+For each secondary building actually offered, `comparison.json` reports
+the native legal and positive-preview turns, production contracts, the
+city's competing production and turns the finished building worked.
+
 Neutral placement removed 49 supplied foundations along with three
 unsupplied ones on the first opening. Closing the gap needs more
 supplied Quarters to enter production. Keep the local producer and
