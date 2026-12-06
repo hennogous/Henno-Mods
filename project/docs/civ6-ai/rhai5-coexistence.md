@@ -150,6 +150,16 @@ on the strength of the separate Madrid replay and comparable gameplay
 results and timings on the original seed. Its turn-250 save SHA-256
 starts with `bede7035865d`.
 
+In that guarded replay, Nidaros published its +2 Bakers cue for plot
+1269 on turn 142. The site preview read 5 and the city had filled all
+five slots. On turn 145 RHAI5 used its sixth slot for an Industrial
+Zone on that exact plot, scoring 57.7. This identifies a case in which
+the cue arrived before the slot opened and an ordinary district still
+took the site. Its final RHAI5 score and the Bakers' private-yield
+preview use different units. The offline placement report
+(`vocabulary_outcomes.py --details`) records other RHAI5 placements and their
+scores while a positive cue was active in the same city.
+
 Standalone Lite is the release benchmark. On the first nominal seed it
 earned 846 Service turns, 198 beyond Storekeeper. The matched RHAI5
 control and guarded profile earned 124 and 150. The standalone opening

@@ -4,10 +4,20 @@ from collections import Counter
 import csv
 import json
 from pathlib import Path
+import re
+
+
+# RHAI5 v5.32 emits K243 after its direct planner has founded a district.
+# The city key and map coordinates identify the chosen footprint; ~1i6~
+# carries the selected district's final score in this version of the log.
+RHAI5_PLACEMENT = re.compile(
+    r'K243 T(\d+) P(\d+) (.+?) (DISTRICT_\w+)~00c~(\d+),(\d+)~[^|]*\| ~1i6~(-?[\d.]+)')
 
 
 def read(folder):
-    seats=set(json.loads((folder/'source.json').read_text())['original_ai'])
+    source=json.loads((folder/'source.json').read_text())
+    seats=set(source['original_ai'])
+    width=source['map_signature'][0] if source.get('map_signature') else None
     active={}
     by_review={}
     records=[]
@@ -28,6 +38,19 @@ def read(folder):
                 active[p,c,d]=row
                 by_review[t,p,c,d]=row
                 records.append(row)
+            elif width and 'RH_m028:' in line and 'K243 T' in line:
+                match=RHAI5_PLACEMENT.search(line)
+                if match:
+                    turn,p,name,d,x,y,score=match.groups()
+                    plot=int(x)+width*int(y)
+                    for row in active.values():
+                        if row['gain']<=0 or (row['player'],row['name'])!=(p,name) or row['district']==d:
+                            continue
+                        # Same-city choices are opportunities to trace. A
+                        # placement on the offered tile specifically consumes
+                        # it. Other placements can coexist with that Quarter.
+                        row.setdefault('other_rhai5_placements',[]).append(dict(
+                            turn=int(turn),district=d,plot=plot,score=float(score),on_target=plot==row['plot']))
             elif 'CSC_VOCAB_NATIVE\t' in line:
                 ui,t,p,c,name,d,plot,preview,rival,other,can,used,allowed=line.split('CSC_VOCAB_NATIVE\t',1)[1].split()
                 row=by_review.get((t,p,c,d))
