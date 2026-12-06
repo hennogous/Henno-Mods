@@ -232,9 +232,13 @@ At Heh, the queue spent 19 intervening turns on Builders and 11 on
 Settlers. Atzcapotzalco already had a working Flax supplier in each
 census from turn 75 through 150. The archived turn-145 save gives a
 short diagnostic window before the next Tailors contract on turn 152.
-Measure whether a city-local private yield on its unfinished Tailors
-changes the submitted contract, production choice or completion time.
-Keep new foundations and ordinary construction eligible for comparison.
+The short replay opens the existing +12 private yield for its prospective
+Textile Workshop, reads the potential yield from the city, and follows
+the Tailors contracts and physical production queue through turn 165.
+It withdraws the fixture when the Quarter finishes or the supplier
+stops working. The control installs the same observers. Both runs
+retain ordinary construction competition and the same foundation
+planner. The mechanism still needs an in-game result.
 
 Neutral placement removed 49 supplied foundations along with three
 unsupplied ones on the first opening. Closing the gap needs more
