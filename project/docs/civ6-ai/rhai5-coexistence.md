@@ -93,6 +93,18 @@ customer district the city already owns. The Kerma Workshop replay tests
 producer selection independently. The [comparison tool](../../tools/native_ai/late_placement/rhai5_parity_results.py)
 now follows each mapped host type separately across common census dates.
 
+Ixtapaluca's original Holy Site request (`5252`) arrived while Walls
+occupied the queue. The next selection, on turn 164, was Machu Picchu.
+Its request had entered on turn 162 at 458. The two submission values
+come from different turns. The retained T150 save precedes the queue
+opening and has the unfinished Holy Site on plot 752. After the placement
+benchmarks, a passive replay through turn 166 will follow that footprint
+and whatever request ID the replay assigns. It reads resume eligibility,
+actual production progress and the native shortlist, alongside the district
+request tree and city contracts. Use the first free queue to decide whether
+a stronger local forecast could affect this choice. Run with
+`rhai5_saved_building_replay.py SOURCE RECEIPT MANIFEST --end 166 --observe-foundation 752`.
+
 The ordinary **Build City Building** tree submitted two building contracts
 in Kerma during its cue window (Amphitheater and Walls), and four in Napata
 (all Stock Exchange). The 66 production choices also include queue fallback

@@ -16,16 +16,18 @@ from mature_guidance_replay import replace
 from surviving_observer import finish
 
 
-def archive_building_trees(raw, out, seats, start, end):
+def archive_building_trees(raw, out, seats, start, end, *, district_requests=False):
     """Keep the request tree's trigger, decoded item and validation steps for this replay."""
     with raw.open(encoding='utf-8-sig',errors='replace') as source, out.open('w',encoding='utf-8',newline='') as target:
         rows=csv.reader(source,skipinitialspace=True)
         writer=csv.writer(target)
         writer.writerow(next(rows))
         for row in rows:
-            if (len(row)>=7 and row[0].isdigit() and start<=int(row[0])<=end and
-                    row[1].isdigit() and int(row[1]) in seats and row[2].startswith('City ') and
-                    row[3] in ('Build City Building','Build Trigger Building')):
+            if len(row)<7 or not row[0].isdigit() or not row[1].isdigit():
+                continue
+            building=row[2].startswith('City ') and row[3] in ('Build City Building','Build Trigger Building')
+            district=district_requests and row[3] in ('Build City District','Build Trigger District')
+            if start<=int(row[0])<=end and int(row[1]) in seats and (building or district):
                 writer.writerow(row)
 
 
@@ -116,7 +118,7 @@ def compare(pair):
                 building_comparisons=result,common_service_turns=sorted(service_sample),service_turns=service_turns)
 
 
-def replay(source, receipt, manifest, end, extra):
+def replay(source, receipt, manifest, end, extra, observe_foundation=None):
     protocol = load(source/'protocol.json')
     checkpoint = load(receipt)
     start = checkpoint['turn']
@@ -132,6 +134,9 @@ def replay(source, receipt, manifest, end, extra):
     digest = checkpoint['sha256']
     pair = source/f'building-slots-{start}-{end}'
     out = pair/('two' if extra else 'one')
+    if observe_foundation is not None:
+        require(not extra and observe_foundation>=0,'A foundation survey uses the original policy')
+        out=source/f'foundation-{observe_foundation}-{start}-{end}'
     script = (source/'local-gameplay.lua').read_bytes()
     sql = (source/'vocabulary-connectors.sql').read_bytes()
     require(sha256(script).hexdigest()==protocol['gameplay_sha256'] and
@@ -142,6 +147,8 @@ def replay(source, receipt, manifest, end, extra):
         script = script.replace(primary, primary+b'\n'+read(HERE/'ai_lite_rhai5_second_building.lua').encode(), 1)
     identity = dict(save=digest, start=start, end=end, source_script=protocol['gameplay_sha256'],
                     sql=protocol['active_sha256'], script=sha256(script).hexdigest(), secondary=extra)
+    if observe_foundation is not None:
+        identity['foundation_plot']=observe_foundation
     if (out/'result.json').is_file():
         require(load(out/'result.json')['inputs']==identity and load(out/'session-closed.json')['verified'],
                 'Existing result belongs to a different replay')
@@ -183,9 +190,13 @@ def replay(source, receipt, manifest, end, extra):
                           eligibility=lambda:sha(slot)==digest,timeout=600)
         verify_modules(session,None,out,pins['core_sha256'])
         observers(c,seats)
-        survey=read(HERE/'observe_building_competition.lua')
-        require('CSC_BUILDING_COMPETITION_READY' in c.cmd(survey,'PlotInfo','observe-building-competition'),
-                'Native building survey did not register')
+        if observe_foundation is None:
+            survey=read(HERE/'observe_building_competition.lua')
+            ready='CSC_BUILDING_COMPETITION_READY'
+        else:
+            survey=f'local CSC_OBSERVED_FOUNDATION_PLOT={observe_foundation}\n'+read(HERE/'observe_founded_district.lua')
+            ready='CSC_FOUNDATION_SURVEY_READY'
+        require(ready in c.cmd(survey,'PlotInfo','observe-production'),'Native production survey did not register')
         finish(c,start,end,out)
         launched=int(load(out/'launch-bootstrap.json')['time']*1e9)
         endpoint,=archive_autosave_window(saves,out/'endpoint-autosave',end,end,launched)
@@ -204,11 +215,16 @@ def replay(source, receipt, manifest, end, extra):
                         replace(path,data)
                 for name in ('Lua.log','AI_CityBuild.csv','City_BuildQueue.csv'):
                     shutil.copy2(user/'Logs'/name,out/name)
-                archive_building_trees(user/'Logs/AI_Behavior_Trees.csv',out/'building-trees.csv',set(seats),start,end)
+                archive_building_trees(user/'Logs/AI_Behavior_Trees.csv',out/'building-trees.csv',set(seats),start,end,
+                                       district_requests=observe_foundation is not None)
     require(session.closed and load(out/'preferences-restored.json')['verified'],'Settings were not restored')
     log=read(out/'Lua.log')
-    require('CSC_BUILDING_COMPETITION_READY' in log and 'CSC_BUILDING_COMPETITION_FAULT' not in log and
+    require(ready in log and 'CSC_BUILDING_COMPETITION_FAULT' not in log and 'CSC_FOUNDATION_SURVEY_FAULT' not in log and
             'CSC_LOCAL_CUE_FAULT' not in log and 'CSC_MILESTONE_SERVICE_FAULT' not in log,'Replay observer or policy faulted')
+    if observe_foundation is not None:
+        samples={int(line.split('\t',2)[1]) for line in log.splitlines() if
+                 'PlotInfo: CSC_FOUNDATION_QUEUE\t' in line or 'PlotInfo: CSC_FOUNDATION_CHANGED\t' in line}
+        require(set(range(start,end))<=samples,'Missing district observations during the replay')
     write_json(out/'result.json',dict(inputs=identity,endpoint=endpoint))
 
 
@@ -218,7 +234,12 @@ if __name__=='__main__':
     parser.add_argument('receipt',type=Path,help='Midgame autosave receipt from that arm')
     parser.add_argument('manifest',type=Path,help='Pinned qualification-package.json')
     parser.add_argument('--end',type=int,required=True)
+    parser.add_argument('--observe-foundation',type=int,metavar='PLOT',
+                        help='Run one passive replay of a placed district through its next production choices')
     args=parser.parse_args()
+    if args.observe_foundation is not None:
+        replay(**vars(args),extra=False)
+        raise SystemExit(0)
     for extra in (False,True):
         replay(**vars(args),extra=extra)
     start=load(args.receipt)['turn']

@@ -40,8 +40,12 @@ class BuildingObservationTest(unittest.TestCase):
             source.write_text('turn,player,system,tree,result,node,data\n'
                               '150, 1, City Kerma, Build City Building, SUCCESS, Decode Trigger, Building: Wall\n'
                               '150, 1, Operation, Build City Improvement, SUCCESS, Other, Builder\n'
+                              '150, 1, City Ixta, Build City District, SUCCESS, Decode Trigger, Holy Site\n'
                               '151, 0, City Patna, Build City Building, SUCCESS, Other, Wall\n')
             out=pair/'building-trees.csv'
             archive_building_trees(source,out,{1},150,151)
             self.assertEqual(len(out.read_text().splitlines()),2)
             self.assertIn('Decode Trigger',out.read_text())
+            archive_building_trees(source,out,{1},150,151,district_requests=True)
+            self.assertEqual(len(out.read_text().splitlines()),3)
+            self.assertIn('Holy Site',out.read_text())
