@@ -150,6 +150,31 @@ on the strength of the separate Madrid replay and comparable gameplay
 results and timings on the original seed. Its turn-250 save SHA-256
 starts with `bede7035865d`.
 
+Standalone Lite is the release benchmark. On the first nominal seed it
+earned 846 Service turns, 198 beyond Storekeeper. The matched RHAI5
+control and guarded profile earned 124 and 150. The standalone opening
+had different starting positions and resources, so keep the same-save
+RHAI5 comparisons for causal attribution and use the cross-stack runs
+to assess the player-facing gap across seeds.
+
+Neutral placement removed 49 supplied foundations along with three
+unsupplied ones on the first opening. Closing the gap needs more
+supplied Quarters to enter production. Keep the local producer and
+supplier protection changes. Test a moderate, capped cue for sites
+with multiple materials and an existing mapped customer or a legal
+adjacent footprint for one. Native comparisons should still pick
+stronger ordinary districts. Use total and non-Storekeeper Service turns
+alongside Quarter quality and turn time to decide whether to promote it.
+
+The prepared cluster trial caps the native lift at `+6`, the lowest
+band from the original vocabulary. A legal owned Quarter footprint
+needs Base among at least two distinct material tiles and a mapped
+customer or a resource-free legal site for one. The existing signed
+clues keep the lift off sites that lack this layout and off the
+frontier. The trial keeps the producer value and the early supplier
+guard. The first test uses the archived turn-one save through turn 75
+to check placement and competition around the earliest bids.
+
 ### A shared supplier lost to a Commercial Hub
 
 In the `+12` producer replay, RHAI5 committed Madrid's Commercial Hub

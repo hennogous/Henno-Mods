@@ -3,7 +3,8 @@ from pathlib import Path
 import unittest
 from lupa.lua51 import LuaRuntime
 
-from lightweight_guidance import paired_layout_source, rhai5_ready_cue_modules, vocabulary_source
+from lightweight_guidance import (paired_layout_source, rhai5_material_cluster_modules,
+                                  rhai5_ready_cue_modules, vocabulary_source)
 
 
 class CityVocabulary(unittest.TestCase):
@@ -145,6 +146,55 @@ class CityVocabulary(unittest.TestCase):
         target.geometry.clues={TERRAIN_GRASS=1}
         assert(choose(rows).gain==0)
         """)
+
+    def test_cluster_cue_updates_cache_and_protects_unqualified_rivals(self):
+        self.vm.execute(rhai5_material_cluster_modules()[1])
+        self.vm.execute("""
+        local target=site(1,2,{RIVER=1})
+        local rival=site(2,1,{RIVER=1,TERRAIN_GRASS_HILLS=1})
+        local rows={target,rival}
+        assert(choose(rows).gain==0)
+        target.materialCluster=true
+        local cue=choose(rows)
+        assert(cue.target==1 and cue.gain==6 and cue.margin==6)
+        assert(cue.rules[1]=='P_RIVER' and cue.rules[2]=='N_TERRAIN_GRASS_HILLS')
+        rows.frontierAll={{geometry=site(3,1,{RIVER=1}).geometry,supplied=true}}
+        assert((choose(rows).gain or 0)==0)
+        """)
+
+    def test_cluster_needs_distinct_owned_materials_and_a_mapped_footprint(self):
+        self.vm.execute("""
+        servicePolicy={nativeDistrictType=function()return true end}
+        partners={[1]={[7]=true}}; investments={}; replacements={}
+        GameInfo.Districts=function()
+            local rows={{Index=7,DistrictType='DISTRICT_HARBOR'}}; local i=0
+            return function()i=i+1;return rows[i] end
+        end
+        Players={[1]={}}
+        function visibleResource(_,resource)return resource>=0 end
+        local host={GetID=function()return 4 end,GetOwner=function()return 1 end,
+            GetDistricts=function()return {HasDistrict=function()return false end} end}
+        Cities={GetPlotPurchaseCity=function()return host end}
+        coastOwner=1; legal=true; resource=-1
+        local coast={GetOwner=function()return coastOwner end,GetResourceType=function()return resource end,
+            GetDistrictType=function()return -1 end,GetIndex=function()return 8 end,
+            CanHaveDistrict=function(_,kind,who,cityID) return legal and kind==7 and who==1 and cityID==4 end}
+        Map={GetAdjacentPlot=function(x,y,i)if i==0 then return coast end end}
+        profile.resources={[5]=true};profile.specialty={[5]=true,[6]=true}
+        siteUnderTest={baseCount=1,hasSpecialty=true,geometry={districts={},materials={{id=5}}},
+            plot={GetResourceType=function()return -1 end,GetX=function()return 2 end,GetY=function()return 2 end}}
+        function qualified()return servicePolicy.rhai5MaterialCluster(siteUnderTest,profile,1,{visibleResources={}})end
+        """)
+        self.vm.execute(rhai5_material_cluster_modules()[2])
+        self.assertFalse(self.vm.eval('qualified()'))
+        self.vm.execute('siteUnderTest.geometry.materials[2]={id=6}')
+        self.assertTrue(self.vm.eval('qualified()'))
+        self.vm.execute('legal=false')
+        self.assertFalse(self.vm.eval('qualified()'))
+        self.vm.execute('legal=true;resource=5')
+        self.assertFalse(self.vm.eval('qualified()'))
+        self.vm.execute('resource=-1;coastOwner=2;siteUnderTest.geometry.districts={7}')
+        self.assertTrue(self.vm.eval('qualified()'))
 
     def test_candidate_reuses_only_identical_ordered_searches(self):
         self.vm.execute('referenceChoose=pairPolicy.choose\n'+vocabulary_source(True))

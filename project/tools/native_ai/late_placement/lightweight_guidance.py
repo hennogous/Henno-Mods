@@ -212,6 +212,53 @@ def rhai5_ready_cue_modules(prospective_buyers=False):
             buyer.replace('return prior+best',ready,1), vocabulary)
 
 
+def rhai5_material_cluster_modules():
+    # Keep the older controls reproducible. The cluster trial reuses the
+    # same native rules and signed-clue search with two possible outcomes:
+    # restore ordinary value or give a certified strong layout +6.
+    sites = city_sites_source(False)
+    hook = '            plots[#plots+1] = item'
+    require(sites.count(hook)==1, 'Expected one Quarter site insertion point')
+    sites = sites.replace(hook, '            item.materialCluster=servicePolicy.rhai5MaterialCluster(item,profile,player,snapshot)\n'+hook)
+    vocabulary = vocabulary_source(True)
+    changes = {
+        'if gain<6 or gain>18 then return end':
+            'if not (gain==0 and floor or gain==6 and wanted.materialCluster) then return end',
+        'if not s.supplied then bad=math.max(bad,scores[i]) end':
+            'if not s.materialCluster then bad=math.max(bad,scores[i]) end',
+        's.supplied and scores[target]-1 or 0':
+            'gain==0 and -1 or s.materialCluster and scores[target]-1 or 0',
+        'local function row(g,supplied)': 'local function row(g,supplied,materialCluster)',
+        'rows[#rows+1]={g=g,supplied=supplied}':
+            'rows[#rows+1]={g=g,supplied=supplied,materialCluster=materialCluster}',
+        'row(s.geometry,s.baseCount>0)': 'row(s.geometry,s.baseCount>0,s.materialCluster)',
+        'local g=rows[t.index].g':
+            'local g=rows[t.index].g\n        local cluster=rows[t.index].materialCluster',
+        'if nextHits+remaining-1<=4 then': 'if nextHits+remaining-1<=(cluster and 2 or 1) then',
+        'ipairs({false,true})': 'ipairs(cluster and {false,true} or {true})',
+        'math.min(4,#candidates)': 'math.min(cluster and 2 or 1,#candidates)',
+        'best.gain>=12': 'best.gain==6',
+        'local function add(geometry, supplied, score)': 'local function add(geometry, supplied, score, materialCluster)',
+        'supplied=supplied, rank=score': 'supplied=supplied, rank=score, materialCluster=materialCluster',
+        'supplied and rank(site,quarterLandscape) or nil)':
+            'supplied and rank(site,quarterLandscape) or nil, site.materialCluster)',
+        'or a.rank ~= b.rank then': 'or a.rank ~= b.rank or a.materialCluster ~= b.materialCluster then',
+        '''-- Enumerate smaller combinations first. Four positive contributions
+        -- already yield +18 even with the six-hex floor. More positive terms
+        -- exceed the bid band; the number of useful deductions remains open.''':
+            '''-- Only strong owned sites may gain +6. A second positive clue
+        -- can work with the floor if neither clue isolates the site alone.''',
+        '''-- Prefer isolating the site, then reaching +12. Beyond
+                        -- that use fewer flags and the smaller sufficient lift.''':
+            '''-- Prefer a unique match, then the stronger qualified
+                        -- lift and fewer native flags.''',
+    }
+    for before, after in changes.items():
+        require(vocabulary.count(before)==1, 'Cluster cue insertion point changed: '+before)
+        vocabulary = vocabulary.replace(before,after,1)
+    return sites,vocabulary,read(HERE/'ai_lite_rhai5_material_cluster.lua')
+
+
 def city_sites_source(tile_facts_cache):
     source = read(HERE/'city_material_cue_sites.lua')
     if not tile_facts_cache:
@@ -682,7 +729,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            dumbarton_workshop_lead=1,dumbarton_workshop_value=4,operating_supply_guard=False,
            bounded_service_placement=False,allow_weaker_guard_matches=False,customer_clue_limit=None,rhai5=False,
            ready_producer_value=None, neutral_quarter_cues=False, rhai5_ready_quarter_cue=False,
-           rhai5_early_supply_guard=False, rhai5_prospective_quarter_cue=False):
+           rhai5_early_supply_guard=False, rhai5_prospective_quarter_cue=False,
+           rhai5_material_cluster_cue=False):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -753,10 +801,14 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 and not tile_facts_cache), 'The ready Quarter cue requires the neutral RHAI5 policy and live buyer facts')
     require(not rhai5_prospective_quarter_cue or rhai5_ready_quarter_cue,
             'The prospective Quarter cue extends the verified RHAI5 ready-site cue')
+    require(not rhai5_material_cluster_cue or (neutral_quarter_cues and cue_cache and frontier and service_guidance
+                and rhai5_early_supply_guard and not (rhai5_ready_quarter_cue or tile_facts_cache)),
+            'The RHAI5 cluster cue replaces the isolated cue and needs the full supplier survey')
     require(not rhai5_early_supply_guard or (rhai5 and mode=='native' and lite_reference is not None
                 and customer_guard_threshold and not (working_base_guard or operating_supply_guard)),
             'The RHAI5 supplier guard requires the pinned native customer policy')
     ready_site_sources = rhai5_ready_cue_modules(rhai5_prospective_quarter_cue) if rhai5_ready_quarter_cue else None
+    cluster_sources = rhai5_material_cluster_modules() if rhai5_material_cluster_cue else None
     ready_site_sql = b'\n'+(HERE/'ai_lite_rhai5_ready_site.sql').read_bytes() if ready_site_sources else b''
     require(not retain_base or (customer_guard_threshold and ready_buyer_value==12 and not observe_chalco_hub),
             'The Base retention trial requires the combined native customer policy')
@@ -1004,8 +1056,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if floor_trial:
             scripts=('city_material_cue_sites.lua','paired_material_layout.lua','layout_floor.lua','local_material_guidance.lua')
         sources = {'paired_material_layout.lua': lambda: paired_layout_source(redundant_base),
-                   'city_material_cue_sites.lua': lambda: ready_site_sources[0] if ready_site_sources
-                       else city_sites_source(tile_facts_cache)}
+                   'city_material_cue_sites.lua': lambda: cluster_sources[0] if cluster_sources
+                       else ready_site_sources[0] if ready_site_sources else city_sites_source(tile_facts_cache)}
         parts = [sources[name]() if name in sources else read(HERE/name) for name in scripts]
         if frontier:
             parts.insert(-1,'pairPolicy.guardFrontier=true')
@@ -1016,7 +1068,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if third_relief:
             parts.insert(-1,'pairPolicy.thirdRelief=true')
         if vocabulary:
-            parts.insert(-1,ready_site_sources[2] if ready_site_sources
+            parts.insert(-1,cluster_sources[1] if cluster_sources else ready_site_sources[2] if ready_site_sources
                          else vocabulary_source(cue_cache,neutral_quarter_cues))
         if service_guidance:
             parts.insert(-1,service_investments_source(bounded_service_placement,meroe_placement_survey,
@@ -1032,6 +1084,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if supply_guard:
             parts.insert(-1,supply_guard_source(customer_guard_threshold,working_base_guard,operating_supply_guard,
                                                 allow_weaker_guard_matches,rhai5_early_supply_guard))
+        if cluster_sources:
+            parts.insert(-1,cluster_sources[2])
         if bounded_service_placement:
             parts.insert(-1,bounded_service_placement_source(operating_supply_guard))
         if producer_value is not None:
@@ -1093,6 +1147,12 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if rhai5_early_supply_guard:
             require(comparable_script.count(guard)==1,'Expected one RHAI5 supplier guard')
             comparable_script = comparable_script.replace(guard,supply_guard_source(True).encode(),1)
+        if cluster_sources:
+            ordinary = (city_sites_source(False), vocabulary_source(True,True), '')
+            for candidate, ordinary_module in zip(cluster_sources,ordinary):
+                module = (('\n' if not ordinary_module else '')+candidate).encode()
+                require(comparable_script.count(module)==1, 'Expected one material cluster module')
+                comparable_script = comparable_script.replace(module,ordinary_module.encode(),1)
         if ready_site_sources:
             require(comparable_sql.endswith(ready_site_sql), 'Expected only the declared ready Quarter rules')
             comparable_sql = comparable_sql[:-len(ready_site_sql)]
@@ -1271,6 +1331,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'rhai5_ready_quarter_cue':True} if rhai5_ready_quarter_cue else {}),
         **({'rhai5_early_supply_guard':True} if rhai5_early_supply_guard else {}),
         **({'rhai5_prospective_quarter_cue':True} if rhai5_prospective_quarter_cue else {}),
+        **({'rhai5_material_cluster_cue':True} if rhai5_material_cluster_cue else {}),
         **({'retain_base':True} if retain_base else {}),
         **({'redundant_base':True} if redundant_base else {}),
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
@@ -1919,6 +1980,7 @@ if __name__=='__main__':
     p.add_argument('--rhai5-ready-quarter-cue',action='store_true',help='Allow at most +2 extra private adjacency beside a functioning mapped buyer')
     p.add_argument('--rhai5-early-supply-guard',action='store_true',help='Prepare isolated supplier protection before the RHAI5 foundation decision')
     p.add_argument('--rhai5-prospective-quarter-cue',action='store_true',help='Also allow a working Base and mapped host footprint to qualify for the bounded cue')
+    p.add_argument('--rhai5-material-cluster-cue',action='store_true',help='Test a capped +6 cue for a supplied layout with a credible mapped customer')
     p.add_argument('--rhai5',action='store_true',help='Use the pinned RHAI5 package in the study')
     p.add_argument('--retain-base',action='store_true',help='Test a one-point private retained yield on harvestable Base materials')
     p.add_argument('--observe-flax-campus',action='store_true',help='Read all Campus alternatives around the historical Xochicalco bid')
@@ -2000,4 +2062,5 @@ if __name__=='__main__':
                            ready_producer_value=a.ready_producer_value,neutral_quarter_cues=a.neutral_quarter_cues,
                            rhai5_ready_quarter_cue=a.rhai5_ready_quarter_cue,
                            rhai5_early_supply_guard=a.rhai5_early_supply_guard,
-                           rhai5_prospective_quarter_cue=a.rhai5_prospective_quarter_cue)
+                           rhai5_prospective_quarter_cue=a.rhai5_prospective_quarter_cue,
+                           rhai5_material_cluster_cue=a.rhai5_material_cluster_cue)
