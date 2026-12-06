@@ -231,12 +231,31 @@ class CityVocabulary(unittest.TestCase):
         self.assertFalse(self.vm.eval('qualifies()'))
         self.vm.execute(rhai5_material_cluster_modules(established_customer=True)[2])
         self.assertTrue(self.vm.eval('qualifies()'))
+        self.assertTrue(self.vm.eval('candidate.establishedCustomerOnly'))
         self.vm.execute('candidate.geometry.districts={0,5,8,17}')
         self.assertFalse(self.vm.eval('qualifies()'))
         self.vm.execute('candidate.geometry.districts={7}; resource=3')
         self.assertFalse(self.vm.eval('qualifies()'))
         self.vm.execute('resource=-1; candidate.baseCount=0')
         self.assertFalse(self.vm.eval('qualifies()'))
+
+    def test_only_the_selected_extension_site_is_reported(self):
+        self.vm.execute("""
+            servicePolicy={rhai5MaterialCluster=function()return true end}
+            investments={}; records=0
+            print=function(label,turn,pid,cid,district,plot)
+                assert(label=='CSC_RHAI5_HOST_LAYOUT' and plot==9 and turn==10)
+                records=records+1
+            end
+            pairPolicy.choose=function() return {gain=gain,target=target} end
+            sites={site(8,2,{}),site(9,1,{})}; sites[2].establishedCustomerOnly=true
+        """)
+        self.vm.execute(Path(__file__).with_name('ai_lite_rhai5_established_customer.lua').read_text())
+        self.vm.execute("""
+            gain=6;target=8;assert(choose(sites).target==8 and records==0)
+            target=9;assert(choose(sites).target==9 and records==1)
+            gain=0;assert(choose(sites).gain==0 and records==1)
+        """)
 
     def test_candidate_reuses_only_identical_ordered_searches(self):
         self.vm.execute('referenceChoose=pairPolicy.choose\n'+vocabulary_source(True))

@@ -108,6 +108,37 @@ Holy Site retained its target against a promoted Tailors in both runs
 (75.5 for the Holy Site). Both runs placed one Tailors, in Tenochtitlan.
 The upcoming existing-customer variant tests a single Base with a mapped
 non-City-Center host, a layout that the two-deposit rule misses.
+Both rules can publish +6. The replay now marks a selected plot when the
+existing customer alone admitted it and matches that review to the native
+preview for the same city, Quarter and tile. Use those matches to select
+the extended policy for the full games.
+
+### Base within reach at foundation
+
+On seed `81226097`, **one Bakers in Meroë earned 313 of the +2
+treatment's 324 Service turns**. At foundation on turn 11, its neighboring
+Flax on plot 1238 was unowned. The turn-25 census found a working supplier,
+and the turn-37 Quarter completion recorded Nubia's Farm on the Flax.
+The City Center later received 113 Storekeeper turns. Two Commercial Hubs
+each received 100 Innkeeper turns. Tenochtitlan supplied the remaining 11
+Innkeeper turns.
+
+The foundation observer recorded six Quarters without owned Base in each
+arm. Their prospects differed when we joined the actual neighboring plots
+at foundation to the gameplay material tags.
+
+| Adjacent Base at foundation | Control foundations | Control Service turns | +2 foundations | +2 Service turns |
+|---|---:|---:|---:|---:|
+| Owned Base | 58 | 264 | 12 | 11 |
+| Unowned Base on an open plot | 2 | 92 | 3 | 313 |
+| No mapped Base in the six adjacent tiles | 4 | 0 | 3 | 0 |
+
+Keep the owned-Base count for comparison with prior runs. Show these
+three groups alongside it when evaluating weak placement. If the +6
+candidate still misses valuable sites, examine near-term access to a
+specific unowned supplier beside an existing customer. Meroë shows
+the payoff when this works. Only one of the three such foundations in
+the treatment went on to deliver a Service.
 
 The matched +2 treatment exposed two timing cases by turn 125. Of its
 14 foundations, five lacked owned adjacent Base. RHAI5's direct planner

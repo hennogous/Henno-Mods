@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter, defaultdict
 import csv
+import gzip
 import json
 from pathlib import Path
 import re
@@ -15,6 +16,45 @@ RHAI5_PLACEMENT = re.compile(
 RHAI5_FINAL_SCORE = re.compile(r'\| ~1i6~(-?[\d.]+)')
 
 
+def foundation_supply(folder, foundations, neighbors):
+    """Split the no-owned-Base metric by the actual surrounding land at foundation."""
+    geography = folder.parent/'opening-map.json.gz'
+    if not geography.is_file():
+        return None
+    with gzip.open(geography, 'rt', encoding='utf-8') as stream:
+        opening = json.load(stream)
+    tags = defaultdict(set)
+    for row in opening['material_tags']:
+        tags[row['tag']].add(row['type'])
+    rings = {p['index']:set(p['neighbors']) for p in opening['plots']}
+    groups = {}
+    for f in foundations:
+        if f['base']:
+            group = 'owned_base'
+        else:
+            tag = f['district'].replace('DISTRICT_CSC_', 'CLASS_CSC_').removesuffix('_QUARTER')+'_BASE'
+            ring = neighbors.get((f['turn'],f['plot']),{})
+            # Use the opening only for hex topology and the installed material
+            # catalogue. Ownership, resources and district cover can all change.
+            if tag not in tags or ring.keys()!=rings.get(f['plot']):
+                group = 'unobserved_ring'
+            else:
+                deposits = [row for row in ring.values() if row['resource'] in tags[tag]]
+                if any(row['owner']=='-1' and row['district']=='-1' for row in deposits):
+                    group = 'unowned_base_on_open_plot'
+                elif deposits:
+                    group = 'other_mapped_base'
+                else:
+                    group = 'no_mapped_base'
+        counts = groups.setdefault(group,dict(founded=0,produced_service=0,observed_service_link_turns=0))
+        counts['founded'] += 1
+        turns = f['recorded_service_link_turns']
+        if turns:
+            counts['produced_service'] += 1
+            counts['observed_service_link_turns'] += turns
+    return groups
+
+
 def read(folder):
     source=json.loads((folder/'source.json').read_text())
     seats=set(source['original_ai'])
@@ -24,7 +64,9 @@ def read(folder):
     by_review={}
     records=[]
     foundations=[]
+    neighbors=defaultdict(dict)
     qualified_reviews=[]
+    host_only_offers=set()
     placement_choices=Counter()
     rival_districts=Counter()
     direct={}
@@ -37,6 +79,9 @@ def read(folder):
                 if int(p) in seats:
                     qualified_reviews.append(dict(turn=int(t),player=p,city=c,district=d,count=int(count),
                                                   example=int(first),target=int(target),gain=int(gain)))
+            elif 'CSC_RHAI5_HOST_LAYOUT\t' in line:
+                turn,player,city,district,plot=line.split('CSC_RHAI5_HOST_LAYOUT\t',1)[1].split()
+                host_only_offers.add((int(turn),player,city,district,int(plot)))
             elif 'CSC_FLOOR_REVIEW\t' in line:
                 t,p,c,d,_,_,_,_,_=line.split('CSC_FLOOR_REVIEW\t',1)[1].split()
                 reviewed.add((p,c,d))
@@ -97,6 +142,9 @@ def read(folder):
                 turn,_,unreadable=line.split('CSC_MILESTONE_SERVICE_END\t',1)[1].split()
                 if int(unreadable)==0:
                     resolved_turns.add(int(turn))
+            elif 'CSC_QUARTER_WATCH_NEIGHBOR\t' in line and 'event=foundation' in line:
+                fields=dict(item.split('=',1) for item in line.split('CSC_QUARTER_WATCH_NEIGHBOR\t',1)[1].split())
+                neighbors[int(fields['turn']),int(fields['plot'])][int(fields['neighbor'])]=fields
             elif 'CSC_QUARTER_WATCH_SITE\t' in line:
                 fields=dict(item.split('=',1) for item in line.split('CSC_QUARTER_WATCH_SITE\t',1)[1].split() if '=' in item)
                 if fields['event']!='foundation' or int(fields['player']) not in seats:
@@ -166,7 +214,14 @@ def read(folder):
             head_to_head[result]+=1
     script=folder/'local-gameplay.lua'
     observed_layouts=bool(qualified_reviews) or (script.is_file() and b'CSC_RHAI5_LAYOUT_REVIEW' in script.read_bytes())
+    # A two-material site can earn +6 in both arms. Limit this count to the
+    # extension's own footprints and match the native read to the same review.
+    host_reads=[r for r in records if r['gain']==6 and r.get('ui',{}).get('preview',0)>0 and
+                (r['turn'],r['player'],r['city'],r['district'],r['plot']) in host_only_offers]
     return dict(reviews=len(records),site_count=len({(r['district'],r['plot']) for r in records}),
+                established_customer_only_offers=len(host_only_offers),
+                established_customer_only_positive_reads=len(host_reads),
+                foundation_supply=foundation_supply(folder,foundations,neighbors),
                 qualified_layout_reviews=len(qualified_reviews) if observed_layouts else None,
                 qualified_reviews_with_positive_cue=sum(r['gain']>0 for r in qualified_reviews) if observed_layouts else None,
                 qualified_layouts=qualified_reviews,
