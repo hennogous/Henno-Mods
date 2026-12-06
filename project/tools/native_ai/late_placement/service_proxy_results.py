@@ -4,6 +4,7 @@ from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 import csv
 import json
+import re
 from math import ceil
 from pathlib import Path
 from statistics import mean, median
@@ -234,8 +235,12 @@ def planned_supply(folder):
 
 def base_loss_cohort(folder, *, through=None):
     """Follow each originally supplied foundation under its founding owner."""
-    seats=set(load(folder/'source.json')['original_ai'])
-    endpoint = load(folder/'protocol.json')['turn']
+    source = load(folder/'source.json')
+    seats = set(source['original_ai'])
+    protocol = load(folder/'protocol.json')
+    endpoint = protocol['turn']
+    width = source['map_signature'][0] if protocol.get('rhai5') else None
+    direct_placements = set()
     if through is not None:
         if not 0 < through <= endpoint:
             raise ValueError(f'Base loss comparison turn {through} outside the run window')
@@ -248,7 +253,14 @@ def base_loss_cohort(folder, *, through=None):
     losses={}
     with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
         for line in stream:
-            if 'CSC_MILESTONE_SERVICE_LINK\t' in line:
+            if width and 'RH_m028:' in line and 'K243 T' in line:
+                # RHAI5 prints these coordinates after founding the district.
+                # The CSC supplier observer can see the change on its next turn.
+                match = re.search(r'K243 T(\d+) P(\d+) \S+ (DISTRICT_\w+)~00c~(\d+),(\d+)~',line)
+                if match:
+                    stamp, player, district, x, y = match.groups()
+                    direct_placements.add((int(stamp),int(player),int(y)*width+int(x),district))
+            elif 'CSC_MILESTONE_SERVICE_LINK\t' in line:
                 turn,player,_,_,_,producer,_=line.split('CSC_MILESTONE_SERVICE_LINK\t',1)[1].split()
                 if int(turn) <= endpoint:
                     links[int(player),producer].add(int(turn))
@@ -291,6 +303,11 @@ def base_loss_cohort(folder, *, through=None):
         cases.append(dict(player=pid,quarter_plot=int(plot),supplier_plot=supplier,turn=turn,
                           cause=cause,working_input=working,previously_active=any(t<turn for t in service_turns),
                           active_previous_turn=turn-1 in service_turns))
+        if width and cause.startswith('DISTRICT_'):
+            # Keep the actual placement turn, including across turn boundaries.
+            # An absent receipt leaves the placing system unidentified.
+            cases[-1]['rhai5_direct_placement_turn'] = next((stamp for stamp in (turn,turn-1)
+                if (stamp,pid,supplier,cause) in direct_placements),None)
         collisions[cause].add((turn,supplier))
     # Compare a common period after foundation. Later cities would otherwise
     # appear better protected simply because the game ended before they

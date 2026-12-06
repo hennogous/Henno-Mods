@@ -16,6 +16,42 @@ at 70.28 seconds on turn 209. All ten physical censuses and the turn-250
 clock survived a host interruption after the endpoint save. Use the
 common resolved turns and popup-free intervals for the treatment comparison.
 
+The control founded 36 Bakers and 28 Tailors. Most started beside owned
+Base (34 Bakers and 24 Tailors). Among the 63 Quarters founded by turn
+200, nine finished construction within ten turns and 43 within fifty.
+The median wait among the 50 that finished by turn 250 was 24.5 turns.
+
+The two industries then ran into different constraints. On turn 125,
+12 functioning Bakers had both a working Base and an adjacent functioning
+City Center. Five had only the producer, one had only the customer
+building, and six still needed both. By turn 150 five had both buildings.
+Across the game, six Storekeeper links and one Innkeeper link operated.
+The last active sample was turn 236. For Tailors, every 25-turn census
+showed zero functioning Quarters with both a Base and a functioning
+Stage 2 customer district. Seven Tailors had started with owned Base and
+an empty coastal neighbor. A coastal opening alone gave a poor estimate
+of how many Harbors the AI would actually build there.
+
+Of the 58 originally supplied foundations, 29 lost their last Base.
+Districts covered the supplier in 18 cases. In 12 of those, RHAI5's
+successful direct-placement receipt identifies the same player, tile and
+district one turn before the supplier observer recorded the loss. Those
+12 affected Quarters shared ten supplier tiles. Five losses involved a
+Commercial Hub, three a Spaceport, three an Aerodrome and one an
+Industrial Zone. Two Spaceports removed the last working Base of a chain
+which had been active the preceding turn. One of the two, at Edinburgh,
+has the matching direct-placement receipt.
+
+For the matched treatment, compare **last-Base losses by district type**
+as well as Service turns. The verified early terrain guard gets its
+threshold rules from the mapped customer districts. RHAI5 v5.32 also
+uses a separate infrastructure placement loop for Spaceports
+(`RH_m028.lua`, lines 7791–7878). It chooses among legal owned plots
+using factors including tile value, city-center distance and neighboring
+defensive districts. Its formula has no direct term for the Spaceport's
+own adjacency. Raising the customer guard alone would leave this
+particular loss mechanism in place.
+
 The benchmark GameCore leaves a route for a future Workshop's value to
 feed back into district scoring after RHAI5 places an unfinished Tailors.
 The city checks for a **completed** prerequisite district, including its
