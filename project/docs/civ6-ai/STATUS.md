@@ -1,5 +1,7 @@
 # Current CSC AI status
 
+**Lite + RHAI5 converted more chains with a stronger local producer value.** The same-save replay raised Service turns from 124 to 434, including 79 non-Storekeeper turns, at 12.05 versus 12.01 seconds per matched turn. Foundations rose from 68 to 82 and last-supplier losses increased. A short replay is testing whether native cues can steer the footprint while leaving the best Quarter site's ordinary score intact. [Results and follow-through](rhai5-coexistence.md#lite-with-rhai5)
+
 **Full and RHAI5 can cooperate through native Quarter site cues.** On the exact `51226097` opening, the combined prototype earned 331 Service turns against zero for Full + RHAI5. RHAI5 directly placed all 77 Quarters, 73 beside Base. The candidate averaged 17.97 seconds per matched popup-free turn against 11.35 for the control. Quarter volume, supplier retention and Tailors follow-through remain calibration targets. [Prototype results and reproducible overlay](rhai5-coexistence.md#first-working-combined-candidate)
 
 **RHAI5 directly placed every Quarter in two Full + RHAI5 games.** The combined runs both recorded zero Service turns. In the same-seed comparison on `71226097`, standalone Full earned 2,471 Service turns on the shared window and placed 24/24 Quarters beside Base. The combined run placed 3/14 beside Base. [Repeat results and compatibility work](rhai5-coexistence.md)

@@ -25,15 +25,49 @@ was still waiting for its Workshop while the city chose Send Aid and
 other orders. The loaded gameplay definitions already connect Stage 3
 buyers to their producers and include building replacements.
 
-The production experiment raises the existing city-local ready
-producer adjustment from four to twelve private yield units for
-Stage 2 and 3. It applies to the single legal producer chosen by the
-existing selector, including an eligible prerequisite building for an
-operating Stage 3 buyer. The trial leaves district cues, Builder values
-and ordinary production competition in place. The first acceptance
-check is earlier producer construction and more operating Services on
-the pinned RHAI5 Lite opening. Supplier losses and weak Quarter volume
-remain separate placement checks.
+### A stronger local producer value helped
+
+The matched replay raised the city-local ready producer adjustment
+from four to twelve private yield units at stages 2 and 3. The game
+loaded the same Lua and opening save. The only SQL difference was the
+amount on the local producer modifiers. District cues, Builder values
+and ordinary production competition stayed in place. The controller
+recovered from observer defeat using a verified turn-145 checkpoint.
+
+| Metric on seed 51226097 | Lite + RHAI5 | Ready producer +12 |
+|---|---:|---:|
+| Storekeeper turns | 124 | 355 |
+| Innkeeper turns | 0 | 40 |
+| Dockmaster turns | 0 | 30 |
+| Sacristan turns | 0 | 9 |
+| **Total Service turns, turns 2–249** | **124** | **434** |
+| Distinct operating links | 2 | 11 |
+| Quarter foundations beside owned Base | 62/68 | 75/82 |
+| Foundations at +3 adjacency or higher | 16 | 16 |
+| First loss of last Base in retention cohort | 18/62 | 24/72 |
+| Mean elapsed turn on 194 common popup-free intervals | 12.01 s | 12.05 s |
+| Maximum elapsed turn on those intervals | 47.99 s | 33.58 s |
+
+At Heh, both games founded the Bakers on plot 1648 on turn 23,
+finished it on turn 87 and offered the Wind Mill on turn 89. Both
+still picked a Builder on turn 95. On turn 96 the control picked a
+Settler and the treatment began the Wind Mill. It completed on turn
+98 and the Storekeeper operated on turn 99. Later, Madrid finished its
+Tailor on turn 180 and the Sacristan operated on turn 181. Atzcapotzalco
+put the Textile Workshop into production on turn 216 and its Dockmaster
+operated on turn 220. The treatment had four active links on turn 250.
+
+### Separating location from demand for a Quarter
+
+In the original Lite + RHAI5 run, 58 foundations matched Lite's latest
+target in that city and Quarter type. All 58 had owned Base. The
+underlying cues grant their matched target a net `+6`, `+12` or `+18`
+private adjacency. RHAI5 uses that in both its site and district-type
+comparison. This explains why a successful site cue can also encourage
+more Quarter foundations. The next short replay keeps the strongest
+expressible footprint at its ordinary value and penalises its weaker
+rivals. It leaves the original producer value in place to isolate the
+placement change.
 
 ## First working combined candidate
 

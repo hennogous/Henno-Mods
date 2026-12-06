@@ -92,6 +92,31 @@ class CityVocabulary(unittest.TestCase):
         assert(cue.floor and #cue.rules==3 and cue.target==1 and cue.gain==12 and cue.margin==12)
         """)
 
+    def test_neutral_cue_moves_relative_site_value_without_a_type_raise(self):
+        self.vm.execute(vocabulary_source(True, True))
+        self.vm.execute("""
+        local rows={site(1,1,{RIVER=1}),site(2,0,{RIVER=1,FEATURE_FOREST=1}),site(3,0,{})}
+        local cue=choose(rows)
+        assert(cue.floor and cue.target==1 and cue.gain==0 and cue.margin==6)
+        assert(#cue.rules==2 and cue.rules[1]=='P_RIVER' and cue.rules[2]=='N_FEATURE_FOREST')
+        apply(cue)
+        assert(center:GetProperty(key..'__P_RIVER')==1 and center:GetProperty(key..'__F_TERRAIN_GRASS')==1)
+        apply(nil)
+        assert(center:GetProperty(key..'__P_RIVER')==0 and center:GetProperty(key..'__F_TERRAIN_GRASS')==0)
+        """)
+
+    def test_neutral_cue_never_uses_a_positive_fallback(self):
+        self.vm.execute(vocabulary_source(False, True))
+        self.vm.execute("""
+        local rows={site(1,1,{FEATURE_FOREST=2}),site(2,0,{})}
+        assert(not choose(rows).target and not choose(rows).floor)
+        assert(choose({site(2,0,{})}).floor)
+        rows[1].geometry.clues={FEATURE_FOREST=1}
+        rows.frontierAll={{geometry=site(3,0,{FEATURE_FOREST=1}).geometry,supplied=false}}
+        rows.frontierAll[1].geometry.unknown=2
+        assert(not choose(rows).target)
+        """)
+
     def test_candidate_reuses_only_identical_ordered_searches(self):
         self.vm.execute('referenceChoose=pairPolicy.choose\n'+vocabulary_source(True))
         self.vm.execute("""

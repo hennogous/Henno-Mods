@@ -141,8 +141,23 @@ WHERE Name = 'Amount' AND ModifierId IN (
 '''.encode()
 
 
-def vocabulary_source(cue_cache):
+def vocabulary_source(cue_cache, neutral_quarter_cues=False):
     source = read(HERE/'city_vocabulary.lua')
+    if neutral_quarter_cues:
+        # RHAI5 adds the private adjacency to its own district-type ranking.
+        # In this arm a single +6 clue restores the six-hex floor exactly at
+        # the supplied target. Rival footprints may receive deductions, but
+        # the search cannot raise the best Quarter bid above its normal site
+        # value. Retain the ordinary fallback where we cannot certify a cue.
+        neutral = {
+            'if gain<6 or gain>18 then return end': 'if not floor or gain~=0 then return end',
+            'ipairs({false,true})': 'ipairs({true})',
+            'math.min(4,#candidates)': 'math.min(1,#candidates)',
+            's.supplied and scores[target]-1 or 0': 'scores[target]-1',
+        }
+        for before, after in neutral.items():
+            require(source.count(before) == 1, 'Neutral Quarter cue insertion point changed: '+before)
+            source = source.replace(before, after)
     if not cue_cache:
         return source
     # Keep the qualified reference bytes intact for matched baselines.
@@ -593,7 +608,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            teotihuacan_reference=None,teotihuacan_material_guard=False,dumbarton_producer_reference=None,
            dumbarton_workshop_lead=1,dumbarton_workshop_value=4,operating_supply_guard=False,
            bounded_service_placement=False,allow_weaker_guard_matches=False,customer_clue_limit=None,rhai5=False,
-           ready_producer_value=None):
+           ready_producer_value=None, neutral_quarter_cues=False):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -640,7 +655,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         require((end==250 or meroe_placement_survey) and operating_service_customer and customer_guard_threshold
                 and not (service_customer_pattern or working_base_guard or as_installed),
                 'Compare the bounded Service placement with the qualified native review')
-    policy_end = 250 if teotihuacan_reference or meroe_placement_survey else end
+    # The short RHAI5 test still uses the general customer connector. Only
+    # the observation window is shortened, with no city-scoped fixture.
+    policy_end = 250 if teotihuacan_reference or meroe_placement_survey or neutral_quarter_cues else end
     require(not cue_cache or (vocabulary and responsive_reviews and not observe_flax_campus),
             'The cue cache trial requires the responsive vocabulary')
     require(not tile_facts_cache or (cue_cache and not any((observe_chalco_hub,observe_valladolid_supplier))),
@@ -656,6 +673,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(ready_producer_value is None or (ready_producer_value==12 and rhai5 and lite_reference is not None
                 and city_buildings and ready_buyer_value==12),
             'The RHAI5 production test requires the pinned city-local Lite policy')
+    require(not neutral_quarter_cues or (mode=='native' and rhai5 and vocabulary and lite_reference is not None),
+            'Neutral Quarter cues require the pinned RHAI5 vocabulary policy')
     require(not retain_base or (customer_guard_threshold and ready_buyer_value==12 and not observe_chalco_hub),
             'The Base retention trial requires the combined native customer policy')
     require(not redundant_base or (vocabulary and responsive_reviews and not observe_flax_campus),
@@ -912,7 +931,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         if third_relief:
             parts.insert(-1,'pairPolicy.thirdRelief=true')
         if vocabulary:
-            parts.insert(-1,vocabulary_source(cue_cache))
+            parts.insert(-1,vocabulary_source(cue_cache,neutral_quarter_cues))
         if service_guidance:
             parts.insert(-1,service_investments_source(bounded_service_placement,meroe_placement_survey,
                                                        customer_clue_limit is not None))
@@ -989,6 +1008,10 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             overlay = ready_producer_sql(ready_producer_value)
             require(comparable_sql.endswith(overlay), 'Expected only the declared producer valuation override')
             comparable_sql = comparable_sql[:-len(overlay)]
+        if neutral_quarter_cues:
+            module = vocabulary_source(cue_cache,True).encode()
+            require(comparable_script.count(module)==1, 'Expected one neutral Quarter cue module')
+            comparable_script = comparable_script.replace(module,vocabulary_source(cue_cache).encode(),1)
         # Peel the customer pattern registered last before checking the
         # supplier overlay. Either can run alone against the same control.
         if service_customer_pattern:
@@ -1147,6 +1170,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'coalesce_growth_reviews':True} if coalesce_growth_reviews else {}),
         **({'ready_buyer_value':ready_buyer_value} if ready_buyer_value is not None else {}),
         **({'ready_producer_value':ready_producer_value} if ready_producer_value is not None else {}),
+        **({'neutral_quarter_cues':True} if neutral_quarter_cues else {}),
         **({'retain_base':True} if retain_base else {}),
         **({'redundant_base':True} if redundant_base else {}),
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
@@ -1782,6 +1806,7 @@ if __name__=='__main__':
     p.add_argument('--city-buildings',action='store_true',help='Attach producer and Stage 2 buyer adjustments only to real eligible cities')
     p.add_argument('--ready-buyer-value',type=int,choices=(8,12),help='Increase city-local value for an eligible Stage 2 buyer')
     p.add_argument('--ready-producer-value',type=int,choices=(12,),help='Test a stronger legal producer offer with pinned RHAI5')
+    p.add_argument('--neutral-quarter-cues',action='store_true',help='Test Quarter cues with no net positive site bonus')
     p.add_argument('--rhai5',action='store_true',help='Use the pinned RHAI5 package in the study')
     p.add_argument('--retain-base',action='store_true',help='Test a one-point private retained yield on harvestable Base materials')
     p.add_argument('--observe-flax-campus',action='store_true',help='Read all Campus alternatives around the historical Xochicalco bid')
@@ -1859,4 +1884,5 @@ if __name__=='__main__':
                            operating_supply_guard=a.operating_supply_guard,
                            bounded_service_placement=a.bounded_service_placement,
                            allow_weaker_guard_matches=a.allow_weaker_supplier_guard_matches,
-                           customer_clue_limit=a.customer_clue_limit,rhai5=a.rhai5,ready_producer_value=a.ready_producer_value)
+                           customer_clue_limit=a.customer_clue_limit,rhai5=a.rhai5,
+                           ready_producer_value=a.ready_producer_value,neutral_quarter_cues=a.neutral_quarter_cues)
