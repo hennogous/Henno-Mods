@@ -388,6 +388,16 @@ cluster treatment. Both replay variants passed the Lua fixtures and
 compiled with the archived gameplay script. The queued turn-75 replay
 uses the original cluster condition so we can measure it separately.
 
+An offline regression exposed a search-order issue before the first
+cluster replay. A single-Base site with a higher local rank could yield
+a neutral cue and stop the search before it reached a material cluster
+where a safe +6 was possible. For example, Tailors' local ranking
+credits access to an empty coastal tile. The replay now checks qualified
+sites for an expressible +6 in economic rank order, then considers a
+neutral cue on any supplied site. It uses the same rival plots throughout.
+In the regression, adding a weak frontier plot with the cluster's clue
+switches the result back to the higher-ranked neutral site.
+
 The replay tools under `project/tools/native_ai/late_placement` use the
 archived control folder as their starting point. `rhai5_layout_replay.py`
 accepts that folder, the control's Lite reference protocol and the pinned

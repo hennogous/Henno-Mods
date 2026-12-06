@@ -162,6 +162,23 @@ class CityVocabulary(unittest.TestCase):
         assert((choose(rows).gain or 0)==0)
         """)
 
+    def test_neutral_site_does_not_hide_a_safe_positive_cluster(self):
+        self.vm.execute(rhai5_material_cluster_modules()[1])
+        self.vm.execute("""
+        local coastal=site(10,1,{RIVER=1})
+        coastal.rank=40
+        local cluster=site(12,2,{FEATURE_FOREST=1})
+        cluster.rank=20;cluster.materialCluster=true
+        local rows={coastal,cluster,site(14,0,{})}
+        local cue=choose(rows)
+        assert(cue.target==12 and cue.gain==6)
+        -- A weak frontier tile with the same clue vetoes the lift. The
+        -- ordinary economic ranking decides which neutral offer survives.
+        rows.frontierAll={{geometry=site(16,0,{FEATURE_FOREST=1}).geometry,supplied=false}}
+        cue=choose(rows)
+        assert(cue.target==10 and cue.gain==0)
+        """)
+
     def test_cluster_needs_distinct_owned_materials_and_a_mapped_footprint(self):
         self.vm.execute("""
         servicePolicy={nativeDistrictType=function()return true end}

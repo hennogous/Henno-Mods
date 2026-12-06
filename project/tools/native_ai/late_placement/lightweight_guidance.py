@@ -229,8 +229,27 @@ def rhai5_material_cluster_modules(established_customer=False):
 '''+hook)
     vocabulary = vocabulary_source(True)
     changes = {
+        'local function patternFor(rows,keys,target,positive,floor,hits,incumbent)':
+            'local function patternFor(rows,keys,target,positive,floor,hits,incumbent,promote)',
         'if gain<6 or gain>18 then return end':
-            'if not (gain==0 and floor or gain==6 and wanted.materialCluster) then return end',
+            'if not (not promote and gain==0 and floor or promote and gain==6 and wanted.materialCluster) then return end',
+        '    local best\n    for _,t in ipairs(targets) do\n        if best and t.value<best.rank then break end':
+            '''    -- District-type competition sees the net lift. First look for a safe
+    -- +6 among qualified layouts, in their economic rank order. If none
+    -- can be expressed, compare neutral placement cues for every Base site.
+    -- The same prepared rows, including frontier rivals, score both bands.
+    local offers = {}
+    for _,t in ipairs(targets) do
+        if rows[t.index].materialCluster then
+            offers[#offers+1]={index=t.index,value=t.value,promote=true}
+        end
+    end
+    for _,t in ipairs(targets) do offers[#offers+1]=t end
+    local best
+    for _,t in ipairs(offers) do
+        if best and (t.promote~=best.promote or t.value<best.rank) then break end''',
+        'hits,best and best.quality)': 'hits,best and best.quality,t.promote)',
+        'rank=t.value,quality=quality}': 'rank=t.value,quality=quality,promote=t.promote}',
         'if not s.supplied then bad=math.max(bad,scores[i]) end':
             'if not s.materialCluster then bad=math.max(bad,scores[i]) end',
         's.supplied and scores[target]-1 or 0':
@@ -240,7 +259,7 @@ def rhai5_material_cluster_modules(established_customer=False):
             'rows[#rows+1]={g=g,supplied=supplied,materialCluster=materialCluster}',
         'row(s.geometry,s.baseCount>0)': 'row(s.geometry,s.baseCount>0,s.materialCluster)',
         'local g=rows[t.index].g':
-            'local g=rows[t.index].g\n        local cluster=rows[t.index].materialCluster',
+            'local g=rows[t.index].g\n        local cluster=t.promote',
         'if nextHits+remaining-1<=4 then': 'if nextHits+remaining-1<=(cluster and 2 or 1) then',
         'ipairs({false,true})': 'ipairs(cluster and {false,true} or {true})',
         'math.min(4,#candidates)': 'math.min(cluster and 2 or 1,#candidates)',
