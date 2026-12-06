@@ -9,6 +9,24 @@ applied when RHAI5's foundation planner is enabled. The bench currently
 selects the profile explicitly so each replay can hold the other
 settings fixed.
 
+**How CSC can select this profile once it qualifies.** The pinned RHAI5
+v5.32 package has mod ID `abd06f8d-4c8c-421d-ba5f-616f19817d2a`.
+Use that ID for the compatibility action in
+`project/modbuddy/CivSupplyChains.actions.json`. Read the final gameplay
+database value of `RH_DPLAN_ENABLED` when selecting the placement policy.
+RHAI5 sets it to 1 in `RH_Weights_and_Setup.sql` and reads it in
+`RH_m028.lua` when it starts its district planner. A player can therefore
+load RHAI5 and still have its foundation planner switched off.
+
+The replay harness inserts the Lite callbacks into
+`CSC_AI_BakersGameplay.lua` **before** its advanced-planning option and CE
+capability checks. The Firaxis-only games exercise that arrangement.
+For release, choose Lite or Full before registering callbacks, then choose
+the compatibility policy within Lite. Apply the same selection to standing
+SQL weights that take effect independently of Lua. Verify the selected
+weights and a single active publisher on fresh load and reload with
+standalone Lite, Lite with RHAI5's planner on and off, and Full.
+
 On the fresh Small Online opening `81226097`, the existing Lite + RHAI5
 control reached turn 250 with **356 Service turns**. Storekeepers supplied
 336 and Innkeepers 20. Popup-free turns averaged 14.29 seconds and peaked
