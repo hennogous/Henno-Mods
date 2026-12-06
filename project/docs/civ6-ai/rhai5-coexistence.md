@@ -136,6 +136,20 @@ Quarters with at least +3 adjacency. A working Base and an existing
 mapped customer footprint are the next eligibility test, so the cue
 can arrive while the buyer building is pending.
 
+The turn-250 candidate combined that earlier `+2` cue with the reusable
+supplier guard, neutral Quarter placement and `+12` local producers.
+It matched neutral placement's 16 foundations, three without Base,
+three last-Base losses and 150 Service turns, including 49 Innkeeper
+turns. On 190 common popup-free intervals it averaged 10.90 seconds
+with a 30.76-second maximum. Neutral placement averaged 10.96 seconds
+and the original Lite control averaged 12.03. At Tenayuca, the earlier
+cue reached the intended site on turn 71. RHAI5 chose a Harbor for
+the available district slot and placed an Aqueduct on the site.
+The guarded profile proceeded to the preselected fresh seed `81226097`
+on the strength of the separate Madrid replay and comparable gameplay
+results and timings on the original seed. Its turn-250 save SHA-256
+starts with `bede7035865d`.
+
 ### A shared supplier lost to a Commercial Hub
 
 In the `+12` producer replay, RHAI5 committed Madrid's Commercial Hub

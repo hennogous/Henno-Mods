@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from driver import (HERE, HeldProcess, NativeSession, launch, load, lua, make_probe_controller,
                     native_inventory, read, require, restore_preferences, sha, write_json)
 from ce_replay import DLL, verify_modules
-from economy_factorial import select_stack
+from economy_factorial import development_package_files, rhai5_stack_options, select_stack
 from full_game_controller.checkpoint import SaveFileUnavailable, SavePermissionUnavailable, save_inactive_boundary
 from lightweight_guidance import (append_scoped_trial, keep_endpoint_autosave, operating_supply_guard_sql,
                                   responsive_reviews_source, supply_guard_source, weighted_supplier_yield_sql)
@@ -152,6 +152,15 @@ def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, p
     mode = protocol['mode']
     require(mode in ('native','advanced'), 'Readback expects a qualified Lite or Full save')
     require(not survey_stavanger_campus or mode == 'native', 'The Campus trial needs native-only Lite')
+    enabled = ['csc','ce'] if mode=='advanced' else ['csc']
+    if protocol.get('rhai5'):
+        # A saved active effect depends on the loaded mod stack. Use the
+        # same RHAI5 package and normal controller subscription handling.
+        package_pin = pins['packages']['rhai5']
+        require(protocol['rhai5']==package_pin['id'] and
+                development_package_files(Path(package_pin['path']))==package_pin['files'],
+                'The saved RHAI5 package differs from the benchmark pin')
+        enabled.append('rhai5')
     native_files = (
         ('Data/CSC_Q_ALL_AI_Connectors.sql','vocabulary-connectors.sql','active_sha256'),
         ('Lua_UI/AI/CSC_AI_BakersGameplay.lua','local-gameplay.lua','gameplay_sha256'),
@@ -200,8 +209,8 @@ def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, p
                 staged.append((dest,sha(source),original))
         session.start(lambda:launch(SimpleNamespace(binary=Path(pins['binary'])),out))
         session.wait_context('MainMenu')
-        enabled = ['csc','ce'] if mode=='advanced' else ['csc']
-        select_stack(session,out,[pins['packages'][key]['id'] for key in enabled])
+        select_stack(session,out,[pins['packages'][key]['id'] for key in enabled],
+                     **rhai5_stack_options(pins,enabled))
         session.issue_load_once(save,sha256=digest,native_directory=Path(pins['saves']),turn=endpoint)
         contexts = ('GameCore_Tuner', 'CSC_AI_BakersGameplay', 'PlotInfo')
         if through is None:
