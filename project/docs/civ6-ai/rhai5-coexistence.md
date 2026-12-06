@@ -64,6 +64,16 @@ Tailor on turn 180 and the Sacristan operated on turn 181. Atzcapotzalco
 put the Textile Workshop into production on turn 216 and its Dockmaster
 operated on turn 220. The treatment had four active links on turn 250.
 
+The production logs from before and after each observer restart cover
+turns 2–250. They recorded Textile Workshop production in six named
+cities with `+12`, up from one in the control. Three cities put production
+into a Tailor, versus zero in the control. Wind Mill rose from four to
+six. Water Mill and Bakery held at nine and seven respectively. These
+are city names with production recorded, and include projects that
+could later have stalled or been lost. The Heh replay shows how a better
+timed Mill can start a Service even when similar numbers of cities build
+the other Bakers producers.
+
 ### Separating location from demand for a Quarter
 
 In the original Lite + RHAI5 run, 58 foundations matched Lite's latest
@@ -113,6 +123,18 @@ positive cue for a Quarter with Base and an operating mapped buyer. The
 neutral run's turn-250 autosave is archived with SHA-256 prefix
 `416a73ed0709`. The last shared Service sample on turn 249 recorded one
 operating Innkeeper.
+
+The isolated `+2` buyer-ready cue produced seven offers across three
+distinct city/site pairs by turn 150. It first fired on turn 126, in
+Nidaros. The native site preview rose from 3 to 5 and the rival stayed
+at −6. RHAI5 had just founded an Industrial Zone in Nidaros's fifth
+slot on turn 125. Through turn 150 the bounded replay founded nine
+Quarters, eight with Base, and earned nine Service turns. Neutral
+placement and the same producer value founded 11 Quarters, nine with
+Base, and earned 14 Service turns in that window. Both founded four
+Quarters with at least +3 adjacency. A working Base and an existing
+mapped customer footprint are the next eligibility test, so the cue
+can arrive while the buyer building is pending.
 
 ### A shared supplier lost to a Commercial Hub
 

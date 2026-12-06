@@ -48,3 +48,23 @@ class OperatingCustomer(unittest.TestCase):
                       'complete=true;owner=2', 'owner=1;g.materials={}'):
             self.lua.execute(state + ';snapshot={}')
             self.assertEqual(self.rank(), 32)
+
+    def test_existing_host_and_working_base_can_qualify_before_the_buyer(self):
+        from lightweight_guidance import rhai5_ready_cue_modules
+        self.lua.execute("""
+            servicePolicy.partnerValue=function()return 32 end
+            improvement=3; pillaged=false
+            validHosts={[4]={[1]={[3]=true}}}
+            g.materials[1].plot={GetImprovementType=function()return improvement end,
+                IsImprovementPillaged=function()return pillaged end}
+        """)
+        self.lua.execute(rhai5_ready_cue_modules(prospective_buyers=True)[1])
+        self.assertEqual(self.rank(), (32, True))
+        self.lua.execute('pillaged=true')
+        self.assertEqual(self.rank(), (32, False))
+        self.lua.execute('pillaged=false;improvement=7')
+        self.assertEqual(self.rank(), (32, False))
+        self.lua.execute('stored={[10]=27};snapshot={}')
+        self.assertEqual(self.rank(), (44, True))
+        self.lua.execute('g.districts={};snapshot={}')
+        self.assertEqual(self.rank(), 32)

@@ -167,7 +167,7 @@ def vocabulary_source(cue_cache, neutral_quarter_cues=False):
     return source.replace(hook,memo+'\n'+hook).replace(call,'cue,good=memoizedCue(sites,city,player,profile,turn)')
 
 
-def rhai5_ready_cue_modules():
+def rhai5_ready_cue_modules(prospective_buyers=False):
     # Carry the actual working-buyer read through the existing city snapshot.
     # This qualification adds no district scan and invalidates the search
     # cache when buyer operation changes independently of site rank.
@@ -188,9 +188,28 @@ def rhai5_ready_cue_modules():
     for before, after in changes.items():
         require(vocabulary.count(before)==1, 'RHAI5 ready Quarter cache insertion point changed: '+before)
         vocabulary = vocabulary.replace(before,after,1)
+    ready = 'return prior+best,best>0'
+    site_fact = 'operatingBuyer'
+    if prospective_buyers:
+        # A completed buyer can arrive after RHAI5's last open slot. An
+        # existing mapped host and a working Base can also justify the
+        # same isolated +2 cue while the buyer building is still pending.
+        ready = '''if best>0 then return prior+best,true end
+    local allowedHosts=validHosts[quarter] or {}
+    for _,material in ipairs(g.materials) do
+        local allowed=allowedHosts[material.id]
+        if profile.resources[material.id] and allowed
+                and allowed[material.plot:GetImprovementType()] and not material.plot:IsImprovementPillaged() then
+            return prior,true
+        end
+    end
+    return prior,false'''
+        site_fact = 'viableLayout'
+        vocabulary = vocabulary.replace('operatingBuyer',site_fact).replace(
+            'footprint with an operating mapped buyer.', 'footprint with a viable mapped exchange.')
     return (sites.replace('item.partnerValue=servicePolicy.partnerValue',
-                          'item.partnerValue,item.operatingBuyer=servicePolicy.partnerValue',1),
-            buyer.replace('return prior+best','return prior+best,best>0',1), vocabulary)
+                          f'item.partnerValue,item.{site_fact}=servicePolicy.partnerValue',1),
+            buyer.replace('return prior+best',ready,1), vocabulary)
 
 
 def city_sites_source(tile_facts_cache):
@@ -663,7 +682,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            dumbarton_workshop_lead=1,dumbarton_workshop_value=4,operating_supply_guard=False,
            bounded_service_placement=False,allow_weaker_guard_matches=False,customer_clue_limit=None,rhai5=False,
            ready_producer_value=None, neutral_quarter_cues=False, rhai5_ready_quarter_cue=False,
-           rhai5_early_supply_guard=False):
+           rhai5_early_supply_guard=False, rhai5_prospective_quarter_cue=False):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -732,10 +751,12 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
             'Neutral Quarter cues require the pinned RHAI5 vocabulary policy')
     require(not rhai5_ready_quarter_cue or (neutral_quarter_cues and operating_customer and cue_cache
                 and not tile_facts_cache), 'The ready Quarter cue requires the neutral RHAI5 policy and live buyer facts')
+    require(not rhai5_prospective_quarter_cue or rhai5_ready_quarter_cue,
+            'The prospective Quarter cue extends the verified RHAI5 ready-site cue')
     require(not rhai5_early_supply_guard or (rhai5 and mode=='native' and lite_reference is not None
                 and customer_guard_threshold and not (working_base_guard or operating_supply_guard)),
             'The RHAI5 supplier guard requires the pinned native customer policy')
-    ready_site_sources = rhai5_ready_cue_modules() if rhai5_ready_quarter_cue else None
+    ready_site_sources = rhai5_ready_cue_modules(rhai5_prospective_quarter_cue) if rhai5_ready_quarter_cue else None
     ready_site_sql = b'\n'+(HERE/'ai_lite_rhai5_ready_site.sql').read_bytes() if ready_site_sources else b''
     require(not retain_base or (customer_guard_threshold and ready_buyer_value==12 and not observe_chalco_hub),
             'The Base retention trial requires the combined native customer policy')
@@ -1249,6 +1270,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'neutral_quarter_cues':True} if neutral_quarter_cues else {}),
         **({'rhai5_ready_quarter_cue':True} if rhai5_ready_quarter_cue else {}),
         **({'rhai5_early_supply_guard':True} if rhai5_early_supply_guard else {}),
+        **({'rhai5_prospective_quarter_cue':True} if rhai5_prospective_quarter_cue else {}),
         **({'retain_base':True} if retain_base else {}),
         **({'redundant_base':True} if redundant_base else {}),
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
@@ -1896,6 +1918,7 @@ if __name__=='__main__':
     p.add_argument('--neutral-quarter-cues',action='store_true',help='Test Quarter cues with no net positive site bonus')
     p.add_argument('--rhai5-ready-quarter-cue',action='store_true',help='Allow at most +2 extra private adjacency beside a functioning mapped buyer')
     p.add_argument('--rhai5-early-supply-guard',action='store_true',help='Prepare isolated supplier protection before the RHAI5 foundation decision')
+    p.add_argument('--rhai5-prospective-quarter-cue',action='store_true',help='Also allow a working Base and mapped host footprint to qualify for the bounded cue')
     p.add_argument('--rhai5',action='store_true',help='Use the pinned RHAI5 package in the study')
     p.add_argument('--retain-base',action='store_true',help='Test a one-point private retained yield on harvestable Base materials')
     p.add_argument('--observe-flax-campus',action='store_true',help='Read all Campus alternatives around the historical Xochicalco bid')
@@ -1976,4 +1999,5 @@ if __name__=='__main__':
                            customer_clue_limit=a.customer_clue_limit,rhai5=a.rhai5,
                            ready_producer_value=a.ready_producer_value,neutral_quarter_cues=a.neutral_quarter_cues,
                            rhai5_ready_quarter_cue=a.rhai5_ready_quarter_cue,
-                           rhai5_early_supply_guard=a.rhai5_early_supply_guard)
+                           rhai5_early_supply_guard=a.rhai5_early_supply_guard,
+                           rhai5_prospective_quarter_cue=a.rhai5_prospective_quarter_cue)
