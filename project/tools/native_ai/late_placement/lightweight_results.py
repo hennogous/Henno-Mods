@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import re
-from statistics import mean
+from statistics import mean, median
 
 from full_game_results import economy, quarter_rows, summarize
 
@@ -86,6 +86,7 @@ def read_arm(folder, through=None):
     harvest_watched = False
     poor = set()
     foundations = {}
+    completions = defaultdict(list)
     clear_coast = set()
     observed_terrain = set()
     active_city_rules = {}
@@ -207,6 +208,10 @@ def read_arm(folder, through=None):
                 harvest_watched = True
                 harvest_turn[player,int(row['plot'])] = int(row['turn'])
             if event == 'SITE':
+                if row.get('districtID') and (row['event']=='completion' or
+                        row['event']=='foundation' and row.get('complete')=='true'):
+                    identity = (player,row['district'],row['districtID'],row['plot'])
+                    completions[identity].append(int(row['turn']))
                 # Older receipts have the native district index only. Recover
                 # its name from this game's censused plots; newer receipts
                 # carry the type directly, even for a subsequently razed city.
@@ -349,6 +354,21 @@ def read_arm(folder, through=None):
         losses_by_quarter={k:sum(profiles.get(x[1])==k for x in losses['working']) for k in result} if watched else None,
         unresolved_service_samples=sum(unknown for _,unknown in intervals.values()),
         planner_processing={k:processing[k] for k in ('turns','average_ms','max_ms')})
+    # A direct mod placement can create a district at zero production.
+    # Follow the founding owner's same district and footprint. Give each
+    # foundation fifty observed game turns in which a completion can occur.
+    cohort = [row for row in foundations.values() if row.get('districtID') and int(row['turn'])<=turn-50]
+    waits = []
+    for row in cohort:
+        identity = (int(row['player']),row['district'],row['districtID'],row['plot'])
+        start = int(row['turn'])
+        end = next((t for t in completions.get(identity,()) if t>=start),None)
+        if end is not None:
+            waits.append(end-start)
+    report['foundation_completion'] = dict(founded_through=turn-50,identified_foundations=len(cohort),
+        completed_by_endpoint=len(waits),within_10=sum(t<=10 for t in waits),
+        within_25=sum(t<=25 for t in waits),within_50=sum(t<=50 for t in waits),
+        median_turns_among_completions=median(waits) if waits else None)
     if rhai5_width:
         # A match identifies the direct placer. Unmatched observations also
         # include alternate RHAI callsites and versions with different logging.
@@ -416,14 +436,16 @@ def compare(folders, through=None, *, standalone_lite_reference=None):
         contacts = defaultdict(set)
         active = defaultdict(int)
         first_active = {}
+        first_link_sample = {}
         late_active = Counter()
         endpoint = report['endpoint_turn']
-        for turn in sorted(sample):
+        for sample_index, turn in enumerate(sorted(sample)):
             for identity in links[turn]:
                 service = identity[3]
                 contacts[service].add(identity)
                 active[service] += 1
                 first_active.setdefault(service,turn)
+                first_link_sample.setdefault(identity,sample_index)
                 if turn>endpoint-50:
                     late_active[service]+=1
         # Distinguish a few long-lived links from a late expansion whose
@@ -444,6 +466,14 @@ def compare(folders, through=None, *, standalone_lite_reference=None):
         report['services'] = {s:dict(chains=len(c),active_chain_turns=active[s],first_active=first_active[s],
             last_50_chain_turns=late_active[s],active_at_endpoint=at_endpoint[s] if at_endpoint is not None else None)
             for s,c in sorted(contacts.items())}
+        # Count each operating link's remaining observed turns. Comparing this
+        # opportunity with its actual active turns separates late openings from
+        # losses after first activation, even when some turns lack observations.
+        if all(intervals[turn][1]==0 for turn in sample):
+            for service, identities in contacts.items():
+                available = sum(len(sample)-first_link_sample[link] for link in identities)
+                report['services'][service]['observable_turns_from_activation'] = available
+                report['services'][service]['inactive_turns_after_activation'] = available-active[service]
         report['active_chain_turns'] = sum(active.values())
         # Observe loss and recovery on the same physical producer/customer
         # link. A gap in the observer or an unresolved recipient breaks the

@@ -176,6 +176,16 @@ and producer-only established **11 distinct links**. They averaged 76
 and 39 active turns per link. The first Storekeeper started on turns
 67 and 99 respectively.
 
+Summing the turns from each link's first operation through turn 249
+gives 1,225 available link-turns for standalone and 824 for producer-only.
+After first operation they missed 386 and 390 turns respectively. Of
+the 405-turn output gap, 401 therefore came from the later starts of the
+links that actually formed. For non-Storekeeper Services, each arm
+formed three links. Later starts accounted for 72 of their 117-turn
+gap, and extra inactive time accounted for the other 45. This makes
+earlier Quarter, customer and producer completion the first lever to
+test on this seed. Repairs also matter for the non-Storekeeper target.
+
 Two losses show why protecting the layout is only part of keeping
 Services running. Heh's Storekeeper and Innkeeper last operated on
 turn 200. Its last working Banana Plantation was pillaged on turn 201.
@@ -189,6 +199,42 @@ but the Textile Workshop and Tailor still needed repair. The current
 ready-producer cue tests for an absent building. Madrid provides a
 specific existing-building repair case to replay after placement
 calibration if the durability gap persists.
+
+### Construction after an RHAI5 foundation
+
+RHAI5 v5.32's `RH_DPL.Put` calls `CreateIncompleteDistrict` with zero
+progress and records the plot. A separate city production choice finishes
+the district. Lite's `reviewCity` withdraws its site clues once
+`HasDistrict` is true. Its `advanceChain` asks for the Quarter type
+while there is no district. Neither is a completion offer for the
+already placed Quarter.
+
+| Quarters founded by turn 200, seed 51226097 | Founded | Completed within 10 turns | Within 50 turns | Median wait among those completed by 250 |
+|---|---:|---:|---:|---:|
+| Standalone Lite | 36 | 29 | 35 | 4 turns |
+| Lite + RHAI5 control | 63 | 4 | 32 | 34 turns |
+| Lite + RHAI5, producer +12 | 77 | 5 | 34 | 34 turns |
+| Lite + RHAI5, guarded +2 and producer +12 | 15 | 3 | 8 | 27 turns |
+
+Foundation and completion records were joined by owner, Quarter type,
+district ID and plot. The turn-200 cutoff gives every foundation at
+least 50 turns of follow-up. In the producer-only replay, all three
+Quarters that subsequently supported a non-Storekeeper Service had
+direct RHAI5 placement receipts:
+
+| City and Quarter | Foundation | First recorded district production contract | Completed | First non-Storekeeper |
+|---|---:|---:|---:|---:|
+| Heh Bakers | 23 | 82 | 87 | 161, Innkeeper |
+| Atzcapotzalco Tailors | 59 | 108 | 163 | 220, Dockmaster |
+| Madrid Tailors | 119 | 136 | 142 | 181, Sacristan |
+
+At Heh, the queue spent 19 intervening turns on Builders and 11 on
+Settlers. Atzcapotzalco already had a working Flax supplier in each
+census from turn 75 through 150. The archived turn-145 save gives a
+short diagnostic window before the next Tailors contract on turn 152.
+Measure whether a city-local private yield on its unfinished Tailors
+changes the submitted contract, production choice or completion time.
+Keep new foundations and ordinary construction eligible for comparison.
 
 Neutral placement removed 49 supplied foundations along with three
 unsupplied ones on the first opening. Closing the gap needs more
