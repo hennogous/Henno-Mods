@@ -1,6 +1,6 @@
 """Join signed site hints to UI previews, subsequent native contracts and Quarter foundations."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import csv
 import json
 from pathlib import Path
@@ -11,7 +11,8 @@ import re
 # The city key and map coordinates identify the chosen footprint; ~1i6~
 # carries the selected district's final score in this version of the log.
 RHAI5_PLACEMENT = re.compile(
-    r'K243 T(\d+) P(\d+) (.+?) (DISTRICT_\w+)~00c~(\d+),(\d+)~[^|]*\| ~1i6~(-?[\d.]+)')
+    r'K243 T(\d+) P(\d+) (.+?) (DISTRICT_\w+)~00c~(\d+),(\d+)~')
+RHAI5_FINAL_SCORE = re.compile(r'\| ~1i6~(-?[\d.]+)')
 
 
 def read(folder):
@@ -23,6 +24,11 @@ def read(folder):
     records=[]
     foundations=[]
     qualified_reviews=[]
+    placement_choices=Counter()
+    rival_districts=Counter()
+    direct={}
+    service_links=defaultdict(set)
+    resolved_turns=set()
     with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
         for line in stream:
             if 'CSC_RHAI5_LAYOUT_REVIEW\t' in line:
@@ -47,16 +53,33 @@ def read(folder):
             elif width and 'RH_m028:' in line and 'K243 T' in line:
                 match=RHAI5_PLACEMENT.search(line)
                 if match:
-                    turn,p,name,d,x,y,score=match.groups()
+                    turn,p,name,d,x,y=match.groups()
                     plot=int(x)+width*int(y)
+                    score=RHAI5_FINAL_SCORE.search(line)
+                    # Aqueducts and several reserved projects use another
+                    # log format. They can still consume an offered tile.
+                    choice=dict(turn=int(turn),district=d,plot=plot,
+                                score=float(score[1]) if score else None)
+                    direct[p,d,plot,int(turn)]=choice
                     for row in active.values():
-                        if row['gain']<=0 or (row['player'],row['name'])!=(p,name) or row['district']==d:
+                        if row['gain']<=0 or 'rhai5_resolved' in row or (row['player'],row['name'])!=(p,name):
                             continue
-                        # Same-city choices are opportunities to trace. A
-                        # placement on the offered tile specifically consumes
-                        # it. Other placements can coexist with that Quarter.
-                        row.setdefault('other_rhai5_placements',[]).append(dict(
-                            turn=int(turn),district=d,plot=plot,score=float(score),on_target=plot==row['plot']))
+                        # Count each active positive offer separately. The
+                        # other Quarter in a city can have its own offer.
+                        on_target=plot==row['plot']
+                        if row['district']==d:
+                            outcome='quarter_on_target' if on_target else 'quarter_elsewhere'
+                        else:
+                            outcome='other_district_on_target' if on_target else 'other_district_elsewhere'
+                            row.setdefault('other_rhai5_placements',[]).append(dict(choice,on_target=on_target))
+                            if on_target:
+                                rival_districts[d]+=1
+                        placement_choices[outcome]+=1
+                        row.setdefault('rhai5_choices',[]).append(dict(choice,outcome=outcome))
+                        if on_target or row['district']==d:
+                            # Leave the record for the delayed foundation
+                            # observer, but the original choice has closed.
+                            row['rhai5_resolved']=outcome
             elif 'CSC_VOCAB_NATIVE\t' in line:
                 ui,t,p,c,name,d,plot,preview,rival,other,can,used,allowed=line.split('CSC_VOCAB_NATIVE\t',1)[1].split()
                 row=by_review.get((t,p,c,d))
@@ -64,13 +87,22 @@ def read(folder):
                     row['ui']=dict(turn=int(ui),preview=int(preview),rival=int(rival),
                                    other=int(other) if other!='-' else None,can=can=='true',
                                    used=int(used),allowed=int(allowed))
+            elif 'CSC_MILESTONE_SERVICE_LINK\t' in line:
+                turn,p,_,_,service,producer,customer=line.split('CSC_MILESTONE_SERVICE_LINK\t',1)[1].split()
+                if int(p) in seats:
+                    service_links[p,producer].add((int(turn),service,customer))
+            elif 'CSC_MILESTONE_SERVICE_END\t' in line:
+                turn,_,unreadable=line.split('CSC_MILESTONE_SERVICE_END\t',1)[1].split()
+                if int(unreadable)==0:
+                    resolved_turns.add(int(turn))
             elif 'CSC_QUARTER_WATCH_SITE\t' in line:
                 fields=dict(item.split('=',1) for item in line.split('CSC_QUARTER_WATCH_SITE\t',1)[1].split() if '=' in item)
                 if fields['event']!='foundation' or int(fields['player']) not in seats:
                     continue
                 row=active.pop((fields['player'],fields['city'],fields['quarterType']),None)
                 event=dict(turn=int(fields['turn']),plot=int(fields['plot']),base=int(fields['base']),
-                           district=fields['quarterType'],player=fields['player'],city=fields['city'])
+                           district=fields['quarterType'],player=fields['player'],city=fields['city'],
+                           district_id=fields.get('districtID'))
                 if row:
                     row['foundation']=event['plot']
                     row['until']=event['turn']+1
@@ -85,6 +117,37 @@ def read(folder):
                 if (row['player'],row['name'],row['district'])==(fields[1],fields[2],fields[8]) and (
                         row['turn']<=t and (row['until'] is None or t<row['until'])):
                     row['bids'].append((t,fields[9]))
+    # The observer can report a new foundation one turn after the direct
+    # planner. Joining by physical plot as well as district and owner also
+    # works when the city had no active cue or its callbacks arrived first.
+    for event in foundations:
+        event['recorded_service_link_turns']=None
+        if resolved_turns and event['district_id']:
+            links=service_links[event['player'],event['district_id']]
+            event['recorded_service_link_turns']=sum(turn in resolved_turns for turn,_,_ in links)
+        for stamp in (event['turn'],event['turn']-1):
+            winner=direct.get((event['player'],event['district'],event['plot'],stamp))
+            if winner:
+                event['rhai5_winner']=winner
+                break
+    shared_targets=[]
+    by_placement={(e['player'],e['city'],e['plot'],e['district'],e['rhai5_winner']['turn']):e
+                  for e in foundations if 'rhai5_winner' in e}
+    for row in records:
+        if row.get('rhai5_resolved')!='other_district_on_target':
+            continue
+        winner=row['rhai5_choices'][-1]
+        built=by_placement.get((row['player'],row['city'],row['plot'],winner['district'],winner['turn']))
+        if built is None or built.get('target')!=row['plot']:
+            continue
+        # Both plans named this plot. Follow the winning producer by
+        # district ID; a city's other Quarter may host a different Service.
+        later=next((e for e in foundations if e['player']==row['player'] and e['city']==row['city']
+                    and e['district']==row['district'] and e['turn']>=winner['turn']),None)
+        shared_targets.append(dict(city=row['name'],turn=winner['turn'],plot=row['plot'],
+                                   displaced=row['district'],built=built['district'],base=built['base'],
+                                   winner_service_link_turns=built['recorded_service_link_turns'],
+                                   displaced_foundation_turn=later['turn'] if later else None))
     families=Counter()
     clue_counts=Counter()
     head_to_head=Counter()
@@ -109,6 +172,9 @@ def read(folder):
                 eligible=sum(r.get('ui',{}).get('can',False) for r in records),
                 reviews_with_submissions=sum(bool(r['bids']) for r in records),
                 exact_foundations=sum(e.get('target')==e['plot'] for e in foundations),
+                positive_offer_placement_choices=dict(placement_choices),
+                districts_consuming_positive_targets=dict(rival_districts),
+                shared_quarter_targets=shared_targets,
                 foundations=foundations,records=records)
 
 

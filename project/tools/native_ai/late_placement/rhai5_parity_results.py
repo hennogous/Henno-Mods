@@ -5,6 +5,7 @@ from pathlib import Path
 
 from driver import load, require, write_json
 from large_guidance_benchmark import benchmark_results
+from vocabulary_outcomes import read as site_choices
 
 
 def parity(groups):
@@ -24,6 +25,11 @@ def parity(groups):
             version = (data['gameplay_sha256'],data['active_sha256'])
             require(versions.setdefault(role,version)==version, f'{role} policy differs between seeds')
             arm = comparison['arms'][folder.name]
+            if role in ('control','treatment'):
+                decisions = site_choices(folder)
+                arm['positive_offer_placement_choices'] = decisions['positive_offer_placement_choices']
+                arm['districts_consuming_positive_targets'] = decisions['districts_consuming_positive_targets']
+                arm['shared_quarter_targets'] = decisions['shared_quarter_targets']
             require(arm['endpoint_turn']==250 and load(folder/'preferences-restored.json')['verified'],
                     'Use completed turn-250 runs with restored settings')
             comparison['roles'][role] = folder.name

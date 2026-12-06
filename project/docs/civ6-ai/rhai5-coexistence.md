@@ -33,6 +33,35 @@ scores for its selected sites (`K243`) also include its other siting
 preferences. Meroë is a useful replay for testing bid strength, while
 Kawa isolates whether a new city can receive guidance in time.
 
+### When both Quarters want the same tile
+
+The two completed Lite + RHAI5 controls show that CSC sometimes promotes
+**both Bakers and Tailors on the same tile**. These counts join positive
+city cues to RHAI5's successful placements in the same city. A placement
+elsewhere can use a slot while leaving the target tile available.
+
+| While a positive Quarter cue was active | 51226097 | 81226097 |
+|---|---:|---:|
+| RHAI5 placed that Quarter on its target | 58 | 51 |
+| RHAI5 placed that Quarter elsewhere | 8 | 8 |
+| Another district took the target | 18 | 8 |
+| Of those, Bakers took a Tailors target | 8 | 6 |
+
+In all 14 Bakers–Tailors conflicts, Bakers also targeted that exact
+plot and had its own adjacent Base. Nine of those cities later founded
+Tailors elsewhere. Across both controls only one of the 14 winning Bakers
+produced a recorded Service: Seville contributed 91 active link-turns.
+When evaluating the capped cue, check how often the two offers still
+collide and whether either industry has an established customer and a
+comparable alternative footprint. Seville gives a reason to consider the
+value of both layouts before preferring Tailors in a tie.
+
+On the original seed the producer-only treatment still had 12 such shared
+targets. The selective +2 profile had zero, and RHAI5 never put a Quarter
+on a positively promoted target in that run. For that profile the first
+priority remains getting viable sites into the comparison. Revisit
+cross-Quarter competition if the +6 replay shows that it recurs.
+
 The control founded 36 Bakers and 28 Tailors. Most started beside owned
 Base (34 Bakers and 24 Tailors). Among the 63 Quarters founded by turn
 200, nine finished construction within ten turns and 43 within fifty.
