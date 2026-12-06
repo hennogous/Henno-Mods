@@ -1,6 +1,8 @@
 # Current CSC AI status
 
-**RHAI5 directly placed every Quarter in two Full + RHAI5 games.** The combined runs both recorded zero Service turns. In the new same-seed comparison on `71226097`, standalone Full earned 2,471 Service turns on the shared window and placed 24/24 Quarters beside Base. The combined run placed 3/14 beside Base. The next test isolates RHAI5's Lua district planner on one saved opening. [Repeat results and compatibility work](rhai5-coexistence.md)
+**Full and RHAI5 can cooperate through native Quarter site cues.** On the exact `51226097` opening, the combined prototype earned 331 Service turns against zero for Full + RHAI5. RHAI5 directly placed all 77 Quarters, 73 beside Base. The candidate averaged 17.97 seconds per matched popup-free turn against 11.35 for the control. Quarter volume, supplier retention and Tailors follow-through remain calibration targets. [Prototype results and reproducible overlay](rhai5-coexistence.md#first-working-combined-candidate)
+
+**RHAI5 directly placed every Quarter in two Full + RHAI5 games.** The combined runs both recorded zero Service turns. In the same-seed comparison on `71226097`, standalone Full earned 2,471 Service turns on the shared window and placed 24/24 Quarters beside Base. The combined run placed 3/14 beside Base. [Repeat results and compatibility work](rhai5-coexistence.md)
 
 **All six runs on 51226097 reached turn 250.** Standalone Lite delivered 198 non-Storekeeper Service turns and Full delivered 167. Total Service turns were 846 and 1,092. Lite used 68% of Full's added turn time over Stock. In the matched RHAI5 opening, Lite recorded 124 Storekeeper turns, while Stock and Full recorded zero Service turns. The Stock + RHAI5 run verified the automatic observer recovery in a live game. [Six-run comparison](benchmark-51226097.md)
 

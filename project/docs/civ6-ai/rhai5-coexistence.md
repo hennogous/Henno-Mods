@@ -1,5 +1,48 @@
 # AI Full and RHAI5 coexistence
 
+## First working combined candidate
+
+On the original `51226097` opening, leaving RHAI5's planner enabled and
+adding Lite's native Quarter site cues to Full produced **331 Service
+turns across eight links**. The control and candidate both loaded the
+exact same turn-one save and ran through turn 250. The table counts
+Services on turns 2–249 and elapsed time on the same 191 popup-free
+intervals. Both arms recovered from observer defeat using a verified
+autosave and a surviving spectator seat. The candidate resumed at 195.
+
+| Metric | Full + RHAI5 | With Quarter cues |
+|---|---:|---:|
+| Storekeeper turns | 0 | 212 |
+| Innkeeper turns | 0 | 119 |
+| Operating links on turn 249 | 0 | 5 |
+| Bakers / Tailors founded | 10 / 2 | 48 / 29 |
+| Foundations beside owned Base | 4/12 | 73/77 |
+| Founded beside already-improved Base | 2 | 37 |
+| Foundations at +3 adjacency or higher | 1 | 14 |
+| First loss of last Base in the retention cohort | 1/4 | 21/72 |
+| Mean elapsed turn | 11.35 s | 17.97 s |
+| Maximum elapsed turn | 33.65 s | 62.18 s |
+
+RHAI5 placed all 77 foundations through its direct planner. The extra
+cue therefore reaches the planner responsible for placement. Full's
+existing CE supply and production guidance stayed enabled. The overlay
+does not add Lite's building, Builder or customer guidance modules. On
+this same RHAI5 opening the separate Lite arm earned 124 Service turns.
+
+This candidate prioritises supplied sites much more often and produces
+working chains. The number of Quarters and the 58% increase in mean
+turn time make it a calibration build. At turn 250, three Tailors had
+working Base and a Stage 3 host. Two were missing their producer and
+one had neither building. No Tailors Service operated.
+
+The [overlay exporter](../../tools/native_ai/late_placement/build_rhai5_full_cues.py)
+recreates the tested Lua and SQL byte for byte. The benchmark staged
+the SQL at load order `800012`, after CSC's AI connector, and the Lua
+gameplay script at `999992`, after Full. The controller restored the
+benchmark alias and player settings at closure. The archive is
+`csc-rhai5-district-planner-isolation/51226097/dplan-hybrid-quarter-cues-t250`
+on Shadow. Its turn-250 save SHA-256 prefix is `d2646d217abf`.
+
 ## Repeat benchmark on seed 71226097
 
 Both games completed Small Continents at Online speed through turn 250
@@ -59,7 +102,7 @@ separate pass. CSC Full updates the native district valuation and relies
 on the engine to select the footprint. The direct Lua call avoids the
 native comparison that consumes the CSC site value and material penalty.
 
-## Compatibility tests
+## Isolation and two-city cue replays
 
 The turn-30 isolation replay used the original turn-one save on seed
 `51226097` in both arms. With RHAI5's direct district planner enabled, AI
