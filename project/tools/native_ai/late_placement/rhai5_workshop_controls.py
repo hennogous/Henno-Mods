@@ -1,8 +1,8 @@
-"""Pin the subscribed RHAI5 package and replay the existing Lite policy.
+"""Pin the subscribed RHAI5 package and replay controls or named Lite trials.
 
 The subscription is loaded directly by the game controller. Each seed gets
-one opening for later treatment arms. The policy files must match the older
-control exactly, but its game saves belong to a different mod identity.
+one opening for its treatment arms. Controls preserve the archived policy
+files exactly. The older Workshop version has a different save identity.
 """
 import argparse
 from pathlib import Path
@@ -15,6 +15,7 @@ from large_guidance_benchmark import recovery_flags
 import lightweight_guidance as game
 from rhai5_layout_replay import CONTROL_OPTIONS
 from rhai5_saved_building_replay import ReplaySession
+from rhai5_workshop_profile import TRIALS
 import shortlist_pair
 from surviving_observer import archive_for_recovery
 
@@ -49,7 +50,7 @@ def pin(root, reference, workshop):
     return pins
 
 
-def play(root, reference, pins, manifest, seed, *, standalone=False):
+def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None):
     # Standalone and Workshop use identical Lite policy bytes. Their saves,
     # seat checks, menu selections and controller recovery records must never
     # cross the mod boundary, even when their nominal map seed is the same.
@@ -69,6 +70,11 @@ def play(root, reference, pins, manifest, seed, *, standalone=False):
     folder = root/str(seed)
     opening = folder/'opening'
     arm = folder/('standalone-lite-t250' if standalone else 'control-lite-rhai5-t250')
+    if trial:
+        require(trial in TRIALS and (not standalone or trial=='shared'),
+                'Only shared repairs can run in standalone Lite')
+        require((arm/'measured.json').is_file(), 'Finish the matching control first')
+        arm = folder/f'lite-{trial}-t250'
     old = reference/('standalone-lite/81226097/standalone-lite-t250' if standalone
                      else '81226097/control-lite-rhai5-t250')
     control = load(old/'protocol.json')
@@ -104,7 +110,11 @@ def play(root, reference, pins, manifest, seed, *, standalone=False):
     options = {key:control[key] for key in CONTROL_OPTIONS}
     options.update(rhai5=not standalone, lite_reference=old/'protocol.json', replay_archived_lite=True,
                    replay_checkpoints=() if standalone else (75,100,125,150,175,200))
-    recovery = folder/'resume-control.json'
+    if trial:
+        options.update(replay_archived_lite=False,workshop_trial=trial)
+        if trial!='shared':
+            options['ready_producer_value']=12
+    recovery = folder/(f'resume-{trial}-trial.json' if trial else 'resume-control.json')
 
     def resume():
         if not recovery.exists():
@@ -116,8 +126,17 @@ def play(root, reference, pins, manifest, seed, *, standalone=False):
         require(protocol['shared_save'] == saved['sha256'] and
                 protocol.get('rhai5') == (None if standalone else MOD_ID),
                 'Control used a different opening or package')
+        require(protocol.get('workshop_trial')==trial, 'Different policy recorded for this arm')
         for name,key in [('local-gameplay.lua','gameplay_sha256'),('vocabulary-connectors.sql','active_sha256')]:
-            require(sha(arm/name) == control[key] == protocol[key], 'Control policy changed')
+            require(sha(arm/name)==protocol[key] and (trial or protocol[key]==control[key]),
+                    'Staged policy changed')
+        if trial:
+            # Preserve exact composed bytes across new seeds and recoveries.
+            identity = {key:protocol[key] for key in ('gameplay_sha256','active_sha256')}
+            pin_file = root/f'trial-{trial}.json'
+            if not pin_file.exists():
+                write_json(pin_file,identity)
+            require(load(pin_file)==identity, 'Trial changed between seeds')
 
     original_launch = game.launch
 
@@ -126,7 +145,7 @@ def play(root, reference, pins, manifest, seed, *, standalone=False):
         return original_launch(profile,out)
 
     if not (arm/'measured.json').exists():
-        print(seed, 'Replaying original Lite for', arm.name, flush=True)
+        print(seed, 'Replaying', arm.name, flush=True)
         extra = resume() if recovery.exists() or (arm/'observer-eliminated.json').exists() else {}
         game.launch = checked_launch
         try:
@@ -146,7 +165,7 @@ def play(root, reference, pins, manifest, seed, *, standalone=False):
     preflight()
     require(('RH_DistrictPlanner.lua OK - loaded' in read(arm/'Lua.log')) == (not standalone),
             'Unexpected Workshop planner startup state')
-    print(seed, 'Verified control and restored settings', flush=True)
+    print(seed, 'Verified', arm.name, 'and restored settings', flush=True)
 
 
 if __name__ == '__main__':
@@ -157,6 +176,7 @@ if __name__ == '__main__':
     p.add_argument('--seed',type=int,choices=SEEDS,action='append')
     p.add_argument('--pin-only',action='store_true')
     p.add_argument('--standalone',action='store_true',help='Separate CSC-only opening and pinned Lite control')
+    p.add_argument('--trial',choices=TRIALS,help='Replay a treatment against this exact control opening')
     args = p.parse_args()
     inputs = pin(args.root,args.reference,args.workshop)
     print('Pinned',SUBSCRIPTION,len(inputs['packages']['rhai5']['files']),'files',flush=True)
@@ -164,4 +184,4 @@ if __name__ == '__main__':
         game.NativeSession = shortlist_pair.NativeSession = ReplaySession
         qualified = load(args.reference.parent/'csc-service-proxies-20261128/qualification-package.json')
         for number in args.seed or SEEDS:
-            play(args.root,args.reference,inputs,qualified,number,standalone=args.standalone)
+            play(args.root,args.reference,inputs,qualified,number,standalone=args.standalone,trial=args.trial)

@@ -765,7 +765,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            ready_producer_value=None, neutral_quarter_cues=False, rhai5_ready_quarter_cue=False,
            rhai5_early_supply_guard=False, rhai5_prospective_quarter_cue=False,
            rhai5_material_cluster_cue=False,rhai5_established_customer=False,rhai5_second_building=False,
-           replay_checkpoints=(), replay_archived_lite=False):
+           replay_checkpoints=(), replay_archived_lite=False, workshop_trial=None):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -1182,7 +1182,19 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                                     allow_weaker_guard_matches,rhai5_early_supply_guard).encode()
         require(script_active and guard in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
-    if replay_archived_lite:
+    if workshop_trial is not None:
+        # Compare the entire repaired Lite input before adding any Workshop
+        # experiment. The earlier replay validator strips the customer module
+        # and compares against a generation from before the shared fixes.
+        from rhai5_workshop_profile import compose
+        require(not replay_archived_lite and mode=='native' and lite_reference
+                and not as_installed and service_customer_pattern and end==250,
+                'Use the complete native Lite arm for Workshop qualification')
+        script_active,active = compose(script_active, active, workshop_trial, rhai5,
+                                       ready_producer_value, load(lite_reference))
+        (out/'vocabulary-connectors.sql').write_bytes(active)
+        (out/'local-gameplay.lua').write_bytes(script_active)
+    elif replay_archived_lite:
         # A new seed needs the same control even after the shared selector has
         # changed. Load BOTH qualified inputs from one finished native run.
         # Only the new opening, Workshop stack and observation schedule vary.
@@ -1398,6 +1410,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'rhai5_material_cluster_cue':True} if rhai5_material_cluster_cue else {}),
         **({'rhai5_established_customer':True} if rhai5_established_customer else {}),
         **({'rhai5_second_building':True} if rhai5_second_building else {}),
+        **({'workshop_trial':workshop_trial} if workshop_trial else {}),
         **({'retain_base':True} if retain_base else {}),
         **({'redundant_base':True} if redundant_base else {}),
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
@@ -1509,6 +1522,9 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
         raw=c.cmd(code,'CSC_AI_BakersGameplay','verify-running-treatment')
         require('CSC_LIGHT_MODE_OK' in raw,'Runtime tuning mode differs')
         (out/'mode.txt').write_text(raw,encoding='utf8')
+        if workshop_trial and rhai5:
+            from rhai5_saved_building_replay import check_preference
+            check_preference(user,out,workshop_trial)
         controls=stock_controls(user/'Cache/DebugGameplay.sqlite')
         # Confirm the ordinary AI actually loaded the exact customer-building
         # list generated for this treatment before attributing results to it.

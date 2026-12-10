@@ -1,19 +1,42 @@
 """Exercise the RHAI5 opening cue independently of a live game or CE."""
 from pathlib import Path
+from hashlib import sha256
 import json
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from lupa.lua51 import LuaRuntime
 
 from rhai5_saved_building_replay import compare, opening_policy
+from lightweight_guidance import ready_producer_sql
+from rhai5_workshop_profile import compose, ORIGINAL
 
 
 HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_full_game_reuses_replay_policy_and_rejects_drift(self):
+        # A small fixture exercises the lock without distributing local saves.
+        from driver import read
+        lua=read(HERE/'ai_lite_city_building_value.lua').encode()
+        sql=b'-- standalone control\n'
+        base=dict(mode='native',gameplay_sha256=ORIGINAL[0],active_sha256=ORIGINAL[1])
+        ready=sql+ready_producer_sql(12)
+        pinned=tuple(sha256(file).hexdigest() for file in (lua,sql))
+        with patch('rhai5_workshop_profile.REPAIRED',pinned):
+            self.assertEqual(compose(lua,sql,'shared',False,None,base),(lua,sql))
+            for trial in ('control','trait','seller','both'):
+                self.assertEqual(compose(lua,ready,trial,True,12,base),opening_policy(lua,ready,trial))
+                with self.assertRaisesRegex(RuntimeError,'Workshop producer'):
+                    compose(lua,ready,trial,False,12,base)
+            with self.assertRaisesRegex(RuntimeError,'outside'):
+                compose(lua+b'drift',ready,'both',True,12,base)
+            with self.assertRaisesRegex(RuntimeError,'outside'):
+                compose(lua,ready+ready_producer_sql(12),'trait',True,12,base)
+
     def test_trait_comparison_follows_a_legal_seller_without_a_local_cue(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

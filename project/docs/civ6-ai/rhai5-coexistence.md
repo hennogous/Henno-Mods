@@ -116,6 +116,25 @@ legal in their respective cities. Any existing closer takes priority.
 The trait experiment favors all first producers and can spill into
 unsupplied cities. Record those costs alongside successful exchanges.
 
+#### Comparing the revised Lite policy
+
+Use `rhai5_workshop_controls.py` without a trial to reproduce the
+original control. After that control finishes, pass `--trial shared`
+to isolate the [shared Lite repairs](ai-lite-80-20.md) at the original
+producer weight. This is the only trial available with `--standalone`.
+For Workshop games, `--trial control` adds the +12 producer closer.
+`--trial trait`, `--trial seller` and `--trial both` extend that closer
+with the same preference and empty-pair switches as the short replays.
+The word *control* in the short series refers to that +12 comparison.
+Use the unchanged +4 arm for the headline full-game comparison.
+
+The runner checks the complete shared policy against the independently
+reconstructed b7524609 inputs before adding a Workshop rule. It then
+pins the exact resulting files across seeds and reads the leader list
+back from the live database. All variants reuse the opening of their
+own mod configuration. Keep the comparison with original standalone Lite
+even if the standalone repair trial improves it.
+
 For district follow-through, run `rhai5_replay_positions.py ARM` to
 choose a position from physical census data before inspecting its later
 choices. On the two historical v5.32 controls, 14/109 and 11/70 unfinished
