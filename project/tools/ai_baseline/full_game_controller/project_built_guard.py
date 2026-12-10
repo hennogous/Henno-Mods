@@ -10,6 +10,8 @@ import time
 import types
 from pathlib import Path
 
+from .transport import MissingAcknowledgment
+
 RESOURCE = Path(__file__).with_name('project_built_playback.lua')
 MARKER = 'CSC_PROJECT_BUILT_RELEASE_REQUESTED'
 JSON_MARKER = 'CSC_PROJECT_BUILT_GUARD='
@@ -60,7 +62,9 @@ def install(controller):
         state['blocked_targets'].add(target)  # Reserve BEFORE write/transmission.
         record(self, name, receipt)
         try:
-            raw = self.cmd(code, 'ProjectBuiltPopup', 'project-built-playback-'+str(proof['turn']), wait=1)
+            # Closing the popup can release a busy AI turn before the tuner
+            # sends its reply. Give the original socket time to deliver it.
+            raw = self.cmd(code, 'ProjectBuiltPopup', 'project-built-playback-'+str(proof['turn']), wait=45)
             matches = re.findall(re.escape(JSON_MARKER)+r'([^\r\n]+)', raw)
             if len(matches) != 1: raise RuntimeError('Missing/ambiguous ProjectBuilt result; no replay')
             value = json.loads(matches[0])
@@ -81,6 +85,24 @@ def install(controller):
                            acknowledgement_count=state['acknowledgements'].get(target, 0))
             record(self, name, receipt)
             state['blocked_targets'].discard(target)
+        except MissingAcknowledgment as error:
+            # The popup may already have closed. Leave its reservation in
+            # place and only observe the exact autoplay interval we started.
+            # A second Close could affect a different queued presentation.
+            receipt.update(phase='missing-reply', error=str(error), no_control_replayed=True)
+            record(self, name, receipt)
+            after = self.state_read('verify-project-built-interval-'+str(target))
+            running = eligible(after, target) and after['turn'] >= proof['turn']
+            finished = (after.get('turn') == target and after.get('remaining') == 0
+                        and after.get('active') is False and after.get('local_player') == 0
+                        and after.get('player0_human') is True and after.get('player0_alive') is True)
+            if not (running or finished):
+                raise
+            # A matching Core read allows normal monitoring to continue.
+            # It cannot certify a popup close. Keep the ten-minute stall
+            # deadline and the original acknowledgement count unchanged.
+            receipt.update(phase='interval-confirmed-after-missing-reply', follow_up=after)
+            record(self, name, receipt)
         except BaseException as error:
             receipt.update(phase='ambiguous-or-failed', error=str(error), no_control_replayed=True)
             record(self, name, receipt)

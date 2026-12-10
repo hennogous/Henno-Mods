@@ -10,6 +10,7 @@ from . import controller as shared
 from . import natural_wonder_guard as natural
 from . import project_built_guard as project
 from .presentation_playback import install
+from .transport import MissingAcknowledgment
 
 
 PROOF = dict(turn=253, remaining=1, active=True, local_player=-1,
@@ -131,6 +132,33 @@ class PresentationPlaybackTests(unittest.TestCase):
         for state in (instance._natural_wonder_guard, instance._project_built_guard):
             self.assertFalse(state['blocked_targets'])
             self.assertFalse(state['acknowledgements'])
+
+    def test_lost_project_reply_can_monitor_same_interval_without_second_close(self):
+        instance = self.make()
+        instance.state = {'ProjectBuiltPopup': 2}
+        self.responses['ProjectBuiltPopup'] = MissingAcknowledgment('test', '')
+        instance.release_disaster(254)
+        instance.release_disaster(254)
+        self.assertEqual(self.events.count(('cmd', 'ProjectBuiltPopup')), 1)
+        self.assertFalse(instance._project_built_guard['acknowledgements'])
+        self.assertIn(254, instance._project_built_guard['blocked_targets'])
+        self.assertEqual(next(iter(self.diagnostics.records.values()))['phase'],
+                         'interval-confirmed-after-missing-reply')
+
+    def test_lost_project_reply_requires_matching_return_or_active_interval(self):
+        instance = self.make()
+        instance.state = {'ProjectBuiltPopup': 2}
+        self.responses['ProjectBuiltPopup'] = MissingAcknowledgment('test', '')
+        read = instance.state_read
+        def handoff(label):
+            if label.startswith('verify-project-built-interval'):
+                return dict(PROOF, turn=254, remaining=0, active=False, local_player=0,
+                            player0_human=True, player0_alive=False)
+            return read(label)
+        instance.state_read = handoff
+        with self.assertRaises(MissingAcknowledgment):
+            instance.release_disaster(254)
+        self.assertIn(254, instance._project_built_guard['blocked_targets'])
 
     def test_ambiguous_project_ack_blocks_replay(self):
         instance = self.make()
