@@ -764,7 +764,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            bounded_service_placement=False,allow_weaker_guard_matches=False,customer_clue_limit=None,rhai5=False,
            ready_producer_value=None, neutral_quarter_cues=False, rhai5_ready_quarter_cue=False,
            rhai5_early_supply_guard=False, rhai5_prospective_quarter_cue=False,
-           rhai5_material_cluster_cue=False,rhai5_established_customer=False,rhai5_second_building=False):
+           rhai5_material_cluster_cue=False,rhai5_established_customer=False,rhai5_second_building=False,
+           replay_checkpoints=()):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -1751,6 +1752,17 @@ end)
             finish(c,c.last_interval_turn,end,out)
         for turn in (() if surviving_observer else range(start_turn-start_turn%5+5,end+1,5)):
             c.play(turn)
+            if turn-5 in replay_checkpoints:
+                # Keep a few reference positions after the next interval
+                # settles their autosaves. No extra save commands or timer
+                # pauses during an AI turn. Each receipt binds the opening,
+                # native process and contents for subsequent short replays.
+                folder=out/'building-replay-saves'
+                stamp=turn-5
+                start_ns=int(load(out/'launch-bootstrap.json')['time']*1e9)
+                saved,=archive_autosave_window(saves,folder,stamp,stamp,start_ns)
+                write_json(folder/f'receipt-{stamp}.json',dict(saved,
+                    native_owner=load(out/'session-owner.json'),opening_sha256=record['sha256']))
             if observe_chalco_hub and 175<=turn<=185:
                 c.cmd('CSC_OBSERVE_CHALCO_HUB()','PlotInfo',f'chalco-handoff-{turn}')
             if observe_supplier_reservations and turn in (45,65,80,85,120,125,130,145,150,165,170,175):

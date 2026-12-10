@@ -11,6 +11,47 @@ settings fixed.
 
 ### Retake, 10 December 2026
 
+**Current target is Workshop item 3840533557, RHAI5 v5.222 Beta.**
+Henno subscribed to it during the investigation. The mod ID for
+`ModInUse` is `7c2356d0-dec0-476d-9e7b-02d697dde6b2`. Use its own
+turn-one saves and rerun the existing Lite policy on this package.
+Keep the earlier v5.32 games as background. Of the 310 non-manifest
+files in v5.222, 298 match v5.32, including the direct district planner
+and its SQL. The changes include the Walls Science penalty, now zero.
+The older Seville save below identifies a useful test pattern. Select
+an equivalent opportunity from the new controls for the actual replay.
+
+The controller pins all 311 files and selects the exact subscription.
+`rhai5_workshop_controls.py` verifies the original Lite Lua and SQL by
+hash. It saves a few midgame positions for `rhai5_saved_building_replay.py
+--first-building`. Each short arm uses +12 for existing closers. Compare
+`control`, `seller`, `trait` and `both` from the same receipt. The seller
+cue needs a working Base, both hosts complete and both missing buildings
+legal in their respective cities. Any existing closer takes priority.
+The trait experiment favors all first producers and can spill into
+unsupplied cities. Record those costs alongside successful exchanges.
+
+### Where the Workshop planner already reads CSC
+
+The v5.222 manifest loads both the district planner SQL and its script
+under `RH_MPCOMPAT_MUTATORS_OK`. Check the `RH_MICRO_DPLAN_NUDGE`
+strategy as well as the enabled parameter and confirm the script in
+the game log. The `RHFlavors` schema lacks ordinary building and district
+categories. The automatic building purchase file `RH_m024.lua` is listed
+as content only. The active `RH_m023.lua` has its own candidates, including
+Granary. It also checks improvement coverage when deciding whether to
+buy Builders. That check can count a pillaged improvement as present.
+
+In `RH_m028.lua`, the ordinary site multiplier is six. GetAdjacencyYield
+includes CSC's private yields at that weight. The planner also uses
+District_Adjacencies to value benefits given to existing neighbors and
+Improvement_Adjacencies to forecast improvement opportunities. At default
+weights the reciprocal Quarter and customer +1 rules can contribute six
+points each to a single placement. A +1 Builder job edge can also add
+three for an existing improvement or 1.5 for a possible one, even on
+a Farm that has no mapped material. Those are RHAI5 placement points.
+The ordinary Civ production comparison uses its own scale.
+
 The first question is whether a **finished, supplied Quarter** can get its
 first building into the queue. The local producer cue looks for an operating
 customer. The reverse cue looks for an operating producer. With both absent,
@@ -115,11 +156,10 @@ buildings missing. A local opening bid for the first legal building of a
 viable pair remains untested. The existing T150 save precedes several
 Seville queue choices and preserves its untouched control policy.
 
-**Profile selection.** Workshop item 3792072489 uses mod ID
+**Earlier v5.32 identity.** Workshop item 3792072489 uses mod ID
 `2501be3e-9780-4e9f-9506-4ff71cf076cb` in `RHAI_V5_Beta.modinfo`.
-Use this ID for the compatibility action in
-`project/modbuddy/CivSupplyChains.actions.json`. Older releases share
-it. Check the final gameplay database for `RH_VERSION_MAJOR = 5` and
+Older releases share it. For the current profile use the v5.222 ID
+above and check the final gameplay database for `RH_VERSION_MAJOR = 5` and
 `RH_DPLAN_ENABLED = 1` before enabling planner-specific guidance.
 The isolated benchmark copy uses `abd06f8d-4c8c-421d-ba5f-616f19817d2a`
 to keep saved games separate. All non-manifest files matched the subscribed

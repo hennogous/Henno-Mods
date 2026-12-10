@@ -3,7 +3,11 @@
 -- on the other building. Continue following that city after its cue clears
 -- so a completed building or an interrupted chain remains visible.
 local types,seen,followed={},{},{}
+local quarters={}
 for row in GameInfo.CSC_AI_LightInvestments() do
+    if row.Role=='producer' then
+        quarters[GameInfo.Districts[row.DistrictType].Index]=true
+    end
     local name=row.BuildingType
     if not seen[name] and GameInfo.Modifiers['CSC_AI_READY_'..name] then
         seen[name]=true
@@ -27,6 +31,13 @@ local function inspect()
             local primary=center:GetProperty('CSC_AI_LITE_READY_BUILDING')
             local secondary=center:GetProperty('CSC_AI_LITE_SECOND_READY_BUILDING')
             if primary or secondary then followed[pid][cid]=true end
+            -- A city with neither partner building has no local closer in
+            -- the control. Include it in both arms before a cue appears.
+            if CSC_OBSERVE_EMPTY_PAIRS and not followed[pid][cid] then
+                for kind in pairs(quarters) do
+                    if city:GetDistricts():GetDistrict(kind) then followed[pid][cid]=true;break end
+                end
+            end
             if followed[pid][cid] then
                 local buildings=city:GetBuildings()
                 -- The production panel reads up to three legal options from

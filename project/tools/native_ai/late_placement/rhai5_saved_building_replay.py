@@ -1,19 +1,35 @@
-"""Compare one and two local building cues from the same qualified RHAI5 midgame save."""
+"""Compare building cues or observe a district from a qualified RHAI5 midgame save."""
 import argparse
 from collections import Counter, defaultdict
 import csv
 from hashlib import sha256
 from pathlib import Path
 import shutil
+import sqlite3
+import time
+from contextlib import closing
 from types import SimpleNamespace
 
 from driver import (HERE, HeldProcess, NativeSession, launch, load, make_probe_controller,
                     native_inventory, read, require, restore_preferences, sha, write_json)
 from economy_factorial import development_package_files, native_profile, rhai5_stack_options, select_stack
 from full_game_controller.checkpoint import archive_autosave_window
-from lightweight_guidance import observers, verify_modules
+from full_game_controller.discovery import query_states
+from lightweight_guidance import observers, ready_producer_sql, verify_modules
 from mature_guidance_replay import replace
 from surviving_observer import finish
+
+
+class ReplaySession(NativeSession):
+    """Allow a busy end-of-turn console to answer before returning to the menu."""
+    def close(self, **callbacks):
+        port=getattr(self.controller,'discovery_port',4318)
+
+        def discover(required=None):
+            return port,query_states(port,timeout=20)
+
+        self.discover=self.controller.state_discovery=discover
+        super().close(**callbacks)
 
 
 def archive_building_trees(raw, out, seats, start, end, *, district_requests=False):
@@ -118,7 +134,32 @@ def compare(pair):
                 building_comparisons=result,common_service_turns=sorted(service_sample),service_turns=service_turns)
 
 
-def replay(source, receipt, manifest, end, extra, observe_foundation=None):
+def opening_policy(script, sql, trial):
+    """Keep placement fixed. Test local starts first and the trait separately."""
+    require(trial in ('control','seller','trait','both'), 'Unknown first-building test')
+    if trial in ('seller','both'):
+        primary=read(HERE/'ai_lite_city_building_value.lua').encode()
+        require(script.count(primary)==1,'Source needs the original local closers')
+        script=script.replace(primary,primary+b'\n'+read(HERE/'ai_lite_rhai5_first_building.lua').encode(),1)
+    if trial in ('trait','both'):
+        sql+=b'\n'+read(HERE/'ai_lite_rhai5_producer_preference.sql').encode()
+    return script,sql
+
+
+def check_preference(user,out,trial):
+    """A saved-game replay must actually load the selected SQL before autoplay."""
+    with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+        producers=db.execute("""SELECT DISTINCT BuildingType FROM CSC_AI_LightInvestments
+            WHERE Role='producer' AND Stage=2 ORDER BY 1""").fetchall()
+        loaded=db.execute("""SELECT Item FROM AiFavoredItems JOIN AiLists USING (ListType)
+            WHERE ListType='CSC_AI_RH_FIRST_PRODUCERS' AND System='Buildings'
+            AND LeaderType='TRAIT_LEADER_MAJOR_CIV' AND Favored=1 ORDER BY 1""").fetchall()
+        require(producers and loaded==(producers if trial in ('trait','both') else []),
+                'Saved-game Buildings list differs from this replay')
+        write_json(out/'preference.json',dict(producers=producers,loaded=loaded))
+
+
+def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None):
     protocol = load(source/'protocol.json')
     checkpoint = load(receipt)
     start = checkpoint['turn']
@@ -128,7 +169,9 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None):
             and checkpoint['native_owner']==load(source/'session-owner.json')
             and checkpoint['opening_sha256']==protocol['shared_save'], 'Checkpoint provenance changed')
     require(protocol['mode']=='native' and protocol['rhai5']==pins['packages']['rhai5']['id']
-            and protocol['ready_producer_value']==protocol['ready_buyer_value']==12
+            and (protocol.get('ready_producer_value')==12 or
+                 (first_building and protocol.get('ready_producer_value') is None and protocol['producer_value']==4))
+            and protocol['ready_buyer_value']==12
             and not protocol.get('rhai5_second_building'), 'Expected the original RHAI5 one-building profile')
     require(start<end<=protocol['turn'] and end-start<=25, 'Choose a short observed production window')
     digest = checkpoint['sha256']
@@ -141,12 +184,22 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None):
     sql = (source/'vocabulary-connectors.sql').read_bytes()
     require(sha256(script).hexdigest()==protocol['gameplay_sha256'] and
             sha256(sql).hexdigest()==protocol['active_sha256'], 'Archived policy changed')
+    if first_building:
+        require(not extra and observe_foundation is None,'Run the first-building comparison separately')
+        out=source/f'first-building-{start}-{end}'/first_building
+        # On an original Lite control, normalize existing closers to +12
+        # in every replay arm before isolating the new first-building rule.
+        if protocol.get('ready_producer_value') is None:
+            sql+=ready_producer_sql(12)
+        script,sql=opening_policy(script,sql,first_building)
     if extra:
         primary = read(HERE/'ai_lite_city_building_value.lua').encode()
         require(script.count(primary)==1,'Cannot locate the original city building selector')
         script = script.replace(primary, primary+b'\n'+read(HERE/'ai_lite_rhai5_second_building.lua').encode(), 1)
     identity = dict(save=digest, start=start, end=end, source_script=protocol['gameplay_sha256'],
-                    sql=protocol['active_sha256'], script=sha256(script).hexdigest(), secondary=extra)
+                    sql=sha256(sql).hexdigest(), script=sha256(script).hexdigest(), secondary=extra)
+    if first_building:
+        identity['first_building']=first_building
     if observe_foundation is not None:
         identity['foundation_plot']=observe_foundation
     if (out/'result.json').is_file():
@@ -177,7 +230,7 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None):
     c.allow_observer_warning_dismissal=c.allow_observer_first_meet_dismissal=True
     c.allow_observer_congress_review=c.allow_one_more_turn=True
     c.autoplay_interval_seconds=2700
-    session=NativeSession(out,c,inventory=native_inventory,hold=HeldProcess,write=write_json)
+    session=ReplaySession(out,c,inventory=native_inventory,hold=HeldProcess,write=write_json)
     try:
         for path, data in policy.items():
             replace(path,data)
@@ -192,13 +245,26 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None):
         observers(c,seats)
         if observe_foundation is None:
             survey=read(HERE/'observe_building_competition.lua')
+            if first_building:
+                check_preference(user,out,first_building)
+                survey='local CSC_OBSERVE_EMPTY_PAIRS=true\n'+survey
             ready='CSC_BUILDING_COMPETITION_READY'
         else:
             survey=f'local CSC_OBSERVED_FOUNDATION_PLOT={observe_foundation}\n'+read(HERE/'observe_founded_district.lua')
             ready='CSC_FOUNDATION_SURVEY_READY'
         require(ready in c.cmd(survey,'PlotInfo','observe-production'),'Native production survey did not register')
-        finish(c,start,end,out)
         launched=int(load(out/'launch-bootstrap.json')['time']*1e9)
+        if first_building:
+            # Use an ordinary surviving observer here. The matched fixture
+            # retained its original seat through the entire source game.
+            for turn in range(start,end,5):
+                c.play(min(turn+5,end))
+            auto=saves/'auto'/f'AutoSave_{end:04d}.Civ6Save'
+            deadline=time.monotonic()+120
+            while time.monotonic()<deadline and (not auto.is_file() or auto.stat().st_mtime_ns<launched):
+                time.sleep(1)
+        else:
+            finish(c,start,end,out)
         endpoint,=archive_autosave_window(saves,out/'endpoint-autosave',end,end,launched)
         require(endpoint['status']=='archived','Missing endpoint autosave')
     finally:
@@ -225,6 +291,10 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None):
         samples={int(line.split('\t',2)[1]) for line in log.splitlines() if
                  'PlotInfo: CSC_FOUNDATION_QUEUE\t' in line or 'PlotInfo: CSC_FOUNDATION_CHANGED\t' in line}
         require(set(range(start,end))<=samples,'Missing district observations during the replay')
+    if first_building:
+        samples={int(line.rsplit('\t',1)[1]) for line in log.splitlines()
+                 if 'PlotInfo: CSC_BUILDING_COMPETITION_SAMPLE\t' in line}
+        require(set(range(start,end))<=samples,'Missing first-building observations')
     write_json(out/'result.json',dict(inputs=identity,endpoint=endpoint))
 
 
@@ -234,10 +304,12 @@ if __name__=='__main__':
     parser.add_argument('receipt',type=Path,help='Midgame autosave receipt from that arm')
     parser.add_argument('manifest',type=Path,help='Pinned qualification-package.json')
     parser.add_argument('--end',type=int,required=True)
+    parser.add_argument('--first-building',choices=['control','seller','trait','both'],
+                        help='Compare first investment signals from a save with a living observer')
     parser.add_argument('--observe-foundation',type=int,metavar='PLOT',
                         help='Run one passive replay of a placed district through its next production choices')
     args=parser.parse_args()
-    if args.observe_foundation is not None:
+    if args.observe_foundation is not None or args.first_building:
         replay(**vars(args),extra=False)
         raise SystemExit(0)
     for extra in (False,True):
