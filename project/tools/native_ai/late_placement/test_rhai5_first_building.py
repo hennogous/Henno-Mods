@@ -12,6 +12,41 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_resume_requires_a_supplied_legal_foundation_and_live_partner(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            calls=0; requests=0; owner=2; material=1; legal=true
+            servicePolicy={advanceChain=function() calls=calls+1 end,
+                wantDistrict=function(_,_,_,name) assert(name=='Quarter');requests=requests+1 end}
+            investments={[9]={{role='customer',stage=3,host=10}}}
+            replacements={[11]=10}
+            ExposedMembers={CSC_Adjacency={CanProduceItem=true}}
+            canCityProduce=function(_,_,pid,cid,hash) assert(pid==2 and cid==29 and hash==99);return legal end
+            local host={IsComplete=function()return not waiting end,IsPillaged=function()return damaged end,
+                GetDistrictType=function()return 11 end,GetX=function()return 1 end,GetY=function()return 2 end}
+            Cities={GetPlotPurchaseCity=function()return {GetOwner=function()return owner end,
+                GetDistricts=function()return {GetDistrict=function()return host end}end} end}
+            local quarter={IsComplete=function()return complete end,IsPillaged=function()return false end}
+            function run(expected)
+                local before=calls
+                servicePolicy.advanceChain({GetID=function()return 29 end},{GetID=function()return 2 end},82,
+                    {district={Index=9,Hash=99,DistrictType='Quarter'}},
+                    {baseWorking=material,hosts={host,host}},quarter,{})
+                assert(requests==expected and calls==before+1)
+            end
+        """)
+        vm.execute((HERE/'ai_lite_rhai5_resume.lua').read_text())
+        vm.execute("""
+            run(1)
+            complete=true;run(1);complete=false
+            owner=3;run(1);owner=2
+            legal=false;run(1);legal=true
+            material=0;run(1);material=1
+            waiting=true;run(1);waiting=false
+            damaged=true;run(1);damaged=false
+            run(2)
+        """)
+
     def test_one_first_step_in_the_right_city_then_yield_to_closers(self):
         vm = LuaRuntime()
         vm.execute("""

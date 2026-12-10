@@ -31,6 +31,19 @@ legal in their respective cities. Any existing closer takes priority.
 The trait experiment favors all first producers and can spill into
 unsupplied cities. Record those costs alongside successful exchanges.
 
+For district follow-through, run `rhai5_replay_positions.py ARM` to
+choose a position from physical census data before inspecting its later
+choices. On the two historical v5.32 controls, 14/109 and 11/70 unfinished
+Quarter observations with adjacent Base had a positive strategy query
+for that district type in the four turns ending at the census. This
+counts repeated observations at 25-turn intervals. A query can come from
+interest elsewhere in the empire. With working Base and a completed
+Stage 2 or 3 customer host the two controls had 32 and 27 unfinished
+observations respectively. For a position from the new Workshop run,
+compare `--observe-foundation PLOT` with the same command plus
+`--resume-interest`. The latter renews the ordinary 12-turn preference
+when construction is legal. Track other cities' starts as a side effect.
+
 ### Where the Workshop planner already reads CSC
 
 The v5.222 manifest loads both the district planner SQL and its script

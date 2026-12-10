@@ -159,7 +159,8 @@ def check_preference(user,out,trial):
         write_json(out/'preference.json',dict(producers=producers,loaded=loaded))
 
 
-def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None):
+def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
+           resume_interest=False):
     protocol = load(source/'protocol.json')
     checkpoint = load(receipt)
     start = checkpoint['turn']
@@ -170,20 +171,27 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             and checkpoint['opening_sha256']==protocol['shared_save'], 'Checkpoint provenance changed')
     require(protocol['mode']=='native' and protocol['rhai5']==pins['packages']['rhai5']['id']
             and (protocol.get('ready_producer_value')==12 or
-                 (first_building and protocol.get('ready_producer_value') is None and protocol['producer_value']==4))
+                 ((first_building or observe_foundation is not None)
+                  and protocol.get('ready_producer_value') is None and protocol['producer_value']==4))
             and protocol['ready_buyer_value']==12
             and not protocol.get('rhai5_second_building'), 'Expected the original RHAI5 one-building profile')
     require(start<end<=protocol['turn'] and end-start<=25, 'Choose a short observed production window')
     digest = checkpoint['sha256']
     pair = source/f'building-slots-{start}-{end}'
     out = pair/('two' if extra else 'one')
+    require(not resume_interest or observe_foundation is not None,'Choose a district to observe')
     if observe_foundation is not None:
-        require(not extra and observe_foundation>=0,'A foundation survey uses the original policy')
-        out=source/f'foundation-{observe_foundation}-{start}-{end}'
+        require(not extra and observe_foundation>=0,'Choose one existing foundation')
+        suffix='-resume' if resume_interest else ''
+        out=source/f'foundation-{observe_foundation}-{start}-{end}{suffix}'
     script = (source/'local-gameplay.lua').read_bytes()
     sql = (source/'vocabulary-connectors.sql').read_bytes()
     require(sha256(script).hexdigest()==protocol['gameplay_sha256'] and
             sha256(sql).hexdigest()==protocol['active_sha256'], 'Archived policy changed')
+    if resume_interest:
+        primary=read(HERE/'ai_lite_city_building_value.lua').encode()
+        require(script.count(primary)==1,'Expected the original city investment policy')
+        script=script.replace(primary, primary+b'\n'+read(HERE/'ai_lite_rhai5_resume.lua').encode(),1)
     if first_building:
         require(not extra and observe_foundation is None,'Run the first-building comparison separately')
         out=source/f'first-building-{start}-{end}'/first_building
@@ -202,6 +210,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         identity['first_building']=first_building
     if observe_foundation is not None:
         identity['foundation_plot']=observe_foundation
+        if resume_interest:
+            identity['resume_interest']=True
     if (out/'result.json').is_file():
         require(load(out/'result.json')['inputs']==identity and load(out/'session-closed.json')['verified'],
                 'Existing result belongs to a different replay')
@@ -254,9 +264,9 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             ready='CSC_FOUNDATION_SURVEY_READY'
         require(ready in c.cmd(survey,'PlotInfo','observe-production'),'Native production survey did not register')
         launched=int(load(out/'launch-bootstrap.json')['time']*1e9)
-        if first_building:
-            # Use an ordinary surviving observer here. The matched fixture
-            # retained its original seat through the entire source game.
+        if first_building or (observe_foundation is not None and not (source/'resumed.json').exists()):
+            # Use a normal return to the original observer in a source
+            # whose observer survived the measured window.
             for turn in range(start,end,5):
                 c.play(min(turn+5,end))
             auto=saves/'auto'/f'AutoSave_{end:04d}.Civ6Save'
@@ -308,6 +318,8 @@ if __name__=='__main__':
                         help='Compare first investment signals from a save with a living observer')
     parser.add_argument('--observe-foundation',type=int,metavar='PLOT',
                         help='Run one passive replay of a placed district through its next production choices')
+    parser.add_argument('--resume-interest',action='store_true',
+                        help='Test a renewed Districts preference in the foundation replay')
     args=parser.parse_args()
     if args.observe_foundation is not None or args.first_building:
         replay(**vars(args),extra=False)
