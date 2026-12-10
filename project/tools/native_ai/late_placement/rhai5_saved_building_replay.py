@@ -49,8 +49,14 @@ def archive_building_trees(raw, out, seats, start, end, *, district_requests=Fal
 
 def compare(pair, variants=('one','two')):
     """Follow primary and secondary offers through recommendations, requests and physical queues."""
+    # Autoplay also operates the returning human observer. Its cities can
+    # appear in UI previews but are ineligible for CSC city-local guidance.
+    # Match the original major-AI seats used by the full-game comparison.
+    seats=set(load(pair.parent/'source.json')['original_ai'])
     second_slot=variants==('one','two')
+    later=variants[1] in ('stage3','trait3')
     require(second_slot or variants in (('control','seller'),('seller','both'),('control','stage3'),
+                                       ('control','trait3'),
                                        ('control','trait'),('trait','both')),
             'Change just one building mechanism in each comparison')
     observations = {}
@@ -70,7 +76,8 @@ def compare(pair, variants=('one','two')):
             # A leader list reaches unmarked cities as well. Include every
             # legal first producer in either arm, even when both buildings
             # are still missing and the ordinary closer never publishes.
-            producers={item for item, in load(pair/arm/'preference.json')['producers']}
+            catalogue=load(pair/arm/'preference.json')
+            producers={item for item, in catalogue['later_producers' if later else 'producers']}
         windows = defaultdict(dict)
         stamps = set()
         resolved_services[arm] = set()
@@ -83,7 +90,8 @@ def compare(pair, variants=('one','two')):
                     resolved_services[arm].add(stamp)
             elif 'CSC_MILESTONE_SERVICE_LINK\t' in line:
                 stamp,pid,_,_,kind,seller,buyer = line.split('CSC_MILESTONE_SERVICE_LINK\t',1)[1].split()
-                service_links[arm][int(stamp)].add((pid,kind,seller,buyer))
+                if int(pid) in seats:
+                    service_links[arm][int(stamp)].add((pid,kind,seller,buyer))
             if 'PlotInfo: CSC_BUILDING_COMPETITION_SAMPLE\t' in line:
                 stamps.add(int(line.rsplit('\t',1)[1]))
             elif 'PlotInfo: CSC_BUILD_TIPS\t' in line:
@@ -94,6 +102,8 @@ def compare(pair, variants=('one','two')):
                 tips[arm][int(pid),int(cid),int(stamp)].append(dict(rank=int(rank),item=item,score=int(score)))
             if 'PlotInfo: CSC_BUILDING_COMPETITION\t' in line:
                 stamp,pid,cid,city,building,primary,second,legal,value,working = line.split('COMPETITION\t',1)[1].split()
+                if int(pid) not in seats:
+                    continue
                 key = (int(pid),int(cid),city,building)
                 windows[key][int(stamp)] = (primary,second,legal,value,working)
                 if primary==building:
@@ -108,7 +118,7 @@ def compare(pair, variants=('one','two')):
         observations[arm]=windows
     left,right=variants
     arms=[load(pair/name/'inputs.json') for name in variants]
-    sql_trial=variants in (('control','trait'),('seller','both'),('control','stage3'))
+    sql_trial=variants in (('control','trait'),('seller','both'),('control','stage3'),('control','trait3'))
     fixed,changed=('script','sql') if sql_trial else ('sql','script')
     require(all(arms[0][key]==arms[1][key] for key in ('save','start','end','source_script',fixed))
             and (left=='seller' or arms[0]['script']==arms[0]['source_script'])
@@ -128,6 +138,14 @@ def compare(pair, variants=('one','two')):
             rows={t:v for t,v in facts.items() if t in common}
             submissions=[dict(turn=int(r[0]),value=r[9]) for r in city_log
                          if len(r)>9 and (int(r[1]),r[2],r[5],r[7])==(pid,city,'SUBMITTED',building)]
+            # A purchase substitutes PURCHASE for the city name. Recover
+            # the city from that player's building contract, never from a
+            # coincident change in the building preview in another city.
+            contracts={r[4]:int(r[0]) for r in city_log if len(r)>9 and r[4].startswith('CONTRACT ')
+                       and (int(r[1]),r[2],r[5],r[7])==(pid,city,'SUBMITTED',building)}
+            purchases=[dict(turn=int(r[0]),contract=r[7]) for r in city_log if len(r)>7
+                       and (int(r[1]),r[2],r[5])==(pid,'PURCHASE',building)
+                       and r[7] in contracts and contracts[r[7]]<=int(r[0])]
             # The physical production log names the city, without its owner.
             # Share the name-level queue only for an unambiguous owner here.
             owners={int(r[1]) for r in city_log if r[2]==city}
@@ -143,19 +161,20 @@ def compare(pair, variants=('one','two')):
                 legal_turns=sum(v[2]=='true' for v in rows.values()),
                 positive_preview_turns=sum(float(v[3])>0 for v in rows.values() if v[3]!='nil'),
                 working_turns=sum(v[4]=='true' for v in rows.values()),submissions=submissions,
-                native_recommendations=recommendations,selected_items=selections,physical_queue=physical))
+                native_recommendations=recommendations,selected_items=selections,
+                purchases=purchases,physical_queue=physical))
     service_sample=common & resolved_services[left] & resolved_services[right]
     require(service_sample,'No common resolved Service turns in the matched building replay')
     service_turns={arm:dict(Counter(link[1] for t in service_sample for link in service_links[arm][t]))
                    for arm in variants}
     return dict(shared_save=arms[0]['save'],observed_turns=sorted(common),distinct_secondary_offers=len(candidates),
-                eligible_first_producers=len(eligible_producers),
+                **{('eligible_later_producers' if later else 'eligible_first_producers'):len(eligible_producers)},
                 building_comparisons=result,common_service_turns=sorted(service_sample),service_turns=service_turns)
 
 
 def opening_policy(script, sql, trial):
     """Keep placement fixed. Test local starts first and the trait separately."""
-    require(trial in ('control','seller','trait','both','stage3'), 'Unknown building test')
+    require(trial in ('control','seller','trait','both','stage3','trait3'), 'Unknown building test')
     if trial=='stage3':
         # Diagnostic only. Probe a 4x range on the already gated next seller
         # in Faras and Qasr Ibrim. Keeping the yield registry and its weight
@@ -172,8 +191,14 @@ WHERE Name = 'Amount' AND ModifierId IN (
         primary=read(HERE/'ai_lite_city_building_value.lua').encode()
         require(script.count(primary)==1,'Source needs the original local closers')
         script=script.replace(primary,primary+b'\n'+read(HERE/'ai_lite_rhai5_first_building.lua').encode(),1)
-    if trial in ('trait','both'):
-        sql+=b'\n'+read(HERE/'ai_lite_rhai5_producer_preference.sql').encode()
+    if trial in ('trait','both','trait3'):
+        preference=read(HERE/'ai_lite_rhai5_producer_preference.sql')
+        if trial=='trait3':
+            # Apply the same preference to Stage 3 only. The comparison
+            # shares the +12 baseline with the local +48 range probe.
+            require(preference.count('AND Stage = 2;')==1, 'Unexpected producer preference template')
+            preference=preference.replace('AND Stage = 2;','AND Stage = 3;')
+        sql+=b'\n'+preference.encode()
     return script,sql
 
 
@@ -182,10 +207,16 @@ def check_preference(user,out,trial):
     with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
         producers=db.execute("""SELECT DISTINCT BuildingType FROM CSC_AI_LightInvestments
             WHERE Role='producer' AND Stage=2 ORDER BY 1""").fetchall()
+        later=db.execute("""SELECT DISTINCT BuildingType FROM CSC_AI_LightInvestments
+            WHERE Role='producer' AND Stage=3 ORDER BY 1""").fetchall()
         loaded=db.execute("""SELECT Item FROM AiFavoredItems JOIN AiLists USING (ListType)
             WHERE ListType='CSC_AI_RH_FIRST_PRODUCERS' AND System='Buildings'
             AND LeaderType='TRAIT_LEADER_MAJOR_CIV' AND Favored=1 ORDER BY 1""").fetchall()
-        require(producers and loaded==(producers if trial in ('trait','both') else []),
+        expected=producers if trial in ('trait','both') else []
+        if trial=='trait3':
+            expected=later
+            require(expected,'No later producers in this game')
+        require(producers and loaded==expected,
                 'Saved-game Buildings list differs from this replay')
         # The activated amount must also appear on the city's potential yield
         # in the observer log before interpreting a missing nomination.
@@ -196,7 +227,7 @@ def check_preference(user,out,trial):
         if trial!='shared':
             require(amounts==[(2,12),(3,48 if trial=='stage3' else 12)],
                     'Unexpected Workshop producer amounts')
-        write_json(out/'preference.json',dict(producers=producers,loaded=loaded,amounts=amounts))
+        write_json(out/'preference.json',dict(producers=producers,later_producers=later,loaded=loaded,amounts=amounts))
 
 
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
@@ -354,7 +385,7 @@ if __name__=='__main__':
     parser.add_argument('receipt',type=Path,help='Midgame autosave receipt from that arm')
     parser.add_argument('manifest',type=Path,help='Pinned qualification-package.json')
     parser.add_argument('--end',type=int,required=True)
-    parser.add_argument('--first-building',choices=['control','seller','trait','both','series','stage3','stage3-series'],
+    parser.add_argument('--first-building',choices=['control','seller','trait','both','series','stage3','trait3','stage3-series'],
                         help='Compare first investment signals from a save with a living observer')
     parser.add_argument('--observe-foundation',type=int,metavar='PLOT',
                         help='Run one passive replay of a placed district through its next production choices')
@@ -370,11 +401,14 @@ if __name__=='__main__':
         # Test that registration with unchanged Lua first. Then hold the list
         # fixed and extend the local cue to pairs missing both buildings.
         stage3=args.first_building=='stage3-series'
-        series=('control','stage3') if stage3 else ('control','trait','both')
+        series=('control','stage3','trait3') if stage3 else ('control','trait','both')
         for variant in series:
             print('First building',variant,flush=True)
             replay(args.source,args.receipt,args.manifest,args.end,False,first_building=variant)
-        for variants in zip(series,series[1:]):
+        # For later sellers both policies vary SQL relative to the same
+        # baseline. For the opening series the last step changes Lua only.
+        comparisons=(('control','stage3'),('control','trait3')) if stage3 else zip(series,series[1:])
+        for variants in comparisons:
             write_json(pair/('-'.join(variants)+'.json'),compare(pair,variants))
         raise SystemExit(0)
     if args.observe_foundation is not None or args.first_building:

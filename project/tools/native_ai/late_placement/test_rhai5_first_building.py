@@ -56,7 +56,9 @@ class FirstBuildingTest(unittest.TestCase):
 
     def test_trait_comparison_follows_a_legal_seller_without_a_local_cue(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp)
+            root=Path(tmp)/'replay'
+            root.mkdir()
+            (root.parent/'source.json').write_text(json.dumps(dict(original_ai=[2])))
             for name in ('control','trait','both'):
                 arm=root/name
                 arm.mkdir()
@@ -68,15 +70,21 @@ class FirstBuildingTest(unittest.TestCase):
                 (arm/'preference.json').write_text(json.dumps(dict(producers=[['MILL']])))
                 (arm/'Lua.log').write_text(
                     'PlotInfo: CSC_BUILDING_COMPETITION_SAMPLE\t100\n'
+                    'PlotInfo: CSC_BUILDING_COMPETITION\t100\t0\t12\tOBSERVER\tMILL\t-\t-\ttrue\t0\tfalse\n'
                     'PlotInfo: CSC_BUILDING_COMPETITION\t100\t2\t12\tCITY\tMILL\t-\t-\ttrue\t0\tfalse\n'
                     'PlotInfo: CSC_MILESTONE_SERVICE_END\t100\t0\t0\n')
-                (arm/'AI_CityBuild.csv').write_text('100,2,CITY,,,SUBMITTED,,MILL,,120\n' if name!='control' else '')
+                (arm/'AI_CityBuild.csv').write_text(
+                    '100,2,CITY,,CONTRACT 8,SUBMITTED,,MILL,,120\n'
+                    '100,2,PURCHASE,,,MILL,Build City Building,CONTRACT 8\n'
+                    '100,2,PURCHASE,,,MILL,Build City Building,CONTRACT 9\n'
+                    '100,3,PURCHASE,,,MILL,Build City Building,CONTRACT 8\n' if name!='control' else '')
                 (arm/'City_BuildQueue.csv').write_text('100,CITY,4,MILL\n' if name=='both' else '')
             result=compare(root,('control','trait'))
             self.assertEqual(result['eligible_first_producers'],1)
             left,right=result['building_comparisons']
             self.assertEqual((left['submissions'],right['primary_turns']),([],0))
             self.assertEqual(right['submissions'],[dict(turn=100,value='120')])
+            self.assertEqual(right['purchases'],[dict(turn=100,contract='CONTRACT 8')])
             result=compare(root,('trait','both'))
             self.assertEqual(result['building_comparisons'][1]['physical_queue'],[(100,'MILL')])
 
@@ -184,3 +192,6 @@ class FirstBuildingTest(unittest.TestCase):
         db.executescript(direct.decode())
         self.assertEqual(db.execute('SELECT Item FROM AiFavoredItems ORDER BY 1').fetchall(),
                          [('Mill',),('Workshop',)])
+        db.execute('DELETE FROM AiFavoredItems')
+        db.executescript(opening_policy(script,sql,'trait3')[1].decode())
+        self.assertEqual(db.execute('SELECT Item FROM AiFavoredItems').fetchall(),[('Bakery',)])

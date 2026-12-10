@@ -171,6 +171,40 @@ legal in their respective cities. Any existing closer takes priority.
 The trait experiment favors all first producers and can spill into
 unsupplied cities. Record those costs alongside successful exchanges.
 
+#### First-building replay on the subscribed version
+
+Replay the same turn-100 save on 81226097 to turn 120, holding the
+city-local adjustment at +12. All three arms used the original Lite
+controller policy. Check the five original AI seats only. The UI also
+reports the observer under autoplay. The comparisons cover 26 candidate
+city/first-producer combinations and 20 shared Service observations
+(turns 101–120).
+
+| First producer outcome | +12 | +12 and leader preference | Also cue empty pairs |
+|---|---:|---:|---:|
+| Submissions including renewals | 0 | 6 | 10 |
+| Selected for production, including default specialization | 3 | 7 | 7 |
+| Matched purchase | 0 | 1 | 1 |
+| Working in at least one observation | 3 | 8 | 8 |
+| Distinct Storekeepers observed | 2 | 5 | 5 |
+| Storekeeper turns | 10 | 27 | 27 |
+| Other Service turns | 0 | 0 | 0 |
+
+In Faras the direct preference produced a Water Mill submission on turn
+109 at 771, selection on 113 and completion on 116. Sedeinga illustrates
+the second path. Its Water Mill contract 3035 was submitted on turn 114,
+then bought on turn 117. The purchase row replaces the city name with
+`PURCHASE`. Join the player, contract ID and item to the submission.
+In Edinburgh the empty-pair cue raised the turn-103 Wind Mill submission
+from 176 to 357, with the same selection on 106 and completion on 108.
+
+Advance the direct preference to a full-game screen. Leave out the
+empty-pair cue for now. Assess spending and weak cities across the full
+game since a leader preference also reaches cities without an exchange.
+Recompute the short comparison with `rhai5_saved_building_replay.compare`
+on `first-building-100-120` to include the original-seat filter and the
+purchase join.
+
 #### Comparing the revised Lite policy
 
 Use `rhai5_workshop_controls.py` without a trial to reproduce the
