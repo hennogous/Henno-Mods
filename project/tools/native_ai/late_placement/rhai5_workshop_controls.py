@@ -49,11 +49,28 @@ def pin(root, reference, workshop):
     return pins
 
 
-def play(root, reference, pins, manifest, seed):
+def play(root, reference, pins, manifest, seed, *, standalone=False):
+    # Standalone and Workshop use identical Lite policy bytes. Their saves,
+    # seat checks, menu selections and controller recovery records must never
+    # cross the mod boundary, even when their nominal map seed is the same.
+    if standalone:
+        cfg = load(root/'study.json')
+        cfg.update(mods=['CSC'], comparison='Standalone Lite with its own opening')
+        directory = root/'standalone-lite'
+        directory.mkdir(exist_ok=True)
+        if (directory/'study.json').exists():
+            require(load(directory/'study.json')==cfg and
+                    sha(directory/'candidate.modinfo')==sha(root/'candidate.modinfo'),
+                    'Standalone study changed')
+        else:
+            shutil.copyfile(root/'candidate.modinfo',directory/'candidate.modinfo')
+            write_json(directory/'study.json',cfg)
+        root = directory
     folder = root/str(seed)
     opening = folder/'opening'
-    arm = folder/'control-lite-rhai5-t250'
-    old = reference/'81226097/control-lite-rhai5-t250'
+    arm = folder/('standalone-lite-t250' if standalone else 'control-lite-rhai5-t250')
+    old = reference/('standalone-lite/81226097/standalone-lite-t250' if standalone
+                     else '81226097/control-lite-rhai5-t250')
     control = load(old/'protocol.json')
     rh = pins['packages']['rhai5']
     install = Path(pins['packages']['csc']['path'])
@@ -62,29 +79,31 @@ def play(root, reference, pins, manifest, seed):
         require(not native_inventory(), 'Game controller in use')
         require(native_profile(Path(pins['binary'])) == (pins['executable_sha256'],pins['core_sha256']),
                 'Civ binaries changed')
-        require(development_package_files(Path(rh['path'])) == rh['files'], 'Workshop update detected')
+        if not standalone:
+            require(development_package_files(Path(rh['path'])) == rh['files'], 'Workshop update detected')
         require(all(sha(install/name) == digest for name,digest in manifest.items()), 'CSC package drift')
         require(shutil.disk_usage(root).free > 8 * 1024**3, 'Review free disk space before launch')
 
     def verify_session(path):
         menu = load(path/'native-menu-configuration.json')
-        require(menu['workshop_subscriptions'] == {MOD_ID:SUBSCRIPTION} and
-                set(menu['enabled_mod_ids']) == {MOD_ID,pins['packages']['csc']['id']},
-                'Expected CSC and the subscribed RHAI5 only')
+        expected = {} if standalone else {MOD_ID:SUBSCRIPTION}
+        require(menu.get('workshop_subscriptions',{})==expected and
+                set(menu['enabled_mod_ids'])=={pins['packages']['csc']['id'],*expected},
+                'Unexpected mod set in the game controller')
         require(load(path/'session-closed.json')['verified'] and
                 load(path/'preferences-restored.json')['verified'], 'Settings restoration incomplete')
 
     preflight()
     if not (opening/'checkpoint.json').is_file():
-        print(seed, 'Creating new Workshop opening', flush=True)
-        game.replay(root,seed,'prepare',1,rhai5=True)
+        print(seed, 'Creating opening for', arm.name, flush=True)
+        game.replay(root,seed,'prepare',1,rhai5=not standalone)
     verify_session(opening)
     saved = load(opening/'checkpoint.json')
     require(sha(Path(saved['archive'])) == saved['sha256'] == sha(Path(saved['native_save'])),
             'Opening save changed')
     options = {key:control[key] for key in CONTROL_OPTIONS}
-    options.update(rhai5=True, lite_reference=old/'protocol.json', replay_archived_lite=True,
-                   replay_checkpoints=(75,100,125,150,175,200))
+    options.update(rhai5=not standalone, lite_reference=old/'protocol.json', replay_archived_lite=True,
+                   replay_checkpoints=() if standalone else (75,100,125,150,175,200))
     recovery = folder/'resume-control.json'
 
     def resume():
@@ -94,7 +113,8 @@ def play(root, reference, pins, manifest, seed):
 
     def verify_policy():
         protocol = load(arm/'protocol.json')
-        require(protocol['shared_save'] == saved['sha256'] and protocol['rhai5'] == MOD_ID,
+        require(protocol['shared_save'] == saved['sha256'] and
+                protocol.get('rhai5') == (None if standalone else MOD_ID),
                 'Control used a different opening or package')
         for name,key in [('local-gameplay.lua','gameplay_sha256'),('vocabulary-connectors.sql','active_sha256')]:
             require(sha(arm/name) == control[key] == protocol[key], 'Control policy changed')
@@ -106,7 +126,7 @@ def play(root, reference, pins, manifest, seed):
         return original_launch(profile,out)
 
     if not (arm/'measured.json').exists():
-        print(seed, 'Replaying original Lite on Workshop RHAI5', flush=True)
+        print(seed, 'Replaying original Lite for', arm.name, flush=True)
         extra = resume() if recovery.exists() or (arm/'observer-eliminated.json').exists() else {}
         game.launch = checked_launch
         try:
@@ -124,7 +144,8 @@ def play(root, reference, pins, manifest, seed):
     verify_policy()
     verify_session(arm)
     preflight()
-    require('RH_DistrictPlanner.lua OK - loaded' in read(arm/'Lua.log'), 'Missing planner startup')
+    require(('RH_DistrictPlanner.lua OK - loaded' in read(arm/'Lua.log')) == (not standalone),
+            'Unexpected Workshop planner startup state')
     print(seed, 'Verified control and restored settings', flush=True)
 
 
@@ -135,6 +156,7 @@ if __name__ == '__main__':
     p.add_argument('workshop',type=Path)
     p.add_argument('--seed',type=int,choices=SEEDS,action='append')
     p.add_argument('--pin-only',action='store_true')
+    p.add_argument('--standalone',action='store_true',help='Separate CSC-only opening and pinned Lite control')
     args = p.parse_args()
     inputs = pin(args.root,args.reference,args.workshop)
     print('Pinned',SUBSCRIPTION,len(inputs['packages']['rhai5']['files']),'files',flush=True)
@@ -142,4 +164,4 @@ if __name__ == '__main__':
         game.NativeSession = shortlist_pair.NativeSession = ReplaySession
         qualified = load(args.reference.parent/'csc-service-proxies-20261128/qualification-package.json')
         for number in args.seed or SEEDS:
-            play(args.root,args.reference,inputs,qualified,number)
+            play(args.root,args.reference,inputs,qualified,number,standalone=args.standalone)

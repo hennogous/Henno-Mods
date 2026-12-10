@@ -11,6 +11,50 @@ settings fixed.
 
 ### Retake, 10 December 2026
 
+#### Workshop control on 81226097
+
+The first v5.222 game established fewer Services despite placing more
+Quarters. Its four Storekeepers first appeared from turn 115 onwards.
+Standalone Lite had its first Storekeeper on turn 74. Compare the 249
+shared Service observations and the 183 turns free of popups in both
+games. The opening saves differ by mod set. Both controls used identical
+Lite Lua and SQL.
+
+| Small Continents, Online, through turn 250 | Standalone Lite | Lite + v5.222 |
+|---|---:|---:|
+| Quarter foundations | 40 | 57 |
+| With owned Base at placement | 30 | 46 |
+| Subsequently lost their last Base at least once | 12/30 | 19/46 |
+| Finished within ten turns, founded by turn 200 | 30/35 | 1/55 |
+| Finished by turn 250, same cohort | 35/35 | 39/55 |
+| Median turns among those completions | 4 | 33 |
+| Storekeeper turns | 502 | 267 |
+| Innkeeper turns | 172 | 0 |
+| Other Service turns | 0 | 0 |
+| Active links at turn 250 | 7 | 0 |
+| Mean / maximum seconds per matched turn | 6.97 / 35.87 | 10.57 / 39.53 |
+
+The next bottleneck is production. At turn 200, 13 of 35 operational
+Quarters had a working first producer with RHAI5. Standalone Lite had
+30 of 32. Late damage then compounded that gap. At turn 250 the Workshop
+arm had 23 pillaged Quarters among 38 still present and four unfinished.
+It earned 194 Service turns in turns 151–200 and 29 in turns 201–250.
+
+Use the turn-100 checkpoint for the next two tests. It has six supplied
+layouts missing both buildings and eight unfinished Quarters with working
+Base and an operating customer district. Follow the existing Bakers
+foundation at plot 1311 in Meroë. Compare the original policy against
+renewed interest in the unfinished district. In separate replays, give
+an eligible empty pair an initial producer cue, then add a leader-level
+Buildings preference. Check actual production and purchases in each arm.
+
+Reproduce from `csc-lite-workshop-5222/81226097/control-lite-rhai5-t250`
+and `csc-lite-rhai5-qualification/standalone-lite/81226097/standalone-lite-t250`
+using `benchmark_results`, `customer_history` and `rhai5_replay_positions.py`.
+The version check superseded a v5.32 trial interrupted at turn 169.
+
+#### Workshop identity and controls
+
 **Current target is Workshop item 3840533557, RHAI5 v5.222 Beta.**
 Henno subscribed to it during the investigation. The mod ID for
 `ModInUse` is `7c2356d0-dec0-476d-9e7b-02d697dde6b2`. Use its own
@@ -25,7 +69,8 @@ The controller pins all 311 files and selects the exact subscription.
 `rhai5_workshop_controls.py` verifies the original Lite Lua and SQL by
 hash. It saves a few midgame positions for `rhai5_saved_building_replay.py
 --first-building`. Each short arm uses +12 for existing closers. Compare
-`control`, `seller`, `trait` and `both` from the same receipt. The seller
+`control`, `seller` and `both` from the same receipt using `--first-building series`.
+The optional `trait` arm tests the list alone. The seller
 cue needs a working Base, both hosts complete and both missing buildings
 legal in their respective cities. Any existing closer takes priority.
 The trait experiment favors all first producers and can spill into

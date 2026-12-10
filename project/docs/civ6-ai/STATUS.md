@@ -1,8 +1,10 @@
 # Current CSC AI status
 
-**10 December 2026. Lite + RHAI5 redesign underway.** The first tests
-cover the missing first building in a supplied pair and the time between
-an accepted district request and production. [Plan and validation seeds](rhai5-coexistence.md#retake-10-december-2026)
+**10 December 2026. Lite + RHAI5 redesign underway.** On 81226097 the
+Workshop v5.222 control achieved 267 Service turns against standalone
+Lite's 674. Only one of 55 early foundations finished within ten turns.
+The next tests cover district completion and starting the first producer
+when both partner buildings are absent. [Control and replay plan](rhai5-coexistence.md#workshop-control-on-81226097)
 
 **Previous comparison.**
 Across the 12 configurations on seed 51226097, Full led on total Service

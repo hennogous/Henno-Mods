@@ -47,8 +47,12 @@ def archive_building_trees(raw, out, seats, start, end, *, district_requests=Fal
                 writer.writerow(row)
 
 
-def compare(pair):
+def compare(pair, variants=('one','two')):
     """Follow primary and secondary offers through recommendations, requests and physical queues."""
+    second_slot=variants==('one','two')
+    require(second_slot or variants in (('control','seller'),('seller','both'),
+                                       ('control','trait'),('trait','both')),
+            'Change just one building mechanism in each comparison')
     observations = {}
     candidates = set()
     primary_candidates=set()
@@ -56,9 +60,12 @@ def compare(pair):
     samples = {}
     resolved_services = {}
     service_links = {}
-    for arm in ('one','two'):
+    for arm in variants:
         completed = load(pair/arm/'result.json')
         inputs = completed['inputs']
+        require(inputs==load(pair/arm/'inputs.json'), 'Changed replay inputs')
+        if not second_slot:
+            require(inputs['first_building']==arm and not inputs['secondary'], 'Wrong first-building variant')
         windows = defaultdict(dict)
         stamps = set()
         resolved_services[arm] = set()
@@ -92,13 +99,17 @@ def compare(pair):
         require(set(range(inputs['start'],inputs['end']))<=stamps,'Missing a building preview turn in '+arm)
         samples[arm]=stamps
         observations[arm]=windows
-    arms=[load(pair/name/'inputs.json') for name in ('one','two')]
-    require(all(arms[0][key]==arms[1][key] for key in ('save','start','end','source_script','sql'))
-            and arms[0]['script']==arms[0]['source_script'] and arms[1]['script']!=arms[0]['script'],
-            'The two building arms must share the same position and differ only by the registered policy')
-    common={t for t in samples['one'] & samples['two'] if arms[0]['start']<=t<=arms[0]['end']}
+    left,right=variants
+    arms=[load(pair/name/'inputs.json') for name in variants]
+    sql_trial=variants in (('control','trait'),('seller','both'))
+    fixed,changed=('script','sql') if sql_trial else ('sql','script')
+    require(all(arms[0][key]==arms[1][key] for key in ('save','start','end','source_script',fixed))
+            and (left=='seller' or arms[0]['script']==arms[0]['source_script'])
+            and arms[1][changed]!=arms[0][changed],
+            'Replays must share one position and differ only by the selected policy')
+    common={t for t in samples[left] & samples[right] if arms[0]['start']<=t<=arms[0]['end']}
     result=[]
-    for arm in ('one','two'):
+    for arm in variants:
         with (pair/arm/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace') as stream:
             city_log=[r for r in csv.reader(stream,skipinitialspace=True) if len(r)>2 and r[0].isdigit()
                       and r[1].isdigit() and int(r[0]) in common]
@@ -126,10 +137,10 @@ def compare(pair):
                 positive_preview_turns=sum(float(v[3])>0 for v in rows.values() if v[3]!='nil'),
                 working_turns=sum(v[4]=='true' for v in rows.values()),submissions=submissions,
                 native_recommendations=recommendations,selected_items=selections,physical_queue=physical))
-    service_sample=common & resolved_services['one'] & resolved_services['two']
+    service_sample=common & resolved_services[left] & resolved_services[right]
     require(service_sample,'No common resolved Service turns in the matched building replay')
     service_turns={arm:dict(Counter(link[1] for t in service_sample for link in service_links[arm][t]))
-                   for arm in ('one','two')}
+                   for arm in variants}
     return dict(shared_save=arms[0]['save'],observed_turns=sorted(common),distinct_secondary_offers=len(candidates),
                 building_comparisons=result,common_service_turns=sorted(service_sample),service_turns=service_turns)
 
@@ -314,13 +325,26 @@ if __name__=='__main__':
     parser.add_argument('receipt',type=Path,help='Midgame autosave receipt from that arm')
     parser.add_argument('manifest',type=Path,help='Pinned qualification-package.json')
     parser.add_argument('--end',type=int,required=True)
-    parser.add_argument('--first-building',choices=['control','seller','trait','both'],
+    parser.add_argument('--first-building',choices=['control','seller','trait','both','series'],
                         help='Compare first investment signals from a save with a living observer')
     parser.add_argument('--observe-foundation',type=int,metavar='PLOT',
                         help='Run one passive replay of a placed district through its next production choices')
     parser.add_argument('--resume-interest',action='store_true',
                         help='Test a renewed Districts preference in the foundation replay')
     args=parser.parse_args()
+    if args.first_building=='series':
+        require(args.observe_foundation is None and not args.resume_interest,
+                'Measure unfinished districts in a separate replay')
+        start=load(args.receipt)['turn']
+        pair=args.source/f'first-building-{start}-{args.end}'
+        # The first contrast adds the city cue. The second keeps that exact
+        # script and adds the native Buildings list at the leader trait.
+        for variant in ('control','seller','both'):
+            print('First building',variant,flush=True)
+            replay(args.source,args.receipt,args.manifest,args.end,False,first_building=variant)
+        for variants in (('control','seller'),('seller','both')):
+            write_json(pair/('-'.join(variants)+'.json'),compare(pair,variants))
+        raise SystemExit(0)
     if args.observe_foundation is not None or args.first_building:
         replay(**vars(args),extra=False)
         raise SystemExit(0)
