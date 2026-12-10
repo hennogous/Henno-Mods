@@ -56,6 +56,7 @@ def compare(pair, variants=('one','two')):
     observations = {}
     candidates = set()
     primary_candidates=set()
+    eligible_producers=set()
     tips={}
     samples = {}
     resolved_services = {}
@@ -66,6 +67,10 @@ def compare(pair, variants=('one','two')):
         require(inputs==load(pair/arm/'inputs.json'), 'Changed replay inputs')
         if not second_slot:
             require(inputs['first_building']==arm and not inputs['secondary'], 'Wrong first-building variant')
+            # A leader list reaches unmarked cities as well. Include every
+            # legal first producer in either arm, even when both buildings
+            # are still missing and the ordinary closer never publishes.
+            producers={item for item, in load(pair/arm/'preference.json')['producers']}
         windows = defaultdict(dict)
         stamps = set()
         resolved_services[arm] = set()
@@ -93,6 +98,8 @@ def compare(pair, variants=('one','two')):
                 windows[key][int(stamp)] = (primary,second,legal,value,working)
                 if primary==building:
                     primary_candidates.add(key)
+                if not second_slot and building in producers and legal=='true' and working!='true':
+                    eligible_producers.add(key)
                 if second!='-' and second==building:
                     require(arm=='two','The control published a secondary cue')
                     candidates.add(key)
@@ -115,7 +122,7 @@ def compare(pair, variants=('one','two')):
                       and r[1].isdigit() and int(r[0]) in common]
         with (pair/arm/'City_BuildQueue.csv').open(encoding='utf-8-sig',errors='replace') as stream:
             queue=[r for r in csv.reader(stream,skipinitialspace=True) if len(r)>3 and r[0].isdigit() and int(r[0]) in common]
-        for key in sorted(candidates | primary_candidates):
+        for key in sorted(candidates | primary_candidates | eligible_producers):
             pid,cid,city,building=key
             facts=observations[arm][key]
             rows={t:v for t,v in facts.items() if t in common}
@@ -142,6 +149,7 @@ def compare(pair, variants=('one','two')):
     service_turns={arm:dict(Counter(link[1] for t in service_sample for link in service_links[arm][t]))
                    for arm in variants}
     return dict(shared_save=arms[0]['save'],observed_turns=sorted(common),distinct_secondary_offers=len(candidates),
+                eligible_first_producers=len(eligible_producers),
                 building_comparisons=result,common_service_turns=sorted(service_sample),service_turns=service_turns)
 
 
@@ -337,12 +345,13 @@ if __name__=='__main__':
                 'Measure unfinished districts in a separate replay')
         start=load(args.receipt)['turn']
         pair=args.source/f'first-building-{start}-{args.end}'
-        # The first contrast adds the city cue. The second keeps that exact
-        # script and adds the native Buildings list at the leader trait.
-        for variant in ('control','seller','both'):
+        # The Workshop gives competing buildings a major-leader preference.
+        # Test that registration with unchanged Lua first. Then hold the list
+        # fixed and extend the local cue to pairs missing both buildings.
+        for variant in ('control','trait','both'):
             print('First building',variant,flush=True)
             replay(args.source,args.receipt,args.manifest,args.end,False,first_building=variant)
-        for variants in (('control','seller'),('seller','both')):
+        for variants in (('control','trait'),('trait','both')):
             write_json(pair/('-'.join(variants)+'.json'),compare(pair,variants))
         raise SystemExit(0)
     if args.observe_foundation is not None or args.first_building:

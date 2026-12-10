@@ -1,17 +1,45 @@
 """Exercise the RHAI5 opening cue independently of a live game or CE."""
 from pathlib import Path
+import json
 import sqlite3
+import tempfile
 import unittest
 
 from lupa.lua51 import LuaRuntime
 
-from rhai5_saved_building_replay import opening_policy
+from rhai5_saved_building_replay import compare, opening_policy
 
 
 HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_trait_comparison_follows_a_legal_seller_without_a_local_cue(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for name in ('control','trait','both'):
+                arm=root/name
+                arm.mkdir()
+                inputs=dict(start=100,end=101,save='same',first_building=name,secondary=False,
+                            source_script='base',script='cue' if name=='both' else 'base',
+                            sql='ordinary' if name=='control' else 'list')
+                (arm/'inputs.json').write_text(json.dumps(inputs))
+                (arm/'result.json').write_text(json.dumps(dict(inputs=inputs)))
+                (arm/'preference.json').write_text(json.dumps(dict(producers=[['MILL']])))
+                (arm/'Lua.log').write_text(
+                    'PlotInfo: CSC_BUILDING_COMPETITION_SAMPLE\t100\n'
+                    'PlotInfo: CSC_BUILDING_COMPETITION\t100\t2\t12\tCITY\tMILL\t-\t-\ttrue\t0\tfalse\n'
+                    'PlotInfo: CSC_MILESTONE_SERVICE_END\t100\t0\t0\n')
+                (arm/'AI_CityBuild.csv').write_text('100,2,CITY,,,SUBMITTED,,MILL,,120\n' if name!='control' else '')
+                (arm/'City_BuildQueue.csv').write_text('100,CITY,4,MILL\n' if name=='both' else '')
+            result=compare(root,('control','trait'))
+            self.assertEqual(result['eligible_first_producers'],1)
+            left,right=result['building_comparisons']
+            self.assertEqual((left['submissions'],right['primary_turns']),([],0))
+            self.assertEqual(right['submissions'],[dict(turn=100,value='120')])
+            result=compare(root,('trait','both'))
+            self.assertEqual(result['building_comparisons'][1]['physical_queue'],[(100,'MILL')])
+
     def test_resume_requires_a_supplied_legal_foundation_and_live_partner(self):
         vm=LuaRuntime()
         vm.execute("""

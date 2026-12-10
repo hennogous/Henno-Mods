@@ -53,6 +53,46 @@ and `csc-lite-rhai5-qualification/standalone-lite/81226097/standalone-lite-t250`
 using `benchmark_results`, `customer_history` and `rhai5_replay_positions.py`.
 The version check superseded a v5.32 trial interrupted at turn 169.
 
+#### Two completed Workshop controls
+
+On 51226097, v5.222 delivered 133 Storekeeper turns and no other Service.
+Standalone delivered 648 Storekeeper, 106 Innkeeper and 92 Sacristan
+turns. Both finished on turn 250. The pooled controls therefore stand
+at 400/1,520 total Service turns and 0/370 outside Storekeeper.
+
+| 51226097, Small Online | Standalone Lite | Lite + v5.222 |
+|---|---:|---:|
+| Founded beside owned Base | 32/43 | 51/55 |
+| Subsequently lost their last Base | 15/32 | 17/51 |
+| Finished within ten turns, founded by turn 200 | 29/36 | 1/52 |
+| Finished by turn 250, same cohort | 35/36 | 47/52 |
+| Median turns among completions | 4 | 38 |
+| Working first producer among operating Quarters at turn 200 | 25/35 | 7/41 |
+| AI cities / population at turn 250 | 50 / 607 | 70 / 602 |
+| AI Production / net Gold at turn 250 | 1,846 / 892 | 2,417 / 681 |
+| Mean / maximum seconds across 196 matched popup-free turns | 7.22 / 19.78 | 9.57 / 39.99 |
+
+The Workshop players collectively had more Production on this map.
+Skedsmo illustrates where the chain stopped. At turns 150, 175 and 200
+its Tailors at plot 896 had working Cotton, an operating Holy Site buyer
+and a Market. The Textile Workshop was still absent. No Textile Workshop
+submission appeared in its CityBuild records for turns 75–225.
+
+Across the two games, count original AI players' CityBuild rows from
+turns 50 through 200, inclusive. Repeated submissions count separately.
+The Workshop runs recorded 2,795 building submissions against 1,850
+standalone. Only **36 versus 203** concerned CSC buildings. Selections
+of CSC buildings across all order sources fell to **35 versus 113**.
+Normal building requests for Granaries fell to 14 from 66.
+
+RHAI5 v5.222 registers Walls, Market and Lighthouse directly in
+`MajorFavorBuildings` on `TRAIT_LEADER_MAJOR_CIV` in
+`core/Main/RH_LAI_Main4.sql`. The original Lite control registers
+conditional Buildings strategies. Test the equivalent direct sign for
+CSC's first producers with the Lua policy fixed, checking unmarked
+cities as well as marked ones. Then keep the direct list fixed while
+adding the empty-pair cue.
+
 #### Workshop identity and controls
 
 **Current target is Workshop item 3840533557, RHAI5 v5.222 Beta.**
@@ -69,8 +109,8 @@ The controller pins all 311 files and selects the exact subscription.
 `rhai5_workshop_controls.py` verifies the original Lite Lua and SQL by
 hash. It saves a few midgame positions for `rhai5_saved_building_replay.py
 --first-building`. Each short arm uses +12 for existing closers. Compare
-`control`, `seller` and `both` from the same receipt using `--first-building series`.
-The optional `trait` arm tests the list alone. The seller
+`control`, `trait` and `both` from the same receipt using `--first-building series`.
+The optional `seller` arm tests the city cue alone. The seller
 cue needs a working Base, both hosts complete and both missing buildings
 legal in their respective cities. Any existing closer takes priority.
 The trait experiment favors all first producers and can spill into
