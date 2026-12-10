@@ -2,7 +2,7 @@
 
 **Current objective.** AI Lite should establish more non-Storekeeper Services through adjacent, supplied layouts (1.2, 2.1) and supplier protection (2.2, 13.3). Keep Storekeeper as a regression measure. Aim for 80% of Full’s gain over stock at 30% of added turn time, with 20% as the stretch. The bounded two-seed candidate earned 75% of Full’s non-Storekeeper gain for 57% of its added time. The Stavanger guard bought 33 Innkeeper turns in the normal game. The positive placement additions need a focused native decision and construction test before further qualification. [Matched results and placement evidence](ai-lite-80-20.md#matched-bounded-policy-result-across-both-seeds)
 
-On seed 51226097, three-clue Lite achieved 119% of Full’s non-Storekeeper gain at 68% of its added turn time. It lost the last Base deposit at 15 of 32 supplied foundations. In the matched RHAI5 opening, all three arms recorded zero non-Storekeeper turns. [Six-run comparison](benchmark-51226097.md)
+On seed 51226097, three-clue Lite achieved 119% of Full’s non-Storekeeper gain at 68% of its added turn time in the original six-run comparison. It lost the last Base deposit at 15 of 32 supplied foundations. With RHAI5, the expanded +6 placement cue delivered 59 supplied foundations across two seeds against 25 with +2, but Service turns fell from 474 to 118. Focus on Quarter construction (1), producer and customer buildings (4–5, 7–8), and keeping suppliers (2.2). [All completed profiles and timing](benchmark-51226097.md#all-completed-profiles-10-december-2026)
 
 **Problems 1 and 2 layout milestone.** [The qualified planner is enabled for single player](#qualify-and-complete-quarter-layouts).
 

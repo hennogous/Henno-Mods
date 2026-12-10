@@ -1,5 +1,160 @@
 # CSC AI benchmark on seed 51226097
 
+## All completed profiles, 10 December 2026
+
+**Full produced the most Service turns. Lite produced the most beyond
+Storekeeper.** Full gained 241 turns overall on Lite. Storekeeper contributed
+275 of that difference, while Lite led the other Services by 34. Full kept
+12 links operating at turn 249 and Lite had seven. For players who want
+RHAI5, the strongest tested combination on this seed was Lite with the
+original placement policy and a stronger local producer incentive.
+
+These are Small Continents, Online speed, Prince, Gathering Storm games
+through turn 250. CSC gameplay was present throughout. Stock means CSC
+guidance off. RHAI5 v5.32 beta changed all six starting locations and 34
+resource tiles. Within each mod stack the recorded map, resources and
+starts match. CE and native-only runs used separate opening saves.
+The profiles below include experimental configurations selected by the
+test harness. The +2 and +6 labels refer to private site incentives,
+and +12 refers to the city-local producer incentive.
+
+### Service output and speed
+
+Each operating producer–customer link earns one Service turn per turn.
+All twelve rows use the same 248 readings from turns 2–249 and the same
+167 popup-free turn intervals. The [original six-game comparison](#original-six-game-comparison)
+below uses each stack's own window, including standalone turn 250. This
+accounts for the earlier 846 and 1,092 totals. Elapsed seconds include the
+simulation and the workload of the resulting empires.
+
+| Configuration | Total | Storekeeper | Other Services | Active links T249 | Mean / max seconds |
+|---|---:|---:|---:|---:|---:|
+| Stock | 0 | 0 | 0 | 0 | 5.98 / 16.07 |
+| Lite | 839 | 643 | 196 | 7 | 7.00 / 18.54 |
+| Full | 1,080 | 918 | 162 | 12 | 7.63 / 19.78 |
+| Stock + RHAI5 | 0 | 0 | 0 | 0 | 9.42 / 60.80 |
+| Lite + RHAI5, original | 124 | 124 | 0 | 0 | 11.57 / 47.99 |
+| Full + RHAI5, original | 0 | 0 | 0 | 0 | 10.98 / 33.65 |
+| Lite + RHAI5, original placement and +12 producer | 434 | 355 | 79 | 4 | 11.58 / 33.58 |
+| Lite + RHAI5, neutral placement and +12 | 150 | 101 | 49 | 1 | 10.71 / 30.52 |
+| Lite + RHAI5, selective +2 and +12 | 150 | 101 | 49 | 1 | 10.65 / 30.76 |
+| Lite + RHAI5, expanded +6 and +12 | 71 | 0 | 71 | 0 | 11.94 / 37.07 |
+| Full + RHAI5, native Quarter cues | 331 | 212 | 119 | 5 | 17.43 / 62.18 |
+| Full + RHAI5, RHAI5 foundation planner disabled | 0 | 0 | 0 | 0 | 11.31 / 31.63 |
+
+Lite delivered 105 Innkeeper and 91 Sacristan turns. Full delivered 144
+Innkeeper and 18 Groundskeeper turns. Lite with RHAI5 and the original
+placement plus +12 producer earned 40 Innkeeper, 30 Dockmaster and nine
+Sacristan turns. All other positive entries in the other Services column
+were Innkeepers. The +12 run operated 11 distinct links over the game
+and earned 340 Service turns by turn 200. Full with native cues reached
+93 turns by then and gained another 238 over the final 49 readings.
+
+### From foundation to working chain
+
+Base means an owned mapped Base deposit at foundation. Both means owned
+Base and Specialty. +3 counts actual eligible Production plus Gold at
+placement. The ten-turn column follows identified foundations laid by
+turn 200. Last-Base losses count the first loss in the traceable supplied
+cohort. The last three columns are turn-250 totals for surviving original
+AI players. Production and net Gold are per turn.
+
+| Configuration | Founded | Base | Both | +3 | Finished in 10 turns | Last Base lost | Cities | Production | Net Gold |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Stock | 35 | 11 | 2 | 2 | 22/29 | 1/11 | 53 | 1,759 | 450 |
+| Lite | 43 | 32 | 2 | 8 | 29/36 | 15/32 | 50 | 1,846 | 892 |
+| Full | 24 | 24 | 5 | 9 | 16/21 | 2/24 | 44 | 1,730 | 223 |
+| Stock + RHAI5 | 4 | 3 | 2 | 2 | 1/4 | 2/3 | 66 | 1,421 | 246 |
+| Lite + RHAI5, original | 68 | 62 | 4 | 16 | 4/63 | 18/62 | 56 | 1,780 | 172 |
+| Full + RHAI5, original | 12 | 4 | 0 | 1 | 1/12 | 1/4 | 58 | 1,485 | 363 |
+| Lite + RHAI5, original placement and +12 producer | 82 | 75 | 5 | 16 | 5/77 | 24/72 | 71 | 1,991 | 473 |
+| Lite + RHAI5, neutral and +12 | 16 | 13 | 0 | 8 | 3/15 | 3/13 | 61 | 1,631 | 516 |
+| Lite + RHAI5, selective +2 and +12 | 16 | 13 | 0 | 8 | 3/15 | 3/13 | 61 | 1,631 | 516 |
+| Lite + RHAI5, expanded +6 and +12 | 36 | 31 | 6 | 11 | 6/34 | 6/31 | 69 | 2,280 | 563 |
+| Full + RHAI5, native Quarter cues | 77 | 73 | 8 | 14 | 5/72 | 21/72 | 72 | 2,398 | 535 |
+| Full + RHAI5, RHAI5 foundation planner disabled | 1 | 1 | 1 | 1 | 1/1 | 0/1 | 66 | 1,842 | 696 |
+
+Full was selective and retained its suppliers. At turn 250 it had 18
+completed Quarters with working Base against Lite's 14, despite founding
+19 fewer. With RHAI5, the original +12 profile raised total output from
+124 to 434 at almost identical mean turn time. Its trade-off was 82
+foundations and a 34-turn median wait among early foundations completed
+by the endpoint. It has only one full-length seed. The native-cue Full
+prototype earned the most non-Storekeeper turns with RHAI5, at the highest
+time cost. Empire totals also reflect expansion, losses and survival.
+Standalone Full ended with four surviving AI players, the others with five.
+
+### Second seed and the latest candidate
+
+The four configurations with a second Small Online result use all 249
+shared Service readings on seed 81226097 and 174 common clean intervals
+for its timing. Pooled values add each seed's own matched Service window.
+
+| Profile | Total / other on 51226097 | Total / other on 81226097 | Pooled total / other | Second seed mean / max seconds |
+|---|---:|---:|---:|---:|
+| Standalone Lite | 839 / 196 | 674 / 172 | 1,513 / 368 | 6.59 / 23.53 |
+| Lite + RHAI5, original | 124 / 0 | 356 / 20 | 480 / 20 | 13.84 / 70.28 |
+| Lite + RHAI5, selective +2 | 150 / 49 | 324 / 211 | 474 / 260 | 11.95 / 41.30 |
+| Lite + RHAI5, expanded +6 | 71 / 71 | 47 / 28 | 118 / 99 | 12.31 / 46.93 |
+
+**The +6 profile regressed on both seeds.** It extended the material
+cluster cue to a single Base with an existing mapped non-City-Center
+host. The game reported positive native previews on 167 and 142 reviews
+admitted by the additional condition. Against +2, supplied foundations
+rose from 25 to 59, both-material foundations from one to 12 and +3
+foundations from 14 to 24. The count without owned Base rose from nine
+to 12, equal to the original control. At turn 250 both +6 games had
+zero operating links. Its two-seed total reached 8% of standalone Lite,
+and its non-Storekeeper total reached 27%. Selective +2 reached 31%
+and 71% respectively.
+
+Two delays explain why good geography alone was a weak predictor.
+
+- **Quarter completion.** Across the two seeds, only 12/67 early +6
+  foundations finished in ten turns versus 59/71 for standalone Lite.
+  RHAI5's direct placements matched 69 of the 71 total +6 foundations.
+  A foundation can wait for the city to commit production.
+- **Buildings after completion.** The 25-turn censuses found 62
+  observations of an operating +6 Bakers beside working Base and an
+  operating City Center. In 31 both buildings were missing, in 25 only
+  the Granary operated, in five only the Mill operated, and in one both
+  operated. Standalone Lite had both in 52 of 87 such observations.
+  The same site can contribute at multiple dates.
+
+Meroë on seed 81226097 shows both the opportunity and the risk of relying
+on a few chains. On plot 1311 the +2 run established a Mill, a Bakery,
+a Granary and two neighboring Markets. That Bakers supplied 313 of the
+run's 324 Service turns. Under +6 the same Bakers had working Flax at
+every census from turn 75, a working Market from turn 125 and a working
+Granary at turns 175 and 200. It had zero producer buildings at every
+census through turn 250. The opening and plot matched, while the cities'
+subsequent choices diverged.
+
+**Decision.** Keep standalone Full as the total-output reference and
+standalone Lite as the native-only reference. Keep +2 as the two-seed
+RHAI5 reference for customer-dependent Services. The +12 producer profile
+with original placement merits a second seed before choosing it for RHAI5. The
+immediate outstanding issue is getting production into viable foundations
+and the buildings that complete their exchanges.
+
+### Evidence for the extended comparison
+
+Recomputed from archived runs with `lightweight_results.read_arm`, the
+intersection of resolved Service observations, and the intersection of
+clean intervals in `measured.json` across all rows for each seed. Used
+`service_proxy_results.base_loss_cohort` for retention and
+`full_game_results.quarter_rows` for the census checks. The original
+six save identities appear below. Additional turn-250 SHA-256 prefixes
+on 51226097 are `226a6fb5be55` (producer), `416a73ed0709` (neutral),
+`bede7035865d` (+2), `96b2f9a45276` (+6), `d2646d217abf` (Full with
+cues) and `ba9681163ee7` (foundation planner off). On 81226097 they
+are `c9ffff7489f3`, `e4cb914322f7`, `86027288a858` and `90bdd8f874f1`
+in the order of the second-seed table. See the
+[matched replay results](rhai5-coexistence.md#completed-building-replays)
+for the construction checks.
+
+## Original six-game comparison
+
 All six games reached turn 250 on Small Continents at Online speed, on
 Prince with Gathering Storm. Each opening was tested with CSC gameplay
 and three guidance modes. Stock disables CSC guidance, Lite uses the

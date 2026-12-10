@@ -9,6 +9,87 @@ applied when RHAI5's foundation planner is enabled. The bench currently
 selects the profile explicitly so each replay can hold the other
 settings fixed.
 
+### Completed building replays
+
+The [two-seed comparison](benchmark-51226097.md#second-seed-and-the-latest-candidate)
+found a gap between founding Quarters and building their producers.
+Three saved-game checks show where extra guidance reached a city.
+
+- **Atzcapotzalco, turns 145–165.** The future Textile Workshop preview
+  rose from zero to +12 on turns 146–165. The unfinished Tailors first
+  occupied the queue on turn 164 in both replays. Both reached 28/35
+  Production on turn 165. The extra forecast gained zero turns here.
+- **One versus two building cues.** At Heh the Tailor had a positive
+  preview on four of 21 readings with one slot and all 21 with two.
+  Neither replay recorded a Tailor submission there. Both recorded the
+  Bakery at 1,447 on turn 158 and earned 92 Service turns across all
+  players in the replay. The second seed (175–195) produced zero
+  secondary offers and 60 Service turns in each arm. Kerma's Textile
+  Workshop had a positive preview on all 21 readings and no submission.
+- **Ixtapaluca, turns 150–166.** The placed Holy Site on plot 752 was
+  legal to resume on every reading. It stayed at 0/119 Production.
+  The current item was the Aqueduct on 11 readings, a Settler on four
+  and Walls on two. This replay documents queue competition after a
+  foundation. The original game's later Machu Picchu choice belongs to
+  its own history.
+
+The Heh pair used the same turn-145 fixture, SHA-256 prefix `48898456371a`.
+The Ixtapaluca and second pair openings were `418d56542441` and
+`ccefd2d6187e` respectively. The last pair ran in five-turn intervals
+after the continuous observer stalled. The controller verified the
+endpoint saves and restored settings. Local records are in
+`csc-lite-rhai5-unfinished-tailors`, `building-slots-145-165` in the
+original +12 archive, and `foundation-752-150-166` and
+`building-slots-175-195` in the fresh +2 archive. These short replays
+are excluded from the full-game Service counts.
+
+### Standalone Lite comparison on both seeds
+
+The fresh standalone game reached turn 250 and restored settings. Each
+row uses the Service observations common to all three profiles for its seed.
+The RHAI5 profiles shared an opening save. Standalone Lite used the same
+nominal seed, settings and leaders, with map generation from its own mod stack.
+
+| Small Online seed | Standalone Lite total / non-Storekeeper | Lite + RHAI5 control | Selective +2 Lite + RHAI5 |
+|---|---:|---:|---:|
+| 51226097, 248 sampled turns | 839 / 196 | 124 / 0 | 150 / 49 |
+| 81226097, 249 sampled turns | 674 / 172 | 356 / 20 | 324 / 211 |
+| Pooled | 1,513 / 368 | 480 / 20 | 474 / 260 |
+
+The +2 profile achieved 31% of standalone's total and 71% of its
+non-Storekeeper turns. Storekeeper accounted for 931 of the 1,039 missing
+link-turns. Mean / maximum popup-free seconds for standalone, control and
++2 were 7.20 / 19.78, 11.99 / 47.99 and 10.85 / 30.76 on the original
+seed (189 common intervals). On the fresh seed they were 6.61 / 23.53,
+13.94 / 70.28 and 12.09 / 41.30 (178 common intervals).
+
+**Where Bakers lost time.** Of all Quarters founded by turn 200, 59 of
+71 finished within ten turns in standalone Lite across the two seeds.
+Only 5 of 33 did so with +2 and RHAI5. The 25-turn physical censuses
+also locate a gap after completion. The table counts a city's Bakers
+once per sample when the Quarter, adjacent Base supplier and adjacent
+City Center were functioning. It records operating buildings on that same
+date. A long wait can contribute several samples.
+
+| Building state in this supplied layout | Standalone Lite | RHAI5 control | RHAI5 +2 |
+|---|---:|---:|---:|
+| Neither Mill nor Granary operating | 7 | 49 | 21 |
+| Only Mill | 7 | 16 | 7 |
+| Only Granary | 21 | 18 | 7 |
+| Both | 52 | 18 | 9 |
+
+Lite's player-level building preferences can encourage construction
+before the exchange operates. The stronger city-local cue for a Mill
+requires an operating buyer, and the equivalent Granary cue requires an
+operating seller. When both are missing, neither building gets that
+local advantage from this pair. Seville on the fresh +2 opening had a
+completed adjacent Bakers with improved Wheat and neither building at
+turns 75, 100, 125 and 150. It submitted a Wind Mill at turn 162 and had
+it by turn 175. The +6 games also found 31 such observations with both
+buildings missing. A local opening bid for the first legal building of a
+viable pair remains untested. The existing T150 save precedes several
+Seville queue choices and preserves its untouched control policy.
+
 **How CSC can select this profile once it qualifies.** The pinned RHAI5
 v5.32 package has mod ID `abd06f8d-4c8c-421d-ba5f-616f19817d2a`.
 Use that ID for the compatibility action in
@@ -160,12 +241,13 @@ Bakers. In the two full control games the corresponding counts were 4 of
 60 and 2 of 31 distinct ordinary placements. These counts include choices
 on other tiles; a retained slot can delay a Quarter while its proposed
 footprint stays available.
-The upcoming existing-customer variant tests a single Base with a mapped
+The existing-customer variant tested a single Base with a mapped
 non-City-Center host, a layout that the two-deposit rule misses.
 Both rules can publish +6. The replay now marks a selected plot when the
 existing customer alone admitted it and matches that review to the native
-preview for the same city, Quarter and tile. Use those matches to select
-the extended policy for the full games.
+preview for the same city, Quarter and tile. The turn-125 replay produced
+98 positive readings under that condition, qualifying this variant for
+the [two full games](benchmark-51226097.md#second-seed-and-the-latest-candidate).
 
 ### Base within reach at foundation
 
@@ -296,8 +378,8 @@ feed back into district scoring after RHAI5 places an unfinished Tailors.
 The city checks for a **completed** prerequisite district, including its
 replacements. The unfinished foundation alone still passes the missing-
 district test. A positive building forecast can therefore reach this
-stage. The Atzcapotzalco replay tests the remaining question: does it
-bring forward the construction order for that particular foundation?
+stage. The [Atzcapotzalco replay](#completed-building-replays) found
+the same first turn in production with and without the extra preview.
 
 Binary evidence for this check: in the benchmark XP2 DLL (SHA-256
 `4de40abf7c739f53c1f3f825863ace84dc220e5a42d87620e56fceaf3fbd4dc8`),
