@@ -50,7 +50,7 @@ def archive_building_trees(raw, out, seats, start, end, *, district_requests=Fal
 def compare(pair, variants=('one','two')):
     """Follow primary and secondary offers through recommendations, requests and physical queues."""
     second_slot=variants==('one','two')
-    require(second_slot or variants in (('control','seller'),('seller','both'),
+    require(second_slot or variants in (('control','seller'),('seller','both'),('control','stage3'),
                                        ('control','trait'),('trait','both')),
             'Change just one building mechanism in each comparison')
     observations = {}
@@ -108,7 +108,7 @@ def compare(pair, variants=('one','two')):
         observations[arm]=windows
     left,right=variants
     arms=[load(pair/name/'inputs.json') for name in variants]
-    sql_trial=variants in (('control','trait'),('seller','both'))
+    sql_trial=variants in (('control','trait'),('seller','both'),('control','stage3'))
     fixed,changed=('script','sql') if sql_trial else ('sql','script')
     require(all(arms[0][key]==arms[1][key] for key in ('save','start','end','source_script',fixed))
             and (left=='seller' or arms[0]['script']==arms[0]['source_script'])
@@ -155,7 +155,19 @@ def compare(pair, variants=('one','two')):
 
 def opening_policy(script, sql, trial):
     """Keep placement fixed. Test local starts first and the trait separately."""
-    require(trial in ('control','seller','trait','both'), 'Unknown first-building test')
+    require(trial in ('control','seller','trait','both','stage3'), 'Unknown building test')
+    if trial=='stage3':
+        # Diagnostic only. Probe a 4x range on the already gated next seller
+        # in Faras and Qasr Ibrim. Keeping the yield registry and its weight
+        # identical preserves the old save and all district and job scores.
+        # No player bonus, no change to Mills, Workshops or customer cues.
+        sql+=b"""
+UPDATE ModifierArguments SET Value = '48'
+WHERE Name = 'Amount' AND ModifierId IN (
+    SELECT 'CSC_AI_READY_' || BuildingType
+    FROM CSC_AI_LightInvestments WHERE Role = 'producer' AND Stage = 3
+);
+"""
     if trial in ('seller','both'):
         primary=read(HERE/'ai_lite_city_building_value.lua').encode()
         require(script.count(primary)==1,'Source needs the original local closers')
@@ -175,7 +187,16 @@ def check_preference(user,out,trial):
             AND LeaderType='TRAIT_LEADER_MAJOR_CIV' AND Favored=1 ORDER BY 1""").fetchall()
         require(producers and loaded==(producers if trial in ('trait','both') else []),
                 'Saved-game Buildings list differs from this replay')
-        write_json(out/'preference.json',dict(producers=producers,loaded=loaded))
+        # The activated amount must also appear on the city's potential yield
+        # in the observer log before interpreting a missing nomination.
+        amounts=db.execute("""SELECT DISTINCT CAST(i.Stage AS INTEGER), CAST(a.Value AS INTEGER)
+            FROM CSC_AI_LightInvestments i JOIN ModifierArguments a
+            ON a.ModifierId='CSC_AI_READY_' || i.BuildingType AND a.Name='Amount'
+            WHERE i.Role='producer' AND i.Stage IN (2,3) ORDER BY 1,2""").fetchall()
+        if trial!='shared':
+            require(amounts==[(2,12),(3,48 if trial=='stage3' else 12)],
+                    'Unexpected Workshop producer amounts')
+        write_json(out/'preference.json',dict(producers=producers,loaded=loaded,amounts=amounts))
 
 
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
@@ -333,14 +354,14 @@ if __name__=='__main__':
     parser.add_argument('receipt',type=Path,help='Midgame autosave receipt from that arm')
     parser.add_argument('manifest',type=Path,help='Pinned qualification-package.json')
     parser.add_argument('--end',type=int,required=True)
-    parser.add_argument('--first-building',choices=['control','seller','trait','both','series'],
+    parser.add_argument('--first-building',choices=['control','seller','trait','both','series','stage3','stage3-series'],
                         help='Compare first investment signals from a save with a living observer')
     parser.add_argument('--observe-foundation',type=int,metavar='PLOT',
                         help='Run one passive replay of a placed district through its next production choices')
     parser.add_argument('--resume-interest',action='store_true',
                         help='Test a renewed Districts preference in the foundation replay')
     args=parser.parse_args()
-    if args.first_building=='series':
+    if args.first_building in ('series','stage3-series'):
         require(args.observe_foundation is None and not args.resume_interest,
                 'Measure unfinished districts in a separate replay')
         start=load(args.receipt)['turn']
@@ -348,10 +369,12 @@ if __name__=='__main__':
         # The Workshop gives competing buildings a major-leader preference.
         # Test that registration with unchanged Lua first. Then hold the list
         # fixed and extend the local cue to pairs missing both buildings.
-        for variant in ('control','trait','both'):
+        stage3=args.first_building=='stage3-series'
+        series=('control','stage3') if stage3 else ('control','trait','both')
+        for variant in series:
             print('First building',variant,flush=True)
             replay(args.source,args.receipt,args.manifest,args.end,False,first_building=variant)
-        for variants in (('control','trait'),('trait','both')):
+        for variants in zip(series,series[1:]):
             write_json(pair/('-'.join(variants)+'.json'),compare(pair,variants))
         raise SystemExit(0)
     if args.observe_foundation is not None or args.first_building:

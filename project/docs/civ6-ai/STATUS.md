@@ -1,10 +1,12 @@
 # Current CSC AI status
 
-**10 December 2026. Lite + RHAI5 redesign underway.** On 81226097 the
-Workshop v5.222 control achieved 267 Service turns against standalone
-Lite's 674. Only one of 55 early foundations finished within ten turns.
-The next tests cover district completion and starting the first producer
-when both partner buildings are absent. [Control and replay plan](rhai5-coexistence.md#workshop-control-on-81226097)
+**10 December 2026. Lite + RHAI5 redesign underway.** The three Workshop
+v5.222 controls delivered 432 Service turns, all Storekeeper. Of 163
+Quarters founded by turn 200, five finished within ten turns. Eleven
+supplied Bakers had an operating Market or replacement at a census. Only
+two also had a working Mill and none a working Bakery. The next tests
+follow district completion and first producer selection from the same
+saves. [Control results and replay plan](rhai5-coexistence.md#fresh-workshop-control)
 
 **Previous comparison.**
 Across the 12 configurations on seed 51226097, Full led on total Service

@@ -119,6 +119,35 @@ for Innkeeper and Sacristan. Dockmaster also needs its two districts
 to finish. Use `rhai5_parity_results.customer_history` to reproduce these
 physical states and the separate per-turn Service records for duration.
 
+#### Fresh Workshop control
+
+Seed 101226097 completed turn 250 after the observer was defeated on
+turn 113. The controller resumed at turn 110 with the original archived
+Lua and SQL, keeping all 109 earlier Service observations. The surviving
+seat was designated for the final handoff. The full game has 249 Service
+samples, no unresolved samples and 198 popup-free turns averaging 7.88 s
+with a maximum of 35.75 s. The matched standalone game will establish the
+common timing window.
+
+* 64 of 67 foundations had owned Base. Fourteen of those 64 lost their
+  last Base at least once.
+* Of 56 founded by turn 200, three finished within ten turns and 36 by
+  turn 250. The median among completed Quarters was 33.5 turns.
+* At turn 200, one of 34 operational Quarters had a working first
+  producer. At turn 250, six of 34 did. No working Stage 3 producer
+  appeared in either census.
+* Two Storekeepers produced 32 Service turns, starting on turn 228.
+  Both were active at the endpoint. Four surviving original AI players
+  held 69 cities and 644 population, with 2,178 Production and 591 net
+  Gold per turn between them.
+
+Across the three Workshop controls, 161 of 179 starts had owned Base.
+Only five of the 163 founded by turn 200 finished within ten turns.
+The full set produced 432 Service turns, all Storekeeper. In the
+25-turn censuses, 11 supplied Bakers had a working Market or replacement
+and five supplied Tailors had a working Temple or replacement. None of
+those pairs also had a working Stage 3 producer in the same census.
+
 #### Workshop identity and controls
 
 **Current target is Workshop item 3840533557, RHAI5 v5.222 Beta.**
@@ -160,6 +189,19 @@ pins the exact resulting files across seeds and reads the leader list
 back from the live database. All variants reuse the opening of their
 own mod configuration. Keep the comparison with original standalone Lite
 even if the standalone repair trial improves it.
+
+For a later producer, use the 81226097 turn-150 receipt and
+`--first-building stage3-series --end 165`. Faras and Qasr Ibrim had
+an active city adjustment for the Bakery and Tailor respectively at
+turns 150 and 175. Both submitted Broadcast Centers around 820 on turn
+155 and around 3,960 on turn 179. The two turn windows have very
+different competition, so restart from the turn-175 receipt for a
+second comparison if needed. The temporary +48 test quadruples only the
+existing +12 Stage 3 producer adjustment. It leaves the shared placement
+yield weight, district incentives, first producers and customer values
+alone. Check the effective preview after loading and follow changes in
+the native recommendation, nomination and eventual order. Keep this
+diagnostic strength out of the default profile.
 
 For district follow-through, run `rhai5_replay_positions.py ARM` to
 choose a position from physical census data before inspecting its later

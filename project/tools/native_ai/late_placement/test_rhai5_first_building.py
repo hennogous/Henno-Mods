@@ -18,6 +18,23 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_late_range_probe_changes_only_stage_three_sellers(self):
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE CSC_AI_LightInvestments(BuildingType,Role,Stage);
+                CREATE TABLE ModifierArguments(ModifierId,Name,Value);
+                INSERT INTO CSC_AI_LightInvestments VALUES
+                    ('Mill','producer',2),('Bakery','producer',3),('Market','customer',3),
+                    ('Tailor','producer',3),('Cafe','producer',4);
+                INSERT INTO ModifierArguments
+                    SELECT 'CSC_AI_READY_'||BuildingType, 'Amount', '4' FROM CSC_AI_LightInvestments;
+            """)
+            script,sql=opening_policy(b'unchanged',ready_producer_sql(12),'stage3')
+            self.assertEqual(script,b'unchanged')
+            db.executescript(sql.decode())
+            self.assertEqual(dict(db.execute("SELECT substr(ModifierId,14), Value FROM ModifierArguments")),
+                             dict(Mill='12',Bakery='48',Tailor='48',Market='4',Cafe='4'))
+
     def test_full_game_reuses_replay_policy_and_rejects_drift(self):
         # A small fixture exercises the lock without distributing local saves.
         from driver import read
