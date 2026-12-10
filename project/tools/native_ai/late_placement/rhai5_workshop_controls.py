@@ -83,7 +83,7 @@ def play(root, reference, pins, manifest, seed):
     require(sha(Path(saved['archive'])) == saved['sha256'] == sha(Path(saved['native_save'])),
             'Opening save changed')
     options = {key:control[key] for key in CONTROL_OPTIONS}
-    options.update(rhai5=True, lite_reference=reference.parent/'csc-small-online-41226091/41226091/lite-t250/protocol.json',
+    options.update(rhai5=True, lite_reference=old/'protocol.json', replay_archived_lite=True,
                    replay_checkpoints=(75,100,125,150,175,200))
     recovery = folder/'resume-control.json'
 

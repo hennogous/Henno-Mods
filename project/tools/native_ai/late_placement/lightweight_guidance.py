@@ -765,7 +765,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            ready_producer_value=None, neutral_quarter_cues=False, rhai5_ready_quarter_cue=False,
            rhai5_early_supply_guard=False, rhai5_prospective_quarter_cue=False,
            rhai5_material_cluster_cue=False,rhai5_established_customer=False,rhai5_second_building=False,
-           replay_checkpoints=()):
+           replay_checkpoints=(), replay_archived_lite=False):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -1182,7 +1182,26 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                                     allow_weaker_guard_matches,rhai5_early_supply_guard).encode()
         require(script_active and guard in script_active,
                 'The staged game is missing the requested AI Lite supplier protection')
-    if lite_reference is not None:
+    if replay_archived_lite:
+        # A new seed needs the same control even after the shared selector has
+        # changed. Load BOTH qualified inputs from one finished native run.
+        # Only the new opening, Workshop stack and observation schedule vary.
+        # The caller independently verifies these hashes before game launch.
+        require(lite_reference and mode=='native' and service_customer_pattern
+                and not as_installed and script_before, 'Expected the complete Lite control')
+        reference = load(lite_reference)
+        archive = Path(lite_reference).parent
+        require(reference['mode']=='native' and (archive/'measured.json').is_file()
+                and load(archive/'session-closed.json')['verified'], 'Unverified Lite archive')
+        active = (archive/'vocabulary-connectors.sql').read_bytes()
+        script_active = (archive/'local-gameplay.lua').read_bytes()
+        require(hashlib.sha256(active).hexdigest()==reference['active_sha256']
+                and hashlib.sha256(script_active).hexdigest()==reference['gameplay_sha256']
+                and script_active.endswith(b'\nend\n'+script_before.decode('utf-8-sig').encode()),
+                'Archived Lite control or base gameplay script changed')
+        (out/'vocabulary-connectors.sql').write_bytes(active)
+        (out/'local-gameplay.lua').write_bytes(script_active)
+    elif lite_reference is not None:
         reference = load(lite_reference)
         comparable_sql, comparable_script = active,script_active
         if rhai5_second_building:
@@ -1404,6 +1423,16 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'weighted_customer_sites':True} if weighted_customer_sites else {}),
         **({'observe_valladolid_supplier':True} if observe_valladolid_supplier else {}),
         **({'rhai5':pins['packages']['rhai5']['id']} if rhai5 else {})))
+    if replay_archived_lite:
+        # Keep the protocol byte-equivalent to a generated control so an
+        # interrupted game can resume with the very same policy and flags.
+        # The archive location is operational metadata, outside that identity.
+        different_opening = {'seed', 'shared_save', 'rhai5'}
+        def policy(arm):
+            return {key:value for key,value in arm.items() if key not in different_opening}
+        require(policy(load(out/'protocol.json'))==policy(reference),
+                'Archived policy does not match the requested control flags')
+        write_json(out/'archived-lite.json', dict(reference=str(lite_reference)))
     eliminated = False
     start_turn = 1
     load_record = record
