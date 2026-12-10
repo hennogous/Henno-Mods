@@ -15,6 +15,8 @@ def customer_history(folder, turns):
     Stage alone groups Tailors' ordinary Market exchange with its Temple
     Service path. Keep each actual host type visible. A Quarter can appear
     under several hosts, or at many snapshots, but counts once per host/gate.
+    Check coincident states before deduplicating. A working Temple in one
+    census and a Tailor twenty-five turns later need not have traded.
     """
     seats = set(load(folder/'source.json')['original_ai'])
     groups = {}
@@ -27,16 +29,27 @@ def customer_history(folder, turns):
             producers = {stage for stage,_,status in quarter['producers'] if status=='2'}
             for _,stage,host,ready,status in customer_coverage(quarter)['confirmed']:
                 key = (quarter['profile'],stage,host)
-                gates = groups.setdefault(key,dict(adjacent=set(),supplied_pair=set(),
-                                                   working_customer=set(),both_buildings=set()))
+                gates = groups.setdefault(key,dict(adjacent=set(),operating_districts=set(),
+                                                   supplied_pair=set(),first_producer=set(),
+                                                   stage_producer=set(),working_customer=set(),
+                                                   buyer_and_first_producer=set(),both_buildings=set()))
                 gates['adjacent'].add(site)
-                if not quarter['ready'] or ready!='true' or 'BASE' not in supply:
+                if not quarter['ready'] or ready!='true':
+                    continue
+                gates['operating_districts'].add(site)
+                if 'BASE' not in supply:
                     continue
                 if stage=='4' and 'SPEC' not in supply:
                     continue
                 gates['supplied_pair'].add(site)
+                if '2' in producers:
+                    gates['first_producer'].add(site)
+                if stage in producers:
+                    gates['stage_producer'].add(site)
                 if status=='2':
                     gates['working_customer'].add(site)
+                    if '2' in producers:
+                        gates['buyer_and_first_producer'].add(site)
                     if stage in producers:
                         gates['both_buildings'].add(site)
     return [dict(quarter=key[0],stage=int(key[1]),host=key[2],

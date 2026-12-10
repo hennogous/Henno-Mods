@@ -1,0 +1,30 @@
+"""Check the physical gates used to explain a Service shortfall."""
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import rhai5_parity_results as results
+
+
+class CustomerHistoryTest(unittest.TestCase):
+    def test_a_buyer_and_a_later_producer_must_overlap(self):
+        def sample(turn, first, third, buyer, working=True):
+            row = dict(player=1, city=5, plot=55, profile='TAILORS', ready=True, sales=[],
+                       materials=[('56','BASE','COTTON',str(working).lower())],
+                       customer_hosts=[('54','HOLY_SITE','true','false')],
+                       customers=[('54','3','HOLY_SITE','true',buyer)],
+                       producers=[('2','WORKSHOP',first),('3','TAILOR',third)])
+            return (f'full-census-{turn}.json',[row])
+
+        samples = dict([sample(100,'0','0','2'), sample(125,'2','2','1'),
+                        sample(150,'2','2','2',False), sample(175,'2','0','2'),
+                        sample(200,'2','2','2')])
+        with patch.object(results,'load',return_value={'original_ai':[1]}), \
+                patch.object(results,'quarter_rows',side_effect=lambda path:samples[path.name]):
+            def counts(end):
+                row, = results.customer_history(Path('.'),range(100,end+1,25))
+                return tuple(row[key] for key in ('supplied_pair','working_customer','first_producer',
+                                                   'stage_producer','buyer_and_first_producer','both_buildings'))
+            self.assertEqual(counts(150),(1,1,1,1,0,0))
+            self.assertEqual(counts(175),(1,1,1,1,1,0))
+            self.assertEqual(counts(200),(1,1,1,1,1,1))

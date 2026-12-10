@@ -93,6 +93,32 @@ CSC's first producers with the Lua policy fixed, checking unmarked
 cities as well as marked ones. Then keep the direct list fixed while
 adding the empty-pair cue.
 
+#### Where the non-Storekeeper chains stop
+
+Across 51226097 and 81226097, follow each Quarter by player, city and
+plot at 25-turn intervals through turn 250. Count it once per host type
+if the conditions occurred together in any census. A supplied pair means
+both districts operational and at least one working Base. The last two
+columns also require the buyer to be operational in that same census.
+
+| Profile and customer | Adjacent | Supplied pair | With buyer | Buyer + first producer | Buyer + matching producer |
+|---|---:|---:|---:|---:|---:|
+| Workshop Bakers / Commercial Hub | 22 | 9 | 8 | 2 | 0 |
+| Standalone Bakers / Commercial Hub | 13 | 6 | 6 | 6 | 5 |
+| Workshop Tailors / Holy Site | 8 | 4 | 4 | 1 | 0 |
+| Standalone Tailors / Holy Site | 4 | 2 | 1 | 1 | 1 |
+| Workshop Tailors / Harbor | 5 | 1 | 1 | 0 | 0 |
+| Standalone Tailors / Harbor | 2 | 1 | 0 | 0 | 0 |
+
+The Workshop games already had eight supplied Bakers beside an operating
+Market or replacement. Only two also had a working Mill and neither had
+a working Bakery alongside the buyer. Similarly, four supplied Tailors
+reached a religious buyer, only one with a Textile Workshop and none
+with a working Tailor. This makes producer selection the first test
+for Innkeeper and Sacristan. Dockmaster also needs its two districts
+to finish. Use `rhai5_parity_results.customer_history` to reproduce these
+physical states and the separate per-turn Service records for duration.
+
 #### Workshop identity and controls
 
 **Current target is Workshop item 3840533557, RHAI5 v5.222 Beta.**
