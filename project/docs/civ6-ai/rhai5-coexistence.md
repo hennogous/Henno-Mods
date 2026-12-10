@@ -11,6 +11,43 @@ settings fixed.
 
 ### Retake, 10 December 2026
 
+#### Three-seed benchmark to beat
+
+Small Continents, Online, Prince, turn 250. Each mod configuration has its
+own opening. The original Lite policy bytes match across the six controls.
+Count simultaneous active links separately. All six runs resolved the
+Service observations. The end column counts active links on turn 250.
+
+| Seed | AI | Storekeeper | Innkeeper | Sacristan | Other | Total | End | Mean / max seconds |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 51226097 | Lite | 648 | 106 | 92 | 0 | 846 | 7 | 7.22 / 19.78 |
+| 51226097 | Lite + Workshop | 133 | 0 | 0 | 0 | 133 | 0 | 9.57 / 39.99 |
+| 81226097 | Lite | 502 | 172 | 0 | 0 | 674 | 7 | 6.97 / 35.87 |
+| 81226097 | Lite + Workshop | 267 | 0 | 0 | 0 | 267 | 0 | 10.57 / 39.53 |
+| 101226097 | Lite | 953 | 139 | 140 | 0 | 1,232 | 7 | 6.63 / 17.54 |
+| 101226097 | Lite + Workshop | 32 | 0 | 0 | 0 | 32 | 2 | 7.82 / 35.75 |
+
+The paired timings use 196, 183 and 192 common popup-free turns
+respectively. Recompute the common window when adding a third arm.
+The original Workshop combination achieved 432/2,752 (15.7%) and
+0/649 outside Storekeeper. The 90% thresholds are **2,477 total
+and 585 outside Storekeeper** at this coverage.
+
+| Across three games | Standalone Lite | Lite + Workshop |
+|---|---:|---:|
+| Foundations beside owned Base | 95/125 | 161/179 |
+| Lost the last Base at least once | 43/95 | 50/161 |
+| Finished within ten turns, founded by turn 200 | 93/108 | 5/163 |
+| Supplied Bakers with Market and live Bakery together | 8/10 | 0/11 |
+| Supplied Tailors with religious buyer and live Tailor together | 3/3 | 0/5 |
+
+The last two denominators require a working buyer at a census. The
+next test targets production in cities with that demand.
+Standalone Lite reached 34 quick completions from 37 early foundations
+on the fresh seed. Its five AI players finished with 45 cities, 517
+population, 1,608 Production and 835 net Gold per turn. The Workshop
+arm had a substantially larger empire with one fewer surviving AI.
+
 #### Workshop control on 81226097
 
 The first v5.222 game established fewer Services despite placing more
@@ -126,8 +163,8 @@ turn 113. The controller resumed at turn 110 with the original archived
 Lua and SQL, keeping all 109 earlier Service observations. The surviving
 seat was designated for the final handoff. The full game has 249 Service
 samples, no unresolved samples and 198 popup-free turns averaging 7.88 s
-with a maximum of 35.75 s. The matched standalone game will establish the
-common timing window.
+with a maximum of 35.75 s. The table above uses the 192 turns shared
+with the standalone control.
 
 * 64 of 67 foundations had owned Base. Fourteen of those 64 lost their
   last Base at least once.
@@ -173,9 +210,10 @@ unsupplied cities. Record those costs alongside successful exchanges.
 
 #### First-building replay on the subscribed version
 
-Replay the same turn-100 save on 81226097 to turn 120, holding the
-city-local adjustment at +12. All three arms used the original Lite
-controller policy. Check the five original AI seats only. The UI also
+Replay the same turn-100 save on 81226097 to turn 120. All three arms
+loaded +12 for newly attached producer adjustments. The save carried
+some existing +4 adjustments into every arm. Check the five original AI
+seats only. The UI also
 reports the observer under autoplay. The comparisons cover 26 candidate
 city/first-producer combinations and 20 shared Service observations
 (turns 101–120).
@@ -251,18 +289,33 @@ back from the live database. All variants reuse the opening of their
 own mod configuration. Keep the comparison with original standalone Lite
 even if the standalone repair trial improves it.
 
-For a later producer, use the 81226097 turn-150 receipt and
-`--first-building stage3-series --end 165`. Faras and Qasr Ibrim had
+#### Why a saved city needs a live amount check
+
+The 81226097 turn-150 receipt and `--first-building stage3-series --end 165`
+exposed an important replay limitation. Faras and Qasr Ibrim had
 an active city adjustment for the Bakery and Tailor respectively at
 turns 150 and 175. Both submitted Broadcast Centers around 820 on turn
 155 and around 3,960 on turn 179. The two turn windows have very
 different competition, so restart from the turn-175 receipt for a
-second comparison if needed. The temporary +48 test quadruples only the
-existing +12 Stage 3 producer adjustment. It leaves the shared placement
-yield weight, district incentives, first producers and customer values
-alone. Check the effective preview after loading and follow changes in
-the native recommendation, nomination and eventual order. Keep this
-diagnostic strength out of the default profile.
+second comparison if needed. The SQL loaded +12 and +48 respectively.
+The **actual city previews stayed at +4 on all 16 observations in both
+arms**. Both city modifiers had already attached before the save.
+First-producer replays also showed +4 and +12 within a single game.
+Use the live per-city value whenever a save already contains guidance.
+
+Adding a direct Stage 3 preference at the same saved position changed
+three actual orders. Valladolid selected a Bakery on turn 152, Madrid
+a Tailor on 154 and Sedeinga a Bakery on 155. None of these three had the
+targeted local producer cue. All three arms earned 47 Storekeeper turns
+and no other Service over the 15 measured turns. Keep the broad Stage 3
+preference separate from the first full trial.
+
+The first recorded Bakery and Tailor adjustments at the two target cities
+were on turns 145 and 148. For the corrected comparison start at turn 125
+with `--first-building fresh-series --end 165`. Only the Stage 3 amount
+changes. Stage 2 stays at +4. Use `matched_producer_amounts` to find
+same-city, same-turn, legal and still-unbuilt sellers that actually
+show +12 and +48. Keep the diagnostic strength out of the default profile.
 
 For district follow-through, run `rhai5_replay_positions.py ARM` to
 choose a position from physical census data before inspecting its later

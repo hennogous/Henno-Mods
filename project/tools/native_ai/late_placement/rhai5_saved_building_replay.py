@@ -54,9 +54,9 @@ def compare(pair, variants=('one','two')):
     # Match the original major-AI seats used by the full-game comparison.
     seats=set(load(pair.parent/'source.json')['original_ai'])
     second_slot=variants==('one','two')
-    later=variants[1] in ('stage3','trait3')
+    later=variants[1] in ('stage3','trait3','fresh48')
     require(second_slot or variants in (('control','seller'),('seller','both'),('control','stage3'),
-                                       ('control','trait3'),
+                                       ('control','trait3'),('fresh12','fresh48'),
                                        ('control','trait'),('trait','both')),
             'Change just one building mechanism in each comparison')
     observations = {}
@@ -118,7 +118,8 @@ def compare(pair, variants=('one','two')):
         observations[arm]=windows
     left,right=variants
     arms=[load(pair/name/'inputs.json') for name in variants]
-    sql_trial=variants in (('control','trait'),('seller','both'),('control','stage3'),('control','trait3'))
+    sql_trial=variants in (('control','trait'),('seller','both'),('control','stage3'),('control','trait3'),
+                           ('fresh12','fresh48'))
     fixed,changed=('script','sql') if sql_trial else ('sql','script')
     require(all(arms[0][key]==arms[1][key] for key in ('save','start','end','source_script',fixed))
             and (left=='seller' or arms[0]['script']==arms[0]['source_script'])
@@ -159,6 +160,12 @@ def compare(pair, variants=('one','two')):
                 observed_turns=len(rows),secondary_turns=sum(v[1]==building for v in rows.values()),
                 primary_turns=sum(v[0]==building for v in rows.values()),
                 legal_turns=sum(v[2]=='true' for v in rows.values()),
+                # A pre-existing attachment can keep its saved amount even
+                # when the SQL loaded a different value for new attachments.
+                # Keep actual values so a pair of +4 cues cannot pass for a
+                # matched comparison of the requested +12 and +48.
+                active_previews={t:float(v[3]) for t,v in rows.items()
+                                 if v[0]==building and v[2]=='true' and v[3]!='nil' and v[4]!='true'},
                 positive_preview_turns=sum(float(v[3])>0 for v in rows.values() if v[3]!='nil'),
                 working_turns=sum(v[4]=='true' for v in rows.values()),submissions=submissions,
                 native_recommendations=recommendations,selected_items=selections,
@@ -167,7 +174,19 @@ def compare(pair, variants=('one','two')):
     require(service_sample,'No common resolved Service turns in the matched building replay')
     service_turns={arm:dict(Counter(link[1] for t in service_sample for link in service_links[arm][t]))
                    for arm in variants}
+    matched=[]
+    if variants in (('control','stage3'),('fresh12','fresh48')):
+        for key in sorted(eligible_producers):
+            a,b=observations[left][key],observations[right][key]
+            # Require a live difference on the same turn for the same
+            # legal, still-unbuilt producer. Keep empty results reportable.
+            def live(v,amount):
+                return v[0]==key[3] and v[2]=='true' and v[4]!='true' and v[3]!='nil' and float(v[3])==amount
+            turns=sorted(t for t in common & a.keys() & b.keys() if live(a[t],12) and live(b[t],48))
+            if turns:
+                matched.append(dict(player=key[0],city_id=key[1],city=key[2],building=key[3],turns=turns))
     return dict(shared_save=arms[0]['save'],observed_turns=sorted(common),distinct_secondary_offers=len(candidates),
+                matched_producer_amounts=matched,
                 **{('eligible_later_producers' if later else 'eligible_first_producers'):len(eligible_producers)},
                 building_comparisons=result,common_service_turns=sorted(service_sample),service_turns=service_turns)
 
@@ -181,23 +200,25 @@ def renew_foundations(script):
 
 def opening_policy(script, sql, trial):
     """Keep placement fixed. Test local starts first and the trait separately."""
-    require(trial in ('control','seller','trait','both','stage3','trait3','followthrough'), 'Unknown building test')
+    require(trial in ('control','seller','trait','both','stage3','trait3','followthrough','fresh12','fresh48'),
+            'Unknown building test')
     if trial=='followthrough':
         # Only the actions that changed a real production decision in the
         # turn-100 experiment. The extra empty-pair signal stays out.
         script=renew_foundations(script)
-    if trial=='stage3':
+    if trial in ('stage3','fresh12','fresh48'):
         # Diagnostic only. Probe a 4x range on the already gated next seller
         # in Faras and Qasr Ibrim. Keeping the yield registry and its weight
         # identical preserves the old save and all district and job scores.
         # No player bonus, no change to Mills, Workshops or customer cues.
-        sql+=b"""
-UPDATE ModifierArguments SET Value = '48'
+        amount=12 if trial=='fresh12' else 48
+        sql+=f"""
+UPDATE ModifierArguments SET Value = '{amount}'
 WHERE Name = 'Amount' AND ModifierId IN (
     SELECT 'CSC_AI_READY_' || BuildingType
     FROM CSC_AI_LightInvestments WHERE Role = 'producer' AND Stage = 3
 );
-"""
+""".encode()
     if trial in ('seller','both'):
         primary=read(HERE/'ai_lite_city_building_value.lua').encode()
         require(script.count(primary)==1,'Source needs the original local closers')
@@ -236,7 +257,8 @@ def check_preference(user,out,trial):
             ON a.ModifierId='CSC_AI_READY_' || i.BuildingType AND a.Name='Amount'
             WHERE i.Role='producer' AND i.Stage IN (2,3) ORDER BY 1,2""").fetchall()
         if trial!='shared':
-            require(amounts==[(2,12),(3,48 if trial=='stage3' else 12)],
+            require(amounts==[(2,4 if trial in ('fresh12','fresh48') else 12),
+                              (3,48 if trial in ('stage3','fresh48') else 12)],
                     'Unexpected Workshop producer amounts')
         write_json(out/'preference.json',dict(producers=producers,later_producers=later,loaded=loaded,amounts=amounts))
 
@@ -257,7 +279,12 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                   and protocol.get('ready_producer_value') is None and protocol['producer_value']==4))
             and protocol['ready_buyer_value']==12
             and not protocol.get('rhai5_second_building'), 'Expected the original RHAI5 one-building profile')
-    require(start<end<=protocol['turn'] and end-start<=25, 'Choose a short observed production window')
+    # Start one census earlier when the later save already holds an attached
+    # +4 forecast. Leave all first producers at the original +4 in both arms.
+    fresh=first_building in ('fresh12','fresh48')
+    require(start<end<=protocol['turn'] and end-start<=(40 if fresh else 25),
+            'Choose a short observed production window')
+    require(not fresh or protocol.get('ready_producer_value') is None, 'Expected original +4 save')
     digest = checkpoint['sha256']
     pair = source/f'building-slots-{start}-{end}'
     out = pair/('two' if extra else 'one')
@@ -277,7 +304,7 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         out=source/f'first-building-{start}-{end}'/first_building
         # On an original Lite control, normalize existing closers to +12
         # in every replay arm before isolating the new first-building rule.
-        if protocol.get('ready_producer_value') is None:
+        if protocol.get('ready_producer_value') is None and not fresh:
             sql+=ready_producer_sql(12)
         script,sql=opening_policy(script,sql,first_building)
     if extra:
@@ -394,14 +421,14 @@ if __name__=='__main__':
     parser.add_argument('receipt',type=Path,help='Midgame autosave receipt from that arm')
     parser.add_argument('manifest',type=Path,help='Pinned qualification-package.json')
     parser.add_argument('--end',type=int,required=True)
-    parser.add_argument('--first-building',choices=['control','seller','trait','both','series','stage3','trait3','stage3-series'],
+    parser.add_argument('--first-building',choices=['control','seller','trait','both','series','stage3','trait3','stage3-series','fresh-series'],
                         help='Compare first investment signals from a save with a living observer')
     parser.add_argument('--observe-foundation',type=int,metavar='PLOT',
                         help='Run one passive replay of a placed district through its next production choices')
     parser.add_argument('--resume-interest',action='store_true',
                         help='Test a renewed Districts preference in the foundation replay')
     args=parser.parse_args()
-    if args.first_building in ('series','stage3-series'):
+    if args.first_building in ('series','stage3-series','fresh-series'):
         require(args.observe_foundation is None and not args.resume_interest,
                 'Measure unfinished districts in a separate replay')
         start=load(args.receipt)['turn']
@@ -410,7 +437,8 @@ if __name__=='__main__':
         # Test that registration with unchanged Lua first. Then hold the list
         # fixed and extend the local cue to pairs missing both buildings.
         stage3=args.first_building=='stage3-series'
-        series=('control','stage3','trait3') if stage3 else ('control','trait','both')
+        series={'series':('control','trait','both'), 'stage3-series':('control','stage3','trait3'),
+                'fresh-series':('fresh12','fresh48')}[args.first_building]
         for variant in series:
             print('First building',variant,flush=True)
             replay(args.source,args.receipt,args.manifest,args.end,False,first_building=variant)

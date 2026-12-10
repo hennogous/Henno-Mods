@@ -18,6 +18,31 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_saved_amount_is_not_a_live_dose_comparison(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/'later'
+            root.mkdir()
+            (root.parent/'source.json').write_text(json.dumps(dict(original_ai=[1])))
+            for name,amount in (('fresh12',12),('fresh48',48)):
+                arm=root/name
+                arm.mkdir()
+                inputs=dict(start=145,end=147,save='same',first_building=name,secondary=False,
+                            script='base',source_script='base',sql=name)
+                (arm/'inputs.json').write_text(json.dumps(inputs))
+                (arm/'result.json').write_text(json.dumps(dict(inputs=inputs)))
+                (arm/'preference.json').write_text(json.dumps(dict(later_producers=[['BAKERY']])))
+                (arm/'AI_CityBuild.csv').write_text('')
+                (arm/'City_BuildQueue.csv').write_text('')
+                log=''
+                for t,v in ((145,4),(146,amount)):
+                    log+=f'PlotInfo: CSC_BUILDING_COMPETITION_SAMPLE\t{t}\n'
+                    log+=f'PlotInfo: CSC_BUILDING_COMPETITION\t{t}\t1\t5\tCITY\tBAKERY\tBAKERY\t-\ttrue\t{v}\tfalse\n'
+                    log+=f'PlotInfo: CSC_MILESTONE_SERVICE_END\t{t}\t0\t0\n'
+                (arm/'Lua.log').write_text(log)
+            result=compare(root,('fresh12','fresh48'))
+            self.assertEqual(result['matched_producer_amounts'],[
+                dict(player=1,city_id=5,city='CITY',building='BAKERY',turns=[146])])
+
     def test_late_range_probe_changes_only_stage_three_sellers(self):
         with sqlite3.connect(':memory:') as db:
             db.executescript("""
