@@ -1,13 +1,17 @@
 # Current CSC AI status
 
-**10 December 2026. All queued Lite comparisons and replays finished.**
+**10 December 2026. Lite + RHAI5 redesign underway.** The first tests
+cover the missing first building in a supplied pair and the time between
+an accepted district request and production. [Plan and validation seeds](rhai5-coexistence.md#retake-10-december-2026)
+
+**Previous comparison.**
 Across the 12 configurations on seed 51226097, Full led on total Service
 turns (1,080) and Lite on non-Storekeeper turns (196). With RHAI5, Lite
 with original placement and +12 producers led on total turns (434, one
 seed). Across both seeds the +6 profile more than doubled supplied sites
 over +2 but fell from 474 to 118 Service turns. Construction delays and
-missing producer buildings remain the main gaps. The project is paused
-after the comparison. [All profiles and follow-through](benchmark-51226097.md#all-completed-profiles-10-december-2026)
+missing producer buildings remain the main gaps.
+[All profiles and follow-through](benchmark-51226097.md#all-completed-profiles-10-december-2026)
 
 **Fresh Lite + RHAI5 comparison, Small Online turn 250.** The selective
 +2 profile recorded 324 Service link-turns against 356 for the matched

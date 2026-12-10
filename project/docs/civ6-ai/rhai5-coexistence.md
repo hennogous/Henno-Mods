@@ -9,6 +9,31 @@ applied when RHAI5's foundation planner is enabled. The bench currently
 selects the profile explicitly so each replay can hold the other
 settings fixed.
 
+### Retake, 10 December 2026
+
+The first question is whether a **finished, supplied Quarter** can get its
+first building into the queue. The local producer cue looks for an operating
+customer. The reverse cue looks for an operating producer. With both absent,
+the city gets neither local signal. Other player-wide preferences still apply.
+The turn-150 Seville save on 81226097 has this layout. Compare the same
+position with a legal first step, then follow the cue through recommendation,
+queue or purchase, and handoff to the other building. Separately test whether
+a direct Buildings preference for the first producers reaches more choices.
+
+For unfinished districts trace the lifetime of each request. Ixtapaluca's
+Holy Site request 5264 was accepted for 14,002 on turn 161, then reported
+no contract on 162. The city selected Walls on 164 despite the Holy Site
+leading its recommendations on 162–163. This Aztec example warrants a
+second check in a city without the Builder option.
+
+Use Small Continents, Online, through turn 250. Match openings within
+each mod set on 51226097 and 81226097. Reserve **101226097** as the
+fresh seed before seeing its map. Compare against standalone Lite and
+the original Lite + RHAI5 on all three. Divide pooled candidate link-turns
+by pooled standalone link-turns, separately for all Services and for those
+other than Storekeeper. Target 90% for each. Also review individual seeds,
+completion times, material losses, economy and popup-free turn times.
+
 ### Completed building replays
 
 The [two-seed comparison](benchmark-51226097.md#second-seed-and-the-latest-candidate)
@@ -90,11 +115,15 @@ buildings missing. A local opening bid for the first legal building of a
 viable pair remains untested. The existing T150 save precedes several
 Seville queue choices and preserves its untouched control policy.
 
-**How CSC can select this profile once it qualifies.** The pinned RHAI5
-v5.32 package has mod ID `abd06f8d-4c8c-421d-ba5f-616f19817d2a`.
-Use that ID for the compatibility action in
-`project/modbuddy/CivSupplyChains.actions.json`. Read the final gameplay
-database value of `RH_DPLAN_ENABLED` when selecting the placement policy.
+**Profile selection.** Workshop item 3792072489 uses mod ID
+`2501be3e-9780-4e9f-9506-4ff71cf076cb` in `RHAI_V5_Beta.modinfo`.
+Use this ID for the compatibility action in
+`project/modbuddy/CivSupplyChains.actions.json`. Older releases share
+it. Check the final gameplay database for `RH_VERSION_MAJOR = 5` and
+`RH_DPLAN_ENABLED = 1` before enabling planner-specific guidance.
+The isolated benchmark copy uses `abd06f8d-4c8c-421d-ba5f-616f19817d2a`
+to keep saved games separate. All non-manifest files matched the subscribed
+v5.32 Beta by hash on 10 December. Keep the alias in the test harness.
 RHAI5 sets it to 1 in `RH_Weights_and_Setup.sql` and reads it in
 `RH_m028.lua` when it starts its district planner. A player can therefore
 load RHAI5 and still have its foundation planner switched off.
