@@ -54,6 +54,7 @@ local function request(player,city,turn,item)
     -- Strategies apply to a whole player. Let a request lapse after a normal
     -- review interval; another ready chain may independently renew it.
     local key='CSC_AI_WANT_'..item
+    if servicePolicy.noteDemand then servicePolicy.noteDemand(city,turn) end
     local previous=player:GetProperty(key) or -1
     if previous<turn then
         print('CSC_LIGHT_INVESTMENT',turn,player:GetID(),city:GetID(),item)

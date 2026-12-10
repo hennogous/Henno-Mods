@@ -2,6 +2,32 @@
 
 AI Lite earned 52.4% of AI Full’s additional Service turns at 38.8% of its added turn time across three Small Continents openings on Online speed. The Service target is 80%. A 30% share of added turn time is a strong practical result, with 20% as the stretch target. Prioritise placements and investments that establish and sustain Services. [Earlier nine-game results](ai-lite-responsive-benchmark.md)
 
+## Shared Lite audit, 10 December 2026
+
+The standalone and Workshop controls on 81226097 have identical Lite
+Lua and SQL. Keep those inputs pinned while testing the following fixes.
+
+| Decision | What failed | Check for the next candidate |
+|---|---|---|
+| 1.1–1.2 Quarter siting | A rival with one Forest and an adjacent district appeared to score zero. On unowned land Civ counted the +6 Forest reward and skipped the district deduction. | Test positive and negative clues before and after ownership changes, including cached reviews. |
+| 2.1 Customer investment | The placement list included unique districts. The strategy list inherited only unique buildings. | Add the unique district names to the ordinary Districts strategy. A copy of the loaded database expanded from eight district items to 16. Check the actual callback for a replacement with an unchanged building. |
+| 3–5 Supplier and building changes | A buyer event woke a neighboring Quarter city. Producer and supplier changes could leave the buyer city waiting for a normal review. | Wake only a mapped, same-player buyer city on the six neighboring tiles. Check construction, pillage, repair and repeated notifications. |
+| 14.1 Review timing | A 12-turn request can expire while other cities are ahead in line. | Keep the oldest regular review and urgent event priority. When the second slot is free, revisit a due city that requested an investment at its last review. Let the city renew it only if it still qualifies. |
+
+The eight missing district items were Acropolis, Cothon, Hippodrome,
+Lavra, Royal Navy Dockyard, Street Carnival, Suguba and Water Street
+Carnival. The Stage 3 transactions for the Bakery and Tailor were
+present in the gameplay table. The local buyer cue covers Stage 2.
+Later-stage buyer guidance uses the player strategy.
+
+Count gaps between successive `CSC_LOCAL_CUE_REVIEW` events for each
+player and city. On 51226097 standalone Lite had 59 gaps above 12 turns
+out of 1,554. On 81226097, standalone had 60 of 1,562 with a maximum of
+19 turns. The v5.222 control had 231 of 1,244 with a maximum of 23 turns.
+For 195 of those 231 intervals at least one turn from the due date to
+the next visit had only one city review for that player. This measures
+available review capacity. Most cities do not need every item renewed.
+
 ## Matched games
 
 | Map seed | Game seed | Continents setup | Original AI seats | Endpoint |

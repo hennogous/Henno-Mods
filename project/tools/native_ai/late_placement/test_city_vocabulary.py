@@ -30,6 +30,39 @@ class CityVocabulary(unittest.TestCase):
         """)
         self.vm.execute(Path(__file__).with_name('city_vocabulary.lua').read_text())
 
+    def test_district_penalty_only_cancels_a_clue_on_owned_footprints(self):
+        for cache in (False, True):
+            self.vm.execute(vocabulary_source(cache))
+            self.vm.execute("""
+            local t=site(1,1,{FEATURE_FOREST=2})
+            local other=site(2,0,{FEATURE_FOREST=1,ANY_DISTRICT=1})
+            local rows={t,other}
+            local cue=choose(rows)
+            assert(cue.gain==12 and cue.rules[2]=='N_ANY_DISTRICT')
+            -- Identical rival, different ownership. Civ withholds the
+            -- district deduction until purchase. The floor is safe now.
+            rows[2]=nil
+            rows.frontierAll={{geometry=other.geometry,supplied=false}}
+            cue=choose(rows)
+            assert(cue.gain==6 and cue.floor and #cue.rules==1)
+            assert(choose(rows).gain==6)
+            -- An owned rival can still select a district deduction. Don't
+            -- subtract it again from an unowned rival with the same clues.
+            rows[2]=site(3,0,{FEATURE_FOREST=2,ANY_DISTRICT=1})
+            cue=choose(rows)
+            assert(cue.floor and cue.gain==6 and cue.margin==6)
+            rows.frontierAll=nil
+            rows[2]=other
+            assert(choose(rows).gain==12)
+            """)
+
+    def test_frontier_can_gain_a_district_reward_after_purchase(self):
+        self.vm.execute("""
+        local rows={site(1,1,{ANY_DISTRICT=1})}
+        rows.frontierAll={{geometry=site(2,0,{ANY_DISTRICT=1}).geometry,supplied=false}}
+        assert(not choose(rows).target)
+        """)
+
     def test_feature_signal_and_retirement(self):
         self.vm.execute("""
         local s={site(1,1,{TERRAIN_GRASS=6,FEATURE_FOREST=2}),site(2,0,{TERRAIN_GRASS=6})}

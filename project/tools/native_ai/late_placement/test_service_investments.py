@@ -58,7 +58,11 @@ class ServiceInvestments(unittest.TestCase):
         center=props({});s={visibleResources={},frontier={},coastalFrontier={},candidates={
             {plot=water,index=12,geometry={known=true,clues={RIVER=1}}}}}
         """)
-        self.lua.execute(Path(__file__).with_name('service_investments.lua').read_text())
+        # The game loads both eligibility caches in this Lua scope before
+        # the investment module. Exercise that exact code in the fixture.
+        sites = Path(__file__).with_name('city_material_cue_sites.lua').read_text()
+        helpers = sites[sites.index('local function canSiteHost'):sites.index('for row in GameInfo.CSC_QuarterCustomerBuildings')]
+        self.lua.execute(helpers+Path(__file__).with_name('service_investments.lua').read_text())
         self.lua.execute("servicePolicy.isSinglePlayer=function()return not multi end")
 
     def test_supplier_and_cue_lifecycle(self):

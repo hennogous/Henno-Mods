@@ -44,6 +44,22 @@ class ResponsiveReviews(unittest.TestCase):
                 GetImprovementType=function()return 4 end,IsImprovementPillaged=function()return pillaged end,
                 GetProperty=function(p,k)return p[k]end,SetProperty=function(p,k,v)p[k]=v end}
             p.GetX=function()return 3 end;p.GetY=function()return 4 end
+            p.GetDistrictType=function()return -1 end
+            replacements={[72]=7}
+            q.GetX=function()return 4 end;q.GetY=function()return 4 end
+            investments[36]={{role='customer',stage=2,host=7,building={Index=13,Hash=113}},
+                             {role='producer',stage=2,host=36,building={Index=14,Hash=114}}}
+            function acrossBorder()
+                producer.GetBuildings=customer.GetBuildings
+                CityManager.GetCity=function()return producer end
+                kind=72;buyerOwner=2
+                host={GetOwner=function()return buyerOwner end,GetDistrictType=function()return kind end}
+                Cities.GetPlotPurchaseCity=function(plot)return plot==host and customer or producer end
+                Map.GetPlot=function(x)return x==4 and q or p end
+                Map.GetAdjacentPlot=function(x,y,i)
+                    if i==1 then return x==4 and host or q end
+                end
+            end
             Map={GetPlot=function()return p end,GetPlotByIndex=function()return p end,
                 GetAdjacentPlot=function(x,y,i)if i==1 then return q end end}
         """)
@@ -89,6 +105,20 @@ class ResponsiveReviews(unittest.TestCase):
         self.lua.execute("producer.review=54;visible=false;pillaged=false;Events.ImprovementChanged.fire(3,4)")
         self.assertEqual(self.lua.eval('producer.review'),54)
 
+    def test_seller_and_supply_changes_reach_a_mapped_neighboring_buyer(self):
+        self.lua.execute("acrossBorder();Events.BuildingChanged.fire(4,4,14,2,2)")
+        self.assertEqual(self.lua.eval('customer.review'),43)
+        self.lua.execute("customer.review=54;Events.BuildingChanged.fire(4,4,14,2,2)")
+        self.assertEqual(self.lua.eval('customer.review'),54)
+        self.lua.execute("Events.ImprovementChanged.fire(3,4)")
+        self.assertEqual(self.lua.eval('customer.review'),43)
+        self.lua.execute("customer.review=54;pillaged=true;GameEvents.OnImprovementPillaged.fire(55,4)")
+        self.assertEqual(self.lua.eval('customer.review'),43)
+        self.lua.execute("customer.review=54;kind=8;pillaged=false;Events.ImprovementChanged.fire(3,4)")
+        self.assertEqual(self.lua.eval('customer.review'),54)
+        self.lua.execute("kind=7;buyerOwner=3;pillaged=true;Events.ImprovementChanged.fire(3,4)")
+        self.assertEqual(self.lua.eval('customer.review'),54)
+
     def test_customer_building_updates_neighboring_producer(self):
         self.lua.execute("Events.BuildingChanged.fire(3,4,20,2,1)")
         self.assertEqual(self.lua.eval('producer.review'),47)
@@ -108,6 +138,31 @@ class ResponsiveReviews(unittest.TestCase):
         self.assertEqual(self.lua.eval('producer.review'),43)
         self.lua.execute("producer.review=54;Events.ResourceRemovedFromMap.fire(3,4,9)")
         self.assertEqual(self.lua.eval('producer.review'),54)
+
+    def test_spare_review_only_renews_current_demand_after_urgent_work(self):
+        self.lua.execute("""
+            third=city(3);fourth=city(4)
+            third.review=42;fourth.review=42;producer.review=39
+            local cities={fourth,third,producer,customer}
+            empire={GetID=function()return 2 end,GetCities=function()
+                return {Members=function()return ipairs(cities) end} end}
+            extra={}
+            function reviewCity(c,center,pid,t) extra[#extra+1]=c:GetID();c.review=t end
+            servicePolicy.noteDemand(third,42)
+            servicePolicy.noteDemand(fourth,42)
+            servicePolicy.noteDemand(producer,38)
+            servicePolicy.reviewUrgentCity(empire,53,customer)
+            assert(#extra==0)
+            producer.CSC_AI_LITE_URGENT_2=52
+            servicePolicy.reviewUrgentCity(empire,54,customer)
+            assert(#extra==1 and extra[1]==2)
+            servicePolicy.reviewUrgentCity(empire,55,customer)
+            assert(#extra==2 and extra[2]==3)
+            servicePolicy.reviewUrgentCity(empire,56,customer)
+            assert(#extra==3 and extra[3]==4)
+            servicePolicy.reviewUrgentCity(empire,70,customer)
+            assert(#extra==3)
+        """)
 
     def test_optional_slot_honors_oldest_event_and_stable_city_tie(self):
         self.lua.execute("""

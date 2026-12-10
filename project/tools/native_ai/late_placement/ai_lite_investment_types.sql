@@ -9,6 +9,15 @@ INSERT INTO CSC_AI_LiteInvestmentTypes (Item, System)
 SELECT DistrictType, 'Districts' FROM CSC_AI_LightInvestments
 WHERE DistrictType NOT IN ('DISTRICT_CITY_CENTER', 'DISTRICT_WONDER')
 UNION
+-- Placement tests the actual host's legality. A unique district can
+-- inherit the buyer unchanged, so BuildingReplaces alone misses its name.
+-- Register that name for the same player strategy and let Lua request it
+-- only after a city has found a legal site for this specific district.
+SELECT r.CivUniqueDistrictType, 'Districts'
+FROM DistrictReplaces r
+JOIN CSC_AI_LightInvestments i ON i.DistrictType = r.ReplacesDistrictType
+WHERE i.Role = 'customer' AND i.DistrictType NOT IN ('DISTRICT_CITY_CENTER', 'DISTRICT_WONDER')
+UNION
 SELECT b.PrereqTech, 'Technologies' FROM CSC_AI_LightInvestments i
 JOIN Buildings b USING (BuildingType) WHERE i.Role = 'producer' AND b.PrereqTech IS NOT NULL
 UNION

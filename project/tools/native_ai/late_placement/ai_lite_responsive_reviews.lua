@@ -1,7 +1,7 @@
 -- AI Lite trial. City and map events mark a city's existing review as due.
 -- All scans and bid updates still run through reviewPlayer on a game turn.
--- The oldest due city keeps its normal scan. One more city can use the
--- same code when a consequential change made it urgent.
+-- The oldest due city keeps its normal scan. A second slot handles urgent
+-- changes first, then an expiring request in another due city.
 local function eligibleSeat(pid)
     return pid and pid>=0 and not disabled and singlePlayer()
         and Game:GetProperty('CSC_AI_OriginalHuman_'..pid)==0
@@ -20,16 +20,37 @@ local function wakeCity(city,reason)
     end
 end
 
+-- An empire strategy lives for 12 turns. Mark the requesting city even
+-- when another city has already requested the same item. This allows a
+-- timely recheck without extending a preference after its reason vanished.
+local lastDemand='CSC_AI_LITE_LAST_DEMAND'
+function servicePolicy.noteDemand(city,turn)
+    if city:GetProperty(lastDemand)~=turn then city:SetProperty(lastDemand,turn) end
+end
+
 function servicePolicy.reviewUrgentCity(player,turn,ordinary)
     local pid=player:GetID()
     local key='CSC_AI_LITE_URGENT_'..pid
     if ordinary:GetProperty(key) then ordinary:SetProperty(key,nil) end
-    local chosen,oldest
+    local chosen,oldest,due,prior
     for _,city in player:GetCities():Members() do
         local since=city:GetProperty(key)
         if since and (not chosen or since<oldest or (since==oldest and city:GetID()<chosen:GetID())) then
             chosen,oldest=city,since
+        elseif not chosen and city:GetID()~=ordinary:GetID() then
+            local reviewed=city:GetProperty(lastReview)
+            if reviewed and turn-reviewed>=reviewInterval then
+                local demand=city:GetProperty(lastDemand)
+                if demand and demand>=reviewed and
+                        (not due or reviewed<prior or (reviewed==prior and city:GetID()<due:GetID())) then
+                    due,prior=city,reviewed
+                end
+            end
         end
+    end
+    if not chosen and due then
+        chosen,oldest=due,prior
+        print('CSC_LITE_DEMAND_REVIEW',turn,pid,chosen:GetID(),prior)
     end
     if chosen then
         chosen:SetProperty(key,nil)
@@ -72,6 +93,36 @@ local function productionChanged(pid,cid,kind,item)
         wakeCity(CityManager.GetCity(pid,cid),'mapped_building_queue')
     end
 end
+-- A buyer can belong to a neighboring city. Its local building valuation
+-- depends on the producer and supply on this side of the border. Mark only
+-- mapped hosts for review. The normal turn pass still owns all scoring, and
+-- wakeCity coalesces repeated events without spending another review slot.
+local buyerHosts={}
+for quarter,rows in pairs(investments) do
+    local hosts={}
+    for _,r in ipairs(rows) do
+        if r.role=='customer' and r.stage<=3 then hosts[r.host]=true end
+    end
+    if next(hosts) then buyerHosts[quarter]=hosts end
+end
+local function wakeBuyers(q,pid)
+    local hosts=q and buyerHosts[q:GetDistrictType()]
+    if not hosts or q:GetOwner()~=pid then return end
+    local own=Cities.GetPlotPurchaseCity(q)
+    if not own then return end
+    for dir=0,5 do
+        local plot=Map.GetAdjacentPlot(q:GetX(),q:GetY(),dir)
+        if plot and plot:GetOwner()==pid then
+            local kind=plot:GetDistrictType()
+            if hosts[kind] or hosts[replacements[kind]] then
+                local other=Cities.GetPlotPurchaseCity(plot)
+                if other and other:GetOwner()==pid and other:GetID()~=own:GetID() then
+                    wakeCity(other,'neighbor_producer')
+                end
+            end
+        end
+    end
+end
 local function buildingChanged(x,y,item,pid,cid)
     local ix=relevant[item]
     if not ix or not eligibleSeat(pid) then return end
@@ -83,6 +134,7 @@ local function buildingChanged(x,y,item,pid,cid)
     if city:GetProperty(key)==state then return end
     city:SetProperty(key,state)
     wakeCity(city,'mapped_building')
+    wakeBuyers(Map.GetPlot(x,y),pid)
     for dir=0,5 do
         local q=Map.GetAdjacentPlot(x,y,dir)
         if q and q:GetOwner()==pid and profiles[q:GetDistrictType()] then
@@ -124,6 +176,7 @@ local function supplierChanged(x,y,removed)
             if p:GetProperty(key)~=state then
                 p:SetProperty(key,state)
                 wakeCity(Cities.GetPlotPurchaseCity(q),removed~=nil and 'supplier_removed' or 'supplier_state')
+                wakeBuyers(q,pid)
             end
         end
     end

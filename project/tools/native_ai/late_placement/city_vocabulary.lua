@@ -63,7 +63,8 @@ local function patternFor(rows,keys,target,positive,floor,hits,incumbent)
                 local excess=scores[i]-limit
                 if excess>0 then
                     for k,n in pairs(s.g.clues) do
-                        if not used[k] and not wanted.g.clues[k] then
+                        if not used[k] and not wanted.g.clues[k]
+                                and not (s.frontier and k=='ANY_DISTRICT') then
                             benefits[k]=(benefits[k] or 0)+math.min(6*n,excess)
                         end
                     end
@@ -83,7 +84,13 @@ local function patternFor(rows,keys,target,positive,floor,hits,incumbent)
         end
         used[choice]=true
         negative[#negative+1]=choice
-        for i,s in ipairs(rows) do scores[i]=scores[i]-6*(s.g.clues[choice] or 0) end
+        for i,s in ipairs(rows) do
+            -- An owned rival may have justified this flag. A different,
+            -- unowned rival still has to pass without the same deduction.
+            if not (s.frontier and choice=='ANY_DISTRICT') then
+                scores[i]=scores[i]-6*(s.g.clues[choice] or 0)
+            end
+        end
     end
 end
 
@@ -99,7 +106,15 @@ local function findCue(sites,profile)
             targets[#targets+1]={index=#rows,value=rank(s,landscape[profile.district.Index] or {})}
         end
     end
-    for _,s in ipairs(sites.frontierAll or {}) do row(s.geometry,s.supplied) end
+    for _,s in ipairs(sites.frontierAll or {}) do
+        row(s.geometry,s.supplied)
+        -- AI-N176. Civ counts generic district adjacency only after this
+        -- footprint belongs to the player. The higher rival score is the
+        -- one after purchase for a reward and before purchase for a penalty.
+        -- Keep the positive count, but never rely on a frontier deduction.
+        -- The memo key already includes the owned/frontier boundary.
+        rows[#rows].frontier=true
+    end
     if #targets==0 then return {floor=true},0 end
     for k in pairs(seen) do keys[#keys+1]=k end
     table.sort(keys)
