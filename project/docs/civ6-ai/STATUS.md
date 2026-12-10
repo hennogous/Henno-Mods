@@ -4,9 +4,10 @@
 v5.222 controls delivered 432 Service turns, all Storekeeper. Of 163
 Quarters founded by turn 200, five finished within ten turns. Eleven
 supplied Bakers had an operating Market or replacement at a census. Only
-two also had a working Mill and none a working Bakery. The next tests
-follow district completion and first producer selection from the same
-saves. [Control results and replay plan](rhai5-coexistence.md#fresh-workshop-control)
+two also had a working Mill and none a working Bakery. In a matched
+20-turn replay the producer preference raised Storekeeper turns from
+10 to 27. A separate replay shifted completion from Napata to Meroë.
+[Production and district results](rhai5-coexistence.md#first-building-replay-on-the-subscribed-version)
 
 **Previous comparison.**
 Across the 12 configurations on seed 51226097, Full led on total Service

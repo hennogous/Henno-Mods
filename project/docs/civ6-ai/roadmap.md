@@ -1,9 +1,11 @@
 # CSC AI roadmap
 
-**Immediate focus · Lite with RHAI5.** Start with Problems 4–5, getting
-the first building started when both partners are missing, and 1–2,
-turning a founded district into actual production. Track supply and
-recovery across all stages. The [three-seed test](rhai5-coexistence.md#retake-10-december-2026)
+**Immediate focus · Lite with RHAI5.** In matched replays, a first-producer
+preference raised Storekeeper turns from 10 to 27 (4–5). Renewing district
+interest changed which eligible foundation finished first (1–2). Test them
+together over 250 turns. In parallel, isolate Bakery and Tailor competition
+(7–8). Track supply, recovery and excess starts across all stages.
+The [three-seed test](rhai5-coexistence.md#retake-10-december-2026)
 targets 90% of standalone Lite's pooled total and non-Storekeeper Service
 turns with comparable economy and turn times to existing Lite + RHAI5.
 

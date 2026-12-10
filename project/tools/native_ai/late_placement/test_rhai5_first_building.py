@@ -45,10 +45,14 @@ class FirstBuildingTest(unittest.TestCase):
         pinned=tuple(sha256(file).hexdigest() for file in (lua,sql))
         with patch('rhai5_workshop_profile.REPAIRED',pinned):
             self.assertEqual(compose(lua,sql,'shared',False,None,base),(lua,sql))
-            for trial in ('control','trait','seller','both'):
+            for trial in ('control','trait','seller','both','followthrough'):
                 self.assertEqual(compose(lua,ready,trial,True,12,base),opening_policy(lua,ready,trial))
                 with self.assertRaisesRegex(RuntimeError,'Workshop producer'):
                     compose(lua,ready,trial,False,12,base)
+            combined,preference=compose(lua,ready,'followthrough',True,12,base)
+            self.assertEqual(preference,opening_policy(lua,ready,'trait')[1])
+            self.assertEqual(combined.count(b'CSC_LITE_RESUME_INTEREST'),1)
+            self.assertNotIn(b'snapshot.firstSeller',combined)
             with self.assertRaisesRegex(RuntimeError,'outside'):
                 compose(lua+b'drift',ready,'both',True,12,base)
             with self.assertRaisesRegex(RuntimeError,'outside'):

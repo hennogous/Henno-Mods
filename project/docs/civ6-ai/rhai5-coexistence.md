@@ -205,6 +205,33 @@ Recompute the short comparison with `rhai5_saved_building_replay.compare`
 on `first-building-100-120` to include the original-seat filter and the
 purchase join.
 
+#### Resuming the Meroë foundation
+
+Replay the same turn-100 receipt on 81226097 with
+`--observe-foundation 1311 --end 120`, then add `--resume-interest`.
+The only policy change renews the native Districts preference when an
+unfinished Quarter has working Base, an operational mapped Stage 2 or 3
+customer host and a legal build. It uses the existing 12-turn request.
+The first positive strategy query was on turn 101. Per-city reviews
+decide when to signal, and the resulting preference applies to the player.
+
+| Native observation | Original | Renewal |
+|---|---:|---:|
+| Meroë Bakers contract 2967, turn 112 | 8,349 | 12,517 |
+| Napata Bakers contract 3066, turn 115 | 8,022 | 12,033 |
+| Qasr Ibrim Tailors contract 2919, turn 111 | 8,491 | 8,491 |
+| Meroë Bakers production through turn 120 | 0/30 | Selected 116, completed 117 |
+| Napata Bakers selection | 116 | 119 |
+| All original AI Quarter foundations / completions in window | 6 / 8 | 6 / 8 |
+
+Meroë took the earlier completion slot that Napata had used in the
+control. The renewal changed **which** city finished first. Both cities
+had one working Base. Meroë had two eligible Gold adjacency points and
+Napata one. Compare total completions and additional foundations over
+a full game before deciding whether to retain this player-wide effect.
+The `followthrough` trial combines this renewal with the first-producer
+preference and +12 producer adjustment on the repaired shared Lite base.
+
 #### Comparing the revised Lite policy
 
 Use `rhai5_workshop_controls.py` without a trial to reproduce the

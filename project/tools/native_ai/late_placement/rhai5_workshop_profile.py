@@ -21,7 +21,7 @@ REPAIRED = (
     '630fff2edbd703f4d847a42c904bffa0dc07e7ffa8a060e83a6564ef62933961',
     '5fc8696009699786d48f52e72334b1ca9be32e0cfea9634463f854da7e9a90a5',
 )
-TRIALS = ('shared', 'control', 'seller', 'trait', 'both')
+TRIALS = ('shared', 'control', 'seller', 'trait', 'both', 'followthrough')
 
 
 def compose(script, sql, trial, workshop, producer_value, reference):

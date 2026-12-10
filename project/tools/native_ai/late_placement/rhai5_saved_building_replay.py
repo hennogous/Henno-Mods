@@ -172,9 +172,20 @@ def compare(pair, variants=('one','two')):
                 building_comparisons=result,common_service_turns=sorted(service_sample),service_turns=service_turns)
 
 
+def renew_foundations(script):
+    """Use the same eligibility, timing and player-wide request in both replay lengths."""
+    primary=read(HERE/'ai_lite_city_building_value.lua').encode()
+    require(script.count(primary)==1,'Expected the original city investment policy')
+    return script.replace(primary, primary+b'\n'+read(HERE/'ai_lite_rhai5_resume.lua').encode(),1)
+
+
 def opening_policy(script, sql, trial):
     """Keep placement fixed. Test local starts first and the trait separately."""
-    require(trial in ('control','seller','trait','both','stage3','trait3'), 'Unknown building test')
+    require(trial in ('control','seller','trait','both','stage3','trait3','followthrough'), 'Unknown building test')
+    if trial=='followthrough':
+        # Only the actions that changed a real production decision in the
+        # turn-100 experiment. The extra empty-pair signal stays out.
+        script=renew_foundations(script)
     if trial=='stage3':
         # Diagnostic only. Probe a 4x range on the already gated next seller
         # in Faras and Qasr Ibrim. Keeping the yield registry and its weight
@@ -191,7 +202,7 @@ WHERE Name = 'Amount' AND ModifierId IN (
         primary=read(HERE/'ai_lite_city_building_value.lua').encode()
         require(script.count(primary)==1,'Source needs the original local closers')
         script=script.replace(primary,primary+b'\n'+read(HERE/'ai_lite_rhai5_first_building.lua').encode(),1)
-    if trial in ('trait','both','trait3'):
+    if trial in ('trait','both','trait3','followthrough'):
         preference=read(HERE/'ai_lite_rhai5_producer_preference.sql')
         if trial=='trait3':
             # Apply the same preference to Stage 3 only. The comparison
@@ -212,7 +223,7 @@ def check_preference(user,out,trial):
         loaded=db.execute("""SELECT Item FROM AiFavoredItems JOIN AiLists USING (ListType)
             WHERE ListType='CSC_AI_RH_FIRST_PRODUCERS' AND System='Buildings'
             AND LeaderType='TRAIT_LEADER_MAJOR_CIV' AND Favored=1 ORDER BY 1""").fetchall()
-        expected=producers if trial in ('trait','both') else []
+        expected=producers if trial in ('trait','both','followthrough') else []
         if trial=='trait3':
             expected=later
             require(expected,'No later producers in this game')
@@ -260,9 +271,7 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     require(sha256(script).hexdigest()==protocol['gameplay_sha256'] and
             sha256(sql).hexdigest()==protocol['active_sha256'], 'Archived policy changed')
     if resume_interest:
-        primary=read(HERE/'ai_lite_city_building_value.lua').encode()
-        require(script.count(primary)==1,'Expected the original city investment policy')
-        script=script.replace(primary, primary+b'\n'+read(HERE/'ai_lite_rhai5_resume.lua').encode(),1)
+        script=renew_foundations(script)
     if first_building:
         require(not extra and observe_foundation is None,'Run the first-building comparison separately')
         out=source/f'first-building-{start}-{end}'/first_building
