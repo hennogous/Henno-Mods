@@ -1,5 +1,14 @@
 # Current CSC AI status
 
+**11 December 2026. Paired building trial.** Two local forecasts and
+earlier buyer preparation earned 2,697 Service turns against 432 with the
+original Workshop integration and 2,745 standalone on shared observations.
+The paired games averaged 9.35 seconds per popup-free turn against 9.16
+originally. Two maps still lag standalone, particularly on Granaries.
+Production kept pace through 225 and ended 16% lower than the original.
+Keep testing before promoting the paired version.
+[Three-seed comparison](rhai5-coexistence.md#three-seed-paired-result-11-december-2026)
+
 **11 December 2026. Automatic Workshop integration.** The main ModBuddy
 project now contains the measured single-building profile. Its staged
 loading test ran 56 city reviews in seven turns without CE. The test

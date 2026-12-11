@@ -8,7 +8,8 @@ and [gameplay Lua](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RHAI5_Li
 Build CSC normally. The mod needs no replay tools at runtime. RHAI5 still
 owns early foundations and its spending decisions. Lite translates CSC's
 economic relationships into site clues, player preferences and one
-city-specific building forecast. The paired-building trial is separate.
+city-specific building forecast. The [two-forecast candidate](#three-seed-paired-result-11-december-2026)
+has completed all three games and remains a separate experiment.
 
 The paired `ModInUse` actions require the Workshop v5 ID. They select Lite
 when neither Dev CE ID is present, or when the player opts out of Full.
@@ -57,7 +58,7 @@ can focus the incentive on a particular city.
 | 2. Customers and protection | Reciprocal +1 adjacency, up to three local customer clues and selective deductions for covering a last Base or Specialty. Include mapped replacements and nearby cities. | A better rival can still win. Track supply loss across all causes. |
 | 3. Materials | Improve the value of compatible jobs. Request a Builder for actionable work without a nearby charged worker once a producer exists or can be built. | Test requesting one from foundation. Ordinary research, assignments and routing remain in play. |
 | 4. First producer | Conditional tech or civic and building preferences, a major-leader preference, and a local +48 forecast when an operating buyer can use the result. | The two sides can wait for each other. |
-| 5. First buyer | Ask for a legal building from foundation. Add +12 locally for a working supplier and producer. | An earlier +48 offer produced three Granaries in a replay. Test across the three openings. |
+| 5. First buyer | Ask for a legal building from foundation. Add +12 locally for a working supplier and producer. | The paired trial offers +48 earlier. Granaries still lag on two openings. |
 | 6. First Service | Let normal research unlock the Service and gameplay activate it. | No chain-specific Feudalism or Naval Tradition preference. |
 | 7. Stage 3 producer | Conditional research and construction interest plus the same +48 local forecast for the producer or a needed prerequisite. | No explicit Full-style population thresholds. |
 | 8. Stage 3 buyer | Favor a legal adjacent customer building and its host. | A separate +48 Temple offer won earlier in Tenochtitlan. Its Textile Workshop was still missing at 140. |
@@ -71,13 +72,73 @@ can focus the incentive on a particular city.
 
 ### Retake, 10 December 2026
 
+#### Three-seed paired result, 11 December 2026
+
+The paired trial gives a city two distinct local building forecasts. When
+the next exchange needs both buildings, it can prepare a legal buyer for
+a supplied Quarter under construction. The Stage 2 buyer receives +48 in
+the local forecast. A more advanced, ready exchange keeps priority. Civ
+decides what to build or buy. These are native valuation inputs, with no
+extra yields paid to the city.
+
+| Small Continents, Online | 51226097 | 81226097 | 101226097 | Combined |
+|---|---:|---:|---:|---:|
+| Original Lite + RHAI5 | 133 | 267 | 32 | 432 |
+| Paired Storekeeper | 314 | 1,025 | 381 | 1,720 |
+| Paired Innkeeper | 118 | 484 | 91 | 693 |
+| Paired Sacristan | 124 | 79 | 81 | 284 |
+| Paired total | 556 | 1,588 | 553 | 2,697 |
+| Standalone Lite | 839 | 674 | 1,232 | 2,745 |
+| Paired / standalone outside Storekeeper | 242 / 196 | 563 / 172 | 172 / 279 | 977 / 647 |
+| Paired / standalone total | 66% | 236% | 45% | 98% |
+| Paired / original seconds per turn | 9.41 / 9.45 | 10.88 / 10.29 | 7.88 / 7.83 | 9.35 / 9.16 |
+
+All games reached 250. Use the shared Service observations through 249
+on 51226097 after observer elimination, through 250 elsewhere. The time
+means use 561 common popup-free turns. The paired trial reached 98.3% of
+standalone overall and 151% outside Storekeeper. The 32 Storekeeper, 15
+Innkeeper and four Sacristan links count distinct chains ever seen working.
+No other Service contributed. Keep paired as the experimental baseline.
+The two weaker openings together reached only 53.5% of standalone.
+
+| Three games combined | Original | Paired | Standalone |
+|---|---:|---:|---:|
+| Foundations with Base / all observed | 161 / 179 | 175 / 200 | 95 / 125 |
+| Lost final Base at least once | 50 | 58 | 43 |
+| Completed within ten turns / tracked | 5 / 163 | 22 / 184 | 93 / 108 |
+| Completed by endpoint / tracked | 122 / 163 | 139 / 184 | 107 / 108 |
+| Production at 200 | 6,421 | 6,433 | 3,750 |
+| Production at 225 | 5,988 | 6,127 | 4,752 |
+| Production at 250 | 6,125 | 5,149 | 5,660 |
+| Cities at 250 | 197 | 187 | 147 |
+| Damaged Quarters at 250 | 44 | 49 | 4 |
+| Mean Production | 3,509 | 3,340 | 2,290 |
+| Mean net Gold | 882 | 1,117 | 1,153 |
+| Mean food surplus | 604 | 602 | 508 |
+
+The economy means use ten 25-turn snapshots of the combined AI empires.
+Production ended lower on all three paired maps. The deficit opened after
+225 amid damage and city losses. Compare surviving cities and earlier
+output on the next trial. Construction delay uses identifiable foundations
+through turn 200, giving each at least 50 turns of follow-up in
+[the comparison tool](../../tools/native_ai/late_placement/lightweight_results.py).
+
+**The best next opportunity is the first customer building.** Through
+125 the paired games selected Granary for production nine times against
+56 standalone, excluding purchases. At 200, among 32 operating Bakers
+beside an operating City Center with working Base, 16 had both buildings,
+14 only the Mill, one only the Granary and one neither. Standalone had
+both in 17 of 21. The strong seed had both in 9 of 12 paired cases,
+compared with 4 of 11 and 3 of 9 on the weaker two. Test earlier buyer
+demand there. Trace submissions, purchases and completion separately.
+
 #### Paired results on 51226097 and 101226097
 
 The second game reached 250 after the original observer was eliminated.
 Its last Service observation was turn 249. Compare all arms through
 249 on that seed. Its separate economic census still covers turn 250.
 On 101226097 the observation window includes 250. Both games restored
-the original settings. The remaining seed is 81226097.
+the original settings. The table above includes the subsequent 81226097 run.
 
 | Through the shared observations | 51226097 | 101226097 | Combined |
 |---|---:|---:|---:|
@@ -113,7 +174,7 @@ versus 36 for standalone. These counts exclude purchases.
 Means use the ten 25-turn snapshots. Production was close through 200,
 then fell behind as damage spread. Track both per-seed terminal outcomes
 and the path through the game before promoting a profile. Keep the
-single-forecast ModBuddy version while evaluating the remaining seed.
+single-forecast ModBuddy version through the follow-up trials.
 
 #### Two local forecasts on 101226097, 11 December 2026
 
