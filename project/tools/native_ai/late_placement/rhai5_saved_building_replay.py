@@ -25,15 +25,18 @@ FUTURE_SELLER = ('afterCompletion','beforeCompletion')
 FOUNDATION_CUE = ('afterCompletion','districtCue')
 PREPARATION = ('districtCue','legalBuyer','prepareBuyer')
 EARLY_BUYER = ('prepareBuyer','prepare48')
+LATER_BUYER = ('laterIdle','laterBuyer')
 EARLY_WORKER = ('normalWorker','earlyWorker')
 PRIORITY = {'range6':None,'range96':96,'range240':240}
 PRIORITY_PAIRS = (('range6','range96'),('range96','range240'))
-DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,EARLY_WORKER,EARLY_BUYER,*PRIORITY_PAIRS,*zip(PREPARATION,PREPARATION[1:]))
+DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,EARLY_WORKER,EARLY_BUYER,LATER_BUYER,
+                  *PRIORITY_PAIRS,*zip(PREPARATION,PREPARATION[1:]))
 DISTRICT_ARMS = {name for pair in DISTRICT_PAIRS for name in pair}
 SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage3','trait3'),
           'fresh-series':('fresh12','fresh48'), 'buyer-series':('buyer12','buyer48'),
           'preparation-series':PREPARATION,
           'early-buyer-series':EARLY_BUYER,
+          'later-buyer-series':LATER_BUYER,
           'priority-series':tuple(PRIORITY),
           'worker-series':EARLY_WORKER,
           'buyer-sign-series':BUYER_SIGN,'future-series':FUTURE_SELLER,'foundation-series':FOUNDATION_CUE}
@@ -201,7 +204,7 @@ def compare(pair, variants=('one','two')):
             # legal first producer in either arm, even when both buildings
             # are still missing and the ordinary closer never publishes.
             catalogue=load(pair/arm/'preference.json')
-            target='buyers' if buyers or variants==PREPARATION[1:] else 'later_producers' if later else 'producers'
+            target='buyers' if buyers or variants in (PREPARATION[1:],LATER_BUYER) else 'later_producers' if later else 'producers'
             buildings={item for item, in catalogue[target]}
         windows = defaultdict(dict)
         stamps = set()
@@ -243,6 +246,8 @@ def compare(pair, variants=('one','two')):
         observations[arm]=windows
     left,right=variants
     arms=[load(pair/name/'inputs.json') for name in variants]
+    require(arms[0].get('surviving_observer',False)==arms[1].get('surviving_observer',False),
+            'Choose the same return-seat policy for both arms')
     sql_trial=buyers or variants in PRIORITY_PAIRS or variants in (('control','trait'),('seller','both'),('control','stage3'),('control','trait3'),
                            ('fresh12','fresh48'))
     fixed,changed=('script','sql') if sql_trial else ('sql','script')
@@ -323,7 +328,7 @@ def compare(pair, variants=('one','two')):
             turns=sorted(t for t in common & a.keys() & b.keys() if live(a[t],12) and live(b[t],alternate))
             if turns:
                 matched.append(dict(player=key[0],city_id=key[1],city=key[2],building=key[3],turns=turns))
-    count_key='eligible_buyers' if buyers or variants==PREPARATION[1:] else 'eligible_later_producers' if later else 'eligible_first_producers'
+    count_key='eligible_buyers' if buyers or variants in (PREPARATION[1:],LATER_BUYER) else 'eligible_later_producers' if later else 'eligible_first_producers'
     match_key='matched_buyer_amounts' if buyers else 'matched_producer_amounts'
     if variants==BUYER_SIGN:
         match_key='same_local_buyer_amounts'
@@ -357,6 +362,12 @@ def opening_policy(script, sql, trial):
     if trial in DISTRICT_ARMS:
         anchor=read(HERE/'ai_lite_rhai5_resume.lua').encode()
         require(script.count(anchor)==1,'Expected the archived district renewal policy')
+        if trial in LATER_BUYER:
+            # Both arms expose the same steps and observer data. The
+            # unassigned rules stay dormant until the buyer's city opts in.
+            sql+=b'\n'+read(HERE/'ai_lite_rhai5_later_buyers.sql').encode()
+            if trial==LATER_BUYER[1]:
+                script=script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_later_buyers.lua').encode(),1)
         if trial==FUTURE_SELLER[1]:
             script=script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_future_seller.lua').encode(),1)
         if trial==FOUNDATION_CUE[1]:
@@ -451,6 +462,12 @@ def check_preference(user,out,trial):
                               (3,48 if trial in ('stage3','fresh48') else value)],
                     'Unexpected Workshop producer amounts')
         catalogue=dict(producers=producers,later_producers=later,loaded=loaded,amounts=amounts)
+        if trial in LATER_BUYER:
+            steps=db.execute("""SELECT DISTINCT Step, CAST(a.Value AS INTEGER)
+                FROM CSC_AI_RH_CustomerSteps s LEFT JOIN ModifierArguments a
+                ON a.ModifierId='CSC_AI_READY_' || s.Step AND a.Name='Amount' ORDER BY 1""").fetchall()
+            require(steps and all(amount in (12,48) for _,amount in steps),'Missing customer forecast rules')
+            catalogue.update(buyers=[[item] for item,_ in steps],step_amounts=steps)
         if trial in PRIORITY:
             rules=dict(db.execute("""SELECT ModifierId, CAST(Value AS INTEGER)
                 FROM ModifierArguments WHERE Name='Amount'
@@ -495,7 +512,7 @@ def second_building_policy(script):
 
 
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
-           resume_interest=False, *, handoff=None, test_delivery=False):
+           resume_interest=False, *, handoff=None, test_delivery=False, surviving_observer=False):
     protocol = load(source/'protocol.json')
     checkpoint = load(receipt)
     start = checkpoint['turn']
@@ -568,6 +585,14 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         identity['delivery']={path.name:sha256(data).hexdigest() for path,data in policy.items()}
     if first_building:
         identity['first_building']=first_building
+    if surviving_observer:
+        # Use the existing full-game controller's finite surviving-seat
+        # operation from the same opening in every arm. A partial replay
+        # with the original observer keeps its own folder and raw receipts.
+        require(future and not test_delivery and handoff is None,
+                'The alternate return seat is for matched district replays')
+        identity['surviving_observer']=True
+        out=out.parent.with_name(out.parent.name+'-survivor')/first_building
     if handoff is not None:
         # Diagnostic controller fixture only. The two runs use identical
         # CSC and Workshop files. Never reuse an ordinary result for a run
@@ -657,6 +682,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                 survey='local CSC_OBSERVE_FOUNDATIONS=true\n'+survey
             if first_building in EARLY_WORKER:
                 survey='do\n'+read(HERE/'observe_foundation_supply.lua')+'\nend\n'+survey
+            if first_building in LATER_BUYER:
+                survey='local CSC_OBSERVE_CUSTOMER_STEPS=true\n'+survey
             ready='CSC_BUILDING_COMPETITION_READY'
         else:
             survey=f'local CSC_OBSERVED_FOUNDATION_PLOT={observe_foundation}\n'+read(HERE/'observe_founded_district.lua')
@@ -669,7 +696,9 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                 ('CSC_BUILDING_COMPETITION_FAULT','CSC_FOUNDATION_SUPPLY_FAULT','CSC_FOUNDATION_SURVEY_FAULT')),
                 'Native production survey did not complete its initial sample')
         launched=int(load(out/'launch-bootstrap.json')['time']*1e9)
-        if continuous or first_building or (observe_foundation is not None and not (source/'resumed.json').exists()):
+        if surviving_observer:
+            finish(c,start,end,out)
+        elif continuous or first_building or (observe_foundation is not None and not (source/'resumed.json').exists()):
             # Use a normal return to the original observer in a source
             # whose observer survived the measured window.
             if continuous:
@@ -677,12 +706,13 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             else:
                 for turn in range(start,end,5):
                     c.play(min(turn+5,end))
-            auto=saves/'auto'/f'AutoSave_{end:04d}.Civ6Save'
-            deadline=time.monotonic()+120
-            while time.monotonic()<deadline and (not auto.is_file() or auto.stat().st_mtime_ns<launched):
-                time.sleep(1)
         else:
             finish(c,start,end,out)
+        # A handoff can report the target turn before the save is flushed.
+        auto=saves/'auto'/f'AutoSave_{end:04d}.Civ6Save'
+        deadline=time.monotonic()+120
+        while time.monotonic()<deadline and (not auto.is_file() or auto.stat().st_mtime_ns<launched):
+            time.sleep(1)
         endpoint,=archive_autosave_window(saves,out/'endpoint-autosave',end,end,launched)
         require(endpoint['status']=='archived','Missing endpoint autosave')
     finally:
@@ -741,6 +771,8 @@ if __name__=='__main__':
     parser.add_argument('receipt',type=Path,help='Midgame autosave receipt from that arm')
     parser.add_argument('manifest',type=Path,help='Pinned qualification-package.json')
     parser.add_argument('--end',type=int,required=True)
+    parser.add_argument('--surviving-observer',action='store_true',
+                        help='Run an entire matched district series with a living return seat')
     parser.add_argument('--test-delivery',action='store_true',
                         help='Load seller48 through ModInUse and check the actual gameplay context')
     parser.add_argument('--first-building',choices=['control','seller','trait','both','stage3','trait3',*SERIES],
@@ -750,6 +782,9 @@ if __name__=='__main__':
     parser.add_argument('--resume-interest',action='store_true',
                         help='Test a renewed Districts preference in the foundation replay')
     args=parser.parse_args()
+    if args.surviving_observer:
+        require(args.first_building in SERIES and set(SERIES[args.first_building])<=DISTRICT_ARMS,
+                'Choose a district series for the surviving return seat')
     if args.test_delivery:
         require(args.first_building is None and args.observe_foundation is None and not args.resume_interest,
                 'Use an independent automatic-load replay')
@@ -761,6 +796,8 @@ if __name__=='__main__':
                 'Measure unfinished districts in a separate replay')
         start=load(args.receipt)['turn']
         pair=args.source/f'first-building-{start}-{args.end}'
+        if args.surviving_observer:
+            pair=pair.with_name(pair.name+'-survivor')
         # The Workshop gives competing buildings a major-leader preference.
         # Test that registration with unchanged Lua first. Then hold the list
         # fixed and extend the local cue to pairs missing both buildings.
@@ -768,7 +805,8 @@ if __name__=='__main__':
         series=SERIES[args.first_building]
         for variant in series:
             print('First building',variant,flush=True)
-            replay(args.source,args.receipt,args.manifest,args.end,False,first_building=variant)
+            replay(args.source,args.receipt,args.manifest,args.end,False,first_building=variant,
+                   surviving_observer=args.surviving_observer)
         # For later sellers both policies vary SQL relative to the same
         # baseline. For the opening series the last step changes Lua only.
         comparisons=(('control','stage3'),('control','trait3')) if stage3 else zip(series,series[1:])

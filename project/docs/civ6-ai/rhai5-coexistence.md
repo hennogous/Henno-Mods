@@ -256,11 +256,22 @@ the local-only arm. Both were working on the following observation.
 Separate those purchases from submitted building requests.
 
 The `early-buyer-series` replay on 101226097 reuses the turn-75
-`prepareBuyer` arm through 105. The other arm changes only the local
+`prepareBuyer` arm through 110. The other arm changes only the local
 Stage 2 buyer amount on new attachments from +12 to +48. Check
 `matched_buyer_amounts` before attributing a change to the forecast.
 The Workshop's housing purchases and Civ's construction choices stay
 independent.
+
+**A second, independent buyer window.** On 51226097, Tailors at 1323
+and 1542 both had working Cotton and an operating adjacent Holy Site
+on turn 100. Neither had a working Temple or Textile Workshop. Test
+`later-buyer-series` from 100 through 140. Both arms register the same
+Stage 3 buyers and their immediate prerequisites from adjacency-based
+transactions. Only the treatment can attach a +48 signal in a spare
+local building slot. Track a Shrine separately from the Temple, then
+the producer, the Service and any competing purchases. A Market can
+also qualify through a different transaction. No religion or building
+order is forced.
 
 **Native cross-check.** On Windows XP2 4de40abf the ordinary nomination
 pass at RVA 3e0e40 matches all 817 compared bytes over 228 instructions
@@ -307,7 +318,13 @@ in either arm. Service turns fell from 287 to 266 (Storekeeper 204 to
 193, Innkeeper 83 to 70, Sacristan zero to three). Leave the broad
 preference out of the next candidate.
 
-Use the T75 save on 101226097 through 105 for the next two screens.
+Use the T75 save on 101226097 through 110 for the next two screens.
+The first attempt lost its original return seat on the last interval
+to 105. The last complete competition sample was 104. Preserve that
+attempt separately. Rerun each comparison with `--surviving-observer`,
+which selects a living seat for the final handoff. Each arm remains
+autonomous up to the handoff. The comparison rejects mixed return
+policies.
 Faras 2077 has two improved Base deposits and an adjacent City Center
 without a Granary. Compare the existing-buyer gate against a legal
 missing buyer at the same +6 per adjacent district. Then allow the

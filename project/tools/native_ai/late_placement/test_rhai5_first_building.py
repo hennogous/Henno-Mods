@@ -18,6 +18,84 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_later_customer_steps_share_definitions_and_local_signals(self):
+        anchor=(HERE/'ai_lite_rhai5_resume.lua').read_text().encode()
+        base,sql=opening_policy(anchor,b'','laterIdle')
+        active,other=opening_policy(anchor,b'','laterBuyer')
+        self.assertEqual(base,anchor)
+        self.assertEqual(sql,other)
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE CSC_AI_LightInvestments(QuarterKey,Role,Stage,DistrictType,BuildingType);
+                CREATE TABLE CSC_BuildingTransactions(QuarterKey,SourceBuildingType,PartnerBuildingType,SpatialRule);
+                CREATE TABLE BuildingReplaces(CivUniqueBuildingType,ReplacesBuildingType);
+                CREATE TABLE DistrictReplaces(CivUniqueDistrictType,ReplacesDistrictType);
+                CREATE TABLE BuildingPrereqs(Building,PrereqBuilding);
+                CREATE TABLE Buildings(BuildingType,PrereqDistrict,IsWonder,MustPurchase);
+                CREATE TABLE Modifiers(ModifierId PRIMARY KEY,ModifierType,OwnerRequirementSetId);
+                CREATE TABLE ModifierArguments(ModifierId,Name,Value,PRIMARY KEY(ModifierId,Name));
+                CREATE TABLE Requirements(RequirementId PRIMARY KEY,RequirementType,Inverse);
+                CREATE TABLE RequirementArguments(RequirementId,Name,Value);
+                CREATE TABLE RequirementSets(RequirementSetId PRIMARY KEY,RequirementSetType);
+                CREATE TABLE RequirementSetRequirements(RequirementSetId,RequirementId);
+                INSERT INTO CSC_AI_LightInvestments VALUES
+                    ('Q','producer',3,'Quarter','Seller'),('Q','customer',3,'Host','Buyer'),
+                    ('Q','customer',3,'UniqueHost','UniqueBuyer'),('Q','customer',3,'Host','Unrelated');
+                INSERT INTO CSC_BuildingTransactions VALUES
+                    ('Q','Seller','Buyer','ADJACENT_OWNED'),('Q','Seller','Unrelated','SAME_CITY');
+                INSERT INTO BuildingReplaces VALUES ('UniqueBuyer','Buyer'),('UniqueParent','Parent');
+                INSERT INTO DistrictReplaces VALUES ('UniqueHost','Host');
+                INSERT INTO BuildingPrereqs VALUES ('Buyer','Parent'),('UniqueBuyer','Parent'),('Buyer','Foreign');
+                INSERT INTO Buildings VALUES ('Buyer','Host',0,0),('UniqueBuyer','UniqueHost',0,0),
+                    ('Parent','Host',0,0),('UniqueParent','UniqueHost',0,0),('Foreign','Other',0,0),
+                    ('Unrelated','Host',0,0);
+            """)
+            db.executescript(sql.decode())
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM CSC_AI_RH_CustomerSteps').fetchone(),(6,))
+            self.assertEqual(dict(db.execute("SELECT substr(ModifierId,14),Value FROM ModifierArguments WHERE Name='Amount'")),
+                             dict(Buyer='48',UniqueBuyer='48',Parent='48',UniqueParent='48'))
+        vm=LuaRuntime()
+        vm.execute("""
+            function val(x)return function()return x end end
+            profiles={[3]={}};replacements={[5]=4}
+            GameInfo={Districts={Host={Index=4},DISTRICT_CSC_Q_QUARTER={Index=3}},
+                Buildings={Buyer={Index=2,Hash=22,BuildingType='Buyer'},Parent={Index=1,Hash=11,BuildingType='Parent'}}}
+            GameInfo.CSC_AI_RH_CustomerSteps=function()
+                local rows={{QuarterKey='Q',DistrictType='Host',Buyer='Buyer',Step='Parent',Depth=1},
+                            {QuarterKey='Q',DistrictType='Host',Buyer='Buyer',Step='Buyer',Depth=0}}
+                local i=0;return function()i=i+1;return rows[i] end
+            end
+            servicePolicy={readyBuyer=function()end}
+            ExposedMembers={CSC_Adjacency={CanProduceItem=true}}
+            canCityProduce=function(_,_,pid,cid,hash)
+                assert(pid==1 and cid==15);return hash==11 or buyerLegal
+            end
+            inspectRing=function()return {baseWorking=supply} end
+            q={GetX=val(0),GetY=val(1),GetIndex=val(32),GetOwner=val(1),GetDistrictType=val(3),
+                IsComplete=val(true),IsPillaged=function()return damaged end}
+            host={GetX=val(0),GetY=val(0),GetType=val(5),IsComplete=val(true),IsPillaged=val(false)}
+            city={GetID=val(15),GetBuildings=val({HasBuilding=function(_,ix)return ix==2 and owned end}),
+                GetDistricts=val({GetNumDistricts=val(1),GetDistrictByIndex=val(host)})}
+            Cities={GetPlotPurchaseCity=val({GetOwner=function()return owner end,GetDistricts=val({GetDistrict=val(q)})})}
+            Map={GetAdjacentPlot=function(_,_,d)if d==2 then return q end end}
+            owner=1;supply=1
+            function nextStep(offer)
+                local s={readyProducer=offer}
+                servicePolicy.readyBuyer(city,1,s)
+                return s.readyProducer and s.readyProducer.building
+            end
+        """)
+        vm.execute(active[len(anchor):].decode())
+        vm.execute("""
+            assert(nextStep()=='Parent')
+            buyerLegal=true;assert(nextStep()=='Buyer')
+            assert(nextStep({building='Earlier'})=='Earlier')
+            owned=true;assert(not nextStep());owned=false
+            damaged=true;assert(not nextStep());damaged=false
+            supply=0;assert(not nextStep());supply=1
+            owner=8;assert(not nextStep())
+        """)
+
     def test_observer_records_active_district_name_on_first_read(self):
         vm=LuaRuntime()
         vm.execute("""
@@ -347,6 +425,11 @@ class FirstBuildingTest(unittest.TestCase):
             self.assertEqual(result['eligible_buyers'],1)
             self.assertEqual(result['matched_buyer_amounts'],[
                 dict(player=1,city_id=5,city='CITY',building='GRANARY',turns=[146])])
+            inputs['surviving_observer']=True
+            (arm/'inputs.json').write_text(json.dumps(inputs))
+            (arm/'result.json').write_text(json.dumps(dict(inputs=inputs)))
+            with self.assertRaisesRegex(RuntimeError,'return-seat policy'):
+                compare(root,('buyer12','buyer48'))
 
     def test_late_range_probe_changes_only_stage_three_sellers(self):
         with sqlite3.connect(':memory:') as db:

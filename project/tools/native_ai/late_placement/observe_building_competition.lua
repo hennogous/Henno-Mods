@@ -14,6 +14,16 @@ for row in GameInfo.CSC_AI_LightInvestments() do
         types[#types+1]=assert(GameInfo.Buildings[name])
     end
 end
+-- Some buyers have a prerequisite outside the transaction catalogue.
+-- Sample the same steps in the dormant and active arms of this replay.
+if CSC_OBSERVE_CUSTOMER_STEPS then
+    for row in GameInfo.CSC_AI_RH_CustomerSteps() do
+        if not seen[row.Step] then
+            seen[row.Step]=true
+            types[#types+1]=assert(GameInfo.Buildings[row.Step])
+        end
+    end
+end
 table.sort(types,function(a,b)return a.Index<b.Index end)
 local itemName={}
 for _,kind in ipairs({'Building','Unit','District','Project'}) do
