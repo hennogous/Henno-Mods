@@ -1,10 +1,11 @@
 # CSC AI roadmap
 
-**Immediate focus · Lite with RHAI5.** In matched replays, a first-producer
-preference raised Storekeeper turns from 10 to 27 (4–5). Renewing district
-interest changed which eligible foundation finished first (1–2). Test them
-together over 250 turns. In parallel, isolate Bakery and Tailor competition
-(7–8). Track supply, recovery and excess starts across all stages.
+**Immediate focus · Lite with RHAI5.** The [first combined game](rhai5-coexistence.md#first-combined-game-11-december-2026)
+improved early completions and first producers (1–4) but lost 72 Service
+turns on 81226097. Test whether Granaries crowd out Bakeries in supplied
+cities with Markets (5, 7–8). Compare stronger local forecasts on fresh
+attachments and track both city production and RHAI5's treasury decisions.
+Keep the combined profile experimental while screening these changes.
 The [three-seed test](rhai5-coexistence.md#retake-10-december-2026)
 targets 90% of standalone Lite's pooled total and non-Storekeeper Service
 turns with comparable economy and turn times to existing Lite + RHAI5.

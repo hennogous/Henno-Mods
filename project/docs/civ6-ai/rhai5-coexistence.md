@@ -317,6 +317,43 @@ changes. Stage 2 stays at +4. Use `matched_producer_amounts` to find
 same-city, same-turn, legal and still-unbuilt sellers that actually
 show +12 and +48. Keep the diagnostic strength out of the default profile.
 
+#### First combined game, 11 December 2026
+
+On 81226097 the `followthrough` profile earned **195 Service turns**.
+Keep this as a diagnostic. The earlier producer gains did not translate
+into enough buyer buildings. Focus the next experiment on cities where a
+single eligible building completes an exchange.
+
+| Five original AIs to turn 250 | Workshop control | Follow-through | Standalone Lite |
+|---|---:|---:|---:|
+| Storekeeper | 267 | 188 | 502 |
+| Innkeeper | 0 | 7 | 172 |
+| All other Services | 0 | 0 | 0 |
+| Active links on turn 250 | 0 | 2 | 7 |
+| Quarter starts | 57 | 55 | 40 |
+| Starts by turn 200 completed by 250 | 39/55 | 38/51 | 35/35 |
+| Completed within 10 turns of starting | 1/55 | 5/51 | 30/35 |
+| Median delay among completions | 33 | 29.5 | 4 |
+| First losses among initially supplied sites | 19/46 | 10/44 | 12/30 |
+| Cities / population at 250 | 58 / 476 | 63 / 510 | 52 / 655 |
+| Production / net Gold / food at 250, rounded | 1530 / 289 / 316 | 1959 / 612 / 232 | 2206 / 1089 / 363 |
+| Popup-free seconds, mean / max | 10.53 / 39.53 | 9.85 / 33.83 | 6.95 / 35.87 |
+
+The first Innkeeper operated from turn 244 through 250. Across the ten
+censuses the treatment had five supplied Bakers with operating Markets.
+Four also had a working Mill and one had a Bakery. Standalone had all
+three buildings in each of its three equivalent layouts. The treatment
+also had one supplied Tailors beside a functioning Holy Site, with no
+operating Temple. A Tailor selling to a Market cannot activate Sacristan.
+
+Reproduce with `rhai5_parity_results.py --seed-arms` and the three folders
+`control-lite-rhai5-t250`, `lite-followthrough-t250` and `standalone-lite-t250`.
+The first two share an opening. Standalone uses its own same-seed opening.
+The treatment resumed from turn 195 to bypass a repeated diplomacy block
+at the turn-200 observer handoff. The merged record has all ten censuses,
+zero unresolved Service readings and 181 common clean turn intervals.
+The economic and timing figures describe this game with different empires.
+
 #### Following the missing customer building
 
 The first combined trial on 81226097 reached turn 200 before a diplomacy

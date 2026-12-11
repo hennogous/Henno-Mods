@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**11 December 2026. First revised Workshop game complete.** Seed 81226097
+earned 195 Service turns against 267 for the existing integration and
+674 for standalone Lite. The revised game got its first Innkeeper at 244.
+More cities built Mills, but fewer completed the exchange. Test competing
+Bakery and Granary signals and track the Workshop's own Gold purchases.
+[Results and test positions](rhai5-coexistence.md#first-combined-game-11-december-2026)
+
 **10 December 2026. Lite + RHAI5 redesign underway.** The three Workshop
 v5.222 controls delivered 432 Service turns, all Storekeeper. Of 163
 Quarters founded by turn 200, five finished within ten turns. Eleven
