@@ -51,7 +51,7 @@ class LiteLifecycle(unittest.TestCase):
             local reads=0
             local cap={used=2,allowed=2,population=4,turnsToGrowth=8}
             local ui={GetDistrictCapacity=function() reads=reads+1;return cap end}
-        """ + section('local reviewInterval =', 'local function customerPatternPlan(') + """
+        """ + section('local reviewInterval =', 'local function searchCustomerSites(') + """
             local snapshot={}
             unlocked=false; assert(not prepareCustomerSite(city,1,host,ui,snapshot) and reads==0)
             unlocked=true; assert(prepareCustomerSite(city,1,host,ui,snapshot))
@@ -73,7 +73,7 @@ class LiteLifecycle(unittest.TestCase):
                 calls[#calls+1]=kind end}
             local city={GetID=function()return 7 end}
             local host={Hash=123,DistrictType='DISTRICT_HOLY_SITE'}
-            local function customerPatternPlan()return {host=host,pattern={},target=32} end
+            local function customerPatternPlan()return {host=host,pattern={},target=32,rank=rank} end
             local function clearCustomer() end
             local function publishCustomerPattern()return published end
             local function canCityProduce()return admitted end
@@ -81,9 +81,54 @@ class LiteLifecycle(unittest.TestCase):
         """ + section('local previousReview=servicePolicy.review',
                       'servicePolicy.deferFirstReview=true') + """
             local function review()servicePolicy.review(city,{},1,21,{},{});return #calls end
-            published=true; admitted=false; assert(review()==0)
+            rank=6; published=true; admitted=false; assert(review()==0)
             published=false; admitted=true; assert(review()==0)
             published=true; assert(review()==1 and calls[1]=='DISTRICT_HOLY_SITE')
+            rank=5; assert(review()==1)
+        """)
+
+    def test_customer_layout_can_precede_improvement_when_a_mapped_job_is_available(self):
+        LuaRuntime().execute("""
+            local profiles={[1]={}}
+            local serviceHosts={[1]={[20]=3,[21]=4}}
+            local ring={baseWorking=0,specWorking=0,baseJob=false,specJob=false,open={[40]=true,[41]=true}}
+            local function inspectRing(_,_,_,_,needsJobs) assert(needsJobs); return ring end
+        """ + section('local function addCustomerSites(', 'local function openCustomerSite(') + """
+            local function ranks()
+                local working,early={},{}
+                addCustomerSites(working,early,1,{},0,{}, {[41]=true})
+                local function at(host)
+                    local choice=working[host] or early[host] or {}
+                    assert(not choice[41]); return choice[40] or 0
+                end
+                return at(20)*10+at(21)
+            end
+            assert(ranks()==0)
+            ring.baseJob=true; assert(ranks()==50)
+            ring.specJob=true; assert(ranks()==55)
+            ring.baseWorking=1; assert(ranks()==65)
+            ring.specWorking=1; assert(ranks()==66)
+        """)
+
+    def test_early_layout_keeps_existing_customer_clues_and_one_search_budget(self):
+        LuaRuntime().execute("""
+            ExposedMembers={CSC_Adjacency={GetDistrictAdjacency=true,CanProduceItem=true}}
+            local serviceHosts={[1]=true}
+            local city={GetID=function()return 1 end,GetDistricts=function()return {
+                GetDistrict=function()return {IsPillaged=function()return false end,
+                    GetX=function()return 0 end,GetY=function()return 0 end} end} end}
+            local Map={GetPlot=function()return {} end}
+            local function addCustomerSites(working,early)working.tag='working';early.tag='early' end
+            local function visitNeighboringQuarters()end
+            local function searchCustomerSites(_,_,_,sites)
+                if sites.tag=='working' then return existing,searched end
+                return 'early'
+            end
+        """ + section('local function customerPatternPlan(', 'local previousReview=servicePolicy.review') + """
+            local function plan(clue)return customerPatternPlan(city,1,{singleCustomerSite=clue},{}) end
+            assert(plan()=='early' and plan(true)==nil)
+            searched=true; assert(plan()==nil)
+            existing='working'; assert(plan()=='working')
         """)
 
     def test_foundation_and_supplier_changes_reach_the_right_purchase_cities(self):

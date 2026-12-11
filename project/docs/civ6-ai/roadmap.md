@@ -58,6 +58,12 @@ uses the native growth forecast when the next citizen opens a regular
 slot. Both require the actual unlocked district, a legal owned footprint
 and competitive ordinary adjacency. The player-level district preference
 can renew when the queue accepts that type. No bid magnitude changed.
+The next pinned revision, `earlycustomer1`, also prepares the local
+footprint when the required supplier improvement is already legal to
+build or repair. The site cue yields to existing customer plans. Each
+review retains its single pattern-search limit. The benchmark for this
+change is additional connected customers and operating Service turns
+in both profiles.
 Compare the two releases from the same turn-75 save before judging new
 links and Service turns on the complete seed. Keep the earlier six-game
 benchmark on its own frozen release.

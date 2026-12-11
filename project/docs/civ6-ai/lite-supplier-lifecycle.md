@@ -312,3 +312,21 @@ Check whether the existing early customer cue reaches those choices
 before extending eligibility to deposits with a legal improvement job.
 Keep the distinction between an attractive site and a reason to start
 another district.
+
+The `earlycustomer1` candidate extends the shared site cue to a founded
+Quarter whose owner can already build or repair the mapped supplier
+improvement. Stage 4 requires a working supplier or a legal job for
+each material class. A working chain gets first choice, and an existing
+customer clue keeps its turn. The city still runs at most one pattern
+search. A cue backed by a supplier job changes only the local site
+preference. The additional district demand from this pass still requires
+working supply and a type the city can currently produce. The
+`CSC_LITE_CUSTOMER_INVESTMENT` log distinguishes the two.
+
+The archived turn-125 save on seed 81226097 offers one live comparison.
+Nuri had a completed Tailors at 1610, owned Cotton at 1684 without a
+working supplier, and a Commercial Hub at 1537. RHAI5's next ordinary
+foundation was an Industrial Zone at 1535 on turn 127. Compare the
+earlier release and candidate to see whether a legal customer footprint
+received a cue and what RHAI5 selected. The full-game measure is how many
+additional adjacent customers go on to operate Services.

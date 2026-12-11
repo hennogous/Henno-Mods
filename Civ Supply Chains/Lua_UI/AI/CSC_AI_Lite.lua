@@ -733,6 +733,12 @@ for row in GameInfo.CSC_AI_LightSupply() do
     end
 end
 local function inspectRing(site,profile,pid,snapshot,needsJobs)
+    -- One city review can visit the same founded seller from its building,
+    -- supplier and customer decisions. Reuse its job-aware ring until the
+    -- review ends. Planned Quarters can share a tile, so key by type as well.
+    local bySite=snapshot.supplierRings and snapshot.supplierRings[profile.district.Index]
+    local plotIndex=site:GetIndex()
+    if bySite and bySite[plotIndex] then return bySite[plotIndex] end
     local ring={base=0,spec=0,baseWorking=0,specWorking=0,baseJob=false,specJob=false,hosts={},open={}}
     for i=0,5 do
         local p=Map.GetAdjacentPlot(site:GetX(),site:GetY(),i)
@@ -771,6 +777,12 @@ local function inspectRing(site,profile,pid,snapshot,needsJobs)
                 ring.open[p:GetIndex()]=true
             end
         end
+    end
+    if needsJobs then
+        snapshot.supplierRings=snapshot.supplierRings or {}
+        bySite=bySite or {}
+        snapshot.supplierRings[profile.district.Index]=bySite
+        bySite[plotIndex]=ring
     end
     return ring
 end
@@ -2284,20 +2296,23 @@ function servicePolicy.clear(city,center)
     previousClear(city,center)
 end
 
-local function addCustomerSites(desired,ix,quarterSite,pid,snapshot,reserved)
+local function addCustomerSites(workingSites,earlySites,ix,quarterSite,pid,snapshot,reserved)
     local profile=profiles[ix]
     if not quarterSite or not profile then return end
-    local ring=inspectRing(quarterSite,profile,pid,snapshot,false)
-    -- This signed pattern targets a fixed Quarter with a working supplier.
-    -- The ordinary placement pass already handles prospective Quarter sites.
-    if ring.baseWorking==0 then return end
+    local ring=inspectRing(quarterSite,profile,pid,snapshot,true)
+    -- A founded seller fixes the geometry before production finishes. If a
+    -- mapped improvement can be built or repaired now, the next district
+    -- choice can preserve that layout while a Builder catches up.
+    if ring.baseWorking==0 and not ring.baseJob then return end
     for host,stage in pairs(serviceHosts[ix]) do
-        if stage<4 or ring.specWorking>0 then
+        if stage<4 or ring.specWorking>0 or ring.specJob then
+            local working=ring.baseWorking>0 and (stage<4 or ring.specWorking>0)
+            local desired=working and workingSites or earlySites
             local sites=desired[host] or {}
             for plot in pairs(ring.open) do
-                -- Six is the existing founded-and-working band used to
-                -- compare against the ordinary one-clue customer choice.
-                if not reserved[plot] then sites[plot]=6 end
+                -- These are local ranks for choosing a cue. The published
+                -- pattern keeps the existing native adjacency magnitude.
+                if not reserved[plot] then sites[plot]=working and 6 or 5 end
             end
             desired[host]=sites
         end
@@ -2339,7 +2354,8 @@ end
 -- The native queue can reject every specialty district while the current
 -- population slots are occupied. RHAI5 can claim the next slot before a
 -- later CSC review. Prepare the local footprint in advance for a founded
--- Quarter with working supply. Civ still decides when it can start a district.
+-- Quarter with working supply or an available supplier job. Civ still
+-- decides when it can start a district.
 local reviewInterval = 12
 local function prepareCustomerSite(city,pid,host,ui,snapshot)
     if not servicePolicy.canPlanDistrict(city,pid,host) then return false end
@@ -2360,29 +2376,10 @@ end
 
 servicePolicy.prepareDistrictSite=prepareCustomerSite
 
-local function customerPatternPlan(city,pid,snapshot,plans)
-    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
-    if not ui or not ui.GetDistrictAdjacency or not ui.CanProduceItem then return end
-    local districts=city:GetDistricts()
-    local desired,reserved={},{}
-    for _,plot in pairs(plans) do reserved[plot]=true end
-    for ix in pairs(serviceHosts) do
-        local q=districts:GetDistrict(ix)
-        -- The foundation already fixes the seller's location. With working
-        -- materials, its customer can use a separate slot even before completion.
-        local founded=q and not q:IsPillaged()
-        if founded then addCustomerSites(desired,ix,Map.GetPlot(q:GetX(),q:GetY()),pid,snapshot,reserved) end
-    end
-
-    -- A customer can buy from the same owner's Quarter across a city boundary.
-    -- Look from this city's safe footprints; each can only touch six plots.
-    -- Material checks and legal-site screening still run before publication.
-    -- The review holds no cross-city plan or cache beyond this observation.
-    local cid=city:GetID()
-    visitNeighboringQuarters(snapshot,pid,cid,reserved,function(ix,q)
-        addCustomerSites(desired,ix,q,pid,snapshot,reserved)
-    end)
+local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
     if not next(desired) then return end
+    local districts=city:GetDistricts()
+    local cid=city:GetID()
     local incumbent=snapshot.singleCustomerSite
     local best,searched
     for host in GameInfo.Districts() do
@@ -2410,7 +2407,7 @@ local function customerPatternPlan(city,pid,snapshot,plans)
             -- The same legal host and city can compare several Quarter links.
             for _,target in ipairs(rows) do
                 local incumbentRank=incumbent and sites[incumbent.plot] or 0
-                if not searched and target.priority and target.priority>=6 and target.priority>incumbentRank then
+                if not searched and target.priority and target.priority>incumbentRank then
                     local yields=ordinaryAdjacency(target,ui,pid,cid,host.Index)
                     local competitive=yields~=nil and yields~=false
                     if competitive then
@@ -2451,7 +2448,28 @@ local function customerPatternPlan(city,pid,snapshot,plans)
             end
         end
     end
-    return best
+    return best,searched
+end
+
+local function customerPatternPlan(city,pid,snapshot,plans)
+    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+    if not ui or not ui.GetDistrictAdjacency or not ui.CanProduceItem then return end
+    local working,early,reserved={},{},{}
+    for _,plot in pairs(plans) do reserved[plot]=true end
+    local function collect(ix,site)
+        addCustomerSites(working,early,ix,site,pid,snapshot,reserved)
+    end
+    local districts=city:GetDistricts()
+    for ix in pairs(serviceHosts) do
+        local q=districts:GetDistrict(ix)
+        if q and not q:IsPillaged() then collect(ix,Map.GetPlot(q:GetX(),q:GetY())) end
+    end
+    visitNeighboringQuarters(snapshot,pid,city:GetID(),reserved,collect)
+    local best,searched=searchCustomerSites(city,pid,snapshot,working,reserved,ui)
+    -- Keep the one-search budget and all established customer clues. Early
+    -- supply can fill a quiet review only when no working site got a search.
+    if best or searched or snapshot.singleCustomerSite then return best end
+    return searchCustomerSites(city,pid,snapshot,early,reserved,ui)
 end
 
 local previousReview=servicePolicy.review
@@ -2466,8 +2484,11 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
         if active then
             local admitted=canCityProduce(ExposedMembers.CSC_Adjacency,snapshot,pid,city:GetID(),best.host.Hash)
             print('CSC_LITE_CUSTOMER_INVESTMENT',turn,pid,city:GetID(),best.host.DistrictType,
-                  best.target,admitted and 'available' or 'prepared')
-            if admitted then servicePolicy.wantDistrict(Players[pid],city,turn,best.host.DistrictType) end
+                  best.target,admitted and 'available' or 'prepared',
+                  best.rank==6 and 'working_supply' or 'supplier_job')
+            if admitted and best.rank==6 then
+                servicePolicy.wantDistrict(Players[pid],city,turn,best.host.DistrictType)
+            end
         end
     else publishCustomerPattern(city,center,pid) end
 end
