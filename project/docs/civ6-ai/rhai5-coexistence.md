@@ -135,6 +135,25 @@ output on the next trial. Construction delay uses identifiable foundations
 through turn 200, giving each at least 50 turns of follow-up in
 [the comparison tool](../../tools/native_ai/late_placement/lightweight_results.py).
 
+Track the same player and city IDs **within** each game from 225 to 250.
+An ownership change counts as an exit and an entry. This separates the
+change in retained cities from turnover, including conquest or elimination.
+
+| Final 25 turns, three games | Original | Paired | Standalone |
+|---|---:|---:|---:|
+| Retained player/city IDs | 180 | 174 | 134 |
+| Exited / entered | 10 / 17 | 21 / 13 | 1 / 13 |
+| Production change in retained cities | +35 | −370 | +779 |
+| Production entering minus exiting | +102 | −608 | +129 |
+
+Of the paired decline of 978 Production, 62% came from turnover. The
+strongest Service map, 81226097, accounted for 773 of the decline.
+On that map ten cities left their original owners' counts, taking 462
+Production at their earlier rates. On 51226097, retained cities gained
+71 Production. Watch the spread across players and the late losses when
+comparing the next candidate. A single endpoint cannot identify the
+cost of the building incentives.
+
 Of 58 first losses of the last owned Base, 35 coincided with placement
 on the tile, including ten Wonders, seven Neighborhoods, six Commercial
 Hubs and five Aerodromes. Sixteen matched direct Workshop placements.

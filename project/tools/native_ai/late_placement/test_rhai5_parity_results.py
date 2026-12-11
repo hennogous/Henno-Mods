@@ -77,6 +77,14 @@ class CustomerHistoryTest(unittest.TestCase):
                          dict(opening=0,closing=1,retained_turns=0,missed_turns=0,
                               revived_turns=1,new_turns=2,unmapped_link_turns=1))
 
+    def test_late_production_tracks_owner_and_city_and_excludes_observer(self):
+        before=[('CITY','1\t5\t4\t20.25\t3'),('CITY','2\t8\t6\t32\t2'),
+                ('CITY','0\t5\t3\t80\t1')]
+        after=[('CITY','1\t5\t3\t11.5\t1'),('CITY','1\t8\t6\t5.5\t0')]
+        self.assertEqual(results.production_change(before,after,{1,2}),
+                         dict(retained=1,exits=1,entries=1,retained_before=20.25,
+                              retained_after=11.5,exit_production=32,entry_production=5.5))
+
     def test_workshop_reservations_do_not_count_as_completed_purchases(self):
         lines=[
             'RH_m023: ~0qo~156 P5 K192 BUILDING_GRANARY in Stirling (housing 17 for population 19',

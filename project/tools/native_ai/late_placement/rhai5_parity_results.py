@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from driver import load, require, write_json
-from full_game_results import customer_coverage, economy, quarter_rows
+from full_game_results import census, customer_coverage, economy, quarter_rows
 from large_guidance_benchmark import benchmark_results
 from rhai5_foundation_delays import native_rows, removal_history, segments
 from vocabulary_outcomes import read as site_choices
@@ -165,6 +165,37 @@ def workshop_building_orders(lines, seats, start, end):
     return dict(events=events,by_building=counts)
 
 
+def production_change(before, after, seats):
+    """Decompose the change in AI Production across two census dates.
+
+    City IDs belong to a player. A conquest can give a city a new ID,
+    so count entries and exits separately even inside the AI cohort.
+    Match cities only within one run. Different policies can found
+    different cities with the same numeric ID on the same map.
+    """
+    def cities(rows):
+        result={}
+        for kind,fields in rows:
+            if kind!='CITY':
+                continue
+            owner,city,_,production,_=fields.split('\t')
+            key=int(owner),int(city)
+            if key[0] in seats:
+                require(key not in result,'Repeated owner and city ID in census')
+                result[key]=float(production)
+        return result
+
+    a,b=cities(before),cities(after)
+    held=a.keys() & b.keys()
+    lost=a.keys() - b.keys()
+    gained=b.keys() - a.keys()
+    return dict(retained=len(held),exits=len(lost),entries=len(gained),
+                retained_before=sum(a[k] for k in sorted(held)),
+                retained_after=sum(b[k] for k in sorted(held)),
+                exit_production=sum(a[k] for k in sorted(lost)),
+                entry_production=sum(b[k] for k in sorted(gained)))
+
+
 def customer_history(folder, turns):
     """Track physical links by host across the common 25-turn snapshots.
 
@@ -245,6 +276,12 @@ def parity(groups):
                     operating_quarters=sum(q['ready'] for q in sites),
                     damaged_quarters=sum(q['complete'] and not q['ready'] for q in sites))
             seats=set(load(folder/'source.json')['original_ai'])
+            # Late wars and damage can dominate a single endpoint. Compare
+            # the same city cohort before and after the final 25 turns.
+            if 225 in census_turns and 250 in census_turns:
+                arm['late_production_change']=production_change(
+                    census(folder/'full-census-225.json',225)['rows'],
+                    census(folder/'full-census-250.json',250)['rows'],seats)
             arm['production_windows']=production_windows(
                 native_rows(segments(folder,251),'AI_CityBuild.csv'),seats)
             with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
