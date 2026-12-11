@@ -17,6 +17,29 @@ def section(start, stop):
 
 
 class LiteLifecycle(unittest.TestCase):
+    def test_quarter_ranks_an_actual_service_host_above_an_ordinary_trading_partner(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            local servicePolicy={partnerValue=function()return 0 end}
+            local investments={[10]={{role='customer',stage=3,host=1},{role='customer',stage=3,host=2}}}
+            local validHosts,replacements={},{[20]=2}
+            local GameInfo={Districts={DISTRICT_CSC_TEST_QUARTER={Index=10},
+                ONE={Index=1,DistrictType='ONE'},TWO={Index=2,DistrictType='TWO'}},
+                Buildings={A={PrereqDistrict='ONE'},B={PrereqDistrict='TWO'}}}
+            local function service(stage,buyer)
+                return {quarter='TEST',stage=stage,effects={{subject={buildings={[buyer]=true}}}}}
+            end
+            local CSC_AI_EconomyFacts={ServiceCatalogue=function()return {byService={
+                unrelatedStage=service(2,'A'),stageThree=service(3,'B')}} end}
+        """ + section('local stageThreeHostRank=', 'local prerequisites=') +
+            section('local serviceHosts={}', 'local patternKey=') + """
+            local function rank(...)
+                return servicePolicy.partnerValue(nil,{district={Index=10}}, {districts={...},materials={}})
+            end
+            assert(rank(1)==40 and rank(2)==56 and rank(20)==56)
+            assert(rank(1,2,20)==56 and rank(3)==0)
+        """)
+
     def test_customer_site_is_prepared_only_for_the_applicable_capacity_window(self):
         vm=LuaRuntime()
         vm.execute("""

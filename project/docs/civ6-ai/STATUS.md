@@ -1,5 +1,14 @@
 # Current CSC AI status
 
+**11 December 2026. Customer districts and build order.** On the three
+development maps, 351 of 423 observed Sacristan turns from Workshop
+Tailors came from Quarters founded beside an existing Holy Site. For
+Innkeeper, 984 of 1,000 such turns came from Bakers founded before an
+adjacent Commercial Hub was present. A shared candidate now favours a
+Stage 3 Service recipient when ranking supplied Quarter sites. The
+customer-placement trial tests the other order. The first six shared-build
+games use their original frozen version. [Build-order evidence](roadmap.md#immediate-priorities-for-both-ai-lite-profiles--11-december-2026)
+
 **11 December 2026. Finishing exchanges with the Workshop.** Raising
 only the last missing trading building increased total Service turns from
 2,697 to 3,544 over the three paired games. Innkeeper and Sacristan

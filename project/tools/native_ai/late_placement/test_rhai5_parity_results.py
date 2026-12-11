@@ -4,10 +4,23 @@ from pathlib import Path
 from unittest.mock import patch
 
 import rhai5_parity_results as results
-from vocabulary_outcomes import city_center_starts, opening_pair_proximity
+from vocabulary_outcomes import city_center_starts, opening_pair_proximity, service_by_starting_host
 
 
 class CustomerHistoryTest(unittest.TestCase):
+    def test_existing_customer_uses_foundation_owner_and_resolved_service_links(self):
+        service='BUILDING_CSC_TEST_STAGE_3_SERVICE'
+        event=dict(district='DISTRICT_CSC_TEST_QUARTER',player='1',plot=5,turn=20,district_id='7',base=1)
+        sites=[event,event,dict(event,plot=6,district_id='8'),dict(event,plot=7,district_id='9')]
+        ring={i:dict(owner='2',district='4') for i in range(6)}
+        rings={(20,5):{0:dict(owner='1',district='8')},(20,6):ring}
+        links={('1','7'):{(19,service,'2'),(21,service,'2'),(21,service,'3'),(22,service,'2')}}
+        report=service_by_starting_host(sites,rings,{'HOST':'4','UNIQUE':'8'},links,{19,21},
+                                       service,['HOST','UNIQUE'])
+        self.assertEqual(report['host_present'],dict(founded=1,with_base=1,ever_operated=1,service_turns=2))
+        self.assertEqual(report['host_absent']['ever_operated'],0)
+        self.assertEqual(report['ring_incomplete']['founded'],1)
+
     def test_opening_pair_requires_two_deposits_and_tracks_distance(self):
         quarter = 'DISTRICT_CSC_TEST_QUARTER'
         # Index 1 borders a single resource belonging to both classes.

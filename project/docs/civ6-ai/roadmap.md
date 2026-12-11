@@ -61,6 +61,35 @@ Tailors. Measure whether another legal site can preserve the chain and
 the district's own adjacency. Keep the two customer-investment games
 on their pinned code so the two effects can be distinguished.
 
+**Customer-first placements (1, 2.1, 7–9).** Join each Quarter's owned
+six-hex ring at foundation to its later operating Stage 3 links by
+original player and producer district ID. Across the three completed
+last-building Workshop games, 4/13 Tailors founded beside a Holy Site
+subsequently operated Sacristan, earning 351 link-turns. Of 55 founded
+elsewhere, one operated Sacristan for 72 turns. Earlier standalone Lite
+recorded 2/3 and 180 turns beside a Holy Site, against 1/53 and 52 turns
+elsewhere. For Bakers the common successful order was the reverse:
+15 of the 16 Workshop Bakers that ran Innkeeper started without an
+adjacent Commercial Hub. Count replacement districts in their families.
+These founding cohorts describe the maps each AI actually played.
+
+The next Quarter-ranking candidate distinguishes a Stage 3 customer
+that trades with the Quarter from one that can also host its Service.
+For example, Tailors can sell to either a Market or a Temple, and only
+the Temple can host Sacristan. The planner gives the Service host 16
+extra local ranking points among supplied Quarter sites. Both profiles
+read the same gameplay catalogue and use the existing native bid bands.
+Compare actual foundations and Service turns on the frozen games.
+
+Timing matters in the opposite order. Across the same three maps the
+Workshop games recorded 2,681 city reviews with a mapped customer site.
+The native queue admitted at least one of the proposed district types
+at just 42 of those reviews (1.6%). Standalone recorded 1,880 of 3,269
+(57.5%). These are distinct review receipts from the original five AI
+seats, including repeated visits to a city. The earlier capacity cue
+in the customer trial targets that gap. Stronger site clues alone can
+only help on the turns when they are actually available to the planner.
+
 | Problems | Next decision to improve | What to measure |
 |---|---|---|
 | 2.2, 3.1–3.3, 13.3 | Protect raw and working inputs from foundation onward. Prepare compatible work with a charged Builder. | Last deposits and last working suppliers lost, by cause. Time to improvement after producer readiness. |

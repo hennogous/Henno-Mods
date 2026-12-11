@@ -119,7 +119,29 @@ def city_center_starts(foundations,neighbors,center_index):
     return dict(counts)
 
 
-def read(folder):
+def service_by_starting_host(foundations, neighbors, indices, links, turns, service, hosts):
+    """Compare operating links by whether an owned buyer footprint existed at foundation."""
+    host_ids={indices[name] for name in hosts}
+    seen=set()
+    result=defaultdict(Counter)
+    for event in foundations:
+        district=event['district'].removeprefix('DISTRICT_CSC_').removesuffix('_QUARTER')
+        if not service.startswith(f'BUILDING_CSC_{district}_'):
+            continue
+        owner,producer,start=event['player'],event['district_id'],event['turn']
+        if producer is None or (owner,producer) in seen:
+            continue
+        seen.add((owner,producer))
+        ring=neighbors.get((start,event['plot']),{})
+        present=any(n['owner']==owner and n['district'] in host_ids for n in ring.values())
+        group='host_present' if present else 'host_absent' if len(ring)==6 else 'ring_incomplete'
+        duration=sum(start<=t and t in turns and kind==service for t,kind,_ in links.get((owner,producer),()))
+        counts=result[group]
+        counts.update(founded=1,with_base=event['base']>0,ever_operated=duration>0,service_turns=duration)
+    return dict(result)
+
+
+def read(folder, *, service=None, hosts=()):
     source=json.loads((folder/'source.json').read_text())
     seats=set(source['original_ai'])
     width=source['map_signature'][0] if source.get('map_signature') else None
@@ -129,7 +151,7 @@ def read(folder):
     records=[]
     foundations=[]
     neighbors=defaultdict(dict)
-    center_index=None
+    district_indices={}
     qualified_reviews=[]
     host_only_offers=set()
     placement_choices=Counter()
@@ -214,17 +236,16 @@ def read(folder):
                                    other=int(other) if other!='-' else None,can=can=='true',
                                    used=int(used),allowed=int(allowed))
             elif 'CSC_MILESTONE_SERVICE_LINK\t' in line:
-                turn,p,_,_,service,producer,customer=line.split('CSC_MILESTONE_SERVICE_LINK\t',1)[1].split()
+                turn,p,_,_,kind,producer,customer=line.split('CSC_MILESTONE_SERVICE_LINK\t',1)[1].split()
                 if int(p) in seats:
-                    service_links[p,producer].add((int(turn),service,customer))
+                    service_links[p,producer].add((int(turn),kind,customer))
             elif 'CSC_MILESTONE_SERVICE_END\t' in line:
                 turn,_,unreadable=line.split('CSC_MILESTONE_SERVICE_END\t',1)[1].split()
                 if int(unreadable)==0:
                     resolved_turns.add(int(turn))
-            elif 'CSC_QUARTER_WATCH_DISTRICT_INDEX\t' in line and 'districtType=DISTRICT_CITY_CENTER' in line:
+            elif 'CSC_QUARTER_WATCH_DISTRICT_INDEX\t' in line:
                 fields=dict(item.split('=',1) for item in line.split('CSC_QUARTER_WATCH_DISTRICT_INDEX\t',1)[1].split())
-                if fields['districtType']=='DISTRICT_CITY_CENTER':
-                    center_index=fields['index']
+                district_indices[fields['districtType']]=fields['index']
             elif 'CSC_QUARTER_WATCH_NEIGHBOR\t' in line and 'event=foundation' in line:
                 fields=dict(item.split('=',1) for item in line.split('CSC_QUARTER_WATCH_NEIGHBOR\t',1)[1].split())
                 neighbors[int(fields['turn']),int(fields['plot'])][int(fields['neighbor'])]=fields
@@ -311,7 +332,9 @@ def read(folder):
                 established_customer_only_positive_reads=len(host_reads),
                 foundation_supply=foundation_supply(opening,foundations,neighbors),
                 opening_pair_proximity=opening_pair_proximity(opening,foundations),
-                center_at_foundation=city_center_starts(foundations,neighbors,center_index),
+                center_at_foundation=city_center_starts(foundations,neighbors,district_indices.get('DISTRICT_CITY_CENTER')),
+                service_by_starting_host=service_by_starting_host(foundations,neighbors,district_indices,
+                    service_links,resolved_turns,service,hosts) if service else None,
                 qualified_layout_reviews=len(qualified_reviews) if observed_layouts else None,
                 qualified_reviews_with_positive_cue=sum(r['gain']>0 for r in qualified_reviews) if observed_layouts else None,
                 qualified_layouts=qualified_reviews,
@@ -332,8 +355,12 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder',type=Path)
     parser.add_argument('--details',action='store_true')
+    parser.add_argument('--service',help='Service building type to follow from Quarter foundation')
+    parser.add_argument('--host',action='append',help='Customer district type; repeat for its replacements')
     args=parser.parse_args()
-    report=read(args.folder)
+    if bool(args.host)!=bool(args.service):
+        parser.error('Supply both the Service and its customer district family')
+    report=read(args.folder,service=args.service,hosts=args.host)
     if not args.details:
         report.pop('records')
         report.pop('qualified_layouts')

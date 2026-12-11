@@ -1098,6 +1098,20 @@ end
 -- supplier helps a city survive a lost deposit. An already working input
 -- can start paying as soon as the producer opens. These are relative ranks
 -- among supplied sites; the native private-yield bid band stays the same.
+-- Build the host lookup once. An ordinary Stage 3 sale earns the existing
+-- 40 local ranking points. The Service catalogue below adds 16 when the same
+-- district can also host the actual Service recipient. That breaks a close
+-- choice between two trading sites while keeping a working Base worth 24.
+-- These points order supplied Quarter footprints before the native cue is
+-- selected. They do not increase its private yield or its district bid.
+local stageThreeHostRank={}
+for quarter,rows in pairs(investments) do
+    local ranks={}
+    for _,r in ipairs(rows) do
+        if r.role=='customer' and r.stage==3 then ranks[r.host]=40 end
+    end
+    stageThreeHostRank[quarter]=ranks
+end
 local previousPartner=servicePolicy.partnerValue
 function servicePolicy.partnerValue(candidate,profile,g,pid,city,snapshot)
     local value=previousPartner(candidate,profile,g,pid,city,snapshot)
@@ -1112,18 +1126,14 @@ function servicePolicy.partnerValue(candidate,profile,g,pid,city,snapshot)
             end
         end
     end
-    -- A real later-stage partner can open an ordinary Service. Give it
-    -- precedence over speculative coast if no Stage 2 host is present.
-    local laterPartner=false
+    -- Owned foundations already fix the future buyer's position. Use the
+    -- strongest host once, including civilization-specific replacements.
+    local hostRank=0
+    local ranks=stageThreeHostRank[profile.district.Index]
     for _,host in ipairs(g.districts) do
-        for _,r in ipairs(investments[profile.district.Index] or {}) do
-            if r.role=='customer' and r.stage==3 and (r.host==host or r.host==replacements[host]) then
-                laterPartner=true;break
-            end
-        end
-        if laterPartner then break end
+        if ranks then hostRank=math.max(hostRank,ranks[host] or 0,ranks[replacements[host]] or 0) end
     end
-    return value+(working and 24 or 0)+12*math.min(2,math.max(0,supplied-1))+(laterPartner and 40 or 0)
+    return value+(working and 24 or 0)+12*math.min(2,math.max(0,supplied-1))+hostRank
 end
 
 local prerequisites={}
@@ -2212,6 +2222,8 @@ for _,service in pairs(CSC_AI_EconomyFacts.ServiceCatalogue().byService) do
             serviceHosts[q.Index]=serviceHosts[q.Index] or {}
             local stage=tonumber(service.stage)
             serviceHosts[q.Index][host.Index]=math.min(stage,serviceHosts[q.Index][host.Index] or stage)
+            local ranks=stageThreeHostRank[q.Index]
+            if stage==3 and ranks and ranks[host.Index] then ranks[host.Index]=56 end
         end
     end
 end
