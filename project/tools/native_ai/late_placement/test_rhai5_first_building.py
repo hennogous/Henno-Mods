@@ -18,6 +18,43 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_observer_records_active_district_name_on_first_read(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            function val(x)return function()return x end end
+            function once(x)
+                return function()
+                    local first=true
+                    return function() if first then first=false;return x end end
+                end
+            end
+            local row={Hash=99,Index=5,DistrictType='DISTRICT_TEST'}
+            GameInfo={CSC_AI_LightInvestments=once({Role='producer',BuildingType='MILL',DistrictType=row.DistrictType}),
+                Districts=setmetatable({DISTRICT_TEST=row,[5]=row},{__call=once(row)}),
+                Buildings=once(nil),Units=once(nil),Projects=once(nil),Modifiers={},
+                Yields={YIELD_CSC_AI_PLACEMENT={Index=8}}}
+            Game={GetCurrentGameTurn=val(100)}
+            ExposedMembers={CSC_Adjacency={CanProduceItem=val(true)}}
+            Events={TurnBegin={Add=function()end}}
+            local d={GetID=val(50),GetX=val(2),GetY=val(3),IsComplete=val(false)}
+            local city={GetID=val(7),GetName=val('TOWN'),GetX=val(3),GetY=val(4),
+                GetDistricts=val({GetDistrict=val(d)}),GetBuildings=val({}),
+                GetCityAI=val({GetBuildRecommendations=val({})}),
+                GetBuildQueue=val({GetCurrentProductionTypeHash=val(99),GetDistrictProgress=val(2),GetDistrictCost=val(30)})}
+            Map={GetPlot=val({GetIndex=val(99),GetProperty=val(nil),GetAdjacencyYield=val(6)})}
+            local cities={Members=function()return ipairs({city}) end}
+            PlayerManager={GetAliveMajors=val({{GetID=val(1),GetCities=val(cities)}})}
+            CSC_OBSERVE_EMPTY_PAIRS=true;CSC_OBSERVE_FOUNDATIONS=true
+            print=function(key,...)
+                if key=='CSC_SELLER_FOUNDATION' then sample={...} end
+                if key=='CSC_BUILDING_COMPETITION_FAULT' then error(select(2,...)) end
+            end
+        """)
+        vm.execute((HERE/'observe_building_competition.lua').read_text())
+        self.assertEqual(vm.eval('sample[10]'),'DISTRICT_TEST')
+        self.assertEqual(vm.eval('sample[11]'),'6')
+        self.assertEqual(vm.eval('sample[12]'),50)
+
     def test_worker_observer_keeps_damage_and_recruitment_separate(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

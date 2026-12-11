@@ -613,7 +613,13 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         else:
             survey=f'local CSC_OBSERVED_FOUNDATION_PLOT={observe_foundation}\n'+read(HERE/'observe_founded_district.lua')
             ready='CSC_FOUNDATION_SURVEY_READY'
-        require(ready in c.cmd(survey,'PlotInfo','observe-production'),'Native production survey did not register')
+        # Each reader samples once before registering TurnBegin. A failed
+        # initial read can still print READY. Stop before spending the whole
+        # replay window gathering unusable data in that case.
+        reply=c.cmd(survey,'PlotInfo','observe-production')
+        require(ready in reply and not any(tag in reply for tag in
+                ('CSC_BUILDING_COMPETITION_FAULT','CSC_FOUNDATION_SUPPLY_FAULT','CSC_FOUNDATION_SURVEY_FAULT')),
+                'Native production survey did not complete its initial sample')
         launched=int(load(out/'launch-bootstrap.json')['time']*1e9)
         if continuous or first_building or (observe_foundation is not None and not (source/'resumed.json').exists()):
             # Use a normal return to the original observer in a source

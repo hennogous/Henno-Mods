@@ -53,7 +53,7 @@ local function inspect()
                             local yield=GameInfo.Yields.YIELD_CSC_AI_PLACEMENT
                             print('CSC_SELLER_FOUNDATION',turn,pid,cid,city:GetName(),plot:GetIndex(),
                                 GameInfo.Districts[ix].DistrictType,tostring(district:IsComplete()),
-                                queue:GetDistrictProgress(ix),queue:GetDistrictCost(ix),names[current] or tostring(current),
+                                queue:GetDistrictProgress(ix),queue:GetDistrictCost(ix),itemName[current] or tostring(current),
                                 tostring(plot:GetAdjacencyYield(pid,cid,ix,yield.Index)),district:GetID())
                         end
                     end
