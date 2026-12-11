@@ -108,3 +108,43 @@ can close many Bakers exchanges with the Workshop. At Stage 3, nearly
 complete exchanges more often await the producer. Dockmaster's Harbor
 and Stage 4's working Specialty are usually missing earlier in the chain.
 Simply raising the last building's forecast cannot provide either input.
+
+### After the last-building trial
+
+The same five census dates on seeds 51226097, 81226097 and 101226097
+show where the remaining investment would pay off. For Stage 3, count an
+operating Quarter with working Base and its actual Service customer
+building functioning next door. Bakers needs a Market and Tailors needs a
+Temple. A Market can buy from Tailors too, but Sacristan needs the Temple.
+
+| Workshop last-building trial | Observations | Stage 3 producer present | Stage 2 producer present, Stage 3 missing | Both producers missing |
+|---|---:|---:|---:|---:|
+| Bakers with Market | 46 | 36 | 10 | 0 |
+| Tailors with Temple | 15 | 15 | 0 | 0 |
+| Tailors with Market only | 20 | 8 | 5 | 7 |
+
+The ten Bakers observations came from eight distinct Quarters. In this
+trial, giving a Stage 2 prerequisite another building offer would reach
+none of the observed Innkeeper or Sacristan gaps. Production follow-up
+should start with the eight Bakers sites and their Bakery eligibility,
+queue choices and timing. The seven Market-only observations represent
+two Tailors sites where preparation could improve a trade. Four of the
+eight Bakers sites went on to complete their Bakery. Three had one by the
+next census. Plot 1100 on seed 51226097 still lacked it at turns 150,
+175 and 200, then had it at 225. In all four other cases the player
+already owned a Bakery elsewhere at the observation date.
+
+For Stage 4, count all operating Quarters and check their actual adjacent
+materials before looking at buildings. In the trial, only 20 of 345
+Bakers observations and 3 of 178 Tailors observations had both Base and
+Specialty present. Both inputs were already improved in 15 of those 20
+Bakers observations and all three Tailors observations. Earlier paired
+Workshop games had 21 of 534 operating observations with both inputs,
+and standalone had 19 of 479. The first Stage 4 investigation belongs
+in placement and retention. The foundation records narrow that further.
+In the last-building trial **0 of 68 Tailors** and **9 of 127 Bakers**
+started with both materials. Standalone recorded **0 of 56 Tailors** and
+**7 of 69 Bakers**. The earlier paired Workshop treatment had **4 of 71
+Tailors** and **7 of 129 Bakers**. Count each recorded foundation on its
+placement turn. Check the city's legal alternatives at that turn to
+distinguish scarce geography from a missed opportunity.
