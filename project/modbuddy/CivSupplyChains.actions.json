@@ -359,6 +359,105 @@
             "text": "6f2888d4-79dc-415f-a8ff-f9d81d7afb53"
           }
         ]
+      },
+      {
+        "tag": "Criteria",
+        "attributes": {
+          "id": "CSC_Lite_RHAI5_Native"
+        },
+        "children": [
+          {
+            "tag": "ModInUse",
+            "text": "7c2356d0-dec0-476d-9e7b-02d697dde6b2"
+          },
+          {
+            "tag": "ModInUse",
+            "attributes": {
+              "inverse": "1"
+            },
+            "text": "2f6d8f0e-5b9a-4a3e-8c55-7d2b6e1c9a40"
+          },
+          {
+            "tag": "ModInUse",
+            "attributes": {
+              "inverse": "1"
+            },
+            "text": "a6ce92d2-7814-473e-b05f-153c1d9c62e6"
+          }
+        ]
+      },
+      {
+        "tag": "Criteria",
+        "attributes": {
+          "id": "CSC_Lite_RHAI5_DevOff"
+        },
+        "children": [
+          {
+            "tag": "ModInUse",
+            "text": "7c2356d0-dec0-476d-9e7b-02d697dde6b2"
+          },
+          {
+            "tag": "ModInUse",
+            "text": "2f6d8f0e-5b9a-4a3e-8c55-7d2b6e1c9a40"
+          },
+          {
+            "tag": "ConfigurationValueMatches",
+            "children": [
+              {
+                "tag": "ConfigurationId",
+                "text": "CSC_ADVANCED_AI_PLANNING"
+              },
+              {
+                "tag": "Group",
+                "text": "Game"
+              },
+              {
+                "tag": "Value",
+                "text": "0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "Criteria",
+        "attributes": {
+          "id": "CSC_Lite_RHAI5_LocalOff"
+        },
+        "children": [
+          {
+            "tag": "ModInUse",
+            "text": "7c2356d0-dec0-476d-9e7b-02d697dde6b2"
+          },
+          {
+            "tag": "ModInUse",
+            "attributes": {
+              "inverse": "1"
+            },
+            "text": "2f6d8f0e-5b9a-4a3e-8c55-7d2b6e1c9a40"
+          },
+          {
+            "tag": "ModInUse",
+            "text": "a6ce92d2-7814-473e-b05f-153c1d9c62e6"
+          },
+          {
+            "tag": "ConfigurationValueMatches",
+            "children": [
+              {
+                "tag": "ConfigurationId",
+                "text": "CSC_ADVANCED_AI_PLANNING"
+              },
+              {
+                "tag": "Group",
+                "text": "Game"
+              },
+              {
+                "tag": "Value",
+                "text": "0"
+              }
+            ]
+          }
+        ]
       }
     ],
     "frontEndActions": [
@@ -1420,6 +1519,45 @@
       },
       {
         "type": "UpdateDatabase",
+        "id": "CSC_Lite_RHAI5_DevOff_UpdateDatabase",
+        "properties": {
+          "LoadOrder": "800012"
+        },
+        "criteria": [
+          "CSC_Lite_RHAI5_DevOff"
+        ],
+        "files": [
+          "ModSupport/ModSupport_RHAI5_Lite.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "CSC_Lite_RHAI5_LocalOff_UpdateDatabase",
+        "properties": {
+          "LoadOrder": "800012"
+        },
+        "criteria": [
+          "CSC_Lite_RHAI5_LocalOff"
+        ],
+        "files": [
+          "ModSupport/ModSupport_RHAI5_Lite.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "CSC_Lite_RHAI5_Native_UpdateDatabase",
+        "properties": {
+          "LoadOrder": "800012"
+        },
+        "criteria": [
+          "CSC_Lite_RHAI5_Native"
+        ],
+        "files": [
+          "ModSupport/ModSupport_RHAI5_Lite.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
         "id": "CSC_MaterialMap_TAR",
         "criteria": [
           "ModSupport_TAR"
@@ -1450,6 +1588,45 @@
         },
         "files": [
           "Lua_UI/MapGeneration/CSC_MaterialMap.lua"
+        ]
+      },
+      {
+        "type": "AddGameplayScripts",
+        "id": "CSC_Lite_RHAI5_DevOff_AddGameplayScripts",
+        "properties": {
+          "LoadOrder": "999990"
+        },
+        "criteria": [
+          "CSC_Lite_RHAI5_DevOff"
+        ],
+        "files": [
+          "ModSupport/ModSupport_RHAI5_Lite.lua"
+        ]
+      },
+      {
+        "type": "AddGameplayScripts",
+        "id": "CSC_Lite_RHAI5_LocalOff_AddGameplayScripts",
+        "properties": {
+          "LoadOrder": "999990"
+        },
+        "criteria": [
+          "CSC_Lite_RHAI5_LocalOff"
+        ],
+        "files": [
+          "ModSupport/ModSupport_RHAI5_Lite.lua"
+        ]
+      },
+      {
+        "type": "AddGameplayScripts",
+        "id": "CSC_Lite_RHAI5_Native_AddGameplayScripts",
+        "properties": {
+          "LoadOrder": "999990"
+        },
+        "criteria": [
+          "CSC_Lite_RHAI5_Native"
+        ],
+        "files": [
+          "ModSupport/ModSupport_RHAI5_Lite.lua"
         ]
       },
       {

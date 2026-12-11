@@ -2,31 +2,45 @@
 
 ## Lite with RHAI5
 
-The compatibility policy is a profile of AI Lite. It uses the same
-gameplay definitions and native SQL/Lua guidance. Matched replays select
-the profile explicitly to hold other settings fixed. The separate
-[delivery check](../../tools/native_ai/late_placement/rhai5_delivery.py)
-stages the measured policy through paired `ModInUse` actions in a test
-package. The main ModBuddy project still awaits the policy decision.
+The main ModBuddy project includes the three-seed `seller48` policy in
+[ModSupport SQL](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RHAI5_Lite.sql)
+and [gameplay Lua](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RHAI5_Lite.lua).
+Build CSC normally. The mod needs no replay tools at runtime. RHAI5 still
+owns early foundations and its spending decisions. Lite translates CSC's
+economic relationships into site clues, player preferences and one
+city-specific building forecast. The paired-building trial is separate.
 
-To reproduce the package offline, run
-`python project/tools/native_ai/late_placement/rhai5_delivery.py "<built CSC manifest>" "<new output directory>"`.
-Add `--verify-reference "<seller48 folder>"` to compare the policy with
-the recorded SQL and Lua. The game only needs the resulting mod files.
-The replayer's `--test-delivery` option stages those files for a saved
-game, then restores the original manifest and removes the staged files.
+The paired `ModInUse` actions require the Workshop v5 ID. They select Lite
+when neither Dev CE ID is present, or when the player opts out of Full.
+SQL runs at 800012 after the common connector. It checks the Workshop
+planner strategy and enabled setting before adding active job edges,
+preferences or listener requests. Lua runs at 999990 and verifies the
+same inputs. Active cities need a positively identified single-player game
+and an original AI seat. Later eras use the configured opening turn.
+Unknown seats in old saves retain only database guidance.
 
-The test actions require Workshop v5's mod ID and select Lite when Dev CE
-is absent or the player has opted out of Full. The gameplay entry rejects
-known multiplayer sessions and checks the Workshop planner and CSC
-catalogues. Lite requires positive single-player confirmation at each
-write or strategy callback. These checks leave existing SQL rows in place.
+**Delivery check on 81226097.** Civ loaded both Native actions with the
+Workshop active and CE absent. Gameplay lacked `IsHotseat` at startup,
+so the first attempt missed the listener. Using the read-only UI bridge
+for single-player confirmation yielded 56 reviews across 39 cities on
+turns 100–106. The controller restored the package and settings. This
+replay used the staged profile before the source cleanup. The ModBuddy
+version removes fixture-only paths, suppresses routine tracing, registers
+one forecast rule per building and guards planner-disabled configurations.
+An in-memory rebuild from the Workshop gameplay database matched the
+reference across 280,735 selected rows. Both produced nine improvement
+edges, three first-producer preferences and 42 strategy conditions.
+Switching the planner off reduced all three counts to zero. The offline
+checks also exercise later-era seats and all 24 combinations of mod IDs
+and advanced-planning setting.
 
-The first automatic delivery attempt on 81226097 loaded turn 100 but
-produced no profile startup line. Civ closed cleanly and the controller
-restored the package and user settings. Gameplay can lack `IsHotseat`
-during startup. The retry delegates that check to Lite's existing read-only
-UI bridge, records both contexts and saves the database and mod loader logs.
+For an older pinned build, the [delivery check](../../tools/native_ai/late_placement/rhai5_delivery.py)
+can stage these checked-in files without rebuilding the installed game.
+Run `python project/tools/native_ai/late_placement/rhai5_delivery.py "<pre-integration CSC manifest>" "<new output directory>"`.
+Optional `--verify-reference "<seller48 folder>"` checks the historical
+benchmark assembly against its archive. The saved-game replayer's
+`--test-delivery` selects the current ModSupport sources, switches on
+city receipts and restores all installed files after Civ closes.
 
 ### Numbered roadmap for Lite with Workshop v5.222
 
@@ -43,10 +57,10 @@ can focus the incentive on a particular city.
 | 2. Customers and protection | Reciprocal +1 adjacency, up to three local customer clues and selective deductions for covering a last Base or Specialty. Include mapped replacements and nearby cities. | A better rival can still win. Track supply loss across all causes. |
 | 3. Materials | Improve the value of compatible jobs. Request a Builder for actionable work without a nearby charged worker once a producer exists or can be built. | Test requesting one from foundation. Ordinary research, assignments and routing remain in play. |
 | 4. First producer | Conditional tech or civic and building preferences, a major-leader preference, and a local +48 forecast when an operating buyer can use the result. | The two sides can wait for each other. |
-| 5. First buyer | Ask for a legal building from foundation. Add +12 locally for a working supplier and producer. | Test a local offer before the producer opens. |
+| 5. First buyer | Ask for a legal building from foundation. Add +12 locally for a working supplier and producer. | An earlier +48 offer produced three Granaries in a replay. Test across the three openings. |
 | 6. First Service | Let normal research unlock the Service and gameplay activate it. | No chain-specific Feudalism or Naval Tradition preference. |
 | 7. Stage 3 producer | Conditional research and construction interest plus the same +48 local forecast for the producer or a needed prerequisite. | No explicit Full-style population thresholds. |
-| 8. Stage 3 buyer | Favor a legal adjacent customer building and its host. | Local building forecasts on the buyer side cover Stage 2. |
+| 8. Stage 3 buyer | Favor a legal adjacent customer building and its host. | A separate +48 Temple offer won earlier in Tenochtitlan. Its Textile Workshop was still missing at 140. |
 | 9. Stage 3 Service | Establish physical pairs and rely on normal unlocks. | Innkeeper and Sacristan operated. |
 | 10. Stage 4 producer | Request a legal producer when Base and Specialty both work. | No targeted research or stronger local forecast. |
 | 11. Stage 4 buyer | Ordinary mapped buyers can receive construction interest with supply and producer readiness. | Wonder sites remain with normal AI. |
@@ -195,6 +209,17 @@ Each city writes only its own forecasts. Keep the +48 producer and +12
 buyer amounts and all district scores fixed. Compare the live forecasts,
 requests, production, purchases, working buildings and active Services.
 The corresponding full-game trial is `paired48`.
+
+**Matched result.** On turns 101–139 the original arm earned eight
+Innkeeper turns. The paired arm retained those eight and added five
+Storekeeper turns in Stirling and two in Aberdeen. Sixteen of the 70
+tracked city/building pairs operated at least once, up from 12. The
+second slot carried five distinct offers. In Texcoco the Wind Mill went
+from no submissions to three and operated for 19 samples. Its Granary
+received 39 local forecasts across both slots and no submission.
+The two Scottish Services opened elsewhere in the simulation. In the
+next three games `prepareBoth` also raises the local buyer amount to 48
+and opens that offer during construction when the site is supplied.
 
 #### When a Workshop foundation disappears
 

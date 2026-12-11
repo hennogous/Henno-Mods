@@ -1,9 +1,9 @@
-"""Assemble the Workshop compatibility files from repository sources.
+"""Stage CSC's checked-in Workshop compatibility files on an older pinned build.
 
 The replay suite prepends Lite to the existing gameplay context and appends
-its SQL to the normal connector. For delivery those same pieces have their
-own ModInUse actions. No replay save, Python process or CE API is needed
-by the game. Keep the ordinary CSC connector and Full entry unchanged.
+its SQL to the normal connector. The shipping sources under ModSupport have
+their own ModInUse actions. ModBuddy includes them directly. This tool lets
+the controller verify the same route without rebuilding the installed mod.
 """
 import argparse
 from hashlib import sha256
@@ -113,7 +113,7 @@ def actions(gates):
             yield action
 
 
-def package(manifest):
+def package(manifest, *, trace=False):
     """Return three staged files. The caller owns installation and restoration."""
     tree=ET.fromstring(manifest)
     require(tree.get('id')==CSC,'Expected the main CSC manifest')
@@ -134,17 +134,24 @@ def package(manifest):
     for name in (SQL,LUA):
         ET.SubElement(files,'File').text=name
     ET.indent(tree,space='  ')
-    script,sql=profile()
+    base=ROOT/'Civ Supply Chains'
+    script=(base/LUA).read_bytes()
+    if trace:
+        # A short controller replay needs a city-level receipt. Keep the
+        # production version quiet and leave all gameplay decisions intact.
+        switch=b'local traceLite = false'
+        require(script.count(switch)==1,'Unexpected Lite logging switch')
+        script=script.replace(switch,b'local traceLite = true',1)
     # Install the manifest last. A failure during staging cannot leave
     # active actions pointing at a half-written source file.
-    return {SQL:sql,LUA:read(HERE/'rhai5_entry.lua').encode()+b'\n'+script,
+    return {SQL:(base/SQL).read_bytes(),LUA:script,
             MANIFEST:ET.tostring(tree,encoding='utf-8',xml_declaration=True)}
 
 
 def staged_profile(install, reference):
     """Refuse to replace any existing user content in the ModSupport folder."""
     verify_reference(reference)
-    payload=package((install/MANIFEST).read_bytes())
+    payload=package((install/MANIFEST).read_bytes(),trace=True)
     require(all(not (install/name).exists() for name in (SQL,LUA)),
             'The installed CSC already has Workshop profile files')
     return {install/name:data for name,data in payload.items()}

@@ -1,5 +1,11 @@
 # Current CSC AI status
 
+**11 December 2026. Automatic Workshop integration.** The main ModBuddy
+project now contains the measured single-building profile. Its staged
+loading test ran 56 city reviews in seven turns without CE. The test
+queue uses pinned copies and evaluates the two-building alternative
+separately. [Mode selection and roadmap coverage](rhai5-coexistence.md#lite-with-rhai5)
+
 **11 December 2026. Earlier Quarter construction.** The three completed
 Workshop trials earned 1,274 Service turns against 432 with the previous
 integration and 2,752 standalone. RHAI5 picked the proposed tile in

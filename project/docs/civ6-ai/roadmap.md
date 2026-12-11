@@ -1,5 +1,11 @@
 # CSC AI roadmap
 
+**Playing with RHAI5.** [All 15 problems in AI Lite](rhai5-coexistence.md#numbered-roadmap-for-lite-with-workshop-v5222)
+distinguishes the current ModBuddy profile from experiments and from the
+AI Full capabilities in the general overview. Keep the Workshop's early
+foundations. Test an immediate city review on foundation and completion
+within the existing two-city limit, alongside earlier buyer preparation.
+
 **Immediate focus · Lite with RHAI5.** Shorten the time from foundation
 to completion (1). Across [three seeds](rhai5-coexistence.md#three-completed-seller48-games-11-december-2026),
 23/164 early Quarters completed within ten turns against 93/108 standalone.

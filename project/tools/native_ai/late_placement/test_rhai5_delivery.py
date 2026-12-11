@@ -1,12 +1,15 @@
 """Check packaging and mode isolation before a real ModInUse replay."""
 from itertools import product
+import json
+import sqlite3
+import sys
 import unittest
 import xml.etree.ElementTree as ET
 
 from lupa.lua51 import LuaRuntime
 
 import rhai5_delivery as delivery
-from driver import HERE
+from driver import HERE, ROOT
 
 
 def accepted(gate, active, advanced):
@@ -65,7 +68,8 @@ class DeliveryTest(unittest.TestCase):
             GameInfo.GlobalParameters={RH_DPLAN_ENABLED={}}
             print=function()end
         """)
-        probe=vm.compile((HERE/'rhai5_entry.lua').read_text()+'\nreturn true')
+        entry=self.overlay[delivery.LUA].decode().split('local traceLite =',1)[0]
+        probe=vm.compile(entry+'\nreturn true')
         for mp,hot,planner,enabled in product((False,True),repeat=4):
             vm.globals().mp=mp
             vm.globals().hot=hot
@@ -88,7 +92,120 @@ class DeliveryTest(unittest.TestCase):
         for forbidden in (b'CE_AIDistrict',b'FireTuner',b'CSC_HANDOFF_INSTALLED',b'CSC_BUILDING_COMPETITION',
                           b'81226097',b'51226097',b'101226097',b'CreateIncompleteDistrict'):
             self.assertNotIn(forbidden,script)
-        self.assertIn(b'local serviceCustomerTrial=nil',script)
+        self.assertNotIn(b'serviceCustomerTrial',script)
+        self.assertNotIn(b'solveDumbartonDose',script)
+        self.assertIn(b'local traceLite = false',script)
+        traced=delivery.package(self.original,trace=True)
+        self.assertEqual(traced[delivery.LUA],script.replace(b'local traceLite = false',b'local traceLite = true'))
         self.assertIn(b'CSC_LITE_RESPONSIVE_REVIEWS_READY',script)
         self.assertIn(b'CSC_AI_RH_FIRST_PRODUCERS',self.overlay[delivery.SQL])
         self.assertNotIn(b'CSC_AI_RH_FIRST_BUYERS',self.overlay[delivery.SQL])
+
+    def test_main_project_matches_the_staged_manifest(self):
+        sys.path.insert(0,str(ROOT/'project/tools/modbuddy'))
+        try:
+            import civ6proj_actions as actions
+            from organize_actions import order
+        finally:
+            sys.path.pop(0)
+        project=actions.default_project_path()
+        actions.validate(project,actions.default_json_path())
+        blocks=json.loads(actions.read_text(actions.default_json_path()))['blocks']
+        gates={g.get('id') for g in delivery.criteria()}
+        self.assertEqual([a for a in blocks['actionCriteria'] if a['attributes']['id'] in gates],
+                         [actions.node_to_json(g) for g in delivery.criteria()])
+        entries=blocks['inGameActions']
+        self.assertEqual(entries,sorted(entries,key=order))
+        def uses_profile(action):
+            files=(f if isinstance(f,str) else f['path'] for f in action.get('files',[]))
+            return any(f in (delivery.SQL,delivery.LUA) for f in files)
+        self.assertEqual([a for a in entries if uses_profile(a)],
+                         sorted([actions.action_to_json(a) for a in delivery.actions(delivery.criteria())],key=order))
+        content=[e.get('Include').replace('\\','/') for e in ET.parse(project).iter()
+                 if e.tag.split('}')[-1]=='Content']
+        for name in (delivery.SQL,delivery.LUA):
+            self.assertEqual(content.count(name),1)
+            self.assertEqual((ROOT/'Civ Supply Chains'/name).read_bytes(),self.overlay[name])
+
+    def test_city_forecast_rules_match_the_replay_with_shared_buyers(self):
+        # The packaged SQL emits final amounts directly. Reproduce the old
+        # staged overrides and compare every requirement and modifier row.
+        def records(body):
+            db=sqlite3.connect(':memory:')
+            self.addCleanup(db.close)
+            db.executescript("""
+                CREATE TABLE CSC_AI_LightInvestments(BuildingType,DistrictType,Role,Stage);
+                INSERT INTO CSC_AI_LightInvestments VALUES
+                    ('MILL','Q','producer',2),('SHOP','Q','producer',3),('OTHER','Q','producer',4),
+                    ('BUY','D','customer',2),('BUY','D','customer',2),('LATE','D','customer',3);
+                CREATE TABLE Requirements(RequirementId PRIMARY KEY,RequirementType,Inverse);
+                CREATE TABLE RequirementArguments(RequirementId,Name,Value);
+                CREATE TABLE RequirementSets(RequirementSetId PRIMARY KEY,RequirementSetType);
+                CREATE TABLE RequirementSetRequirements(RequirementSetId,RequirementId);
+                CREATE TABLE Modifiers(ModifierId PRIMARY KEY,ModifierType,OwnerRequirementSetId);
+                CREATE TABLE ModifierArguments(ModifierId,Name,Value);
+                CREATE TABLE DistrictModifiers(DistrictType,ModifierId);
+            """)
+            db.executescript(body)
+            return {name:sorted(db.execute('SELECT * FROM '+name)) for name, in
+                    db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        reference=records('CREATE TEMP TABLE CSC_AI_LiteCityBuildingTrial(Enabled);'
+                          'INSERT INTO CSC_AI_LiteCityBuildingTrial VALUES(1);\n'+
+                          (HERE/'ai_lite_producer_value.sql').read_text()+
+                          delivery.lite.ready_buyer_sql(12).decode()+delivery.lite.ready_producer_sql(48).decode())
+        rules=self.overlay[delivery.SQL].decode()
+        start=rules.index('CREATE TEMP TABLE CSC_AI_LiteProducerRules')
+        end=rules.index('DROP TABLE CSC_AI_LiteProducerRules;',start)
+        self.assertEqual(records(rules[start:end]),reference)
+
+    def test_disabled_workshop_planner_has_no_builder_strategy(self):
+        rules=self.overlay[delivery.SQL].decode()
+        gate=rules[rules.index('CREATE TEMP TABLE CSC_AI_WorkshopPlanner'):].split(';',1)[0]
+        requests=rules[rules.index('CREATE TEMP TABLE CSC_AI_LightRequests'):].split(';',1)[0]
+        for present,enabled in product((False,True),('0','1')):
+            db=sqlite3.connect(':memory:')
+            self.addCleanup(db.close)
+            db.executescript("""
+                CREATE TABLE Strategies(StrategyType);
+                CREATE TABLE GlobalParameters(Name,Value);
+                CREATE TABLE CSC_AI_LightInvestments(BuildingType);
+            """)
+            if present:
+                db.execute("INSERT INTO Strategies VALUES('RH_MICRO_DPLAN_NUDGE')")
+            db.execute("INSERT INTO GlobalParameters VALUES('RH_DPLAN_ENABLED',?)",(enabled,))
+            db.execute(gate)
+            db.execute(requests)
+            self.assertEqual(list(db.execute('SELECT Item FROM CSC_AI_LightRequests')),
+                             [('UNIT_BUILDER',)] if present and enabled=='1' else [])
+
+    def test_shipped_customer_pattern_rejects_spill(self):
+        lua=self.overlay[delivery.LUA].decode()
+        body=lua[lua.index('local function solveCustomerPattern('):lua.index('local function makeWeightedCustomerSolver(')]
+        LuaRuntime().execute(body+"""
+            local target={geometry={clues={A=1,B=1},unknown=0}}
+            local rival={protect=true,geometry={clues={A=1},unknown=0}}
+            local plan=solveCustomerPattern({target,rival},target)
+            assert(plan and #plan.terms==1 and plan.terms[1].clue=='B')
+            rival.geometry.unknown=1
+            assert(not solveCustomerPattern({target,rival},target))
+        """)
+
+    def test_late_era_opening_preserves_original_seats_across_autoplay(self):
+        lua=self.overlay[delivery.LUA].decode()
+        body=lua[lua.index('local openingTurn ='):lua.index('local function reviewPlayer(')]
+        LuaRuntime().execute("""
+            GameConfiguration={GetStartTurn=function() return 120 end}
+            local state={}
+            Game={GetProperty=function(_,key)return state[key] end,
+                  SetProperty=function(_,key,value)state[key]=value end}
+            local human={IsHuman=function()return true end}
+            local ai={IsHuman=function()return false end}
+        """+body+"""
+            assert(not originalComputer(human,0,120))
+            assert(originalComputer(ai,1,121))
+            assert(not originalComputer(ai,0,130))
+            assert(not originalComputer(human,1,130))
+            assert(originalComputer(ai,1,130))
+            assert(not originalComputer(ai,2,130))
+            assert(state.CSC_AI_OriginalHuman_2==nil)
+        """)
