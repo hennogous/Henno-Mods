@@ -9,6 +9,33 @@ applied when RHAI5's foundation planner is enabled. The bench currently
 selects the profile explicitly so each replay can hold the other
 settings fixed.
 
+### Numbered roadmap for Lite with Workshop v5.222
+
+This is the three-seed `seller48` test profile. The [main roadmap](roadmap.md)
+also records AI Full capabilities. The table below applies to Lite only.
+The Workshop chooses and places foundations. Civ compares production
+requests. Both read native signals. One city can renew a 12-turn preference
+for the whole player. A private adjacency pattern or building forecast
+can focus the incentive on a particular city.
+
+| Problem | Current approach | Main limit or next test |
+|---|---|---|
+| 1. Quarter | Rank owned Base sites using additional Base, Specialty, working inputs, terrain and partners. Use revealed frontier sites to reject misleading clues. Renew type interest for a supplied unfinished Quarter with an operating early customer district. | Let Workshop acquire land and lock cost. Test the first production decision after placement. |
+| 2. Customers and protection | Reciprocal +1 adjacency, up to three local customer clues and selective deductions for covering a last Base or Specialty. Include mapped replacements and nearby cities. | A better rival can still win. Track supply loss across all causes. |
+| 3. Materials | Improve the value of compatible jobs. Request a Builder for actionable work without a nearby charged worker once a producer exists or can be built. | Test requesting one from foundation. Ordinary research, assignments and routing remain in play. |
+| 4. First producer | Conditional tech or civic and building preferences, a major-leader preference, and a local +48 forecast when an operating buyer can use the result. | The two sides can wait for each other. |
+| 5. First buyer | Ask for a legal building from foundation. Add +12 locally for a working supplier and producer. | Test a local offer before the producer opens. |
+| 6. First Service | Let normal research unlock the Service and gameplay activate it. | No chain-specific Feudalism or Naval Tradition preference. |
+| 7. Stage 3 producer | Conditional research and construction interest plus the same +48 local forecast for the producer or a needed prerequisite. | No explicit Full-style population thresholds. |
+| 8. Stage 3 buyer | Favor a legal adjacent customer building and its host. | Local building forecasts on the buyer side cover Stage 2. |
+| 9. Stage 3 Service | Establish physical pairs and rely on normal unlocks. | Innkeeper and Sacristan operated. |
+| 10. Stage 4 producer | Request a legal producer when Base and Specialty both work. | No targeted research or stronger local forecast. |
+| 11. Stage 4 buyer | Ordinary mapped buyers can receive construction interest with supply and producer readiness. | Wonder sites remain with normal AI. |
+| 12. Stage 4 Service | Rely on normal unlocks and gameplay. | None observed. Strategy weighting in 6.2, 9.2 and 12.2 remains deferred. |
+| 13. Recovery | Recheck changes and allow demand for repairing a supplier. | Building and district repair, harvest prevention and loss recovery need work. |
+| 14. Coordination | Reuse the city's survey, refresh demand and rank one local building forecast. | No comprehensive pricing of future Service effects or empire-wide project sequencing. |
+| 15. Trade | Ordinary route selection. | Import opportunity cost and CSC destination guidance are deferred. |
+
 ### Retake, 10 December 2026
 
 #### Three completed seller48 games, 11 December 2026
