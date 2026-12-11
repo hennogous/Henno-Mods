@@ -136,8 +136,8 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(vm.eval('exercise(0,false,false)'),'Mill/Buyer')
 
     def test_paired_decisions_match_the_benchmark_in_both_review_orders(self):
-        # Compare the consolidated ModSupport selector with the four modules
-        # that ran the three paired games. The mock varies both cities, their
+        # Compare the shared selector with the exact graded benchmark.
+        # The mock varies both cities, their
         # districts, alternative ownership, damage and legal build states.
         fixture,actual_source=self.paired_fixture()
         def policy(body):
@@ -147,16 +147,17 @@ class DeliveryTest(unittest.TestCase):
         def module(name):
             return (HERE/('ai_lite_'+name+'.lua')).read_text(encoding='utf8')
         benchmark=policy('\n'.join((module('producer_value'),module('city_building_value'),
-                                  module('rhai5_second_building'),'servicePolicy.prepareBeforeCompletion=true',
+                                  module('rhai5_second_building'),module('rhai5_close_trade'),
+                                  'servicePolicy.prepareBeforeCompletion=true',
                                   module('rhai5_paired_start'))))
         actual=policy(actual_source)
         # Odd stride over 18 Boolean inputs. No random state is shared with
         # other tests. Include the original empty and completely blocked cases.
         for mask in [0,2**18-1]+[i*31337 % 2**18 for i in range(1,8192)]:
             for neighbor in (False,True):
-                expected=benchmark(mask,neighbor,False)
+                expected=benchmark(mask,neighbor,False,True)
                 for reverse in (False,True):
-                    self.assertEqual(actual(mask,neighbor,reverse),expected,(mask,neighbor,reverse))
+                    self.assertEqual(actual(mask,neighbor,reverse,True),expected,(mask,neighbor,reverse))
 
     def test_main_project_matches_the_staged_manifest(self):
         sys.path.insert(0,str(ROOT/'project/tools/modbuddy'))
@@ -209,10 +210,11 @@ class DeliveryTest(unittest.TestCase):
         reference=records('CREATE TEMP TABLE CSC_AI_LiteCityBuildingTrial(Enabled);'
                           'INSERT INTO CSC_AI_LiteCityBuildingTrial VALUES(1);\n'+
                           (HERE/'ai_lite_producer_value.sql').read_text()+
-                          delivery.lite.ready_buyer_sql(48).decode()+delivery.lite.ready_producer_sql(48).decode())
+                          delivery.lite.ready_buyer_sql(48).decode()+delivery.lite.ready_producer_sql(48).decode()+
+                          (HERE/'ai_lite_rhai5_close_trade.sql').read_text(encoding='utf8'))
         rules=self.overlay[delivery.SQL].decode()
         start=rules.index('CREATE TEMP TABLE CSC_AI_LiteProducerRules')
-        end=rules.index('DROP TABLE CSC_AI_LiteProducerRules;',start)
+        end=rules.index('DROP TABLE CSC_AI_LiteClosingRules;',start)
         self.assertEqual(records(rules[start:end]),reference)
 
     def test_disabled_workshop_planner_has_no_builder_strategy(self):

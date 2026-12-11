@@ -1869,26 +1869,42 @@ do
     -- Saved attachments stay bound once per city. Their switches live on
     -- the City Center. Turn off a retired item only after checking both
     -- new slots so moving between them does not briefly disable a trade.
-    local function publish(city,center,first,second)
+    local function publish(city,center,first,second,closeFirst,closeSecond)
         local oldFirst=center:GetProperty(primaryKey)
         local oldSecond=center:GetProperty(secondaryKey)
         if not (first or second or oldFirst or oldSecond) then return end
         local function retire(name)
             if name and name~=first and name~=second then center:SetProperty(prefix..name,0) end
         end
-        local function enable(name)
+        local function enable(name,closes)
             if not name then return end
             local rule=prefix..name
             if city:GetProperty(rule..'_BOUND')~=1 then
                 city:AttachModifierByID(rule)
                 city:SetProperty(rule..'_BOUND',1)
             end
-            if center:GetProperty(rule)~=1 then center:SetProperty(rule,1) end
+            -- A preparation gets the ordinary +48 forecast. Give an
+            -- additional +96 only to an immediately usable trading
+            -- building with its other side already operating. Both
+            -- rules read the same property. Move directly between
+            -- grades to avoid a detach/reattach on unchanged reviews.
+            if closes then
+                local closing='CSC_AI_CLOSE_'..name
+                if city:GetProperty(closing..'_BOUND')~=1 then
+                    city:AttachModifierByID(closing)
+                    city:SetProperty(closing..'_BOUND',1)
+                end
+            end
+            local grade=closes and 2 or 1
+            if center:GetProperty(rule)~=grade then
+                center:SetProperty(rule,grade)
+                print('CSC_LITE_TRADE_GRADE',Game.GetCurrentGameTurn(),center:GetIndex(),name,grade)
+            end
         end
         retire(oldFirst)
         retire(oldSecond)
-        enable(first)
-        enable(second)
+        enable(first,closeFirst)
+        enable(second,closeSecond)
         if oldFirst~=first then
             center:SetProperty(primaryKey,first)
             center:SetProperty(plotKey,first and center:GetIndex() or nil)
@@ -1915,13 +1931,18 @@ do
         if snapshot.buyer then nominate(snapshot,{name=snapshot.buyer,rank=8}) end
         local first=snapshot.primaryTrade and snapshot.primaryTrade.name
         local second=snapshot.secondaryTrade and snapshot.secondaryTrade.name
+        -- Only direct trades reach ranks 7 and 8. The second trade
+        -- slot also admits only those ranks. Freeze these facts before
+        -- adding preparatory work to the remaining slots below.
+        local closeFirst=snapshot.primaryTrade and snapshot.primaryTrade.rank>=7
+        local closeSecond=second~=nil
         local function prepare(name)
             if not first then first=name
             elseif name and first~=name and not second then second=name end
         end
         prepare(snapshot.startSeller)
         prepare(snapshot.startBuyer)
-        publish(city,center,first,second)
+        publish(city,center,first,second,closeFirst,closeSecond)
     end
 end
 

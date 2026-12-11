@@ -85,7 +85,7 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
         servicePolicy.advanceChain(city,player,turn,profiles[index],inspectRing(plots[index]),plots[index],snapshot)
     end
 end
-function exercise(mask,other,backwards)
+function exercise(mask,other,backwards,withGrade)
     reverse=backwards
     local function flag(i)return math.floor(mask/2^i)%2==1 end
     owner={1,1,flag(0) and 2 or 1,1,1}
@@ -101,7 +101,11 @@ function exercise(mask,other,backwards)
     local a=center.CSC_AI_LITE_READY_BUILDING
     local b=center.CSC_AI_LITE_SECOND_READY_BUILDING
     for _,name in ipairs({'Mill','Bakery','Shop','Buyer','Light'})do
-        assert((center['CSC_AI_READY_'..name]==1)==(a==name or b==name),'stale '..name)
+        assert(((center['CSC_AI_READY_'..name] or 0)>=1)==(a==name or b==name),'stale '..name)
+    end
+    if withGrade then
+        return (a or '-')..':'..(a and center['CSC_AI_READY_'..a] or 0)..'/'..
+               (b or '-')..':'..(b and center['CSC_AI_READY_'..b] or 0)
     end
     return (a or '-')..'/'..(b or '-')
 end

@@ -11,6 +11,9 @@ economic relationships into site clues, player preferences and up to two
 city-specific building forecasts. The [paired result](#three-seed-paired-result-11-december-2026)
 covers all three known games. Two different Quarter investment paths can
 receive +48 each, including an eligible first buyer before Quarter completion.
+The shared candidate adds another +96 when that building completes a
+supplied exchange. The prerequisite and preparatory choices stay at +48.
+The buyer and producer can belong to different cities of the same player.
 
 Lite loads when neither Dev CE ID is present, or when the player opts
 out of Full. A separate [ModInUse marker](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RHAI5_Lite.sql)
@@ -56,6 +59,21 @@ benchmark assembly against its archive. The saved-game replayer's
 city receipts and restores all installed files after Civ closes.
 
 ### Numbered roadmap for Lite with Workshop v5.222
+
+The first two turn-250 `closeTrade` games used the same placement rules,
+two slots and saved opening as their paired Workshop controls. Only
+the last building received the additional valuation.
+
+| Map seed | Paired → graded Service turns | Non-Storekeeper | Standalone total / non-Storekeeper | Paired → graded mean seconds |
+|---|---:|---:|---:|---:|
+| 101226097 | 553 → 938 | 172 → 304 | 1,232 / 279 | 7.89 → 7.81 |
+| 51226097 | 556 → 1,058 | 242 → 450 | 839 / 196 | 9.43 → 8.74 |
+
+These are shared Service observations and matched popup-free intervals.
+The graded arms gained Storekeeper, Innkeeper and Sacristan turns on
+both maps. Turn-250 Production moved from 1,790 to 1,769 on the first
+map and from 1,934 to 2,207 on the second. The third map and the shared
+release's standalone and Workshop games are separate comparisons.
 
 This table describes the three-seed `seller48` starting point. The paired
 profile adds the second building opportunity and earlier buyer preparation
