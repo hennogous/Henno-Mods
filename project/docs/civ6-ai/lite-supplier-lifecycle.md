@@ -502,6 +502,47 @@ Base, including gaps in which additional problems could arise. They
 prioritise keeping working supply through future construction. Count
 home-grown and acquired output separately in the next comparisons.
 
+### Second Workshop development seed
+
+The shared Workshop game on 101226097 reached T250 and restored settings.
+Its earlier Workshop treatment used the same saved opening. Standalone
+uses the corresponding CSC-only opening for this nominal seed. All
+three share 249 resolved Service readings and 195 popup-free intervals.
+
+| Metric | Earlier Lite + RHAI5 | Shared Lite + RHAI5 | Shared standalone |
+|---|---:|---:|---:|
+| Storekeeper | 634 | 762 | 1,207 |
+| Innkeeper | 208 | 39 | 24 |
+| Sacristan | 96 | 0 | 291 |
+| Stage Manager | 0 | 0 | 20 |
+| Total / beyond Storekeeper | 938 / 304 | 801 / 39 | 1,542 / 335 |
+| Active links at T150 / T250 | 5 / 6 | 8 / 7 | 11 / 9 |
+| Quarters founded | 67 | 79 | 36 |
+| Last Base lost / initially supplied | 20 / 60 | 20 / 71 | 9 / 28 |
+| Mean / max seconds | 7.82 / 48.10 | 8.43 / 34.44 | 6.98 / 21.68 |
+| Cities / population at T250 | 66 / 574 | 66 / 648 | 53 / 581 |
+| Production / net Gold per turn at T250 | 1,769 / 671 | 2,060 / 1,138 | 1,719 / 219 |
+
+Two steps cost the shared Workshop game ordinary-customer Services.
+Across the T75–250 censuses, of its 22 distinct Tailors plots, six
+had an adjacent Holy Site and four had both districts operating. Three
+of those had working Base, two also had a Temple, and none had the
+Stage 3 Tailor while the districts and supply were working. Earlier Workshop
+achieved this in one location. Standalone achieved it in three. For
+Bakers, the shared Workshop game saw five supplied pairs with operating
+Hubs. Four had a working buyer at a census, three had a Mill, and two
+had both Stage 3 buildings; earlier Workshop had four complete pairs.
+
+Across the first two shared Workshop seeds the total is **1,717** versus
+**2,003** earlier, with **472** versus **757** non-Storekeeper turns.
+The same shared standalone seeds earned 2,433 and 528 respectively.
+Test the stronger customer-site and supplier coordination against this
+baseline. Check delivery of the prerequisite and Stage 3 producer in
+already-supplied pairs alongside newly connected districts. On this seed
+the early group earned 314 late turns versus 172 earlier; the later
+group fell from 606 to 337. More early Storekeepers and stronger
+aggregate economic output left considerable room for new exchanges.
+
 ### Getting a supplied Quarter its first ordinary customer
 
 Across the two completed standalone shared-build games, 132 of 173 observations

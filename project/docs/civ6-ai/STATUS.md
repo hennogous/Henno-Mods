@@ -12,7 +12,12 @@ their operating owners earned 2,144 versus 2,025 total and 426 versus
 founded by another player contributed 289 turns to shared Lite on
 101226097. Improving home-grown exchanges, especially
 Innkeeper and other non-City-Center customers, remains the release test.
-The RHAI5 comparison on 101226097 is running. [Breakdown](lite-supplier-lifecycle.md#second-standalone-development-seed)
+The matched RHAI5 game on 101226097 finished at 801 Service turns
+against 938 on the previous Workshop treatment. Beyond Storekeeper it
+fell from 304 to 39. The shared build founded 79 Quarters; none of its
+22 observed Tailors sites delivered Sacristan. Three supplied Tailors
+had functioning adjacent Holy Sites and none of those had a working
+Tailor in the same census. [Placement and building breakdown](lite-supplier-lifecycle.md#second-workshop-development-seed)
 
 **Shared Lite development comparison.** On 51226097, shared Workshop
 finished with 916 Service turns, including 433 beyond Storekeeper. The
