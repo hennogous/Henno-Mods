@@ -65,6 +65,49 @@ def opening_pair_proximity(opening, foundations):
     return results
 
 
+def customer_first_opportunities(opening,direct,seats,service,hosts):
+    """Follow a Workshop customer foundation to subsequent same-owner Quarter sites."""
+    if not opening or not service or not hosts:
+        return None
+    industry=service.removeprefix('BUILDING_CSC_').split('_')[0]
+    quarter='DISTRICT_CSC_'+industry+'_QUARTER'
+    base={row['type'] for row in opening['material_tags'] if row['tag']=='CLASS_CSC_'+industry+'_BASE'}
+    plots={p['index']:p for p in opening['plots']}
+    wonders={r['type'] for r in opening['features'] if r.get('natural_wonder')}
+    # Insertion order disambiguates two decisions on the same turn. Collapse
+    # repeating log records by the same native key before walking the chronology.
+    history=sorted(direct,key=lambda key:key[3])
+    built=defaultdict(set)
+    occupied=set()
+    totals=Counter()
+    for i,(owner,district,plot,turn) in enumerate(history):
+        occupied.add(plot)
+        if district==quarter:
+            built[owner].add(plot)
+        if int(owner) not in seats or district not in hosts:
+            continue
+        totals['customer_foundations']+=1
+        ring=set(plots[plot]['neighbors'])
+        if built[owner] & ring:
+            totals['quarter_preceded_customer']+=1
+            continue
+        totals['customer_first']+=1
+        sites=set()
+        for at in ring-occupied:
+            p=plots[at]
+            if p['water'] or p['impassable'] or p.get('resource') or p.get('feature') in wonders:
+                continue
+            if any(n not in occupied and plots[n].get('resource') in base for n in p['neighbors']):
+                sites.add(at)
+        if sites:
+            # Opening-map geometry is an upper bound. Land may belong to a
+            # different city and a Builder may already have harvested the Base.
+            totals['with_opening_base_layout']+=1
+            totals['later_quarter_on_layout']+=any(pid==owner and kind==quarter and at in sites
+                for pid,kind,at,_ in history[i+1:])
+    return dict(totals)
+
+
 def foundation_supply(opening, foundations, neighbors):
     """Split the no-owned-Base metric by the actual surrounding land at foundation."""
     if opening is None:
@@ -419,6 +462,7 @@ def read(folder, *, service=None, hosts=()):
                 established_customer_only_positive_reads=len(host_reads),
                 foundation_supply=foundation_supply(opening,foundations,neighbors),
                 opening_pair_proximity=opening_pair_proximity(opening,foundations),
+                customer_first_opportunities=customer_first_opportunities(opening,direct,seats,service,hosts),
                 center_at_foundation=city_center_starts(foundations,neighbors,district_indices.get('DISTRICT_CITY_CENTER')),
                 service_by_starting_host=service_by_starting_host(foundations,neighbors,district_indices,
                     service_links,resolved_turns,service,hosts) if service else None,

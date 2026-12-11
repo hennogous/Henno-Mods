@@ -4,10 +4,26 @@ from pathlib import Path
 from unittest.mock import patch
 
 import rhai5_parity_results as results
-from vocabulary_outcomes import city_center_starts, next_slot_choices, opening_pair_proximity, service_by_starting_host
+from vocabulary_outcomes import (city_center_starts, customer_first_opportunities, next_slot_choices,
+                                opening_pair_proximity, service_by_starting_host)
 
 
 class CustomerHistoryTest(unittest.TestCase):
+    def test_customer_first_keeps_same_turn_order_and_ignores_rival_quarters(self):
+        quarter='DISTRICT_CSC_TEST_QUARTER'
+        plots=[dict(index=i,neighbors=ring,water=False,impassable=False) for i,ring in
+               enumerate([[1],[0,2],[1,3],[2,4],[3]])]
+        plots[2]['resource']='R'
+        opening=dict(plots=plots,features=[],material_tags=[dict(tag='CLASS_CSC_TEST_BASE',type='R')])
+        history={('2','HOST',0,10):{},('3',quarter,1,10):{},('2','HOST',4,15):{},
+                 ('2',quarter,3,15):{}}
+        result=customer_first_opportunities(opening,history,{2},'BUILDING_CSC_TEST_SERVICE',['HOST'])
+        self.assertEqual(result,dict(customer_foundations=2,customer_first=2,
+            with_opening_base_layout=2,later_quarter_on_layout=1))
+        blocked={('2','OTHER',2,1):{},**history}
+        result=customer_first_opportunities(opening,blocked,{2},'BUILDING_CSC_TEST_SERVICE',['HOST'])
+        self.assertFalse(result.get('with_opening_base_layout'))
+
     def test_next_slot_follows_one_city_and_uses_the_second_quarters_own_service_turns(self):
         a,b='DISTRICT_CSC_A_QUARTER','DISTRICT_CSC_B_QUARTER'
         direct={}

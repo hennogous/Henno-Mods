@@ -322,6 +322,26 @@ before extending eligibility to deposits with a legal improvement job.
 Keep the distinction between an attractive site and a reason to start
 another district.
 
+The three completed paired-building RHAI5 games also show what happened
+when the customer arrived first. Use the actual Workshop foundation
+coordinates and the opening material map. Exclude previously recorded
+district footprints from available land and material tiles.
+
+| Customer and supplier | Customer foundations | Earlier adjacent Quarter recorded | Customer-first with a possible Base layout | Later Quarter on that layout |
+|---|---:|---:|---:|---:|
+| Commercial Hub family and Bakers | 86 | 42 | 20 of 44 | 5 |
+| Holy Site family and Tailors | 82 | 5 | 31 of 77 | 9 |
+| Harbor family and Tailors | 116 | 6 | 24 of 110 | 1 |
+
+Harbors were common. Among the 110 Harbor-first choices, 24 had an
+adjacent land footprint clear of previously recorded district foundations
+beside a Tailors Base on the opening map. Only one subsequently got a
+same-player Tailors on one of those footprints. Ownership, harvests and
+actual site legality can narrow that group further. For each family run
+`vocabulary_outcomes.py` with its Service and repeat `--host` for the
+unique replacements. Track customer-first conversion alongside the
+early customer cue, which primarily serves the Quarter-first order.
+
 The `earlycustomer1` candidate extends the shared site cue to a founded
 Quarter whose owner can already build or repair the mapped supplier
 improvement. Stage 4 requires a working supplier or a legal job for
