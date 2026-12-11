@@ -297,6 +297,7 @@ def parity(groups):
                         'Service lifetime differs from the common benchmark window')
             decisions = site_choices(folder)
             arm['center_at_foundation'] = decisions['center_at_foundation']
+            arm['customer_placement'] = decisions['customer_placement']
             if role in ('control','treatment'):
                 with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
                     arm['workshop_building_orders']=workshop_building_orders(lines,seats,1,250)

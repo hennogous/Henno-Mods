@@ -39,6 +39,19 @@ and displaced productive districts. Keep the final-building incentive
 which already raised Workshop output. Defer the individual Specialty
 replay unless mixed-material placement emerges as a broad constraint.
 
+**The ordinary customer-placement window is much narrower with
+RHAI5.** On seed 51226097 the shared build found mapped
+opportunities in 1,055 standalone city reviews and 821 RHAI5 city
+reviews. The ordinary production queue admitted at least one of the
+mapped district types in 614 standalone reviews (58%) and 17 RHAI5
+reviews (2%). The single-clue path published a site beside a founded
+Quarter in 111 standalone reviews and zero RHAI5 reviews. Across three
+earlier paired-building RHAI5 games the same admission count was
+42 of 2,681 (1.6%). A review records an opportunity to guide the AI;
+the eventual placement has its own record. Judge the early customer
+candidate first by how often it has a viable site ready before RHAI5
+fills the slot, then by actual adjacent customers and operating chains.
+
 For Problem 14, preserve shared customers. Ten of 25 initially
 isolated second Tailors gained an adjacent Holy Site, Harbor or Hub
 family district in later censuses. A Coruña's Hub served both Quarters.

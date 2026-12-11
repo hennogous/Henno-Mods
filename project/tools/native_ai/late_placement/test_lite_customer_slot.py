@@ -22,12 +22,17 @@ class CustomerSlot(unittest.TestCase):
             path=Path(tmp)
             (path/'source.json').write_text('{"original_ai":[4],"map_signature":[74,46]}')
             (path/'Lua.log').write_text(
+                'CSC_LIGHT_CUSTOMER_REVIEW\t113\t4\t7\t2\t0\t-\n'*2+
+                'CSC_LITE_CUSTOMER_INVESTMENT\t113\t4\t7\tDISTRICT_COMMERCIAL_HUB\t2425\tprepared\tworking_supply\n'
                 f'CSC_VOCAB_SITE\t113\t4\t7\tCITY\t{quarter}\t2424\t12\t12\tfalse\tP_RIVER\t-1\n'
                 f'CSC_LITE_SLOT_DEFERRED\t113\t4\t7\t{quarter}\t2424\tDISTRICT_COMMERCIAL_HUB\t2425\n'
                 f'RH_m028: K243 T118 P4 CITY {quarter}~00c~56,32~1ig~3/3\n')
             (path/'AI_CityBuild.csv').write_text(f'118,4,CITY,x,x,SUBMITTED,x,x,{quarter},500\n')
             report=placement_results(path)
         self.assertEqual(report['reviews'],0)
+        self.assertEqual(report['customer_placement']['mapped'],1)
+        self.assertEqual(report['customer_placement']['admitted'],0)
+        self.assertEqual(report['customer_placement']['signed_prepared'],1)
         self.assertEqual(report['positive_offer_placement_choices'],{})
         deferred,=report['deferred_quarter_proposals']
         self.assertEqual(deferred['deferred_for_customer'],('DISTRICT_COMMERCIAL_HUB',2425))

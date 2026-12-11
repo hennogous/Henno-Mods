@@ -192,6 +192,10 @@ def read(folder, *, service=None, hosts=()):
     neighbors=defaultdict(dict)
     district_indices={}
     qualified_reviews=[]
+    # A review may see several targets and may recur after a load. Use one
+    # original AI city/turn per gate. Signed preparation can precede ordinary
+    # queue admission, so it has its own counter in both benchmark profiles.
+    customer_reviews=defaultdict(set)
     host_only_offers=set()
     placement_choices=Counter()
     rival_districts=Counter()
@@ -200,7 +204,25 @@ def read(folder, *, service=None, hosts=()):
     resolved_turns=set()
     with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
         for line in stream:
-            if 'CSC_RHAI5_LAYOUT_REVIEW\t' in line:
+            if 'CSC_LIGHT_CUSTOMER_REVIEW\t' in line:
+                turn,pid,cid,mapped,admitted,_=line.split('CSC_LIGHT_CUSTOMER_REVIEW\t',1)[1].split()
+                if int(pid) in seats and int(mapped)>0:
+                    key=turn,pid,cid
+                    customer_reviews['mapped'].add(key)
+                    if int(admitted)>0:
+                        customer_reviews['admitted'].add(key)
+            elif 'CSC_LIGHT_CUSTOMER\t' in line:
+                turn,pid,cid,host,plot,_,rank=line.split('CSC_LIGHT_CUSTOMER\t',1)[1].split()
+                if int(pid) in seats:
+                    customer_reviews['single_cue'].add((turn,pid,cid))
+                    if int(rank)>=5:
+                        customer_reviews['single_cue_for_founded'].add((turn,pid,cid))
+                        customer_reviews['founded_customer_sites'].add((pid,cid,host,plot))
+            elif 'CSC_LITE_CUSTOMER_INVESTMENT\t' in line:
+                turn,pid,cid,_,_,timing,_=line.split('CSC_LITE_CUSTOMER_INVESTMENT\t',1)[1].split()
+                if int(pid) in seats:
+                    customer_reviews['signed_'+timing].add((turn,pid,cid))
+            elif 'CSC_RHAI5_LAYOUT_REVIEW\t' in line:
                 t,p,c,d,count,first,target,gain=line.split('CSC_RHAI5_LAYOUT_REVIEW\t',1)[1].split()
                 if int(p) in seats:
                     qualified_reviews.append(dict(turn=int(t),player=p,city=c,district=d,count=int(count),
@@ -384,6 +406,9 @@ def read(folder, *, service=None, hosts=()):
             head_to_head[result]+=1
     script=folder/'local-gameplay.lua'
     observed_layouts=bool(qualified_reviews) or (script.is_file() and b'CSC_RHAI5_LAYOUT_REVIEW' in script.read_bytes())
+    signed_timing=bool(customer_reviews['signed_prepared'] or customer_reviews['signed_available']) or any(
+        p.is_file() and b'CSC_LITE_CUSTOMER_INVESTMENT' in p.read_bytes()
+        for p in (folder/'lite-release/Lua_UI/AI/CSC_AI_Lite.lua',script))
     # A two-material site can earn +6 in both arms. Limit this count to the
     # extension's own footprints and match the native read to the same review.
     host_reads=[r for r in records if r['gain']==6 and r.get('ui',{}).get('preview',0)>0 and
@@ -411,6 +436,9 @@ def read(folder, *, service=None, hosts=()):
                                                  for e in foundations if not e['previously_reviewed'])),
                 shared_quarter_targets=shared_targets,
                 next_slot_choices=next_slot_choices(direct,foundations,neighbors,district_indices,records,seats),
+                customer_placement={key:len(customer_reviews[key]) if not key.startswith('signed_') or signed_timing else None for key in
+                    ('mapped','admitted','single_cue','single_cue_for_founded','founded_customer_sites',
+                     'signed_prepared','signed_available')},
                 foundations=foundations,records=records,deferred_quarter_proposals=deferred)
 
 
