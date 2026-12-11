@@ -102,6 +102,58 @@ alongside buyer orders. Keep the absolute number of completed sites and
 Services as the deciding measures. Delaying foundations alone can improve
 the ten-turn ratio without completing anything sooner.
 
+#### Where the last 50 turns went
+
+Follow the physical Quarter plot and Service type through any owner or
+buyer change. `rhai5_parity_results.py` now reports these groups in
+`service_sites.cohorts`. All nine runs resolved every turn from 100
+through 250. Every recorded seller mapped to one plot.
+
+| Three games, 201–250 | Original Workshop | seller48 Workshop | Standalone Lite |
+|---|---:|---:|---:|
+| Active at 200 | 6 | 15 | 22 |
+| Turns earned by that opening group | 85 | 270 | 946 |
+| Turns missed by that group | 215 | 480 | 154 |
+| Older Services returning after a lapse at 200 | 0 | 0 | 33 |
+| Turns earned by first openings after 200 | 32 | 95 | 167 |
+| Active at 250 | 2 | 2 | 21 |
+
+The 781-turn gap in this period has three parts. Seven fewer Services
+at 200 account for 350 turns of potential output. The starting group
+missed 326 more turns than standalone. New and returning Services
+contributed another 105 fewer turns. At the next census after each of
+16 late endings, Astra found multiple damaged components in 12 cases,
+two last deposits built over, one lost improvement and one missing site
+after ownership changed. Those snapshots show the state following
+the lapse. They cannot identify the event that caused every loss.
+
+For Problem 13, test whether repairing the host can reopen a producer
+request. On 51226097, Stavanger 1122 repaired its Quarter and Water Mill
+by 224. Its Bakery remained damaged with the other prerequisites working
+at both 225 and 250. Earlier starts also matter. By turn 100, standalone
+already had eight active links against two with the Workshop candidate.
+
+#### How much can a signal change an existing foundation bid?
+
+Replay 81226097 from the seller48 turn-100 save through 125. In Valencia,
+the Harbor won the first district request on 104 at 15,440 in all arms.
+The later Bakers requests changed as follows.
+
+| Signal in Valencia | Bakers on 114 | Bakers on 120 | First Production |
+|---|---:|---:|---:|
+| Standard seller48 | 14,597 | 15,555 | 124 |
+| +6 private adjacency per district | 14,783 | 15,741 | 124 |
+| +48 private forecast on future Wind Mill | 14,851 | 15,811 | 124 |
+
+The adjacency preview went from 3 to 15 with two neighbors. Each change
+reached the submitted bid. All arms completed six of the same 15 opening
+foundations and earned 62 Storekeeper and five Innkeeper turns. The
+Harbor and Bakers figures come from different turns, so a winning
+threshold must be tested directly. The next `--first-building priority-series`
+screen uses the same legal-buyer rule in each arm and new private modifier
+IDs to avoid saved amounts. Compare six per neighbor to roughly 96 and
+240 per foundation. Preserve normal competition and check for relocation.
+
 #### District cost and time to production
 
 RHAI5's Workshop v5.222 places a district with zero progress in

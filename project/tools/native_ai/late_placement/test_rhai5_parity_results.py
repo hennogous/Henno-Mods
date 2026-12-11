@@ -28,8 +28,19 @@ class CustomerHistoryTest(unittest.TestCase):
             'CSC_MILESTONE_SERVICE_LINK\t212 0 BAKERS 3 INNKEEPER 4 6',
         ]
         summary=results.service_sites_at_endpoint(lines,{2,3},[dict(plot=983,complete=True,ready=False)])
+        cohorts=summary.pop('cohorts')
+        self.assertEqual(cohorts[200],dict(opening=1,closing=0,retained_turns=1,missed_turns=49,
+                                           revived_turns=0,new_turns=0,unmapped_link_turns=0))
         self.assertEqual(summary,dict(through_200=1,last_50=1,last_active=211,owner_district_keys=2,
                                       unresolved_keys=0,plots=[983],missing=[],damaged=[983]))
+
+    def test_cohorts_distinguish_revived_and_new_services_on_one_quarter(self):
+        sites={(2,4):{22}, (2,6):{88,89}}
+        links=[(199,2,4,'S',1),(201,2,4,'S',2),(201,2,4,'S',3),
+               (203,2,4,'I',2),(250,2,4,'I',2),(210,2,6,'S',1)]
+        self.assertEqual(results.service_cohort(links,sites,200,250),
+                         dict(opening=0,closing=1,retained_turns=0,missed_turns=0,
+                              revived_turns=1,new_turns=2,unmapped_link_turns=1))
 
     def test_workshop_reservations_do_not_count_as_completed_purchases(self):
         lines=[

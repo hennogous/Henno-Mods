@@ -5,10 +5,12 @@ to completion (1). Across [three seeds](rhai5-coexistence.md#three-completed-sel
 23/164 early Quarters completed within ten turns against 93/108 standalone.
 Keep early placement and the locked price. At turn 100 the Workshop had
 [49 unfinished Quarters](rhai5-coexistence.md#how-much-of-the-backlog-is-extra-expansion),
-28 already supplied. Test earlier construction bids in Valencia and Faras,
+28 already supplied. Both the adjacency and future Mill signals
+[increased Valencia's bid](rhai5-coexistence.md#how-much-can-a-signal-change-an-existing-foundation-bid)
+without moving its first Production turn. Test how much changes the order,
 preparing the buyer while the Quarter is unfinished (4–5), and requesting
 a Builder when the first legal job lacks one nearby (3). Measure working
-pairs, loss of the last Base (2.2) and later damage (13). Keep these
+pairs, loss of the last Base (2.2) and [late damage and recovery](rhai5-coexistence.md#where-the-last-50-turns-went) (13). Keep these
 Workshop trials separate from standalone Lite and Full.
 The [three-seed test](rhai5-coexistence.md#retake-10-december-2026)
 targets 90% of standalone Lite's pooled total and non-Storekeeper Service

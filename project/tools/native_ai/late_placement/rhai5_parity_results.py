@@ -11,6 +11,32 @@ from large_guidance_benchmark import benchmark_results
 from vocabulary_outcomes import read as site_choices
 
 
+def service_cohort(links,sites,start,end):
+    """Separate opportunities already open at the cutoff from later starts.
+
+    Follow the physical seller plot and Service type through district ID,
+    ownership and buyer changes. This measures whether that Quarter still
+    delivers the Service. A second customer on the same turn is one active
+    seller here. Keep ordinary per-link totals separate in the main report.
+    """
+    history=defaultdict(set)
+    unmapped=0
+    for turn,player,seller,kind,_ in links:
+        locations=sites.get((player,seller),())
+        if len(locations)!=1:
+            unmapped+=1
+            continue
+        history[next(iter(locations)),kind].add(turn)
+    counts=Counter()
+    for turns in history.values():
+        role='existing' if start in turns else 'revived' if min(turns)<start else 'new'
+        counts[role]+=sum(start<t<=end for t in turns)
+    opening=sum(start in turns for turns in history.values())
+    return dict(opening=opening,closing=sum(end in turns for turns in history.values()),
+                retained_turns=counts['existing'],missed_turns=opening*(end-start)-counts['existing'],
+                revived_turns=counts['revived'],new_turns=counts['new'],unmapped_link_turns=unmapped)
+
+
 def service_sites_at_endpoint(lines, seats, endpoint):
     """Separate slow starts from lost output at previously productive sites.
 
@@ -33,6 +59,7 @@ def service_sites_at_endpoint(lines, seats, endpoint):
     plots={next(iter(sites[key])) for key in producers if len(sites[key])==1}
     final={q['plot']:q for q in endpoint}
     return dict(through_200=sum(t<=200 for t,*_ in links),last_50=sum(t>200 for t,*_ in links),
+                cohorts={start:service_cohort(links,sites,start,start+50) for start in (100,150,200)},
                 last_active=max((t for t,*_ in links),default=None),owner_district_keys=len(producers),
                 unresolved_keys=sum(len(sites[key])!=1 for key in producers),plots=sorted(plots),
                 missing=sorted(plots-final.keys()),

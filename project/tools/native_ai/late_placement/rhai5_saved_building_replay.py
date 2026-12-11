@@ -25,11 +25,14 @@ FUTURE_SELLER = ('afterCompletion','beforeCompletion')
 FOUNDATION_CUE = ('afterCompletion','districtCue')
 PREPARATION = ('districtCue','legalBuyer','prepareBuyer')
 EARLY_WORKER = ('normalWorker','earlyWorker')
-DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,EARLY_WORKER,*zip(PREPARATION,PREPARATION[1:]))
+PRIORITY = {'range6':None,'range96':96,'range240':240}
+PRIORITY_PAIRS = (('range6','range96'),('range96','range240'))
+DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,EARLY_WORKER,*PRIORITY_PAIRS,*zip(PREPARATION,PREPARATION[1:]))
 DISTRICT_ARMS = {name for pair in DISTRICT_PAIRS for name in pair}
 SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage3','trait3'),
           'fresh-series':('fresh12','fresh48'), 'buyer-series':('buyer12','buyer48'),
           'preparation-series':PREPARATION,
+          'priority-series':tuple(PRIORITY),
           'worker-series':EARLY_WORKER,
           'buyer-sign-series':BUYER_SIGN,'future-series':FUTURE_SELLER,'foundation-series':FOUNDATION_CUE}
 
@@ -238,11 +241,11 @@ def compare(pair, variants=('one','two')):
         observations[arm]=windows
     left,right=variants
     arms=[load(pair/name/'inputs.json') for name in variants]
-    sql_trial=buyers or variants in (('control','trait'),('seller','both'),('control','stage3'),('control','trait3'),
+    sql_trial=buyers or variants in PRIORITY_PAIRS or variants in (('control','trait'),('seller','both'),('control','stage3'),('control','trait3'),
                            ('fresh12','fresh48'))
     fixed,changed=('script','sql') if sql_trial else ('sql','script')
     require(all(arms[0][key]==arms[1][key] for key in ('save','start','end','source_script',fixed))
-            and (left in ('seller',*PREPARATION[:-1]) or arms[0]['script']==arms[0]['source_script'])
+            and (variants in PRIORITY_PAIRS or left in ('seller',*PREPARATION[:-1]) or arms[0]['script']==arms[0]['source_script'])
             and arms[1][changed]!=arms[0][changed],
             'Replays must share one position and differ only by the selected policy')
     common={t for t in samples[left] & samples[right] if arms[0]['start']<=t<=arms[0]['end']}
@@ -351,11 +354,20 @@ def opening_policy(script, sql, trial):
             script=script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_foundation_cue.lua').encode(),1)
         if trial==EARLY_WORKER[1]:
             script=script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_early_worker.lua').encode(),1)
-        if trial in PREPARATION[1:]:
+        if trial in PREPARATION[1:] or trial in PRIORITY:
             # Same private adjacency strength. First broaden eligibility,
             # then allow an otherwise idle slot in the buyer's own city.
             enabled=b'true' if trial=='prepareBuyer' else b'false'
             module=read(HERE/'ai_lite_rhai5_preparation.lua').encode()
+            if trial in PRIORITY:
+                # All three use the same gate and writer. Only the native
+                # Amount varies, on new IDs reserved for existing foundations.
+                require(module.count(b"'P_ANY_DISTRICT'")==1,'Expected one foundation rule')
+                module=read(HERE/'ai_lite_rhai5_foundation_priority.lua').encode()+b'\n'+module.replace(
+                    b"'P_ANY_DISTRICT'",b'priorityRule(district,pid)')
+                amount=PRIORITY[trial]
+                extra=read(HERE/'ai_lite_rhai5_foundation_priority.sql')
+                sql+=b'\n'+extra.replace('__TOTAL__',str(amount) if amount else 'NULL').encode()
             policy=b'do\nlocal prepareLocalBuyer='+enabled+b'\n'+module+b'\nend\n'
             script=script.replace(anchor,anchor+b'\n'+policy,1)
         return script,sql
@@ -430,6 +442,16 @@ def check_preference(user,out,trial):
                               (3,48 if trial in ('stage3','fresh48') else value)],
                     'Unexpected Workshop producer amounts')
         catalogue=dict(producers=producers,later_producers=later,loaded=loaded,amounts=amounts)
+        if trial in PRIORITY:
+            rules=dict(db.execute("""SELECT ModifierId, CAST(Value AS INTEGER)
+                FROM ModifierArguments WHERE Name='Amount'
+                AND ModifierId GLOB 'CSC_AI_VOC_*__R[1-6]_ANY_DISTRICT'"""))
+            districts=db.execute("""SELECT DISTINCT DistrictType FROM CSC_AI_LightInvestments
+                WHERE Role='producer' AND Stage=2""").fetchall()
+            total=PRIORITY[trial]
+            require(rules and rules=={f'CSC_AI_VOC_{q}__R{n}_ANY_DISTRICT':total//n if total else 6
+                for q, in districts for n in range(1,7)}, 'Unexpected post-placement amounts')
+            catalogue['foundation_rules']=rules
         if trial in ('buyer12','buyer48',*BUYER_SIGN,*PREPARATION[1:]):
             buyers=db.execute("""SELECT DISTINCT b.BuildingType, CAST(a.Value AS INTEGER)
                 FROM CSC_AI_LightInvestments b LEFT JOIN ModifierArguments a

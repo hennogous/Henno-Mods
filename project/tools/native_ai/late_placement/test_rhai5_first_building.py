@@ -114,9 +114,10 @@ class FirstBuildingTest(unittest.TestCase):
 
     def test_preparation_uses_correct_queues_and_preserves_ordinary_closers(self):
         anchor=(HERE/'ai_lite_rhai5_resume.lua').read_text().encode()
-        for trial in ('legalBuyer','prepareBuyer'):
+        for trial in ('legalBuyer','prepareBuyer','range96'):
             script,sql=opening_policy(anchor,b'unchanged',trial)
-            self.assertEqual(sql,b'unchanged')
+            if trial!='range96':
+                self.assertEqual(sql,b'unchanged')
             vm=LuaRuntime()
             vm.execute("""
                 print=function()end
@@ -138,6 +139,7 @@ class FirstBuildingTest(unittest.TestCase):
                 q={GetX=value(2),GetY=value(4),GetDistrictType=value(9),GetIndex=value(14),GetOwner=value(5),
                    IsComplete=function()return finished end,IsPillaged=function()return pillage end}
                 Map={GetPlot=value({}),GetAdjacentPlot=function(_,_,i)if i==1 then return q end end}
+                PlayersVisibility={[5]={IsRevealed=value(true)}}
                 function town(id,d)
                     return {GetOwner=function()return owner end,GetID=value(id),GetX=d.GetX,GetY=d.GetY,
                         GetDistricts=value({GetDistrict=value(d),GetNumDistricts=value(1),GetDistrictByIndex=value(d)}),
@@ -156,14 +158,46 @@ class FirstBuildingTest(unittest.TestCase):
             """)
             vm.execute(script[len(anchor):].decode())
             buyer='UNIQUE' if trial=='prepareBuyer' else '-'
-            self.assertEqual(vm.eval('inspect()'),'P_ANY_DISTRICT/'+buyer)
-            self.assertEqual(vm.eval('inspect({building="READY"})'),'P_ANY_DISTRICT/READY')
+            rule='R1_ANY_DISTRICT' if trial=='range96' else 'P_ANY_DISTRICT'
+            self.assertEqual(vm.eval('inspect()'),rule+'/'+buyer)
+            self.assertEqual(vm.eval('inspect({building="READY"})'),rule+'/READY')
+            if trial=='range96':
+                vm.execute('Map.GetAdjacentPlot=function(_,_,i)if i<3 then return host end end')
+                self.assertEqual(vm.eval('inspect()'),'R3_ANY_DISTRICT/-')
             for flag in ['damaged','bought','pillage','missing']:
                 vm.execute(f'{flag}=true;assert(inspect()=="-/-");{flag}=false')
             vm.execute('owner=8;assert(inspect()=="-/-");owner=5;working=0;assert(inspect()=="-/-");working=1')
             vm.execute('locked=22;assert(inspect()=="-/-");locked=33;assert(inspect()=="-/-");locked=nil')
             vm.execute('finished=true')
             self.assertEqual(vm.eval('inspect()'),'-/'+buyer)
+
+    def test_priority_range_changes_only_new_private_amounts(self):
+        anchor=(HERE/'ai_lite_rhai5_resume.lua').read_text().encode()
+        scripts=set()
+        for arm,total in [('range6',None),('range96',96),('range240',240)]:
+            script,sql=opening_policy(anchor,b'',arm)
+            scripts.add(script)
+            with sqlite3.connect(':memory:') as db:
+                db.executescript("""
+                    CREATE TABLE CSC_AI_LightInvestments(DistrictType,Role,Stage);
+                    INSERT INTO CSC_AI_LightInvestments VALUES ('Q','producer',2),('Q','producer',2),
+                        ('CC','customer',2),('LATER','producer',3);
+                    CREATE TABLE Modifiers(ModifierId PRIMARY KEY,ModifierType,SubjectRequirementSetId);
+                    CREATE TABLE ModifierArguments(ModifierId,Name,Value,PRIMARY KEY(ModifierId,Name));
+                    CREATE TABLE Requirements(RequirementId PRIMARY KEY,RequirementType);
+                    CREATE TABLE RequirementArguments(RequirementId,Name,Value);
+                    CREATE TABLE RequirementSets(RequirementSetId PRIMARY KEY,RequirementSetType);
+                    CREATE TABLE RequirementSetRequirements(RequirementSetId,RequirementId);
+                    INSERT INTO ModifierArguments VALUES ('CSC_AI_VOC_Q__P_ANY_DISTRICT','Amount',6);
+                """)
+                db.executescript(sql.decode())
+                values=dict(db.execute("SELECT ModifierId,Value FROM ModifierArguments WHERE Name='Amount'"))
+                self.assertEqual(values.pop('CSC_AI_VOC_Q__P_ANY_DISTRICT'),6)
+                self.assertEqual(values,{f'CSC_AI_VOC_Q__R{n}_ANY_DISTRICT':total//n if total else 6
+                                         for n in range(1,7)})
+                self.assertEqual(db.execute("SELECT DISTINCT Value FROM ModifierArguments WHERE Name='YieldType'").fetchall(),
+                                 [('YIELD_CSC_AI_PLACEMENT',)])
+        self.assertEqual(len(scripts),1)
 
     def test_district_history_keeps_other_bids_and_stops_at_relocation(self):
         with tempfile.TemporaryDirectory() as tmp:
