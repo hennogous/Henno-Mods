@@ -775,7 +775,7 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         require(first_building=='afterCompletion' and handoff is None and not extra,
                 'Compare automatic loading with the matching direct control')
         policy=staged_profile(install,source)
-        out=out.parent/'workshopDelivery'
+        out=out.parent/'sharedLiteDelivery'
         identity['delivery']={path.name:sha256(data).hexdigest() for path,data in policy.items()}
     if first_building:
         identity['first_building']=first_building
@@ -864,13 +864,13 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
     tostring(setting and setting.Value),type(GameInfo.CSC_AI_LightInvestments))
 """,'CSC_AI_BakersGameplay','workshop-load-environment')
             write_json(out/'workshop-environment.json',dict(bindings=visibility,
-                       contexts=sorted(name for name in states if 'RHAI5_Lite' in name)))
+                       contexts=sorted(name for name in states if 'CSC_AI_Lite' in name)))
             for name in ('Modding.log','Database.log'):
                 if (user/'Logs'/name).is_file():
                     shutil.copy2(user/'Logs'/name,out/name)
             log=read(user/'Logs/Lua.log')
-            require('ModSupport_RHAI5_Lite: CSC_LITE_WORKSHOP_START' in log
-                    and 'ModSupport_RHAI5_Lite: CSC_LITE_RESPONSIVE_REVIEWS_READY' in log
+            require('CSC_AI_Lite: CSC_LITE_WORKSHOP_START' in log
+                    and 'CSC_AI_Lite: CSC_LITE_RESPONSIVE_REVIEWS_READY' in log
                     and 'CSC_AI_BakersGameplay: CSC_LITE_RESPONSIVE_REVIEWS_READY' not in log,
                     'Workshop profile did not initialize through its own gameplay action')
         if future:
@@ -959,7 +959,7 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
     require(session.closed and load(out/'preferences-restored.json')['verified'],'Settings were not restored')
     log=read(out/'Lua.log')
     if test_delivery:
-        require('ModSupport_RHAI5_Lite: CSC_LOCAL_CUE_REVIEW' in log
+        require('CSC_AI_Lite: CSC_LOCAL_CUE_REVIEW' in log
                 and all(sha(install/name)==value for name,value in load(manifest).items()),
                 'Missing normal city review or failed package restoration')
     if handoff is not None:
@@ -993,7 +993,7 @@ if __name__=='__main__':
     parser.add_argument('--surviving-observer',action='store_true',
                         help='Run an entire matched district series with a living return seat')
     parser.add_argument('--test-delivery',action='store_true',
-                        help='Load the current ModSupport files through ModInUse and check the gameplay context')
+                        help='Load the shared Lite files through ModInUse and check the gameplay context')
     parser.add_argument('--first-building',choices=['control','seller','trait','both','stage3','trait3',*SERIES],
                         help='Compare first investment signals from a save with a living observer')
     parser.add_argument('--observe-foundation',type=int,metavar='PLOT',

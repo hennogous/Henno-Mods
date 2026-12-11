@@ -1,9 +1,7 @@
-"""Stage CSC's checked-in Workshop compatibility files on an older pinned build.
+"""Stage both native Lite profiles on the same pinned CSC gameplay package.
 
-The replay suite prepends Lite to the existing gameplay context and appends
-its SQL to the normal connector. The shipping sources under ModSupport have
-their own ModInUse actions. ModBuddy includes them directly. This tool lets
-the controller verify the same route without rebuilding the installed mod.
+ModBuddy consumes the same actions directly. The controller uses the adapter
+below for older test installs. Frozen controls keep their original code.
 """
 import argparse
 from hashlib import sha256
@@ -19,8 +17,10 @@ RHAI5 = '7c2356d0-dec0-476d-9e7b-02d697dde6b2'
 DEV_CE = '2f6d8f0e-5b9a-4a3e-8c55-7d2b6e1c9a40'
 TEST_CE = 'a6ce92d2-7814-473e-b05f-153c1d9c62e6'
 CSC = 'c5e66bd1-d804-443b-ac3d-1917a20dba3c'
-SQL = 'ModSupport/ModSupport_RHAI5_Lite.sql'
-LUA = 'ModSupport/ModSupport_RHAI5_Lite.lua'
+MARKER = 'ModSupport/ModSupport_RHAI5_Lite.sql'
+SQL = 'Data/CSC_Q_ALL_AI_Lite.sql'
+LUA = 'Lua_UI/AI/CSC_AI_Lite.lua'
+FILES = (MARKER, SQL, LUA)
 MANIFEST = 'Civ Supply Chains.modinfo'
 ENTRY = 'Lua_UI/AI/CSC_AI_BakersGameplay.lua'
 CONNECTOR = 'Data/CSC_Q_ALL_AI_Connectors.sql'
@@ -65,7 +65,7 @@ def profile():
 def verify_reference(folder):
     """Reproduce the archived policy that created a midgame checkpoint.
 
-    The shipping selector is consolidated. Its decisions are compared against
+    The live selector is consolidated. Its decisions are compared against
     these same modules in test_rhai5_delivery, independently of save identity.
     """
     lua, sql = profile()
@@ -84,38 +84,43 @@ def verify_reference(folder):
 
 
 def criteria():
-    """One mutually exclusive path per setup, shared by SQL and gameplay.
+    """Select a single Lite runtime, with an earlier Workshop marker if needed.
 
-    Without either Dev CE identity the default-on Full setting is inert.
-    With Dev CE enabled an explicit opt-out also selects Lite. Treat the
-    public Dev CE identity as primary if both versions are visible.
+    Both known CE releases prefer Full unless the player opts out. When
+    both CE IDs are present, the public ID wins so neither action repeats.
     """
     result=[]
     for suffix, enabled, absent in (
             ('Native',None,(DEV_CE,TEST_CE)),
             ('DevOff',DEV_CE,()),
             ('LocalOff',TEST_CE,(DEV_CE,))):
-        gate=ET.Element('Criteria',id='CSC_Lite_RHAI5_'+suffix)
-        ET.SubElement(gate,'ModInUse').text=RHAI5
-        for mod in absent:
-            ET.SubElement(gate,'ModInUse',inverse='1').text=mod
-        if enabled:
-            ET.SubElement(gate,'ModInUse').text=enabled
-            setting=ET.SubElement(gate,'ConfigurationValueMatches')
-            ET.SubElement(setting,'ConfigurationId').text='CSC_ADVANCED_AI_PLANNING'
-            ET.SubElement(setting,'Group').text='Game'
-            ET.SubElement(setting,'Value').text='0'
-        result.append(gate)
+        for workshop in (False,True):
+            prefix = 'CSC_Lite_RHAI5_' if workshop else 'CSC_Lite_'
+            gate=ET.Element('Criteria',id=prefix+suffix)
+            if workshop:
+                ET.SubElement(gate,'ModInUse').text=RHAI5
+            for mod in absent:
+                ET.SubElement(gate,'ModInUse',inverse='1').text=mod
+            if enabled:
+                ET.SubElement(gate,'ModInUse').text=enabled
+                setting=ET.SubElement(gate,'ConfigurationValueMatches')
+                ET.SubElement(setting,'ConfigurationId').text='CSC_ADVANCED_AI_PLANNING'
+                ET.SubElement(setting,'Group').text='Game'
+                ET.SubElement(setting,'Value').text='0'
+            result.append(gate)
     return result
 
 
 def actions(gates):
-    # Gameplay uses the native CSC site reader and the ordinary UI bridge.
-    # Load the catalogue after the shared connector, and register the
-    # single-player listeners immediately before the normal CE entry.
-    for kind, order, path in [('UpdateDatabase',800012,SQL),('AddGameplayScripts',999990,LUA)]:
+    # Files in one UpdateDatabase action can be sorted by filename. A
+    # distinct order guarantees the Workshop marker precedes its consumer.
+    for kind, order, path in [('UpdateDatabase',800012,MARKER),
+                              ('UpdateDatabase',800013,SQL),
+                              ('AddGameplayScripts',999990,LUA)]:
         for gate in gates:
             key=gate.get('id')
+            if key.startswith('CSC_Lite_RHAI5_') != (path==MARKER):
+                continue
             action=ET.Element(kind,id=key+'_'+kind)
             ET.SubElement(ET.SubElement(action,'Properties'),'LoadOrder').text=str(order)
             ET.SubElement(action,'Criteria').text=key
@@ -124,7 +129,7 @@ def actions(gates):
 
 
 def package(manifest, *, trace=False):
-    """Return three staged files. The caller owns installation and restoration."""
+    """Return the staged files and manifest. The caller owns installation and restoration."""
     tree=ET.fromstring(manifest)
     require(tree.get('id')==CSC,'Expected the main CSC manifest')
     filters,game,files=(tree.find(k) for k in ('ActionCriteria','InGameActions','Files'))
@@ -133,7 +138,7 @@ def package(manifest, *, trace=False):
             'The main connector or gameplay action is missing')
     gates=criteria()
     require(not {g.get('id') for g in gates}.intersection(g.get('id') for g in filters)
-            and not {SQL,LUA}.intersection(f.text for f in files), 'Workshop profile already present')
+            and not set(FILES).intersection(f.text for f in files), 'Lite profile already present')
     filters.extend(gates)
     for action in actions(gates):
         # Insert without changing the relative order of existing actions.
@@ -141,7 +146,7 @@ def package(manifest, *, trace=False):
             return int(row.findtext('Properties/LoadOrder','0')),row.tag,row.get('id','')
         index=next((i for i,row in enumerate(game) if key(row)>key(action)),len(game))
         game.insert(index,action)
-    for name in (SQL,LUA):
+    for name in FILES:
         ET.SubElement(files,'File').text=name
     ET.indent(tree,space='  ')
     base=ROOT/'Civ Supply Chains'
@@ -154,16 +159,16 @@ def package(manifest, *, trace=False):
         script=script.replace(switch,b'local traceLite = true',1)
     # Install the manifest last. A failure during staging cannot leave
     # active actions pointing at a half-written source file.
-    return {SQL:(base/SQL).read_bytes(),LUA:script,
+    return {MARKER:(base/MARKER).read_bytes(),SQL:(base/SQL).read_bytes(),LUA:script,
             MANIFEST:ET.tostring(tree,encoding='utf-8',xml_declaration=True)}
 
 
 def staged_profile(install, reference):
-    """Refuse to replace any existing user content in the ModSupport folder."""
+    """Refuse to replace any existing user Lite files."""
     verify_reference(reference)
     payload=package((install/MANIFEST).read_bytes(),trace=True)
-    require(all(not (install/name).exists() for name in (SQL,LUA)),
-            'The installed CSC already has Workshop profile files')
+    require(all(not (install/name).exists() for name in FILES),
+            'The installed CSC already has Lite profile files')
     return {install/name:data for name,data in payload.items()}
 
 

@@ -46,37 +46,37 @@ class DeliveryTest(unittest.TestCase):
         for flags in product((0,1),repeat=3):
             active={k for k,flag in zip(modes,flags) if flag}
             for advanced in (None,0,1):
-                lite=delivery.RHAI5 in active and (not any(flags[1:]) or advanced==0)
+                lite=not any(flags[1:]) or advanced==0
                 files=[a.findtext('File') for a in self.mod.find('InGameActions')
                        if not a.findtext('Criteria') or accepted(gates[a.findtext('Criteria')],active,advanced)]
                 extra=[delivery.SQL,delivery.LUA] if lite else []
+                if lite and delivery.RHAI5 in active:
+                    extra.insert(0,delivery.MARKER)
                 self.assertEqual(files,[delivery.CONNECTOR,*extra,delivery.ENTRY],(flags,advanced))
-        self.assertEqual([f.text for f in self.mod.find('Files')],[delivery.SQL,delivery.LUA])
+        self.assertEqual([f.text for f in self.mod.find('Files')],list(delivery.FILES))
         with self.assertRaises(RuntimeError):
             delivery.package(self.overlay[delivery.MANIFEST])
 
-    def test_workshop_listener_requires_single_player_and_a_planner(self):
+    def test_listener_requires_single_player_and_an_active_profile(self):
         vm=LuaRuntime()
         vm.execute("""
             GameConfiguration={IsAnyMultiplayer=function()return mp end,IsHotseat=function()return hot end}
-            GameInfo={Strategies=function()
+            GameInfo={CSC_AI_LiteProfile=function()
                 local sent=false
                 return function()
-                    if not sent and planner then sent=true;return {StrategyType='RH_MICRO_DPLAN_NUDGE'} end
+                    if not sent and profile~=nil then sent=true;return {Workshop=profile} end
                 end
             end,CSC_AI_LightInvestments={},CSC_AI_LightSupply={}}
-            GameInfo.GlobalParameters={RH_DPLAN_ENABLED={}}
             print=function()end
         """)
         entry=self.overlay[delivery.LUA].decode().split('local traceLite =',1)[0]
         probe=vm.compile(entry+'\nreturn true')
-        for mp,hot,planner,enabled in product((False,True),repeat=4):
+        for mp,hot,profile in product((False,True),(False,True),(None,0,1,2)):
             vm.globals().mp=mp
             vm.globals().hot=hot
-            vm.globals().planner=planner
-            vm.globals().GameInfo.GlobalParameters.RH_DPLAN_ENABLED.Value=int(enabled)
-            self.assertEqual(bool(probe()),planner and enabled and not mp and not hot)
-        vm.execute('mp=false;hot=false;GameConfiguration.IsHotseat=nil')
+            vm.globals().profile=profile
+            self.assertEqual(bool(probe()),profile in (0,1) and not mp and not hot)
+        vm.execute('mp=false;hot=false;profile=1;GameConfiguration.IsHotseat=nil')
         self.assertTrue(probe())
         vm.execute('mp=true')
         self.assertFalse(probe())
@@ -104,7 +104,7 @@ class DeliveryTest(unittest.TestCase):
     def paired_fixture(self):
         fixture=(HERE/'test_rhai5_city_forecasts.lua').read_text(encoding='utf8')
         lua=self.overlay[delivery.LUA].decode()
-        return fixture,lua[lua.index('-- Local building forecasts for the Workshop profile.'):
+        return fixture,lua[lua.index('-- Local building forecasts for both Lite profiles.'):
                            lua.index("-- RHAI5's own aged-foundation preference")]
 
     def test_mixed_stage_unique_producer_and_city_capture(self):
@@ -175,12 +175,12 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(entries,sorted(entries,key=order))
         def uses_profile(action):
             files=(f if isinstance(f,str) else f['path'] for f in action.get('files',[]))
-            return any(f in (delivery.SQL,delivery.LUA) for f in files)
+            return any(f in delivery.FILES for f in files)
         self.assertEqual([a for a in entries if uses_profile(a)],
                          sorted([actions.action_to_json(a) for a in delivery.actions(delivery.criteria())],key=order))
         content=[e.get('Include').replace('\\','/') for e in ET.parse(project).iter()
                  if e.tag.split('}')[-1]=='Content']
-        for name in (delivery.SQL,delivery.LUA):
+        for name in delivery.FILES:
             self.assertEqual(content.count(name),1)
             self.assertEqual((ROOT/'Civ Supply Chains'/name).read_bytes(),self.overlay[name])
 
@@ -217,7 +217,7 @@ class DeliveryTest(unittest.TestCase):
 
     def test_disabled_workshop_planner_has_no_builder_strategy(self):
         rules=self.overlay[delivery.SQL].decode()
-        gate=rules[rules.index('CREATE TEMP TABLE CSC_AI_WorkshopPlanner'):].split(';',1)[0]
+        gate=rules[:rules.index('-- Site selection.')]
         requests=rules[rules.index('CREATE TEMP TABLE CSC_AI_LightRequests'):].split(';',1)[0]
         for present,enabled in product((False,True),('0','1')):
             db=sqlite3.connect(':memory:')
@@ -230,7 +230,8 @@ class DeliveryTest(unittest.TestCase):
             if present:
                 db.execute("INSERT INTO Strategies VALUES('RH_MICRO_DPLAN_NUDGE')")
             db.execute("INSERT INTO GlobalParameters VALUES('RH_DPLAN_ENABLED',?)",(enabled,))
-            db.execute(gate)
+            db.executescript(self.overlay[delivery.MARKER].decode())
+            db.executescript(gate)
             db.execute(requests)
             self.assertEqual(list(db.execute('SELECT Item FROM CSC_AI_LightRequests')),
                              [('UNIT_BUILDER',)] if present and enabled=='1' else [])

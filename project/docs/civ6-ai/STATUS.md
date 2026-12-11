@@ -9,11 +9,15 @@ Production kept pace through 225 and ended 16% lower than the original.
 The paired ModBuddy build passed 98 city reviews on a saved game.
 [Three-seed comparison](rhai5-coexistence.md#three-seed-paired-result-11-december-2026)
 
-**11 December 2026. Automatic Workshop integration.** The main ModBuddy
-project now contains the measured single-building profile. Testing the
-cleaned sources ran 64 reviews in 43 cities without CE. The test
-queue uses pinned copies and evaluates the two-building alternative
-separately. [Mode selection and roadmap coverage](rhai5-coexistence.md#lite-with-rhai5)
+**11 December 2026. Shared Lite release candidate.** Standalone Lite and
+the Workshop profile now load the same planner from CSC. A small ModInUse
+marker selects the Workshop adjustments. Both carry the paired building
+forecasts, cross-city supplier updates and safe Quarter clues. The
+Workshop profile can prepare a supplier guard before the next slot opens.
+144 offline checks passed. The previous Workshop-only package passed
+live delivery. The shared release still needs matched games on both stacks.
+[Mode selection](rhai5-coexistence.md#lite-with-rhai5) and
+[supplier policy and bottlenecks](lite-supplier-lifecycle.md).
 
 **11 December 2026. Earlier Quarter construction.** The three completed
 Workshop trials earned 1,274 Service turns against 432 with the previous

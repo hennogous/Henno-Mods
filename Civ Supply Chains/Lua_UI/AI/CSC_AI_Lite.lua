@@ -1,45 +1,27 @@
--- AI Lite with RomanHoliday's AI Rework. The city survey reads CSC's
--- material tags, customer relationships and live construction state.
--- RHAI5 owns the foundation decision. Civ owns the production queue.
--- These preferences grant no spendable yields and assign no Builders.
--- See project/docs/civ6-ai/rhai5-coexistence.md for the measured profile.
-
--- CSC AI Lite for the Workshop district planner. The matched ModInUse
--- actions supply this script and its private SQL catalogue together.
--- Gameplay can lack IsHotseat while the UI is still loading. Reject known
--- multiplayer sessions here. The shared Lite callbacks require a positive
--- single-player check through GameConfiguration or the read-only UI bridge
--- before writing a property or answering a strategy query. The first review
--- is deferred so an unknown session has no gameplay effect from this Lua.
+-- Shared AI Lite planner. A city survey reads revealed geography, supply
+-- and actual building partners, then publishes private site clues, local
+-- building forecasts and expiring player preferences. Civ chooses orders.
+-- When the Workshop planner is active it can place foundations directly.
+-- The database selects one profile for this map. AI Full runs separately.
+-- Keep all writes behind positive single-player and original AI seat checks.
 local function enabled(name)
     local query=GameConfiguration and GameConfiguration[name]
     return type(query)=='function' and query()==true
 end
 if enabled('IsAnyMultiplayer') or enabled('IsHotseat') then
-    print('CSC_LITE_WORKSHOP_SKIP multiplayer')
+    print('CSC_LITE_SKIP multiplayer')
     return
 end
--- Some GameInfo collections expose no type-name index. Scan this small
--- list once on load. The nudge strategy is defined in the Workshop's
--- district-planning action under the same settings as its Lua planner.
-local hasPlanner=false
-if GameInfo.Strategies then
-    for row in GameInfo.Strategies() do
-        if row.StrategyType=='RH_MICRO_DPLAN_NUDGE' then hasPlanner=true;break end
-    end
-end
--- Read the same database row as the Workshop. The gameplay convenience
--- table is not guaranteed to include parameters introduced by other mods.
-local setting=GameInfo.GlobalParameters and GameInfo.GlobalParameters['RH_DPLAN_ENABLED']
-if not hasPlanner or not setting or tonumber(setting.Value)~=1 then
-    print('CSC_LITE_WORKSHOP_SKIP planner disabled')
-    return
-end
-if not GameInfo.CSC_AI_LightInvestments or not GameInfo.CSC_AI_LightSupply then
-    print('CSC_LITE_WORKSHOP_SKIP missing catalogue')
-    return
-end
-print('CSC_LITE_WORKSHOP_START')
+-- ModInUse loads the compatibility marker before the common database.
+-- The SQL checks the Workshop's planner option once. An empty catalogue
+-- means the user switched the planner off. A missing table on an older
+-- install also leaves the ordinary connector alone.
+if not GameInfo.CSC_AI_LiteProfile or not GameInfo.CSC_AI_LightInvestments
+        or not GameInfo.CSC_AI_LightSupply then return end
+local workshop
+for row in GameInfo.CSC_AI_LiteProfile() do workshop=tonumber(row.Workshop) end
+if workshop~=0 and workshop~=1 then return end
+print(workshop==1 and 'CSC_LITE_WORKSHOP_START' or 'CSC_LITE_STANDALONE_START')
 
 -- Keep the benchmark's detailed event stream out of normal Lua.log.
 -- This switch only controls messages in this file. Errors stay visible.
@@ -50,7 +32,6 @@ local function print(event, ...)
 end
 
 do
-local reliefWeight=6
 -- The map supplies sites. The loaded material tags include mapped
 -- resources contributed by other mods as well as CSC's own deposits.
 local pairPolicy -- City-specific Quarter siting and supplier protection.
@@ -216,6 +197,7 @@ local function ownedSites(city, player, profile, snapshot)
             -- that no owned footprint can use a Base material.
             if not g.known then return {incomplete=true} end
             local item = {plot=candidate.plot,count=g.count,geometry=g,materialTerrain={},baseCount=0,
+                protected=snapshot.threats[candidate.index]~=nil,
                 customerRank=profile.coastal and g.clearCoast and 1 or 0}
             for _, deposit in ipairs(g.materials) do
                 if profile.resources[deposit.id] then
@@ -257,19 +239,9 @@ local function ownedSites(city, player, profile, snapshot)
     return plots
 end
 
-local terrainKeys = {}
-for terrain in GameInfo.Terrains() do
-    if not flag(terrain.Water) and not flag(terrain.Impassable) then
-        terrainKeys[#terrainKeys+1] = terrain.TerrainType
-    end
-end
-table.sort(terrainKeys)
-
--- Quarter placement. Legal owned footprints and visible Base
--- come from the shared geometry reader. Pick the smallest signed terrain
--- pattern that puts the target layout ahead of every material-free site.
--- Stock district and production comparisons still decide whether to build.
-pairPolicy = {}
+-- One vocabulary handles both profiles. Owned sites can earn a positive
+-- cue. Unowned competitors can veto a clue that would also reward them.
+pairPolicy = {guardFrontier=true, vocabulary=true}
 local landscape = {}
 for rule in GameInfo.CSC_AdjacencyRules() do
     local district = GameInfo.Districts[rule.DistrictType]
@@ -292,203 +264,9 @@ local function rank(site, spec)
            + 4*math.min(site.baseCount-1,1) + math.min(3,terrainValue) + (site.partnerValue or 0)
 end
 
-function pairPolicy.choose(sites, city, player, profile, turn)
-    local ranks, keys, seen = {}, {}, {}
-    local highest, bad = 0, 0
-    for i,site in ipairs(sites) do
-        ranks[i] = rank(site,landscape[profile.district.Index] or {})
-        highest = math.max(highest,ranks[i])
-        if ranks[i]==0 then bad=bad+1 end
-        for terrain in pairs(site.count) do
-            if not seen[terrain] then seen[terrain]=true; keys[#keys+1]=terrain end
-        end
-    end
-    if highest==0 or bad==0 then
-        print('CSC_PAIR_REVIEW',turn,player,city:GetID(),profile.district.DistrictType,#sites,bad,-1,-1,0)
-        return
-    end
-    table.sort(keys)
-    local terms={}
-    for _,terrain in ipairs(keys) do
-        local values,low,high={},6,0
-        for i,site in ipairs(sites) do
-            local count=site.count[terrain] or 0
-            values[i]=count
-            low,high=math.min(low,count),math.max(high,count)
-        end
-        -- Constant columns change the district bid everywhere in the city
-        -- without helping the AI to distinguish sites. Leave them dormant.
-        if low<high then
-            for _,sign in ipairs({1,-1}) do
-                terms[#terms+1]={terrain=terrain,sign=sign,values=values,
-                    rule='CSC_AI_PAIR_'..profile.district.DistrictType..'__'..
-                         (sign==1 and 'P_' or 'N_')..terrain}
-            end
-        end
-    end
-    local best
-    local function consider(a,b)
-        local goodScore,badScore,otherScore=-100,-100,-100
-        local target,rival
-        for i,site in ipairs(sites) do
-            local v=a.sign*a.values[i]
-            if b then v=v+b.sign*b.values[i] end
-            if ranks[i]==0 and v>badScore then badScore,rival=v,site end
-            if ranks[i]~=highest then otherScore=math.max(otherScore,v)
-            elseif v>goodScore then goodScore,target=v,site end
-        end
-        local margin=goodScore-badScore
-        if goodScore<otherScore or margin<=0 then return end
-        -- Prefer a larger separation, then the lower boost to unsuitable
-        -- sites. Stable terrain and plot order settle exact ties.
-        if not best or margin>best.margin or (margin==best.margin and badScore<best.badScore) then
-            best={a=a.rule,b=b and b.rule,margin=margin,badScore=badScore,goodScore=goodScore,
-                  target=target.plot:GetIndex(),rival=rival.plot:GetIndex()}
-        end
-    end
-    for _,a in ipairs(terms) do consider(a) end
-    if not best then
-        for i,a in ipairs(terms) do
-            for j=i+1,#terms do
-                if terms[j].terrain~=a.terrain then consider(a,terms[j]) end
-            end
-        end
-    end
-    print('CSC_PAIR_REVIEW',turn,player,city:GetID(),profile.district.DistrictType,#sites,bad,
-          best and best.target or -1,best and best.rival or -1,best and best.margin or 0)
-    return best
-end
-
-function pairPolicy.update(city,center,player,profile,cue,turn,ownerKey)
-    local key='CSC_AI_PAIR_ACTIVE_'..profile.district.DistrictType
-    local wanted={cue and cue.a,cue and cue.b,cue and cue.c}
-    local old={center:GetProperty(key..1),center:GetProperty(key..2),center:GetProperty(key..3)}
-    if old[1]==wanted[1] and old[2]==wanted[2] and old[3]==wanted[3] then return end
-    -- Also clear a third saved switch when resuming in the simpler policy.
-    -- Retain rules moving between slots so the same city keeps one attachment.
-    local slots=(wanted[3] or old[3]) and 3 or 2
-    for slot=1,slots do
-        local id=old[slot]
-        if id and id~=wanted[1] and id~=wanted[2] and id~=wanted[3] then center:SetProperty(id,0) end
-    end
-    for slot=1,slots do
-        local id=wanted[slot]
-        if id then
-            if city:GetProperty(id..'_BOUND')~=1 then
-                city:AttachModifierByID(id)
-                city:SetProperty(id..'_BOUND',1)
-            end
-            center:SetProperty(id,1)
-            center:SetProperty(ownerKey,player)
-        end
-        center:SetProperty(key..slot,id)
-    end
-    print('CSC_PAIR_SWITCH',turn,player,city:GetID(),profile.district.DistrictType,
-          old[1] or '-',old[2] or '-',wanted[1] or '-',wanted[2] or '-')
-    if old[3]~=wanted[3] then
-        print('CSC_PAIR_THIRD_SWITCH',turn,player,city:GetID(),profile.district.DistrictType,
-              old[3] or '-',center:GetProperty(key..3) or '-')
-    end
-end
-
--- Weak-site deduction. Each missing Quarter costs one private placement unit
--- per neighboring terrain hex. An owned Base can earn that back when a
--- terrain cue distinguishes its site from all currently legal weak sites.
--- Firaxis consumes these private yields in its ordinary district comparison.
-local signedUpdate = pairPolicy.update
-function pairPolicy.choose(sites, city, player, profile, turn)
-    local cue = {floor=not sites.incomplete}
-    local good = 0
-    for _, site in ipairs(sites) do
-        if site.baseCount > 0 then good = good + 1 end
-    end
-    local frontier=sites.frontierWeak or {}
-    local vetoes=0
-    if reliefWeight > 0 and good > 0 then
-        if good == #sites and #frontier==0 then
-            cue.floor = false
-        else
-            local bestRank, bestDelta = -1, -1
-            for _, key in ipairs(terrainKeys) do
-                local safe, target, targetRank, delta = true, nil, -1, -1
-                for _, site in ipairs(sites) do
-                    local neighbors = 0
-                    for _, n in pairs(site.count) do neighbors = neighbors + n end
-                    local change = reliefWeight * (site.count[key] or 0) - neighbors
-                    if site.baseCount == 0 and change >= 0 then safe = false; break end
-                    local value = rank(site, landscape[profile.district.Index] or {})
-                    if value > 0 and change >= 0 and
-                            (value > targetRank or (value == targetRank and change > delta)) then
-                        target, targetRank, delta = site.plot:GetIndex(), value, change
-                    end
-                end
-                if safe and target then
-                    for _, rival in ipairs(frontier) do
-                        -- A hidden neighbor could also match the rewarded
-                        -- terrain. Use its worst possible contribution without
-                        -- reading through fog. The floor counts actual hexes.
-                        local matches=(rival.count[key] or 0)+rival.unknown
-                        if reliefWeight*matches>=rival.neighbors then
-                            safe=false
-                            vetoes=vetoes+1
-                            break
-                        end
-                    end
-                end
-                -- Stable terrain/plot order breaks exact ties. Limit the
-                -- award to one terrain signal even when several distinguish it.
-                if safe and target and (targetRank > bestRank or
-                        (targetRank == bestRank and delta > bestDelta)) then
-                    bestRank, bestDelta = targetRank, delta
-                    cue.a = 'CSC_AI_PAIR_'..profile.district.DistrictType..'__R_'..key
-                    cue.target = target
-                end
-            end
-            -- With a known supplied footprint, an ambiguous terrain cue can
-            -- leave every site penalised, including the one the city should
-            -- consider. Let Civ compare these sites at their ordinary values.
-            -- A safe cue still needs the floor under its competing footprints.
-            if not cue.target and pairPolicy.splitRelief then
-                cue=pairPolicy.splitRelief(sites,profile) or cue
-                if cue.target then
-                    -- CityBuild.csv identifies a submission by city name;
-                    -- the foundation observer identifies it by player/city
-                    -- ID and plot. Store both identities on the new signal.
-                    print('CSC_SPLIT_SIGNAL',turn,player,city:GetID(),city:GetName(),
-                          profile.district.DistrictType,cue.target,cue.a,cue.b,cue.delta,cue.c or '-')
-                end
-            end
-            if pairPolicy.releaseAmbiguousFloor and not cue.target then
-                cue.floor=false
-            end
-        end
-    end
-    print('CSC_FLOOR_REVIEW',turn,player,city:GetID(),profile.district.DistrictType,
-          #sites,good,cue.floor,cue.target or -1,cue.a or '-')
-    if sites.frontierWeak then
-        print('CSC_FRONTIER_REVIEW',turn,player,city:GetID(),profile.district.DistrictType,#frontier,vetoes,cue.target or -1)
-    end
-    return cue
-end
-
-function pairPolicy.update(city,center,player,profile,cue,turn,ownerKey)
-    local gate = 'CSC_AI_NO_BASE_'..profile.district.DistrictType
-    local wanted = cue and cue.floor or false
-    if wanted and city:GetProperty(gate..'_BOUND') ~= 1 then
-        for row in GameInfo.Terrains() do city:AttachModifierByID(gate..'__'..row.TerrainType) end
-        city:SetProperty(gate..'_BOUND',1)
-    end
-    if wanted then center:SetProperty(ownerKey,player) end
-    if (center:GetProperty(gate)==1) ~= wanted then center:SetProperty(gate,wanted and 1 or 0) end
-    signedUpdate(city,center,player,profile,cue,turn,ownerKey)
-end
-
-pairPolicy.guardFrontier=true
-pairPolicy.releaseAmbiguousFloor=true
--- Stock-only city guidance: map a supplied footprint to native adjacency
--- effects that distinguish it from competing plots. Lua chooses the flags.
--- Civ reads their private yield at its next district comparison.
-pairPolicy.vocabulary=true
+-- Each clue is a native adjacency rule on the city. Compose a signed
+-- pattern that isolates a supplied footprint and leaves weak rivals at
+-- zero or below. The city-wide floor is folded into the terrain weights.
 local function family(key)
     return key:match('^[^_]+')
 end
@@ -588,8 +366,11 @@ local function findCue(sites,profile)
         for k in pairs(g.clues) do seen[k]=true end
     end
     for _,s in ipairs(sites) do
-        row(s.geometry,s.baseCount>0)
-        if s.baseCount>0 then
+        -- Keep protected sites in the rival set. Dropping one here could
+        -- give it the same positive native clue as our preferred site.
+        local supplied=s.baseCount>0 and not s.protected
+        row(s.geometry,supplied)
+        if supplied then
             targets[#targets+1]={index=#rows,value=rank(s,landscape[profile.district.Index] or {})}
         end
     end
@@ -602,7 +383,15 @@ local function findCue(sites,profile)
         -- The memo key already includes the owned/frontier boundary.
         rows[#rows].frontier=true
     end
-    if #targets==0 then return {floor=true},0 end
+    if #targets==0 then
+        -- A site may have Base itself yet consume another Quarter's last
+        -- supplier. With no safe supplied choice, leave the native bid
+        -- alone. Reserve the general penalty for cities lacking Base.
+        for _,s in ipairs(sites) do
+            if s.baseCount>0 then return {floor=false},0 end
+        end
+        return {floor=true},0
+    end
     for k in pairs(seen) do keys[#keys+1]=k end
     table.sort(keys)
     table.sort(targets,function(a,b)
@@ -675,8 +464,11 @@ local function searchRows(sites, profile)
     end
     local quarterLandscape = landscape[profile.district.Index] or {}
     for _, site in ipairs(sites) do
-        local supplied = site.baseCount > 0
-        add(site.geometry, supplied, supplied and rank(site,quarterLandscape) or nil)
+        local supplied = site.baseCount > 0 and not site.protected
+        -- A protected supplied site has a different no-target fallback
+        -- from a barren site. A negative sentinel is never a target rank.
+        add(site.geometry, supplied, supplied and rank(site,quarterLandscape)
+            or (site.baseCount>0 and -1 or nil))
     end
     for _, site in ipairs(sites.frontierAll or {}) do
         add(site.geometry, site.supplied, nil)
@@ -1498,7 +1290,12 @@ end
 local guardingDistricts,guardIds={},{}
 local registered=0
 for d in GameInfo.Districts() do
-    if flag(d.RequiresPlacement) and d.DistrictType~='DISTRICT_CITY_CENTER' and d.DistrictType~='DISTRICT_WONDER' then
+    -- The Quarter vocabulary already accounts for every threatened rival.
+    -- Its signed rules share the engine's adjustment key with a guard.
+    -- Removing either could erase both, leaving the other property's
+    -- saved state out of sync. One publisher owns all Quarter clues.
+    if not profiles[d.Index] and flag(d.RequiresPlacement)
+            and d.DistrictType~='DISTRICT_CITY_CENTER' and d.DistrictType~='DISTRICT_WONDER' then
         guardingDistricts[#guardingDistricts+1]=d
     end
 end
@@ -1533,8 +1330,14 @@ local function setGuards(city,center,wanted)
 end
 function servicePolicy.clearProtection(city,center) setGuards(city,center,{}) end
 
+-- A deposit is at risk when it is the last copy or the only functioning
+-- supplier. A spare raw deposit cannot deliver today. Use the same ring
+-- for every dependent decision in this review, including a neighboring
+-- city's Quarter. Discard the inventory before another city or turn.
 local function threatened(city,pid,snapshot)
+    if snapshot.threats then return snapshot.threats end
     local targets,checked={},{}
+    snapshot.threats=targets
     for _,site in ipairs(snapshot.candidates) do
         local plot=site.plot
         local resource=plot:GetResourceType()
@@ -1546,12 +1349,17 @@ local function threatened(city,pid,snapshot)
                     local key=q:GetIndex()
                     local ring=checked[key]
                     if not ring then ring=inspectRing(q,profile,pid,snapshot,false);checked[key]=ring end
-                    local baseOnly=profile.resources[resource] and ring.base==1
-                    local specOnly=profile.specialty[resource] and ring.spec==1 and ring.base>0
+                    local hosts=validHosts[profile.district.Index]
+                    local allowed=hosts and hosts[resource]
+                    local working=allowed and allowed[plot:GetImprovementType()] and not plot:IsImprovementPillaged()
+                    local baseOnly=profile.resources[resource] and (ring.base==1 or working and ring.baseWorking==1)
+                    local specOnly=profile.specialty[resource] and ring.base>0
+                            and (ring.spec==1 or working and ring.specWorking==1)
                     if baseOnly or specOnly then
                         targets[site.index]=site
                         site.suppliers=site.suppliers or {}
                         site.suppliers[key]=profile.district.Index
+                        if working then site.workingSupplierRisk=true end
                     end
                 end
             end
@@ -1594,11 +1402,20 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
     if next(targets) and ui and ui.CanProduceItem then
         local cid=city:GetID()
         for _,d in ipairs(guardingDistricts) do
-            local atRisk=false
+            local atRisk,working=false,false
             for _,site in pairs(targets) do
-                if canSiteHost(site,d.Index,pid,cid) then atRisk=true;break end
+                if canSiteHost(site,d.Index,pid,cid) then
+                    atRisk=true
+                    if site.workingSupplierRisk then working=true;break end
+                end
             end
-            if atRisk and canCityProduce(ui,snapshot,pid,cid,d.Hash) then
+            local available=atRisk and canCityProduce(ui,snapshot,pid,cid,d.Hash)
+            -- A Workshop foundation can arrive on the same turn as growth.
+            -- For a working supplier only, prepare the small isolated
+            -- deduction before production opens. Never request a district
+            -- or alter placement eligibility in this pass.
+            local early=workshop==1 and working and servicePolicy.rhai5CanPlanDistrict(city,pid,d)
+            if available or early then
                 local rows={}
                 local ownedAlternative=false
                 for group,sites in ipairs({snapshot.candidates,snapshot.frontier,snapshot.coastalFrontier}) do
@@ -1610,7 +1427,12 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
                         end
                     end
                 end
-                local clue=ownedAlternative and (guardClue(rows) or servicePolicy.guardThreshold(city,pid,d,rows))
+                local clue=ownedAlternative and available and
+                    (guardClue(rows) or servicePolicy.guardThreshold(city,pid,d,rows))
+                if not clue and ownedAlternative and early then
+                    clue=servicePolicy.rhai5SupplyGuard(city,pid,d,rows,snapshot)
+                    if clue then print('CSC_LITE_RHAI5_SUPPLY_GUARD',turn,pid,cid,d.DistrictType,clue,available) end
+                end
                 if clue then
                     local rule='CSC_AI_GUARD_'..d.DistrictType..'__'..clue
                     wanted[#wanted+1]=rule
@@ -1734,7 +1556,112 @@ function servicePolicy.guardThreshold(city,pid,host,rows)
     return best
 end
 
--- Local building forecasts for the Workshop profile. Keep the normal
+do
+-- Native plot placement can admit a rival civilization's replacement before
+-- the stock queue checks its faction. Resolve the real district family for
+-- site guidance without requiring the district to be producible this turn.
+local availableByPlayer={}
+function servicePolicy.nativeDistrictType(pid,district)
+    local types=availableByPlayer[pid]
+    if not types then
+        -- Civilization and inherited leader traits are fixed for the seat.
+        -- Cache the selected family types for this loaded game only.
+        local traits,unique={},{}
+        local config=PlayerConfigurations and PlayerConfigurations[pid]
+        if config then
+            local civ,leader=config:GetCivilizationTypeName(),config:GetLeaderTypeName()
+            for row in GameInfo.CivilizationTraits() do
+                if row.CivilizationType==civ then traits[row.TraitType]=true end
+            end
+            local visited={}
+            while leader and not visited[leader] do
+                visited[leader]=true
+                for row in GameInfo.LeaderTraits() do
+                    if row.LeaderType==leader then traits[row.TraitType]=true end
+                end
+                local def=GameInfo.Leaders[leader]
+                leader=def and def.InheritFrom
+            end
+            for def in GameInfo.Districts() do
+                local parent=replacements[def.Index]
+                if parent and (not def.TraitType or def.TraitType=='' or traits[def.TraitType]) then
+                    -- Multiple replacements for one seat leave the early
+                    -- policy without a unique native type to protect.
+                    if unique[parent]~=nil then unique[parent]=false else unique[parent]=def.Index end
+                end
+            end
+        end
+        types={traits=traits,unique=unique}
+        availableByPlayer[pid]=types
+    end
+    if district.TraitType and district.TraitType~='' and not types.traits[district.TraitType] then return false end
+    local family=replacements[district.Index] or district.Index
+    local chosen=types.unique[family]
+    return chosen==nil or chosen==district.Index
+end
+
+-- Workshop timing adjustment. RHAI5 can found a district
+-- after a city grows on the same turn that CSC last saw a full queue.
+-- Prepare one existing -1 native terrain rule without waiting for a slot.
+-- The rule must isolate a working last supplier and preserve a comparable
+-- legal site. RHAI5 still decides which district to found and where.
+function servicePolicy.rhai5CanPlanDistrict(city,pid,district)
+    if not servicePolicy.nativeDistrictType(pid,district)
+            or city:GetDistricts():HasDistrict(district.Index) then return false end
+    local player=Players[pid]
+    local tech=district.PrereqTech and GameInfo.Technologies[district.PrereqTech]
+    local civic=district.PrereqCivic and GameInfo.Civics[district.PrereqCivic]
+    return (not district.PrereqTech or tech and player:GetTechs():HasTech(tech.Index))
+        and (not district.PrereqCivic or civic and player:GetCulture():HasCivic(civic.Index))
+end
+
+local function hasRhai5SafeAlternative(target,rows,ui,pid,cid,district,snapshot)
+    local current=ordinaryAdjacency(target,ui,pid,cid,district)
+    if not current then return false end
+    for _,row in ipairs(rows) do
+        if row.owned and not row.threatened and not visibleResource(Players[pid],row.site.plot:GetResourceType(),snapshot.visibleResources) then
+            local alternative=ordinaryAdjacency(row,ui,pid,cid,district)
+            if alternative and noWorse(alternative,current) then return true end
+        end
+    end
+    return false
+end
+
+function servicePolicy.rhai5SupplyGuard(city,pid,district,rows,snapshot)
+    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+    if not ui or not ui.GetDistrictAdjacency then return end
+    -- Include frontier alternatives. A clue that hits another legal plot
+    -- or an unseen ring cannot safely isolate the supplier.
+    for _,row in ipairs(rows) do if not row.geometry.known then return end end
+    local best
+    for _,target in ipairs(rows) do
+        if target.threatened and target.site.workingSupplierRisk then
+            local cid=city:GetID()
+            for clue,count in pairs(target.geometry.clues) do
+                if count>=2 and clue:sub(1,8)=='TERRAIN_' then
+                    local suffix=clue..'_AT_'..count
+                    local rule='CSC_AI_GUARD_'..district.DistrictType..'__'..suffix
+                    if (not best or suffix<best) and guardIds[DB.MakeHash(rule)] then
+                        local isolated=true
+                        for _,row in ipairs(rows) do
+                            if row~=target and (row.geometry.clues[clue] or 0)>=count then
+                                isolated=false
+                                break
+                            end
+                        end
+                        if isolated and hasRhai5SafeAlternative(target,rows,ui,pid,cid,district.Index,snapshot) then
+                            best=suffix
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return best
+end
+end
+
+-- Local building forecasts for both Lite profiles. Keep the normal
 -- player-wide requests above. Here the signal belongs to just one city,
 -- where the private yield can affect the next building comparison.
 -- RHAI5 may found a Quarter well before Civ invests Production in it.
@@ -2002,7 +1929,7 @@ end
 -- A viable, unfinished Quarter can renew the same player-wide interest used
 -- for new sites. Another city can act on it, so require a working supplier
 -- and a nearby customer before renewing.
-do
+if workshop==1 then
     local advance=servicePolicy.advanceChain
     function servicePolicy.advanceChain(city,player,turn,profile,ring,district,snapshot)
         advance(city,player,turn,profile,ring,district,snapshot)
@@ -2328,11 +2255,18 @@ local function addCustomerSites(desired,ix,quarterSite,built,pid,snapshot,reserv
     end
 end
 
-local function visitNeighboringQuarters(sites,pid,buyerID,reserved,visit)
+-- The city can only plan around a resource after the player sees it.
+-- Keep the same visibility test for both local and cross-city customers.
+local function openCustomerSite(site,pid,snapshot,reserved)
+    return not reserved[site.index] and not visibleResource(Players[pid],
+        site.plot:GetResourceType(),snapshot.visibleResources)
+end
+
+local function visitNeighboringQuarters(snapshot,pid,buyerID,reserved,visit)
     local checked={}
-    for _,site in ipairs(sites) do
+    for _,site in ipairs(snapshot.candidates) do
         local plot=site.plot
-        if plot:GetResourceType()<0 and not reserved[site.index] then
+        if openCustomerSite(site,pid,snapshot,reserved) then
             for direction=0,5 do
                 local q=Map.GetAdjacentPlot(plot:GetX(),plot:GetY(),direction)
                 local ix=q and q:GetDistrictType()
@@ -2371,7 +2305,7 @@ local function customerPatternPlan(city,pid,snapshot,plans)
     -- Material checks and legal-site screening still run before publication.
     -- The review holds no cross-city plan or cache beyond this observation.
     local cid=city:GetID()
-    visitNeighboringQuarters(snapshot.candidates,pid,cid,reserved,function(ix,q)
+    visitNeighboringQuarters(snapshot,pid,cid,reserved,function(ix,q)
         addCustomerSites(desired,ix,q,true,pid,snapshot,reserved)
     end)
     if not next(desired) then return end
@@ -2388,10 +2322,10 @@ local function customerPatternPlan(city,pid,snapshot,plans)
                     if canSiteHost(site,host.Index,pid,cid) then
                         local geo=site.geometry or geometry(site,pid,snapshot.visibleResources)
                         site.geometry=geo
-                        -- Treat every deposit as protected even when unused.
+                        -- Treat every revealed deposit as protected even when unused.
                         -- Never publish a positive pattern at a material tile
                         -- or at a different future Quarter's planned plot.
-                        local safe=group==1 and site.plot:GetResourceType()<0 and not reserved[site.index]
+                        local safe=group==1 and openCustomerSite(site,pid,snapshot,reserved)
                         local row={geometry=geo,site=site,owned=group==1,frontier=group~=1,
                             priority=safe and geo.known and sites[site.index]}
                         rows[#rows+1]=row
@@ -2475,59 +2409,32 @@ local function singlePlayer()
     return ui and type(ui.IsSinglePlayer) == 'function' and ui.IsSinglePlayer() == true
 end
 
-local function activeKey(profile)
-    return 'CSC_AI_LOCAL_ACTIVE_' .. profile.district.DistrictType
-end
-if servicePolicy then servicePolicy.isSinglePlayer=singlePlayer end
+servicePolicy.isSinglePlayer=singlePlayer
 
-local function update(city, center, player, profile, cue, turn)
-    if pairPolicy then return pairPolicy.update(city,center,player,profile,cue,turn,ownerKey) end
-    local district = profile.district.DistrictType
-    local key = activeKey(profile)
-    local previous = center:GetProperty(key)
-    local rule = cue and ('CSC_AI_SITE_' .. district .. '__' .. cue.terrain .. '_' .. cue.cutoff)
-    local bound = rule and ('CSC_AI_BOUND_' .. rule)
-    if previous == rule and (not rule or city:GetProperty(bound) == 1) then return end
-    if previous then center:SetProperty(previous,0) end
-    center:SetProperty(key,nil)
-    if rule then
-        -- Attach once per city instance. Both the attachment marker and
-        -- the center property survive a save/reload. Reusing a previous
-        -- layout reopens the existing gate without stacking a second award.
-        if city:GetProperty(bound) ~= 1 then
-            city:AttachModifierByID(rule)
-            city:SetProperty(bound,1)
-        end
-        center:SetProperty(ownerKey,player)
-        center:SetProperty(rule,1)
-        center:SetProperty(key,rule)
-    end
-    print('CSC_LOCAL_CUE_CHANGE',turn,player,city:GetID(),district,previous or '-',rule or '-',
-        cue and cue.hits or 0,cue and cue.total or 0,cue and cue.customerRank or 0)
+local function update(city,center,player,profile,cue,turn)
+    pairPolicy.update(city,center,player,profile,cue,turn,ownerKey)
 end
 
 local function reviewCity(chosen,chosenCenter,id,turn)
     local evaluated, matched = 0, 0
-    local snapshot
+    local snapshot=citySites(chosen,id)
+    -- Never pay for destroying the supply we are also trying to defend.
+    -- Establish protection before scoring a second Quarter, even if the
+    -- supplying Quarter is still a foundation. No site is made illegal.
+    threatened(chosen,id,snapshot)
     local plans={}
     for _, profile in ipairs(ordered) do
         local cue
         if not chosen:GetDistricts():HasDistrict(profile.district.Index) then
-            snapshot = snapshot or citySites(chosen,id)
             local sites = ownedSites(chosen,id,profile,snapshot)
             evaluated = evaluated + #sites
-            if pairPolicy then
-                cue = pairPolicy.choose(sites,chosen,id,profile,turn)
-            else
-                cue = selectMaterialCue(sites,terrainKeys)
-            end
+            cue = pairPolicy.choose(sites,chosen,id,profile,turn)
             if cue then matched = matched + 1 end
             if servicePolicy and cue and cue.target then plans[profile.district.Index]=cue.target end
         end
         update(chosen,chosenCenter,id,profile,cue,turn)
     end
     if servicePolicy then
-        snapshot=snapshot or citySites(chosen,id)
         servicePolicy.review(chosen,chosenCenter,id,turn,snapshot,plans)
         if servicePolicy.guardSupply then servicePolicy.guardSupply(chosen,chosenCenter,id,turn,snapshot) end
     end
@@ -2626,18 +2533,8 @@ if pairPolicy and pairPolicy.guardFrontier and Events and Events.CityTileOwnersh
     end)
 end
 if pairPolicy and Events then
-    -- City-center properties can outlive a reservation or an owner. Clear
-    -- both slots as soon as a Quarter occupies its site or a city changes
-    -- hands. No city-wide search is needed for either event.
-    if Events.DistrictAddedToMap then Events.DistrictAddedToMap.Add(function(pid,did,cid,x,y,kind)
-        if not singlePlayer() then return end
-        local city = CityManager.GetCity(pid,cid)
-        local plot = Map.GetPlot(x,y)
-        local profile = profiles[plot and plot:GetDistrictType() or kind]
-        if city and profile then
-            update(city,Map.GetPlot(city:GetX(),city:GetY()),pid,profile,nil,Game.GetCurrentGameTurn())
-        end
-    end) end
+    -- City-center properties can outlive the owner. Retire the previous
+    -- city's clues before another owner can reuse its site.
     if Events.CityTransfered then Events.CityTransfered.Add(function(pid,cid)
         if not singlePlayer() then return end
         local city = CityManager.GetCity(pid,cid)
@@ -2762,24 +2659,52 @@ for quarter,rows in pairs(investments) do
     end
     if next(hosts) then buyerHosts[quarter]=hosts end
 end
-local function wakeBuyers(q,pid)
+local function wakePartners(q,pid,includeSupply)
     local hosts=q and buyerHosts[q:GetDistrictType()]
-    if not hosts or q:GetOwner()~=pid then return end
+    local supply=includeSupply and q and validHosts[q:GetDistrictType()]
+    if not (hosts or supply) or q:GetOwner()~=pid then return end
     local own=Cities.GetPlotPurchaseCity(q)
     if not own then return end
+    local visible={}
     for dir=0,5 do
         local plot=Map.GetAdjacentPlot(q:GetX(),q:GetY(),dir)
         if plot and plot:GetOwner()==pid then
             local kind=plot:GetDistrictType()
-            if hosts[kind] or hosts[replacements[kind]] then
+            local buyer=hosts and (hosts[kind] or hosts[replacements[kind]])
+            -- The city that can build over a deposit may be neither the
+            -- producer nor the buyer. If one copy is lost, the surviving
+            -- one can suddenly need protection in a third city.
+            local resource=supply and kind<0 and plot:GetResourceType()
+            local material=resource and supply[resource] and visibleResource(Players[pid],resource,visible)
+            if buyer or material then
                 local other=Cities.GetPlotPurchaseCity(plot)
                 if other and other:GetOwner()==pid and other:GetID()~=own:GetID() then
-                    wakeCity(other,'neighbor_producer')
+                    wakeCity(other,material and 'supplier_custody' or 'neighbor_producer')
                 end
             end
         end
     end
 end
+
+-- A foundation fixes the position even before Production starts. Drop
+-- its Quarter cue immediately. Reassess the remaining Quarter types and
+-- neighboring buyers and suppliers on the next budgeted turn pass. The
+-- saved district identity coalesces map replays on loading a save.
+local function districtAdded(pid,did,cid,x,y,kind)
+    if not eligibleSeat(pid) then return end
+    local plot=Map.GetPlot(x,y)
+    local profile=plot and profiles[plot:GetDistrictType()]
+    if not profile or plot:GetOwner()~=pid then return end
+    local city=CityManager.GetCity(pid,cid)
+    if not city then return end
+    local key='CSC_AI_LITE_FOUNDATION_'..pid
+    if did~=nil and plot:GetProperty(key)==did then return end
+    if did~=nil then plot:SetProperty(key,did) end
+    update(city,Map.GetPlot(city:GetX(),city:GetY()),pid,profile,nil,Game.GetCurrentGameTurn())
+    wakeCity(city,'quarter_founded')
+    wakePartners(plot,pid,true)
+end
+
 local function buildingChanged(x,y,item,pid,cid)
     local ix=relevant[item]
     if not ix or not eligibleSeat(pid) then return end
@@ -2791,7 +2716,7 @@ local function buildingChanged(x,y,item,pid,cid)
     if city:GetProperty(key)==state then return end
     city:SetProperty(key,state)
     wakeCity(city,'mapped_building')
-    wakeBuyers(Map.GetPlot(x,y),pid)
+    wakePartners(Map.GetPlot(x,y),pid,false)
     for dir=0,5 do
         local q=Map.GetAdjacentPlot(x,y,dir)
         if q and q:GetOwner()==pid and profiles[q:GetDistrictType()] then
@@ -2833,12 +2758,13 @@ local function supplierChanged(x,y,removed)
             if p:GetProperty(key)~=state then
                 p:SetProperty(key,state)
                 wakeCity(Cities.GetPlotPurchaseCity(q),removed~=nil and 'supplier_removed' or 'supplier_state')
-                wakeBuyers(q,pid)
+                wakePartners(q,pid,true)
             end
         end
     end
 end
 local function improvementChanged(x,y) supplierChanged(x,y,nil) end
+if Events.DistrictAddedToMap then Events.DistrictAddedToMap.Add(districtAdded) end
 if Events.CityPopulationChanged then Events.CityPopulationChanged.Add(populationChanged) end
 if Events.CityProductionChanged then Events.CityProductionChanged.Add(productionChanged) end
 if Events.BuildingAddedToMap then Events.BuildingAddedToMap.Add(buildingChanged) end

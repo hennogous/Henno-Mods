@@ -1,0 +1,201 @@
+"""Small game-state fixtures for the actual shared Lite survey and selector."""
+import sqlite3
+import unittest
+from pathlib import Path
+
+from lupa.lua51 import LuaRuntime
+
+
+MOD = Path(__file__).resolve().parents[4] / 'Civ Supply Chains'
+LUA = (MOD / 'Lua_UI/AI/CSC_AI_Lite.lua').read_text(encoding='utf8')
+SQL = (MOD / 'Data/CSC_Q_ALL_AI_Lite.sql').read_text(encoding='utf8')
+
+
+def section(start, stop):
+    a = LUA.index(start)
+    return LUA[a:LUA.index(stop, a + 1)]
+
+
+class LiteLifecycle(unittest.TestCase):
+    def test_foundation_and_supplier_changes_reach_the_right_purchase_cities(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            local function owner()return 1 end
+            local function city(id)
+                return {GetID=function()return id end,GetOwner=owner,
+                        GetX=function()return 0 end,GetY=function()return 0 end}
+            end
+            local producer,customer,farmer,unrelated=city(1),city(2),city(3),city(4)
+            local function plot(belongs,d,res)
+                local saved={}
+                return {GetDistrictType=function()return d end,GetResourceType=function()return res end,
+                    GetOwner=owner,city=belongs,GetX=function()return 0 end,GetY=function()return 1 end,
+                    SetProperty=function(_,k,v)saved[k]=v end,GetProperty=function(_,k)return saved[k] end}
+            end
+            local q=plot(producer,10,-1)
+            local ring={plot(customer,12,-1),plot(farmer,-1,21),plot(unrelated,-1,22)}
+            Map={GetPlot=function()return q end,GetAdjacentPlot=function(x,y,i)return ring[i+1] end}
+            Cities={GetPlotPurchaseCity=function(p)return p.city end}
+            CityManager={GetCity=function()return producer end}
+            Game={GetCurrentGameTurn=function()return 72 end}
+            local validHosts={[10]={[21]={},[22]={}}}
+            local buyerHosts={[10]={[12]=true}}
+            local profiles={[10]={}}
+            local replacements,Players={},{}
+            local function visibleResource(p,id)return id==21 end
+            local function eligibleSeat(pid)return pid==1 end
+            local fired={}
+            local function wakeCity(c,reason)fired[c:GetID()]=reason end
+            local clears=0
+            local function update()clears=clears+1 end
+        """ + section('local function wakePartners(', 'local function buildingChanged(') + """
+            districtAdded(1,7,1,0,1,10)
+            assert(clears==1 and fired[1]=='quarter_founded' and fired[2]=='neighbor_producer')
+            assert(fired[3]=='supplier_custody' and not fired[4])
+            fired={}
+            districtAdded(1,7,1,0,1,10)
+            assert(clears==1 and not next(fired))
+            wakePartners(q,1,false)
+            assert(fired[2] and not fired[3])
+            wakePartners(q,1,true)
+            assert(fired[3] and not fired[4])
+        """)
+
+    def test_workshop_guard_needs_equivalent_legal_land_and_an_isolated_supplier(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            local servicePolicy,guardIds={},{}
+            local rule='CSC_AI_GUARD_DISTRICT_COMMERCIAL_HUB__TERRAIN_TUNDRA_HILLS_AT_4'
+            guardIds[rule]=rule
+            DB={MakeHash=function(s)return s end}
+            local function visibleResource(p,res)return res==9 end
+            local player={GetTechs=function()return {HasTech=function()return unlocked end} end}
+            Players={[1]=player}
+            GameInfo={Technologies={CURRENCY={Index=1}}}
+            ExposedMembers={CSC_Adjacency={GetDistrictAdjacency=function(pid,cid,plot,d)
+                return {available=true,plotDistrict=-1,yields={YIELD_FOOD=0,YIELD_PRODUCTION=0,
+                    YIELD_GOLD=plot==1 and 3 or gold,YIELD_SCIENCE=0,YIELD_CULTURE=0,YIELD_FAITH=0}}
+            end}}
+        """ + section('local ordinaryYields=', '-- Local building forecasts for both Lite profiles.') + """
+            local city={GetID=function()return 5 end,GetDistricts=function()
+                return {HasDistrict=function()return false end} end}
+            local host={DistrictType='DISTRICT_COMMERCIAL_HUB',Index=11,PrereqTech='CURRENCY'}
+            servicePolicy.nativeDistrictType=function()return true end
+            local function check()
+                local first={owned=true,threatened=true,site={workingSupplierRisk=true},
+                    geometry={index=1,known=true,clues={TERRAIN_TUNDRA_HILLS=4}}}
+                local second={owned=true,site={plot={GetResourceType=function()return res end}},
+                    geometry={index=2,known=true,clues={TERRAIN_TUNDRA_HILLS=count}}}
+                if servicePolicy.rhai5CanPlanDistrict(city,1,host) then
+                    return servicePolicy.rhai5SupplyGuard(city,1,host,{first,second},{visibleResources={}})
+                end
+            end
+            unlocked=true;res=-1;gold=3;count=3
+            assert(check()=='TERRAIN_TUNDRA_HILLS_AT_4')
+            res=8;assert(check())
+            res=9;assert(not check())
+            res=-1;gold=2;assert(not check())
+            gold=3;count=4;assert(not check())
+            count=3;unlocked=false;assert(not check())
+        """)
+
+    def test_profiles_come_from_mod_selection_and_planner_setting(self):
+        # Stale Workshop settings in the global database must never select
+        # its policy when the mod's own action didn't supply the marker.
+        gate = SQL[:SQL.index('-- Site selection.')]
+        for marker in (False, True):
+            for strategy in (False, True):
+                for enabled in (False, True):
+                    db = sqlite3.connect(':memory:')
+                    self.addCleanup(db.close)
+                    db.executescript('CREATE TABLE GlobalParameters(Name,Value); CREATE TABLE Strategies(StrategyType);')
+                    if marker:
+                        db.execute("INSERT INTO GlobalParameters VALUES ('CSC_AI_LITE_RHAI5',1)")
+                    if strategy:
+                        db.execute("INSERT INTO Strategies VALUES ('RH_MICRO_DPLAN_NUDGE')")
+                    db.execute("INSERT INTO GlobalParameters VALUES ('RH_DPLAN_ENABLED',?)",(int(enabled),))
+                    db.executescript(gate)
+                    expected = [(0,)] if not marker else ([(1,)] if strategy and enabled else [])
+                    self.assertEqual(db.execute('SELECT Workshop FROM CSC_AI_LiteProfile').fetchall(),expected)
+
+    def test_hidden_deposit_looks_like_empty_land_until_revealed(self):
+        vm = LuaRuntime()
+        vm.compile(LUA)
+        vm.execute(section('local function visibleResource(', 'local function geometry(') +
+                   section('local function openCustomerSite(', 'local function visitNeighboringQuarters(') + """
+            GameInfo={Resources={[9]={PrereqTech='REFINING'}}, Technologies={REFINING={Index=42}}}
+            local revealed=false
+            Players={[1]={GetTechs=function()return {HasTech=function(_,id)return id==42 and revealed end} end}}
+            local function allowed(id,reserved)
+                local site={index=7,plot={GetResourceType=function()return id end}}
+                return openCustomerSite(site,1,{visibleResources={}},{[7]=reserved})
+            end
+            assert(allowed(-1) and allowed(9) and not allowed(9,true))
+            revealed=true
+            assert(allowed(-1) and not allowed(9))
+        """)
+
+    def test_last_raw_and_last_working_supplier_even_across_city_boundary(self):
+        vm = LuaRuntime()
+        vm.execute(section('local function threatened(', 'local function guardClue(') + """
+            local q={GetDistrictType=function()return 3 end,GetIndex=function()return 10 end,
+                     GetOwner=function()return 1 end}
+            local p={GetResourceType=function()return 4 end,GetImprovementType=function()return 5 end,
+                     IsImprovementPillaged=function()return pillaged end,
+                     GetX=function()return 1 end,GetY=function()return 1 end}
+            Map={GetAdjacentPlot=function(x,y,d)if d==2 then return q end end}
+            Players={[1]={}}
+            visibleResource=function()return true end
+            validHosts={[3]={[4]={[5]=true}}}
+            profiles={[3]={resources={[4]=true},specialty={},district={Index=3}}}
+            local reads=0
+            inspectRing=function()reads=reads+1;return ring end
+            local function protected()
+                local state={candidates={{plot=p,index=20}},visibleResources={}}
+                local first=threatened({},1,state)
+                assert(first==threatened({},1,state))
+                return first[20]~=nil
+            end
+            ring={base=2,baseWorking=1,spec=0,specWorking=0}
+            assert(protected() and reads==1)
+            ring.baseWorking=2
+            assert(not protected())
+            pillaged=true
+            ring.baseWorking=1
+            assert(not protected())
+            ring.base=1;ring.baseWorking=0
+            assert(protected())
+            profiles[3].resources={};profiles[3].specialty={[4]=true}
+            ring.spec=2;ring.specWorking=1;pillaged=false
+            assert(protected())
+            ring.specWorking=2
+            assert(not protected())
+            ring.spec=1;ring.specWorking=0;pillaged=true
+            assert(protected())
+        """)
+
+    def test_protected_site_cannot_be_target_or_receive_spill_on_a_cache_hit(self):
+        vm = LuaRuntime()
+        vm.execute("""
+            local landscape={}
+            local function rank(site) return site.value end
+        """ + section('local function family(key)', 'function pairPolicy.choose(') + """
+            local city={GetID=function()return 1 end}
+            local profile={district={Index=1}}
+            local function choose(sites) return memoizedCue(sites,city,1,profile,9) end
+            local function site(i,value,clues)
+                return {geometry={index=i,clues=clues,neighbors=6,unknown=0},baseCount=1,value=value}
+            end
+            local a,b=site(1,20,{RIVER=1}),site(2,10,{TERRAIN_HILLS=1})
+            assert(choose({a,b}).target==1)
+            a.protected=true
+            assert(choose({a,b}).target==2)
+            assert(choose({a,b}).target==2 and vocabularyHits==1)
+            local twin=site(3,30,{RIVER=1})
+            assert(not choose({a,twin}).target)
+            assert(not choose({a}).floor)
+            a.baseCount=0
+            assert(choose({a}).floor)
+            a.baseCount=1;a.protected=false
+            assert(choose({a}).target==1)
+        """)

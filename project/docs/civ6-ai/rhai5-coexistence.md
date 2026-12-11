@@ -2,9 +2,9 @@
 
 ## Lite with RHAI5
 
-The main ModBuddy project includes the three-seed paired-building policy in
-[ModSupport SQL](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RHAI5_Lite.sql)
-and [gameplay Lua](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RHAI5_Lite.lua).
+The main ModBuddy project includes the paired-building policy in
+[shared Lite SQL](../../../Civ%20Supply%20Chains/Data/CSC_Q_ALL_AI_Lite.sql)
+and [gameplay Lua](../../../Civ%20Supply%20Chains/Lua_UI/AI/CSC_AI_Lite.lua).
 Build CSC normally. The mod needs no replay tools at runtime. RHAI5 still
 owns early foundations and its spending decisions. Lite translates CSC's
 economic relationships into site clues, player preferences and up to two
@@ -12,12 +12,13 @@ city-specific building forecasts. The [paired result](#three-seed-paired-result-
 covers all three known games. Two different Quarter investment paths can
 receive +48 each, including an eligible first buyer before Quarter completion.
 
-The paired `ModInUse` actions require the Workshop v5 ID. They select Lite
-when neither Dev CE ID is present, or when the player opts out of Full.
-SQL runs at 800012 after the common connector. It checks the Workshop
-planner strategy and enabled setting before adding active job edges,
-preferences or listener requests. Lua runs at 999990 and verifies the
-same inputs. Active cities need a positively identified single-player game
+Lite loads when neither Dev CE ID is present, or when the player opts
+out of Full. A separate [ModInUse marker](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RHAI5_Lite.sql)
+loads at 800012 only alongside Workshop v5. Shared SQL runs at 800013.
+Without that marker it selects standalone Lite. With the marker it checks
+the Workshop planner strategy and enabled setting before adding active
+job edges, preferences or listener requests. Lua runs at 999990 and reads
+the database's selection. Active cities need a positively identified single-player game
 and an original AI seat. Later eras use the configured opening turn.
 Unknown seats in old saves retain only database guidance.
 
@@ -51,7 +52,7 @@ can stage these checked-in files without rebuilding the installed game.
 Run `python project/tools/native_ai/late_placement/rhai5_delivery.py "<pre-integration CSC manifest>" "<new output directory>"`.
 Optional `--verify-reference "<seller48 folder>"` checks the historical
 benchmark assembly against its archive. The saved-game replayer's
-`--test-delivery` selects the current ModSupport sources, switches on
+`--test-delivery` selects the current shared sources, switches on
 city receipts and restores all installed files after Civ closes.
 
 ### Numbered roadmap for Lite with Workshop v5.222
