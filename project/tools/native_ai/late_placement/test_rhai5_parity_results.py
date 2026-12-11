@@ -5,10 +5,17 @@ from unittest.mock import patch
 
 import rhai5_parity_results as results
 from vocabulary_outcomes import (city_center_starts, customer_first_opportunities, next_slot_choices,
-                                opening_pair_proximity, service_by_starting_host)
+                                opening_pair_proximity, service_by_starting_host, service_output_by_acquisition)
 
 
 class CustomerHistoryTest(unittest.TestCase):
+    def test_service_output_follows_owner_and_district_on_observed_turns(self):
+        events={('1','7'):{(5,'foundation')},('2','7'):{(20,'ownership-change')}}
+        links={('1','7'):{(6,'mill','buyer'),(8,'mill','buyer')},
+               ('2','7'):{(19,'mill','buyer'),(20,'mill','buyer'),(20,'mill','second')}}
+        self.assertEqual(service_output_by_acquisition(events,links,{6,19,20}),
+                         {'foundation':{'mill':1},'unobserved':{'mill':1},'ownership-change':{'mill':2}})
+
     def test_mature_specialty_chain_requires_simultaneous_supply_and_host(self):
         quarter=dict(player=1,plot=17,population=10,ready=True,sales=[],customers=[],customer_hosts=[],
                      materials=[('8','BASE','WHEAT','true'),('9','SPEC','SALT','true')])

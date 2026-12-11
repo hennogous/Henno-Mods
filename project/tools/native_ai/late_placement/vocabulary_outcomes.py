@@ -108,6 +108,29 @@ def customer_first_opportunities(opening,direct,seats,service,hosts):
     return dict(totals)
 
 
+def service_output_by_acquisition(site_events, service_links, resolved_turns):
+    """Attribute realised link-turns to the producer's tenure under its current owner."""
+    totals=defaultdict(Counter)
+    for seat,links in service_links.items():
+        # A captured district receives a new owner-local ID. The watcher
+        # reports this even when its original foundation predates observation.
+        history=sorted(site_events.get(seat,()))
+        origin='unobserved'
+        i=0
+        for turn,kind,_ in sorted(links):
+            if turn not in resolved_turns:
+                continue
+            while i<len(history) and history[i][0]<=turn:
+                stamp=history[i][0]
+                events=set()
+                while i<len(history) and history[i][0]==stamp:
+                    events.add(history[i][1])
+                    i+=1
+                origin=next(iter(events)) if len(events)==1 else 'unobserved'
+            totals[origin][kind]+=1
+    return {origin:dict(counts) for origin,counts in totals.items()}
+
+
 def foundation_supply(opening, foundations, neighbors):
     """Split the no-owned-Base metric by the actual surrounding land at foundation."""
     if opening is None:
@@ -244,6 +267,7 @@ def read(folder, *, service=None, hosts=()):
     rival_districts=Counter()
     direct={}
     service_links=defaultdict(set)
+    site_events=defaultdict(set)
     resolved_turns=set()
     with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
         for line in stream:
@@ -371,6 +395,8 @@ def read(folder, *, service=None, hosts=()):
                 neighbors[int(fields['turn']),int(fields['plot'])][int(fields['neighbor'])]=fields
             elif 'CSC_QUARTER_WATCH_SITE\t' in line:
                 fields=dict(item.split('=',1) for item in line.split('CSC_QUARTER_WATCH_SITE\t',1)[1].split() if '=' in item)
+                if fields['event'] in ('foundation','ownership-change') and fields.get('districtID'):
+                    site_events[fields['player'],fields['districtID']].add((int(fields['turn']),fields['event']))
                 if fields['event']!='foundation' or int(fields['player']) not in seats:
                     continue
                 row=active.pop((fields['player'],fields['city'],fields['quarterType']),None)
@@ -461,6 +487,7 @@ def read(folder, *, service=None, hosts=()):
                 established_customer_only_offers=len(host_only_offers),
                 established_customer_only_positive_reads=len(host_reads),
                 foundation_supply=foundation_supply(opening,foundations,neighbors),
+                service_output_by_acquisition=service_output_by_acquisition(site_events,service_links,resolved_turns),
                 opening_pair_proximity=opening_pair_proximity(opening,foundations),
                 customer_first_opportunities=customer_first_opportunities(opening,direct,seats,service,hosts),
                 center_at_foundation=city_center_starts(foundations,neighbors,district_indices.get('DISTRICT_CITY_CENTER')),

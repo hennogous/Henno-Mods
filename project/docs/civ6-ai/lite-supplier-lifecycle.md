@@ -474,6 +474,31 @@ completed standalone games together gained 355 Service turns, including
 51 beyond Storekeeper. The RHAI5 counterpart and third standalone seed
 remain necessary to judge repeatability.
 
+**Who founded the operating Quarter?** All the Service turns above
+count toward actual gameplay. For judging the placement policy, join
+each resolved active link to the foundation or ownership-change receipt
+for its producer district under its current owner. On 101226097, the
+shared build earned 1,200 turns from its owners' own foundations and
+342 after a change of ownership (216 Storekeeper, 102 Sacristan and
+24 Innkeeper). Earlier Lite earned all 1,232 from its owners' own
+foundations. On 51226097 the corresponding home-grown counts were
+891 shared and 793 earlier, with 53 earlier turns from acquired Quarters.
+Across the two seeds home-grown output rose by 66 (+3.3%), while its
+non-Storekeeper component fell from 477 to 402. In particular, both
+the 20 Stage Manager turns and zero home-grown Innkeeper turns on the
+second shared seed are relevant to the next placement test.
+
+**Which supplier losses coincided with existing Services going down?**
+Across these two shared standalone games, ordinary districts accounted
+for five breaks and 350 subsequent inactive link-turns; Wonders accounted
+for two breaks and 148. Across the three earlier last-building Workshop
+games, ordinary districts accounted for 479, Wonders 108, confirmed
+harvests 60 and other resource changes 107 inactive link-turns. These
+are observed outages coinciding with the first loss of a site's last
+Base, including gaps in which additional problems could arise. They
+prioritise keeping working supply through future construction. Count
+home-grown and acquired output separately in the next comparisons.
+
 ### Getting a supplied Quarter its first ordinary customer
 
 Across the two completed standalone shared-build games, 132 of 173 observations
