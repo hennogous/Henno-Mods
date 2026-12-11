@@ -574,6 +574,32 @@ working on this map. The shared Workshop profile already earned 238
 more late turns from new exchanges than the earlier Workshop policy.
 Its deficit was concentrated in exchanges established by T150.
 
+**Would earlier research unlock many more of these exchanges (6.1 and
+9.1)?** On the three earlier last-building Workshop games, the shared
+51226097 Workshop game and the two completed shared standalone games,
+compare the first recorded civic ownership with physical readiness at
+25-turn censuses from T50 to T250. Count each operating Quarter once
+per Service per census when it has working Base, the stage producer and
+the working buyer in the mapped adjacent district (including district
+replacements).
+
+| Service | Physically ready observations | Civic already owned |
+|---|---:|---:|
+| Storekeeper · Feudalism | 194 | 193 |
+| Innkeeper · Medieval Faires | 53 | 53 |
+| Sacristan · Divine Right | 42 | 42 |
+| Dockmaster · Naval Tradition | 5 | 0 recorded |
+
+Feudalism arrived eight turns after the one observed ready Storekeeper
+that lacked it. Dockmaster's five readings all belonged to one Tailors
+on 81226097. Its owner recorded Divine Right on T96; no Naval Tradition
+acquisition appeared through T250. Keep the existing sail-era limit when
+assessing that opportunity. For the other three Services, ordinary
+research was already sufficient at 288 of 289 physically ready readings.
+Keep the next substantial investment on pairing districts, retaining
+supply and finishing buildings. A census every 25 turns can miss shorter
+waits between observations.
+
 **Combined candidate.** The next two seed-51226097 turn-250 games use
 the same frozen Lite Lua (`pairfirst1`) with each stack's normal opening.
 This keeps the earlier customer-site survey, rotation after an unsuccessful
