@@ -373,6 +373,31 @@ class OfflineTests(unittest.TestCase):
   self.f.state={'NaturalDisasterPopup':1,'DiplomacyActionView':7,'WonderBuiltPopup':8}
   self.f.state_read=lambda label:{'turn':240,'active':True,'remaining':4,'local_player':-1,'player0_human':False}
   self.f.cmd=unittest.mock.Mock();self.f.release_disaster(245);self.f.cmd.assert_not_called()
+ def test_replay_disaster_requires_the_owned_span_and_fresh_observer_proof(self):
+  self.f.state={'NaturalDisasterPopup':1,'DiplomacyActionView':7,'WonderBuiltPopup':8}
+  proof=dict(turn=150,active=True,remaining=25,local_player=-1,player0_human=False)
+  self.f.state_read=lambda label:proof
+  self.f.cmd=unittest.mock.Mock(return_value='GUARD_NO_ACTION')
+  self.f.last_interval_turn=150
+  self.f.play=self.f.release_disaster
+  self.f.release_disaster(175)
+  self.f.cmd.assert_not_called()
+  self.f.play_replay(175)
+  self.assertEqual(self.f.cmd.call_count,1)
+  code,context,_=self.f.cmd.call_args.args
+  self.assertEqual(context,'NaturalDisasterPopup')
+  self.assertIn('targetTurn - coreTurn <= 25',code)
+  self.assertIsNone(self.f._continuous_replay)
+  self.f.cmd.reset_mock()
+  proof.update(player0_human=True)
+  self.f.play_replay(175)
+  proof.update(player0_human=False,remaining=24)
+  self.f.play_replay(175)
+  self.f.cmd.assert_not_called()
+  with self.assertRaises(ValueError):self.f.play_replay(201)
+  self.f.play=unittest.mock.Mock(side_effect=RuntimeError('interrupted'))
+  with self.assertRaises(RuntimeError):self.f.play_replay(175)
+  self.assertIsNone(self.f._continuous_replay)
  def test_independent_telemetry_preservation(self):
   self.f.state={'CSC_AdjacencyGameplay':1}
   def command(code,state,label,**kw):

@@ -10,7 +10,9 @@ local hidden = ContextPtr:IsHidden();
 print('CSC_DISASTER_PHASE_GUARD', coreTurn, targetTurn, coreAutoplayActive, uiTurn, localPlayer, hidden);
 local samePhase = (uiTurn == coreTurn or uiTurn == coreTurn - 1);
 local playbackIdentity = localPlayer == -1 or (localPlayer == 0 and uiTurn == coreTurn - 1);
-if coreAutoplayActive and targetTurn > coreTurn and targetTurn - coreTurn <= 5 and samePhase and playbackIdentity and not hidden then
+-- Five turns for normal play. A verified continuous replay supplies its
+-- own fixed length after matching the exact active observer and endpoint.
+if coreAutoplayActive and targetTurn > coreTurn and targetTurn - coreTurn <= __MAX_TURNS__ and samePhase and playbackIdentity and not hidden then
   assert(type(OnLocalPlayerTurnEnd) == 'function', 'Missing shipped disaster close handler');
   OnLocalPlayerTurnEnd();
   print('CSC_DISASTER_RELEASE_REQUESTED', coreTurn, uiTurn, localPlayer, ContextPtr:IsHidden());

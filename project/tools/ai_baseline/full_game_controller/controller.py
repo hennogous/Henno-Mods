@@ -10,7 +10,8 @@ from .transport import receive_command,MissingAcknowledgment,NativeLuaFailure
 from .presentation_playback import install as install_playback_guard
 RESOURCE_ROOT=Path(__file__).resolve().parent
 HANDOFF='print("CSC_SHARED_STATE",Game.GetCurrentGameTurn(),AutoplayManager.IsActive(),AutoplayManager.GetTurns(),Game.GetLocalPlayer(),Players[0]:IsHuman(),Players[0]:IsAlive());'
-GUARD=(RESOURCE_ROOT/'disaster_playback.lua').read_text(encoding='utf-8')
+DISASTER_TEMPLATE=(RESOURCE_ROOT/'disaster_playback.lua').read_text(encoding='utf-8')
+GUARD=DISASTER_TEMPLATE.replace('__MAX_TURNS__','5')
 DIPLOMACY_GUARD=(RESOURCE_ROOT/'diplomacy_playback.lua').read_text(encoding='utf-8')
 WONDER_GUARD=(RESOURCE_ROOT/'wonder_playback.lua').read_text(encoding='utf-8')
 
@@ -179,7 +180,15 @@ class FullGameController:
   for context,template,marker in [('NaturalDisasterPopup',GUARD,'CSC_DISASTER_RELEASE_REQUESTED'),('DiplomacyActionView',DIPLOMACY_GUARD,'CSC_DIPLOMACY_PLAYBACK_RELEASE_REQUESTED'),('WonderBuiltPopup',WONDER_GUARD,'CSC_WONDER_PLAYBACK_RELEASE_REQUESTED')]:
    if context not in self.state:continue
    proof=self.state_read('playback-core-proof-'+context)
-   if not proof['active']or not(0<proof['remaining']<=5)or target-proof['turn']!=proof['remaining']:continue
+   if not proof['active'] or proof['remaining']<=0 or target-proof['turn']!=proof['remaining']:continue
+   if proof['remaining']>5:
+    # A save can reopen a disaster presentation one UI turn behind Core.
+    # Only the owner of this exact uninterrupted replay may release it.
+    # Keep the normal five-turn boundary for every other caller and popup.
+    span=getattr(self,'_continuous_replay',None)
+    if (context!='NaturalDisasterPopup' or not span or span[1]!=target or
+        proof['turn']<span[0] or proof['local_player']!=-1 or proof['player0_human']):continue
+    template=DISASTER_TEMPLATE.replace('__MAX_TURNS__',str(span[1]-span[0]))
    if context in ('DiplomacyActionView','WonderBuiltPopup')and(proof['local_player']!=-1 or proof['player0_human']):continue
    code=template
    for name,value in {'CORE_TURN':proof['turn'],'TARGET_TURN':target,'CORE_ACTIVE':proof['active'],'CORE_LOCAL':proof['local_player'],'CORE_HUMAN':proof['player0_human']}.items():code=code.replace('__'+name+'__',str(value).lower())
@@ -312,6 +321,14 @@ class FullGameController:
   self.diagnostics.write(self.root/'existing-operation.json',dict(proof,target=target,no_second_activation=True))
   self.capture_blocker(target);self.dismiss_observer_warning(target)
   return self._await_target(target)
+ def play_replay(self,target):
+  """One short, continuous diagnostic from an already verified save."""
+  start=self.last_interval_turn
+  if not 0<target-start<=50 or getattr(self,'_continuous_replay',None):
+   raise ValueError('Expected one finite replay of at most 50 turns')
+  self._continuous_replay=(start,target)
+  try:return self.play(target)
+  finally:self._continuous_replay=None
  def play(self,target):
   start=self.last_interval_turn
   self.ready(start,'before-'+str(target))

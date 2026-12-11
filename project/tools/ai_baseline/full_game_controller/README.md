@@ -127,8 +127,12 @@ for Service-based planning, material retention and acquisition proposals.
 - A classified, bounded retry for its own read-only state query. Native Lua
   failures preserve the reply and fail immediately.
 - Three separated native handoff samples and one finite autoplay activation per
-  interval. The current contract is at most five turns, with a ten-minute progress
-  stall limit and a thirty-minute interval limit.
+  interval. Ordinary play uses at most five turns, with a ten-minute progress
+  stall limit and a thirty-minute interval limit. Saved building comparisons
+  can use `play_replay` for a single uninterrupted window of up to 50 turns.
+  For a longer remaining budget only the disaster guard accepts the exact
+  replay span. It requires fresh active observer proof and the same endpoint,
+  and discards the span on both success and failure.
 - Independent handling of the known observer playback contexts. A visible
   `NaturalDisasterPopup` uses shipped `OnLocalPlayerTurnEnd()`. A visible
   `DiplomacyActionView` uses shipped cosmetic `Close()` only, after fresh Core

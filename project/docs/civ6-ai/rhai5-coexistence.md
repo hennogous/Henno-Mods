@@ -415,12 +415,19 @@ Stirling's turn-156 reservation yielded to a fleet investment a turn later.
 Napata and Faras had working Mills, Base supply and adjacent Markets at
 turns 150, 175 and 200. A ready Granary ranks 8 in Lite's local selector
 and an immediately useful Bakery ranks 7. The city has one forecast slot.
-Use the follow-through turn-150 receipt through 175 for the one-slot and
-two-slot replay. Check Bakery legality, submissions, construction and
-Innkeeper turns. Separately, use the turn-125 receipt with
-`--first-building buyer-series --end 150` to compare local +12 and +48
-on newly attached Stage 2 buyers. Only count live differences recorded in
-`matched_buyer_amounts`. A saved attachment can retain its old amount.
+Compare one and two slots from the turn-125 receipt through 175. The
+turn-150 reload twice stalled at a visible disaster presentation. Core
+reported 150 with 25 turns left, while the UI was still at 149. The
+five-turn popup guard skipped it. The controller now accepts this specific
+observer state during a bounded continuous replay. The regression checks
+exercise the guard offline.
+
+The turn-125 follow-through receipt with `--first-building buyer-series
+--end 150` gave Faras 11 legal Granary readings that differed between
++12 and +48 in `matched_buyer_amounts`. Both arms recorded zero Granary
+requests or orders there and earned 41 Storekeeper turns overall. Keep the
+buyer amount at +12 for the next full test. These are different saved games
+from the earlier Faras Bakery experiment.
 
 For district follow-through, run `rhai5_replay_positions.py ARM` to
 choose a position from physical census data before inspecting its later

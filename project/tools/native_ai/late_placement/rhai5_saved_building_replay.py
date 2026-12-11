@@ -318,7 +318,11 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     if first_building in ('buyer12','buyer48'):
         require(protocol.get('workshop_trial')=='followthrough' and protocol.get('ready_producer_value')==12,
                 'Use the supplied first-producer trial for the buyer comparison')
-    require(start<end<=protocol['turn'] and end-start<=(40 if fresh else 25),
+    # The T150 reload starts inside a disaster popup. From the last clean
+    # receipt include the same T150–175 opportunity without a mid-run load.
+    early_slots=(protocol.get('workshop_trial')=='followthrough' and not first_building
+                 and observe_foundation is None and (start,end)==(125,175))
+    require(start<end<=protocol['turn'] and end-start<=(50 if early_slots else 40 if fresh else 25),
             'Choose a short observed production window')
     require(not fresh or protocol.get('ready_producer_value') is None, 'Expected original +4 save')
     digest = checkpoint['sha256']
@@ -349,7 +353,11 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                     sql=sha256(sql).hexdigest(), script=sha256(script).hexdigest(), secondary=extra)
     if first_building:
         identity['first_building']=first_building
-    continuous=fresh or first_building in ('buyer12','buyer48')
+    # The original follow-through spectator survives this window. Keep
+    # controller popup recovery active even on a two-slot comparison. The
+    # alternate surviving-seat loop can stall on a loaded disaster popup.
+    continuous=fresh or first_building in ('buyer12','buyer48') or (
+        protocol.get('workshop_trial')=='followthrough' and observe_foundation is None)
     if continuous:
         # On the turn-125 opening, returning to the observer at 145 can
         # leave diplomacy active on the next handoff. Keep the original
@@ -389,6 +397,7 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     c.allow_observer_congress_review=c.allow_one_more_turn=True
     c.autoplay_interval_seconds=2700
     session=ReplaySession(out,c,inventory=native_inventory,hold=HeldProcess,write=write_json)
+    endpoint=None
     try:
         for path, data in policy.items():
             replace(path,data)
@@ -412,11 +421,11 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             ready='CSC_FOUNDATION_SURVEY_READY'
         require(ready in c.cmd(survey,'PlotInfo','observe-production'),'Native production survey did not register')
         launched=int(load(out/'launch-bootstrap.json')['time']*1e9)
-        if first_building or (observe_foundation is not None and not (source/'resumed.json').exists()):
+        if continuous or first_building or (observe_foundation is not None and not (source/'resumed.json').exists()):
             # Use a normal return to the original observer in a source
             # whose observer survived the measured window.
             if continuous:
-                c.play(end)
+                c.play_replay(end)
             else:
                 for turn in range(start,end,5):
                     c.play(min(turn+5,end))
@@ -440,10 +449,15 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                     require(current in (policy[path],data), 'Installed package changed during the replay')
                     if current!=data:
                         replace(path,data)
+                # A load-time popup can stop the first production tick.
+                # Preserve the underlying controller failure if no city
+                # logs exist yet. A completed arm still needs all exports.
                 for name in ('Lua.log','AI_CityBuild.csv','City_BuildQueue.csv'):
-                    shutil.copy2(user/'Logs'/name,out/name)
-                archive_building_trees(user/'Logs/AI_Behavior_Trees.csv',out/'building-trees.csv',set(seats),start,end,
-                                       district_requests=observe_foundation is not None)
+                    if (user/'Logs'/name).is_file() or endpoint is not None:
+                        shutil.copy2(user/'Logs'/name,out/name)
+                if (user/'Logs/AI_Behavior_Trees.csv').is_file() or endpoint is not None:
+                    archive_building_trees(user/'Logs/AI_Behavior_Trees.csv',out/'building-trees.csv',set(seats),start,end,
+                                           district_requests=observe_foundation is not None)
     require(session.closed and load(out/'preferences-restored.json')['verified'],'Settings were not restored')
     log=read(out/'Lua.log')
     require(ready in log and 'CSC_BUILDING_COMPETITION_FAULT' not in log and 'CSC_FOUNDATION_SURVEY_FAULT' not in log and
