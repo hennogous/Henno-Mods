@@ -1,5 +1,32 @@
 # CSC AI roadmap
 
+## Immediate priorities for both AI Lite profiles · 11 December 2026
+
+Keep one native-only city survey and economic model. Use the Workshop
+profile to account for early foundations, competing preferences and
+purchases. Keep AI Full independent. The [paired games](rhai5-coexistence.md#three-seed-paired-result-11-december-2026)
+are the current Workshop comparison. Preserve the original controls.
+
+| Problems | Next decision to improve | What to measure |
+|---|---|---|
+| 2.2, 3.1–3.3, 13.3 | Protect raw and working inputs from foundation onward. Prepare compatible work with a charged Builder. | Last deposits and last working suppliers lost, by cause. Time to improvement after producer readiness. |
+| 4.1–5.1, 7.1–8.1, 14.1 | Prepare both sides of a legal exchange. Prioritise the last missing building and its prerequisites when worthwhile. | Compare local forecast, actual queue and purchase decisions, working producer and buyer, and first Service turn. |
+| 13.1–13.2 | Repair damaged links, reassess permanently lost ones and release obsolete preferences. | Time down, restored links and recurrence under the same owner. |
+| 1.1–1.8, 2.1, 14.2 | Qualify viable sites in either build order, including acquisition and deferral. Preserve strong ordinary alternatives and compatible suppliers. | Adjacency at placement, both materials, customer host, first Production and completion versus other districts. |
+| 6, 9, 10–12, 14.3 | Check unlocks, Specialty supply, ordinary and Wonder buyers and the value of prospective Services. Examine strategy fit separately. | Working links and active turns by type. Identify the missing prerequisite in otherwise viable chains. |
+| 15.1–15.2 | Compare a weak local Quarter with imports. Check what native route preferences can distinguish. | Routes chosen, eligible recipients and actual returns. |
+
+Validate on Small Continents, Online through 250, map seeds 51226097,
+81226097 and 101226097, then untouched **121226103 and 121226109**.
+Use map seed plus one for each game seed. Keep one opening per mod
+configuration and compare common Service readings and popup-free turns.
+Aim for 80% of Full's gain over Stock at roughly 30% of its added time.
+Compare Workshop with improved standalone on both total and non-Storekeeper
+turns (90% each). Check individual seeds and economy throughout the game.
+Use absolute differences where Full adds little or falls behind Stock.
+
+### Workshop evidence and open experiments
+
 **Playing with RHAI5.** The [15-problem Lite overview](rhai5-coexistence.md#numbered-roadmap-for-lite-with-workshop-v5222)
 separates the current ModBuddy profile, ongoing experiments and AI Full.
 Keep the Workshop's early foundations. Civ selected the next item on

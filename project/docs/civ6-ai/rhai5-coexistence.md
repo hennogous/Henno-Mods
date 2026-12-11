@@ -204,6 +204,23 @@ turn, then building submissions, paid purchases, queue choices and actual
 operation. The independent close-trade replay instead strengthens the
 last building only, on either side of a transaction.
 
+#### When one building completes a transaction
+
+On 81226097 the same turn-150 save replayed through 180 yielded 179
+Service turns with ordinary paired offers and 235 with `closeTrade`.
+Storekeeper rose from 123 to 187, while Innkeeper fell from 56 to 48.
+The extra 96 units appeared in 65 matched legal previews across nine
+city and building combinations. This is a private valuation input.
+The city still pays for its selection. Preparing both buildings remains
+at the ordinary strength until a working partner exists.
+
+The [Workshop trial assembler](../../tools/native_ai/late_placement/rhai5_workshop_profile.py)
+now reproduces this replay policy for a fresh run from each pinned
+opening. Test the two weaker maps first. Check losses in later exchanges,
+especially where an early investment competes with a Stage 3 producer.
+Reloaded buildings can retain the original save's earlier forecast amount.
+Use matched changes in the preview to establish which signal reached Civ.
+
 #### Paired results on 51226097 and 101226097
 
 The second game reached 250 after the original observer was eliminated.
@@ -292,6 +309,13 @@ operating exchange with its sole Base improved. Preserve the strongest
 safe alternatives and use the existing private −6 signal. Only the
 read-only observer knows the fixture's location. Check the actual Hub
 site, supplier and working Service together.
+
+The two saved replays diverged from the uninterrupted game before the
+decision of interest. The Rice stayed a Farm through all 25 observations
+in each arm. The tile passed the placement check, but Stirling's queue
+could not produce the Hub at any observation. Both saw +1 private
+adjacency and neither activated the fallback or earned a Service turn.
+Leave this extension out and preserve the existing supplier protection.
 
 #### Three completed seller48 games, 11 December 2026
 
@@ -576,6 +600,13 @@ serious danger and the Workshop war economy. The control reports the
 same opportunities with the strategy inactive. Check original-site
 progress and all new foundations and orders, since this priority can
 benefit unrelated districts in other cities. Test on 81226097, 100–125.
+
+With the missing-property fix, each arm completed six of the same 15
+unfinished Quarters. The treatment renewed Quarter type interest 25
+times, yet never opened the additional category preference. Both games
+logged nine Bakers and four Tailors requests, six Bakers and one Tailors
+selection, 62 Storekeeper turns and five Innkeeper turns. Leave the
+category rule out. It contributed no extra demand in this window.
 
 #### How much can a signal change an existing foundation bid?
 

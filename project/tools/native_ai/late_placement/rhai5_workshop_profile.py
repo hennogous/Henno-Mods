@@ -25,9 +25,9 @@ REPAIRED = (
 # +48 replay. +12 left the same city with no Bakery request. Test this
 # amount for the *next legal producer*, including prerequisites, in a full
 # game. This is a private forecast, never an award of spendable yields.
-LOCAL_SELLER_TRIALS = {'seller48': 48, 'dual48': 48, 'paired48': 48, 'prepareBoth': 48}
-TWO_LOCAL_OFFERS = ('dual48','paired48','prepareBoth')
-LOCAL_BUYER_TRIALS = {'prepareBoth':48}
+LOCAL_SELLER_TRIALS = {'seller48': 48, 'dual48': 48, 'paired48': 48, 'prepareBoth': 48, 'closeTrade': 48}
+TWO_LOCAL_OFFERS = ('dual48','paired48','prepareBoth','closeTrade')
+LOCAL_BUYER_TRIALS = {'prepareBoth':48, 'closeTrade':48}
 TRIALS = ('shared', 'control', 'seller', 'trait', 'both', 'followthrough', *LOCAL_SELLER_TRIALS)
 
 
@@ -59,6 +59,11 @@ def compose(script, sql, trial, workshop, producer_value, reference):
         # trial a second legal exchange can compete alongside the first.
         # Use the exact same slot ordering and writer as the short replay.
         script,sql=opening_policy(script,sql,'followthrough')
+        if trial=='closeTrade':
+            # Reuse the actual T150–180 policy, including both early
+            # slots at +48. Only a direct exchange can open the extra
+            # +96 rule. The replay composer includes the buyer SQL once.
+            return opening_policy(script,sql,trial)
         if trial=='dual48':
             script=second_building_policy(script)
         if trial in ('paired48','prepareBoth'):

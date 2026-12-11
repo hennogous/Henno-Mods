@@ -878,6 +878,12 @@ class FirstBuildingTest(unittest.TestCase):
             earlier,early_sql=compose(lua,stronger,'prepareBoth',True,48,base)
             self.assertEqual(early_sql,pair_sql+ready_buyer_sql(48))
             self.assertEqual(earlier.replace(b'servicePolicy.prepareBeforeCompletion=true\n',b''),paired)
+            graded=compose(lua,stronger,'closeTrade',True,48,base)
+            self.assertEqual(graded,opening_policy(boosted,forecast,'closeTrade'))
+            self.assertEqual(graded[0].count(b'CSC_LITE_TRADE_GRADE'),1)
+            self.assertEqual(graded[1],early_sql+b'\n'+read(HERE/'ai_lite_rhai5_close_trade.sql').encode())
+            with self.assertRaisesRegex(RuntimeError,'Workshop producer'):
+                compose(lua,stronger,'closeTrade',False,48,base)
             with self.assertRaisesRegex(RuntimeError,'Workshop producer'):
                 compose(lua,ready,'seller48',True,12,base)
             with self.assertRaisesRegex(RuntimeError,'Workshop producer'):
