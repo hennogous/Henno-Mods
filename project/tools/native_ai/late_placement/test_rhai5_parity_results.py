@@ -40,11 +40,23 @@ class CustomerHistoryTest(unittest.TestCase):
             'CSC_MILESTONE_SERVICE_LINK\t212 0 BAKERS 3 INNKEEPER 4 6',
         ]
         summary=results.service_sites_at_endpoint(lines,{2,3},[dict(plot=983,complete=True,ready=False)])
+        self.assertEqual(summary.pop('lifetimes')['INNKEEPER'],
+                         dict(links=2,first_turn_sum=411,active_turns=2,interrupted_turns=0,
+                              absent_after_last=89,active_at_end=0))
         cohorts=summary.pop('cohorts')
         self.assertEqual(cohorts[200],dict(opening=1,closing=0,retained_turns=1,missed_turns=49,
                                            revived_turns=0,new_turns=0,unmapped_link_turns=0))
         self.assertEqual(summary,dict(through_200=1,last_50=1,last_active=211,owner_district_keys=2,
                                       unresolved_keys=0,plots=[983],missing=[],damaged=[983]))
+
+    def test_interruption_requires_the_same_buyer_to_return(self):
+        links=[(5,2,4,'I',2),(5,2,4,'I',2),(7,2,4,'I',2),
+               (6,2,4,'I',3),(9,2,4,'I',3),(8,2,4,'S',2)]
+        report=results.link_lifetimes(links,8)
+        self.assertEqual(report['I'],dict(links=2,first_turn_sum=11,active_turns=3,
+                         interrupted_turns=1,absent_after_last=3,active_at_end=0))
+        self.assertEqual(report['S']['active_at_end'],1)
+        self.assertEqual(results.link_lifetimes([],8),{})
 
     def test_cohorts_distinguish_revived_and_new_services_on_one_quarter(self):
         sites={(2,4):{22}, (2,6):{88,89}}

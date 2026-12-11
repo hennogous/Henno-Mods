@@ -74,6 +74,27 @@ def service_cohort(links,sites,start,end):
                 revived_turns=counts['revived'],new_turns=counts['new'],unmapped_link_turns=unmapped)
 
 
+def link_lifetimes(links, end):
+    """Account for every turn after each trading pair first operates.
+
+    This uses the benchmark's exact link identity. A conquered Quarter can
+    continue selling under a new owner in service_cohort while ending its
+    former owner's link here. Only an observed return of that same link
+    makes a gap temporary. The endpoint cannot tell us about later repairs.
+    """
+    histories=defaultdict(set)
+    for turn,player,seller,kind,buyer in links:
+        if 1<=turn<=end:
+            histories[kind,player,seller,buyer].add(turn)
+    by_kind=defaultdict(Counter)
+    for (kind,*_),turns in histories.items():
+        first,last=min(turns),max(turns)
+        by_kind[kind].update(links=1,first_turn_sum=first,active_turns=len(turns),
+                             interrupted_turns=last-first+1-len(turns),
+                             absent_after_last=end-last,active_at_end=int(last==end))
+    return dict(sorted(by_kind.items()))
+
+
 def service_sites_at_endpoint(lines, seats, endpoint):
     """Separate slow starts from lost output at previously productive sites.
 
@@ -96,6 +117,7 @@ def service_sites_at_endpoint(lines, seats, endpoint):
     plots={next(iter(sites[key])) for key in producers if len(sites[key])==1}
     final={q['plot']:q for q in endpoint}
     return dict(through_200=sum(t<=200 for t,*_ in links),last_50=sum(t>200 for t,*_ in links),
+                lifetimes=link_lifetimes(links,250),
                 cohorts={start:service_cohort(links,sites,start,start+50) for start in (100,150,200)},
                 last_active=max((t for t,*_ in links),default=None),owner_district_keys=len(producers),
                 unresolved_keys=sum(len(sites[key])!=1 for key in producers),plots=sorted(plots),

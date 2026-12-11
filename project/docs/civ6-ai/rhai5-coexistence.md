@@ -98,7 +98,7 @@ Check how often those costs repeat before adopting the profile.
 Paired and standalone each opened 11 Storekeeper links. They first
 operated on average on turns 156.6 and 130.5 respectively. Later openings
 account for 288 of the 572 missing Storekeeper turns. The other 284 came
-after opening. For each owner, producer plot and buyer plot, count each
+after opening. For each owner, Service and pair of district IDs, count each
 turn from the first active turn through 250 once. Paired lost 657 of
 those opportunities and standalone lost 373. That includes permanent
 loss and ownership changes. Of those turns, only 121 and 49 respectively
@@ -166,6 +166,39 @@ the same census. Compare time to the first district bid and first completion
 alongside buyer orders. Keep the absolute number of completed sites and
 Services as the deciding measures. Delaying foundations alone can improve
 the ten-turn ratio without completing anything sooner.
+
+#### How long did the links work?
+
+Across the same three games, Storekeeper earned roughly the same share
+of its available turns once it opened. The largest opportunity is to
+open more chains. For the later Services, retaining the links matters
+as well. The five Workshop Innkeepers actually opened earlier on average
+than the eight standalone Innkeepers, yet all five had stopped by 250.
+
+| Profile and Service | Distinct links | Mean first turn | Active / available turns | Active at 250 |
+|---|---:|---:|---:|---:|
+| One forecast · Storekeeper | 15 | 153.6 | 892 / 1,461 (61%) | 2 |
+| Standalone · Storekeeper | 31 | 142.1 | 2,103 / 3,377 (62%) | 15 |
+| One forecast · Innkeeper | 5 | 168.0 | 212 / 415 (51%) | 0 |
+| Standalone · Innkeeper | 8 | 185.6 | 417 / 523 (80%) | 5 |
+| One forecast · Sacristan | 3 | 157.7 | 170 / 280 (61%) | 0 |
+| Standalone · Sacristan | 3 | 143.0 | 232 / 324 (72%) | 1 |
+
+The parity report's `service_sites.lifetimes` counts each link from
+its first active turn through turn 250 inclusive. Of the 267 missing
+non-Storekeeper turns, 152 reflect fewer available turns and 115 reflect
+more inactive turns after opening. All 313 inactive turns in the two
+Workshop Stage 3 rows followed the last observation of their respective
+link. Check lost partners, ownership and damage before valuing a repair.
+
+**Could Lite be asking for a rival district?** A customer request can
+overlap the preference for an unfinished Quarter. Across the three
+one-forecast games there were 39 positive player-turn reads for ordinary
+customer district types. Matching the same player and type to submitted
+orders within one turn found Stirling's Holy Site at 143 and Dumbarton's
+Commercial Hub at 205. Stirling's Quarters had finished by 102 and
+Dumbarton's Bakers started at 154. Neither explains a missing request in
+the first ten turns. Retain the customer preference.
 
 #### Who gets the first order after completion?
 
