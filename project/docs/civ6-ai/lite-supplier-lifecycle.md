@@ -169,3 +169,24 @@ would do little. Look for an owned Base with visible neutral Specialty
 that a city can realistically acquire, and recheck a planned Quarter
 when its named Base disappears before foundation. Track acquired and
 working materials after placement as well as the turn of founding.
+
+### Matched placement replay on 101226097
+
+The completed Workshop trial resumed from turn 115. The retained save
+has SHA-256 prefix `654399be66e7`. The
+[game controller replay](../../tools/native_ai/late_placement/rhai5_saved_building_replay.py)
+accepts the completed arm, its `resume-closeTrade-trial.json` receipt,
+the original `qualification-package.json`, and `--layouts --end 130`.
+The original window has nine Quarter foundations, including Tailors on
+plots 2933, 1528 and 1452. Collect every foundation in the window so
+an unexpected choice or timing change stays visible in the comparison.
+
+For each original city the replay records the land the city could see,
+the purchase city of each candidate footprint, its legal placement check,
+and the city's projected next cultural expansion. At an actual Lite
+review the trace records scores and checks whether the existing vocabulary
+could express an owned mixed-material alternative. That check uses a
+scratch copy; the normal planner still publishes its original choice.
+The output `layout-comparison.json` joins the original and replay
+foundations to the last strictly earlier survey and site review. Same-turn
+rows remain in the full log for inspecting callback order.

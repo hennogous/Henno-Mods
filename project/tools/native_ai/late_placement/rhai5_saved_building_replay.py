@@ -10,7 +10,7 @@ import time
 from contextlib import closing
 from types import SimpleNamespace
 
-from driver import (HERE, HeldProcess, NativeSession, launch, load, make_probe_controller,
+from driver import (HERE, HeldProcess, NativeSession, launch, load, lua, make_probe_controller,
                     native_inventory, read, require, restore_preferences, sha, write_json)
 from economy_factorial import development_package_files, native_profile, rhai5_stack_options, select_stack
 from full_game_controller.checkpoint import archive_autosave_window
@@ -701,29 +701,36 @@ def paired_start_policy(script, *, early=False):
 
 
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
-           resume_interest=False, *, handoff=None, test_delivery=False, surviving_observer=False):
+           resume_interest=False, *, handoff=None, test_delivery=False, surviving_observer=False, layouts=False):
     protocol = load(source/'protocol.json')
-    checkpoint = load(receipt)
-    start = checkpoint['turn']
     pins = load(source.parent.parent/'study.json')['pins']
-    # Recovery can rename the entire original run. Its signed-off save
-    # stays with the receipt even if a new arm now occupies the old path.
-    archive = receipt.parent/Path(checkpoint['archive']).name
-    require(checkpoint['status']=='archived' and sha(archive)==checkpoint['sha256']
-            and checkpoint['native_owner']==load(source/'session-owner.json')
-            and checkpoint['opening_sha256']==protocol['shared_save'], 'Checkpoint provenance changed')
+    if layouts:
+        from lite_layout_replay import recovered_opening, foundation_cases, trace_reviews, describe_replay
+        require(not any((first_building,extra,resume_interest,handoff,test_delivery,surviving_observer))
+                and observe_foundation is None, 'Observe the original placement policy on its own')
+        archive,start,digest = recovered_opening(source,receipt)
+        cases = foundation_cases(source,start,end)
+    else:
+        checkpoint = load(receipt)
+        start,digest = checkpoint['turn'],checkpoint['sha256']
+        # Recovery can rename the entire original run. Its signed-off save
+        # stays with the receipt even if a new arm now occupies the old path.
+        archive = receipt.parent/Path(checkpoint['archive']).name
+        require(checkpoint['status']=='archived' and sha(archive)==digest
+                and checkpoint['native_owner']==load(source/'session-owner.json')
+                and checkpoint['opening_sha256']==protocol['shared_save'], 'Checkpoint provenance changed')
     buyer_sign=first_building in BUYER_SIGN
     future=first_building in DISTRICT_ARMS
-    paired_source=first_building in (*LIVE_SUPPLIER,*BUYER_WINDOW) or (
+    paired_source=layouts or first_building in (*LIVE_SUPPLIER,*BUYER_WINDOW) or (
         test_delivery and protocol.get('workshop_trial')=='prepareBoth')
     if paired_source:
-        require(protocol.get('workshop_trial')=='prepareBoth' and protocol.get('ready_producer_value')==48,
+        require(protocol.get('workshop_trial')==('closeTrade' if layouts else 'prepareBoth') and protocol.get('ready_producer_value')==48,
                 'Use the original paired preparation save for this replay')
     elif buyer_sign or future:
         require(protocol.get('workshop_trial')=='seller48' and protocol.get('ready_producer_value')==48,
                 'Expected the unchanged seller48 profile')
     require(protocol['mode']=='native' and protocol['rhai5']==pins['packages']['rhai5']['id']
-            and (buyer_sign or future or protocol.get('ready_producer_value')==12 or
+            and (layouts or buyer_sign or future or protocol.get('ready_producer_value')==12 or
                  ((first_building or observe_foundation is not None)
                   and protocol.get('ready_producer_value') is None and protocol['producer_value']==4))
             and protocol['ready_buyer_value']==(48 if paired_source else 12)
@@ -741,7 +748,6 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     require(start<end<=protocol['turn'] and end-start<=(50 if early_slots else 40 if fresh or buyer_sign or future else 25),
             'Choose a short observed production window')
     require(not fresh or protocol.get('ready_producer_value') is None, 'Expected original +4 save')
-    digest = checkpoint['sha256']
     pair = source/f'building-slots-{start}-{end}'
     out = pair/('two' if extra else 'one')
     require(not resume_interest or observe_foundation is not None,'Choose a district to observe')
@@ -765,9 +771,15 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         script,sql=opening_policy(script,sql,first_building)
     if extra:
         script=second_building_policy(script)
+    if layouts:
+        script=trace_reviews(script,cases)
+        survey='local layoutCases='+lua(cases)+'\n'+read(HERE/'observe_lite_layout.lua')
+        out=source/f'layout-survey-{start}-{end}'
     identity = dict(save=digest, start=start, end=end, source_script=protocol['gameplay_sha256'],
                     sql=sha256(sql).hexdigest(), script=sha256(script).hexdigest(), secondary=extra)
     install = Path(pins['packages']['csc']['path'])
+    if layouts:
+        identity['layout_observer']=sha256(survey.encode()).hexdigest()
     if test_delivery:
         # Use the original, unmodified CSC entry and connector. Only the
         # gated actions introduced by the package can supply this profile.
@@ -882,7 +894,9 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
             write_json(out/'recorded-winners.json',handoff['cases'])
             reply=c.cmd(handoff['probe'],'RH_m028','diagnostic-native-handoff')
             require('CSC_HANDOFF_INSTALLED' in reply,'Unable to install the handoff fixture')
-        if observe_foundation is None:
+        if layouts:
+            ready='CSC_LAYOUT_READY'
+        elif observe_foundation is None:
             survey=read(HERE/'observe_building_competition.lua')
             if first_building:
                 check_preference(user,out,'prepareBoth' if test_delivery else first_building)
@@ -908,7 +922,7 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
         # replay window gathering unusable data in that case.
         reply=c.cmd(survey,'PlotInfo','observe-production')
         require(ready in reply and not any(tag in reply for tag in
-                ('CSC_BUILDING_COMPETITION_FAULT','CSC_FOUNDATION_SUPPLY_FAULT','CSC_FOUNDATION_SURVEY_FAULT')),
+                ('CSC_BUILDING_COMPETITION_FAULT','CSC_FOUNDATION_SUPPLY_FAULT','CSC_FOUNDATION_SURVEY_FAULT','CSC_LAYOUT_FAULT')),
                 'Native production survey did not complete its initial sample')
         launched=int(load(out/'launch-bootstrap.json')['time']*1e9)
         if surviving_observer:
@@ -958,6 +972,11 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
                                            district_requests=observe_foundation is not None or future)
     require(session.closed and load(out/'preferences-restored.json')['verified'],'Settings were not restored')
     log=read(out/'Lua.log')
+    if layouts:
+        stamps={int(line.rsplit('\t',1)[1]) for line in log.splitlines() if 'PlotInfo: CSC_LAYOUT_SAMPLE\t' in line}
+        require(set(range(start,end))<=stamps and 'CSC_LAYOUT_FAULT' not in log,
+                'Missing city survey during the placement replay')
+        write_json(out/'layout-comparison.json',describe_replay(log,cases))
     if test_delivery:
         require('CSC_AI_Lite: CSC_LOCAL_CUE_REVIEW' in log
                 and all(sha(install/name)==value for name,value in load(manifest).items()),
@@ -990,6 +1009,7 @@ if __name__=='__main__':
     parser.add_argument('receipt',type=Path,help='Midgame autosave receipt from that arm')
     parser.add_argument('manifest',type=Path,help='Pinned qualification-package.json')
     parser.add_argument('--end',type=int,required=True)
+    parser.add_argument('--layouts',action='store_true',help='Observe city reach, ownership and site clues from an archived recovery')
     parser.add_argument('--surviving-observer',action='store_true',
                         help='Run an entire matched district series with a living return seat')
     parser.add_argument('--test-delivery',action='store_true',
@@ -1001,6 +1021,9 @@ if __name__=='__main__':
     parser.add_argument('--resume-interest',action='store_true',
                         help='Test a renewed Districts preference in the foundation replay')
     args=parser.parse_args()
+    if args.layouts:
+        replay(**vars(args), extra=False)
+        raise SystemExit(0)
     if args.surviving_observer:
         require(args.first_building in SERIES and set(SERIES[args.first_building])<=DISTRICT_ARMS,
                 'Choose a district series for the surviving return seat')
