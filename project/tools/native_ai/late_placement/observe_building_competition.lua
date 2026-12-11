@@ -82,8 +82,15 @@ local function inspect()
                     -- Separate a damaged building from an empty slot without
                     -- changing the shared production sample's field order.
                     if CSC_OBSERVE_REPAIRS and built and buildings:IsPillaged(b.Index) then
+                        -- PlotInfo can read damage but lacks Gameplay's
+                        -- GetBuildingLocation on XP2. Keep the exact city
+                        -- and building with -1 for an unavailable plot.
+                        local plot=-1
+                        if type(buildings.GetBuildingLocation)=='function' then
+                            plot=buildings:GetBuildingLocation(b.Index) or -1
+                        end
                         print('CSC_DAMAGED_BUILDING',turn,pid,cid,city:GetName(),b.BuildingType,
-                            buildings:GetBuildingLocation(b.Index))
+                            plot)
                     end
                     print('CSC_BUILDING_COMPETITION',turn,pid,cid,city:GetName(),b.BuildingType,
                         primary or '-',secondary or '-',tostring(canProduce(pid,cid,b.Hash)),

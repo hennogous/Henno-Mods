@@ -259,6 +259,24 @@ class FirstBuildingTest(unittest.TestCase):
         self.assertEqual(vm.eval('sample[10]'),'DISTRICT_TEST')
         self.assertEqual(vm.eval('sample[11]'),'6')
         self.assertEqual(vm.eval('sample[12]'),50)
+        vm.execute("""
+            CSC_OBSERVE_REPAIRS=true
+            local mill={BuildingType='MILL',Index=1,Hash=17}
+            GameInfo.Buildings=setmetatable({MILL=mill},{__call=once(mill)})
+            GameInfo.Modifiers.CSC_AI_READY_MILL=true
+            for _,city in PlayerManager.GetAliveMajors()[1]:GetCities():Members() do
+                city.GetBuildings=val({HasBuilding=val(true),IsPillaged=val(true)})
+                city.GetBuildingPotentialYield=val(0)
+            end
+            local log=print
+            print=function(key,...)
+                if key=='CSC_DAMAGED_BUILDING' then damage={...} end
+                log(key,...)
+            end
+        """)
+        vm.execute((HERE/'observe_building_competition.lua').read_text())
+        self.assertEqual(vm.eval('damage[5]'),'MILL')
+        self.assertEqual(vm.eval('damage[6]'),-1)
 
     def test_worker_observer_keeps_damage_and_recruitment_separate(self):
         with tempfile.TemporaryDirectory() as tmp:

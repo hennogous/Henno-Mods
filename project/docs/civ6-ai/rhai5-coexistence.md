@@ -367,16 +367,21 @@ are possible the two forecasts can coexist, with live exchanges taking
 priority. The seller and buyer each get 48 private units. The approved
 Workshop inputs, opening saves and 250-turn endpoint stay fixed.
 
-**A second, independent buyer window.** On 51226097, Tailors at 1323
-and 1542 both had working Cotton and an operating adjacent Holy Site
-on turn 100. Neither had a working Temple or Textile Workshop. Test
-`later-buyer-series` from 100 through 140. Both arms register the same
-Stage 3 buyers and their immediate prerequisites from adjacency-based
-transactions. Only the treatment can attach a +48 signal in a spare
-local building slot. Track a Shrine separately from the Temple, then
-the producer, the Service and any competing purchases. A Market can
-also qualify through a different transaction. No religion or building
-order is forced.
+**Stage 3 buyer replay.** On 51226097, Tailors at 1323 and 1542 both
+had working Cotton and an operating adjacent Holy Site on turn 100.
+Neither had a working Temple or Textile Workshop. Both arms of
+`later-buyer-series` registered the same Stage 3 buyers and their
+immediate prerequisites from adjacent transactions. Only the treatment
+could attach a +48 signal in a spare local building slot.
+
+In Tenochtitlan the Temple submission moved from 1,439 on turn 137 to
+6,202 on 130. Production on 135 left the Temple working for the last
+five samples. The next forecast reached the Textile Workshop in three
+positive samples, with no submission by 140. Atzcapotzalco had 21 legal
+Shrine samples in each arm and no local Shrine forecast. Stavanger built
+the Market on 124–125 in both games. Both earned nine Innkeeper turns
+and no other Service turns. The Temple is an example of a successful
+building choice with the next production step still open.
 
 **Native cross-check.** On Windows XP2 4de40abf the ordinary nomination
 pass at RVA 3e0e40 matches all 817 compared bytes over 228 instructions
