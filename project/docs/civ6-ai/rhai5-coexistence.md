@@ -62,6 +62,63 @@ alongside buyer orders. Keep the absolute number of completed sites and
 Services as the deciding measures. Delaying foundations alone can improve
 the ten-turn ratio without completing anything sooner.
 
+#### District cost and time to production
+
+RHAI5's Workshop v5.222 places a district with zero progress in
+`RH_DPL.Put` (RH_m028.lua 4620–4658). Civ stores the Production price
+during creation. The Workshop explicitly rewards a current 40% discount
+in `Discounts` and `TileScore` (4538–4577 and 4811–4816). The ordinary
+weight is ten placement points, or five for the entertainment pair.
+Only the under-average-plus-tech cost model enters that calculation
+(704–705). Both CSC Quarters use previous copies. The price lock benefits
+them too. I found no explicit calculation comparing today's Production
+price with a later one in the placement loop. It also considers waiting,
+other district unlocks, tile quality and purchases.
+
+Two examples on 51226097 show earlier, cheaper foundations finishing later.
+Each pair is for the same AI player. None of these four placements carried
+the Workshop's 40% discount tag.
+
+| City | District | Founded | First Production | Complete | Required Production |
+|---|---|---:|---:|---:|---:|
+| Teayo | Bakers | 53 | 136 | 139 | 45 |
+| Ixtapaluca | Bakers | 61 | 94 | 102 | 50 |
+| Cempoala | Industrial Zone | 78 | 151 | 155 | 109 |
+| Atzcapotzalco | Industrial Zone | 90 | 109 | 115 | 124 |
+
+Run `rhai5_foundation_delays.py` on the three `lite-seller48-t250` folders.
+Use only starts by 200 for which the next 50 turns stay in the same game
+session. The Workshop keeps its plan registry in Lua. Exclude windows
+crossing the two reloads. Match K243 to K215 by owner, type, plot and
+founding turn. A removed or relocated foundation can lose its original
+receipt. The ordinary comparison uses the same population-slot selection
+loop as Quarters. The wider group also includes other planner passes
+such as Aqueducts and Dams.
+
+| District | Starts | Within 10 | Within 25 | Within 50 | Median turns to first Production | Median building span |
+|---|---:|---:|---:|---:|---:|---:|
+| All Quarters | 131 | 17 | 42 | 82 | 21 | 2 |
+| Bakers | 89 | 9 | 25 | 53 | 25 | 2 |
+| Tailors | 42 | 8 | 17 | 29 | 14 | 2 |
+| Other ordinary choices | 357 | 44 | 150 | 244 | 15 | 6 |
+| All other districts | 566 | 77 | 264 | 408 | 15 | 5 |
+| Commercial Hub | 53 | 8 | 27 | 49 | 19 | 5 |
+| Campus | 55 | 10 | 31 | 44 | 13 | 4 |
+| Holy Site | 56 | 1 | 18 | 35 | 13.5 | 8.5 |
+| Harbor | 60 | 3 | 18 | 36 | 16.5 | 10 |
+| Industrial Zone | 76 | 5 | 26 | 43 | 19 | 6 |
+| Aqueduct | 95 | 19 | 66 | 86 | 10 | 5 |
+
+The timing medians use finishes within 50 with an unambiguous city owner
+and matching queue completion. That leaves 62 Quarters and 273 other
+districts. The building span includes the first and last Production
+turn and any intervening pauses. The original Workshop integration
+finished 4/145 Quarters and 85/666 other districts within ten turns in
+its own uninterrupted windows. Early placement is common throughout the
+Workshop AI. Bakers show the largest wait of the two CSC types. Reward
+bringing a viable chain into production earlier while preserving cheap
+foundations wherever possible.
+
 #### Can Workshop hand a choice to Civ before placing it?
 
 In v5.222, `RH_DPL.City` combines type preference and site value in one

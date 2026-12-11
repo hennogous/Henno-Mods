@@ -1,0 +1,111 @@
+"""Compare Workshop v5.222's own starts and finishes for every district.
+
+K243 records placement and K215 records completion of a tracked plan.
+The plan registry is session-local. Use only uninterrupted 50-turn
+windows and keep the first Production evidence separate from both events.
+"""
+import argparse
+from collections import defaultdict
+import csv
+import json
+from pathlib import Path
+import re
+from statistics import median
+
+from driver import load
+from vocabulary_outcomes import RHAI5_PLACEMENT
+
+
+COMPLETED = re.compile(
+    r'K215 T(\d+) P(\d+) (DISTRICT_\w+)~00c~(\d+),(\d+)~1fu~(\d+)~1ky~(\d+)')
+
+
+def segments(folder, stop):
+    """The recovered Lua log is merged. The two native CSVs are per session."""
+    if (folder/'resumed.json').exists():
+        info=load(folder/'resumed.json')
+        yield from segments(Path(info['prior']),info['turn'])
+        yield folder,info['turn'],stop
+    else:
+        yield folder,1,stop
+
+
+def native_rows(parts,filename):
+    for segment,start,stop in parts:
+        with (segment/filename).open(encoding='utf-8-sig',errors='replace') as stream:
+            for row in csv.reader(stream,skipinitialspace=True):
+                if row and row[0].isdigit() and start<=int(row[0])<stop:
+                    yield row
+
+
+def placements(lines,seats):
+    """Join on the original start turn, owner, district and both coordinates."""
+    starts,finished={},{}
+    for line in lines:
+        if 'RH_m028:' not in line:
+            continue
+        if match:=RHAI5_PLACEMENT.search(line):
+            t,p,city,kind,x,y=match.groups()
+            if int(p) in seats:
+                starts[int(p),kind,x,y,int(t)]=(city,'~1ig~' in line,'40 percent off now' in line)
+        elif match:=COMPLETED.search(line):
+            end,p,kind,x,y,t,age=match.groups()
+            if int(end)-int(t)==int(age):
+                finished[int(p),kind,x,y,int(t)]=int(end)
+    return starts,finished
+
+
+def observe(folder):
+    seats=set(load(folder/'source.json')['original_ai'])
+    end=load(folder/'protocol.json')['turn']
+    parts=list(segments(folder,end+1))
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
+        starts,finished=placements(stream,seats)
+    owners=defaultdict(set)
+    for row in native_rows(parts,'AI_CityBuild.csv'):
+        if len(row)>5 and row[1].isdigit():
+            owners[row[2]].add(int(row[1]))
+    queue=defaultdict(list)
+    for row in native_rows(parts,'City_BuildQueue.csv'):
+        if len(row)>6 and row[3].startswith('DISTRICT_') and float(row[2])>0:
+            queue[row[1],row[3]].append((int(row[0]),float(row[4]),float(row[5])))
+    for key,(city,ordinary,discount) in starts.items():
+        pid,kind,x,y,start=key
+        if not any(lo<=start and start+50<hi for _,lo,hi in parts):
+            continue
+        done=finished.get(key)
+        delay=done-start if done is not None else None
+        # City_BuildQueue lacks player and plot. Only split the wait when
+        # the city has a single owner and its production crosses the cost
+        # on exactly the completion turn observed at the original plot.
+        first=None
+        if delay is not None and delay<=50 and owners[city]=={pid}:
+            work=[r for r in queue[city,kind] if start<=r[0]<=done]
+            if [t for t,amount,cost in work if amount>=cost>0]==[done]:
+                first=work[0][0]-start
+        yield dict(district=kind,ordinary=ordinary,discount=discount,delay=delay,first_production=first)
+
+
+def summary(rows):
+    completed=[r['delay'] for r in rows if r['delay'] is not None]
+    matched=[r for r in rows if r['first_production'] is not None]
+    return dict(starts=len(rows),discount=sum(r['discount'] for r in rows),
+                finished={t:sum(delay<=t for delay in completed) for t in (10,25,50)},
+                matched=len(matched),
+                median_to_first_production=median(r['first_production'] for r in matched) if matched else None,
+                median_first_to_last_inclusive=median(r['delay']-r['first_production']+1 for r in matched) if matched else None)
+
+
+def report(folders):
+    rows=[r for folder in folders for r in observe(folder)]
+    others=[r for r in rows if not r['district'].startswith('DISTRICT_CSC_')]
+    return dict(quarters=summary([r for r in rows if r['district'].startswith('DISTRICT_CSC_')]),
+                others=summary(others),ordinary_others=summary([r for r in others if r['ordinary']]),
+                by_type={kind:summary([r for r in rows if r['district']==kind])
+                         for kind in sorted({r['district'] for r in rows})})
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('folders',type=Path,nargs='+')
+    print(json.dumps(report(parser.parse_args().folders),indent=2))
