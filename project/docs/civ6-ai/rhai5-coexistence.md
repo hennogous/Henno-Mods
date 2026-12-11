@@ -3,11 +3,24 @@
 ## Lite with RHAI5
 
 The compatibility policy is a profile of AI Lite. It uses the same
-gameplay definitions and native SQL/Lua guidance. For release, a
-`ModInUse` action can select the profile, with the direct-planner tuning
-applied when RHAI5's foundation planner is enabled. The bench currently
-selects the profile explicitly so each replay can hold the other
-settings fixed.
+gameplay definitions and native SQL/Lua guidance. Matched replays select
+the profile explicitly to hold other settings fixed. The separate
+[delivery check](../../tools/native_ai/late_placement/rhai5_delivery.py)
+stages the measured policy through paired `ModInUse` actions in a test
+package. The main ModBuddy project still awaits the policy decision.
+
+To reproduce the package offline, run
+`python project/tools/native_ai/late_placement/rhai5_delivery.py "<built CSC manifest>" "<new output directory>"`.
+Add `--verify-reference "<seller48 folder>"` to compare the policy with
+the recorded SQL and Lua. The game only needs the resulting mod files.
+The replayer's `--test-delivery` option stages those files for a saved
+game, then restores the original manifest and removes the staged files.
+
+The test actions require Workshop v5's mod ID and select Lite when Dev CE
+is absent or the player has opted out of Full. The gameplay entry also
+checks single-player mode, the Workshop planner and CSC's catalogues
+before registering listeners. Those Lua checks do not disable SQL rows
+already loaded by the database action.
 
 ### Numbered roadmap for Lite with Workshop v5.222
 

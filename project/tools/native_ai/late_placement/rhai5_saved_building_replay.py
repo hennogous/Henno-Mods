@@ -464,7 +464,7 @@ def second_building_policy(script):
 
 
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
-           resume_interest=False, *, handoff=None):
+           resume_interest=False, *, handoff=None, test_delivery=False):
     protocol = load(source/'protocol.json')
     checkpoint = load(receipt)
     start = checkpoint['turn']
@@ -525,6 +525,16 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         script=second_building_policy(script)
     identity = dict(save=digest, start=start, end=end, source_script=protocol['gameplay_sha256'],
                     sql=sha256(sql).hexdigest(), script=sha256(script).hexdigest(), secondary=extra)
+    install = Path(pins['packages']['csc']['path'])
+    if test_delivery:
+        # Use the original, unmodified CSC entry and connector. Only the
+        # gated actions introduced by the package can supply this profile.
+        from rhai5_delivery import staged_profile
+        require(first_building=='afterCompletion' and handoff is None and not extra,
+                'Compare automatic loading with the matching direct control')
+        policy=staged_profile(install,source)
+        out=out.parent/'workshopDelivery'
+        identity['delivery']={path.name:sha256(data).hexdigest() for path,data in policy.items()}
     if first_building:
         identity['first_building']=first_building
     if handoff is not None:
@@ -558,14 +568,15 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     require(native_profile(Path(pins['binary']))==(pins['executable_sha256'],pins['core_sha256']), 'Game version changed')
     rh = pins['packages']['rhai5']
     require(development_package_files(Path(rh['path']))==rh['files'],'RHAI5 version changed')
-    install = Path(pins['packages']['csc']['path'])
     require(all(sha(install/name)==value for name,value in load(manifest).items()),'CSC qualification package changed')
     out.mkdir(parents=True)
     write_json(out/'inputs.json',identity)
-    policy = {install/'Data/CSC_Q_ALL_AI_Connectors.sql':sql, install/'Lua_UI/AI/CSC_AI_BakersGameplay.lua':script}
-    original = {path:path.read_bytes() for path in policy}
+    if not test_delivery:
+        policy = {install/'Data/CSC_Q_ALL_AI_Connectors.sql':sql, install/'Lua_UI/AI/CSC_AI_BakersGameplay.lua':script}
+    original = {path:path.read_bytes() if path.exists() else None for path in policy}
     for path, data in original.items():
-        (out/(path.name+'.bak')).write_bytes(data)
+        if data is not None:
+            (out/(path.name+'.bak')).write_bytes(data)
     saves,user = Path(pins['saves']),Path(pins['userdata'])
     slot = saves/f'CSC_BUILDING_REPLAY_T{start}_{digest[:12]}.Civ6Save'
     if not slot.exists():
@@ -591,6 +602,12 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                           contexts=('GameCore_Tuner','PlotInfo','CSC_AI_BakersGameplay'),
                           eligibility=lambda:sha(slot)==digest,timeout=600)
         verify_modules(session,None,out,pins['core_sha256'])
+        if test_delivery:
+            log=read(user/'Logs/Lua.log')
+            require('ModSupport_RHAI5_Lite: CSC_LITE_WORKSHOP_START' in log
+                    and 'ModSupport_RHAI5_Lite: CSC_LITE_RESPONSIVE_REVIEWS_READY' in log
+                    and 'CSC_AI_BakersGameplay: CSC_LITE_RESPONSIVE_REVIEWS_READY' not in log,
+                    'Workshop profile did not initialize through its own gameplay action')
         if future:
             observe_planner_access(session,out)
         observers(c,seats)
@@ -644,10 +661,15 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                               (out/'original-preferences.json').is_file() else None,menu_timeout=600)
         finally:
             if not native_inventory():
-                for path, data in original.items():
-                    current=path.read_bytes()
+                for path, data in reversed(list(original.items())):
+                    current=path.read_bytes() if path.exists() else None
                     require(current in (policy[path],data), 'Installed package changed during the replay')
-                    if current!=data:
+                    if data is None and current is not None:
+                        # Only remove the exact temporary profile written
+                        # by this arm, after restoring the pinned manifest.
+                        require(test_delivery and current==policy[path],'Unowned temporary file')
+                        path.unlink()
+                    elif current!=data:
                         replace(path,data)
                 # A load-time popup can stop the first production tick.
                 # Preserve the underlying controller failure if no city
@@ -660,6 +682,10 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                                            district_requests=observe_foundation is not None or future)
     require(session.closed and load(out/'preferences-restored.json')['verified'],'Settings were not restored')
     log=read(out/'Lua.log')
+    if test_delivery:
+        require('ModSupport_RHAI5_Lite: CSC_LOCAL_CUE_REVIEW' in log
+                and all(sha(install/name)==value for name,value in load(manifest).items()),
+                'Missing normal city review or failed package restoration')
     if handoff is not None:
         require('CSC_HANDOFF_FAULT' not in log,'Unexpected handoff callback failure')
     require(ready in log and 'CSC_BUILDING_COMPETITION_FAULT' not in log and 'CSC_FOUNDATION_SURVEY_FAULT' not in log and
@@ -684,6 +710,8 @@ if __name__=='__main__':
     parser.add_argument('receipt',type=Path,help='Midgame autosave receipt from that arm')
     parser.add_argument('manifest',type=Path,help='Pinned qualification-package.json')
     parser.add_argument('--end',type=int,required=True)
+    parser.add_argument('--test-delivery',action='store_true',
+                        help='Load seller48 through ModInUse and check the actual gameplay context')
     parser.add_argument('--first-building',choices=['control','seller','trait','both','stage3','trait3',*SERIES],
                         help='Compare first investment signals from a save with a living observer')
     parser.add_argument('--observe-foundation',type=int,metavar='PLOT',
@@ -691,6 +719,12 @@ if __name__=='__main__':
     parser.add_argument('--resume-interest',action='store_true',
                         help='Test a renewed Districts preference in the foundation replay')
     args=parser.parse_args()
+    if args.test_delivery:
+        require(args.first_building is None and args.observe_foundation is None and not args.resume_interest,
+                'Use an independent automatic-load replay')
+        replay(args.source,args.receipt,args.manifest,args.end,False,first_building='afterCompletion',
+               test_delivery=True)
+        raise SystemExit(0)
     if args.first_building in SERIES:
         require(args.observe_foundation is None and not args.resume_interest,
                 'Measure unfinished districts in a separate replay')

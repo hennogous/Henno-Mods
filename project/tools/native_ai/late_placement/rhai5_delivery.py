@@ -1,0 +1,167 @@
+"""Assemble the Workshop compatibility files from repository sources.
+
+The replay suite prepends Lite to the existing gameplay context and appends
+its SQL to the normal connector. For delivery those same pieces have their
+own ModInUse actions. No replay save, Python process or CE API is needed
+by the game. Keep the ordinary CSC connector and Full entry unchanged.
+"""
+import argparse
+from hashlib import sha256
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+from driver import HERE, ROOT, read, require
+import lightweight_guidance as lite
+from rhai5_saved_building_replay import opening_policy
+
+
+RHAI5 = '7c2356d0-dec0-476d-9e7b-02d697dde6b2'
+DEV_CE = '2f6d8f0e-5b9a-4a3e-8c55-7d2b6e1c9a40'
+TEST_CE = 'a6ce92d2-7814-473e-b05f-153c1d9c62e6'
+CSC = 'c5e66bd1-d804-443b-ac3d-1917a20dba3c'
+SQL = 'ModSupport/ModSupport_RHAI5_Lite.sql'
+LUA = 'ModSupport/ModSupport_RHAI5_Lite.lua'
+MANIFEST = 'Civ Supply Chains.modinfo'
+ENTRY = 'Lua_UI/AI/CSC_AI_BakersGameplay.lua'
+CONNECTOR = 'Data/CSC_Q_ALL_AI_Connectors.sql'
+
+
+def profile():
+    """Build just the native additions measured in the three seller48 games.
+
+    The selector helpers generate unrestricted gameplay code when no fixture
+    is provided. Their source order matters because the Lua functions share
+    file-local tables. The proof below compares the entire result with the
+    measured treatment, including the city review schedule and query timing.
+    """
+    pieces = [
+        'local reliefWeight=6', lite.city_sites_source(False),
+        lite.paired_layout_source(False), read(HERE/'layout_floor.lua'),
+        'pairPolicy.guardFrontier=true', 'pairPolicy.releaseAmbiguousFloor=true',
+        lite.vocabulary_source(cue_cache=True),
+        lite.service_investments_source(record_customer_hint=True),
+        read(HERE/'ai_lite_customer_strength.lua'), read(HERE/'ai_lite_chain_opportunities.lua'),
+        read(HERE/'ai_lite_operating_customer.lua'), lite.supply_guard_source(customer_guard_threshold=True),
+        read(HERE/'ai_lite_producer_value.lua'), read(HERE/'ai_lite_city_building_value.lua'),
+        lite.service_customer_source(None,250,neighboring_quarters=True,weighted_sites=True,clue_limit=3),
+        'servicePolicy.deferFirstReview=true', read(HERE/'local_material_guidance.lua'),
+        lite.responsive_reviews_source(coalesce_growth_reviews=False),
+    ]
+    script = ('do\n'+'\n'.join(pieces)+'\nend\n').encode()
+    sql = b'\n'+(HERE/'no_base_city_rules.sql').read_bytes()+lite.relief_sql(6)
+    for name in ('city_vocabulary_rules','supplier_job_candidate','service_investment_rules',
+                 'ai_lite_investment_types','ai_lite_supply_guard','ai_lite_producer_value',
+                 'ai_lite_customer_strength','ai_lite_customer_guard_threshold'):
+        if name=='ai_lite_producer_value':
+            # The common generator can bind to a plot or to a city. Only
+            # the latter survives capture and cross-city buyer changes here.
+            sql += (b'\nCREATE TEMP TABLE CSC_AI_LiteCityBuildingTrial(Enabled INTEGER PRIMARY KEY); '
+                    b'INSERT INTO CSC_AI_LiteCityBuildingTrial VALUES(1);\n')
+        sql += b'\n'+(HERE/(name+'.sql')).read_bytes()
+    sql += lite.ready_buyer_sql(12)+lite.service_customer_sql(weighted_sites=True)+lite.ready_producer_sql(48)
+    return opening_policy(script,sql,'followthrough')
+
+
+def verify_reference(folder):
+    """Optional developer check. Building the package never needs a local game."""
+    lua, sql = profile()
+    base = ROOT/'Civ Supply Chains'
+    expected = {'local-gameplay.lua':lua+read(base/ENTRY).encode(),
+                'vocabulary-connectors.sql':(base/CONNECTOR).read_bytes()+sql}
+    for name, data in expected.items():
+        require(data.replace(b'\r\n',b'\n')==(folder/name).read_bytes().replace(b'\r\n',b'\n'),
+                'Workshop delivery differs from the measured policy in '+name)
+
+
+def criteria():
+    """One mutually exclusive path per setup, shared by SQL and gameplay.
+
+    Without either Dev CE identity the default-on Full setting is inert.
+    With Dev CE enabled an explicit opt-out also selects Lite. Treat the
+    public Dev CE identity as primary if both versions are visible.
+    """
+    result=[]
+    for suffix, enabled, absent in (
+            ('Native',None,(DEV_CE,TEST_CE)),
+            ('DevOff',DEV_CE,()),
+            ('LocalOff',TEST_CE,(DEV_CE,))):
+        gate=ET.Element('Criteria',id='CSC_Lite_RHAI5_'+suffix)
+        ET.SubElement(gate,'ModInUse').text=RHAI5
+        for mod in absent:
+            ET.SubElement(gate,'ModInUse',inverse='1').text=mod
+        if enabled:
+            ET.SubElement(gate,'ModInUse').text=enabled
+            setting=ET.SubElement(gate,'ConfigurationValueMatches')
+            ET.SubElement(setting,'ConfigurationId').text='CSC_ADVANCED_AI_PLANNING'
+            ET.SubElement(setting,'Group').text='Game'
+            ET.SubElement(setting,'Value').text='0'
+        result.append(gate)
+    return result
+
+
+def actions(gates):
+    # Gameplay uses the native CSC site reader and the ordinary UI bridge.
+    # Load the catalogue after the shared connector, and register the
+    # single-player listeners immediately before the normal CE entry.
+    for kind, order, path in [('UpdateDatabase',800012,SQL),('AddGameplayScripts',999990,LUA)]:
+        for gate in gates:
+            key=gate.get('id')
+            action=ET.Element(kind,id=key+'_'+kind)
+            ET.SubElement(ET.SubElement(action,'Properties'),'LoadOrder').text=str(order)
+            ET.SubElement(action,'Criteria').text=key
+            ET.SubElement(action,'File').text=path
+            yield action
+
+
+def package(manifest):
+    """Return three staged files. The caller owns installation and restoration."""
+    tree=ET.fromstring(manifest)
+    require(tree.get('id')==CSC,'Expected the main CSC manifest')
+    filters,game,files=(tree.find(k) for k in ('ActionCriteria','InGameActions','Files'))
+    require(all(x is not None for x in (filters,game,files)), 'Incomplete ModBuddy output')
+    require(all(any(a.findtext('File')==name for a in game) for name in (ENTRY,CONNECTOR)),
+            'The main connector or gameplay action is missing')
+    gates=criteria()
+    require(not {g.get('id') for g in gates}.intersection(g.get('id') for g in filters)
+            and not {SQL,LUA}.intersection(f.text for f in files), 'Workshop profile already present')
+    filters.extend(gates)
+    for action in actions(gates):
+        # Insert without changing the relative order of existing actions.
+        def key(row):
+            return int(row.findtext('Properties/LoadOrder','0')),row.tag,row.get('id','')
+        index=next((i for i,row in enumerate(game) if key(row)>key(action)),len(game))
+        game.insert(index,action)
+    for name in (SQL,LUA):
+        ET.SubElement(files,'File').text=name
+    ET.indent(tree,space='  ')
+    script,sql=profile()
+    # Install the manifest last. A failure during staging cannot leave
+    # active actions pointing at a half-written source file.
+    return {SQL:sql,LUA:read(HERE/'rhai5_entry.lua').encode()+b'\n'+script,
+            MANIFEST:ET.tostring(tree,encoding='utf-8',xml_declaration=True)}
+
+
+def staged_profile(install, reference):
+    """Refuse to replace any existing user content in the ModSupport folder."""
+    verify_reference(reference)
+    payload=package((install/MANIFEST).read_bytes())
+    require(all(not (install/name).exists() for name in (SQL,LUA)),
+            'The installed CSC already has Workshop profile files')
+    return {install/name:data for name,data in payload.items()}
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('manifest',type=Path)
+    parser.add_argument('output',type=Path)
+    parser.add_argument('--verify-reference',type=Path)
+    args=parser.parse_args()
+    if args.verify_reference:
+        verify_reference(args.verify_reference)
+    overlay=package(args.manifest.read_bytes())
+    args.output.mkdir(parents=True,exist_ok=False)
+    for name,data in overlay.items():
+        path=args.output/name
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_bytes(data)
+        print(name,sha256(data).hexdigest())
