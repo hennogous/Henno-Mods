@@ -1,5 +1,14 @@
 # Current CSC AI status
 
+**Second standalone result, seed 101226097.** Shared Lite established
+1,542 Service turns through turn 250 against 1,232 for earlier Lite
+from the same opening. Non-Storekeeper output rose from 279 to 335
+and operating links at the endpoint from seven to nine. Final Base
+losses fell from 16/33 to 9/28 initially supplied foundations. Across
+the two completed standalone seeds the totals are 2,433 versus 2,078
+and 528 versus 477 beyond Storekeeper. Innkeeper remains inconsistent.
+The RHAI5 comparison on 101226097 is running. [Breakdown](lite-supplier-lifecycle.md#second-standalone-development-seed)
+
 **Shared Lite development comparison.** On 51226097, shared Workshop
 finished with 916 Service turns, including 433 beyond Storekeeper. The
 previous Workshop treatment had 1,065. The first shared Storekeeper

@@ -445,3 +445,31 @@ CSC Quarter does not enter that path just because its partner has a
 named adjacency. A sister-city tile ordinarily needs a nine-point edge
 over an available local winner. The replay captures the actual scores
 so the next change can address type choice, siting or land competition.
+
+### Second standalone development seed
+
+On 101226097 the shared build and earlier standalone Lite played the
+same Small Continents, Online opening through turn 250. All 249 common
+Service readings resolved. Timing uses 191 common popup-free intervals.
+
+| Outcome | Earlier standalone Lite | Shared standalone Lite |
+|---|---:|---:|
+| Total Service turns | 1,232 | 1,542 |
+| Storekeeper | 953 | 1,207 |
+| Innkeeper | 139 | 24 |
+| Sacristan | 140 | 291 |
+| Stage Manager | 0 | 20 |
+| Operating links on turn 250 | 7 | 9 |
+| Quarters founded | 42 | 36 |
+| Last Base lost / initially supplied | 16 / 33 | 9 / 28 |
+| Mean / maximum seconds | 6.55 / 17.54 | 6.96 / 21.68 |
+| Cities / population at turn 250 | 45 / 517 | 53 / 581 |
+| Production / net Gold per turn at turn 250 | 1,608 / 835 | 1,719 / 219 |
+
+The Stage Manager was operating at the endpoint. Tailors on plot 2375
+had improved Flax and Dyes, a working Fashion House and the working
+Stage 4 customer building in the adjacent Theater Square on 2300.
+Fewer foundations supported more Service turns on this seed. The two
+completed standalone games together gained 355 Service turns, including
+51 beyond Storekeeper. The RHAI5 counterpart and third standalone seed
+remain necessary to judge repeatability.
