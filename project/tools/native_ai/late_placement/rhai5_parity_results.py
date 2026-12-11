@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from driver import load, require, write_json
-from full_game_results import customer_coverage, quarter_rows
+from full_game_results import customer_coverage, economy, quarter_rows
 from large_guidance_benchmark import benchmark_results
 from rhai5_foundation_delays import native_rows, removal_history, segments
 from vocabulary_outcomes import read as site_choices
@@ -48,7 +48,7 @@ def production_windows(rows, seats):
     return windows
 
 
-def service_cohort(links,sites,start,end):
+def service_cohort(links,sites,start,end,sample=None):
     """Separate opportunities already open at the cutoff from later starts.
 
     Follow the physical seller plot and Service type through district ID,
@@ -56,6 +56,9 @@ def service_cohort(links,sites,start,end):
     delivers the Service. A second customer on the same turn is one active
     seller here. Keep ordinary per-link totals separate in the main report.
     """
+    observed=set(range(start,end+1)) if sample is None else {t for t in sample if start<=t<=end}
+    if start not in observed:
+        return None
     history=defaultdict(set)
     unmapped=0
     for turn,player,seller,kind,_ in links:
@@ -67,14 +70,14 @@ def service_cohort(links,sites,start,end):
     counts=Counter()
     for turns in history.values():
         role='existing' if start in turns else 'revived' if min(turns)<start else 'new'
-        counts[role]+=sum(start<t<=end for t in turns)
+        counts[role]+=len(turns & observed)-int(start in turns)
     opening=sum(start in turns for turns in history.values())
-    return dict(opening=opening,closing=sum(end in turns for turns in history.values()),
-                retained_turns=counts['existing'],missed_turns=opening*(end-start)-counts['existing'],
+    return dict(opening=opening,closing=sum(end in turns for turns in history.values()) if end in observed else None,
+                retained_turns=counts['existing'],missed_turns=opening*(len(observed)-1)-counts['existing'],
                 revived_turns=counts['revived'],new_turns=counts['new'],unmapped_link_turns=unmapped)
 
 
-def link_lifetimes(links, end):
+def link_lifetimes(links, end, sample=None):
     """Account for every turn after each trading pair first operates.
 
     This uses the benchmark's exact link identity. A conquered Quarter can
@@ -82,20 +85,28 @@ def link_lifetimes(links, end):
     former owner's link here. Only an observed return of that same link
     makes a gap temporary. The endpoint cannot tell us about later repairs.
     """
+    # A surviving observer can return to the map after the last UI sample.
+    # Use indices in the shared observation window for elapsed times. Keep
+    # first_turn_sum in actual calendar turns for the opening comparison.
+    observed=range(1,end+1) if sample is None else sorted({t for t in sample if 1<=t<=end})
+    position={t:i for i,t in enumerate(observed)}
     histories=defaultdict(set)
     for turn,player,seller,kind,buyer in links:
-        if 1<=turn<=end:
+        if turn in position:
             histories[kind,player,seller,buyer].add(turn)
     by_kind=defaultdict(Counter)
     for (kind,*_),turns in histories.items():
         first,last=min(turns),max(turns)
         by_kind[kind].update(links=1,first_turn_sum=first,active_turns=len(turns),
-                             interrupted_turns=last-first+1-len(turns),
-                             absent_after_last=end-last,active_at_end=int(last==end))
+                             interrupted_turns=position[last]-position[first]+1-len(turns),
+                             absent_after_last=len(observed)-1-position[last],active_at_end=int(last==end))
+    if end not in position:
+        for counts in by_kind.values():
+            counts['active_at_end']=None
     return dict(sorted(by_kind.items()))
 
 
-def service_sites_at_endpoint(lines, seats, endpoint):
+def service_sites_at_endpoint(lines, seats, endpoint, sample=None):
     """Separate slow starts from lost output at previously productive sites.
 
     The Service reader identifies districts within an owner. A conquest
@@ -111,14 +122,14 @@ def service_sites_at_endpoint(lines, seats, endpoint):
                 sites[int(fields['player']),int(fields['districtID'])].add(int(fields['plot']))
         elif 'CSC_MILESTONE_SERVICE_LINK\t' in line:
             turn,pid,_,_,kind,seller,buyer=line.split('CSC_MILESTONE_SERVICE_LINK\t',1)[1].split()
-            if int(pid) in seats and 1<=int(turn)<=250:
+            if int(pid) in seats and 1<=int(turn)<=250 and (sample is None or int(turn) in sample):
                 links.add((int(turn),int(pid),int(seller),kind,buyer))
     producers={(p,s) for _,p,s,_,_ in links}
     plots={next(iter(sites[key])) for key in producers if len(sites[key])==1}
     final={q['plot']:q for q in endpoint}
     return dict(through_200=sum(t<=200 for t,*_ in links),last_50=sum(t>200 for t,*_ in links),
-                lifetimes=link_lifetimes(links,250),
-                cohorts={start:service_cohort(links,sites,start,start+50) for start in (100,150,200)},
+                lifetimes=link_lifetimes(links,250,sample),
+                cohorts={start:service_cohort(links,sites,start,start+50,sample) for start in (100,150,200)},
                 last_active=max((t for t,*_ in links),default=None),owner_district_keys=len(producers),
                 unresolved_keys=sum(len(sites[key])!=1 for key in producers),plots=sorted(plots),
                 missing=sorted(plots-final.keys()),
@@ -223,11 +234,27 @@ def parity(groups):
             require(versions.setdefault(role,version)==version, f'{role} policy differs between seeds')
             arm = comparison['arms'][folder.name]
             arm['customer_history_by_host'] = customer_history(folder,census_turns)
+            # Compare the economic path against the incidence of physical
+            # damage. A final census alone can hide a late empire collapse.
+            arm['economic_history']={}
+            for turn in census_turns:
+                path=folder/f'full-census-{turn}.json'
+                rates,_=economy(path)
+                sites=quarter_rows(path)
+                arm['economic_history'][turn]=dict(rates,
+                    operating_quarters=sum(q['ready'] for q in sites),
+                    damaged_quarters=sum(q['complete'] and not q['ready'] for q in sites))
             seats=set(load(folder/'source.json')['original_ai'])
             arm['production_windows']=production_windows(
                 native_rows(segments(folder,251),'AI_CityBuild.csv'),seats)
             with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
-                arm['service_sites']=service_sites_at_endpoint(lines,seats,quarter_rows(folder/'full-census-250.json'))
+                arm['service_sites']=service_sites_at_endpoint(lines,seats,quarter_rows(folder/'full-census-250.json'),
+                                                              set(comparison['common_service_turns']))
+            for name,stats in arm['services'].items():
+                c=arm['service_sites']['lifetimes'][name]
+                require(c['active_turns']==stats['active_chain_turns'] and
+                        c['interrupted_turns']+c['absent_after_last']==stats['inactive_turns_after_activation'],
+                        'Service lifetime differs from the common benchmark window')
             decisions = site_choices(folder)
             arm['center_at_foundation'] = decisions['center_at_foundation']
             if role in ('control','treatment'):

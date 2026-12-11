@@ -100,13 +100,19 @@ def read_services(controller, out, seats, turn, save_digest, *, allow_ui_lag=Fal
 
 
 def inspect(root, reference, arm, through=None, survey_stavanger_campus=False, protect_stavanger_rice=False,
-            stavanger_penalty=1, operating_guard=False):
+            stavanger_penalty=1, operating_guard=False, seed=None):
     """Load a fingerprinted save with its recorded policy and any named trial."""
     study = load(root/'study.json')
-    seed, = study['seeds']
+    # Multi-seed campaigns reuse arm names. Never choose an arbitrary
+    # opening or let an out-of-study folder supply another game's endpoint.
+    if seed is None:
+        require(len(study['seeds'])==1,'Choose --seed for a multi-seed study')
+        seed, = study['seeds']
+    require(seed in study['seeds'],'Endpoint seed is outside this study')
     folder = root/str(seed)/arm
     pins = study['pins']
     protocol = load(folder/'protocol.json')
+    require(protocol['seed']==seed,'Endpoint protocol belongs to another seed')
     endpoint = protocol['turn']
     measured = load(folder/'measured.json')
     require(measured['last_ui_clock'] <= endpoint and not native_inventory(), 'Game unavailable')
@@ -310,6 +316,7 @@ if __name__ == '__main__':
     parser.add_argument('root',type=Path)
     parser.add_argument('reference',type=Path)
     parser.add_argument('arm')
+    parser.add_argument('--seed',type=int,help='Opening to inspect when several seeds use this arm name')
     parser.add_argument('--through',type=int,help='Continue the exact saved policy to this later five-turn boundary')
     parser.add_argument('--survey-stavanger-campus', action='store_true',
                         help='Read legal Campus alternatives and the active supplier guard in the matched turn-175 save')

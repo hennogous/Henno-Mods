@@ -58,6 +58,17 @@ class CustomerHistoryTest(unittest.TestCase):
         self.assertEqual(report['S']['active_at_end'],1)
         self.assertEqual(results.link_lifetimes([],8),{})
 
+    def test_observer_gaps_are_excluded_from_both_loss_measures(self):
+        links=[(200,2,4,'S',1),(207,2,4,'S',1),(250,2,4,'S',1)]
+        sample={200,205,207,249}
+        c=results.link_lifetimes(links,250,sample)['S']
+        self.assertEqual((c['active_turns'],c['interrupted_turns'],c['absent_after_last']),(2,1,1))
+        self.assertIsNone(c['active_at_end'])
+        cohort=results.service_cohort(links,{(2,4):{22}},200,250,sample)
+        self.assertEqual(cohort['missed_turns'],2)
+        self.assertIsNone(cohort['closing'])
+        self.assertIsNone(results.service_cohort(links,{},150,200,sample))
+
     def test_cohorts_distinguish_revived_and_new_services_on_one_quarter(self):
         sites={(2,4):{22}, (2,6):{88,89}}
         links=[(199,2,4,'S',1),(201,2,4,'S',2),(201,2,4,'S',3),

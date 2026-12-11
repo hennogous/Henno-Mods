@@ -71,6 +71,50 @@ can focus the incentive on a particular city.
 
 ### Retake, 10 December 2026
 
+#### Paired results on 51226097 and 101226097
+
+The second game reached 250 after the original observer was eliminated.
+Its last Service observation was turn 249. Compare all arms through
+249 on that seed. Its separate economic census still covers turn 250.
+On 101226097 the observation window includes 250. Both games restored
+the original settings. The remaining seed is 81226097.
+
+| Through the shared observations | 51226097 | 101226097 | Combined |
+|---|---:|---:|---:|
+| Original integration | 133 | 32 | 165 |
+| Paired Storekeeper | 314 | 381 | 695 |
+| Paired Innkeeper | 118 | 91 | 209 |
+| Paired Sacristan | 124 | 81 | 205 |
+| Paired total | 556 | 553 | 1,109 |
+| Standalone total | 839 | 1,232 | 2,071 |
+| Paired / standalone outside Storekeeper | 242 / 196 | 172 / 279 | 414 / 475 |
+| Paired / original popup-free mean seconds | 9.41 / 9.45 | 7.88 / 7.83 | |
+
+The paired trial reached **53.5% overall and 87.2% outside Storekeeper**.
+On 51226097, seven Storekeepers opened on average at turn 188 against
+eight at turn 129 standalone. Across both games at 200, 20 Bakers had
+a functioning Quarter, working Base and operating City Center next door.
+Seven had both buildings, 11 only a Mill, one only a Granary and one
+neither. Standalone had both in 13 of 17 cases. Through 125 the paired
+AI selected Granary in six city production decisions across both games
+versus 36 for standalone. These counts exclude purchases.
+
+| Combined AI economies | Original | Paired | Standalone |
+|---|---:|---:|---:|
+| Production at 150 | 2,758 | 2,750 | 1,215 |
+| Production at 200 | 4,208 | 4,232 | 2,375 |
+| Production at 250 | 4,595 | 3,724 | 3,454 |
+| Damaged Quarters at 200 | 2 | 8 | 2 |
+| Damaged Quarters at 250 | 21 | 35 | 4 |
+| Mean Production | 2,345 | 2,234 | 1,426 |
+| Mean net Gold | 612 | 662 | 778 |
+| Mean food surplus | 399 | 400 | 300 |
+
+Means use the ten 25-turn snapshots. Production was close through 200,
+then fell behind as damage spread. Track both per-seed terminal outcomes
+and the path through the game before promoting a profile. Keep the
+single-forecast ModBuddy version while evaluating the remaining seed.
+
 #### Two local forecasts on 101226097, 11 December 2026
 
 The first full `prepareBoth` game let a city encourage a complementary
