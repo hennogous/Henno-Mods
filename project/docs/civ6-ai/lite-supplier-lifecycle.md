@@ -370,7 +370,10 @@ At the last strictly earlier city review, none of the 25 showed an admitted
 customer type or a newly published Hub cue. The city recorded mapped
 opportunities in 24. Of the 19 cases with a physical census of the
 original Bakers between foundations, 16 still had Base at the latest
-such census. These are decision opportunities. Assess the Hub's legal
+such census. All 25 second Quarters used the last available population
+slot in RHAI5's placement record. In 15 cases the same player had
+already founded a Hub or Suguba in its empire, including 14 with an
+exact positive Tailors cue. These are decision opportunities. Assess the Hub's legal
 land and ordinary value before deferring a second Quarter.
 
 **Decision for the combined candidate.** First measure how often the early

@@ -15,6 +15,7 @@ RHAI5_PLACEMENT = re.compile(
     r'K243 T(\d+) P(\d+) (.+?) (DISTRICT_\w+)~00c~(\d+),(\d+)~')
 RHAI5_FINAL_SCORE = re.compile(r'\| ~1i6~(-?[\d.]+)')
 RHAI5_HELD_SLOT = re.compile(r'into the slot kept for it since T(\d+)')
+RHAI5_CAPACITY = re.compile(r'~1ig~(\d+)/(\d+)')
 
 
 def opening_geography(folder):
@@ -163,6 +164,8 @@ def next_slot_choices(direct,foundations,neighbors,indices,records,seats):
                 if other:
                     row=dict(player=pid,city=city,first=district,first_turn=first['turn'],
                              prior_types=sorted(prior),next=other['district'],turn=other['turn'],plot=other['plot'])
+                    if 'slots_after' in other:
+                        row['slots_after'],row['capacity']=other['slots_after'],other['capacity']
                     second=physical.get((pid,other['plot'],other['district'],other['turn']))
                     if second:
                         ring=neighbors.get((second['turn'],second['plot']),{})
@@ -242,6 +245,9 @@ def read(folder, *, service=None, hosts=()):
                     # log format. They can still consume an offered tile.
                     choice=dict(turn=int(turn),district=d,plot=plot,city_name=name,ordinary='~1ig~' in line,
                                 score=float(score[1]) if score else None)
+                    capacity=RHAI5_CAPACITY.search(line)
+                    if capacity:
+                        choice['slots_after'],choice['capacity']=map(int,capacity.groups())
                     held = RHAI5_HELD_SLOT.search(line)
                     if held:
                         # RH_DPL's ordinary district loop compares a qualifying
