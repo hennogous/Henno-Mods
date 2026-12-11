@@ -728,10 +728,11 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     # repair submissions. Reuse its exact city and normal +96 closer to
     # check whether a repair can win once the native request exists.
     graded_repair=first_building in REPAIR and protocol.get('workshop_trial')=='closeTrade'
-    paired_source=layouts or graded_repair or first_building in (*LIVE_SUPPLIER,*BUYER_WINDOW) or (
+    graded_delivery=test_delivery and protocol.get('workshop_trial')=='closeTrade'
+    paired_source=layouts or graded_repair or graded_delivery or first_building in (*LIVE_SUPPLIER,*BUYER_WINDOW) or (
         test_delivery and protocol.get('workshop_trial')=='prepareBoth')
     if paired_source:
-        require(protocol.get('workshop_trial')==('closeTrade' if layouts or graded_repair else 'prepareBoth') and protocol.get('ready_producer_value')==48,
+        require(protocol.get('workshop_trial')==('closeTrade' if layouts or graded_repair or graded_delivery else 'prepareBoth') and protocol.get('ready_producer_value')==48,
                 'Use the original paired preparation save for this replay')
     elif buyer_sign or future:
         require(protocol.get('workshop_trial')=='seller48' and protocol.get('ready_producer_value')==48,

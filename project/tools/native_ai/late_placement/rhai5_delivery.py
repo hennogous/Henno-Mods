@@ -71,10 +71,14 @@ def verify_reference(folder):
     lua, sql = profile()
     if (folder/'protocol.json').is_file():
         version=load(folder/'protocol.json').get('workshop_trial')
-        require(version in ('seller48','prepareBoth'),'Unknown Workshop reference')
+        require(version in ('seller48','prepareBoth','closeTrade'),'Unknown Workshop reference')
         if version=='prepareBoth':
             lua=paired_start_policy(lua,early=True)
             sql+=lite.ready_buyer_sql(48)
+        elif version=='closeTrade':
+            # The Nuri checkpoint was written by the graded last-building
+            # treatment. Reconstruct both of its files before reusing the save.
+            lua,sql=opening_policy(lua,sql,'closeTrade')
     base = ROOT/'Civ Supply Chains'
     expected = {'local-gameplay.lua':lua+read(base/ENTRY).encode(),
                 'vocabulary-connectors.sql':(base/CONNECTOR).read_bytes()+sql}
