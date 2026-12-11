@@ -18,6 +18,29 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_buyer_preference_respects_workshop_lists_and_replacements(self):
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE CSC_AI_LightInvestments(BuildingType,Role,Stage);
+                CREATE TABLE AiLists(ListType,LeaderType,System);
+                CREATE TABLE AiFavoredItems(ListType,Item,Favored,Value);
+                CREATE TABLE AiListTypes(ListType);
+                INSERT INTO CSC_AI_LightInvestments VALUES
+                    ('Granary','customer',2),('Granary','customer',2),('HarborUnique','customer',2),
+                    ('Lighthouse','customer',2),('ExistingVeto','customer',2),
+                    ('Market','customer',3),('Mill','producer',2);
+                INSERT INTO AiLists VALUES ('Workshop','TRAIT_LEADER_MAJOR_CIV','Buildings');
+                INSERT INTO AiFavoredItems VALUES ('Workshop','Lighthouse',1,90),('Workshop','ExistingVeto',0,0);
+            """)
+            lua,sql=b'saved script',b'-- saved policy\n'
+            self.assertEqual(opening_policy(lua,sql,'localBuyer'),(lua,sql))
+            script,trial=opening_policy(lua,sql,'favoredBuyer')
+            self.assertEqual(script,lua)
+            db.executescript(trial.decode())
+            self.assertEqual(db.execute("SELECT Item,Favored,Value FROM AiFavoredItems "
+                "WHERE ListType='CSC_AI_RH_FIRST_BUYERS' ORDER BY Item").fetchall(),
+                [('Granary',1,0),('HarborUnique',1,0)])
+
     def test_only_new_stage_two_buyer_attachments_change(self):
         with sqlite3.connect(':memory:') as db:
             db.executescript("""

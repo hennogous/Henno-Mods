@@ -11,6 +11,58 @@ settings fixed.
 
 ### Retake, 10 December 2026
 
+#### Second seller forecast screen, 51226097
+
+The unchanged `seller48` profile earned 392 Service turns, against 133 with
+the existing integration and 846 with standalone Lite. Sacristan operated
+on two links. Non-Storekeeper output reached 200 turns versus standalone's
+198. The remaining gap on this seed is concentrated in Storekeeper.
+
+| Through 250 | Existing Lite + RHAI5 | seller48 + RHAI5 | Standalone Lite |
+|---|---:|---:|---:|
+| Storekeeper | 133 | 192 | 648 |
+| Innkeeper | 0 | 62 | 106 |
+| Sacristan | 0 | 138 | 92 |
+| Other Services | 0 | 0 | 0 |
+| Active links at 250 | 0 | 0 | 7 |
+| Starts beside owned Base / starts | 51/55 | 45/51 | 32/43 |
+| Completed within ten turns / starts by 200 | 1/52 | 12/51 | 29/36 |
+| Finished by 250 / starts by 200 | 47/52 | 42/51 | 35/36 |
+| Median completion delay | 38 | 28.5 | 4 |
+| First losses of Base supply | 17 | 20 | 15 |
+| Cities / population at 250 | 70 / 602 | 55 / 460 | 50 / 607 |
+| Production / net Gold / food at 250 | 2417 / 681 / 208 | 1592 / 803 / 297 | 1846 / 892 / 157 |
+| Popup-free seconds, mean / max (191 intervals) | 9.45 / 39.99 | 9.66 / 45.61 | 7.07 / 19.78 |
+
+At 125 the candidate had 48 cities and 940 Production against 51 and
+903 for the control. At 175 it had 55 cities and 1,814 Production versus
+62 and 2,426. By 250 player 1 had fallen to two cities and five population
+in the candidate. Players 1 and 3 together account for 622 of the 825
+Production gap at 250. Through 175, city selection logs included 22 CSC
+building orders against ten, and 54 Industrial Zone, Workshop, Factory or
+Coal Power Plant orders against 70. Track spending outside linked sites
+alongside territorial losses in the next comparison.
+
+The six previously productive sites illustrate different failures.
+
+| Quarter plot | Last active | Subsequent evidence |
+|---|---:|---|
+| 2268 | 159 | Base gone by 200. The change logged at 183 was after the first interruption. |
+| 1122 | 197 | Quarter and Mill repaired by 225. Bakery still damaged at 250 despite two working Bases and a Market. |
+| 896 | 205 | Tailors and the Holy Site both damaged at 225 and 250. |
+| 1098 | 218 | Bakers and City Center damaged at 225. The supplier changed ownership on 239. |
+| 1323 | 234 | The Quarter is absent from the final census. |
+| 2706 | 244 | A Neighborhood replaced its working Base on 245. Mill and Granary still worked at 250. |
+
+Ten supplied Bakers were adjacent to an operating City Center at a census.
+Only four had working Granaries and three had both buildings. Standalone
+had 13, nine and seven respectively. Next, replay the saved 81226097
+Stirling and Aberdeen opportunities from 125 to 165 with
+`--first-building buyer-sign-series`. Keep local buyer amounts at +12.
+Test a direct Buildings preference only for Stage 2 customers that lack
+an explicit major-leader preference. Check city orders across the empire
+for spillover before considering this for the compatibility profile.
+
 #### First seller forecast screen, 11 December 2026
 
 On seed 81226097, raising the private local producer forecast from +12 to
