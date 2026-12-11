@@ -18,6 +18,45 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_completed_quarter_marks_only_its_first_live_completion_due(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            Events={DistrictBuildProgressChanged={Add=function(callback) fire=callback end}}
+            profiles={[36]={}}
+            eligibleSeat=function(p)return p==1 end
+            local district={GetType=function()return 36 end,GetX=function()return 2 end,
+                GetY=function()return 3 end,IsComplete=function()return complete end}
+            local city={GetProperty=function(c,k)return c[k]end,SetProperty=function(c,k,v)c[k]=v end}
+            Players={[1]={GetDistricts=function()return {FindID=function()return district end}end}}
+            CityManager={GetCity=function(_,id)if id==8 then return city end end}
+            Game={GetCurrentGameTurn=function()return 110 end}
+            Map={GetPlot=function()return district end}
+            calls,neighbors=0,0
+            function wakeCity(c,why) assert(c==city and why=='quarter_completed'); calls=calls+1 end
+            function wakeBuyers(q,p) assert(q==district and p==1); neighbors=neighbors+1 end
+            print=function()end
+        """)
+        source=(HERE/'ai_lite_rhai5_completion.lua').read_text(encoding='utf-8')
+        vm.execute(source)
+        vm.execute("""
+            fire(1,12,8,2,3,36,0,0,100)
+            complete=true
+            fire(1,12,8,2,3,36,0,0,99)
+            fire(1,12,8,2,3,17,0,0,100)
+            fire(2,12,8,2,3,36,0,0,100)
+            fire(1,12,8,4,3,36,0,0,100)
+            assert(calls==0)
+            fire(1,12,8,2,3,36,0,0,100)
+            assert(calls==1 and neighbors==1)
+        """)
+        vm.execute(source)
+        vm.execute("""
+            fire(1,12,8,2,3,36,0,0,100)
+            assert(calls==1)
+            fire(1,13,8,2,3,36,0,0,100)
+            assert(calls==2 and neighbors==2)
+        """)
+
     def test_two_offers_fill_an_empty_pair_and_respect_immediate_trades(self):
         # An unbuilt Mill beside a legal Granary can supply its own city
         # or another. Only the reviewed city gets a signal. A real Bakery

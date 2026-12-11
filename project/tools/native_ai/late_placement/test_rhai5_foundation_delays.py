@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from rhai5_foundation_delays import placements, removal_history, report
+from rhai5_foundation_delays import placements, removal_history, report, review_delays, review_summary
 
 
 def start(turn, player=3):
@@ -16,6 +16,19 @@ def finish(turn, original):
 
 
 class FoundationDelays(unittest.TestCase):
+    def test_city_review_must_follow_the_event_and_keep_the_same_owner(self):
+        def event(turn,plot,phase='completion'):
+            return (f'CSC_QUARTER_WATCH_SITE\tturn={turn}\tplot={plot}\tplayer=2\tcity=11'
+                    f'\tevent={phase}\tbaseWorking=1')
+        def review(turn,city=11):
+            return f'CSC_LOCAL_CUE_REVIEW\t{turn}\t2\t{city}\t2\t1'
+        lines=[review(5),event(5,8),review(6,12),event(7,9),event(8,9,'ownership-change'),
+               review(10),event(12,11,'foundation'),review(12),event(13,14),event(19,16)]
+        rows=list(review_delays(lines,{2},30))
+        self.assertEqual([(r['plot'],r['wait']) for r in rows],[(8,5),(11,0),(14,None)])
+        completions=review_summary(rows)['completion']['working_base']
+        self.assertEqual((completions['events'],completions['observed'],completions['five_or_more']),(2,1,1))
+
     def test_release_needs_the_original_start_and_the_actual_next_foundation(self):
         row='RH_m028: K232 T15 P3 NEW CITY DISTRICT_CSC_TEST~00c~5,8~1cl~5~1cm~~1cj~DISTRICT_INDUSTRIAL_ZONE (+2'
         result=removal_history([start(10),start(10,0),row.replace('K232','K233'),
@@ -31,6 +44,26 @@ class FoundationDelays(unittest.TestCase):
         self.assertEqual(len(starts), 2)
         self.assertEqual([done.get(key) for key in starts], [None, 27])
 
+    def test_selection_after_completion_uses_its_own_earlier_request(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/'source.json').write_text('{"original_ai":[3],"map_signature":[74,46,0]}')
+            (root/'protocol.json').write_text('{"turn":100}')
+            (root/'City_BuildQueue.csv').write_text('')
+            (root/'Lua.log').write_text('\n'.join([
+                start(10),finish(20,10),
+                'CSC_QUARTER_WATCH_SITE\tturn=20\tplayer=3\tcity=1\tplot=597\tevent=completion\tbaseWorking=1\tquarterType=DISTRICT_CSC_TEST',
+                'CSC_LOCAL_CUE_REVIEW\t23\t3\t1\t1\t0']))
+            (root/'AI_CityBuild.csv').write_text(
+                '19,3,NEW CITY,,CONTRACT 41,SUBMITTED,UNIT_BUILDER,NO_BUILDING,NO_DISTRICT,VALUE 10\n'
+                '20,3,NEW CITY,,,PROJECT_OTHER,Default Specialization\n'
+                '20,3,NEW CITY,,CONTRACT 21,COMPLETED,NO_UNIT,NO_BUILDING,DISTRICT_CSC_TEST\n'
+                '20,3,NEW CITY,,,UNIT_BUILDER,Build City Improvement,CONTRACT 41\n'
+                '21,3,NEW CITY,,,BUILDING_OTHER,Default Specialization\n')
+            summary=report([root])['next_order']['working_base']
+            self.assertEqual(summary['by_item'],{'UNIT_BUILDER':1})
+            self.assertEqual((summary['same_turn'],summary['already_submitted']),(1,1))
+
     def test_full_window_and_reload(self):
         with tempfile.TemporaryDirectory() as tmp:
             current = Path(tmp)
@@ -41,7 +74,7 @@ class FoundationDelays(unittest.TestCase):
                 (folder/'City_BuildQueue.csv').write_text(
                     '28,NEW CITY,4,DISTRICT_CSC_TEST,4,10,0\n'
                     '30,NEW CITY,6,DISTRICT_CSC_TEST,10,10,0\n')
-            (current/'source.json').write_text('{"original_ai":[3]}')
+            (current/'source.json').write_text('{"original_ai":[3],"map_signature":[74,46,0]}')
             (current/'protocol.json').write_text('{"turn":150}')
             (current/'resumed.json').write_text(json.dumps(dict(prior=str(prior), turn=71)))
             # The earlier session ends at 70. Starts on 21 and 101 would

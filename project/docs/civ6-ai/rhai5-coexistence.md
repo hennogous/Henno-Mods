@@ -122,6 +122,42 @@ alongside buyer orders. Keep the absolute number of completed sites and
 Services as the deciding measures. Delaying foundations alone can improve
 the ten-turn ratio without completing anything sooner.
 
+#### Who gets the first order after completion?
+
+On the three `seller48` openings, the first production selection after
+each of 111 matched Quarter completions occurred **on the completion
+turn**. The winner already had a request from an earlier turn in 87
+cases. Of the 69 with a working Base, 52 selected an earlier request.
+Builders won 21 of those 69 selections. Only three were CSC producers.
+All five CSC producers selected immediately in the larger group came
+through Default Specialization.
+
+For example, Aberdeen on 51226097 finished Bakers on turn 118. Civ picked
+a Cuirassier on 118 and added Production on 119. Lite next reviewed the
+city on 125. A new preference at 125 has to wait for another opening.
+
+| Event with working Base | Events | Next review by following turn | Median wait | Wait of 5+ turns |
+|---|---:|---:|---:|---:|
+| Quarter founded | 77 | 56 | 1 | 4 |
+| Quarter completed | 81 | 15 | 5 | 41 |
+
+The [timing audit](../../tools/native_ai/late_placement/rhai5_foundation_delays.py)
+matches the gameplay watcher to a later review of that owner and city.
+Allow one full 12-turn review interval before the endpoint and exclude
+ownership changes before review. For production orders require a matching
+Workshop K243 and K215, type, plot, owner and completion turn. In the
+same session, read the first item selection after the matching COMPLETED
+row in AI_CityBuild.csv. Match submission by city, owner, item and contract.
+The review and order samples differ because the Workshop registry resets
+on reload and some completions lack a city contract.
+
+**Next comparison.** Replay 51226097 from 100 through 140 with
+`--first-building finish-review-series`. Reuse the paired-start control.
+At 100% construction mark the Quarter city and adjacent trading partners
+due for their next regular pass. This can help with later orders. To reach
+the first selection, separately test preparing a forecast during construction
+and look for an open competition or an earlier request for a legal buyer.
+
 #### Where the last 50 turns went
 
 Follow the physical Quarter plot and Service type through any owner or

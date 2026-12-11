@@ -5,7 +5,7 @@ The plan registry is session-local. Use only uninterrupted 50-turn
 windows and keep the first Production evidence separate from both events.
 """
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import csv
 import json
 from pathlib import Path
@@ -94,6 +94,112 @@ def placements(lines,seats):
     return starts,finished
 
 
+def review_delays(lines, seats, through):
+    """Join the Quarter watcher to the next completed review of its own city.
+
+    Gameplay emits both receipts in callback order. A review earlier on
+    the same turn cannot have consumed the new state. Leave 12 turns for a
+    normal review, exclude transfers before observation, and keep missing
+    reviews explicit. A city can react to several events in one review.
+    """
+    reviews=defaultdict(list)
+    changes=defaultdict(list)
+    sites=[]
+    for sequence,line in enumerate(lines):
+        if 'CSC_LOCAL_CUE_REVIEW\t' in line:
+            t,p,c,*_=line.split('CSC_LOCAL_CUE_REVIEW\t',1)[1].split()
+            reviews[int(p),int(c)].append((int(t),sequence))
+        elif 'CSC_QUARTER_WATCH_SITE\t' in line:
+            fields=line.split('CSC_QUARTER_WATCH_SITE\t',1)[1].split()
+            row=dict(s.split('=',1) for s in fields if '=' in s)
+            pid,cid,turn,plot=(int(row[k]) for k in ('player','city','turn','plot'))
+            if row['event']=='ownership-change':
+                changes[plot].append((turn,sequence))
+            if pid in seats and row['event'] in ('foundation','completion') and turn<=through-12:
+                sites.append((turn,sequence,pid,cid,plot,row))
+    for t,seq,pid,cid,plot,row in sites:
+        nxt=next((z for z in reviews[pid,cid] if z>(t,seq)),None)
+        transfer=next((z for z in changes[plot] if z>(t,seq)),None)
+        if transfer and (not nxt or transfer<nxt):
+            continue
+        yield dict(turn=t,player=pid,city=cid,plot=plot,event=row['event'],
+                   wait=nxt[0]-t if nxt else None,working_base=int(row['baseWorking'])>0,
+                   district=row.get('quarterType'))
+
+
+def review_summary(rows):
+    def counts(group):
+        waits=[r['wait'] for r in group if r['wait'] is not None]
+        return dict(events=len(group),observed=len(waits),median=median(waits) if waits else None,
+                    by_next_turn=sum(n<=1 for n in waits),five_or_more=sum(n>=5 for n in waits),
+                    ten_or_more=sum(n>=10 for n in waits))
+    result={}
+    for event in ('foundation','completion'):
+        group=[r for r in rows if r['event']==event]
+        result[event]=dict(all=counts(group),working_base=counts([r for r in group if r['working_base']]))
+    return result
+
+
+def folder_reviews(folder):
+    seats=set(load(folder/'source.json')['original_ai'])
+    through=load(folder/'protocol.json')['turn']
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
+        yield from review_delays(stream,seats,through)
+
+
+def followup_orders(folder):
+    """Find the next city selection after a matching Quarter completion.
+
+    K215 supplies the event date and K243 the city name. The separate
+    gameplay watcher records supply at that exact plot. A selection can
+    follow COMPLETED on the same turn, so preserve CSV order. Track the
+    selected item's own contract within the same controller session.
+    """
+    source=load(folder/'source.json')
+    width=source['map_signature'][0]
+    through=load(folder/'protocol.json')['turn']
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
+        starts,finished=placements(stream,set(source['original_ai']))
+    sites={(r['player'],r['plot'],r['district'],r['turn']):r
+           for r in folder_reviews(folder) if r['event']=='completion'}
+    matched={}
+    for key,end in finished.items():
+        player,kind,x,y,_=key
+        site=sites.get((player,int(x)+width*int(y),kind,end))
+        if site and key in starts:
+            matched[player,starts[key][0],end,kind]=site
+    for part in segments(folder,through+1):
+        pending={}
+        submitted={}
+        for row in native_rows([part],'AI_CityBuild.csv'):
+            if len(row)<7 or not row[1].isdigit():
+                continue
+            turn,pid,city,item=int(row[0]),int(row[1]),row[2],row[5]
+            if item=='SUBMITTED' and len(row)>9 and row[4].startswith('CONTRACT '):
+                for candidate in row[6:9]:
+                    if candidate.startswith(('UNIT_','BUILDING_','DISTRICT_','PROJECT_')):
+                        submitted[pid,city,row[4],candidate]=turn
+            elif item=='COMPLETED' and len(row)>8:
+                site=matched.get((pid,city,turn,row[8]))
+                if site:
+                    pending[pid,city]=site
+            elif item.startswith(('UNIT_','BUILDING_','DISTRICT_','PROJECT_')):
+                site=pending.pop((pid,city),None)
+                if site:
+                    request=submitted.get((pid,city,row[-1],item))
+                    yield dict(**site,city_name=city,chosen=item,source=row[6],
+                               decision=turn,submitted=request)
+
+
+def followup_summary(rows):
+    def counts(items):
+        return dict(matched=len(items),same_turn=sum(r['turn']==r['decision'] for r in items),
+                    already_submitted=sum(r['submitted'] is not None and r['submitted']<r['turn'] for r in items),
+                    by_source=dict(Counter(r['source'] for r in items)),
+                    by_item=dict(Counter(r['chosen'] for r in items)))
+    return dict(all=counts(rows),working_base=counts([r for r in rows if r['working_base']]))
+
+
 def observe(folder):
     seats=set(load(folder/'source.json')['original_ai'])
     end=load(folder/'protocol.json')['turn']
@@ -136,9 +242,13 @@ def summary(rows):
 
 
 def report(folders):
+    folders=list(folders)
+    reviews=[r for folder in folders for r in folder_reviews(folder)]
+    orders=[r for folder in folders for r in followup_orders(folder)]
     rows=[r for folder in folders for r in observe(folder)]
     others=[r for r in rows if not r['district'].startswith('DISTRICT_CSC_')]
-    return dict(quarters=summary([r for r in rows if r['district'].startswith('DISTRICT_CSC_')]),
+    return dict(next_review=review_summary(reviews),next_order=followup_summary(orders),
+                quarters=summary([r for r in rows if r['district'].startswith('DISTRICT_CSC_')]),
                 others=summary(others),ordinary_others=summary([r for r in others if r['ordinary']]),
                 by_type={kind:summary([r for r in rows if r['district']==kind])
                          for kind in sorted({r['district'] for r in rows})})

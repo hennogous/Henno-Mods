@@ -1,10 +1,11 @@
 # CSC AI roadmap
 
-**Playing with RHAI5.** [All 15 problems in AI Lite](rhai5-coexistence.md#numbered-roadmap-for-lite-with-workshop-v5222)
-distinguishes the current ModBuddy profile from experiments and from the
-AI Full capabilities in the general overview. Keep the Workshop's early
-foundations. Test an immediate city review on foundation and completion
-within the existing two-city limit, alongside earlier buyer preparation.
+**Playing with RHAI5.** The [15-problem Lite overview](rhai5-coexistence.md#numbered-roadmap-for-lite-with-workshop-v5222)
+separates the current ModBuddy profile, ongoing experiments and AI Full.
+Keep the Workshop's early foundations. Civ selected the next item on
+the [same turn as completion](rhai5-coexistence.md#who-gets-the-first-order-after-completion)
+in 111 matched decisions. Prepare the buyer during construction and test
+a completion-triggered review for the following decisions (4, 5, 14).
 
 **Immediate focus · Lite with RHAI5.** Shorten the time from foundation
 to completion (1). Across [three seeds](rhai5-coexistence.md#three-completed-seller48-games-11-december-2026),
