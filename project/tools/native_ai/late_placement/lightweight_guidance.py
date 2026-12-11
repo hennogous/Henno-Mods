@@ -1534,7 +1534,10 @@ print('CSC_BENCH_RESUMED')"""
         require(load(source/'source.json')==load(out/'source.json'),'Map or seats differ')
         fork=Path(pins['packages']['ce']['path'])/'Binaries/Win64'/DLL if ce else None
         verify_modules(session,fork,out,pins['core_sha256'])
-        code=f"local native={lua(mode!='stock')};local advanced={lua(ce)};local deposits={lua(deposit_cues)}\n"+"""
+        # A release uses the main mod's connector, which already carries
+        # the two resource-class edges. The old flag stages an experiment
+        # and must stay off when running the unmodified connector.
+        code=f"local native={lua(mode!='stock')};local advanced={lua(ce)};local deposits={lua(bool(deposit_cues or release))}\n"+"""
 assert((GameInfo.Yields.YIELD_CSC_AI_PLACEMENT~=nil)==native)
 assert((CSC_AI_EconomyAdapters~=nil)==advanced)
 local edges,materialRules,depositRules=0,0,0

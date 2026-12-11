@@ -1,5 +1,13 @@
 # Current CSC AI status
 
+**11 December 2026. Finishing exchanges with the Workshop.** Raising
+only the last missing trading building increased total Service turns from
+2,697 to 3,544 over the three paired games. Innkeeper and Sacristan
+together went from 977 to 1,420. Turn times stayed in the earlier range.
+The shared ModBuddy candidate uses this rule on both stacks and passed
+a Workshop replay with 112 city reviews. Its six full games are the next
+comparison. [Per-seed results](rhai5-coexistence.md#numbered-roadmap-for-lite-with-workshop-v5222)
+
 **11 December 2026. Paired building trial.** Two local forecasts and
 earlier buyer preparation earned 2,697 Service turns against 432 with the
 original Workshop integration and 2,745 standalone on shared observations.
@@ -14,8 +22,8 @@ the Workshop profile now load the same planner from CSC. A small ModInUse
 marker selects the Workshop adjustments. Both carry the paired building
 forecasts, cross-city supplier updates and safe Quarter clues. The
 Workshop profile can prepare a supplier guard before the next slot opens.
-144 offline checks passed. The previous Workshop-only package passed
-live delivery. The shared release still needs matched games on both stacks.
+144 offline checks passed. Both Workshop packages passed live delivery.
+The shared release still needs matched games on both stacks.
 [Mode selection](rhai5-coexistence.md#lite-with-rhai5) and
 [supplier policy and bottlenecks](lite-supplier-lifecycle.md).
 

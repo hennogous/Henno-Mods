@@ -60,7 +60,7 @@ city receipts and restores all installed files after Civ closes.
 
 ### Numbered roadmap for Lite with Workshop v5.222
 
-The first two turn-250 `closeTrade` games used the same placement rules,
+The three turn-250 `closeTrade` games used the same placement rules,
 two slots and saved opening as their paired Workshop controls. Only
 the last building received the additional valuation.
 
@@ -68,12 +68,18 @@ the last building received the additional valuation.
 |---|---:|---:|---:|---:|
 | 101226097 | 553 → 938 | 172 → 304 | 1,232 / 279 | 7.89 → 7.81 |
 | 51226097 | 556 → 1,058 | 242 → 450 | 839 / 196 | 9.43 → 8.74 |
+| 81226097 | 1,588 → 1,548 | 563 → 666 | 674 / 172 | 11.35 → 10.80 |
+| **Pooled output** | **2,697 → 3,544** | **977 → 1,420** | **2,745 / 647** | |
 
 These are shared Service observations and matched popup-free intervals.
 The graded arms gained Storekeeper, Innkeeper and Sacristan turns on
-both maps. Turn-250 Production moved from 1,790 to 1,769 on the first
-map and from 1,934 to 2,207 on the second. The third map and the shared
-release's standalone and Workshop games are separate comparisons.
+the first two maps. On the third, a gain of 110 Innkeeper turns partly
+offset a loss of 143 Storekeeper and seven Sacristan turns. Turn-250
+Production moved from 1,790 to 1,769, from 1,934 to 2,207 and from 1,425
+to 1,654 respectively. All three native sessions closed normally with
+settings restored. The shared release also passed a 75–90 Workshop replay
+with 112 city reviews and six forecast grade changes. It adds shared
+supplier protection and is being tested separately on both mod stacks.
 
 This table describes the three-seed `seller48` starting point. The paired
 profile adds the second building opportunity and earlier buyer preparation
