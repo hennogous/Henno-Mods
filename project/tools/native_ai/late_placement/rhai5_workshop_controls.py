@@ -54,6 +54,37 @@ def pin(root, reference, workshop, *, holdouts=False):
     return pins
 
 
+def select_holdout_release(root, measured, release):
+    """Lock one measured release across both fresh maps before starting either."""
+    from lite_release import frozen_payload
+    study=load(root/'study.json')
+    require(study['seeds']==list(HOLDOUTS) and release.isalnum(),
+            'Choose a named release for the registered holdout study')
+    protocol=load(measured/'protocol.json')
+    require(protocol['seed'] in SEEDS and protocol['mode']=='native' and protocol['turn']==250
+            and protocol.get('lite_release') and (measured/'measured.json').is_file()
+            and all(load(measured/p)['verified'] for p in ('preferences-restored.json','session-closed.json')),
+            'Select a completed development release')
+    old=load(measured.parent.parent/'study.json')['pins']
+    require(all(study['pins'][k]==old[k] for k in ('core_sha256','executable_sha256'))
+            and study['pins']['packages']['csc']==old['packages']['csc'],'Base game or CSC package differs')
+    original=(root/'candidate.modinfo').read_bytes()
+    require((measured.parent.parent/'candidate.modinfo').read_bytes()==original,'Base CSC manifest differs')
+    selection=dict(release=release,files=protocol['lite_release'])
+    record=root/'holdout-release.json'
+    if record.exists():
+        require(load(record)==selection,'The holdout study already selected another release')
+    else:
+        require(not any(root.glob('*/opening/checkpoint.json')) and
+                not any((root/'standalone-lite').glob('*/opening/checkpoint.json')),
+                'Select the candidate before generating holdout openings')
+    # One physical destination for every selection prevents concurrent
+    # launchers from qualifying different winners in this study.
+    frozen_payload(root/'release-selected',original,selection['files'],measured_files=measured/'lite-release')
+    if not record.exists():
+        write_json(record,selection)
+
+
 def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
          release=None, control_arm=None):
     # Standalone and Workshop use identical Lite policy bytes. Their saves,
@@ -80,19 +111,28 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
         require(not trial and release.isalnum(), 'Use a release label without a separate trial')
         # Some standalone controls predate this directory. Use those
         # exact, verified openings. Do not create a nominally similar one.
-        control_arm = control_arm or arm
-        require((control_arm/'measured.json').is_file(), 'Finish the matching Lite control first')
-        control_protocol=load(control_arm/'protocol.json')
-        require(control_protocol['seed']==seed and control_protocol['mode']=='native' and
-                control_protocol['turn']==250 and control_protocol.get('rhai5')==(None if standalone else MOD_ID),
-                'Control must use the matching seed, endpoint and mod stack')
-        previous = control_arm.parent/'opening'
-        if not opening.exists() and previous.is_dir():
-            folder.mkdir(exist_ok=True)
-            shutil.copytree(previous,opening)
-        require((opening/'checkpoint.json').exists() and
-                load(opening/'checkpoint.json')['sha256'] == control_protocol['shared_save'],
-                'Release needs the matching control opening')
+        selected=seed in HOLDOUTS and (common_root/'holdout-release.json').is_file()
+        if selected:
+            # Stock and Full are the holdout controls. One opening per mod
+            # stack suffices; playing a retired Lite build adds no comparator.
+            selection=load(common_root/'holdout-release.json')
+            require(control_arm is None and selection['release']==release and
+                    load(common_root/'release-selected'/'identity.json')['files']==selection['files'],
+                    'Run the preselected holdout release')
+        else:
+            control_arm = control_arm or arm
+            require((control_arm/'measured.json').is_file(), 'Finish the matching Lite control first')
+            control_protocol=load(control_arm/'protocol.json')
+            require(control_protocol['seed']==seed and control_protocol['mode']=='native' and
+                    control_protocol['turn']==250 and control_protocol.get('rhai5')==(None if standalone else MOD_ID),
+                    'Control must use the matching seed, endpoint and mod stack')
+            previous = control_arm.parent/'opening'
+            if not opening.exists() and previous.is_dir():
+                folder.mkdir(exist_ok=True)
+                shutil.copytree(previous,opening)
+            require((opening/'checkpoint.json').exists() and
+                    load(opening/'checkpoint.json')['sha256'] == control_protocol['shared_save'],
+                    'Release needs the matching control opening')
         # Report readers key on the directory name, even across stacks.
         stack = 'standalone' if standalone else 'workshop'
         arm = folder/f'lite-{stack}-{release}-t250'
@@ -103,7 +143,6 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
         arm = folder/f'lite-{trial}-t250'
     old = reference/('standalone-lite/81226097/standalone-lite-t250' if standalone
                      else '81226097/control-lite-rhai5-t250')
-    control = load(old/'protocol.json')
     rh = pins['packages']['rhai5']
     install = Path(pins['packages']['csc']['path'])
 
@@ -133,18 +172,20 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
     saved = load(opening/'checkpoint.json')
     require(sha(Path(saved['archive'])) == saved['sha256'] == sha(Path(saved['native_save'])),
             'Opening save changed')
-    options = {key:control[key] for key in CONTROL_OPTIONS}
-    options.update(rhai5=not standalone, lite_reference=old/'protocol.json', replay_archived_lite=True,
-                   replay_checkpoints=() if standalone else (75,100,125,150,175,200))
-    if trial:
-        options.update(replay_archived_lite=False,workshop_trial=trial)
-        if trial!='shared':
-            options['ready_producer_value']=LOCAL_SELLER_TRIALS.get(trial,12)
     if release:
         # Package the actual ModBuddy files. No generated selectors,
         # experiment patches or observer-written gameplay properties.
-        options = dict(lite_release=True, lite_release_pin=common_root/f'release-{release}',
+        options = dict(lite_release=True, lite_release_pin=common_root/('release-selected' if selected else f'release-{release}'),
                        rhai5=not standalone, replay_checkpoints=(75,100,125,150,175,200))
+    else:
+        control = load(old/'protocol.json')
+        options = {key:control[key] for key in CONTROL_OPTIONS}
+        options.update(rhai5=not standalone, lite_reference=old/'protocol.json', replay_archived_lite=True,
+                       replay_checkpoints=() if standalone else (75,100,125,150,175,200))
+        if trial:
+            options.update(replay_archived_lite=False,workshop_trial=trial)
+            if trial!='shared':
+                options['ready_producer_value']=LOCAL_SELLER_TRIALS.get(trial,12)
     variant = release or trial
     recovery = folder/(f'resume-{variant}-trial.json' if variant else 'resume-control.json')
 
@@ -229,6 +270,7 @@ if __name__ == '__main__':
     p.add_argument('--holdouts',action='store_true',help='Use a separate study for the preregistered fresh seeds')
     p.add_argument('--release',help='Benchmark a named version of the main mod Lite actions')
     p.add_argument('--control-arm',type=Path,help='Existing matching control outside this study, single seed only')
+    p.add_argument('--select-from',type=Path,help='Freeze this measured release for both unopened holdout maps')
     p.add_argument('--pin-only',action='store_true')
     p.add_argument('--standalone',action='store_true',help='Separate CSC-only opening and pinned Lite control')
     p.add_argument('--trial',choices=TRIALS,help='Replay a treatment against this exact control opening')
@@ -238,6 +280,10 @@ if __name__ == '__main__':
             (not args.control_arm or (len(args.seed or [])==1 and args.release)),
             'Use the matching study and one seed per external control')
     inputs = pin(args.root,args.reference,args.workshop,holdouts=args.holdouts)
+    if args.select_from:
+        require(args.holdouts and args.release and not args.control_arm and not args.trial,
+                'Select a named measured release for holdout games')
+        select_holdout_release(args.root,args.select_from,args.release)
     print('Pinned',SUBSCRIPTION,len(inputs['packages']['rhai5']['files']),'files',flush=True)
     if not args.pin_only:
         game.NativeSession = shortlist_pair.NativeSession = ReplaySession

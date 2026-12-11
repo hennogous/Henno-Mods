@@ -79,6 +79,14 @@ Compare Workshop with improved standalone on both total and non-Storekeeper
 turns (90% each). Check individual seeds and economy throughout the game.
 Use absolute differences where Full adds little or falls behind Stock.
 
+After comparing the three development seeds, freeze the selected Lite
+release before generating either fresh map. Use
+`rhai5_workshop_controls.py <holdout-root> <reference> <workshop> --holdouts --release <name> --select-from <finished-development-arm> --pin-only`.
+This copies the four measured files from the completed game. Play that
+release once with standalone Lite and once with the subscribed RHAI5 on
+each fresh seed. Use the standalone opening for stock, and the same map
+and leaders for Full. Report all four outcomes per seed.
+
 The [stock / Lite / Full comparison](../../tools/native_ai/late_placement/lite_full_comparison.py)
 reuses the completed stock and Full arms on 51226097. The other two
 registered maps still need these controls. Play stock on the exact

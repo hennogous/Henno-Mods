@@ -13,14 +13,20 @@ from driver import require
 from mature_guidance_replay import replace
 
 
-def frozen_payload(directory, original, expected=None):
+def frozen_payload(directory, original, expected=None, *, measured_files=None):
     """Keep a single candidate for the series while the ModBuddy source moves on."""
     from rhai5_delivery import FILES, MANIFEST, package
     names = (*FILES, MANIFEST)
     if not directory.exists():
-        payload = package(original, trace=True)
+        # A holdout must replay the bytes that earned selection even when
+        # the working tree already contains the next experiment.
+        if measured_files is None:
+            payload = package(original, trace=True)
+        else:
+            require(expected is not None, 'The measured game must identify its release')
+            payload = {name:(measured_files/name).read_bytes() for name in names}
         hashes = {name: sha256(payload[name]).hexdigest() for name in names}
-        require(expected is None or expected == hashes, 'Working files differ from this named release')
+        require(expected is None or expected == hashes, 'Files differ from this named release')
         # Publish only a complete package. A launcher arriving concurrently
         # reads and validates the copy that won the directory rename.
         with TemporaryDirectory(dir=directory.parent) as temp:

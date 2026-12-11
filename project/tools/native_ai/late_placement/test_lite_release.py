@@ -59,3 +59,16 @@ class ReleaseTest(unittest.TestCase):
             (pin/delivery.LUA).write_bytes(b'changed')
             with self.assertRaisesRegex(RuntimeError,'Frozen release changed'):
                 frozen_payload(pin,self.original)
+
+    def test_select_completed_game_without_reading_working_tree(self):
+        self.release.install()
+        archived=self.base/'observations/lite-release'
+        with patch.object(delivery,'package',side_effect=AssertionError('repackaged the source')):
+            payload=frozen_payload(self.base/'selected',self.original,self.release.identity,
+                                   measured_files=archived)
+            self.assertEqual(payload,self.release.payload)
+            (archived/delivery.LUA).write_bytes(b'different planner')
+            with self.assertRaisesRegex(RuntimeError,'Files differ'):
+                frozen_payload(self.base/'other',self.original,self.release.identity,
+                               measured_files=archived)
+        self.assertFalse((self.base/'other').exists())
