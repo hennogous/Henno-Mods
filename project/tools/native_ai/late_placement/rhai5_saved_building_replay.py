@@ -15,7 +15,7 @@ from driver import (HERE, HeldProcess, NativeSession, launch, load, make_probe_c
 from economy_factorial import development_package_files, native_profile, rhai5_stack_options, select_stack
 from full_game_controller.checkpoint import archive_autosave_window
 from full_game_controller.discovery import query_states
-from lightweight_guidance import observers, ready_producer_sql, verify_modules
+from lightweight_guidance import observers, ready_buyer_sql, ready_producer_sql, verify_modules
 from mature_guidance_replay import replace
 from surviving_observer import finish
 
@@ -54,15 +54,16 @@ def compare(pair, variants=('one','two')):
     # Match the original major-AI seats used by the full-game comparison.
     seats=set(load(pair.parent/'source.json')['original_ai'])
     second_slot=variants==('one','two')
+    buyers=variants==('buyer12','buyer48')
     later=variants[1] in ('stage3','trait3','fresh48')
-    require(second_slot or variants in (('control','seller'),('seller','both'),('control','stage3'),
+    require(second_slot or buyers or variants in (('control','seller'),('seller','both'),('control','stage3'),
                                        ('control','trait3'),('fresh12','fresh48'),
                                        ('control','trait'),('trait','both')),
             'Change just one building mechanism in each comparison')
     observations = {}
     candidates = set()
     primary_candidates=set()
-    eligible_producers=set()
+    eligible=set()
     tips={}
     samples = {}
     resolved_services = {}
@@ -77,7 +78,8 @@ def compare(pair, variants=('one','two')):
             # legal first producer in either arm, even when both buildings
             # are still missing and the ordinary closer never publishes.
             catalogue=load(pair/arm/'preference.json')
-            producers={item for item, in catalogue['later_producers' if later else 'producers']}
+            target='buyers' if buyers else 'later_producers' if later else 'producers'
+            buildings={item for item, in catalogue[target]}
         windows = defaultdict(dict)
         stamps = set()
         resolved_services[arm] = set()
@@ -108,8 +110,8 @@ def compare(pair, variants=('one','two')):
                 windows[key][int(stamp)] = (primary,second,legal,value,working)
                 if primary==building:
                     primary_candidates.add(key)
-                if not second_slot and building in producers and legal=='true' and working!='true':
-                    eligible_producers.add(key)
+                if not second_slot and building in buildings and legal=='true' and working!='true':
+                    eligible.add(key)
                 if second!='-' and second==building:
                     require(arm=='two','The control published a secondary cue')
                     candidates.add(key)
@@ -118,7 +120,7 @@ def compare(pair, variants=('one','two')):
         observations[arm]=windows
     left,right=variants
     arms=[load(pair/name/'inputs.json') for name in variants]
-    sql_trial=variants in (('control','trait'),('seller','both'),('control','stage3'),('control','trait3'),
+    sql_trial=buyers or variants in (('control','trait'),('seller','both'),('control','stage3'),('control','trait3'),
                            ('fresh12','fresh48'))
     fixed,changed=('script','sql') if sql_trial else ('sql','script')
     require(all(arms[0][key]==arms[1][key] for key in ('save','start','end','source_script',fixed))
@@ -133,7 +135,7 @@ def compare(pair, variants=('one','two')):
                       and r[1].isdigit() and int(r[0]) in common]
         with (pair/arm/'City_BuildQueue.csv').open(encoding='utf-8-sig',errors='replace') as stream:
             queue=[r for r in csv.reader(stream,skipinitialspace=True) if len(r)>3 and r[0].isdigit() and int(r[0]) in common]
-        for key in sorted(candidates | primary_candidates | eligible_producers):
+        for key in sorted(candidates | primary_candidates | eligible):
             pid,cid,city,building=key
             facts=observations[arm][key]
             rows={t:v for t,v in facts.items() if t in common}
@@ -175,19 +177,20 @@ def compare(pair, variants=('one','two')):
     service_turns={arm:dict(Counter(link[1] for t in service_sample for link in service_links[arm][t]))
                    for arm in variants}
     matched=[]
-    if variants in (('control','stage3'),('fresh12','fresh48')):
-        for key in sorted(eligible_producers):
+    if buyers or variants in (('control','stage3'),('fresh12','fresh48')):
+        for key in sorted(eligible):
             a,b=observations[left][key],observations[right][key]
             # Require a live difference on the same turn for the same
-            # legal, still-unbuilt producer. Keep empty results reportable.
+            # legal, still-unbuilt building. Keep empty results reportable.
             def live(v,amount):
                 return v[0]==key[3] and v[2]=='true' and v[4]!='true' and v[3]!='nil' and float(v[3])==amount
             turns=sorted(t for t in common & a.keys() & b.keys() if live(a[t],12) and live(b[t],48))
             if turns:
                 matched.append(dict(player=key[0],city_id=key[1],city=key[2],building=key[3],turns=turns))
+    count_key='eligible_buyers' if buyers else 'eligible_later_producers' if later else 'eligible_first_producers'
+    match_key='matched_buyer_amounts' if buyers else 'matched_producer_amounts'
     return dict(shared_save=arms[0]['save'],observed_turns=sorted(common),distinct_secondary_offers=len(candidates),
-                matched_producer_amounts=matched,
-                **{('eligible_later_producers' if later else 'eligible_first_producers'):len(eligible_producers)},
+                **{match_key:matched,count_key:len(eligible)},
                 building_comparisons=result,common_service_turns=sorted(service_sample),service_turns=service_turns)
 
 
@@ -200,6 +203,11 @@ def renew_foundations(script):
 
 def opening_policy(script, sql, trial):
     """Keep placement fixed. Test local starts first and the trait separately."""
+    if trial in ('buyer12','buyer48'):
+        # Both arms inherit the saved follow-through policy, including the
+        # original leader preference. Only newly attached city-local buyer
+        # forecasts can receive the higher amount. Compare live previews.
+        return script,sql if trial=='buyer12' else sql+ready_buyer_sql(48)
     require(trial in ('control','seller','trait','both','stage3','trait3','followthrough','fresh12','fresh48'),
             'Unknown building test')
     if trial=='followthrough':
@@ -244,7 +252,7 @@ def check_preference(user,out,trial):
         loaded=db.execute("""SELECT Item FROM AiFavoredItems JOIN AiLists USING (ListType)
             WHERE ListType='CSC_AI_RH_FIRST_PRODUCERS' AND System='Buildings'
             AND LeaderType='TRAIT_LEADER_MAJOR_CIV' AND Favored=1 ORDER BY 1""").fetchall()
-        expected=producers if trial in ('trait','both','followthrough') else []
+        expected=producers if trial in ('trait','both','followthrough','buyer12','buyer48') else []
         if trial=='trait3':
             expected=later
             require(expected,'No later producers in this game')
@@ -260,7 +268,27 @@ def check_preference(user,out,trial):
             require(amounts==[(2,4 if trial in ('fresh12','fresh48') else 12),
                               (3,48 if trial in ('stage3','fresh48') else 12)],
                     'Unexpected Workshop producer amounts')
-        write_json(out/'preference.json',dict(producers=producers,later_producers=later,loaded=loaded,amounts=amounts))
+        catalogue=dict(producers=producers,later_producers=later,loaded=loaded,amounts=amounts)
+        if trial in ('buyer12','buyer48'):
+            buyers=db.execute("""SELECT DISTINCT b.BuildingType, CAST(a.Value AS INTEGER)
+                FROM CSC_AI_LightInvestments b LEFT JOIN ModifierArguments a
+                ON a.ModifierId='CSC_AI_READY_' || b.BuildingType AND a.Name='Amount'
+                WHERE b.Role='customer' AND b.Stage=2 AND NOT EXISTS (
+                    SELECT 1 FROM CSC_AI_LightInvestments p
+                    WHERE p.Role='producer' AND p.BuildingType=b.BuildingType)
+                ORDER BY 1""").fetchall()
+            expected_amount=48 if trial=='buyer48' else 12
+            require(buyers and all(v==expected_amount for _,v in buyers),'Unexpected Stage 2 buyer forecasts')
+            catalogue.update(buyers=[[item] for item,_ in buyers],buyer_amount=expected_amount)
+        write_json(out/'preference.json',catalogue)
+
+
+def second_building_policy(script):
+    """Reuse the previous second-slot implementation on both Workshop versions."""
+    primary=read(HERE/'ai_lite_city_building_value.lua').encode()
+    require(script.count(primary)==1 and b'CSC_LITE_SECOND_READY_BUILDING' not in script,
+            'Expected one city building selector and no secondary attachment')
+    return script.replace(primary, primary+b'\n'+read(HERE/'ai_lite_rhai5_second_building.lua').encode(),1)
 
 
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
@@ -269,7 +297,9 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     checkpoint = load(receipt)
     start = checkpoint['turn']
     pins = load(source.parent.parent/'study.json')['pins']
-    archive = Path(checkpoint['archive'])
+    # Recovery can rename the entire original run. Its signed-off save
+    # stays with the receipt even if a new arm now occupies the old path.
+    archive = receipt.parent/Path(checkpoint['archive']).name
     require(checkpoint['status']=='archived' and sha(archive)==checkpoint['sha256']
             and checkpoint['native_owner']==load(source/'session-owner.json')
             and checkpoint['opening_sha256']==protocol['shared_save'], 'Checkpoint provenance changed')
@@ -282,6 +312,9 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     # Start one census earlier when the later save already holds an attached
     # +4 forecast. Leave all first producers at the original +4 in both arms.
     fresh=first_building in ('fresh12','fresh48')
+    if first_building in ('buyer12','buyer48'):
+        require(protocol.get('workshop_trial')=='followthrough' and protocol.get('ready_producer_value')==12,
+                'Use the supplied first-producer trial for the buyer comparison')
     require(start<end<=protocol['turn'] and end-start<=(40 if fresh else 25),
             'Choose a short observed production window')
     require(not fresh or protocol.get('ready_producer_value') is None, 'Expected original +4 save')
@@ -308,9 +341,7 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             sql+=ready_producer_sql(12)
         script,sql=opening_policy(script,sql,first_building)
     if extra:
-        primary = read(HERE/'ai_lite_city_building_value.lua').encode()
-        require(script.count(primary)==1,'Cannot locate the original city building selector')
-        script = script.replace(primary, primary+b'\n'+read(HERE/'ai_lite_rhai5_second_building.lua').encode(), 1)
+        script=second_building_policy(script)
     identity = dict(save=digest, start=start, end=end, source_script=protocol['gameplay_sha256'],
                     sql=sha256(sql).hexdigest(), script=sha256(script).hexdigest(), secondary=extra)
     if first_building:
@@ -421,14 +452,14 @@ if __name__=='__main__':
     parser.add_argument('receipt',type=Path,help='Midgame autosave receipt from that arm')
     parser.add_argument('manifest',type=Path,help='Pinned qualification-package.json')
     parser.add_argument('--end',type=int,required=True)
-    parser.add_argument('--first-building',choices=['control','seller','trait','both','series','stage3','trait3','stage3-series','fresh-series'],
+    parser.add_argument('--first-building',choices=['control','seller','trait','both','series','stage3','trait3','stage3-series','fresh-series','buyer-series'],
                         help='Compare first investment signals from a save with a living observer')
     parser.add_argument('--observe-foundation',type=int,metavar='PLOT',
                         help='Run one passive replay of a placed district through its next production choices')
     parser.add_argument('--resume-interest',action='store_true',
                         help='Test a renewed Districts preference in the foundation replay')
     args=parser.parse_args()
-    if args.first_building in ('series','stage3-series','fresh-series'):
+    if args.first_building in ('series','stage3-series','fresh-series','buyer-series'):
         require(args.observe_foundation is None and not args.resume_interest,
                 'Measure unfinished districts in a separate replay')
         start=load(args.receipt)['turn']
@@ -438,7 +469,7 @@ if __name__=='__main__':
         # fixed and extend the local cue to pairs missing both buildings.
         stage3=args.first_building=='stage3-series'
         series={'series':('control','trait','both'), 'stage3-series':('control','stage3','trait3'),
-                'fresh-series':('fresh12','fresh48')}[args.first_building]
+                'fresh-series':('fresh12','fresh48'),'buyer-series':('buyer12','buyer48')}[args.first_building]
         for variant in series:
             print('First building',variant,flush=True)
             replay(args.source,args.receipt,args.manifest,args.end,False,first_building=variant)

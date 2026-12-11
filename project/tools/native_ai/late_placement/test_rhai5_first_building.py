@@ -18,6 +18,25 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_only_new_stage_two_buyer_attachments_change(self):
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE CSC_AI_LightInvestments(BuildingType,Role,Stage);
+                CREATE TABLE ModifierArguments(ModifierId,Name,Value);
+                INSERT INTO CSC_AI_LightInvestments VALUES
+                    ('Granary','customer',2),('UniqueHarborBuilding','customer',2),
+                    ('Market','customer',3),('Mill','producer',2),('Mill','customer',2);
+                INSERT INTO ModifierArguments
+                    SELECT DISTINCT 'CSC_AI_READY_'||BuildingType, 'Amount', '12' FROM CSC_AI_LightInvestments;
+            """)
+            lua,sql=b'saved script',b'-- saved policy\n'
+            self.assertEqual(opening_policy(lua,sql,'buyer12'),(lua,sql))
+            actual,trial=opening_policy(lua,sql,'buyer48')
+            self.assertEqual(actual,lua)
+            db.executescript(trial.decode())
+            self.assertEqual(dict(db.execute("SELECT substr(ModifierId,14), Value FROM ModifierArguments")),
+                             dict(Granary='48',UniqueHarborBuilding='48',Market='12',Mill='12'))
+
     def test_saved_amount_is_not_a_live_dose_comparison(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/'later'
@@ -42,6 +61,20 @@ class FirstBuildingTest(unittest.TestCase):
             result=compare(root,('fresh12','fresh48'))
             self.assertEqual(result['matched_producer_amounts'],[
                 dict(player=1,city_id=5,city='CITY',building='BAKERY',turns=[146])])
+            for previous,name in (('fresh12','buyer12'),('fresh48','buyer48')):
+                arm=root/name
+                (root/previous).rename(arm)
+                inputs=json.loads((arm/'inputs.json').read_text())
+                inputs.update(first_building=name)
+                (arm/'inputs.json').write_text(json.dumps(inputs))
+                (arm/'result.json').write_text(json.dumps(dict(inputs=inputs)))
+                (arm/'preference.json').write_text(json.dumps(dict(buyers=[['GRANARY']])))
+                log=(arm/'Lua.log').read_text().replace('BAKERY','GRANARY')
+                (arm/'Lua.log').write_text(log)
+            result=compare(root,('buyer12','buyer48'))
+            self.assertEqual(result['eligible_buyers'],1)
+            self.assertEqual(result['matched_buyer_amounts'],[
+                dict(player=1,city_id=5,city='CITY',building='GRANARY',turns=[146])])
 
     def test_late_range_probe_changes_only_stage_three_sellers(self):
         with sqlite3.connect(':memory:') as db:

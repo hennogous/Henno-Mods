@@ -7,6 +7,20 @@ import rhai5_parity_results as results
 
 
 class CustomerHistoryTest(unittest.TestCase):
+    def test_workshop_reservations_do_not_count_as_completed_purchases(self):
+        lines=[
+            'RH_m023: ~0qo~156 P5 K192 BUILDING_GRANARY in Stirling (housing 17 for population 19',
+            'RH_m023: ~0qo~157 P5 K195 BUILDING_GRANARY~0w7~65536 (gate G4 took the vault)',
+            'RH_m023: ~0qo~165 P5 K193 BUILDING_GRANARY in Dundee for 130g (worldbuilder',
+            'RH_m023: ~0qo~166 P5 K196 BUILDING_GRANARY in Other City',
+            'RH_m023: ~0qo~168 P0 K193 BUILDING_GRANARY in Observer for 130g',
+            'RH_m023: ~0qo~176 P5 K193 BUILDING_GRANARY in Other City for 130g',
+        ]
+        report=results.workshop_building_orders(lines,{5},150,175)
+        self.assertEqual(report['by_building']['BUILDING_GRANARY'],dict(reserved=1,released=1,bought=1,failed=1))
+        self.assertEqual(report['events'][2],dict(turn=165,player=5,action='bought',
+                         building='BUILDING_GRANARY',city='Dundee',gold=130))
+
     def test_a_buyer_and_a_later_producer_must_overlap(self):
         def sample(turn, first, third, buyer, working=True):
             row = dict(player=1, city=5, plot=55, profile='TAILORS', ready=True, sales=[],

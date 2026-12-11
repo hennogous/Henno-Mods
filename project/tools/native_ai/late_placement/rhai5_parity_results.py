@@ -1,12 +1,43 @@
 """Compare matched RHAI5 controls and treatments to standalone Lite across nominal seeds."""
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
+import re
 
 from driver import load, require, write_json
 from full_game_results import customer_coverage, quarter_rows
 from large_guidance_benchmark import benchmark_results
 from vocabulary_outcomes import read as site_choices
+
+
+def workshop_building_orders(lines, seats, start, end):
+    """Read RH_m023's independent treasury decisions from the v5.222 log.
+
+    The mod records a localised city name on a purchase and a numeric city
+    ID on a cancellation. Keep these events separate from city contracts.
+    A reservation may outlive this window or be made more than once.
+    """
+    pattern=re.compile(r'RH_m023: ~0qo~(\d+) P(\d+) K(192|193|195|196) (BUILDING_\w+)\b')
+    outcomes={'192':'reserved','193':'bought','195':'released','196':'failed'}
+    events=[]
+    counts={}
+    for line in lines:
+        match=pattern.search(line)
+        if not match:
+            continue
+        turn,player,code,item=match.groups()
+        if int(player) not in seats or not start<=int(turn)<=end:
+            continue
+        action=outcomes[code]
+        event=dict(turn=int(turn),player=int(player),action=action,building=item)
+        if code=='193':
+            purchase=re.match(r' in (.+?) for (\d+)g\b',line[match.end():])
+            if purchase:
+                event.update(city=purchase[1],gold=int(purchase[2]))
+        events.append(event)
+        counts.setdefault(item,Counter())[action]+=1
+    return dict(events=events,by_building=counts)
 
 
 def customer_history(folder, turns):
@@ -79,6 +110,9 @@ def parity(groups):
             arm = comparison['arms'][folder.name]
             arm['customer_history_by_host'] = customer_history(folder,census_turns)
             if role in ('control','treatment'):
+                seats=set(load(folder/'source.json')['original_ai'])
+                with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
+                    arm['workshop_building_orders']=workshop_building_orders(lines,seats,1,250)
                 decisions = site_choices(folder)
                 arm['positive_offer_placement_choices'] = decisions['positive_offer_placement_choices']
                 arm['positive_offer_rivals'] = [

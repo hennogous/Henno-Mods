@@ -317,6 +317,46 @@ changes. Stage 2 stays at +4. Use `matched_producer_amounts` to find
 same-city, same-turn, legal and still-unbuilt sellers that actually
 show +12 and +48. Keep the diagnostic strength out of the default profile.
 
+#### Following the missing customer building
+
+The first combined trial on 81226097 reached turn 200 before a diplomacy
+interruption. These figures compare the original uninterrupted segments
+through that turn, with the same five AI seats and opening.
+
+| Outcome | Existing Lite + Workshop | Revised first producers and foundations |
+|---|---:|---:|
+| Intact Quarters at turn 200 | 35 | 35 |
+| Working first producer | 13 | 23 |
+| Working Base and first producer | 6 | 12 |
+| Working Stage 3 producer | 1 | 4 |
+| Granaries bought through RHAI5's treasury | 23 | 11 |
+| Storekeeper turns through turn 200 | 238 | 122 |
+| Other Service turns | 0 | 0 |
+
+The treasury figures include cities without a Quarter. They help explain
+why a higher producer count can coincide with fewer complete chains.
+The Workshop has its own housing purchase decision in `RH_m023.lua`.
+`K192` reserves funds, `K193` reports a purchase, `K195` releases the
+reservation and `K196` reports a failed placement. `workshop_building_orders`
+counts these separately in the merged Lua log. Use the native contract,
+direct selection, treasury and ownership records together.
+
+Five cities had an active +12 Granary forecast at turn 150. None submitted
+an ordinary Granary contract between turns 125 and 200. Edinburgh selected
+one via Default Specialization on turn 158 at 523.7 and the Workshop spent
+130 Gold in Dundee on turn 165. Both had working Granaries by turn 175.
+Stirling's turn-156 reservation yielded to a fleet investment a turn later.
+
+Napata and Faras had working Mills, Base supply and adjacent Markets at
+turns 150, 175 and 200. A ready Granary ranks 8 in Lite's local selector
+and an immediately useful Bakery ranks 7. The city has one forecast slot.
+Use the follow-through turn-150 receipt through 175 for the one-slot and
+two-slot replay. Check Bakery legality, submissions, construction and
+Innkeeper turns. Separately, use the turn-125 receipt with
+`--first-building buyer-series --end 150` to compare local +12 and +48
+on newly attached Stage 2 buyers. Only count live differences recorded in
+`matched_buyer_amounts`. A saved attachment can retain its old amount.
+
 For district follow-through, run `rhai5_replay_positions.py ARM` to
 choose a position from physical census data before inspecting its later
 choices. On the two historical v5.32 controls, 14/109 and 11/70 unfinished
