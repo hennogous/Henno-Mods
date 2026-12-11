@@ -7,6 +7,19 @@ import rhai5_parity_results as results
 
 
 class CustomerHistoryTest(unittest.TestCase):
+    def test_service_damage_follows_the_same_plot_through_conquest(self):
+        lines=[
+            'CSC_QUARTER_WATCH_SITE\tplayer=3\tdistrictID=41\tplot=983',
+            'CSC_MILESTONE_SERVICE_LINK\t200 3 BAKERS 3 INNKEEPER 41 5',
+            'CSC_MILESTONE_SERVICE_LINK\t200 3 BAKERS 3 INNKEEPER 41 5',
+            'CSC_QUARTER_WATCH_SITE\tplayer=2\tdistrictID=7\tplot=983',
+            'CSC_MILESTONE_SERVICE_LINK\t211 2 BAKERS 3 INNKEEPER 7 6',
+            'CSC_MILESTONE_SERVICE_LINK\t212 0 BAKERS 3 INNKEEPER 4 6',
+        ]
+        summary=results.service_sites_at_endpoint(lines,{2,3},[dict(plot=983,complete=True,ready=False)])
+        self.assertEqual(summary,dict(through_200=1,last_50=1,last_active=211,owner_district_keys=2,
+                                      unresolved_keys=0,plots=[983],missing=[],damaged=[983]))
+
     def test_workshop_reservations_do_not_count_as_completed_purchases(self):
         lines=[
             'RH_m023: ~0qo~156 P5 K192 BUILDING_GRANARY in Stirling (housing 17 for population 19',

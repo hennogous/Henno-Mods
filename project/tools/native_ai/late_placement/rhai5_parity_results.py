@@ -1,6 +1,6 @@
 """Compare matched RHAI5 controls and treatments to standalone Lite across nominal seeds."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import re
@@ -9,6 +9,34 @@ from driver import load, require, write_json
 from full_game_results import customer_coverage, quarter_rows
 from large_guidance_benchmark import benchmark_results
 from vocabulary_outcomes import read as site_choices
+
+
+def service_sites_at_endpoint(lines, seats, endpoint):
+    """Separate slow starts from lost output at previously productive sites.
+
+    The Service reader identifies districts within an owner. A conquest
+    can give the same physical Quarter another owner and district ID. Keep
+    the activity history, then count the damage once per physical plot.
+    """
+    sites=defaultdict(set)
+    links=set()
+    for line in lines:
+        if 'CSC_QUARTER_WATCH_SITE\t' in line:
+            fields=dict(kv.split('=',1) for kv in line.split('CSC_QUARTER_WATCH_SITE\t',1)[1].split() if '=' in kv)
+            if 'districtID' in fields:
+                sites[int(fields['player']),int(fields['districtID'])].add(int(fields['plot']))
+        elif 'CSC_MILESTONE_SERVICE_LINK\t' in line:
+            turn,pid,_,_,kind,seller,buyer=line.split('CSC_MILESTONE_SERVICE_LINK\t',1)[1].split()
+            if int(pid) in seats and 1<=int(turn)<=250:
+                links.add((int(turn),int(pid),int(seller),kind,buyer))
+    producers={(p,s) for _,p,s,_,_ in links}
+    plots={next(iter(sites[key])) for key in producers if len(sites[key])==1}
+    final={q['plot']:q for q in endpoint}
+    return dict(through_200=sum(t<=200 for t,*_ in links),last_50=sum(t>200 for t,*_ in links),
+                last_active=max((t for t,*_ in links),default=None),owner_district_keys=len(producers),
+                unresolved_keys=sum(len(sites[key])!=1 for key in producers),plots=sorted(plots),
+                missing=sorted(plots-final.keys()),
+                damaged=sorted(i for i in plots & final.keys() if final[i]['complete'] and not final[i]['ready']))
 
 
 def workshop_building_orders(lines, seats, start, end):
@@ -109,8 +137,10 @@ def parity(groups):
             require(versions.setdefault(role,version)==version, f'{role} policy differs between seeds')
             arm = comparison['arms'][folder.name]
             arm['customer_history_by_host'] = customer_history(folder,census_turns)
+            seats=set(load(folder/'source.json')['original_ai'])
+            with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
+                arm['service_sites']=service_sites_at_endpoint(lines,seats,quarter_rows(folder/'full-census-250.json'))
             if role in ('control','treatment'):
-                seats=set(load(folder/'source.json')['original_ai'])
                 with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
                     arm['workshop_building_orders']=workshop_building_orders(lines,seats,1,250)
                 decisions = site_choices(folder)

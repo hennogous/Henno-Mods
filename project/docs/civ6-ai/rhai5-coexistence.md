@@ -44,6 +44,18 @@ treatment between the Workshop control and the standalone opening.
 **Late damage explains the collapse in active chains.** The candidate had
 one damaged Quarter at 175, six at 200, 29 at 225 and 31 at 250. The
 Workshop control ended with 23 damaged Quarters and standalone with zero.
+The candidate led standalone 504 to 381 through turn 200, then earned
+88 to standalone's 293 in the final 50. The existing integration earned
+238 and 29 in those windows.
+
+The parity report's `service_sites` joins the owner and district ID of
+each observed Service to `CSC_QUARTER_WATCH_SITE`, then checks the plot
+in the endpoint census even if it changed hands. Plot 983 hosted an
+Innkeeper under player 3 and then player 2. Eight owner/district keys
+resolve to seven distinct productive sites. All seven were damaged at
+250, compared with zero of thirteen standalone. The endpoint report
+keeps missing Quarters and ambiguous identities separate from damage.
+
 At 200 the candidate had four supplied Bakers with working Mill and
 Granary and three with Bakery and Market. By 225 both counts were zero.
 The last active Service was observed on 220. A priority for missing
