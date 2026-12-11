@@ -63,6 +63,7 @@ def census(path,expected_turn=None):
 def _entities(source):
     """Keep holder/city/plot identity and raw material/customer facts for cohorts."""
     quarters, services = {}, []
+    population = {}
     for kind, value in source["rows"][:-1]:
         row = value.split("\t")
         if kind == "QUARTER":
@@ -79,6 +80,11 @@ def _entities(source):
         elif kind == "SERVICE_BUILDING":
             pid, city, building, pillaged = row
             services.append((int(pid),int(city),building,pillaged))
+        elif kind == "CITY":
+            pid, city, residents = map(int,row[:3])
+            population[pid,city] = residents
+    for quarter in quarters.values():
+        quarter['population'] = population.get((quarter['player'],quarter['city']))
     return quarters, services
 
 

@@ -506,3 +506,30 @@ whose only package difference is the shared Lua file. Use the existing
 101226097 standalone T75 save, follow Ayr's Hub and its suppliers through
 T95, and compare actual district foundations as well as published cues.
 Full-game Service improvement from this change remains open.
+
+### Where Stage 4 runs out of sites
+
+The same six censuses distinguish how often a mature city has both material
+classes from how often a Builder improves them. Each entry counts distinct
+AI-owned, complete and unpillaged Quarters in cities of at least ten population
+at a census from T125 through T250. The last column requires simultaneous
+working supply and a functioning mapped Stage 4 host. A host can still lack
+its customer building.
+
+| Seed and guidance | Mature Quarters | Owned both materials | Both improved | Stage 4 host | Both improved and host |
+|---|---:|---:|---:|---:|---:|
+| 51226097 Full | 19 | 4 | 4 | 3 | 2 |
+| 51226097 shared Lite | 33 | 1 | 1 | 13 | 0 |
+| 51226097 shared Lite + RHAI5 | 42 | 3 | 3 | 0 | 0 |
+| 101226097 shared Lite | 30 | 2 | 2 | 7 | 1 |
+
+On 51226097 standalone Lite produced more mature Quarters next to Stage 4
+hosts than Full, but none brought working Base and Specialty to the same
+host. Builders eventually developed both materials at every site that
+held both at these censuses in the four games above. The Workshop faces
+an additional placement gap on this seed: none of its 42 mature Quarters
+had a functioning Stage 4 host at a census. On 101226097, the one shared
+Lite site that aligned all three elements delivered Stage Manager.
+Use simultaneous supply and customer placement as the first Stage 4
+comparison when the other Full controls finish. The offline comparison
+records it under `mature_stage4_sites`.

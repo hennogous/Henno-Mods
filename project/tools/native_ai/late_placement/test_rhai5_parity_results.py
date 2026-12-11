@@ -9,6 +9,14 @@ from vocabulary_outcomes import (city_center_starts, customer_first_opportunitie
 
 
 class CustomerHistoryTest(unittest.TestCase):
+    def test_mature_specialty_chain_requires_simultaneous_supply_and_host(self):
+        quarter=dict(player=1,plot=17,population=10,ready=True,sales=[],customers=[],customer_hosts=[],
+                     materials=[('8','BASE','WHEAT','true'),('9','SPEC','SALT','true')])
+        later=dict(quarter,materials=[],customers=[('10','4','DISTRICT_THEATER','true','0')])
+        early=dict(later,population=9,materials=quarter['materials'])
+        result=results.mature_stage4_sites([[early],[quarter],[later]],[1])
+        self.assertEqual(result,dict(operating=1,owned_both=1,working_both=1,host=1,working_both_with_host=0))
+
     def test_customer_first_keeps_same_turn_order_and_ignores_rival_quarters(self):
         quarter='DISTRICT_CSC_TEST_QUARTER'
         plots=[dict(index=i,neighbors=ring,water=False,impassable=False) for i,ring in

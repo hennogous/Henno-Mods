@@ -244,6 +244,29 @@ def customer_history(folder, turns):
             for key,gates in sorted(groups.items())]
 
 
+def mature_stage4_sites(history, seats):
+    """Count distinct owner/plots. Test supply and host in the same census."""
+    groups={key:set() for key in ('operating','owned_both','working_both','host','working_both_with_host')}
+    for sites in history:
+        for q in sites:
+            if q['player'] not in seats or not q['ready'] or (q['population'] or 0)<10:
+                continue
+            site=(q['player'],q['plot'])
+            groups['operating'].add(site)
+            owned={kind for _,kind,_,_ in q['materials']}
+            working={kind for _,kind,_,works in q['materials'] if works=='true'}
+            host=any(stage=='4' and ready=='true' for _,stage,_,ready,_ in customer_coverage(q)['confirmed'])
+            if {'BASE','SPEC'}<=owned:
+                groups['owned_both'].add(site)
+            if host:
+                groups['host'].add(site)
+            if {'BASE','SPEC'}<=working:
+                groups['working_both'].add(site)
+                if host:
+                    groups['working_both_with_host'].add(site)
+    return {key:len(sites) for key,sites in groups.items()}
+
+
 def parity(groups):
     results = {}
     totals = {arm:{'total':0,'non_storekeeper':0,'without_base':0} for arm in ('control','treatment','standalone')}
@@ -271,14 +294,18 @@ def parity(groups):
             # Compare the economic path against the incidence of physical
             # damage. A final census alone can hide a late empire collapse.
             arm['economic_history']={}
+            late_quarters=[]
             for turn in census_turns:
                 path=folder/f'full-census-{turn}.json'
                 rates,_=economy(path)
                 sites=quarter_rows(path)
+                if turn>=125:
+                    late_quarters.append(sites)
                 arm['economic_history'][turn]=dict(rates,
                     operating_quarters=sum(q['ready'] for q in sites),
                     damaged_quarters=sum(q['complete'] and not q['ready'] for q in sites))
             seats=set(load(folder/'source.json')['original_ai'])
+            arm['mature_stage4_sites']=mature_stage4_sites(late_quarters,seats)
             # Late wars and damage can dominate a single endpoint. Compare
             # the same city cohort before and after the final 25 turns.
             if 225 in census_turns and 250 in census_turns:
