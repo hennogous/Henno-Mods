@@ -40,6 +40,24 @@ local function inspect()
             end
             if followed[pid][cid] then
                 local buildings=city:GetBuildings()
+                -- In the unfinished-Quarter experiment the future seller
+                -- cannot be nominated yet. Read actual district progress
+                -- and the city queue beside its preview on each turn.
+                if CSC_OBSERVE_FOUNDATIONS then
+                    local queue=city:GetBuildQueue()
+                    local current=queue:GetCurrentProductionTypeHash()
+                    for ix in pairs(quarters) do
+                        local district=city:GetDistricts():GetDistrict(ix)
+                        if district then
+                            local plot=Map.GetPlot(district:GetX(),district:GetY())
+                            local yield=GameInfo.Yields.YIELD_CSC_AI_PLACEMENT
+                            print('CSC_SELLER_FOUNDATION',turn,pid,cid,city:GetName(),plot:GetIndex(),
+                                GameInfo.Districts[ix].DistrictType,tostring(district:IsComplete()),
+                                queue:GetDistrictProgress(ix),queue:GetDistrictCost(ix),names[current] or tostring(current),
+                                tostring(plot:GetAdjacencyYield(pid,cid,ix,yield.Index)),district:GetID())
+                        end
+                    end
+                end
                 -- The production panel reads up to three legal options from
                 -- the city AI cache. This read leaves the current order in
                 -- place. Each entry has its own native recommendation score.

@@ -11,6 +11,57 @@ settings fixed.
 
 ### Retake, 10 December 2026
 
+#### From foundation to production, 11 December 2026
+
+On 81226097 and 51226097, the largest remaining Service gap is Storekeeper.
+The revised Workshop profile produces more promising openings in total,
+even though a smaller fraction of Bakers start beside a friendly City Center.
+
+| Both seeds through 250 | seller48 + Workshop | Standalone Lite |
+|---|---:|---:|
+| Bakers foundations | 75 | 47 |
+| Next to a friendly City Center at foundation | 48 | 38 |
+| Also had owned Base at foundation | 41 | 29 |
+| Bakers and friendly City Center seen together at a census | 58 | 39 |
+| Both districts operating | 43 | 38 |
+| Both operating with working Base | 26 | 25 |
+| Supplied with working Mill | 14 | 20 |
+| Supplied with working Granary | 10 | 21 |
+| Supplied with both buildings at once | 8 | 18 |
+| Storekeeper turns | 634 | 1,150 |
+| All other Service turns | 350 | 370 |
+| All Quarter types finished within 10 turns, founded by 200 | 20/109 | 59/71 |
+| First loss of last Base among starts with owned Base | 40/102 | 27/62 |
+| Of those losses, Service active on the previous turn | 1 | 2 |
+
+The first three rows use each founding turn's six neighbors. Census rows
+count each owner, city and Quarter plot once per condition across ten
+25-turn observations. They include links formed later. Mill and Granary
+are parallel checks. The per-turn Service reader catches short openings
+between snapshots. A last-deposit loss matters even before a chain opens.
+These counts include changes of ownership and harvests.
+
+Workshop v5.222's `RH_m028.lua` enumerates registered yields at lines
+720–723. `RH_DPL.Adj` at 2418–2424 includes the CSC placement yield in
+its ordinary adjacency sum. When the direct planner chose a Quarter type
+with a positive live proposal, K243 matched the proposed plot for 54/59
+Bakers and 36/39 Tailors. These 98 placements exclude times another type
+won or no positive proposal was active. Reproduce with
+`rhai5_parity_results.py` fields `center_at_foundation`,
+`same_type_choices_by_quarter`, `customer_history_by_host` and `base_retention`.
+
+**Next experiment for Problem 1.** In the original 81226097 run,
+Valencia had an unfinished Bakers at 2881, working Wheat and a Granary
+at 100. Civ submitted Harbor on 104 and selected it on 105. Bakers was
+submitted on 114, selected on 115 and finished on 119. Replay 100–125
+from the archived pre-recovery save with the same one-slot control.
+`--first-building foundation-series` tests a private adjacency cue on
+the placed district. `--first-building future-series` instead previews
+the future producer in a spare building slot. Check the first district
+submission, selected order, production and same-plot completion.
+Faras already had a request before the save. Keep it separate from
+Valencia's fresh competition.
+
 #### Second seller forecast screen, 51226097
 
 The unchanged `seller48` profile earned 392 Service turns, against 133 with

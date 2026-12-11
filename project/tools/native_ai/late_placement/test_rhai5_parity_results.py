@@ -4,9 +4,20 @@ from pathlib import Path
 from unittest.mock import patch
 
 import rhai5_parity_results as results
+from vocabulary_outcomes import city_center_starts
 
 
 class CustomerHistoryTest(unittest.TestCase):
+    def test_founding_ring_uses_own_center_and_same_turn(self):
+        sites=[dict(player='1',district='Bakers',base=1,turn=t,plot=19) for t in [40,70,99]]
+        neighbor=dict(district='7',owner='1')
+        rings={(40,19):{i:neighbor for i in range(6)},
+               (70,19):{i:dict(neighbor,owner='2') for i in range(6)},
+               (99,19):{1:neighbor}}
+        self.assertEqual(city_center_starts(sites,rings,'7')['Bakers'],
+                         dict(founded=3,observed=2,beside_center=1,beside_center_with_owned_base=1))
+        self.assertEqual(city_center_starts(sites,rings,None)['Bakers'],dict(founded=3))
+
     def test_service_damage_follows_the_same_plot_through_conquest(self):
         lines=[
             'CSC_QUARTER_WATCH_SITE\tplayer=3\tdistrictID=41\tplot=983',

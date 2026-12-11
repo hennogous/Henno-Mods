@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from lupa.lua51 import LuaRuntime
 
-from rhai5_saved_building_replay import compare, opening_policy
+from rhai5_saved_building_replay import compare, opening_policy, unfinished_districts
 from lightweight_guidance import ready_producer_sql
 from rhai5_workshop_profile import compose, ORIGINAL
 
@@ -18,6 +18,69 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_district_history_keeps_other_bids_and_stops_at_relocation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            (folder/'AI_CityBuild.csv').write_text(
+                '101,1,Town,,,SUBMITTED,NO_UNIT,NO_BUILDING,DISTRICT_HARBOR,VALUE 33\n'
+                '102,1,Town,,,DISTRICT_QUARTER,Build City District,CONTRACT 9\n'
+                '104,1,Town,,,DISTRICT_HARBOR,Build City District,CONTRACT 10\n')
+            (folder/'Lua.log').write_text(''.join(
+                f'PlotInfo: CSC_SELLER_FOUNDATION\t{t} 1 33 Town {plot} DISTRICT_QUARTER {complete} '
+                f'{progress} 40 {current} 6 23\n' for t,plot,complete,progress,current in [
+                (100,17,'false',0,'UNIT_BUILDER'),(101,17,'false',0,'UNIT_BUILDER'),
+                (102,17,'false',10,'DISTRICT_QUARTER'),(103,18,'true',40,'UNIT_BUILDER')]))
+            site,=unfinished_districts(folder,{1},100,104)
+            self.assertEqual([site[k] for k in ('first_in_queue','first_progress','completed','last_same_site')],
+                             [102,102,None,102])
+            self.assertEqual([r['item'] for r in site['district_choices']],['DISTRICT_HARBOR','DISTRICT_QUARTER'])
+
+    def test_unfinished_trials_separate_preview_from_district_cue(self):
+        anchor=(HERE/'ai_lite_rhai5_resume.lua').read_text().encode()
+        sql=b'unchanged forecast amounts'
+        self.assertEqual(opening_policy(anchor,sql,'afterCompletion'),(anchor,sql))
+        for trial in ('beforeCompletion','districtCue'):
+            vm=LuaRuntime()
+            script,settings=opening_policy(anchor,sql,trial)
+            self.assertEqual(settings,sql)
+            vm.execute("""
+                servicePolicy={advanceChain=function() end,readyBuyer=function() end}
+                local function answer() return true end
+                local function absent() return false end
+                GameInfo={Buildings={[90]={BuildingType='BUILDING_CSC_BAKERS_RIVER_ACCESS'}}}
+                prerequisites={[50]={90}}
+                investments={[9]={
+                    {role='producer',stage=2,building={Index=51,BuildingType='WIND'}},
+                    {role='producer',stage=2,building={Index=50,BuildingType='WATER'}}}}
+                operatingBuyers=function() return buyer and {[50]=true,[51]=true} or {} end
+                Map={GetPlot=function()return {GetIndex=function()return 7 end,
+                    IsRiver=function()return river end} end}
+                pairPolicy={update=function(_,_,_,_,cue) rule=cue.rules[1] end}
+                ExposedMembers={CSC_Adjacency={CanProduceItem=answer}}
+                canCityProduce=answer
+                local city={GetID=answer,GetX=answer,GetY=answer,
+                    GetBuildings=function()return {HasBuilding=absent} end}
+                local district={GetX=answer,GetY=answer,IsPillaged=absent,
+                    IsComplete=function() return complete end}
+                function sample(working,existing)
+                    rule=nil
+                    local s={readyProducer=existing}
+                    servicePolicy.advanceChain(city,{GetID=answer},10,{district={Index=9}},
+                        {baseWorking=working,hosts={{}}},district,s)
+                    servicePolicy.readyBuyer(city,1,s)
+                    return rule or (s.readyProducer and s.readyProducer.building)
+                end
+                print=function() end
+            """)
+            vm.execute(script[len(anchor):].decode())
+            vm.execute("buyer=false;assert(sample(1)==nil);buyer=true;assert(sample(0)==nil)")
+            if trial=='beforeCompletion':
+                vm.execute("""river=false;assert(sample(1)=='WIND');river=true;assert(sample(1)=='WATER')
+                    assert(sample(1,{building='ACTIVE'})=='ACTIVE')""")
+            else:
+                vm.execute("assert(sample(1)=='P_ANY_DISTRICT')")
+            vm.execute("complete=true;assert(sample(1)==nil)")
+
     def test_buyer_preference_respects_workshop_lists_and_replacements(self):
         with sqlite3.connect(':memory:') as db:
             db.executescript("""

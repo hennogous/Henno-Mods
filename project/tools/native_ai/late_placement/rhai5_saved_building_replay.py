@@ -21,9 +21,11 @@ from surviving_observer import finish
 
 
 BUYER_SIGN = ('localBuyer','favoredBuyer')
+FUTURE_SELLER = ('afterCompletion','beforeCompletion')
+FOUNDATION_CUE = ('afterCompletion','districtCue')
 SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage3','trait3'),
           'fresh-series':('fresh12','fresh48'), 'buyer-series':('buyer12','buyer48'),
-          'buyer-sign-series':BUYER_SIGN}
+          'buyer-sign-series':BUYER_SIGN,'future-series':FUTURE_SELLER,'foundation-series':FOUNDATION_CUE}
 
 
 class ReplaySession(NativeSession):
@@ -53,6 +55,54 @@ def archive_building_trees(raw, out, seats, start, end, *, district_requests=Fal
                 writer.writerow(row)
 
 
+def unfinished_districts(folder, seats, start, end):
+    """Compare the first district request, actual production and completion at the saved sites."""
+    by_city=defaultdict(list)
+    with (folder/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace') as source:
+        for row in csv.reader(source,skipinitialspace=True):
+            if len(row)<7 or not row[0].isdigit() or not row[1].isdigit() or not start<=int(row[0])<=end:
+                continue
+            key=int(row[1]),row[2]
+            if len(row)>9 and row[5]=='SUBMITTED' and row[8].startswith('DISTRICT_'):
+                by_city[key].append(dict(turn=int(row[0]),item=row[8],action='submitted',score=row[9]))
+            elif row[5].startswith('DISTRICT_'):
+                by_city[key].append(dict(turn=int(row[0]),item=row[5],action='selected',source=row[6]))
+    samples=defaultdict(dict)
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as source:
+        for line in source:
+            if 'PlotInfo: CSC_SELLER_FOUNDATION\t' not in line:
+                continue
+            t,p,c,name,plot,kind,ready,progress,cost,current,value,identity=(
+                line.split('CSC_SELLER_FOUNDATION\t',1)[1].split())
+            if int(p) in seats and start<=int(t)<=end:
+                samples[int(p),int(c),name,kind][int(t)]=dict(plot=int(plot),identity=int(identity),
+                    complete=ready=='true',production=float(progress),cost=float(cost),current=current,preview=value)
+    result=[]
+    for (pid,cid,name,kind),series in sorted(samples.items()):
+        initial=series.get(start)
+        if not initial or initial['complete']:
+            continue
+        # RHAI5 can shift a foundation. Stop crediting the original site
+        # at the first relocation, replacement or missing observation.
+        same={}
+        for t in range(start,end+1):
+            row=series.get(t)
+            if not row or (row['plot'],row['identity'])!=(initial['plot'],initial['identity']):
+                break
+            same[t]=row
+        last=max(same)
+        result.append(dict(player=pid,city_id=cid,city=name,district=kind,plot=initial['plot'],
+            district_id=initial['identity'],last_same_site=last,
+            opening_production=initial['production'],cost=initial['cost'],
+            first_in_queue=next((t for t,v in same.items() if v['current']==kind),None),
+            first_progress=next((t for t,v in same.items() if v['production']>initial['production']),None),
+            completed=next((t for t,v in same.items() if v['complete']),None),
+            previews={t:v['preview'] for t,v in same.items() if not v['complete']},
+            district_choices=[r for r in by_city[pid,name] if r['turn']<=last]))
+    require(result,'No saved unfinished district found in the survey')
+    return result
+
+
 def compare(pair, variants=('one','two')):
     """Follow primary and secondary offers through recommendations, requests and physical queues."""
     # Autoplay also operates the returning human observer. Its cities can
@@ -62,7 +112,8 @@ def compare(pair, variants=('one','two')):
     second_slot=variants==('one','two')
     buyers=variants in (('buyer12','buyer48'),BUYER_SIGN)
     later=variants[1] in ('stage3','trait3','fresh48')
-    require(second_slot or buyers or variants in (('control','seller'),('seller','both'),('control','stage3'),
+    require(second_slot or buyers or variants in (FUTURE_SELLER,FOUNDATION_CUE,
+                                       ('control','seller'),('seller','both'),('control','stage3'),
                                        ('control','trait3'),('fresh12','fresh48'),
                                        ('control','trait'),('trait','both')),
             'Change just one building mechanism in each comparison')
@@ -182,6 +233,9 @@ def compare(pair, variants=('one','two')):
                 # matched comparison of the requested +12 and +48.
                 active_previews={t:float(v[3]) for t,v in rows.items()
                                  if v[0]==building and v[2]=='true' and v[3]!='nil' and v[4]!='true'},
+                **({'future_previews':{t:float(v[3]) for t,v in rows.items()
+                     if v[0]==building and v[2]=='false' and v[3]!='nil' and v[4]!='true'}}
+                   if variants==FUTURE_SELLER else {}),
                 positive_preview_turns=sum(float(v[3])>0 for v in rows.values() if v[3]!='nil'),
                 working_turns=sum(v[4]=='true' for v in rows.values()),submissions=submissions,
                 native_recommendations=recommendations,selected_items=selections,
@@ -206,7 +260,11 @@ def compare(pair, variants=('one','two')):
     match_key='matched_buyer_amounts' if buyers else 'matched_producer_amounts'
     if variants==BUYER_SIGN:
         match_key='same_local_buyer_amounts'
+    district_results={}
+    if variants in (FUTURE_SELLER,FOUNDATION_CUE):
+        district_results={arm:unfinished_districts(pair/arm,seats,arms[0]['start'],arms[0]['end']) for arm in variants}
     return dict(shared_save=arms[0]['save'],observed_turns=sorted(common),distinct_secondary_offers=len(candidates),
+                **({'unfinished_districts':district_results} if district_results else {}),
                 **({'all_buyer_orders':buyer_orders} if buyer_orders else {}),
                 **{match_key:matched,count_key:len(eligible)},
                 building_comparisons=result,common_service_turns=sorted(service_sample),service_turns=service_turns)
@@ -221,6 +279,14 @@ def renew_foundations(script):
 
 def opening_policy(script, sql, trial):
     """Keep placement fixed. Test local starts first and the trait separately."""
+    if trial in FUTURE_SELLER+FOUNDATION_CUE:
+        anchor=read(HERE/'ai_lite_rhai5_resume.lua').encode()
+        require(script.count(anchor)==1,'Expected the archived district renewal policy')
+        if trial==FUTURE_SELLER[1]:
+            script=script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_future_seller.lua').encode(),1)
+        if trial==FOUNDATION_CUE[1]:
+            script=script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_foundation_cue.lua').encode(),1)
+        return script,sql
     if trial in BUYER_SIGN:
         return script,sql if trial==BUYER_SIGN[0] else sql+b'\n'+read(HERE/'ai_lite_rhai5_buyer_preference.sql').encode()
     if trial in ('buyer12','buyer48'):
@@ -273,7 +339,7 @@ def check_preference(user,out,trial):
         loaded=db.execute("""SELECT Item FROM AiFavoredItems JOIN AiLists USING (ListType)
             WHERE ListType='CSC_AI_RH_FIRST_PRODUCERS' AND System='Buildings'
             AND LeaderType='TRAIT_LEADER_MAJOR_CIV' AND Favored=1 ORDER BY 1""").fetchall()
-        has_first=trial in ('trait','both','followthrough','buyer12','buyer48',*BUYER_SIGN) or trial in LOCAL_SELLER_TRIALS
+        has_first=trial in ('trait','both','followthrough','buyer12','buyer48',*BUYER_SIGN,*FUTURE_SELLER,*FOUNDATION_CUE) or trial in LOCAL_SELLER_TRIALS
         expected=producers if has_first else []
         if trial=='trait3':
             expected=later
@@ -287,7 +353,7 @@ def check_preference(user,out,trial):
             ON a.ModifierId='CSC_AI_READY_' || i.BuildingType AND a.Name='Amount'
             WHERE i.Role='producer' AND i.Stage IN (2,3) ORDER BY 1,2""").fetchall()
         if trial!='shared':
-            value=48 if trial in BUYER_SIGN else LOCAL_SELLER_TRIALS.get(trial,12)
+            value=48 if trial in BUYER_SIGN+FUTURE_SELLER+FOUNDATION_CUE else LOCAL_SELLER_TRIALS.get(trial,12)
             require(amounts==[(2,4 if trial in ('fresh12','fresh48') else value),
                               (3,48 if trial in ('stage3','fresh48') else value)],
                     'Unexpected Workshop producer amounts')
@@ -338,11 +404,12 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             and checkpoint['native_owner']==load(source/'session-owner.json')
             and checkpoint['opening_sha256']==protocol['shared_save'], 'Checkpoint provenance changed')
     buyer_sign=first_building in BUYER_SIGN
-    if buyer_sign:
+    future=first_building in FUTURE_SELLER+FOUNDATION_CUE
+    if buyer_sign or future:
         require(protocol.get('workshop_trial')=='seller48' and protocol.get('ready_producer_value')==48,
-                'Test the buyer preference on the unchanged seller48 profile')
+                'Expected the unchanged seller48 profile')
     require(protocol['mode']=='native' and protocol['rhai5']==pins['packages']['rhai5']['id']
-            and (buyer_sign or protocol.get('ready_producer_value')==12 or
+            and (buyer_sign or future or protocol.get('ready_producer_value')==12 or
                  ((first_building or observe_foundation is not None)
                   and protocol.get('ready_producer_value') is None and protocol['producer_value']==4))
             and protocol['ready_buyer_value']==12
@@ -391,7 +458,7 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     # The original follow-through spectator survives this window. Keep
     # controller popup recovery active even on a two-slot comparison. The
     # alternate surviving-seat loop can stall on a loaded disaster popup.
-    continuous=fresh or buyer_sign or first_building in ('buyer12','buyer48') or (
+    continuous=fresh or buyer_sign or future or first_building in ('buyer12','buyer48') or (
         protocol.get('workshop_trial')=='followthrough' and observe_foundation is None)
     if continuous:
         # On the turn-125 opening, returning to the observer at 145 can
@@ -450,6 +517,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             if first_building:
                 check_preference(user,out,first_building)
                 survey='local CSC_OBSERVE_EMPTY_PAIRS=true\n'+survey
+            if future:
+                survey='local CSC_OBSERVE_FOUNDATIONS=true\n'+survey
             ready='CSC_BUILDING_COMPETITION_READY'
         else:
             survey=f'local CSC_OBSERVED_FOUNDATION_PLOT={observe_foundation}\n'+read(HERE/'observe_founded_district.lua')
@@ -492,7 +561,7 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                         shutil.copy2(user/'Logs'/name,out/name)
                 if (user/'Logs/AI_Behavior_Trees.csv').is_file() or endpoint is not None:
                     archive_building_trees(user/'Logs/AI_Behavior_Trees.csv',out/'building-trees.csv',set(seats),start,end,
-                                           district_requests=observe_foundation is not None)
+                                           district_requests=observe_foundation is not None or future)
     require(session.closed and load(out/'preferences-restored.json')['verified'],'Settings were not restored')
     log=read(out/'Lua.log')
     require(ready in log and 'CSC_BUILDING_COMPETITION_FAULT' not in log and 'CSC_FOUNDATION_SURVEY_FAULT' not in log and

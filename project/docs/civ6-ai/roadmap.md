@@ -1,11 +1,12 @@
 # CSC AI roadmap
 
-**Immediate focus · Lite with RHAI5.** The [first seller forecast screen](rhai5-coexistence.md#first-seller-forecast-screen-11-december-2026)
-raised output on 81226097 to 592 Service turns, including 150 Innkeeper
-turns (4–8). Check the same profile on 51226097 and 101226097. Track
-missing producers separately from damage to previously operating districts
-and buildings (13). Compare simultaneous Granary and Bakery guidance on
-the earlier saved position. Keep the profile experimental during screening.
+**Immediate focus · Lite with RHAI5.** Shorten the time from foundation
+to completion (1). Across the [first two seeds](rhai5-coexistence.md#from-foundation-to-production-11-december-2026),
+20/109 early Quarters completed within ten turns against 59/71 standalone.
+Compare an existing district cue and a future producer forecast at
+Valencia's next district decision. Also track Mill and Granary pairing
+(4–5), loss of the last Base (2.2) and later damage (13). Keep these
+Workshop trials separate from standalone Lite and Full.
 The [three-seed test](rhai5-coexistence.md#retake-10-december-2026)
 targets 90% of standalone Lite's pooled total and non-Storekeeper Service
 turns with comparable economy and turn times to existing Lite + RHAI5.

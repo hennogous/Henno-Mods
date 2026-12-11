@@ -140,10 +140,18 @@ def parity(groups):
             seats=set(load(folder/'source.json')['original_ai'])
             with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
                 arm['service_sites']=service_sites_at_endpoint(lines,seats,quarter_rows(folder/'full-census-250.json'))
+            decisions = site_choices(folder)
+            arm['center_at_foundation'] = decisions['center_at_foundation']
             if role in ('control','treatment'):
                 with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
                     arm['workshop_building_orders']=workshop_building_orders(lines,seats,1,250)
-                decisions = site_choices(folder)
+                outcomes=defaultdict(Counter)
+                for row in decisions['records']:
+                    if int(row['player']) in seats:
+                        for choice in row.get('rhai5_choices',[]):
+                            if choice['outcome'] in ('quarter_on_target','quarter_elsewhere'):
+                                outcomes[row['district']][choice['outcome']]+=1
+                arm['same_type_choices_by_quarter']=dict(outcomes)
                 arm['positive_offer_placement_choices'] = decisions['positive_offer_placement_choices']
                 arm['positive_offer_rivals'] = [
                     dict(city=row['name'],player=row['player'],offered=row['district'],target=row['plot'],

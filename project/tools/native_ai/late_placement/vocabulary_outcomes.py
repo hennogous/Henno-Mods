@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 
 
-# RHAI5 v5.32 emits K243 after its direct planner has founded a district.
+# Both v5.32 and Workshop v5.222 emit K243 after directly founding a district.
 # The city key and map coordinates identify the chosen footprint; ~1i6~
 # carries the selected district's final score in this version of the log.
 RHAI5_PLACEMENT = re.compile(
@@ -56,6 +56,25 @@ def foundation_supply(folder, foundations, neighbors):
     return groups
 
 
+def city_center_starts(foundations,neighbors,center_index):
+    """Count the opening geometry before later settlement or conquest."""
+    counts=defaultdict(Counter)
+    for event in foundations:
+        row=counts[event['district']]
+        row['founded']+=1
+        ring=neighbors.get((event['turn'],event['plot']),{})
+        # An incomplete observation can confirm a neighbor, but cannot
+        # disprove one. Keep incomplete rings out of both numerator and base.
+        if center_index is None or len(ring)!=6:
+            continue
+        row['observed']+=1
+        beside=any(p.get('district')==center_index and p.get('owner')==event['player']
+                   for p in ring.values())
+        row['beside_center']+=int(beside)
+        row['beside_center_with_owned_base']+=int(beside and event['base']>0)
+    return dict(counts)
+
+
 def read(folder):
     source=json.loads((folder/'source.json').read_text())
     seats=set(source['original_ai'])
@@ -66,6 +85,7 @@ def read(folder):
     records=[]
     foundations=[]
     neighbors=defaultdict(dict)
+    center_index=None
     qualified_reviews=[]
     host_only_offers=set()
     placement_choices=Counter()
@@ -149,6 +169,10 @@ def read(folder):
                 turn,_,unreadable=line.split('CSC_MILESTONE_SERVICE_END\t',1)[1].split()
                 if int(unreadable)==0:
                     resolved_turns.add(int(turn))
+            elif 'CSC_QUARTER_WATCH_DISTRICT_INDEX\t' in line and 'districtType=DISTRICT_CITY_CENTER' in line:
+                fields=dict(item.split('=',1) for item in line.split('CSC_QUARTER_WATCH_DISTRICT_INDEX\t',1)[1].split())
+                if fields['districtType']=='DISTRICT_CITY_CENTER':
+                    center_index=fields['index']
             elif 'CSC_QUARTER_WATCH_NEIGHBOR\t' in line and 'event=foundation' in line:
                 fields=dict(item.split('=',1) for item in line.split('CSC_QUARTER_WATCH_NEIGHBOR\t',1)[1].split())
                 neighbors[int(fields['turn']),int(fields['plot'])][int(fields['neighbor'])]=fields
@@ -229,6 +253,7 @@ def read(folder):
                 established_customer_only_offers=len(host_only_offers),
                 established_customer_only_positive_reads=len(host_reads),
                 foundation_supply=foundation_supply(folder,foundations,neighbors),
+                center_at_foundation=city_center_starts(foundations,neighbors,center_index),
                 qualified_layout_reviews=len(qualified_reviews) if observed_layouts else None,
                 qualified_reviews_with_positive_cue=sum(r['gain']>0 for r in qualified_reviews) if observed_layouts else None,
                 qualified_layouts=qualified_reviews,

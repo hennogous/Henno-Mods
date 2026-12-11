@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**11 December 2026. Earlier Quarter construction.** Across 81226097
+and 51226097, the candidate earned 634/1,150 standalone Storekeeper
+turns and 350/370 other Service turns. RHAI5 picked the proposed tile
+in 90/98 matching Quarter choices. Prioritize the first construction
+bid after foundation and the Granary in supplied cities.
+[Placement, completion and working pairs](rhai5-coexistence.md#from-foundation-to-production-11-december-2026)
+
 **11 December 2026. Stronger local producer forecasts.** The first
 [seller48 screen](rhai5-coexistence.md#first-seller-forecast-screen-11-december-2026)
 produced 592 Service turns on 81226097, including 150 Innkeeper turns.
