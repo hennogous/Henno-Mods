@@ -1,10 +1,16 @@
 -- CSC AI Lite for the Workshop district planner. The matched ModInUse
 -- actions supply this script and its private SQL catalogue together.
--- Keep all city writes and strategy listeners out of multiplayer, hotseat
--- and unknown sessions. The Workshop's own settings can omit its planner.
-if not GameConfiguration or type(GameConfiguration.IsAnyMultiplayer)~='function'
-        or type(GameConfiguration.IsHotseat)~='function'
-        or GameConfiguration.IsAnyMultiplayer()~=false or GameConfiguration.IsHotseat()~=false then
+-- Gameplay can lack IsHotseat while the UI is still loading. Reject known
+-- multiplayer sessions here. The shared Lite callbacks require a positive
+-- single-player check through GameConfiguration or the read-only UI bridge
+-- before writing a property or answering a strategy query. The first review
+-- is deferred so an unknown session has no gameplay effect from this Lua.
+local function enabled(name)
+    local query=GameConfiguration and GameConfiguration[name]
+    return type(query)=='function' and query()==true
+end
+if enabled('IsAnyMultiplayer') or enabled('IsHotseat') then
+    print('CSC_LITE_WORKSHOP_SKIP multiplayer')
     return
 end
 -- Some GameInfo collections expose no type-name index. Scan this small
@@ -16,7 +22,10 @@ if GameInfo.Strategies then
         if row.StrategyType=='RH_MICRO_DPLAN_NUDGE' then hasPlanner=true;break end
     end
 end
-if not hasPlanner or not GlobalParameters or tonumber(GlobalParameters.RH_DPLAN_ENABLED)~=1 then
+-- Read the same database row as the Workshop. The gameplay convenience
+-- table is not guaranteed to include parameters introduced by other mods.
+local setting=GameInfo.GlobalParameters and GameInfo.GlobalParameters['RH_DPLAN_ENABLED']
+if not hasPlanner or not setting or tonumber(setting.Value)~=1 then
     print('CSC_LITE_WORKSHOP_SKIP planner disabled')
     return
 end

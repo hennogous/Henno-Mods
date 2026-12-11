@@ -17,10 +17,16 @@ The replayer's `--test-delivery` option stages those files for a saved
 game, then restores the original manifest and removes the staged files.
 
 The test actions require Workshop v5's mod ID and select Lite when Dev CE
-is absent or the player has opted out of Full. The gameplay entry also
-checks single-player mode, the Workshop planner and CSC's catalogues
-before registering listeners. Those Lua checks do not disable SQL rows
-already loaded by the database action.
+is absent or the player has opted out of Full. The gameplay entry rejects
+known multiplayer sessions and checks the Workshop planner and CSC
+catalogues. Lite requires positive single-player confirmation at each
+write or strategy callback. These checks leave existing SQL rows in place.
+
+The first automatic delivery attempt on 81226097 loaded turn 100 but
+produced no profile startup line. Civ closed cleanly and the controller
+restored the package and user settings. Gameplay can lack `IsHotseat`
+during startup. The retry delegates that check to Lite's existing read-only
+UI bridge, records both contexts and saves the database and mod loader logs.
 
 ### Numbered roadmap for Lite with Workshop v5.222
 
@@ -148,11 +154,27 @@ The later Bakers requests changed as follows.
 The adjacency preview went from 3 to 15 with two neighbors. Each change
 reached the submitted bid. All arms completed six of the same 15 opening
 foundations and earned 62 Storekeeper and five Innkeeper turns. The
-Harbor and Bakers figures come from different turns, so a winning
-threshold must be tested directly. The next `--first-building priority-series`
-screen uses the same legal-buyer rule in each arm and new private modifier
-IDs to avoid saved amounts. Compare six per neighbor to roughly 96 and
-240 per foundation. Preserve normal competition and check for relocation.
+Harbor and Bakers figures come from different turns.
+
+The follow-up `--first-building priority-series` used the same legal-buyer
+rule in each arm and new modifier IDs to avoid saved amounts. Two neighbors
+were visible when Valencia published its cue. Their combined amount is
+the target. Individual turn previews can change between reviews.
+
+| Target private amount | Bakers on 114 | Next submitted bid | First Production | Finished from the 15 opening sites |
+|---|---:|---|---:|---:|
+| 6 per adjacent district | 14,783 | 15,741 on 120 | 124 | 6 |
+| 96 total | 16,084 | 17,043 on 120 | 124 | 6 |
+| 240 total | 18,316 | 19,274 on 121 | 124 | 6 |
+
+Through the common turn 124, the two higher amounts each produced 63
+Service turns. The highest amount traded one completion in Salamanca for
+one in Texcoco, and Faras finished a turn sooner. Some completions crossed
+the whole remaining cost between samples, so count the completed flag on
+the original district even if progress never rose in the snapshots.
+Keep the stronger adjacency out of the next full-game profile. In Valencia
+the larger bid arrived after the Harbor decision and the production date
+held through a 24% increase over the six-per-neighbor bid on 114.
 
 #### District cost and time to production
 

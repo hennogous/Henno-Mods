@@ -62,7 +62,7 @@ class DeliveryTest(unittest.TestCase):
                     if not sent and planner then sent=true;return {StrategyType='RH_MICRO_DPLAN_NUDGE'} end
                 end
             end,CSC_AI_LightInvestments={},CSC_AI_LightSupply={}}
-            GlobalParameters={}
+            GameInfo.GlobalParameters={RH_DPLAN_ENABLED={}}
             print=function()end
         """)
         probe=vm.compile((HERE/'rhai5_entry.lua').read_text()+'\nreturn true')
@@ -70,10 +70,17 @@ class DeliveryTest(unittest.TestCase):
             vm.globals().mp=mp
             vm.globals().hot=hot
             vm.globals().planner=planner
-            vm.globals().GlobalParameters.RH_DPLAN_ENABLED=int(enabled)
+            vm.globals().GameInfo.GlobalParameters.RH_DPLAN_ENABLED.Value=int(enabled)
             self.assertEqual(bool(probe()),planner and enabled and not mp and not hot)
-        vm.execute('mp=false;hot=false;GameInfo.CSC_AI_LightSupply=nil')
+        vm.execute('mp=false;hot=false;GameConfiguration.IsHotseat=nil')
+        self.assertTrue(probe())
+        vm.execute('mp=true')
         self.assertFalse(probe())
+        vm.execute('mp=false;GameInfo.CSC_AI_LightSupply=nil')
+        self.assertFalse(probe())
+        self.assertIn(b'servicePolicy.deferFirstReview=true',self.overlay[delivery.LUA])
+        self.assertIn(b'if disabled or not singlePlayer() then return end',self.overlay[delivery.LUA])
+        self.assertIn(b'not servicePolicy.isSinglePlayer()',self.overlay[delivery.LUA])
 
     def test_profile_is_general_gameplay_code_and_compiles_without_ce(self):
         script=self.overlay[delivery.LUA]

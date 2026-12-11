@@ -691,6 +691,21 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                           eligibility=lambda:sha(slot)==digest,timeout=600)
         verify_modules(session,None,out,pins['core_sha256'])
         if test_delivery:
+            # Distinguish missing manifest actions, missing gameplay bindings
+            # and a deliberately disabled Workshop planner on a real load.
+            _,states=session.discover(required='CSC_AI_BakersGameplay')
+            visibility=c.cmd("""
+local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+local setting=GameInfo.GlobalParameters and GameInfo.GlobalParameters['RH_DPLAN_ENABLED']
+print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMultiplayer),
+    type(GameConfiguration and GameConfiguration.IsHotseat),type(ui and ui.IsSinglePlayer),
+    tostring(setting and setting.Value),type(GameInfo.CSC_AI_LightInvestments))
+""",'CSC_AI_BakersGameplay','workshop-load-environment')
+            write_json(out/'workshop-environment.json',dict(bindings=visibility,
+                       contexts=sorted(name for name in states if 'RHAI5_Lite' in name)))
+            for name in ('Modding.log','Database.log'):
+                if (user/'Logs'/name).is_file():
+                    shutil.copy2(user/'Logs'/name,out/name)
             log=read(user/'Logs/Lua.log')
             require('ModSupport_RHAI5_Lite: CSC_LITE_WORKSHOP_START' in log
                     and 'ModSupport_RHAI5_Lite: CSC_LITE_RESPONSIVE_REVIEWS_READY' in log
