@@ -238,6 +238,39 @@ working deposits.
 
 #### Production, buyers and Base supply after placement
 
+**The early opportunity is the missing pair.** Among supplied, operating
+Bakers beside an operating City Center, 11 of 13 in the Workshop profile
+had neither Mill nor Granary operating on turn 100. Standalone also had
+13 sites meeting those conditions. Only one lacked both buildings.
+On turn 150 the split was 15/27 versus 3/18. By 200, ten of 30 Workshop
+sites still lacked both and another ten had just the Mill. Standalone
+had one in each category out of 21. These counts come from the physical
+Quarter, material, producer and customer rows in each turn's census.
+
+The previous +12 versus +48 buyer test in Faras covered turns 140–150.
+Native selections during those eleven turns were Potala Palace, a Trader
+and a Neighborhood in both replays. Only the Trader came from ordinary
+fallback. In the later Stirling and Dundee preference comparison the
+Workshop treasury itself bought the Granaries on turns 138 and 142 in
+the local-only arm. Both were working on the following observation.
+Separate those purchases from submitted building requests.
+
+The `early-buyer-series` replay on 101226097 reuses the turn-75
+`prepareBuyer` arm through 105. The other arm changes only the local
+Stage 2 buyer amount on new attachments from +12 to +48. Check
+`matched_buyer_amounts` before attributing a change to the forecast.
+The Workshop's housing purchases and Civ's construction choices stay
+independent.
+
+**Native cross-check.** On Windows XP2 4de40abf the ordinary nomination
+pass at RVA 3e0e40 matches all 817 compared bytes over 228 instructions
+in Ghidra reference 324c51e9 at 3e1580, masking direct call and RIP-relative
+address operands. The call at 3e0ec5 targets GetBestBuilding at 3e3fd0.
+With a free plan slot, the returned building competes with a unit before
+the city requests a one-use behavior tree. The tree's name alone can
+mislead. In Dundee the turn-146 `Build City Building` order was for a
+unit. Check the submitted item and its contract ID.
+
 At turn 150 across all three seeds the Workshop candidate had 61 working
 Quarters with working Base, versus 40 for standalone Lite. The next
 columns narrow that group to sites with an operating Stage 2 producer

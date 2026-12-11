@@ -24,14 +24,16 @@ BUYER_SIGN = ('localBuyer','favoredBuyer')
 FUTURE_SELLER = ('afterCompletion','beforeCompletion')
 FOUNDATION_CUE = ('afterCompletion','districtCue')
 PREPARATION = ('districtCue','legalBuyer','prepareBuyer')
+EARLY_BUYER = ('prepareBuyer','prepare48')
 EARLY_WORKER = ('normalWorker','earlyWorker')
 PRIORITY = {'range6':None,'range96':96,'range240':240}
 PRIORITY_PAIRS = (('range6','range96'),('range96','range240'))
-DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,EARLY_WORKER,*PRIORITY_PAIRS,*zip(PREPARATION,PREPARATION[1:]))
+DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,EARLY_WORKER,EARLY_BUYER,*PRIORITY_PAIRS,*zip(PREPARATION,PREPARATION[1:]))
 DISTRICT_ARMS = {name for pair in DISTRICT_PAIRS for name in pair}
 SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage3','trait3'),
           'fresh-series':('fresh12','fresh48'), 'buyer-series':('buyer12','buyer48'),
           'preparation-series':PREPARATION,
+          'early-buyer-series':EARLY_BUYER,
           'priority-series':tuple(PRIORITY),
           'worker-series':EARLY_WORKER,
           'buyer-sign-series':BUYER_SIGN,'future-series':FUTURE_SELLER,'foundation-series':FOUNDATION_CUE}
@@ -174,7 +176,7 @@ def compare(pair, variants=('one','two')):
     # Match the original major-AI seats used by the full-game comparison.
     seats=set(load(pair.parent/'source.json')['original_ai'])
     second_slot=variants==('one','two')
-    buyers=variants in (('buyer12','buyer48'),BUYER_SIGN)
+    buyers=variants in (('buyer12','buyer48'),BUYER_SIGN,EARLY_BUYER)
     later=variants[1] in ('stage3','trait3','fresh48')
     require(second_slot or buyers or variants in (*DISTRICT_PAIRS,
                                        ('control','seller'),('seller','both'),('control','stage3'),
@@ -245,7 +247,8 @@ def compare(pair, variants=('one','two')):
                            ('fresh12','fresh48'))
     fixed,changed=('script','sql') if sql_trial else ('sql','script')
     require(all(arms[0][key]==arms[1][key] for key in ('save','start','end','source_script',fixed))
-            and (variants in PRIORITY_PAIRS or left in ('seller',*PREPARATION[:-1]) or arms[0]['script']==arms[0]['source_script'])
+            and (variants in (*PRIORITY_PAIRS,EARLY_BUYER) or left in ('seller',*PREPARATION[:-1])
+                 or arms[0]['script']==arms[0]['source_script'])
             and arms[1][changed]!=arms[0][changed],
             'Replays must share one position and differ only by the selected policy')
     common={t for t in samples[left] & samples[right] if arms[0]['start']<=t<=arms[0]['end']}
@@ -345,6 +348,12 @@ def renew_foundations(script):
 
 def opening_policy(script, sql, trial):
     """Keep placement fixed. Test local starts first and the trait separately."""
+    if trial==EARLY_BUYER[1]:
+        # The previous Granary comparison started after its Mill, during a
+        # Wonder, Trader and Neighborhood sequence. Change only the value
+        # of a newly attached forecast in the earlier preparation window.
+        prepared,sql=opening_policy(script,sql,EARLY_BUYER[0])
+        return prepared,sql+ready_buyer_sql(48)
     if trial in DISTRICT_ARMS:
         anchor=read(HERE/'ai_lite_rhai5_resume.lua').encode()
         require(script.count(anchor)==1,'Expected the archived district renewal policy')
@@ -452,7 +461,7 @@ def check_preference(user,out,trial):
             require(rules and rules=={f'CSC_AI_VOC_{q}__R{n}_ANY_DISTRICT':total//n if total else 6
                 for q, in districts for n in range(1,7)}, 'Unexpected post-placement amounts')
             catalogue['foundation_rules']=rules
-        if trial in ('buyer12','buyer48',*BUYER_SIGN,*PREPARATION[1:]):
+        if trial in ('buyer12','buyer48',*BUYER_SIGN,*PREPARATION[1:],EARLY_BUYER[1]):
             buyers=db.execute("""SELECT DISTINCT b.BuildingType, CAST(a.Value AS INTEGER)
                 FROM CSC_AI_LightInvestments b LEFT JOIN ModifierArguments a
                 ON a.ModifierId='CSC_AI_READY_' || b.BuildingType AND a.Name='Amount'
@@ -460,7 +469,7 @@ def check_preference(user,out,trial):
                     SELECT 1 FROM CSC_AI_LightInvestments p
                     WHERE p.Role='producer' AND p.BuildingType=b.BuildingType)
                 ORDER BY 1""").fetchall()
-            expected_amount=48 if trial=='buyer48' else 12
+            expected_amount=48 if trial in ('buyer48',EARLY_BUYER[1]) else 12
             require(buyers and all(v==expected_amount for _,v in buyers),'Unexpected Stage 2 buyer forecasts')
             catalogue.update(buyers=[[item] for item,_ in buyers],buyer_amount=expected_amount)
         if trial in BUYER_SIGN:

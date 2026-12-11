@@ -300,6 +300,11 @@ class FirstBuildingTest(unittest.TestCase):
             self.assertEqual(opening_policy(lua,sql,'buyer12'),(lua,sql))
             actual,trial=opening_policy(lua,sql,'buyer48')
             self.assertEqual(actual,lua)
+            # The early comparison must reuse the exact preparation script.
+            anchor=(HERE/'ai_lite_rhai5_resume.lua').read_text().encode()
+            prepared,original=opening_policy(anchor,sql,'prepareBuyer')
+            self.assertEqual(original,sql)
+            self.assertEqual(opening_policy(anchor,sql,'prepare48'),(prepared,trial))
             db.executescript(trial.decode())
             self.assertEqual(dict(db.execute("SELECT substr(ModifierId,14), Value FROM ModifierArguments")),
                              dict(Granary='48',UniqueHarborBuilding='48',Market='12',Mill='12'))
