@@ -1188,7 +1188,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         # Compare the entire repaired Lite input before adding any Workshop
         # experiment. The earlier replay validator strips the customer module
         # and compares against a generation from before the shared fixes.
-        from rhai5_workshop_profile import compose
+        from rhai5_workshop_profile import compose, TWO_LOCAL_OFFERS
         require(not replay_archived_lite and mode=='native' and lite_reference
                 and not as_installed and service_customer_pattern and end==250,
                 'Use the complete native Lite arm for Workshop qualification')
@@ -1197,7 +1197,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         # The pinned Workshop variant adds its slot only after hashing the
         # shared code. Report both live forecasts in the protocol and UI
         # samples just as in the original single-variable replay.
-        if workshop_trial=='dual48':
+        if workshop_trial in TWO_LOCAL_OFFERS:
             rhai5_second_building=True
         (out/'vocabulary-connectors.sql').write_bytes(active)
         (out/'local-gameplay.lua').write_bytes(script_active)

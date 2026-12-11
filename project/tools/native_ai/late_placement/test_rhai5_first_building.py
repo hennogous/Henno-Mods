@@ -18,6 +18,64 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_two_offers_fill_an_empty_pair_and_respect_immediate_trades(self):
+        # An unbuilt Mill beside a legal Granary can supply its own city
+        # or another. Only the reviewed city gets a signal. A real Bakery
+        # closing a trade keeps its place, even when a competing pair exists.
+        vm=LuaRuntime()
+        vm.execute("""
+            function val(v) return function() return v end end
+            profiles={[1]={district={Index=1}}}
+            investments={[1]={
+                {role='customer',stage=2,host=4,building={Index=7,Hash=77,BuildingType='Buyer'}},
+                {role='producer',stage=2,building={Index=3,Hash=33,BuildingType='Mill'}},
+                {role='producer',stage=2,building={Index=2,Hash=22,BuildingType='Other'}}}}
+            sellerForBuyer={[6]={[3]=true}};baseBuilding={[7]=6};replacements={[5]=4}
+            servicePolicy={advanceChain=function()end,readyBuyer=function()end}
+            ExposedMembers={CSC_Adjacency={CanProduceItem=val(true)}}
+            cross=false;sourceID=10;legal=true;working=1
+            function canCityProduce(ui,snap,pid,cid,hash)
+                if hash==77 then return legal and cid==(cross and 11 or 10) end
+                return hash==33 and cid==10
+            end
+            function district(kind,x)
+                return {GetType=val(kind),GetDistrictType=val(kind),GetOwner=val(2),
+                    GetX=val(x),GetY=val(0),GetIndex=val(x),
+                    IsPillaged=function()return damaged end,IsComplete=function()return not unfinished end}
+            end
+            q=district(1,7);h=district(5,8)
+            function town(id,host)
+                local d={GetDistrict=function(_,kind) if kind==1 then return q else return h end end,
+                    GetNumDistricts=val(1),GetDistrictByIndex=val(host)}
+                return {GetX=host.GetX,GetY=host.GetY,GetID=val(id),GetDistricts=val(d),GetOwner=val(2),
+                    GetBuildings=val({HasBuilding=function(_,ix)return already==ix end})}
+            end
+            home=town(10,h); neighbor=town(11,h)
+            Map={GetPlot=function(x)return x==7 and q or h end,GetAdjacentPlot=function(x,y,i)if i==0 then return q end end}
+            Cities={GetPlotPurchaseCity=function(p)if p==h and cross then return neighbor end;return home end}
+            function inspectRing()return {baseWorking=working,hosts={h}} end
+            function review(buyer,primary,secondary)
+                local state={readyProducer=primary and {building=primary,merit=8},secondaryBuilding=secondary}
+                if not buyer then
+                    servicePolicy.advanceChain(home,{GetID=val(2)},100,profiles[1],inspectRing(),q,state)
+                end
+                servicePolicy.readyBuyer(buyer and neighbor or home,2,state)
+                return state.readyProducer and state.readyProducer.building or '-',state.secondaryBuilding or '-'
+            end
+        """)
+        vm.execute((HERE/'ai_lite_rhai5_paired_start.lua').read_text())
+        self.assertEqual(vm.eval('review(false)'),('Mill','Buyer'))
+        self.assertEqual(vm.eval('review(false,"Bakery")'),('Bakery','Mill'))
+        self.assertEqual(vm.eval('review(false,"Bakery","Buyer")'),('Bakery','Buyer'))
+        vm.execute('cross=true')
+        self.assertEqual(vm.eval('review(false)'),('Mill','-'))
+        self.assertEqual(vm.eval('review(true)'),('Buyer','-'))
+        for setup in ('legal=false','legal=true;working=0','working=1;already=7','already=3',
+                      'already=nil;damaged=true','damaged=false;unfinished=true'):
+            vm.execute(setup)
+            for buyer in ('true','false'):
+                self.assertEqual(vm.eval('review('+buyer+')'),('-','-'))
+
     def test_restore_uses_the_existing_slot_only_for_actionable_repairs(self):
         anchor=(HERE/'ai_lite_rhai5_resume.lua').read_text().encode()
         idle,sql=opening_policy(anchor,b'','repairIdle')
@@ -527,6 +585,12 @@ class FirstBuildingTest(unittest.TestCase):
             self.assertEqual(dual_sql,forecast)
             self.assertEqual(dual.count(b'CSC_LITE_SECOND_READY_BUILDING'),1)
             self.assertEqual(dual.replace(b'\n'+read(HERE/'ai_lite_rhai5_second_building.lua').encode(),b''),boosted)
+            paired,pair_sql=compose(lua,stronger,'paired48',True,48,base)
+            self.assertEqual(pair_sql,forecast)
+            self.assertEqual(paired.replace(b'\n'+read(HERE/'ai_lite_rhai5_paired_start.lua').encode(),b''),dual)
+            matched,matched_sql=opening_policy(boosted,forecast,'pairedStart')
+            self.assertEqual(paired,matched)
+            self.assertEqual(matched_sql,opening_policy(boosted,forecast,'laterIdle')[1])
             with self.assertRaisesRegex(RuntimeError,'Workshop producer'):
                 compose(lua,ready,'seller48',True,12,base)
             with self.assertRaisesRegex(RuntimeError,'Workshop producer'):

@@ -7,9 +7,12 @@ Keep early placement and the locked price. At turn 100 the Workshop had
 [49 unfinished Quarters](rhai5-coexistence.md#how-much-of-the-backlog-is-extra-expansion),
 28 already supplied. Both the adjacency and future Mill signals
 [increased Valencia's bid](rhai5-coexistence.md#how-much-can-a-signal-change-an-existing-foundation-bid)
-without moving its first Production turn. Test how much changes the order,
-preparing the buyer while the Quarter is unfinished (4–5), and requesting
-a Builder when the first legal job lacks one nearby (3). Measure working
+without moving its first Production turn. Even the strongest adjustment
+completed six of 15, the same as the smallest. Keep the normal bid and
+test preparing the buyer during construction (4–5), requesting a Builder
+when a legal job lacks one nearby (3), and allowing two local building
+forecasts for [supplied trading partners](rhai5-coexistence.md#starting-both-buildings-in-a-supplied-pair)
+without displacing a ready Stage 3 exchange (7–8, 14). Measure working
 pairs, loss of the last Base (2.2) and [late damage and recovery](rhai5-coexistence.md#where-the-last-50-turns-went) (13). Keep these
 Workshop trials separate from standalone Lite and Full.
 The [three-seed test](rhai5-coexistence.md#retake-10-december-2026)

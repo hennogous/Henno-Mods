@@ -26,11 +26,12 @@ FOUNDATION_CUE = ('afterCompletion','districtCue')
 PREPARATION = ('districtCue','legalBuyer','prepareBuyer')
 EARLY_BUYER = ('prepareBuyer','prepare48')
 LATER_BUYER = ('laterIdle','laterBuyer')
+PAIRED_START = ('laterIdle','pairedStart')
 EARLY_WORKER = ('normalWorker','earlyWorker')
 REPAIR = ('repairIdle','repairSeller')
 PRIORITY = {'range6':None,'range96':96,'range240':240}
 PRIORITY_PAIRS = (('range6','range96'),('range96','range240'))
-DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,EARLY_WORKER,EARLY_BUYER,LATER_BUYER,REPAIR,
+DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,EARLY_WORKER,EARLY_BUYER,LATER_BUYER,REPAIR,PAIRED_START,
                   *PRIORITY_PAIRS,*zip(PREPARATION,PREPARATION[1:]))
 DISTRICT_ARMS = {name for pair in DISTRICT_PAIRS for name in pair}
 SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage3','trait3'),
@@ -38,6 +39,7 @@ SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage
           'preparation-series':PREPARATION,
           'early-buyer-series':EARLY_BUYER,
           'later-buyer-series':LATER_BUYER,
+          'paired-start-series':PAIRED_START,
           'priority-series':tuple(PRIORITY),
           'worker-series':EARLY_WORKER,
           'repair-series':REPAIR,
@@ -209,6 +211,8 @@ def compare(pair, variants=('one','two')):
             catalogue=load(pair/arm/'preference.json')
             target='buyers' if buyers or variants in (PREPARATION[1:],LATER_BUYER) else 'later_producers' if later else 'producers'
             buildings={item for item, in catalogue[target]}
+            if variants==PAIRED_START:
+                buildings.update(item for item, in catalogue['opening_buyers'])
             if variants==REPAIR:
                 buildings.update(item for item, in catalogue['later_producers'])
         windows = defaultdict(dict)
@@ -252,7 +256,7 @@ def compare(pair, variants=('one','two')):
                 if not second_slot and building in buildings and legal=='true' and working!='true':
                     eligible.add(key)
                 if second!='-' and second==building:
-                    require(arm=='two','The control published a secondary cue')
+                    require(arm in ('two',PAIRED_START[1]),'The control published a secondary cue')
                     candidates.add(key)
         require(set(range(inputs['start'],inputs['end']))<=stamps,'Missing a building preview turn in '+arm)
         samples[arm]=stamps
@@ -311,6 +315,8 @@ def compare(pair, variants=('one','two')):
             result.append(dict(arm=arm,player=pid,city_id=cid,city=city,building=building,
                 observed_turns=len(rows),secondary_turns=sum(v[1]==building for v in rows.values()),
                 primary_turns=sum(v[0]==building for v in rows.values()),
+                **({'live_forecasts':{t:float(v[3]) for t,v in rows.items() if building in v[:2]
+                       and v[2]=='true' and v[3]!='nil' and v[4]!='true'}} if variants==PAIRED_START else {}),
                 legal_turns=sum(v[2]=='true' for v in rows.values()),
                 **({'damage_by_turn':{t:plot for t,plot in damage[arm][key].items() if t in rows},
                     'legal_repair_turns':[t for t in damage[arm][key] if t in rows and rows[t][2]=='true'],
@@ -348,6 +354,8 @@ def compare(pair, variants=('one','two')):
     count_key='eligible_buyers' if buyers or variants in (PREPARATION[1:],LATER_BUYER) else 'eligible_later_producers' if later else 'eligible_first_producers'
     if variants==REPAIR:
         count_key='eligible_producers'
+    if variants==PAIRED_START:
+        count_key='eligible_opening_buildings'
     match_key='matched_buyer_amounts' if buyers else 'matched_producer_amounts'
     if variants==BUYER_SIGN:
         match_key='same_local_buyer_amounts'
@@ -355,7 +363,7 @@ def compare(pair, variants=('one','two')):
     if variants in DISTRICT_PAIRS:
         district_results={arm:unfinished_districts(pair/arm,seats,arms[0]['start'],arms[0]['end']) for arm in variants}
     return dict(shared_save=arms[0]['save'],observed_turns=sorted(common),
-                distinct_secondary_offers=len(candidates) if second_slot else 0,
+                distinct_secondary_offers=len(candidates) if second_slot or variants==PAIRED_START else 0,
                 **({'supply':{arm:supply_history(pair/arm,seats,arms[0]['start'],arms[0]['end'])
                                for arm in variants}} if variants==EARLY_WORKER else {}),
                 **({'unfinished_districts':district_results} if district_results else {}),
@@ -386,12 +394,16 @@ def opening_policy(script, sql, trial):
             sql+=b'\n'+read(HERE/'ai_lite_rhai5_repair.sql').encode()
             if trial==REPAIR[1]:
                 script=script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_repair.lua').encode(),1)
-        if trial in LATER_BUYER:
+        if trial in LATER_BUYER or trial==PAIRED_START[1]:
             # Both arms expose the same steps and observer data. The
             # unassigned rules stay dormant until the buyer's city opts in.
             sql+=b'\n'+read(HERE/'ai_lite_rhai5_later_buyers.sql').encode()
             if trial==LATER_BUYER[1]:
                 script=script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_later_buyers.lua').encode(),1)
+            if trial==PAIRED_START[1]:
+                # Reuse laterIdle's SQL, observer and opening. Both the extra
+                # slot and the fallback for empty pairs belong to this arm.
+                script=paired_start_policy(script)
         if trial==FUTURE_SELLER[1]:
             script=script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_future_seller.lua').encode(),1)
         if trial==FOUNDATION_CUE[1]:
@@ -494,12 +506,14 @@ def check_preference(user,out,trial):
                 AND a.Name='MustBeFunctioning' AND CAST(a.Value AS INTEGER)=1 ORDER BY 1""").fetchall()
             require(gated==sorted(set(producers+later)),'Missing producer function gate')
             catalogue['repairable']=gated
-        if trial in LATER_BUYER:
+        if trial in LATER_BUYER or trial==PAIRED_START[1]:
             steps=db.execute("""SELECT DISTINCT Step, CAST(a.Value AS INTEGER)
                 FROM CSC_AI_RH_CustomerSteps s LEFT JOIN ModifierArguments a
                 ON a.ModifierId='CSC_AI_READY_' || s.Step AND a.Name='Amount' ORDER BY 1""").fetchall()
             require(steps and all(amount in (12,48) for _,amount in steps),'Missing customer forecast rules')
             catalogue.update(buyers=[[item] for item,_ in steps],step_amounts=steps)
+            catalogue['opening_buyers']=db.execute("""SELECT DISTINCT BuildingType FROM CSC_AI_LightInvestments
+                WHERE Role='customer' AND Stage=2 ORDER BY 1""").fetchall()
         if trial in PRIORITY:
             rules=dict(db.execute("""SELECT ModifierId, CAST(Value AS INTEGER)
                 FROM ModifierArguments WHERE Name='Amount'
@@ -541,6 +555,14 @@ def second_building_policy(script):
     require(script.count(primary)==1 and b'CSC_LITE_SECOND_READY_BUILDING' not in script,
             'Expected one city building selector and no secondary attachment')
     return script.replace(primary, primary+b'\n'+read(HERE/'ai_lite_rhai5_second_building.lua').encode(),1)
+
+
+def paired_start_policy(script):
+    """Install the two immediate offers first. Preparations fill remaining slots."""
+    script=second_building_policy(script)
+    anchor=read(HERE/'ai_lite_rhai5_resume.lua').encode()
+    require(script.count(anchor)==1,'Missing the Workshop foundation policy')
+    return script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_paired_start.lua').encode(),1)
 
 
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
@@ -731,7 +753,7 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
                 survey='do\n'+read(HERE/'observe_foundation_supply.lua')+'\nend\n'+survey
             if first_building in REPAIR:
                 survey='local CSC_OBSERVE_REPAIRS=true\n'+survey
-            if first_building in LATER_BUYER:
+            if first_building in LATER_BUYER or first_building==PAIRED_START[1]:
                 survey='local CSC_OBSERVE_CUSTOMER_STEPS=true\n'+survey
             ready='CSC_BUILDING_COMPETITION_READY'
         else:

@@ -176,6 +176,26 @@ Keep the stronger adjacency out of the next full-game profile. In Valencia
 the larger bid arrived after the Harbor decision and the production date
 held through a 24% increase over the six-per-neighbor bid on 114.
 
+#### Starting both buildings in a supplied pair
+
+The Workshop can put a Quarter and a customer district in place before
+either building is ready. In the seller48 games, plot 1401 on 51226097
+had a working Base and an adjacent City Center at all five observations
+from 100 through 200, with neither Mill nor Granary. On 101226097, plot
+734 had the same problem from 125 through 200. A different problem
+arises when a Granary is missing but a Bakery could already sell to a
+Market. One local signal can leave the Bakery waiting.
+
+The `paired-start-series` replay uses the 51226097 turn-100 opening of
+`laterIdle` through 140. The new arm reuses the two local building
+slots. Give direct trades first choice. When both buildings are missing,
+check the actual Stage 2 transaction, working supply and both cities'
+legal queues before offering a producer and buyer in the free slots.
+Each city writes only its own forecasts. Keep the +48 producer and +12
+buyer amounts and all district scores fixed. Compare the live forecasts,
+requests, production, purchases, working buildings and active Services.
+The corresponding full-game trial is `paired48`.
+
 #### District cost and time to production
 
 RHAI5's Workshop v5.222 places a district with zero progress in
