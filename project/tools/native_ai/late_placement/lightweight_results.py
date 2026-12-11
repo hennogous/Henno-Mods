@@ -390,6 +390,20 @@ def read_arm(folder, through=None):
     return report, intervals, links, timing
 
 
+def service_cohorts(sample, intervals, links, *, start, split, end):
+    """Split late Service output by when each physical exchange first operated."""
+    # A missing early reading could make a restored exchange look new. The
+    # full-game ledger starts at turn two, after the opening save is loaded.
+    if any(t not in sample or intervals[t][1] for t in range(start,end+1)):
+        return None
+    early=set().union(*(links[t] for t in range(start,split+1)))
+    late=set().union(*(links[t] for t in range(split+1,end+1)))
+    def cohort(identities):
+        return dict(links=len(identities),active_at_end=len(identities & links[end]),
+                    late_service_turns=sum(len(identities & links[t]) for t in range(split+1,end+1)))
+    return dict(first_observed_through_split=cohort(early),first_observed_after_split=cohort(late-early))
+
+
 def recovery_episodes(sample, intervals, links):
     """Track a broken physical link until its return or its last continuous reading."""
     episodes, missing = [], {}
@@ -503,6 +517,8 @@ def compare(folders, through=None, *, standalone_lite_reference=None):
                 report['services'][service]['observable_turns_from_activation'] = available
                 report['services'][service]['inactive_turns_after_activation'] = available-active[service]
         report['active_chain_turns'] = sum(active.values())
+        if endpoint==250:
+            report['service_cohorts_at_turn_150']=service_cohorts(sample,intervals,links,start=2,split=150,end=250)
         # Observe loss and recovery on the same physical producer/customer
         # link. A gap in the observer or an unresolved recipient breaks the
         # sequence. Final active turns still contribute to the usual totals.

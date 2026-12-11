@@ -556,6 +556,24 @@ the next productive exchange growing especially important. With RHAI5,
 the shared treatment's slow start cost 115 Service turns by T150. It
 finished with eight active links, one more than its earlier treatment.
 
+Tracing each producer–customer link splits that late output into two
+parts. A restored exchange keeps its original identity.
+
+| 51226097 profile | T151–250 Service turns from exchanges first operating by T150 | T151–250 Service turns from later exchanges | New exchanges after T150 |
+|---|---:|---:|---:|
+| Full | 500 | 307 | 7 |
+| Shared standalone Lite | 361 | 151 | 4 |
+| Earlier Lite + RHAI5 | 540 | 363 | 9 |
+| Shared Lite + RHAI5 | 268 | 601 | 11 |
+
+Full's five early exchanges each worked all 100 remaining turns.
+Of its 295-turn late advantage over standalone Lite, 139 came from
+earlier exchanges and 156 from opening and running later exchanges.
+That makes continued expansion as important as keeping earlier sites
+working on this map. The shared Workshop profile already earned 238
+more late turns from new exchanges than the earlier Workshop policy.
+Its deficit was concentrated in exchanges established by T150.
+
 **Combined candidate.** The next two seed-51226097 turn-250 games use
 the same frozen Lite Lua (`pairfirst1`) with each stack's normal opening.
 This keeps the earlier customer-site survey, rotation after an unsuccessful
