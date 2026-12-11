@@ -10,8 +10,8 @@ Keep testing before promoting the paired version.
 [Three-seed comparison](rhai5-coexistence.md#three-seed-paired-result-11-december-2026)
 
 **11 December 2026. Automatic Workshop integration.** The main ModBuddy
-project now contains the measured single-building profile. Its staged
-loading test ran 56 city reviews in seven turns without CE. The test
+project now contains the measured single-building profile. Testing the
+cleaned sources ran 64 reviews in 43 cities without CE. The test
 queue uses pinned copies and evaluates the two-building alternative
 separately. [Mode selection and roadmap coverage](rhai5-coexistence.md#lite-with-rhai5)
 

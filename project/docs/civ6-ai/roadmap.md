@@ -4,8 +4,9 @@
 separates the current ModBuddy profile, ongoing experiments and AI Full.
 Keep the Workshop's early foundations. Civ selected the next item on
 the [same turn as completion](rhai5-coexistence.md#who-gets-the-first-order-after-completion)
-in 111 matched decisions. Prepare the buyer during construction and test
-a completion-triggered review for the following decisions (4, 5, 14).
+in 111 matched decisions. A [completion notification](rhai5-coexistence.md#a-faster-review-after-quarter-completion)
+cut the median review wait from four turns to one. Preparing the buyer
+during construction remains the priority (4, 5, 14).
 The [three paired games](rhai5-coexistence.md#three-seed-paired-result-11-december-2026)
 reached 98% of standalone overall and 151% outside Storekeeper. The two
 weaker seeds reached 53.5% overall together. Test earlier Granary demand

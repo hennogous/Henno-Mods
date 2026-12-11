@@ -35,6 +35,12 @@ Switching the planner off reduced all three counts to zero. The offline
 checks also exercise later-era seats and all 24 combinations of mod IDs
 and advanced-planning setting.
 
+The follow-up loaded the cleaned ModBuddy sources on the same turn-100
+save via the automatic actions. The Workshop gameplay context recorded
+64 reviews across 43 cities from 100 through 107 inclusive. The controller
+verified shutdown and restored preferences. This checks delivery of the
+single-forecast profile. The paired games used their frozen benchmark build.
+
 For an older pinned build, the [delivery check](../../tools/native_ai/late_placement/rhai5_delivery.py)
 can stage these checked-in files without rebuilding the installed game.
 Run `python project/tools/native_ai/late_placement/rhai5_delivery.py "<pre-integration CSC manifest>" "<new output directory>"`.
@@ -101,6 +107,12 @@ Innkeeper and four Sacristan links count distinct chains ever seen working.
 No other Service contributed. Keep paired as the experimental baseline.
 The two weaker openings together reached only 53.5% of standalone.
 
+Two Bakeries served two Markets at once. The second customer added 29
+Innkeeper turns on 81226097 and 25 on 101226097. Each had its own
+active effect. Counting each Quarter and Service once per turn instead
+gives 2,643 turns. All 2,697 links were distinct by recipient, type,
+owner and turn.
+
 | Three games combined | Original | Paired | Standalone |
 |---|---:|---:|---:|
 | Foundations with Base / all observed | 161 / 179 | 175 / 200 | 95 / 125 |
@@ -122,6 +134,14 @@ Production ended lower on all three paired maps. The deficit opened after
 output on the next trial. Construction delay uses identifiable foundations
 through turn 200, giving each at least 50 turns of follow-up in
 [the comparison tool](../../tools/native_ai/late_placement/lightweight_results.py).
+
+Of 58 first losses of the last owned Base, 35 coincided with placement
+on the tile, including ten Wonders, seven Neighborhoods, six Commercial
+Hubs and five Aerodromes. Sixteen matched direct Workshop placements.
+Eight other losses were confirmed harvests, six involved ownership and
+nine had a resource change or removal without a confirmed cause. Only six
+of the 58 Quarters had already operated a Service, three on the preceding
+turn. Protecting only established Services leaves most exposed sites out.
 
 **The best next opportunity is the first customer building.** Through
 125 the paired games selected Granary for production nine times against
@@ -405,6 +425,29 @@ At 100% construction mark the Quarter city and adjacent trading partners
 due for their next regular pass. This can help with later orders. To reach
 the first selection, separately test preparing a forecast during construction
 and look for an open competition or an earlier request for a legal buyer.
+
+#### A faster review after Quarter completion
+
+On 51226097, replay turns 100–140 using the paired opening and then add
+only a completion notification. The event marks the city due in the
+existing review budget. This trial uses the earlier paired policy with
+the smaller buyer amount. Both arms completed the same ten tracked
+Quarters at the same times with at least 12 turns of observation left.
+
+| Review after completion | Ordinary | With notification |
+|---|---:|---:|
+| Next review observed | 9 / 10 | 10 / 10 |
+| Median wait in turns among observed | 4 | 1 |
+| Reviewed by the next turn | 0 / 10 | 8 / 10 |
+| Reviewed by next turn with working Base | 0 / 6 | 5 / 6 |
+| Innkeeper turns | 8 | 8 |
+| Storekeeper turns | 7 | 2 |
+
+The event solves a real timing issue, but the first order can already
+be selected on the completion turn. Neither arm recorded a Granary
+request for any city with a live Granary forecast. Keep preparing the
+buyer while the Quarter is under construction. Leave this additional
+notification out of the next buyer comparison.
 
 #### Where the last 50 turns went
 
