@@ -107,7 +107,7 @@ class LiteLifecycle(unittest.TestCase):
             assert(fired[3] and not fired[4])
         """)
 
-    def test_workshop_guard_needs_equivalent_legal_land_and_an_isolated_supplier(self):
+    def test_working_supplier_guard_needs_equivalent_legal_land(self):
         vm=LuaRuntime()
         vm.execute("""
             local servicePolicy,guardIds={},{}
@@ -133,7 +133,7 @@ class LiteLifecycle(unittest.TestCase):
                 local second={owned=true,site={plot={GetResourceType=function()return res end}},
                     geometry={index=2,known=true,clues={TERRAIN_TUNDRA_HILLS=count}}}
                 if servicePolicy.canPlanDistrict(city,1,host) then
-                    return servicePolicy.rhai5SupplyGuard(city,1,host,{first,second},{visibleResources={}})
+                    return servicePolicy.workingSupplyGuard(city,1,host,{first,second},{visibleResources={}})
                 end
             end
             unlocked=true;res=-1;gold=3;count=3
@@ -143,6 +143,39 @@ class LiteLifecycle(unittest.TestCase):
             res=-1;gold=2;assert(not check())
             gold=3;count=4;assert(not check())
             count=3;unlocked=false;assert(not check())
+        """)
+
+    def test_unrelated_district_guard_preserves_strong_alternatives(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            local servicePolicy,guardIds={},{CSC_AI_GUARD_DISTRICT_INDUSTRIAL_ZONE__FEATURE_FOREST=true}
+            DB={MakeHash=function(s)return s end}; Players={[1]={}}
+            local function visibleResource(_,res)return res>=0 end
+            local levels={4,4,3};local reads={}
+            ExposedMembers={CSC_Adjacency={GetDistrictAdjacency=function(_,_,plot)
+                reads[plot]=(reads[plot] or 0)+1
+                return {available=true,plotDistrict=-1,yields={YIELD_FOOD=0,YIELD_PRODUCTION=levels[plot],
+                    YIELD_GOLD=0,YIELD_SCIENCE=0,YIELD_CULTURE=0,YIELD_FAITH=0}}
+            end}}
+        """ + section('local ordinaryYields=', '-- Local building forecasts for both Lite profiles.') + """
+            local city={GetID=function()return 7 end}
+            local host={DistrictType='DISTRICT_INDUSTRIAL_ZONE',Index=3}
+            local function makeRow(index,count,working)
+                return {owned=true,threatened=working,site={workingSupplierRisk=working,
+                    plot={GetResourceType=function()return -1 end}},
+                    geometry={index=index,known=true,clues={FEATURE_FOREST=count}}}
+            end
+            local function check(spill,known)
+                local a,b,c=makeRow(1,1,true),makeRow(2,0),makeRow(3,spill)
+                c.geometry.known=known
+                return servicePolicy.workingSupplyGuard(city,1,host,{c,b,a},{visibleResources={}})
+            end
+            local clue,plot,alternative=check(1,true)
+            assert(clue=='FEATURE_FOREST' and plot==1 and alternative==2)
+            assert(reads[1]==1 and reads[2]==1 and reads[3]==1)
+            levels[3]=4;assert(not check(1,true))
+            levels[3]=3;assert(not check(2,true) and not check(1,false))
+            levels[2]=3;assert(not check(1,true))
         """)
 
     def test_profiles_come_from_mod_selection_and_planner_setting(self):

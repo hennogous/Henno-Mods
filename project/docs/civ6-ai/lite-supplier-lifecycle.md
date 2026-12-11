@@ -2,6 +2,33 @@
 
 ## Where the chain breaks
 
+The shared standalone build on 51226097 lost the final Base at 17/31
+supplied foundations. Thirteen losses followed district or Wonder
+placement. In Tlacopan the stock planner submitted an Industrial Zone
+on turn 132 and selected it on 133. It covered working Flax on plot
+1499 and interrupted the neighboring Tailors' active Service. Two other
+ordinary district placements removed four Quarters' last inputs between
+them, because each deposit supplied two Quarters.
+
+Redundant supply can help where the map offers it. Of the 17 lost
+foundations, three had two mapped Base deposits around their footprint
+on the opening map. Five others had an empty passable alternative
+beside the same eventual lost supplier and a second Base. This is
+geographic potential before ownership, earlier construction and the
+value of adjacent customers. Protection at the later district decision
+can also help single-deposit sites without an alternative layout.
+
+The next standalone replay covers turns 125–135 at Tlacopan. Both arms
+prepare customer investment. The treatment also lets an ordinary
+district's one-point supplier deduction cover inferior alternatives if
+an owned, resource-free, equally good or better site stays clear in all
+six ordinary yields. Each native preview is read at most once per site
+and district during this fallback. Standalone can prepare it just before
+a population slot opens. The [matched replay](../../tools/native_ai/late_placement/lite_supplier_choice.py)
+records legal alternatives, ordinary and private adjacency, the actual
+foundation, supplier state and Service turns. The change to play remains
+an open experiment.
+
 In the three paired-building Workshop games, 58 of 175 distinct
 player / Quarter-plot histories with Base supply lost their last Base at
 least once. The corresponding counts were 50/161 for the older Workshop

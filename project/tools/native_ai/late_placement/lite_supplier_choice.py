@@ -1,0 +1,149 @@
+"""Replay a recorded district choice under two frozen standalone Lite policies."""
+import argparse
+from contextlib import closing
+from pathlib import Path
+import re
+import shutil
+import sqlite3
+from types import SimpleNamespace
+
+from driver import (HERE, HeldProcess, launch, load, lua, make_probe_controller, native_inventory,
+                    read, require, restore_preferences, sha, write_json)
+from economy_factorial import native_profile, select_stack
+from lightweight_guidance import observers, verify_modules
+from lite_release import LiteRelease
+from resume_lite_supplier_trial import services
+from rhai5_delivery import LUA, MANIFEST
+from rhai5_saved_building_replay import ReplaySession
+
+
+def district_outcome(log,start,end):
+    states=[]
+    previews=[]
+    for line in log.splitlines():
+        if 'CSC_SUPPLY_REPLAY_STATE\t' in line:
+            turn,site,resource,improvement,pillaged=line.split('CSC_SUPPLY_REPLAY_STATE\t',1)[1].split()
+            if start<=int(turn)<=end:
+                states.append(dict(turn=int(turn),district_site=int(site),resource=int(resource),
+                                   improvement=int(improvement),pillaged=pillaged=='true'))
+        elif 'CSC_SUPPLY_REPLAY_SITE\t' in line:
+            turn,_,plot,group,at_risk,known,_,ordinary,private=line.split('CSC_SUPPLY_REPLAY_SITE\t',1)[1].split('\t')
+            if start<=int(turn)<=end:
+                previews.append(dict(turn=int(turn),plot=int(plot),owned=group=='1',at_risk=at_risk=='true',
+                                     known=known=='true',ordinary=ordinary,private=private.strip()))
+    require(any(row['turn']==start for row in states) and any(row['turn']>=end-1 for row in states),
+            'Missing supplier history around the decision')
+    return dict(first_foundation=next((row for row in states if row['district_site']>=0),None),
+                supplier_history=states,site_previews=previews)
+
+
+def compare(source, qualification, control, candidate, start, end, player, city, plot, district, ordinary):
+    protocol = load(source/'protocol.json')
+    pins = load(source.parent.parent/'study.json')['pins']
+    seats = load(source/'source.json')['original_ai']
+    require(protocol.get('lite_release') and not protocol.get('rhai5') and player in seats
+            and 0 < start < end <= protocol['turn'] and end-start <= 25, 'Expected a short standalone replay')
+    receipt = load(source/f'building-replay-saves/receipt-{start}.json')
+    archive = source/'building-replay-saves'/Path(receipt['archive']).name
+    require(receipt['turn']==start and receipt['status']=='archived' and sha(archive)==receipt['sha256']
+            and receipt['native_owner']==load(source/'session-owner.json')
+            and receipt['opening_sha256']==protocol['shared_save'], 'Source save identity changed')
+    packages = [load(p/'identity.json')['files'] for p in (control,candidate)]
+    require(packages[0].keys()==packages[1].keys() and
+            [k for k in packages[0] if packages[0][k]!=packages[1][k]]==[LUA],
+            'The comparison varies only shared Lite Lua')
+    csc = pins['packages']['csc']
+    installed = Path(csc['path'])
+    binary,user,saves = (Path(pins[k]) for k in ('binary','userdata','saves'))
+    require(native_profile(binary)==(pins['executable_sha256'],pins['core_sha256']), 'Game version changed')
+    require(load(source/'session-closed.json')['verified'], 'Source session still open')
+    case = dict(player=player, city=city, plot=plot, district=district, ordinary=ordinary)
+    survey = '\n'.join(read(HERE/name) for name in ('city_material_cue_sites.lua','observe_supply_district_sites.lua'))
+    survey += '\nlocal case='+lua(case)+"""
+local function sample()
+    surveySupplyDistrict(case.district,{{case.player,case.city,case.plot}},'CSC_SUPPLY_REPLAY',case.ordinary,true)
+    for _,city in Players[case.player]:GetCities():Members() do
+        if city:GetName()==case.city then
+            local built=city:GetDistricts():GetDistrict(GameInfo.Districts[case.district].Index)
+            local tile=Map.GetPlotByIndex(case.plot)
+            print('CSC_SUPPLY_REPLAY_STATE',Game.GetCurrentGameTurn(),
+                built and Map.GetPlot(built:GetX(),built:GetY()):GetIndex() or -1,
+                tile:GetResourceType(),tile:GetImprovementType(),tostring(tile:IsImprovementPillaged()))
+        end
+    end
+end
+sample()
+Events.TurnBegin.Add(sample)
+"""
+    pair = source/f'supplier-{plot}-{start}-{end}'
+    for pin,expected in zip((control,candidate),packages):
+        out = pair/pin.name
+        inputs = dict(case=case, save=receipt['sha256'], start=start, end=end, policy=expected)
+        if (out/'result.json').is_file():
+            require(load(out/'result.json')['inputs']==inputs and load(out/'session-closed.json')['verified']
+                    and load(out/'preferences-restored.json')['verified'], 'Prior replay inputs or restoration differ')
+            continue
+        require(not native_inventory() and all(sha(installed/k)==v for k,v in load(qualification).items()),
+                'Controller in use or base package changed')
+        out.mkdir(parents=True)
+        release = LiteRelease(installed/MANIFEST,out,pin)
+        require(release.identity==expected, 'Staged release differs')
+        c = make_probe_controller(out,user_root=user)
+        c.study_endpoint=end
+        c.observer_warning_senders=seats
+        c.allow_observer_warning_dismissal=c.allow_observer_first_meet_dismissal=True
+        c.allow_observer_congress_review=c.allow_one_more_turn=True
+        session = ReplaySession(out,c,inventory=native_inventory,hold=HeldProcess,write=write_json)
+        slot = saves/f'CSC_LiteSupplier_{start}_{receipt["sha256"][:12]}.Civ6Save'
+        created = not slot.exists()
+        if created:
+            shutil.copyfile(archive,slot)
+        try:
+            require(sha(slot)==receipt['sha256'],'Native save slot differs')
+            release.install()
+            session.start(lambda:launch(SimpleNamespace(binary=binary),out))
+            session.wait_context('MainMenu',600)
+            select_stack(session,out,[csc['id']])
+            session.load_once(slot,sha256=receipt['sha256'],native_directory=saves,turn=start,
+                              contexts=('GameCore_Tuner','PlotInfo','CSC_AI_Lite'),
+                              eligibility=lambda:sha(slot)==receipt['sha256'],timeout=600)
+            verify_modules(session,None,out,pins['core_sha256'])
+            with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+                release.verify(db,False,read(user/'Logs/Lua.log'))
+            observers(c,seats)
+            reply=c.cmd(survey,'PlotInfo','survey-supplier-site')
+            require('CSC_SUPPLY_REPLAY_CITY' in reply and 'CSC_SUPPLY_REPLAY_DONE' in reply,
+                    'Could not survey the recorded city')
+            c.play_replay(end)
+        finally:
+            try:
+                if session.owner is not None and session.owner.poll() is None:
+                    session.close(restore_preferences=lambda:restore_preferences(c,out) if
+                                  (out/'original-preferences.json').is_file() else None,menu_timeout=600)
+            finally:
+                if not native_inventory():
+                    release.restore()
+                    if created and slot.is_file() and sha(slot)==receipt['sha256']:
+                        slot.unlink()
+                    for name in ('Lua.log','AI_CityBuild.csv','City_BuildQueue.csv'):
+                        if (user/'Logs'/name).is_file():
+                            shutil.copy2(user/'Logs'/name,out/name)
+        log=read(out/'Lua.log')
+        # A sample of the city survives foundation even when the supplier
+        # footprint is no longer legal. Separately require full Service data.
+        observed={int(t) for t in re.findall(r'CSC_SUPPLY_REPLAY_CITY\s+(\d+)',log)}
+        counts=services([(out/'Lua.log',start+1,end)],set(seats))
+        require(set(range(start,end))<=observed and set(range(start+1,end+1))==set(counts['observed_turns']),
+                'Incomplete site or Service observations')
+        write_json(out/'result.json',dict(inputs=inputs,services=counts,district=district_outcome(log,start,end)))
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    for key in ('source','qualification','control','candidate'):
+        parser.add_argument(key,type=Path)
+    for key in ('start','end','player','plot'):
+        parser.add_argument('--'+key,type=int,required=True)
+    for key in ('city','district','ordinary'):
+        parser.add_argument('--'+key,required=True)
+    compare(**vars(parser.parse_args()))

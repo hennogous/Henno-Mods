@@ -1410,11 +1410,12 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
                 end
             end
             local available=atRisk and canCityProduce(ui,snapshot,pid,cid,d.Hash)
-            -- A Workshop foundation can arrive on the same turn as growth.
-            -- For a working supplier only, prepare the small isolated
-            -- deduction before production opens. Never request a district
-            -- or alter placement eligibility in this pass.
-            local early=workshop==1 and working and servicePolicy.canPlanDistrict(city,pid,d)
+            -- A working supplier can disappear on the first placement after
+            -- growth. Standalone uses the imminent capacity window from the
+            -- customer survey. Workshop can also reserve earlier than that.
+            local early=working and not available and
+                (workshop==1 and servicePolicy.canPlanDistrict(city,pid,d)
+                    or workshop~=1 and servicePolicy.prepareDistrictSite(city,pid,d,ui,snapshot))
             if available or early then
                 local rows={}
                 local ownedAlternative=false
@@ -1429,9 +1430,10 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
                 end
                 local clue=ownedAlternative and available and
                     (guardClue(rows) or servicePolicy.guardThreshold(city,pid,d,rows))
-                if not clue and ownedAlternative and early then
-                    clue=servicePolicy.rhai5SupplyGuard(city,pid,d,rows,snapshot)
-                    if clue then print('CSC_LITE_RHAI5_SUPPLY_GUARD',turn,pid,cid,d.DistrictType,clue,available) end
+                if not clue and ownedAlternative and working then
+                    local target,alternative
+                    clue,target,alternative=servicePolicy.workingSupplyGuard(city,pid,d,rows,snapshot)
+                    if clue then print('CSC_LITE_WORKING_SUPPLY_GUARD',turn,pid,cid,d.DistrictType,clue,target,alternative,available) end
                 end
                 if clue then
                     local rule='CSC_AI_GUARD_'..d.DistrictType..'__'..clue
@@ -1613,49 +1615,62 @@ function servicePolicy.canPlanDistrict(city,pid,district)
         and (not district.PrereqCivic or civic and player:GetCulture():HasCivic(civic.Index))
 end
 
-local function hasRhai5SafeAlternative(target,rows,ui,pid,cid,district,snapshot)
-    local current=ordinaryAdjacency(target,ui,pid,cid,district)
-    if not current then return false end
+-- When no ordinary guard fits, a one-point deduction may also touch an
+-- inferior alternative. The district must still have clear, owned land
+-- at least as good in every ordinary yield as the supplier it would take.
+-- Compare previews lazily; each row caches one read for this district.
+local function protectedAlternative(target,rows,ui,pid,cid,district,snapshot,clue,step)
+    local anchor,spill=nil,0
     for _,row in ipairs(rows) do
-        if row.owned and not row.threatened and not visibleResource(Players[pid],row.site.plot:GetResourceType(),snapshot.visibleResources) then
-            local alternative=ordinaryAdjacency(row,ui,pid,cid,district)
-            if alternative and noWorse(alternative,current) then return true end
+        local count=row.geometry.clues[clue] or 0
+        if count>=2*step then return end -- A larger deduction exceeds the tested band.
+        if not row.threatened then
+            if count>=step then
+                local ordinary=ordinaryAdjacency(row,ui,pid,cid,district)
+                local current=ordinaryAdjacency(target,ui,pid,cid,district)
+                if not ordinary or not current then return end
+                local dominates,strict=noWorse(current,ordinary)
+                if not dominates or not strict then return end
+                spill=spill+1
+            elseif row.owned and (not anchor or row.geometry.index<anchor)
+                    and not visibleResource(Players[pid],row.site.plot:GetResourceType(),snapshot.visibleResources) then
+                local ordinary=ordinaryAdjacency(row,ui,pid,cid,district)
+                local current=ordinaryAdjacency(target,ui,pid,cid,district)
+                if ordinary and current and noWorse(ordinary,current) then anchor=row.geometry.index end
+            end
         end
     end
-    return false
+    return anchor,spill
 end
 
-function servicePolicy.rhai5SupplyGuard(city,pid,district,rows,snapshot)
+function servicePolicy.workingSupplyGuard(city,pid,district,rows,snapshot)
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     if not ui or not ui.GetDistrictAdjacency then return end
-    -- Include frontier alternatives. A clue that hits another legal plot
-    -- or an unseen ring cannot safely isolate the supplier.
+    -- Include frontier alternatives. An unseen ring could change which
+    -- sites match. Only use rules registered by the loaded SQL catalogue.
     for _,row in ipairs(rows) do if not row.geometry.known then return end end
-    local best
+    local best,bestSpill,supplier,alternative
     for _,target in ipairs(rows) do
         if target.threatened and target.site.workingSupplierRisk then
             local cid=city:GetID()
             for clue,count in pairs(target.geometry.clues) do
-                if count>=2 and clue:sub(1,8)=='TERRAIN_' then
-                    local suffix=clue..'_AT_'..count
+                if count==1 or (count>=2 and clue:sub(1,8)=='TERRAIN_') then
+                    local suffix=count==1 and clue or clue..'_AT_'..count
                     local rule='CSC_AI_GUARD_'..district.DistrictType..'__'..suffix
-                    if (not best or suffix<best) and guardIds[DB.MakeHash(rule)] then
-                        local isolated=true
-                        for _,row in ipairs(rows) do
-                            if row~=target and (row.geometry.clues[clue] or 0)>=count then
-                                isolated=false
-                                break
-                            end
-                        end
-                        if isolated and hasRhai5SafeAlternative(target,rows,ui,pid,cid,district.Index,snapshot) then
-                            best=suffix
+                    if guardIds[DB.MakeHash(rule)] then
+                        local anchor,spill=protectedAlternative(target,rows,ui,pid,cid,district.Index,snapshot,clue,count)
+                        -- Prefer less spill. Stable rule and plot IDs settle
+                        -- ties independently of Lua table iteration order.
+                        if anchor and (not best or spill<bestSpill or (spill==bestSpill and
+                                (suffix<best or (suffix==best and target.geometry.index<supplier)))) then
+                            best,bestSpill,supplier,alternative=suffix,spill,target.geometry.index,anchor
                         end
                     end
                 end
             end
         end
     end
-    return best
+    return best,supplier,alternative
 end
 end
 
@@ -2330,6 +2345,8 @@ local function prepareCustomerSite(city,pid,host,ui,snapshot)
         and cap.allowed==math.ceil(cap.population/step) and cap.turnsToGrowth
         and cap.turnsToGrowth>0 and cap.turnsToGrowth<=reviewInterval
 end
+
+servicePolicy.prepareDistrictSite=prepareCustomerSite
 
 local function customerPatternPlan(city,pid,snapshot,plans)
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency

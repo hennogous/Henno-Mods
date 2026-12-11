@@ -51,6 +51,16 @@ Compare the two releases from the same turn-75 save before judging new
 links and Service turns on the complete seed. Keep the earlier six-game
 benchmark on its own frozen release.
 
+**2.2, keep the supplier when the next district goes down.** The first
+shared standalone game finished at 891 Service turns. It lost the
+last Base at 17/31 originally supplied Quarters, against Full's 2/24 on
+the same map. Test the city-local guard on ordinary districts in
+addition to mapped customers. The first matched replay starts before
+Tlacopan chose an Industrial Zone over the Flax powering an active
+Tailors. Measure whether another legal site can preserve the chain and
+the district's own adjacency. Keep the two customer-investment games
+on their pinned code so the two effects can be distinguished.
+
 | Problems | Next decision to improve | What to measure |
 |---|---|---|
 | 2.2, 3.1–3.3, 13.3 | Protect raw and working inputs from foundation onward. Prepare compatible work with a charged Builder. | Last deposits and last working suppliers lost, by cause. Time to improvement after producer readiness. |
