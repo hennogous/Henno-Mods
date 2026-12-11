@@ -252,7 +252,7 @@ class LiteLifecycle(unittest.TestCase):
                 local second={owned=true,site={plot={GetResourceType=function()return res end}},
                     geometry={index=2,known=true,clues={TERRAIN_TUNDRA_HILLS=count}}}
                 if servicePolicy.canPlanDistrict(city,1,host) then
-                    return servicePolicy.workingSupplyGuard(city,1,host,{first,second},{visibleResources={}})
+                    return servicePolicy.guardWithAlternative(city,1,host,{first,second},{visibleResources={}})
                 end
             end
             unlocked=true;res=-1;gold=3;count=3
@@ -262,6 +262,62 @@ class LiteLifecycle(unittest.TestCase):
             res=-1;gold=2;assert(not check())
             gold=3;count=4;assert(not check())
             count=3;unlocked=false;assert(not check())
+        """)
+
+    def test_raw_supplier_guard_keeps_a_competitive_partner_site_before_admission(self):
+        LuaRuntime().execute("""
+            local servicePolicy,guardIds={},{}
+            local rule='CSC_AI_GUARD_HUB__RIVER'
+            guardIds[rule]=true
+            local DB={MakeHash=function(s)return s end}
+            local Players={[1]={}}
+            local function visibleResource(_,resource)return resource>=0 end
+            local partners={[10]={[11]=true}}
+            local host={Index=11,Hash=101,DistrictType='HUB'}
+            local guardingDistricts={host,{Index=12,Hash=102,DistrictType='UNRELATED'}}
+            local function plot(x)
+                return {GetX=function()return x end,GetY=function()return 0 end,
+                    GetResourceType=function()return x==1 and 9 or alternativeResource end}
+            end
+            local supplier={index=1,plot=plot(1),suppliers={[43]=10},geometry={index=1,known=true,clues={RIVER=1}}}
+            local adjacent={index=2,plot=plot(2),geometry={index=2,known=true,clues={}}}
+            local snapshot={candidates={supplier,adjacent},frontier={},coastalFrontier={},visibleResources={}}
+            local function threatened()return {[1]=supplier} end
+            local function canSiteHost()return true end
+            local function canCityProduce()return false end
+            local function setGuards(_,_,wanted)result=wanted end
+            local function print()end
+            local city={GetID=function()return 5 end}
+            local center={GetProperty=function()return 0 end}
+            local Map={GetAdjacentPlot=function(x,y,d)
+                if x==2 and d==0 then return {GetIndex=function()return neighbor end} end
+            end}
+            local ExposedMembers={CSC_Adjacency={CanProduceItem=function()return false end,
+                GetDistrictAdjacency=function(_,_,tile)
+                    return {available=true,plotDistrict=-1,yields={YIELD_FOOD=0,YIELD_PRODUCTION=0,
+                        YIELD_GOLD=tile==1 and 3 or gold,YIELD_SCIENCE=0,YIELD_CULTURE=0,YIELD_FAITH=0}}
+                end}}
+            local workshop=1
+        """ + section('function servicePolicy.guardSupply(', '-- Startup receipt')
+            + section('local ordinaryYields=', '-- Local building forecasts for both Lite profiles.') + """
+            servicePolicy.canPlanDistrict=function(_,_,district)
+                assert(district==host)
+                return unlocked
+            end
+            servicePolicy.prepareDistrictSite=function()return imminent end
+            local function guarded()
+                servicePolicy.guardSupply(city,center,1,43,snapshot)
+                assert(#result<=1)
+                return result[1]==rule
+            end
+            unlocked=true;neighbor=43;alternativeResource=-1;gold=3
+            assert(guarded())
+            neighbor=77;assert(not guarded())
+            neighbor=43;gold=2;assert(not guarded())
+            gold=3;alternativeResource=8;assert(not guarded())
+            alternativeResource=-1;unlocked=false;assert(not guarded())
+            workshop=0;imminent=false;assert(not guarded())
+            imminent=true;assert(guarded())
         """)
 
     def test_unrelated_district_guard_preserves_strong_alternatives(self):
@@ -287,7 +343,7 @@ class LiteLifecycle(unittest.TestCase):
             local function check(spill,known)
                 local a,b,c=makeRow(1,1,true),makeRow(2,0),makeRow(3,spill)
                 c.geometry.known=known
-                return servicePolicy.workingSupplyGuard(city,1,host,{c,b,a},{visibleResources={}})
+                return servicePolicy.guardWithAlternative(city,1,host,{c,b,a},{visibleResources={}})
             end
             local clue,plot,alternative=check(1,true)
             assert(clue=='FEATURE_FOREST' and plot==1 and alternative==2)

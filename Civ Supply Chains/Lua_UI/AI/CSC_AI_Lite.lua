@@ -1424,18 +1424,28 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
     if next(targets) and ui and ui.CanProduceItem then
         local cid=city:GetID()
         for _,d in ipairs(guardingDistricts) do
-            local atRisk,working=false,false
+            local atRisk,working,mappedRaw=false,false,false
             for _,site in pairs(targets) do
                 if canSiteHost(site,d.Index,pid,cid) then
                     atRisk=true
-                    if site.workingSupplierRisk then working=true;break end
+                    if site.workingSupplierRisk then
+                        working=true
+                    else
+                        for _,quarter in pairs(site.suppliers) do
+                            if partners[quarter] and partners[quarter][d.Index] then mappedRaw=true;break end
+                        end
+                    end
+                    if working and mappedRaw then break end
                 end
             end
             local available=atRisk and canCityProduce(ui,snapshot,pid,cid,d.Hash)
             -- A working supplier can disappear on the first placement after
             -- growth. Standalone uses the imminent capacity window from the
             -- customer survey. Workshop can also reserve earlier than that.
-            local early=working and not available and
+            -- A mapped customer can also cover its own last raw input on
+            -- the first foundation. Look ahead for that district only. Its
+            -- alternative must still serve the same Quarter (checked below).
+            local early=(working or mappedRaw) and not available and
                 (workshop==1 and servicePolicy.canPlanDistrict(city,pid,d)
                     or workshop~=1 and servicePolicy.prepareDistrictSite(city,pid,d,ui,snapshot))
             if available or early then
@@ -1454,8 +1464,15 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
                     (guardClue(rows) or servicePolicy.guardThreshold(city,pid,d,rows))
                 if not clue and ownedAlternative and working then
                     local target,alternative
-                    clue,target,alternative=servicePolicy.workingSupplyGuard(city,pid,d,rows,snapshot)
+                    clue,target,alternative=servicePolicy.guardWithAlternative(city,pid,d,rows,snapshot)
                     if clue then print('CSC_LITE_WORKING_SUPPLY_GUARD',turn,pid,cid,d.DistrictType,clue,target,alternative,available) end
+                end
+                if not clue and ownedAlternative and early and mappedRaw then
+                    local target,alternative
+                    clue,target,alternative=servicePolicy.guardWithAlternative(city,pid,d,rows,snapshot,true)
+                    if clue and center:GetProperty('CSC_AI_GUARD_'..d.DistrictType..'__'..clue)~=1 then
+                        print('CSC_LITE_RAW_SUPPLY_GUARD',turn,pid,cid,d.DistrictType,clue,target,alternative)
+                    end
                 end
                 if clue then
                     local rule='CSC_AI_GUARD_'..d.DistrictType..'__'..clue
@@ -1641,7 +1658,7 @@ end
 -- inferior alternative. The district must still have clear, owned land
 -- at least as good in every ordinary yield as the supplier it would take.
 -- Compare previews lazily; each row caches one read for this district.
-local function protectedAlternative(target,rows,ui,pid,cid,district,snapshot,clue,step)
+local function protectedAlternative(target,rows,ui,pid,cid,district,snapshot,clue,step,requirePartner)
     local anchor,spill=nil,0
     for _,row in ipairs(rows) do
         local count=row.geometry.clues[clue] or 0
@@ -1655,7 +1672,8 @@ local function protectedAlternative(target,rows,ui,pid,cid,district,snapshot,clu
                 if not dominates or not strict then return end
                 spill=spill+1
             elseif row.owned and (not anchor or row.geometry.index<anchor)
-                    and not visibleResource(Players[pid],row.site.plot:GetResourceType(),snapshot.visibleResources) then
+                    and not visibleResource(Players[pid],row.site.plot:GetResourceType(),snapshot.visibleResources)
+                    and (not requirePartner or joinsPreservedQuarter(row.site,target.site.suppliers,district)) then
                 local ordinary=ordinaryAdjacency(row,ui,pid,cid,district)
                 local current=ordinaryAdjacency(target,ui,pid,cid,district)
                 if ordinary and current and noWorse(ordinary,current) then anchor=row.geometry.index end
@@ -1665,7 +1683,7 @@ local function protectedAlternative(target,rows,ui,pid,cid,district,snapshot,clu
     return anchor,spill
 end
 
-function servicePolicy.workingSupplyGuard(city,pid,district,rows,snapshot)
+function servicePolicy.guardWithAlternative(city,pid,district,rows,snapshot,requireRawPartner)
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     if not ui or not ui.GetDistrictAdjacency then return end
     -- Include frontier alternatives. An unseen ring could change which
@@ -1673,14 +1691,15 @@ function servicePolicy.workingSupplyGuard(city,pid,district,rows,snapshot)
     for _,row in ipairs(rows) do if not row.geometry.known then return end end
     local best,bestSpill,supplier,alternative
     for _,target in ipairs(rows) do
-        if target.threatened and target.site.workingSupplierRisk then
+        if target.threatened and (requireRawPartner and not target.site.workingSupplierRisk or
+                not requireRawPartner and target.site.workingSupplierRisk) then
             local cid=city:GetID()
             for clue,count in pairs(target.geometry.clues) do
                 if count==1 or (count>=2 and clue:sub(1,8)=='TERRAIN_') then
                     local suffix=count==1 and clue or clue..'_AT_'..count
                     local rule='CSC_AI_GUARD_'..district.DistrictType..'__'..suffix
                     if guardIds[DB.MakeHash(rule)] then
-                        local anchor,spill=protectedAlternative(target,rows,ui,pid,cid,district.Index,snapshot,clue,count)
+                        local anchor,spill=protectedAlternative(target,rows,ui,pid,cid,district.Index,snapshot,clue,count,requireRawPartner)
                         -- Prefer less spill. Stable rule and plot IDs settle
                         -- ties independently of Lua table iteration order.
                         if anchor and (not best or spill<bestSpill or (spill==bestSpill and

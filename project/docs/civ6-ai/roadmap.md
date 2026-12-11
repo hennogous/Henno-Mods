@@ -39,6 +39,17 @@ See [keeping a Quarter supplied](lite-supplier-lifecycle.md) for the
 shared site checks, cross-city updates and which Workshop placements
 read the private adjacency signal.
 
+**Next full-game decision (1, 2, 4–5, 13–14).** Test the combined
+customer-placement and supplier-protection candidate on both AI stacks
+on 51226097 before spending more games on individual cities. Standalone
+Lite had six operating exchanges on turn 150 and three on turn 250;
+Full went from five to twelve. Shared Lite with RHAI5 went from three
+to eight, starting later than its earlier paired-building treatment.
+Judge the standalone change by how well it sustains and expands its
+early lead and the Workshop change by how soon it gets exchanges
+operating. Keep the final-building preference in both.
+[Matched counts and candidate](lite-supplier-lifecycle.md#early-exchanges-and-late-survival)
+
 **First protect the last supplier (2.2, 13). Then secure an ordinary
 customer while the city still has a choice (1, 2.1, 14).** On seed
 51226097, shared standalone Lite and Full each founded five Bakers

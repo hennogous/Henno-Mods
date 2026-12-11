@@ -533,3 +533,47 @@ Lite site that aligned all three elements delivered Stage Manager.
 Use simultaneous supply and customer placement as the first Stage 4
 comparison when the other Full controls finish. The offline comparison
 records it under `mature_stage4_sites`.
+
+### Early exchanges and late survival
+
+The full games point to different priorities for each profile. The table
+counts active producer–customer Service links on each turn and cumulative
+active link-turns up to that turn. Each comparison uses common readings
+from the matched opening for its mod stack.
+
+| Seed and profile | Links T150 → T250 | Service turns through T150 → T250 | Non-Storekeeper turns through T150 → T250 |
+|---|---:|---:|---:|
+| 51226097 Full | 5 → 12 | 285 → 1,092 | 12 → 167 |
+| 51226097 shared standalone Lite | 6 → 3 | 379 → 891 | 79 → 193 |
+| 51226097 earlier Lite + RHAI5 (last-building treatment) | 6 → 7 | 162 → 1,065 | 64 → 453 |
+| 51226097 shared Lite + RHAI5 | 3 → 8 | 47 → 916 | 14 → 433 |
+| 101226097 earlier standalone Lite | 7 → 7 | 329 → 1,232 | 32 → 279 |
+| 101226097 shared standalone Lite | 11 → 9 | 545 → 1,542 | 76 → 335 |
+
+On 51226097, Full earned 807 Service turns after T150 and standalone
+Lite earned 512. Lite's early lead makes supplier retention and keeping
+the next productive exchange growing especially important. With RHAI5,
+the shared treatment's slow start cost 115 Service turns by T150. It
+finished with eight active links, one more than its earlier treatment.
+
+**Combined candidate.** The next two seed-51226097 turn-250 games use
+the same frozen Lite Lua (`pairfirst1`) with each stack's normal opening.
+This keeps the earlier customer-site survey, rotation after an unsuccessful
+site search, and the paired-building investment. It also lets Lite prepare
+a district-specific clue before the next slot opens when a mapped customer
+would destroy its Quarter's last raw material. To qualify, an owned,
+resource-free alternative must still touch that same Quarter and match or
+exceed the threatened plot on every ordinary district yield. Standalone
+checks the imminent slot; RHAI5 can prepare when the district is unlocked.
+The existing deduction and single-search budget are unchanged.
+
+The trigger comes from three earlier Workshop games. Ten of 64 first
+losses of a Quarter's last Base involved a mapped Service customer on that
+deposit; six deposits were raw or inactive. Nine placements appear in
+RHAI5's foundation log; eight placing cities had a preceding review with
+zero mapped districts admitted to the production queue. Both losses to
+mapped customers in the first shared Workshop game had that pattern too.
+The Lua fixture covers both profiles, ordinary yield parity, legal
+availability, same-Quarter adjacency and withdrawal. The full games
+measure suppliers retained, adjacent customers, operational links at
+T150/T250, Service turns, economy and elapsed time.
