@@ -196,6 +196,44 @@ buyer amounts and all district scores fixed. Compare the live forecasts,
 requests, production, purchases, working buildings and active Services.
 The corresponding full-game trial is `paired48`.
 
+#### When a Workshop foundation disappears
+
+In both turn 75–110 Builder replays on 101226097, Lite proposed Bakers
+at Tlacopan 2777 and the Workshop placed it on turn 79. It had one idle
+Base at 2703 and a projected +3 with the Mill. On 94 the treatment
+requested a Builder because the nearest charged Builder was eight tiles
+away. Civ read the preference on 94–105. On that same turn 94 the
+Workshop removed the zero-progress Quarter in both runs. It then used a
+slot for a Harbor on another tile. This case gives no reason to increase
+the empire-wide Builder preference. Leave early recruitment out of
+`prepareBoth`.
+
+The v5.222 planner's `RH_m028.lua` checks `Started` at 4922 and
+`FreeWorth` at 5249. `FreeRecv` at 5299 can remove an old, unstarted
+foundation after comparing the value of another district there with
+the opportunity cost of moving the current one. It logs K232 after
+the footprint is clear. K233 records a rejected change.
+
+| Through 250 across three games | Original Workshop | seller48 Workshop |
+|---|---:|---:|
+| Workshop Quarter placements (K243) | 181 | 177 |
+| Quarter releases matched to the original placement | 17 | 20 |
+| Other district releases / placements | 7/874 | 9/850 |
+| Median age of released Quarters | 24 | 15 |
+| Working Base at original placement among released Quarters | 4 | 10 |
+| Base and projected +3 or better at original placement | 6 | 9 |
+| Industrial Zone was the next Workshop placement on that tile | 12 | 3 |
+
+Every matched Quarter release named an Industrial Zone as the reason.
+Of the other 17 seller48 cases, eight had a different next Workshop
+placement and nine had no later one logged on that tile for that city.
+The same city can lose several attempts. Count each placement once by
+player, city, type, coordinates and turn. The K243 totals cover Workshop
+events only and can differ from the full physical census.
+`rhai5_parity_results.py` records the details in `workshop_removals`.
+Recheck the rate with the new building profile before deciding whether
+to retain a cue through the Workshop's reconsideration window.
+
 #### District cost and time to production
 
 RHAI5's Workshop v5.222 places a district with zero progress in

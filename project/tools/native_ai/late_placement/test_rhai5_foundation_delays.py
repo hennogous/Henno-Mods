@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from rhai5_foundation_delays import placements, report
+from rhai5_foundation_delays import placements, removal_history, report
 
 
 def start(turn, player=3):
@@ -16,6 +16,16 @@ def finish(turn, original):
 
 
 class FoundationDelays(unittest.TestCase):
+    def test_release_needs_the_original_start_and_the_actual_next_foundation(self):
+        row='RH_m028: K232 T15 P3 NEW CITY DISTRICT_CSC_TEST~00c~5,8~1cl~5~1cm~~1cj~DISTRICT_INDUSTRIAL_ZONE (+2'
+        result=removal_history([start(10),start(10,0),row.replace('K232','K233'),
+                                row.replace('~5~1cm','~7~1cm'),row,start(15).replace('5,8','5,7'),
+                                start(18).replace('DISTRICT_CSC_TEST','DISTRICT_HARBOR'),start(25)],{3})
+        self.assertEqual((result['removed_quarters'],result['quarter_placements']),(1,3))
+        event,=result['events']
+        self.assertEqual((event['desired'],event['next_foundation'],event['next_turn']),
+                         ('DISTRICT_INDUSTRIAL_ZONE','DISTRICT_HARBOR',18))
+
     def test_reused_tile_and_human_filtered(self):
         starts, done = placements([start(10), start(17), start(21, 0), finish(27, 17)], {3})
         self.assertEqual(len(starts), 2)

@@ -8,6 +8,7 @@ import re
 from driver import load, require, write_json
 from full_game_results import customer_coverage, quarter_rows
 from large_guidance_benchmark import benchmark_results
+from rhai5_foundation_delays import removal_history
 from vocabulary_outcomes import read as site_choices
 
 
@@ -172,6 +173,8 @@ def parity(groups):
             if role in ('control','treatment'):
                 with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
                     arm['workshop_building_orders']=workshop_building_orders(lines,seats,1,250)
+                    lines.seek(0)
+                    arm['workshop_removals']=removal_history(lines,seats)
                 outcomes=defaultdict(Counter)
                 for row in decisions['records']:
                     if int(row['player']) in seats:

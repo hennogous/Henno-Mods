@@ -18,6 +18,45 @@ from vocabulary_outcomes import RHAI5_PLACEMENT
 
 COMPLETED = re.compile(
     r'K215 T(\d+) P(\d+) (DISTRICT_\w+)~00c~(\d+),(\d+)~1fu~(\d+)~1ky~(\d+)')
+FREED = re.compile(
+    r'K232 T(\d+) P(\d+) (.+?) (DISTRICT_\w+)~00c~(\d+),(\d+)~1cl~(\d+)~1cm~.*?(DISTRICT_\w+)')
+
+
+def removal_history(lines,seats):
+    """Track Workshop releases separately from delayed starts and pillage.
+
+    In v5.222 FreeRecv logs K232 after the old district has disappeared.
+    K233 means it stayed. The desired replacement can differ from the
+    next foundation actually placed. Match age and coordinates so a second
+    attempt on the same tile cannot inherit the first attempt's outcome.
+    """
+    starts=set()
+    pending={}
+    released=[]
+    for line in lines:
+        if 'RH_m028:' not in line:
+            continue
+        if match:=RHAI5_PLACEMENT.search(line):
+            turn,player,city,kind,x,y=match.groups()
+            if int(player) not in seats:
+                continue
+            key=(int(player),city,int(x),int(y))
+            event=pending.pop(key,None)
+            if event is not None:
+                event.update(next_foundation=kind,next_turn=int(turn))
+            starts.add((*key,kind,int(turn)))
+        elif match:=FREED.search(line):
+            turn,player,city,kind,x,y,age,rival=match.groups()
+            key=(int(player),city,int(x),int(y))
+            if (*key,kind,int(turn)-int(age)) not in starts:
+                continue
+            entry=dict(player=int(player),city=city,x=int(x),y=int(y),district=kind,
+                       turn=int(turn),age=int(age),desired=rival,next_foundation=None,next_turn=None)
+            released.append(entry)
+            pending[key]=entry
+    return dict(placements=len(starts),quarter_placements=sum(k[-2].startswith('DISTRICT_CSC_') for k in starts),
+                removed=len(released),removed_quarters=sum(e['district'].startswith('DISTRICT_CSC_')
+                for e in released),events=released)
 
 
 def segments(folder, stop):
