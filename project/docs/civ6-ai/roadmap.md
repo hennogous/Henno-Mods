@@ -10,6 +10,25 @@ See [keeping a Quarter supplied](lite-supplier-lifecycle.md) for the
 shared site checks, cross-city updates and which Workshop placements
 read the private adjacency signal.
 
+**Next gameplay target: connect more supplied Quarters to ordinary
+customer districts (1, 2.1, 14), then finish the exchange (4–8).**
+Across the three completed last-building Workshop games, 92 of 108
+operating, supplied Tailors observations lacked an adjacent Holy Site.
+Of the other 16, fifteen already had a working Temple–producer pair.
+Standalone recorded 79 of 90 without the host. For Bakers Stage 3,
+105 of 170 Workshop observations and 92 of 127 standalone observations
+lacked the adjacent customer district. These are five censuses per map,
+so a long-lived gap appears more than once.
+
+Use the six shared-build games to count cities with a feasible,
+competitive partner site and follow actual district investment. Try a
+local native incentive for completing the best reachable pair, in either
+placement order. Measure new operating links, time to first exchange and
+non-Storekeeper turns against the frozen candidate. Track supplier losses
+and displaced productive districts. Keep the final-building incentive
+which already raised Workshop output. Defer the individual Specialty
+replay unless mixed-material placement emerges as a broad constraint.
+
 | Problems | Next decision to improve | What to measure |
 |---|---|---|
 | 2.2, 3.1–3.3, 13.3 | Protect raw and working inputs from foundation onward. Prepare compatible work with a charged Builder. | Last deposits and last working suppliers lost, by cause. Time to improvement after producer readiness. |
