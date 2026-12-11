@@ -27,9 +27,10 @@ PREPARATION = ('districtCue','legalBuyer','prepareBuyer')
 EARLY_BUYER = ('prepareBuyer','prepare48')
 LATER_BUYER = ('laterIdle','laterBuyer')
 EARLY_WORKER = ('normalWorker','earlyWorker')
+REPAIR = ('repairIdle','repairSeller')
 PRIORITY = {'range6':None,'range96':96,'range240':240}
 PRIORITY_PAIRS = (('range6','range96'),('range96','range240'))
-DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,EARLY_WORKER,EARLY_BUYER,LATER_BUYER,
+DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,EARLY_WORKER,EARLY_BUYER,LATER_BUYER,REPAIR,
                   *PRIORITY_PAIRS,*zip(PREPARATION,PREPARATION[1:]))
 DISTRICT_ARMS = {name for pair in DISTRICT_PAIRS for name in pair}
 SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage3','trait3'),
@@ -39,6 +40,7 @@ SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage
           'later-buyer-series':LATER_BUYER,
           'priority-series':tuple(PRIORITY),
           'worker-series':EARLY_WORKER,
+          'repair-series':REPAIR,
           'buyer-sign-series':BUYER_SIGN,'future-series':FUTURE_SELLER,'foundation-series':FOUNDATION_CUE}
 
 
@@ -190,6 +192,7 @@ def compare(pair, variants=('one','two')):
     candidates = set()
     primary_candidates=set()
     eligible=set()
+    damage=defaultdict(lambda:defaultdict(dict))
     tips={}
     samples = {}
     resolved_services = {}
@@ -206,6 +209,8 @@ def compare(pair, variants=('one','two')):
             catalogue=load(pair/arm/'preference.json')
             target='buyers' if buyers or variants in (PREPARATION[1:],LATER_BUYER) else 'later_producers' if later else 'producers'
             buildings={item for item, in catalogue[target]}
+            if variants==REPAIR:
+                buildings.update(item for item, in catalogue['later_producers'])
         windows = defaultdict(dict)
         stamps = set()
         resolved_services[arm] = set()
@@ -228,6 +233,14 @@ def compare(pair, variants=('one','two')):
             elif 'PlotInfo: CSC_BUILD_TIP\t' in line:
                 stamp,pid,cid,rank,item,score=line.split('CSC_BUILD_TIP\t',1)[1].split()
                 tips[arm][int(pid),int(cid),int(stamp)].append(dict(rank=int(rank),item=item,score=int(score)))
+            elif variants==REPAIR and 'PlotInfo: CSC_DAMAGED_BUILDING\t' in line:
+                stamp,pid,cid,city,item,plot=line.split('CSC_DAMAGED_BUILDING\t',1)[1].split()
+                if int(pid) in seats and item in buildings:
+                    key=(int(pid),int(cid),city,item)
+                    damage[arm][key][int(stamp)]=int(plot)
+                    # Keep the held-up prerequisite even when the queue
+                    # never lets the city bid on this particular repair.
+                    candidates.add(key)
             if 'PlotInfo: CSC_BUILDING_COMPETITION\t' in line:
                 stamp,pid,cid,city,building,primary,second,legal,value,working = line.split('COMPETITION\t',1)[1].split()
                 if int(pid) not in seats:
@@ -299,6 +312,10 @@ def compare(pair, variants=('one','two')):
                 observed_turns=len(rows),secondary_turns=sum(v[1]==building for v in rows.values()),
                 primary_turns=sum(v[0]==building for v in rows.values()),
                 legal_turns=sum(v[2]=='true' for v in rows.values()),
+                **({'damage_by_turn':{t:plot for t,plot in damage[arm][key].items() if t in rows},
+                    'legal_repair_turns':[t for t in damage[arm][key] if t in rows and rows[t][2]=='true'],
+                    'functioning_after_damage':[t for t,v in rows.items() if v[4]=='true' and
+                        damage[arm][key] and t>min(damage[arm][key])]} if variants==REPAIR else {}),
                 # A pre-existing attachment can keep its saved amount even
                 # when the SQL loaded a different value for new attachments.
                 # Keep actual values so a pair of +4 cues cannot pass for a
@@ -329,13 +346,16 @@ def compare(pair, variants=('one','two')):
             if turns:
                 matched.append(dict(player=key[0],city_id=key[1],city=key[2],building=key[3],turns=turns))
     count_key='eligible_buyers' if buyers or variants in (PREPARATION[1:],LATER_BUYER) else 'eligible_later_producers' if later else 'eligible_first_producers'
+    if variants==REPAIR:
+        count_key='eligible_producers'
     match_key='matched_buyer_amounts' if buyers else 'matched_producer_amounts'
     if variants==BUYER_SIGN:
         match_key='same_local_buyer_amounts'
     district_results={}
     if variants in DISTRICT_PAIRS:
         district_results={arm:unfinished_districts(pair/arm,seats,arms[0]['start'],arms[0]['end']) for arm in variants}
-    return dict(shared_save=arms[0]['save'],observed_turns=sorted(common),distinct_secondary_offers=len(candidates),
+    return dict(shared_save=arms[0]['save'],observed_turns=sorted(common),
+                distinct_secondary_offers=len(candidates) if second_slot else 0,
                 **({'supply':{arm:supply_history(pair/arm,seats,arms[0]['start'],arms[0]['end'])
                                for arm in variants}} if variants==EARLY_WORKER else {}),
                 **({'unfinished_districts':district_results} if district_results else {}),
@@ -362,6 +382,10 @@ def opening_policy(script, sql, trial):
     if trial in DISTRICT_ARMS:
         anchor=read(HERE/'ai_lite_rhai5_resume.lua').encode()
         require(script.count(anchor)==1,'Expected the archived district renewal policy')
+        if trial in REPAIR:
+            sql+=b'\n'+read(HERE/'ai_lite_rhai5_repair.sql').encode()
+            if trial==REPAIR[1]:
+                script=script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_repair.lua').encode(),1)
         if trial in LATER_BUYER:
             # Both arms expose the same steps and observer data. The
             # unassigned rules stay dormant until the buyer's city opts in.
@@ -462,6 +486,14 @@ def check_preference(user,out,trial):
                               (3,48 if trial in ('stage3','fresh48') else value)],
                     'Unexpected Workshop producer amounts')
         catalogue=dict(producers=producers,later_producers=later,loaded=loaded,amounts=amounts)
+        if trial in REPAIR:
+            gated=db.execute("""SELECT DISTINCT i.BuildingType
+                FROM CSC_AI_LightInvestments i JOIN RequirementArguments a
+                ON a.RequirementId='CSC_AI_READY_' || i.BuildingType || '_MISSING'
+                WHERE i.Role='producer' AND i.Stage IN (2,3)
+                AND a.Name='MustBeFunctioning' AND CAST(a.Value AS INTEGER)=1 ORDER BY 1""").fetchall()
+            require(gated==sorted(set(producers+later)),'Missing producer function gate')
+            catalogue['repairable']=gated
         if trial in LATER_BUYER:
             steps=db.execute("""SELECT DISTINCT Step, CAST(a.Value AS INTEGER)
                 FROM CSC_AI_RH_CustomerSteps s LEFT JOIN ModifierArguments a
@@ -682,6 +714,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                 survey='local CSC_OBSERVE_FOUNDATIONS=true\n'+survey
             if first_building in EARLY_WORKER:
                 survey='do\n'+read(HERE/'observe_foundation_supply.lua')+'\nend\n'+survey
+            if first_building in REPAIR:
+                survey='local CSC_OBSERVE_REPAIRS=true\n'+survey
             if first_building in LATER_BUYER:
                 survey='local CSC_OBSERVE_CUSTOMER_STEPS=true\n'+survey
             ready='CSC_BUILDING_COMPETITION_READY'

@@ -79,6 +79,12 @@ local function inspect()
                 for _,b in ipairs(types) do
                     local value=city:GetBuildingPotentialYield(b.Hash,'YIELD_CSC_AI_PLACEMENT')
                     local built=buildings:HasBuilding(b.Index)
+                    -- Separate a damaged building from an empty slot without
+                    -- changing the shared production sample's field order.
+                    if CSC_OBSERVE_REPAIRS and built and buildings:IsPillaged(b.Index) then
+                        print('CSC_DAMAGED_BUILDING',turn,pid,cid,city:GetName(),b.BuildingType,
+                            buildings:GetBuildingLocation(b.Index))
+                    end
                     print('CSC_BUILDING_COMPETITION',turn,pid,cid,city:GetName(),b.BuildingType,
                         primary or '-',secondary or '-',tostring(canProduce(pid,cid,b.Hash)),
                         tostring(value),tostring(built and not buildings:IsPillaged(b.Index)))

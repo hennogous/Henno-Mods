@@ -18,6 +18,59 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_restore_uses_the_existing_slot_only_for_actionable_repairs(self):
+        anchor=(HERE/'ai_lite_rhai5_resume.lua').read_text().encode()
+        idle,sql=opening_policy(anchor,b'','repairIdle')
+        repair,other=opening_policy(anchor,b'','repairSeller')
+        self.assertEqual((idle,other),(anchor,sql))
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE CSC_AI_LightInvestments(BuildingType,Role,Stage);
+                CREATE TABLE Requirements(RequirementId,RequirementType,Inverse);
+                CREATE TABLE RequirementArguments(RequirementId,Name,Value,PRIMARY KEY(RequirementId,Name));
+                INSERT INTO CSC_AI_LightInvestments VALUES
+                    ('Mill','producer',2),('Mill','producer',2),('Bakery','producer',3),('Market','customer',3);
+                INSERT INTO Requirements SELECT DISTINCT 'CSC_AI_READY_'||BuildingType||'_MISSING',
+                    'REQUIREMENT_CITY_HAS_BUILDING',1 FROM CSC_AI_LightInvestments;
+            """)
+            db.executescript(sql.decode())
+            self.assertEqual(set(db.execute('SELECT * FROM RequirementArguments')),
+                {('CSC_AI_READY_'+item+'_MISSING','MustBeFunctioning','1') for item in ('Mill','Bakery')})
+        vm=LuaRuntime()
+        vm.execute("""
+            function val(v) return function() return v end end
+            servicePolicy={advanceChain=function() end}
+            investments={[1]={
+                {role='producer',stage=3,building={Index=3,Hash=33,BuildingType='Bakery'}},
+                {role='producer',stage=2,building={Index=2,Hash=22,BuildingType='Mill'}}}}
+            prerequisites={[3]={2}}
+            Map={GetPlot=val({GetIndex=val(1122)})}
+            ExposedMembers={CSC_Adjacency={CanProduceItem=val(true)}}
+            legal=33; supply=1; workingBuyer=true; damage={[3]=true}; location=1122
+            function canCityProduce(ui,snapshot,pid,cid,hash) return legal==hash end
+            function operatingBuyers() return workingBuyer and {[3]=true} or {} end
+            local buildings={HasBuilding=val(true),IsPillaged=function(_,ix)return damage[ix] end,
+                GetBuildingLocation=function() return location end}
+            local city={GetID=val(9),GetBuildings=val(buildings)}
+            local district={GetX=val(7),GetY=val(4),IsPillaged=function()return ruined end,IsComplete=val(true)}
+            function choose()
+                local state={readyProducer={merit=8,building='New'}}
+                servicePolicy.advanceChain(city,{GetID=val(2)},225,{district={Index=1}},
+                    {baseWorking=supply,hosts={1}},district,state)
+                return state.readyProducer.building
+            end
+        """)
+        vm.execute(repair[len(anchor):].decode())
+        self.assertEqual(vm.eval('choose()'),'Bakery')
+        for setup in ('workingBuyer=false','workingBuyer=true;supply=0','supply=1;ruined=true',
+                      'ruined=false;location=100','location=1122;legal=22'):
+            vm.execute(setup)
+            self.assertEqual(vm.eval('choose()'),'New')
+        vm.execute('damage[2]=true')
+        self.assertEqual(vm.eval('choose()'),'Mill')
+        vm.execute('damage[3]=false')
+        self.assertEqual(vm.eval('choose()'),'New')
+
     def test_later_customer_steps_share_definitions_and_local_signals(self):
         anchor=(HERE/'ai_lite_rhai5_resume.lua').read_text().encode()
         base,sql=opening_policy(anchor,b'','laterIdle')
