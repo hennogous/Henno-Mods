@@ -8,7 +8,11 @@ in 111 matched decisions. Prepare the buyer during construction and test
 a completion-triggered review for the following decisions (4, 5, 14).
 
 **Immediate focus · Lite with RHAI5.** Shorten the time from foundation
-to completion (1). Across [three seeds](rhai5-coexistence.md#three-completed-seller48-games-11-december-2026),
+to completion (1). [Track the first district request](rhai5-coexistence.md#which-foundations-receive-a-production-request)
+as well as production. Within ten turns, 53 of 153 ordinary Quarter starts
+received a request and 30 reached selection. Test the Workshop's category
+preference separately from the Quarter type and local placement signals.
+Across [three seeds](rhai5-coexistence.md#three-completed-seller48-games-11-december-2026),
 23/164 early Quarters completed within ten turns against 93/108 standalone.
 Keep early placement and the locked price. At turn 100 the Workshop had
 [49 unfinished Quarters](rhai5-coexistence.md#how-much-of-the-backlog-is-extra-expansion),

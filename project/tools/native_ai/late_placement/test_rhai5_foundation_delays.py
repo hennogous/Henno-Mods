@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from rhai5_foundation_delays import placements, removal_history, report, review_delays, review_summary
+from rhai5_foundation_delays import opening_orders, opening_summary, placements, removal_history, report, review_delays, review_summary
 
 
 def start(turn, player=3):
@@ -16,6 +16,27 @@ def finish(turn, original):
 
 
 class FoundationDelays(unittest.TestCase):
+    def test_bid_absence_is_separate_from_losing_a_submitted_request(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/'source.json').write_text('{"original_ai":[3]}')
+            (root/'protocol.json').write_text('{"turn":50}')
+            (root/'Lua.log').write_text(start(10)+'\n'+finish(34,10))
+            (root/'AI_CityBuild.csv').write_text(
+                '11,3,NEW CITY,,CONTRACT 8,SUBMITTED,NO_UNIT,NO_BUILDING,DISTRICT_CAMPUS\n'
+                '12,3,NEW CITY,,,UNIT_BUILDER,Build City Improvement\n'
+                '13,4,NEW CITY,,,DISTRICT_CSC_TEST,Build City District\n'
+                '21,3,NEW CITY,,CONTRACT 9,SUBMITTED,NO_UNIT,NO_BUILDING,DISTRICT_CSC_TEST\n'
+                '22,3,NEW CITY,,,DISTRICT_CSC_TEST,Build City District\n')
+            data=opening_summary(list(opening_orders(root)))
+            early,late=[data[t]['quarters'] for t in (10,25)]
+            self.assertEqual((early['neither'],early['neither_with_other_district_request'],
+                              early['neither_with_other_selection']),(1,1,1))
+            self.assertEqual((late['submitted'],late['selected'],late['completed']),(1,1,1))
+            (root/'Lua.log').write_text(start(10)+'\nRH_m028: K232 T21 P3 NEW CITY '
+                'DISTRICT_CSC_TEST~00c~5,8~1cl~11~1cm~~1cj~DISTRICT_CAMPUS')
+            self.assertEqual([r['horizon'] for r in opening_orders(root)],[10])
+
     def test_city_review_must_follow_the_event_and_keep_the_same_owner(self):
         def event(turn,plot,phase='completion'):
             return (f'CSC_QUARTER_WATCH_SITE\tturn={turn}\tplot={plot}\tplayer=2\tcity=11'

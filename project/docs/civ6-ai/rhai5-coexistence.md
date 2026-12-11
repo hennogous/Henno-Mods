@@ -229,6 +229,43 @@ On turns 151–200 there were just 0, 16 and 0 fallback Builders respectively.
 Keep the existing supply-job weights while investigating the late queue.
 The local repair increase stays in the replay tools.
 
+#### Which foundations receive a production request?
+
+In the three seller48 runs, **100 of 153 early Quarters had no visible
+production request or selection within ten turns**. Of those, 90 saw
+their city select another item and 52 saw it submit a different district.
+By 25 turns, 55 of the 61 still missing a request or selection had seen
+a competing district request. A better bid has two jobs here. First it
+must win the city's choice of district to propose. Then that request
+must secure time in the production queue.
+
+| Ordinary foundations | Starts | Requested | Selected | Complete |
+|---|---:|---:|---:|---:|
+| Original Workshop Quarters, +10 | 158 | 31 | 14 | 5 |
+| seller48 Quarters, +10 | 153 | 53 | 30 | 21 |
+| seller48 other districts, +10 | 424 | 204 | 117 | 49 |
+| Original Workshop Quarters, +25 | 147 | 69 | 50 | 45 |
+| seller48 Quarters, +25 | 145 | 84 | 63 | 51 |
+| seller48 other districts, +25 | 395 | 302 | 241 | 168 |
+
+The [foundation audit](../../tools/native_ai/late_placement/rhai5_foundation_delays.py)
+uses ordinary K243 starts by turn 200 with uninterrupted windows. Exclude
+Workshop releases during each window. Read the original player's city
+and district type from placement through the cutoff, stopping before
+the K215 finish to exclude subsequent repairs. A submission here is an
+AI_CityBuild contract. The log omits rejected internal candidates.
+
+**District category replay.** In v5.222, RH_DistrictPlanner.sql pairs
+nine named district preferences with +50 PSEUDOYIELD_DISTRICT. Lite
+already requests the Quarter type. The `district-window-series` trial
+adds the category preference once for up to six turns when a Workshop
+foundation has an operating early customer district, working Base and
+no progress. Defer to RH_DPL_NUDGE, all nine RH_DPL_FAV switches,
+serious danger and the Workshop war economy. The control reports the
+same opportunities with the strategy inactive. Check original-site
+progress and all new foundations and orders, since this priority can
+benefit unrelated districts in other cities. Test on 81226097, 100–125.
+
 #### How much can a signal change an existing foundation bid?
 
 Replay 81226097 from the seller48 turn-100 save through 125. In Valencia,

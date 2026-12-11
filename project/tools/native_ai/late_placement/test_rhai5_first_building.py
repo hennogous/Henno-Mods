@@ -18,6 +18,60 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_one_district_window_respects_rh_and_stops_on_progress(self):
+        anchor=(HERE/'ai_lite_rhai5_resume.lua').read_bytes()
+        idle,sql=opening_policy(anchor,b'','windowIdle')
+        active,other=opening_policy(anchor,b'','districtWindow')
+        self.assertEqual(sql,other)
+        self.assertIn(b"'PSEUDOYIELD_DISTRICT', 1, 50",sql)
+        self.assertEqual(idle.replace(b'local publish=false',b'local publish=true'),active)
+        for code,enabled in ((idle,False),(active,True)):
+            vm=LuaRuntime()
+            vm.execute("""
+                servicePolicy={isSinglePlayer=function()return not network end}
+                GameEvents={CSC_AI_RH_START={Add=function(f) start=f end},
+                            CSC_AI_RH_STOP={Add=function(f) stop=f end}}
+                turn=100
+                Game={GetCurrentGameTurn=function()return turn end,GetProperty=function()return 0 end}
+                q={Index=31,DistrictType='BAKERS'}
+                GameInfo={Districts={[31]=q}}
+                function obj(id)
+                    return {GetProperty=function(s,k)return s[k]end,SetProperty=function(s,k,v)s[k]=v end,
+                            GetID=function()return id end}
+                end
+                p,c,d=obj(1),obj(2),obj(3)
+                p.IsHuman=function()return false end
+                p.RH_WAR_TIER=1
+                d.IsComplete=function()return false end
+                d.IsPillaged=function()return false end
+                d.RH_DPL_OURS=1
+                c.GetBuildQueue=function()return {
+                    CurrentlyBuilding=function()return current end,
+                    HasDistrictProductionProgress=function()return progress end} end
+                c.GetDistricts=function()return {GetDistrict=function()return d end} end
+                Players={[1]=p}
+                CityManager={GetCity=function(pid,cid)assert(pid==1 and cid==2) return c end}
+                print=function()end
+            """)
+            vm.execute(code.decode())
+            vm.globals().enabled=enabled
+            vm.execute("""
+                function review()servicePolicy.tryDistrictWindow(p,c,turn,d,q)end
+                assert(not start(1) and stop(1))
+                p.RH_DPL_NUDGE=1; review(); assert(not p.CSC_AI_RH_START)
+                p.RH_DPL_NUDGE=0; p.RH_DPL_FAV_9=1; review(); assert(not p.CSC_AI_RH_START)
+                p.RH_DPL_FAV_9=nil; p.RH_WAR_TIER=2; review(); assert(not p.CSC_AI_RH_START)
+                p.RH_WAR_TIER=0; review(); assert(start(1)==enabled and stop(1)~=enabled)
+                network=true; assert(stop(1)); network=false
+                turn=101; p.RH_SD_T=100; assert(stop(1))
+                turn=102; assert(start(1)==enabled)
+                current='BAKERS'; assert(stop(1))
+                current='NONE'; progress=true; assert(stop(1))
+                progress=false; d.RH_DPL_PR=1; assert(stop(1))
+                d.RH_DPL_PR=nil; turn=105; assert(start(1)==enabled)
+                turn=106; review(); assert(stop(1) and p.CSC_AI_RH_START==105)
+            """)
+
     def test_completed_quarter_marks_only_its_first_live_completion_due(self):
         vm=LuaRuntime()
         vm.execute("""

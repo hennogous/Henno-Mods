@@ -215,6 +215,59 @@ def followup_summary(rows):
     return dict(all=counts(rows),working_base=counts([r for r in rows if r['working_base']]))
 
 
+def opening_orders(folder):
+    """Where does an ordinary foundation wait in its first 10 or 25 turns?
+
+    K243 identifies the district and plot. The city log only names its
+    type. Exclude a Workshop release inside this window and stop at K215
+    so a replacement or later repair cannot count toward the original.
+    Several foundations can observe the same city decision. Report how
+    many sites saw a choice, never sum these as empire production totals.
+    """
+    seats=set(load(folder/'source.json')['original_ai'])
+    parts=list(segments(folder,load(folder/'protocol.json')['turn']+1))
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
+        starts,finished=placements(stream,seats)
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
+        releases=removal_history(stream,seats)['events']
+    freed={(r['player'],r['district'],str(r['x']),str(r['y']),r['turn']-r['age']):r['turn']
+           for r in releases}
+    events=defaultdict(list)
+    for row in native_rows(parts,'AI_CityBuild.csv'):
+        if len(row)<7 or not row[1].isdigit() or int(row[1]) not in seats:
+            continue
+        city=events[int(row[1]),row[2]]
+        if row[5].startswith(('UNIT_','DISTRICT_','BUILDING_','PROJECT_')):
+            city.append((int(row[0]),'selection',row[5]))
+        elif row[5]=='SUBMITTED' and len(row)>8 and row[8].startswith('DISTRICT_'):
+            city.append((int(row[0]),'request',row[8]))
+    for key,(name,ordinary,_) in starts.items():
+        player,district,_,_,start=key
+        if not ordinary or start>200:
+            continue
+        for horizon in (10,25):
+            end=start+horizon
+            if not any(lo<=start and end<hi for _,lo,hi in parts) or freed.get(key,end+1)<=end:
+                continue
+            complete=finished.get(key,end+1)
+            seen={(event,item) for t,event,item in events[player,name] if start<=t<=end and t<complete}
+            yield dict(horizon=horizon,quarter=district.startswith('DISTRICT_CSC_'),
+                       submitted=('request',district) in seen,selected=('selection',district) in seen,
+                       completed=complete<=end,other_request=any(e=='request' and k!=district for e,k in seen),
+                       other_selection=any(e=='selection' and k!=district for e,k in seen))
+
+
+def opening_summary(rows):
+    def counts(group):
+        missing=[r for r in group if not r['submitted'] and not r['selected']]
+        return dict(starts=len(group),submitted=sum(r['submitted'] for r in group),
+                    selected=sum(r['selected'] for r in group),completed=sum(r['completed'] for r in group),
+                    neither=len(missing),neither_with_other_district_request=sum(r['other_request'] for r in missing),
+                    neither_with_other_selection=sum(r['other_selection'] for r in missing))
+    return {horizon:{label:counts([r for r in rows if r['horizon']==horizon and r['quarter']==quarter])
+                     for label,quarter in [('quarters',True),('other_ordinary',False)]} for horizon in (10,25)}
+
+
 def observe(folder):
     seats=set(load(folder/'source.json')['original_ai'])
     end=load(folder/'protocol.json')['turn']
@@ -260,9 +313,11 @@ def report(folders):
     folders=list(folders)
     reviews=[r for folder in folders for r in folder_reviews(folder)]
     orders=[r for folder in folders for r in followup_orders(folder)]
+    openings=[r for folder in folders for r in opening_orders(folder)]
     rows=[r for folder in folders for r in observe(folder)]
     others=[r for r in rows if not r['district'].startswith('DISTRICT_CSC_')]
     return dict(next_review=review_summary(reviews),next_order=followup_summary(orders),
+                opening_orders=opening_summary(openings),
                 quarters=summary([r for r in rows if r['district'].startswith('DISTRICT_CSC_')]),
                 others=summary(others),ordinary_others=summary([r for r in others if r['ordinary']]),
                 by_type={kind:summary([r for r in rows if r['district']==kind])

@@ -23,6 +23,7 @@ from surviving_observer import finish
 BUYER_SIGN = ('localBuyer','favoredBuyer')
 FUTURE_SELLER = ('afterCompletion','beforeCompletion')
 FOUNDATION_CUE = ('afterCompletion','districtCue')
+DISTRICT_WINDOW = ('windowIdle','districtWindow')
 PREPARATION = ('districtCue','legalBuyer','prepareBuyer')
 EARLY_BUYER = ('prepareBuyer','prepare48')
 LATER_BUYER = ('laterIdle','laterBuyer')
@@ -32,7 +33,7 @@ EARLY_WORKER = ('normalWorker','earlyWorker')
 REPAIR = ('repairIdle','repairSeller')
 PRIORITY = {'range6':None,'range96':96,'range240':240}
 PRIORITY_PAIRS = (('range6','range96'),('range96','range240'))
-DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,EARLY_WORKER,EARLY_BUYER,LATER_BUYER,REPAIR,PAIRED_START,FINISH_REVIEW,
+DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,DISTRICT_WINDOW,EARLY_WORKER,EARLY_BUYER,LATER_BUYER,REPAIR,PAIRED_START,FINISH_REVIEW,
                   *PRIORITY_PAIRS,*zip(PREPARATION,PREPARATION[1:]))
 DISTRICT_ARMS = {name for pair in DISTRICT_PAIRS for name in pair}
 SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage3','trait3'),
@@ -42,6 +43,7 @@ SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage
           'later-buyer-series':LATER_BUYER,
           'paired-start-series':PAIRED_START,
           'finish-review-series':FINISH_REVIEW,
+          'district-window-series':DISTRICT_WINDOW,
           'priority-series':tuple(PRIORITY),
           'worker-series':EARLY_WORKER,
           'repair-series':REPAIR,
@@ -171,11 +173,40 @@ def supply_history(folder, seats, start, end):
     with (folder/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace') as stream:
         for row in csv.reader(stream,skipinitialspace=True):
             if len(row)>6 and row[5]=='UNIT_BUILDER' and row[0].isdigit() and row[1].isdigit() and (
-                    int(row[1]) in seats and start<=int(row[0])<=end):
+                    int(row[1]) in seats and row[2] not in ('PURCHASE','FAITH PURCHASE') and start<=int(row[0])<=end):
                 orders.append([int(row[0]),int(row[1]),row[2],row[6]])
     return dict(offers=offers,player_queries=queries,orders=orders,
                 deposits=[dict(player=p,city=c,quarter=q,plot=plot,resource=r,observations=rows)
                           for (p,c,q,plot,r),rows in sorted(series.items())])
+
+
+def district_windows(folder, seats, start, end):
+    """Separate the six-turn eligibility window, native read and orders.
+
+    The category strategy can help a rival district in another city. Count
+    that spillover alongside initial-site progress in unfinished_districts.
+    Restrict both arms to fully observed turns before the final snapshot.
+    """
+    from rhai5_foundation_delays import native_rows, placements
+    lines=read(folder/'Lua.log').splitlines()
+    starts,_=placements(lines,seats)
+    opened,queries=[],[]
+    for line in lines:
+        for key,events in (('CSC_LITE_DISTRICT_WINDOW',opened),('CSC_LITE_DISTRICT_READ',queries)):
+            if key+'\t' in line:
+                t,p,c,value=line.split(key+'\t',1)[1].split()
+                if int(p) in seats and start<=int(t)<end:
+                    events.append([int(t),int(p),int(c),value])
+    requests,orders=Counter(),Counter()
+    for row in native_rows([(folder,start,end)],'AI_CityBuild.csv'):
+        if len(row)<7 or not row[1].isdigit() or int(row[1]) not in seats or row[2] in ('PURCHASE','FAITH PURCHASE'):
+            continue
+        if row[5]=='SUBMITTED' and len(row)>8 and row[8].startswith('DISTRICT_'):
+            requests[row[8]]+=1
+        if row[5].startswith('DISTRICT_'):
+            orders[row[5]]+=1
+    return dict(windows=opened,reads=queries,requests=requests,selections=orders,
+                foundations=Counter(kind for _,kind,_,_,t in starts if start<=t<end))
 
 
 def compare(pair, variants=('one','two')):
@@ -272,7 +303,7 @@ def compare(pair, variants=('one','two')):
                            ('fresh12','fresh48'))
     fixed,changed=('script','sql') if sql_trial else ('sql','script')
     require(all(arms[0][key]==arms[1][key] for key in ('save','start','end','source_script',fixed))
-            and (variants in (*PRIORITY_PAIRS,EARLY_BUYER,FINISH_REVIEW) or left in ('seller',*PREPARATION[:-1])
+            and (variants in (*PRIORITY_PAIRS,EARLY_BUYER,FINISH_REVIEW,DISTRICT_WINDOW) or left in ('seller',*PREPARATION[:-1])
                  or arms[0]['script']==arms[0]['source_script'])
             and arms[1][changed]!=arms[0][changed],
             'Replays must share one position and differ only by the selected policy')
@@ -377,6 +408,8 @@ def compare(pair, variants=('one','two')):
             timing[arm]=dict(requests=sum('CSC_LITE_QUARTER_COMPLETED\t' in line for line in lines),
                              reviews=review_summary(rows),events=rows)
     return dict(shared_save=arms[0]['save'],observed_turns=sorted(common),
+                **({'district_windows':{arm:district_windows(pair/arm,seats,arms[0]['start'],arms[0]['end'])
+                                         for arm in variants}} if variants==DISTRICT_WINDOW else {}),
                 **({'completion_timing':timing} if timing else {}),
                 distinct_secondary_offers=len(candidates) if second_slot or opening_pair else 0,
                 **({'supply':{arm:supply_history(pair/arm,seats,arms[0]['start'],arms[0]['end'])
@@ -405,6 +438,17 @@ def opening_policy(script, sql, trial):
     if trial in DISTRICT_ARMS:
         anchor=read(HERE/'ai_lite_rhai5_resume.lua').encode()
         require(script.count(anchor)==1,'Expected the archived district renewal policy')
+        if trial in DISTRICT_WINDOW:
+            # Only a successful resume check opens the short category
+            # preference. Never bind it to plans for unplaced districts.
+            trigger=b'servicePolicy.wantDistrict(player,city,turn,q.DistrictType)'
+            require(anchor.count(trigger)==1,'Expected one eligible Quarter renewal')
+            window=read(HERE/'ai_lite_rhai5_district_window.lua').encode()
+            if trial==DISTRICT_WINDOW[0]:
+                window=window.replace(b'local publish=true',b'local publish=false')
+            linked=anchor.replace(trigger,trigger+b'\n                        servicePolicy.tryDistrictWindow(player,city,turn,district,q)')
+            script=script.replace(anchor,window+b'\n'+linked,1)
+            sql+=b'\n'+read(HERE/'ai_lite_rhai5_district_window.sql').encode()
         if trial in REPAIR:
             sql+=b'\n'+read(HERE/'ai_lite_rhai5_repair.sql').encode()
             if trial==REPAIR[1]:
@@ -520,6 +564,13 @@ def check_preference(user,out,trial):
                               (3,48 if trial in ('stage3','fresh48') else value)],
                     'Unexpected Workshop producer amounts')
         catalogue=dict(producers=producers,later_producers=later,loaded=loaded,amounts=amounts)
+        if trial in DISTRICT_WINDOW:
+            signal=db.execute("""SELECT f.Item, f.Value, c.StringValue FROM AiFavoredItems f
+                JOIN Strategy_Priorities p USING (ListType) JOIN StrategyConditions c USING (StrategyType)
+                WHERE p.StrategyType='CSC_AI_RH_START' ORDER BY c.StringValue""").fetchall()
+            require(signal==[('PSEUDOYIELD_DISTRICT',50,k) for k in ('CSC_AI_RH_START','CSC_AI_RH_STOP')],
+                    'District priority missing in replay database')
+            catalogue['district_priority']=signal
         if trial in REPAIR:
             gated=db.execute("""SELECT DISTINCT i.BuildingType
                 FROM CSC_AI_LightInvestments i JOIN RequirementArguments a
