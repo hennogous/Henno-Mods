@@ -132,6 +132,39 @@ both in 17 of 21. The strong seed had both in 9 of 12 paired cases,
 compared with 4 of 11 and 3 of 9 on the weaker two. Test earlier buyer
 demand there. Trace submissions, purchases and completion separately.
 
+#### Where the early buyer signal stops
+
+Six Bakers on those two maps had a working Mill and Base beside a working
+City Center without a Granary at **each** of 150, 175 and 200. Follow
+the Quarter plot in the foundation and completion events, then use the
+adjacent City Center plot for the first Granary publication in either
+local slot. Match the owner and city name to the ordinary building
+requests in each session's AI_CityBuild log, clipping at the resume turn.
+
+| Seed and city | Quarter plot | Founded | Finished | Granary cue | First Mill request | Ordinary building requests from cue through 200 |
+|---|---:|---:|---:|---:|---:|---:|
+| 51226097 Kristiansand | 676 | 75 | 86 | 80 | 89 | 15 |
+| 51226097 Texcoco | 1098 | 25 | 52 | 39 | 62 | 3 |
+| 51226097 Xochicalco | 1401 | 34 | 63 | 64 | 68 | 12 |
+| 101226097 Madurai | 828 | 98 | 109 | 124 | 126 | 6 |
+| 101226097 Seville | 2016 | 22 | 93 | 116 | 136 | 3 |
+| 101226097 Ayr | 2435 | 94 | 134 | 122 | 140 | 7 |
+
+All six published before their first Mill request. Of the 46 ordinary
+building requests after publication, zero named a Granary. In Texcoco,
+walls took two of three and the Wind Mill the third. In Madurai, four of
+six went to a Market. Other paths also compete. Texcoco logged 28
+separate Manage Great Person requests. None of these six cities had a
+recorded Granary production selection by 200.
+
+The [buyer-window comparison](../../tools/native_ai/late_placement/rhai5_saved_building_replay.py)
+starts from the paired game's own save. It tests an extra 96 private
+units on a selected Stage 2 customer, including preparation, with the
+ordinary producer amount held fixed. Compare previews on the same legal
+turn, then building submissions, paid purchases, queue choices and actual
+operation. The independent close-trade replay instead strengthens the
+last building only, on either side of a transaction.
+
 #### Paired results on 51226097 and 101226097
 
 The second game reached 250 after the original observer was eliminated.

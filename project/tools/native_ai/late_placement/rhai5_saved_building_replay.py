@@ -26,6 +26,7 @@ FOUNDATION_CUE = ('afterCompletion','districtCue')
 DISTRICT_WINDOW = ('windowIdle','districtWindow')
 LIVE_SUPPLIER = ('pairedSupply','tradeGuard')
 CLOSE_TRADE = ('ordinaryTrade','closeTrade')
+BUYER_WINDOW = ('ordinaryBuyer','buyerWindow')
 PREPARATION = ('districtCue','legalBuyer','prepareBuyer')
 EARLY_BUYER = ('prepareBuyer','prepare48')
 LATER_BUYER = ('laterIdle','laterBuyer')
@@ -35,7 +36,7 @@ EARLY_WORKER = ('normalWorker','earlyWorker')
 REPAIR = ('repairIdle','repairSeller')
 PRIORITY = {'range6':None,'range96':96,'range240':240}
 PRIORITY_PAIRS = (('range6','range96'),('range96','range240'))
-DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,DISTRICT_WINDOW,LIVE_SUPPLIER,CLOSE_TRADE,EARLY_WORKER,EARLY_BUYER,LATER_BUYER,REPAIR,PAIRED_START,FINISH_REVIEW,
+DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,DISTRICT_WINDOW,LIVE_SUPPLIER,CLOSE_TRADE,BUYER_WINDOW,EARLY_WORKER,EARLY_BUYER,LATER_BUYER,REPAIR,PAIRED_START,FINISH_REVIEW,
                   *PRIORITY_PAIRS,*zip(PREPARATION,PREPARATION[1:]))
 DISTRICT_ARMS = {name for pair in DISTRICT_PAIRS for name in pair}
 SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage3','trait3'),
@@ -48,6 +49,7 @@ SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage
           'district-window-series':DISTRICT_WINDOW,
           'live-supplier-series':LIVE_SUPPLIER,
           'close-trade-series':CLOSE_TRADE,
+          'buyer-window-series':BUYER_WINDOW,
           'priority-series':tuple(PRIORITY),
           'worker-series':EARLY_WORKER,
           'repair-series':REPAIR,
@@ -220,7 +222,7 @@ def compare(pair, variants=('one','two')):
     # Match the original major-AI seats used by the full-game comparison.
     seats=set(load(pair.parent/'source.json')['original_ai'])
     second_slot=variants==('one','two')
-    opening_pair=variants in (PAIRED_START,FINISH_REVIEW,CLOSE_TRADE)
+    opening_pair=variants in (PAIRED_START,FINISH_REVIEW,CLOSE_TRADE,BUYER_WINDOW)
     buyers=variants in (('buyer12','buyer48'),BUYER_SIGN,EARLY_BUYER)
     later=variants[1] in ('stage3','trait3','fresh48')
     require(second_slot or buyers or variants in (*DISTRICT_PAIRS,
@@ -294,7 +296,7 @@ def compare(pair, variants=('one','two')):
                 if not second_slot and building in buildings and legal=='true' and working!='true':
                     eligible.add(key)
                 if second!='-' and second==building:
-                    require(arm in ('two',*FINISH_REVIEW,*LIVE_SUPPLIER,*CLOSE_TRADE),'An arm without two slots published a secondary cue')
+                    require(arm in ('two',*FINISH_REVIEW,*LIVE_SUPPLIER,*CLOSE_TRADE,*BUYER_WINDOW),'An arm without two slots published a secondary cue')
                     candidates.add(key)
         require(set(range(inputs['start'],inputs['end']))<=stamps,'Missing a building preview turn in '+arm)
         samples[arm]=stamps
@@ -320,13 +322,14 @@ def compare(pair, variants=('one','two')):
                       and r[1].isdigit() and int(r[0]) in common]
         with (pair/arm/'City_BuildQueue.csv').open(encoding='utf-8-sig',errors='replace') as stream:
             queue=[r for r in csv.reader(stream,skipinitialspace=True) if len(r)>3 and r[0].isdigit() and int(r[0]) in common]
-        if variants==BUYER_SIGN:
+        if variants in (BUYER_SIGN,BUYER_WINDOW):
             # A leader preference applies across the empire. Count direct
             # city orders even where no CSC building cue was ever visible.
             # A purchase lacks a city name here, so retain it separately.
+            buyer_types={item for item, in load(pair/arm/'preference.json')['buyers']}
             buyer_orders[arm]=[
                 dict(turn=int(r[0]),player=int(r[1]),city=r[2],building=r[5],source=r[6])
-                for r in city_log if len(r)>6 and int(r[1]) in seats and r[5] in buildings]
+                for r in city_log if len(r)>6 and int(r[1]) in seats and r[5] in buyer_types]
         for key in sorted(candidates | primary_candidates | eligible):
             pid,cid,city,building=key
             facts=observations[arm][key]
@@ -395,11 +398,13 @@ def compare(pair, variants=('one','two')):
     if opening_pair:
         count_key='eligible_opening_buildings'
     match_key='matched_buyer_amounts' if buyers else 'matched_producer_amounts'
-    if variants==CLOSE_TRADE:
+    if variants in (CLOSE_TRADE,BUYER_WINDOW):
         # Measure the delta on the same still-legal building, including
         # grandfathered +12 buyers and trades in the second slot.
         match_key='matched_trade_increases'
         for key in sorted(eligible):
+            if variants==BUYER_WINDOW and key[3] not in buyer_types:
+                continue
             a,b=observations[left][key],observations[right][key]
             turns=[]
             for t in sorted(common & a.keys() & b.keys()):
@@ -465,6 +470,17 @@ def opening_policy(script, sql, trial):
                 require(script.count(marker)==1,'Expected one paired preparation pass')
                 module=read(HERE/'ai_lite_rhai5_close_trade.lua').encode()
                 script=script.replace(marker,module+b'\n'+marker,1)
+        if trial in BUYER_WINDOW:
+            # Use the paired game's own save, including its live +48 rules.
+            # Keep the controller's original callers unmodified. Only the
+            # buyer writer can enable an extra private grade in this test.
+            marker=read(HERE/'ai_lite_rhai5_paired_start.lua').encode()
+            require(script.count(marker)==1 and b'servicePolicy.prepareBeforeCompletion=true' in script,
+                    'Expected one early paired selector')
+            sql+=b'\n'+read(HERE/'ai_lite_rhai5_close_trade.sql').encode()
+            if trial==BUYER_WINDOW[1]:
+                module=read(HERE/'ai_lite_rhai5_buyer_window.lua').encode()
+                script=script.replace(marker,marker+b'\n'+module,1)
         if trial in LIVE_SUPPLIER:
             # Preserve the actual two-slot opening, all building amounts and
             # current guard precedence. Only extend the no-match path.
@@ -636,7 +652,7 @@ def check_preference(user,out,trial):
             require(rules and rules=={f'CSC_AI_VOC_{q}__R{n}_ANY_DISTRICT':total//n if total else 6
                 for q, in districts for n in range(1,7)}, 'Unexpected post-placement amounts')
             catalogue['foundation_rules']=rules
-        if trial in ('buyer12','buyer48',*BUYER_SIGN,*PREPARATION[1:],EARLY_BUYER[1],*LIVE_SUPPLIER,*CLOSE_TRADE):
+        if trial in ('buyer12','buyer48',*BUYER_SIGN,*PREPARATION[1:],EARLY_BUYER[1],*LIVE_SUPPLIER,*CLOSE_TRADE,*BUYER_WINDOW):
             buyers=db.execute("""SELECT DISTINCT b.BuildingType, CAST(a.Value AS INTEGER)
                 FROM CSC_AI_LightInvestments b LEFT JOIN ModifierArguments a
                 ON a.ModifierId='CSC_AI_READY_' || b.BuildingType AND a.Name='Amount'
@@ -644,10 +660,10 @@ def check_preference(user,out,trial):
                     SELECT 1 FROM CSC_AI_LightInvestments p
                     WHERE p.Role='producer' AND p.BuildingType=b.BuildingType)
                 ORDER BY 1""").fetchall()
-            expected_amount=48 if trial in ('buyer48',EARLY_BUYER[1],*LIVE_SUPPLIER,*CLOSE_TRADE) else 12
+            expected_amount=48 if trial in ('buyer48',EARLY_BUYER[1],*LIVE_SUPPLIER,*CLOSE_TRADE,*BUYER_WINDOW) else 12
             require(buyers and all(v==expected_amount for _,v in buyers),'Unexpected Stage 2 buyer forecasts')
             catalogue.update(buyers=[[item] for item,_ in buyers],buyer_amount=expected_amount)
-        if trial in CLOSE_TRADE:
+        if trial in (*CLOSE_TRADE,*BUYER_WINDOW):
             rules=dict(db.execute("""SELECT ModifierId, CAST(Value AS INTEGER) FROM ModifierArguments
                 WHERE Name='Amount' AND ModifierId GLOB 'CSC_AI_CLOSE_*'"""))
             require(rules=={'CSC_AI_CLOSE_'+item:96 for item, in producers+later+catalogue['buyers']},
@@ -698,10 +714,10 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             and checkpoint['opening_sha256']==protocol['shared_save'], 'Checkpoint provenance changed')
     buyer_sign=first_building in BUYER_SIGN
     future=first_building in DISTRICT_ARMS
-    paired_source=first_building in LIVE_SUPPLIER
+    paired_source=first_building in (*LIVE_SUPPLIER,*BUYER_WINDOW)
     if paired_source:
         require(protocol.get('workshop_trial')=='prepareBoth' and protocol.get('ready_producer_value')==48,
-                'Use the original paired preparation save for the supplier replay')
+                'Use the original paired preparation save for this replay')
     elif buyer_sign or future:
         require(protocol.get('workshop_trial')=='seller48' and protocol.get('ready_producer_value')==48,
                 'Expected the unchanged seller48 profile')

@@ -18,6 +18,41 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_buyer_window_only_strengthens_selected_first_customers(self):
+        # Exercise both slot orders and an inactive switch. Use synthetic
+        # names so the trial depends entirely on the transaction catalogue.
+        vm=LuaRuntime()
+        vm.execute("""
+            propertyPrefix='CSC_AI_READY_'
+            investments={[4]={
+                {role='customer',stage=2,building={BuildingType='UniqueBuyer'}},
+                {role='customer',stage=3,building={BuildingType='LaterBuyer'}},
+                {role='producer',stage=2,building={BuildingType='Producer'}}}}
+            center={GetProperty=function(o,k)return o[k]end,GetIndex=function()return 23 end,
+                    SetProperty=function(o,k,v)o[k]=v end}
+            city={GetProperty=center.GetProperty,SetProperty=center.SetProperty,
+                  AttachModifierByID=function(o,k)o[k]=(o[k] or 0)+1 end}
+            servicePolicy={review=function(_,c,_,_,s)
+                c.CSC_AI_READY_UniqueBuyer=s.visible and 1 or 0
+                c.CSC_AI_READY_LaterBuyer=1
+                c.CSC_AI_READY_Producer=1
+            end}
+            print=function()end
+            function run(first,second,on)
+                servicePolicy.review(city,center,1,85,{
+                    readyProducer=first and {building=first},
+                    secondaryBuilding=second,visible=on}, {})
+                return center.CSC_AI_READY_UniqueBuyer,center.CSC_AI_READY_LaterBuyer,
+                       center.CSC_AI_READY_Producer,city.CSC_AI_CLOSE_UniqueBuyer
+            end
+        """)
+        vm.execute((HERE/'ai_lite_rhai5_buyer_window.lua').read_text(encoding='utf-8'))
+        check=vm.eval('run')
+        self.assertEqual(check('Producer','UniqueBuyer',True),(2,1,1,1))
+        self.assertEqual(check('UniqueBuyer','LaterBuyer',True),(2,1,1,1))
+        self.assertEqual(check('UniqueBuyer',None,False),(0,1,1,1))
+        self.assertEqual(check(None,None,False),(0,1,1,1))
+
     def test_trade_grade_stays_with_the_direct_exchange(self):
         # Wrap the two-slot selector before the ordinary pair preparation.
         # The same building can move between roles without changing slots.
