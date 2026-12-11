@@ -75,6 +75,22 @@ class FirstBuildingTest(unittest.TestCase):
             vm.execute(setup)
             for buyer in ('true','false'):
                 self.assertEqual(vm.eval('review('+buyer+')'),('-','-'))
+        vm.execute("""
+            servicePolicy={advanceChain=function()end,readyBuyer=function()end,prepareBeforeCompletion=true}
+            q.IsComplete=val(false);h.IsComplete=val(true)
+            profiles[1].district.Hash=55
+            function canCityProduce(ui,snap,pid,cid,hash)
+                return hash==77 or (hash==55 and cid==10 and legalQuarter)
+            end
+            legalQuarter=true;cross=false
+        """)
+        vm.execute((HERE/'ai_lite_rhai5_paired_start.lua').read_text())
+        self.assertEqual(vm.eval('review(false)'),('Buyer','-'))
+        vm.execute('cross=true')
+        self.assertEqual(vm.eval('review(false)'),('-','-'))
+        self.assertEqual(vm.eval('review(true)'),('Buyer','-'))
+        vm.execute('legalQuarter=false')
+        self.assertEqual(vm.eval('review(true)'),('-','-'))
 
     def test_restore_uses_the_existing_slot_only_for_actionable_repairs(self):
         anchor=(HERE/'ai_lite_rhai5_resume.lua').read_text().encode()
@@ -591,6 +607,10 @@ class FirstBuildingTest(unittest.TestCase):
             matched,matched_sql=opening_policy(boosted,forecast,'pairedStart')
             self.assertEqual(paired,matched)
             self.assertEqual(matched_sql,opening_policy(boosted,forecast,'laterIdle')[1])
+            from lightweight_guidance import ready_buyer_sql
+            earlier,early_sql=compose(lua,stronger,'prepareBoth',True,48,base)
+            self.assertEqual(early_sql,pair_sql+ready_buyer_sql(48))
+            self.assertEqual(earlier.replace(b'servicePolicy.prepareBeforeCompletion=true\n',b''),paired)
             with self.assertRaisesRegex(RuntimeError,'Workshop producer'):
                 compose(lua,ready,'seller48',True,12,base)
             with self.assertRaisesRegex(RuntimeError,'Workshop producer'):

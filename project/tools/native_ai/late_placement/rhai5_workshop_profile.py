@@ -25,14 +25,15 @@ REPAIRED = (
 # +48 replay. +12 left the same city with no Bakery request. Test this
 # amount for the *next legal producer*, including prerequisites, in a full
 # game. This is a private forecast, never an award of spendable yields.
-LOCAL_SELLER_TRIALS = {'seller48': 48, 'dual48': 48, 'paired48': 48}
-TWO_LOCAL_OFFERS = ('dual48','paired48')
+LOCAL_SELLER_TRIALS = {'seller48': 48, 'dual48': 48, 'paired48': 48, 'prepareBoth': 48}
+TWO_LOCAL_OFFERS = ('dual48','paired48','prepareBoth')
+LOCAL_BUYER_TRIALS = {'prepareBoth':48}
 TRIALS = ('shared', 'control', 'seller', 'trait', 'both', 'followthrough', *LOCAL_SELLER_TRIALS)
 
 
 def compose(script, sql, trial, workshop, producer_value, reference):
     """Hold placement and investment policy fixed while testing production."""
-    from lightweight_guidance import ready_producer_sql
+    from lightweight_guidance import ready_buyer_sql, ready_producer_sql
     from rhai5_saved_building_replay import opening_policy, paired_start_policy, second_building_policy
 
     require(trial in TRIALS and reference['mode']=='native'
@@ -60,9 +61,11 @@ def compose(script, sql, trial, workshop, producer_value, reference):
         script,sql=opening_policy(script,sql,'followthrough')
         if trial=='dual48':
             script=second_building_policy(script)
-        if trial=='paired48':
+        if trial in ('paired48','prepareBoth'):
             # Keep exactly the seller48 database. The saved replay's
             # unrelated Stage 3 observer rows are unnecessary in a game.
-            script=paired_start_policy(script)
+            script=paired_start_policy(script,early=trial=='prepareBoth')
+        if trial in LOCAL_BUYER_TRIALS:
+            sql+=ready_buyer_sql(LOCAL_BUYER_TRIALS[trial])
         return script,sql
     return opening_policy(script,sql,trial)

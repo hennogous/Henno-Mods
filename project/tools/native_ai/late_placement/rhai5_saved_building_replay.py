@@ -557,12 +557,13 @@ def second_building_policy(script):
     return script.replace(primary, primary+b'\n'+read(HERE/'ai_lite_rhai5_second_building.lua').encode(),1)
 
 
-def paired_start_policy(script):
+def paired_start_policy(script, *, early=False):
     """Install the two immediate offers first. Preparations fill remaining slots."""
     script=second_building_policy(script)
     anchor=read(HERE/'ai_lite_rhai5_resume.lua').encode()
     require(script.count(anchor)==1,'Missing the Workshop foundation policy')
-    return script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_paired_start.lua').encode(),1)
+    prep=b'servicePolicy.prepareBeforeCompletion=true\n' if early else b''
+    return script.replace(anchor,anchor+b'\n'+prep+read(HERE/'ai_lite_rhai5_paired_start.lua').encode(),1)
 
 
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,

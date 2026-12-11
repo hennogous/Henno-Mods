@@ -297,12 +297,37 @@ Workshop treasury itself bought the Granaries on turns 138 and 142 in
 the local-only arm. Both were working on the following observation.
 Separate those purchases from submitted building requests.
 
-The `early-buyer-series` replay on 101226097 reuses the turn-75
-`prepareBuyer` arm through 110. The other arm changes only the local
-Stage 2 buyer amount on new attachments from +12 to +48. Check
-`matched_buyer_amounts` before attributing a change to the forecast.
-The Workshop's housing purchases and Civ's construction choices stay
-independent.
+The `early-buyer-series` replay on 101226097 reused the turn-75
+`prepareBuyer` arm through 110. After the original observer was eliminated
+on turn 104, the controller replayed **both** variants with a surviving
+return seat. Nine cities had matched legal Granary previews of +12 and
++48 on the same turns. The two cities below added real Production before
+their Bakers' Quarters finished.
+
+| Outcome | +12 | +48 |
+|---|---:|---:|
+| Granary submissions in observed cities, including renewals | 3 | 9 |
+| Faras Granary on 79 | 265 | 748 |
+| Faras added Production | None | 87 |
+| Meroë added Production | None | 83 and 84 |
+| Observed Granaries functioning at least once in this group | 0 | 3 |
+| Opening Quarters finished by 110 | 6/12 | 4/12 |
+| Working Service turns | 0 | 0 |
+
+The Workshop treasury separately bought Córdoba's Granary on 105 for
+130 Gold. Meroë completed Bakers on 99 with the larger adjustment.
+Faras still had an unfinished Quarter at the endpoint. The choice to
+prepare a buyer needs a longer comparison because it competes for the
+same production as a Quarter. In the separate +12 comparison, making an
+unfinished Quarter eligible when its adjacent buyer was legal left six
+of 12 completed. Keep the usual district score.
+
+The `prepareBoth` full-game candidate combines the two city slots with
+the early buyer amount. A working Base, legal existing foundation and
+healthy adjacent customer district qualify the buyer. Once both buildings
+are possible the two forecasts can coexist, with live exchanges taking
+priority. The seller and buyer each get 48 private units. The approved
+Workshop inputs, opening saves and 250-turn endpoint stay fixed.
 
 **A second, independent buyer window.** On 51226097, Tailors at 1323
 and 1542 both had working Cotton and an operating adjacent Holy Site
