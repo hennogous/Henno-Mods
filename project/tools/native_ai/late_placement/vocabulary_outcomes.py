@@ -227,6 +227,15 @@ def read(folder, *, service=None, hosts=()):
                 active[p,c,d]=row
                 by_review[t,p,c,d]=row
                 records.append(row)
+            elif 'CSC_LITE_SLOT_DEFERRED\t' in line:
+                t,p,c,d,plot,host,target=line.split('CSC_LITE_SLOT_DEFERRED\t',1)[1].split()
+                row=active.get((p,c,d))
+                if row and row['turn']==int(t) and row['plot']==int(plot):
+                    # The survey proposed a Quarter pattern. Its writer
+                    # withdrew it in favour of the published customer site.
+                    row['deferred_for_customer']=(host,int(target))
+                    row['until']=int(t)
+                    del active[p,c,d]
             elif 'CSC_LIGHT_PLAN_SUPPLY\t' in line:
                 t,p,c,d,plot,base,spec = line.split('CSC_LIGHT_PLAN_SUPPLY\t',1)[1].split()
                 row = by_review.get((t,p,c,d))
@@ -316,6 +325,9 @@ def read(folder, *, service=None, hosts=()):
                 foundations.append(event)
     # Lua offers survive in the merged log. Use the matching active native
     # session for each turn, including production bids made before recovery.
+    deferred=[row for row in records if 'deferred_for_customer' in row]
+    if deferred:
+        records=[row for row in records if 'deferred_for_customer' not in row]
     for fields in native_rows(segments(folder),'AI_CityBuild.csv'):
         if len(fields)<10 or fields[5]!='SUBMITTED' or 'DISTRICT_CSC_' not in fields[8]:
             continue
@@ -399,7 +411,7 @@ def read(folder, *, service=None, hosts=()):
                                                  for e in foundations if not e['previously_reviewed'])),
                 shared_quarter_targets=shared_targets,
                 next_slot_choices=next_slot_choices(direct,foundations,neighbors,district_indices,records,seats),
-                foundations=foundations,records=records)
+                foundations=foundations,records=records,deferred_quarter_proposals=deferred)
 
 
 if __name__=='__main__':

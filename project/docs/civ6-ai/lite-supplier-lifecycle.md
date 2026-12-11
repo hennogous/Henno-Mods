@@ -386,6 +386,35 @@ districts, founding-ring districts, both material counts, the active cue
 and realised Service turns. The observer reconciles native order CSVs
 across reloads as well as the merged gameplay log.
 
+**What happened after those 25 foundations?** The 25-turn physical
+censuses subsequently saw 23 of the original owner's Tailors. They saw
+21 completed, 10 with a Holy Site, Harbor or Commercial Hub family
+district adjacent, and six with such a district, a functioning Quarter
+and improved Base simultaneously. Two even had working producer and
+customer buildings of the same stage. Seventeen were still in the
+original empire at turn 250. These counts span three seeds, including
+two treatments of seed 51226097.
+
+A Coruña illustrates the economic reason to keep both placement orders.
+Its Bakers was founded at (56,33) on turn 96, Tailors at (56,32) on
+118, and a +4 Commercial Hub beside both at (57,32) on 131. The
+turn-175 census records working Flax, a Tailor and a working Stage 3
+customer building in the Hub. This Tailors earned zero Service turns.
+A Quarter can support an ordinary exchange even when it earns no Service.
+
+The separate replay candidate `slotchoice1` uses that distinction. On
+the last population slot, or while preparing the next one, it withdraws
+the extra Quarter site incentive only when the city has actually
+published a competitive customer cue beside its own supplied Quarter.
+It preserves a second Quarter's incentive if any positively affected
+site offers redundant supply, Specialty, valuable terrain, a mapped
+neighbour, or a connection to that same prospective customer. The replay
+uses the `earlycustomer1` control and the same turn-100 A Coruña save.
+Compare proposed and published cues, the actual district and tile,
+and which ordinary exchanges the resulting layout supports. Full-game
+selection still rests on operating Services, supplier retention and
+empire outcomes in both Lite profiles.
+
 In the Nuri replay the controller also records RHAI5's type and site
 scores for the watched city. Its Science strategy starts an Industrial
 Zone at 18 type points and a Holy Site at 2 before local adjustments.

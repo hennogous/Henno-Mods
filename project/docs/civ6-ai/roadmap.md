@@ -39,6 +39,15 @@ and displaced productive districts. Keep the final-building incentive
 which already raised Workshop output. Defer the individual Specialty
 replay unless mixed-material placement emerges as a broad constraint.
 
+For Problem 14, preserve shared customers. Ten of 25 initially
+isolated second Tailors gained an adjacent Holy Site, Harbor or Hub
+family district in later censuses. A Coruña's Hub served both Quarters.
+Test giving the last population slot to a viable customer where the
+alternative Quarter has little to gain, while retaining support for
+economically useful layouts in either order. The
+[matched slot candidate](lite-supplier-lifecycle.md#when-a-second-quarter-takes-the-next-population-slot)
+is experimental.
+
 **Candidate for 2.1 / 14.** Across the three completed last-building
 Workshop games, RHAI5's own placement log recorded 64 Bakers foundations
 whose city had no recorded Commercial Hub foundation throughout the game.

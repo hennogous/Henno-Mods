@@ -785,11 +785,16 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         out=source/f'layout-survey-{start}-{end}'
     identity = dict(save=digest, start=start, end=end, source_script=protocol['gameplay_sha256'],
                     sql=sha256(sql).hexdigest(), script=sha256(script).hexdigest(), secondary=extra)
-    # This saved Nuri has an ordinary district choice two turns after load.
-    # Keep the optional observation identical for every delivery on this save.
+    # Watch the same city's actual district and site comparison in every
+    # delivery on these openings. City IDs can repeat in unrelated games.
+    watched_cities={
+        '8c3953f4dd99a559cc2c6997aa09fbe080c9affbf4b00bc0e94322f362c94f8c':(1,458758), # Nuri, T125
+        'e3534b1e3454f70ab51f0dc9cd6925ee11b841ec2a704f7db5e149b37669c0e0':(4,524295), # A Coruña, T100
+    }
     customer_trace=None
-    if test_delivery and digest=='8c3953f4dd99a559cc2c6997aa09fbe080c9affbf4b00bc0e94322f362c94f8c':
-        customer_trace='local observedOwner,observedCity=1,458758\n'+read(HERE/'observe_workshop_customer_choice.lua')
+    if test_delivery and digest in watched_cities:
+        owner,city=watched_cities[digest]
+        customer_trace=f'local observedOwner,observedCity={owner},{city}\n'+read(HERE/'observe_workshop_customer_choice.lua')
         identity['workshop_customer_observer']=sha256(customer_trace.encode()).hexdigest()
     install = Path(pins['packages']['csc']['path'])
     if layouts:
