@@ -541,7 +541,13 @@ and district type from placement through the cutoff, stopping before
 the K215 finish to exclude subsequent repairs. A submission here is an
 AI_CityBuild contract. The log omits rejected internal candidates.
 
-**District category replay.** In v5.222, RH_DistrictPlanner.sql pairs
+**District category replay.** The first idle control on 81226097 reached
+125 but failed validation. On 101 the Lua callback reported a missing
+argument to `tonumber`. Both optional danger and war-tier property reads
+now bind to a local first. The replay test exercises a native getter that
+returns zero values for an absent key. Exclude the failed attempt.
+
+In v5.222, RH_DistrictPlanner.sql pairs
 nine named district preferences with +50 PSEUDOYIELD_DISTRICT. Lite
 already requests the Quarter type. The `district-window-series` trial
 adds the category preference once for up to six turns when a Workshop

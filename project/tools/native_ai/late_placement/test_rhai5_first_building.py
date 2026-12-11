@@ -191,6 +191,9 @@ class FirstBuildingTest(unittest.TestCase):
                             GetID=function()return id end}
                 end
                 p,c,d=obj(1),obj(2),obj(3)
+                -- A missing native property can return zero values.
+                p.GetProperty=function(s,k) if s[k]~=nil then return s[k] end end
+                p.GetDiplomacy=function()return nil end
                 p.IsHuman=function()return false end
                 p.RH_WAR_TIER=1
                 d.IsComplete=function()return false end
@@ -209,6 +212,8 @@ class FirstBuildingTest(unittest.TestCase):
             vm.execute("""
                 function review()servicePolicy.tryDistrictWindow(p,c,turn,d,q)end
                 assert(not start(1) and stop(1))
+                p.RH_WAR_TIER=nil; review(); assert(not p.CSC_AI_RH_START)
+                p.RH_WAR_TIER=1
                 p.RH_DPL_NUDGE=1; review(); assert(not p.CSC_AI_RH_START)
                 p.RH_DPL_NUDGE=0; p.RH_DPL_FAV_9=1; review(); assert(not p.CSC_AI_RH_START)
                 p.RH_DPL_FAV_9=nil; p.RH_WAR_TIER=2; review(); assert(not p.CSC_AI_RH_START)

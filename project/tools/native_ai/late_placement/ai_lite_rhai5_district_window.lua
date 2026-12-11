@@ -9,12 +9,16 @@ do
     local function clearWindow(player,turn)
         -- RH_m028's WarEco, serious danger and foundation switches take
         -- precedence. Its nine named favorites each carry their own +50.
-        if (tonumber(player:GetProperty('RH_SD_T')) or -10)>=turn-1
+        -- Civ may return zero Lua values for a missing property. A local
+        -- normalizes that to nil so tonumber still receives one argument.
+        local dangerTurn=player:GetProperty('RH_SD_T')
+        if (tonumber(dangerTurn) or -10)>=turn-1
                 or player:GetProperty('RH_DPL_NUDGE')==1 then return false end
         for i=1,9 do
             if player:GetProperty('RH_DPL_FAV_'..i)==1 then return false end
         end
-        local tier=tonumber(player:GetProperty('RH_WAR_TIER'))
+        local warTier=player:GetProperty('RH_WAR_TIER')
+        local tier=tonumber(warTier)
         if tier then return tier<2 end
         local dip=player:GetDiplomacy()
         if not dip then return false end
