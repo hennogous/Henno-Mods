@@ -1,5 +1,37 @@
 # CSC AI benchmark on seed 51226097
 
+## Shared standalone Lite build, 11 December 2026
+
+The first standalone game with the shared supplier and paired-building
+changes finished turn 250 on the original Lite opening. All four arms
+below use the same Service readings and 188 common popup-free turn
+intervals. Each operating link contributes one Service turn per turn.
+
+| Guidance | Service turns | Storekeeper | Innkeeper | Sacristan | Groundskeeper | Active links at T250 | Mean seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Stock | 0 | 0 | 0 | 0 | 0 | 0 | 6.09 |
+| Earlier standalone Lite | 846 | 648 | 106 | 92 | 0 | 7 | 7.11 |
+| Shared standalone Lite | 891 | 698 | 51 | 142 | 0 | 3 | 7.55 |
+| Full | 1,092 | 925 | 148 | 0 | 19 | 12 | 7.65 |
+
+Shared Lite delivered 82% of Full's Service gain over stock and used
+94% of its additional elapsed turn time. The simulation also diverged:
+shared Lite ended with 51 cities, five surviving AI players and 2,183
+Production per turn. Full ended with 44 cities, four surviving AI
+players and 1,730 Production per turn. Elapsed time includes that workload.
+
+**Supply durability is a major opportunity on this map.** Of 31 Quarter
+foundations that started with an owned Base, 17 lost their last Base,
+against 15/32 in earlier Lite and 2/24 in Full. Districts and Wonders
+accounted for 13 of the 17 first losses, confirmed harvests for three,
+and one resource otherwise changed or disappeared. Ten of the lost
+inputs were working and five of the affected Quarters had an active
+Service the previous turn. At turn 250, 15 of 21 completed Bakers and
+10 of 17 completed Tailors had no Base. Customer investment is the
+other broad opportunity: none of the 17 Tailors had its Stage 2 Harbor
+customer at the endpoint. The upcoming customer-site treatment has its
+own frozen build and replay. This row measures its predecessor.
+
 ## All completed profiles, 10 December 2026
 
 **Full produced the most Service turns. Lite produced the most beyond
