@@ -1,5 +1,34 @@
 # CSC AI roadmap
 
+## What should drive the next Lite decision?
+
+Use the completed development games to rank changes by how many cities and
+Service turns they can affect. Keep three full-game outcomes in view.
+
+1. **Keep the chain supplied (2.2, 3, 13).** Count initially supplied
+   Quarters that keep a working Base, established links interrupted and
+   turns until supply returns. On 51226097, 17/31 Lite sites lost their
+   last Base, compared with 2/24 under Full. Preserving one supplier can
+   support several customer relationships over the rest of the game.
+2. **Get the first ordinary customer next to a supplied Quarter (1, 2.1,
+   14).** Count new working pairs in both placement orders, by customer
+   family. Give particular weight to non-City-Center customers, since the
+   same approach can serve future Quarters. Compare the early-customer
+   candidate with its pinned predecessor on full-game outcomes.
+3. **Bring viable exchanges online earlier (4–12, 14).** Among cities
+   that already have both districts and supply, identify the most common
+   remaining delay: producer, customer building or Service unlock. In
+   three Workshop games, promoting the final building raised total
+   Service turns from 2,697 to 3,544. Preserve that comparison when
+   extending the approach to other stages.
+
+For each new candidate, compare total and non-Storekeeper Service turns,
+first activation, and popup-free turn times against the same-seed control.
+Use a city replay when it will decide which shared rule to change. Revisit
+trade (15) as eligible exporters and profitable destinations become common.
+See the [same-seed Full benchmark](benchmark-51226097.md) and
+[Workshop comparisons](rhai5-coexistence.md).
+
 ## Immediate priorities for both AI Lite profiles · 11 December 2026
 
 Keep one native-only city survey and economic model. Use the Workshop
