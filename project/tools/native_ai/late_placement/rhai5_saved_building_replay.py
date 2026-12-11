@@ -244,6 +244,7 @@ WHERE Name = 'Amount' AND ModifierId IN (
 
 def check_preference(user,out,trial):
     """A saved-game replay must actually load the selected SQL before autoplay."""
+    from rhai5_workshop_profile import LOCAL_SELLER_TRIALS
     with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
         producers=db.execute("""SELECT DISTINCT BuildingType FROM CSC_AI_LightInvestments
             WHERE Role='producer' AND Stage=2 ORDER BY 1""").fetchall()
@@ -252,7 +253,8 @@ def check_preference(user,out,trial):
         loaded=db.execute("""SELECT Item FROM AiFavoredItems JOIN AiLists USING (ListType)
             WHERE ListType='CSC_AI_RH_FIRST_PRODUCERS' AND System='Buildings'
             AND LeaderType='TRAIT_LEADER_MAJOR_CIV' AND Favored=1 ORDER BY 1""").fetchall()
-        expected=producers if trial in ('trait','both','followthrough','buyer12','buyer48') else []
+        has_first=trial in ('trait','both','followthrough','buyer12','buyer48') or trial in LOCAL_SELLER_TRIALS
+        expected=producers if has_first else []
         if trial=='trait3':
             expected=later
             require(expected,'No later producers in this game')
@@ -265,8 +267,9 @@ def check_preference(user,out,trial):
             ON a.ModifierId='CSC_AI_READY_' || i.BuildingType AND a.Name='Amount'
             WHERE i.Role='producer' AND i.Stage IN (2,3) ORDER BY 1,2""").fetchall()
         if trial!='shared':
-            require(amounts==[(2,4 if trial in ('fresh12','fresh48') else 12),
-                              (3,48 if trial in ('stage3','fresh48') else 12)],
+            value=LOCAL_SELLER_TRIALS.get(trial,12)
+            require(amounts==[(2,4 if trial in ('fresh12','fresh48') else value),
+                              (3,48 if trial in ('stage3','fresh48') else value)],
                     'Unexpected Workshop producer amounts')
         catalogue=dict(producers=producers,later_producers=later,loaded=loaded,amounts=amounts)
         if trial in ('buyer12','buyer48'):

@@ -15,7 +15,7 @@ from large_guidance_benchmark import recovery_flags
 import lightweight_guidance as game
 from rhai5_layout_replay import CONTROL_OPTIONS
 from rhai5_saved_building_replay import ReplaySession
-from rhai5_workshop_profile import TRIALS
+from rhai5_workshop_profile import LOCAL_SELLER_TRIALS, TRIALS
 import shortlist_pair
 from surviving_observer import archive_for_recovery
 
@@ -113,7 +113,7 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None)
     if trial:
         options.update(replay_archived_lite=False,workshop_trial=trial)
         if trial!='shared':
-            options['ready_producer_value']=12
+            options['ready_producer_value']=LOCAL_SELLER_TRIALS.get(trial,12)
     recovery = folder/(f'resume-{trial}-trial.json' if trial else 'resume-control.json')
 
     def resume():

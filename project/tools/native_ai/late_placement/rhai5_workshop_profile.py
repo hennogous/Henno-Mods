@@ -21,7 +21,12 @@ REPAIRED = (
     '630fff2edbd703f4d847a42c904bffa0dc07e7ffa8a060e83a6564ef62933961',
     '5fc8696009699786d48f52e72334b1ca9be32e0cfea9634463f854da7e9a90a5',
 )
-TRIALS = ('shared', 'control', 'seller', 'trait', 'both', 'followthrough')
+# Faras submitted a 2,241-point Bakery contract and paid for it in the
+# +48 replay. +12 left the same city with no Bakery request. Test this
+# amount for the *next legal producer*, including prerequisites, in a full
+# game. This is a private forecast, never an award of spendable yields.
+LOCAL_SELLER_TRIALS = {'seller48': 48}
+TRIALS = ('shared', 'control', 'seller', 'trait', 'both', 'followthrough', *LOCAL_SELLER_TRIALS)
 
 
 def compose(script, sql, trial, workshop, producer_value, reference):
@@ -36,14 +41,19 @@ def compose(script, sql, trial, workshop, producer_value, reference):
     if trial=='shared':
         require(producer_value is None, 'Shared fixes must retain original values')
     else:
-        # All three first-building replay arms used the same +12 closer.
+        # Strip exactly one declared adjustment before checking the base.
         # Only the shared repairs are eligible for a standalone replay.
-        overlay = ready_producer_sql(12)
-        require(workshop and producer_value==12 and sql.endswith(overlay),
+        expected = LOCAL_SELLER_TRIALS.get(trial,12)
+        overlay = ready_producer_sql(expected)
+        require(workshop and producer_value==expected and sql.endswith(overlay),
                 'Expected the Workshop producer adjustment exactly once')
         baseline = sql[:-len(overlay)]
     digests = tuple(sha256(data.replace(b'\r\n',b'\n')).hexdigest() for data in (script,baseline))
     require(digests==REPAIRED, 'Lite candidate differs outside the declared Workshop experiment')
     if trial=='shared':
         return script,sql
+    if trial in LOCAL_SELLER_TRIALS:
+        # Keep placement, first-producer preference and completion rules
+        # identical to the 195-turn result. Amount is the only change.
+        return opening_policy(script,sql,'followthrough')
     return opening_policy(script,sql,trial)

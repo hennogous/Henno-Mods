@@ -130,8 +130,8 @@ WHERE Name = 'Amount' AND ModifierId IN (
 
 def ready_producer_sql(weight):
     # The existing city gate attaches only for a legal next producer with
-    # working Base and an operating buyer. Match the screened buyer's +12
-    # private-yield band without increasing the global Buildings strategy.
+    # working Base and an operating buyer. The Workshop comparison varies
+    # this private yield independently of the global Buildings preference.
     return f'''
 UPDATE ModifierArguments SET Value = '{int(weight)}'
 WHERE Name = 'Amount' AND ModifierId IN (
@@ -827,7 +827,9 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     require(ready_buyer_value is None or (mode=='native' and city_buildings and producer_value==4 and cue_cache
                 and not any((tile_facts_cache,observe_valladolid_supplier,redundant_base))),
             'The customer building value trial requires cached Lite with city building adjustments')
-    require(ready_producer_value is None or (ready_producer_value==12 and rhai5 and lite_reference is not None
+    from rhai5_workshop_profile import LOCAL_SELLER_TRIALS
+    require(ready_producer_value is None or (ready_producer_value==LOCAL_SELLER_TRIALS.get(workshop_trial,12)
+                and rhai5 and lite_reference is not None
                 and city_buildings and ready_buyer_value==12),
             'The RHAI5 production test requires the pinned city-local Lite policy')
     require(not neutral_quarter_cues or (mode=='native' and rhai5 and vocabulary and lite_reference is not None),

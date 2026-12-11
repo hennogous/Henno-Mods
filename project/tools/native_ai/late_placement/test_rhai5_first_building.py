@@ -111,6 +111,14 @@ class FirstBuildingTest(unittest.TestCase):
             self.assertEqual(preference,opening_policy(lua,ready,'trait')[1])
             self.assertEqual(combined.count(b'CSC_LITE_RESUME_INTEREST'),1)
             self.assertNotIn(b'snapshot.firstSeller',combined)
+            stronger=sql+ready_producer_sql(48)
+            boosted,forecast=compose(lua,stronger,'seller48',True,48,base)
+            self.assertEqual(boosted,combined)
+            self.assertEqual(forecast,preference.replace(ready_producer_sql(12),ready_producer_sql(48)))
+            with self.assertRaisesRegex(RuntimeError,'Workshop producer'):
+                compose(lua,ready,'seller48',True,12,base)
+            with self.assertRaisesRegex(RuntimeError,'Workshop producer'):
+                compose(lua,stronger,'seller48',False,48,base)
             with self.assertRaisesRegex(RuntimeError,'outside'):
                 compose(lua+b'drift',ready,'both',True,12,base)
             with self.assertRaisesRegex(RuntimeError,'outside'):

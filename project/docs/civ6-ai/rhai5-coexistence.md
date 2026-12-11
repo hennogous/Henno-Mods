@@ -317,6 +317,34 @@ changes. Stage 2 stays at +4. Use `matched_producer_amounts` to find
 same-city, same-turn, legal and still-unbuilt sellers that actually
 show +12 and +48. Keep the diagnostic strength out of the default profile.
 
+#### A local Bakery forecast led to a purchase
+
+The corrected turn-125 comparison reached 165 on both arms. After an
+interrupted handoff at 145, both replays used one continuous autoplay
+window and the same original return seat. Forty common Service turns were
+fully observed. First producers stayed at +4 in this diagnostic.
+
+| Outcome | +12 later seller | +48 later seller |
+|---|---:|---:|
+| Faras Bakery forecast on turns 147–156 | 12 | 48 |
+| Bakery request in Faras | None | 2,241 on turn 151 |
+| Purchase against contract 4618 | None | Turn 156 |
+| Córdoba Bakery selection | Turn 161 | Turn 161 |
+| Storekeeper turns | 73 | 72 |
+| Innkeeper turns | 0 | 9 |
+
+Faras kept Broadway in production in both arms. Its turn-151 top three
+recommendations also matched. The extra Bakery went through a separate
+purchase contract. Follow the request ID in `AI_CityBuild.csv` and check
+the building and Service receipts, even when the queue looks unchanged.
+
+The next screen, `--trial seller48`, keeps the first full trial's
+placement, foundation renewal, major-leader preference and +12 buyer
+forecasts. It tests +48 for a legal producer beside working supply and
+an existing buyer, including a necessary first producer for a later
+exchange. Extending the value to those prerequisites is an experiment.
+The comparison above changed only Stage 3. No production or Gold is granted.
+
 #### First combined game, 11 December 2026
 
 On 81226097 the `followthrough` profile earned **195 Service turns**.
