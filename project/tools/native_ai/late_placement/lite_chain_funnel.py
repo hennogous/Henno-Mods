@@ -54,9 +54,38 @@ def survey(arms,turns):
     return {f'{q}-{stage}':dict(c) for (q,stage),c in sorted(counts.items())}
 
 
+def supplied_stage_four_sites(arms, turns):
+    """Count distinct owner/Quarter sites which reached each gate at a census."""
+    counts=Counter()
+    for arm in arms:
+        seats=set(load(arm/'source.json')['original_ai'])
+        sites=defaultdict(set)
+        for turn in turns:
+            for q in quarter_rows(arm/f'full-census-{turn}.json'):
+                if q['player'] not in seats or not q['ready']:
+                    continue
+                key=(q['player'],q['plot'])
+                sites['operating'].add(key)
+                flags,_=describe(q,4)
+                if flags['raw']:
+                    sites['both_materials'].add(key)
+                if flags['working']:
+                    sites['both_working'].add(key)
+                    for gate in ('producer','host','buyer'):
+                        if flags[gate]:
+                            sites['supplied_with_'+gate].add(key)
+                    if flags['buyer'] and flags['producer']:
+                        sites['physical_exchange'].add(key)
+        counts.update({gate:len(value) for gate,value in sites.items()})
+    return {gate:counts[gate] for gate in ('operating','both_materials','both_working',
+            'supplied_with_producer','supplied_with_host','supplied_with_buyer','physical_exchange')}
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('arms',nargs='+',type=Path)
     parser.add_argument('--turns',type=int,nargs='+',default=[150,175,200,225,250])
+    parser.add_argument('--stage-four-sites',action='store_true',help='Count distinct sites across these dates')
     args=parser.parse_args()
-    print(json.dumps(survey(args.arms,args.turns),indent=2))
+    measure=supplied_stage_four_sites if args.stage_four_sites else survey
+    print(json.dumps(measure(args.arms,args.turns),indent=2))

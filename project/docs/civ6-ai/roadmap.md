@@ -10,8 +10,18 @@ See [keeping a Quarter supplied](lite-supplier-lifecycle.md) for the
 shared site checks, cross-city updates and which Workshop placements
 read the private adjacency signal.
 
-**Next gameplay target: connect more supplied Quarters to ordinary
-customer districts (1, 2.1, 14), then finish the exchange (4–8).**
+**First protect the last supplier (2.2, 13). Then secure an ordinary
+customer while the city still has a choice (1, 2.1, 14).** On seed
+51226097, shared standalone Lite and Full each founded five Bakers
+Quarters with both material classes owned. Four Lite sites lost their
+last Base. Across all Quarter types, Lite lost the last Base at 17 of
+31 initially supplied sites and Full at 2 of 24. Six Lite Service
+interruptions close to such losses accounted for 445 of 575 inactive
+link-turns. Judge the protection change by suppliers kept and operating
+turns recovered. Judge customer guidance by new adjacent districts and
+non-Storekeeper turns. Keep the paired-building treatment for the next
+step once both districts exist.
+
 Across the three completed last-building Workshop games, 92 of 108
 operating, supplied Tailors observations lacked an adjacent Holy Site.
 Of the other 16, fifteen already had a working Temple–producer pair.
@@ -31,9 +41,10 @@ replay unless mixed-material placement emerges as a broad constraint.
 
 **Candidate for 2.1 / 14.** Across the three completed last-building
 Workshop games, RHAI5's own placement log recorded 64 Bakers foundations
-whose city had no Commercial Hub foundation. In 56 cases that city later
-founded another district. Forty Tailors foundations had no recorded Holy
-Site in their city, and in 31 cases that city later founded another
+whose city had no recorded Commercial Hub foundation throughout the game.
+In 56 cases that city later founded another district. Forty Tailors
+foundations had no recorded Holy Site in their city throughout the game,
+and in 31 cases that city later founded another
 district. Where the Workshop
 placed the Quarter first and later chose the relevant customer family,
 it placed 36/50 Hubs and 2/7 Holy Sites beside the Quarter. These counts

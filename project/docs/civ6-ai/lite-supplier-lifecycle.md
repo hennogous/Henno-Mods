@@ -278,3 +278,37 @@ scratch copy; the normal planner still publishes its original choice.
 The output `layout-comparison.json` joins the original and replay
 foundations to the last strictly earlier survey and site review. Same-turn
 rows remain in the full log for inspecting callback order.
+
+### Which investments can help several stages?
+
+On seed 51226097, shared standalone Lite and Full each founded five
+Bakers sites with both material classes owned. Four Lite sites lost their
+last Base to a Theater Square, a harvest, a Neighborhood and a Wonder.
+The Wonder case eventually had the adjacent Entertainment Complex, but
+the lost Base never returned in the remaining censuses. Four Full sites
+had both classes working at a later census. Keeping those suppliers has
+value for every Service stage.
+
+The three completed last-building Workshop games had 165 distinct
+operating Quarters across the ten censuses from turn 25 to 250. Nine had
+both material classes owned at least once. Seven had both working. None
+of those seven simultaneously had a mapped Stage 4 customer district.
+Earlier standalone recorded 123, eight, four and zero respectively. Full
+on 51226097 recorded 24, five, four and two, with one operating producer
+and buyer pair. Run the chain funnel with `--stage-four-sites` and all ten
+census turns to reproduce these counts. Buying the final building has
+little opportunity until supply and customer placement improve.
+
+RHAI5's next ordinary district choice is an earlier opportunity to
+connect the chain. For each Quarter without a previously recorded
+same-city Stage 3 customer, take the next strictly later ordinary
+foundation in that city. There were 103 such decisions for Bakers and
+34 for Tailors. Eighteen chose the Hub family and one chose the Holy
+Site family. For 50 Bakers and nine Tailors, the record explicitly
+shows the Quarter completing *after* that next choice. Of the 46 cases
+with a material observation in the preceding five turns, 22 already
+had a working Base and 13 had an owned, unimproved or damaged Base.
+Check whether the existing early customer cue reaches those choices
+before extending eligibility to deposits with a legal improvement job.
+Keep the distinction between an attractive site and a reason to start
+another district.

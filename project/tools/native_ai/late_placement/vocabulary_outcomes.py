@@ -147,6 +147,7 @@ def read(folder, *, service=None, hosts=()):
     width=source['map_signature'][0] if source.get('map_signature') else None
     active={}
     reviewed=set()
+    latest_supply={}
     by_review={}
     records=[]
     foundations=[]
@@ -170,8 +171,9 @@ def read(folder, *, service=None, hosts=()):
                 turn,player,city,district,plot=line.split('CSC_RHAI5_HOST_LAYOUT\t',1)[1].split()
                 host_only_offers.add((int(turn),player,city,district,int(plot)))
             elif 'CSC_FLOOR_REVIEW\t' in line:
-                t,p,c,d,_,_,_,_,_=line.split('CSC_FLOOR_REVIEW\t',1)[1].split()
+                t,p,c,d,_,good,_,target,_=line.split('CSC_FLOOR_REVIEW\t',1)[1].split()
                 reviewed.add((p,c,d))
+                latest_supply[p,c,d]=(t,target,int(good))
                 old=active.pop((p,c,d),None)
                 if old is not None:
                     old['until']=int(t)
@@ -181,6 +183,9 @@ def read(folder, *, service=None, hosts=()):
                     continue
                 row=dict(turn=int(t),player=p,city=c,name=name,district=d,plot=int(plot),gain=int(gain),
                          margin=int(margin),rules=rules.split(','),until=None,bids=[])
+                survey=latest_supply.get((p,c,d))
+                if survey and survey[:2]==(t,plot):
+                    row['supplied_sites']=survey[2]
                 active[p,c,d]=row
                 by_review[t,p,c,d]=row
                 records.append(row)
@@ -263,6 +268,7 @@ def read(folder, *, service=None, hosts=()):
                     row['foundation']=event['plot']
                     row['until']=event['turn']+1
                     event.update(target=row['plot'],name=row['name'])
+                    event['supplied_sites']=row.get('supplied_sites')
                     if row['plot']==event['plot'] and 'single_deposits' in row:
                         event['single_deposits']=row['single_deposits']
                         event['site_review_turn']=row['turn']
@@ -305,6 +311,8 @@ def read(folder, *, service=None, hosts=()):
                     and e['district']==row['district'] and e['turn']>=winner['turn']),None)
         shared_targets.append(dict(city=row['name'],turn=winner['turn'],plot=row['plot'],
                                    displaced=row['district'],built=built['district'],base=built['base'],
+                                   winner_supplied_sites=built.get('supplied_sites'),
+                                   displaced_supplied_sites=row.get('supplied_sites'),
                                    winner_service_link_turns=built['recorded_service_link_turns'],
                                    displaced_foundation_turn=later['turn'] if later else None))
     families=Counter()
