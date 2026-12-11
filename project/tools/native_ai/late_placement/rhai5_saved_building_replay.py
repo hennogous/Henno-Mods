@@ -40,6 +40,28 @@ class ReplaySession(NativeSession):
         super().close(**callbacks)
 
 
+def observe_planner_access(session, out):
+    """Check the Lua boundary before proposing a planner handoff.
+
+    A table visible inside the Workshop's console is useful for research.
+    CSC can depend only on interfaces available in its own gameplay context.
+    Read both without calling, replacing or importing any Workshop function.
+    """
+    probe="""
+local shared=ExposedMembers and ExposedMembers.RH
+local planner=type(shared)=='table' and shared.RH_DPL or nil
+print('CSC_PLANNER_ACCESS',type(RH_DPL),type(RH_DPL and RH_DPL.City),
+    type(RH_DPL and RH_DPL.Put),type(shared),type(planner),
+    type(ExposedMembers and ExposedMembers.RH_DPL))
+"""
+    _,states=session.discover(required='CSC_AI_BakersGameplay')
+    results={}
+    for state in ('CSC_AI_BakersGameplay','RH_m028'):
+        if state in states:
+            results[state]=session.controller.cmd(probe,state,'planner-visibility-'+state)
+    write_json(out/'planner-visibility.json',results)
+
+
 def archive_building_trees(raw, out, seats, start, end, *, district_requests=False):
     """Keep the request tree's trigger, decoded item and validation steps for this replay."""
     with raw.open(encoding='utf-8-sig',errors='replace') as source, out.open('w',encoding='utf-8',newline='') as target:
@@ -392,7 +414,7 @@ def second_building_policy(script):
 
 
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
-           resume_interest=False):
+           resume_interest=False, *, handoff=None):
     protocol = load(source/'protocol.json')
     checkpoint = load(receipt)
     start = checkpoint['turn']
@@ -455,6 +477,14 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                     sql=sha256(sql).hexdigest(), script=sha256(script).hexdigest(), secondary=extra)
     if first_building:
         identity['first_building']=first_building
+    if handoff is not None:
+        # Diagnostic controller fixture only. The two runs use identical
+        # CSC and Workshop files. Never reuse an ordinary result for a run
+        # with the additional in-memory hold on the last planning slot.
+        require(first_building==FUTURE_SELLER[0] and handoff['save']==digest,
+                'The handoff needs the exact saved control')
+        out=out.parent/'nativeHandoff'
+        identity['handoff']=sha256(handoff['probe'].encode()).hexdigest()
     # The original follow-through spectator survives this window. Keep
     # controller popup recovery active even on a two-slot comparison. The
     # alternate surviving-seat loop can stall on a loaded disaster popup.
@@ -511,7 +541,15 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                           contexts=('GameCore_Tuner','PlotInfo','CSC_AI_BakersGameplay'),
                           eligibility=lambda:sha(slot)==digest,timeout=600)
         verify_modules(session,None,out,pins['core_sha256'])
+        if future:
+            observe_planner_access(session,out)
         observers(c,seats)
+        if handoff is not None:
+            visibility=load(out/'planner-visibility.json')
+            require('RH_m028' in visibility,'Workshop planner context unavailable')
+            write_json(out/'recorded-winners.json',handoff['cases'])
+            reply=c.cmd(handoff['probe'],'RH_m028','diagnostic-native-handoff')
+            require('CSC_HANDOFF_INSTALLED' in reply,'Unable to install the handoff fixture')
         if observe_foundation is None:
             survey=read(HERE/'observe_building_competition.lua')
             if first_building:
@@ -564,6 +602,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                                            district_requests=observe_foundation is not None or future)
     require(session.closed and load(out/'preferences-restored.json')['verified'],'Settings were not restored')
     log=read(out/'Lua.log')
+    if handoff is not None:
+        require('CSC_HANDOFF_FAULT' not in log,'Unexpected handoff callback failure')
     require(ready in log and 'CSC_BUILDING_COMPETITION_FAULT' not in log and 'CSC_FOUNDATION_SURVEY_FAULT' not in log and
             'CSC_LOCAL_CUE_FAULT' not in log and 'CSC_MILESTONE_SERVICE_FAULT' not in log,'Replay observer or policy faulted')
     if observe_foundation is not None:

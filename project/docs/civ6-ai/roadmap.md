@@ -1,10 +1,11 @@
 # CSC AI roadmap
 
 **Immediate focus · Lite with RHAI5.** Shorten the time from foundation
-to completion (1). Across the [first two seeds](rhai5-coexistence.md#from-foundation-to-production-11-december-2026),
-20/109 early Quarters completed within ten turns against 59/71 standalone.
+to completion (1). Across [three seeds](rhai5-coexistence.md#three-completed-seller48-games-11-december-2026),
+23/164 early Quarters completed within ten turns against 93/108 standalone.
 Compare an existing district cue and a future producer forecast at
-Valencia's next district decision. Also track Mill and Granary pairing
+Valencia's next district decision. Test whether a [short handoff](rhai5-coexistence.md#can-workshop-hand-a-choice-to-civ-before-placing-it)
+to Civ improves the calendar turn of completion. Also track Mill and Granary pairing
 (4–5), loss of the last Base (2.2) and later damage (13). Keep these
 Workshop trials separate from standalone Lite and Full.
 The [three-seed test](rhai5-coexistence.md#retake-10-december-2026)

@@ -11,6 +11,83 @@ settings fixed.
 
 ### Retake, 10 December 2026
 
+#### Three completed seller48 games, 11 December 2026
+
+The new producer forecast nearly tripled Workshop output. It reached
+**46.3% of standalone Lite in total and 58.9% outside Storekeeper**.
+Keep it as an experimental reference. Both ratios still need to reach
+90%. All three games used Workshop v5.222 and the same saved opening
+as their respective Workshop controls. Standalone uses the same map
+seeds and its own openings.
+
+| Through turn 250 | Original Lite + Workshop | seller48 + Workshop | Standalone Lite |
+|---|---:|---:|---:|
+| 81226097 | 267 | 592 | 674 |
+| 51226097 | 133 | 392 | 846 |
+| 101226097 | 32 | 290 | 1,232 |
+| Total Service turns | 432 | 1,274 | 2,752 |
+| Storekeeper | 432 | 892 | 2,103 |
+| Innkeeper | 0 | 212 | 417 |
+| Sacristan | 0 | 170 | 232 |
+| All remaining Services | 0 | 0 | 0 |
+| Service turns after 200 | 117 | 365 | 1,146 |
+| Links active at 250 | 2 | 2 | 21 |
+| Owned Base at foundation | 161/179 | 160/177 | 95/125 |
+| Lost last Base at least once | 50/161 | 59/160 | 43/95 |
+| Early starts finished in 10 turns | 5/163 | 23/164 | 93/108 |
+| Early starts finished in 25 turns | 48/163 | 54/164 | 106/108 |
+| Early starts finished by 250 | 122/163 | 135/164 | 107/108 |
+| Bakers with friendly City Center and owned Base at start | 72/116 | 73/116 | 45/69 |
+| Supplied operating Bakers next to operating City Center | 50 | 49 | 35 |
+| Of those, Mill seen working | 12 | 29 | 29 |
+| Of those, Granary seen working | 20 | 16 | 31 |
+| Both buildings working together | 8 | 14 | 27 |
+| AI cities / population at 250 | 197 / 1,722 | 193 / 1,673 | 147 / 1,779 |
+| Production / net Gold / food at 250 | 6,125 / 1,561 / 881 | 5,975 / 2,207 / 1,007 | 5,660 / 2,816 / 660 |
+| Mean / maximum popup-free seconds | 9.27 / 39.99 | 9.33 / 45.61 | 6.89 / 35.87 |
+
+Early starts run through turn 200. The building counts require simultaneous
+supply at a 25-turn census. Economy sums all AI empires at the endpoint.
+Pool timings over 563 shared intervals. The fresh seed averaged 7.92
+seconds with the trial, 7.84 with the original integration and 6.63 with
+standalone. Its median completion delays were 35, 33.5 and five turns.
+The trial ended with 70 cities, 611 population and 2,343 Production on
+that seed, compared with 69, 644 and 2,178 for the original integration.
+
+**Priority.** The Workshop chose the cued tile 145 times in 158 matching
+Quarter decisions. The same three games had 49 supplied, operating Bakers
+beside an operating City Center, but only 16 ever had a working Granary at
+the same census. Compare time to the first district bid and first completion
+alongside buyer orders. Keep the absolute number of completed sites and
+Services as the deciding measures. Delaying foundations alone can improve
+the ten-turn ratio without completing anything sooner.
+
+#### Can Workshop hand a choice to Civ before placing it?
+
+In v5.222, `RH_DPL.City` combines type preference and site value in one
+comparison. The local winner can lead to buying or transferring land.
+`RH_DPL.Put` calls `CreateIncompleteDistrict` with zero progress. On failure
+the planner can try another site. A successful placement updates its
+internal maps and takes a population slot. Its normal acquisition and
+relocation logic assumes these changes are real. Setting
+`RH_DPLAN_ENABLED=0` also skips the planning loop and its related event
+handlers. See the [earlier Full isolation](#isolation-and-two-city-cue-replays).
+
+The smallest cooperative interface would surface a winner before any
+purchase or transfer. An opt-in deferral could hold one planning slot
+and avoid another proposal for that type during the same pass. Resume
+normal planning when the cue lapses, conditions change or the time limit
+expires. No district should count as placed during the wait.
+
+The controller-only `rhai5_handoff_replay.py` uses the unchanged 100–125
+replay as its reference. It takes only repeated, on-target winners that
+would consume the final slot. The experiment waits up to ten turns in
+those cities while the target is still owned, empty, cued and competing
+for exactly one free slot. Other Workshop passes continue. The fixture
+runs inside the Workshop console for one game. It has no release role.
+Check competing orders, location, first progress and calendar turn of
+completion, including starts that never happen.
+
 #### From foundation to production, 11 December 2026
 
 On 81226097 and 51226097, the largest remaining Service gap is Storekeeper.
