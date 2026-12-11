@@ -115,6 +115,10 @@ class FirstBuildingTest(unittest.TestCase):
             boosted,forecast=compose(lua,stronger,'seller48',True,48,base)
             self.assertEqual(boosted,combined)
             self.assertEqual(forecast,preference.replace(ready_producer_sql(12),ready_producer_sql(48)))
+            dual,dual_sql=compose(lua,stronger,'dual48',True,48,base)
+            self.assertEqual(dual_sql,forecast)
+            self.assertEqual(dual.count(b'CSC_LITE_SECOND_READY_BUILDING'),1)
+            self.assertEqual(dual.replace(b'\n'+read(HERE/'ai_lite_rhai5_second_building.lua').encode(),b''),boosted)
             with self.assertRaisesRegex(RuntimeError,'Workshop producer'):
                 compose(lua,ready,'seller48',True,12,base)
             with self.assertRaisesRegex(RuntimeError,'Workshop producer'):

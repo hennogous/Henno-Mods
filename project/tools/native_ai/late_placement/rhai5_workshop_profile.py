@@ -25,14 +25,14 @@ REPAIRED = (
 # +48 replay. +12 left the same city with no Bakery request. Test this
 # amount for the *next legal producer*, including prerequisites, in a full
 # game. This is a private forecast, never an award of spendable yields.
-LOCAL_SELLER_TRIALS = {'seller48': 48}
+LOCAL_SELLER_TRIALS = {'seller48': 48, 'dual48': 48}
 TRIALS = ('shared', 'control', 'seller', 'trait', 'both', 'followthrough', *LOCAL_SELLER_TRIALS)
 
 
 def compose(script, sql, trial, workshop, producer_value, reference):
     """Hold placement and investment policy fixed while testing production."""
     from lightweight_guidance import ready_producer_sql
-    from rhai5_saved_building_replay import opening_policy
+    from rhai5_saved_building_replay import opening_policy, second_building_policy
 
     require(trial in TRIALS and reference['mode']=='native'
             and (reference['gameplay_sha256'],reference['active_sha256'])==ORIGINAL,
@@ -53,7 +53,11 @@ def compose(script, sql, trial, workshop, producer_value, reference):
     if trial=='shared':
         return script,sql
     if trial in LOCAL_SELLER_TRIALS:
-        # Keep placement, first-producer preference and completion rules
-        # identical to the 195-turn result. Amount is the only change.
-        return opening_policy(script,sql,'followthrough')
+        # The single-signal trial changes only the amount. In the paired
+        # trial a second legal exchange can compete alongside the first.
+        # Use the exact same slot ordering and writer as the short replay.
+        script,sql=opening_policy(script,sql,'followthrough')
+        if trial=='dual48':
+            script=second_building_policy(script)
+        return script,sql
     return opening_policy(script,sql,trial)

@@ -1194,6 +1194,11 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
                 'Use the complete native Lite arm for Workshop qualification')
         script_active,active = compose(script_active, active, workshop_trial, rhai5,
                                        ready_producer_value, load(lite_reference))
+        # The pinned Workshop variant adds its slot only after hashing the
+        # shared code. Report both live forecasts in the protocol and UI
+        # samples just as in the original single-variable replay.
+        if workshop_trial=='dual48':
+            rhai5_second_building=True
         (out/'vocabulary-connectors.sql').write_bytes(active)
         (out/'local-gameplay.lua').write_bytes(script_active)
     elif replay_archived_lite:

@@ -479,6 +479,19 @@ requests or orders there and earned 41 Storekeeper turns overall. Keep the
 buyer amount at +12 for the next full test. These are different saved games
 from the earlier Faras Bakery experiment.
 
+**Two offers exposed another viable exchange.** The turn-125 to 175 replay
+compared 49 shared Service readings (126–174). Both arms held the private
+amount at +12. In Faras the single slot stayed on the Granary. A second
+slot exposed the Bakery for 27 turns, with a positive preview on 26. The
+AI submitted it at 1,185 on turn 160 and selected it on 164. Innkeeper ran
+166–168. Both arms earned 89 Storekeeper turns. Valencia also received a
+second Bakery forecast but never submitted it. The two slots reuse the
+city's eligibility checks and do not allocate an additional queue.
+
+The `dual48` screen combines the second slot with `seller48`'s unchanged
+SQL. Keep its results separate. The short replay demonstrated a useful
+second signal at +12, while the three-seed seller comparison uses one slot.
+
 For district follow-through, run `rhai5_replay_positions.py ARM` to
 choose a position from physical census data before inspecting its later
 choices. On the two historical v5.32 controls, 14/109 and 11/70 unfinished
