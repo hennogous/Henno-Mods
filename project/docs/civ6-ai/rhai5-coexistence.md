@@ -144,6 +144,56 @@ Use `full-census-{turn}.json` CITY rows and `quarter_rows` with the
 original AI seat filter. Each Quarter counts once even with several
 working deposits.
 
+#### Production, buyers and Base supply after placement
+
+At turn 150 across all three seeds the Workshop candidate had 61 working
+Quarters with working Base, versus 40 for standalone Lite. The next
+columns narrow that group to sites with an operating Stage 2 producer
+and then an adjacent operating Stage 2 buyer. Reported buildings can
+still be waiting on a Service unlock. These are simultaneous snapshots.
+
+| Policy and turn | Complete | Undamaged | With working Base | With Stage 2 producer | With both buildings |
+|---|---:|---:|---:|---:|---:|
+| Workshop seller48, 100 | 34 | 33 | 22 | 3 | 2 |
+| Standalone Lite, 100 | 50 | 50 | 31 | 10 | 7 |
+| Workshop seller48, 150 | 92 | 92 | 61 | 20 | 5 |
+| Standalone Lite, 150 | 75 | 73 | 40 | 27 | 10 |
+| Workshop seller48, 200 | 128 | 111 | 64 | 38 | 9 |
+| Standalone Lite, 200 | 100 | 97 | 46 | 37 | 17 |
+| Workshop seller48, 250 | 138 | 79 | 29 | 15 | 2 |
+| Standalone Lite, 250 | 119 | 115 | 41 | 38 | 15 |
+
+Across the 135 early Workshop foundations that completed, 80 had working
+Base on completion. Of the 68 that began with an unimproved or damaged
+Base and no working copy, 30 had working supply by completion, 25 still
+had idle deposits and 13 had lost all owned Base. Standalone brought
+30/107 online with working supply, including 6/62 starting with only
+idle deposits. It finished so much sooner that more improvement work
+fell after completion. Compare calendar turns and time to working supply
+alongside foundation age. Use the exact player, city, plot and district
+ID to match the two `CSC_QUARTER_WATCH_SITE` events.
+
+The T125–165 buyer preference test on 81226097 added a major-leader
+Buildings preference only where a Stage 2 buyer had no such instruction.
+It kept the local +12 forecast. Granary purchase orders increased from
+two to three. The same local amount was visible on six shared turns
+in Stirling and one in Dundee. Neither city submitted a Granary contract
+in either arm. Service turns fell from 287 to 266 (Storekeeper 204 to
+193, Innkeeper 83 to 70, Sacristan zero to three). Leave the broad
+preference out of the next candidate.
+
+Use the T75 save on 101226097 through 105 for the next two screens.
+Faras 2077 has two improved Base deposits and an adjacent City Center
+without a Granary. Compare the existing-buyer gate against a legal
+missing buyer at the same +6 per adjacent district. Then allow the
+buyer's own city to spend a spare +12 forecast on preparing its building.
+The independent Builder replay opens the existing Units preference
+early for an actionable job with no charged Builder within six hexes.
+Watch Oslo 1643 and Sarpsborg 978. Oslo's supplier was already working
+when founded, then stopped. Sarpsborg began with idle Rice. Record
+damage, compatible improvements, charged workers nearby and actual
+orders separately. Neither trial changes Workshop's placement routine.
+
 #### Can Workshop hand a choice to Civ before placing it?
 
 In v5.222, `RH_DPL.City` combines type preference and site value in one

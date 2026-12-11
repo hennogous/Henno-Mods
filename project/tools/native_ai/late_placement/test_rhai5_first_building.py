@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from lupa.lua51 import LuaRuntime
 
-from rhai5_saved_building_replay import compare, opening_policy, unfinished_districts
+from rhai5_saved_building_replay import compare, opening_policy, supply_history, unfinished_districts
 from lightweight_guidance import ready_producer_sql
 from rhai5_workshop_profile import compose, ORIGINAL
 
@@ -18,6 +18,116 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_worker_observer_keeps_damage_and_recruitment_separate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/'Lua.log').write_text(
+                'PlotInfo: CSC_FOUNDATION_SUPPLY\t80\t2\t40\t130\t129\t4\t6\trepair\t-1\tfalse\n'
+                'PlotInfo: CSC_FOUNDATION_SUPPLY_END\t80\n'
+                'CSC: CSC_LITE_FOUNDATION_WORKER\t80\t2\t40\t130\n'
+                'CSC: CSC_LIGHT_STRATEGY_QUERY\t81\t2\tUNIT_BUILDER\n'
+                'PlotInfo: CSC_FOUNDATION_SUPPLY\t81\t2\t40\t130\t129\t4\t6\tworking\t1\tfalse\n')
+            (root/'AI_CityBuild.csv').write_text(
+                '80,2,CITY,,,UNIT_BUILDER,Build City Improvement\n'
+                '80,0,OBSERVER,,,UNIT_BUILDER,Build City Improvement\n')
+            result=supply_history(root,{2},80,81)
+            self.assertEqual(result['offers'],[[80,2,40,130]])
+            self.assertEqual(result['player_queries'],[[81,2]])
+            self.assertEqual(len(result['orders']),1)
+            self.assertEqual(result['deposits'][0]['observations'],
+                             {80:('repair',-1,6,False),81:('working',1,6,False)})
+
+    def test_foundation_worker_requires_a_real_job_and_absent_worker(self):
+        anchor=(HERE/'ai_lite_rhai5_resume.lua').read_text().encode()
+        self.assertEqual(opening_policy(anchor,b'sql','normalWorker'),(anchor,b'sql'))
+        script,sql=opening_policy(anchor,b'sql','earlyWorker')
+        self.assertEqual(sql,b'sql')
+        vm=LuaRuntime()
+        vm.execute("""
+            function val(x)return function()return x end end
+            print=function()end
+            servicePolicy={advanceChain=function()end}
+            builder='UNIT_BUILDER';request=function(_,_,_,item)assert(item==builder);asked=true end
+            hasLocalWorker=function()return nearby end
+            investments={[9]={{role='customer',stage=2,host=10,building={Index=4,Hash=44}}}}
+            ExposedMembers={CSC_Adjacency={CanProduceItem=true}}
+            canCityProduce=function(_,_,_,cid,hash)return (cid==50 and hash==33) or
+                (cid==60 and hash==44 and not locked) end
+            local host={GetDistrictType=val(10),GetX=val(1),GetY=val(2),IsComplete=val(true),
+                IsPillaged=function()return damaged end,GetIndex=val(80)}
+            local stock={HasBuilding=function()return built end,IsPillaged=val(false),GetBuildingLocation=val(80)}
+            Cities={GetPlotPurchaseCity=val({GetOwner=val(1),GetBuildings=val(stock),GetID=val(60),
+                GetDistricts=val({GetDistrict=val(host)})})}
+            Map={GetPlot=val({GetIndex=val(81)})}
+            local d={GetX=val(1),GetY=val(3),IsComplete=function()return finished end,IsPillaged=val(false)}
+            function test(working,job)
+                asked=false
+                servicePolicy.advanceChain({GetID=val(50)},{GetID=val(1)},80,{district={Index=9,Hash=33}},
+                    {baseWorking=working,baseJob=job,hosts={host}},d,{})
+                return asked
+            end
+        """)
+        vm.execute(script[len(anchor):].decode())
+        vm.execute("""
+            assert(test(0,true) and not test(1,true) and not test(0,false))
+            locked=true;assert(not test(0,true));built=true;assert(test(0,true))
+            nearby=true;assert(not test(0,true));nearby=false;damaged=true;assert(not test(0,true))
+            damaged=false;finished=true;assert(not test(0,true))
+        """)
+
+    def test_preparation_uses_correct_queues_and_preserves_ordinary_closers(self):
+        anchor=(HERE/'ai_lite_rhai5_resume.lua').read_text().encode()
+        for trial in ('legalBuyer','prepareBuyer'):
+            script,sql=opening_policy(anchor,b'unchanged',trial)
+            self.assertEqual(sql,b'unchanged')
+            vm=LuaRuntime()
+            vm.execute("""
+                print=function()end
+                servicePolicy={advanceChain=function()end,readyBuyer=function()end}
+                investments={[9]={{role='customer',stage=2,host=15,building={Index=2,Hash=22,BuildingType='UNIQUE'}},
+                                  {role='producer',stage=2,building={Index=3}}}}
+                baseBuilding={[2]=1}; sellerForBuyer={[1]={[3]=true}}; replacements={[16]=15}
+                profiles={[9]={district={Index=9,Hash=33,DistrictType='Q'}}}
+                operatingBuyers=function()return {} end
+                canCityProduce=function(_,_,pid,cid,hash)
+                    assert(pid==5 and ((cid==50 and hash==22) or (cid==60 and hash==33)))
+                    return hash~=locked
+                end
+                ExposedMembers={CSC_Adjacency={CanProduceItem=true}}
+                pairPolicy={update=function(_,_,_,_,cue) signal=cue.rules[1] end}
+                function value(x)return function()return x end end
+                host={GetX=value(1),GetY=value(4),GetDistrictType=value(16),GetType=value(16),
+                      IsComplete=function()return not missing end,IsPillaged=function()return damaged end}
+                q={GetX=value(2),GetY=value(4),GetDistrictType=value(9),GetIndex=value(14),GetOwner=value(5),
+                   IsComplete=function()return finished end,IsPillaged=function()return pillage end}
+                Map={GetPlot=value({}),GetAdjacentPlot=function(_,_,i)if i==1 then return q end end}
+                function town(id,d)
+                    return {GetOwner=function()return owner end,GetID=value(id),GetX=d.GetX,GetY=d.GetY,
+                        GetDistricts=value({GetDistrict=value(d),GetNumDistricts=value(1),GetDistrictByIndex=value(d)}),
+                        GetBuildings=value({HasBuilding=function()return bought end})}
+                end
+                buyer=town(50,host);seller=town(60,q);owner=5;working=1
+                Cities={GetPlotPurchaseCity=function(p)return p==host and buyer or seller end}
+                inspectRing=function()return {baseWorking=working,hosts={host}} end
+                function inspect(earlier)
+                    signal=nil
+                    servicePolicy.advanceChain(seller,{GetID=value(5)},80,profiles[9],inspectRing(),q,{})
+                    local s={readyProducer=earlier}
+                    servicePolicy.readyBuyer(buyer,5,s)
+                    return (signal or '-')..'/'..(s.readyProducer and s.readyProducer.building or '-')
+                end
+            """)
+            vm.execute(script[len(anchor):].decode())
+            buyer='UNIQUE' if trial=='prepareBuyer' else '-'
+            self.assertEqual(vm.eval('inspect()'),'P_ANY_DISTRICT/'+buyer)
+            self.assertEqual(vm.eval('inspect({building="READY"})'),'P_ANY_DISTRICT/READY')
+            for flag in ['damaged','bought','pillage','missing']:
+                vm.execute(f'{flag}=true;assert(inspect()=="-/-");{flag}=false')
+            vm.execute('owner=8;assert(inspect()=="-/-");owner=5;working=0;assert(inspect()=="-/-");working=1')
+            vm.execute('locked=22;assert(inspect()=="-/-");locked=33;assert(inspect()=="-/-");locked=nil')
+            vm.execute('finished=true')
+            self.assertEqual(vm.eval('inspect()'),'-/'+buyer)
+
     def test_district_history_keeps_other_bids_and_stops_at_relocation(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp)

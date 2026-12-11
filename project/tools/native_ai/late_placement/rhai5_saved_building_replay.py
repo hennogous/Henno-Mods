@@ -23,8 +23,14 @@ from surviving_observer import finish
 BUYER_SIGN = ('localBuyer','favoredBuyer')
 FUTURE_SELLER = ('afterCompletion','beforeCompletion')
 FOUNDATION_CUE = ('afterCompletion','districtCue')
+PREPARATION = ('districtCue','legalBuyer','prepareBuyer')
+EARLY_WORKER = ('normalWorker','earlyWorker')
+DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,EARLY_WORKER,*zip(PREPARATION,PREPARATION[1:]))
+DISTRICT_ARMS = {name for pair in DISTRICT_PAIRS for name in pair}
 SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage3','trait3'),
           'fresh-series':('fresh12','fresh48'), 'buyer-series':('buyer12','buyer48'),
+          'preparation-series':PREPARATION,
+          'worker-series':EARLY_WORKER,
           'buyer-sign-series':BUYER_SIGN,'future-series':FUTURE_SELLER,'foundation-series':FOUNDATION_CUE}
 
 
@@ -125,6 +131,39 @@ def unfinished_districts(folder, seats, start, end):
     return result
 
 
+def supply_history(folder, seats, start, end):
+    """Separate a recruitment signal, its native query and a working supplier."""
+    offers,queries,orders=[],[],[]
+    series=defaultdict(dict)
+    sampled=set()
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as source:
+        for line in source:
+            if 'PlotInfo: CSC_FOUNDATION_SUPPLY_END\t' in line:
+                sampled.add(int(line.rsplit('\t',1)[1]))
+            elif 'PlotInfo: CSC_FOUNDATION_SUPPLY\t' in line:
+                t,p,c,q,plot,resource,imp,state,distance,done=line.split('CSC_FOUNDATION_SUPPLY\t')[1].split()
+                if int(p) in seats and start<=int(t)<=end:
+                    series[int(p),int(c),int(q),int(plot),int(resource)][int(t)]=(
+                        state,int(distance),int(imp),done=='true')
+            elif 'CSC_LITE_FOUNDATION_WORKER\t' in line:
+                t,p,c,q=map(int,line.split('CSC_LITE_FOUNDATION_WORKER\t')[1].split())
+                if p in seats and start<=t<=end:
+                    offers.append([t,p,c,q])
+            elif 'CSC_LIGHT_STRATEGY_QUERY\t' in line and 'UNIT_BUILDER' in line:
+                t,p,_=line.split('CSC_LIGHT_STRATEGY_QUERY\t')[1].split()
+                if int(p) in seats and start<=int(t)<=end:
+                    queries.append([int(t),int(p)])
+    require(set(range(start,end))<=sampled and series,'Missing supplier observations')
+    with (folder/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace') as stream:
+        for row in csv.reader(stream,skipinitialspace=True):
+            if len(row)>6 and row[5]=='UNIT_BUILDER' and row[0].isdigit() and row[1].isdigit() and (
+                    int(row[1]) in seats and start<=int(row[0])<=end):
+                orders.append([int(row[0]),int(row[1]),row[2],row[6]])
+    return dict(offers=offers,player_queries=queries,orders=orders,
+                deposits=[dict(player=p,city=c,quarter=q,plot=plot,resource=r,observations=rows)
+                          for (p,c,q,plot,r),rows in sorted(series.items())])
+
+
 def compare(pair, variants=('one','two')):
     """Follow primary and secondary offers through recommendations, requests and physical queues."""
     # Autoplay also operates the returning human observer. Its cities can
@@ -134,7 +173,7 @@ def compare(pair, variants=('one','two')):
     second_slot=variants==('one','two')
     buyers=variants in (('buyer12','buyer48'),BUYER_SIGN)
     later=variants[1] in ('stage3','trait3','fresh48')
-    require(second_slot or buyers or variants in (FUTURE_SELLER,FOUNDATION_CUE,
+    require(second_slot or buyers or variants in (*DISTRICT_PAIRS,
                                        ('control','seller'),('seller','both'),('control','stage3'),
                                        ('control','trait3'),('fresh12','fresh48'),
                                        ('control','trait'),('trait','both')),
@@ -157,7 +196,7 @@ def compare(pair, variants=('one','two')):
             # legal first producer in either arm, even when both buildings
             # are still missing and the ordinary closer never publishes.
             catalogue=load(pair/arm/'preference.json')
-            target='buyers' if buyers else 'later_producers' if later else 'producers'
+            target='buyers' if buyers or variants==PREPARATION[1:] else 'later_producers' if later else 'producers'
             buildings={item for item, in catalogue[target]}
         windows = defaultdict(dict)
         stamps = set()
@@ -203,7 +242,7 @@ def compare(pair, variants=('one','two')):
                            ('fresh12','fresh48'))
     fixed,changed=('script','sql') if sql_trial else ('sql','script')
     require(all(arms[0][key]==arms[1][key] for key in ('save','start','end','source_script',fixed))
-            and (left=='seller' or arms[0]['script']==arms[0]['source_script'])
+            and (left in ('seller',*PREPARATION[:-1]) or arms[0]['script']==arms[0]['source_script'])
             and arms[1][changed]!=arms[0][changed],
             'Replays must share one position and differ only by the selected policy')
     common={t for t in samples[left] & samples[right] if arms[0]['start']<=t<=arms[0]['end']}
@@ -278,14 +317,16 @@ def compare(pair, variants=('one','two')):
             turns=sorted(t for t in common & a.keys() & b.keys() if live(a[t],12) and live(b[t],alternate))
             if turns:
                 matched.append(dict(player=key[0],city_id=key[1],city=key[2],building=key[3],turns=turns))
-    count_key='eligible_buyers' if buyers else 'eligible_later_producers' if later else 'eligible_first_producers'
+    count_key='eligible_buyers' if buyers or variants==PREPARATION[1:] else 'eligible_later_producers' if later else 'eligible_first_producers'
     match_key='matched_buyer_amounts' if buyers else 'matched_producer_amounts'
     if variants==BUYER_SIGN:
         match_key='same_local_buyer_amounts'
     district_results={}
-    if variants in (FUTURE_SELLER,FOUNDATION_CUE):
+    if variants in DISTRICT_PAIRS:
         district_results={arm:unfinished_districts(pair/arm,seats,arms[0]['start'],arms[0]['end']) for arm in variants}
     return dict(shared_save=arms[0]['save'],observed_turns=sorted(common),distinct_secondary_offers=len(candidates),
+                **({'supply':{arm:supply_history(pair/arm,seats,arms[0]['start'],arms[0]['end'])
+                               for arm in variants}} if variants==EARLY_WORKER else {}),
                 **({'unfinished_districts':district_results} if district_results else {}),
                 **({'all_buyer_orders':buyer_orders} if buyer_orders else {}),
                 **{match_key:matched,count_key:len(eligible)},
@@ -301,13 +342,22 @@ def renew_foundations(script):
 
 def opening_policy(script, sql, trial):
     """Keep placement fixed. Test local starts first and the trait separately."""
-    if trial in FUTURE_SELLER+FOUNDATION_CUE:
+    if trial in DISTRICT_ARMS:
         anchor=read(HERE/'ai_lite_rhai5_resume.lua').encode()
         require(script.count(anchor)==1,'Expected the archived district renewal policy')
         if trial==FUTURE_SELLER[1]:
             script=script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_future_seller.lua').encode(),1)
         if trial==FOUNDATION_CUE[1]:
             script=script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_foundation_cue.lua').encode(),1)
+        if trial==EARLY_WORKER[1]:
+            script=script.replace(anchor,anchor+b'\n'+read(HERE/'ai_lite_rhai5_early_worker.lua').encode(),1)
+        if trial in PREPARATION[1:]:
+            # Same private adjacency strength. First broaden eligibility,
+            # then allow an otherwise idle slot in the buyer's own city.
+            enabled=b'true' if trial=='prepareBuyer' else b'false'
+            module=read(HERE/'ai_lite_rhai5_preparation.lua').encode()
+            policy=b'do\nlocal prepareLocalBuyer='+enabled+b'\n'+module+b'\nend\n'
+            script=script.replace(anchor,anchor+b'\n'+policy,1)
         return script,sql
     if trial in BUYER_SIGN:
         return script,sql if trial==BUYER_SIGN[0] else sql+b'\n'+read(HERE/'ai_lite_rhai5_buyer_preference.sql').encode()
@@ -361,7 +411,7 @@ def check_preference(user,out,trial):
         loaded=db.execute("""SELECT Item FROM AiFavoredItems JOIN AiLists USING (ListType)
             WHERE ListType='CSC_AI_RH_FIRST_PRODUCERS' AND System='Buildings'
             AND LeaderType='TRAIT_LEADER_MAJOR_CIV' AND Favored=1 ORDER BY 1""").fetchall()
-        has_first=trial in ('trait','both','followthrough','buyer12','buyer48',*BUYER_SIGN,*FUTURE_SELLER,*FOUNDATION_CUE) or trial in LOCAL_SELLER_TRIALS
+        has_first=trial in ('trait','both','followthrough','buyer12','buyer48',*BUYER_SIGN) or trial in DISTRICT_ARMS or trial in LOCAL_SELLER_TRIALS
         expected=producers if has_first else []
         if trial=='trait3':
             expected=later
@@ -375,12 +425,12 @@ def check_preference(user,out,trial):
             ON a.ModifierId='CSC_AI_READY_' || i.BuildingType AND a.Name='Amount'
             WHERE i.Role='producer' AND i.Stage IN (2,3) ORDER BY 1,2""").fetchall()
         if trial!='shared':
-            value=48 if trial in BUYER_SIGN+FUTURE_SELLER+FOUNDATION_CUE else LOCAL_SELLER_TRIALS.get(trial,12)
+            value=48 if trial in BUYER_SIGN or trial in DISTRICT_ARMS else LOCAL_SELLER_TRIALS.get(trial,12)
             require(amounts==[(2,4 if trial in ('fresh12','fresh48') else value),
                               (3,48 if trial in ('stage3','fresh48') else value)],
                     'Unexpected Workshop producer amounts')
         catalogue=dict(producers=producers,later_producers=later,loaded=loaded,amounts=amounts)
-        if trial in ('buyer12','buyer48',*BUYER_SIGN):
+        if trial in ('buyer12','buyer48',*BUYER_SIGN,*PREPARATION[1:]):
             buyers=db.execute("""SELECT DISTINCT b.BuildingType, CAST(a.Value AS INTEGER)
                 FROM CSC_AI_LightInvestments b LEFT JOIN ModifierArguments a
                 ON a.ModifierId='CSC_AI_READY_' || b.BuildingType AND a.Name='Amount'
@@ -426,7 +476,7 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             and checkpoint['native_owner']==load(source/'session-owner.json')
             and checkpoint['opening_sha256']==protocol['shared_save'], 'Checkpoint provenance changed')
     buyer_sign=first_building in BUYER_SIGN
-    future=first_building in FUTURE_SELLER+FOUNDATION_CUE
+    future=first_building in DISTRICT_ARMS
     if buyer_sign or future:
         require(protocol.get('workshop_trial')=='seller48' and protocol.get('ready_producer_value')==48,
                 'Expected the unchanged seller48 profile')
@@ -446,7 +496,7 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     # receipt include the same T150–175 opportunity without a mid-run load.
     early_slots=(protocol.get('workshop_trial')=='followthrough' and not first_building
                  and observe_foundation is None and (start,end)==(125,175))
-    require(start<end<=protocol['turn'] and end-start<=(50 if early_slots else 40 if fresh or buyer_sign else 25),
+    require(start<end<=protocol['turn'] and end-start<=(50 if early_slots else 40 if fresh or buyer_sign or future else 25),
             'Choose a short observed production window')
     require(not fresh or protocol.get('ready_producer_value') is None, 'Expected original +4 save')
     digest = checkpoint['sha256']
@@ -557,6 +607,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                 survey='local CSC_OBSERVE_EMPTY_PAIRS=true\n'+survey
             if future:
                 survey='local CSC_OBSERVE_FOUNDATIONS=true\n'+survey
+            if first_building in EARLY_WORKER:
+                survey='do\n'+read(HERE/'observe_foundation_supply.lua')+'\nend\n'+survey
             ready='CSC_BUILDING_COMPETITION_READY'
         else:
             survey=f'local CSC_OBSERVED_FOUNDATION_PLOT={observe_foundation}\n'+read(HERE/'observe_founded_district.lua')
@@ -614,6 +666,9 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         samples={int(line.rsplit('\t',1)[1]) for line in log.splitlines()
                  if 'PlotInfo: CSC_BUILDING_COMPETITION_SAMPLE\t' in line}
         require(set(range(start,end))<=samples,'Missing first-building observations')
+        if first_building in EARLY_WORKER:
+            require('CSC_FOUNDATION_SUPPLY_FAULT' not in log,'Supplier observer failed')
+            supply_history(out,set(seats),start,end)
     write_json(out/'result.json',dict(inputs=identity,endpoint=endpoint))
 
 

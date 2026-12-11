@@ -3,10 +3,12 @@
 **Immediate focus · Lite with RHAI5.** Shorten the time from foundation
 to completion (1). Across [three seeds](rhai5-coexistence.md#three-completed-seller48-games-11-december-2026),
 23/164 early Quarters completed within ten turns against 93/108 standalone.
-Compare an existing district cue and a future producer forecast at
-Valencia's next district decision. Test whether a [short handoff](rhai5-coexistence.md#can-workshop-hand-a-choice-to-civ-before-placing-it)
-to Civ improves the calendar turn of completion. Also track Mill and Granary pairing
-(4–5), loss of the last Base (2.2) and later damage (13). Keep these
+Keep early placement and the locked price. At turn 100 the Workshop had
+[49 unfinished Quarters](rhai5-coexistence.md#how-much-of-the-backlog-is-extra-expansion),
+28 already supplied. Test earlier construction bids in Valencia and Faras,
+preparing the buyer while the Quarter is unfinished (4–5), and requesting
+a Builder when the first legal job lacks one nearby (3). Measure working
+pairs, loss of the last Base (2.2) and later damage (13). Keep these
 Workshop trials separate from standalone Lite and Full.
 The [three-seed test](rhai5-coexistence.md#retake-10-december-2026)
 targets 90% of standalone Lite's pooled total and non-Storekeeper Service

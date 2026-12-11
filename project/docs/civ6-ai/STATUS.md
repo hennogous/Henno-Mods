@@ -3,8 +3,9 @@
 **11 December 2026. Earlier Quarter construction.** The three completed
 Workshop trials earned 1,274 Service turns against 432 with the previous
 integration and 2,752 standalone. RHAI5 picked the proposed tile in
-145/158 matching Quarter choices. Prioritize the first construction
-bid, the handoff to Civ and the Granary in supplied cities.
+145/158 matching Quarter choices. Keep the Workshop foundation and
+cost lock. Prioritize first Production, complementary buildings and
+early Builder demand in cities with viable supply.
 [Placement, completion and working pairs](rhai5-coexistence.md#three-completed-seller48-games-11-december-2026)
 
 **11 December 2026. Stronger local producer forecasts.** The first
