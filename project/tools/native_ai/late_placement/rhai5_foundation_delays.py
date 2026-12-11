@@ -160,6 +160,16 @@ def followup_orders(folder):
     through=load(folder/'protocol.json')['turn']
     with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
         starts,finished=placements(stream,set(source['original_ai']))
+    # This receipt is printed when Civ reads an active player preference.
+    # Early starts can trigger Builder contracts even before the first such
+    # request. Include this check before blaming a Builder win on Lite.
+    builder_reads=set()
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
+        for line in stream:
+            if 'CSC_LIGHT_STRATEGY_QUERY\t' in line:
+                turn,player,item=line.split('CSC_LIGHT_STRATEGY_QUERY\t',1)[1].split()
+                if item=='UNIT_BUILDER':
+                    builder_reads.add((int(turn),int(player)))
     sites={(r['player'],r['plot'],r['district'],r['turn']):r
            for r in folder_reviews(folder) if r['event']=='completion'}
     matched={}
@@ -187,14 +197,19 @@ def followup_orders(folder):
                 site=pending.pop((pid,city),None)
                 if site:
                     request=submitted.get((pid,city,row[-1],item))
+                    queried=None
+                    if item=='UNIT_BUILDER' and request is not None:
+                        queried=any((t,pid) in builder_reads for t in range(request,turn+1))
                     yield dict(**site,city_name=city,chosen=item,source=row[6],
-                               decision=turn,submitted=request)
+                               decision=turn,submitted=request,builder_read=queried)
 
 
 def followup_summary(rows):
     def counts(items):
         return dict(matched=len(items),same_turn=sum(r['turn']==r['decision'] for r in items),
                     already_submitted=sum(r['submitted'] is not None and r['submitted']<r['turn'] for r in items),
+                    builder_contracts=sum(r['builder_read'] is not None for r in items),
+                    builder_contracts_with_active_read=sum(r['builder_read'] is True for r in items),
                     by_source=dict(Counter(r['source'] for r in items)),
                     by_item=dict(Counter(r['chosen'] for r in items)))
     return dict(all=counts(rows),working_base=counts([r for r in rows if r['working_base']]))

@@ -52,6 +52,7 @@ class FoundationDelays(unittest.TestCase):
             (root/'City_BuildQueue.csv').write_text('')
             (root/'Lua.log').write_text('\n'.join([
                 start(10),finish(20,10),
+                'CSC_LIGHT_STRATEGY_QUERY\t19\t3\tUNIT_BUILDER',
                 'CSC_QUARTER_WATCH_SITE\tturn=20\tplayer=3\tcity=1\tplot=597\tevent=completion\tbaseWorking=1\tquarterType=DISTRICT_CSC_TEST',
                 'CSC_LOCAL_CUE_REVIEW\t23\t3\t1\t1\t0']))
             (root/'AI_CityBuild.csv').write_text(
@@ -63,6 +64,7 @@ class FoundationDelays(unittest.TestCase):
             summary=report([root])['next_order']['working_base']
             self.assertEqual(summary['by_item'],{'UNIT_BUILDER':1})
             self.assertEqual((summary['same_turn'],summary['already_submitted']),(1,1))
+            self.assertEqual((summary['builder_contracts'],summary['builder_contracts_with_active_read']),(1,1))
 
     def test_full_window_and_reload(self):
         with tempfile.TemporaryDirectory() as tmp:

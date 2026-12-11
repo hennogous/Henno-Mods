@@ -132,6 +132,11 @@ Builders won 21 of those 69 selections. Only three were CSC producers.
 All five CSC producers selected immediately in the larger group came
 through Default Specialization.
 
+All 35 Builder selections in the larger group matched a city contract.
+From the submission turn through selection, none overlapped a positive
+read of Lite's player-wide Builder strategy. That strategy did activate in
+other windows on each seed. Leave its strength alone for this test.
+
 For example, Aberdeen on 51226097 finished Bakers on turn 118. Civ picked
 a Cuirassier on 118 and added Production on 119. Lite next reviewed the
 city on 125. A new preference at 125 has to wait for another opening.
