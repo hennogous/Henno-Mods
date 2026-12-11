@@ -6,6 +6,9 @@ Keep one native-only city survey and economic model. Use the Workshop
 profile to account for early foundations, competing preferences and
 purchases. Keep AI Full independent. The [paired games](rhai5-coexistence.md#three-seed-paired-result-11-december-2026)
 are the current Workshop comparison. Preserve the original controls.
+See [keeping a Quarter supplied](lite-supplier-lifecycle.md) for the
+shared site checks, cross-city updates and which Workshop placements
+read the private adjacency signal.
 
 | Problems | Next decision to improve | What to measure |
 |---|---|---|

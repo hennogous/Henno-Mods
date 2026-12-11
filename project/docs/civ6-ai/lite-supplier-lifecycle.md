@@ -1,0 +1,83 @@
+# Keeping a Quarter supplied in AI Lite
+
+## Where the chain breaks
+
+In the three paired-building Workshop games, 58 of 175 distinct
+player / Quarter-plot histories with Base supply lost their last Base at
+least once. The corresponding counts were 50/161 for the older Workshop
+control and 43/95 for standalone. Count the first loss per history here.
+The [foundation table](rhai5-coexistence.md#three-seed-paired-result-11-december-2026)
+counts individual placements, which can include the same plot again.
+
+Of the 58, 35 losses involved placement, including ten Wonders, seven
+Neighborhoods, six Commercial Hubs and five Aerodromes. Six of the 58
+had already operated a Service. Waiting for a completed exchange leaves
+most of these sites exposed. Keep the denominator of exposed sites
+alongside raw counts. Check what happens to **working** inputs separately
+when a second, undeveloped deposit survives.
+
+## Which decision reads the signal?
+
+| Decision | Usable information | Design consequence |
+|---|---|---|
+| Stock Builder job | Real improvement adjacency to a completed, functioning Quarter | A job preference can also make a finished supplier more valuable to keep. |
+| Stock district or Wonder | Value of the intact improvement displaced by the selected site, plus a separate resource calculation | The improvement deduction disappears on raw or pillaged land. Wonders use building-site valuation. |
+| RHAI5 ordinary district | Current adjacency across registered yields, improvement benefits and some estimated future improvements | A private adjacency can change the choice. Keep an eye on double counting, including Farms that do not supply the industry. |
+| RHAI5 special placements | Separate Aerodrome and no-slot site comparisons | A deduction for the proposed district's own adjacency can miss these paths. Check the actual planner log. |
+
+For Windows XP2 `4de40abf`, the direct calls and yield normalization
+are recorded in [AI-N184](https://github.com/hennogous/civ6-ai/blob/c9c5259/references/engine/findings.md#ai-n184).
+This is why doubling every job incentive would change more than Builder
+selection.
+
+### Workshop v5.222
+
+In subscription 3840533557, inspect `core/Strategies/m01/m03/m13/RH_m028.lua`.
+The planner reads all yield indices at line 720. Its adjacency sum at
+2418 treats only `RH_YIELD_LAST_RESORT` separately. The improvement
+catalogue at 747 gathers positive named district edges. The ordinary
+site calculation at 3663–3687 combines the existing improvement's
+benefit with prospective alternatives on empty neighbors. With default
+multipliers, one point given to an improvement contributes three score
+points if present and 1.5 if feasible later. It chooses the best combined
+improvement per empty neighbor. These are Workshop planner points.
+
+The cost of losing plot yields follows another list. At lines 949–951
+and 2461–2472 the planner counts the six ordinary yields for its
+valuable-tile check. A private yield on a resource does not enter that
+sum. Airfields at 7675 and NoSlot at 7787 have separate scoring paths.
+For example, Neighborhoods value appeal and site reservations. Consult
+the Workshop's actual foundation decision before changing the strength
+of the ordinary district cue.
+
+Real Strategy's leader lists and AI+'s difficulty and era lists show
+how to increase general improvement interest. City Lights also uses
+named improvement-to-district edges. Those mechanisms reach a wider
+set of jobs than one particular chain. Keep the current job weights
+while testing changes to protection and production timing.
+
+## What the next comparison changes
+
+* One visible-resource check for both empty land and customer sites.
+  A hidden deposit should become relevant only when revealed.
+* Mark the last raw copy or the last working copy of an input before
+  choosing the next Quarter. Keep threatened tiles in the set of rivals
+  so that an apparently unique positive clue cannot spill onto them.
+* Give the Quarter planner sole ownership of Quarter placement clues.
+  Two signed effects with the same native key could otherwise cancel
+  each other on removal, as observed [at Stirling](ai-lite-roadmap-review.md).
+* A new Quarter or a changed supplier schedules the affected owner,
+  neighboring buyers and cities controlling the remaining deposits.
+  The event checks one ring. The existing bounded turn pass still
+  performs the full survey and replaces obsolete guidance.
+* In Workshop games a one-point timing adjustment can already be active
+  when a population slot opens. Require an unlocked district appropriate
+  to the civilization, a unique terrain signature on the threatened
+  working supplier and a legal, uncontested alternative at least as
+  good on all six ordinary adjacency yields. The earlier Madrid replay
+  in the [coexistence report](rhai5-coexistence.md) demonstrated this
+  opportunity. Recheck it against the current subscription.
+
+Compare the native placement or order, resulting material state, actual
+exchange and working Service turns. Preserve visibility checks, stable
+tie breaks and normal city competition in both profiles.
