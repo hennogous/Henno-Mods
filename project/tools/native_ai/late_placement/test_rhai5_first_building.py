@@ -18,6 +18,74 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_trade_grade_stays_with_the_direct_exchange(self):
+        # Wrap the two-slot selector before the ordinary pair preparation.
+        # The same building can move between roles without changing slots.
+        vm=LuaRuntime()
+        vm.execute("""
+            propertyPrefix='CSC_AI_READY_'
+            center={GetProperty=function(o,k)return o[k]end, GetIndex=function()return 9 end,
+                    SetProperty=function(o,k,v)o[k]=v end}
+            city={GetProperty=center.GetProperty,SetProperty=center.SetProperty,
+                  AttachModifierByID=function(o,key)o[key]=(o[key] or 0)+1 end}
+            servicePolicy={readyBuyer=function(_,_,s)
+                if s.rank then s.readyProducer={building='Mill',merit=s.rank} end
+                if s.directBuyer then s.secondaryBuilding='Buyer' end
+            end}
+            function servicePolicy.review(city,center,pid,turn,s)
+                servicePolicy.readyBuyer(city,pid,s)
+                center.CSC_AI_READY_Mill=center.CSC_AI_READY_Mill or 1
+                center.CSC_AI_READY_Buyer=1
+            end
+            print=function()end
+        """)
+        vm.execute((HERE/'ai_lite_rhai5_close_trade.lua').read_text(encoding='utf-8'))
+        vm.execute("""
+            local before=servicePolicy.readyBuyer
+            function servicePolicy.readyBuyer(city,pid,s)
+                before(city,pid,s)
+                s.readyProducer=s.readyProducer or {building='Mill',merit=-4}
+                s.secondaryBuilding=s.secondaryBuilding or 'Buyer'
+            end
+            function run(rank,direct)
+                servicePolicy.review(city,center,1,12,{rank=rank,directBuyer=direct},{})
+                return center.CSC_AI_READY_Mill,center.CSC_AI_READY_Buyer
+            end
+        """)
+        self.assertEqual(vm.eval('run(nil,false)'),(1,1))
+        self.assertEqual(vm.eval('run(7,true)'),(2,2))
+        self.assertEqual(vm.eval('run(8,false)'),(2,1))
+        self.assertEqual(vm.eval('run(-2,false)'),(1,1))
+        self.assertEqual(vm.eval('run(7,true)'),(2,2))
+        self.assertEqual(vm.eval('city.CSC_AI_CLOSE_Mill'),1)
+        self.assertEqual(vm.eval('city.CSC_AI_CLOSE_Buyer'),1)
+
+    def test_trade_grade_reuses_existing_building_eligibility(self):
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE CSC_AI_LightInvestments(Role,Stage,BuildingType);
+                CREATE TABLE Modifiers(ModifierId PRIMARY KEY,ModifierType,OwnerRequirementSetId);
+                CREATE TABLE ModifierArguments(ModifierId,Name,Value,PRIMARY KEY(ModifierId,Name));
+                CREATE TABLE Requirements(RequirementId PRIMARY KEY,RequirementType);
+                CREATE TABLE RequirementArguments(RequirementId,Name,Value);
+                CREATE TABLE RequirementSets(RequirementSetId PRIMARY KEY,RequirementSetType);
+                CREATE TABLE RequirementSetRequirements(RequirementSetId,RequirementId);
+                INSERT INTO CSC_AI_LightInvestments VALUES
+                   ('producer',2,'Mill'),('producer',3,'Bakery'),('producer',4,'Cafe'),
+                   ('customer',2,'Buyer'),('customer',2,'Buyer'),('customer',3,'Temple');
+                INSERT INTO Modifiers(ModifierId)
+                SELECT DISTINCT 'CSC_AI_READY_'||BuildingType FROM CSC_AI_LightInvestments;
+            """)
+            db.executescript((HERE/'ai_lite_rhai5_close_trade.sql').read_text(encoding='utf-8'))
+            self.assertEqual(dict(db.execute("SELECT ModifierId,Value FROM ModifierArguments WHERE Name='Amount'")),
+                             {'CSC_AI_CLOSE_'+s:'96' for s in ('Mill','Bakery','Buyer')})
+            self.assertEqual(set(db.execute("""SELECT RequirementId FROM RequirementSetRequirements
+                    WHERE RequirementSetId='CSC_AI_CLOSE_Mill'""")),
+                    {('CSC_AI_CLOSE_Mill',),('CSC_AI_READY_Mill_MISSING',),('CSC_AI_READY_COMPUTER',)})
+            self.assertEqual(dict(db.execute("""SELECT Name,Value FROM RequirementArguments
+                    WHERE RequirementId='CSC_AI_CLOSE_Mill'""")),
+                    dict(PropertyName='CSC_AI_READY_Mill',PropertyMinimum='2'))
+
     def test_last_live_base_can_use_a_competitive_unconnected_alternative(self):
         vm=LuaRuntime()
         vm.execute("""

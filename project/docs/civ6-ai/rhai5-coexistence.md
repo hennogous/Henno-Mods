@@ -191,6 +191,33 @@ more inactive turns after opening. All 313 inactive turns in the two
 Workshop Stage 3 rows followed the last observation of their respective
 link. Check lost partners, ownership and damage before valuing a repair.
 
+Those eight Stage 3 links used seven Quarter sites. Plot 983 on
+81226097 transferred from player 3 to player 2. Its Innkeeper continued
+immediately under the new owner. At the first 25-turn census after the
+last link on each site, six Quarters were damaged and plot 1323 on
+51226097 was absent. Plot 1122 regained its Quarter and Mill by 225,
+but its Bakery was still damaged at 250. Raising a building's valuation
+can help only after its host is back in operation.
+
+**Last-building test (4, 5, 7, 14).** In the paired run on 101226097,
+through turn 175 Civ submitted nine Granary requests in six cities and
+selected Granary three times. Standalone submitted 34 in 24 cities and
+selected it 27 times. These are city production decisions across all
+original AI players. Treasury purchases follow a separate path. The
+paired Granary submissions ranged from 661 to 1,450. In Tombos a 795
+submission on 175 preceded selection of a Builder on 177. Its original
+request carried 1,732.
+
+Use `--first-building close-trade-series` on the 81226097 turn-150
+one-forecast save through 180. Both arms run the paired preparation
+policy. Increase the local private valuation by 96 only for a legal
+Stage 2 or 3 producer with its customer operating, or a Stage 2 buyer
+with its producer operating. Require working Base. Keep preparatory
+offers and prerequisites at their original values. A previously attached
+buyer can retain +12 after reload, so compare the change in live previews
+on the same turn. Check new requests, selections, building operation and
+realised Service turns before taking this further.
+
 **Could Lite be asking for a rival district?** A customer request can
 overlap the preference for an unfinished Quarter. Across the three
 one-forecast games there were 39 positive player-turn reads for ordinary

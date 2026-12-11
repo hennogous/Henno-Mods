@@ -6,6 +6,10 @@ Keep the Workshop's early foundations. Civ selected the next item on
 the [same turn as completion](rhai5-coexistence.md#who-gets-the-first-order-after-completion)
 in 111 matched decisions. Prepare the buyer during construction and test
 a completion-triggered review for the following decisions (4, 5, 14).
+The first [paired game](rhai5-coexistence.md#two-local-forecasts-on-101226097-11-december-2026)
+improved Service turns but lost Production. Compare the other seeds and
+test a stronger valuation only for the [last building in an exchange](rhai5-coexistence.md#how-long-did-the-links-work)
+while tracking damage to both trading districts (7, 8, 13).
 
 **Immediate focus · Lite with RHAI5.** Shorten the time from foundation
 to completion (1). [Track the first district request](rhai5-coexistence.md#which-foundations-receive-a-production-request)

@@ -25,6 +25,7 @@ FUTURE_SELLER = ('afterCompletion','beforeCompletion')
 FOUNDATION_CUE = ('afterCompletion','districtCue')
 DISTRICT_WINDOW = ('windowIdle','districtWindow')
 LIVE_SUPPLIER = ('pairedSupply','tradeGuard')
+CLOSE_TRADE = ('ordinaryTrade','closeTrade')
 PREPARATION = ('districtCue','legalBuyer','prepareBuyer')
 EARLY_BUYER = ('prepareBuyer','prepare48')
 LATER_BUYER = ('laterIdle','laterBuyer')
@@ -34,7 +35,7 @@ EARLY_WORKER = ('normalWorker','earlyWorker')
 REPAIR = ('repairIdle','repairSeller')
 PRIORITY = {'range6':None,'range96':96,'range240':240}
 PRIORITY_PAIRS = (('range6','range96'),('range96','range240'))
-DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,DISTRICT_WINDOW,LIVE_SUPPLIER,EARLY_WORKER,EARLY_BUYER,LATER_BUYER,REPAIR,PAIRED_START,FINISH_REVIEW,
+DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,DISTRICT_WINDOW,LIVE_SUPPLIER,CLOSE_TRADE,EARLY_WORKER,EARLY_BUYER,LATER_BUYER,REPAIR,PAIRED_START,FINISH_REVIEW,
                   *PRIORITY_PAIRS,*zip(PREPARATION,PREPARATION[1:]))
 DISTRICT_ARMS = {name for pair in DISTRICT_PAIRS for name in pair}
 SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage3','trait3'),
@@ -46,6 +47,7 @@ SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage
           'finish-review-series':FINISH_REVIEW,
           'district-window-series':DISTRICT_WINDOW,
           'live-supplier-series':LIVE_SUPPLIER,
+          'close-trade-series':CLOSE_TRADE,
           'priority-series':tuple(PRIORITY),
           'worker-series':EARLY_WORKER,
           'repair-series':REPAIR,
@@ -218,7 +220,7 @@ def compare(pair, variants=('one','two')):
     # Match the original major-AI seats used by the full-game comparison.
     seats=set(load(pair.parent/'source.json')['original_ai'])
     second_slot=variants==('one','two')
-    opening_pair=variants in (PAIRED_START,FINISH_REVIEW)
+    opening_pair=variants in (PAIRED_START,FINISH_REVIEW,CLOSE_TRADE)
     buyers=variants in (('buyer12','buyer48'),BUYER_SIGN,EARLY_BUYER)
     later=variants[1] in ('stage3','trait3','fresh48')
     require(second_slot or buyers or variants in (*DISTRICT_PAIRS,
@@ -249,7 +251,7 @@ def compare(pair, variants=('one','two')):
             buildings={item for item, in catalogue[target]}
             if opening_pair:
                 buildings.update(item for item, in catalogue['opening_buyers'])
-            if variants==REPAIR:
+            if variants in (REPAIR,CLOSE_TRADE):
                 buildings.update(item for item, in catalogue['later_producers'])
         windows = defaultdict(dict)
         stamps = set()
@@ -292,7 +294,7 @@ def compare(pair, variants=('one','two')):
                 if not second_slot and building in buildings and legal=='true' and working!='true':
                     eligible.add(key)
                 if second!='-' and second==building:
-                    require(arm in ('two',*FINISH_REVIEW,*LIVE_SUPPLIER),'An arm without two slots published a secondary cue')
+                    require(arm in ('two',*FINISH_REVIEW,*LIVE_SUPPLIER,*CLOSE_TRADE),'An arm without two slots published a secondary cue')
                     candidates.add(key)
         require(set(range(inputs['start'],inputs['end']))<=stamps,'Missing a building preview turn in '+arm)
         samples[arm]=stamps
@@ -305,7 +307,7 @@ def compare(pair, variants=('one','two')):
                            ('fresh12','fresh48'))
     fixed,changed=('script','sql') if sql_trial else ('sql','script')
     require(all(arms[0][key]==arms[1][key] for key in ('save','start','end','source_script',fixed))
-            and (variants in (*PRIORITY_PAIRS,EARLY_BUYER,FINISH_REVIEW,DISTRICT_WINDOW) or left in ('seller',*PREPARATION[:-1])
+            and (variants in (*PRIORITY_PAIRS,EARLY_BUYER,FINISH_REVIEW,DISTRICT_WINDOW,CLOSE_TRADE) or left in ('seller',*PREPARATION[:-1])
                  or arms[0]['script']==arms[0]['source_script'])
             and arms[1][changed]!=arms[0][changed],
             'Replays must share one position and differ only by the selected policy')
@@ -393,6 +395,19 @@ def compare(pair, variants=('one','two')):
     if opening_pair:
         count_key='eligible_opening_buildings'
     match_key='matched_buyer_amounts' if buyers else 'matched_producer_amounts'
+    if variants==CLOSE_TRADE:
+        # Measure the delta on the same still-legal building, including
+        # grandfathered +12 buyers and trades in the second slot.
+        match_key='matched_trade_increases'
+        for key in sorted(eligible):
+            a,b=observations[left][key],observations[right][key]
+            turns=[]
+            for t in sorted(common & a.keys() & b.keys()):
+                if all(key[3] in v[:2] and v[2]=='true' and v[3]!='nil' and v[4]!='true'
+                       for v in (a[t],b[t])) and float(b[t][3])-float(a[t][3])==96:
+                    turns.append(t)
+            if turns:
+                matched.append(dict(player=key[0],city_id=key[1],city=key[2],building=key[3],turns=turns))
     if variants==BUYER_SIGN:
         match_key='same_local_buyer_amounts'
     district_results={}
@@ -440,6 +455,16 @@ def opening_policy(script, sql, trial):
     if trial in DISTRICT_ARMS:
         anchor=read(HERE/'ai_lite_rhai5_resume.lua').encode()
         require(script.count(anchor)==1,'Expected the archived district renewal policy')
+        if trial in CLOSE_TRADE:
+            # Both sides have the same preparatory offers. Capture the
+            # direct choices after the two-slot selector, before preparation.
+            script=paired_start_policy(script,early=True)
+            sql+=ready_buyer_sql(48)+b'\n'+read(HERE/'ai_lite_rhai5_close_trade.sql').encode()
+            if trial==CLOSE_TRADE[1]:
+                marker=b'servicePolicy.prepareBeforeCompletion=true'
+                require(script.count(marker)==1,'Expected one paired preparation pass')
+                module=read(HERE/'ai_lite_rhai5_close_trade.lua').encode()
+                script=script.replace(marker,module+b'\n'+marker,1)
         if trial in LIVE_SUPPLIER:
             # Preserve the actual two-slot opening, all building amounts and
             # current guard precedence. Only extend the no-match path.
@@ -611,7 +636,7 @@ def check_preference(user,out,trial):
             require(rules and rules=={f'CSC_AI_VOC_{q}__R{n}_ANY_DISTRICT':total//n if total else 6
                 for q, in districts for n in range(1,7)}, 'Unexpected post-placement amounts')
             catalogue['foundation_rules']=rules
-        if trial in ('buyer12','buyer48',*BUYER_SIGN,*PREPARATION[1:],EARLY_BUYER[1],*LIVE_SUPPLIER):
+        if trial in ('buyer12','buyer48',*BUYER_SIGN,*PREPARATION[1:],EARLY_BUYER[1],*LIVE_SUPPLIER,*CLOSE_TRADE):
             buyers=db.execute("""SELECT DISTINCT b.BuildingType, CAST(a.Value AS INTEGER)
                 FROM CSC_AI_LightInvestments b LEFT JOIN ModifierArguments a
                 ON a.ModifierId='CSC_AI_READY_' || b.BuildingType AND a.Name='Amount'
@@ -619,9 +644,15 @@ def check_preference(user,out,trial):
                     SELECT 1 FROM CSC_AI_LightInvestments p
                     WHERE p.Role='producer' AND p.BuildingType=b.BuildingType)
                 ORDER BY 1""").fetchall()
-            expected_amount=48 if trial in ('buyer48',EARLY_BUYER[1],*LIVE_SUPPLIER) else 12
+            expected_amount=48 if trial in ('buyer48',EARLY_BUYER[1],*LIVE_SUPPLIER,*CLOSE_TRADE) else 12
             require(buyers and all(v==expected_amount for _,v in buyers),'Unexpected Stage 2 buyer forecasts')
             catalogue.update(buyers=[[item] for item,_ in buyers],buyer_amount=expected_amount)
+        if trial in CLOSE_TRADE:
+            rules=dict(db.execute("""SELECT ModifierId, CAST(Value AS INTEGER) FROM ModifierArguments
+                WHERE Name='Amount' AND ModifierId GLOB 'CSC_AI_CLOSE_*'"""))
+            require(rules=={'CSC_AI_CLOSE_'+item:96 for item, in producers+later+catalogue['buyers']},
+                    'Unexpected local closing rules')
+            catalogue.update(opening_buyers=catalogue['buyers'],closing_rules=rules)
         if trial in BUYER_SIGN:
             preferences=db.execute("""SELECT DISTINCT f.Item,l.ListType,f.Favored
                 FROM AiLists l JOIN AiFavoredItems f USING(ListType)
