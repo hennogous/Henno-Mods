@@ -350,3 +350,46 @@ The original save hash starts with `8c3953f4dd99a559`. Both packages use
 the same SQL, ModInUse selector and manifest. Before counting a change in
 choice, check which host and footprint received the cue, the Workshop
 placement record, and that both runs restored settings.
+
+### When a second Quarter takes the next population slot
+
+Follow a Bakers foundation in a city with no earlier recorded Hub or
+Suguba. Read RHAI5's next ordinary district choice on a later turn.
+In three completed last-building games, 23 of 103 choices were Tailors.
+On the shared build's first seed, 10 of 29 were Tailors. The second
+Quarter's founding ring and actual Service record distinguish two cases.
+
+| Tailors' founding ring | Earlier Workshop games, sites / Service turns | Shared Workshop 51226097, sites / Service turns |
+|---|---:|---:|
+| An owned Holy Site, Harbor or Commercial Hub family district already adjacent | 6 / 219 | 2 / 51 |
+| None of those districts adjacent | 17 / 0 | 8 / 0 |
+
+All 25 sites in the second row had one owned Base and zero owned Specialty.
+CSC had a positive Quarter cue on the exact chosen plot in 24 cases.
+At the last strictly earlier city review, none of the 25 showed an admitted
+customer type or a newly published Hub cue. The city recorded mapped
+opportunities in 24. Of the 19 cases with a physical census of the
+original Bakers between foundations, 16 still had Base at the latest
+such census. These are decision opportunities. Assess the Hub's legal
+land and ordinary value before deferring a second Quarter.
+
+**Decision for the combined candidate.** First measure how often the early
+customer cue reaches this group. If a credible customer cue and a marginal
+second Quarter compete at the same time, test withdrawing the latter's
+extra incentive for that city review. Continue supporting a second
+Quarter with a real customer, redundant Base or both material classes.
+The benchmark reader exports `next_slot_choices`, including prior city
+districts, founding-ring districts, both material counts, the active cue
+and realised Service turns. The observer reconciles native order CSVs
+across reloads as well as the merged gameplay log.
+
+In the Nuri replay the controller also records RHAI5's type and site
+scores for the watched city. Its Science strategy starts an Industrial
+Zone at 18 type points and a Holy Site at 2 before local adjustments.
+The earlier Nuri winner had 18 type points and 43.9 final points.
+RHAI5's own paired-district type bonus of 15 applies when the city has a
+unique replacement district with a recognised strong giver. An ordinary
+CSC Quarter does not enter that path just because its partner has a
+named adjacency. A sister-city tile ordinarily needs a nine-point edge
+over an available local winner. The replay captures the actual scores
+so the next change can address type choice, siting or land competition.

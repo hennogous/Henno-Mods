@@ -75,6 +75,15 @@ compare each profile with its own frozen predecessor. Look for higher
 pooled Service output and better supplier retention or customer
 connections on at least two of three maps, alongside non-Storekeeper
 output and mature turn times.
+
+Problem 14 has a concrete competing investment to track. Across the
+three earlier Workshop games and the first shared run, 25 single-Base
+Tailors with no adjacent Holy Site, Harbor or Hub took the next slot
+after a Bakers and earned zero Service turns. An exact positive Tailors
+cue was live in 24. Check whether the candidate now offers the Bakers
+customer a credible site before the slot opens. When it does, review
+the case for temporarily dropping the weaker second Quarter's extra
+cue. [Placement and subsequent operation](lite-supplier-lifecycle.md#when-a-second-quarter-takes-the-next-population-slot)
 Compare the two releases from the same turn-75 save before judging new
 links and Service turns on the complete seed. Keep the earlier six-game
 benchmark on its own frozen release.

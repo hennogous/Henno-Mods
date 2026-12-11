@@ -6,13 +6,13 @@ windows and keep the first Production evidence separate from both events.
 """
 import argparse
 from collections import Counter, defaultdict
-import csv
 import json
 from pathlib import Path
 import re
 from statistics import median
 
 from driver import load
+from full_game_results import native_rows, segments
 from vocabulary_outcomes import RHAI5_PLACEMENT
 
 
@@ -57,24 +57,6 @@ def removal_history(lines,seats):
     return dict(placements=len(starts),quarter_placements=sum(k[-2].startswith('DISTRICT_CSC_') for k in starts),
                 removed=len(released),removed_quarters=sum(e['district'].startswith('DISTRICT_CSC_')
                 for e in released),events=released)
-
-
-def segments(folder, stop):
-    """The recovered Lua log is merged. The two native CSVs are per session."""
-    if (folder/'resumed.json').exists():
-        info=load(folder/'resumed.json')
-        yield from segments(Path(info['prior']),info['turn'])
-        yield folder,info['turn'],stop
-    else:
-        yield folder,1,stop
-
-
-def native_rows(parts,filename):
-    for segment,start,stop in parts:
-        with (segment/filename).open(encoding='utf-8-sig',errors='replace') as stream:
-            for row in csv.reader(stream,skipinitialspace=True):
-                if row and row[0].isdigit() and start<=int(row[0])<stop:
-                    yield row
 
 
 def placements(lines,seats):

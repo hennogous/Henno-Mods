@@ -16,6 +16,7 @@ New CUSTOMER_HOST rows distinguish completion from pillage. Older CUSTOMER's
 SALES-only row leave historical completion unknown, rather than proving absence.
 """
 from collections import Counter
+import csv
 import json
 from pathlib import Path
 import argparse
@@ -24,6 +25,29 @@ import re
 PROFILES = ("BAKERS", "TAILORS")
 DETAILS = {"MATERIAL": "materials", "PRODUCER": "producers",
            "SALES": "sales", "CUSTOMER": "customers", "CUSTOMER_HOST": "customer_hosts"}
+
+
+def segments(folder, stop=None):
+    """Iteration bounds for native logs, which restart when a save is loaded."""
+    receipt=folder/'resumed.json'
+    if receipt.is_file():
+        recovery=json.loads(receipt.read_text(encoding='utf-8-sig'))
+        start=recovery['turn']
+        yield from segments(Path(recovery['prior']),start if stop is None else min(start,stop))
+        if stop is None or start<stop:
+            yield folder,start,stop
+    else:
+        yield folder,1,stop
+
+
+def native_rows(parts,filename):
+    for folder,start,stop in parts:
+        with (folder/filename).open(encoding='utf-8-sig',errors='replace') as stream:
+            for row in csv.reader(stream,skipinitialspace=True):
+                if row and row[0].isdigit():
+                    turn=int(row[0])
+                    if start<=turn and (stop is None or turn<stop):
+                        yield row
 
 
 def census(path,expected_turn=None):

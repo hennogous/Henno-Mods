@@ -4,10 +4,34 @@ from pathlib import Path
 from unittest.mock import patch
 
 import rhai5_parity_results as results
-from vocabulary_outcomes import city_center_starts, opening_pair_proximity, service_by_starting_host
+from vocabulary_outcomes import city_center_starts, next_slot_choices, opening_pair_proximity, service_by_starting_host
 
 
 class CustomerHistoryTest(unittest.TestCase):
+    def test_next_slot_follows_one_city_and_uses_the_second_quarters_own_service_turns(self):
+        a,b='DISTRICT_CSC_A_QUARTER','DISTRICT_CSC_B_QUARTER'
+        direct={}
+        def place(player,city,turn,kind,plot,ordinary=True):
+            choice=dict(city_name=city,turn=turn,district=kind,plot=plot,ordinary=ordinary)
+            direct[str(player),kind,plot,turn]=choice
+            return choice
+        place(1,'A',8,'HUB',1)
+        place(1,'A',9,a,2)
+        place(1,'A',9,'SAME_TURN',3)
+        place(1,'B',10,'OTHER_CITY',9)
+        place(2,'A',10,'OTHER_PLAYER',10)
+        place(1,'A',11,'AQUEDUCT',4,False)
+        second=place(1,'A',20,b,5)
+        physical=[dict(player='1',plot=5,district=b,turn=21,rhai5_winner=second,
+                       base=1,spec=0,recorded_service_link_turns=32)]
+        ring={i:dict(owner='1' if i==0 else '2',district=str(i)) for i in range(6)}
+        offers=[dict(player='1',gain=2,rhai5_choices=[dict(second,outcome='quarter_on_target')])]
+        row,=next_slot_choices(direct,physical,{(21,5):ring},{'TEMPLE_HOST':'0','OTHER':'1'},offers,{1})
+        self.assertEqual((row['first'],row['next'],row['turn'],row['service_turns']),(a,b,20,32))
+        self.assertEqual(row['prior_types'],['HUB'])
+        self.assertEqual(row['adjacent_districts'],['TEMPLE_HOST'])
+        self.assertTrue(row['positive_offer'] and row['complete_ring'])
+
     def test_existing_customer_uses_foundation_owner_and_resolved_service_links(self):
         service='BUILDING_CSC_TEST_STAGE_3_SERVICE'
         event=dict(district='DISTRICT_CSC_TEST_QUARTER',player='1',plot=5,turn=20,district_id='7',base=1)

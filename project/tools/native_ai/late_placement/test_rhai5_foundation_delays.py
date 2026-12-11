@@ -5,6 +5,7 @@ import tempfile
 import unittest
 
 from rhai5_foundation_delays import opening_orders, opening_summary, placements, removal_history, report, review_delays, review_summary
+from full_game_results import native_rows, segments
 
 
 def start(turn, player=3):
@@ -16,6 +17,19 @@ def finish(turn, original):
 
 
 class FoundationDelays(unittest.TestCase):
+    def test_native_csvs_use_only_the_played_side_of_each_recovery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old=Path(tmp)/'old'
+            new=Path(tmp)/'new'
+            old.mkdir()
+            new.mkdir()
+            (old/'orders.csv').write_text('8,builder\n9,unit\n10,discarded\n')
+            (new/'orders.csv').write_text('10,repair\n11,market\n')
+            (new/'resumed.json').write_text(json.dumps({'prior':str(old),'turn':10}))
+            self.assertEqual(list(native_rows(segments(new),'orders.csv')),
+                             [['8','builder'],['9','unit'],['10','repair'],['11','market']])
+            self.assertEqual(list(native_rows(segments(new,9),'orders.csv')),[['8','builder']])
+
     def test_bid_absence_is_separate_from_losing_a_submitted_request(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

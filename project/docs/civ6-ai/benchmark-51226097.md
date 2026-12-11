@@ -35,6 +35,11 @@ Madrid spent eight city-turns on its Hub and six on Builders.
 Tenochtitlan spent fourteen on Cuirassiers and six on Bombards before
 selecting the Textile Workshop on turn 150. Track the first producer
 or repair request through the next real production opening in this cohort.
+All three ultimately operated Sacristan. Tenochtitlan began on turn 155
+and earned 96 link-turns, Madrid began on 168 and earned 51, and
+Skedsmo began on 171 and earned 24. Together they account for all 171
+Sacristan turns. By the turn-175 census the missing producers at turn
+150 had all been delivered through ordinary production or repair.
 For Bakers, four supplied Stage 2 building pairs on the earlier policy
 were operating at turn 150, compared with two on shared. Measure time
 to the *first functioning pair* alongside late supplier retention.

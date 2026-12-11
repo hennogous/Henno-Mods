@@ -318,6 +318,7 @@ def parity(groups):
                 arm['districts_consuming_positive_targets'] = decisions['districts_consuming_positive_targets']
                 arm['foundations_before_first_recorded_review'] = decisions['before_first_review']
                 arm['shared_quarter_targets'] = decisions['shared_quarter_targets']
+                arm['next_slot_choices'] = decisions['next_slot_choices']
                 arm['foundation_supply'] = decisions['foundation_supply']
                 if data.get('rhai5_established_customer'):
                     arm['established_customer_only_offers'] = decisions['established_customer_only_offers']

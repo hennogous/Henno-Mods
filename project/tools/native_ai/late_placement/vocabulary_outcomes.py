@@ -1,11 +1,11 @@
 """Join signed site hints to UI previews, subsequent native contracts and Quarter foundations."""
 import argparse
 from collections import Counter, defaultdict
-import csv
 import gzip
 import json
 from pathlib import Path
 import re
+from full_game_results import native_rows, segments
 
 
 # Both v5.32 and Workshop v5.222 emit K243 after directly founding a district.
@@ -141,6 +141,41 @@ def service_by_starting_host(foundations, neighbors, indices, links, turns, serv
     return dict(result)
 
 
+def next_slot_choices(direct,foundations,neighbors,indices,records,seats):
+    """Follow a Quarter to the city's next ordinary Workshop foundation."""
+    events=defaultdict(list)
+    for (pid,_,_,_),choice in direct.items():
+        if int(pid) in seats:
+            events[pid,choice['city_name']].append(choice)
+    districts={index:name for name,index in indices.items()}
+    physical={(f['player'],f['plot'],f['district'],f['rhai5_winner']['turn']):f
+              for f in foundations if 'rhai5_winner' in f}
+    positive={(r['player'],c['turn'],c['district'],c['plot'])
+              for r in records if r['gain']>0 for c in r.get('rhai5_choices',())
+              if c['outcome']=='quarter_on_target'}
+    rows=[]
+    for (pid,city),choices in events.items():
+        prior=set()
+        for i,first in enumerate(choices):
+            district=first['district']
+            if district.startswith('DISTRICT_CSC_') and district.endswith('_QUARTER'):
+                other=next((c for c in choices[i+1:] if c['ordinary'] and c['turn']>first['turn']),None)
+                if other:
+                    row=dict(player=pid,city=city,first=district,first_turn=first['turn'],
+                             prior_types=sorted(prior),next=other['district'],turn=other['turn'],plot=other['plot'])
+                    second=physical.get((pid,other['plot'],other['district'],other['turn']))
+                    if second:
+                        ring=neighbors.get((second['turn'],second['plot']),{})
+                        row.update(base=second['base'],specialty=second['spec'],complete_ring=len(ring)==6,
+                            adjacent_districts=sorted({districts[p['district']] for p in ring.values()
+                                if p['owner']==pid and p['district'] in districts}),
+                            positive_offer=(pid,other['turn'],other['district'],other['plot']) in positive,
+                            service_turns=second['recorded_service_link_turns'])
+                    rows.append(row)
+            prior.add(district)
+    return rows
+
+
 def read(folder, *, service=None, hosts=()):
     source=json.loads((folder/'source.json').read_text())
     seats=set(source['original_ai'])
@@ -205,7 +240,7 @@ def read(folder, *, service=None, hosts=()):
                     score=RHAI5_FINAL_SCORE.search(line)
                     # Aqueducts and several reserved projects use another
                     # log format. They can still consume an offered tile.
-                    choice=dict(turn=int(turn),district=d,plot=plot,
+                    choice=dict(turn=int(turn),district=d,plot=plot,city_name=name,ordinary='~1ig~' in line,
                                 score=float(score[1]) if score else None)
                     held = RHAI5_HELD_SLOT.search(line)
                     if held:
@@ -273,15 +308,16 @@ def read(folder, *, service=None, hosts=()):
                         event['single_deposits']=row['single_deposits']
                         event['site_review_turn']=row['turn']
                 foundations.append(event)
-    with (folder/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace') as stream:
-        for fields in csv.reader(stream,skipinitialspace=True):
-            if len(fields)<10 or fields[5]!='SUBMITTED' or 'DISTRICT_CSC_' not in fields[8]:
-                continue
-            t=int(fields[0])
-            for row in records:
-                if (row['player'],row['name'],row['district'])==(fields[1],fields[2],fields[8]) and (
-                        row['turn']<=t and (row['until'] is None or t<row['until'])):
-                    row['bids'].append((t,fields[9]))
+    # Lua offers survive in the merged log. Use the matching active native
+    # session for each turn, including production bids made before recovery.
+    for fields in native_rows(segments(folder),'AI_CityBuild.csv'):
+        if len(fields)<10 or fields[5]!='SUBMITTED' or 'DISTRICT_CSC_' not in fields[8]:
+            continue
+        t=int(fields[0])
+        for row in records:
+            if (row['player'],row['name'],row['district'])==(fields[1],fields[2],fields[8]) and (
+                    row['turn']<=t and (row['until'] is None or t<row['until'])):
+                row['bids'].append((t,fields[9]))
     # The observer can report a new foundation one turn after the direct
     # planner. Joining by physical plot as well as district and owner also
     # works when the city had no active cue or its callbacks arrived first.
@@ -356,6 +392,7 @@ def read(folder, *, service=None, hosts=()):
                 before_first_review=dict(Counter('with_base' if e['base'] else 'without_base'
                                                  for e in foundations if not e['previously_reviewed'])),
                 shared_quarter_targets=shared_targets,
+                next_slot_choices=next_slot_choices(direct,foundations,neighbors,district_indices,records,seats),
                 foundations=foundations,records=records)
 
 
