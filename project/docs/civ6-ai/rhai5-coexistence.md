@@ -81,6 +81,33 @@ material requirement. A comparison should therefore count supplied pairs
 and last-Base losses before adopting any standing increase. See the
 [source functions and score units](https://github.com/hennogous/civ6-ai/blob/main/references/engine/modding-controls.md#rhai5-also-reads-private-adjacencies).
 
+**Workshop-only trial, `futurepartner1`.** Ten of the 64 first last-Base
+losses across the three earlier closing-building games involved a district
+that hosts one of the affected Quarter's Services. Four suppliers were
+working, six were undeveloped or inactive, and nine of the ten losses
+matched RHAI5's own foundation receipt. Seven were Bakers losing their
+last Base to a Commercial Hub. This is a reason to test moving an existing
+incentive before adding more standing value to every adjacent footprint.
+
+The [trial SQL](../../tools/native_ai/late_placement/workshop_future_partner.sql)
+redistributes each Service pair's existing two private units. The customer's
+named adjacency goes from one to two, and the Quarter's reverse adjacency
+from one to zero. At ordinary multipliers, a completed neighbour still
+contributes 12 points across RHAI5's direct and reverse terms. A prospective
+Quarter can now enter its partner lookup. Different district multipliers,
+unfinished neighbours and the Workshop's +4 adjacency breakpoint can change
+the result. The copied gameplay database changed 14 pairs, including unique
+districts. A standalone database check changed zero rows. The shipping rules
+continue using one unit each way.
+
+Compare the pinned `earlycustomer1` and `futurepartner1` packages on the
+same 81226097 T125 save through T137. The original Cempoala Holy Site on
+T131 had one initially clear neighbouring Tailors footprint beside a mapped
+Base. Nuri provides a separate case with a Tailors already present. The
+passive observer records each watched city's actual Workshop partner list,
+type and site scores. Count realized foundations, supply losses and later
+Service turns before selecting a default.
+
 The three turn-250 `closeTrade` games used the same placement rules,
 two slots and saved opening as their paired Workshop controls. Only
 the last building received the additional valuation.

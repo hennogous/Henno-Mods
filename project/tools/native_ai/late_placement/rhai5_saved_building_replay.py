@@ -794,7 +794,13 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     customer_trace=None
     if test_delivery and digest in watched_cities:
         owner,city=watched_cities[digest]
-        customer_trace=f'local observedOwner,observedCity={owner},{city}\n'+read(HERE/'observe_workshop_customer_choice.lua')
+        extra='local otherOwner,otherName\n'
+        if (owner,city)==(1,458758):
+            # Cempoala founded a Holy Site on 131 with room for a supplied
+            # Tailors. It can be founded after the checkpoint; match its
+            # native name during the pass rather than assigning a city ID.
+            extra="local otherOwner,otherName=3,'LOC_CITY_NAME_CEMPOALA'\n"
+        customer_trace=f'local observedOwner,observedCity={owner},{city}\n'+extra+read(HERE/'observe_workshop_customer_choice.lua')
         identity['workshop_customer_observer']=sha256(customer_trace.encode()).hexdigest()
     install = Path(pins['packages']['csc']['path'])
     if layouts:

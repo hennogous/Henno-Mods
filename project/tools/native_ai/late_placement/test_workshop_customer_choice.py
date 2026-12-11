@@ -1,3 +1,4 @@
+import sqlite3
 import unittest
 from pathlib import Path
 
@@ -5,6 +6,48 @@ from lupa.lua51 import LuaRuntime
 
 
 class WorkshopCustomerChoice(unittest.TestCase):
+    def test_future_partner_trial_redistributes_only_a_matched_service_edge(self):
+        trial=Path(__file__).with_name('workshop_future_partner.sql').read_text(encoding='utf8')
+        db=sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE CSC_AI_LiteProfile(Workshop);
+            CREATE TABLE CSC_AbilityAttachModifiers(NotificationQuarter,AbilityIconTarget,ModifierId);
+            CREATE TABLE Modifiers(ModifierId,SubjectRequirementSetId);
+            CREATE TABLE RequirementSetRequirements(RequirementSetId,RequirementId);
+            CREATE TABLE RequirementArguments(RequirementId,Name,Value);
+            CREATE TABLE Buildings(BuildingType,PrereqDistrict,IsWonder);
+            CREATE TABLE DistrictReplaces(ReplacesDistrictType,CivUniqueDistrictType);
+            CREATE TABLE District_Adjacencies(DistrictType,YieldChangeId);
+            CREATE TABLE Adjacency_YieldChanges(ID PRIMARY KEY,YieldType,YieldChange,TilesRequired);
+            INSERT INTO CSC_AI_LiteProfile VALUES(0);
+            INSERT INTO CSC_AbilityAttachModifiers VALUES('TEST','BUILDING_CSC_TEST_STAGE_3_SERVICE','MOD');
+            INSERT INTO Modifiers VALUES('MOD','GATE');
+            INSERT INTO RequirementSetRequirements VALUES('GATE','NESTED'),('INNER','BUILDING');
+            INSERT INTO RequirementArguments VALUES('NESTED','RequirementSetId','INNER'),('BUILDING','BuildingType','MARKET');
+            INSERT INTO Buildings VALUES('MARKET','HUB',0);
+            INSERT INTO DistrictReplaces VALUES('HUB','UNIQUE_HUB'),('HUB','CUSTOM_HUB');
+        """)
+        quarter='DISTRICT_CSC_TEST_QUARTER'
+        def ids(customer):
+            return f'CSC_AI_CUSTOMER_{customer}__{quarter}',f'CSC_AI_QUARTER_{quarter}__{customer}'
+        def amounts(customer):
+            return tuple(db.execute('SELECT YieldChange FROM Adjacency_YieldChanges WHERE ID=?',(key,)).fetchone()[0]
+                         for key in ids(customer))
+        for customer in ('HUB','UNIQUE_HUB','TRADE_ONLY','CUSTOM_HUB'):
+            for key,host in zip(ids(customer),(customer,quarter)):
+                amount=4 if customer=='CUSTOM_HUB' and host==quarter else 1
+                db.execute('INSERT INTO District_Adjacencies VALUES(?,?)',(host,key))
+                db.execute("INSERT INTO Adjacency_YieldChanges VALUES(?,'YIELD_CSC_AI_PLACEMENT',?,1)",(key,amount))
+        db.executescript(trial)
+        self.assertEqual(amounts('HUB'),(1,1))
+        db.execute('UPDATE CSC_AI_LiteProfile SET Workshop=1')
+        db.executescript(trial)
+        self.assertEqual(amounts('HUB'),(2,0))
+        self.assertEqual(amounts('UNIQUE_HUB'),(2,0))
+        self.assertEqual(amounts('TRADE_ONLY'),(1,1))
+        self.assertEqual(amounts('CUSTOM_HUB'),(1,4))
+
     def test_scoring_and_return_values_survive_observation(self):
         source=Path(__file__).with_name('observe_workshop_customer_choice.lua').read_text(encoding='utf8')
         LuaRuntime().execute("""
@@ -18,7 +61,7 @@ class WorkshopCustomerChoice(unittest.TestCase):
             local typeCalls,siteCalls=0,0
             local function typeScore()typeCalls=typeCalls+1;return 5 end
             local function tileScore()siteCalls=siteCalls+1;return 14,2,nil,0,nil,1,0 end
-            local planner={TypeScore=typeScore,TileScore=tileScore}
+            local planner={TypeScore=typeScore,TileScore=tileScore,BaseOf=function()return 'BASE' end}
             local RH_DPL=planner
             local function sampledCity(p,c,ctx)
                 assert(planner.TypeScore(ctx,row,{})==5)
@@ -32,10 +75,12 @@ class WorkshopCustomerChoice(unittest.TestCase):
             local function check(...) assert(select('#',...)==3 and select(2,...)==3) end
             check(planner.City(player,other,{},11))
             assert(events.CSC_WORKSHOP_CUSTOMER_PASS==nil)
-            check(planner.City(player,city,{},11))
-            local ok,err=pcall(planner.City,player,city,{fail=true},12)
+            check(planner.City(player,city,{prof={strong={BASE={
+                {giver='DISTRICT_CSC_TEST_QUARTER',gain=2},{giver='DISTRICT_DAM',gain=2}}}}},11))
+            local ok,err=pcall(planner.City,player,city,{fail=true,prof={strong={}}},12)
             assert(not ok and string.find(err,'original failure'))
             assert(planner.TypeScore==typeScore and planner.TileScore==tileScore)
             assert(typeCalls==3 and siteCalls==3 and events.CSC_WORKSHOP_CUSTOMER_PASS==2)
             assert(events.CSC_WORKSHOP_CUSTOMER_TYPE==2 and events.CSC_WORKSHOP_CUSTOMER_SITE==2)
+            assert(events.CSC_WORKSHOP_QUARTER_PARTNER==2)
         """)
