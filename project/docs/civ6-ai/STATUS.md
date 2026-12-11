@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**11 December 2026. Stronger local producer forecasts.** The first
+[seller48 screen](rhai5-coexistence.md#first-seller-forecast-screen-11-december-2026)
+produced 592 Service turns on 81226097, including 150 Innkeeper turns.
+That is 88% and 87% of standalone Lite respectively. Thirty-one damaged
+Quarters and no active Services remained at 250. Check the other two seeds
+before choosing a profile.
+
 **11 December 2026. First revised Workshop game complete.** Seed 81226097
 earned 195 Service turns against 267 for the existing integration and
 674 for standalone Lite. The revised game got its first Innkeeper at 244.

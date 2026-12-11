@@ -11,6 +11,44 @@ settings fixed.
 
 ### Retake, 10 December 2026
 
+#### First seller forecast screen, 11 December 2026
+
+On seed 81226097, raising the private local producer forecast from +12 to
++48 took the revised profile from 195 to **592 Service turns**. The first
+Storekeeper arrived on turn 72 and the first Innkeeper on 130. The revised
+profile reached 87.8% of standalone total and 87.2% outside Storekeeper.
+The [Faras comparison](#a-local-bakery-forecast-led-to-a-purchase) isolated
+one purchase. The full games followed different economic and military paths.
+
+| To turn 250 | Existing Lite + RHAI5 | seller48 + RHAI5 | Standalone Lite |
+|---|---:|---:|---:|
+| Storekeeper turns (distinct chains) | 267 (4) | 442 (6) | 502 (12) |
+| Innkeeper turns (distinct chains) | 0 | 150 (4) | 172 (3) |
+| Other Services | 0 | 0 | 0 |
+| Active chains on turn 250 | 0 | 0 | 7 |
+| Starts beside owned Base / starts | 46/57 | 57/65 | 30/40 |
+| First losses of that Base supply | 19 | 20 | 12 |
+| Starts by turn 200 completed by 250 | 39/55 | 45/58 | 35/35 |
+| Completed within 10 turns of starting | 1/55 | 8/58 | 30/35 |
+| Median delay among completions | 33 | 29 | 4 |
+| Cities / population at 250 | 58 / 476 | 68 / 602 | 52 / 655 |
+| Production / net Gold / food at 250, rounded | 1530 / 289 / 316 | 2040 / 774 / 411 | 2206 / 1089 / 363 |
+| Popup-free seconds, mean / max | 10.58 / 39.53 | 10.45 / 44.55 | 6.98 / 35.87 |
+
+The candidate ended with four surviving AIs, the other two games with
+five. All three resolved their Service readings. The time comparison uses
+182 shared intervals. A stalled handoff at 190 required a reload at 185.
+Reproduce with `rhai5_parity_results.py`, using `lite-seller48-t250` as the
+treatment between the Workshop control and the standalone opening.
+
+**Late damage explains the collapse in active chains.** The candidate had
+one damaged Quarter at 175, six at 200, 29 at 225 and 31 at 250. The
+Workshop control ended with 23 damaged Quarters and standalone with zero.
+At 200 the candidate had four supplied Bakers with working Mill and
+Granary and three with Bakery and Market. By 225 both counts were zero.
+The last active Service was observed on 220. A priority for missing
+buildings alone skips a damaged building that still exists.
+
 #### Three-seed benchmark to beat
 
 Small Continents, Online, Prince, turn 250. Each mod configuration has its

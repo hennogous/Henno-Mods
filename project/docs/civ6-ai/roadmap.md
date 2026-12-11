@@ -1,11 +1,11 @@
 # CSC AI roadmap
 
-**Immediate focus · Lite with RHAI5.** The [first combined game](rhai5-coexistence.md#first-combined-game-11-december-2026)
-improved early completions and first producers (1–4) but lost 72 Service
-turns on 81226097. Test whether Granaries crowd out Bakeries in supplied
-cities with Markets (5, 7–8). Compare stronger local forecasts on fresh
-attachments and track both city production and RHAI5's treasury decisions.
-Keep the combined profile experimental while screening these changes.
+**Immediate focus · Lite with RHAI5.** The [first seller forecast screen](rhai5-coexistence.md#first-seller-forecast-screen-11-december-2026)
+raised output on 81226097 to 592 Service turns, including 150 Innkeeper
+turns (4–8). Check the same profile on 51226097 and 101226097. Track
+missing producers separately from damage to previously operating districts
+and buildings (13). Compare simultaneous Granary and Bakery guidance on
+the earlier saved position. Keep the profile experimental during screening.
 The [three-seed test](rhai5-coexistence.md#retake-10-december-2026)
 targets 90% of standalone Lite's pooled total and non-Storekeeper Service
 turns with comparable economy and turn times to existing Lite + RHAI5.
