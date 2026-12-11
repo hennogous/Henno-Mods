@@ -1,5 +1,58 @@
 # CSC AI benchmark on seed 51226097
 
+## First paired shared-build result · 11 December 2026
+
+The shared build with RHAI5 reached 916 Service turns. It finished
+25 ahead of the same standalone build and 149 behind the earlier
+Workshop treatment with the stronger final-building incentive. The
+three arms share 249 Service observations (turns 2–250) and 192
+popup-free timing intervals. Each Workshop game used the same saved
+opening. Standalone used its matching opening for the CSC-only stack.
+
+| Treatment | Total | Storekeeper | Innkeeper | Sacristan | Active links at T250 | Mean / max seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| Earlier Lite + RHAI5, stronger final-building incentive | 1,065 | 612 | 198 | 255 | 7 | 8.82 / 24.16 |
+| Shared Lite + RHAI5 | 916 | 483 | 262 | 171 | 8 | 10.54 / 33.42 |
+| Shared standalone Lite | 891 | 698 | 51 | 142 | 3 | 7.63 / 23.58 |
+
+**Earlier operation made the difference.** The first shared Workshop
+Storekeeper opened on turn 123 (previously 92), Sacristan on 155
+(previously 106), and Innkeeper on 137 (previously 172). By turn 150,
+the shared game had earned 47 Service turns against 162. By turn 200
+the gap was 446 against 599. The final 50 turns were close at 470
+against 466.
+
+Both Workshop games had five operating, working-Base Tailors at turn
+125. The earlier treatment had one working Stage 3 producer among them,
+the shared treatment zero. At turn 150 the count was two of eight
+versus zero of ten. Both ultimately established three Sacristan links.
+At turn 150, three shared-game Tailors already had a working Base and
+an adjacent functioning Temple. None had a working Textile Workshop,
+the Tailor's prerequisite. Skedsmo had a pillaged Workshop and logged
+three native Workshop requests on turns 134, 141 and 148. Madrid and
+Tenochtitlan lacked the building. In the 125–150 production records,
+Madrid spent eight city-turns on its Hub and six on Builders.
+Tenochtitlan spent fourteen on Cuirassiers and six on Bombards before
+selecting the Textile Workshop on turn 150. Track the first producer
+or repair request through the next real production opening in this cohort.
+For Bakers, four supplied Stage 2 building pairs on the earlier policy
+were operating at turn 150, compared with two on shared. Measure time
+to the *first functioning pair* alongside late supplier retention.
+
+| Workshop outcome | Earlier treatment | Shared build |
+|---|---:|---:|
+| Quarter foundations recorded | 63 | 65 |
+| Last Base lost / initially supplied sites | 20 / 57 | 24 / 58 |
+| Confirmed harvests causing a site's first loss | 4 | 8 |
+| Endpoint cities / population | 71 / 647 | 70 / 671 |
+| Endpoint Production / net Gold per turn | 2,207 / 1,067 | 2,154 / 825 |
+
+The shared treatment delivered 433 non-Storekeeper turns against
+standalone's 193. Its larger remaining gap on this seed is earlier
+activation and stronger supplier retention against the best Workshop
+predecessor. The newer early-customer and working-supplier treatments
+have separately frozen releases.
+
 ## Shared standalone Lite build, 11 December 2026
 
 The first standalone game with the shared supplier and paired-building
@@ -19,6 +72,19 @@ Shared Lite delivered 82% of Full's Service gain over stock and used
 shared Lite ended with 51 cities, five surviving AI players and 2,183
 Production per turn. Full ended with 44 cities, four surviving AI
 players and 1,730 Production per turn. Elapsed time includes that workload.
+
+| Turns | Common popup-free intervals | Stock seconds | Shared Lite seconds | Full seconds | Stock / shared Lite / Full AI cities at end of interval |
+|---|---:|---:|---:|---:|---|
+| 1–50 | 39 | 2.16 | 2.02 | 2.42 | 15 / 14 / 15 |
+| 51–100 | 37 | 3.74 | 4.37 | 5.06 | 28 / 27 / 22 |
+| 101–150 | 39 | 6.19 | 7.50 | 7.71 | 36 / 37 / 30 |
+| 151–200 | 37 | 8.35 | 11.40 | 10.03 | 42 / 44 / 37 |
+| 201–250 | 36 | 10.32 | 12.90 | 13.45 | 53 / 51 / 44 |
+
+The largest gap between shared Lite and stock was after turn 150.
+In the final window Lite took 2.58 additional seconds per turn with two
+fewer cities than stock at the endpoint. Compare mature-game windows
+when reviewing further city-survey work.
 
 **Supply durability is a major opportunity on this map.** Of 31 Quarter
 foundations that started with an owned Base, 17 lost their last Base,

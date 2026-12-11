@@ -1,5 +1,19 @@
 # Current CSC AI status
 
+**Shared Lite development comparison.** On 51226097, shared Workshop
+finished with 916 Service turns, including 433 beyond Storekeeper. The
+previous Workshop treatment had 1,065. The first shared Storekeeper
+was 31 turns later and Sacristan 49 turns later. Through the last 50
+turns output was 470 versus 466. Standalone Lite
+recorded 891 Service turns to Full's 1,092 and lost the final Base at
+17 of 31 initially supplied Quarters. Supplier retention and early
+customer placement are the priorities. The newer combined candidate
+can guide a customer site while an owned supplier waits for an already
+legal improvement or repair. A matched Workshop replay and T250 games
+on both profiles are queued after the current comparisons. The candidate
+changes the spatial cue for those sites and preserves the existing
+production demand rules. [Evidence and game plan](lite-supplier-lifecycle.md#which-investments-can-help-several-stages)
+
 **11 December 2026. Customer districts and build order.** On the three
 development maps, 351 of 423 observed Sacristan turns from Workshop
 Tailors came from Quarters founded beside an existing Holy Site. For

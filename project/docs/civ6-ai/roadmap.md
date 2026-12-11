@@ -64,6 +64,17 @@ build or repair. The site cue yields to existing customer plans. Each
 review retains its single pattern-search limit. The benchmark for this
 change is additional connected customers and operating Service turns
 in both profiles.
+Use the matched saves to check where the native decision reads the
+site cue and supplier deduction. Advance to all three development maps
+when the turn-250 pilots retain working suppliers or connect an
+additional operating pair at an acceptable cost in total Service turns
+and late-game time. If a legal site receives its cue but another
+district type repeatedly takes the available slot, investigate the
+choice of district type. Before selecting a fresh-map candidate,
+compare each profile with its own frozen predecessor. Look for higher
+pooled Service output and better supplier retention or customer
+connections on at least two of three maps, alongside non-Storekeeper
+output and mature turn times.
 Compare the two releases from the same turn-75 save before judging new
 links and Service turns on the complete seed. Keep the earlier six-game
 benchmark on its own frozen release.

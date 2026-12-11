@@ -18,6 +18,15 @@ geographic potential before ownership, earlier construction and the
 value of adjacent customers. Protection at the later district decision
 can also help single-deposit sites without an alternative layout.
 
+Across three last-building Workshop games, 8 of 13 Quarters founded
+with multiple Base deposits opened a Service in their first 100 turns,
+compared with 25 of 122 founded with one. Two of 13 lost their last
+Base in that window, compared with 43 of 122. Earlier standalone saw
+3 of 9 and 20 of 61 open a Service, with supplier losses in 1 of 9 and
+26 of 61. Each Quarter here had a full 100 turns of follow-up. Redundancy
+is worth favouring when the map offers it. Single-Base sites still
+accounted for most Service openings in both profiles.
+
 The next standalone replay covers turns 125–135 at Tlacopan. Both arms
 prepare customer investment. The treatment also lets an ordinary
 district's one-point supplier deduction cover inferior alternatives if
@@ -326,7 +335,18 @@ working supply and a type the city can currently produce. The
 The archived turn-125 save on seed 81226097 offers one live comparison.
 Nuri had a completed Tailors at 1610, owned Cotton at 1684 without a
 working supplier, and a Commercial Hub at 1537. RHAI5's next ordinary
-foundation was an Industrial Zone at 1535 on turn 127. Compare the
+foundation was an Industrial Zone at 1535 on turn 127. The source city
+reviewed 13 mapped district types on turn 126 and found zero admitted.
+The Workshop reported 4/4 slots at the next placement. Compare the
 earlier release and candidate to see whether a legal customer footprint
 received a cue and what RHAI5 selected. The full-game measure is how many
 additional adjacent customers go on to operate Services.
+
+Use the game controller's `rhai5_saved_building_replay.py` on
+`81226097/lite-closeTrade-t250` with its `building-replay-saves/receipt-125.json`
+and the qualification manifest. Run `--test-delivery --end 137` with
+`--release-label servicehost1` and then `--release-label earlycustomer1`.
+The original save hash starts with `8c3953f4dd99a559`. Both packages use
+the same SQL, ModInUse selector and manifest. Before counting a change in
+choice, check which host and footprint received the cue, the Workshop
+placement record, and that both runs restored settings.
