@@ -119,6 +119,31 @@ Workshop AI. Bakers show the largest wait of the two CSC types. Reward
 bringing a viable chain into production earlier while preserving cheap
 foundations wherever possible.
 
+#### How much of the backlog is extra expansion?
+
+Keep Workshop's early placement and cost lock. Measure Quarter density
+and backlog separately. The same three games give the following stock
+of Quarters still on the map for the original AI players. Each includes
+unfinished districts. Counts of ever-founded sites above include losses.
+
+| Policy and turn | Cities | Quarters | Per city | Incomplete | Incomplete with working Base |
+|---|---:|---:|---:|---:|---:|
+| Workshop seller48, 100 | 124 | 83 | 0.67 | 49 | 28 |
+| Standalone Lite, 100 | 72 | 54 | 0.75 | 4 | 0 |
+| Workshop seller48, 150 | 162 | 121 | 0.75 | 29 | 18 |
+| Standalone Lite, 150 | 100 | 78 | 0.78 | 3 | 0 |
+| Workshop seller48, 250 | 193 | 149 | 0.77 | 11 | 5 |
+| Standalone Lite, 250 | 147 | 121 | 0.82 | 2 | 1 |
+
+At 100, the Workshop already has 28 unfinished Quarters with a working
+supplier. Another 12 have Base available to improve and nine have no
+owned Base recorded. Prioritise the 28 for construction and the 12 for
+parallel Builder work. Recheck supply and customer access before asking
+the city to invest. Global encouragement could lead to more idle sites.
+Use `full-census-{turn}.json` CITY rows and `quarter_rows` with the
+original AI seat filter. Each Quarter counts once even with several
+working deposits.
+
 #### Can Workshop hand a choice to Civ before placing it?
 
 In v5.222, `RH_DPL.City` combines type preference and site value in one
@@ -136,6 +161,7 @@ and avoid another proposal for that type during the same pass. Resume
 normal planning when the cue lapses, conditions change or the time limit
 expires. No district should count as placed during the wait.
 
+The handoff trial was cancelled before launch to preserve early placement.
 The controller-only `rhai5_handoff_replay.py` uses the unchanged 100–125
 replay as its reference. It takes only repeated, on-target winners that
 would consume the final slot. The experiment waits up to ten turns in
