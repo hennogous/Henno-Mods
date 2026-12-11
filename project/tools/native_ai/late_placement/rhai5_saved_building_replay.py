@@ -701,9 +701,12 @@ def paired_start_policy(script, *, early=False):
 
 
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
-           resume_interest=False, *, handoff=None, test_delivery=False, surviving_observer=False, layouts=False):
+           resume_interest=False, *, handoff=None, test_delivery=False, surviving_observer=False, layouts=False,
+           release_label=None):
     protocol = load(source/'protocol.json')
     pins = load(source.parent.parent/'study.json')['pins']
+    require(release_label is None or (test_delivery and release_label.isalnum()),
+            'A named release is only used for a package replay')
     if layouts:
         from lite_layout_replay import recovered_opening, foundation_cases, trace_reviews, describe_replay
         require(not any((first_building,extra,resume_interest,handoff,test_delivery,surviving_observer))
@@ -786,8 +789,9 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         from rhai5_delivery import staged_profile
         require(first_building=='afterCompletion' and handoff is None and not extra,
                 'Compare automatic loading with the matching direct control')
-        policy=staged_profile(install,source)
-        out=out.parent/'sharedLiteDelivery'
+        pin=source.parent.parent/f'release-{release_label}' if release_label else None
+        policy=staged_profile(install,source,pin)
+        out=out.parent/(f'delivery-{release_label}' if release_label else 'sharedLiteDelivery')
         identity['delivery']={path.name:sha256(data).hexdigest() for path,data in policy.items()}
     if first_building:
         identity['first_building']=first_building
@@ -1009,6 +1013,7 @@ if __name__=='__main__':
     parser.add_argument('receipt',type=Path,help='Midgame autosave receipt from that arm')
     parser.add_argument('manifest',type=Path,help='Pinned qualification-package.json')
     parser.add_argument('--end',type=int,required=True)
+    parser.add_argument('--release-label',help='Use a frozen Lite release for the automatic-load replay')
     parser.add_argument('--layouts',action='store_true',help='Observe city reach, ownership and site clues from an archived recovery')
     parser.add_argument('--surviving-observer',action='store_true',
                         help='Run an entire matched district series with a living return seat')
@@ -1031,7 +1036,7 @@ if __name__=='__main__':
         require(args.first_building is None and args.observe_foundation is None and not args.resume_interest,
                 'Use an independent automatic-load replay')
         replay(args.source,args.receipt,args.manifest,args.end,False,first_building='afterCompletion',
-               test_delivery=True)
+               test_delivery=True,release_label=args.release_label)
         raise SystemExit(0)
     if args.first_building in SERIES:
         require(args.observe_foundation is None and not args.resume_interest,

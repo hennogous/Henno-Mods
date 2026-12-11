@@ -1414,7 +1414,7 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
             -- For a working supplier only, prepare the small isolated
             -- deduction before production opens. Never request a district
             -- or alter placement eligibility in this pass.
-            local early=workshop==1 and working and servicePolicy.rhai5CanPlanDistrict(city,pid,d)
+            local early=workshop==1 and working and servicePolicy.canPlanDistrict(city,pid,d)
             if available or early then
                 local rows={}
                 local ownedAlternative=false
@@ -1600,12 +1600,10 @@ function servicePolicy.nativeDistrictType(pid,district)
     return chosen==nil or chosen==district.Index
 end
 
--- Workshop timing adjustment. RHAI5 can found a district
--- after a city grows on the same turn that CSC last saw a full queue.
--- Prepare one existing -1 native terrain rule without waiting for a slot.
--- The rule must isolate a working last supplier and preserve a comparable
--- legal site. RHAI5 still decides which district to found and where.
-function servicePolicy.rhai5CanPlanDistrict(city,pid,district)
+-- The supplier guard and the customer site planner may publish local
+-- adjacency before population permits a foundation. Only the player's
+-- actual, unlocked district variant is eligible for either kind of clue.
+function servicePolicy.canPlanDistrict(city,pid,district)
     if not servicePolicy.nativeDistrictType(pid,district)
             or city:GetDistricts():HasDistrict(district.Index) then return false end
     local player=Players[pid]
@@ -2233,7 +2231,7 @@ local function publishCustomerPattern(city,center,pid,host,pattern,target,turn)
         if old and not keep[old] then center:SetProperty(old,0) end
         if i>#wanted then center:SetProperty(patternKey..i,nil) end
     end
-    if same then return end
+    if same then return #wanted>0 end
     for i,id in ipairs(wanted) do
         if not city:GetProperty(id..'_BOUND') then
             city:AttachModifierByID(id)
@@ -2248,6 +2246,7 @@ local function publishCustomerPattern(city,center,pid,host,pattern,target,turn)
         print('CSC_LITE_SERVICE_SITE_PATTERN',turn,pid,city:GetID(),host.DistrictType,target,
             pattern.gain,table.concat(wanted,','))
     end
+    return #wanted>0
 end
 
 -- Separate IDs let a signed bundle and a single hint clear independently.
@@ -2258,18 +2257,20 @@ function servicePolicy.clear(city,center)
     previousClear(city,center)
 end
 
-local function addCustomerSites(desired,ix,quarterSite,built,pid,snapshot,reserved)
+local function addCustomerSites(desired,ix,quarterSite,pid,snapshot,reserved)
     local profile=profiles[ix]
     if not quarterSite or not profile then return end
     local ring=inspectRing(quarterSite,profile,pid,snapshot,false)
-    if ring.base==0 then return end
+    -- This signed pattern targets a fixed Quarter with a working supplier.
+    -- The ordinary placement pass already handles prospective Quarter sites.
+    if ring.baseWorking==0 then return end
     for host,stage in pairs(serviceHosts[ix]) do
-        if stage<4 or ring.spec>0 then
-            local working=ring.baseWorking>0 and (stage<4 or ring.specWorking>0)
-            local priority=(built and 4 or 0)+(working and 2 or 1)
+        if stage<4 or ring.specWorking>0 then
             local sites=desired[host] or {}
             for plot in pairs(ring.open) do
-                if not reserved[plot] then sites[plot]=math.max(priority,sites[plot] or 0) end
+                -- Six is the existing founded-and-working band used to
+                -- compare against the ordinary one-clue customer choice.
+                if not reserved[plot] then sites[plot]=6 end
             end
             desired[host]=sites
         end
@@ -2297,7 +2298,7 @@ local function visitNeighboringQuarters(snapshot,pid,buyerID,reserved,visit)
                         checked[index]=true
                         local seller=Cities.GetPlotPurchaseCity(q)
                         local district=seller and seller:GetID()~=buyerID and seller:GetDistricts():GetDistrict(ix)
-                        if district and district:IsComplete() and not district:IsPillaged()
+                        if district and not district:IsPillaged()
                                 and district:GetX()==q:GetX() and district:GetY()==q:GetY() then
                             visit(ix,q)
                         end
@@ -2308,6 +2309,28 @@ local function visitNeighboringQuarters(snapshot,pid,buyerID,reserved,visit)
     end
 end
 
+-- The native queue can reject every specialty district while the current
+-- population slots are occupied. RHAI5 can claim the next slot before a
+-- later CSC review. Prepare the local footprint in advance for a founded
+-- Quarter with working supply. Civ still decides when it can start a district.
+local reviewInterval = 12
+local function prepareCustomerSite(city,pid,host,ui,snapshot)
+    if not servicePolicy.canPlanDistrict(city,pid,host) then return false end
+    if snapshot.customerCapacity==nil then
+        snapshot.customerCapacity=ui.GetDistrictCapacity and ui.GetDistrictCapacity(pid,city:GetID()) or false
+    end
+    local cap=snapshot.customerCapacity
+    if not cap or not cap.allowed or not cap.used or cap.used~=cap.allowed then return false end
+    if workshop==1 then return true end
+    -- Standalone's stock planner can also read a clue as growth opens a slot.
+    -- Forecast only the next ordinary threshold; exceptions use actual admission.
+    local rule=GameInfo.GlobalParameters.DISTRICT_POPULATION_REQUIRED_PER
+    local step=rule and tonumber(rule.Value)
+    return step and step>0 and cap.population and cap.population>0 and cap.population%step==0
+        and cap.allowed==math.ceil(cap.population/step) and cap.turnsToGrowth
+        and cap.turnsToGrowth>0 and cap.turnsToGrowth<=reviewInterval
+end
+
 local function customerPatternPlan(city,pid,snapshot,plans)
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     if not ui or not ui.GetDistrictAdjacency or not ui.CanProduceItem then return end
@@ -2316,9 +2339,10 @@ local function customerPatternPlan(city,pid,snapshot,plans)
     for _,plot in pairs(plans) do reserved[plot]=true end
     for ix in pairs(serviceHosts) do
         local q=districts:GetDistrict(ix)
-        local built=q and q:IsComplete() and not q:IsPillaged()
-        local site=built and Map.GetPlot(q:GetX(),q:GetY()) or plans[ix] and Map.GetPlotByIndex(plans[ix])
-        addCustomerSites(desired,ix,site,built,pid,snapshot,reserved)
+        -- The foundation already fixes the seller's location. With working
+        -- materials, its customer can use a separate slot even before completion.
+        local founded=q and not q:IsPillaged()
+        if founded then addCustomerSites(desired,ix,Map.GetPlot(q:GetX(),q:GetY()),pid,snapshot,reserved) end
     end
 
     -- A customer can buy from the same owner's Quarter across a city boundary.
@@ -2327,7 +2351,7 @@ local function customerPatternPlan(city,pid,snapshot,plans)
     -- The review holds no cross-city plan or cache beyond this observation.
     local cid=city:GetID()
     visitNeighboringQuarters(snapshot,pid,cid,reserved,function(ix,q)
-        addCustomerSites(desired,ix,q,true,pid,snapshot,reserved)
+        addCustomerSites(desired,ix,q,pid,snapshot,reserved)
     end)
     if not next(desired) then return end
     local incumbent=snapshot.singleCustomerSite
@@ -2336,7 +2360,8 @@ local function customerPatternPlan(city,pid,snapshot,plans)
         local sites=desired[host.Index] or desired[replacements[host.Index]]
         if not searched and (not incumbent or incumbent.host==host.DistrictType)
                 and sites and next(sites) and not districts:HasDistrict(host.Index)
-                and canCityProduce(ui,snapshot,pid,cid,host.Hash) then
+                and (canCityProduce(ui,snapshot,pid,cid,host.Hash)
+                     or prepareCustomerSite(city,pid,host,ui,snapshot)) then
             local rows={}
             for group,list in ipairs({snapshot.candidates,snapshot.frontier,snapshot.coastalFrontier}) do
                 for _,site in ipairs(list) do
@@ -2406,7 +2431,15 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     local best=customerPatternPlan(city,pid,snapshot,plans)
     if best then
         clearCustomer(city,center)
-        publishCustomerPattern(city,center,pid,best.host,best.pattern,best.target,turn)
+        local active=publishCustomerPattern(city,center,pid,best.host,best.pattern,best.target,turn)
+        -- The signed site cue and the district preference have different
+        -- readers. Renew the latter only when the city can actually invest.
+        if active then
+            local admitted=canCityProduce(ExposedMembers.CSC_Adjacency,snapshot,pid,city:GetID(),best.host.Hash)
+            print('CSC_LITE_CUSTOMER_INVESTMENT',turn,pid,city:GetID(),best.host.DistrictType,
+                  best.target,admitted and 'available' or 'prepared')
+            if admitted then servicePolicy.wantDistrict(Players[pid],city,turn,best.host.DistrictType) end
+        end
     else publishCustomerPattern(city,center,pid) end
 end
 print('CSC_LITE_SERVICE_CUSTOMER_PATTERN_READY')
@@ -2418,7 +2451,6 @@ servicePolicy.deferFirstReview=true
 local ordered = {}
 for _, profile in pairs(profiles) do ordered[#ordered+1] = profile end
 table.sort(ordered,function(a,b) return a.district.DistrictType < b.district.DistrictType end)
-local reviewInterval = 12
 local lastReview = 'CSC_AI_LOCAL_REVIEW_TURN'
 local ownerKey = 'CSC_AI_LOCAL_CUE_OWNER'
 

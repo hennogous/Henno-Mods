@@ -17,6 +17,52 @@ def section(start, stop):
 
 
 class LiteLifecycle(unittest.TestCase):
+    def test_customer_site_is_prepared_only_for_the_applicable_capacity_window(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            local workshop=1
+            local servicePolicy={canPlanDistrict=function()return unlocked end}
+            local GameInfo={GlobalParameters={DISTRICT_POPULATION_REQUIRED_PER={Value='3'}}}
+            local city={GetID=function()return 7 end}
+            local host={}
+            local reads=0
+            local cap={used=2,allowed=2,population=4,turnsToGrowth=8}
+            local ui={GetDistrictCapacity=function() reads=reads+1;return cap end}
+        """ + section('local reviewInterval =', 'local function customerPatternPlan(') + """
+            local snapshot={}
+            unlocked=false; assert(not prepareCustomerSite(city,1,host,ui,snapshot) and reads==0)
+            unlocked=true; assert(prepareCustomerSite(city,1,host,ui,snapshot))
+            assert(prepareCustomerSite(city,1,host,ui,snapshot) and reads==1)
+            workshop=0; assert(not prepareCustomerSite(city,1,host,ui,{}))
+            cap.population=6; assert(prepareCustomerSite(city,1,host,ui,{}))
+            cap.turnsToGrowth=14; assert(not prepareCustomerSite(city,1,host,ui,{}))
+            cap.used=1; workshop=1; assert(not prepareCustomerSite(city,1,host,ui,{}))
+            assert(not prepareCustomerSite(city,1,host,{},{}))
+        """)
+
+    def test_signed_customer_site_renews_district_demand_only_when_admitted(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            local calls={}
+            local Players={[1]={}}
+            local ExposedMembers={CSC_Adjacency={}}
+            local servicePolicy={review=function()end,wantDistrict=function(_,_,_,kind)
+                calls[#calls+1]=kind end}
+            local city={GetID=function()return 7 end}
+            local host={Hash=123,DistrictType='DISTRICT_HOLY_SITE'}
+            local function customerPatternPlan()return {host=host,pattern={},target=32} end
+            local function clearCustomer() end
+            local function publishCustomerPattern()return published end
+            local function canCityProduce()return admitted end
+            local function print() end
+        """ + section('local previousReview=servicePolicy.review',
+                      'servicePolicy.deferFirstReview=true') + """
+            local function review()servicePolicy.review(city,{},1,21,{},{});return #calls end
+            published=true; admitted=false; assert(review()==0)
+            published=false; admitted=true; assert(review()==0)
+            published=true; assert(review()==1 and calls[1]=='DISTRICT_HOLY_SITE')
+        """)
+
     def test_foundation_and_supplier_changes_reach_the_right_purchase_cities(self):
         vm=LuaRuntime()
         vm.execute("""
@@ -86,7 +132,7 @@ class LiteLifecycle(unittest.TestCase):
                     geometry={index=1,known=true,clues={TERRAIN_TUNDRA_HILLS=4}}}
                 local second={owned=true,site={plot={GetResourceType=function()return res end}},
                     geometry={index=2,known=true,clues={TERRAIN_TUNDRA_HILLS=count}}}
-                if servicePolicy.rhai5CanPlanDistrict(city,1,host) then
+                if servicePolicy.canPlanDistrict(city,1,host) then
                     return servicePolicy.rhai5SupplyGuard(city,1,host,{first,second},{visibleResources={}})
                 end
             end

@@ -163,10 +163,16 @@ def package(manifest, *, trace=False):
             MANIFEST:ET.tostring(tree,encoding='utf-8',xml_declaration=True)}
 
 
-def staged_profile(install, reference):
+def staged_profile(install, reference, pin=None):
     """Refuse to replace any existing user Lite files."""
     verify_reference(reference)
-    payload=package((install/MANIFEST).read_bytes(),trace=True)
+    original=(install/MANIFEST).read_bytes()
+    if pin is None:
+        payload=package(original,trace=True)
+    else:
+        from lite_release import frozen_payload
+        require((pin/'identity.json').is_file(), 'Use a previously pinned release')
+        payload=frozen_payload(pin,original)
     require(all(not (install/name).exists() for name in FILES),
             'The installed CSC already has Lite profile files')
     return {install/name:data for name,data in payload.items()}

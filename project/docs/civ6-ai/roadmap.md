@@ -29,6 +29,28 @@ and displaced productive districts. Keep the final-building incentive
 which already raised Workshop output. Defer the individual Specialty
 replay unless mixed-material placement emerges as a broad constraint.
 
+**Candidate for 2.1 / 14.** Across the three completed last-building
+Workshop games, RHAI5's own placement log recorded 64 Bakers foundations
+whose city had no Commercial Hub foundation. In 56 cases that city later
+founded another district. Forty Tailors foundations had no recorded Holy
+Site in their city, and in 31 cases that city later founded another
+district. Where the Workshop
+placed the Quarter first and later chose the relevant customer family,
+it placed 36/50 Hubs and 2/7 Holy Sites beside the Quarter. These counts
+cover the original AI players and the Workshop's direct placement path.
+They identify room to influence the next district investment.
+
+The candidate prepares a signed customer site cue beside a founded
+Quarter with a working supplier. In Workshop games an occupied population
+slot can retain that local cue until the next opportunity. Standalone
+uses the native growth forecast when the next citizen opens a regular
+slot. Both require the actual unlocked district, a legal owned footprint
+and competitive ordinary adjacency. The player-level district preference
+can renew when the queue accepts that type. No bid magnitude changed.
+Compare the two releases from the same turn-75 save before judging new
+links and Service turns on the complete seed. Keep the earlier six-game
+benchmark on its own frozen release.
+
 | Problems | Next decision to improve | What to measure |
 |---|---|---|
 | 2.2, 3.1–3.3, 13.3 | Protect raw and working inputs from foundation onward. Prepare compatible work with a charged Builder. | Last deposits and last working suppliers lost, by cause. Time to improvement after producer readiness. |
