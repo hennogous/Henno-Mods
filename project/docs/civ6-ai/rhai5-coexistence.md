@@ -60,6 +60,27 @@ city receipts and restores all installed files after Civ closes.
 
 ### Numbered roadmap for Lite with Workshop v5.222
 
+**A native pairing signal worth testing if ordinary customers keep losing.**
+The Workshop planner has an extra look-ahead for ordinary districts,
+separate from its unique-district type preference. It sums named standing
+adjacencies in each direction and treats a contribution of at least two
+per tile as a strong relationship. Its site scorer can then value an open,
+owned neighbour where the missing partner district could go. A read of
+the loaded database found one unit in each direction for Bakers–Hub and
+Tailors–Hub, Holy Site and Harbor. CSC's dynamic clues can influence the
+live site score; this particular Workshop lookup reads the static SQL rows.
+
+An offline execution of the subscribed v5.222 profile and cluster functions
+isolated the contribution for one ordinary population-consuming partner.
+With a legal adjacent footprint it went from zero at +1 to 4.8 Workshop
+site points at +2. It stayed zero if the partner already existed in the
+city or the neighbouring footprint was illegal. Other score terms still
+compete. The potential payoff is an earlier customer district that leaves
+room for its future Quarter. The Workshop's footprint check has no CSC
+material requirement. A comparison should therefore count supplied pairs
+and last-Base losses before adopting any standing increase. See the
+[source functions and score units](https://github.com/hennogous/civ6-ai/blob/main/references/engine/modding-controls.md#rhai5-also-reads-private-adjacencies).
+
 The three turn-250 `closeTrade` games used the same placement rules,
 two slots and saved opening as their paired Workshop controls. Only
 the last building received the additional valuation.
