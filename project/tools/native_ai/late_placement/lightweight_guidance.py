@@ -765,7 +765,8 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            ready_producer_value=None, neutral_quarter_cues=False, rhai5_ready_quarter_cue=False,
            rhai5_early_supply_guard=False, rhai5_prospective_quarter_cue=False,
            rhai5_material_cluster_cue=False,rhai5_established_customer=False,rhai5_second_building=False,
-           replay_checkpoints=(), replay_archived_lite=False, workshop_trial=None, lite_release=False):
+           replay_checkpoints=(), replay_archived_lite=False, workshop_trial=None, lite_release=False,
+           lite_release_pin=None):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -1013,7 +1014,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         require(mode=='native' and not any((as_installed, release_trial, local_material_cues,
                 workshop_trial, replay_archived_lite, deposit_cues, supplier_jobs, city_cue_probe,
                 customer_buildings, paired_layout, no_base_city)), 'Only stage the checked-in Lite release')
-        release=LiteRelease(manifest,out)
+        release=LiteRelease(manifest,out,lite_release_pin)
     if mode=='stock':
         doc=ET.fromstring(original)
         actions=doc.find('InGameActions');connectors=actions.find("UpdateDatabase[@id='CSC_AI_Connectors']")

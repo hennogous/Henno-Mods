@@ -5,17 +5,56 @@ them apart. Keep copies with the observations so an interrupted game can
 only resume on the exact same Lua, database, selector and manifest.
 """
 from hashlib import sha256
+import json
+from tempfile import TemporaryDirectory
+from pathlib import Path
 
 from driver import require
 from mature_guidance_replay import replace
 
 
+def frozen_payload(directory, original, expected=None):
+    """Keep a single candidate for the series while the ModBuddy source moves on."""
+    from rhai5_delivery import FILES, MANIFEST, package
+    names = (*FILES, MANIFEST)
+    if not directory.exists():
+        payload = package(original, trace=True)
+        hashes = {name: sha256(payload[name]).hexdigest() for name in names}
+        require(expected is None or expected == hashes, 'Working files differ from this named release')
+        # Publish only a complete package. A launcher arriving concurrently
+        # reads and validates the copy that won the directory rename.
+        with TemporaryDirectory(dir=directory.parent) as temp:
+            stage = Path(temp)/'release'
+            for name in names:
+                dest = stage/name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(payload[name])
+            (stage/'identity.json').write_text(json.dumps(dict(
+                base=sha256(original).hexdigest(), files=hashes)), encoding='utf8')
+            try:
+                stage.rename(directory)
+            except FileExistsError:
+                pass
+    receipt = json.loads((directory/'identity.json').read_text(encoding='utf8'))
+    require(receipt['base'] == sha256(original).hexdigest(), 'Frozen release has a different base mod')
+    payload = {name: (directory/name).read_bytes() for name in names}
+    hashes = {name: sha256(data).hexdigest() for name,data in payload.items()}
+    require(hashes == receipt['files'] and (expected is None or expected == hashes),
+            'Frozen release changed')
+    return payload
+
+
 class LiteRelease:
-    def __init__(self, manifest, out):
+    def __init__(self, manifest, out, pin=None):
         from rhai5_delivery import package, MANIFEST
         self.manifest = manifest
         self.original = manifest.read_bytes()
-        self.payload = package(self.original, trace=True)
+        if pin is None:
+            self.payload = package(self.original, trace=True)
+        else:
+            receipt = pin.with_suffix('.json')
+            expected = json.loads(receipt.read_text(encoding='utf-8-sig')) if receipt.is_file() else None
+            self.payload = frozen_payload(pin,self.original,expected)
         self.created = {}
         require(manifest.name == MANIFEST and list(self.payload)[-1] == MANIFEST,
                 'Install the correct CSC manifest last')

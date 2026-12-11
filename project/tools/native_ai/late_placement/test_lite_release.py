@@ -2,8 +2,9 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
-from lite_release import LiteRelease
+from lite_release import LiteRelease, frozen_payload
 import rhai5_delivery as delivery
 
 
@@ -46,3 +47,15 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(own.read_bytes(),b'user build')
         self.assertFalse((self.install/delivery.MARKER).exists())
         self.assertFalse((self.install/delivery.SQL).exists())
+
+    def test_next_game_uses_identical_frozen_files_after_source_changes(self):
+        pin=self.base/'release-example'
+        original=frozen_payload(pin,self.original,self.release.identity)
+        with patch.object(delivery,'package',side_effect=AssertionError('repackaged the source')):
+            again=LiteRelease(self.manifest,self.base/'next',pin)
+            self.assertEqual(again.payload,original)
+            with self.assertRaisesRegex(RuntimeError,'different base'):
+                frozen_payload(pin,b'<Mod/>')
+            (pin/delivery.LUA).write_bytes(b'changed')
+            with self.assertRaisesRegex(RuntimeError,'Frozen release changed'):
+                frozen_payload(pin,self.original)

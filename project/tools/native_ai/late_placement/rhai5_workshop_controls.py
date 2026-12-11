@@ -143,7 +143,8 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
     if release:
         # Package the actual ModBuddy files. No generated selectors,
         # experiment patches or observer-written gameplay properties.
-        options = dict(lite_release=True, rhai5=not standalone, replay_checkpoints=(75,100,125,150,175,200))
+        options = dict(lite_release=True, lite_release_pin=common_root/f'release-{release}',
+                       rhai5=not standalone, replay_checkpoints=(75,100,125,150,175,200))
     variant = release or trial
     recovery = folder/(f'resume-{variant}-trial.json' if variant else 'resume-control.json')
 
