@@ -81,3 +81,30 @@ while testing changes to protection and production timing.
 Compare the native placement or order, resulting material state, actual
 exchange and working Service turns. Preserve visibility checks, stable
 tie breaks and normal city competition in both profiles.
+
+## What distinguishes the next production tests
+
+The [census comparison](../../tools/native_ai/late_placement/lite_chain_funnel.py)
+counts each Quarter once per stage at turns 150, 175, 200, 225 and 250
+on the three known maps. A city appears again if the condition persists.
+The best eligible mapped host counts, even when another customer lacks a
+building. A physical exchange here requires an operational Quarter,
+improved Base (and Specialty at Stage 4), an operational host and both
+working buildings. Use the actual Service log for civic unlocks and output.
+
+| Five census dates pooled | Paired Workshop | Standalone Lite |
+|---|---:|---:|
+| Bakers Stage 2 physical exchanges | 60 | 72 |
+| Bakers Stage 2 missing only the buyer | 56 | 7 |
+| Bakers Stage 2 missing only the producer | 8 | 11 |
+| Bakers Stage 3 missing only the producer | 21 | 11 |
+| Tailors Stage 3 missing only the producer | 18 | 5 |
+| Tailors Stage 2 mapped host present / all Tailors observations | 5 / 246 | 9 / 218 |
+| Bakers Stage 4 working Base and Specialty / all Bakers observations | 15 / 486 | 9 / 292 |
+| Tailors Stage 4 working Base and Specialty / all Tailors observations | 5 / 246 | 5 / 218 |
+
+This identifies three different levers. A first-buyer production change
+can close many Bakers exchanges with the Workshop. At Stage 3, nearly
+complete exchanges more often await the producer. Dockmaster's Harbor
+and Stage 4's working Specialty are usually missing earlier in the chain.
+Simply raising the last building's forecast cannot provide either input.
