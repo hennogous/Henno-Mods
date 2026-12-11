@@ -8,8 +8,44 @@ import re
 from driver import load, require, write_json
 from full_game_results import customer_coverage, quarter_rows
 from large_guidance_benchmark import benchmark_results
-from rhai5_foundation_delays import removal_history
+from rhai5_foundation_delays import native_rows, removal_history, segments
 from vocabulary_outcomes import read as site_choices
+
+
+def production_windows(rows, seats):
+    """Count actual queue selections separately from Builder demand.
+
+    Generic Offense is the queue's last unit search. A Builder selected
+    there can appear even when nobody requested improvement work. Compare
+    its incidence with the same 50-turn windows used for Service survival.
+    Gold and Faith purchases share the item column but have no city name.
+    """
+    windows={t:Counter() for t in range(50,251,50)}
+    streaks=Counter()
+    for row in rows:
+        if len(row)<7 or not row[1].isdigit() or int(row[1]) not in seats:
+            continue
+        turn,player,city,_,_,item,source=row[:7]
+        if city in ('PURCHASE','FAITH PURCHASE') or not city:
+            continue
+        if not item.startswith(('BUILDING_','DISTRICT_','UNIT_','PROJECT_')):
+            continue
+        end=((int(turn)-1)//50+1)*50
+        if end not in windows:
+            continue
+        counts=windows[end]
+        counts['orders']+=1
+        builder=item=='UNIT_BUILDER'
+        counts['builders']+=int(builder)
+        counts['generic_units']+=int(source=='Generic Offense')
+        fallback=builder and source=='Generic Offense'
+        counts['generic_builders']+=int(fallback)
+        # Record repeated selections in one city within this window. A
+        # single long build may consume several turns but counts only once.
+        key=end,player,city
+        streaks[key]=streaks[key]+1 if fallback else 0
+        counts['third_or_later_in_a_row']+=int(streaks[key]>=3)
+    return windows
 
 
 def service_cohort(links,sites,start,end):
@@ -166,6 +202,8 @@ def parity(groups):
             arm = comparison['arms'][folder.name]
             arm['customer_history_by_host'] = customer_history(folder,census_turns)
             seats=set(load(folder/'source.json')['original_ai'])
+            arm['production_windows']=production_windows(
+                native_rows(segments(folder,251),'AI_CityBuild.csv'),seats)
             with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
                 arm['service_sites']=service_sites_at_endpoint(lines,seats,quarter_rows(folder/'full-census-250.json'))
             decisions = site_choices(folder)

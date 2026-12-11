@@ -194,6 +194,41 @@ by 224. Its Bakery remained damaged with the other prerequisites working
 at both 225 and 250. Earlier starts also matter. By turn 100, standalone
 already had eight active links against two with the Workshop candidate.
 
+#### Why the repair offer stalled in Stavanger
+
+Replay seed 51226097, turns 200–239, with the same surviving observer
+and opening. Both arms earned 50 Storekeeper and 22 Sacristan turns.
+Stavanger repaired Bakers by 206. Its Water Mill remained damaged at
+all 40 observations, including 33 with legal repair. The local +48
+repair forecast was active on 26 turns. Civ's recommended Mill score
+rose from 4,377 to 11,618 on 216 and from 1,672 to 6,081 on 222.
+Both arms had just one Mill submission, on 202 at 3,823 before the
+offer. The Bakery stayed unavailable. Edinburgh repaired its Mill in
+both arms by turn 208.
+
+From 216 through 234 Stavanger made nine consecutive Builder selections
+through Generic Offense. The queue received Builder Production on turns
+217–234. Windows XP2 4de40abf calls the last-resort unit selector at
+RVA 3e825a after a contract and the ordinary options have failed to
+deliver an order. This path can pick a civilian. The recommendation
+screen also showed a very large Meenakshi Temple score. The queue
+filters its own candidates, so the screen alone cannot identify the
+failed choice. Keep normal Builder job demand separate in the analysis.
+
+| Original AI players, turns 201–250 | Original Workshop | seller48 Workshop | Standalone Lite |
+|---|---:|---:|---:|
+| City production selections | 1,654 | 1,625 | 1,234 |
+| Builder selections, all sources | 307 | 304 | 64 |
+| Builders from Generic Offense | 194 | 222 | 0 |
+| Of those, third or later in a row in that city | 96 | 96 | 0 |
+
+The [comparison tool](../../tools/native_ai/late_placement/rhai5_parity_results.py)
+reports these as `production_windows`. Count city orders once, excluding
+both Gold and Faith purchases. Restart sequences at each 50-turn boundary.
+On turns 151–200 there were just 0, 16 and 0 fallback Builders respectively.
+Keep the existing supply-job weights while investigating the late queue.
+The local repair increase stays in the replay tools.
+
 #### How much can a signal change an existing foundation bid?
 
 Replay 81226097 from the seller48 turn-100 save through 125. In Valencia,

@@ -8,6 +8,18 @@ from vocabulary_outcomes import city_center_starts
 
 
 class CustomerHistoryTest(unittest.TestCase):
+    def test_queue_fallback_is_separate_from_contracts_and_purchases(self):
+        def pick(turn,city='A',player='1',item='UNIT_BUILDER',source='Generic Offense'):
+            return [str(turn),player,city,'','',item,source]
+        rows=[pick(200),pick(201),pick(202,'FAITH PURCHASE'),pick(202,'PURCHASE'),
+              pick(202,player='0'),pick(202,item='SUBMITTED'),pick(203,'B'),
+              pick(204),pick(205),pick(206,source='Build City Improvement'),
+              pick(207),pick(208,item='UNIT_TANK'),pick(209),pick(250),pick(251)]
+        windows=results.production_windows(rows,{1})
+        self.assertEqual(windows[200]['orders'],1)
+        self.assertEqual(dict(windows[250]),dict(orders=9,builders=8,generic_units=8,
+                         generic_builders=7,third_or_later_in_a_row=1))
+
     def test_founding_ring_uses_own_center_and_same_turn(self):
         sites=[dict(player='1',district='Bakers',base=1,turn=t,plot=19) for t in [40,70,99]]
         neighbor=dict(district='7',owner='1')
