@@ -390,6 +390,34 @@ def read_arm(folder, through=None):
     return report, intervals, links, timing
 
 
+def recovery_episodes(sample, intervals, links):
+    """Track a broken physical link until its return or its last continuous reading."""
+    episodes, missing = [], {}
+    previous, last_turn = None, None
+    for turn in sorted(sample):
+        if intervals[turn][1] or last_turn != turn-1:
+            previous = None
+            missing.clear()
+        if not intervals[turn][1]:
+            active = links[turn]
+            if previous is not None:
+                for identity in sorted(previous-active):
+                    player, _, _, service, producer, customer = identity
+                    row = dict(player=player, service=service, producer=producer, customer=customer,
+                               first_inactive=turn, last_inactive=turn, resumed=None)
+                    episodes.append(row)
+                    missing[identity] = row
+                for identity, row in list(missing.items()):
+                    if identity in active:
+                        row['resumed'] = turn
+                        del missing[identity]
+                    else:
+                        row['last_inactive'] = turn
+            previous = active
+        last_turn = turn
+    return episodes
+
+
 def compare(folders, through=None, *, standalone_lite_reference=None):
     """Compare matched openings, optionally including standalone Lite on the same nominal seed."""
     if len({folder.name for folder in folders}) != len(folders):
@@ -478,27 +506,10 @@ def compare(folders, through=None, *, standalone_lite_reference=None):
         # Observe loss and recovery on the same physical producer/customer
         # link. A gap in the observer or an unresolved recipient breaks the
         # sequence. Final active turns still contribute to the usual totals.
-        outages=Counter()
-        resumptions=Counter()
-        down=set()
-        previous=None
-        last_turn=None
-        for t in sorted(sample):
-            if intervals[t][1] or last_turn!=t-1:
-                previous=None
-                down.clear()
-            if intervals[t][1]==0:
-                if previous is not None:
-                    lost=previous-links[t]
-                    back=down & links[t]
-                    outages.update(identity[3] for identity in lost)
-                    resumptions.update(identity[3] for identity in back)
-                    down.difference_update(back)
-                    down.update(lost)
-                previous=links[t]
-            last_turn=t
-        report['service_interruptions']=dict(outages)
-        report['service_resumptions']=dict(resumptions)
+        episodes=recovery_episodes(sample,intervals,links)
+        report['service_recovery_episodes']=episodes
+        report['service_interruptions']=dict(Counter(row['service'] for row in episodes))
+        report['service_resumptions']=dict(Counter(row['service'] for row in episodes if row['resumed'] is not None))
         peak = max(sorted(turns),key=timing.get)
         report['turn_seconds'] = dict(mean=mean(timing[t] for t in turns),maximum=timing[peak],max_turn=peak)
     return dict(common_service_samples=len(sample), common_service_turns=sorted(sample), common_popup_free_turns=len(turns),

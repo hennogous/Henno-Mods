@@ -29,6 +29,61 @@ records legal alternatives, ordinary and private adjacency, the actual
 foundation, supplier state and Service turns. The change to play remains
 an open experiment.
 
+### What happened after an operating link broke
+
+Follow the same original AI owner, producer, customer and Service on
+successive turns. An unreadable or missing observation ends follow-up.
+The ten-turn denominator includes breaks observed through day ten and
+those that returned sooner. The first-Base-loss column matches the
+producer's recorded loss of its last Base within one turn of the break.
+
+| Completed games | Breaks | Same link resumed | Resumed within ten turns | Breaks coinciding with last Base loss | Inactive link-turns following those Base losses / all observed inactive link-turns |
+|---|---:|---:|---:|---:|---:|
+| Shared standalone, 51226097 | 11 | 2 | 1/11 | 6 | 445/575 |
+| Earlier standalone, three seeds | 27 | 6 | 3/21 | 7 | 613/1,472 |
+| Workshop with stronger final-building incentive, three seeds | 54 | 6 | 4/46 | 11 | 754/2,329 |
+| Full, 51226097 | 1 | 1 | 1/1 | 0 | 0/6 |
+
+None of the matched last-Base losses had a subsequent observed return
+of that same link. The missing turns give the scale of the opportunity.
+The rest of the chain can suffer new damage later.
+
+The first scheduled physical census during each outage narrows the next
+repair experiment. In shared standalone, ten breaks lasted to a census:
+seven had no Base left, two had Base but no working supplier and one
+had a damaged producer. In the Workshop trial, 50 breaks lasted to a
+census. Thirteen had no Base left. Twenty-one showed both the Quarter
+and producer damaged, across 15 distinct Quarters; fourteen of those
+also lacked a working Base improvement. Returning a Mill or Tailor to
+the production queue can help only after its host permits repair.
+For Workshop, measure the earliest legal **district repair** and whether
+the city spends Production on it, alongside Builder work on surviving
+deposits. For standalone, protecting suppliers before placement remains
+the larger immediate prize on the shared build's first map.
+
+The Workshop queue gives two concrete comparisons. In five damaged
+cities on 81226097 and 51226097, Builders received 37 city-turns of
+Production in the next ten turns per city. All eight recorded Builder
+selections in those windows came from Generic Offense. On 81226097,
+Roxburgh presents the isolated building case: at turns 150, 175 and
+200 the Bakers, Granary and improved Flax worked and the Wind Mill was
+pillaged. In the ten turns following its first damaged census the city
+spent nine turns on an Industrial Zone project and one on an AT Crew.
+Use Roxburgh for the Mill's queue admission and the multi-damage cities
+for the Quarter's repair admission. A blanket Builder incentive would
+also reach cities that are already producing them.
+
+Roxburgh submitted five Wind Mill repairs, worth 822–1,457 in the
+CityBuild log, on turns 141, 148, 174, 181 and 188. On turn 188 the
+Industrial Zone project won at 3,828.8. This differs from Stavanger,
+where a raised repair preview mostly missed the submission window. The
+turn-150 Roxburgh save retains the damaged Mill, healthy host, Granary
+and working Flax. Replay through 180 on the original two-slot Workshop
+build. Both arms permit a local forecast on a pillaged producer. Only
+the treatment asks for it, using the existing final-building grade.
+Track the submitted amount, queue, functioning Mill and returned
+Storekeeper before promoting a repair change to the shared mod.
+
 In the three paired-building Workshop games, 58 of 175 distinct
 player / Quarter-plot histories with Base supply lost their last Base at
 least once. The corresponding counts were 50/161 for the older Workshop

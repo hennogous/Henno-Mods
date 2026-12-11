@@ -300,7 +300,7 @@ def base_loss_cohort(folder, *, through=None):
     collisions=defaultdict(set)
     for (pid,plot),(turn,cause,supplier,working) in sorted(losses.items()):
         service_turns=links[pid,foundations[pid,plot]]
-        cases.append(dict(player=pid,quarter_plot=int(plot),supplier_plot=supplier,turn=turn,
+        cases.append(dict(player=pid,quarter_plot=int(plot),producer_id=foundations[pid,plot],supplier_plot=supplier,turn=turn,
                           cause=cause,working_input=working,previously_active=any(t<turn for t in service_turns),
                           active_previous_turn=turn-1 in service_turns))
         if width and cause.startswith('DISTRICT_'):

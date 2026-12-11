@@ -50,6 +50,15 @@ def benchmark_results(folders, *, through=None, standalone_lite_reference=None):
         arm['physical_stages'] = stage_census(census(path,endpoint)['rows'])
         arm['chain_funnel'] = chain_funnel(path,set(load(folder/'source.json')['original_ai']))
         arm['base_retention'] = base_loss_cohort(folder,through=endpoint)
+        # A link can vanish one reading before or after the supplier watcher,
+        # depending on callback order. Join by the owner's actual district ID.
+        # Missing turns describe exposure; saving the deposit cannot guarantee
+        # that the rest of the chain would have survived the entire interval.
+        losses={(r['player'],r['producer_id']):r for r in arm['base_retention']['first_loss_cases']}
+        for episode in arm['service_recovery_episodes']:
+            loss=losses.get((episode['player'],episode['producer']))
+            if loss and abs(loss['turn']-episode['first_inactive'])<=1:
+                episode['last_base_loss']=dict(turn=loss['turn'],plot=loss['supplier_plot'],cause=loss['cause'])
         arm['customer_placement_orders'] = customer_placement_orders(folder,endpoint)
         arm['timing_by_50_turns'] = {}
         for first in range(1,endpoint+1,50):
