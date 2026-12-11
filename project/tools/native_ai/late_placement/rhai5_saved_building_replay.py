@@ -346,6 +346,13 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
                     sql=sha256(sql).hexdigest(), script=sha256(script).hexdigest(), secondary=extra)
     if first_building:
         identity['first_building']=first_building
+    continuous=fresh or first_building in ('buyer12','buyer48')
+    if continuous:
+        # On the turn-125 opening, returning to the observer at 145 can
+        # leave diplomacy active on the next handoff. Keep the original
+        # return seat and give both arms one uninterrupted budget. The
+        # observer samples every TurnBegin independently of the controller.
+        identity['continuous_to_endpoint']=True
     if observe_foundation is not None:
         identity['foundation_plot']=observe_foundation
         if resume_interest:
@@ -405,8 +412,11 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         if first_building or (observe_foundation is not None and not (source/'resumed.json').exists()):
             # Use a normal return to the original observer in a source
             # whose observer survived the measured window.
-            for turn in range(start,end,5):
-                c.play(min(turn+5,end))
+            if continuous:
+                c.play(end)
+            else:
+                for turn in range(start,end,5):
+                    c.play(min(turn+5,end))
             auto=saves/'auto'/f'AutoSave_{end:04d}.Civ6Save'
             deadline=time.monotonic()+120
             while time.monotonic()<deadline and (not auto.is_file() or auto.stat().st_mtime_ns<launched):
