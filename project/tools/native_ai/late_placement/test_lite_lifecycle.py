@@ -17,6 +17,57 @@ def section(start, stop):
 
 
 class LiteLifecycle(unittest.TestCase):
+    def test_failed_customer_search_gives_another_district_and_plot_a_turn(self):
+        LuaRuntime().execute("""
+            local hosts={{Index=3,DistrictType='HUB'},{Index=7,DistrictType='HARBOR'}}
+            local GameInfo={Districts=function()
+                local i=0
+                return function() i=i+1;return hosts[i] end
+            end}
+            local replacements={}
+            local properties={}
+            local function cityHandle()
+                return {GetID=function()return 2 end,
+                    GetDistricts=function()return {HasDistrict=function()return false end} end,
+                    GetProperty=function(_,k)return properties[k] end,
+                    SetProperty=function(_,k,v)properties[k]=v end}
+            end
+            local function canCityProduce()return true end
+            local function canSiteHost()return true end
+            local function openCustomerSite()return true end
+            local function ordinaryAdjacency()return 2 end
+            local function noWorse()return true,false end
+            local calls=0
+            local function solveCustomerPattern(rows,t)
+                calls=calls+1
+                if t.site.index==11 then return {terms={{}}} end
+            end
+            local function makeWeightedCustomerSolver()return nil,0,0 end
+            local Game={GetCurrentGameTurn=function()return 12 end}
+            local function print()end
+            local desired={[3]={[10]=6,[11]=6},[7]={[10]=6,[11]=6}}
+            local snapshot={candidates={},frontier={},coastalFrontier={}}
+            for _,index in ipairs({10,11}) do
+                table.insert(snapshot.candidates,{index=index,geometry={index=index,known=true}})
+            end
+        """ + section('local function followsCursor(', 'local function customerPatternPlan(') + """
+            local function review(owner)
+                calls=0
+                local best,searched=searchCustomerSites(cityHandle(),owner,snapshot,desired,{}, {})
+                assert(searched and calls==1)
+                return best
+            end
+            assert(not review(1) and properties.CSC_AI_LITE_CUSTOMER_RETRY_1_HOST==3)
+            assert(not review(1) and properties.CSC_AI_LITE_CUSTOMER_RETRY_1_HOST==7)
+            local best=review(1); assert(best.host.Index==3 and best.target==11)
+            assert(review(1).target==11)
+            assert(not review(2) and properties.CSC_AI_LITE_CUSTOMER_RETRY_2_HOST==3)
+            -- The same host can be the sole legal option. Earlier failed
+            -- plots remain legal when we wrap after higher plot indices.
+            desired[7]=nil; desired[3][11]=nil
+            assert(not review(1) and properties.CSC_AI_LITE_CUSTOMER_RETRY_1_3==10)
+        """)
+
     def test_quarter_ranks_an_actual_service_host_above_an_ordinary_trading_partner(self):
         vm=LuaRuntime()
         vm.execute("""

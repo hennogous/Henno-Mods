@@ -2376,19 +2376,38 @@ end
 
 servicePolicy.prepareDistrictSite=prepareCustomerSite
 
+-- Remember where the last clue search failed. Rotate to the next district
+-- first and the next plot when this district comes around again. The keys
+-- belong to the city and owner, so a save/reload preserves the next choice
+-- and a conqueror starts fresh. Success leaves the search order in place:
+-- a city can keep a working cue while its layout remains competitive.
+local function followsCursor(left,right,cursor)
+    if (left>cursor)~=(right>cursor) then return left>cursor end
+    return left<right
+end
+
 local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
     if not next(desired) then return end
     local districts=city:GetDistricts()
     local cid=city:GetID()
     local incumbent=snapshot.singleCustomerSite
     local best,searched
+    local cursorKey='CSC_AI_LITE_CUSTOMER_RETRY_'..pid..'_'
+    local lastHost=city:GetProperty(cursorKey..'HOST')
+    local hosts={}
     for host in GameInfo.Districts() do
+        if desired[host.Index] or desired[replacements[host.Index]] then hosts[#hosts+1]=host end
+    end
+    if lastHost then
+        table.sort(hosts,function(a,b)return followsCursor(a.Index,b.Index,lastHost) end)
+    end
+    for _,host in ipairs(hosts) do
         local sites=desired[host.Index] or desired[replacements[host.Index]]
         if not searched and (not incumbent or incumbent.host==host.DistrictType)
                 and sites and next(sites) and not districts:HasDistrict(host.Index)
                 and (canCityProduce(ui,snapshot,pid,cid,host.Hash)
                      or prepareCustomerSite(city,pid,host,ui,snapshot)) then
-            local rows={}
+            local rows,targets={},{}
             for group,list in ipairs({snapshot.candidates,snapshot.frontier,snapshot.coastalFrontier}) do
                 for _,site in ipairs(list) do
                     if canSiteHost(site,host.Index,pid,cid) then
@@ -2401,11 +2420,17 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                         local row={geometry=geo,site=site,owned=group==1,frontier=group~=1,
                             priority=safe and geo.known and sites[site.index]}
                         rows[#rows+1]=row
+                        if row.priority then targets[#targets+1]=row end
                     end
                 end
             end
             -- The same legal host and city can compare several Quarter links.
-            for _,target in ipairs(rows) do
+            local plotKey=cursorKey..host.Index
+            local lastPlot=city:GetProperty(plotKey)
+            if lastPlot then
+                table.sort(targets,function(a,b)return followsCursor(a.site.index,b.site.index,lastPlot) end)
+            end
+            for _,target in ipairs(targets) do
                 local incumbentRank=incumbent and sites[incumbent.plot] or 0
                 if not searched and target.priority and target.priority>incumbentRank then
                     local yields=ordinaryAdjacency(target,ui,pid,cid,host.Index)
@@ -2437,6 +2462,12 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                             print('CSC_LITE_WEIGHTED_SITE_SEARCH',Game.GetCurrentGameTurn(),pid,cid,
                                 host.DistrictType,terms,attempts)
                             pattern=solve and solve(target)
+                        end
+                        if not pattern then
+                            city:SetProperty(cursorKey..'HOST',host.Index)
+                            city:SetProperty(plotKey,target.site.index)
+                            print('CSC_LITE_CUSTOMER_SEARCH_MISS',Game.GetCurrentGameTurn(),pid,cid,
+                                host.DistrictType,target.site.index,#targets)
                         end
                     end
                     if pattern and (not best or target.priority>best.rank or

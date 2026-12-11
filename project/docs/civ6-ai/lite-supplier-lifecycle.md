@@ -473,3 +473,36 @@ Fewer foundations supported more Service turns on this seed. The two
 completed standalone games together gained 355 Service turns, including
 51 beyond Storekeeper. The RHAI5 counterpart and third standalone seed
 remain necessary to judge repeatability.
+
+### Getting a supplied Quarter its first ordinary customer
+
+Across the two completed standalone shared-build games, 132 of 173 observations
+of an operating Quarter with working Base lacked a functioning adjacent
+Stage 3 customer district. Three had the district and producer in place and
+still needed the customer building. These are six 25-turn censuses per game
+from T125 to T250, counting each Quarter once per census. Stage 3 here covers
+ordinary trading partners as well as Service recipients. Named Wonders count
+only when the census identifies the mapped building. This puts customer
+placement ahead of a general increase in Stage 3 building preferences.
+
+On seed 101226097, the costlier fallback search for a native customer-site
+cue ran 99 times across 12 city/district combinations. Ten combinations
+recurred. On 51226097 it ran twice in standalone and zero times with
+RHAI5 on the shared build. The old search receipt recorded the host and
+candidate clue counts but omitted the target plot. A source review found
+that the first competitive site consumed the single search even if both
+solvers failed. With stable city geography, later surveys could repeatedly
+pass over another eligible district or plot.
+
+The shared candidate `customerretry1` advances to another mapped district
+after a failed search, and to the next eligible plot when it revisits the
+same district. The cursor is saved for that owner and city. A successful
+search leaves the ordering in place. The city still gets one search, with
+the same ordinary adjacency, resource protection and supply gates. A new
+failure receipt identifies the target plot and number of possible targets.
+The Lua fixture covers two customers, repeat success, a change of owner and
+withdrawal of a site. The replay comparison is against `earlycustomer1`,
+whose only package difference is the shared Lua file. Use the existing
+101226097 standalone T75 save, follow Ayr's Hub and its suppliers through
+T95, and compare actual district foundations as well as published cues.
+Full-game Service improvement from this change remains open.
