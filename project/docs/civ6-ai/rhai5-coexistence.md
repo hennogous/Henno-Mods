@@ -2,14 +2,15 @@
 
 ## Lite with RHAI5
 
-The main ModBuddy project includes the three-seed `seller48` policy in
+The main ModBuddy project includes the three-seed paired-building policy in
 [ModSupport SQL](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RHAI5_Lite.sql)
 and [gameplay Lua](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RHAI5_Lite.lua).
 Build CSC normally. The mod needs no replay tools at runtime. RHAI5 still
 owns early foundations and its spending decisions. Lite translates CSC's
-economic relationships into site clues, player preferences and one
-city-specific building forecast. The [two-forecast candidate](#three-seed-paired-result-11-december-2026)
-has completed all three games and remains a separate experiment.
+economic relationships into site clues, player preferences and up to two
+city-specific building forecasts. The [paired result](#three-seed-paired-result-11-december-2026)
+covers all three known games. Two different Quarter investment paths can
+receive +48 each, including an eligible first buyer before Quarter completion.
 
 The paired `ModInUse` actions require the Workshop v5 ID. They select Lite
 when neither Dev CE ID is present, or when the player opts out of Full.
@@ -39,7 +40,11 @@ The follow-up loaded the cleaned ModBuddy sources on the same turn-100
 save via the automatic actions. The Workshop gameplay context recorded
 64 reviews across 43 cities from 100 through 107 inclusive. The controller
 verified shutdown and restored preferences. This checks delivery of the
-single-forecast profile. The paired games used their frozen benchmark build.
+single-forecast profile. On 11 December the paired ModBuddy sources loaded
+through the same automatic actions on turns 75–90 of 81226097. Civ logged
+98 city reviews, two changes to the second forecast and no Lite runtime
+faults. The controller closed Civ normally and verified settings restoration.
+The three paired games measured the equivalent frozen benchmark build.
 
 For an older pinned build, the [delivery check](../../tools/native_ai/late_placement/rhai5_delivery.py)
 can stage these checked-in files without rebuilding the installed game.
@@ -51,7 +56,9 @@ city receipts and restores all installed files after Civ closes.
 
 ### Numbered roadmap for Lite with Workshop v5.222
 
-This is the three-seed `seller48` test profile. The [main roadmap](roadmap.md)
+This table describes the three-seed `seller48` starting point. The paired
+profile adds the second building opportunity and earlier buyer preparation
+described above. The [main roadmap](roadmap.md)
 also records AI Full capabilities. The table below applies to Lite only.
 The Workshop chooses and places foundations. Civ compares production
 requests. Both read native signals. One city can renew a 12-turn preference
@@ -203,6 +210,15 @@ ordinary producer amount held fixed. Compare previews on the same legal
 turn, then building submissions, paid purchases, queue choices and actual
 operation. The independent close-trade replay instead strengthens the
 last building only, on either side of a transaction.
+
+The matched 51226097 replay ran through turn 110. Seven city/building
+pairs saw the extra buyer amount on 133 common eligible observations.
+Granary orders went from one to four. Kristiansand started on 83 instead
+of 97, and Ixtapaluca, Madrid and Kawa selected Granaries. Lighthouse
+orders went from three to one. Neither arm had an active Service in the
+window. This supports an earlier first-buyer signal where that specific
+building is missing. Test the trade-completing incentive separately over
+the whole game before choosing either policy for normal play.
 
 #### When one building completes a transaction
 

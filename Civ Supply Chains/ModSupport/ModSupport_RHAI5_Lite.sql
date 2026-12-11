@@ -351,17 +351,16 @@ UNION ALL SELECT Rule, Argument, Clue FROM CSC_AI_LiteGuardRules WHERE Argument 
 DROP TABLE CSC_AI_LiteGuardRules;
 
 -- The local forecast is a private yield read by Civ's building evaluator.
--- Stage 2 and 3 producers get 48 units when an operating buyer is waiting.
--- The smaller 12-unit buyer offer applies once the seller works. These are
--- native forecast inputs, not production discounts. A building shared by
--- several chains has one switch. The producer amount takes precedence.
+-- Up to two legal buildings receive 48 units each. A supplied exchange
+-- can prepare its Stage 2 buyer while the Quarter is still a foundation.
+-- Direct exchanges take priority over preparations. The paired Workshop
+-- games used this amount on both sides so an absent buyer could compete
+-- with a Mill. These units only inform valuation. Each building shares
+-- one switch across all its transactions, so repeated demand cannot stack.
 CREATE TEMP TABLE CSC_AI_LiteProducerRules AS
-SELECT BuildingType, 'CSC_AI_READY_' || BuildingType AS Rule,
-       CASE WHEN MAX(CASE WHEN Role = 'producer' THEN 1 ELSE 0 END) = 1
-            THEN '48' ELSE '12' END AS Amount
+SELECT DISTINCT BuildingType, 'CSC_AI_READY_' || BuildingType AS Rule, '48' AS Amount
 FROM CSC_AI_LightInvestments
-WHERE (Role = 'producer' AND Stage IN (2, 3)) OR (Role = 'customer' AND Stage = 2)
-GROUP BY BuildingType;
+WHERE (Role = 'producer' AND Stage IN (2, 3)) OR (Role = 'customer' AND Stage = 2);
 
 INSERT INTO Requirements(RequirementId, RequirementType, Inverse)
 SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES', 0 FROM CSC_AI_LiteProducerRules

@@ -1734,215 +1734,269 @@ function servicePolicy.guardThreshold(city,pid,host,rows)
     return best
 end
 
--- AI Lite. The city already has a working supplier and a customer
--- building next door. Tell Civ what it stands to gain from the next legal
--- producer. The native building evaluator reads its local private yield;
--- ordinary production, purchases, and previously selected builds still compete.
-local propertyPrefix='CSC_AI_READY_'
-local producerPlotKey='CSC_AI_LITE_READY_PLOT'
-local producerTypeKey='CSC_AI_LITE_READY_BUILDING'
+-- Local building forecasts for the Workshop profile. Keep the normal
+-- player-wide requests above. Here the signal belongs to just one city,
+-- where the private yield can affect the next building comparison.
+-- RHAI5 may found a Quarter well before Civ invests Production in it.
+-- A neighboring buyer can start during that interval.
+do
+    local prefix='CSC_AI_READY_'
+    local primaryKey='CSC_AI_LITE_READY_BUILDING'
+    local secondaryKey='CSC_AI_LITE_SECOND_READY_BUILDING'
+    local plotKey='CSC_AI_LITE_READY_PLOT'
 
--- Multiple producers can share a stage. Only an authored transaction from
--- this seller to the operating buyer qualifies. A civilization's building
--- replacement inherits its parent's transaction when the host is eligible.
-local sellerForBuyer,baseBuilding={},{}
-for t in GameInfo.CSC_BuildingTransactions() do
-    if t.SpatialRule=='ADJACENT_OWNED' then
-        local source=GameInfo.Buildings[t.SourceBuildingType]
-        local buyer=GameInfo.Buildings[t.PartnerBuildingType]
-        if source and buyer then
-            sellerForBuyer[buyer.Index]=sellerForBuyer[buyer.Index] or {}
-            sellerForBuyer[buyer.Index][source.Index]=true
+    -- Compile authored trades once. A district or stage by itself cannot
+    -- establish who sells to whom. A unique building can inherit its
+    -- parent's mapping, but must pass the actual city's eligibility check.
+    local sellers,baseBuilding={},{}
+    for row in GameInfo.CSC_BuildingTransactions() do
+        if row.SpatialRule=='ADJACENT_OWNED' then
+            local source=GameInfo.Buildings[row.SourceBuildingType]
+            local buyer=GameInfo.Buildings[row.PartnerBuildingType]
+            if source and buyer then
+                sellers[buyer.Index]=sellers[buyer.Index] or {}
+                sellers[buyer.Index][source.Index]=true
+            end
         end
     end
-end
-for r in GameInfo.BuildingReplaces() do
-    local parent=GameInfo.Buildings[r.ReplacesBuildingType]
-    local child=GameInfo.Buildings[r.CivUniqueBuildingType]
-    if parent and child then baseBuilding[child.Index]=parent.Index end
-end
-local function operatingBuyers(rows,ring,pid)
-    local sellers={}
-    for _,plot in ipairs(ring.hosts) do
-        local kind=plot:GetDistrictType()
-        local city=Cities.GetPlotPurchaseCity(plot)
-        if city and city:GetOwner()==pid then
-            local district=city:GetDistricts():GetDistrict(kind)
-            if district and district:IsComplete() and not district:IsPillaged()
-                    and district:GetX()==plot:GetX() and district:GetY()==plot:GetY() then
-                local buildings=city:GetBuildings()
-                for _,r in ipairs(rows) do
-                    if r.role=='customer' and r.stage<=3 and (r.host==kind or r.host==replacements[kind]) then
-                        local ix=r.building.Index
-                        if buildings:HasBuilding(ix) and not buildings:IsPillaged(ix)
-                                and buildings:GetBuildingLocation(ix)==plot:GetIndex() then
-                            for seller in pairs(sellerForBuyer[ix] or {}) do sellers[seller]=true end
-                            for seller in pairs(sellerForBuyer[baseBuilding[ix]] or {}) do sellers[seller]=true end
+    for row in GameInfo.BuildingReplaces() do
+        local parent=GameInfo.Buildings[row.ReplacesBuildingType]
+        local child=GameInfo.Buildings[row.CivUniqueBuildingType]
+        if parent and child then baseBuilding[child.Index]=parent.Index end
+    end
+    local function trades(source,buyer)
+        local original=baseBuilding[source]
+        local direct=sellers[buyer]
+        local inherited=sellers[baseBuilding[buyer]]
+        return (direct and (direct[source] or direct[original]))
+            or (inherited and (inherited[source] or inherited[original]))
+    end
+
+    -- Index both directions with one list. Check only the six neighbors
+    -- of a real Quarter or a mapped customer host, including City Centers.
+    local byHost,firstHosts={},{}
+    for quarter,rows in pairs(investments) do
+        local producers={}
+        for _,row in ipairs(rows) do
+            if row.role=='producer' and row.stage<=3 then producers[row.building.Index]=row.building end
+        end
+        for _,b in ipairs(rows) do
+            if b.role=='customer' and b.stage<=3 then
+                local family=replacements[b.host] or b.host
+                for _,s in ipairs(rows) do
+                    if s.role=='producer' and s.stage<=3 and trades(s.building.Index,b.building.Index) then
+                        byHost[family]=byHost[family] or {}
+                        local list=byHost[family]
+                        list[quarter]=list[quarter] or {}
+                        -- Only Stage 2 buyers have a local SQL rule. A later
+                        -- buyer can still justify a producer once it operates.
+                        local firstPair=s.stage==2 and b.stage==2
+                        if firstPair then firstHosts[family]=true end
+                        table.insert(list[quarter],{seller=s.building,buyer=b.building,
+                            stage=s.stage,firstPair=firstPair,producers=producers})
+                    end
+                end
+            end
+        end
+    end
+
+    local function operating(stock,item,plot)
+        return stock:HasBuilding(item.Index) and not stock:IsPillaged(item.Index)
+            and stock:GetBuildingLocation(item.Index)==plot:GetIndex()
+    end
+    local function better(candidate,old)
+        return not old or candidate.rank>old.rank
+            or (candidate.rank==old.rank and candidate.name<old.name)
+    end
+
+    -- These ranks order the two slots. They are independent of the SQL
+    -- forecast amounts. Keep one production path per Quarter, including
+    -- the first legal prerequisite of a later exchange. A second direct
+    -- trade can fill the other slot. Two speculative prerequisites cannot.
+    local function nominate(snapshot,candidate)
+        if not candidate then return end
+        local first=snapshot.primaryTrade
+        if first and first.name==candidate.name then
+            if better(candidate,first) then snapshot.primaryTrade=candidate end
+            return
+        end
+        if better(candidate,first) then
+            snapshot.primaryTrade=candidate
+            candidate=first
+        end
+        if candidate and candidate.rank>=7 and better(candidate,snapshot.secondaryTrade) then
+            snapshot.secondaryTrade=candidate
+        end
+    end
+
+    -- Inspect a single adjacent source and customer. A working Base is
+    -- required. A customer can belong to a neighboring city of this player.
+    -- Only the reviewed city gets a forecast, even across the boundary.
+    local function inspectPair(city,pid,ui,snapshot,source,q,complete,buyerCity,host,links)
+        local localSeller=source:GetID()==city:GetID()
+        local localBuyer=buyerCity:GetID()==city:GetID()
+        local stock=source:GetBuildings()
+        local customer=buyerCity:GetBuildings()
+        local best
+        for _,link in ipairs(links) do
+            local s,b=link.seller,link.buyer
+            if localSeller and complete and not stock:HasBuilding(s.Index) and operating(customer,b,host) then
+                local function consider(item,rank)
+                    if item and canCityProduce(ui,snapshot,pid,source:GetID(),item.Hash) then
+                        local offer={name=item.BuildingType,rank=rank}
+                        if better(offer,best) then best=offer end
+                    end
+                end
+                consider(s,10-link.stage)
+                local parents=prerequisites[s.Index]
+                if parents then
+                    local present=false
+                    for _,ix in ipairs(parents) do
+                        if stock:HasBuilding(ix) then present=true;break end
+                    end
+                    if not present then
+                        for _,ix in ipairs(parents) do
+                            consider(link.producers[ix],-2)
+                        end
+                    end
+                end
+            elseif link.firstPair and not customer:HasBuilding(b.Index)
+                    and canCityProduce(ui,snapshot,pid,buyerCity:GetID(),b.Hash) then
+                if localBuyer and complete and operating(stock,s,q) then
+                    if not snapshot.buyer or b.BuildingType<snapshot.buyer then snapshot.buyer=b.BuildingType end
+                elseif not stock:HasBuilding(s.Index) then
+                    local legal=complete and canCityProduce(ui,snapshot,pid,source:GetID(),s.Hash)
+                    if legal or localBuyer then
+                        -- Prefer a pair that can start both buildings, then
+                        -- both in this city. Type names settle exact ties
+                        -- independently of table and district enumeration.
+                        local key=(legal and '0' or '1')..(localBuyer and localSeller and '0' or '1')
+                            ..s.BuildingType..'/'..b.BuildingType
+                        if not snapshot.pairKey or key<snapshot.pairKey then
+                            snapshot.pairKey=key
+                            snapshot.startSeller=legal and localSeller and s.BuildingType or nil
+                            snapshot.startBuyer=localBuyer and b.BuildingType or nil
                         end
                     end
                 end
             end
         end
+        return best
     end
-    return sellers
-end
 
-local previousAdvance=servicePolicy.advanceChain
-function servicePolicy.advanceChain(city,player,turn,profile,ring,district,snapshot)
-    previousAdvance(city,player,turn,profile,ring,district,snapshot)
-    if not district or not district:IsComplete() or district:IsPillaged() or ring.baseWorking==0 then return end
-    local rows=investments[profile.district.Index] or {}
-    local pid=player:GetID()
-    local sellers=operatingBuyers(rows,ring,pid)
-    if not next(sellers) then return end
-    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
-    if not ui or not ui.CanProduceItem then return end
-    local buildings=city:GetBuildings()
-    local needed={}
-    for _,r in ipairs(rows) do
-        if r.role=='producer' and sellers[r.building.Index] and not buildings:HasBuilding(r.building.Index) then
-            -- A Mill or Textile Workshop can be the next step towards a later
-            -- exchange. Use Firaxis's actual prerequisite alternatives. Once
-            -- any alternative is present it no longer needs this extra bid.
-            local parents=prerequisites[r.building.Index] or {}
-            local present=false
-            for _,ix in ipairs(parents) do if buildings:HasBuilding(ix) then present=true;break end end
-            if not present then for _,ix in ipairs(parents) do needed[ix]=true end end
-        end
+    local function sourceReady(ui,snapshot,pid,city,district,profile)
+        return not district:IsPillaged() and (district:IsComplete()
+            or canCityProduce(ui,snapshot,pid,city:GetID(),profile.district.Hash))
     end
-    for _,r in ipairs(rows) do
-        if r.role=='producer' and r.stage<=3 and not buildings:HasBuilding(r.building.Index) then
-            local direct=sellers[r.building.Index]
-            if (direct or needed[r.building.Index]) and canCityProduce(ui,snapshot,pid,city:GetID(),r.building.Hash) then
-                -- One extra valuation per city. Finishing an exchange takes
-                -- precedence over preparing a prerequisite. Prefer the
-                -- earlier stage, then the stable building type on equal merit.
-                local merit=(direct and 10 or 0)-r.stage
-                local best=snapshot.readyProducer
-                if not best or merit>best.merit or (merit==best.merit and r.building.BuildingType<best.building) then
-                    snapshot.readyProducer={merit=merit,building=r.building.BuildingType,
-                        plot=Map.GetPlot(district:GetX(),district:GetY()):GetIndex()}
-                end
+
+    local advance=servicePolicy.advanceChain
+    function servicePolicy.advanceChain(city,player,turn,profile,ring,district,snapshot)
+        advance(city,player,turn,profile,ring,district,snapshot)
+        if not district or ring.baseWorking==0 or #ring.hosts==0 then return end
+        local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+        local pid=player:GetID()
+        if not ui or not ui.CanProduceItem or not sourceReady(ui,snapshot,pid,city,district,profile) then return end
+        local kind=profile.district.Index
+        local q=Map.GetPlot(district:GetX(),district:GetY())
+        local best
+        for _,plot in ipairs(ring.hosts) do
+            local host=plot:GetDistrictType()
+            local family=byHost[replacements[host] or host]
+            local partner=family and family[kind] and Cities.GetPlotPurchaseCity(plot)
+            local d=partner and partner:GetOwner()==pid and partner:GetDistricts():GetDistrict(host)
+            if d and d:IsComplete() and not d:IsPillaged() and d:GetX()==plot:GetX() and d:GetY()==plot:GetY() then
+                local offer=inspectPair(city,pid,ui,snapshot,city,q,district:IsComplete(),partner,plot,family[kind])
+                if offer and better(offer,best) then best=offer end
             end
         end
+        nominate(snapshot,best)
     end
-end
 
-local function setProducer(city,center,best)
-    local oldPlot=center:GetProperty(producerPlotKey)
-    local oldBuilding=center:GetProperty(producerTypeKey)
-    local at=best and best.plot
-    local building=best and best.building
-    if at and servicePolicy.cityBuildingValue then at=center:GetIndex() end
-    if at==oldPlot and building==oldBuilding and
-            (not at or not servicePolicy.cityBuildingValue or city:GetProperty(propertyPrefix..building..'_BOUND')==1) then return end
-    if oldPlot and oldBuilding then
-        local p=Map.GetPlotByIndex(oldPlot)
-        if p then p:SetProperty(propertyPrefix..oldBuilding,0) end
-    end
-    if at then
-        local rule=propertyPrefix..building
-        if servicePolicy.cityBuildingValue and city:GetProperty(rule..'_BOUND')~=1 then
-            -- Only a city with a real eligible exchange ever receives this
-            -- modifier. A saved attachment reopens via its center property.
-            city:AttachModifierByID(rule)
-            city:SetProperty(rule..'_BOUND',1)
-        end
-        Map.GetPlotByIndex(at):SetProperty(rule,1)
-    end
-    center:SetProperty(producerPlotKey,at)
-    center:SetProperty(producerTypeKey,building)
-    if at then center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',center:GetOwner()) end
-    print('CSC_LITE_READY_PRODUCER',Game.GetCurrentGameTurn(),center:GetIndex(),at or -1,building or '-')
-end
-local priorClear=servicePolicy.clear
-function servicePolicy.clear(city,center)
-    priorClear(city,center)
-    setProducer(city,center,nil)
-end
-local priorReview=servicePolicy.review
-function servicePolicy.review(city,center,pid,turn,snapshot,plans)
-    priorReview(city,center,pid,turn,snapshot,plans)
-    if servicePolicy.readyBuyer then servicePolicy.readyBuyer(city,pid,snapshot) end
-    setProducer(city,center,snapshot.readyProducer)
-end
-print('CSC_LITE_READY_PRODUCER_RULES')
-
--- City-specific building forecast. The shared producer selector finds
--- an operating buyer. Look in the opposite direction for a missing Stage 2
--- customer building whose seller and Base already operate next door. Choose
--- at most one building for this city's next stock production comparison.
-servicePolicy.cityBuildingValue=true
-local customerBuildings={}
-for quarter,rows in pairs(investments) do
-    for _,r in ipairs(rows) do
-        if r.role=='customer' and r.stage==2 then
-            customerBuildings[r.host]=customerBuildings[r.host] or {}
-            table.insert(customerBuildings[r.host],{quarter=quarter,building=r.building})
-        end
-    end
-end
-
-local function hasTradingSeller(host,pid,row,snapshot)
-    local ix=row.building.Index
-    local direct=sellerForBuyer[ix] or {}
-    local inherited=sellerForBuyer[baseBuilding[ix]] or {}
-    for direction=0,5 do
-        local q=Map.GetAdjacentPlot(host:GetX(),host:GetY(),direction)
-        if q and q:GetOwner()==pid and q:GetDistrictType()==row.quarter then
-            local city=Cities.GetPlotPurchaseCity(q)
-            local d=city and city:GetDistricts():GetDistrict(row.quarter)
-            if d and city:GetOwner()==pid and d:IsComplete() and not d:IsPillaged()
-                    and d:GetX()==q:GetX() and d:GetY()==q:GetY() then
-                local buildings=city:GetBuildings()
-                for _,source in ipairs(investments[row.quarter]) do
-                    local seller=source.building.Index
-                    if source.role=='producer' and source.stage==2
-                            and (direct[seller] or inherited[seller] or direct[baseBuilding[seller]] or inherited[baseBuilding[seller]])
-                            and buildings:HasBuilding(seller) and not buildings:IsPillaged(seller)
-                            and buildings:GetBuildingLocation(seller)==q:GetIndex() then
-                        if inspectRing(q,profiles[row.quarter],pid,snapshot,false).baseWorking>0 then return true end
+    local function neighboringSellers(city,pid,snapshot)
+        local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+        if not ui or not ui.CanProduceItem then return end
+        local districts=city:GetDistricts()
+        for i=0,districts:GetNumDistricts()-1 do
+            local host=districts:GetDistrictByIndex(i)
+            local kind=host and host:GetType()
+            local key=kind and (replacements[kind] or kind)
+            local family=firstHosts[key] and byHost[key]
+            if family and host:IsComplete() and not host:IsPillaged() then
+                for dir=0,5 do
+                    local q=Map.GetAdjacentPlot(host:GetX(),host:GetY(),dir)
+                    local ix=q and q:GetDistrictType()
+                    local links=family[ix]
+                    local source=links and profiles[ix] and q:GetOwner()==pid and Cities.GetPlotPurchaseCity(q)
+                    local d=source and source:GetOwner()==pid and source:GetID()~=city:GetID()
+                        and source:GetDistricts():GetDistrict(ix)
+                    if d and d:GetX()==q:GetX() and d:GetY()==q:GetY()
+                            and sourceReady(ui,snapshot,pid,source,d,profiles[ix])
+                            and inspectRing(q,profiles[ix],pid,snapshot,false).baseWorking>0 then
+                        inspectPair(city,pid,ui,snapshot,source,q,d:IsComplete(),city,host,links)
                     end
                 end
             end
         end
     end
-    return false
-end
 
-function servicePolicy.readyBuyer(city,pid,snapshot)
-    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
-    if not ui or not ui.CanProduceItem then return end
-    local buildings=city:GetBuildings()
-    -- The gameplay city collection exposes zero-based district slots,
-    -- including the City Center where the Granary is built.
-    local districts=city:GetDistricts()
-    for i=0,districts:GetNumDistricts()-1 do
-        local host=districts:GetDistrictByIndex(i)
-        if host and host:IsComplete() and not host:IsPillaged() then
-            local kind=host:GetType()
-            local function consider(rows)
-                for _,r in ipairs(rows or {}) do
-                    local b=r.building
-                    local best=snapshot.readyProducer
-                    -- Eight is the selector's existing rank for a direct
-                    -- Stage 2 building. It orders mutually exclusive local
-                    -- signals; the native adjustment itself is in yield units.
-                    if (not best or best.merit<8 or (best.merit==8 and b.BuildingType<best.building))
-                            and not buildings:HasBuilding(b.Index)
-                            and canCityProduce(ui,snapshot,pid,city:GetID(),b.Hash)
-                            and hasTradingSeller(host,pid,r,snapshot) then
-                        snapshot.readyProducer={merit=8,building=b.BuildingType,
-                            plot=Map.GetPlot(host:GetX(),host:GetY()):GetIndex()}
-                    end
-                end
+    -- Saved attachments stay bound once per city. Their switches live on
+    -- the City Center. Turn off a retired item only after checking both
+    -- new slots so moving between them does not briefly disable a trade.
+    local function publish(city,center,first,second)
+        local oldFirst=center:GetProperty(primaryKey)
+        local oldSecond=center:GetProperty(secondaryKey)
+        if not (first or second or oldFirst or oldSecond) then return end
+        local function retire(name)
+            if name and name~=first and name~=second then center:SetProperty(prefix..name,0) end
+        end
+        local function enable(name)
+            if not name then return end
+            local rule=prefix..name
+            if city:GetProperty(rule..'_BOUND')~=1 then
+                city:AttachModifierByID(rule)
+                city:SetProperty(rule..'_BOUND',1)
             end
-            consider(customerBuildings[kind])
-            if replacements[kind] then consider(customerBuildings[replacements[kind]]) end
+            if center:GetProperty(rule)~=1 then center:SetProperty(rule,1) end
+        end
+        retire(oldFirst)
+        retire(oldSecond)
+        enable(first)
+        enable(second)
+        if oldFirst~=first then
+            center:SetProperty(primaryKey,first)
+            center:SetProperty(plotKey,first and center:GetIndex() or nil)
+            print('CSC_LITE_READY_PRODUCER',Game.GetCurrentGameTurn(),center:GetIndex(),
+                first and center:GetIndex() or -1,first or '-')
+        end
+        if oldSecond~=second then
+            center:SetProperty(secondaryKey,second)
+            print('CSC_LITE_SECOND_READY_BUILDING',Game.GetCurrentGameTurn(),center:GetIndex(),second or '-')
+        end
+        if first and center:GetProperty('CSC_AI_LOCAL_CUE_OWNER')~=center:GetOwner() then
+            center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',center:GetOwner())
         end
     end
+
+    local clear,review=servicePolicy.clear,servicePolicy.review
+    function servicePolicy.clear(city,center)
+        clear(city,center)
+        publish(city,center,nil,nil)
+    end
+    function servicePolicy.review(city,center,pid,turn,snapshot,plans)
+        review(city,center,pid,turn,snapshot,plans)
+        neighboringSellers(city,pid,snapshot)
+        if snapshot.buyer then nominate(snapshot,{name=snapshot.buyer,rank=8}) end
+        local first=snapshot.primaryTrade and snapshot.primaryTrade.name
+        local second=snapshot.secondaryTrade and snapshot.secondaryTrade.name
+        local function prepare(name)
+            if not first then first=name
+            elseif name and first~=name and not second then second=name end
+        end
+        prepare(snapshot.startSeller)
+        prepare(snapshot.startBuyer)
+        publish(city,center,first,second)
+    end
 end
-print('CSC_LITE_CITY_BUILDING_RULES')
 
 -- RHAI5's own aged-foundation preference covers a fixed list of districts.
 -- A viable, unfinished Quarter can renew the same player-wide interest used

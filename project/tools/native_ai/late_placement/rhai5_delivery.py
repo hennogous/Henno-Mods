@@ -10,9 +10,9 @@ from hashlib import sha256
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-from driver import HERE, ROOT, read, require
+from driver import HERE, ROOT, load, read, require
 import lightweight_guidance as lite
-from rhai5_saved_building_replay import opening_policy
+from rhai5_saved_building_replay import opening_policy, paired_start_policy
 
 
 RHAI5 = '7c2356d0-dec0-476d-9e7b-02d697dde6b2'
@@ -63,8 +63,18 @@ def profile():
 
 
 def verify_reference(folder):
-    """Optional developer check. Building the package never needs a local game."""
+    """Reproduce the archived policy that created a midgame checkpoint.
+
+    The shipping selector is consolidated. Its decisions are compared against
+    these same modules in test_rhai5_delivery, independently of save identity.
+    """
     lua, sql = profile()
+    if (folder/'protocol.json').is_file():
+        version=load(folder/'protocol.json').get('workshop_trial')
+        require(version in ('seller48','prepareBoth'),'Unknown Workshop reference')
+        if version=='prepareBoth':
+            lua=paired_start_policy(lua,early=True)
+            sql+=lite.ready_buyer_sql(48)
     base = ROOT/'Civ Supply Chains'
     expected = {'local-gameplay.lua':lua+read(base/ENTRY).encode(),
                 'vocabulary-connectors.sql':(base/CONNECTOR).read_bytes()+sql}

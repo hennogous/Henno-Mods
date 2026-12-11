@@ -6,7 +6,7 @@ original Workshop integration and 2,745 standalone on shared observations.
 The paired games averaged 9.35 seconds per popup-free turn against 9.16
 originally. Two maps still lag standalone, particularly on Granaries.
 Production kept pace through 225 and ended 16% lower than the original.
-Keep testing before promoting the paired version.
+The paired ModBuddy build passed 98 city reviews on a saved game.
 [Three-seed comparison](rhai5-coexistence.md#three-seed-paired-result-11-december-2026)
 
 **11 December 2026. Automatic Workshop integration.** The main ModBuddy

@@ -101,6 +101,63 @@ class DeliveryTest(unittest.TestCase):
         self.assertIn(b'CSC_AI_RH_FIRST_PRODUCERS',self.overlay[delivery.SQL])
         self.assertNotIn(b'CSC_AI_RH_FIRST_BUYERS',self.overlay[delivery.SQL])
 
+    def paired_fixture(self):
+        fixture=(HERE/'test_rhai5_city_forecasts.lua').read_text(encoding='utf8')
+        lua=self.overlay[delivery.LUA].decode()
+        return fixture,lua[lua.index('-- Local building forecasts for the Workshop profile.'):
+                           lua.index("-- RHAI5's own aged-foundation preference")]
+
+    def test_mixed_stage_unique_producer_and_city_capture(self):
+        fixture,body=self.paired_fixture()
+        vm=LuaRuntime()
+        # The third-stage Market can want goods from a first-stage
+        # industry, but it has no first-buyer SQL forecast attachment.
+        vm.execute(fixture+"""
+            GameInfo.CSC_BuildingTransactions=values({link('Mill','Market')})
+        """+body)
+        self.assertEqual(vm.eval('exercise(0,false,false)'),'-/-')
+        self.assertEqual(vm.eval('exercise(2048,false,false)'),'Mill/-')
+        vm=LuaRuntime()
+        vm.execute(fixture+"""
+            GameInfo.BuildingReplaces=values({
+                {ReplacesBuildingType='OrdinaryBuyer',CivUniqueBuildingType='Buyer'},
+                {ReplacesBuildingType='ParentMill',CivUniqueBuildingType='Mill'}})
+            GameInfo.Buildings.ParentMill=makeKind(8,'ParentMill')
+            GameInfo.CSC_BuildingTransactions=values({link('ParentMill','OrdinaryBuyer')})
+        """+body)
+        self.assertEqual(vm.eval('exercise(1024,false,false)'),'Mill/-')
+        self.assertEqual(vm.eval('exercise(0,false,false)'),'Mill/Buyer')
+        vm.execute("""
+            servicePolicy.clear(towns[1],plots[0])
+            assert(not plots[0].CSC_AI_LITE_READY_BUILDING)
+            assert(not plots[0].CSC_AI_LITE_SECOND_READY_BUILDING)
+            assert(plots[0].CSC_AI_READY_Mill==0 and plots[0].CSC_AI_READY_Buyer==0)
+        """)
+        self.assertEqual(vm.eval('exercise(0,false,false)'),'Mill/Buyer')
+
+    def test_paired_decisions_match_the_benchmark_in_both_review_orders(self):
+        # Compare the consolidated ModSupport selector with the four modules
+        # that ran the three paired games. The mock varies both cities, their
+        # districts, alternative ownership, damage and legal build states.
+        fixture,actual_source=self.paired_fixture()
+        def policy(body):
+            vm=LuaRuntime()
+            vm.execute(fixture+'\n'+body)
+            return vm.eval('exercise')
+        def module(name):
+            return (HERE/('ai_lite_'+name+'.lua')).read_text(encoding='utf8')
+        benchmark=policy('\n'.join((module('producer_value'),module('city_building_value'),
+                                  module('rhai5_second_building'),'servicePolicy.prepareBeforeCompletion=true',
+                                  module('rhai5_paired_start'))))
+        actual=policy(actual_source)
+        # Odd stride over 18 Boolean inputs. No random state is shared with
+        # other tests. Include the original empty and completely blocked cases.
+        for mask in [0,2**18-1]+[i*31337 % 2**18 for i in range(1,8192)]:
+            for neighbor in (False,True):
+                expected=benchmark(mask,neighbor,False)
+                for reverse in (False,True):
+                    self.assertEqual(actual(mask,neighbor,reverse),expected,(mask,neighbor,reverse))
+
     def test_main_project_matches_the_staged_manifest(self):
         sys.path.insert(0,str(ROOT/'project/tools/modbuddy'))
         try:
@@ -152,7 +209,7 @@ class DeliveryTest(unittest.TestCase):
         reference=records('CREATE TEMP TABLE CSC_AI_LiteCityBuildingTrial(Enabled);'
                           'INSERT INTO CSC_AI_LiteCityBuildingTrial VALUES(1);\n'+
                           (HERE/'ai_lite_producer_value.sql').read_text()+
-                          delivery.lite.ready_buyer_sql(12).decode()+delivery.lite.ready_producer_sql(48).decode())
+                          delivery.lite.ready_buyer_sql(48).decode()+delivery.lite.ready_producer_sql(48).decode())
         rules=self.overlay[delivery.SQL].decode()
         start=rules.index('CREATE TEMP TABLE CSC_AI_LiteProducerRules')
         end=rules.index('DROP TABLE CSC_AI_LiteProducerRules;',start)

@@ -652,7 +652,7 @@ def check_preference(user,out,trial):
             require(rules and rules=={f'CSC_AI_VOC_{q}__R{n}_ANY_DISTRICT':total//n if total else 6
                 for q, in districts for n in range(1,7)}, 'Unexpected post-placement amounts')
             catalogue['foundation_rules']=rules
-        if trial in ('buyer12','buyer48',*BUYER_SIGN,*PREPARATION[1:],EARLY_BUYER[1],*LIVE_SUPPLIER,*CLOSE_TRADE,*BUYER_WINDOW):
+        if trial in ('buyer12','buyer48','prepareBoth',*BUYER_SIGN,*PREPARATION[1:],EARLY_BUYER[1],*LIVE_SUPPLIER,*CLOSE_TRADE,*BUYER_WINDOW):
             buyers=db.execute("""SELECT DISTINCT b.BuildingType, CAST(a.Value AS INTEGER)
                 FROM CSC_AI_LightInvestments b LEFT JOIN ModifierArguments a
                 ON a.ModifierId='CSC_AI_READY_' || b.BuildingType AND a.Name='Amount'
@@ -660,7 +660,7 @@ def check_preference(user,out,trial):
                     SELECT 1 FROM CSC_AI_LightInvestments p
                     WHERE p.Role='producer' AND p.BuildingType=b.BuildingType)
                 ORDER BY 1""").fetchall()
-            expected_amount=48 if trial in ('buyer48',EARLY_BUYER[1],*LIVE_SUPPLIER,*CLOSE_TRADE,*BUYER_WINDOW) else 12
+            expected_amount=48 if trial in ('buyer48','prepareBoth',EARLY_BUYER[1],*LIVE_SUPPLIER,*CLOSE_TRADE,*BUYER_WINDOW) else 12
             require(buyers and all(v==expected_amount for _,v in buyers),'Unexpected Stage 2 buyer forecasts')
             catalogue.update(buyers=[[item] for item,_ in buyers],buyer_amount=expected_amount)
         if trial in (*CLOSE_TRADE,*BUYER_WINDOW):
@@ -714,7 +714,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             and checkpoint['opening_sha256']==protocol['shared_save'], 'Checkpoint provenance changed')
     buyer_sign=first_building in BUYER_SIGN
     future=first_building in DISTRICT_ARMS
-    paired_source=first_building in (*LIVE_SUPPLIER,*BUYER_WINDOW)
+    paired_source=first_building in (*LIVE_SUPPLIER,*BUYER_WINDOW) or (
+        test_delivery and protocol.get('workshop_trial')=='prepareBoth')
     if paired_source:
         require(protocol.get('workshop_trial')=='prepareBoth' and protocol.get('ready_producer_value')==48,
                 'Use the original paired preparation save for this replay')
@@ -884,7 +885,7 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
         if observe_foundation is None:
             survey=read(HERE/'observe_building_competition.lua')
             if first_building:
-                check_preference(user,out,first_building)
+                check_preference(user,out,'prepareBoth' if test_delivery else first_building)
                 survey='local CSC_OBSERVE_EMPTY_PAIRS=true\n'+survey
             if future:
                 survey='local CSC_OBSERVE_FOUNDATIONS=true\n'+survey
@@ -992,7 +993,7 @@ if __name__=='__main__':
     parser.add_argument('--surviving-observer',action='store_true',
                         help='Run an entire matched district series with a living return seat')
     parser.add_argument('--test-delivery',action='store_true',
-                        help='Load seller48 through ModInUse and check the actual gameplay context')
+                        help='Load the current ModSupport files through ModInUse and check the gameplay context')
     parser.add_argument('--first-building',choices=['control','seller','trait','both','stage3','trait3',*SERIES],
                         help='Compare first investment signals from a save with a living observer')
     parser.add_argument('--observe-foundation',type=int,metavar='PLOT',
