@@ -76,3 +76,23 @@ class ObserverRecoveryTests(unittest.TestCase):
         with patch('surviving_observer.native_inventory',return_value=[]):
             recovered = archive_for_recovery(self.arm,self.recovery,saves)
         self.assertEqual(Path(recovered['save']).read_bytes(),b'CIV6 100')
+
+    def test_stall_skips_the_popup_turn_and_checks_observer_budget(self):
+        write_json(self.arm/'launch-bootstrap.json',dict(time=time.time()-60))
+        write_json(self.arm/'preferences-restored.json',dict(verified=True))
+        status=dict(turn=190,target=195,remaining=5,active=True,local_player=-1,player0_human=False)
+        saves=self.arm.parent/'Saves'
+        (saves/'auto').mkdir(parents=True)
+        with (self.arm/'Lua.log').open('w') as log:
+            for turn in (185,190):
+                log.write(f'CSC_MILESTONE_SERVICE_END {turn} 0 0\nCSC_GUIDANCE_CLOCK {turn} 120.5\n')
+                (saves/'auto'/f'AutoSave_{turn:04d}.Civ6Save').write_bytes(f'CIV6 {turn}'.encode())
+        with patch('surviving_observer.native_inventory',return_value=[]):
+            for invalid in [dict(remaining=4),dict(local_player=0),dict(active=False)]:
+                write_json(self.arm/'live-status.json',dict(status,**invalid))
+                with self.assertRaisesRegex(RuntimeError,'handoff'):
+                    archive_for_recovery(self.arm,self.recovery,saves,stalled_handoff=True)
+            write_json(self.arm/'live-status.json',status)
+            result=archive_for_recovery(self.arm,self.recovery,saves,stalled_handoff=True)
+        self.assertEqual(recovery_flags(result)['resume_save'].read_bytes(),b'CIV6 185')
+        self.assertTrue(result['surviving_observer'])

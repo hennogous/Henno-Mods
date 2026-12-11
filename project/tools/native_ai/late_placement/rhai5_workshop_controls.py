@@ -158,6 +158,16 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None)
                 extra = resume()
                 preflight()
                 game.replay(root,seed,'native',250,label=arm.name,**options,**extra)
+            except RuntimeError as error:
+                # A hidden presentation on the first tick after the
+                # observer returns can survive a reload of that same turn.
+                # Retry once, from the preceding measured autosave. Keep
+                # the original logs and leave other failures for review.
+                if extra or str(error)!='Native ten-minute turn stall':
+                    raise
+                preflight()
+                archive_for_recovery(arm,recovery,Path(pins['saves']),stalled_handoff=True)
+                game.replay(root,seed,'native',250,label=arm.name,**options,**resume())
         finally:
             game.launch = original_launch
     verify_policy()

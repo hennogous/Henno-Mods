@@ -9,13 +9,27 @@ from full_game_controller.checkpoint import archive_autosave_window
 from full_game_controller.transport import MissingAcknowledgment
 
 
-def archive_for_recovery(out, recovery_file, saves=None):
-    """Keep the original attempt and prepare a verified five-turn restart."""
+def archive_for_recovery(out, recovery_file, saves=None, *, stalled_handoff=False):
+    """Keep the original attempt and prepare a verified five-turn restart.
+
+    A defeated return seat and a blocked observer handoff have different
+    restart boundaries. A blocked turn can reproduce the same popup on
+    load. Roll back before it and let the continuous observer play through.
+    """
     out = Path(out)
     closed = out/'session-closed.json'
     require(closed.is_file() and load(closed)['verified'] and not native_inventory(),
-            'The eliminated observer session must close and restore settings before recovery')
-    event = load(out/'observer-eliminated.json')
+            'The interrupted session must close and restore settings before recovery')
+    if stalled_handoff:
+        status=load(out/'live-status.json')
+        require(not recovery_file.exists() and not (out/'measured.json').exists()
+                and load(out/'preferences-restored.json')['verified']
+                and status['active'] and status['remaining']==5 and status['turn']%5==0
+                and status['target']==status['turn']+5 and status['local_player']==-1
+                and not status['player0_human'], 'Expected an interrupted five-turn observer handoff')
+        event=dict(last_live_turn=status['turn']-1,autosaves=[])
+    else:
+        event = load(out/'observer-eliminated.json')
     last_live = event['last_live_turn']
     require(last_live is not None, 'No live observer turn was recorded')
     last_resume_turn = min(last_live,load(out/'protocol.json')['turn']-1)
@@ -43,7 +57,7 @@ def archive_for_recovery(out, recovery_file, saves=None):
         backup = out/f'recovery-autosaves-{time.time_ns()}'
         candidates = eligible(archive_autosave_window(saves,backup,
                               max(5,latest-5),latest,int(launch['time']*1_000_000_000)))
-    require(candidates, 'No measured five-turn autosave preceded observer elimination')
+    require(candidates, 'No measured five-turn autosave preceded the interruption')
     receipt = max(candidates,key=lambda row:row['turn'])
     source = Path(receipt['archive']).resolve(strict=True)
     directory = out.resolve(strict=True)
@@ -51,7 +65,8 @@ def archive_for_recovery(out, recovery_file, saves=None):
             and sha(source)==receipt['sha256'], 'Observer recovery autosave differs from its receipt')
     preferences = directory/'original-preferences.json'
     require(preferences.is_file(), 'Observer recovery needs the original preferences')
-    archive = directory.with_name(f'{directory.name}-interrupted-observer-{time.time_ns()}')
+    cause='handoff' if stalled_handoff else 'observer'
+    archive = directory.with_name(f'{directory.name}-interrupted-{cause}-{time.time_ns()}')
     save_name = f"interrupted-T{receipt['turn']}.Civ6Save"
     shutil.copyfile(source,directory/save_name)
     (directory/'interrupted-Lua.log').write_text(log,encoding='utf-8')
