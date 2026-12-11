@@ -785,6 +785,12 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         out=source/f'layout-survey-{start}-{end}'
     identity = dict(save=digest, start=start, end=end, source_script=protocol['gameplay_sha256'],
                     sql=sha256(sql).hexdigest(), script=sha256(script).hexdigest(), secondary=extra)
+    # This saved Nuri has an ordinary district choice two turns after load.
+    # Keep the optional observation identical for every delivery on this save.
+    customer_trace=None
+    if test_delivery and digest=='8c3953f4dd99a559cc2c6997aa09fbe080c9affbf4b00bc0e94322f362c94f8c':
+        customer_trace='local observedOwner,observedCity=1,458758\n'+read(HERE/'observe_workshop_customer_choice.lua')
+        identity['workshop_customer_observer']=sha256(customer_trace.encode()).hexdigest()
     install = Path(pins['packages']['csc']['path'])
     if layouts:
         identity['layout_observer']=sha256(survey.encode()).hexdigest()
@@ -896,6 +902,9 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
                     'Workshop profile did not initialize through its own gameplay action')
         if future:
             observe_planner_access(session,out)
+        if customer_trace:
+            response=c.cmd(customer_trace,'RH_m028','observe-workshop-customer-choice')
+            require('CSC_WORKSHOP_CUSTOMER_TRACE_READY' in response,'Missing Workshop scoring observer')
         observers(c,seats)
         if handoff is not None:
             visibility=load(out/'planner-visibility.json')
