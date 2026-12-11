@@ -170,6 +170,12 @@ that a city can realistically acquire, and recheck a planned Quarter
 when its named Base disappears before foundation. Track acquired and
 working materials after placement as well as the turn of founding.
 
+Across all three last-building Workshop games, 146 exact-target foundations
+had a single named Base at the most recent review. Six had zero Base by
+foundation. Standalone recorded zero such losses out of 76. The helper
+now retains the named deposit and review turn with the foundation. This
+keeps that loss measurable during the broader customer investment trial.
+
 ### Matched placement replay on 101226097
 
 The completed Workshop trial resumed from turn 115. The retained save

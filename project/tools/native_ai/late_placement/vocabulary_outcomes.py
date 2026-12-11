@@ -162,6 +162,14 @@ def read(folder):
                 active[p,c,d]=row
                 by_review[t,p,c,d]=row
                 records.append(row)
+            elif 'CSC_LIGHT_PLAN_SUPPLY\t' in line:
+                t,p,c,d,plot,base,spec = line.split('CSC_LIGHT_PLAN_SUPPLY\t',1)[1].split()
+                row = by_review.get((t,p,c,d))
+                if row and row['plot'] == int(plot):
+                    # The policy prints a plot only when exactly one copy
+                    # supplies this class. -1 can mean zero OR multiple.
+                    row['single_deposits'] = {kind:int(index) for kind,index in
+                                              [('base',base),('spec',spec)] if int(index)>=0}
             elif width and 'RH_m028:' in line and 'K243 T' in line:
                 match=RHAI5_PLACEMENT.search(line)
                 if match:
@@ -226,6 +234,7 @@ def read(folder):
                     continue
                 row=active.pop((fields['player'],fields['city'],fields['quarterType']),None)
                 event=dict(turn=int(fields['turn']),plot=int(fields['plot']),base=int(fields['base']),
+                           spec=int(fields['spec']) if 'spec' in fields else None,
                            district=fields['quarterType'],player=fields['player'],city=fields['city'],
                            district_id=fields.get('districtID'))
                 event['previously_reviewed']=(event['player'],event['city'],event['district']) in reviewed
@@ -233,6 +242,9 @@ def read(folder):
                     row['foundation']=event['plot']
                     row['until']=event['turn']+1
                     event.update(target=row['plot'],name=row['name'])
+                    if row['plot']==event['plot'] and 'single_deposits' in row:
+                        event['single_deposits']=row['single_deposits']
+                        event['site_review_turn']=row['turn']
                 foundations.append(event)
     with (folder/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace') as stream:
         for fields in csv.reader(stream,skipinitialspace=True):
