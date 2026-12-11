@@ -148,3 +148,24 @@ started with both materials. Standalone recorded **0 of 56 Tailors** and
 Tailors** and **7 of 129 Bakers**. Count each recorded foundation on its
 placement turn. Check the city's legal alternatives at that turn to
 distinguish scarce geography from a missed opportunity.
+
+The [opening-map comparison](../../tools/native_ai/late_placement/vocabulary_outcomes.py)
+finds empty passable land beside two distinct deposits, one mapped to each
+class. Ten of the 68 Workshop Tailors foundations were within two hexes
+of such a footprint on their own opening map, including three placed on
+it. Standalone had 11 of 56 within two. Ownership and city boundaries
+are determined later. Among the Workshop foundations, 64 of 68 matched
+the latest positive Tailors site clue. The three exact opening sites
+show what happened to the material pair:
+
+| Seed, plot | At foundation | Later observation |
+|---|---|---|
+| 51226097, 601 | Turn 120, owned Cotton and neutral Silk | Both improved and Quarter operational by turn 150. The earlier paired treatment chose the same plot on turn 122, already owning the Silk. |
+| 81226097, 618 | Turn 53, owned Cotton and neutral Dyes | Both improved by turn 75, while the Quarter was unfinished. |
+| 81226097, 2947 | Turn 161, owned Silver. The Flax recorded beside it at turns 139, 145 and 152 was gone. | By turn 175 the Quarter was operational with the Silver Mine and no Base. The removal cause is unresolved. |
+
+For these cases, improving the score on an already preferred footprint
+would do little. Look for an owned Base with visible neutral Specialty
+that a city can realistically acquire, and recheck a planned Quarter
+when its named Base disappears before foundation. Track acquired and
+working materials after placement as well as the turn of founding.

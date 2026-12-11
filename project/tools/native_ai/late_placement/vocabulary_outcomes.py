@@ -17,13 +17,57 @@ RHAI5_FINAL_SCORE = re.compile(r'\| ~1i6~(-?[\d.]+)')
 RHAI5_HELD_SLOT = re.compile(r'into the slot kept for it since T(\d+)')
 
 
-def foundation_supply(folder, foundations, neighbors):
-    """Split the no-owned-Base metric by the actual surrounding land at foundation."""
+def opening_geography(folder):
     geography = folder.parent/'opening-map.json.gz'
     if not geography.is_file():
         return None
     with gzip.open(geography, 'rt', encoding='utf-8') as stream:
-        opening = json.load(stream)
+        return json.load(stream)
+
+
+def opening_pair_proximity(opening, foundations):
+    """Measure map opportunity separately from ownership and live placement legality."""
+    if opening is None:
+        return None
+    plots = {plot['index']: plot for plot in opening['plots']}
+    wonders = {row['type'] for row in opening['features'] if row.get('natural_wonder')}
+    tags = defaultdict(set)
+    for row in opening['material_tags']:
+        tags[row['tag']].add(row['type'])
+    results = {}
+    for district in sorted({event['district'] for event in foundations}):
+        prefix = district.replace('DISTRICT_CSC_', 'CLASS_CSC_').removesuffix('_QUARTER')
+        base, specialty = tags[prefix+'_BASE'], tags[prefix+'_SPEC']
+        if not base or not specialty:
+            continue
+        sites = set()
+        for index, plot in plots.items():
+            if plot['water'] or plot['impassable'] or plot.get('resource') or plot.get('feature') in wonders:
+                continue
+            ring = plot['neighbors']
+            bases = {n for n in ring if plots[n].get('resource') in base}
+            specs = {n for n in ring if plots[n].get('resource') in specialty}
+            if bases and specs and len(bases | specs) >= 2:
+                sites.add(index)
+        counts = dict(opening_sites=len(sites), founded=0, exact=0, within_one=0, within_two=0)
+        for event in foundations:
+            if event['district'] != district:
+                continue
+            index = event['plot']
+            one = {index, *plots[index]['neighbors']}
+            two = one.union(*(plots[n]['neighbors'] for n in one))
+            counts['founded'] += 1
+            counts['exact'] += index in sites
+            counts['within_one'] += bool(sites & one)
+            counts['within_two'] += bool(sites & two)
+        results[district] = counts
+    return results
+
+
+def foundation_supply(opening, foundations, neighbors):
+    """Split the no-owned-Base metric by the actual surrounding land at foundation."""
+    if opening is None:
+        return None
     tags = defaultdict(set)
     for row in opening['material_tags']:
         tags[row['tag']].add(row['type'])
@@ -249,10 +293,12 @@ def read(folder):
     # extension's own footprints and match the native read to the same review.
     host_reads=[r for r in records if r['gain']==6 and r.get('ui',{}).get('preview',0)>0 and
                 (r['turn'],r['player'],r['city'],r['district'],r['plot']) in host_only_offers]
+    opening = opening_geography(folder)
     return dict(reviews=len(records),site_count=len({(r['district'],r['plot']) for r in records}),
                 established_customer_only_offers=len(host_only_offers),
                 established_customer_only_positive_reads=len(host_reads),
-                foundation_supply=foundation_supply(folder,foundations,neighbors),
+                foundation_supply=foundation_supply(opening,foundations,neighbors),
+                opening_pair_proximity=opening_pair_proximity(opening,foundations),
                 center_at_foundation=city_center_starts(foundations,neighbors,center_index),
                 qualified_layout_reviews=len(qualified_reviews) if observed_layouts else None,
                 qualified_reviews_with_positive_cue=sum(r['gain']>0 for r in qualified_reviews) if observed_layouts else None,

@@ -4,10 +4,26 @@ from pathlib import Path
 from unittest.mock import patch
 
 import rhai5_parity_results as results
-from vocabulary_outcomes import city_center_starts
+from vocabulary_outcomes import city_center_starts, opening_pair_proximity
 
 
 class CustomerHistoryTest(unittest.TestCase):
+    def test_opening_pair_requires_two_deposits_and_tracks_distance(self):
+        quarter = 'DISTRICT_CSC_TEST_QUARTER'
+        # Index 1 borders a single resource belonging to both classes.
+        # Index 2 also borders a distinct Base, making it the only pair site.
+        rings = [[1], [0, 2, 3], [1, 3, 4], [1, 2], [2]]
+        plots = [dict(index=i, neighbors=ring, water=False, impassable=False)
+                 for i, ring in enumerate(rings)]
+        plots[3]['resource'] = 'dual'
+        plots[4]['resource'] = 'base'
+        tags = [dict(tag='CLASS_CSC_TEST_'+kind, type=resource) for kind, resource in
+                [('BASE', 'base'), ('BASE', 'dual'), ('SPEC', 'dual')]]
+        opening = dict(plots=plots, material_tags=tags, features=[])
+        events = [dict(district=quarter, plot=i) for i in [0, 1, 2]]
+        self.assertEqual(opening_pair_proximity(opening, events)[quarter],
+                         dict(opening_sites=1, founded=3, exact=1, within_one=2, within_two=3))
+
     def test_queue_fallback_is_separate_from_contracts_and_purchases(self):
         def pick(turn,city='A',player='1',item='UNIT_BUILDER',source='Generic Offense'):
             return [str(turn),player,city,'','',item,source]
