@@ -69,6 +69,17 @@ Compare Workshop with improved standalone on both total and non-Storekeeper
 turns (90% each). Check individual seeds and economy throughout the game.
 Use absolute differences where Full adds little or falls behind Stock.
 
+The [stock / Lite / Full comparison](../../tools/native_ai/late_placement/lite_full_comparison.py)
+reuses the completed stock and Full arms on 51226097. The other two
+registered maps still need these controls. Play stock on the exact
+standalone Lite opening and regenerate Full's CE-enabled opening with
+the recorded leaders and map signature. Keep the same installed Full
+package as the original 51226097 benchmark. Compare the three on their
+common Service observations and popup-free timing intervals. For
+reference, the original three-way window on 51226097 gave 0 / 846 /
+1,092 Service turns; the broader profile comparison ended one observed
+turn earlier (0 / 839 / 1,080).
+
 ### Workshop evidence and open experiments
 
 **Playing with RHAI5.** The [15-problem Lite overview](rhai5-coexistence.md#numbered-roadmap-for-lite-with-workshop-v5222)

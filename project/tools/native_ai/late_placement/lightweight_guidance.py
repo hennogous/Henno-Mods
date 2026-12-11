@@ -766,7 +766,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            rhai5_early_supply_guard=False, rhai5_prospective_quarter_cue=False,
            rhai5_material_cluster_cue=False,rhai5_established_customer=False,rhai5_second_building=False,
            replay_checkpoints=(), replay_archived_lite=False, workshop_trial=None, lite_release=False,
-           lite_release_pin=None):
+           lite_release_pin=None, full_reference=None):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -976,7 +976,21 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     session=NativeSession(out,c,inventory=native_inventory,hold=HeldProcess,write=write_json)
     manifest=next(Path(pins['packages']['csc']['path']).glob('*.modinfo'))
     original=manifest.read_bytes()
-    if as_installed or release_trial:
+    if full_reference is not None:
+        # A continuing Lite series needs the same Full comparator across
+        # seeds even after the ModBuddy source has advanced. Validate the
+        # deployed files against the already measured Full arm's receipt.
+        require(as_installed and mode=='advanced' and ce_opening and not release_trial,
+                'A historical Full reference requires the ordinary CE benchmark')
+        reference_protocol=load(full_reference/'protocol.json')
+        require(reference_protocol['mode']=='advanced' and reference_protocol['as_installed']
+                and (full_reference/'measured.json').is_file(), 'Use a completed installed Full arm')
+        reference_package=load(full_reference/'installed-guidance.json')
+        require(sha(manifest)==reference_package['manifest'] and reference_package['files']
+                and all(sha(manifest.parent/name)==digest for name,digest in reference_package['files'].items()),
+                'Installed manifest or AI files differ from measured Full')
+        write_json(out/'installed-guidance.json',reference_package)
+    elif as_installed or release_trial:
         # Qualify the package a player loads. Flags below describe expected
         # runtime behaviour; none may stage an experimental file in this mode.
         # Hash the SQL, settings and every AI Lua module against the checkout.
