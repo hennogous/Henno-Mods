@@ -21,11 +21,12 @@ from surviving_observer import archive_for_recovery
 
 
 SEEDS = (81226097, 51226097, 101226097)
+HOLDOUTS = (121226103, 121226109)
 SUBSCRIPTION = '3840533557'
 MOD_ID = '7c2356d0-dec0-476d-9e7b-02d697dde6b2'
 
 
-def pin(root, reference, workshop):
+def pin(root, reference, workshop, *, holdouts=False):
     """Freeze every Workshop file once. A Steam update needs a new decision."""
     identity, xml = package_identity(workshop)
     require(workshop.name == SUBSCRIPTION and identity == MOD_ID and
@@ -35,10 +36,13 @@ def pin(root, reference, workshop):
     template = pins['seeds']['81226097']
     require((template['size'],template['speed'],template['endpoint']) == ('small','online',250),
             'Unexpected game format')
-    pins['seeds'] = {str(seed):dict(template,game_seed=seed+1) for seed in SEEDS}
+    # Never add fresh seeds to a frozen historical study. A separate
+    # study directory protects all earlier opening and policy identities.
+    seeds = HOLDOUTS if holdouts else SEEDS
+    pins['seeds'] = {str(seed):dict(template,game_seed=seed+1) for seed in seeds}
     pins['packages']['rhai5'] = dict(path=str(workshop), id=identity, version=xml.attrib['version'],
                                      name='RHAI5 v5.222 Beta', files=development_package_files(workshop))
-    cfg.update(seeds=list(SEEDS), mods=['CSC','RHAI5 v5.222 Beta'],
+    cfg.update(seeds=list(seeds), mods=['CSC','RHAI5 v5.222 Beta'],
                comparison='Workshop RHAI5 and original Lite, Small Online, separate shared starts')
     root.mkdir(parents=True,exist_ok=True)
     if (root/'study.json').exists():
@@ -50,10 +54,12 @@ def pin(root, reference, workshop):
     return pins
 
 
-def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None):
+def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
+         release=None, control_arm=None):
     # Standalone and Workshop use identical Lite policy bytes. Their saves,
     # seat checks, menu selections and controller recovery records must never
     # cross the mod boundary, even when their nominal map seed is the same.
+    common_root = root
     if standalone:
         cfg = load(root/'study.json')
         cfg.update(mods=['CSC'], comparison='Standalone Lite with its own opening')
@@ -70,6 +76,26 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None)
     folder = root/str(seed)
     opening = folder/'opening'
     arm = folder/('standalone-lite-t250' if standalone else 'control-lite-rhai5-t250')
+    if release:
+        require(not trial and release.isalnum(), 'Use a release label without a separate trial')
+        # Some standalone controls predate this directory. Use those
+        # exact, verified openings. Do not create a nominally similar one.
+        control_arm = control_arm or arm
+        require((control_arm/'measured.json').is_file(), 'Finish the matching Lite control first')
+        control_protocol=load(control_arm/'protocol.json')
+        require(control_protocol['seed']==seed and control_protocol['mode']=='native' and
+                control_protocol['turn']==250 and control_protocol.get('rhai5')==(None if standalone else MOD_ID),
+                'Control must use the matching seed, endpoint and mod stack')
+        previous = control_arm.parent/'opening'
+        if not opening.exists() and previous.is_dir():
+            folder.mkdir(exist_ok=True)
+            shutil.copytree(previous,opening)
+        require((opening/'checkpoint.json').exists() and
+                load(opening/'checkpoint.json')['sha256'] == control_protocol['shared_save'],
+                'Release needs the matching control opening')
+        # Report readers key on the directory name, even across stacks.
+        stack = 'standalone' if standalone else 'workshop'
+        arm = folder/f'lite-{stack}-{release}-t250'
     if trial:
         require(trial in TRIALS and (not standalone or trial=='shared'),
                 'Only shared repairs can run in standalone Lite')
@@ -114,7 +140,12 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None)
         options.update(replay_archived_lite=False,workshop_trial=trial)
         if trial!='shared':
             options['ready_producer_value']=LOCAL_SELLER_TRIALS.get(trial,12)
-    recovery = folder/(f'resume-{trial}-trial.json' if trial else 'resume-control.json')
+    if release:
+        # Package the actual ModBuddy files. No generated selectors,
+        # experiment patches or observer-written gameplay properties.
+        options = dict(lite_release=True, rhai5=not standalone, replay_checkpoints=(75,100,125,150,175,200))
+    variant = release or trial
+    recovery = folder/(f'resume-{variant}-trial.json' if variant else 'resume-control.json')
 
     def resume():
         if not recovery.exists():
@@ -127,6 +158,16 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None)
                 protocol.get('rhai5') == (None if standalone else MOD_ID),
                 'Control used a different opening or package')
         require(protocol.get('workshop_trial')==trial, 'Different policy recorded for this arm')
+        if release:
+            identity=protocol['lite_release']
+            require(identity and all(sha(arm/'lite-release'/name)==digest for name,digest in identity.items()),
+                    'Staged Lite release changed')
+            # Share this pin across all seeds and both mod stacks.
+            pin_file = common_root/f'release-{release}.json'
+            if not pin_file.exists():
+                write_json(pin_file,identity)
+            require(load(pin_file)==identity, 'New Lite files need a new release label')
+            return
         for name,key in [('local-gameplay.lua','gameplay_sha256'),('vocabulary-connectors.sql','active_sha256')]:
             require(sha(arm/name)==protocol[key] and (trial or protocol[key]==control[key]),
                     'Staged policy changed')
@@ -183,15 +224,23 @@ if __name__ == '__main__':
     p.add_argument('root',type=Path)
     p.add_argument('reference',type=Path)
     p.add_argument('workshop',type=Path)
-    p.add_argument('--seed',type=int,choices=SEEDS,action='append')
+    p.add_argument('--seed',type=int,choices=SEEDS+HOLDOUTS,action='append')
+    p.add_argument('--holdouts',action='store_true',help='Use a separate study for the preregistered fresh seeds')
+    p.add_argument('--release',help='Benchmark a named version of the main mod Lite actions')
+    p.add_argument('--control-arm',type=Path,help='Existing matching control outside this study, single seed only')
     p.add_argument('--pin-only',action='store_true')
     p.add_argument('--standalone',action='store_true',help='Separate CSC-only opening and pinned Lite control')
     p.add_argument('--trial',choices=TRIALS,help='Replay a treatment against this exact control opening')
     args = p.parse_args()
-    inputs = pin(args.root,args.reference,args.workshop)
+    seeds = HOLDOUTS if args.holdouts else SEEDS
+    require(all(seed in seeds for seed in args.seed or []) and
+            (not args.control_arm or (len(args.seed or [])==1 and args.release)),
+            'Use the matching study and one seed per external control')
+    inputs = pin(args.root,args.reference,args.workshop,holdouts=args.holdouts)
     print('Pinned',SUBSCRIPTION,len(inputs['packages']['rhai5']['files']),'files',flush=True)
     if not args.pin_only:
         game.NativeSession = shortlist_pair.NativeSession = ReplaySession
         qualified = load(args.reference.parent/'csc-service-proxies-20261128/qualification-package.json')
-        for number in args.seed or SEEDS:
-            play(args.root,args.reference,inputs,qualified,number,standalone=args.standalone,trial=args.trial)
+        for number in args.seed or seeds:
+            play(args.root,args.reference,inputs,qualified,number,standalone=args.standalone,
+                 trial=args.trial,release=args.release,control_arm=args.control_arm)

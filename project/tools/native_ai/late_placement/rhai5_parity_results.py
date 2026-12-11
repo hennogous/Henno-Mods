@@ -261,7 +261,10 @@ def parity(groups):
         comparison['roles'] = {}
         for role,folder in [('control',control),('treatment',treatment),('standalone',standalone)]:
             data = load(folder/'protocol.json')
-            version = (data['gameplay_sha256'],data['active_sha256'])
+            # New releases stage a manifest and three ModBuddy files.
+            # Earlier trials combined their policy into the connector
+            # and the main script. Compare all the inputs for either form.
+            version = (data['gameplay_sha256'],data['active_sha256'],data.get('lite_release'))
             require(versions.setdefault(role,version)==version, f'{role} policy differs between seeds')
             arm = comparison['arms'][folder.name]
             arm['customer_history_by_host'] = customer_history(folder,census_turns)

@@ -765,7 +765,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            ready_producer_value=None, neutral_quarter_cues=False, rhai5_ready_quarter_cue=False,
            rhai5_early_supply_guard=False, rhai5_prospective_quarter_cue=False,
            rhai5_material_cluster_cue=False,rhai5_established_customer=False,rhai5_second_building=False,
-           replay_checkpoints=(), replay_archived_lite=False, workshop_trial=None):
+           replay_checkpoints=(), replay_archived_lite=False, workshop_trial=None, lite_release=False):
     study=load(root/'study.json')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
@@ -981,7 +981,15 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         # Hash the SQL, settings and every AI Lua module against the checkout.
         mod_source=HERE.parents[3]/'Civ Supply Chains'
         checked=['Data/CSC_Q_ALL_AI_Connectors.sql','Settings/Settings.xml','Settings/Settings_Text.xml']
-        checked.extend(p.relative_to(mod_source).as_posix() for p in sorted((mod_source/'Lua_UI/AI').glob('*.lua')))
+        # A controlled overlay replays the *pinned* pre-Lite package.
+        # New, independently registered source files belong to the main
+        # mod's release trial only when its manifest actually carries them.
+        # Keep the byte checks on every common AI script the pin declares.
+        pinned_files={e.text.replace('\\','/') for e in ET.fromstring(original).findall('Files/File')}
+        common=[p.relative_to(mod_source).as_posix() for p in sorted((mod_source/'Lua_UI/AI').glob('*.lua'))]
+        checked.extend(name for name in common if as_installed or name in pinned_files)
+        if as_installed and 'Lua_UI/AI/CSC_AI_Lite.lua' in common:
+            checked.extend(('Data/CSC_Q_ALL_AI_Lite.sql','ModSupport/ModSupport_RHAI5_Lite.sql'))
         hashes={f:sha(mod_source/f) for f in checked}
         require(all(sha(manifest.parent/f)==digest for f,digest in hashes.items()),
                 'Installed guidance differs from the source being qualified')
@@ -999,6 +1007,13 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         require(original==(root/'candidate.modinfo').read_bytes(),'Installed manifest changed before replay')
     staged_path=manifest
     active=original
+    release=None
+    if lite_release:
+        from lite_release import LiteRelease
+        require(mode=='native' and not any((as_installed, release_trial, local_material_cues,
+                workshop_trial, replay_archived_lite, deposit_cues, supplier_jobs, city_cue_probe,
+                customer_buildings, paired_layout, no_base_city)), 'Only stage the checked-in Lite release')
+        release=LiteRelease(manifest,out)
     if mode=='stock':
         doc=ET.fromstring(original)
         actions=doc.find('InGameActions');connectors=actions.find("UpdateDatabase[@id='CSC_AI_Connectors']")
@@ -1421,6 +1436,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         **({'rhai5_established_customer':True} if rhai5_established_customer else {}),
         **({'rhai5_second_building':True} if rhai5_second_building else {}),
         **({'workshop_trial':workshop_trial} if workshop_trial else {}),
+        **({'lite_release':release.identity} if release else {}),
         **({'retain_base':True} if retain_base else {}),
         **({'redundant_base':True} if redundant_base else {}),
         **({'observe_chalco_hub':True} if observe_chalco_hub else {}),
@@ -1481,6 +1497,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         load_record = dict(native_save=slot,sha256=digest)
         write_json(out/'resumed.json',dict(turn=start_turn,prior=str(previous.resolve()),save_sha256=digest))
     try:
+        if release:release.install()
         if active!=original:replace(staged_path,active)
         if host_active is not None:replace(host_path,host_active)
         if script_active is not None:replace(script_path,script_active)
@@ -1539,6 +1556,7 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
         # Confirm the ordinary AI actually loaded the exact customer-building
         # list generated for this treatment before attributing results to it.
         with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+            if release:release.verify(db,rhai5,read(user/'Logs/Lua.log'))
             if rhai5:
                 # The menu enables the exact Workshop ID. Check that the
                 # loaded gameplay database actually contains RHAI5's rows.
@@ -1685,7 +1703,8 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                             'City-local trial still has district attachments or the publisher is missing')
                     controls['city_buildings']=True
         require(bool(controls['customer_buildings'])==customer_buildings,'Customer building control differs')
-        require(bool(controls['supplier_jobs'])==(supplier_jobs or service_guidance),'Supplier job control differs')
+        require(bool(controls['supplier_jobs'])==(supplier_jobs or service_guidance or lite_release),
+                'Supplier job control differs')
         write_json(out/'stock-controls.json',controls)
         if paired_layout or river_cue:
             with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
@@ -1830,19 +1849,19 @@ end)
                 # The inactive handoff sometimes precedes the UI TurnBegin
                 # callback. Cover the submission date once in either order.
                 c.cmd('CSC_OBSERVE_FLAX_CAMPUS()','PlotInfo',f'campus-handoff-{turn}')
-            if producer_value is not None and turn%25==0:
+            if (producer_value is not None or lite_release) and turn%25==0:
                 # Read-only UI sample for the private building-yield experiment.
                 # AI_CityBuild and City_BuildQueue separately record the native
                 # selection and actual production. The policy never reads this log.
                 observer=read(HERE/'observe_ready_producers.lua')
-                if rhai5_second_building:
+                if rhai5_second_building or lite_release:
                     observer+='\n'+read(HERE/'observe_second_building.lua')
                 sample=c.cmd(observer,'PlotInfo',f'read-producer-yields-{turn}')
                 require('CSC_READY_YIELDS_END' in sample,'Incomplete producer yield observation')
-                if rhai5_second_building:
+                if rhai5_second_building or lite_release:
                     require('CSC_SECOND_READY_YIELDS_END' in sample,'Incomplete second building yield observation')
                 (out/f'producer-yields-{turn}.txt').write_text(sample,encoding='utf-8')
-            if service_guidance:
+            if service_guidance or lite_release:
                 # A Lua adapter catches faults and hands control back to stock.
                 # Stop a diagnostic promptly if it would measure a disabled arm.
                 with (user/'Logs/Lua.log').open('rb') as stream:
@@ -1922,6 +1941,7 @@ end)
                     if path.is_file():
                         shutil.copyfile(path,out/name)
             if not native_inventory():
+                if release:release.restore()
                 for path,staged,prior in ((script_path,script_active,script_before),(host_path,host_active,host_before),
                                           (staged_path,active,original)):
                     if staged!=prior:
@@ -1940,7 +1960,7 @@ end)
         require(not re.search(r'CSC_GUIDANCE_CLOCK '+str(start_turn)+r' ',tail),
                 'Reload repeated the boundary clock; reconcile raw segments')
         live_log.write_text(prefix+tail,encoding='utf-8')
-    summarize_finished(out,end,ce,no_base_city,local_material_cues or paired_layout or floor_trial)
+    summarize_finished(out,end,ce,no_base_city,local_material_cues or paired_layout or floor_trial or lite_release)
     if teotihuacan_reference:
         log = read(out/'Lua.log')
         sampled = {int(turn) for turn in re.findall(r'CSC_TEOTIHUACAN_INDUSTRY_CITY\s+(\d+)', log)}
@@ -1964,13 +1984,13 @@ end)
                     'The Chalco threshold never activated before the historical submission')
     if observe_valladolid_supplier:
         archive_valladolid_supplier(out,user/'Logs'/'UnitOperations.log')
-    if supply_guard:
+    if supply_guard or release:
         # Keep only the worker operations and planning nodes around confirmed
         # supplier harvests. This runs on closed logs after settings and files
         # have been restored, outside the measured turn window.
         from ai_lite_harvest_records import archive
         archive(out,user/'Logs',set(load(out/'source.json')['original_ai']))
-    if responsive_reviews:
+    if responsive_reviews or release:
         from ai_lite_harvest_records import archive_observed_materials
         opening = load(out/'source.json')
         archive_observed_materials(out,user/'Logs/AI_Behavior_Trees.csv',opening['map_signature'][0],
