@@ -71,6 +71,51 @@ can focus the incentive on a particular city.
 
 ### Retake, 10 December 2026
 
+#### Two local forecasts on 101226097, 11 December 2026
+
+The first full `prepareBoth` game let a city encourage a complementary
+building while retaining its preferred producer. The buyer could receive
+the stronger forecast during construction. Keep this as a separate trial
+while the other openings run. These changes affect Problems 4, 5, 7, 8
+and 14. All four games ended at turn 250.
+
+| Measure | Original Lite + Workshop | One forecast | Paired forecasts | Standalone Lite |
+|---|---:|---:|---:|---:|
+| Storekeeper turns | 32 | 258 | 381 | 953 |
+| Innkeeper turns | 0 | 0 | 91 | 139 |
+| Sacristan turns | 0 | 32 | 81 | 140 |
+| Total | 32 | 290 | 553 | 1,232 |
+| Early Quarters finished within ten turns | 3/56 | 3/55 | 6/58 | 34/37 |
+| Early Quarters finished by 250 | 36/56 | 48/55 | 41/58 | 37/37 |
+| Total AI Production at 250 | 2,178 | 2,343 | 1,790 | 1,608 |
+
+The paired game averaged 7.88 popup-free seconds per turn against 7.83
+for the original integration on shared intervals. Production fell 18%
+against that control. The paired game also finished seven fewer early
+Quarters than the one-forecast game despite earning more Service turns.
+Check how often those costs repeat before adopting the profile.
+
+Paired and standalone each opened 11 Storekeeper links. They first
+operated on average on turns 156.6 and 130.5 respectively. Later openings
+account for 288 of the 572 missing Storekeeper turns. The other 284 came
+after opening. For each owner, producer plot and buyer plot, count each
+turn from the first active turn through 250 once. Paired lost 657 of
+those opportunities and standalone lost 373. That includes permanent
+loss and ownership changes. Of those turns, only 121 and 49 respectively
+were interruptions followed by the same link resuming.
+
+**Supplier protection replay (2.2, 13.3).** Stirling's Storekeeper operated
+on turns 76–90. On turn 90 the Workshop placed a +4 Commercial Hub on
+the last Rice Farm at plot 1548. The Service disappeared on turn 91.
+Replay turns 75–100 with `--first-building live-supplier-series` to compare
+the same paired policy with and without a fallback deduction. When the
+usual rules find no safe clue, allow a competing owned site one adjacency
+point behind, or two behind if it still earns at least +2. Require an
+operating exchange with its sole Base improved. Preserve the strongest
+safe alternatives and use the existing private −6 signal. Only the
+read-only observer knows the fixture's location. Check the actual Hub
+site, supplier and working Service together.
+
 #### Three completed seller48 games, 11 December 2026
 
 The new producer forecast nearly tripled Workshop output. It reached

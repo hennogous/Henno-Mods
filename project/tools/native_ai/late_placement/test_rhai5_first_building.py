@@ -18,6 +18,54 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_last_live_base_can_use_a_competitive_unconnected_alternative(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            servicePolicy={}
+            Game={GetCurrentGameTurn=function()return 90 end}
+            Map={GetPlotByIndex=function(plot)assert(plot==80) return q end}
+            Cities={GetPlotPurchaseCity=function()return sellerCity end}
+            profiles={[2]={resources={[11]=true}}}
+            investments={[2]={}}
+            partners={[2]={[6]=true}}
+            ordinaryYields={'GOLD'}
+            ExposedMembers={CSC_Adjacency={GetDistrictAdjacency=true}}
+            function ordinaryAdjacency(row)return {GOLD=row.gold} end
+            q={GetX=function()return 1 end,GetY=function()return 3 end,
+                IsComplete=function()return true end,IsPillaged=function()return false end}
+            stock={HasBuilding=function()return true end,IsPillaged=function()return damage end,
+                   GetBuildingLocation=function()return 80 end}
+            sellerCity={GetOwner=function()return 1 end,GetDistricts=function()return {
+                        GetDistrict=function()return q end} end,GetBuildings=function()return stock end}
+            function inspectRing()return {base=base,baseWorking=1} end
+            function operatingBuyers()return buyer and {[9]=true} or {} end
+            function row(gold,clues)
+                return {owned=true,gold=gold,geometry={known=true,clues=clues}}
+            end
+            target=row(4,{F=1,A=1,RIVER=1})
+            target.site={plot={GetResourceType=function()return 11 end},suppliers={[80]=2},index=11}
+            target.threatened=target.site
+            escape=row(2,{RIVER=1})
+            weak=row(0,{A=1})
+            function test()
+                return servicePolicy.liveGuard({GetID=function()return 12 end},1,
+                    {Index=6,DistrictType='CUSTOMER'},{target,escape,weak},{})
+            end
+            base=1;buyer=true;print=function()end
+        """)
+        vm.execute((HERE/'ai_lite_rhai5_live_supplier.lua').read_text(encoding='utf-8'))
+        vm.execute("""
+            assert(test()=='F')
+            escape.gold=1; assert(not test())
+            escape.gold=2; escape.owned=false; assert(not test())
+            escape.owned=true; weak.gold=2; weak.geometry.clues.F=1; assert(not test())
+            weak.gold=0; weak.geometry.clues.F=2; assert(test()=='A')
+            weak.geometry.known=false; assert(not test())
+            weak.geometry.known=true; damage=true; assert(not test())
+            damage=false; base=2; assert(not test())
+            base=1; buyer=false; assert(not test())
+        """)
+
     def test_one_district_window_respects_rh_and_stops_on_progress(self):
         anchor=(HERE/'ai_lite_rhai5_resume.lua').read_bytes()
         idle,sql=opening_policy(anchor,b'','windowIdle')

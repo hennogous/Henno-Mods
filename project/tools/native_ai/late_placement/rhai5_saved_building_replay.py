@@ -24,6 +24,7 @@ BUYER_SIGN = ('localBuyer','favoredBuyer')
 FUTURE_SELLER = ('afterCompletion','beforeCompletion')
 FOUNDATION_CUE = ('afterCompletion','districtCue')
 DISTRICT_WINDOW = ('windowIdle','districtWindow')
+LIVE_SUPPLIER = ('pairedSupply','tradeGuard')
 PREPARATION = ('districtCue','legalBuyer','prepareBuyer')
 EARLY_BUYER = ('prepareBuyer','prepare48')
 LATER_BUYER = ('laterIdle','laterBuyer')
@@ -33,7 +34,7 @@ EARLY_WORKER = ('normalWorker','earlyWorker')
 REPAIR = ('repairIdle','repairSeller')
 PRIORITY = {'range6':None,'range96':96,'range240':240}
 PRIORITY_PAIRS = (('range6','range96'),('range96','range240'))
-DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,DISTRICT_WINDOW,EARLY_WORKER,EARLY_BUYER,LATER_BUYER,REPAIR,PAIRED_START,FINISH_REVIEW,
+DISTRICT_PAIRS = (FUTURE_SELLER,FOUNDATION_CUE,DISTRICT_WINDOW,LIVE_SUPPLIER,EARLY_WORKER,EARLY_BUYER,LATER_BUYER,REPAIR,PAIRED_START,FINISH_REVIEW,
                   *PRIORITY_PAIRS,*zip(PREPARATION,PREPARATION[1:]))
 DISTRICT_ARMS = {name for pair in DISTRICT_PAIRS for name in pair}
 SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage3','trait3'),
@@ -44,6 +45,7 @@ SERIES = {'series':('control','trait','both'), 'stage3-series':('control','stage
           'paired-start-series':PAIRED_START,
           'finish-review-series':FINISH_REVIEW,
           'district-window-series':DISTRICT_WINDOW,
+          'live-supplier-series':LIVE_SUPPLIER,
           'priority-series':tuple(PRIORITY),
           'worker-series':EARLY_WORKER,
           'repair-series':REPAIR,
@@ -290,7 +292,7 @@ def compare(pair, variants=('one','two')):
                 if not second_slot and building in buildings and legal=='true' and working!='true':
                     eligible.add(key)
                 if second!='-' and second==building:
-                    require(arm in ('two',*FINISH_REVIEW),'An arm without two slots published a secondary cue')
+                    require(arm in ('two',*FINISH_REVIEW,*LIVE_SUPPLIER),'An arm without two slots published a secondary cue')
                     candidates.add(key)
         require(set(range(inputs['start'],inputs['end']))<=stamps,'Missing a building preview turn in '+arm)
         samples[arm]=stamps
@@ -411,7 +413,7 @@ def compare(pair, variants=('one','two')):
                 **({'district_windows':{arm:district_windows(pair/arm,seats,arms[0]['start'],arms[0]['end'])
                                          for arm in variants}} if variants==DISTRICT_WINDOW else {}),
                 **({'completion_timing':timing} if timing else {}),
-                distinct_secondary_offers=len(candidates) if second_slot or opening_pair else 0,
+                distinct_secondary_offers=len(candidates) if second_slot or opening_pair or variants==LIVE_SUPPLIER else 0,
                 **({'supply':{arm:supply_history(pair/arm,seats,arms[0]['start'],arms[0]['end'])
                                for arm in variants}} if variants==EARLY_WORKER else {}),
                 **({'unfinished_districts':district_results} if district_results else {}),
@@ -438,6 +440,18 @@ def opening_policy(script, sql, trial):
     if trial in DISTRICT_ARMS:
         anchor=read(HERE/'ai_lite_rhai5_resume.lua').encode()
         require(script.count(anchor)==1,'Expected the archived district renewal policy')
+        if trial in LIVE_SUPPLIER:
+            # Preserve the actual two-slot opening, all building amounts and
+            # current guard precedence. Only extend the no-match path.
+            require(b'CSC_AI_LITE_SECOND_READY_BUILDING' in script and
+                    b'servicePolicy.prepareBeforeCompletion=true' in script,'Expected the paired profile')
+            if trial==LIVE_SUPPLIER[1]:
+                marker=b'local previousAdvance=servicePolicy.advanceChain'
+                gate=b'guardClue(rows) or servicePolicy.guardThreshold(city,pid,d,rows)'
+                require(script.count(marker)==script.count(gate)==1,'Expected one guard and buyer reader')
+                new=read(HERE/'ai_lite_rhai5_live_supplier.lua').encode()
+                script=script.replace(marker,new+b'\n'+marker,1)
+                script=script.replace(gate,gate+b' or servicePolicy.liveGuard(city,pid,d,rows,snapshot)',1)
         if trial in DISTRICT_WINDOW:
             # Only a successful resume check opens the short category
             # preference. Never bind it to plans for unplaced districts.
@@ -597,7 +611,7 @@ def check_preference(user,out,trial):
             require(rules and rules=={f'CSC_AI_VOC_{q}__R{n}_ANY_DISTRICT':total//n if total else 6
                 for q, in districts for n in range(1,7)}, 'Unexpected post-placement amounts')
             catalogue['foundation_rules']=rules
-        if trial in ('buyer12','buyer48',*BUYER_SIGN,*PREPARATION[1:],EARLY_BUYER[1]):
+        if trial in ('buyer12','buyer48',*BUYER_SIGN,*PREPARATION[1:],EARLY_BUYER[1],*LIVE_SUPPLIER):
             buyers=db.execute("""SELECT DISTINCT b.BuildingType, CAST(a.Value AS INTEGER)
                 FROM CSC_AI_LightInvestments b LEFT JOIN ModifierArguments a
                 ON a.ModifierId='CSC_AI_READY_' || b.BuildingType AND a.Name='Amount'
@@ -605,7 +619,7 @@ def check_preference(user,out,trial):
                     SELECT 1 FROM CSC_AI_LightInvestments p
                     WHERE p.Role='producer' AND p.BuildingType=b.BuildingType)
                 ORDER BY 1""").fetchall()
-            expected_amount=48 if trial in ('buyer48',EARLY_BUYER[1]) else 12
+            expected_amount=48 if trial in ('buyer48',EARLY_BUYER[1],*LIVE_SUPPLIER) else 12
             require(buyers and all(v==expected_amount for _,v in buyers),'Unexpected Stage 2 buyer forecasts')
             catalogue.update(buyers=[[item] for item,_ in buyers],buyer_amount=expected_amount)
         if trial in BUYER_SIGN:
@@ -653,15 +667,19 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             and checkpoint['opening_sha256']==protocol['shared_save'], 'Checkpoint provenance changed')
     buyer_sign=first_building in BUYER_SIGN
     future=first_building in DISTRICT_ARMS
-    if buyer_sign or future:
+    paired_source=first_building in LIVE_SUPPLIER
+    if paired_source:
+        require(protocol.get('workshop_trial')=='prepareBoth' and protocol.get('ready_producer_value')==48,
+                'Use the original paired preparation save for the supplier replay')
+    elif buyer_sign or future:
         require(protocol.get('workshop_trial')=='seller48' and protocol.get('ready_producer_value')==48,
                 'Expected the unchanged seller48 profile')
     require(protocol['mode']=='native' and protocol['rhai5']==pins['packages']['rhai5']['id']
             and (buyer_sign or future or protocol.get('ready_producer_value')==12 or
                  ((first_building or observe_foundation is not None)
                   and protocol.get('ready_producer_value') is None and protocol['producer_value']==4))
-            and protocol['ready_buyer_value']==12
-            and not protocol.get('rhai5_second_building'), 'Expected the original RHAI5 one-building profile')
+            and protocol['ready_buyer_value']==(48 if paired_source else 12)
+            and bool(protocol.get('rhai5_second_building'))==paired_source, 'Unexpected saved RHAI5 building profile')
     # Start one census earlier when the later save already holds an attached
     # +4 forecast. Leave all first producers at the original +4 in both arms.
     fresh=first_building in ('fresh12','fresh48')
@@ -825,6 +843,10 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
                 survey='local CSC_OBSERVE_FOUNDATIONS=true\n'+survey
             if first_building in EARLY_WORKER:
                 survey='do\n'+read(HERE/'observe_foundation_supply.lua')+'\nend\n'+survey
+            if first_building in LIVE_SUPPLIER:
+                # Diagnostic coordinates stay in the UI reader. Both
+                # gameplay policies run unchanged for every original AI.
+                survey='do\n'+read(HERE/'observe_supplier_customer.lua')+'\nend\n'+survey
             if first_building in REPAIR:
                 survey='local CSC_OBSERVE_REPAIRS=true\n'+survey
             if first_building in LATER_BUYER or first_building in FINISH_REVIEW:
@@ -901,6 +923,10 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
                  'PlotInfo: CSC_FOUNDATION_QUEUE\t' in line or 'PlotInfo: CSC_FOUNDATION_CHANGED\t' in line}
         require(set(range(start,end))<=samples,'Missing district observations during the replay')
     if first_building:
+        if first_building in LIVE_SUPPLIER:
+            stamps={int(line.split('CSC_SUPPLIER_CUSTOMER\t',1)[1].split()[0])
+                    for line in log.splitlines() if 'PlotInfo: CSC_SUPPLIER_CUSTOMER\t' in line}
+            require(set(range(start,end))<=stamps,'Missing supply and customer sample')
         samples={int(line.rsplit('\t',1)[1]) for line in log.splitlines()
                  if 'PlotInfo: CSC_BUILDING_COMPETITION_SAMPLE\t' in line}
         require(set(range(start,end))<=samples,'Missing first-building observations')
