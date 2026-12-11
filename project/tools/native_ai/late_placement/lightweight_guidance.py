@@ -1954,7 +1954,10 @@ end)
                 shutil.copyfile(user/'Logs/Lua.log',out/'Lua.log')
                 # All three qualification arms need the same native queue
                 # and contract history to explain supplier and customer gaps.
-                for name in ('AI_CityBuild.csv','City_BuildQueue.csv'):
+                # Civ already writes route starts, ends, both city names and
+                # ordinary yields. Retain them before the next game resets
+                # the log so we can audit customer catchments and imports.
+                for name in ('AI_CityBuild.csv','City_BuildQueue.csv','Game_TradeManager.csv'):
                     path=user/'Logs'/name
                     if path.is_file():
                         shutil.copyfile(path,out/name)

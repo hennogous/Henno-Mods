@@ -990,6 +990,9 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
                 for name in ('Lua.log','AI_CityBuild.csv','City_BuildQueue.csv'):
                     if (user/'Logs'/name).is_file() or endpoint is not None:
                         shutil.copy2(user/'Logs'/name,out/name)
+                routes=user/'Logs/Game_TradeManager.csv'
+                if routes.is_file():
+                    shutil.copy2(routes,out/routes.name)
                 if (user/'Logs/AI_Behavior_Trees.csv').is_file() or endpoint is not None:
                     archive_building_trees(user/'Logs/AI_Behavior_Trees.csv',out/'building-trees.csv',set(seats),start,end,
                                            district_requests=observe_foundation is not None or future)

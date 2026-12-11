@@ -1908,7 +1908,22 @@ ordinary repair and no material restored.
 
 ### 15. Quarter investment and trade
 
-Later milestone, after Bakers Stage 2 qualification.
+The best current opportunity for an import audit is Workshop seed
+81226097 at turn 175. Its census showed seven supplied Bakeries and two
+supplied Tailors. All three Workshop paired-building games had zero qualifying export
+producers among the observed players at turn 100. Earlier producer
+completion and supplier retention can expand the choice of destinations
+as well as Service output.
+
+The benchmark controller now archives Civ's existing
+`Game_TradeManager.csv` with future runs. It gives route starts and
+ends, origin and destination cities, and ordinary yields at those events.
+It adds no work to game turns. To establish a CSC return, join those
+choices to the origin's import counters and destination's producer
+state. The gameplay reader exposes both through
+`ExposedMembers.CSC_TradeRoutes.GetFacts` in builds carrying the route
+reader. At a natural renewal, compare feasible supplied destinations
+and check whether the chosen route actually paid.
 
 - **15.1 Price lost import benefits before building.** When a local Quarter
   would remove eligibility for same-family trade bonuses, compare its
