@@ -1925,6 +1925,12 @@ state. The gameplay reader exposes both through
 reader. At a natural renewal, compare feasible supplied destinations
 and check whether the chosen route actually paid.
 
+After securing the endpoint save, new full benchmarks also write
+`trade-endpoint.txt` with the published import/export counts per
+channel and city, plus the active routes' endpoint identities. This
+one-time read adds no turn-time overhead. An unavailable reader is
+recorded separately from a measured zero.
+
 - **15.1 Price lost import benefits before building.** When a local Quarter
   would remove eligibility for same-family trade bonuses, compare its
   credible local return with the benefits the city could actually import

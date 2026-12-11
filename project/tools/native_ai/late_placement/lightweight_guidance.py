@@ -20,6 +20,7 @@ from economy_guidance_timing import install_clocks, observed_turns
 from full_game_controller.checkpoint import (SaveFileUnavailable, SavePermissionUnavailable,
                                             archive_autosave_window, save_inactive_boundary)
 from full_game_controller.controller import ObserverEliminated
+from full_game_controller.transport import MissingAcknowledgment, NativeLuaFailure
 from full_game_observation import archive_censuses
 from mature_guidance_replay import replace
 from shortlist_pair import prepare
@@ -59,6 +60,17 @@ def record_opening_geography(controller, seed_folder):
     temp=target.with_suffix('.tmp')
     temp.write_bytes(gzip.compress(match[1].encode('utf-8'),mtime=0))
     temp.replace(target)
+
+
+def observe_endpoint_trade(c,out):
+    """Keep actual channel counters and route endpoints separately from Service turns."""
+    try:
+        raw=c.cmd(read(HERE/'trade_endpoint.lua'),'PlotInfo','read-endpoint-trade')
+    except (MissingAcknowledgment,NativeLuaFailure) as error:
+        # The endpoint and Service record are already secured. Preserve the
+        # failed read as missing trade evidence and close the game normally.
+        raw='CSC_TRADE_CENSUS_UNAVAILABLE\t'+str(error)+'\n'+error.text
+    (out/'trade-endpoint.txt').write_text(raw,encoding='utf8')
 
 
 def observers(c,seats):
@@ -1920,6 +1932,8 @@ end)
                 write_json(out/'checkpoint.json',ck)
             except (SaveFileUnavailable, SavePermissionUnavailable) as error:
                 keep_endpoint_autosave(out,saves,end,str(error))
+        if end>=200:
+            observe_endpoint_trade(c,out)
         if probe_vocabulary:
             from vocabulary_preview import inspect
             inspect(c,out,end)

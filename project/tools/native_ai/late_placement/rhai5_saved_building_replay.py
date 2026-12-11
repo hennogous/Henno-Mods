@@ -15,7 +15,7 @@ from driver import (HERE, HeldProcess, NativeSession, launch, load, lua, make_pr
 from economy_factorial import development_package_files, native_profile, rhai5_stack_options, select_stack
 from full_game_controller.checkpoint import archive_autosave_window
 from full_game_controller.discovery import query_states
-from lightweight_guidance import observers, ready_buyer_sql, ready_producer_sql, verify_modules
+from lightweight_guidance import observe_endpoint_trade, observers, ready_buyer_sql, ready_producer_sql, verify_modules
 from mature_guidance_replay import replace
 from surviving_observer import finish
 
@@ -967,6 +967,8 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
             time.sleep(1)
         endpoint,=archive_autosave_window(saves,out/'endpoint-autosave',end,end,launched)
         require(endpoint['status']=='archived','Missing endpoint autosave')
+        if customer_trace:
+            observe_endpoint_trade(c,out)
     finally:
         try:
             if session.owner is not None and session.owner.poll() is None:
