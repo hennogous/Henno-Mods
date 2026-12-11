@@ -478,15 +478,18 @@ remain necessary to judge repeatability.
 count toward actual gameplay. For judging the placement policy, join
 each resolved active link to the foundation or ownership-change receipt
 for its producer district under its current owner. On 101226097, the
-shared build earned 1,200 turns from its owners' own foundations and
-342 after a change of ownership (216 Storekeeper, 102 Sacristan and
-24 Innkeeper). Earlier Lite earned all 1,232 from its owners' own
+shared build earned 1,200 turns under a founding tenure and 342 after
+a change of ownership. Of those 342, the original owner regained its
+own plot 1858 and earned 53 turns (29 Storekeeper, 24 Innkeeper).
+The other 289 came from Quarters founded by another player (187
+Storekeeper, 102 Sacristan). Earlier Lite earned all 1,232 from its owners' own
 foundations. On 51226097 the corresponding home-grown counts were
 891 shared and 793 earlier, with 53 earlier turns from acquired Quarters.
-Across the two seeds home-grown output rose by 66 (+3.3%), while its
-non-Storekeeper component fell from 477 to 402. In particular, both
-the 20 Stage Manager turns and zero home-grown Innkeeper turns on the
-second shared seed are relevant to the next placement test.
+Across the two seeds, output from Quarters originally founded by the
+operating player rose by 119 (+5.9%), while its non-Storekeeper
+component fell from 477 to 426. On the second shared seed a locally
+founded Tailors earned 20 Stage Manager turns. All 24 Innkeeper turns
+came after the founding owner regained its Bakers.
 
 **Which supplier losses coincided with existing Services going down?**
 Across these two shared standalone games, ordinary districts accounted

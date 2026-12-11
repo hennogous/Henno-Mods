@@ -7,9 +7,10 @@ and operating links at the endpoint from seven to nine. Final Base
 losses fell from 16/33 to 9/28 initially supplied foundations. Across
 the two completed standalone seeds the totals are 2,433 versus 2,078
 and 528 versus 477 beyond Storekeeper. Of these, Quarters founded by
-their operating owners earned 2,091 versus 2,025 total and 402 versus
-477 beyond Storekeeper. Acquired Quarters contributed 342 turns to
-shared Lite on 101226097. Improving home-grown exchanges, especially
+their operating owners earned 2,144 versus 2,025 total and 426 versus
+477 beyond Storekeeper, including a recaptured Quarter. Quarters
+founded by another player contributed 289 turns to shared Lite on
+101226097. Improving home-grown exchanges, especially
 Innkeeper and other non-City-Center customers, remains the release test.
 The RHAI5 comparison on 101226097 is running. [Breakdown](lite-supplier-lifecycle.md#second-standalone-development-seed)
 

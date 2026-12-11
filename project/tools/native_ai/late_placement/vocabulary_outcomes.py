@@ -111,6 +111,11 @@ def customer_first_opportunities(opening,direct,seats,service,hosts):
 def service_output_by_acquisition(site_events, service_links, resolved_turns):
     """Attribute realised link-turns to the producer's tenure under its current owner."""
     totals=defaultdict(Counter)
+    founders=defaultdict(list)
+    for (owner,_),events in site_events.items():
+        for stamp,event,plot,quarter in events:
+            if event=='foundation':
+                founders[plot].append((stamp,owner,quarter))
     for seat,links in service_links.items():
         # A captured district receives a new owner-local ID. The watcher
         # reports this even when its original foundation predates observation.
@@ -124,7 +129,19 @@ def service_output_by_acquisition(site_events, service_links, resolved_turns):
                 stamp=history[i][0]
                 events=set()
                 while i<len(history) and history[i][0]==stamp:
-                    events.add(history[i][1])
+                    _,event,plot,quarter=history[i]
+                    if event=='ownership-change':
+                        # Recapture can create a new district ID for the
+                        # leader who originally chose this same footprint.
+                        prior=[f for f in founders[plot] if f[0]<stamp]
+                        if prior:
+                            latest=max(f[0] for f in prior)
+                            owners={f[1:] for f in prior if f[0]==latest}
+                            if len(owners)==1:
+                                founder,kind_at_foundation=owners.pop()
+                                if kind_at_foundation==quarter:
+                                    event='returned_to_founder' if founder==seat[0] else 'other_founder'
+                    events.add(event)
                     i+=1
                 origin=next(iter(events)) if len(events)==1 else 'unobserved'
             totals[origin][kind]+=1
@@ -396,7 +413,8 @@ def read(folder, *, service=None, hosts=()):
             elif 'CSC_QUARTER_WATCH_SITE\t' in line:
                 fields=dict(item.split('=',1) for item in line.split('CSC_QUARTER_WATCH_SITE\t',1)[1].split() if '=' in item)
                 if fields['event'] in ('foundation','ownership-change') and fields.get('districtID'):
-                    site_events[fields['player'],fields['districtID']].add((int(fields['turn']),fields['event']))
+                    site_events[fields['player'],fields['districtID']].add(
+                        (int(fields['turn']),fields['event'],int(fields['plot']),fields['quarterType']))
                 if fields['event']!='foundation' or int(fields['player']) not in seats:
                     continue
                 row=active.pop((fields['player'],fields['city'],fields['quarterType']),None)

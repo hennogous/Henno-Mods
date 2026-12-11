@@ -10,11 +10,14 @@ from vocabulary_outcomes import (city_center_starts, customer_first_opportunitie
 
 class CustomerHistoryTest(unittest.TestCase):
     def test_service_output_follows_owner_and_district_on_observed_turns(self):
-        events={('1','7'):{(5,'foundation')},('2','7'):{(20,'ownership-change')}}
+        events={('1','7'):{(5,'foundation',43,'Q')},('2','7'):{(20,'ownership-change',43,'Q')},
+                ('1','9'):{(21,'ownership-change',43,'Q')}}
         links={('1','7'):{(6,'mill','buyer'),(8,'mill','buyer')},
-               ('2','7'):{(19,'mill','buyer'),(20,'mill','buyer'),(20,'mill','second')}}
-        self.assertEqual(service_output_by_acquisition(events,links,{6,19,20}),
-                         {'foundation':{'mill':1},'unobserved':{'mill':1},'ownership-change':{'mill':2}})
+               ('2','7'):{(19,'mill','buyer'),(20,'mill','buyer'),(20,'mill','second')},
+               ('1','9'):{(21,'mill','buyer')}}
+        self.assertEqual(service_output_by_acquisition(events,links,{6,19,20,21}),
+                         {'foundation':{'mill':1},'unobserved':{'mill':1},'other_founder':{'mill':2},
+                          'returned_to_founder':{'mill':1}})
 
     def test_mature_specialty_chain_requires_simultaneous_supply_and_host(self):
         quarter=dict(player=1,plot=17,population=10,ready=True,sales=[],customers=[],customer_hosts=[],
