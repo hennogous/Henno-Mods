@@ -119,6 +119,48 @@ and neighboring Tailors, then compare actual Service turns and the
 two city queues. `CSC_LITE_BUILDING_PLAN` records the selected forecasts.
 Follow them through native evaluation, work or purchase and completion.
 
+### Can Workshop score the saved pair directly?
+
+Yes. The [controller experiment](../../tools/native_ai/late_placement/lite_exchange_cooperation.lua)
+gave an existing owned site the missing score up to four private
+adjacency units, capped at 24 Workshop points. It checked the opposite
+district and supplier in the live plan. It ran inside the replay only.
+Both arms used `exchange2` and the same Workshop 81226097 save from
+T125 to T145. Each saw the same six eligible comparisons. The neutral
+arm ran the checks with a zero budget.
+
+| City and turn | Planned site | Added points | Actual foundation at zero | Actual foundation with credit |
+| --- | --- | ---: | --- | --- |
+| Edinburgh 127 | Hub 2418 | 14.4 | Hub 2418 | Hub 2418 |
+| Roxburgh 130 | Holy Site 2643 | 18 | Campus 2940 | Campus 2940 |
+| A Coruña 131 | Hub 2425 | 0 | Hub 2425 | Hub 2425 |
+| Napata 137 | Holy Site 1536 | 6 | Industrial Zone 1536 | Holy Site 1536 |
+| El-Kurru 137 | Entertainment Complex 1381 | 18 | Water Park 1085 | Entertainment Complex 1381 |
+| Buhen 137 | Bakers 1686 | 0 | Bakers 1686 | Bakers 1686 |
+
+Napata's Holy Site already had the best raw site score, 55.8 against
+43.4. The Industrial Zone's type preference was 18 against 2. Both
+would remove the same Farm for 9.5 points, so the Holy Site lost
+48.3 to 51.9. Six more site points reversed that comparison, 54.3 to
+51.9. El-Kurru's new site won 43.1 to 40.7. Neither changed foundation
+received Production through T144, the last queue tick before return.
+The neutral arm earned 247 Service turns and the treatment 239. The
+entire difference was two Innkeepers in Abu Simbel opening four turns
+later. A direct integration demonstrated placement leverage. It would
+still need production follow-through to justify adoption.
+
+**Independent native experiment.** At T134 Nuri had an operating Textile
+Workshop and could start a Tailor. Napata's preferred Holy Site beside
+it received +1 standing and two +1 dynamic points. `exchange7` lets
+Workshop Lite use an existing +3 single hint when a unique descriptor
+identifies that footprint, it remains competitive, and standing credit
+leaves enough room. A supplied operating, queued or immediately eligible
+seller with an operating mapped prerequisite qualifies. Stronger sites,
+revealed deposits and ambiguous frontier clues retain their checks. No
+Workshop source change or callback ships. Replay `exchange2cue`, the same
+change isolated on `exchange2`, on the original T125 save to check whether
+the native clue reaches the decisive comparison.
+
 **Testing an earlier customer cue.**
 `exchange3` builds on `continuity1`. When there is no founded partner
 to follow, it compares local Stage 2 and 3 customers beside the selected

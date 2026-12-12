@@ -67,6 +67,67 @@ end
 
 
 class Exchange(unittest.TestCase):
+    def test_invested_supplier_requires_a_real_operating_producer_and_a_legal_successor(self):
+        LuaRuntime().execute(SETUP + """
+            local prerequisites={[102]={101}}
+            local stageByBuilding={PARENT=2}
+            local damaged,location=false,9
+            GameInfo.Buildings={[102]={Hash=70},[101]={BuildingType='PARENT'}}
+            city.GetBuildings=function()
+                return {HasBuilding=function(_,i)return i==101 end,
+                    IsPillaged=function()return damaged end,GetBuildingLocation=function()return location end}
+            end
+        """ + MODEL + """
+            local plan=assess(125).chosenExchange
+            local function eligible()
+                return servicePolicy.investedSeller(plan,1,ExposedMembers.CSC_Adjacency,{})
+            end
+            assert(eligible())
+            remote=true;assert(not eligible())
+            remote=false;damaged=true;assert(not eligible())
+            damaged=false;location=12;assert(not eligible())
+            location=9;admitted=false;assert(not eligible())
+            admitted=true;plan.working=false;assert(not eligible())
+            plan.working=true;stageByBuilding.PARENT=nil;assert(not eligible())
+        """)
+
+    def test_graded_clue_must_identify_exactly_one_target_and_retire_on_handoff(self):
+        LuaRuntime().execute("""
+            local id='CSC_AI_CUSTOMER_HINT_HUB__TERRAIN_GRASS_PLUS_3'
+            local ids={[id]=id}
+            local servicePolicy,DB,patternKey={},{MakeHash=function(k)return k end},'bundle'
+            local GameInfo={Modifiers=function()
+                local rows={{ModifierId=id}}
+                return function()return table.remove(rows,1)end
+            end}
+            local props,bindings={},0
+            local city={GetID=function()return 3 end,GetProperty=function(_,k)return props[k]end,
+                SetProperty=function(_,k,v)props[k]=v end,
+                AttachModifierByID=function(_,name)assert(name==id);bindings=bindings+1 end}
+            local function print()end
+        """ + section('local function solveCustomerPattern(', 'local function makeWeightedCustomerSolver(')
+            + section('local patternIds={}', 'local previousClear=servicePolicy.clear') + """
+            local target={premium='HUB',geometry={clues={TERRAIN_GRASS=1},unknown=0}}
+            local rival={frontier=true,geometry={clues={},unknown=0}}
+            local function solve()return solveCustomerPattern({target,rival},target)end
+            local pattern=solve()
+            assert(pattern.gain==3 and #pattern.terms==1 and pattern.terms[1].id==id)
+            local host={DistrictType='HUB'}
+            assert(publishCustomerPattern(city,city,1,host,pattern,7,125))
+            assert(publishCustomerPattern(city,city,1,host,pattern,7,126))
+            assert(bindings==1 and props[id]==1)
+            servicePolicy.retirePattern(city,city,1)
+            assert(props[id]==0 and not props.bundleCOUNT)
+            props[id]=1 -- Ordinary single hint takes over the same key.
+            publishCustomerPattern(city,city,1)
+            assert(props[id]==1)
+            rival.geometry.unknown=1;assert(not solve())
+            rival.geometry.unknown=0;rival.geometry.clues.TERRAIN_GRASS=1;assert(not solve())
+            rival.frontier=false;rival.sharedPoint=true;assert(solve().gain==1)
+            rival.geometry.clues={};ids[id]=nil;assert(solve().gain==1)
+            ids[id]=id;target.geometry.clues.TERRAIN_GRASS=2;assert(solve().gain==2)
+        """)
+
     def test_published_modifier_moves_to_the_better_site_and_withdraws_on_foundation(self):
         # Exercise the actual single-clue pass, multi-clue solver and city
         # property writer in sequence. Both sites offer distinct, safe clues.
@@ -100,7 +161,7 @@ class Exchange(unittest.TestCase):
             section('function servicePolicy.review(city,center,pid,turn,snapshot,plans)',
                     '-- AI Lite gives a customer site') +
             section('local function solveCustomerPattern(', 'local function makeWeightedCustomerSolver(') +
-            section('local patternIds={}', '-- Separate IDs') +
+            section('local patternIds={}', 'local previousClear=servicePolicy.clear') +
             section('local function addCustomerSites(', '-- The city can only plan') +
             section('local function followsCursor(', 'servicePolicy.deferFirstReview=true') +
             MODEL + """

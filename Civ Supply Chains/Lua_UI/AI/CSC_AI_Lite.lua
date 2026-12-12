@@ -959,6 +959,10 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
         servicePolicy.reserveCustomerClue(center,snapshot,best.host,best.clue)
     end
     if center:GetProperty(key)~=hash then
+        -- A planned site can borrow the graded single-clue modifier.
+        -- Retire that bundle before its rule changes hands. Reversing
+        -- this order can switch off the newly selected city hint.
+        if id and servicePolicy.retirePattern then servicePolicy.retirePattern(city,center,pid) end
         clearCustomer(city,center)
         if id then
             if not city:GetProperty(id..'_BOUND') then city:AttachModifierByID(id);city:SetProperty(id..'_BOUND',1) end
@@ -1053,7 +1057,7 @@ local function siteAllowance(plot,host,pid,snapshot,cache)
             end
         end
     end
-    return math.max(0,math.min(4-paid,ready and 3 or 1)),readyStanding
+    return math.max(0,math.min(4-paid,ready and 3 or 1)),readyStanding,4-paid
 end
 
 function servicePolicy.customerStrength(best,city,pid,snapshot)
@@ -2382,6 +2386,26 @@ local function solveCustomerPattern(sites,target)
         return math.floor(clueCount(row,term.clue,includeUnknown)/term.tiles)
     end
 
+    -- One genuinely unique descriptor can carry the full +3 instead
+    -- of using two +1 switches. No tied or unseen rival may collect
+    -- any of it, even after buying a frontier plot. Stop here only
+    -- when the exact graded modifier exists in the loaded database.
+    if target.premium then
+        for _,clue in ipairs(clues) do
+            if clueCount(target,clue,true)==1 then
+                local unique=true
+                for _,other in ipairs(rows) do
+                    if other~=target and clueCount(other,clue,true)>0 then unique=false;break end
+                end
+                if unique then
+                    local id='CSC_AI_CUSTOMER_HINT_'..target.premium..'__'..clue..'_PLUS_3'
+                    if ids[DB.MakeHash(id)]==id then
+                        return {terms={{id=id,clue=clue,tiles=1}},gain=3,band=3}
+                    end
+                end
+            end
+        end
+    end
     local function excess(row,score)
         if row==target then return 0 end
         return math.max(0,score-(row.sharedPoint and 1 or 0))
@@ -2689,7 +2713,10 @@ end
 local patternIds={}
 for modifier in GameInfo.Modifiers() do
     local id=modifier.ModifierId
-    if id:sub(1,20)=='CSC_AI_SERVICE_SITE_' then patternIds[DB.MakeHash(id)]=id end
+    if id:sub(1,20)=='CSC_AI_SERVICE_SITE_' or
+            id:sub(1,21)=='CSC_AI_CUSTOMER_HINT_' and id:sub(-7)=='_PLUS_3' then
+        patternIds[DB.MakeHash(id)]=id
+    end
 end
 
 local function publishCustomerPattern(city,center,pid,host,pattern,target,turn)
@@ -2733,8 +2760,9 @@ local function publishCustomerPattern(city,center,pid,host,pattern,target,turn)
     return #wanted>0
 end
 
--- Separate IDs let a signed bundle and a single hint clear independently.
--- Single hints have first refusal; city transfer uses the normal cleanup.
+-- Clear the previous bundle before publishing an ordinary single hint.
+-- A graded hint has one owner even if the publisher changes on reload.
+servicePolicy.retirePattern=publishCustomerPattern
 local previousClear=servicePolicy.clear
 function servicePolicy.clear(city,center)
     publishCustomerPattern(city,center,city:GetOwner())
@@ -2912,10 +2940,17 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                         -- including when the solver tries another footprint.
                         target.headroom=siteAllowance(target.site.plot,host.Index,pid,snapshot,nil)
                         competitive=competitive and target.headroom>0
-                    elseif focus and focus.ready and focus.host==host.Index and focus.target==target.site.index then
-                        target.ready=true
-                        target.headroom=siteAllowance(target.site.plot,host.Index,pid,snapshot,{})
-                        competitive=competitive and target.headroom>0
+                    elseif focus and focus.host==host.Index and focus.target==target.site.index then
+                        if focus.ready then
+                            target.ready=true
+                            target.headroom=siteAllowance(target.site.plot,host.Index,pid,snapshot,{})
+                            competitive=competitive and target.headroom>0
+                        end
+                        if competitive and workshop==1 and focus.working and target.priority==6
+                                and (focus.ready or servicePolicy.investedSeller(focus,pid,ui,snapshot)) then
+                            local _,_,room=siteAllowance(target.site.plot,host.Index,pid,snapshot,nil)
+                            if room and room>=3 then target.premium=host.DistrictType end
+                        end
                     end
                     if competitive then
                         for _,row in ipairs(rows) do
@@ -3138,6 +3173,35 @@ do
             end
         end
         hosts[ix]=list
+    end
+
+    -- Napata's Holy Site missed the Workshop comparison by less than
+    -- one private adjacency point. Its supplying city already had the
+    -- Textile Workshop and could start the Tailor. Treat that one-step
+    -- investment as grounds for an isolated site hint only. The seller
+    -- still needs its own production decision and does not count as ready.
+    function servicePolicy.investedSeller(plan,pid,ui,snapshot)
+        if not ui or not ui.CanProduceItem or plan.step~='customer' or not plan.working then return false end
+        local plot=Map.GetPlotByIndex(plan.source)
+        local city=plot and Cities.GetPlotPurchaseCity(plot)
+        if not city or city:GetOwner()~=pid or city:GetID()~=plan.seller then return false end
+        local stock=city:GetBuildings()
+        for _,link in ipairs(hosts[plan.quarter] or {}) do
+            if link.row.Index==plan.host then
+                for ix in pairs(link.producers) do
+                    if not stock:HasBuilding(ix) and prerequisites[ix] and
+                            canCityProduce(ui,snapshot,pid,plan.seller,GameInfo.Buildings[ix].Hash) then
+                        for _,parent in ipairs(prerequisites[ix]) do
+                            if stageByBuilding[GameInfo.Buildings[parent].BuildingType]
+                                    and stock:HasBuilding(parent) and not stock:IsPillaged(parent)
+                                    and stock:GetBuildingLocation(parent)==plan.source then return true end
+                        end
+                    end
+                end
+                break
+            end
+        end
+        return false
     end
 
     -- Collect only actual, supplied sellers. The ordinary signed solver
