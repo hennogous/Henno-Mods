@@ -59,13 +59,73 @@ local function print()end
 local function assess(turn,plans)
     local s={candidates={{plot=a,index=12},{plot=b,index=14}}}
     servicePolicy.beginExchange(city,1,s)
-    servicePolicy.finishExchange(city,1,turn,s,plans or {})
+    servicePolicy.selectExchange(city,1,s,plans or {})
+    servicePolicy.finishExchange(city,1,turn,s)
     return s
 end
 """
 
 
 class Exchange(unittest.TestCase):
+    def test_published_modifier_moves_to_the_better_site_and_withdraws_on_foundation(self):
+        # Exercise the actual single-clue pass, multi-clue solver and city
+        # property writer in sequence. Both sites offer distinct, safe clues.
+        fixture = SETUP + """
+            local Players={[1]={}}
+            host.DistrictType='HUB'
+            profiles[2].district={Index=2};profiles[2].customers={[6]=true}
+            local partners={[2]={[6]=host}}
+            districts.HasDistrict=function(_,ix)return ix==2 or exists end
+            local key='single'
+            local patternKey='signed'
+            local function clearCustomer() stored.single=nil end
+            local function buildingOpportunities()end
+            local function customerCue()error('second publisher competed with the plan')end
+            local function siteAllowance()return 3 end
+            local function openCustomerSite()return true end
+            local function noWorse(l,r)return l.GOLD>=r.GOLD,l.GOLD>r.GOLD end
+            local DB={MakeHash=function(k)return k end}
+            city.AttachModifierByID=function()end
+            local first='CSC_AI_SERVICE_SITE_HUB__P_A'
+            local second='CSC_AI_SERVICE_SITE_HUB__P_B'
+            GameInfo.Modifiers=function()
+                local m={{ModifierId=first},{ModifierId=second}}
+                return function()return table.remove(m,1)end
+            end
+            local Game={GetCurrentGameTurn=function()return 60 end}
+            servicePolicy.wantDistrict=function()end
+            local function makeWeightedCustomerSolver()return nil,0,0 end
+        """
+        LuaRuntime().execute(fixture +
+            section('function servicePolicy.review(city,center,pid,turn,snapshot,plans)',
+                    '-- AI Lite gives a customer site') +
+            section('local function solveCustomerPattern(', 'local function makeWeightedCustomerSolver(') +
+            section('local patternIds={}', '-- Separate IDs') +
+            section('local function addCustomerSites(', '-- The city can only plan') +
+            section('local function followsCursor(', 'servicePolicy.deferFirstReview=true') +
+            MODEL + """
+                local function site(plot,clue)
+                    local index=plot:GetIndex()
+                    return {plot=plot,index=index,geometry={index=index,known=true,unknown=0,clues={[clue]=1}}}
+                end
+                local function review(t)
+                    local s={candidates={site(a,'A'),site(b,'B')},frontier={},coastalFrontier={}}
+                    servicePolicy.beginExchange(city,1,s)
+                    servicePolicy.selectExchange(city,1,s,{})
+                    servicePolicy.review(city,city,1,t,s,{})
+                    servicePolicy.finishExchange(city,1,t,s)
+                    return s.actualCustomer and s.actualCustomer.plot
+                end
+                assert(review(60)==14 and stored[second]==1 and stored.single==nil)
+                siteYield[12]=2
+                assert(review(65)==14 and stored.CSC_AI_LITE_EXCHANGE_since==60)
+                siteYield[12]=3
+                assert(review(70)==12 and stored.CSC_AI_LITE_EXCHANGE_target==12)
+                assert(stored[first]==1 and stored[second]==0)
+                exists=true
+                assert(not review(71) and stored[first]==0 and not stored.CSC_AI_LITE_EXCHANGE_target)
+            """)
+
     def test_customer_footprint_preempts_even_a_connected_quarter(self):
         grade = section('    function servicePolicy.gradeQuarterLayout(', '\nend\n\nlocal patternIds')
         LuaRuntime().execute(SETUP + grade + """
@@ -107,7 +167,7 @@ class Exchange(unittest.TestCase):
         LuaRuntime().execute(SETUP + MODEL + """
             local s=assess(70)
             assert(s.focus.target==14 and s.focus.ready and s.focus.since==70)
-            siteYield[12]=3
+            siteYield[12]=2
             admitted=false
             s=assess(75)
             assert(s.focus==nil and s.waitingExchange.target==14)
@@ -117,7 +177,7 @@ class Exchange(unittest.TestCase):
             ring.basePlot=tile(25,-1)
             s=assess(80)
             assert(s.focus.target==14 and s.focus.supplier==25 and s.focus.since==70)
-            siteYield[12]=4
+            siteYield[12]=3
             s=assess(81)
             assert(s.focus.target==12 and s.focus.since==81)
             a.GetDistrictType=function()return 999 end
@@ -147,6 +207,42 @@ class Exchange(unittest.TestCase):
             assert(not s.priorExchange and s.focus.since==30)
             pillaged=true
             assert(not assess(35).focus and not next(stored))
+        """)
+
+    def test_existing_buyer_beats_a_speculative_customer_before_publication(self):
+        LuaRuntime().execute(SETUP + MODEL + """
+            local site=tile(28,-1)
+            local shrine=tile(31,6)
+            profiles[4]={};serviceHosts[4]={[3]=3}
+            local function decide(operating)
+                ring.hosts={shrine}
+                local s={candidates={{plot=a,index=12},{plot=b,index=14}}}
+                servicePolicy.beginExchange(city,1,s)
+                s.operatingBuyers={[4]={[31]=operating}}
+                servicePolicy.selectExchange(city,1,s,{[4]=28})
+                return s
+            end
+            -- A working producer keeps the advantage until the rival
+            -- buyer is operating and the supply/adjacency balance shifts.
+            assert(decide(0).chosenExchange.step=='customer')
+            siteYield[14]=0;siteYield[12]=0
+            local s=decide(8)
+            assert(s.preferQuarter and not s.focus and s.chosenExchange.source==28)
+            servicePolicy.finishExchange(city,1,88,s)
+            assert(stored.CSC_AI_LITE_EXCHANGE_target==31)
+            admitted=false
+            assert(decide(8).chosenExchange.step=='quarter')
+        """)
+
+    def test_saved_link_tracks_the_publishers_alternative(self):
+        LuaRuntime().execute(SETUP + MODEL + """
+            local s={candidates={{plot=a,index=12},{plot=b,index=14}}}
+            servicePolicy.beginExchange(city,1,s)
+            servicePolicy.selectExchange(city,1,s,{})
+            assert(s.focus.target==14)
+            s.actualCustomer={host=6,plot=12}
+            servicePolicy.finishExchange(city,1,67,s)
+            assert(stored.CSC_AI_LITE_EXCHANGE_target==12)
         """)
 
     def test_higher_gain_is_limited_to_eligible_exchanges(self):

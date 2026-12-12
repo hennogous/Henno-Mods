@@ -2,7 +2,7 @@
 
 ## AI Lite — following a layout across turns
 
-The `exchange1` candidate gives each city one preferred exchange. It can
+The `exchange2` candidate gives each city one preferred exchange. It can
 start from either district. A city with a Quarter may support a customer
 in the next city. A city with a customer may seek its own supplier Quarter.
 The [development cases](roadmap.md#next-design-to-test--follow-an-exchange-across-decisions)
@@ -12,11 +12,12 @@ explain where this matters.
 flowchart TD
     facts[CSC gameplay definitions + observed map] --> review[Review a due city]
     saved[Saved city plan] --> review
-    review --> q[Choose a Quarter beside an existing or feasible customer]
+    review --> q[Find a Quarter beside an existing or feasible customer]
     review --> c[Find a customer for a founded Quarter]
-    q --> cues[Check clue spill and competing sites]
-    c --> cues
-    review --> saved
+    q --> choice[Compare both orders]
+    c --> choice
+    choice --> cues[Check clue spill and competing sites]
+    cues --> saved
     cues --> native[Native placement and RHAI5 where active]
     native --> found[Actual foundation]
     found --> review
@@ -28,16 +29,22 @@ In `CSC_AI_Lite.lua`, `beginExchange` reads the owner, seller city,
 district types, plots, supplier and first turn from city properties.
 It recomputes value and eligibility. A working Base, the right stage's
 operating or queued producer, redundancy and ordinary customer adjacency
-help rank alternatives. Stage 4 also needs Specialty. A six-point
-continuity preference in this local ranking absorbs a one-point change
-in ordinary adjacency. A better two-point alternative can replace it.
+help rank alternatives. Stage 4 also needs Specialty. `selectExchange`
+compares a new Quarter beside an operating buyer with a new customer
+beside an existing Quarter before either proposal writes a placement
+property. Both get 40 local points for working supply and 24 for the
+ready counterpart. The two-point continuity preference breaks ties.
+It is smaller than one ordinary yield point (four local points).
 
-The solver can use up to three additional private adjacency points for
+The signed solver handles focused customer proposals, including those
+that need only a single clue. It can use up to three additional private adjacency points for
 a ready exchange within the combined four-point allowance. It checks
 rivals and suppliers before publishing. The same city avoids promoting
 a second Quarter on that customer's plot. A new mapped foundation
 wakes its city and relevant neighbors for the next budgeted pass.
-`finishExchange` saves the next link or retires it. City properties
+`finishExchange` saves the next link or retires it. If the solver finds
+a viable alternative, the saved host and plot follow the published hint.
+City properties
 carry the identity through reload and supplier replacement. Each review
 rechecks the live map, including the actual position of a new district.
 
@@ -48,6 +55,11 @@ plan saved with no active clue. The first version focuses on ordinary
 district customers. Wonders and City Centers keep their existing paths.
 Several cities can still value the same producer. Cross-city arbitration
 and the effects of losing a contested footprint need live evaluation.
+
+The earlier `exchange1` pin could retain a site when a rival improved by
+one Gold. The solver would then reject the saved site. A second publisher
+could also bypass the plan. The Lua regression now exercises the modifier
+properties through a tie, an improved rival and a customer foundation.
 
 ### Measuring follow-through
 

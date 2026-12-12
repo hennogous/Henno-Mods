@@ -35,7 +35,16 @@ def candidate_lua(source):
                 delayed=true
             end''')
     writer='update(chosen,chosenCenter,id,profile,cue,turn)'
-    text=replace_once(text,writer,'if not delayed then '+writer+' end')
+    if 'local proposals={}' in text:
+        # Newer snapshots stage proposals and publish them in a second
+        # loop. Hold the matching writer there as well as in old builds.
+        text=replace_once(text,writer,'''local held=false
+        for _,offer in ipairs(pending) do
+            if offer.profile==profile then held=true;break end
+        end
+        if not held then '''+writer+' end')
+    else:
+        text=replace_once(text,writer,'if not delayed then '+writer+' end')
     marker='    chosen:SetProperty(lastReview,turn)'
     text=replace_once(text,marker,'''    local customer=#pending>0 and localCustomerForSlot(chosen,id,snapshot)
     for _,offer in ipairs(pending) do

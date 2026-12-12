@@ -214,6 +214,18 @@ class LiteLifecycle(unittest.TestCase):
             local best=review(1); assert(best.host.Index==3 and best.target==11)
             assert(review(1).target==11)
             assert(not review(2) and properties.CSC_AI_LITE_CUSTOMER_RETRY_2_HOST==3)
+            -- The first focused review can fall back to another plot.
+            -- The failed plot must regain its turn after a geography
+            -- change, even if the second plot still has a safe clue.
+            desired[7]=nil
+            snapshot.focus={host=3,target=10}
+            assert(review(2).target==11)
+            assert(not properties.CSC_AI_LITE_CUSTOMER_RETRY_2_HOST)
+            assert(not properties.CSC_AI_LITE_CUSTOMER_RETRY_2_3)
+            solveCustomerPattern=function(rows,t)calls=calls+1;return {terms={{}}}end
+            assert(review(2).target==10)
+            solveCustomerPattern=function()calls=calls+1 end
+            snapshot.focus=nil
             -- The same host can be the sole legal option. Earlier failed
             -- plots remain legal when we wrap after higher plot indices.
             desired[7]=nil; desired[3][11]=nil

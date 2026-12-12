@@ -7,11 +7,11 @@ early foundations and ordinary competition. Give Lite a small saved plan
 that identifies the supplier, Quarter, customer and their owning cities.
 The [next-slot audit](lite-supplier-lifecycle.md#what-actually-won-the-next-slot)
 shows why the plan should survive a different district winning one slot.
-The [exchange1 candidate](architecture.md#ai-lite--following-a-layout-across-turns)
+The [exchange2 candidate](architecture.md#ai-lite--following-a-layout-across-turns)
 adds a preferred link and bounded continuity preference to the existing
 clues and interests. Offline checks cover reload, supplier changes, city
 transfer, a blocked footprint and nearby customer foundations. Compare
-with `openslot1` on matched replays, then compare full games with the
+with `openslot1` and `exchange1` on matched replays, then compare full games with the
 strongest three-seed versions of each profile.
 
 1. Compare credible exchanges in both district orders. Start with one

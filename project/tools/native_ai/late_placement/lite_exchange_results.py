@@ -37,6 +37,8 @@ def analyse(lines, neighbors):
             last_review = max(last_review, int(parts[0]))
         elif tag == 'CSC_VOCAB_SITE' and int(parts[6]) > 0:
             quarter_cues.add((*map(int, parts[:3]), parts[4], int(parts[5])))
+        elif tag == 'CSC_LITE_EXCHANGE_WITHHELD':
+            quarter_cues.discard((*map(int, parts[:3]), parts[3], int(parts[4])))
         elif tag in ('CSC_LIGHT_CUSTOMER', 'CSC_LITE_CUSTOMER_INVESTMENT',
                      'CSC_LITE_STANDING_CUSTOMER', 'CSC_LITE_SERVICE_SITE_PATTERN'):
             customer_cues.add((*map(int, parts[:3]), parts[3], int(parts[4])))
