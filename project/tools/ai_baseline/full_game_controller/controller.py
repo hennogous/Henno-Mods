@@ -228,7 +228,13 @@ class FullGameController:
  def dismiss_observer_warning(self,target):
   if not getattr(self,'allow_observer_warning_dismissal',False):return
   proof=self.state_read('warning-dismiss-core-proof')
-  if not proof['active']or proof['local_player']!=-1 or proof['player0_human']or target-proof['turn']!=proof['remaining']or not(0<proof['remaining']<=5):return
+  if not proof['active']or proof['local_player']!=-1 or proof['player0_human']or target-proof['turn']!=proof['remaining']or proof['remaining']<=0:return
+  # A single uninterrupted replay can hit an observer warning on the
+  # loaded turn, before even its first five turns have elapsed. Only that
+  # controller-owned interval may extend the passive warning window.
+  replay=getattr(self,'_continuous_replay',None)
+  extended=proof['remaining']>5
+  if extended and not (replay and replay[1]==target and replay[0]<=proof['turn'] and 0<target-replay[0]<=50):return
   import csv
   log=self.diagnostics.USER/'Logs/DiplomacyManager.csv'
   if not log.exists():return
@@ -241,6 +247,7 @@ class FullGameController:
    if len(row)<5 or row[0]!=str(proof['turn'])or row[1]not in senders or row[2]!='0':continue
    if row[1]in seen_from:continue
    seen_from.add(row[1]) # A newer deal/demand prevents fallback to an old warning.
+   if extended and row[4]not in PASSIVE_OBSERVER_STATEMENTS:continue
    cancellable=row[4]in CANCELLABLE_OBSERVER_PROMPTS
    first_meet=row[4]in FIRST_MEET_OBSERVER_STATEMENTS
    # Keep the newest row authoritative even when its phase is ineligible. A
@@ -265,6 +272,7 @@ class FullGameController:
    cancellable=warning['statement']in CANCELLABLE_OBSERVER_PROMPTS
    resource=('spy_warning_cancellation.lua'if cancellable else'first_meet_session_dismissal.lua'if warning['statement']in FIRST_MEET_OBSERVER_STATEMENTS else'war_session_dismissal.lua'if warning['statement']in EXIT_ONLY_OBSERVER_WARS else'session_dismissal.lua')
    code=(RESOURCE_ROOT/resource).read_text(encoding='utf-8').replace('__STATEMENT__',warning['statement'])
+   code=code.replace('__REPLAY_START__',str(replay[0]) if extended else '')
    for name,value in {'FROM':warning['from'],'CORE_TURN':proof['turn'],'TARGET_TURN':target,'CORE_ACTIVE':proof['active'],'CORE_LOCAL':proof['local_player'],'CORE_HUMAN':proof['player0_human']}.items():code=code.replace('__'+name+'__',str(value).lower())
    self.diagnostics.journal('observer-conversation-cancellation-begin'if cancellable else'observer-warning-dismissal-begin',warning=warning,core=proof,native_pid=self.game_pid,no_response_selected=True,
                             escape_equivalent=cancellable,possible_implicit_diplomatic_effects=cancellable)

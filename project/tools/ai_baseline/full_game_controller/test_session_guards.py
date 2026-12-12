@@ -34,7 +34,7 @@ AutoplayManager={SetActive=function()error('forbidden activation')end,
 """)
         lua.globals().guard_name = name
         lua.execute(setup)
-        values = dict(FROM=5, CORE_TURN=80, TARGET_TURN=85,
+        values = dict(FROM=5, CORE_TURN=80, TARGET_TURN=85, REPLAY_START='',
                       CORE_ACTIVE=True, CORE_LOCAL=-1, CORE_HUMAN=False,
                       STATEMENT='FIRST_MEET_NEAR_RECIPIENT')
         values.update(overrides)
@@ -54,6 +54,11 @@ AutoplayManager={SetActive=function()error('forbidden activation')end,
                     self.assertEqual(calls, 1)
                     self.assertTrue(any('CSC_OBSERVER_WARNING_STALE_UI_HUMAN' in s for s in markers))
                     self.assertTrue(any('DISMISS_REQUESTED' in s for s in markers))
+
+    def test_only_bounded_continuous_replays_extend_passive_dismissal(self):
+        for start,count in [(80,1),(81,0),(49,0),('',0)]:
+            calls,_=self.execute('session_dismissal.lua',TARGET_TURN=100,REPLAY_START=start)
+            self.assertEqual(calls,count)
 
     def test_current_ui_and_core_control_remain_accepted(self):
         for name in TEMPLATES:

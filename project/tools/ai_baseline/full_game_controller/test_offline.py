@@ -122,6 +122,25 @@ class OfflineTests(unittest.TestCase):
   self.assertIn('FindOpenSessionID(0,from)',code)
   self.assertNotIn('local id=2',code)
 
+ def test_opening_warning_in_a_verified_continuous_replay(self):
+  self.warning_fixture(['CSC_OBSERVER_WARNING_DISMISS_REQUESTED 125 3 3 0'])
+  log=self.f.diagnostics.USER/'Logs/DiplomacyManager.csv'
+  warning='125,3,0,3,DIPLOMATIC_HIDDEN_AGENDA_WARNING,NONE,INITIAL,Processing Immediately\n'
+  log.write_text(warning)
+  self.f.state_read=lambda label:dict(turn=125,active=True,remaining=20,local_player=-1,player0_human=False)
+  for interval in (None,(126,145),(125,146),(90,145)):
+   self.f._continuous_replay=interval
+   self.f.dismiss_observer_warning(145)
+  self.f._continuous_replay=(125,145)
+  log.write_text(warning+'125,3,0,3,WARNING_STOP_SPYING_ON_ME,NONE,INITIAL,Processing Immediately\n')
+  self.f.dismiss_observer_warning(145)
+  self.f.cmd.assert_not_called()
+  log.write_text(warning)
+  self.f.dismiss_observer_warning(145)
+  self.f.dismiss_observer_warning(145)
+  self.assertEqual(self.f.cmd.call_count,1)
+  self.assertIn("tonumber('125')",self.f.cmd.call_args.args[0])
+
  def warning_fixture(self,replies):
   self.f.game_pid=123;self.f.allow_observer_warning_dismissal=True
   self.f.diagnostics.USER=pathlib.Path(self.temp.name);logs=self.f.diagnostics.USER/'Logs';logs.mkdir()

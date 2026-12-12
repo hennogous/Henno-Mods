@@ -7,7 +7,11 @@ local from=__FROM__
 local id=DiplomacyManager.FindOpenSessionID(0,from)
 if type(id)~='number'or id<0 then skip('no_session');return end
 local turn=__CORE_TURN__;local target=__TARGET_TURN__
-if not(__CORE_ACTIVE__ and __CORE_LOCAL__==-1 and not __CORE_HUMAN__ and target-turn>0 and target-turn<=5)then skip('core_phase');return end
+-- Only the controller's single, finite replay provides this start turn.
+-- Ordinary intervals, including a missing declaration, remain capped at five.
+local start=tonumber('__REPLAY_START__')
+local bounded=target-turn<=5 or (start and start<=turn and target-start<=50)
+if not(__CORE_ACTIVE__ and __CORE_LOCAL__==-1 and not __CORE_HUMAN__ and target-turn>0 and bounded)then skip('core_phase');return end
 local ui=Game.GetCurrentGameTurn();if ui~=turn and ui~=turn-1 then skip('ui_clock');return end
 if Game.GetLocalPlayer()~=-1 then skip('ui_control');return end
 -- UI player objects can retain the pre-autoplay human flag. The fresh Core
