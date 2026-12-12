@@ -90,8 +90,23 @@ three producer cities. Abu Simbel's Bakery operated from T140 instead
 of T142. Two adjacent recipients gained two Innkeeper turns each.
 El-Kurru and Forres gained four and two Storekeeper turns respectively
 when their Water Mills came online at T142 and T144. The earlier arm
-still lacked both at T145. All three cities had received a closing
-forecast for the same building in both versions.
+still lacked both at T145. Tracing how the buildings arrived changes
+the interpretation of that ten-turn gain.
+
+| City | What changed between the two runs | Extra Service turns |
+| --- | --- | ---: |
+| Abu Simbel | Both submitted the Bakery at 5,214 on T138. Its contract purchase moved from T141 to T139. | 4 |
+| Forres | Both submitted the Water Mill at 7,377 on T142. Only the second bought it by the endpoint, on T143. | 2 |
+| El-Kurru | Both completed Bakers on T139. One chose a University. The other chose a Water Mill through Default Specialization at 2,433.1 on T139, before the T140 forecast. | 4 |
+
+Use `lite_exchange_results.py <first delivery> --compare-buildings <second delivery>`
+on the two sibling replay folders. The reader matches a purchase via
+the player's submitted building contract. The first UI forecast can
+precede the first sample in which that building is legal. The comparison
+keeps legal previews, direct selections, production, purchases and actual
+operation separate. The queue opens on completion, sometimes before
+the next Lite review. Test preparation during construction before
+increasing the valuation of the last building.
 
 **Carrying the plan into construction.** The `exchange6` candidate
 keeps the physical producer and customer plots separately from the next

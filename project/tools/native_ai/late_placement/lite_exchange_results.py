@@ -173,7 +173,29 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder',type=Path)
     parser.add_argument('--details',action='store_true')
+    parser.add_argument('--compare-buildings',type=Path,metavar='SECOND_DELIVERY',
+                        help='Follow forecasts, contracts, purchases and actual Service effects from paired pins')
     args = parser.parse_args()
+    if args.compare_buildings:
+        from rhai5_saved_building_replay import compare
+        left,right=args.folder.resolve(),args.compare_buildings.resolve()
+        if left.parent!=right.parent or left==right:
+            parser.error('Choose two different delivery folders in the same replay window')
+        report=compare(left.parent,(left.name,right.name),delivery=True)
+        if not args.details:
+            # Keep both versions of every observed local offer. A city
+            # can select the same building without a signal in one arm.
+            rows=report['building_comparisons']
+            offered={(r['player'],r['city_id'],r['building']) for r in rows if r['live_forecasts']}
+            report['building_comparisons']=[dict(
+                arm=r['arm'],player=r['player'],city=r['city'],building=r['building'],
+                first_forecast=min(r['live_forecasts'],default=None),submissions=r['submissions'],
+                purchases=r['purchases'],cancelled=r['cancelled_dates'],
+                selections=[x[:3] for x in r['selected_items'] if x[1]==r['building']],
+                first_operating=next(iter(r['operating_dates']),None))
+                for r in rows if (r['player'],r['city_id'],r['building']) in offered]
+        print(json.dumps(report,indent=2))
+        raise SystemExit
     report = read(args.folder)
     if not args.details:
         report.pop('spells')

@@ -34,6 +34,48 @@ def evaluate(*events):
 
 
 class ExchangeResults(unittest.TestCase):
+    def test_delivery_comparison_follows_contract_purchases_and_return_turn(self):
+        import json
+        from rhai5_saved_building_replay import compare
+        with TemporaryDirectory() as temp:
+            root=Path(temp)
+            (root/'source.json').write_text('{"original_ai":[2]}')
+            pair=root/'replay'
+            variants=('delivery-a','delivery-b')
+            for name in variants:
+                arm=pair/name
+                arm.mkdir(parents=True)
+                files={'CSC_AI_Lite.lua':name,'CSC_Q_ALL_AI_Lite.sql':name,
+                       'ModSupport_RHAI5_Lite.sql':'same','Civ Supply Chains.modinfo':'same'}
+                inputs=dict(save='x',start=10,end=11,paired_building_observer='preview',
+                            workshop_customer_observer='choice',first_building='afterCompletion',delivery=files)
+                (arm/'inputs.json').write_text(json.dumps(inputs))
+                (arm/'result.json').write_text(json.dumps(dict(inputs=inputs)))
+                for file in ('session-closed.json','preferences-restored.json'):
+                    (arm/file).write_text('{"verified":true}')
+                (arm/'AI_CityBuild.csv').write_text(
+                    '10, 2, Town, , CONTRACT 23, SUBMITTED, NO_UNIT, BUILDING_TEST, NO_DISTRICT, VALUE 100\n'
+                    '10, 2, PURCHASE, , , BUILDING_TEST, City Building, CONTRACT 23\n'
+                    '10, 2, PURCHASE, , , BUILDING_TEST, City Building, CONTRACT 25\n')
+                (arm/'City_BuildQueue.csv').write_text('10, Town, 8, UNIT_OTHER\n')
+                (arm/'Lua.log').write_text(
+                    'PlotInfo: CSC_BUILDING_COMPETITION_SAMPLE\t10\n'
+                    'PlotInfo: CSC_BUILDING_COMPETITION\t10\t2\t11\tTown\tBUILDING_TEST\t-\tBUILDING_TEST\ttrue\t48\tfalse\n'
+                    'PlotInfo: CSC_MILESTONE_SERVICE_END\t10\t0\t0\n'
+                    'PlotInfo: CSC_MILESTONE_SERVICE_LINK\t11\t2\tQ\t3\tSERVICE\t133\t144\n'
+                    'PlotInfo: CSC_MILESTONE_SERVICE_END\t11\t1\t0\n')
+            result=compare(pair,variants,delivery=True)
+            self.assertEqual(result['common_service_turns'],[11])
+            self.assertEqual(result['service_turns'][variants[0]],{'SERVICE':1})
+            for row in result['building_comparisons']:
+                self.assertEqual(row['purchases'],[{'turn':10,'contract':'CONTRACT 23'}])
+                self.assertEqual(row['live_forecasts'],{10:48.0})
+            inputs['paired_building_observer']='different'
+            (arm/'inputs.json').write_text(json.dumps(inputs))
+            (arm/'result.json').write_text(json.dumps(dict(inputs=inputs)))
+            with self.assertRaisesRegex(RuntimeError,'observers'):
+                compare(pair,variants,delivery=True)
+
     def test_reload_plan_precedes_observer_index(self):
         events=[plan(10,'customer'),receipt('QUARTER_WATCH_DISTRICT_INDEX','index=4','districtType=Q'),
                 receipt('QUARTER_WATCH_DISTRICT_INDEX','index=8','districtType=H'),district(11,44,8)]

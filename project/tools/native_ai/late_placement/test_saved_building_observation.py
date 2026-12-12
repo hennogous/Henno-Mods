@@ -10,7 +10,9 @@ from rhai5_saved_building_replay import archive_building_trees, compare
 class BuildingObservationTest(unittest.TestCase):
     def test_primary_cue_recommendation_and_actual_order(self):
         with tempfile.TemporaryDirectory() as tmp:
-            pair=Path(tmp)
+            pair=Path(tmp)/'replay'
+            pair.mkdir()
+            (pair.parent/'source.json').write_text(json.dumps({'original_ai':[1]}))
             for arm in ('one','two'):
                 folder=pair/arm
                 folder.mkdir()

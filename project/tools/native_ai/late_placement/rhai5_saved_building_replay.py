@@ -215,17 +215,32 @@ def district_windows(folder, seats, start, end):
                 foundations=Counter(kind for _,kind,_,_,t in starts if start<=t<end))
 
 
-def compare(pair, variants=('one','two')):
+def check_deliveries(left,right):
+    """Verify two normal Lite pins share a position, observers and Workshop profile."""
+    for data in (left,right):
+        require(data.get('paired_building_observer') and data.get('workshop_customer_observer')
+                and data.get('delivery') and data.get('first_building')=='afterCompletion'
+                and 'exchange_budget' not in data, 'Expected a passive Workshop delivery replay')
+    require({k:v for k,v in left.items() if k!='delivery'}==
+            {k:v for k,v in right.items() if k!='delivery'},'Replay window, observers or initial state differ')
+    a,b=left['delivery'],right['delivery']
+    require(a.keys()==b.keys() and set(a)=={'CSC_AI_Lite.lua','CSC_Q_ALL_AI_Lite.sql',
+            'ModSupport_RHAI5_Lite.sql','Civ Supply Chains.modinfo'} and
+            {k for k in a if b[k]!=a[k]} in ({'CSC_AI_Lite.lua'},{'CSC_AI_Lite.lua','CSC_Q_ALL_AI_Lite.sql'}),
+            'Expected a change to the Lua planner or its paired readiness rules')
+
+
+def compare(pair, variants=('one','two'), *, delivery=False):
     """Follow primary and secondary offers through recommendations, requests and physical queues."""
     # Autoplay also operates the returning human observer. Its cities can
     # appear in UI previews but are ineligible for CSC city-local guidance.
     # Match the original major-AI seats used by the full-game comparison.
     seats=set(load(pair.parent/'source.json')['original_ai'])
     second_slot=variants==('one','two')
-    opening_pair=variants in (PAIRED_START,FINISH_REVIEW,CLOSE_TRADE,BUYER_WINDOW)
+    opening_pair=delivery or variants in (PAIRED_START,FINISH_REVIEW,CLOSE_TRADE,BUYER_WINDOW)
     buyers=variants in (('buyer12','buyer48'),BUYER_SIGN,EARLY_BUYER)
     later=variants[1] in ('stage3','trait3','fresh48')
-    require(second_slot or buyers or variants in (*DISTRICT_PAIRS,
+    require(delivery or second_slot or buyers or variants in (*DISTRICT_PAIRS,
                                        ('control','seller'),('seller','both'),('control','stage3'),
                                        ('control','trait3'),('fresh12','fresh48'),
                                        ('control','trait'),('trait','both')),
@@ -243,7 +258,10 @@ def compare(pair, variants=('one','two')):
         completed = load(pair/arm/'result.json')
         inputs = completed['inputs']
         require(inputs==load(pair/arm/'inputs.json'), 'Changed replay inputs')
-        if not second_slot:
+        if delivery:
+            require(arm.startswith('delivery-') and load(pair/arm/'session-closed.json')['verified']
+                    and load(pair/arm/'preferences-restored.json')['verified'],'Replay still open')
+        elif not second_slot:
             require(inputs['first_building']==arm and not inputs['secondary'], 'Wrong first-building variant')
             # A leader list reaches unmarked cities as well. Include every
             # legal first producer in either arm, even when both buildings
@@ -293,10 +311,10 @@ def compare(pair, variants=('one','two')):
                 windows[key][int(stamp)] = (primary,second,legal,value,working)
                 if primary==building:
                     primary_candidates.add(key)
-                if not second_slot and building in buildings and legal=='true' and working!='true':
+                if (delivery or not second_slot and building in buildings) and legal=='true' and working!='true':
                     eligible.add(key)
                 if second!='-' and second==building:
-                    require(arm in ('two',*FINISH_REVIEW,*LIVE_SUPPLIER,*CLOSE_TRADE,*BUYER_WINDOW),'An arm without two slots published a secondary cue')
+                    require(delivery or arm in ('two',*FINISH_REVIEW,*LIVE_SUPPLIER,*CLOSE_TRADE,*BUYER_WINDOW),'An arm without two slots published a secondary cue')
                     candidates.add(key)
         require(set(range(inputs['start'],inputs['end']))<=stamps,'Missing a building preview turn in '+arm)
         samples[arm]=stamps
@@ -308,7 +326,10 @@ def compare(pair, variants=('one','two')):
     sql_trial=buyers or variants in PRIORITY_PAIRS or variants in (('control','trait'),('seller','both'),('control','stage3'),('control','trait3'),
                            ('fresh12','fresh48'))
     fixed,changed=('script','sql') if sql_trial else ('sql','script')
-    require(all(arms[0][key]==arms[1][key] for key in ('save','start','end','source_script',fixed))
+    if delivery:
+        check_deliveries(*arms)
+    else:
+        require(all(arms[0][key]==arms[1][key] for key in ('save','start','end','source_script',fixed))
             and (variants in (*PRIORITY_PAIRS,EARLY_BUYER,FINISH_REVIEW,DISTRICT_WINDOW,CLOSE_TRADE) or left in ('seller',*PREPARATION[:-1])
                  or arms[0]['script']==arms[0]['source_script'])
             and arms[1][changed]!=arms[0][changed],
@@ -355,6 +376,9 @@ def compare(pair, variants=('one','two')):
                         (int(r[1]),r[2])==(pid,city) and r[5].startswith(('BUILDING_','UNIT_','PROJECT_','DISTRICT_'))]
             result.append(dict(arm=arm,player=pid,city_id=cid,city=city,building=building,
                 observed_turns=len(rows),secondary_turns=sum(v[1]==building for v in rows.values()),
+                **({'operating_dates':sorted(t for t,v in rows.items() if v[4]=='true'),
+                    'cancelled_dates':[int(r[0]) for r in city_log if len(r)>7 and
+                        (int(r[1]),r[2],r[7])==(pid,city,building) and r[5].startswith('CANCEL')]} if delivery else {}),
                 primary_turns=sum(v[0]==building for v in rows.values()),
                 **({'live_forecasts':{t:float(v[3]) for t,v in rows.items() if building in v[:2]
                        and v[2]=='true' and v[3]!='nil' and v[4]!='true'}} if opening_pair else {}),
@@ -376,7 +400,11 @@ def compare(pair, variants=('one','two')):
                 working_turns=sum(v[4]=='true' for v in rows.values()),submissions=submissions,
                 native_recommendations=recommendations,selected_items=selections,
                 purchases=purchases,physical_queue=physical))
-    service_sample=common & resolved_services[left] & resolved_services[right]
+    # Building snapshots begin on the paused save. Service effects are
+    # observed after each turn, including the last turn before return.
+    # Preserve the original windows of the older published trials.
+    service_window=set(range(arms[0]['start']+1,arms[0]['end']+1)) if delivery else common
+    service_sample=service_window & resolved_services[left] & resolved_services[right]
     require(service_sample,'No common resolved Service turns in the matched building replay')
     service_turns={arm:dict(Counter(link[1] for t in service_sample for link in service_links[arm][t]))
                    for arm in variants}

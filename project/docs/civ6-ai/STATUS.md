@@ -1,5 +1,14 @@
 # Current CSC AI status
 
+**12 December. [Following the investment](architecture.md#can-workshop-score-the-saved-pair-directly).**
+On 81226097 the neutral Workshop replay followed two exact customer
+sites. A temporary scoring callback increased that to four, including
+Napata's Holy Site. Both versions recorded six Innkeeper turns on the
+exact planned links. Across the map the callback arm earned 239 Service
+turns against 247. The new native candidate tests one more private
+point for Napata. The building candidate prepares an earlier prerequisite
+and keeps its own pair through district completion. Both await replay.
+
 **12 December. [Lua API audit](lite-lua-audit.md).** Across nine earlier
 games, 12 Stage 3 layouts lost the last Base to the paired Hub.
 Two more lost it to a Wonder before the Hub arrived.
