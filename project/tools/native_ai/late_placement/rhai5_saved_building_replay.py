@@ -702,11 +702,12 @@ def paired_start_policy(script, *, early=False):
 
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
            resume_interest=False, *, handoff=None, test_delivery=False, surviving_observer=False, layouts=False,
-           release_label=None):
+           release_label=None, watch_trades=False):
     protocol = load(source/'protocol.json')
     pins = load(source.parent.parent/'study.json')['pins']
     require(release_label is None or (test_delivery and release_label.isalnum()),
             'A named release is only used for a package replay')
+    require(not watch_trades or test_delivery, 'The matched trade census is for automatic-load profiles')
     if layouts:
         from lite_layout_replay import recovered_opening, foundation_cases, trace_reviews, describe_replay
         require(not any((first_building,extra,resume_interest,handoff,test_delivery,surviving_observer))
@@ -794,14 +795,16 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     customer_trace=None
     if test_delivery and digest in watched_cities:
         owner,city=watched_cities[digest]
-        extra='local otherOwner,otherName\n'
+        other_city='local otherOwner,otherName\n'
         if (owner,city)==(1,458758):
             # Cempoala founded a Holy Site on 131 with room for a supplied
             # Tailors. It can be founded after the checkpoint; match its
             # native name during the pass rather than assigning a city ID.
-            extra="local otherOwner,otherName=3,'LOC_CITY_NAME_CEMPOALA'\n"
-        customer_trace=f'local observedOwner,observedCity={owner},{city}\n'+extra+read(HERE/'observe_workshop_customer_choice.lua')
+            other_city="local otherOwner,otherName=3,'LOC_CITY_NAME_CEMPOALA'\n"
+        customer_trace=f'local observedOwner,observedCity={owner},{city}\n'+other_city+read(HERE/'observe_workshop_customer_choice.lua')
         identity['workshop_customer_observer']=sha256(customer_trace.encode()).hexdigest()
+    if watch_trades:
+        identity['paired_building_observer']=sha256(read(HERE/'observe_building_competition.lua').encode()).hexdigest()
     install = Path(pins['packages']['csc']['path'])
     if layouts:
         identity['layout_observer']=sha256(survey.encode()).hexdigest()
@@ -927,6 +930,8 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
             ready='CSC_LAYOUT_READY'
         elif observe_foundation is None:
             survey=read(HERE/'observe_building_competition.lua')
+            if watch_trades:
+                survey='local CSC_OBSERVE_PAIRED_BUILDINGS=true\n'+survey
             if first_building:
                 check_preference(user,out,'prepareBoth' if test_delivery else first_building)
                 survey='local CSC_OBSERVE_EMPTY_PAIRS=true\n'+survey
@@ -1044,6 +1049,7 @@ if __name__=='__main__':
     parser.add_argument('manifest',type=Path,help='Pinned qualification-package.json')
     parser.add_argument('--end',type=int,required=True)
     parser.add_argument('--release-label',help='Use a frozen Lite release for the automatic-load replay')
+    parser.add_argument('--watch-trades',action='store_true',help='Sample the same Stage 2/3 trades and cities in both delivery arms')
     parser.add_argument('--layouts',action='store_true',help='Observe city reach, ownership and site clues from an archived recovery')
     parser.add_argument('--surviving-observer',action='store_true',
                         help='Run an entire matched district series with a living return seat')
@@ -1056,6 +1062,7 @@ if __name__=='__main__':
     parser.add_argument('--resume-interest',action='store_true',
                         help='Test a renewed Districts preference in the foundation replay')
     args=parser.parse_args()
+    require(not args.watch_trades or args.test_delivery, 'Use --watch-trades with --test-delivery')
     if args.layouts:
         replay(**vars(args), extra=False)
         raise SystemExit(0)
@@ -1066,7 +1073,7 @@ if __name__=='__main__':
         require(args.first_building is None and args.observe_foundation is None and not args.resume_interest,
                 'Use an independent automatic-load replay')
         replay(args.source,args.receipt,args.manifest,args.end,False,first_building='afterCompletion',
-               test_delivery=True,release_label=args.release_label)
+               test_delivery=True,release_label=args.release_label,watch_trades=args.watch_trades)
         raise SystemExit(0)
     if args.first_building in SERIES:
         require(args.observe_foundation is None and not args.resume_interest,

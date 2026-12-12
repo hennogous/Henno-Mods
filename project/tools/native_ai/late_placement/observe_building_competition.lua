@@ -3,13 +3,18 @@
 -- on the other building. Continue following that city after its cue clears
 -- so a completed building or an interrupted chain remains visible.
 local types,seen,followed={},{},{}
-local quarters={}
+local quarters,tradeHosts={},{}
 for row in GameInfo.CSC_AI_LightInvestments() do
     if row.Role=='producer' then
         quarters[GameInfo.Districts[row.DistrictType].Index]=true
+    elseif CSC_OBSERVE_PAIRED_BUILDINGS and row.Stage<=3 then
+        tradeHosts[GameInfo.Districts[row.DistrictType].Index]=true
     end
     local name=row.BuildingType
-    if not seen[name] and GameInfo.Modifiers['CSC_AI_READY_'..name] then
+    -- In matched Stage 3 tests, a buyer without a local rule still has a
+    -- native preview and can still be selected. Observe it in both arms.
+    if not seen[name] and (GameInfo.Modifiers['CSC_AI_READY_'..name]
+            or CSC_OBSERVE_PAIRED_BUILDINGS and row.Stage<=3) then
         seen[name]=true
         types[#types+1]=assert(GameInfo.Buildings[name])
     end
@@ -30,11 +35,31 @@ for _,kind in ipairs({'Building','Unit','District','Project'}) do
     for row in GameInfo[kind..'s']() do itemName[row.Hash]=row[kind..'Type'] end
 end
 local canProduce=assert(ExposedMembers.CSC_Adjacency.CanProduceItem)
+-- The producer and adjacent customer can belong to different cities. Keep
+-- observing both cities after a building finishes or a supplier disappears.
+local function followTradeCities(player,cities)
+    for _,source in player:GetCities():Members() do
+        for kind in pairs(quarters) do
+            local quarter=source:GetDistricts():GetDistrict(kind)
+            if quarter then
+                cities[source:GetID()]=true
+                for dir=0,5 do
+                    local site=Map.GetAdjacentPlot(quarter:GetX(),quarter:GetY(),dir)
+                    if site and site:GetOwner()==player:GetID() and tradeHosts[site:GetDistrictType()] then
+                        local buyer=Cities.GetPlotPurchaseCity(site)
+                        if buyer and buyer:GetOwner()==player:GetID() then cities[buyer:GetID()]=true end
+                    end
+                end
+            end
+        end
+    end
+end
 local function inspect()
     local turn=Game.GetCurrentGameTurn()
     for _,p in ipairs(PlayerManager.GetAliveMajors()) do
         local pid=p:GetID()
         followed[pid]=followed[pid] or {}
+        if CSC_OBSERVE_PAIRED_BUILDINGS then followTradeCities(p,followed[pid]) end
         for _,city in p:GetCities():Members() do
             local cid=city:GetID()
             local center=Map.GetPlot(city:GetX(),city:GetY())

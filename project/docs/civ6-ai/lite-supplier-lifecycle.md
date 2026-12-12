@@ -567,6 +567,15 @@ Kerma lost its working supplier to a Hub on T177–178, while Aberdeen's
 Textile Workshop and supplier were still damaged on T250. Building
 preferences and material protection need to be evaluated together.
 
+The matched replay uses `--watch-trades` on both deliveries. It reads
+the native potential yield, legality, three city recommendations and
+working building state for ordinary Stage 2/3 items even when the
+control has no local modifier for that buyer. A neighboring city that
+owns the mapped customer district is followed alongside the producer
+city. Compare the same city's observations with its native build and
+production-queue records. The additional reader runs only in the short
+replay, outside the elapsed-time benchmark.
+
 ### Getting a supplied Quarter its first ordinary customer
 
 Across the two completed standalone shared-build games, 132 of 173 observations

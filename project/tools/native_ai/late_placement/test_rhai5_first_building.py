@@ -18,6 +18,29 @@ HERE = Path(__file__).parent
 
 
 class FirstBuildingTest(unittest.TestCase):
+    def test_trade_observer_follows_neighbor_buyer_without_a_city_offer(self):
+        body=(HERE/'observe_building_competition.lua').read_text(encoding='utf8')
+        LuaRuntime().execute("""
+            local quarters={[10]=true}
+            local tradeHosts={[12]=true}
+            local q={GetX=function()return 1 end,GetY=function()return 2 end}
+            local source={GetID=function()return 7 end,GetDistricts=function()
+                return {GetDistrict=function(_,kind)if kind==10 then return q end end} end}
+            local player={GetID=function()return 1 end,GetCities=function()return {
+                Members=function()return ipairs({source}) end} end}
+            local function plot(owner,kind,city)
+                return {GetOwner=function()return owner end,GetDistrictType=function()return kind end,
+                    buyer={GetOwner=function()return owner end,GetID=function()return city end}}
+            end
+            local ring={plot(1,12,8),plot(2,12,9),plot(1,13,10)}
+            local Map={GetAdjacentPlot=function(x,y,d)return ring[d+1] end}
+            local Cities={GetPlotPurchaseCity=function(p)return p.buyer end}
+        """ + body[body.index('local function followTradeCities'):body.index('local function inspect()')] + """
+            local tracked={}
+            followTradeCities(player,tracked)
+            assert(tracked[7] and tracked[8] and not tracked[9] and not tracked[10])
+        """)
+
     def test_buyer_window_only_strengthens_selected_first_customers(self):
         # Exercise both slot orders and an inactive switch. Use synthetic
         # names so the trial depends entirely on the transaction catalogue.
