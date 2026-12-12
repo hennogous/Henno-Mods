@@ -2212,7 +2212,13 @@ do
                     if d and d:GetX()==q:GetX() and d:GetY()==q:GetY()
                             and sourceReady(ui,snapshot,pid,source,d,profiles[ix])
                             and inspectRing(q,profiles[ix],pid,snapshot,false).baseWorking>0 then
-                        inspectPair(city,pid,ui,snapshot,source,q,d:IsComplete(),city,host,links,true)
+                        -- GetDistrictByIndex returns a district. The pair
+                        -- stores plot IDs and checks GetBuildingLocation
+                        -- against them, just like the seller-side pass.
+                        local buyerPlot=Map.GetPlot(host:GetX(),host:GetY())
+                        if buyerPlot then
+                            inspectPair(city,pid,ui,snapshot,source,q,d:IsComplete(),city,buyerPlot,links,true)
+                        end
                     end
                 end
             end

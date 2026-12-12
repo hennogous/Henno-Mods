@@ -154,6 +154,50 @@ class LiteLifecycle(unittest.TestCase):
             damaged[2]=true;assert(not inspect(buyer,true))
         """)
 
+    def test_neighboring_customer_resolves_its_host_to_a_plot(self):
+        # A district handle carries an ID and coordinates but has no plot
+        # index. Use the actual survey and pair reader through slot selection.
+        LuaRuntime().execute("""
+            local function item(ix,name)return {Index=ix, Hash=ix, BuildingType=name} end
+            local seller,buyer=item(1,'TAILOR'),item(2,'TEMPLE')
+            local byHost={[3]={[7]={{seller=seller,buyer=buyer,stage=3,paired=true}}}}
+            local pairedHosts,replacements,profiles={[3]=true},{},{[7]={}}
+            local function yes()return true end
+            local function no()return false end
+            local function one()return 1 end
+            local function two()return 2 end
+            local function three()return 3 end
+            local function seven()return 7 end
+            local function hostPlot()return 41 end
+            local function sellerPlot()return 40 end
+            local host={GetType=three,GetID=three,GetX=two,GetY=two,IsComplete=yes,IsPillaged=no}
+            local district={GetX=one,GetY=two,IsComplete=yes,IsPillaged=no}
+            local q={GetIndex=sellerPlot,GetX=one,GetY=two,GetOwner=one,GetDistrictType=seven}
+            local h={GetIndex=hostPlot}
+            local source={GetID=one,GetOwner=one,
+                GetBuildings=function()return {HasBuilding=yes,IsPillaged=no,GetBuildingLocation=sellerPlot} end,
+                GetDistricts=function()return {GetDistrict=function()return district end} end}
+            local city={GetID=two,GetBuildings=function()return {HasBuilding=no} end,
+                GetDistricts=function()return {GetNumDistricts=one,GetDistrictByIndex=function()return host end} end}
+            local Cities={GetPlotPurchaseCity=function(plot)assert(plot==q);return source end}
+            local Map={GetPlot=function(x,y)assert(x==2 and y==2);return h end,
+                GetAdjacentPlot=function(x,y,dir)if dir==0 then return q end end}
+            local ExposedMembers={CSC_Adjacency={CanProduceItem=yes}}
+            local function inspectRing()return {baseWorking=1} end
+            local canCityProduce=yes
+            local prerequisites={}
+        """ + section('    local function operating(stock,item,plot)', '    local advance=servicePolicy.advanceChain')
+            + section('    local function neighboringSellers(', '    -- Saved attachments stay bound') + """
+            local survey={}
+            neighboringSellers(city,1,survey)
+            local picked=buildingSlots(survey)
+            assert(picked.name=='TEMPLE' and picked.band==4)
+            h=nil
+            survey={}
+            neighboringSellers(city,1,survey)
+            assert(not buildingSlots(survey))
+        """)
+
     def test_multiple_receivers_retain_the_handoff_without_stacking(self):
         LuaRuntime().execute("""
             local sourceKey,targetKey='source','target'

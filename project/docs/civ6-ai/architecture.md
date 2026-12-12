@@ -16,6 +16,29 @@ explain where this matters.
 | AI Full | `CSC_AI_PlanContinuity.LayoutRecord` stores a proposed pair per city and Quarter, with both cities, deposits, substitutes and purchase cost. A separate record follows native-confirmed Quarter decisions. `CSC_AI_EconomyAdapters` reads and rechecks both. |
 | New Lite | One preferred spatial pair per city. The first turn and the two typed plots can survive the transition from two empty sites to one missing district. Later candidates also carry a separate building pair. |
 
+### Cross-city building reviews need two plots
+
+`exchange6` began saving the seller and customer plot indices together.
+The seller-side survey already passed two plots to `inspectPair`.
+The reverse survey starts at a district returned by
+`GetDistrictByIndex`. A district has coordinates and its own ID.
+Resolve its map plot before reading a plot index or comparing the
+location of a building. Skip a pair if the plot is unavailable.
+
+The original standalone `exchange7` and `exchange8` replays on
+101226097, T75–95, both hit this bug on T91. The Lua fault handler
+disabled subsequent reviews across the session. Both runs showed
+zero reviews on T92–95. Exclude them from the comparison. The older
+`exchange2` survey used the supplier plot for the reverse building
+check and did not store the two indices together.
+
+`exchange12` changes the reverse lookup only. Replay labels ending
+in `plot` carry the same correction on the original experiment pins.
+The offline regression supplies a district with coordinates and no
+plot API, then checks that the buyer proposes a Temple for an operating
+Tailor in the neighboring city. In the replay require later city
+reviews as well as an empty fault log.
+
 ### First full Workshop game with exchange2
 
 On 101226097, the T250 comparison used the same opening as `closeTrade`.

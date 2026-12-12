@@ -1,5 +1,11 @@
 # Current CSC AI status
 
+**12 December. [Cross-city building review](architecture.md#cross-city-building-reviews-need-two-plots).**
+Discard the original standalone T75–95 `exchange7` and `exchange8`
+replays on 101226097. Both lost reviews on T91. The regression test
+reproduced the district/plot error and passes with `exchange12`.
+Use the corrected paired replays for placement and timing.
+
 **12 December. [Napata chose the planned Holy Site](architecture.md#napata-chose-the-holy-site-with-ordinary-lite-guidance).**
 The native +3 clue reproduced the earlier cooperative scoring result for
 this city. Workshop placed the Holy Site on T137 and Civ submitted it
