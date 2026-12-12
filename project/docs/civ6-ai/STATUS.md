@@ -37,10 +37,11 @@ this city. Workshop placed the Holy Site on T137 and Civ submitted it
 on T139. Napata continued the Hermitage. The T125–145 replays both
 earned 247 Service turns.
 
-**12 December. [First work on Workshop foundations](lite-supplier-lifecycle.md#can-an-early-mill-forecast-get-an-existing-quarter-started).**
-The +960 future Mill preview appeared in Civ. City decisions and actual
-Production were identical through T75. None of the five targeted
-foundations started. The next comparison tests the district directly.
+**12 December. [First work on Workshop foundations](lite-supplier-lifecycle.md#a-direct-signal-got-three-quarters-into-production).**
+The future Mill forecast left production unchanged. A direct district
+signal produced the first new submission in Napata on T45. Three
+Quarters finished by T75 versus zero. The test game also had three
+fewer cities. Calibrate below the diagnostic weight before adoption.
 
 **12 December. [Protecting the last Farm](lite-supplier-lifecycle.md#meroë-kept-three-services-when-broadway-lost).**
 At Meroë the extra private value lowered Broadway's bid from 773 to

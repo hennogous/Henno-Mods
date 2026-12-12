@@ -2,6 +2,11 @@
 
 ## Next design to test — follow an exchange across decisions
 
+**First work, 1.6.** [Napata submitted Bakers](lite-supplier-lifecycle.md#a-direct-signal-got-three-quarters-into-production)
+while the Mill was locked. Find a lower weight that gets a worthwhile
+foundation into production. Check the effect on expansion and other
+districts alongside actual completed exchanges.
+
 **Recovery, 13.1.** [Roxburgh's repair](lite-supplier-lifecycle.md#roxburgh-repaired-its-wind-mill)
 recovered 22 Storekeeper turns on the original pair. Keep the legal
 repair offer in the shared profile. Look for an equivalent customer

@@ -1614,11 +1614,49 @@ T59 Government Plaza and Campus, and Stirling's T61 Government Plaza,
 fall on those boundaries. Stirling first submitted Bakers for 13,817
 on T70 and released the original foundation on T71.
 
-**Next comparison.** [The direct test](../../tools/native_ai/late_placement/lite_first_work_direct.py)
-retains those eligibility rules and uses the corrected progress call.
-Both arms load an independent private yield at weight 1,024. The treatment
-turns on one raw district adjacency point at the founded Quarter. This
-separates the native weight from the raw amount that Workshop reads.
-Inspect actual preview values as neighboring districts change. Prioritise
-first submission and work on the original ID, especially the T55 Roxburgh
-foundation. Both tests run only in controller packages.
+## A direct signal got three Quarters into production
+
+**12 December, Problem 1.6.** [The controller trial](../../tools/native_ai/late_placement/lite_first_work_direct.py)
+reused opening `5e55e82d5221` on Workshop 101226097. Both arms used
+the corrected progress check and loaded a separate private adjacency
+yield at weight 1,024. Only `worksite1024` switched the rule on. One raw
+point limits what the Workshop placement script sees. Civ applies its
+own weight when comparing district value. The high weight tests whether
+the district decision responds at all. It stays outside the mod.
+
+**Napata is the clean comparison.** The T29 Bakers foundation on 1932
+had the same ID 393221 in both games. Lite offered it on T44 with
+working supply, a buildable customer building and the Wind Mill still
+locked. The next reading showed one private point against zero in the
+control. The first difference in the city decision logs was a Bakers
+submission at **15,850 on T45**. Napata continued the Shrine. Its later
+district requests reached 24,204 on T62 and 32,667 on T67 before it
+selected Bakers on T71.
+
+| Five AI majors through T75 | worksite0 | worksite1024 |
+|---|---:|---:|
+| Ordinary Workshop Quarter foundations | 13 | 13 |
+| Quarter submissions including renewals | 1 | 9 |
+| Selected and completed Quarters | 0 | 3 |
+| Completed Stage 2 producers | 0 | 1 |
+| Settler orders reaching their Production cost | 11 | 11 |
+| Cities / population | 27 / 116 | 24 / 110 |
+| Production per turn at T75 | 282 | 266 |
+
+Eleven foundations matched by player, city, type, plot and start.
+The three finishes all belonged to this set. Stirling first spent on
+1549 on T60 and completed that turn. Roxburgh spent on 959 on T58,
+finished on T60 and funded its Water Mill on T66–68. Napata spent
+on T72 and finished on T73. By T75 Napata and Roxburgh had working Base.
+Stirling had lost its working supplier.
+
+The private preview was positive in Napata and Meroë. Stirling read
+zero throughout. Roxburgh's brief offer also read zero before the
+write and at the next check. Its first offer moved from T63 to T56
+and its district ID differed across runs. Treat those two finishes as
+later game outcomes. For calibration, first test the T45 submission at
+lower weights. Check the counted contacts against Civ's actual preview
+before extending the rule. Keep expansion and ordinary district work
+in the comparison because the larger signal changed other choices too.
+Source files are `101226097/worksite-comparison.json`, the native logs
+and both T75 censuses.
