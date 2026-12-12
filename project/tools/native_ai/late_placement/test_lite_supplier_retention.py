@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 from lupa.lua51 import LuaRuntime
 from lite_supplier_retention import HERE, decisions, read, verify_edges
+from test_lite_lifecycle import SQL
 
 
 class Retention(unittest.TestCase):
@@ -26,7 +27,7 @@ class Retention(unittest.TestCase):
                 """)
                 db.execute('INSERT INTO CSC_AI_LiteProfile VALUES (?)',(workshop,))
                 for key,civic in [('BAKERS','CIVIC_FEUDALISM'),('TAILORS','CIVIC_NAVAL_TRADITION'),
-                                  ('UNMAPPED',None)]:
+                                  ('UNMAPPED',None),('AMBIGUOUS','CIVIC_FEUDALISM')]:
                     job='CSC_AI_SUPPLY_JOB_'+key
                     for ix in range(2):
                         db.execute('INSERT INTO CSC_AbilityAttachModifiers VALUES (?,?,?)',
@@ -40,11 +41,28 @@ class Retention(unittest.TestCase):
                     db.execute('INSERT INTO Adjacency_YieldChanges(ID,AdjacentDistrict) VALUES (?,?)',
                                (job,f'DISTRICT_CSC_{key}_QUARTER'))
                     db.execute("INSERT INTO Improvement_Adjacencies VALUES ('IMPROVEMENT_FARM',?)",(job,))
+                db.execute("""INSERT INTO RequirementArguments
+                              VALUES ('AMBIGUOUS','CivicType','CIVIC_NAVAL_TRADITION')""")
                 db.executescript(read(HERE/'lite_supplier_retention.sql'))
                 rows=verify_edges(db,not workshop)
                 self.assertEqual(len(rows),0 if workshop else 2)
                 if not workshop:
                     self.assertEqual(rows[1][2],'CIVIC_NAVAL_TRADITION')
+
+                # The T150 replay uses a frozen diagnostic overlay. Verify that
+                # its promotion into Lite preserves every rule and host exactly.
+                end='DROP TABLE CSC_AI_LiteRetention;'
+                db.executescript(SQL[SQL.index('CREATE TEMP TABLE CSC_AI_LiteRetention'):
+                                     SQL.index(end)+len(end)])
+                def links(prefix):
+                    return db.execute("""
+                        SELECT i.ImprovementType,j.Description,j.YieldType,j.YieldChange,
+                               j.TilesRequired,j.AdjacentDistrict,j.PrereqCivic
+                        FROM Adjacency_YieldChanges j
+                        LEFT JOIN Improvement_Adjacencies i ON i.YieldChangeId=j.ID
+                        WHERE j.ID GLOB ? ORDER BY j.ID,i.ImprovementType
+                    """, (prefix+'*',)).fetchall()
+                self.assertEqual(links('CSC_AI_RETAIN_'),links('CSC_TEST_RETAIN_'))
 
     def test_trial_records_first_work_and_supplier_separately(self):
         source='\n'.join(read(HERE/n) for n in ('city_material_cue_sites.lua',

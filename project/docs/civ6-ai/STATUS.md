@@ -1,5 +1,10 @@
 # Current CSC AI status
 
+**12 December. [Protecting the last Farm](lite-supplier-lifecycle.md#meroë-kept-three-services-when-broadway-lost).**
+At Meroë the extra private value lowered Broadway's bid from 773 to
+729. Two Storekeepers and an Innkeeper survived a further eight turns
+each. The standalone `exchange11` candidate includes this rule.
+
 **12 December. [First standalone game with exchange2](architecture.md#standalone-exchange2-on-the-same-map-seed).**
 Standalone rose from 1,542 to 1,591 Service turns on 101226097.
 Outside Storekeeper it rose from 335 to 568. Mean matched turns rose
@@ -27,7 +32,9 @@ and keeps its own pair through district completion. Both await replay.
 games, 12 Stage 3 layouts lost the last Base to the paired Hub.
 Two more lost it to a Wonder before the Hub arrived.
 The native production-progress call also has an argument-order
-trap. A read-only check is staged for the Meroë replay.
+trap. On the Meroë save a one-index call missed all 23 positive
+district and building readings. The two-argument form matched all 28
+observations.
 
 **12 December. Standalone placement comparison.** On 101226097
 `layoutfit1` finished with 868 Service turns against 1,542 for

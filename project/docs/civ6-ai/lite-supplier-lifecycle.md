@@ -32,15 +32,35 @@ total 504 link-turns. Additional interruptions could have followed even
 if the Farms survived. The economy grew and 30 of 31 earlier foundations
 finished, so raising general construction interest misses this failure.
 
-**Matched test.** On the T150 save, follow Meroë through T166. It submitted
-Broadway at 773 on T153 and started it on T159 in the original game.
-Compare the original with [a standalone-only improvement edge](../../tools/native_ai/late_placement/lite_supplier_retention.sql)
-that activates at the mapped Stage 2 civic. It adds two private units per
-intact neighboring Quarter, including for Farms that supply nothing.
-Check the loaded edges, legal alternatives, first work and the actual
-supplier [in both arms](../../tools/native_ai/late_placement/lite_supplier_retention.py).
-The Workshop planner reads named improvement edges independently of the
-civic gate, so exclude it from this trial. The trial stays outside the mod.
+### Meroë kept three Services when Broadway lost
+
+On 12 December the [matched replay](../../tools/native_ai/late_placement/lite_supplier_retention.py)
+started both arms at T150 on save `870e70eae8`. Broadway had one observed
+legal site, Wheat Farm 2675. Two Bakers shared that last working Base.
+The [trial](../../tools/native_ai/late_placement/lite_supplier_retention.sql)
+added two private points per matching adjacent Quarter after its Stage 2
+Service civic. The plot's private yield read zero at T150 in both runs.
+The native contract showed the difference.
+
+| Meroë | layoutfit1 | retention2 |
+| --- | ---: | ---: |
+| Broadway contract 3588 on T153 | 773 | 729 |
+| T158 selection | Broadway | Field Cannon |
+| Farm on T159 | Replaced, 33.6 Production into Broadway | Intact |
+| T151–166 Storekeeper turns across the map | 89 | 105 |
+| Innkeeper | 8 | 16 |
+| Sacristan | 32 | 32 |
+| Total | 129 | 153 |
+
+With the rule, the city chose a Commercial Hub on T162 and the Farm
+lasted through T166. Each of the 24 additional turns came from a link
+using that plot. Bakers 2674 kept the Innkeeper at 2673 and Storekeeper
+at 2747. Bakers 2676 kept the Storekeeper at 2602.
+
+`exchange11` adopts the tested rule for standalone Lite. Measure full-game
+costs because Civ matches improvement types and can also protect a Farm
+that supplies nothing. The Workshop planner reads positive improvement
+edges even before civic eligibility, so it gets no additional rule.
 See [AI-N184](https://github.com/hennogous/civ6-ai/blob/2bb7134/references/engine/findings.md#ai-n184).
 
 ## What follows renewed interest in a Workshop foundation?

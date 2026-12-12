@@ -76,9 +76,14 @@ The [native binding notes](https://github.com/hennogous/civ6-ai/blob/39f6f3a/ref
 give the addresses and argument order. The
 [replay reader](../../tools/native_ai/late_placement/observe_lite_queue.lua)
 compares both call forms against UI progress on the same paused save.
-Use nonzero district and building indices with actual work, as well as
-untouched foundations. Keep the live disagreement count distinct from
-the number of times a Workshop decision actually depended on the fallback.
+On the T150 [Meroë save](lite-supplier-lifecycle.md#meroë-kept-three-services-when-broadway-lost)
+the single-index call missed **11 of 11** districts and **12 of 12**
+buildings with work. Passing `0, row.Index` agreed with UI progress for
+all 23 and the five empty buildings. District index 23 in player 2's
+city 262147 had 46 Production. The two forms returned false and true.
+Both replay arms read the same initial state, counted once. Check an
+untouched district separately. The effect on RHAI5 depends on whether
+its earlier tests have already recognized the investment.
 
 The [Stage 3 census reader](../../tools/native_ai/late_placement/lite_stage3_audit.py)
 reconstructs the table and links losses to the district present when

@@ -67,10 +67,12 @@ before either is founded. Follow the first actual placement and any
 change to the paired site. Check time spent per city review.
 
 **Protection test, 2.2 and 13.3.** [The completed standalone layout trial](lite-supplier-lifecycle.md#what-broke-the-standalone-layouts-on-101226097)
-lost five operating Storekeepers to four placements. Replay Meroë's
-Broadway choice and measure the replacement cost of the shared Farm
-through native bids, alternate sites and actual work. Keep ordinary
-improvement incentives unchanged while evaluating spillover.
+lost five operating Storekeepers to four placements.
+[At Meroë](lite-supplier-lifecycle.md#meroë-kept-three-services-when-broadway-lost)
+the private improvement rule saved the shared Farm and 24 Service turns.
+Compare last-supplier losses and economic performance across full games
+with standalone `exchange11`. The rule also values nearby improvements
+of the same type on unrelated plots.
 
 1. Compare credible exchanges in both district orders. Start with one
    preferred next investment per city. Let the same Quarter serve several
