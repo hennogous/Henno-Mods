@@ -67,6 +67,9 @@ in order:
    five linked Workshop placements that failed to deliver their Service
    lost their last working Base to a Commercial Hub. Judge changes on
    suppliers kept across games before refining another single-plot clue.
+   The [Workshop removal-cost trial](lite-supplier-lifecycle.md#can-workshop-price-the-loss-of-a-material-directly)
+   also tests its own +15 cost for paving a material. Count the resulting
+   district choices both beside Quarters and elsewhere in the empire.
 3. **Does the pair start trading? (4–12, 14)** At supplied pairs, count
    which producer, buyer or unlock is still missing, and how long it takes
    to arrive. Keep the paired-building treatment as the reference. If

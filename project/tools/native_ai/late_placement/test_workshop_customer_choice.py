@@ -6,6 +6,27 @@ from lupa.lua51 import LuaRuntime
 
 
 class WorkshopCustomerChoice(unittest.TestCase):
+    def test_resource_cost_observer_preserves_the_workshop_result_and_logs_once(self):
+        source=Path(__file__).with_name('observe_workshop_material_cost.lua').read_text(encoding='utf8')
+        LuaRuntime().execute("""
+            local observedOwner,observedMaterialPlot=3,71
+            local plot={GetIndex=function()return 71 end}
+            local Game={GetCurrentGameTurn=function()return 17 end}
+            local calls,records=0,0
+            local RH_DPL={OverCost=function()calls=calls+1;return 33,'trait cost' end}
+            local function print(key,turn,owner,at,res,imp,cost)
+                assert(key=='CSC_WORKSHOP_MATERIAL_COST' and turn==17 and owner==3 and at==71)
+                assert(res==0 and imp=='-' and cost==33)
+                records=records+1
+            end
+        """ + source + """
+            for _,pid in ipairs({1,3,3}) do
+                local cost,description=RH_DPL.OverCost({ePlayer=pid},plot,0,nil,nil)
+                assert(cost==33 and description=='trait cost')
+            end
+            assert(calls==3 and records==1)
+        """)
+
     def test_future_partner_trial_redistributes_only_a_matched_service_edge(self):
         trial=Path(__file__).with_name('workshop_future_partner.sql').read_text(encoding='utf8')
         db=sqlite3.connect(':memory:')

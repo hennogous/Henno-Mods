@@ -109,6 +109,53 @@ when a second, undeveloped deposit survives.
 
 ## Which decision reads the signal?
 
+### Can Workshop price the loss of a material directly?
+
+On the three shared standalone maps, 29 of 41 first last-Base losses
+coincided with district or Wonder placement and eight were confirmed
+harvests. On the first two shared Workshop maps (51226097 and 101226097),
+27 of 44 were placements and eight confirmed harvests. Commercial Hubs
+accounted for ten affected Workshop Quarters. RHAI5's own foundation
+receipt identifies all ten: six physical placements, several covering a
+deposit shared by multiple Quarters.
+
+The subscribed v5.222 ordinary planner already charges for covering resources
+and their improvements. Its `KeyNames` and `OverCost` functions add **15
+Workshop points** to the removal cost of a resource explicitly named by a
+civilization trait or belief. Across 744 direct placements on these two
+maps, 21 named a CSC material in the removal cost; none paid that extra
+15. Nine of the 21 had a recorded friendly Quarter next door. The six
+destructive Hubs are included in those nine. This gives an empire-wide
+intervention a measurable cost as well as an opportunity.
+
+The SQL-only `materialkeys1` experiment exposes the seven harvestable
+inputs in the loaded gameplay mapping through a hidden major-civilization
+trait. It names resources individually, so an unrelated resource using the
+same improvement keeps its ordinary valuation. The Firaxis modifier has an
+always-false owner condition and a zero property amount. Workshop reads
+its requirement names directly. On a copy of the gameplay database all 50
+full civilizations received the marker. Executing the subscribed scoring
+functions for Nubia raised the cost of raw Bananas from 18 to 33 and of an
+improved Maize plot from 24.5 to 39.5. Stone remained 24.5, an empty Farm
+6.5, and an already recognised resource 33. The standalone profile gave
+the original values in all five cases.
+
+The matched replay uses Napata's turn-75 save through turn 89. On the
+original game its turn-87 Hub covered Bananas on plot 1389. Record the
+cost for that plot even if it loses, the competing sites and the actual
+placement. If the marker reaches the live comparison, compare the two
+turn-250 Workshop builds on 101226097 for retained supply, off-chain
+material displacement, Service output, economy and popup-free timings.
+[Trial SQL](../../tools/native_ai/late_placement/workshop_material_value.sql)
+
+The shared Lua also keeps checking for a partner-preserving alternative
+when the normal queue begins accepting a district. Previously the raw
+supplier fallback ended on that transition. Its isolated or single-count
+clue carries a six-unit private deduction, confirmed in the gameplay
+database for river, Forest and Plains. Counted-terrain guards use one unit
+at the threshold. In either case the fallback requires an unaffected
+owned alternative at least as good in each ordinary adjacency yield.
+
 | Decision | Usable information | Design consequence |
 |---|---|---|
 | Stock Builder job | Real improvement adjacency to a completed, functioning Quarter | A job preference can also make a finished supplier more valuable to keep. |

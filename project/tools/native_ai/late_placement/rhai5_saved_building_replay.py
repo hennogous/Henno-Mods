@@ -792,6 +792,11 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         '8c3953f4dd99a559cc2c6997aa09fbe080c9affbf4b00bc0e94322f362c94f8c':(1,458758), # Nuri, T125
         'e3534b1e3454f70ab51f0dc9cd6925ee11b841ec2a704f7db5e149b37669c0e0':(4,524295), # A Coruña, T100
     }
+    if end==89:
+        # Matched material-removal trial. The recorded T87 Hub covered a
+        # Bakers supplier at plot 1389. Record the competing sites in both
+        # arms. Other windows from the same save keep their original inputs.
+        watched_cities['4227d3cca7b53cc879b3cd4a4fa67da6adbab926039c4817c6909c61469b525b']=(1,131073)
     customer_trace=None
     if test_delivery and digest in watched_cities:
         owner,city=watched_cities[digest]
@@ -802,6 +807,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             # native name during the pass rather than assigning a city ID.
             other_city="local otherOwner,otherName=3,'LOC_CITY_NAME_CEMPOALA'\n"
         customer_trace=f'local observedOwner,observedCity={owner},{city}\n'+other_city+read(HERE/'observe_workshop_customer_choice.lua')
+        if (owner,city)==(1,131073):
+            customer_trace+='\nlocal observedMaterialPlot=1389\n'+read(HERE/'observe_workshop_material_cost.lua')
         identity['workshop_customer_observer']=sha256(customer_trace.encode()).hexdigest()
     if watch_trades:
         identity['paired_building_observer']=sha256(read(HERE/'observe_building_competition.lua').encode()).hexdigest()
