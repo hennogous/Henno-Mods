@@ -17,6 +17,16 @@ from rhai5_delivery import LUA, MANIFEST, SQL
 from rhai5_saved_building_replay import ReplaySession
 
 
+def check_policy(log):
+    # The observer runs outside the Lite callback. Complete Service counts
+    # can survive a Lua exception that disabled guidance for the whole game.
+    # Apply the same gate to archived arms before reusing a comparison.
+    for line in log.splitlines():
+        if 'CSC_LOCAL_CUE_FAULT' in line or ('Runtime Error' in line and 'CSC_AI_Lite' in line):
+            raise RuntimeError('Lite review failed: '+line)
+    require('CSC_LOCAL_CUE_REVIEW\t' in log, 'No completed Lite reviews in this replay')
+
+
 def district_outcome(log,start,end):
     states=[]
     previews=[]
@@ -52,8 +62,10 @@ def compare(source, qualification, control, candidate, start, end, player, city,
     require(protocol.get('lite_release') and bool(protocol.get('rhai5'))==workshop_job and player in seats
             and 0 < start < end <= protocol['turn'] and end-start <= 25, 'Expected a short matched Lite replay')
     receipt = load(source/f'building-replay-saves/receipt-{start}.json')
-    archive = source/'building-replay-saves'/Path(receipt['archive']).name
-    require(receipt['turn']==start and receipt['status']=='archived' and sha(archive)==receipt['sha256']
+    # Keep the save path distinct from the harvest archiver imported after
+    # the control. Both variants copy this exact same file into the game.
+    saved_game = source/'building-replay-saves'/Path(receipt['archive']).name
+    require(receipt['turn']==start and receipt['status']=='archived' and sha(saved_game)==receipt['sha256']
             and receipt['native_owner']==load(source/'session-owner.json')
             and receipt['opening_sha256']==protocol['shared_save'], 'Source save identity changed')
     packages = [load(p/'identity.json')['files'] for p in (control,candidate)]
@@ -94,6 +106,7 @@ Events.TurnBegin.Add(sample)
         if (out/'result.json').is_file():
             require(load(out/'result.json')['inputs']==inputs and load(out/'session-closed.json')['verified']
                     and load(out/'preferences-restored.json')['verified'], 'Prior replay inputs or restoration differ')
+            check_policy(read(out/'Lua.log'))
             continue
         require(not native_inventory() and all(sha(installed/k)==v for k,v in load(qualification).items()),
                 'Controller in use or base package changed')
@@ -109,7 +122,7 @@ Events.TurnBegin.Add(sample)
         slot = saves/f'CSC_LiteSupplier_{start}_{receipt["sha256"][:12]}.Civ6Save'
         created = not slot.exists()
         if created:
-            shutil.copyfile(archive,slot)
+            shutil.copyfile(saved_game,slot)
         try:
             require(sha(slot)==receipt['sha256'],'Native save slot differs')
             release.install()
@@ -159,10 +172,9 @@ Events.TurnBegin.Add(sample)
             width=load(source/'source.json')['map_signature'][0]
             archive_reservations(out/'supplier-reservations.csv',user/'Logs/AI_Behavior_Trees.csv',
                                  {(player,plot)},width,competition=(out/'builder-competition.csv.gz',{player}))
-            require('RH_DistrictPlanner.lua OK - loaded' in log and 'CSC_LOCAL_CUE_FAULT' not in log
-                    and 'CSC_TEST_SUPPLIER_JOB_READY' in log and not any(
-                        'Runtime Error' in line and 'CSC_AI_Lite' in line for line in log.splitlines()),
+            require('RH_DistrictPlanner.lua OK - loaded' in log and 'CSC_TEST_SUPPLIER_JOB_READY' in log,
                     'Check Workshop and Lite initialization and runtime errors')
+        check_policy(log)
         # A sample of the city survives foundation even when the supplier
         # footprint is no longer legal. Separately require full Service data.
         observed={int(t) for t in re.findall(r'CSC_SUPPLY_REPLAY_CITY\s+(\d+)',log)}

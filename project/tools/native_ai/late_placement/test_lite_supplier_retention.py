@@ -6,10 +6,20 @@ from tempfile import TemporaryDirectory
 
 from lupa.lua51 import LuaRuntime
 from lite_supplier_retention import HERE, decisions, read, verify_edges
+from lite_supplier_choice import check_policy
 from test_lite_lifecycle import SQL
 
 
 class Retention(unittest.TestCase):
+    def test_require_the_planner_as_well_as_the_observer(self):
+        sample='CSC_AI_Lite: CSC_LOCAL_CUE_REVIEW\t90\t5\t65536\t11\t1\n'
+        check_policy(sample)
+        with self.assertRaisesRegex(RuntimeError,'No completed Lite reviews'):
+            check_policy('CSC_SUPPLY_REPLAY_CITY\t91\n')
+        for error in ('CSC_LOCAL_CUE_FAULT\t91\tbad index','Runtime Error: CSC_AI_Lite.lua:2139'):
+            with self.assertRaisesRegex(RuntimeError,'Lite review failed'):
+                check_policy(sample+error+'\nCSC_SUPPLY_REPLAY_CITY\t92\n')
+
     def test_only_standalone_receives_private_edges_with_one_clear_unlock(self):
         for workshop in (0,1):
             with self.subTest(workshop=workshop), closing(sqlite3.connect(':memory:')) as db:
