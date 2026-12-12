@@ -1,5 +1,48 @@
 # Keeping a Quarter supplied in AI Lite
 
+## What broke the standalone layouts on 101226097?
+
+**12 December 2026. Problems 2.2, 3.1 and 13.3.** `layoutfit1` finished
+only 2 links active versus 9 for `lifecycle1`. Its biggest shortfall was
+keeping Storekeepers active. Keep `lifecycle1` as the standalone benchmark.
+These are three versions of Lite on the same saved opening, through T250
+with 249 common Service readings and 189 common popup-free turn intervals.
+
+| Metric | Earlier Lite | lifecycle1 | layoutfit1 |
+|---|---:|---:|---:|
+| Storekeeper | 953 | 1,207 | 613 |
+| Innkeeper | 139 | 24 | 48 |
+| Sacristan | 140 | 291 | 207 |
+| Stage Manager | 0 | 20 | 0 |
+| Total / beyond Storekeeper | 1,232 / 279 | 1,542 / 335 | 868 / 255 |
+| Quarters founded | 42 | 36 | 42 |
+| Completed by T250 among foundations through T200 | 37/37 | 30/30 | 30/31 |
+| First loss of final Base among initially supplied | 16/33 | 9/28 | 22/29 |
+| Storekeeper links active at T250 | 5 | 7 | 1 |
+| T250 AI cities / population | 45 / 517 | 53 / 581 | 52 / 635 |
+| T250 Production / net Gold per turn | 1,608 / 835 | 1,719 / 219 | 1,975 / 1,215 |
+| Mean / max seconds | 6.55 / 17.54 | 6.94 / 21.68 | 7.41 / 25.00 |
+
+Five Storekeepers running the turn before their last Base disappeared
+stayed down through T250. An Aqueduct took plot 2524 on T121. A Wonder
+covered Wheat 2675 on T159, breaking both 2674 and 2676. A Theater took
+2409 on T171 and an Entertainment Complex took 679 on T233. The T159
+loss also coincided with a third link ending. Those six inactive spans
+total 504 link-turns. Additional interruptions could have followed even
+if the Farms survived. The economy grew and 30 of 31 earlier foundations
+finished, so raising general construction interest misses this failure.
+
+**Matched test.** On the T150 save, follow Meroë through T166. It submitted
+Broadway at 773 on T153 and started it on T159 in the original game.
+Compare the original with [a standalone-only improvement edge](../../tools/native_ai/late_placement/lite_supplier_retention.sql)
+that activates at the mapped Stage 2 civic. It adds two private units per
+intact neighboring Quarter, including for Farms that supply nothing.
+Check the loaded edges, legal alternatives, first work and the actual
+supplier [in both arms](../../tools/native_ai/late_placement/lite_supplier_retention.py).
+The Workshop planner reads named improvement edges independently of the
+civic gate, so exclude it from this trial. The trial stays outside the mod.
+See [AI-N184](https://github.com/hennogous/civ6-ai/blob/2bb7134/references/engine/findings.md#ai-n184).
+
 ## What follows renewed interest in a Workshop foundation?
 
 **12 December 2026. Problems 1.6 and 14.** Across the three completed

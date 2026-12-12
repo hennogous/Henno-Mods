@@ -13,7 +13,7 @@ from economy_factorial import native_profile, select_stack
 from lightweight_guidance import observers, verify_modules
 from lite_release import LiteRelease
 from resume_lite_supplier_trial import services
-from rhai5_delivery import LUA, MANIFEST
+from rhai5_delivery import LUA, MANIFEST, SQL
 from rhai5_saved_building_replay import ReplaySession
 
 
@@ -37,7 +37,8 @@ def district_outcome(log,start,end):
                 supplier_history=states,site_previews=previews)
 
 
-def compare(source, qualification, control, candidate, start, end, player, city, plot, district, ordinary):
+def compare(source, qualification, control, candidate, start, end, player, city, plot, district, ordinary,
+            *, wonder=None):
     protocol = load(source/'protocol.json')
     pins = load(source.parent.parent/'study.json')['pins']
     seats = load(source/'source.json')['original_ai']
@@ -50,8 +51,8 @@ def compare(source, qualification, control, candidate, start, end, player, city,
             and receipt['opening_sha256']==protocol['shared_save'], 'Source save identity changed')
     packages = [load(p/'identity.json')['files'] for p in (control,candidate)]
     require(packages[0].keys()==packages[1].keys() and
-            [k for k in packages[0] if packages[0][k]!=packages[1][k]]==[LUA],
-            'The comparison varies only shared Lite Lua')
+            [k for k in packages[0] if packages[0][k]!=packages[1][k]]==[SQL if wonder else LUA],
+            'Expected one changed Lite policy file')
     csc = pins['packages']['csc']
     installed = Path(csc['path'])
     binary,user,saves = (Path(pins[k]) for k in ('binary','userdata','saves'))
@@ -59,7 +60,10 @@ def compare(source, qualification, control, candidate, start, end, player, city,
     require(load(source/'session-closed.json')['verified'], 'Source session still open')
     case = dict(player=player, city=city, plot=plot, district=district, ordinary=ordinary)
     survey = '\n'.join(read(HERE/name) for name in ('city_material_cue_sites.lua','observe_supply_district_sites.lua'))
-    survey += '\nlocal case='+lua(case)+"""
+    if wonder:
+        case['wonder']=wonder
+    survey += '\nlocal case='+lua(case)+'\n'
+    survey += read(HERE/'lite_supplier_wonder.lua') if wonder else """
 local function sample()
     surveySupplyDistrict(case.district,{{case.player,case.city,case.plot}},'CSC_SUPPLY_REPLAY',case.ordinary,true)
     for _,city in Players[case.player]:GetCities():Members() do
@@ -75,8 +79,9 @@ end
 sample()
 Events.TurnBegin.Add(sample)
 """
-    pair = source/f'supplier-{plot}-{start}-{end}'
-    for pin,expected in zip((control,candidate),packages):
+    family='retention' if wonder else 'supplier'
+    pair = source/f'{family}-{plot}-{start}-{end}'
+    for variant,(pin,expected) in enumerate(zip((control,candidate),packages)):
         out = pair/pin.name
         inputs = dict(case=case, save=receipt['sha256'], start=start, end=end, policy=expected)
         if (out/'result.json').is_file():
@@ -110,6 +115,9 @@ Events.TurnBegin.Add(sample)
             verify_modules(session,None,out,pins['core_sha256'])
             with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
                 release.verify(db,False,read(user/'Logs/Lua.log'))
+                if wonder:
+                    from lite_supplier_retention import verify_edges
+                    write_json(out/'retention-edges.json',verify_edges(db,bool(variant)))
             observers(c,seats)
             reply=c.cmd(survey,'PlotInfo','survey-supplier-site')
             require('CSC_SUPPLY_REPLAY_CITY' in reply and 'CSC_SUPPLY_REPLAY_DONE' in reply,
@@ -135,7 +143,11 @@ Events.TurnBegin.Add(sample)
         counts=services([(out/'Lua.log',start+1,end)],set(seats))
         require(set(range(start,end))<=observed and set(range(start+1,end+1))==set(counts['observed_turns']),
                 'Incomplete site or Service observations')
-        write_json(out/'result.json',dict(inputs=inputs,services=counts,district=district_outcome(log,start,end)))
+        result=dict(inputs=inputs,services=counts,district=district_outcome(log,start,end))
+        if wonder:
+            from lite_supplier_retention import decisions
+            result['wonder']=decisions(out,case,start,end)
+        write_json(out/'result.json',result)
 
 
 if __name__=='__main__':

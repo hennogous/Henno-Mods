@@ -14,6 +14,12 @@ transfer, a blocked footprint and nearby customer foundations. Compare
 with `openslot1` and `exchange1` on matched replays, then compare full games with the
 strongest three-seed versions of each profile.
 
+**Protection test, 2.2 and 13.3.** [The completed standalone layout trial](lite-supplier-lifecycle.md#what-broke-the-standalone-layouts-on-101226097)
+lost five operating Storekeepers to four placements. Replay Meroë's
+Broadway choice and measure the replacement cost of the shared Farm
+through native bids, alternate sites and actual work. Keep ordinary
+improvement incentives unchanged while evaluating spillover.
+
 1. Compare credible exchanges in both district orders. Start with one
    preferred next investment per city. Let the same Quarter serve several
    customers over time. Deduplicate claims on shared plots and score

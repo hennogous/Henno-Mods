@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**12 December. Standalone placement comparison.** On 101226097
+`layoutfit1` finished with 868 Service turns against 1,542 for
+`lifecycle1`. It lost the final Base at 22 of 29 initially supplied
+Quarters, including two Bakers sharing Wheat under one Wonder.
+[Meroë case and full results](lite-supplier-lifecycle.md#what-broke-the-standalone-layouts-on-101226097).
+This was the earlier layout experiment, before the saved exchange planner.
+
 **12 December 2026. Testing the [persistent Lite planner](architecture.md#ai-lite--following-a-layout-across-turns).**
 The first two pins are `exchange1` and `exchange2`. The latter compares
 both district orders before publishing. Measure both placements and
