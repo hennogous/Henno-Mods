@@ -272,6 +272,11 @@ class LiteLifecycle(unittest.TestCase):
                 if mode=='limit' then b.plot.room=0 end
                 if mode=='excess' then b.geometry.clues.A=2 end
                 if mode=='stronger' then targets[11]=nil end
+                if mode=='trace' or mode=='quiet' then
+                    traceLite=mode=='trace'
+                    targets[11]=nil
+                    snap.focus={host=3,target=10,step='customer'}
+                end
                 local ui={GetDistrictAdjacency=function(_,_,index)
                     if mode=='missing' and index==11 then return end
                     local y={}
@@ -279,15 +284,22 @@ class LiteLifecycle(unittest.TestCase):
                     if index==11 then
                         if mode=='weaker' then y.YIELD_GOLD=-1 end
                         if mode=='stronger' or mode=='different' then y.YIELD_GOLD=1 end
+                        if mode=='trace' or mode=='quiet' then y.YIELD_GOLD=1 end
                         if mode=='different' then y.YIELD_FOOD=-1 end
                     end
                     return {available=true,plotDistrict=-1,yields=y}
                 end}
                 local best=searchCustomerSites(city,1,snap,{[3]=targets},reserved,ui)
+                if mode=='trace' or mode=='quiet' then
+                    assert(not best)
+                    return snap.customerBlock,snap.customerRival
+                end
                 if best then return best.target,best.pattern.gain,best.pattern.peers[1] end
             end
         """)
         self.assertEqual(check('tie'),(10,1,11))
+        self.assertEqual(check('trace'),('stronger_site',11))
+        self.assertEqual(check('quiet'),(None,None))
         for case in ('frontier','deposit','reserved','fog','early','unrelated','limit',
                      'excess','stronger','weaker','different','missing'):
             with self.subTest(case=case):

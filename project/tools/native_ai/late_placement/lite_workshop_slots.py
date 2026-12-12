@@ -33,7 +33,8 @@ class WorkshopSlots:
                 self.starts[int(player), kind, plot, int(turn)] = (pos, *map(int, capacity.groups()))
         elif tag in ('CSC_LIGHT_CUSTOMER', 'CSC_LITE_SERVICE_SITE_PATTERN',
                      'CSC_LITE_CUSTOMER_INVESTMENT', 'CSC_LITE_EXCHANGE',
-                     'CSC_LITE_CUSTOMER_SEARCH_MISS', 'CSC_LOCAL_CUE_REVIEW'):
+                     'CSC_LITE_CUSTOMER_SEARCH_MISS', 'CSC_LITE_CUSTOMER_WITHHELD',
+                     'CSC_LOCAL_CUE_REVIEW'):
             turn, player, city = map(int, parts[:3])
             key = player, city
             review = self.pending.setdefault(key, {})
@@ -42,6 +43,8 @@ class WorkshopSlots:
                 self.reviews[key].append((pos, self.pending.pop(key)))
             elif tag == 'CSC_LITE_CUSTOMER_SEARCH_MISS':
                 review['miss'] = True
+            elif tag == 'CSC_LITE_CUSTOMER_WITHHELD':
+                review['reason'] = parts[5]
             elif tag == 'CSC_LITE_EXCHANGE':
                 review['plan'] = parts[-1]
             else:
@@ -66,6 +69,7 @@ class WorkshopSlots:
                     break
 
         counts, winners, seen = Counter(), Counter(), set()
+        reasons = Counter()
         for plan in spells:
             if plan['step'] != 'layout' or plan['outcome'] != 'exact_quarter':
                 continue
@@ -110,4 +114,7 @@ class WorkshopSlots:
                 counts['no_customer_cue'] += 1
                 if review.get('plan') == 'customer':
                     counts['uncued_customer_plan'] += 1
-        return dict(counts=counts, winners=winners)
+                    # Older pins lack the reason field. Keep them separate
+                    # from a known admission, land or yield comparison.
+                    reasons[review.get('reason', 'unrecorded')] += 1
+        return dict(counts=counts, winners=winners, withheld=reasons)

@@ -108,6 +108,16 @@ class ExchangeResults(unittest.TestCase):
         self.assertEqual(result['counts']['cued_site_chosen'], 1)
         silent = self.slots(plan(17,'customer'),receipt('LOCAL_CUE_REVIEW',17,2,11))
         self.assertEqual(silent['counts']['uncued_customer_plan'], 1)
+        self.assertEqual(silent['withheld'], {'unrecorded': 1})
+
+    def test_only_final_quiet_review_reports_why_a_customer_cue_was_withheld(self):
+        def held(t, reason):
+            return receipt('LITE_CUSTOMER_WITHHELD',t,2,11,8,44,reason,45)
+        earlier = (held(15,'awaiting_admission'), plan(15,'customer'),receipt('LOCAL_CUE_REVIEW',15,2,11))
+        latest = (held(17,'stronger_site'),plan(17,'customer'),receipt('LOCAL_CUE_REVIEW',17,2,11))
+        self.assertEqual(self.slots(*earlier,*latest)['withheld'], {'stronger_site': 1})
+        miss = receipt('LITE_CUSTOMER_SEARCH_MISS',17,2,11,'DISTRICT_HOLY_SITE',43,2)
+        self.assertFalse(self.slots(*earlier,miss,*latest)['withheld'])
 
     def test_competing_cue_expires_on_new_review_withdrawal_or_first_foundation(self):
         rival = receipt('VOCAB_SITE',10,2,11,'Town','HUB',34,12)

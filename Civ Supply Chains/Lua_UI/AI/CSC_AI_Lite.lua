@@ -3175,6 +3175,12 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                 and (canCityProduce(ui,snapshot,pid,cid,host.Hash)
                      or prepareCustomerSite(city,pid,host,ui,snapshot)) then
             local rows,targets={},{}
+            -- Diagnostic pins explain only the intended site. Record the
+            -- first rejection in the existing pass, without extra previews
+            -- or changing which alternative gets the one solver attempt.
+            local tracing=traceLite and focus and focus.step=='customer'
+                and focus.host==host.Index and sites[focus.target]
+            if tracing then snapshot.customerBlock='ineligible_site' end
             for group,list in ipairs({snapshot.candidates,snapshot.frontier,snapshot.coastalFrontier}) do
                 for _,site in ipairs(list) do
                     if canSiteHost(site,host.Index,pid,cid) then
@@ -3184,6 +3190,11 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                         -- Never publish a positive pattern at a material tile
                         -- or at a different future Quarter's planned plot.
                         local safe=group==1 and openCustomerSite(site,pid,snapshot,reserved)
+                        if tracing and site.index==focus.target then
+                            snapshot.customerBlock=group~=1 and 'frontier'
+                                or reserved[site.index] and 'reserved'
+                                or not safe and 'resource' or not geo.known and 'fog' or 'deferred'
+                        end
                         local row={geometry=geo,site=site,owned=group==1,frontier=group~=1,cachePreview=true,
                             priority=safe and geo.known and sites[site.index]}
                         rows[#rows+1]=row
@@ -3210,6 +3221,8 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                 if not searched and target.priority and target.priority>incumbentRank then
                     local yields=ordinaryAdjacency(target,ui,pid,cid,host.Index)
                     local competitive=yields~=nil and yields~=false
+                    local tracking=tracing and target.site.index==focus.target
+                    if tracking and not competitive then snapshot.customerBlock='missing_preview' end
                     if focus and focus.step=='layout' then
                         -- Neither end exists yet. Offer at most one point,
                         -- including when the solver tries another footprint.
@@ -3219,6 +3232,9 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                         if focus.ready then
                             target.ready=true
                             target.headroom=siteAllowance(target.site.plot,host.Index,pid,snapshot,{})
+                            if tracking and competitive and target.headroom<=0 then
+                                snapshot.customerBlock='no_headroom'
+                            end
                             competitive=competitive and target.headroom>0
                         end
                         if competitive and workshop==1 and focus.working and target.priority==6
@@ -3247,20 +3263,33 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                             -- ordinary decision. Missing stock data also
                             -- withholds the pattern for that comparison.
                             if row.owned and row~=target then
-                                if not other then competitive=false;break end
+                                if not other then
+                                    if tracking then
+                                        snapshot.customerBlock='missing_rival_preview'
+                                        snapshot.customerRival=row.site.index
+                                    end
+                                    competitive=false;break
+                                end
                                 local better,strictly=noWorse(other,yields)
                                 -- A stronger site that destroys the last
                                 -- supplier cannot deliver this exchange.
                                 -- It still participates in all spill checks.
                                 local destroys=target.ready and snapshot.threats and snapshot.threats[row.site.index]
                                 destroys=destroys and destroys.suppliers and destroys.suppliers[focus.source]
-                                if better and strictly and not destroys then competitive=false;break end
+                                if better and strictly and not destroys then
+                                    if tracking then
+                                        snapshot.customerBlock='stronger_site'
+                                        snapshot.customerRival=row.site.index
+                                    end
+                                    competitive=false;break
+                                end
                             end
                         end
                     end
                     local pattern
                     if competitive then
                         searched=true
+                        if tracking then snapshot.customerBlock='searched' end
                         pattern=solveCustomerPattern(rows,target)
                         if not pattern then
                             -- The first competitive site gets one bounded search.
@@ -3862,6 +3891,15 @@ do
         -- customer. Remember the link we actually published, including
         -- its matching seller and supplier, rather than a rejected target.
         local actual=snapshot.actualCustomer
+        -- Log the reason once per quiet review. Search misses have their
+        -- own receipt and the offline reader gives that event precedence.
+        -- Keep diagnostic fields off city properties and out of save data.
+        if traceLite and best and best.step=='customer' and not actual and not snapshot.singleCustomerSite then
+            local reason=best==snapshot.waitingExchange and 'awaiting_admission'
+                or snapshot.customerBlock or 'outside_search'
+            print('CSC_LITE_CUSTOMER_WITHHELD',turn,pid,city:GetID(),best.host,best.target,
+                reason,snapshot.customerRival or -1)
+        end
         if actual and snapshot.links[actual.host] then
             best=snapshot.links[actual.host][actual.plot] or best
         end
