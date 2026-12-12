@@ -2,6 +2,12 @@
 
 ## Next design to test — follow an exchange across decisions
 
+**Starting a founded Quarter, 1.6.** The [T75 Mill forecast trial](lite-supplier-lifecycle.md#can-an-early-mill-forecast-get-an-existing-quarter-started)
+left all five eligible foundations waiting. Test whether a weighted
+district adjacency can bring forward actual Production while keeping
+RHAI5's raw placement incentive small. Follow the same foundation
+through first work and any release.
+
 **Coordinating bids, 1.6 and 14.1.** The [first standalone result](architecture.md#standalone-exchange2-on-the-same-map-seed)
 gained 233 non-Storekeeper turns while Workshop lost 149. In Workshop
 four other Quarter cues landed while the city planned a Quarter beside

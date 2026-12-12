@@ -1,5 +1,10 @@
 # Current CSC AI status
 
+**12 December. [First work on Workshop foundations](lite-supplier-lifecycle.md#can-an-early-mill-forecast-get-an-existing-quarter-started).**
+The +960 future Mill preview appeared in Civ. City decisions and actual
+Production were identical through T75. None of the five targeted
+foundations started. The next comparison tests the district directly.
+
 **12 December. [Protecting the last Farm](lite-supplier-lifecycle.md#meroë-kept-three-services-when-broadway-lost).**
 At Meroë the extra private value lowered Broadway's bid from 773 to
 729. Two Storekeepers and an Innkeeper survived a further eight turns

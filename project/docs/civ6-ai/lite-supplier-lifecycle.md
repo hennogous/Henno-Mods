@@ -1505,12 +1505,43 @@ Use the next comparable slot to recheck a reserved city's opportunity.
 Where a Quarter wins instead, compare the return from a second foundation
 against completing an existing pair before raising customer weights.
 
-**Separate first-work test.** `lite_foundation_forecast.py` pins two
-Workshop-only T1–75 replays on the same opening. Both follow an unstarted
-foundation with working Base and a completed host whose Stage 2 buyer is
-present and operational or buildable. Only `firstwork960` switches on an
-extra private forecast for one future seller. The large value tests early
-sensitivity. Match city, player, type, plot and foundation turn, then
-compare first offers, bids, selection, actual production, completion and
-release. Report new and relocated sites separately. These test packages
-are outside the player mod.
+## Can an early Mill forecast get an existing Quarter started?
+
+**12 December 2026, Problem 1.6.** On Workshop 101226097, the
+[first-work experiment](../../tools/native_ai/late_placement/lite_foundation_forecast.py)
+increased the private forecast for one future producer by 960. Through
+T75 both runs had identical city decisions (3,798 rows) and Production
+records (1,603 rows). The five eligible foundations received no work.
+Leave the increase out of Lite.
+
+Both runs began on opening save `5e55e82d5221`. All 13 ordinary Quarter
+foundations matched by player, city, district type, plot and start turn.
+A working Base, intact customer district and working or buildable Stage 2
+buyer qualified a site. Across seven offers the seller tech was locked
+six times at publication. The UI read +960 twice in Stirling and once
+each in Meroë, Kerma and Roxburgh. All five readings showed zero realised
+yield. The [offer reader](../../tools/native_ai/late_placement/lite_first_work_windows.py)
+found no prior queue spending on the eligible foundations, so the older
+progress check did not misclassify a known start here.
+
+| City and original site | Offer start and withdrawal | Other district submissions strictly inside the window |
+|---|---|---|
+| Stirling 1549 | T24–61 | Campus three times, Holy Site three times |
+| Meroë 2447 | T23–24 and T74 through endpoint | None |
+| Napata 1932 | T44–47 and T59–60 | None |
+| Kerma 2077 | T63 through endpoint | Holy Site |
+| Roxburgh 959 | T63 through endpoint | Aqueduct at 23,602, 21,732 and 23,142 |
+
+Submissions on the opening or withdrawal turn are ambiguous. Napata's
+T59 Government Plaza and Campus, and Stirling's T61 Government Plaza,
+fall on those boundaries. Stirling first submitted Bakers for 13,817
+on T70 and released the original foundation on T71.
+
+**Next comparison.** [The direct test](../../tools/native_ai/late_placement/lite_first_work_direct.py)
+retains those eligibility rules and uses the corrected progress call.
+Both arms load an independent private yield at weight 1,024. The treatment
+turns on one raw district adjacency point at the founded Quarter. This
+separates the native weight from the raw amount that Workshop reads.
+Inspect actual preview values as neighboring districts change. Prioritise
+first submission and work on the original ID, especially the T55 Roxburgh
+foundation. Both tests run only in controller packages.
