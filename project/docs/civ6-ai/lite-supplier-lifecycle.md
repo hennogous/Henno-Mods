@@ -1074,3 +1074,36 @@ next physical customer order and supplier outcome. Give this candidate
 live priority if the controls show repeated multi-site search failures.
 An earlier Workshop game rarely reached this search while its production
 queue was closed, which the separate early-preparation test addresses.
+
+## What the Builders cleared
+
+The six shared games used Firaxis XP2 `4de40abf`. Follow the first loss
+of each founded Quarter's last Base under the original AI. Several can
+lose the same deposit to one operation.
+
+| Three maps each | Initially supplied | Lost final Base | District or Wonder | Confirmed harvest | Distinct harvests | Identified Builder orders |
+|---|---:|---:|---:|---:|---:|---:|
+| Standalone Lite | 89 | 41 | 29 | 8 | 8 | 8 |
+| Lite + Workshop | 182 | 70 | 42 | 15 | 12 | 6 |
+
+Thirteen of the 14 identified orders came from ordinary city improvement
+jobs. Six were Solar Farms (three per profile), two Farms, one Wind Farm,
+one Beach Resort, one Golf Course, one Mission and one Mine. The other
+Mine came from an Apprenticeship boost. On 81226097 in the Workshop game,
+that boost reserved Spain's Sheep on (66,35), plot 2656, and Builder
+1376256 harvested it on T45. The Tailors at 2657 lost supply at T46.
+On the same map the city of Toshka reserved (56,8) for a Solar Farm.
+Builder 18939970 harvested that tile on T190.
+
+`base_loss_cohort` now returns `harvest_jobs`. It matches the actual
+harvest operation to the Builder in Clear Plot, the reserved coordinates
+and the improvement from Decode Trigger, all on the same player's turn.
+The Workshop 51226097 tree archive contains only its header after a
+reload, leaving six orders unknown. A replacement order identifies the reason for
+clearing even if the Builder never finishes the improvement.
+
+For Problems 2.2, 3.1 and 13, keep district placement first (71 of
+111 losses). For the Builder path, compare the value of retaining an
+improvement to a competing job on that same plot. A research-only change
+would miss almost every identified order. The earlier global yield trial
+[reduced harvests but lost Service output](ai-lite-80-20.md#native-valuation-of-retained-resources).

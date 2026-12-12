@@ -10,6 +10,10 @@ Service turns they can affect. Keep three full-game outcomes in view.
    turns until supply returns. On 51226097, 17/31 Lite sites lost their
    last Base, compared with 2/24 under Full. Preserving one supplier can
    support several customer relationships over the rest of the game.
+   Across the six shared games [71/111 losses came from district or
+   Wonder placement](lite-supplier-lifecycle.md#what-the-builders-cleared).
+   On the Builder side start with competing city jobs, especially
+   renewable power improvements.
 2. **Get the first ordinary customer next to a supplied Quarter (1, 2.1,
    14).** Count new working pairs in both placement orders, by customer
    family. Give particular weight to non-City-Center customers, since the

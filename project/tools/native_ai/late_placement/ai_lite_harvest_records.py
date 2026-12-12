@@ -1,7 +1,8 @@
 """Retain native Builder decisions around an observed loss of a sole supplier."""
+import csv
 import re
 import gzip
-from collections import defaultdict
+from collections import Counter, defaultdict, deque
 from contextlib import ExitStack
 
 
@@ -33,6 +34,52 @@ def supplier_harvests(folder, ai_seats):
             if unit is not None:
                 result.add((pid, int(plot), turn, unit))
     return result
+
+
+def harvest_jobs(tree, width, events):
+    """Identify the job that cleared each physical supplier, once per harvest.
+
+    The operation event gives player, plot, turn and Builder. The retained
+    tree gives the improvement it was clearing for. Keep unmatched operations
+    visible when the native log was rotated on a reload.
+    """
+    jobs = {key: set() for key in events}
+    if jobs and tree.is_file():
+        with tree.open(encoding='utf-8-sig', errors='replace') as source:
+            window = deque(maxlen=3)
+            for row in csv.reader(source, skipinitialspace=True):
+                window.append(row)
+                if len(window) < 3 or len(row) != 7 or row[4:6] != ['SUCCESS', 'Clear Plot']:
+                    continue
+                decoded, reserved, cleared = window
+                # Another job can be active in the same city on the same
+                # turn. Require the uninterrupted decode/reserve/clear group
+                # and the worker which actually harvested this exact plot.
+                # On an existing job Decode Trigger can still print READY
+                # while the reservation and Clear Plot both report SUCCESS.
+                if (len(decoded) != 7 or len(reserved) != 7 or decoded[:4] != cleared[:4]
+                        or reserved[:4] != cleared[:4] or decoded[4] not in ('READY','SUCCESS')
+                        or decoded[5] != 'Decode Trigger'
+                        or reserved[4:6] != ['SUCCESS', 'Reserve Plot']):
+                    continue
+                improvement = re.fullmatch(r'Improve: (IMPROVEMENT_\w+); Value: (-?\d+)', decoded[6])
+                site = re.fullmatch(r'Reserving plot (\d+) (\d+)', reserved[6])
+                worker = re.fullmatch(r'Clearing with (\d+)', cleared[6])
+                if not (improvement and site and worker and row[0].isdigit() and row[1].isdigit()):
+                    continue
+                x, y = map(int, site.groups())
+                key = (int(row[1]), y*width+x, int(row[0]), int(worker[1]))
+                if x < width and key in jobs:
+                    jobs[key].add((row[2], row[3], improvement[1], int(improvement[2])))
+    cases = []
+    for (player, plot, turn, unit), matches in sorted(jobs.items()):
+        case = dict(player=player, plot=plot, turn=turn, unit=unit)
+        if len(matches) == 1:
+            system, name, improvement, value = next(iter(matches))
+            case.update(system=system, tree=name, improvement=improvement, trigger_value=value)
+        cases.append(case)
+    return dict(operations=len(cases), by_improvement=dict(Counter(
+        case.get('improvement', 'unresolved') for case in cases)), cases=cases)
 
 
 def archive(out, logs, ai_seats):

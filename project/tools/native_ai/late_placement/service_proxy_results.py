@@ -248,6 +248,7 @@ def base_loss_cohort(folder, *, through=None):
     foundations={}
     at_foundation={}
     harvests={}
+    lost_to_harvest=set()
     district_types={}
     links=defaultdict(set)
     losses={}
@@ -279,7 +280,7 @@ def base_loss_cohort(folder, *, through=None):
                     foundations[pid,row['plot']]=row['districtID']
                     at_foundation[pid,row['plot']] = (turn, int(row['base']), row['quarterType'])
                 elif event=='HARVEST':
-                    harvests[pid,row['plot']]=turn
+                    harvests[pid,row['plot']]=(turn,int(row.get('unit',-1)))
                 elif event=='SUPPLIER_LOSS' and row['class']=='base' and row['lastDeposit']=='true':
                     key=pid,row['quarter']
                     if key not in foundations or key in losses:
@@ -287,8 +288,11 @@ def base_loss_cohort(folder, *, through=None):
                     cause=supplier_tile_state(row)
                     if cause=='district_on_tile':
                         cause=district_types.get(int(row['district']),cause)
-                    elif cause=='resource_changed_or_removed' and harvests.get((pid,row['supplier'])) in (turn-1,turn):
-                        cause='confirmed_harvest'
+                    elif cause=='resource_changed_or_removed':
+                        stamp,unit=harvests.get((pid,row['supplier']),(None,None))
+                        if stamp in (turn-1,turn):
+                            cause='confirmed_harvest'
+                            lost_to_harvest.add((pid,int(row['supplier']),stamp,unit))
                     # The post-placement improvement is gone. Use the
                     # watcher's previous working state to identify losses a
                     # higher intact-improvement valuation could have reached.
@@ -325,7 +329,10 @@ def base_loss_cohort(folder, *, through=None):
         operating = sum(start <= t < start+100 for t in links[pid,foundations[pid,plot]])
         group['opened_service'] += int(operating > 0)
         group['turns_with_service'] += operating
+    from ai_lite_harvest_records import harvest_jobs
     return dict(supplied_foundations=len(foundations),first_losses=len(losses),
+                harvest_jobs=harvest_jobs(folder/'supplier-AI_Behavior_Trees.csv',
+                                          source['map_signature'][0],lost_to_harvest),
                 previously_active=sum(case['previously_active'] for case in cases),
                 first_100_turns_by_initial_supply=dict(exposure),
                 first_loss_cause=dict(Counter(case['cause'] for case in cases)),
