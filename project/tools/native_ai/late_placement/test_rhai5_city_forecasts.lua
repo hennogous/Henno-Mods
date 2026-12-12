@@ -100,7 +100,7 @@ function exercise(mask,other,backwards,withGrade)
     servicePolicy.review(city,center,1,10,{}, {})
     local a=center.CSC_AI_LITE_READY_BUILDING
     local b=center.CSC_AI_LITE_SECOND_READY_BUILDING
-    for _,name in ipairs({'Mill','Bakery','Shop','Buyer','Light'})do
+    for _,name in ipairs({'Mill','Bakery','Shop','Buyer','Light','Market'})do
         assert(((center['CSC_AI_READY_'..name] or 0)>=1)==(a==name or b==name),'stale '..name)
     end
     if withGrade then

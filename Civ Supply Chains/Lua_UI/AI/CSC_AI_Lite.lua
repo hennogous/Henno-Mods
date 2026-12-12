@@ -1755,7 +1755,7 @@ do
 
     -- Index both directions with one list. Check only the six neighbors
     -- of a real Quarter or a mapped customer host, including City Centers.
-    local byHost,firstHosts={},{}
+    local byHost,pairedHosts={},{}
     for quarter,rows in pairs(investments) do
         local producers={}
         for _,row in ipairs(rows) do
@@ -1769,12 +1769,12 @@ do
                         byHost[family]=byHost[family] or {}
                         local list=byHost[family]
                         list[quarter]=list[quarter] or {}
-                        -- Only Stage 2 buyers have a local SQL rule. A later
-                        -- buyer can still justify a producer once it operates.
-                        local firstPair=s.stage==2 and b.stage==2
-                        if firstPair then firstHosts[family]=true end
+                        -- Stage-matched ordinary exchanges can forecast either
+                        -- side. Keep the actual trade check for every buyer.
+                        local paired=s.stage==b.stage
+                        if paired then pairedHosts[family]=true end
                         table.insert(list[quarter],{seller=s.building,buyer=b.building,
-                            stage=s.stage,firstPair=firstPair,producers=producers})
+                            stage=s.stage,paired=paired,producers=producers})
                     end
                 end
             end
@@ -1810,6 +1810,24 @@ do
         end
     end
 
+    -- For a supplied exchange, forecast the final seller when legal. If
+    -- it requires an earlier Quarter building, propose one eligible parent
+    -- from the same industry. Alternative Mills share a prerequisite slot.
+    local function producerStep(link,stock,ui,snapshot,pid,cid)
+        local seller=link.seller
+        if canCityProduce(ui,snapshot,pid,cid,seller.Hash) then return seller,true end
+        local parents=prerequisites[seller.Index]
+        if not parents then return end
+        for _,ix in ipairs(parents) do if stock:HasBuilding(ix) then return end end
+        local choice
+        for _,ix in ipairs(parents) do
+            local item=link.producers[ix]
+            if item and (not choice or item.BuildingType<choice.BuildingType)
+                    and canCityProduce(ui,snapshot,pid,cid,item.Hash) then choice=item end
+        end
+        return choice,false
+    end
+
     -- Inspect a single adjacent source and customer. A working Base is
     -- required. A customer can belong to a neighboring city of this player.
     -- Only the reviewed city gets a forecast, even across the boundary.
@@ -1822,40 +1840,29 @@ do
         for _,link in ipairs(links) do
             local s,b=link.seller,link.buyer
             if localSeller and complete and not stock:HasBuilding(s.Index) and operating(customer,b,host) then
-                local function consider(item,rank)
-                    if item and canCityProduce(ui,snapshot,pid,source:GetID(),item.Hash) then
-                        local offer={name=item.BuildingType,rank=rank}
-                        if better(offer,best) then best=offer end
-                    end
+                local step,direct=producerStep(link,stock,ui,snapshot,pid,source:GetID())
+                if step then
+                    local offer={name=step.BuildingType,rank=direct and 10-link.stage or -2}
+                    if better(offer,best) then best=offer end
                 end
-                consider(s,10-link.stage)
-                local parents=prerequisites[s.Index]
-                if parents then
-                    local present=false
-                    for _,ix in ipairs(parents) do
-                        if stock:HasBuilding(ix) then present=true;break end
-                    end
-                    if not present then
-                        for _,ix in ipairs(parents) do
-                            consider(link.producers[ix],-2)
-                        end
-                    end
-                end
-            elseif link.firstPair and not customer:HasBuilding(b.Index)
+            elseif link.paired and (complete or link.stage==2) and not customer:HasBuilding(b.Index)
                     and canCityProduce(ui,snapshot,pid,buyerCity:GetID(),b.Hash) then
                 if localBuyer and complete and operating(stock,s,q) then
-                    if not snapshot.buyer or b.BuildingType<snapshot.buyer then snapshot.buyer=b.BuildingType end
+                    local offer={name=b.BuildingType,rank=10-link.stage}
+                    if better(offer,snapshot.buyer) then snapshot.buyer=offer end
                 elseif not stock:HasBuilding(s.Index) then
-                    local legal=complete and canCityProduce(ui,snapshot,pid,source:GetID(),s.Hash)
-                    if legal or localBuyer then
-                        -- Prefer a pair that can start both buildings, then
-                        -- both in this city. Type names settle exact ties
-                        -- independently of table and district enumeration.
-                        local key=(legal and '0' or '1')..(localBuyer and localSeller and '0' or '1')
+                    local step
+                    if complete then step=producerStep(link,stock,ui,snapshot,pid,source:GetID()) end
+                    if step or (link.stage==2 and localBuyer) then
+                        -- Fill spare forecast slots. Start with a pair whose
+                        -- two sides can act, then prefer the earlier stage.
+                        -- A locked Stage 3 seller needs a legal producer step
+                        -- before the city spends a slot preparing its buyer.
+                        local key=(step and '0' or '1')..link.stage..(localBuyer and localSeller and '0' or '1')
                             ..s.BuildingType..'/'..b.BuildingType
                         if not snapshot.pairKey or key<snapshot.pairKey then
                             snapshot.pairKey=key
-                            snapshot.startSeller=legal and localSeller and s.BuildingType or nil
+                            snapshot.startSeller=step and localSeller and step.BuildingType or nil
                             snapshot.startBuyer=localBuyer and b.BuildingType or nil
                         end
                     end
@@ -1901,7 +1908,7 @@ do
             local host=districts:GetDistrictByIndex(i)
             local kind=host and host:GetType()
             local key=kind and (replacements[kind] or kind)
-            local family=firstHosts[key] and byHost[key]
+            local family=pairedHosts[key] and byHost[key]
             if family and host:IsComplete() and not host:IsPillaged() then
                 for dir=0,5 do
                     local q=Map.GetAdjacentPlot(host:GetX(),host:GetY(),dir)
@@ -1982,7 +1989,7 @@ do
     function servicePolicy.review(city,center,pid,turn,snapshot,plans)
         review(city,center,pid,turn,snapshot,plans)
         neighboringSellers(city,pid,snapshot)
-        if snapshot.buyer then nominate(snapshot,{name=snapshot.buyer,rank=8}) end
+        nominate(snapshot,snapshot.buyer)
         local first=snapshot.primaryTrade and snapshot.primaryTrade.name
         local second=snapshot.secondaryTrade and snapshot.secondaryTrade.name
         -- Only direct trades reach ranks 7 and 8. The second trade

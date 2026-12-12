@@ -17,6 +17,46 @@ def section(start, stop):
 
 
 class LiteLifecycle(unittest.TestCase):
+    def test_stage_three_pair_prepares_the_next_legal_step_and_then_closes(self):
+        LuaRuntime().execute("""
+            local function item(id,name)return {Index=id,Hash=id,BuildingType=name} end
+            local workshop,tailor,temple=item(1,'WORKSHOP'),item(2,'TAILOR'),item(3,'TEMPLE')
+            local link={seller=tailor,buyer=temple,stage=3,paired=true,producers={[1]=workshop}}
+            local prerequisites={[2]={1}}
+            local legal,owned,damaged={},{},{}
+            local function canCityProduce(_,_,_,_,id)return legal[id] end
+            local function operating(_,building)return owned[building.Index] and not damaged[building.Index] end
+            local function better(a,b)return not b or a.rank>b.rank or a.rank==b.rank and a.name<b.name end
+            local function city(id)
+                return {GetID=function()return id end,GetBuildings=function()
+                    return {HasBuilding=function(_,i)return owned[i] end} end}
+            end
+            local source,buyer=city(1),city(2)
+        """ + section('local function producerStep(', 'local function sourceReady(') + """
+            local function inspect(c,complete)
+                local s={}
+                local offer=inspectPair(c,1,{},s,source,{},complete,buyer,{},{link})
+                return s,offer
+            end
+            legal[1]=true;legal[3]=true
+            assert(inspect(source,true).startSeller=='WORKSHOP')
+            assert(inspect(buyer,true).startBuyer=='TEMPLE')
+            assert(not inspect(buyer,false).startBuyer)
+            legal[1]=false
+            assert(not inspect(buyer,true).startBuyer)
+            owned[1]=true;legal[2]=true
+            assert(inspect(source,true).startSeller=='TAILOR')
+            owned[2]=true
+            assert(inspect(buyer,true).buyer.rank==7)
+            damaged[2]=true
+            assert(not inspect(buyer,true).buyer)
+            owned[2]=false;owned[3]=true
+            local _,direct=inspect(source,true)
+            assert(direct.name=='TAILOR' and direct.rank==7)
+            owned[3]=false;legal[3]=false
+            assert(not inspect(source,true).startSeller)
+        """)
+
     def test_failed_customer_search_gives_another_district_and_plot_a_turn(self):
         LuaRuntime().execute("""
             local hosts={{Index=3,DistrictType='HUB'},{Index=7,DistrictType='HARBOR'}}

@@ -543,6 +543,30 @@ the early group earned 314 late turns versus 172 earlier; the later
 group fell from 606 to 337. More early Storekeepers and stronger
 aggregate economic output left considerable room for new exchanges.
 
+**Stage 3 investment candidate (7, 8, 14).** Previously Lite's two local
+building forecasts could start both sides of a Stage 2 trade. At Stage 3
+an operating buyer could already attract its seller. There was no matching
+city-local forecast for a missing Stage 3 buyer. The shared candidate
+`pairtrade1` extends the two-slot treatment to ordinary Stage 3 trades
+from the authored building transactions. When both districts are complete,
+the Quarter has working Base and the buyer is legal, the producer city
+can prepare the seller or its next legal Quarter prerequisite while the
+customer city prepares the buyer. An operating seller gives the missing
+legal buyer the existing final-building grade. Preparations use 48 private
+yield units, closing a trade uses 144, and neither city can spend more
+than its two existing slots. Stage 2 buyers retain their early foundation
+preparation. Wonders and purchase-only buildings are outside this rule.
+
+The T125 Workshop save on 81226097 had one supplied Bakers–Hub and one
+supplied Tailors–Holy Site missing both Stage 3 buildings, plus other
+already-operating and one-sided trades in the same game. Compare the
+frozen placement candidate with the same candidate plus these building
+rules through T145. Read native building orders, completions, Service
+turns and lost supply together. On the newly completed 101226097 map,
+Kerma lost its working supplier to a Hub on T177–178, while Aberdeen's
+Textile Workshop and supplier were still damaged on T250. Building
+preferences and material protection need to be evaluated together.
+
 ### Getting a supplied Quarter its first ordinary customer
 
 Across the two completed standalone shared-build games, 132 of 173 observations

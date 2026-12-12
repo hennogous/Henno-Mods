@@ -62,6 +62,14 @@ turns recovered. Judge customer guidance by new adjacent districts and
 non-Storekeeper turns. Keep the paired-building treatment for the next
 step once both districts exist.
 
+For **7, 8 and 14**, the second Workshop game missed the Stage 3
+producer even where Tailors, working Base and Temple coincided.
+The [Stage 3 building candidate](lite-supplier-lifecycle.md#second-workshop-development-seed)
+prepares both sides of a real ordinary exchange with the existing
+two city-local forecast slots. The T125–145 comparison follows the
+two full placement-candidate games. Check actual production and
+operating links on both sides of the city boundary.
+
 Across the three completed last-building Workshop games, 92 of 108
 operating, supplied Tailors observations lacked an adjacent Holy Site.
 Of the other 16, fifteen already had a working Temple–producer pair.

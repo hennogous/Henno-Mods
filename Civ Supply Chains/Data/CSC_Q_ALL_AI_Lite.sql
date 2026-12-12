@@ -285,6 +285,7 @@ DROP TABLE CSC_AI_LiteGuardRules;
 -- The local forecast is a private yield read by Civ's building evaluator.
 -- Up to two legal buildings receive 48 units each. A supplied exchange
 -- can prepare its Stage 2 buyer while the Quarter is still a foundation.
+-- Stage 3 requires a completed Quarter and an adjacent functioning host.
 -- Direct exchanges take priority over preparations. The paired Workshop
 -- games used this amount on both sides so an absent buyer could compete
 -- with a Mill. These units only inform valuation. Each building shares
@@ -292,7 +293,7 @@ DROP TABLE CSC_AI_LiteGuardRules;
 CREATE TEMP TABLE CSC_AI_LiteProducerRules AS
 SELECT DISTINCT BuildingType, 'CSC_AI_READY_' || BuildingType AS Rule, '48' AS Amount
 FROM CSC_AI_LightInvestments
-WHERE (Role = 'producer' AND Stage IN (2, 3)) OR (Role = 'customer' AND Stage = 2);
+WHERE Stage IN (2, 3);
 
 INSERT INTO Requirements(RequirementId, RequirementType, Inverse)
 SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES', 0 FROM CSC_AI_LiteProducerRules
@@ -328,7 +329,7 @@ SELECT DISTINCT 'CSC_AI_CLOSE_' || i.BuildingType AS Rule,
                 'CSC_AI_READY_' || i.BuildingType AS Existing, i.BuildingType
 FROM CSC_AI_LightInvestments i
 JOIN Modifiers m ON m.ModifierId = 'CSC_AI_READY_' || i.BuildingType
-WHERE (i.Role = 'producer' AND i.Stage IN (2, 3)) OR (i.Role = 'customer' AND i.Stage = 2);
+WHERE i.Stage IN (2, 3);
 
 -- The ordinary property uses 0 for off and 1 for a forecast. At 2 both
 -- rules apply. The original missing-building and AI gates end the bonus

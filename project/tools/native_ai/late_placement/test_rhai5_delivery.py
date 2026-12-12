@@ -110,8 +110,8 @@ class DeliveryTest(unittest.TestCase):
     def test_mixed_stage_unique_producer_and_city_capture(self):
         fixture,body=self.paired_fixture()
         vm=LuaRuntime()
-        # The third-stage Market can want goods from a first-stage
-        # industry, but it has no first-buyer SQL forecast attachment.
+        # A registered Market rule still needs a stage-matched exchange
+        # to prepare the buyer. An operating Market can request this Mill.
         vm.execute(fixture+"""
             GameInfo.CSC_BuildingTransactions=values({link('Mill','Market')})
         """+body)
@@ -140,17 +140,24 @@ class DeliveryTest(unittest.TestCase):
         # The mock varies both cities, their
         # districts, alternative ownership, damage and legal build states.
         fixture,actual_source=self.paired_fixture()
-        def policy(body):
+        def policy(body, historical=False):
             vm=LuaRuntime()
-            vm.execute(fixture+'\n'+body)
+            gate="""local base=canCityProduce
+                    function canCityProduce(ui,snapshot,pid,cid,hash)
+                        return hash~=GameInfo.Buildings.Market.Hash and base(ui,snapshot,pid,cid,hash)
+                    end""" if historical else ''
+            vm.execute(fixture+'\n'+gate+'\n'+body)
             return vm.eval('exercise')
         def module(name):
             return (HERE/('ai_lite_'+name+'.lua')).read_text(encoding='utf8')
         benchmark=policy('\n'.join((module('producer_value'),module('city_building_value'),
                                   module('rhai5_second_building'),module('rhai5_close_trade'),
                                   'servicePolicy.prepareBeforeCompletion=true',
-                                  module('rhai5_paired_start'))))
-        actual=policy(actual_source)
+                                  module('rhai5_paired_start'))),historical=True)
+        # Compare all pre-existing offers with the new buyer ineligible.
+        # Then admit the Market and compare both city iteration orders.
+        actual=policy(actual_source,historical=True)
+        extended=policy(actual_source)
         # Odd stride over 18 Boolean inputs. No random state is shared with
         # other tests. Include the original empty and completely blocked cases.
         for mask in [0,2**18-1]+[i*31337 % 2**18 for i in range(1,8192)]:
@@ -158,6 +165,7 @@ class DeliveryTest(unittest.TestCase):
                 expected=benchmark(mask,neighbor,False,True)
                 for reverse in (False,True):
                     self.assertEqual(actual(mask,neighbor,reverse,True),expected,(mask,neighbor,reverse))
+                self.assertEqual(extended(mask,neighbor,False,True),extended(mask,neighbor,True,True))
 
     def test_main_project_matches_the_staged_manifest(self):
         sys.path.insert(0,str(ROOT/'project/tools/modbuddy'))
@@ -215,6 +223,15 @@ class DeliveryTest(unittest.TestCase):
         rules=self.overlay[delivery.SQL].decode()
         start=rules.index('CREATE TEMP TABLE CSC_AI_LiteProducerRules')
         end=rules.index('DROP TABLE CSC_AI_LiteClosingRules;',start)
+        # A Stage 3 buyer now gets the same two private forecast bands,
+        # expiry gate and human exclusion as the replay's Stage 2 buyer.
+        for table, rows in reference.items():
+            if table=='CSC_AI_LightInvestments':
+                continue
+            related=[row for row in rows if any(isinstance(v,str) and 'CSC_AI_' in v and '_BUY' in v for v in row)]
+            rows.extend(tuple(v.replace('_BUY','_LATE') if isinstance(v,str) and '_BUY' in v
+                              else 'LATE' if v=='BUY' else v for v in row) for row in related)
+            rows.sort()
         self.assertEqual(records(rules[start:end]),reference)
 
     def test_disabled_workshop_planner_has_no_builder_strategy(self):
