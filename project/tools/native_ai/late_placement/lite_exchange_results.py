@@ -19,6 +19,8 @@ def analyse(lines, neighbors, indices=None):
     names, live, by_id, current = dict(indices or {}), {}, {}, {}
     observations, spells, links = [], [], []
     customer_cues, quarter_cues, resolved = set(), set(), set()
+    shortlist,opening_reads=Counter(),Counter()
+    proposed,issued={},{}
     micros = defaultdict(int)
     last_review = 0
     for pos, line in enumerate(lines):
@@ -33,8 +35,29 @@ def analyse(lines, neighbors, indices=None):
         elif tag == 'CSC_QUARTER_WATCH_DISTRICT_INDEX':
             f = dict(k.split('=', 1) for k in parts)
             names[int(f['index'])] = f['districtType']
+        elif tag == 'CSC_LITE_OPENING_LIMIT':
+            t,p,c,_,used=map(int,parts)
+            shortlist['discarded']+=1
+            opening_reads[t,p,c]+=24-used
+        elif tag == 'CSC_LITE_OPENING_RANK':
+            t,p,c,ix,old,new,host,plot,value,reads=map(int,parts)
+            shortlist['comparisons']+=1
+            opening_reads[t,p,c]+=reads
+            if old!=new:
+                shortlist['changed_leader']+=1
+                proposed.setdefault((t,p,c),{})[names[ix]]=new
         elif tag == 'CSC_LOCAL_CUE_REVIEW':
-            last_review = max(last_review, int(parts[0]))
+            t,p,c=map(int,parts[:3])
+            last_review = max(last_review, t)
+            # The signed solver can choose a different site, then a
+            # competing exchange may withdraw the whole bundle. Attribute
+            # only the final published target until this city's next pass.
+            if shortlist:
+                issued[p,c]={}
+                for kind,plot in proposed.pop((t,p,c),{}).items():
+                    if (t,p,c,kind,plot) in quarter_cues:
+                        issued[p,c][kind]=plot
+                        shortlist['changed_leader_cued']+=1
         elif tag == 'CSC_VOCAB_SITE' and int(parts[6]) > 0:
             quarter_cues.add((*map(int, parts[:3]), parts[4], int(parts[5])))
         elif tag == 'CSC_LITE_EXCHANGE_WITHHELD':
@@ -73,6 +96,8 @@ def analyse(lines, neighbors, indices=None):
                 by_id.pop(current[plot], None)
             by_id[p, did] = plot
             current[plot] = p, did
+            if f['event']=='foundation' and issued.get((p,c),{}).pop(names[ix],None)==plot:
+                shortlist['founded_on_revised_cue']+=1
             observations.append(dict(pos=pos, turn=t, player=p, city=c, plot=plot, district=names[ix],
                                      event=f['event'], complete=f.get('complete') == 'true'))
         elif tag == 'CSC_MILESTONE_SERVICE_LINK':
@@ -137,7 +162,11 @@ def analyse(lines, neighbors, indices=None):
         for pos, t, owner, q, h, service in links:
             if pos > s['first'] and (owner,q,h)==(p,source,target) and t in resolved:
                 attributed.add((t, p, q, h, service))
+    if shortlist:
+        shortlist['extra_previews']=sum(opening_reads.values())
+        shortlist['max_extra_per_city_turn']=max(opening_reads.values(),default=0)
     return dict(last_review=last_review, by_step=dict(outcomes), lost_to=dict(lost_to),
+                opening_shortlist=dict(shortlist),
                 exact_service_turns=Counter(row[-1] for row in attributed),
                 exact_service_links=len({row[1:] for row in attributed}),
                 ordinary_district_records=sum(not o['district'].startswith('DISTRICT_CSC_') for o in observations),

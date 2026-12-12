@@ -34,6 +34,21 @@ def evaluate(*events):
 
 
 class ExchangeResults(unittest.TestCase):
+    def test_shortlist_needs_a_surviving_cue_until_the_foundation(self):
+        rank=receipt('LITE_OPENING_RANK',10,2,11,4,34,33,8,44,2,9)
+        limit=receipt('LITE_OPENING_LIMIT',10,2,11,5,9)
+        kind='DISTRICT_CSC_TAILORS_QUARTER'
+        cue=receipt('VOCAB_SITE',10,2,11,'Town',kind,33,12)
+        hold=receipt('LITE_EXCHANGE_WITHHELD',10,2,11,kind,33)
+        review=receipt('LOCAL_CUE_REVIEW',10,2,11)
+        placed=district(11,33,4)
+        data=evaluate(rank,limit,cue,review,placed,placed)['opening_shortlist']
+        self.assertEqual((data['comparisons'],data['changed_leader_cued'],data['founded_on_revised_cue']),(1,1,1))
+        self.assertEqual((data['discarded'],data['max_extra_per_city_turn']),(1,24))
+        self.assertNotIn('changed_leader_cued',evaluate(rank,cue,hold,review,placed)['opening_shortlist'])
+        later=receipt('LOCAL_CUE_REVIEW',11,2,11)
+        self.assertNotIn('founded_on_revised_cue',evaluate(rank,cue,review,later,placed)['opening_shortlist'])
+
     def test_delivery_comparison_follows_contract_purchases_and_return_turn(self):
         import json
         from rhai5_saved_building_replay import compare

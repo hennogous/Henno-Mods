@@ -103,8 +103,13 @@ Compare `exchange7` and `exchange8` from T75 to T95 on standalone
 101226097 and Workshop 81226097. In trace builds, `CSC_LITE_OPENING_RANK`
 records turn, player, city, Quarter index, original and revised leader,
 host, host plot, ordinary yield and new preview count. Check the subsequent
-published target and the actual foundation separately. An
-`OPENING_LIMIT` entry records a discarded comparison.
+published target and the actual foundation separately. A
+`CSC_LITE_OPENING_LIMIT` entry records a discarded comparison.
+The [exchange reader](../../tools/native_ai/late_placement/lite_exchange_results.py)
+reports these counts in `opening_shortlist`. It credits a foundation
+only when the last completed review in that city changed the leader
+and published a matching cue that survived arbitration. A later
+unchanged review ends that attribution.
 
 **With RHAI5 on 81226097.** Loading the same T125 `closeTrade` save
 with each pinned version gave the following totals across AI players
