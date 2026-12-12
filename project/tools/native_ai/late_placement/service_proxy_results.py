@@ -241,6 +241,7 @@ def base_loss_cohort(folder, *, through=None):
     endpoint = protocol['turn']
     width = source['map_signature'][0] if protocol.get('rhai5') else None
     direct_placements = set()
+    relocations = {}
     if through is not None:
         if not 0 < through <= endpoint:
             raise ValueError(f'Base loss comparison turn {through} outside the run window')
@@ -252,6 +253,7 @@ def base_loss_cohort(folder, *, through=None):
     at_foundation={}
     harvests={}
     lost_to_harvest=set()
+    district_clearance=set()
     district_types={}
     links=defaultdict(set)
     losses={}
@@ -264,6 +266,18 @@ def base_loss_cohort(folder, *, through=None):
                 if match:
                     stamp, player, district, x, y = match.groups()
                     direct_placements.add((int(stamp),int(player),int(y)*width+int(x),district))
+            elif width and 'RH_m028:' in line and ') -> (' in line:
+                # Workshop can move an earlier, unstarted foundation onto
+                # this supplier. K243 belongs to the original site. Record
+                # the successful MoveTo separately, using the destination
+                # coordinates, and never count K228 failures or previews.
+                moved = re.search(
+                    r'(K230|K238|K246|K247) T(\d+) P(\d+) (\S+) (DISTRICT_\w+)'
+                    r'(?:~1bn~| \()(\d+),(\d+)\) -> \((\d+),(\d+)~',line)
+                if moved:
+                    tag,stamp,player,city,district,x0,y0,x,y=moved.groups()
+                    relocations[int(stamp),int(player),int(y)*width+int(x),district]=dict(
+                        event=tag,turn=int(stamp),city=city,from_plot=int(y0)*width+int(x0))
             elif 'CSC_MILESTONE_SERVICE_LINK\t' in line:
                 turn,player,_,_,_,producer,_=line.split('CSC_MILESTONE_SERVICE_LINK\t',1)[1].split()
                 if int(turn) <= endpoint:
@@ -294,6 +308,12 @@ def base_loss_cohort(folder, *, through=None):
                     cause=supplier_tile_state(row)
                     if cause=='district_on_tile':
                         cause=district_types.get(int(row['district']),cause)
+                        # The end-of-turn occupant can mask a Builder job.
+                        # Preserve both observations without counting the
+                        # same plot three times for three adjacent Quarters.
+                        stamp,unit=harvests.get((pid,row['supplier']),(None,None))
+                        if stamp in (turn-1,turn):
+                            district_clearance.add((pid,int(row['supplier']),stamp,unit))
                     elif cause=='resource_changed_or_removed':
                         stamp,unit=harvests.get((pid,row['supplier']),(None,None))
                         if stamp in (turn-1,turn):
@@ -318,6 +338,11 @@ def base_loss_cohort(folder, *, through=None):
             # An absent receipt leaves the placing system unidentified.
             cases[-1]['rhai5_direct_placement_turn'] = next((stamp for stamp in (turn,turn-1)
                 if (stamp,pid,supplier,cause) in direct_placements),None)
+            for stamp in (turn,turn-1):
+                move=relocations.get((stamp,pid,supplier,cause))
+                if move is not None:
+                    cases[-1]['rhai5_relocation']=move
+                    break
         collisions[cause].add((turn,supplier))
     # Compare a common period after foundation. Later cities would otherwise
     # appear better protected simply because the game ended before they
@@ -343,6 +368,8 @@ def base_loss_cohort(folder, *, through=None):
     return dict(supplied_foundations=len(at_foundation),first_losses=len(losses),
                 harvest_jobs=harvest_jobs(folder/'supplier-AI_Behavior_Trees.csv',
                                           source['map_signature'][0],lost_to_harvest),
+                harvests_at_district_losses=harvest_jobs(folder/'supplier-AI_Behavior_Trees.csv',
+                                                          source['map_signature'][0],district_clearance),
                 previously_active=sum(case['previously_active'] for case in cases),
                 first_100_turns_by_initial_supply=dict(exposure),
                 first_100_turns_by_readiness=dict(readiness),

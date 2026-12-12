@@ -1,5 +1,36 @@
 # Keeping a Quarter supplied in AI Lite
 
+## When a Builder and a district claim the same input
+
+The Workshop `closeTrade` controls contain four deposits where a Builder
+harvest and a district placement happened on the same turn. Together
+they cost eight Quarters their last Base. None was operating a Service
+on the preceding turn. The two actions need separate treatment.
+
+| Seed | City and supplier | Builder job | District event | Quarters affected |
+|---|---|---|---|---:|
+| 51226097 | Madrid 620 | Monastery | Theater Square founded T159 | 3 |
+| 81226097 | Kerma 648 | Solar Farm | Hub moved T176 | 1 |
+| 81226097 | Valencia 2808 | Mission | Hub moved T143 | 3 |
+| 81226097 | Forres 3012 | Solar Farm | Hub founded T194 | 1 |
+
+Valencia first founded its Hub at 2954 on T125. The Farm on 2808
+disappeared by T142. On T143 the Builder tree recorded a Mission worth
+3,356, reserved (70,37) and cleared with unit 11206661. The harvest
+event identifies that unit and plot. Workshop also logged a successful
+`Rejoin` move on T143, scoring the existing Hub at 29.2 and the
+destination at 63.0. On T144 the supplier census showed the Hub where
+Flax had fed Bakers 2734 and Tailors 2735 and 2883. Protecting only
+the initial placement would miss both later decisions.
+
+The [loss reader](../../tools/native_ai/late_placement/service_proxy_results.py)
+keeps the previous first-loss categories and adds two fields.
+`rhai5_relocation` matches successful K230, K238, K246 or K247 moves by
+destination, type, player and turn. `harvests_at_district_losses` joins
+the separate operation to the Builder job and counts each physical
+clearance once. Keep the two measures separate from K243 foundations
+and harvests on plots left without a district.
+
 ## Can native valuation protect suppliers with Workshop enabled?
 
 **12 December 2026. Problems 2.2, 3.2 and 13.3.** Workshop does not

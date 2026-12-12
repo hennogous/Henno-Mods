@@ -8,6 +8,32 @@ from service_proxy_results import base_loss_cohort
 
 
 class FoundationReadiness(TestCase):
+    def test_move_onto_shared_supplier_is_separate_from_initial_placement(self):
+        with TemporaryDirectory() as name:
+            root = Path(name)
+            (root/'source.json').write_text(json.dumps(dict(original_ai=[4],map_signature=[74])))
+            (root/'protocol.json').write_text(json.dumps(dict(turn=250,rhai5='workshop')))
+            rows=['CSC_QUARTER_WATCH_DISTRICT_INDEX\tindex=6\tdistrictType=DISTRICT_COMMERCIAL_HUB',
+                  'RH_m028: K243 T125 P4 VALENCIA DISTRICT_COMMERCIAL_HUB~00c~68,39~1b9~1',
+                  'RH_m028: K247 T143 P4 VALENCIA DISTRICT_COMMERCIAL_HUB (68,39) -> (70,37~1bo~29.2 -> 63.0~1bw~125)',
+                  'CSC_QUARTER_WATCH_HARVEST\tturn=143\tplayer=4\tplot=2808\tunit=11206661',
+                  'RH_m028: K228 T144 P4 OTHER DISTRICT_COMMERCIAL_HUB (67,39) -> (70,37~1bo~']
+            for i,plot in enumerate((2734,2735,2883)):
+                rows.extend([f'CSC_QUARTER_WATCH_SITE\tturn=125\tplayer=4\tplot={plot}\tdistrictID={i+1}'
+                             '\tquarterType=Q\tbase=1\tbaseWorking=1\tevent=foundation',
+                             f'CSC_QUARTER_WATCH_SUPPLIER_LOSS\tturn=144\tplayer=4\tquarter={plot}\tsupplier=2808'
+                             '\tclass=base\tlastDeposit=true\tlastWorking=false\townerAfter=4\tdistrict=6'])
+            (root/'Lua.log').write_text('\n'.join(rows))
+            result = base_loss_cohort(root)
+            self.assertEqual(result['harvest_jobs']['operations'],0)
+            self.assertEqual(result['harvests_at_district_losses']['operations'],1)
+            cases = result['first_loss_cases']
+            self.assertEqual(len(cases),3)
+            for case in cases:
+                self.assertIsNone(case['rhai5_direct_placement_turn'])
+                self.assertEqual(case['rhai5_relocation'],
+                                 dict(event='K247',turn=143,city='VALENCIA',from_plot=2954))
+
     def test_refounded_quarter_and_recapture(self):
         def site(turn, producer, working, event='foundation'):
             return (f'CSC_QUARTER_WATCH_SITE\tturn={turn}\tplayer=1\tplot=90\t'
