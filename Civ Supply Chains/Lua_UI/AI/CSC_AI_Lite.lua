@@ -2775,9 +2775,9 @@ local function customerPatternPlan(city,pid,snapshot,plans)
         local desired={}
         for host,links in pairs(snapshot.links) do
             for plot,link in pairs(links) do
-                -- A second industry can have its proposal withdrawn when
-                -- both prefer the same land. Drop its customer cues too.
-                if link.step=='layout' and plans[link.quarter]==link.source then
+                -- Production interest is already tied to this Quarter.
+                -- A retry may change the buyer, never the seller.
+                if link.step=='layout' and link.quarter==focus.quarter and link.source==focus.source then
                     desired[host]=desired[host] or {}
                     desired[host][plot]=4
                 end
@@ -3040,8 +3040,7 @@ do
         local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
         local cid=city:GetID()
         local best,fallback
-        local reserved={}
-        for _,plot in pairs(plans) do reserved[plot]=true end
+        local prior=snapshot.priorExchange
         for ix,index in pairs(plans) do
             local footprint=snapshot.projected[ix] and snapshot.projected[ix][index]
             if footprint then
@@ -3058,13 +3057,24 @@ do
                     if ui and ui.GetDistrictAdjacency and ui.CanProduceItem and (working or ring.baseJob) then
                         for _,link in ipairs(hosts[ix] or {}) do
                             local host=link.row
-                            if link.stage<=3 and servicePolicy.canPlanDistrict(city,pid,host)
-                                    and (canCityProduce(ui,snapshot,pid,cid,host.Hash)
-                                        or prepareCustomerSite(city,pid,host,ui,snapshot)) then
+                            if link.stage<=3 and servicePolicy.canPlanDistrict(city,pid,host) then
+                                local timely=canCityProduce(ui,snapshot,pid,cid,host.Hash)
+                                    or prepareCustomerSite(city,pid,host,ui,snapshot)
+                                local previous=prior and prior.seller==cid and prior.source==index
+                                    and prior.quarter==ix and prior.host==host.Index
                                 for _,site in ipairs(snapshot.candidates) do
-                                    if ring.open[site.index] and not reserved[site.index] then
+                                    -- Competing Quarter proposals are still provisional.
+                                    -- reviewCity withdraws the losing proposal before
+                                    -- publishing. Only the seller's own tile is taken.
+                                    if site.index~=index and ring.open[site.index] and timely then
                                         local plan=openingCandidate(site,link,provisional,ui,pid,cid,snapshot)
                                         if plan and prefer(plan,best) then best=plan end
+                                    elseif previous and site.index==prior.target and ring.open[site.index]
+                                            and canSiteHost(site,host.Index,pid,cid) then
+                                        -- Temporary lack of a slot should not replace
+                                        -- the chosen tile with the first in map order.
+                                        provisional.host=host.Index
+                                        provisional.target=site.index
                                     end
                                 end
                             end

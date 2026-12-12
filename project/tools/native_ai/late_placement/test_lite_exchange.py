@@ -136,16 +136,20 @@ class Exchange(unittest.TestCase):
                 local plot,step=review(72)
                 assert(plot==14 and step=='layout' and stored[second]==1)
                 assert(stored.CSC_AI_LITE_EXCHANGE_source==9 and stored.CSC_AI_LITE_EXCHANGE_target==14)
+                admitted=false
+                assert(not review(73) and stored[second]==0)
+                assert(stored.CSC_AI_LITE_EXCHANGE_target==14 and stored.CSC_AI_LITE_EXCHANGE_since==72)
+                admitted=true
                 -- On equal yields the previous miss rotates to the other
                 -- safe site. Carry that actual publication through reload.
                 siteYield[12]=2
                 stored.CSC_AI_LITE_CUSTOMER_RETRY_1_HOST=6
                 stored.CSC_AI_LITE_CUSTOMER_RETRY_1_6=14
-                assert(review(73)==12 and stored.CSC_AI_LITE_EXCHANGE_target==12)
+                assert(review(74)==12 and stored.CSC_AI_LITE_EXCHANGE_target==12)
                 active=true
-                plot,step=review(74)
+                plot,step=review(75)
                 assert(plot==12 and step=='customer')
-                assert(stored.CSC_AI_LITE_EXCHANGE_since==73)
+                assert(stored.CSC_AI_LITE_EXCHANGE_since==74)
             """)
 
     def test_customer_footprint_preempts_even_a_connected_quarter(self):

@@ -68,6 +68,14 @@ There is no new player-wide production preference for a speculative site.
 The offline fixture covers a better second footprint, an equal-yield retry
 and persistence as the Quarter becomes a foundation.
 
+`exchange4` also tests a hold between opening and foundation. The
+customer clue clears when capacity is unavailable. The city still
+checks the saved buyer tile against the current owner's land, supplier
+and district rules before keeping the plan. A retry can choose a
+different buyer for the selected Quarter. This keeps the seller aligned
+with the earlier production preference. Competing Quarter proposals on
+the chosen customer site yield before publication.
+
 **Supplier continuity experiment.** `continuity1` extends the last-input
 guard from `exchange2` across a temporary production hold. Each review
 reconstructs the previously guarded district types from the city's saved
