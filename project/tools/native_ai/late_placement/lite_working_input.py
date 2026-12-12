@@ -70,6 +70,26 @@ def pin(root):
     return hashes[LUA]
 
 
+def napata_hub(line):
+    """Same T100 opening, separate question about a cross-city Hub.
+
+    Qasr Ibrim's Bakers at 1783 left 1856 to Napata. Keep the saved
+    and alternative site components together with the actual K243 row.
+    TileScore omits later displacement charges and reservation priority.
+    """
+    if 'K243 T' in line and ' P1 LOC_CITY_NAME_NAPATA ' in line:
+        return 'DISTRICT_COMMERCIAL_HUB~' in line
+    tag,*values=line.rstrip().split('\t')
+    tag=tag.split(': ')[-1]
+    if tag=='CSC_WORKSHOP_CUSTOMER_SITE':
+        return (values[-2:]==['1','131073'] and values[1]=='DISTRICT_COMMERCIAL_HUB'
+                and values[2] in ('1856','1861'))
+    if tag=='CSC_WORKSHOP_SITE_CONTEXT':
+        return (values[1:4]==['1','131073','DISTRICT_COMMERCIAL_HUB']
+                and values[4] in ('1856','1861'))
+    return False
+
+
 def run(root):
     final=root/'101226097/lite-workshop-exchange2-t250'
     source=Path(load(final/'resumed.json')['prior'])
@@ -85,7 +105,7 @@ def run(root):
         arms.append(arm)
         with (pair/arm/'Lua.log').open(encoding='utf-8-sig',errors='replace') as log:
             for line in log:
-                if ('K243 T' in line and ' P3 LOC_CITY_NAME_TEXCOCO ' in line or
+                if (napata_hub(line) or 'K243 T' in line and ' P3 LOC_CITY_NAME_TEXCOCO ' in line or
                         'CSC_LITE_EXCHANGE_CONFLICT' in line and 'working_base' in line or
                         'CSC_LITE_CUSTOMER_INVESTMENT' in line and '\t3\t196610\t' in line):
                     print(label,line.strip())

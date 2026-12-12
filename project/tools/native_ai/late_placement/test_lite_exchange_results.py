@@ -34,6 +34,14 @@ def evaluate(*events):
 
 
 class ExchangeResults(unittest.TestCase):
+    def test_napata_replay_uses_the_customer_city_for_both_sites(self):
+        from lite_working_input import napata_hub
+        site = 'RH_m028: CSC_WORKSHOP_CUSTOMER_SITE\t113\tDISTRICT_COMMERCIAL_HUB\t1856\t34.2\t3\t3\t1\t1\t131073'
+        self.assertTrue(napata_hub(site))
+        self.assertFalse(napata_hub(site.replace('131073','327684')))
+        self.assertTrue(napata_hub('RH_m028: CSC_WORKSHOP_SITE_CONTEXT\t113\t1\t131073\tDISTRICT_COMMERCIAL_HUB\t1861\t1'))
+        self.assertTrue(napata_hub('RH_m028: K243 T113 P1 LOC_CITY_NAME_NAPATA DISTRICT_COMMERCIAL_HUB~00c~11,25~'))
+
     def test_loss_uses_current_supplier_and_the_planning_city_review(self):
         def loss(plot):
             return receipt('QUARTER_WATCH_SUPPLIER_LOSS','player=2','class=base',
