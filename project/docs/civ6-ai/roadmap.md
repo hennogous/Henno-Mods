@@ -14,6 +14,12 @@ transfer, a blocked footprint and nearby customer foundations. Compare
 with `openslot1` and `exchange1` on matched replays, then compare full games with the
 strongest three-seed versions of each profile.
 
+**Customer-first openings, 1.2 and 2.1.** Compare `exchange2` with
+`continuity1` and `exchange3` on the same standalone 101226097 opening.
+Count how often [both districts receive matching clues](architecture.md#ai-lite--following-a-layout-across-turns)
+before either is founded. Follow the first actual placement and any
+change to the paired site. Check time spent per city review.
+
 **Protection test, 2.2 and 13.3.** [The completed standalone layout trial](lite-supplier-lifecycle.md#what-broke-the-standalone-layouts-on-101226097)
 lost five operating Storekeepers to four placements. Replay Meroë's
 Broadway choice and measure the replacement cost of the shared Farm

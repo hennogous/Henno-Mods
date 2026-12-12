@@ -2447,9 +2447,9 @@ do
                 -- Base (+4 and +12) and sit below a working Base (+24).
                 -- This chooses a footprint; the native bid band is unchanged.
                 if not connected then item.partnerValue=item.partnerValue+16 end
-                -- Save only the layout ultimately selected by the Quarter
-                -- search. Openings with no founded district can develop in
-                -- either order. A neighboring city can own the customer site.
+                -- This cheap first legal footprint proves the site has room.
+                -- Compare actual customer yields only for the Quarter sites
+                -- that receive a cue, after checking for founded partners.
                 if snapshot.projected then
                     local byPlot=snapshot.projected[quarter] or {}
                     snapshot.projected[quarter]=byPlot
@@ -2688,7 +2688,12 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                 if not searched and target.priority and target.priority>incumbentRank then
                     local yields=ordinaryAdjacency(target,ui,pid,cid,host.Index)
                     local competitive=yields~=nil and yields~=false
-                    if focus and focus.ready and focus.host==host.Index and focus.target==target.site.index then
+                    if focus and focus.step=='layout' then
+                        -- Neither end exists yet. Offer at most one point,
+                        -- including when the solver tries another footprint.
+                        target.headroom=siteAllowance(target.site.plot,host.Index,pid,snapshot,nil)
+                        competitive=competitive and target.headroom>0
+                    elseif focus and focus.ready and focus.host==host.Index and focus.target==target.site.index then
                         target.ready=true
                         target.headroom=siteAllowance(target.site.plot,host.Index,pid,snapshot,{})
                         competitive=competitive and target.headroom>0
@@ -2761,6 +2766,25 @@ local function customerPatternPlan(city,pid,snapshot,plans)
     if not ui or not ui.GetDistrictAdjacency or not ui.CanProduceItem then return end
     local working,early,reserved={},{},{}
     for _,plot in pairs(plans) do reserved[plot]=true end
+    local focus=snapshot.focus
+    if focus and focus.step=='layout' then
+        -- Both promoters now refer to the same pair. Rank four is below
+        -- either founded-seller band (five and six). Pass all qualified
+        -- alternatives to the same one-search cursor used for real sellers.
+        if plans[focus.quarter]~=focus.source or reserved[focus.target] then return end
+        local desired={}
+        for host,links in pairs(snapshot.links) do
+            for plot,link in pairs(links) do
+                -- A second industry can have its proposal withdrawn when
+                -- both prefer the same land. Drop its customer cues too.
+                if link.step=='layout' and plans[link.quarter]==link.source then
+                    desired[host]=desired[host] or {}
+                    desired[host][plot]=4
+                end
+            end
+        end
+        return searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
+    end
     local function collect(ix,site)
         addCustomerSites(working,early,ix,site,pid,snapshot,reserved)
     end
@@ -2809,9 +2833,9 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
                 print('CSC_LITE_OPEN_SLOT_SITE',turn,pid,city:GetID(),best.host.DistrictType,
                     best.target,snapshot.customerCapacity.used,snapshot.customerCapacity.allowed)
             end
+            local basis=best.rank==6 and 'working_supply' or best.rank==5 and 'supplier_job' or 'layout'
             print('CSC_LITE_CUSTOMER_INVESTMENT',turn,pid,city:GetID(),best.host.DistrictType,
-                  best.target,admitted and 'available' or 'prepared',
-                  best.rank==6 and 'working_supply' or 'supplier_job')
+                  best.target,admitted and 'available' or 'prepared',basis)
             if best.rank==6 and (admitted or workshop~=1) then
                 servicePolicy.wantDistrict(Players[pid],city,turn,best.host.DistrictType)
                 if not admitted then
@@ -2987,6 +3011,73 @@ do
         end
     end
 
+    -- Preview only unlocked or near-slot hosts. A missing preview is
+    -- different from a valid zero-yield site. The latter can still earn
+    -- a cue when its alternatives also have no ordinary adjacency.
+    local function openingCandidate(site,link,layout,ui,pid,cid,snapshot)
+        local host=link.row.Index
+        if not canSiteHost(site,host,pid,cid) then return end
+        local ordinary=ordinaryValue(site,host,ui,pid,cid)
+        if not site.exchangeYields[host] then return end
+        local plan={seller=cid,quarter=layout.quarter,source=layout.source,host=host,
+            target=site.index,supplier=layout.supplier,step='layout',
+            score=layout.score+4*(3-link.stage)+4*ordinary}
+        if sameLink(plan,snapshot.priorExchange) then plan.score=plan.score+2 end
+        -- One site can serve two proposed Quarters. Remember the stronger
+        -- link if a retry publishes this site instead of the first choice.
+        local links=snapshot.links[host] or {}
+        snapshot.links[host]=links
+        if prefer(plan,links[site.index]) then links[site.index]=plan end
+        return plan
+    end
+
+    -- A city can put down the customer before the Quarter. Start with the
+    -- selected Quarter footprints only. For each, compare up to six local
+    -- plots for its actual Stage 2/3 Service hosts. The early geometry
+    -- pass may also have seen a neighboring city's land. Remember that
+    -- option without trying to publish a rule in another city's name.
+    local function planOpening(city,pid,snapshot,plans)
+        local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+        local cid=city:GetID()
+        local best,fallback
+        local reserved={}
+        for _,plot in pairs(plans) do reserved[plot]=true end
+        for ix,index in pairs(plans) do
+            local footprint=snapshot.projected[ix] and snapshot.projected[ix][index]
+            if footprint then
+                local ring=inspectRing(Map.GetPlotByIndex(index),profiles[ix],pid,snapshot,true)
+                if ring.base>0 and ring.open[footprint.target] then
+                    local working=ring.baseWorking>0
+                    -- Keep a working input worth more than a speculative
+                    -- customer's entire terrain premium. One extra input
+                    -- or an earlier stage is worth one ordinary yield.
+                    local value=(working and 40 or 0)+4*math.min(2,ring.base-1)
+                        +((ring.spec or 0)>0 and 4 or 0)
+                    local provisional={seller=cid,quarter=ix,source=index,host=footprint.host,
+                        target=footprint.target,supplier=ring.basePlot:GetIndex(),step='layout',score=value}
+                    if ui and ui.GetDistrictAdjacency and ui.CanProduceItem and (working or ring.baseJob) then
+                        for _,link in ipairs(hosts[ix] or {}) do
+                            local host=link.row
+                            if link.stage<=3 and servicePolicy.canPlanDistrict(city,pid,host)
+                                    and (canCityProduce(ui,snapshot,pid,cid,host.Hash)
+                                        or prepareCustomerSite(city,pid,host,ui,snapshot)) then
+                                for _,site in ipairs(snapshot.candidates) do
+                                    if ring.open[site.index] and not reserved[site.index] then
+                                        local plan=openingCandidate(site,link,provisional,ui,pid,cid,snapshot)
+                                        if plan and prefer(plan,best) then best=plan end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                    if sameLink(provisional,snapshot.priorExchange) then provisional.score=value+2 end
+                    if prefer(provisional,fallback) then fallback=provisional end
+                end
+            end
+        end
+        return best,fallback
+    end
+
     -- Both orders share a comparison before any district flags are written.
     -- Existing supply earns 40 on either side. An operating buyer receives
     -- the same 24 as a ready seller. The 8/12-point head start for a founded
@@ -2996,14 +3087,6 @@ do
         for ix,index in pairs(plans) do
             local q=Map.GetPlotByIndex(index)
             local ring=inspectRing(q,profiles[ix],pid,snapshot,true)
-            local provisional=snapshot.projected[ix] and snapshot.projected[ix][index]
-            if provisional and ring.base>0 and ring.open[provisional.target] then
-                local plan={seller=city:GetID(),quarter=ix,source=index,host=provisional.host,
-                    target=provisional.target,supplier=ring.basePlot:GetIndex(),step='layout',
-                    score=(ring.baseWorking>0 and 4 or 0)+math.min(2,ring.base-1)}
-                if sameLink(plan,snapshot.priorExchange) then plan.score=plan.score+2 end
-                if prefer(plan,best) then best=plan end
-            end
             local buyers=snapshot.operatingBuyers and snapshot.operatingBuyers[ix]
             for _,p in ipairs(ring.hosts) do
                 local host=p:GetDistrictType()
@@ -3022,6 +3105,12 @@ do
         if best and best.step=='quarter' then
             snapshot.preferQuarter=true
             snapshot.focus=nil
+        elseif not best and not snapshot.waitingExchange then
+            -- A real anchor takes precedence even while its next district
+            -- waits for population. Only an uncommitted city starts a pair.
+            local opening,fallback=planOpening(city,pid,snapshot,plans)
+            snapshot.focus=opening
+            best=opening or fallback
         end
         snapshot.chosenExchange=best
     end

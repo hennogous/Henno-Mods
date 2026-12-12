@@ -75,13 +75,13 @@ class Exchange(unittest.TestCase):
             host.DistrictType='HUB'
             profiles[2].district={Index=2};profiles[2].customers={[6]=true}
             local partners={[2]={[6]=host}}
-            districts.HasDistrict=function(_,ix)return ix==2 or exists end
+            districts.HasDistrict=function(_,ix)return (ix==2 and active) or exists end
             local key='single'
             local patternKey='signed'
             local function clearCustomer() stored.single=nil end
             local function buildingOpportunities()end
             local function customerCue()error('second publisher competed with the plan')end
-            local function siteAllowance()return 3 end
+            local function siteAllowance()return active and 3 or 1 end
             local function openCustomerSite()return true end
             local function noWorse(l,r)return l.GOLD>=r.GOLD,l.GOLD>r.GOLD end
             local DB={MakeHash=function(k)return k end}
@@ -93,7 +93,7 @@ class Exchange(unittest.TestCase):
                 return function()return table.remove(m,1)end
             end
             local Game={GetCurrentGameTurn=function()return 60 end}
-            servicePolicy.wantDistrict=function()end
+            servicePolicy.wantDistrict=function()assert(active,'speculative city-wide boost')end
             local function makeWeightedCustomerSolver()return nil,0,0 end
         """
         LuaRuntime().execute(fixture +
@@ -111,10 +111,15 @@ class Exchange(unittest.TestCase):
                 local function review(t)
                     local s={candidates={site(a,'A'),site(b,'B')},frontier={},coastalFrontier={}}
                     servicePolicy.beginExchange(city,1,s)
-                    servicePolicy.selectExchange(city,1,s,{})
-                    servicePolicy.review(city,city,1,t,s,{})
+                    local plans={}
+                    if not active then
+                        plans[2]=9
+                        s.projected[2]={[9]={host=6,target=12}}
+                    end
+                    servicePolicy.selectExchange(city,1,s,plans)
+                    servicePolicy.review(city,city,1,t,s,plans)
                     servicePolicy.finishExchange(city,1,t,s)
-                    return s.actualCustomer and s.actualCustomer.plot
+                    return s.actualCustomer and s.actualCustomer.plot,s.chosenExchange and s.chosenExchange.step
                 end
                 assert(review(60)==14 and stored[second]==1 and stored.single==nil)
                 siteYield[12]=2
@@ -124,6 +129,23 @@ class Exchange(unittest.TestCase):
                 assert(stored[first]==1 and stored[second]==0)
                 exists=true
                 assert(not review(71) and stored[first]==0 and not stored.CSC_AI_LITE_EXCHANGE_target)
+                -- A new opening should keep the seller while replacing
+                -- the first possible footprint with the stronger one.
+                active,exists=false,false
+                siteYield[12]=1
+                local plot,step=review(72)
+                assert(plot==14 and step=='layout' and stored[second]==1)
+                assert(stored.CSC_AI_LITE_EXCHANGE_source==9 and stored.CSC_AI_LITE_EXCHANGE_target==14)
+                -- On equal yields the previous miss rotates to the other
+                -- safe site. Carry that actual publication through reload.
+                siteYield[12]=2
+                stored.CSC_AI_LITE_CUSTOMER_RETRY_1_HOST=6
+                stored.CSC_AI_LITE_CUSTOMER_RETRY_1_6=14
+                assert(review(73)==12 and stored.CSC_AI_LITE_EXCHANGE_target==12)
+                active=true
+                plot,step=review(74)
+                assert(plot==12 and step=='customer')
+                assert(stored.CSC_AI_LITE_EXCHANGE_since==73)
             """)
 
     def test_customer_footprint_preempts_even_a_connected_quarter(self):

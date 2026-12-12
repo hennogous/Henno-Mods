@@ -16,6 +16,8 @@ flowchart TD
     review --> c[Find a customer for a founded Quarter]
     q --> choice[Compare both orders]
     c --> choice
+    choice -->|No foundation to follow| opening[Compare customers beside shortlisted Quarter sites]
+    opening --> cues
     choice --> cues[Check clue spill and competing sites]
     cues --> saved
     cues --> native[Native placement and RHAI5 where active]
@@ -47,6 +49,24 @@ a viable alternative, the saved host and plot follow the published hint.
 City properties
 carry the identity through reload and supplier replacement. Each review
 rechecks the live map, including the actual position of a new district.
+
+**Before either district exists.** In the standalone 101226097 replay
+from turn 75 to 95, `exchange1` had five distinct openings. All five
+received the intended Quarter cue. None received a matching customer cue.
+Of 15 plans beside founded sellers, three received a matching customer cue
+and three saw a customer placed on a different adjacent tile.
+
+`exchange3` builds on `continuity1`. When there is no founded partner
+to follow, it compares local Stage 2 and 3 customers beside the selected
+Quarter sites. The first legal footprint still establishes room to grow.
+The city checks actual ordinary adjacency before selecting a customer
+to guide. It needs a working Base or a feasible supplier job. A customer
+can receive one private point here. The city spends its existing single
+pattern search, including the stronger-site and supplier checks. A failed
+search rotates to another qualified alternative on the next review.
+There is no new player-wide production preference for a speculative site.
+The offline fixture covers a better second footprint, an equal-yield retry
+and persistence as the Quarter becomes a foundation.
 
 **Supplier continuity experiment.** `continuity1` extends the last-input
 guard from `exchange2` across a temporary production hold. Each review
