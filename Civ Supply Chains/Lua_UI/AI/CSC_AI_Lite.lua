@@ -1031,7 +1031,10 @@ local function siteAllowance(plot,host,pid,snapshot,cache)
             paid=paid+edge
             local choices=sellers[ix]
             local sources=choices and (choices[host] or choices[replacements[host]])
-            if sources and profiles[ix] and q:GetOwner()==pid then
+            -- A tied alternative needs room for one point at most. When
+            -- called without a seller cache, skip all premium eligibility
+            -- work and only count the standing edges on this tile.
+            if cache and sources and profiles[ix] and q:GetOwner()==pid then
                 local at=q:GetIndex()
                 if cache[at]==nil then cache[at]=readySeller(q,profiles[ix],pid,snapshot,sources) end
                 ready=ready or cache[at]
@@ -2060,9 +2063,10 @@ if workshop==1 then
     end
 end
 
--- Once an operating Quarter has a working supplier, try to distinguish
--- one genuinely competitive customer site. A bundle of up to three clues
--- must isolate the preferred footprint without lifting a rival alongside it.
+-- Find up to three native adjacency clues for a competitive customer site.
+-- A tied site serving a working supply chain may share one point. Every
+-- other alternative must still finish at zero or below, including frontier
+-- sites in both ownership states. The target's own +1 to +3 band is unchanged.
 local function solveCustomerPattern(sites,target)
     local rows={}
     for _,row in ipairs(sites) do
@@ -2111,7 +2115,7 @@ local function solveCustomerPattern(sites,target)
 
     local function excess(row,score)
         if row==target then return 0 end
-        return math.max(0,score)
+        return math.max(0,score-(row.sharedPoint and 1 or 0))
     end
 
     local best
@@ -2139,6 +2143,16 @@ local function solveCustomerPattern(sites,target)
                 if not best or band>best.band or (band==best.band and
                         (#terms<#best.terms or (#terms==#best.terms and gain<best.gain))) then
                     best={terms=terms,gain=gain,band=band}
+                    -- Keep a trace of the other actual beneficiaries, not
+                    -- just sites that could have shared a positive clue.
+                    if traceLite then
+                        for i,row in ipairs(rows) do
+                            if row.sharedPoint and scores[i]>0 then
+                                best.peers=best.peers or {}
+                                best.peers[#best.peers+1]=row.geometry.index
+                            end
+                        end
+                    end
                 end
                 return
             end
@@ -2560,6 +2574,16 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                             local dominates,strict=false,false
                             if other then dominates,strict=noWorse(yields,other) end
                             row.protect=not (dominates and strict)
+                            -- Only the working-supply list assigns rank 6.
+                            -- Both sites have passed the same Service, land,
+                            -- visibility and reservation tests. An exact tie
+                            -- in all six ordinary yields buys one point of
+                            -- tolerance within the standing SQL bonus cap.
+                            -- Recompute per target, even after an earlier
+                            -- candidate was rejected by a stronger rival.
+                            row.sharedPoint=row~=target and target.priority==6
+                                and row.priority==6 and dominates and not strict
+                                and siteAllowance(row.site.plot,host.Index,pid,snapshot,nil)>0
                             -- Leave a truly stronger owned site to its
                             -- ordinary decision. Missing stock data also
                             -- withholds the pattern for that comparison.
@@ -2639,6 +2663,10 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
         -- It can prepare far ahead of growth, so keep its stock production
         -- preference on the existing admission schedule.
         if active then
+            if traceLite and best.pattern.peers then
+                print('CSC_LITE_SHARED_CUSTOMER_SITES',turn,pid,city:GetID(),best.host.DistrictType,
+                    best.target,table.concat(best.pattern.peers,','))
+            end
             local admitted=canCityProduce(ExposedMembers.CSC_Adjacency,snapshot,pid,city:GetID(),best.host.Hash)
             print('CSC_LITE_CUSTOMER_INVESTMENT',turn,pid,city:GetID(),best.host.DistrictType,
                   best.target,admitted and 'available' or 'prepared',

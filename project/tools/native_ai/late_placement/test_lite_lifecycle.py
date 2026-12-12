@@ -104,6 +104,70 @@ class LiteLifecycle(unittest.TestCase):
             assert(not inspect(source,true).startSeller)
         """)
 
+    def test_shared_site_uses_only_tied_supplied_customers_with_headroom(self):
+        # Exercise the shipped search and clue maths together. Both sites
+        # have the same single clue, so isolation is impossible.
+        check=LuaRuntime().execute("""
+            local traceLite=true
+            local GameInfo={Districts=function()
+                local hosts={{Index=3,DistrictType='HUB'}}
+                return function() return table.remove(hosts,1) end
+            end}
+            local replacements={}
+            local city={GetID=function()return 2 end,
+                GetDistricts=function()return {HasDistrict=function()return false end} end,
+                GetProperty=function()end,SetProperty=function()end}
+            local function canCityProduce()return true end
+            local function canSiteHost()return true end
+            local function openCustomerSite(site,_,_,reservations)
+                return not site.resource and not reservations[site.index]
+            end
+            local function siteAllowance(plot)return plot.room end
+            local Game={GetCurrentGameTurn=function()return 12 end}
+            local function print()end
+        """ + section('local ordinaryYields=', 'local function joinsPreservedQuarter(') +
+            section('local function solveCustomerPattern(', 'local function makeWeightedCustomerSolver(') +
+            'local function makeWeightedCustomerSolver()return nil,0,0 end\n' +
+            section('local function followsCursor(', 'local function customerPatternPlan(') + """
+            return function(mode)
+                local function site(index,count)
+                    return {index=index,plot={room=1},geometry={index=index,known=true,
+                        unknown=0,clues={A=count}}}
+                end
+                local a,b=site(10,1),site(11,1)
+                local snap={candidates={a,b},frontier={},coastalFrontier={}}
+                local targets={[10]=6,[11]=6}
+                local reserved={}
+                if mode=='frontier' then snap.candidates[2]=nil;snap.frontier[1]=b end
+                if mode=='deposit' then b.resource=true end
+                if mode=='reserved' then reserved[11]=true end
+                if mode=='fog' then b.geometry.known=false;b.geometry.unknown=1 end
+                if mode=='early' then targets[10]=5;targets[11]=5 end
+                if mode=='unrelated' then targets[11]=nil end
+                if mode=='limit' then b.plot.room=0 end
+                if mode=='excess' then b.geometry.clues.A=2 end
+                if mode=='stronger' then targets[11]=nil end
+                local ui={GetDistrictAdjacency=function(_,_,index)
+                    if mode=='missing' and index==11 then return end
+                    local y={}
+                    for _,key in ipairs(ordinaryYields) do y[key]=0 end
+                    if index==11 then
+                        if mode=='weaker' then y.YIELD_GOLD=-1 end
+                        if mode=='stronger' or mode=='different' then y.YIELD_GOLD=1 end
+                        if mode=='different' then y.YIELD_FOOD=-1 end
+                    end
+                    return {available=true,plotDistrict=-1,yields=y}
+                end}
+                local best=searchCustomerSites(city,1,snap,{[3]=targets},reserved,ui)
+                if best then return best.target,best.pattern.gain,best.pattern.peers[1] end
+            end
+        """)
+        self.assertEqual(check('tie'),(10,1,11))
+        for case in ('frontier','deposit','reserved','fog','early','unrelated','limit',
+                     'excess','stronger','weaker','different','missing'):
+            with self.subTest(case=case):
+                self.assertIsNone(check(case))
+
     def test_failed_customer_search_gives_another_district_and_plot_a_turn(self):
         LuaRuntime().execute("""
             local hosts={{Index=3,DistrictType='HUB'},{Index=7,DistrictType='HARBOR'}}
@@ -122,6 +186,7 @@ class LiteLifecycle(unittest.TestCase):
             local function canCityProduce()return true end
             local function canSiteHost()return true end
             local function openCustomerSite()return true end
+            local function siteAllowance()return 1 end
             local function ordinaryAdjacency()return 2 end
             local function noWorse()return true,false end
             local calls=0

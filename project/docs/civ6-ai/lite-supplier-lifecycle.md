@@ -1054,3 +1054,23 @@ the customer order and first recorded occupation of the proposed tile.
 The short paired-building replay now records competing site scores for
 all Workshop cities. Check legal alternatives and the winning order
 before increasing the weight of an already well-placed customer.
+
+### Sharing a clue across tied customer sites
+
+The `sharedhosts1` experiment changes only the Lua in `layouttrade1`.
+When several clear, legal, owned tiles next to a founded Quarter have
+working supply for the mapped Service and identical ordinary adjacency
+in all six yields, the same signed pattern may give peers one private
+point each. Account for the standing SQL bonus first. Keep the primary
+site's scoring band, one search per review and three-clue limit. Sites
+with only a future Builder job, visible deposits, reserved Quarter sites
+and frontier plots remain ineligible to share the reward.
+
+The shared Lua fixture exercises a previously unsolvable tie and checks
+eleven reasons for withholding that cue. In a controller build,
+`CSC_LITE_SHARED_CUSTOMER_SITES` identifies the target and additional
+beneficiaries when the pattern is active. Match those records to the
+next physical customer order and supplier outcome. Give this candidate
+live priority if the controls show repeated multi-site search failures.
+An earlier Workshop game rarely reached this search while its production
+queue was closed, which the separate early-preparation test addresses.
