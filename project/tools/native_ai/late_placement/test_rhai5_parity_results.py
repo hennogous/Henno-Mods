@@ -20,11 +20,14 @@ class CustomerHistoryTest(unittest.TestCase):
                         rhai5_winner=dict(city_name='A',turn=139))
         events={('1','8'):{(140,'foundation',17,'TEST')},('3','9'):{(189,'ownership-change',17,'TEST')}}
         links={('1','8'):{(177,family,'1'),(177,family,'2'),(180,family,'1'),(220,family,'1')}}
-        orders={('1','HOST_UNIQUE',5,163):dict(city_name='A')}
+        orders={('1','HOST_UNIQUE',5,163):dict(city_name='A',turn=163,district='HOST_UNIQUE',plot=5,ordinary=True)}
         result=supplied_customer_followthrough(snapshots,[foundation,foundation],events,links,
-                                                {177,220},orders,family,{'HOST','HOST_UNIQUE'})
+                                                {177,220},orders,family,{'HOST','HOST_UNIQUE'},
+                                                neighbors={(140,17):{5:{}}})
         self.assertEqual(result,{'without_customer':dict(sites=1,ever_customer=1,ever_supplied_customer=1,
-                          ever_service=1,active_producer_turns=1,rhai5_at_or_after_quarter=1)})
+                          ever_service=1,active_producer_turns=1,rhai5_at_or_after_quarter=1,
+                          open_choice_observed=1,open_choice_selected_host=1,open_choice_host_on_verified_neighbor=1,
+                          open_choice_linked_producer_later_operating=1)})
 
     def test_next_slot_uses_last_completed_earlier_survey_and_counts_one_decision_per_quarter(self):
         quarter='DISTRICT_CSC_TEST_QUARTER'

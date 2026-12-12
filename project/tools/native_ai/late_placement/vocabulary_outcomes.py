@@ -226,7 +226,7 @@ def service_by_starting_host(foundations, neighbors, indices, links, turns, serv
 
 
 def supplied_customer_followthrough(censuses, foundations, events, links, resolved, direct, service, hosts,
-                                    reviews=None):
+                                    reviews=None, neighbors=None):
     """Follow an original owner's supplied Quarter through its first ordinary Service customer.
 
     The first qualifying census must be by T175 to allow time for another
@@ -287,34 +287,50 @@ def supplied_customer_followthrough(censuses, foundations, events, links, resolv
             when = ('before_quarter' if host_orders and min(host_orders)<winner['turn']
                     else 'at_or_after_quarter' if host_orders else 'no_order')
             counts_for_site['rhai5_'+when] += 1
-            if not paired and not host_orders:
+            if not paired and not any(t<turn for t in host_orders):
                 # The Workshop can spend its next slot before the stock
                 # production queue admits a district. Follow the first
                 # ordinary choice from the supplied census. A city with
                 # two supplied industries can contribute one case to each.
                 other = [c for c in ordinary[owner,winner['city_name']]
                          if winner['turn']<c['turn']<=end]
-                counts_for_site['later_slot_after_foundation'] += bool(other)
+                if not host_orders:
+                    counts_for_site['later_slot_after_foundation'] += bool(other)
                 after = [c for c in other if turn<=c['turn']]
                 if after:
                     # Preserve planner log order on a same-turn tie.
                     choice = min(after,key=lambda c:c['turn'])
-                    counts_for_site['next_slot_'+choice['district']] += 1
-                    counts_for_site['next_slot_explicitly_held'] += 'slot_held_since' in choice
-                    counts_for_site['next_slot_empire_previously_founded_host'] += (
-                        owner in empire_first_host and empire_first_host[owner]<choice['turn'])
+                    chose_host = choice['district'] in hosts
+                    counts_for_site['open_choice_observed'] += 1
+                    counts_for_site['open_choice_selected_host'] += chose_host
+                    if chose_host and neighbors is not None:
+                        ring=neighbors.get((start,plot),{})
+                        landing=choice.get('plot') in ring
+                        counts_for_site['open_choice_host_on_verified_neighbor'] += landing
+                        if landing:
+                            counts_for_site['open_choice_linked_producer_later_operating'] += any(
+                                t>=choice['turn'] for t in active)
+                    if not host_orders:
+                        counts_for_site['next_slot_'+choice['district']] += 1
+                        counts_for_site['next_slot_explicitly_held'] += 'slot_held_since' in choice
+                        counts_for_site['next_slot_empire_previously_founded_host'] += (
+                            owner in empire_first_host and empire_first_host[owner]<choice['turn'])
                     if reviews is not None:
                         choices = reviews.get((owner,f['city']),{})
                         stamp = max((t for t,row in choices.items() if row.get('surveyed') and t<choice['turn']),
                                     default=None)
                         if stamp is not None:
                             prev = choices[stamp]
-                            counts_for_site['next_slot_preceding_survey'] += 1
-                            if 'admitted' in prev:
-                                counts_for_site['next_slot_survey_reported_admission'] += 1
-                                counts_for_site['next_slot_survey_zero_admitted'] += prev['admitted']==0
-                            counts_for_site['next_slot_survey_published_host_cue'] += bool(
-                                hosts.intersection(prev.get('published',())))
+                            cue = bool(hosts.intersection(prev.get('published',())))
+                            counts_for_site['open_choice_preceding_survey'] += 1
+                            counts_for_site['open_choice_preceding_host_cue'] += cue
+                            counts_for_site['open_choice_host_selected_after_cue'] += cue and chose_host
+                            if not host_orders:
+                                counts_for_site['next_slot_preceding_survey'] += 1
+                                if 'admitted' in prev:
+                                    counts_for_site['next_slot_survey_reported_admission'] += 1
+                                    counts_for_site['next_slot_survey_zero_admitted'] += prev['admitted']==0
+                                counts_for_site['next_slot_survey_published_host_cue'] += cue
     return dict(counts)
 
 
@@ -613,7 +629,7 @@ def read(folder, *, service=None, hosts=()):
         snapshots = ((t,quarter_rows(folder/f'full-census-{t}.json')) for t in range(25,251,25)
                      if (folder/f'full-census-{t}.json').is_file())
         followthrough = supplied_customer_followthrough(snapshots,foundations,site_events,service_links,
-                                                       resolved_turns,direct,service,set(hosts),slot_reviews)
+                                                       resolved_turns,direct,service,set(hosts),slot_reviews,neighbors)
     return dict(reviews=len(records),site_count=len({(r['district'],r['plot']) for r in records}),
                 established_customer_only_offers=len(host_only_offers),
                 established_customer_only_positive_reads=len(host_reads),

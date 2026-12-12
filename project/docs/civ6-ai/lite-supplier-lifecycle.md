@@ -627,6 +627,28 @@ customer site in front of RHAI5 during the interval when the stock
 production queue is still closed, and does a supplied exchange follow?
 Use the `next_slot_*` fields from the same cohort on both builds.
 
+For comparing treatments, also count the opportunities *before knowing
+the winner*. Take a supplied, unpaired Quarter whose city had yet to
+record that host, then follow its first ordinary Workshop district
+choice from that census. This includes cities that successfully build
+the host. The `open_choice_*` fields give the following comparison.
+
+| First district choice across 51226097 and 101226097 | Earlier Workshop | Shared Workshop |
+|---|---:|---:|
+| Quarter opportunities with a later decision | 26 | 26 |
+| Chose the desired customer district | 4 | 8 |
+| Placed that customer adjacent to the Quarter | 4 | 8 |
+| Linked Quarter subsequently delivered its Stage 3 Service | 1 | 3 |
+| Preceding city survey published a matching dynamic customer cue | 0 | 0 |
+
+This is the distinction between **where** and **what** to build. The
+customer went on a linked site in all eight shared-build cases where
+its type won. In the other 18, a different district type won first.
+The early-cue test should raise the number of desired types chosen while
+retaining this siting quality. The paired-building test should raise the
+share of linked Quarters that deliver the Service. The standing private
+SQL adjacency and ordinary native site preferences both applied throughout.
+
 RHAI5 also forecasts benefits to nearby improvements. Its ordinary
 district scorer reads the positive named improvement adjacency that CSC
 uses to encourage supplier jobs. It credits an existing eligible

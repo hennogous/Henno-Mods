@@ -35,6 +35,15 @@ of that gap, use the most common point of loss in that sequence to choose
 the next change. A city replay earns its place when its result changes
 that choice. [Two-map placement evidence](lite-supplier-lifecycle.md#getting-a-supplied-quarter-its-first-ordinary-customer)
 
+For Workshop, measure the customer's district type as a separate outcome.
+On the two shared maps, eight of 26 next district choices at unpaired,
+supplied Quarters picked the desired Stage 3 host. All eight hosts landed
+adjacent, and three Quarters subsequently operated the Service. Test
+whether preparing the customer before a slot opens increases the first
+count. Test paired-building investment against the last count. The
+second development map, 101226097, is queued for both profiles before
+individual city follow-ups.
+
 For each new candidate, compare total and non-Storekeeper Service turns,
 first activation, and popup-free turn times against the same-seed control.
 Use a city replay when it will decide which shared rule to change. Revisit
