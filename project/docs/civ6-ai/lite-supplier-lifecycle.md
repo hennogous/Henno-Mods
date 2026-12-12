@@ -1250,6 +1250,54 @@ improvement to a competing job on that same plot. A research-only change
 would miss almost every identified order. The earlier global yield trial
 [reduced harvests but lost Service output](ai-lite-80-20.md#native-valuation-of-retained-resources).
 
+### Where paired districts wait
+
+Use `lite_stage3_audit.py --snapshots ARM...` to count the first missing
+component for each adjacent Stage 2 or 3 Service pair in the original AI
+seats at T25, 50, …, 250. Long waits appear in multiple readings. An
+unfinished district takes precedence over a missing supplier. An equipped
+pair still needs its Service unlock. The separate turn-by-turn Service
+log measures actual output.
+
+| First gap | Workshop ×6 | Standalone ×3 | Workshop exchange2 | Standalone exchange2 |
+|---|---:|---:|---:|---:|
+| **Hub, Holy Site or Harbor family** | **601** | **141** | **69** | **51** |
+| Quarter unfinished / both / only customer unfinished | 55 / 30 / 75 | 4 / 0 / 10 | 13 / 4 / 6 | 1 / 0 / 5 |
+| District damage | 79 | 4 | 8 | 1 |
+| Base absent / present but inactive | 159 / 23 | 67 / 9 | 16 / 2 | 11 / 2 |
+| Need both buildings / seller only / buyer only | 36 / 35 / 0 | 9 / 6 / 2 | 7 / 4 / 0 | 1 / 2 / 2 |
+| Building damage | 8 | 0 | 3 | 1 |
+| Equipped | 101 | 30 | 6 | 25 |
+| **City Center** | **1,013** | **321** | **147** | **98** |
+| Quarter unfinished / district damage | 281 / 108 | 17 / 8 | 47 / 22 | 7 / 3 |
+| Base absent / present but inactive | 225 / 74 | 123 / 34 | 20 / 12 | 29 / 7 |
+| Need both buildings / seller only / buyer only | 63 / 19 / 35 | 6 / 7 / 3 | 16 / 3 / 3 | 1 / 4 / 0 |
+| Building damage | 21 | 12 | 4 | 2 |
+| Equipped | 187 | 111 | 20 | 45 |
+
+The first two columns use closeTrade plus lifecycle1 on Workshop and
+lifecycle1 on standalone. The last two use seed 101226097. Prioritise
+foundation work and retaining the last deposit in both placement orders.
+When both hosts and supply work in Workshop, the main one-sided Stage 3
+gap is on the producer side. Granaries still matter for Stage 2.
+
+Cross-city customers accounted for 189 of 353 standalone exchange2
+Sacristan turns. The Holy Site on 2564 preceded Tailors on 2490 (148
+turns). In the other order, Tailors on 2805 served a neighboring Holy
+Site on 2880 for 41 turns in addition to its local Temple. Keep both
+orders and compare actual district locations even when two cities have
+their own customer of the same type.
+
+**Isolated repair trial, Problem 13.** `lite_repair_forecast.py` freezes
+the current pair logic from exchange10. Replay the Workshop closeTrade
+T150 save through T175 on 81226097 with `--test-delivery --watch-trades
+--watch-repairs`. Both versions require functioning buildings to retire
+the forecast. Only restorePair can offer the ordinary closing grade on
+a legal repair with working supply, two healthy districts and an operating
+trading partner. Compare restoreOff with restorePair on Roxburgh's Wind
+Mill, the queue, the actual repaired building and returning Service.
+The test leaves the installed Lite policy unchanged.
+
 ### Can an earlier improvement protect the only Base?
 
 Compare foundations with 100 observed turns available on Online speed

@@ -295,9 +295,9 @@ def compare(pair, variants=('one','two'), *, delivery=False):
             elif 'PlotInfo: CSC_BUILD_TIP\t' in line:
                 stamp,pid,cid,rank,item,score=line.split('CSC_BUILD_TIP\t',1)[1].split()
                 tips[arm][int(pid),int(cid),int(stamp)].append(dict(rank=int(rank),item=item,score=int(score)))
-            elif variants==REPAIR and 'PlotInfo: CSC_DAMAGED_BUILDING\t' in line:
+            elif (variants==REPAIR or delivery) and 'PlotInfo: CSC_DAMAGED_BUILDING\t' in line:
                 stamp,pid,cid,city,item,plot=line.split('CSC_DAMAGED_BUILDING\t',1)[1].split()
-                if int(pid) in seats and item in buildings:
+                if int(pid) in seats and (delivery or item in buildings):
                     key=(int(pid),int(cid),city,item)
                     damage[arm][key][int(stamp)]=int(plot)
                     # Keep the held-up prerequisite even when the queue
@@ -386,7 +386,8 @@ def compare(pair, variants=('one','two'), *, delivery=False):
                 **({'damage_by_turn':{t:plot for t,plot in damage[arm][key].items() if t in rows},
                     'legal_repair_turns':[t for t in damage[arm][key] if t in rows and rows[t][2]=='true'],
                     'functioning_after_damage':[t for t,v in rows.items() if v[4]=='true' and
-                        damage[arm][key] and t>min(damage[arm][key])]} if variants==REPAIR else {}),
+                        damage[arm][key] and t>min(damage[arm][key])]}
+                   if variants==REPAIR or delivery and key in damage[arm] else {}),
                 # A pre-existing attachment can keep its saved amount even
                 # when the SQL loaded a different value for new attachments.
                 # Keep actual values so a pair of +4 cues cannot pass for a
@@ -739,9 +740,11 @@ def exchange_observer(trace,budget):
             if ok then score=score+delta else print('CSC_EXCHANGE_ADJUSTMENT_FAULT',tostring(delta)) end""")
 
 
-def trade_observer(parents=False):
+def trade_observer(parents=False, repairs=False):
     """Include the same prerequisites even on an earlier pin without the new SQL table."""
     survey=read(HERE/'observe_building_competition.lua')
+    if repairs:
+        survey='local CSC_OBSERVE_REPAIRS=true\n'+survey
     if not parents:
         return survey
     boundary='table.sort(types,'
@@ -772,13 +775,14 @@ end
 
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
            resume_interest=False, *, handoff=None, test_delivery=False, surviving_observer=False, layouts=False,
-           release_label=None, watch_trades=False, exchange_budget=None, watch_parents=False):
+           release_label=None, watch_trades=False, exchange_budget=None, watch_parents=False, watch_repairs=False):
     protocol = load(source/'protocol.json')
     pins = load(source.parent.parent/'study.json')['pins']
     require(release_label is None or (test_delivery and release_label.isalnum()),
             'A named release is only used for a package replay')
     require(not watch_trades or test_delivery, 'The matched trade census is for automatic-load profiles')
     require(not watch_parents or watch_trades, 'Prerequisites need the paired trade observer')
+    require(not watch_repairs or watch_trades, 'Repairs need the paired trade observer')
     require(exchange_budget is None or (test_delivery and watch_trades and release_label),
             'Score diagnostics require a pinned Workshop replay with paired observations')
     if layouts:
@@ -891,7 +895,7 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             identity['exchange_budget']=exchange_budget
         identity['workshop_customer_observer']=sha256(customer_trace.encode()).hexdigest()
     if watch_trades:
-        identity['paired_building_observer']=sha256(trade_observer(watch_parents).encode()).hexdigest()
+        identity['paired_building_observer']=sha256(trade_observer(watch_parents,watch_repairs).encode()).hexdigest()
     install = Path(pins['packages']['csc']['path'])
     if layouts:
         identity['layout_observer']=sha256(survey.encode()).hexdigest()
@@ -906,6 +910,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         out=out.parent/(f'delivery-{release_label}' if release_label else 'sharedLiteDelivery')
         if watch_parents:
             out=out.with_name(out.name+'-parents')
+        if watch_repairs:
+            out=out.with_name(out.name+'-repairs')
         if exchange_budget is not None:
             out=out.with_name(out.name+f'-cooperation{exchange_budget}')
         identity['delivery']={path.name:sha256(data).hexdigest() for path,data in policy.items()}
@@ -1020,7 +1026,7 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
         if layouts:
             ready='CSC_LAYOUT_READY'
         elif observe_foundation is None:
-            survey=trade_observer(watch_parents)
+            survey=trade_observer(watch_parents,watch_repairs)
             if watch_trades:
                 survey='local CSC_OBSERVE_PAIRED_BUILDINGS=true\n'+survey
             if first_building:
@@ -1144,6 +1150,7 @@ if __name__=='__main__':
     parser.add_argument('--release-label',help='Use a frozen Lite release for the automatic-load replay')
     parser.add_argument('--watch-trades',action='store_true',help='Sample the same Stage 2/3 trades and cities in both delivery arms')
     parser.add_argument('--watch-parents',action='store_true',help='Include prerequisites of customer buildings in both arms')
+    parser.add_argument('--watch-repairs',action='store_true',help='Mark existing damaged buildings separately from missing ones')
     parser.add_argument('--exchange-budget',type=int,choices=(0,12,24),
                         help='Short replay only. Cap extra Workshop site points on a working exchange.')
     parser.add_argument('--layouts',action='store_true',help='Observe city reach, ownership and site clues from an archived recovery')
@@ -1160,6 +1167,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     require(not args.watch_trades or args.test_delivery, 'Use --watch-trades with --test-delivery')
     require(not args.watch_parents or args.watch_trades, 'Use --watch-parents with --watch-trades')
+    require(not args.watch_repairs or args.watch_trades, 'Use --watch-repairs with --watch-trades')
     if args.layouts:
         replay(**vars(args), extra=False)
         raise SystemExit(0)
@@ -1171,7 +1179,7 @@ if __name__=='__main__':
                 'Use an independent automatic-load replay')
         replay(args.source,args.receipt,args.manifest,args.end,False,first_building='afterCompletion',
                test_delivery=True,release_label=args.release_label,watch_trades=args.watch_trades,
-               exchange_budget=args.exchange_budget,watch_parents=args.watch_parents)
+               exchange_budget=args.exchange_budget,watch_parents=args.watch_parents,watch_repairs=args.watch_repairs)
         raise SystemExit(0)
     if args.first_building in SERIES:
         require(args.observe_foundation is None and not args.resume_interest,
