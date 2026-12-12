@@ -13,13 +13,14 @@ from vocabulary_outcomes import RHAI5_PLACEMENT
 # Workshop 5.222 writes the post-placement capacity with different tokens
 # for its normal, specialised and military branches. Aqueducts etc. without
 # capacity must not consume the next comparison in this analysis.
-CAPACITY = re.compile(r'~1(?:ig|gk|gf)~(\d+)/(\d+)')
+CAPACITY = re.compile(r'~1(ig|gk|gf)~(\d+)/(\d+)')
 
 
 class WorkshopSlots:
     def __init__(self, width):
         self.width = width
         self.starts = {}
+        self.ordinary = set()
         self.pending = {}
         self.reviews = defaultdict(list)
 
@@ -30,7 +31,11 @@ class WorkshopSlots:
             if start and capacity:
                 turn, player, _, kind, x, y = start.groups()
                 plot = int(y)*self.width + int(x)
-                self.starts[int(player), kind, plot, int(turn)] = (pos, *map(int, capacity.groups()))
+                self.starts[int(player), kind, plot, int(turn)] = (pos, int(capacity[2]), int(capacity[3]))
+                # Only ~1ig~ comes from the ordinary district comparison.
+                # Military placements use a separate strategic target.
+                if capacity[1] == 'ig':
+                    self.ordinary.add(pos)
         elif tag in ('CSC_LIGHT_CUSTOMER', 'CSC_LITE_SERVICE_SITE_PATTERN',
                      'CSC_LITE_CUSTOMER_INVESTMENT', 'CSC_LITE_EXCHANGE',
                      'CSC_LITE_CUSTOMER_SEARCH_MISS', 'CSC_LITE_CUSTOMER_WITHHELD',
@@ -46,14 +51,56 @@ class WorkshopSlots:
             elif tag == 'CSC_LITE_CUSTOMER_WITHHELD':
                 review['reason'] = parts[5]
             elif tag == 'CSC_LITE_EXCHANGE':
-                review['plan'] = parts[-1]
+                review.update(plan=parts[-1], source=int(parts[6]), target_plan=int(parts[8]),
+                              industry=int(parts[5]), customer=int(parts[7]))
             else:
                 # The signed publisher clears any single clue from this pass.
                 # When the same pattern remains active, only the investment
                 # receipt repeats. Both receipts refer to one host and site.
                 review.update(host=parts[3], target=int(parts[4]), turn=turn)
 
-    def report(self, spells, observations, neighbors):
+    def choices(self, by_city, names, neighbors):
+        """What won the first slot while each final proposal was current?
+
+        Include plans anchored to an existing district in another city.
+        A second placement without a new review can already be constrained
+        by the first. Keep only the first to measure the initial choice.
+        """
+        groups = defaultdict(Counter)
+        for city, starts in by_city.items():
+            previous = -1
+            for pos, _, _, event in sorted(starts, key=lambda row: row[0]):
+                latest = next((r for i, r in reversed(self.reviews[city]) if previous < i < pos), None)
+                previous = pos
+                if not latest or 'plan' not in latest:
+                    continue
+                step = latest['plan']
+                group = groups[step]
+                if pos not in self.ordinary:
+                    group['military_branch'] += 1
+                    continue
+                quarter = names[latest['industry']], latest['source']
+                customer = names[latest['customer']], latest['target_plan']
+                winner = event['district'], event['plot']
+                group['ordinary'] += 1
+                if step != 'quarter':
+                    signal = (latest.get('host'), latest.get('target')) == customer
+                    group['customer_cue' if signal else 'no_matching_cue'] += 1
+                    if winner == customer:
+                        group['customer_cued_win' if signal else 'customer_uncued_win'] += 1
+                    elif winner[0] == customer[0]:
+                        group['customer_elsewhere'] += 1
+                        if winner[1] in neighbors.get(quarter[1], ()):
+                            group['alternate_adjacent'] += 1
+                if step != 'customer' and winner == quarter:
+                    group['quarter_win'] += 1
+                    if step == 'layout' and signal:
+                        group['quarter_with_customer_cue'] += 1
+                if winner not in (customer, quarter) and winner[1] in (customer[1], quarter[1]):
+                    group['footprint_taken'] += 1
+        return dict(groups)
+
+    def report(self, spells, observations, neighbors, names):
         by_city = defaultdict(list)
         by_plot = defaultdict(list)
         for event in observations:
@@ -117,4 +164,5 @@ class WorkshopSlots:
                     # Older pins lack the reason field. Keep them separate
                     # from a known admission, land or yield comparison.
                     reasons[review.get('reason', 'unrecorded')] += 1
-        return dict(counts=counts, winners=winners, withheld=reasons)
+        return dict(counts=counts, winners=winners, withheld=reasons,
+                    choices=self.choices(by_city, names, neighbors))

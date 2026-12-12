@@ -100,6 +100,20 @@ class ExchangeResults(unittest.TestCase):
         self.assertEqual(result['counts']['anchor_replaced'], 1)
         self.assertFalse(result['winners'])
 
+    def test_choice_takes_first_slot_per_review_and_separates_military_placements(self):
+        names = {4:'DISTRICT_CSC_TAILORS_QUARTER',8:'DISTRICT_HOLY_SITE',9:'DISTRICT_AERODROME'}
+        def place(t, kind, plot, branch='ig'):
+            return [f'RH_m028: K243 T{t} P2 CITY {names[kind]}~00c~{plot%10},{plot//10}~1{branch}~1/2',
+                    district(t,plot,kind)]
+        events = [plan(10,'layout'),receipt('LITE_CUSTOMER_INVESTMENT',10,2,11,names[8],44),
+                  receipt('LOCAL_CUE_REVIEW',10,2,11),*place(11,4,33),*place(11,8,44),
+                  plan(12,'customer'),receipt('LOCAL_CUE_REVIEW',12,2,11),*place(14,9,47,'gk'),
+                  plan(15,'customer'),receipt('LOCAL_CUE_REVIEW',15,2,11),*place(16,8,45)]
+        out=analyse(events,{33:{44,45}},names,width=10)['workshop_slots']['choices']
+        self.assertEqual(out['layout'],dict(ordinary=1,customer_cue=1,quarter_win=1,quarter_with_customer_cue=1))
+        self.assertEqual(out['customer'],dict(ordinary=1,military_branch=1,no_matching_cue=1,
+                                              customer_elsewhere=1,alternate_adjacent=1))
+
     def test_next_slot_counts_renewal_without_a_new_pattern(self):
         result = self.slots(receipt('LITE_SERVICE_SITE_PATTERN',14,2,11,'DISTRICT_HOLY_SITE',44),
                             receipt('LOCAL_CUE_REVIEW',14,2,11),

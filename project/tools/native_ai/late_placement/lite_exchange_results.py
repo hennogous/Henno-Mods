@@ -304,7 +304,7 @@ def analyse(lines, neighbors, indices=None, width=None):
         shortlist['max_extra_per_city_turn']=max(opening_reads.values(),default=0)
     return dict(last_review=last_review, by_step=dict(outcomes), lost_to=dict(lost_to),
                 last_base_review=dict(delays=loss_delays, pending=len(waiting_for_review)),
-                workshop_slots=slots.report(spells, observations, neighbors) if slots and slots.starts else None,
+                workshop_slots=slots.report(spells, observations, neighbors, names) if slots and slots.starts else None,
                 layout_handoffs=layout_handoffs(spells, attributed),
                 physical_handoffs=physical_handoffs(spells,observations,neighbors,links,resolved),
                 competing_quarter_cues=dict(competing),

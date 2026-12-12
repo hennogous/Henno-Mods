@@ -224,6 +224,38 @@ Reproduce from `101226097/exchange15-vs-best.json` and
 Workshop log for foundation order, the queue for building selection
 and the physical observer for ownership and working effects.
 
+### Which half of the plan wins a district slot?
+
+`lite_exchange_results.py` reports `workshop_slots.choices` for the
+last completed review before each Workshop placement. Count the first
+capacity-consuming placement after each review. Include neighboring
+cities and plans that started with a district already on the map.
+Use the ordinary K243 comparison for this table. The separate military
+branches took another 9, 4 and 13 slots respectively in `exchange15`.
+
+| What the city had when planning | exchange2 on 101226097 | exchange15 on 101226097 |
+|---|---:|---:|
+| Empty pair, proposed Quarter won | 24/35 | 29/39 |
+| Empty pair, proposed customer won | 0/35 | 1/39 |
+| Customer already present, proposed Quarter won | 4/8 | 7/11 |
+| Quarter already present, proposed customer won | 6/45 | 8/49 |
+| Quarter already present, same customer type on another adjacent tile | 1/45 | 2/49 |
+
+In the combined candidate, 13 of 39 empty pairs had a matching
+customer clue. Eight of these placed the Quarter first, each with a
++12 Quarter signal. Drammen placed the Harbor on 2321 first at T200.
+Its Aerodrome took the planned Tailors tile 2322 on T227 in the separate
+military branch. Kerma's successful plan began with an existing Holy
+Site in Heh. These are distinct ways to build around a customer.
+
+Of the 49 ordinary decisions after an existing Quarter, 15 had the
+matching customer cue and four chose that exact district and tile.
+Four more exact placements came from the other 34. This comparison
+includes all established Quarters regardless of how the AI found them.
+It supplements the 22 next-slot observations for the two-empty-site
+plans above. Different levels of supply and native adjacency affect
+which offers Lite can publish.
+
 ### First full Workshop game with exchange2
 
 On 101226097, the T250 comparison used the same opening as `closeTrade`.
