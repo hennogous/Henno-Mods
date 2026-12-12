@@ -1,7 +1,10 @@
 """Verify attribution across the two physical district identities in a plan."""
 import unittest
 
-from lite_exchange_results import analyse
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from lite_exchange_results import analyse, read
 
 
 def receipt(kind, *fields):
@@ -31,6 +34,15 @@ def evaluate(*events):
 
 
 class ExchangeResults(unittest.TestCase):
+    def test_reload_plan_precedes_observer_index(self):
+        events=[plan(10,'customer'),receipt('QUARTER_WATCH_DISTRICT_INDEX','index=4','districtType=Q'),
+                receipt('QUARTER_WATCH_DISTRICT_INDEX','index=8','districtType=H'),district(11,44,8)]
+        with TemporaryDirectory() as folder:
+            path=Path(folder)
+            (path/'Lua.log').write_text('\n'.join(events))
+            result=read(path)
+        self.assertEqual(result['by_step']['customer']['exact_customer'],1)
+
     def test_spells_and_service_turns_use_distinct_identities(self):
         result = evaluate(plan(10,'layout'), district(11,33,4),
                           receipt('LIGHT_CUSTOMER',12,2,11,'HOLY_SITE',44,'X',1),

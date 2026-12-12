@@ -15,8 +15,8 @@ from statistics import mean
 from vocabulary_outcomes import opening_geography
 
 
-def analyse(lines, neighbors):
-    names, live, by_id, current = {}, {}, {}, {}
+def analyse(lines, neighbors, indices=None):
+    names, live, by_id, current = dict(indices or {}), {}, {}, {}
     observations, spells, links = [], [], []
     customer_cues, quarter_cues, resolved = set(), set(), set()
     micros = defaultdict(int)
@@ -156,7 +156,17 @@ def read(folder):
                       if (data := opening_geography(parent))), None)
     neighbors = {p['index']:set(p['neighbors']) for p in geography['plots']} if geography else {}
     with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as f:
-        return analyse(f, neighbors)
+        # A reloaded save can publish plans before the controller installs
+        # its observer. Only the district dictionary is static. Replay all
+        # placements, changes of owner and signals in original log order.
+        names={}
+        for line in f:
+            if 'CSC_QUARTER_WATCH_DISTRICT_INDEX\t' in line:
+                data=line.split('CSC_QUARTER_WATCH_DISTRICT_INDEX\t',1)[1]
+                fields=dict(k.split('=',1) for k in data.split())
+                names[int(fields['index'])]=fields['districtType']
+        f.seek(0)
+        return analyse(f,neighbors,names)
 
 
 if __name__ == '__main__':
