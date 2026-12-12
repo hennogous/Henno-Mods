@@ -36,6 +36,30 @@ higher priority than increasing every building forecast. A complete
 physical pair still needs its Service unlock. Turn-by-turn Service
 readings remain the output measure.
 
+## When the Hub consumes its own supplier
+
+Eight of the twelve losses have a direct RHAI5 site-selection record
+(`RH_m028`, K243). Seven received six extra score points for reaching
+at least four adjacency. Five sat exactly at four and covered a working
+Farm. Those five observations comprise Hamar, Stirling on 101226097,
+Kerma and Toledo in two versions of the same game. Reducing the private
+adjacency by one could also take away that six-point award.
+
+The `exchange5` candidate tests that idea in both Lite profiles. When a
+normal guard fails, look for an owned, resource-free alternative beside
+the same Quarter. Allow a loss of at most one ordinary adjacency point
+across the six yields to save the last Base deposit. Only apply the
+existing private −1 terrain rule if it leaves that alternative untouched.
+Any other affected sites must be strictly worse than both choices. Skip
+the fallback when the customer already has an active placement clue.
+This changes the AI forecast only.
+
+Compare `exchange4` and `exchange5` on the T125 Scone save, standalone
+51226097, through T140. Track plot 3017, all competing Hub previews,
+the first foundation and the surviving Base. The trace
+`CSC_LITE_LAST_BASE` records a proposed rule. Check the actual adjacency
+and choice separately. A Workshop test also needs a K243 comparison.
+
 ## A production check that can read the wrong item
 
 The Workshop's RH_m028.lua checks current production and its own

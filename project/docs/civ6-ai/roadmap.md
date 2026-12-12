@@ -7,6 +7,11 @@ Problems 1–15. Start with the shared-tile loss cases in 2.2, then
 distinguish paused work from unstarted foundations in 1.6 and 14.1.
 Use eligible legal building steps for the remaining supplied pairs.
 
+**Last Base protection, 2.2.** [The Hub cases](lite-lua-audit.md#when-the-hub-consumes-its-own-supplier)
+motivate a one-point trade-off when the customer can still serve the same
+Quarter. Compare `exchange5` with `exchange4` at Scone, then check RHAI5's
+four-adjacency threshold independently.
+
 **First candidate, 12 December. Problems 1–5, 7–8, 13 and 14.** Keep RHAI5's
 early foundations and ordinary competition. Give Lite a small saved plan
 that identifies the supplier, Quarter, customer and their owning cities.

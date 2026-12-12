@@ -955,6 +955,9 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     end
     local id=appliedClue and 'CSC_AI_CUSTOMER_HINT_'..best.host..'__'..appliedClue
     local hash=id and DB.MakeHash(id)
+    if id and servicePolicy.reserveCustomerClue then
+        servicePolicy.reserveCustomerClue(center,snapshot,best.host,best.clue)
+    end
     if center:GetProperty(key)~=hash then
         clearCustomer(city,center)
         if id then
@@ -1358,7 +1361,7 @@ local function setGuards(city,center,wanted)
     for _,rule in ipairs(wanted) do keep[rule]=true end
     for i=1,count do
         local old=guardIds[center:GetProperty(slot..i)]
-        if old and not keep[old] then center:SetProperty(old,0) end
+        if old and not keep[old] and center:GetProperty(old)==1 then center:SetProperty(old,0) end
         if i>#wanted then center:SetProperty(slot..i,nil) end
     end
     for i,rule in ipairs(wanted) do
@@ -1374,6 +1377,22 @@ local function setGuards(city,center,wanted)
     if count~=#wanted then center:SetProperty(slot..'COUNT',#wanted) end
 end
 function servicePolicy.clearProtection(city,center) setGuards(city,center,{}) end
+
+-- The native adjustment key can be shared by different modifier IDs.
+-- Removing an old deduction after installing the matching customer cue
+-- can erase the new cue (Stirling). Retire that deduction first. Leave
+-- other guard slots alone until the normal end-of-review reconciliation.
+function servicePolicy.reserveCustomerClue(center,snapshot,host,clue)
+    local prefix='CSC_AI_GUARD_'..host..'__'..clue
+    snapshot.customerKeys=snapshot.customerKeys or {}
+    snapshot.customerKeys[prefix]=true
+    for i=1,center:GetProperty(slot..'COUNT') or 0 do
+        local id=guardIds[center:GetProperty(slot..i)]
+        if id and id:gsub('_AT_%d+$','')==prefix and center:GetProperty(id)==1 then
+            center:SetProperty(id,0)
+        end
+    end
+end
 
 -- A temporary production hold need not expose land we were protecting.
 -- Reconstruct only the district names from this city's previous publication.
@@ -1420,6 +1439,13 @@ local function threatened(city,pid,snapshot)
                             site.workingDependents=(site.workingDependents or 0)+1
                         end
                         site.suppliers[key]=profile.district.Index
+                        -- A last working copy may have a raw substitute.
+                        -- Only a true last deposit qualifies for the
+                        -- one-point trade-off on customer placement.
+                        if baseOnly and ring.base==1 then
+                            site.lastBase=site.lastBase or {}
+                            site.lastBase[key]=profile.district.Index
+                        end
                         if working then site.workingSupplierRisk=true end
                     end
                 end
@@ -1536,6 +1562,17 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
                         print('CSC_LITE_RAW_SUPPLY_GUARD',turn,pid,cid,d.DistrictType,clue,target,alternative)
                     end
                 end
+                if not clue and ownedAlternative and not hold and servicePolicy.guardLastBase then
+                    local target,alternative,deficit,spill
+                    clue,target,alternative,deficit,spill=servicePolicy.guardLastBase(city,pid,d,rows,snapshot)
+                    if clue and traceLite then
+                        print('CSC_LITE_LAST_BASE',turn,pid,cid,d.DistrictType,clue,target,alternative,deficit,spill)
+                    end
+                end
+                if clue and snapshot.customerKeys and snapshot.customerKeys[
+                        'CSC_AI_GUARD_'..d.DistrictType..'__'..clue:gsub('_AT_%d+$','')] then
+                    clue=nil
+                end
                 if clue then
                     local rule='CSC_AI_GUARD_'..d.DistrictType..'__'..clue
                     wanted[#wanted+1]=rule
@@ -1571,6 +1608,13 @@ local function noWorse(left,right)
 end
 
 local function ordinaryAdjacency(row,ui,pid,cid,district)
+    -- One site belongs to this city's current survey. The customer and
+    -- supplier passes may both read it. Only the six ordinary components
+    -- are compared here, so changes to private cues do not invalidate it.
+    local site=row.site
+    if site and site.exchangeYields and row.ordinaryAdjacency==nil then
+        row.ordinaryAdjacency=site.exchangeYields[district]
+    end
     if row.ordinaryAdjacency==nil then
         local read=ui.GetDistrictAdjacency(pid,cid,row.geometry.index,district)
         row.ordinaryAdjacency=false
@@ -1580,6 +1624,10 @@ local function ordinaryAdjacency(row,ui,pid,cid,district)
                 if type(projected[yieldType])~='number' then return end
             end
             row.ordinaryAdjacency=projected
+        end
+        if site and row.cachePreview then
+            site.exchangeYields=site.exchangeYields or {}
+            site.exchangeYields[district]=row.ordinaryAdjacency
         end
     end
     return row.ordinaryAdjacency
@@ -1779,6 +1827,97 @@ function servicePolicy.guardWithAlternative(city,pid,district,rows,snapshot,requ
         end
     end
     return best,supplier,alternative
+end
+
+-- A mapped customer can get its own standing adjacency point by
+-- consuming the last input. Seven of eight direct Workshop losses in
+-- the Stage 3 audit also received the +4 breakpoint award. In five
+-- cases the site was exactly at four. Let a viable pair concede one
+-- ordinary point if a -1 private threshold can preserve the input.
+-- Never spend the larger single-match deduction on this compromise.
+local function ordinaryDeficit(original,alternative)
+    local missing=0
+    for _,yieldType in ipairs(ordinaryYields) do
+        missing=missing+math.max(0,original[yieldType]-alternative[yieldType])
+    end
+    return missing
+end
+
+local function safeThreshold(rows,target,anchor,clue,threshold,ui,pid,cid,district)
+    local spill=0
+    for _,row in ipairs(rows) do
+        local count=row.geometry.clues[clue] or 0
+        -- Unknown neighbors only matter when they can reach the threshold.
+        if not row.geometry.known and count+(row.geometry.unknown or 6)>=threshold then return end
+        if count>=2*threshold then return end
+        if row~=target and count>=threshold then
+            if row==anchor or row.threatened then return end
+            local other=ordinaryAdjacency(row,ui,pid,cid,district)
+            if not other then return end
+            local _,belowTarget=noWorse(target.ordinaryAdjacency,other)
+            local _,belowAnchor=noWorse(anchor.ordinaryAdjacency,other)
+            if not belowTarget or not belowAnchor then return end
+            spill=spill+1
+        end
+    end
+    return spill
+end
+
+function servicePolicy.guardLastBase(city,pid,host,rows,snapshot)
+    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+    -- Single and signed clues can have several beneficiaries. Preserve
+    -- them all, even if the trace only names the preferred plot.
+    if not ui or not ui.GetDistrictAdjacency
+            or snapshot.actualCustomer and snapshot.actualCustomer.host==host.Index
+            or snapshot.singleCustomerSite and snapshot.singleCustomerSite.host==host.DistrictType then return end
+    local cid=city:GetID()
+    local best
+    local function consider(target,anchor,clue,threshold,deficit)
+        local rule=clue..'_AT_'..threshold
+        if not guardIds[DB.MakeHash('CSC_AI_GUARD_'..host.DistrictType..'__'..rule)] then return end
+        local spill=safeThreshold(rows,target,anchor,clue,threshold,ui,pid,cid,host.Index)
+        if not spill then return end
+        local dependents=target.site.workingDependents or 0
+        -- Stable ties across reviews, independently of Lua table order.
+        local use=not best
+        if best then
+            if dependents~=best.dependents then use=dependents>best.dependents
+            elseif deficit~=best.deficit then use=deficit<best.deficit
+            elseif spill~=best.spill then use=spill<best.spill
+            elseif target.site.index~=best.target then use=target.site.index<best.target
+            elseif anchor.site.index~=best.anchor then use=anchor.site.index<best.anchor
+            else use=rule<best.rule end
+        end
+        if not use then return end
+        best={rule=rule,target=target.site.index,anchor=anchor.site.index,
+            dependents=dependents,deficit=deficit,spill=spill}
+    end
+    local function compare(target,anchor)
+        if not anchor.owned or anchor.threatened or not anchor.geometry.known then return end
+        if visibleResource(Players[pid],anchor.site.plot:GetResourceType(),snapshot.visibleResources)
+                or not joinsPreservedQuarter(anchor.site,target.site.lastBase,host.Index) then return end
+        local wanted=ordinaryAdjacency(target,ui,pid,cid,host.Index)
+        local alternative=ordinaryAdjacency(anchor,ui,pid,cid,host.Index)
+        if not wanted or not alternative then return end
+        local deficit=ordinaryDeficit(wanted,alternative)
+        if deficit>1 then return end
+        for clue,count in pairs(target.geometry.clues) do
+            if count>=2 and clue:sub(1,8)=='TERRAIN_' and (anchor.geometry.clues[clue] or 0)<count then
+                consider(target,anchor,clue,count,deficit)
+            end
+        end
+    end
+    for _,target in ipairs(rows) do
+        if target.site.lastBase and target.geometry.known then
+            for _,quarter in pairs(target.site.lastBase) do
+                if partners[quarter] and partners[quarter][host.Index] then
+                    for _,anchor in ipairs(rows) do compare(target,anchor) end
+                    break
+                end
+            end
+        end
+    end
+    if best then return best.rule,best.target,best.anchor,best.deficit,best.spill end
 end
 end
 
@@ -2661,8 +2800,7 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                         -- Never publish a positive pattern at a material tile
                         -- or at a different future Quarter's planned plot.
                         local safe=group==1 and openCustomerSite(site,pid,snapshot,reserved)
-                        local row={geometry=geo,site=site,owned=group==1,frontier=group~=1,
-                            ordinaryAdjacency=site.exchangeYields and site.exchangeYields[host.Index],
+                        local row={geometry=geo,site=site,owned=group==1,frontier=group~=1,cachePreview=true,
                             priority=safe and geo.known and sites[site.index]}
                         rows[#rows+1]=row
                         if row.priority then targets[#targets+1]=row end
@@ -2811,6 +2949,11 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     local best=customerPatternPlan(city,pid,snapshot,plans)
     if best then
         clearCustomer(city,center)
+        if servicePolicy.reserveCustomerClue then
+            for _,term in ipairs(best.pattern.terms) do
+                servicePolicy.reserveCustomerClue(center,snapshot,best.host.DistrictType,term.clue)
+            end
+        end
         local active=publishCustomerPattern(city,center,pid,best.host,best.pattern,best.target,turn)
         -- The site cue is city-local. Stock Civ reads the district-type
         -- preference at player level and can choose production between city

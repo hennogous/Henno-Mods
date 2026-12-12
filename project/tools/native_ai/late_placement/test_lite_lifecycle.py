@@ -495,6 +495,83 @@ class LiteLifecycle(unittest.TestCase):
             imminent=true;assert(guarded())
         """)
 
+    def test_last_base_guards_only_a_close_alternative_for_the_same_quarter(self):
+        LuaRuntime().execute("""
+            local servicePolicy,guardIds={},{CSC_AI_GUARD_HUB__TERRAIN_PLAINS_AT_3=true}
+            local DB={MakeHash=function(k)return k end}
+            local Players={[1]={}}
+            local partners={[10]={[11]=true}}
+            local function visibleResource(_,res)return res>=0 end
+            local city={GetID=function()return 7 end}
+            local host={Index=11,DistrictType='HUB'}
+            local values,calls={3,2,1},{}
+            local ExposedMembers={CSC_Adjacency={GetDistrictAdjacency=function(_,_,tile)
+                calls[tile]=(calls[tile] or 0)+1
+                return {available=true,plotDistrict=-1,yields={YIELD_FOOD=0,YIELD_PRODUCTION=0,
+                    YIELD_GOLD=values[tile],YIELD_SCIENCE=0,YIELD_CULTURE=0,YIELD_FAITH=0}}
+            end}}
+            local adjacent,material=43,-1
+            local Map={GetAdjacentPlot=function(x,y,d)
+                if x==2 and d==0 then return {GetIndex=function()return adjacent end} end
+            end}
+        """ + section('local ordinaryYields=', '-- Local building forecasts for both Lite profiles.') + """
+            local function row(i,n)
+                local p={GetResourceType=function()return material end,
+                    GetX=function()return i end,GetY=function()return 1 end}
+                return {owned=i<3,site={index=i,plot=p},
+                    geometry={index=i,known=true,clues={TERRAIN_PLAINS=n}}}
+            end
+            local snapshot={visibleResources={}}
+            local function test(count,unseen)
+                local risk,nextSite,frontier=row(1,3),row(2,1),row(3,count)
+                risk.threatened=true
+                risk.site.lastBase={[43]=10}
+                frontier.geometry.known=not unseen
+                frontier.geometry.unknown=unseen or 0
+                return servicePolicy.guardLastBase(city,1,host,{nextSite,frontier,risk},snapshot)
+            end
+            local clue,target,anchor,gap,spill=test(3)
+            assert(clue=='TERRAIN_PLAINS_AT_3' and target==1 and anchor==2 and gap==1 and spill==1)
+            assert(not test(6)) -- Would deduct two.
+            assert(not test(2,1) and test(1,1)) -- Fog can only veto a reachable threshold.
+            values[3]=2;assert(not test(3)) -- Do not weaken an equal alternative.
+            values[3]=1;values[2]=1;assert(not test(0))
+            values[2]=2;adjacent=99;assert(not test(0))
+            adjacent=43;material=5;assert(not test(0))
+            material=-1;snapshot.actualCustomer={host=11};assert(not test(0))
+            snapshot.actualCustomer=nil;snapshot.singleCustomerSite={host='HUB'};assert(not test(0))
+            snapshot.singleCustomerSite=nil
+            local preview=row(2,1)
+            preview.cachePreview=true
+            calls[2]=0
+            local ui=ExposedMembers.CSC_Adjacency
+            ordinaryAdjacency(preview,ui,1,7,11)
+            ordinaryAdjacency({site=preview.site,geometry=preview.geometry},ui,1,7,11)
+            assert(calls[2]==1)
+        """)
+
+    def test_deduction_retires_before_a_customer_clue_reuses_the_native_key(self):
+        LuaRuntime().execute("""
+            local id='CSC_AI_GUARD_HUB__TERRAIN_GRASS_AT_3'
+            local servicePolicy,guardIds,stored={},{[id]=id},{}
+            local DB={MakeHash=function(s)return s end}
+            local calls={}
+            local c={GetProperty=function(_,k)return stored[k]end,
+                SetProperty=function(_,k,v)stored[k]=v;if k==id then calls[#calls+1]=v end end,
+                AttachModifierByID=function()end,GetOwner=function()return 1 end}
+        """ + section("local slot='CSC_AI_LITE_GUARD_SLOT_", '-- A deposit is at risk') + """
+            local snapshot={}
+            setGuards(c,c,{id})
+            servicePolicy.reserveCustomerClue(c,snapshot,'HUB','TERRAIN_PLAINS')
+            assert(stored[id]==1)
+            servicePolicy.reserveCustomerClue(c,snapshot,'HUB','TERRAIN_GRASS')
+            assert(stored[id]==0 and snapshot.customerKeys.CSC_AI_GUARD_HUB__TERRAIN_GRASS)
+            setGuards(c,c,{})
+            assert(#calls==2)
+            setGuards(c,c,{id})
+            assert(stored[id]==1 and #calls==3)
+        """)
+
     def test_safe_guard_survives_queue_hold_and_rechecks_shared_input(self):
         LuaRuntime().execute("""
             local servicePolicy,guardIds={},{}
