@@ -1157,6 +1157,40 @@ The short paired-building replay now records competing site scores for
 all Workshop cities. Check legal alternatives and the winning order
 before increasing the weight of an already well-placed customer.
 
+### Which side of the exchange should go first?
+
+The split by industry changes the priority. For the three original seeds
+in each profile, start at the first census through T175 with a completed
+operating Quarter and a working Base. Check whether the Stage 3 host
+district also works on that date. Count original producers that run
+the Service at least once from that date through T250 or ownership change.
+
+| Three-seed profile | Sacristan with Holy Site | Sacristan without | Innkeeper with Hub | Innkeeper without |
+| --- | ---: | ---: | ---: | ---: |
+| Standalone lifecycle1 | 5 / 5 | 0 / 20 | 1 / 3 | 1 / 26 |
+| Workshop closeTrade | 4 / 6 | 1 / 23 | 8 / 9 | 7 / 48 |
+| Workshop lifecycle1 | 4 / 5 | 0 / 26 | 2 / 4 | 9 / 46 |
+
+Across these nine games only five of the 69 initially unpaired Tailors
+ever had the Holy Site working at a later census. Just one established
+Sacristan. The corresponding counts for Bakers were 31 of 120 gaining a
+working Hub and 17 running Innkeeper. Compare each arm on its own seed,
+since the versions share opening geography.
+
+The earlier placement records tell the same story. With standalone
+`lifecycle1`, four of 48 Tailors foundations had an adjacent Holy Site
+or Lavra footprint at placement. Those four contributed 306 of the 424
+Sacristan turns attributed to founding owners. The corresponding
+Workshop figures were 13 of 68 for 351 of 423 turns on `closeTrade`
+and 12 of 73 for all 281 turns on `lifecycle1`. Here a foundation
+counts even if the Holy Site still needs construction. Reproduce this
+second split with `service_by_starting_host` from the same reader.
+
+For Tailors, look first at opportunities to build beside a Holy Site
+already on the map. For Bakers, check that a later Hub can join a
+working Quarter without consuming the last supplier. Retain the
+reverse orders in the planner and compare actual Stage 3 output.
+
 ### Sharing a clue across tied customer sites
 
 The `sharedhosts1` experiment changes only the Lua in `layouttrade1`.
