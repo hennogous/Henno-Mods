@@ -197,8 +197,12 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
     if release:
         # A diagnostic provides two separately pinned test overlays. The
         # ordinary T250 series continues using the ModBuddy release files.
+        # Cover early investment and endgame recovery with the same
+        # 25-turn replay windows as the middle game. The T64 Dam in
+        # Tenochtitlan consumed a shared supplier before the old T75
+        # checkpoint. These are copies of ordinary autosaves.
         options = dict(lite_release=True, lite_release_pin=common_root/('release-selected' if selected else f'release-{release}'),
-                       rhai5=not standalone, replay_checkpoints=(75,100,125,150,175,200) if endpoint==250 else ())
+                       rhai5=not standalone, replay_checkpoints=tuple(range(25,250,25)) if endpoint==250 else ())
     else:
         control = load(old/'protocol.json')
         options = {key:control[key] for key in CONTROL_OPTIONS}

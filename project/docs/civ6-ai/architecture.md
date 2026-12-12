@@ -80,6 +80,18 @@ Quarters. In the three controls only 4/41 received spending within ten
 turns, versus 26/53 Bakers producers and 11/15 Tailors producers.
 The early start of the Granary clock matters when comparing profiles.
 
+Of the 41 Workshop Granaries, 34 first received a suggestion beside a
+single unfinished Bakers, six beside a finished one and one beside
+multiple observed districts. Of the 34 foundations, 30 reached completion
+under the original owner and district ID after a median 32 turns from
+the offer. In standalone seven of 16 suggestions began beside a
+foundation. All seven finished after a median one turn. Starting the
+clock at the first closing signal instead, 11/19 Workshop and 7/8
+standalone Granaries showed their first spending on that turn or in the
+next ten. This second cohort requires a closing signal by T239. It
+selects exchanges whose producer came online. Early completion of the
+Quarter remains the more promising place to intervene.
+
 Within the ordered city decision log, another item had already been
 chosen on the same turn as the first later submission for 22/107
 Workshop control requests and 7/48 standalone control requests. For
@@ -562,6 +574,21 @@ and district rules before keeping the plan. A retry can choose a
 different buyer for the selected Quarter. This keeps the seller aligned
 with the earlier production preference. Competing Quarter proposals on
 the chosen customer site yield before publication.
+
+On standalone 101226097 (T75 save `bac6521192f7`), `continuity1`
+issued no matching customer clue in ten two-site plans. `exchange4`
+issued three in six plans. At T95 one was open, one had been revised,
+and Teotihuacan had built Bakers on the desired Hub plot. Both runs
+earned 67 Storekeeper turns. Ayr's Hub plot 1417 went to an Aqueduct,
+submitted on T85 and selected on T87.
+
+Teotihuacan illustrates why a review after a request can be misleading.
+The original T71 clue favored Bakers at 2490. The game submitted
+contract 1157 on T73. Lite switched to 2491 on T74. The T75 save
+preserved that pending contract. On T77 `exchange4` proposed Bakers
+2491 and Hub 2490. The game chose 1157 on T78 and laid Bakers on
+2490. The old clue matched the placement. In a short replay, check
+the parent CSV for requests that predate the checkpoint.
 
 **Supplier continuity experiment.** `continuity1` extends the last-input
 guard from `exchange2` across a temporary production hold. Each review

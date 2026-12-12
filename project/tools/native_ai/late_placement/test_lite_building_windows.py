@@ -1,7 +1,7 @@
 """Pin log order, unique owners and the T250 turn-start cut-off."""
 import unittest
 
-from lite_building_windows import follow, offers, summary
+from lite_building_windows import follow, granary_context, offers, summary
 
 
 def request(t=170):
@@ -59,3 +59,12 @@ class TestWindows(unittest.TestCase):
     def test_incomplete_review_rejected(self):
         with self.assertRaises(ValueError):
             list(offers(['CSC_LITE_TRADE_GRADE\t162\t300\tBUILDING_B\t2']))
+
+    def test_match_original_district_across_cities(self):
+        source = ('CSC_QUARTER_WATCH_SITE\tquarterType=DISTRICT_CSC_BAKERS_QUARTER'
+                  '\tplayer=1\tplot=211\tdistrictID={id}\tturn={t}\tevent={event}\tcomplete={done}')
+        rows = [dict(self.offer, center=300, item='BUILDING_GRANARY')]
+        granary_context(rows, [source.format(id=2,t=140,event='foundation',done='false'),
+                               source.format(id=3,t=170,event='completion',done='true')], {300:[211]})
+        self.assertEqual(rows[0]['bakers'],'foundation')
+        self.assertIsNone(rows[0]['quarter_completed'])

@@ -13,6 +13,7 @@ from statistics import median
 
 from full_game_results import native_rows, segments
 from lite_stage3_audit import check_closed
+from vocabulary_outcomes import opening_geography
 
 
 def offers(lines):
@@ -105,6 +106,41 @@ def follow(proposals, orders, queue):
                    queue_known=owners[name] == {p})
 
 
+def granary_context(plans, lines, adjacent):
+    """Historical diagnostic for the long lead time at City Centers.
+
+    The old offers omit the seller plot. Only resolve a single observed
+    Bakers district beside this center at the time of the offer. Keep the
+    owner's district ID through completion even if another city built it.
+    """
+    history = defaultdict(list)
+    completion = {}
+    for line in lines:
+        if 'CSC_QUARTER_WATCH_SITE\t' not in line:
+            continue
+        fields = line.rstrip().split('CSC_QUARTER_WATCH_SITE\t', 1)[1]
+        data = dict(s.split('=', 1) for s in fields.split('\t') if '=' in s)
+        if data['quarterType'] != 'DISTRICT_CSC_BAKERS_QUARTER':
+            continue
+        owner, plot, district, t = (int(data[k]) for k in ('player','plot','districtID','turn'))
+        history[owner, plot].append((t, district, data['complete']=='true'))
+        if data['event'] == 'completion':
+            completion.setdefault((owner, plot, district), t)
+    for row in plans:
+        if row['item'] != 'BUILDING_GRANARY':
+            continue
+        owner = row['player']
+        links = {(site, district):done for site in adjacent.get(row['center'], ())
+                 for t, district, done in history[owner, site] if t <= row['turn']}
+        if len(links) != 1:
+            row['bakers'] = 'ambiguous' if links else 'unseen'
+            continue
+        ((site, district), done), = links.items()
+        row['bakers'] = 'built' if done else 'foundation'
+        if not done:
+            row['quarter_completed'] = completion.get((owner,site,district))
+
+
 def read(folder):
     check_closed(folder)
     seats = set(json.loads((folder/'source.json').read_text(encoding='utf-8-sig'))['original_ai'])
@@ -112,6 +148,10 @@ def read(folder):
     # need the archived segments up to the T250 turn-start census.
     with (folder/'Lua.log').open(encoding='utf-8-sig', errors='replace') as stream:
         plans = [row for row in offers(stream) if row['player'] in seats]
+        geography = opening_geography(folder)
+        if geography:
+            stream.seek(0)
+            granary_context(plans,stream,{s['index']:s['neighbors'] for s in geography['plots']})
     return list(follow(plans, native_rows(segments(folder, 250), 'AI_CityBuild.csv'),
                        native_rows(segments(folder, 250), 'City_BuildQueue.csv')))
 
@@ -121,6 +161,9 @@ def summary(rows):
     timed = [r for r in known if r['turn'] <= 239]
     delays = [r['spending']-r['turn'] for r in timed if r['spending'] is not None]
     requests = [r for r in rows if r['bid'] is not None]
+    center = [r for r in timed if r.get('bakers')]
+    waits = [r['quarter_completed']-r['turn'] for r in center if r.get('quarter_completed')]
+    closing = [r for r in center if r['close'] is not None and r['close'] <= 239]
     before = [r for r in requests if r['earlier_choice'] and r['earlier_choice'] != r['item']
               and (r['selected'] is None or r['selected'] > r['bid'])
               and (r['spending'] is None or r['spending'] > r['bid'])]
@@ -129,6 +172,11 @@ def summary(rows):
                 identifiable_queues=len(known), offers_with_ten_turns=len(timed),
                 spending_within_ten=sum(d <= 10 for d in delays), eventual_spending=len(delays),
                 median_delay_when_spent=median(delays) if delays else None,
+                granary=dict(first_offer=Counter(r['bakers'] for r in center),
+                             quarter_completions=len(waits), median_to_completion=median(waits) if waits else None,
+                             closing_offers=len(closing),
+                             spending_on_or_within_ten=sum(r['spending'] is not None and
+                                 0 <= r['spending']-r['close'] <= 10 for r in closing)),
                 earlier_choices=Counter(r['earlier_choice'] for r in before))
 
 
