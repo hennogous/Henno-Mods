@@ -172,9 +172,16 @@ replays without it. Both use the same Lua, +48 preparation, customer
 and Stage 2 rules. For a Stage 3 producer the experimental SQL raises
 only the closing component from +96 to +240, doubling the combined
 private forecast from 144 to 288. This applies in all eligible cities.
-Compare Shaat's preceding investments and earlier changes elsewhere
-before interpreting a different outcome. Keep this value out of the
-regular planner until actual production and Service results justify it.
+In both replays Shaat had the Water Mill by T223 and Market by T225.
+Its T225 Bakery request was 2,233 in both. The closing preview changed
+on T228. The next requests on T232 were 6,110 and 11,908. Both cities
+had selected Campus on T230 (contract 62,104.4) and went back to a
+21,352.5 strategic project on T235. Neither spent production on the
+Bakery. Both recorded 158 Storekeeper, 167 Innkeeper and 31 Sacristan
+turns. The higher amount reached the native bid, but arrived after
+the Campus choice and was still below the later project. Keep the 144
+combined amount. The replay's building dates differ from the original
+full-game chronology and should be compared only within this pair.
 
 ### Kerma and Heh completed the customer-first plan
 

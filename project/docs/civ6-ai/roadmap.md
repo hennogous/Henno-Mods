@@ -48,13 +48,11 @@ It advanced the Service from 143 to 140 and kept both the Factory and
 Mill complete by 142. In the full games compare lost-supplier review delays,
 first selections, time to operation and displaced production.
 
-**Finish a supplied exchange, 7.2 and 14.1.** At Shaat in the
-81226097 Workshop `closeTrade` game, the AI chose a Water Mill on T218
-and a Market on T219. The closing Bakery signal arrived on T222. Civ
-selected a project on T223 and submitted the Bakery at 6,108 on T227.
-The only Maize supplier changed hands on T239. Test a larger private forecast only for a
-Stage 3 seller whose buyer is operating. Check the T223 choice, first
-Production or purchase and Innkeeper turns before the loss.
+**Finish a supplied exchange, 7.2 and 14.1.** In the [Shaat replay](architecture.md#when-does-civ-invest-in-a-suggested-building)
+doubling the closing preview raised the T232 Bakery bid from 6,110
+to 11,908. Both games earned 356 Service turns. Keep the smaller
+amount and look for earlier investments. Compare first production
+or purchase and how long the exchange operates before losing supply.
 
 **Customer buildings, 2.1 and 8.1.** [Stirling](architecture.md#cross-city-building-reviews-need-two-plots)
 carried a cross-city Bakers plan through Hub completion to a Market
