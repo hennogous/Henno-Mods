@@ -226,8 +226,9 @@ def check_deliveries(left,right):
     a,b=left['delivery'],right['delivery']
     require(a.keys()==b.keys() and set(a)=={'CSC_AI_Lite.lua','CSC_Q_ALL_AI_Lite.sql',
             'ModSupport_RHAI5_Lite.sql','Civ Supply Chains.modinfo'} and
-            {k for k in a if b[k]!=a[k]} in ({'CSC_AI_Lite.lua'},{'CSC_AI_Lite.lua','CSC_Q_ALL_AI_Lite.sql'}),
-            'Expected a change to the Lua planner or its paired readiness rules')
+            {k for k in a if b[k]!=a[k]} in ({'CSC_AI_Lite.lua'}, {'CSC_Q_ALL_AI_Lite.sql'},
+                                             {'CSC_AI_Lite.lua','CSC_Q_ALL_AI_Lite.sql'}),
+            'Expected a change to the Lua planner or the native Lite rules')
 
 
 def compare(pair, variants=('one','two'), *, delivery=False):
@@ -831,7 +832,11 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     # receipt include the same T150–175 opportunity without a mid-run load.
     early_slots=(protocol.get('workshop_trial')=='followthrough' and not first_building
                  and observe_foundation is None and (start,end)==(125,175))
-    require(start<end<=protocol['turn'] and end-start<=(50 if early_slots else 40 if fresh or buyer_sign or future else 25),
+    # Shaat first has both districts on T221. The next save already has
+    # the closing signal attached. Start before that and follow the buyer
+    # through the loss of the original supplier on T239.
+    final_seller = graded_delivery and watch_trades and (start,end)==(200,240)
+    require(start<end<=protocol['turn'] and end-start<=(50 if early_slots else 40 if fresh or buyer_sign or future or final_seller else 25),
             'Choose a short observed production window')
     require(not fresh or protocol.get('ready_producer_value') is None, 'Expected original +4 save')
     pair = source/f'building-slots-{start}-{end}'

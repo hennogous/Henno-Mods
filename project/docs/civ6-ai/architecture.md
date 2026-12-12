@@ -91,6 +91,19 @@ Temple. The city put 16 production entries into the Wonder and 26
 into Builders from T165 through T249, with none for the Tailor.
 Distinguish a late submission from a bid that competed and lost.
 
+**Stage 3 sensitivity test.** From the 81226097 Workshop `closeTrade`
+T200 save, compare `exchange12` and `seller288` through T240 with
+`rhai5_saved_building_replay.py --test-delivery --watch-trades`.
+[lite_seller_window.py](../../tools/native_ai/late_placement/lite_seller_window.py)
+creates the diagnostic pin with `--pin` and compares the two finished
+replays without it. Both use the same Lua, +48 preparation, customer
+and Stage 2 rules. For a Stage 3 producer the experimental SQL raises
+only the closing component from +96 to +240, doubling the combined
+private forecast from 144 to 288. This applies in all eligible cities.
+Compare Shaat's preceding investments and earlier changes elsewhere
+before interpreting a different outcome. Keep this value out of the
+regular planner until actual production and Service results justify it.
+
 ### First full Workshop game with exchange2
 
 On 101226097, the T250 comparison used the same opening as `closeTrade`.

@@ -2,6 +2,14 @@
 
 ## Next design to test — follow an exchange across decisions
 
+**Finish a supplied exchange, 7.2 and 14.1.** At Shaat in the
+81226097 Workshop `closeTrade` game, the AI chose a Water Mill on T218
+and a Market on T219. The closing Bakery signal arrived on T222. Civ
+selected a project on T223 and submitted the Bakery at 6,108 on T227.
+The only Maize supplier changed hands on T239. Test a larger private forecast only for a
+Stage 3 seller whose buyer is operating. Check the T223 choice, first
+Production or purchase and Innkeeper turns before the loss.
+
 **Customer buildings, 2.1 and 8.1.** [Stirling](architecture.md#cross-city-building-reviews-need-two-plots)
 carried a cross-city Bakers plan through Hub completion to a Market
 submission. Follow the submission through production and the first
