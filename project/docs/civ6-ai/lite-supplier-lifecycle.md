@@ -1,5 +1,44 @@
 # Keeping a Quarter supplied in AI Lite
 
+## What follows renewed interest in a Workshop foundation?
+
+**12 December 2026. Problems 1.6 and 14.** Across the three completed
+Workshop development maps, Civ queried the requested district preference
+for every player and Quarter type in the cohort below. The largest loss
+occurred before a fresh city submission. Seven of the ten early starts
+under `lifecycle1` already had a recorded submission before renewal.
+
+| Version | First renewals | No submission by T+11 | First production by T+11 | By T+24 | Completed by T+34 |
+|---|---:|---:|---:|---:|---:|
+| lifecycle1, 51226097 | 19 | 10 | 3 | 7 | 8 |
+| lifecycle1, 81226097 | 12 | 4 | 4 | 8 | 8 |
+| lifecycle1, 101226097 | 22 | 14 | 3 | 10 | 11 |
+| lifecycle1 pooled | 53 | 28 | 10 | 25 | 27 |
+| closeTrade pooled | 47 | 27 | 10 | 20 | 24 |
+
+Among the 43 shared-build foundations that waited beyond the first
+12-turn preference window or disappeared, 39 cities put Production
+elsewhere on at least ten distinct turns. Seventeen spent some Production
+on Builders and eight on Settlers. Five windows ended early through
+release or loss. Keep these in the denominator because preserving the
+original foundation is part of the task.
+
+The [installed evaluator](https://github.com/hennogous/civ6-ai/blob/f040f1f/references/engine/findings.md#ai-n009)
+allows an unfinished district to benefit from the positive preference
+at its own plot. The multiplier is 1.5 on the site component. Increasing
+the numeric value of an already positive Districts entry cannot raise
+that multiplier. Test the separate [future producer forecast](#what-actually-won-the-next-slot)
+on zero-progress investments. Keep an eye on deferred expansion and
+Builders as well as district starts.
+
+Run `lite_resume_results.py` with the three arm directories. It joins
+physical Workshop foundations by T200 and their first recorded renewal
+by T215 before first Production and completion. It excludes ambiguous
+city names, clips at replacement, transfer or K232 release, and counts
+positive Production from the native queue across save segments. T is
+the first renewal. A type query is player-wide. The table follows the
+original city and plot through subsequent choices.
+
 ## Stage 3 building comparison on Workshop 101226097
 
 On the same Small Continents Online opening through T250, adding the two

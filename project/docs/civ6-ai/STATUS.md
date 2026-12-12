@@ -1,5 +1,14 @@
 # Current CSC AI status
 
+**12 December 2026. Testing the [persistent Lite planner](architecture.md#ai-lite--following-a-layout-across-turns).**
+The first two pins are `exchange1` and `exchange2`. The latter compares
+both district orders before publishing. Measure both placements and
+first work. Across the three earlier shared Workshop games, 28 of 53
+[renewed foundations](lite-supplier-lifecycle.md#what-follows-renewed-interest-in-a-workshop-foundation)
+had no recorded city submission by the end of the first preference window.
+Ten received Production within it. Keep the existing preference while
+testing the separate building forecast.
+
 **12 December 2026. All six shared Lite games reached T250.** Comparing
 the two Workshop builds on each pair's common Service observations,
 shared Lite earned 3,084 turns against 3,551 for the earlier paired
