@@ -384,7 +384,7 @@ VALUES
         /* Name,           */  'LOC_BUILDING_CSC_BAKERS_CAFE_NAME',
         /* Description,    */  'LOC_BUILDING_CSC_BAKERS_CAFE_DESCRIPTION',
         /* PrereqTech,     */  NULL,
-        /* PrereqCivic,    */  'CIVIC_HUMANISM',
+        /* PrereqCivic,    */  'CIVIC_THE_ENLIGHTENMENT',
         /* Cost,           */  250,
         /* PrereqDistrict, */  'DISTRICT_CSC_BAKERS_QUARTER',
         /* PurchaseYield,  */  'YIELD_GOLD',
