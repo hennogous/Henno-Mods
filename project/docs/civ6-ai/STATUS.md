@@ -1,5 +1,11 @@
 # Current CSC AI status
 
+**12 December. [Napata chose the planned Holy Site](architecture.md#napata-chose-the-holy-site-with-ordinary-lite-guidance).**
+The native +3 clue reproduced the earlier cooperative scoring result for
+this city. Workshop placed the Holy Site on T137 and Civ submitted it
+on T139. Napata continued the Hermitage. The T125–145 replays both
+earned 247 Service turns.
+
 **12 December. [First work on Workshop foundations](lite-supplier-lifecycle.md#can-an-early-mill-forecast-get-an-existing-quarter-started).**
 The +960 future Mill preview appeared in Civ. City decisions and actual
 Production were identical through T75. None of the five targeted
@@ -29,9 +35,9 @@ On 81226097 the neutral Workshop replay followed two exact customer
 sites. A temporary scoring callback increased that to four, including
 Napata's Holy Site. Both versions recorded six Innkeeper turns on the
 exact planned links. Across the map the callback arm earned 239 Service
-turns against 247. The new native candidate tests one more private
-point for Napata. The building candidate prepares an earlier prerequisite
-and keeps its own pair through district completion. Both await replay.
+turns against 247. The independent Napata replay is recorded above.
+The building candidate prepares an earlier prerequisite and keeps its
+own pair through district completion.
 
 **12 December. [Lua API audit](lite-lua-audit.md).** Across nine earlier
 games, 12 Stage 3 layouts lost the last Base to the paired Hub.

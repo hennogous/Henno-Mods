@@ -2,6 +2,11 @@
 
 ## Next design to test — follow an exchange across decisions
 
+**Customer placement, 2.1.** At [Napata](architecture.md#napata-chose-the-holy-site-with-ordinary-lite-guidance)
+the stronger native cue secured the intended Holy Site beside another
+city's Tailors. Keep that bounded offer. In the full games follow these
+investments through actual work, both buildings and first Service turns.
+
 **Starting a founded Quarter, 1.6.** The [T75 Mill forecast trial](lite-supplier-lifecycle.md#can-an-early-mill-forecast-get-an-existing-quarter-started)
 left all five eligible foundations waiting. Test whether a weighted
 district adjacency can bring forward actual Production while keeping

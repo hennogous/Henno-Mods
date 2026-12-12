@@ -380,9 +380,31 @@ identifies that footprint, it remains competitive, and standing credit
 leaves enough room. A supplied operating, queued or immediately eligible
 seller with an operating mapped prerequisite qualifies. Stronger sites,
 revealed deposits and ambiguous frontier clues retain their checks. No
-Workshop source change or callback ships. Replay `exchange2cue`, the same
-change isolated on `exchange2`, on the original T125 save to check whether
-the native clue reaches the decisive comparison.
+Workshop source change or callback ships.
+
+### Napata chose the Holy Site with ordinary Lite guidance
+
+The T125–145 replay on 81226097 isolated the same change on `exchange2`
+as `exchange2cue`. Only the Lite Lua differed. Both started from
+`8c3953f4dd99`. Nuri's Tailors 1610 had one Cotton, pillaged at load.
+Napata's review first offered +1 on T128. By T134 its review recorded
+working supply on 1684 and kept the same Holy Site plan at 1536.
+
+| Observed decision | exchange2 | exchange2cue |
+|---|---|---|
+| Dynamic part at T134 | +2, Grassland and Grassland Hills | +3, Grassland alone |
+| RHAI5 T137 K243 | Industrial Zone, 51.9 | Holy Site, 54.3 |
+| Actual foundation | Plot 1536 | Plot 1536 |
+| Civ T139 contract 4269 | Industrial Zone, 24,096 | Holy Site, 32,751 |
+| T137–144 Production | Hermitage | Hermitage |
+
+The extra point reproduced the scoring callback's result in Napata.
+K240 recorded removal of the same resource-free Farm in both runs.
+Both placements spared Nuri's sole Cotton. El-Kurru still chose the Water Park.
+Across the replay the exact planned customer foundations increased from
+two to three. Each arm earned 152 Storekeeper, 84 Innkeeper and 11
+Sacristan turns. Retain the cue. Check when the city can start the
+district and whether the two cities complete their respective buildings.
 
 **Testing an earlier customer cue.**
 `exchange3` builds on `continuity1`. When there is no founded partner
