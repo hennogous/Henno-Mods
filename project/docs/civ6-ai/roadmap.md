@@ -2,6 +2,12 @@
 
 ## Next design to test — follow an exchange across decisions
 
+**Customer placement, 2.1 and 14.2.** In the [combined Workshop game](architecture.md#kerma-and-heh-completed-the-customer-first-plan),
+only four of 22 next district slots had a customer cue at the last
+review. Seven more had a saved customer plan with no cue. Separate
+stronger alternatives, missing previews and capacity from problems
+encoding the intended site before changing placement weights.
+
 **First work, 1.6.** [Napata submitted Bakers](lite-supplier-lifecycle.md#a-direct-signal-got-three-quarters-into-production)
 while the Mill was locked. Find a lower weight that gets a worthwhile
 foundation into production. Check the effect on expansion and other

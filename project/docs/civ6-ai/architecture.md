@@ -176,6 +176,54 @@ Compare Shaat's preceding investments and earlier changes elsewhere
 before interpreting a different outcome. Keep this value out of the
 regular planner until actual production and Service results justify it.
 
+### Kerma and Heh completed the customer-first plan
+
+The 12 December Workshop comparison on 101226097 paired `exchange15`
+with `closeTrade` from opening `5e55e82d5221`. Both reached T250.
+The candidate recovered from T75 after losing its observer. Use the
+248 common Service readings (T2–249) for both arms. The reference
+scores 938 when its extra T250 reading is included.
+
+| Measure | closeTrade | exchange15 |
+|---|---:|---:|
+| Storekeeper | 630 | 703 |
+| Innkeeper | 206 | 237 |
+| Sacristan | 96 | 13 |
+| All other Services | 0 | 0 |
+| Total / excluding Storekeeper | 932 / 302 | 953 / 250 |
+| Quarter foundations / initially supplied | 67 / 61 | 67 / 65 |
+| First losses of last Base | 20 | 17 |
+| Interruptions / resumptions | 19 / 2 | 14 / 0 |
+| Popup-free seconds, mean / maximum over 197 common intervals | 7.78 / 48.1 | 8.06 / 46.7 |
+| Surviving AIs / cities / population at T250 | 5 / 66 / 574 | 4 / 66 / 611 |
+| Production / net Gold / food surplus at T250 | 1,769 / 671 / 318 | 1,750 / 445 / 317 |
+
+Five exact planned links earned 207 turns, 194 Innkeeper and 13
+Sacristan. The reference Sacristan at Faras ran T106–201. In the
+candidate Heh founded Holy Site 2149 on T65 and completed it on T86.
+Kerma marked adjacent Tailors 2076 on T90, founded it on T94 and
+completed it on T117. Both Flax deposits were working at T100.
+Kerma chose its Tailor on T140. Heh selected the Temple on T148.
+The Service ran T158–170. Heh changed owner around T170. By T175
+Kerma still had its buildings and a working Flax, but had lost its
+same-owner customer. An earlier start and a second customer could
+both improve durability here.
+
+For plans that began on two empty sites, 29 Quarters landed first
+on the planned tile. Of these, 28 used the last district slot.
+Four gained a completed partner, two at the original location and
+two at another adjacent site. Of the 22 with a subsequent comparable
+Workshop placement, four had a customer cue at the preceding review
+and none chose that exact site. One had no intervening review, one
+failed to encode a cue, and 16 had no site cue. Seven of the 16
+still held a customer plan. After losing the final Base, all five
+tracked city reviews arrived within three turns.
+
+Reproduce from `101226097/exchange15-vs-best.json` and
+`lite_exchange_results.py` on `lite-workshop-exchange15-t250`. Use the
+Workshop log for foundation order, the queue for building selection
+and the physical observer for ownership and working effects.
+
 ### First full Workshop game with exchange2
 
 On 101226097, the T250 comparison used the same opening as `closeTrade`.
