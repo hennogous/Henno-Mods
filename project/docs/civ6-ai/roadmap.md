@@ -12,6 +12,13 @@ on the Bilbao replay. Measure the first available prerequisite, the
 producer decision and the first operating Service. Keep the two-slot
 limit and compare actual output with the previous version.
 
+**First order, 4.2 and 14.1.** A regular review caught only 51 of
+152 supplied Quarters in their final construction stint. Compare the
+[active construction trial](lite-lua-audit.md#testing-the-first-order)
+on the T125 Workshop save. Check the first score, the selected item
+and Service output before changing regular Lite. Keep the buyer eligible
+from foundation time given the many earlier contracts.
+
 **Last Base protection, 2.2.** [The Hub cases](lite-lua-audit.md#when-the-hub-consumes-its-own-supplier)
 motivate a one-point trade-off when the customer can still serve the same
 Quarter. Compare `exchange5` with `exchange4` at Scone, then check RHAI5's

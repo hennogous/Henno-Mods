@@ -1,0 +1,80 @@
+"""Verify the active-Quarter probe leaves normal forecasts in control."""
+import unittest
+
+from lupa.lua51 import LuaRuntime
+
+from lite_construction_forecast import HERE, observed, read
+
+
+class UnderConstruction(unittest.TestCase):
+    def test_only_live_supplied_orders_and_safe_handoff(self):
+        trial=read(HERE/'lite_construction_forecast.lua')
+        for amount in (0,48):
+            LuaRuntime().execute("""
+                local prefix,primaryKey,secondaryKey='TEST_','first','second'
+                local servicePolicy={clear=function() end}
+                local current,working,complete,broken,river,tech,online='QUARTER',1,false,false,true,true,true
+                local Map={GetPlot=function()return {GetOwner=function()return 1 end,
+                    GetDistrictType=function()return 7 end,GetIndex=function()return 41 end,
+                    IsRiver=function()return river end}end}
+                local player={GetTechs=function()return {HasTech=function()return tech end}end}
+                local Players={[1]=player}
+                local Game={GetCurrentGameTurn=function()return 139 end}
+                local GameInfo={Districts={QUARTER={Index=7}},Technologies={ENGINEERING={Index=1}},
+                    Buildings={[8]={BuildingType='BUILDING_CSC_BAKERS_RIVER_ACCESS'}}}
+                local profiles={[7]={}}
+                local prerequisites={[2]={8}}
+                local replacements={}
+                local seller={Index=2,PrereqTech='ENGINEERING',BuildingType='WATER_MILL',MustPurchase=0,IsWonder=0}
+                local byHost={[3]={[7]={{stage=2,paired=true,seller=seller,buyer={Index=4}}}}}
+                local function operating() return online end
+                local function object(x)
+                    return {GetX=function()return x end,GetY=function()return 3 end,
+                        GetIndex=function()return 40+x end,GetDistrictType=function()return 3 end,
+                        IsComplete=function()return x==2 or complete end,IsPillaged=function()return broken end}
+                end
+                local function inspectRing()return {baseWorking=working,hosts={object(2)}}end
+                local function get(o,k)return o[k]end
+                local function set(o,k,v)o[k]=v end
+                local center={GetProperty=get,SetProperty=set}
+                local binds=0
+                local city={GetOwner=function()return 1 end,GetID=function()return 123 end,
+                    GetBuildQueue=function()return {CurrentlyBuilding=function()return current end}end,
+                    GetDistricts=function()return {GetDistrict=function(_,i)return object(i==7 and 1 or 2)end}end,
+                    GetBuildings=function()return {HasBuilding=function()return false end}end,
+                    GetProperty=get,SetProperty=set,AttachModifierByID=function()binds=binds+1 end}
+                local Cities={GetPlotPurchaseCity=function()return city end}
+                local print=function()end
+            """+trial.replace('local amount=0',f'local amount={amount}')+"""
+                local function step(active)
+                    servicePolicy.constructionTrial(city,center,1)
+                    assert((center.CSC_TEST_UNDER_CONSTRUCTION=='WATER_MILL')==active)
+                end
+                step(true)
+                assert(center.TEST_WATER_MILL=="""+str(amount//48)+""")
+                current='SETTLER';step(false);assert(center.TEST_WATER_MILL==0)
+                current='QUARTER';river=false;step(false)
+                river=true;tech=false;step(false)
+                tech=true;online=false;step(false)
+                online=true;working=0;step(false)
+                working=1;broken=true;step(false)
+                broken=false;step(true);assert(binds==1)
+                complete=true;center.second='WATER_MILL';center.TEST_WATER_MILL=2
+                step(false);assert(center.TEST_WATER_MILL==2)
+                complete=false;center.second=nil;step(true)
+                servicePolicy.clear(city,center);assert(center.TEST_WATER_MILL==0)
+            """)
+
+    def test_first_selection_and_forecast_in_same_city(self):
+        lines=['CSC_SELLER_FOUNDATION\t12\t3\t77\tLAND\t125\tDISTRICT_CSC_Q\tfalse\t33\t40\tDISTRICT_CSC_Q\t3\t7',
+               'CSC_TEST_CONSTRUCTION\t12\t3\t77\t125\t124\tBUILDING_MILL\t48',
+               'CSC_BUILDING_COMPETITION\t12\t3\t77\tLAND\tBUILDING_MILL\t-\t-\tfalse\t48\tfalse']
+        orders=['11,3,LAND,,CONTRACT 5,SUBMITTED,NO_UNIT,BUILDING_X,NO_DISTRICT,VALUE 300',
+                '12,3,LAND,,CONTRACT 1,COMPLETED,NO_UNIT,NO_BUILDING,DISTRICT_CSC_Q',
+                '12,4,LAND,,,UNIT_ARCHER,Defense,CONTRACT 6',
+                '12,3,LAND,,,BUILDING_X,Build City Building,CONTRACT 5',
+                '14,3,LAND,,,BUILDING_MILL,Default Specialization,,,Value 100']
+        row,=observed(lines,[o.split(',') for o in orders])
+        self.assertEqual((row['hint']['target'],row['preview']),(124,'48'))
+        self.assertEqual(row['choice']['contract'],dict(turn=11,value='VALUE 300'))
+        self.assertIsNone(row['choice']['direct_value'])

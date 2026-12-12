@@ -125,6 +125,35 @@ on the submission turn is an opportunity since the CSV and Lua logs
 do not establish the order of those two events. Confirm the producer's
 industry from the selected item and the completed district.
 
+### Testing the first order
+
+El-Kurru on 81226097 had 23 of 40 Production in Bakers at the start
+of T139. On `exchange1` Civ chose a University contract submitted on
+T138 for 975. On `exchange2` it selected a Water Mill through Default
+Specialization at 2,433.1. Measure the Water Mill against its own
+control, since those two scores come from different decisions.
+
+The [controller trial](../../tools/native_ai/late_placement/lite_construction_forecast.py)
+pins `during0` and `during48` from the exact `exchange2` delivery.
+Use `--pin` with the Workshop benchmark root. Replay both releases
+through `rhai5_saved_building_replay.py` with `--test-delivery --watch-trades`
+from the T125 `closeTrade` receipt through T145. Run the trial reader
+again without `--pin` for the results.
+
+At turn start both arms look at the current queue. Only a Quarter
+under construction triggers the local check for a working Base,
+an adjacent operating buyer and an unlocked Stage 2 seller. The active
+arm applies the existing +48 private rule through the completion-turn
+decision. Its next turn pass withdraws the forecast if the order ended
+or the plan broke, leaving a regular forecast in place if Lite took over.
+The earlier `firstwork960` experiment covers a different interval,
+from idle foundation to first Production.
+
+Check the exposed yield, the winner's direct score or earlier contract,
+actual building operation and Service turns. The trial is outside the
+shipped mod. A win would warrant testing a bounded production-start
+notification before adopting a recurring queue check in Lite.
+
 ## Decision map
 
 | Problem | Useful observations | How Lite can act |
