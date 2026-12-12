@@ -100,15 +100,30 @@ describes the observation window and the earlier notification test.
 | Selected on the completion turn | 75 | 77 |
 | Winning contract submitted before completion | 56 | 55 |
 | Median lead among those earlier contracts | 2 turns | 2 turns |
+| Contract already submitted by the last Quarter selection | 39 | 29 |
+| Finished within two turns of that selection | 58 | 52 |
+| Lite reviewed the city during that final production stint | 25 | 26 |
+| Lite reviewed during that stint by the earlier submission turn | 11 | 8 |
 | Selected through Default Specialization | 19 | 20 |
 | Selected a Mill or Textile Workshop | 7 | 3 |
+| That producer belonged to the newly completed Quarter | 6 | 3 |
 
 All ten immediate producer selections came through Default Specialization.
+Bilbao selected a Wind Mill after finishing Tailors on T136. The other
+nine matched the industry that just opened.
 For the earlier contracts, 74 of 111 arrived one or two turns before
-completion. Start preparing the partner while the Quarter is under
-construction. Check the first selection separately from later purchases.
-The first selection can precede even a review scheduled for the turn
-immediately after completion.
+completion. Even perfect coverage starting on the turn after selection
+would miss 68 contracts already submitted by then. Prepare legal
+customers at foundation time. Test forecasts for a future seller during
+construction primarily against the 39 direct comparisons.
+
+Run `rhai5_foundation_delays.py` with the three folders for each profile
+and read `next_order.working_base`. Use the last city selection before
+completion, matching the district in the same session. Count reviews
+after the selection turn and before the completion callback. A review
+on the submission turn is an opportunity since the CSV and Lua logs
+do not establish the order of those two events. Confirm the producer's
+industry from the selected item and the completed district.
 
 ## Decision map
 

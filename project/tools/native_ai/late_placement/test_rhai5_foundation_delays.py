@@ -17,6 +17,33 @@ def finish(turn, original):
 
 
 class FoundationDelays(unittest.TestCase):
+    def test_final_stint_excludes_paused_work_and_post_completion_reviews(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/'source.json').write_text('{"original_ai":[3],"map_signature":[74,46,0]}')
+            (root/'protocol.json').write_text('{"turn":100}')
+            (root/'City_BuildQueue.csv').write_text('')
+            event=('CSC_QUARTER_WATCH_SITE\tturn=20\tplayer=3\tcity=1\tplot=597'
+                   '\tevent=completion\tbaseWorking=1\tquarterType=DISTRICT_CSC_TEST')
+            def review(turn):
+                return f'CSC_LOCAL_CUE_REVIEW\t{turn}\t3\t1\t1\t0'
+            (root/'AI_CityBuild.csv').write_text(
+                '12,3,NEW CITY,,,DISTRICT_CSC_TEST,Build City District\n'
+                '15,3,NEW CITY,,,UNIT_SETTLER,Build City Unit\n'
+                '18,3,NEW CITY,,,DISTRICT_CSC_TEST,Build City District\n'
+                '19,3,NEW CITY,,CONTRACT 9,SUBMITTED,UNIT_ARCHER,NO_BUILDING,NO_DISTRICT,VALUE 10\n'
+                '20,3,NEW CITY,,CONTRACT 3,COMPLETED,NO_UNIT,NO_BUILDING,DISTRICT_CSC_TEST\n'
+                '20,3,NEW CITY,,,UNIT_ARCHER,City Defense,CONTRACT 9\n')
+            for trace,observed,by_request in [([event,review(20)],0,0),([review(20),event],1,0),
+                                              ([review(19),event],1,1)]:
+                (root/'Lua.log').write_text('\n'.join([start(10),review(13),review(18),
+                                                       *trace,finish(20,10),review(22)]))
+                counts=report([root])['next_order']['working_base']
+                self.assertEqual((counts['final_selection_matched'],counts['finished_within_two']),(1,1))
+                self.assertEqual(counts['reviewed_during_work'],observed)
+                self.assertEqual(counts['reviewed_by_submission'],by_request)
+                self.assertEqual(counts['median_lead'],1)
+
     def test_native_csvs_use_only_the_played_side_of_each_recovery(self):
         with tempfile.TemporaryDirectory() as tmp:
             old=Path(tmp)/'old'

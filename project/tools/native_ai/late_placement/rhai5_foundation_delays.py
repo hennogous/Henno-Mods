@@ -146,12 +146,22 @@ def followup_orders(folder):
     # Early starts can trigger Builder contracts even before the first such
     # request. Include this check before blaming a Builder win on Lite.
     builder_reads=set()
+    reviews=defaultdict(list)
+    completion_order={}
     with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
-        for line in stream:
+        for sequence,line in enumerate(stream):
             if 'CSC_LIGHT_STRATEGY_QUERY\t' in line:
                 turn,player,item=line.split('CSC_LIGHT_STRATEGY_QUERY\t',1)[1].split()
                 if item=='UNIT_BUILDER':
                     builder_reads.add((int(turn),int(player)))
+            elif 'CSC_LOCAL_CUE_REVIEW\t' in line:
+                turn,player,city=line.split('CSC_LOCAL_CUE_REVIEW\t',1)[1].split()[:3]
+                reviews[int(player),int(city)].append((int(turn),sequence))
+            elif 'CSC_QUARTER_WATCH_SITE\t' in line and 'event=completion' in line:
+                fields=line.split('CSC_QUARTER_WATCH_SITE\t',1)[1].split()
+                event=dict(s.split('=',1) for s in fields if '=' in s)
+                key=tuple(int(event[k]) for k in ('player','city','plot','turn'))
+                completion_order[key]=sequence
     sites={(r['player'],r['plot'],r['district'],r['turn']):r
            for r in folder_reviews(folder) if r['event']=='completion'}
     matched={}
@@ -163,6 +173,7 @@ def followup_orders(folder):
     for part in segments(folder,through+1):
         pending={}
         submitted={}
+        last_choice={}
         for row in native_rows([part],'AI_CityBuild.csv'):
             if len(row)<7 or not row[1].isdigit():
                 continue
@@ -174,8 +185,22 @@ def followup_orders(folder):
             elif item=='COMPLETED' and len(row)>8:
                 site=matched.get((pid,city,turn,row[8]))
                 if site:
-                    pending[pid,city]=site
+                    # Measure the final production stint only. The city may
+                    # have paused this district since its first nomination.
+                    # A reload loses the earlier order and starts a new window.
+                    start,kind=last_choice.get((pid,city),(None,None))
+                    active=start if kind==site['district'] and start<turn else None
+                    first_review=None
+                    if active is not None:
+                        end=completion_order[pid,site['city'],site['plot'],turn]
+                        # The turn review runs before the city picks its next
+                        # item. On the completion turn, compare callback order
+                        # in Lua.log so a post-completion review never counts.
+                        first_review=next((t for t,seq in reviews[pid,site['city']]
+                                           if active<t and (t,seq)<(turn,end)),None)
+                    pending[pid,city]=dict(site,selected=active,construction_review=first_review)
             elif item.startswith(('UNIT_','BUILDING_','DISTRICT_','PROJECT_')):
+                last_choice[pid,city]=turn,item
                 site=pending.pop((pid,city),None)
                 if site:
                     request=submitted.get((pid,city,row[-1],item))
@@ -188,8 +213,22 @@ def followup_orders(folder):
 
 def followup_summary(rows):
     def counts(items):
+        windows=[r for r in items if r['selected'] is not None]
+        leads=[r['turn']-r['submitted'] for r in items
+               if r['submitted'] is not None and r['submitted']<r['turn']]
+        # A request on the same turn as a review is only a possible
+        # opportunity. The two logs have no common intra-turn clock.
+        prior=[r for r in windows if r['submitted'] is not None and r['submitted']<r['turn']]
         return dict(matched=len(items),same_turn=sum(r['turn']==r['decision'] for r in items),
-                    already_submitted=sum(r['submitted'] is not None and r['submitted']<r['turn'] for r in items),
+                    already_submitted=len(leads),median_lead=median(leads) if leads else None,
+                    submitted_one_or_two_turns_early=sum(n<=2 for n in leads),
+                    final_selection_matched=len(windows),
+                    finished_within_two=sum(r['turn']-r['selected']<=2 for r in windows),
+                    reviewed_during_work=sum(r['construction_review'] is not None for r in windows),
+                    earlier_contract_with_window=len(prior),
+                    submitted_by_selection=sum(r['submitted']<=r['selected'] for r in prior),
+                    reviewed_by_submission=sum(r['construction_review'] is not None and
+                                               r['construction_review']<=r['submitted'] for r in prior),
                     builder_contracts=sum(r['builder_read'] is not None for r in items),
                     builder_contracts_with_active_read=sum(r['builder_read'] is True for r in items),
                     by_source=dict(Counter(r['source'] for r in items)),
