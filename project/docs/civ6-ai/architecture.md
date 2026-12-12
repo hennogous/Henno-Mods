@@ -1,6 +1,55 @@
 # CSC AI architecture
 
-## How customer SQL and Lua combine
+## AI Lite — following a layout across turns
+
+The `exchange1` candidate gives each city one preferred exchange. It can
+start from either district. A city with a Quarter may support a customer
+in the next city. A city with a customer may seek its own supplier Quarter.
+The [development cases](roadmap.md#next-design-to-test--follow-an-exchange-across-decisions)
+explain where this matters.
+
+```mermaid
+flowchart TD
+    facts[CSC gameplay definitions + observed map] --> review[Review a due city]
+    saved[Saved city plan] --> review
+    review --> q[Choose a Quarter beside an existing or feasible customer]
+    review --> c[Find a customer for a founded Quarter]
+    q --> cues[Check clue spill and competing sites]
+    c --> cues
+    review --> saved
+    cues --> native[Native placement and RHAI5 where active]
+    native --> found[Actual foundation]
+    found --> review
+    found --> paired[Existing building and supplier guidance]
+    paired --> service[Observe operating Services]
+```
+
+In `CSC_AI_Lite.lua`, `beginExchange` reads the owner, seller city,
+district types, plots, supplier and first turn from city properties.
+It recomputes value and eligibility. A working Base, the right stage's
+operating or queued producer, redundancy and ordinary customer adjacency
+help rank alternatives. Stage 4 also needs Specialty. A six-point
+continuity preference in this local ranking absorbs a one-point change
+in ordinary adjacency. A better two-point alternative can replace it.
+
+The solver can use up to three additional private adjacency points for
+a ready exchange within the combined four-point allowance. It checks
+rivals and suppliers before publishing. The same city avoids promoting
+a second Quarter on that customer's plot. A new mapped foundation
+wakes its city and relevant neighbors for the next budgeted pass.
+`finishExchange` saves the next link or retires it. City properties
+carry the identity through reload and supplier replacement. Each review
+rechecks the live map, including the actual position of a new district.
+
+The test trace records `CSC_LITE_EXCHANGE` for layouts, missing Quarters
+and missing customers. Compare with the published clue, actual foundation
+and later Service samples separately. A temporary slot hold can leave a
+plan saved with no active clue. The first version focuses on ordinary
+district customers. Wonders and City Centers keep their existing paths.
+Several cities can still value the same producer. Cross-city arbitration
+and the effects of losing a contested footprint need live evaluation.
+
+## AI Full — how customer SQL and Lua combine
 
 Customer scoring retains native site value, including the SQL private-yield
 signal, and adds Lua's signed ordinary-economic site differential through the

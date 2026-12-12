@@ -2,13 +2,17 @@
 
 ## Next design to test — follow an exchange across decisions
 
-**Proposal, 12 December. Problems 1–5, 7–8, 13 and 14.** Keep RHAI5's
+**First candidate, 12 December. Problems 1–5, 7–8, 13 and 14.** Keep RHAI5's
 early foundations and ordinary competition. Give Lite a small saved plan
 that identifies the supplier, Quarter, customer and their owning cities.
 The [next-slot audit](lite-supplier-lifecycle.md#what-actually-won-the-next-slot)
 shows why the plan should survive a different district winning one slot.
-The existing code retains individual clues and interests. Its next
-review reconstructs the opportunity and can favour a different link.
+The [exchange1 candidate](architecture.md#ai-lite--following-a-layout-across-turns)
+adds a preferred link and bounded continuity preference to the existing
+clues and interests. Offline checks cover reload, supplier changes, city
+transfer, a blocked footprint and nearby customer foundations. Compare
+with `openslot1` on matched replays, then compare full games with the
+strongest three-seed versions of each profile.
 
 1. Compare credible exchanges in both district orders. Start with one
    preferred next investment per city. Let the same Quarter serve several

@@ -778,7 +778,11 @@ local function inspectRing(site,profile,pid,snapshot,needsJobs)
                     local catalogue=class=='base' and profile.resources or profile.specialty
                     if catalogue[resource] then
                         ring[class]=ring[class]+1
-                        ring[class..'Plot']=p
+                        -- Keep an actual working supplier ahead of an idle
+                        -- duplicate. The fixed direction order breaks ties.
+                        if not ring[class..'Plot'] or (working and ring[class..'Working']==0) then
+                            ring[class..'Plot']=p
+                        end
                         ring[class..'Job']=ring[class..'Job'] or actionable
                         if working then ring[class..'Working']=ring[class..'Working']+1 end
                     end
@@ -929,7 +933,10 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     for index,sites in pairs(desired) do
         local host=GameInfo.Districts[index]
         if next(sites) then mapped=mapped+1 end
-        if next(sites) and ui and ui.CanProduceItem and canCityProduce(ui,snapshot,pid,city:GetID(),host.Hash) then
+        -- Both the single clue and signed solver spend the same district
+        -- opportunity. Don't issue a competing empire request first.
+        if next(sites) and (not snapshot.focus or snapshot.focus.host==index)
+                and ui and ui.CanProduceItem and canCityProduce(ui,snapshot,pid,city:GetID(),host.Hash) then
             eligible=eligible+1
             local row=customerCue(city,pid,host,sites,snapshot)
             if row and (not best or row.priority>best.priority or
@@ -2121,7 +2128,7 @@ local function solveCustomerPattern(sites,target)
     local best
     local function consider(first,second)
         local gain=positiveScore(target,first)+positiveScore(target,second)
-        if gain>3 then return end
+        if gain>(target.headroom or 3) then return end
         local terms={first}
         if second then terms[#terms+1]=second end
         local scores,minimum={},{}
@@ -2136,10 +2143,10 @@ local function solveCustomerPattern(sites,target)
                 spill=spill+excess(row,scores[i])
             end
             if spill==0 then
-                -- A two-point signal is meaningful next to the standing
-                -- one-point private bonus. Use fewer records within that
-                -- band, then the smaller lift on an exact tie.
-                local band=math.min(gain,2)
+                -- A ready seller can use the third point alongside a +1
+                -- standing edge. Workshop values the +4 breakpoint for
+                -- certain customers. Keep ordinary plans in the old band.
+                local band=math.min(gain,target.ready and 3 or 2)
                 if not best or band>best.band or (band==best.band and
                         (#terms<#best.terms or (#terms==#best.terms and gain<best.gain))) then
                     best={terms=terms,gain=gain,band=band}
@@ -2250,17 +2257,22 @@ local function makeWeightedCustomerSolver(rows,host)
     for i,row in ipairs(rows) do rowIndex[row]=i end
     return function(target)
         local offset=rowIndex[target]
-        local positive,negative,count=nil,nil,4
-        for _,combo in ipairs(choices) do
-            if #combo>=count then break end
-            local gain=combo.vector:byte(offset)
-            if gain>0 then
-                local required=combo.vector:sub(1,offset-1)..string.char(gain-1)..combo.vector:sub(offset+1)
-                local subtract=byVector[required]
-                if subtract and #combo+#subtract<count then
-                    positive,negative,count=combo,subtract,#combo+#subtract
+        local positive,negative,count,amount=nil,nil,4,0
+        -- Reuse the vector lookup for a ready exchange. All other sites
+        -- must still cancel exactly. No new terms or modifier types.
+        for lift=(target.ready and target.headroom or 1),1,-1 do
+            for _,combo in ipairs(choices) do
+                if #combo>=count then break end
+                local gain=combo.vector:byte(offset)
+                if gain>=lift then
+                    local required=combo.vector:sub(1,offset-1)..string.char(gain-lift)..combo.vector:sub(offset+1)
+                    local subtract=byVector[required]
+                    if subtract and #combo+#subtract<count then
+                        positive,negative,count,amount=combo,subtract,#combo+#subtract,lift
+                    end
                 end
             end
+            if positive then break end
         end
         if not positive then return end
         local rules={}
@@ -2271,7 +2283,7 @@ local function makeWeightedCustomerSolver(rows,host)
                 rules[#rules+1]={id=id,clue=term.clue,negative=sign=='N_',tiles=term.tiles}
             end
         end
-        return {terms=rules,gain=1}
+        return {terms=rules,gain=amount}
     end,#terms,attempts
 end
 
@@ -2328,7 +2340,7 @@ do
             for _,host in ipairs(options[quarter] or {}) do
                 if servicePolicy.nativeDistrictType(pid,host) and not owner:GetDistricts():HasDistrict(host.Index)
                         and plot:CanHaveDistrict(host.Index,pid,owner:GetID()) then
-                    suitable=true;break
+                    suitable=host.Index;break
                 end
             end
         end
@@ -2338,11 +2350,27 @@ do
 
     function servicePolicy.gradeQuarterLayout(item,profile,pid,city,snapshot)
         local quarter=profile.district.Index
+        local prior=snapshot.priorExchange
+        if prior and prior.quarter==quarter and prior.source==item.geometry.index
+                and prior.seller==city:GetID() then
+            -- One quarter of the value of a working supplier resolves
+            -- close choices only. Ownership, Base and legality were just
+            -- checked by ownedSites. A stronger actual partner still wins.
+            item.partnerValue=item.partnerValue+6
+        end
         if snapshot.hasQuarter==nil then
             snapshot.hasQuarter=false
             for ix in pairs(profiles) do
                 if city:GetDistricts():HasDistrict(ix) then snapshot.hasQuarter=true;break end
             end
+        end
+        -- Even a second industry with a partner should not get a CSC cue
+        -- on the very plot assigned to a ready seller's customer. Civ
+        -- still compares the site at its ordinary value.
+        local focus=snapshot.focus
+        if focus and focus.ready and item.geometry.index==focus.target then
+            item.skipLayoutCue=true
+            return
         end
         for _,district in ipairs(item.geometry.districts) do
             -- Includes the Bakers' City Center, trading-only customers and
@@ -2355,14 +2383,33 @@ do
                 return
             end
         end
+        -- A working producer with a matching customer site gets first
+        -- refusal over a speculative second industry. Preserve alternatives
+        -- with real partners, multiple deposits, Specialty or strong terrain.
+        -- The customer tile itself remains in the rival set for every cue.
+        if focus and focus.ready and snapshot.hasQuarter and item.baseCount==1
+                and not item.hasSpecialty and not item.plot:IsRiver()
+                and not (landscape[quarter] and landscape[quarter].hills and item.plot:IsHills()) then
+            item.skipLayoutCue=true
+            return
+        end
         snapshot.customerFootprints=snapshot.customerFootprints or {}
         snapshot.customerFootprints[quarter]=snapshot.customerFootprints[quarter] or {}
         for _,plot in ipairs(item.geometry.openOwned) do
-            if futureCustomer(plot,quarter,pid,snapshot) then
+            local host=futureCustomer(plot,quarter,pid,snapshot)
+            if host then
                 -- Sixteen local rank points match the first additional
                 -- Base (+4 and +12) and sit below a working Base (+24).
                 -- This chooses a footprint; the native bid band is unchanged.
                 item.partnerValue=item.partnerValue+16
+                -- Save only the layout ultimately selected by the Quarter
+                -- search. Openings with no founded district can develop in
+                -- either order. A neighboring city can own the customer site.
+                if snapshot.projected then
+                    local byPlot=snapshot.projected[quarter] or {}
+                    snapshot.projected[quarter]=byPlot
+                    byPlot[item.geometry.index]={host=host,target=plot:GetIndex()}
+                end
                 return
             end
         end
@@ -2540,6 +2587,14 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
     if lastHost then
         table.sort(hosts,function(a,b)return followsCursor(a.Index,b.Index,lastHost) end)
     end
+    local focus=snapshot.focus
+    -- Retain the exchange through a lost slot. A failed encoding still
+    -- rotates the search once so an impossible clue cannot monopolise it.
+    if focus and focus.host~=lastHost then
+        for i,host in ipairs(hosts) do
+            if host.Index==focus.host then table.insert(hosts,1,table.remove(hosts,i));break end
+        end
+    end
     for _,host in ipairs(hosts) do
         local sites=desired[host.Index] or desired[replacements[host.Index]]
         if not searched and (not incumbent or incumbent.host==host.DistrictType)
@@ -2557,6 +2612,7 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                         -- or at a different future Quarter's planned plot.
                         local safe=group==1 and openCustomerSite(site,pid,snapshot,reserved)
                         local row={geometry=geo,site=site,owned=group==1,frontier=group~=1,
+                            ordinaryAdjacency=site.exchangeYields and site.exchangeYields[host.Index],
                             priority=safe and geo.known and sites[site.index]}
                         rows[#rows+1]=row
                         if row.priority then targets[#targets+1]=row end
@@ -2569,11 +2625,21 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
             if lastPlot then
                 table.sort(targets,function(a,b)return followsCursor(a.site.index,b.site.index,lastPlot) end)
             end
+            if focus and focus.host==host.Index and focus.target~=lastPlot then
+                for i,row in ipairs(targets) do
+                    if row.site.index==focus.target then table.insert(targets,1,table.remove(targets,i));break end
+                end
+            end
             for _,target in ipairs(targets) do
                 local incumbentRank=incumbent and sites[incumbent.plot] or 0
                 if not searched and target.priority and target.priority>incumbentRank then
                     local yields=ordinaryAdjacency(target,ui,pid,cid,host.Index)
                     local competitive=yields~=nil and yields~=false
+                    if focus and focus.ready and focus.host==host.Index and focus.target==target.site.index then
+                        target.ready=true
+                        target.headroom=siteAllowance(target.site.plot,host.Index,pid,snapshot,{})
+                        competitive=competitive and target.headroom>0
+                    end
                     if competitive then
                         for _,row in ipairs(rows) do
                             local other=ordinaryAdjacency(row,ui,pid,cid,host.Index)
@@ -2596,7 +2662,12 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                             if row.owned and row~=target then
                                 if not other then competitive=false;break end
                                 local better,strictly=noWorse(other,yields)
-                                if better and strictly then competitive=false;break end
+                                -- A stronger site that destroys the last
+                                -- supplier cannot deliver this exchange.
+                                -- It still participates in all spill checks.
+                                local destroys=target.ready and snapshot.threats and snapshot.threats[row.site.index]
+                                destroys=destroys and destroys.suppliers and destroys.suppliers[focus.source]
+                                if better and strictly and not destroys then competitive=false;break end
                             end
                         end
                     end
@@ -2639,12 +2710,16 @@ local function customerPatternPlan(city,pid,snapshot,plans)
     local function collect(ix,site)
         addCustomerSites(working,early,ix,site,pid,snapshot,reserved)
     end
-    local districts=city:GetDistricts()
-    for ix in pairs(serviceHosts) do
-        local q=districts:GetDistrict(ix)
-        if q and not q:IsPillaged() then collect(ix,Map.GetPlot(q:GetX(),q:GetY())) end
+    if snapshot.sellers then
+        for _,seller in ipairs(snapshot.sellers) do collect(seller.ix,seller.plot) end
+    else
+        local districts=city:GetDistricts()
+        for ix in pairs(serviceHosts) do
+            local q=districts:GetDistrict(ix)
+            if q and not q:IsPillaged() then collect(ix,Map.GetPlot(q:GetX(),q:GetY())) end
+        end
+        visitNeighboringQuarters(snapshot,pid,city:GetID(),reserved,collect)
     end
-    visitNeighboringQuarters(snapshot,pid,city:GetID(),reserved,collect)
     local best,searched=searchCustomerSites(city,pid,snapshot,working,reserved,ui)
     -- Keep the one-search budget and all established customer clues. Early
     -- supply can fill a quiet review only when no working site got a search.
@@ -2694,6 +2769,201 @@ end
 print('CSC_LITE_SERVICE_CUSTOMER_PATTERN_READY')
 
 servicePolicy.deferFirstReview=true
+-- Exchange planning. Store one spatial intention per city. The city owns
+-- the missing district and may trade with a Quarter across its boundary.
+-- Reconstruct economics from today's map before spending a cue. No saved
+-- value is a reservation, a game order or evidence of construction.
+do
+    local prefix='CSC_AI_LITE_EXCHANGE_'
+    local fields={'owner','seller','quarter','source','host','target','supplier','since'}
+    local function loadPlan(city,pid)
+        if city:GetProperty(prefix..'owner')~=pid then return end
+        local old={}
+        for _,k in ipairs(fields) do
+            old[k]=city:GetProperty(prefix..k)
+            if old[k]==nil then return end
+        end
+        return old
+    end
+
+    local function sameLink(a,b)
+        return a and b and a.seller==b.seller and a.quarter==b.quarter and a.source==b.source
+            and a.host==b.host and a.target==b.target
+    end
+
+    local function savePlan(city,pid,turn,old,plan)
+        if plan then
+            plan.owner=pid
+            plan.since=sameLink(plan,old) and old.since or turn
+        elseif not old and city:GetProperty(prefix..'owner')==nil then return end
+        -- Properties survive reload. A replacement supplier keeps the
+        -- original layout's age and never inherits an old score.
+        for _,k in ipairs(fields) do
+            local value=plan and plan[k]
+            if city:GetProperty(prefix..k)~=value then city:SetProperty(prefix..k,value) end
+        end
+        if plan then
+            print('CSC_LITE_EXCHANGE',turn,pid,city:GetID(),plan.since,plan.seller,plan.quarter,
+                plan.source,plan.host,plan.target,plan.supplier,plan.score,plan.step)
+        elseif old then
+            print('CSC_LITE_EXCHANGE_END',turn,pid,city:GetID(),old.source,old.target)
+        end
+    end
+
+    local function prefer(a,b)
+        if not b or a.score~=b.score then return not b or a.score>b.score end
+        if a.source~=b.source then return a.source<b.source end
+        if a.quarter~=b.quarter then return a.quarter<b.quarter end
+        if a.host~=b.host then return a.host<b.host end
+        return a.target<b.target
+    end
+
+    -- Different district variants share the same economic family. Resolve
+    -- once from the loaded rules, then check the actual player's variant.
+    local hosts={}
+    for ix,links in pairs(serviceHosts) do
+        local list={}
+        for host in GameInfo.Districts() do
+            local family=replacements[host.Index] or host.Index
+            local stage=links[family] or links[host.Index]
+            if stage then
+                local producers={}
+                for building,level in pairs((sellers[ix] or {})[family] or {}) do
+                    if level==stage then producers[building]=level end
+                end
+                list[#list+1]={row=host,stage=stage,producers=producers}
+            end
+        end
+        hosts[ix]=list
+    end
+
+    -- Collect only actual, supplied sellers. The ordinary signed solver
+    -- below still verifies the footprint against all its legal competitors.
+    -- Local points rank feasible projects, never Civ production scores.
+    -- A ready seller saves a whole building step (24). Earlier trading
+    -- stages, redundancy and continuity break closer calls. A temporary
+    -- slot hold need not destroy a plan. The publishing pass checks slots.
+    local function ordinaryValue(site,host,ui,pid,cid)
+        if not ui or not ui.GetDistrictAdjacency then return 0 end
+        -- Only adjacent, legal, deposit-free candidates reach this lookup.
+        -- Reuse it in the safety comparison and across shared recipients.
+        site.exchangeYields=site.exchangeYields or {}
+        if site.exchangeYields[host]==nil then
+            site.exchangeYields[host]=ordinaryAdjacency({geometry=site},ui,pid,cid,host) or false
+        end
+        local yields=site.exchangeYields[host]
+        if not yields then return 0 end
+        local total=0
+        for _,id in ipairs(ordinaryYields) do total=total+yields[id] end
+        return math.min(6,total)
+    end
+
+    local function consider(city,pid,snapshot,ix,q)
+        local ring=inspectRing(q,profiles[ix],pid,snapshot,true)
+        if ring.baseWorking==0 and not ring.baseJob then return end
+        local source=Cities.GetPlotPurchaseCity(q)
+        if not source or source:GetOwner()~=pid then return end
+        local district=source:GetDistricts():GetDistrict(ix)
+        if not district or district:IsPillaged() then return end
+        local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+        for _,link in ipairs(hosts[ix]) do
+            local host,stage=link.row,link.stage
+            if (stage<4 or ring.specWorking>0 or ring.specJob)
+                    and servicePolicy.canPlanDistrict(city,pid,host) then
+                local working=ring.baseWorking>0 and (stage<4 or ring.specWorking>0)
+                local ready=working and readySeller(q,profiles[ix],pid,snapshot,link.producers)
+                local score=(working and 40 or 0)+(ready and 24 or 0)+(district:IsComplete() and 8 or 0)
+                    +4*math.min(2,ring.base-1)+4*(4-stage)
+                for _,site in ipairs(snapshot.candidates) do
+                    if ring.open[site.index] and canSiteHost(site,host.Index,pid,city:GetID()) then
+                        local plan={quarter=ix,source=q:GetIndex(),seller=source:GetID(),
+                            host=host.Index,target=site.index,supplier=ring.basePlot:GetIndex(),
+                            step='customer',working=working,ready=ready,score=score}
+                        -- Two extra ordinary yield points can replace an
+                        -- incumbent. Smaller changes leave the handoff stable.
+                        plan.score=score+4*ordinaryValue(site,host.Index,ui,pid,city:GetID())
+                        if sameLink(plan,snapshot.priorExchange) then plan.score=plan.score+6 end
+                        if prefer(plan,snapshot.focus) then snapshot.focus=plan end
+                    end
+                end
+            end
+        end
+    end
+
+    function servicePolicy.beginExchange(city,pid,snapshot)
+        snapshot.projected={}
+        local old=loadPlan(city,pid)
+        if old then
+            local plot=Map.GetPlotByIndex(old.target)
+            local kind=plot and plot:GetDistrictType()
+            if plot and plot:GetOwner()==pid and (kind<0 or kind==old.host) then
+                snapshot.priorExchange=old
+            end
+            snapshot.savedExchange=old
+        end
+        snapshot.sellers={}
+        local function collect(ix,q)
+            snapshot.sellers[#snapshot.sellers+1]={ix=ix,plot=q}
+            consider(city,pid,snapshot,ix,q)
+        end
+        local districts=city:GetDistricts()
+        for ix in pairs(serviceHosts) do
+            local d=districts:GetDistrict(ix)
+            if d and not d:IsPillaged() then collect(ix,Map.GetPlot(d:GetX(),d:GetY())) end
+        end
+        visitNeighboringQuarters(snapshot,pid,city:GetID(),{},collect)
+        local focus=snapshot.focus
+        if focus then
+            local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+            local host=GameInfo.Districts[focus.host]
+            -- A saved intention can remain through a full city. Only let
+            -- it compete for the next slot when a cue is actually timely.
+            if not ui or not ui.CanProduceItem or not ui.GetDistrictAdjacency
+                    or not (canCityProduce(ui,snapshot,pid,city:GetID(),host.Hash)
+                        or prepareCustomerSite(city,pid,host,ui,snapshot)) then
+                snapshot.waitingExchange=focus
+                snapshot.focus=nil
+            end
+        end
+    end
+
+    function servicePolicy.finishExchange(city,pid,turn,snapshot,plans)
+        local best=snapshot.focus or snapshot.waitingExchange
+        -- Customer first. Reuse the chosen Quarter survey, including actual
+        -- adjacent foundations. A customer's appearance elsewhere supersedes
+        -- the previously projected position. Once both exist, paired building
+        -- and repair reviews take over automatically.
+        if not best then
+            for ix,index in pairs(plans) do
+                local q=Map.GetPlotByIndex(index)
+                local ring=inspectRing(q,profiles[ix],pid,snapshot,false)
+                local provisional=snapshot.projected[ix] and snapshot.projected[ix][index]
+                if provisional and ring.base>0 and ring.open[provisional.target] then
+                    -- A projected pair is worth less than an existing
+                    -- partner. It cannot displace an actionable customer.
+                    local plan={seller=city:GetID(),quarter=ix,source=index,host=provisional.host,
+                        target=provisional.target,supplier=ring.basePlot:GetIndex(),step='layout',
+                        score=(ring.baseWorking>0 and 4 or 0)+math.min(2,ring.base-1)}
+                    if sameLink(plan,snapshot.priorExchange) then plan.score=plan.score+2 end
+                    if prefer(plan,best) then best=plan end
+                end
+                for _,p in ipairs(ring.hosts) do
+                    local host=p:GetDistrictType()
+                    local stage=(serviceHosts[ix] or {})[replacements[host] or host]
+                    if stage and ring.base>0 and (stage<4 or ring.spec>0) then
+                        local plan={seller=city:GetID(),quarter=ix,source=index,host=host,target=p:GetIndex(),
+                            supplier=ring.basePlot:GetIndex(),step='quarter',
+                            score=12+(ring.baseWorking>0 and 40 or 0)+4*(4-stage)+4*math.min(2,ring.base-1)}
+                        if sameLink(plan,snapshot.priorExchange) then plan.score=plan.score+6 end
+                        if prefer(plan,best) then best=plan end
+                    end
+                end
+            end
+        end
+        savePlan(city,pid,turn,snapshot.savedExchange,best)
+    end
+end
+
 -- The ordinary turn pass rotates through due cities. Each survey can
 -- replace stale placement clues, review supply and renew investment interest.
 -- Civ reads the plot properties at its next native district comparison.
@@ -2724,6 +2994,7 @@ local function reviewCity(chosen,chosenCenter,id,turn)
     -- Establish protection before scoring a second Quarter, even if the
     -- supplying Quarter is still a foundation. No site is made illegal.
     threatened(chosen,id,snapshot)
+    if servicePolicy.beginExchange then servicePolicy.beginExchange(chosen,id,snapshot) end
     local plans={}
     for _, profile in ipairs(ordered) do
         local cue
@@ -2738,6 +3009,7 @@ local function reviewCity(chosen,chosenCenter,id,turn)
     end
     if servicePolicy then
         servicePolicy.review(chosen,chosenCenter,id,turn,snapshot,plans)
+        if servicePolicy.finishExchange then servicePolicy.finishExchange(chosen,id,turn,snapshot,plans) end
         if servicePolicy.guardSupply then servicePolicy.guardSupply(chosen,chosenCenter,id,turn,snapshot) end
     end
     chosen:SetProperty(lastReview,turn)
@@ -2988,6 +3260,25 @@ local function wakePartners(q,pid,includeSupply)
     end
 end
 
+-- A customer can arrive before its Quarter, including across a city
+-- boundary. Wake the owners of the adjacent possible seller plots. This
+-- event only schedules work. The bounded turn pass resolves actual supply,
+-- district access and demand. Replayed load events share the saved ID.
+local function wakeCustomerNeighbors(city,plot,pid)
+    local seen={[city:GetID()]=true}
+    wakeCity(city,'customer_founded')
+    for direction=0,5 do
+        local site=Map.GetAdjacentPlot(plot:GetX(),plot:GetY(),direction)
+        if site and site:GetOwner()==pid and (site:GetDistrictType()<0 or profiles[site:GetDistrictType()]) then
+            local other=Cities.GetPlotPurchaseCity(site)
+            if other and other:GetOwner()==pid and not seen[other:GetID()] then
+                seen[other:GetID()]=true
+                wakeCity(other,'neighbor_customer')
+            end
+        end
+    end
+end
+
 -- A foundation fixes the position even before Production starts. Drop
 -- its Quarter cue immediately. Reassess the remaining Quarter types and
 -- neighboring buyers and suppliers on the next budgeted turn pass. The
@@ -2995,13 +3286,27 @@ end
 local function districtAdded(pid,did,cid,x,y,kind)
     if not eligibleSeat(pid) then return end
     local plot=Map.GetPlot(x,y)
-    local profile=plot and profiles[plot:GetDistrictType()]
-    if not profile or plot:GetOwner()~=pid then return end
+    if not plot or plot:GetOwner()~=pid then return end
+    local actual=plot:GetDistrictType()
+    local profile=profiles[actual]
     local city=CityManager.GetCity(pid,cid)
     if not city then return end
+    local mapped=false
+    if not profile then
+        for _,list in pairs(buyerHosts) do
+            if list[actual] or list[replacements[actual]] then mapped=true;break end
+        end
+        if not mapped and city:GetProperty('CSC_AI_LITE_EXCHANGE_target')~=plot:GetIndex()
+                and city:GetProperty('CSC_AI_LITE_EXCHANGE_source')~=plot:GetIndex() then return end
+    end
     local key='CSC_AI_LITE_FOUNDATION_'..pid
     if did~=nil and plot:GetProperty(key)==did then return end
     if did~=nil then plot:SetProperty(key,did) end
+    if not profile then
+        if mapped then wakeCustomerNeighbors(city,plot,pid)
+        else wakeCity(city,'exchange_displaced') end
+        return
+    end
     update(city,Map.GetPlot(city:GetX(),city:GetY()),pid,profile,nil,Game.GetCurrentGameTurn())
     wakeCity(city,'quarter_founded')
     wakePartners(plot,pid,true)

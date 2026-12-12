@@ -1,5 +1,25 @@
 # Keeping a Quarter supplied in AI Lite
 
+## Stage 3 building comparison on Workshop 101226097
+
+On the same Small Continents Online opening through T250, adding the two
+Stage 3 forecasts to `layoutfit1` improved Innkeeper by 56 turns. It also
+lost 30 Dockmaster and seven Storekeeper turns. The net gain of 19 left
+397 turns to recover against the earlier paired treatment. Check how
+many supplied sites actually acquire an adjacent customer before raising
+the building preference again.
+
+| Version | Storekeeper | Innkeeper | Sacristan | Dockmaster | Total | Mean popup-free seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| closeTrade | 634 | 208 | 96 | 0 | 938 | 7.87 |
+| lifecycle1 | 762 | 39 | 0 | 0 | 801 | 8.50 |
+| layoutfit1 | 402 | 90 | 0 | 30 | 522 | 7.52 |
+| layouttrade1 | 395 | 146 | 0 | 0 | 541 | 7.23 |
+
+Source is the controller's `101226097/stage3-building-comparison.json`
+with 249 common Service samples and 193 common popup-free turns. The
+timings include the empires that developed under each policy.
+
 ## Where the chain breaks
 
 The shared standalone build on 51226097 lost the final Base at 17/31
