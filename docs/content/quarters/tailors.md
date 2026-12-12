@@ -73,7 +73,7 @@ title: Tailors' Quarter
 * +1 {{amenity}} Amenity in all cities within 6 tiles.
 * +1 {{culture}} Culture for every 5 {{citizen}} Citizens in the city to each adjacent Amphitheater, Bolshoi Theatre, Broadway or Sydney Opera House, and +1 {{production}} Production and +1 {{gold}} Gold to the Fashion House in return.
 * At Opera and Ballet:
-   * an Amphitheater adjacent to a supplied Fashion House establishes a Stage Manager service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Café, and +1 {{citizen}} Citizen slot in the Theater Square.
+   * an Amphitheater adjacent to a supplied Fashion House establishes a Stage Manager service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House, and +1 {{citizen}} Citizen slot in the Theater Square.
    * Bolshoi Theatre adjacent to a supplied Fashion House establishes a Ballet Dancer service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House.
    * Broadway adjacent to a supplied Fashion House establishes a Musical Actor service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House.
    * Sydney Opera House adjacent to a supplied Fashion House establishes a Opera Singer service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House.
