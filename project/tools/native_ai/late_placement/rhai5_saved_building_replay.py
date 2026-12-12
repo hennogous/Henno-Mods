@@ -700,14 +700,27 @@ def paired_start_policy(script, *, early=False):
     return script.replace(anchor,anchor+b'\n'+prep+read(HERE/'ai_lite_rhai5_paired_start.lua').encode(),1)
 
 
+def exchange_observer(trace,budget):
+    """Keep archived unadjusted observers byte-identical across old replays."""
+    require(budget in (0,12,24), 'Use the neutral arm, two or four ordinary adjacency equivalents')
+    anchor="        if c:GetID()==id and p:GetID()==owner then"
+    require(trace.count(anchor)==1,'Workshop observer site boundary changed')
+    diagnostic=read(HERE/'lite_exchange_cooperation.lua')
+    return f'local exchangeBudget={budget}\n'+diagnostic+'\n'+trace.replace(anchor,anchor+"""
+            local ok,delta=pcall(exchangeAdjustment,p,c,context,survey,row,site,turn)
+            if ok then score=score+delta else print('CSC_EXCHANGE_ADJUSTMENT_FAULT',tostring(delta)) end""")
+
+
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
            resume_interest=False, *, handoff=None, test_delivery=False, surviving_observer=False, layouts=False,
-           release_label=None, watch_trades=False):
+           release_label=None, watch_trades=False, exchange_budget=None):
     protocol = load(source/'protocol.json')
     pins = load(source.parent.parent/'study.json')['pins']
     require(release_label is None or (test_delivery and release_label.isalnum()),
             'A named release is only used for a package replay')
     require(not watch_trades or test_delivery, 'The matched trade census is for automatic-load profiles')
+    require(exchange_budget is None or (test_delivery and watch_trades and release_label),
+            'Score diagnostics require a pinned Workshop replay with paired observations')
     if layouts:
         from lite_layout_replay import recovered_opening, foundation_cases, trace_reviews, describe_replay
         require(not any((first_building,extra,resume_interest,handoff,test_delivery,surviving_observer))
@@ -813,6 +826,9 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         customer_trace=scope+f'local observedOwner,observedCity={owner},{city}\n'+other_city+read(HERE/'observe_workshop_customer_choice.lua')
         if (owner,city)==(1,131073):
             customer_trace+='\nlocal observedMaterialPlot=1389\n'+read(HERE/'observe_workshop_material_cost.lua')
+        if exchange_budget is not None:
+            customer_trace=exchange_observer(customer_trace,exchange_budget)
+            identity['exchange_budget']=exchange_budget
         identity['workshop_customer_observer']=sha256(customer_trace.encode()).hexdigest()
     if watch_trades:
         identity['paired_building_observer']=sha256(read(HERE/'observe_building_competition.lua').encode()).hexdigest()
@@ -828,6 +844,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         pin=source.parent.parent/f'release-{release_label}' if release_label else None
         policy=staged_profile(install,source,pin)
         out=out.parent/(f'delivery-{release_label}' if release_label else 'sharedLiteDelivery')
+        if exchange_budget is not None:
+            out=out.with_name(out.name+f'-cooperation{exchange_budget}')
         identity['delivery']={path.name:sha256(data).hexdigest() for path,data in policy.items()}
     if first_building:
         identity['first_building']=first_building
@@ -1033,6 +1051,8 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
                 'Missing normal city review or failed package restoration')
     if handoff is not None:
         require('CSC_HANDOFF_FAULT' not in log,'Unexpected handoff callback failure')
+    if exchange_budget is not None:
+        require('CSC_EXCHANGE_ADJUSTMENT_FAULT' not in log,'Workshop exchange diagnostic faulted')
     require(ready in log and 'CSC_BUILDING_COMPETITION_FAULT' not in log and 'CSC_FOUNDATION_SURVEY_FAULT' not in log and
             'CSC_LOCAL_CUE_FAULT' not in log and 'CSC_MILESTONE_SERVICE_FAULT' not in log,'Replay observer or policy faulted')
     if observe_foundation is not None:
@@ -1061,6 +1081,8 @@ if __name__=='__main__':
     parser.add_argument('--end',type=int,required=True)
     parser.add_argument('--release-label',help='Use a frozen Lite release for the automatic-load replay')
     parser.add_argument('--watch-trades',action='store_true',help='Sample the same Stage 2/3 trades and cities in both delivery arms')
+    parser.add_argument('--exchange-budget',type=int,choices=(0,12,24),
+                        help='Short replay only. Cap extra Workshop site points on a working exchange.')
     parser.add_argument('--layouts',action='store_true',help='Observe city reach, ownership and site clues from an archived recovery')
     parser.add_argument('--surviving-observer',action='store_true',
                         help='Run an entire matched district series with a living return seat')
@@ -1084,7 +1106,8 @@ if __name__=='__main__':
         require(args.first_building is None and args.observe_foundation is None and not args.resume_interest,
                 'Use an independent automatic-load replay')
         replay(args.source,args.receipt,args.manifest,args.end,False,first_building='afterCompletion',
-               test_delivery=True,release_label=args.release_label,watch_trades=args.watch_trades)
+               test_delivery=True,release_label=args.release_label,watch_trades=args.watch_trades,
+               exchange_budget=args.exchange_budget)
         raise SystemExit(0)
     if args.first_building in SERIES:
         require(args.observe_foundation is None and not args.resume_interest,

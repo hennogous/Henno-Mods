@@ -6,6 +6,54 @@ from lupa.lua51 import LuaRuntime
 
 
 class WorkshopCustomerChoice(unittest.TestCase):
+    def test_controller_only_exchange_adjustment_is_bounded_and_net_of_existing_cues(self):
+        from rhai5_saved_building_replay import exchange_observer
+        trace=Path(__file__).with_name('observe_workshop_customer_choice.lua').read_text(encoding='utf8')
+        for budget in (0,12,24):
+            with self.subTest(budget=budget):
+                LuaRuntime().execute("""
+                    local observeAllTradeCities=true
+                    local events=0
+                    local function print(key,...)assert(key~='CSC_EXCHANGE_ADJUSTMENT_FAULT')
+                        if key=='CSC_EXCHANGE_ADJUSTMENT' then events=events+1 end end
+                    local function owner()return 3 end
+                    local player={GetID=owner}
+                    local saved={owner=3,quarter=2,host=7,source=82,target=83,supplier=81}
+                    local city={GetID=function()return 33 end,GetProperty=function(_,k)
+                        return saved[k:match('EXCHANGE_(.+)')] end}
+                    local paid,pillaged=1,false
+                    local plot={GetOwner=owner,GetDistrictType=function()return -1 end,
+                        GetAdjacencyYield=function()return paid end,GetResourceType=function()return -1 end,
+                        GetImprovementType=function()return -1 end}
+                    local choice={index=83,plot=plot}
+                    local sv={own={choice}}
+                    local ctx={surveys={[33]=sv},cityID=33,adjMult={HUB=1.2}}
+                    local row={DistrictType='HUB',Index=7}
+                    local facts={[82]={GetOwner=owner,GetDistrictType=function()return 2 end},
+                        [81]={GetOwner=owner,GetImprovementType=owner,GetResourceType=owner,
+                            IsImprovementPillaged=function()return pillaged end}}
+                    local Map={GetPlotByIndex=function(i)return facts[i]end}
+                    local GameInfo={Yields={YIELD_CSC_AI_PLACEMENT={Index=55}}}
+                    local RH_DPL={BaseOf=function(r)return r.DistrictType end,ADJ_W=6,
+                        TileScore=function()return 20,3,0,1,'',2,5 end}
+                    RH_DPL.City=function(p,c,w,t)
+                        return RH_DPL.TileScore(p,c,w,sv,row,choice)
+                    end
+                """ + exchange_observer(trace,budget) + """
+                    local function offered()
+                        local score,adj,aux,extra,tags,cluster,work=RH_DPL.City(player,city,ctx,77)
+                        assert(adj==3 and aux==0 and extra==1 and tags=='' and cluster==2 and work==5)
+                        return score-20
+                    end
+                    assert(math.abs(offered()-math.min(exchangeBudget,21.6))<0.0001)
+                    paid=3;assert(math.abs(offered()-math.min(exchangeBudget,7.2))<0.0001)
+                    paid=5;assert(offered()==0)
+                    paid=-1;assert(offered()==0)
+                    paid=0;pillaged=true;assert(offered()==0)
+                    pillaged=false;sv.own={};assert(offered()==0)
+                    assert(events==3)
+                """)
+
     def test_resource_cost_observer_preserves_the_workshop_result_and_logs_once(self):
         source=Path(__file__).with_name('observe_workshop_material_cost.lua').read_text(encoding='utf8')
         LuaRuntime().execute("""

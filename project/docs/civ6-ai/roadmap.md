@@ -41,6 +41,17 @@ strongest three-seed versions of each profile.
    save. Avoid crediting the same preference twice. Shipping a direct
    callback would need Workshop support. Keep the proxy path independent.
 
+**Controller experiment.** On a pinned `--test-delivery --watch-trades`
+replay, `--exchange-budget 0` observes the saved plan in RH_m028.
+Compare with `--exchange-budget 24` on the same save. The temporary
+adjustment applies to an owned survey entry for the exact missing side
+with a founded partner and intact improvement. The test credits only
+the gap between current private adjacency and four units, capped in
+Workshop score points. It leaves the returned adjacency, kept-slot
+priority and tile legality unchanged. Compare adjustment receipts with
+the actual foundation, production and later operation. Neither full
+games nor the CSC mod load this diagnostic.
+
 **Discriminating cases.** In Workshop 101226097 `layoutfit1`, Cullen's T245
 Holy Site target beside working Tailors was taken by a Hub on the same
 plot at T247. At Forres the alternative T203 Tailors had both working Base
