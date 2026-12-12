@@ -649,6 +649,17 @@ retaining this siting quality. The paired-building test should raise the
 share of linked Quarters that deliver the Service. The standing private
 SQL adjacency and ordinary native site preferences both applied throughout.
 
+Of the five linked placements that failed to produce the Service, three
+lost their last working Base to a Commercial Hub. Two Bakers buyers took
+their own seller's only working deposit: Maize on plot 679 on seed
+51226097 (Hub T142, loss recorded T143) and Flax on 2448 on seed
+101226097 (Hub T135, loss T136). A Tailors got the Holy Site first on
+T148, then a different Hub covered its Flax on T177–178. The remaining
+two retained supply: one Hub founded on T243 was still unfinished on
+T250, and one Bakers had a working Market by T250 but lacked its Stage 3
+seller. Safe customer placement and keeping that supplier operational
+have a larger immediate payoff in these cases than building scores alone.
+
 RHAI5 also forecasts benefits to nearby improvements. Its ordinary
 district scorer reads the positive named improvement adjacency that CSC
 uses to encourage supplier jobs. It credits an existing eligible
