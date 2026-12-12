@@ -56,6 +56,30 @@ received the intended Quarter cue. None received a matching customer cue.
 Of 15 plans beside founded sellers, three received a matching customer cue
 and three saw a customer placed on a different adjacent tile.
 
+On the same save, `exchange2` gave all ten openings a Quarter cue
+and still gave none a matching customer cue. For 21 plans beside
+founded Quarters, six got the intended customer cue, one saw the
+exact placement and two saw another adjacent placement. All three
+versions, including `openslot1`, earned 67 Storekeeper turns and
+no other Service turns during T76–95. Ayr never founded a Hub.
+
+**With RHAI5 on 81226097.** Loading the same T125 `closeTrade` save
+with each pinned version gave the following totals across AI players
+over all 20 turns from T126 through T145.
+
+| Version | Storekeeper | Innkeeper | Sacristan | Total |
+| --- | ---: | ---: | ---: | ---: |
+| openslot1 | 140 | 80 | 9 | 229 |
+| exchange1 | 146 | 80 | 11 | 237 |
+| exchange2 | 152 | 84 | 11 | 247 |
+
+Each exchange version recorded 27 stretches of plans awaiting a
+customer. Matching cues rose from 16 to 17. Both saw two exact
+placements and one alternate adjacent placement. The Service gain
+therefore came alongside the same count of successful placements.
+Use complete games to judge the size and durability of the gain.
+
+**Testing an earlier customer cue.**
 `exchange3` builds on `continuity1`. When there is no founded partner
 to follow, it compares local Stage 2 and 3 customers beside the selected
 Quarter sites. The first legal footprint still establishes room to grow.
