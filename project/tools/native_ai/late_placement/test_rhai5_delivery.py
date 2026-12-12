@@ -1,8 +1,11 @@
 """Check packaging and mode isolation before a real ModInUse replay."""
 from itertools import product
+from hashlib import sha256
 import json
+from pathlib import Path
 import sqlite3
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -27,6 +30,22 @@ def accepted(gate, active, advanced):
 
 
 class DeliveryTest(unittest.TestCase):
+    def test_pinned_replay_verifies_sql_lua_selector_and_manifest(self):
+        with TemporaryDirectory() as name:
+            root=Path(name)
+            hashes={}
+            for key in (*delivery.FILES,delivery.MANIFEST):
+                path=root/'lite-release'/key
+                path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_bytes(key.encode())
+                hashes[key]=sha256(path.read_bytes()).hexdigest()
+            self.assertEqual(set(delivery.recorded_profile(root,hashes)),set(hashes))
+            for key in hashes:
+                with self.assertRaisesRegex(RuntimeError,'opening package changed'):
+                    delivery.recorded_profile(root,{**hashes,key:'stale'})
+            with self.assertRaisesRegex(RuntimeError,'Incomplete'):
+                delivery.recorded_profile(root,{delivery.LUA:hashes[delivery.LUA]})
+
     @classmethod
     def setUpClass(cls):
         cls.original=f"""<Mod id="{delivery.CSC}">

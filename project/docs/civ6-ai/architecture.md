@@ -496,13 +496,26 @@ units. A building that would close a trade gets +144. A shared seller
 can outrank a comparable single-customer project. Its forecast stays
 at the same amount. New parent rows carry no global building preference.
 
-For replication use the Workshop `closeTrade` save for 81226097 at
-T150 through T170 with `--test-delivery --watch-trades --watch-parents`
-and pinned releases `exchange5` and `exchange6`. The UI reader derives
-prerequisites independently in both arms. Check Bilbao's Holy Site
-and neighboring Tailors, then compare actual Service turns and the
-two city queues. `CSC_LITE_BUILDING_PLAN` records the selected forecasts.
-Follow them through native evaluation, work or purchase and completion.
+### Selecting a supplied building replay
+
+The first Bilbao replay on 81226097 used the Workshop `closeTrade`
+T150 save (`b4bc05644d03`). By then [Valencia's Hub had replaced the
+shared Flax](lite-supplier-lifecycle.md#when-a-builder-and-a-district-claim-the-same-input).
+Neither Quarter in Bilbao had a Base. The Shrine was already under
+construction. Both `exchange5` and `exchange6plot` moved on to Settler,
+Harbor, Trader and Nuclear Submarine and earned the same 278 Service
+turns through T170 (121 Storekeeper, 137 Innkeeper, 20 Sacristan).
+Sedeinga gained a Textile Workshop forecast on T168, with no submission
+before the endpoint.
+
+Use the **Workshop lifecycle1** T150 save (`0ffc2344fd5b`) for the
+supplied comparison through T175. Both Tailors (2735 and 2883) have
+working Flax beside Holy Site 2809. The Temple and producers are missing.
+Verify that starting state from the census, then run the same pins with
+`--test-delivery --watch-trades --watch-parents`. The UI reader derives
+prerequisites independently. `CSC_LITE_BUILDING_PLAN` records the selected
+forecasts. Follow the Shrine, Temple and producer offers through native
+evaluation, work or purchase and completion in both cities.
 
 ### Can Workshop score the saved pair directly?
 

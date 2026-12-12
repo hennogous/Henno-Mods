@@ -811,20 +811,32 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     # check whether a repair can win once the native request exists.
     graded_repair=first_building in REPAIR and protocol.get('workshop_trial')=='closeTrade'
     graded_delivery=test_delivery and protocol.get('workshop_trial')=='closeTrade'
+    # A ModInUse save has a separate Lua entry and SQL action. It cannot
+    # be authenticated by rebuilding the earlier concatenated test harness.
+    # Replay only complete pins here. Older experiments below still rely
+    # on the precise source versions their individual rewrites expect.
+    packaged=bool(protocol.get('lite_release'))
     paired_source=layouts or graded_repair or graded_delivery or first_building in (*LIVE_SUPPLIER,*BUYER_WINDOW) or (
         test_delivery and protocol.get('workshop_trial')=='prepareBoth')
-    if paired_source:
+    if packaged:
+        require(test_delivery and release_label and watch_trades and first_building=='afterCompletion'
+                and not (layouts or handoff or extra or resume_interest or surviving_observer)
+                and observe_foundation is None, 'Use a pinned trade replay on a packaged save')
+    elif paired_source:
         require(protocol.get('workshop_trial')==('closeTrade' if layouts or graded_repair or graded_delivery else 'prepareBoth') and protocol.get('ready_producer_value')==48,
                 'Use the original paired preparation save for this replay')
     elif buyer_sign or future:
         require(protocol.get('workshop_trial')=='seller48' and protocol.get('ready_producer_value')==48,
                 'Expected the unchanged seller48 profile')
-    require(protocol['mode']=='native' and protocol['rhai5']==pins['packages']['rhai5']['id']
-            and (layouts or buyer_sign or future or protocol.get('ready_producer_value')==12 or
-                 ((first_building or observe_foundation is not None)
-                  and protocol.get('ready_producer_value') is None and protocol['producer_value']==4))
-            and protocol['ready_buyer_value']==(48 if paired_source else 12)
-            and bool(protocol.get('rhai5_second_building'))==paired_source, 'Unexpected saved RHAI5 building profile')
+    require(protocol['mode']=='native' and protocol['rhai5']==pins['packages']['rhai5']['id'],
+            'Expected the matching native Workshop profile')
+    if not packaged:
+        original_seller=((first_building or observe_foundation is not None)
+            and protocol.get('ready_producer_value') is None and protocol['producer_value']==4)
+        require((layouts or buyer_sign or future or protocol.get('ready_producer_value')==12 or original_seller)
+                and protocol['ready_buyer_value']==(48 if paired_source else 12)
+                and bool(protocol.get('rhai5_second_building'))==paired_source,
+                'Unexpected saved RHAI5 building profile')
     # Start one census earlier when the later save already holds an attached
     # +4 forecast. Leave all first producers at the original +4 in both arms.
     fresh=first_building in ('fresh12','fresh48')
@@ -849,10 +861,15 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         require(not extra and observe_foundation>=0,'Choose one existing foundation')
         suffix='-resume' if resume_interest else ''
         out=source/f'foundation-{observe_foundation}-{start}-{end}{suffix}'
-    script = (source/'local-gameplay.lua').read_bytes()
-    sql = (source/'vocabulary-connectors.sql').read_bytes()
-    require(sha256(script).hexdigest()==protocol['gameplay_sha256'] and
-            sha256(sql).hexdigest()==protocol['active_sha256'], 'Archived policy changed')
+    if packaged:
+        from rhai5_delivery import LUA, SQL, recorded_profile
+        opening=recorded_profile(source,protocol['lite_release'])
+        script,sql=opening[LUA],opening[SQL]
+    else:
+        script = (source/'local-gameplay.lua').read_bytes()
+        sql = (source/'vocabulary-connectors.sql').read_bytes()
+        require(sha256(script).hexdigest()==protocol['gameplay_sha256'] and
+                sha256(sql).hexdigest()==protocol['active_sha256'], 'Archived policy changed')
     if resume_interest:
         script=renew_foundations(script)
     if first_building:
@@ -860,9 +877,10 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         out=source/f'first-building-{start}-{end}'/first_building
         # On an original Lite control, normalize existing closers to +12
         # in every replay arm before isolating the new first-building rule.
-        if protocol.get('ready_producer_value') is None and not fresh:
+        if not packaged and protocol.get('ready_producer_value') is None and not fresh:
             sql+=ready_producer_sql(12)
-        script,sql=opening_policy(script,sql,first_building)
+        if not packaged:
+            script,sql=opening_policy(script,sql,first_building)
     if extra:
         script=second_building_policy(script)
     if layouts:
@@ -871,6 +889,9 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         out=source/f'layout-survey-{start}-{end}'
     identity = dict(save=digest, start=start, end=end, source_script=protocol['gameplay_sha256'],
                     sql=sha256(sql).hexdigest(), script=sha256(script).hexdigest(), secondary=extra)
+    if packaged:
+        identity['opening_release']=protocol['lite_release']
+        identity['source_script']=identity['script']
     # Watch the same city's actual district and site comparison in every
     # delivery on these openings. City IDs can repeat in unrelated games.
     watched_cities={

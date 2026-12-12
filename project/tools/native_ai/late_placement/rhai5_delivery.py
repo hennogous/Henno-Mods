@@ -167,9 +167,24 @@ def package(manifest, *, trace=False):
             MANIFEST:ET.tostring(tree,encoding='utf-8',xml_declaration=True)}
 
 
+def recorded_profile(reference, expected):
+    """Verify the actual four files of a ModInUse game before reusing its save."""
+    names=(*FILES,MANIFEST)
+    require(set(expected)==set(names),'Incomplete Lite opening package')
+    payload={name:(reference/'lite-release'/name).read_bytes() for name in names}
+    require(all(sha256(data).hexdigest()==expected[name] for name,data in payload.items()),
+            'Archived Lite opening package changed')
+    return payload
+
+
 def staged_profile(install, reference, pin=None):
     """Refuse to replace any existing user Lite files."""
-    verify_reference(reference)
+    protocol=load(reference/'protocol.json') if (reference/'protocol.json').is_file() else {}
+    if protocol.get('lite_release'):
+        require(pin is not None,'Use a named pin on a packaged opening')
+        recorded_profile(reference,protocol['lite_release'])
+    else:
+        verify_reference(reference)
     original=(install/MANIFEST).read_bytes()
     if pin is None:
         payload=package(original,trace=True)
