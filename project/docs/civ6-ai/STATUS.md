@@ -1,5 +1,15 @@
 # Current CSC AI status
 
+**Three standalone development games completed.** The shared Lite build
+earned 3,252 Service turns against 2,752 for earlier Lite (+18.2%).
+Non-Storekeeper output was 703 versus 649 (+8.3%). Restricting that
+comparison to Quarters founded by their operating owners gives 601
+versus 649 non-Storekeeper turns. On seed 81226097 the shared build
+earned 819 versus 674 but finished with 39 AI cities versus 52.
+Supplier losses across all three maps were 41/89 versus 43/95 initially
+supplied Quarters. More durable, locally established customer chains
+remain the priority. [Three-map results](lite-supplier-lifecycle.md#third-standalone-development-seed)
+
 **Next full-game placement test.** On the two completed shared standalone
 maps, none of 32 own-founded, supplied Quarters initially missing its
 Stage 3 Service customer went on to deliver Innkeeper or Sacristan.

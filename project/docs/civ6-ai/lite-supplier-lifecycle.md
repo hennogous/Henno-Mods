@@ -844,3 +844,43 @@ The Lua fixture covers both profiles, ordinary yield parity, legal
 availability, same-Quarter adjacency and withdrawal. The full games
 measure suppliers retained, adjacent customers, operational links at
 T150/T250, Service turns, economy and elapsed time.
+
+### Third standalone development seed
+
+The shared standalone build (`lifecycle1`) completed seed 81226097 on
+the earlier standalone Lite opening. The T250 save and restoration
+receipts verified; 249 Service readings and 189 popup-free intervals
+were common. The new placement qualification runs in a later comparison.
+
+| Seed 81226097 through T250 | Earlier Lite | Shared Lite |
+|---|---:|---:|
+| Storekeeper / Innkeeper / Sacristan turns | 502 / 172 / 0 | 644 / 82 / 93 |
+| Total / non-Storekeeper | 674 / 172 | 819 / 175 |
+| Operating links at T250 | 7 | 7 |
+| Lost last Base / initially supplied foundations | 12 / 30 | 15 / 30 |
+| AI cities / population at T250 | 52 / 655 | 39 / 469 |
+| Production / net Gold per turn at T250 | 2,206 / 1,089 | 1,351 / 317 |
+| Mean / maximum popup-free seconds | 7.03 / 35.87 | 5.87 / 19.74 |
+
+Both sides had five surviving AI players. By T150, the shared build
+had 28 cities versus 34. By T200 the gap was 36 versus 46. The timing
+includes the different empire sizes. Of the 145 additional Service
+turns, 82 came from acquired Bakers and 63 from own-founded Quarters.
+All 175 shared non-Storekeeper turns on this seed came from own-founded
+sites. Sacristan replaced much of the earlier Innkeeper output.
+
+| Pooled through T250 across all three standalone seeds | Earlier Lite | Shared Lite |
+|---|---:|---:|
+| Service turns | 2,752 | 3,252 |
+| Non-Storekeeper | 649 | 703 |
+| Service turns from Quarters founded by their operating owner, including recaptures | 2,699 | 2,881 |
+| Non-Storekeeper turns from those Quarters | 649 | 601 |
+| Quarter foundations | 125 | 113 |
+| Lost last Base / initially supplied foundations | 43 / 95 | 41 / 89 |
+
+The shared build founded fewer Quarters and produced more Service turns
+on each map. The original owners' non-Storekeeper output fell overall,
+and the share losing their last Base stayed near 46%. The next placement
+comparison must show more newly connected, supplied customers. Economy
+varies by seed: shared Lite finished ahead in Production on 51226097
+(2,183 vs 1,846) and 101226097 (1,719 vs 1,608), and behind on 81226097.
