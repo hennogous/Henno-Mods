@@ -67,6 +67,33 @@ end
 
 
 class Exchange(unittest.TestCase):
+    def test_saved_footprints_wake_on_harvest_or_cross_city_displacement(self):
+        LuaRuntime().execute(SETUP + MODEL + """
+            local displaced=servicePolicy.exchangeDisplaced
+            profiles[2].resources={[9]=true}
+            local resource=9
+            supplier.GetResourceType=function()return resource end
+            assert(not displaced(city,1))
+            assess(200)
+            assert(stored.CSC_AI_LITE_EXCHANGE_target==14)
+            assert(not displaced(city,1))
+            assert(not displaced(city,3))
+            resource=-1
+            assert(displaced(city,1))
+            resource=9
+            b.GetDistrictType=function()return 6 end
+            assert(not displaced(city,1)) -- actual planned customer
+            b.GetDistrictType=function()return 13 end
+            assert(displaced(city,1)) -- Wonder used the host site
+            b.GetDistrictType=function()return -1 end
+            supplier.GetOwner=function()return 3 end
+            assert(displaced(city,1))
+            supplier.GetOwner=function()return 1 end
+            q.GetDistrictType=function()return 8 end
+            assert(displaced(city,1))
+            assert(stored.CSC_AI_LITE_EXCHANGE_since==200)
+        """)
+
     def test_trial_withdraws_only_when_a_completed_seller_needs_the_slot(self):
         from lite_working_input import build
         # A saved choice points to one Farm. The competing Quarter may

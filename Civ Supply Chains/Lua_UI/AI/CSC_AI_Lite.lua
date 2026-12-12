@@ -3261,6 +3261,33 @@ do
         return old
     end
 
+    -- A harvest can leave a customer offer pointing at an empty deposit
+    -- until the next regular review (Cempoala, T203–207). A neighbouring
+    -- city's district event can also wake only the city that placed it.
+    -- During the existing city rotation check just the three saved plots.
+    -- All came from revealed land owned by this player. Only the normal
+    -- budgeted review may choose a new supplier, withdraw or replace cues.
+    function servicePolicy.exchangeDisplaced(city,pid)
+        if city:GetProperty(prefix..'owner')~=pid then return false end
+        local supplier=city:GetProperty(prefix..'supplier')
+        local source=city:GetProperty(prefix..'source')
+        local target=city:GetProperty(prefix..'target')
+        if not supplier or not source or not target then return true end
+        local base=Map.GetPlotByIndex(supplier)
+        local quarter=city:GetProperty(prefix..'quarter')
+        local profile=profiles[quarter]
+        if not base or base:GetOwner()~=pid or base:GetDistrictType()>=0
+                or not profile or not profile.resources[base:GetResourceType()] then return true end
+        local q=Map.GetPlotByIndex(source)
+        if not q or q:GetOwner()~=pid then return true end
+        local district=q:GetDistrictType()
+        if district>=0 and district~=quarter then return true end
+        local h=Map.GetPlotByIndex(target)
+        if not h or h:GetOwner()~=pid then return true end
+        local host=h:GetDistrictType()
+        return host>=0 and host~=city:GetProperty(prefix..'host')
+    end
+
     local function sameLink(a,b)
         return a and b and a.seller==b.seller and a.quarter==b.quarter and a.source==b.source
             and a.host==b.host and a.target==b.target
@@ -3809,6 +3836,11 @@ local function reviewPlayer(player, turn)
             center:SetProperty(ownerKey,nil)
         end
         if eligible then
+            -- Coalesce with ordinary events and respect the same per-player
+            -- review limit. Unchanged plans never reset their review age.
+            if servicePolicy and servicePolicy.wakeDisplacedExchange then
+                servicePolicy.wakeDisplacedExchange(city,id)
+            end
             local reviewed = city:GetProperty(lastReview) or -reviewInterval
             if turn-reviewed >= reviewInterval and
                     (not chosen or reviewed < oldest or (reviewed == oldest and center:GetIndex() < chosenCenter:GetIndex())) then
@@ -3905,6 +3937,10 @@ local function wakeCity(city,reason)
         city:SetProperty(key,Game.GetCurrentGameTurn())
         print('CSC_LITE_REVIEW_DUE',Game.GetCurrentGameTurn(),city:GetOwner(),city:GetID(),reason)
     end
+end
+
+function servicePolicy.wakeDisplacedExchange(city,pid)
+    if servicePolicy.exchangeDisplaced(city,pid) then wakeCity(city,'exchange_displaced') end
 end
 
 -- An empire strategy lives for 12 turns. Mark the requesting city even

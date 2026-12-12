@@ -218,6 +218,24 @@ site offers. Standing SQL adjacency and player-wide interest can also
 apply independently. The six cues above count offers at any point in
 the original plan, including those superseded before the next placement.
 
+**Retiring a displaced plan.** Cempoala's T200 Holy Site offer depended
+on the Sheep at 1379. The last deposit disappeared by T203, RHAI5 placed
+the Aerodrome on T206 and Lite next reviewed the city on T207. Across
+this seed six Workshop customer plans still referenced a Quarter at
+the loss of its last Base. The next review came 2–11 turns later.
+The standalone game had three such plans, with waits of 1–4 turns.
+An adjacent city's construction can also displace a site without
+triggering a callback in the planning city.
+
+After the `exchange12` pin, the normal city rotation checks ownership,
+the mapped Base and the two saved district plots before choosing cities
+to review. Empty footprints and the intended districts are both valid.
+On displacement the city joins the existing urgent queue. The regular
+review can adopt a second supplier or find a new pair. Cities without a
+plan need one property read, and the limit stays at two reviews per
+player per turn. The offline checks cover harvest, conquest, another
+district and a Wonder. Measure the live delay again on the next pin.
+
 Kawa changed hands around the start of this sequence. Player 1 placed
 a Holy Site on 2435 on T85. The T100 checkpoint did not yet expose
 Kawa under player 5. The city appears under player 5 in the original
