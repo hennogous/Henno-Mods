@@ -606,6 +606,47 @@ and choosing which district gets the next slot both warrant attention.
 Reproduce the cohort with `vocabulary_outcomes.py --service ... --host ...`
 for each named Service and its host variants.
 
+Of the 24 unpaired Workshop sites whose city never recorded that customer
+type, 21 saw their city choose another ordinary district after founding
+the Quarter. In 16 cases the city still had such a decision
+at or after the first supplied census. These correspond to 15 distinct
+decisions because Texcoco had two supplied industries at the same time.
+Five of the 16 cases went to another Quarter. Eleven went to other
+districts, including Industrial Zones, Harbors and Commercial Hubs.
+Only one of the 16 receipts explicitly reported that the winner had been
+held for that slot. In 13 cases the same player had already founded the
+desired customer type elsewhere.
+
+In all 16 cases CSC had reviewed the city before this choice. Fourteen
+reviews explicitly showed zero mapped districts admitted into city
+production, one showed three, and one omitted an admission count.
+None recorded publishing a site cue for the desired customer on that
+review. Earlier positive standing SQL edges still applied. This gives
+the early placement candidate a specific test: can it put a qualified
+customer site in front of RHAI5 during the interval when the stock
+production queue is still closed, and does a supplied exchange follow?
+Use the `next_slot_*` fields from the same cohort on both builds.
+
+RHAI5 also forecasts benefits to nearby improvements. Its ordinary
+district scorer reads the positive named improvement adjacency that CSC
+uses to encourage supplier jobs. It credits an existing eligible
+improvement and can credit a future Farm on ordinary empty land. On the
+two shared Workshop maps an improvement component appeared in 134/134
+matched Quarter foundation receipts with owned Base and 8/9 without.
+Its median reported contribution was nine Workshop score points in each
+group, including improvement effects from any source. A blanket removal
+would affect most productive sites as well. Keep the Builder treatment
+while testing the more selective layout change.
+
+An isolated run of v5.222's own `Extra`, `GetsFor` and `CouldBuild`
+functions confirmed the size. With one private improvement adjacency
+point, default weights and no other bonuses, an existing Farm on plain
+Grassland adds 3 Workshop site points. One empty owned or unowned
+Grassland where a Farm could go adds 1.5. Six such plots add 9. An
+empty foreign plot or a resource incompatible with the Farm adds zero.
+An ordinary winner's `improvements` receipt combines all eligible
+improvement terms. Use the actual runner-up to establish a winning margin.
+
 **Placement candidate.** Before boosting a supplied Quarter site, Lite now
 checks for an existing trading partner or a viable owned footprint for an
 ordinary Stage 2/3 Service customer. It tests the player's actual district

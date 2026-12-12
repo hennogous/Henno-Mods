@@ -225,7 +225,8 @@ def service_by_starting_host(foundations, neighbors, indices, links, turns, serv
     return dict(result)
 
 
-def supplied_customer_followthrough(censuses, foundations, events, links, resolved, direct, service, hosts):
+def supplied_customer_followthrough(censuses, foundations, events, links, resolved, direct, service, hosts,
+                                    reviews=None):
     """Follow an original owner's supplied Quarter through its first ordinary Service customer.
 
     The first qualifying census must be by T175 to allow time for another
@@ -240,9 +241,14 @@ def supplied_customer_followthrough(censuses, foundations, events, links, resolv
         for turn, event, plot, _ in changes:
             by_plot[plot].add((turn, owner, seller, event))
     orders = defaultdict(list)
+    ordinary = defaultdict(list)
+    empire_first_host = {}
     for (owner, kind, _, turn), choice in direct.items():
         if kind in hosts:
             orders[owner, choice['city_name']].append(turn)
+            empire_first_host[owner] = min(turn,empire_first_host.get(owner,turn))
+        if choice.get('ordinary'):
+            ordinary[owner,choice['city_name']].append(choice)
     history = defaultdict(list)
     for turn, rows in censuses:
         for q in rows:
@@ -281,6 +287,34 @@ def supplied_customer_followthrough(censuses, foundations, events, links, resolv
             when = ('before_quarter' if host_orders and min(host_orders)<winner['turn']
                     else 'at_or_after_quarter' if host_orders else 'no_order')
             counts_for_site['rhai5_'+when] += 1
+            if not paired and not host_orders:
+                # The Workshop can spend its next slot before the stock
+                # production queue admits a district. Follow the first
+                # ordinary choice from the supplied census. A city with
+                # two supplied industries can contribute one case to each.
+                other = [c for c in ordinary[owner,winner['city_name']]
+                         if winner['turn']<c['turn']<=end]
+                counts_for_site['later_slot_after_foundation'] += bool(other)
+                after = [c for c in other if turn<=c['turn']]
+                if after:
+                    # Preserve planner log order on a same-turn tie.
+                    choice = min(after,key=lambda c:c['turn'])
+                    counts_for_site['next_slot_'+choice['district']] += 1
+                    counts_for_site['next_slot_explicitly_held'] += 'slot_held_since' in choice
+                    counts_for_site['next_slot_empire_previously_founded_host'] += (
+                        owner in empire_first_host and empire_first_host[owner]<choice['turn'])
+                    if reviews is not None:
+                        choices = reviews.get((owner,f['city']),{})
+                        stamp = max((t for t,row in choices.items() if row.get('surveyed') and t<choice['turn']),
+                                    default=None)
+                        if stamp is not None:
+                            prev = choices[stamp]
+                            counts_for_site['next_slot_preceding_survey'] += 1
+                            if 'admitted' in prev:
+                                counts_for_site['next_slot_survey_reported_admission'] += 1
+                                counts_for_site['next_slot_survey_zero_admitted'] += prev['admitted']==0
+                            counts_for_site['next_slot_survey_published_host_cue'] += bool(
+                                hosts.intersection(prev.get('published',())))
     return dict(counts)
 
 
@@ -338,6 +372,10 @@ def read(folder, *, service=None, hosts=()):
     # original AI city/turn per gate. Signed preparation can precede ordinary
     # queue admission, so it has its own counter in both benchmark profiles.
     customer_reviews=defaultdict(set)
+    # Optional historical comparison, compiled from existing receipts.
+    # An absent admission line is unknown. A named cue is evidence of a
+    # publication on that review, independent of which district was chosen.
+    slot_reviews=defaultdict(lambda:defaultdict(dict))
     host_only_offers=set()
     placement_choices=Counter()
     rival_districts=Counter()
@@ -347,9 +385,16 @@ def read(folder, *, service=None, hosts=()):
     resolved_turns=set()
     with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
         for line in stream:
-            if 'CSC_LIGHT_CUSTOMER_REVIEW\t' in line:
+            if service and 'CSC_LOCAL_CUE_REVIEW\t' in line:
+                turn,pid,cid,*_=line.split('CSC_LOCAL_CUE_REVIEW\t',1)[1].split()
+                slot_reviews[pid,cid][int(turn)]['surveyed']=True
+            elif service and 'CSC_LITE_SERVICE_SITE_PATTERN\t' in line:
+                turn,pid,cid,host,*_=line.split('CSC_LITE_SERVICE_SITE_PATTERN\t',1)[1].split()
+                slot_reviews[pid,cid][int(turn)].setdefault('published',set()).add(host)
+            elif 'CSC_LIGHT_CUSTOMER_REVIEW\t' in line:
                 turn,pid,cid,mapped,admitted,_=line.split('CSC_LIGHT_CUSTOMER_REVIEW\t',1)[1].split()
                 if int(pid) in seats and int(mapped)>0:
+                    if service: slot_reviews[pid,cid][int(turn)]['admitted']=int(admitted)
                     key=turn,pid,cid
                     customer_reviews['mapped'].add(key)
                     if int(admitted)>0:
@@ -357,13 +402,15 @@ def read(folder, *, service=None, hosts=()):
             elif 'CSC_LIGHT_CUSTOMER\t' in line:
                 turn,pid,cid,host,plot,_,rank=line.split('CSC_LIGHT_CUSTOMER\t',1)[1].split()
                 if int(pid) in seats:
+                    if service: slot_reviews[pid,cid][int(turn)].setdefault('published',set()).add(host)
                     customer_reviews['single_cue'].add((turn,pid,cid))
                     if int(rank)>=5:
                         customer_reviews['single_cue_for_founded'].add((turn,pid,cid))
                         customer_reviews['founded_customer_sites'].add((pid,cid,host,plot))
             elif 'CSC_LITE_CUSTOMER_INVESTMENT\t' in line:
-                turn,pid,cid,_,_,timing,_=line.split('CSC_LITE_CUSTOMER_INVESTMENT\t',1)[1].split()
+                turn,pid,cid,host,_,timing,_=line.split('CSC_LITE_CUSTOMER_INVESTMENT\t',1)[1].split()
                 if int(pid) in seats:
+                    if service: slot_reviews[pid,cid][int(turn)].setdefault('published',set()).add(host)
                     customer_reviews['signed_'+timing].add((turn,pid,cid))
             elif 'CSC_RHAI5_LAYOUT_REVIEW\t' in line:
                 t,p,c,d,count,first,target,gain=line.split('CSC_RHAI5_LAYOUT_REVIEW\t',1)[1].split()
@@ -566,7 +613,7 @@ def read(folder, *, service=None, hosts=()):
         snapshots = ((t,quarter_rows(folder/f'full-census-{t}.json')) for t in range(25,251,25)
                      if (folder/f'full-census-{t}.json').is_file())
         followthrough = supplied_customer_followthrough(snapshots,foundations,site_events,service_links,
-                                                       resolved_turns,direct,service,set(hosts))
+                                                       resolved_turns,direct,service,set(hosts),slot_reviews)
     return dict(reviews=len(records),site_count=len({(r['district'],r['plot']) for r in records}),
                 established_customer_only_offers=len(host_only_offers),
                 established_customer_only_positive_reads=len(host_reads),

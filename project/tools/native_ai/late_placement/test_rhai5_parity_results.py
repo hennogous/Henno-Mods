@@ -26,6 +26,25 @@ class CustomerHistoryTest(unittest.TestCase):
         self.assertEqual(result,{'without_customer':dict(sites=1,ever_customer=1,ever_supplied_customer=1,
                           ever_service=1,active_producer_turns=1,rhai5_at_or_after_quarter=1)})
 
+    def test_next_slot_uses_last_completed_earlier_survey_and_counts_one_decision_per_quarter(self):
+        quarter='DISTRICT_CSC_TEST_QUARTER'
+        q=dict(profile='TEST',player=1,plot=17,ready=True,customers=[],
+               materials=[('8','BASE','WHEAT','true')])
+        first=dict(turn=70,district=quarter,city_name='A',ordinary=True)
+        foundation=dict(turn=70,plot=17,player='1',city='33',district_id='8',
+                        district=quarter,rhai5_winner=first)
+        direct={('1',quarter,17,70):first}
+        for t,city,kind in [(77,'A','THEATER'),(103,'B','HOST'),(108,'A','CAMPUS'),(120,'A','OTHER')]:
+            direct['1',kind,t,t]=dict(turn=t,city_name=city,district=kind,ordinary=True)
+        surveys={('1','33'):{100:dict(surveyed=True,admitted=0,published={'HOST'}),
+                             107:dict(admitted=2),108:dict(surveyed=True,admitted=3)}}
+        counts=supplied_customer_followthrough([(100,[q])],[foundation],{}, {},set(),direct,
+                       'BUILDING_CSC_TEST_STAGE_3_SERVICE',{'HOST'},surveys)['without_customer']
+        self.assertEqual([counts[key] for key in ('rhai5_no_order','later_slot_after_foundation',
+                         'next_slot_CAMPUS','next_slot_survey_reported_admission','next_slot_survey_zero_admitted',
+                         'next_slot_survey_published_host_cue','next_slot_empire_previously_founded_host')],[1]*7)
+        self.assertNotIn('next_slot_OTHER',counts)
+
     def test_service_output_follows_owner_and_district_on_observed_turns(self):
         events={('1','7'):{(5,'foundation',43,'Q')},('2','7'):{(20,'ownership-change',43,'Q')},
                 ('1','9'):{(21,'ownership-change',43,'Q')}}
