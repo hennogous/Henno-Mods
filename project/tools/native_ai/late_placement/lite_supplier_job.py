@@ -70,11 +70,13 @@ def pin_pair(root):
 
 def run(root):
     source = pin_pair(root)
+    # Original T101 ownership-change event identifies City Center 2509.
+    # The controller follows that location even if the T100 name differs.
     compare(source, root.parent/'csc-service-proxies-20261128/qualification-package.json',
             *(root/('release-'+label) for label in LABELS), 100, 115, 5, 'LOC_CITY_NAME_KAWA',
-            2436, 'DISTRICT_COMMERCIAL_HUB', 'YIELD_GOLD', workshop_job=True)
+            2436, 'DISTRICT_COMMERCIAL_HUB', 'YIELD_GOLD', workshop_job=True, center=2509)
     for label in LABELS:
-        out = source/'job-transfer-2436-100-115'/('release-'+label)
+        out = source/'job-deposit-2436-100-115'/('release-'+label)
         log = read(out/'Lua.log').splitlines()
         state = load(out/'result.json')['district']['supplier_history']
         print(label, 'Offer and strategy reads', [line for line in log if 'CSC_TEST_SUPPLIER_JOB_' in line])

@@ -11,16 +11,28 @@ from test_lite_lifecycle import LUA as SCRIPT, SQL as DATABASE
 
 class SupplierJobTests(unittest.TestCase):
     def test_follow_the_same_city_and_deposit_through_capture(self):
+        self.assertEqual(self.capture_history(1),[(1,10,1),(5,50,5)])
+
+    def test_keep_the_rice_when_no_major_reports_the_city_at_load(self):
+        self.assertEqual(self.capture_history(62),[(-1,-1,62),(5,50,5)])
+
+    def test_follow_the_city_center_through_a_rename(self):
+        self.assertEqual(self.capture_history(1,2509),[(1,10,1),(5,50,5)])
+
+    def capture_history(self,initial,center=None):
         events=[]
         vm=LuaRuntime()
+        vm.globals().initial=initial
+        vm.globals().anchor=center
         vm.globals().record=lambda *row:events.append('\t'.join(map(str,row)))
         vm.execute("""
             local print=record
-            local owner,turn=1,100
-            local case={player=5,city='KAWA',district='HUB',plot=2436,followOwners=true}
+            local owner,turn=initial,100
+            local case={player=5,city='KAWA',district='HUB',plot=2436,followOwners=true,center=anchor}
             local GameInfo={Districts={HUB={Index=6}}}
             local Game={GetCurrentGameTurn=function()return turn end}
-            local city={GetName=function()return 'KAWA' end,GetID=function()return owner*10 end,
+            local city={GetName=function()return anchor and 'OTHER' or 'KAWA' end,GetID=function()return owner*10 end,
+                GetX=function()return 67 end,GetY=function()return 33 end,
                 GetDistricts=function()return {GetDistrict=function()return nil end} end}
             local function player(p)
                 return {GetID=function()return p end,GetCities=function()return {
@@ -31,7 +43,10 @@ class SupplierJobTests(unittest.TestCase):
             local Map={GetPlotByIndex=function(i)assert(i==2436);return {
                 GetResourceType=function()return 3 end,GetImprovementType=function()return -1 end,
                 GetOwner=function()return owner end,IsImprovementPillaged=function()return false end} end}
-            local function surveySupplyDistrict(_,cases)assert(cases[1][1]==owner)end
+            Map.GetPlot=function(x,y)return {GetIndex=function()return x+74*y end} end
+            local function surveySupplyDistrict(_,cases)
+                assert(cases[1][1]==owner and cases[1][2]==city:GetName())
+            end
             local nextTurn
             local Events={TurnBegin={Add=function(f)nextTurn=f end}}
         """ + read(HERE/'lite_supplier_watch.lua') + """
@@ -39,7 +54,7 @@ class SupplierJobTests(unittest.TestCase):
             nextTurn()
         """)
         history=district_outcome('\n'.join(events),100,102)['supplier_history']
-        self.assertEqual([(r['player'],r['city'],r['landowner']) for r in history],[(1,10,1),(5,50,5)])
+        return [(r['player'],r['city'],r['landowner']) for r in history]
 
     def test_strategy_uses_distinct_supply_hosts_in_both_arms(self):
         baseline = {LUA: SCRIPT.encode(),SQL: DATABASE.encode()}

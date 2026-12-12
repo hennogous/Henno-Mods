@@ -61,7 +61,7 @@ def district_outcome(log,start,end):
 
 
 def compare(source, qualification, control, candidate, start, end, player, city, plot, district, ordinary,
-            *, wonder=None, audit_queue=False, workshop_job=False):
+            *, wonder=None, audit_queue=False, workshop_job=False, center=None):
     protocol = load(source/'protocol.json')
     pins = load(source.parent.parent/'study.json')['pins']
     seats = load(source/'source.json')['original_ai']
@@ -96,9 +96,11 @@ def compare(source, qualification, control, candidate, start, end, player, city,
         case['wonder']=wonder
     if workshop_job:
         case['followOwners']=True
+        if center is not None:
+            case['center']=center
     survey += '\nlocal case='+lua(case)+'\n'
     survey += read(HERE/('lite_supplier_wonder.lua' if wonder else 'lite_supplier_watch.lua'))
-    family='job-transfer' if workshop_job else 'retention' if wonder else 'supplier'
+    family='job-deposit' if workshop_job else 'retention' if wonder else 'supplier'
     pair = source/f'{family}-{plot}-{start}-{end}'
     for variant,(pin,expected) in enumerate(zip((control,candidate),packages)):
         out = pair/pin.name
@@ -147,8 +149,12 @@ def compare(source, qualification, control, candidate, start, end, player, city,
                 from lite_queue_audit import observe
                 observe(c,seats,out)
             reply=c.cmd(survey,'PlotInfo','survey-supplier-site')
-            require('CSC_SUPPLY_REPLAY_CITY' in reply and 'CSC_SUPPLY_REPLAY_DONE' in reply,
-                    'Could not survey the recorded city')
+            # At T100 no major reported the expected city name. Preserve
+            # its real Rice tile now and require the city after this turn.
+            ready = 'CSC_SUPPLY_REPLAY_CITY' in reply and 'CSC_SUPPLY_REPLAY_DONE' in reply
+            pending = (workshop_job and 'CSC_SUPPLY_REPLAY_PENDING' in reply
+                       and 'CSC_SUPPLY_REPLAY_STATE' in reply)
+            require(ready or pending, 'Could not survey the recorded city or supplier')
             c.play_replay(end)
         finally:
             try:
@@ -179,9 +185,15 @@ def compare(source, qualification, control, candidate, start, end, player, city,
         # footprint is no longer legal. Separately require full Service data.
         observed={int(t) for t in re.findall(r'CSC_SUPPLY_REPLAY_CITY\s+(\d+)',log)}
         counts=services([(out/'Lua.log',start+1,end)],set(seats))
-        require(set(range(start,end))<=observed and set(range(start+1,end+1))==set(counts['observed_turns']),
+        require(set(range(start+int(workshop_job),end))<=observed and set(range(start+1,end+1))==set(counts['observed_turns']),
                 'Incomplete site or Service observations')
         result=dict(inputs=inputs,services=counts,district=district_outcome(log,start,end))
+        if workshop_job:
+            history=result['district']['supplier_history']
+            # Ownership transfers during T101. TurnBegin can sample the
+            # outgoing owner before the game's ownership-change event.
+            require(set(range(start+2,end)) <= {r['turn'] for r in history if r['player']==player},
+                    'The anticipated owner did not hold the recorded city after transfer')
         if wonder:
             from lite_supplier_retention import decisions
             result['wonder']=decisions(out,case,start,end)
