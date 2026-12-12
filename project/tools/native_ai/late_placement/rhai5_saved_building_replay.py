@@ -776,7 +776,8 @@ end
 
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
            resume_interest=False, *, handoff=None, test_delivery=False, surviving_observer=False, layouts=False,
-           release_label=None, watch_trades=False, exchange_budget=None, watch_parents=False, watch_repairs=False):
+           release_label=None, watch_trades=False, exchange_budget=None, watch_parents=False, watch_repairs=False,
+           wonder_survey=None):
     protocol = load(source/'protocol.json')
     pins = load(source.parent.parent/'study.json')['pins']
     require(release_label is None or (test_delivery and release_label.isalnum()),
@@ -784,6 +785,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     require(not watch_trades or test_delivery, 'The matched trade census is for automatic-load profiles')
     require(not watch_parents or watch_trades, 'Prerequisites need the paired trade observer')
     require(not watch_repairs or watch_trades, 'Repairs need the paired trade observer')
+    require(not wonder_survey or (watch_trades and release_label and not exchange_budget),
+            'The Wonder survey needs a pinned passive delivery comparison')
     require(exchange_budget is None or (test_delivery and watch_trades and release_label),
             'Score diagnostics require a pinned Workshop replay with paired observations')
     if layouts:
@@ -901,6 +904,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         identity['workshop_customer_observer']=sha256(customer_trace.encode()).hexdigest()
     if watch_trades:
         identity['paired_building_observer']=sha256(trade_observer(watch_parents,watch_repairs).encode()).hexdigest()
+    if wonder_survey:
+        identity['supplier_observer']=sha256(wonder_survey.encode()).hexdigest()
     install = Path(pins['packages']['csc']['path'])
     if layouts:
         identity['layout_observer']=sha256(survey.encode()).hexdigest()
@@ -917,6 +922,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             out=out.with_name(out.name+'-parents')
         if watch_repairs:
             out=out.with_name(out.name+'-repairs')
+        if wonder_survey:
+            out=out.with_name(out.name+'-wonder')
         if exchange_budget is not None:
             out=out.with_name(out.name+f'-cooperation{exchange_budget}')
         identity['delivery']={path.name:sha256(data).hexdigest() for path,data in policy.items()}
@@ -1022,6 +1029,13 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
             response=c.cmd(customer_trace,'RH_m028','observe-workshop-customer-choice')
             require('CSC_WORKSHOP_CUSTOMER_TRACE_READY' in response,'Missing Workshop scoring observer')
         observers(c,seats)
+        if wonder_survey:
+            from lite_workshop_retention import check_weights
+            with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+                write_json(out/'supplier-weights.json',check_weights(db,release_label))
+            receipts=c.cmd(wonder_survey,'PlotInfo','observe-supplier-and-wonder')
+            require('CSC_SUPPLY_REPLAY_CITY' in receipts and 'CSC_SUPPLY_REPLAY_DONE' in receipts,
+                    'Could not survey the original supplier and competing Wonder sites')
         if handoff is not None:
             visibility=load(out/'planner-visibility.json')
             require('RH_m028' in visibility,'Workshop planner context unavailable')

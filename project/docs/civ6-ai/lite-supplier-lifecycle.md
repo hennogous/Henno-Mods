@@ -1,5 +1,29 @@
 # Keeping a Quarter supplied in AI Lite
 
+## Can native valuation protect suppliers with Workshop enabled?
+
+**12 December 2026. Problems 2.2, 3.2 and 13.3.** Workshop does not
+place every Spaceport itself. On 101226097 with `exchange2`, Napata,
+Iken and Skedsmo had native Spaceport contracts selected on T214, T220
+and T223. The district observer recorded the corresponding foundations
+on 1857, 2672 and 1053. Each replaced the final working Base for a
+Quarter. Skedsmo had an operating Service the previous turn. No matching
+Workshop placement was logged for the three. On 81226097 in the earlier
+`closeTrade` build, the T157 Spaceport on 1309 did have a direct
+Workshop record. Its separate NoSlot calculation uses the value of the
+tile and reserved sites, without the ordinary district adjacency sum.
+
+The [Workshop supplier experiment](../../tools/native_ai/late_placement/lite_workshop_retention.py)
+reuses the existing private yield with default weight six for mapped
+Base improvement rules, leaving the number and raw amount of these
+rules intact. Check the original Workshop gift inputs in the loaded
+database for both arms. The T125 replay on 81226097 asks whether Big
+Ben takes the Wheat at 2713 when Stirling has both buildings for
+Innkeeper and its Mill for Storekeeper. In the archived game, Big Ben
+was submitted T141 at 109,433 and selected T142. Compare legal
+alternatives and actual placement. A different bid can also arise
+from an earlier change in a Builder job.
+
 ## What broke the standalone layouts on 101226097?
 
 **12 December 2026. Problems 2.2, 3.1 and 13.3.** `layoutfit1` finished
