@@ -2485,6 +2485,12 @@ local function solveCustomerPattern(sites,target)
     return best
 end
 
+-- The exact fallback compares already-rounded private yields. A miss can
+-- repeat for many reviews (21 searches for the same Hub in one Workshop
+-- game). Cache only mathematical impossibility for this ordered set of
+-- vectors and target, never legality, plot objects or publication state.
+-- Losing the cache on load just repeats the calculation.
+local weightedMissMemo={size=0}
 local function makeWeightedCustomerSolver(rows,host)
     local seen,maxMatches={},{}
     for _,row in ipairs(rows) do
@@ -2507,8 +2513,8 @@ local function makeWeightedCustomerSolver(rows,host)
             if not seen[vector] then
                 seen[vector]=true
                 terms[#terms+1]={clue=clue,tiles=tiles,vector=vector}
-                -- With up to 30 unique terms, the lookup examines at most
-                -- 4,526 subsets including the empty one. Decline denser reviews.
+                -- With up to 30 unique terms, even the rescue search examines
+                -- at most 4,526 subsets including the empty one.
                 if #terms>30 then return nil,#terms,0 end
             end
         end
@@ -2527,9 +2533,9 @@ local function makeWeightedCustomerSolver(rows,host)
         byVector[vector]=combo
         choices[#choices+1]=combo
     end
-    -- Match positive and negative sums with at most three terms in total.
-    -- Each byte stores an already rounded integer contribution, <=18.
-    -- Ascending size and clue order retain a stable shortest representative.
+    -- Singletons and pairs cover the ordinary three-term search. Each byte
+    -- stores an already rounded integer contribution, <=18. Ascending size
+    -- and clue order retain a stable shortest representative.
     save(string.rep(string.char(0),#rows))
     for _,one in ipairs(terms) do save(one.vector,one) end
     for i,one in ipairs(terms) do
@@ -2543,10 +2549,9 @@ local function makeWeightedCustomerSolver(rows,host)
     for i,row in ipairs(rows) do rowIndex[row]=i end
     return function(target)
         local offset=rowIndex[target]
-        local positive,negative,count,amount=nil,nil,4,0
-        -- Reuse the vector lookup for a ready exchange. All other sites
-        -- must still cancel exactly. No new terms or modifier types.
-        for lift=(target.ready and target.headroom or 1),1,-1 do
+        local positive,negative,amount
+        local function match(lift,limit)
+            local count=limit+1
             for _,combo in ipairs(choices) do
                 if #combo>=count then break end
                 local gain=combo.vector:byte(offset)
@@ -2558,9 +2563,45 @@ local function makeWeightedCustomerSolver(rows,host)
                     end
                 end
             end
-            if positive then break end
+            return positive~=nil
         end
-        if not positive then return end
+        -- Preserve the short pattern and its strength whenever it exists.
+        for lift=(target.ready and target.headroom or 1),1,-1 do
+            if match(lift,3) then break end
+        end
+        if not positive then
+            -- A customer beside a real Quarter or a planned one can be
+            -- hard to distinguish from many inland rivals. On a miss only,
+            -- allow up to three positive and three negative terms to buy
+            -- ONE point on this tile. The sums must still match exactly on
+            -- every other owned and frontier tile, including resources.
+            -- Both signs use the same private yield. Never cancel across
+            -- differently priced yields.
+            local parts={string.char(#rows,offset)}
+            for _,term in ipairs(terms) do parts[#parts+1]=term.vector end
+            local key=table.concat(parts)
+            if weightedMissMemo[key] then return nil,attempts end
+            -- A two-against-two match is already in the table. Defer the
+            -- cost of growing it until this cheaper test fails as well.
+            if not match(1,4) then
+                for i,one in ipairs(terms) do
+                    for j=i+1,#terms-1 do
+                        local two=terms[j]
+                        local pair=add(one.vector,two.vector)
+                        for k=j+1,#terms do
+                            save(add(pair,terms[k].vector),one,two,terms[k])
+                        end
+                    end
+                end
+                match(1,6)
+            end
+            if not positive then
+                if weightedMissMemo.size>=64 then weightedMissMemo={size=0} end
+                weightedMissMemo[key]=true
+                weightedMissMemo.size=weightedMissMemo.size+1
+                return nil,attempts
+            end
+        end
         local rules={}
         for _,sign in ipairs({'P_','N_'}) do
             local combo=sign=='P_' and positive or negative
@@ -2569,7 +2610,7 @@ local function makeWeightedCustomerSolver(rows,host)
                 rules[#rules+1]={id=id,clue=term.clue,negative=sign=='N_',tiles=term.tiles}
             end
         end
-        return {terms=rules,gain=amount}
+        return {terms=rules,gain=amount},attempts
     end,#terms,attempts
 end
 
@@ -2992,9 +3033,9 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                             -- The first competitive site gets one bounded search.
                             -- Include frontier alternatives in the spill check.
                             local solve,terms,attempts=makeWeightedCustomerSolver(rows,host.DistrictType)
+                            if solve then pattern,attempts=solve(target) end
                             print('CSC_LITE_WEIGHTED_SITE_SEARCH',Game.GetCurrentGameTurn(),pid,cid,
                                 host.DistrictType,terms,attempts)
-                            pattern=solve and solve(target)
                         end
                         if not pattern then
                             city:SetProperty(cursorKey..'HOST',host.Index)

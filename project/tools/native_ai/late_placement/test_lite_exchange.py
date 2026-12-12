@@ -392,6 +392,49 @@ class Exchange(unittest.TestCase):
             assert(stored.CSC_AI_LITE_EXCHANGE_target==12)
         """)
 
+    def test_exact_rescue_cancels_every_rival_and_forgets_changed_geometry(self):
+        LuaRuntime().execute("local unpack=unpack or table.unpack\n" +
+            section('local weightedMissMemo=', '-- Compile the same authored Service') + """
+            -- The target touches A. Neighbors touch AB, BC, CD, ... .
+            -- Only alternating signs can cancel every rival, so the exact
+            -- number of terms is known without consulting the search.
+            local function chain(n)
+                local rows={{geometry={known=true,clues={TERRAIN_1=1}}}}
+                for i=2,n do
+                    rows[i]={geometry={known=true,clues={
+                        ['TERRAIN_'..(i-1)]=1,['TERRAIN_'..i]=1}},frontier=true}
+                end
+                return rows
+            end
+            for n=1,6 do
+                local rows=chain(n)
+                local solve,k,initial=makeWeightedCustomerSolver(rows,'HUB')
+                local pattern,work=solve(rows[1])
+                assert(k==n and pattern.gain==1 and #pattern.terms==n)
+                assert((work>initial)==(n>=5))
+                for i,row in ipairs(rows) do
+                    local sum=0
+                    for _,term in ipairs(pattern.terms) do
+                        local hits=row.geometry.clues[term.clue] or 0
+                        sum=sum+(term.negative and -1 or 1)*math.floor(hits/term.tiles)
+                    end
+                    assert(sum==(i==1 and 1 or 0))
+                end
+            end
+            local rows=chain(7)
+            for review=1,2 do
+                local solve,k,initial=makeWeightedCustomerSolver(rows,'HUB')
+                local pattern,work=solve(rows[1])
+                assert(not pattern and (work==initial)==(review==2))
+            end
+            rows[7].geometry.clues={}
+            local solve=makeWeightedCustomerSolver(rows,'HUB')
+            assert(#solve(rows[1]).terms==6)
+            rows[2].geometry.known=false
+            assert(not makeWeightedCustomerSolver(rows,'HUB'))
+            assert(not makeWeightedCustomerSolver(chain(31),'HUB'))
+        """)
+
     def test_higher_gain_is_limited_to_eligible_exchanges(self):
         LuaRuntime().execute(section('local function solveCustomerPattern(',
                                     'local function makeWeightedCustomerSolver(') + """

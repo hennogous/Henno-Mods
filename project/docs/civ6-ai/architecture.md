@@ -41,9 +41,12 @@ reviews. All 72 received a Quarter clue and none a matching customer
 clue. In 23 attempts the Quarter landed on its planned tile. Twelve
 continued with the same planning city, first turn, seller and two
 typed plots. Six of those recorded the matching customer clue. One
-got both foundations during that plan. Player 5 proposed Bakers 2435
-and Hub 2508 on T102, founded Bakers that turn, retained the Hub on
-T104 and founded it on T106. No Service was recorded on that pair.
+got both foundations during that plan. In Kawa, player 5 proposed Bakers
+2435 and Hub 2508 on T102, founded Bakers that turn, retained the Hub on
+T104 and founded it on T106. Builder 7536646 harvested the only Rice
+on 2436 on T109. The city put an Aerodrome there on T129. Bakers
+finished on T215 and the pair never operated. This was one of five
+last-deposit losses with a matching harvest across the game.
 
 Reproduce with `lite_exchange_results.read(arm)['layout_handoffs']`.
 This counts planning attempts. Plot 1011 appears twice. A neighboring
@@ -51,6 +54,31 @@ city picking up the same sites independently starts a separate plan.
 Across **all** plan origins, six pairs eventually operated for 155
 turns, including exchanges first identified after a district existed.
 Use `lightweight_results.read_arm` for the whole-game cohort counts.
+
+### When a customer site is hard to describe
+
+Of the six continued plans without a matching customer clue, four
+reached the actual search for the intended site. It missed 11 times
+on those four tiles (2410, 754, 536 and 1605). Two plans have no
+such search recorded. The same game had 56 search misses across 18
+distinct player, city, district and plot combinations. Of these, 21
+were repeat attempts at the Hub on 1823.
+
+`exchange9` keeps the normal single and three-clue paths. After both
+miss, the same private terrain and feature rules can combine up to
+three additions and three deductions. Require exactly one point on
+the target and zero everywhere else. Try two against two first using
+the table already in memory. Up to 30 unique vectors give at most
+4,526 subsets. Remember up to 64 failed signatures so identical
+geometry and the same target skip the larger lookup next time.
+
+Offline, running the pinned Lua against the recorded 16-site Dumbarton
+Holy Site surveys (41226091 T79–83) recovered tile 1362 on all five
+turns. Each used six terms and 1,351 subsets. The short search in
+`exchange8` stopped after 211 subsets and missed all five. Both missed
+the Ayr Hub at 1417 on 101226097 T83, 86 and 87. The last identical
+miss needed only 154 subsets instead of 834. Replay the standalone
+T75–95 save on these two pins for actual publications and placements.
 
 ### How the planner follows a layout
 
