@@ -775,11 +775,19 @@ its customer building.
 | 51226097 shared Lite | 33 | 1 | 1 | 13 | 0 |
 | 51226097 shared Lite + RHAI5 | 42 | 3 | 3 | 0 | 0 |
 | 101226097 shared Lite | 30 | 2 | 2 | 7 | 1 |
+| 101226097 shared Lite + RHAI5 | 49 | 5 | 5 | 1 | 0 |
+| 81226097 shared Lite | 35 | 2 | 1 | 5 | 0 |
+| Three-seed shared Lite total | 98 | 5 | 4 | 25 | 1 |
 
 On 51226097 standalone Lite produced more mature Quarters next to Stage 4
 hosts than Full, but none brought working Base and Specialty to the same
 host. Builders eventually developed both materials at every site that
-held both at these censuses in the four games above. The Workshop faces
+held both at these censuses on 51226097. Across three standalone seeds,
+the earlier Lite profile also had five mature Quarters with both classes
+and four that improved both. The bottleneck persists across builds.
+On the two shared Workshop maps, all eight mature Quarters that held both
+classes improved them, and none had the Stage 4 host at the same time.
+The Workshop faces
 an additional placement gap on this seed: none of its 42 mature Quarters
 had a functioning Stage 4 host at a census. On 101226097, the one shared
 Lite site that aligned all three elements delivered Stage Manager.
