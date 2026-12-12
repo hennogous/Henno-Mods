@@ -1,11 +1,18 @@
 # Current CSC AI status
 
+**12 December. [First standalone game with exchange2](architecture.md#standalone-exchange2-on-the-same-map-seed).**
+Standalone rose from 1,542 to 1,591 Service turns on 101226097.
+Outside Storekeeper it rose from 335 to 568. Mean matched turns rose
+from 6.92 to 7.21 seconds. The Workshop result on the same seed went
+the other way. Test whether competing Quarter offers undo a city's
+chosen exchange at Meroë. Keep the two profiles separate in comparisons.
+
 **12 December. [Which plans survive the first foundation?](architecture.md#first-full-workshop-game-with-exchange2)**
 On 101226097 with RHAI5, `exchange2` earned 697 Service turns against
 938. Of 23 attempts that founded the planned Quarter, 12 kept the same
 pair, six recorded a matching customer clue and one got both foundations
-during that plan. Finish the standalone comparison and prioritise shorter
-matched trials before spending more complete games on a new version.
+during that plan. Prioritise shorter matched trials before spending more
+complete games on a new version.
 
 **12 December. [Following the investment](architecture.md#can-workshop-score-the-saved-pair-directly).**
 On 81226097 the neutral Workshop replay followed two exact customer

@@ -57,6 +57,11 @@ def analyse(lines, neighbors, indices=None):
     customer_cues, quarter_cues, resolved = set(), set(), set()
     shortlist,opening_reads=Counter(),Counter()
     proposed,issued={},{}
+    # A preference saved on the city can coexist with a much larger
+    # positive cue for another industry. Compare the next actual foundation
+    # against both proposals as of the most recent review, in log order.
+    offers, next_choice = defaultdict(dict), {}
+    competing = defaultdict(Counter)
     micros = defaultdict(int)
     last_review = 0
     for pos, line in enumerate(lines):
@@ -85,6 +90,9 @@ def analyse(lines, neighbors, indices=None):
         elif tag == 'CSC_LOCAL_CUE_REVIEW':
             t,p,c=map(int,parts[:3])
             last_review = max(last_review, t)
+            offers.pop((t,p,c), None)
+            if (p,c) in next_choice and next_choice[p,c][0]!=t:
+                del next_choice[p,c]
             # The signed solver can choose a different site, then a
             # competing exchange may withdraw the whole bundle. Attribute
             # only the final published target until this city's next pass.
@@ -96,13 +104,16 @@ def analyse(lines, neighbors, indices=None):
                         shortlist['changed_leader_cued']+=1
         elif tag == 'CSC_VOCAB_SITE' and int(parts[6]) > 0:
             quarter_cues.add((*map(int, parts[:3]), parts[4], int(parts[5])))
+            offers[tuple(map(int,parts[:3]))][parts[4]]=int(parts[5])
         elif tag == 'CSC_LITE_EXCHANGE_WITHHELD':
             quarter_cues.discard((*map(int, parts[:3]), parts[3], int(parts[4])))
+            offers[tuple(map(int,parts[:3]))].pop(parts[3],None)
         elif tag in ('CSC_LIGHT_CUSTOMER', 'CSC_LITE_CUSTOMER_INVESTMENT',
                      'CSC_LITE_STANDING_CUSTOMER', 'CSC_LITE_SERVICE_SITE_PATTERN'):
             customer_cues.add((*map(int, parts[:3]), parts[3], int(parts[4])))
         elif tag == 'CSC_LITE_EXCHANGE_END':
             t, p, c = map(int, parts[:3])
+            next_choice.pop((p,c),None)
             old = live.pop((p, c), None)
             if old:
                 old.update(end=t, stop=pos)
@@ -123,6 +134,11 @@ def analyse(lines, neighbors, indices=None):
             old['supplier'] = supplier
             old['quarter_cued'] |= (t, p, c, names[q], source) in quarter_cues
             old['customer_cued'] |= (t, p, c, names[h], target) in customer_cues
+            rivals = {d:i for d,i in offers[t,p,c].items() if d != names[q]}
+            next_choice.pop((p,c),None)
+            if rivals:
+                competing[step]['reviews']+=1
+                next_choice[p,c]=(t,old,rivals)
         elif tag in ('CSC_QUARTER_WATCH_SITE', 'CSC_QUARTER_WATCH_OTHER_DISTRICT'):
             f = dict(k.split('=', 1) for k in parts if '=' in k)
             p, c, ix, plot, did, t = (int(f[k]) for k in ('player','city','district','plot','districtID','turn'))
@@ -132,6 +148,17 @@ def analyse(lines, neighbors, indices=None):
                 by_id.pop(current[plot], None)
             by_id[p, did] = plot
             current[plot] = p, did
+            if f['event']=='foundation' and (p,c) in next_choice:
+                _, plan, rivals = next_choice.pop((p,c))
+                step = plan['step']
+                if rivals.get(names[ix])==plot:
+                    outcome='other_quarter_exact'
+                elif ((step!='customer' and (names[ix],plot)==(plan['quarter'],plan['source']))
+                      or (step!='quarter' and (names[ix],plot)==(plan['host'],plan['target']))):
+                    outcome='plan_exact'
+                else:
+                    outcome='elsewhere'
+                competing[step][outcome]+=1
             if f['event']=='foundation' and issued.get((p,c),{}).pop(names[ix],None)==plot:
                 shortlist['founded_on_revised_cue']+=1
             observations.append(dict(pos=pos, turn=t, player=p, city=c, plot=plot, district=names[ix],
@@ -203,6 +230,7 @@ def analyse(lines, neighbors, indices=None):
         shortlist['max_extra_per_city_turn']=max(opening_reads.values(),default=0)
     return dict(last_review=last_review, by_step=dict(outcomes), lost_to=dict(lost_to),
                 layout_handoffs=layout_handoffs(spells, attributed),
+                competing_quarter_cues=dict(competing),
                 opening_shortlist=dict(shortlist),
                 exact_service_turns=Counter(row[-1] for row in attributed),
                 exact_service_links=len({row[1:] for row in attributed}),

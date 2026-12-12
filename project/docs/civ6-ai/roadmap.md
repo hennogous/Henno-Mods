@@ -2,6 +2,12 @@
 
 ## Next design to test — follow an exchange across decisions
 
+**Coordinating bids, 1.6 and 14.1.** The [first standalone result](architecture.md#standalone-exchange2-on-the-same-map-seed)
+gained 233 non-Storekeeper turns while Workshop lost 149. In Workshop
+four other Quarter cues landed while the city planned a Quarter beside
+an existing Service host. [Replay Meroë's competing bids](architecture.md#when-two-industries-compete-for-the-same-slot)
+and keep stronger, redundant or buyer-ready alternatives in contention.
+
 **Placement continuity, 1.2, 2.1 and 14.1.** Follow the original two plots
 through the first foundation, the next legal district slot and the second
 placement. Separate a city waiting for capacity from a failed clue search.

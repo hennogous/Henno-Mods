@@ -55,6 +55,73 @@ Across **all** plan origins, six pairs eventually operated for 155
 turns, including exchanges first identified after a district existed.
 Use `lightweight_results.read_arm` for the whole-game cohort counts.
 
+### Standalone exchange2 on the same map seed
+
+The standalone arms shared the 101226097 opening, Small Continents,
+Online, T2–250. All 249 Service readings resolved in each game.
+
+| Metric | lifecycle1 | exchange2 |
+|---|---:|---:|
+| Storekeeper | 1,207 | 1,023 |
+| Innkeeper | 24 | 202 |
+| Dockmaster | 0 | 13 |
+| Sacristan | 291 | 353 |
+| Stage Manager | 20 | 0 |
+| All other Services | 0 | 0 |
+| Total / outside Storekeeper | 1,542 / 335 | 1,591 / 568 |
+| Service turns from another founder | 289 | 69 |
+| Links ever active / active at T250 | 17 / 9 | 20 / 9 |
+| Observed outages / same link resumed | 8 / 0 | 13 / 2 |
+| Foundations / with owned Base | 36 / 28 | 40 / 29 |
+| Last Base deposit loss events | 11 | 16 |
+| AI cities / population at T250 | 53 / 581 | 55 / 624 |
+| AI Production / net Gold per turn at T250 | 1,719 / 219 | 1,739 / 658 |
+| Mean / maximum seconds, 196 common popup-free turns | 6.92 / 21.68 | 7.21 / 23.57 |
+
+Most of the gain came late. Links established by T150 earned 1,387
+and 1,206 turns respectively. Links starting later earned 155 and 385.
+The new version earned 1,522 turns from its owners' own foundations
+against 1,253 previously, including Quarters returned to the founder.
+
+Of 93 two-empty-site plans, 13 landed the Quarter first. Six continued
+the same plan, three signalled the customer and none got both foundations
+during that plan. Across all starting states six exact pairs supplied
+404 Service turns (353 Sacristan, 51 Innkeeper). Two early Holy Sites
+already existed when the planner identified Tailors sites on 2805 and
+2490. Both landed. Retain the ability to build around an existing host
+when improving plans for two empty sites.
+
+### When two industries compete for the same slot
+
+`lite_exchange_results.competing_quarter_cues` follows a review with
+another positive Quarter offer to the next observed foundation in that
+city before the plan ends or the city reviews again. A new review renews
+or replaces the offer. Count exact type and plot on either side.
+
+| 101226097, exchange2 | Competing reviews | Planned site | Other Quarter's site | Elsewhere |
+|---|---:|---:|---:|---:|
+| Workshop, waiting for customer | 97 | 2 | 8 | 13 |
+| Workshop, waiting for Quarter | 20 | 0 | 4 | 2 |
+| Standalone, waiting for customer | 93 | 1 | 3 | 22 |
+| Standalone, waiting for Quarter | 2 | 1 | 0 | 0 |
+
+At Meroë T20 the preferred Tailors site and competing Bakers each
+received +12. Bakers won T22. The controller trial
+`lite_anchor_priority.py` freezes `exchange2priority` from `exchange2`.
+When a selected Quarter already has working supply and a Service host,
+test reducing a tied single-Base rival to +6 by removing one positive
+clue. Keep all deductions. Spare mapped operating or current-production
+buyers, including the Granary, and preserve competing sites with their
+own non-Center Service host or multiple Base. Compare the T25 openings
+using `CSC_TEST_ANCHOR_PRIORITY` and the actual Workshop K243 placements.
+
+Sedeinga is a useful counterexample. Its T77 Bakers offer had +18,
+three Base and a river. The competing Tailors on 1929 landed later on
+T121. Its actual Holy Site was in Qasr Ibrim on 1854. Sedeinga's own
+Temple belonged to another site. Tailors completed T153, the city
+selected Textile Workshop T165 and submitted a Tailor bid of 10,569 on
+T170 while choosing Mont St. Michel. Investigate building timing there.
+
 ### When a customer site is hard to describe
 
 Of the six continued plans without a matching customer clue, four

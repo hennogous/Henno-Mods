@@ -34,6 +34,19 @@ def evaluate(*events):
 
 
 class ExchangeResults(unittest.TestCase):
+    def test_competing_cue_expires_on_new_review_withdrawal_or_first_foundation(self):
+        rival = receipt('VOCAB_SITE',10,2,11,'Town','HUB',34,12)
+        withdraw = receipt('LITE_EXCHANGE_WITHHELD',10,2,11,'HUB',34)
+        review = receipt('LOCAL_CUE_REVIEW',11,2,11)
+        actual = district(12,34,9)
+        wanted = district(13,33,4)
+        def result(*events):
+            return evaluate(*events)['competing_quarter_cues'].get('quarter',{})
+        self.assertEqual(result(rival,plan(10,'quarter'),actual,wanted),dict(reviews=1,other_quarter_exact=1))
+        self.assertEqual(result(rival,plan(10,'quarter'),wanted,actual),dict(reviews=1,plan_exact=1))
+        self.assertEqual(result(rival,plan(10,'quarter'),review,actual),dict(reviews=1))
+        self.assertEqual(result(rival,withdraw,plan(10,'quarter'),actual),{})
+
     def test_follow_the_same_saved_pair_through_either_placement_order(self):
         quarter, customer = district(11,33,4), district(11,44,8)
         cue = receipt('LITE_SERVICE_SITE_PATTERN',12,2,11,'HOLY_SITE',44)
