@@ -2,6 +2,11 @@
 
 ## Next design to test — follow an exchange across decisions
 
+The [Lua API audit](lite-lua-audit.md) maps native options across
+Problems 1–15. Start with the shared-tile loss cases in 2.2, then
+distinguish paused work from unstarted foundations in 1.6 and 14.1.
+Use eligible legal building steps for the remaining supplied pairs.
+
 **First candidate, 12 December. Problems 1–5, 7–8, 13 and 14.** Keep RHAI5's
 early foundations and ordinary competition. Give Lite a small saved plan
 that identifies the supplier, Quarter, customer and their owning cities.

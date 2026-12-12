@@ -38,7 +38,7 @@ def district_outcome(log,start,end):
 
 
 def compare(source, qualification, control, candidate, start, end, player, city, plot, district, ordinary,
-            *, wonder=None):
+            *, wonder=None, audit_queue=False):
     protocol = load(source/'protocol.json')
     pins = load(source.parent.parent/'study.json')['pins']
     seats = load(source/'source.json')['original_ai']
@@ -119,6 +119,9 @@ Events.TurnBegin.Add(sample)
                     from lite_supplier_retention import verify_edges
                     write_json(out/'retention-edges.json',verify_edges(db,bool(variant)))
             observers(c,seats)
+            if audit_queue:
+                from lite_queue_audit import observe
+                observe(c,seats,out)
             reply=c.cmd(survey,'PlotInfo','survey-supplier-site')
             require('CSC_SUPPLY_REPLAY_CITY' in reply and 'CSC_SUPPLY_REPLAY_DONE' in reply,
                     'Could not survey the recorded city')
@@ -158,4 +161,5 @@ if __name__=='__main__':
         parser.add_argument('--'+key,type=int,required=True)
     for key in ('city','district','ordinary'):
         parser.add_argument('--'+key,required=True)
+    parser.add_argument('--audit-queue',action='store_true',help='Read progress in both Lua contexts before autoplay')
     compare(**vars(parser.parse_args()))

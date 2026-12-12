@@ -82,7 +82,7 @@ def run(root):
     source=root/'standalone-lite/101226097/lite-standalone-layoutfit1-t250'
     manifest=root.parent/'csc-service-proxies-20261128/qualification-package.json'
     compare(source,manifest,control,trial,150,166,1,'LOC_CITY_NAME_MEROE',2675,
-            'DISTRICT_WONDER','YIELD_CULTURE',wonder='BUILDING_BROADWAY')
+            'DISTRICT_WONDER','YIELD_CULTURE',wonder='BUILDING_BROADWAY',audit_queue=True)
     pair=source/'retention-2675-150-166'
     results={p.name:load(pair/p.name/'result.json') for p in (control,trial)}
     opening=[r['inputs']['save'] for r in results.values()]
