@@ -67,6 +67,27 @@ end
 
 
 class Exchange(unittest.TestCase):
+    def test_trial_withdraws_only_when_a_completed_seller_needs_the_slot(self):
+        from lite_working_input import build
+        # A saved choice points to one Farm. The competing Quarter may
+        # consume the other. The ordinary last-copy rule misses that case.
+        source=section('local function inspectRing(', '-- The ordinary turn pass rotates')
+        model=build(source.encode()).decode().split('-- Exchange planning.',1)[1]
+        model=model[model.index('\n')+1:]
+        LuaRuntime().execute(SETUP + model + """
+            local chosen={quarter=2,source=9,target=12,step='customer',completedSeller=true}
+            local ring={basePlot=supplier,base=2,baseWorking=2,workingBases={[10]=true,[11]=true}}
+            local cap={used=2,allowed=3}
+            local s={chosenExchange=chosen,supplierRings={[2]={[9]=ring}},customerCapacity=cap}
+            local check=servicePolicy.exchangeConflict
+            assert(check(s,3,11)=='working_base')
+            assert(check(s,3,10)=='working_base' and not check(s,3,14))
+            chosen.completedSeller=false;assert(not check(s,3,11))
+            chosen.completedSeller=true;cap.allowed=4;assert(not check(s,3,11))
+            cap.allowed=2;assert(check(s,3,11)=='working_base')
+            chosen.step='layout';assert(not check(s,3,11))
+        """)
+
     def test_conflicting_quarter_cannot_spend_an_unfounded_partners_only_input(self):
         LuaRuntime().execute(SETUP + MODEL + """
             local chosen={quarter=2,source=9,target=12,step='layout'}

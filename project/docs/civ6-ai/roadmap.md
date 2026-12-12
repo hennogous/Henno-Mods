@@ -62,10 +62,19 @@ and test the [customer terrain shortlist](architecture.md#ai-lite--following-a-l
 on both T75 saves. Check later links and lost suppliers alongside
 the number of Quarter placements on revised sites.
 
-**Building handoff, 4–5, 7–8 and 14.** Test [earlier paired investment](architecture.md#ai-lite--following-a-layout-across-turns)
-on the Bilbao replay. Measure the first available prerequisite, the
-producer decision and the first operating Service. Keep the two-slot
-limit and compare actual output with the previous version.
+**Building handoff, 4–5, 7–8 and 14.** The first [Bilbao replay](architecture.md#selecting-a-supplied-building-replay)
+started after the shared Flax was gone. Test the supplied T150
+position on Workshop `lifecycle1`. Measure the first available
+prerequisite, producer decision and first operating Service.
+
+**The last slot, 1.8, 2.2 and 14.1.** At Texcoco on 101226097, the
+`exchange2` planner identified a Hub beside Bakers and simultaneously
+offered +12 for Tailors on one of its two working inputs. On T103
+Workshop placed Tailors there at 56.5. Test [withdrawing the competing
+offer](../../tools/native_ai/late_placement/lite_working_input.py)
+when the buyer is viable, the seller is complete and only one district
+can fit. Compare the T100–125 save with `exchange12`. Check the first
+actual slot winner, the surviving Farm and the city's production.
 
 **First order, 4.2 and 14.1.** A regular review caught only 51 of
 152 supplied Quarters in their final construction stint. Compare the
@@ -74,10 +83,12 @@ on the T125 Workshop save. Check the first score, the selected item
 and Service output before changing regular Lite. Keep the buyer eligible
 from foundation time given the many earlier contracts.
 
-**Last Base protection, 2.2.** [The Hub cases](lite-lua-audit.md#when-the-hub-consumes-its-own-supplier)
-motivate a one-point trade-off when the customer can still serve the same
-Quarter. Compare `exchange5` with `exchange4` at Scone, then check RHAI5's
-four-adjacency threshold independently.
+**Last Base protection, 2.2.** [Scone](lite-lua-audit.md#scone-exposed-the-limit-of-one-terrain-clue)
+had two good river sites away from Bakers and one destructive site
+beside it. The first replay kept the Flax because the city chose a
+Diplomatic Quarter. Compare `guardExact` with `guardOff` to check the
+private yield on all 17 sites, then check RHAI5's four-adjacency
+threshold independently.
 
 **First candidate, 12 December. Problems 1–5, 7–8, 13 and 14.** Keep RHAI5's
 early foundations and ordinary competition. Give Lite a small saved plan
