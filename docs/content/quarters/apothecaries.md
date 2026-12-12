@@ -6,16 +6,7 @@ title: Apothecaries' Quarter
 
 The Herbalist prepares ingredients from nearby materials. The Apothecary turns them into medicines for the city and its soldiers, while the Alchemist combines them with specialty materials for research.
 
-```mermaid
-flowchart LR
-    Base["Improved base materials"] --> Herbalist["Herbalist"]
-    Herbalist --> Apothecary["Apothecary"]
-    Herbalist --> Alchemist["Alchemist"]
-    Specialty["Improved specialty materials"] --> Alchemist
-    Herbalist -->|"Shrine + Mysticism"| IncenseBearer["Incense Bearer: Faith"]
-    Apothecary -->|"Armory + Gunpowder"| Surgeon["Surgeon: Healing"]
-    Alchemist -->|"University + Chemistry"| Pharmacologist["Pharmacologist: Science"]
-```
+![Tailors' Quarter](../images/Civ%20Modding%20Projects%20-%20Apothecaries'%20Quarter.jpg)
 
 | | Standard game | Mods |
 |---|---|---|
@@ -29,13 +20,13 @@ flowchart LR
 
 ---
 
+* +1 {{production}} Production from every 2 adjacent River segments.
 * +1 {{production}} Production from each adjacent {{base}} Base or {{spec}} Specialty Materials resource from this supply chain.
 * +1 {{gold}} Gold from each adjacent {{sales}} Holy Site, and +1 {{faith}} Faith in return.
 * +1 {{gold}} Gold from each adjacent {{sales}} Commercial Hub, Encampment and Campus, and +1 {{science}} Science in return.
-* With City Lights:
+* with City Lights:
    * +1 {{production}} Production from each adjacent {{goods}} Rural Community, and +1 {{science}} Science in return.
    * +1 {{gold}} Gold from each adjacent {{sales}} Urban Borough, and +1 {{science}} Science in return.
-* +1 {{production}} Production if the Quarter is built adjacent to Forest or Rainforest.
 
 ## 1. Materials
 
@@ -54,9 +45,7 @@ flowchart LR
    * +2 {{science}} Science from an Industry, and +3 {{science}} Science from a Corporation.
 * +1 {{production}} Production and +1 {{gold}} Gold from the local Apothecary and Alchemist, providing +1 {{science}} Science to each in return.
 * +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Shrine, and +1 {{faith}} Faith in return.
-* At Mysticism, a Herbalist adjacent to an improved {{base}} Base Materials resource unlocks:
-   * An Incense Bearer is established in an adjacent Holy Site if it has a Shrine.
-   * The Incense Bearer provides +1 {{citizen}} Citizen slot in the Holy Site. Each adjacent supplied Herbalist gives the city +10% {{faith}} Faith and +1 {{prophet}} Great Prophet point per turn.
+* At Mysticism, a Shrine adjacent to a supplied Herbalist establishes an Incense Bearer service: +10% {{faith}} Faith and +1 {{prophet}} Great Prophet point from each adjacent supplied Herbalist, and +1 {{citizen}} Citizen slot in the Holy Site.
 
 ## 3. Apothecary
 

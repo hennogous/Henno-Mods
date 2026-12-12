@@ -43,9 +43,7 @@ title: Tailors' Quarter
    * +2 {{culture}} Culture from an Industry, and +3 {{culture}} Culture from a Corporation.
 * +1 {{production}} Production and +1 {{gold}} Gold from the local Tailor and Fashion House, providing +1 {{culture}} Culture to each in return.
 * +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Lighthouse, and +1 {{production}} Production in return.
-* At Naval Tradition, a Textile Workshop adjacent to an improved {{base}} Base Materials resource unlocks:
-   * A Dockmaster is established in an adjacent Harbor if it has a Lighthouse.
-   * The Dockmaster provides the city with +20% {{production}} Production toward Renaissance Era or earlier naval units, +1 {{citizen}} Citizen slot and +1 {{admiral}} Great Admiral point per turn.
+* At Naval Tradition, a Lighthouse adjacent to a supplied Textile Workshop establishes a Dockmaster service: +20% {{production}} Production toward Renaissance Era or earlier naval units and +1 {{admiral}} Great Admiral point from each adjacent supplied Textile Workshop, and +1 {{citizen}} Citizen slot in the Harbor.
 
 ## 3. Tailor
 
@@ -58,9 +56,7 @@ title: Tailors' Quarter
 * +1 {{citizen}} Citizen slot, and +2 {{culture}} Culture and +1 {{gold}} Gold to {{citizen}} Citizens in the Quarter.
 * +1 {{amenity}} Amenity in the city.
 * +0.1 {{culture}} Culture per {{citizen}} Citizen to the city of each adjacent Temple or Market, and +0.1 {{production}} Production and +0.1 {{gold}} Gold per {{citizen}} Citizen to the Tailor's city in return.
-* At Divine Right, a Tailor adjacent to an improved {{base}} Base Materials resource unlocks:
-   * A Sacristan is established in an adjacent Holy Site if it has a Temple.
-   * The Sacristan provides the city with +10% {{faith}} Faith, +1 {{citizen}} Citizen slot and +1 {{prophet}} Great Prophet point per turn.
+* At Divine Right, a Temple adjacent to a supplied Tailor establishes a Sacristan service: +10% {{faith}} Faith and +1 {{prophet}} Great Prophet point from each adjacent supplied Tailor, and +1 {{citizen}} Citizen slot in the Holy Site.
 * +1 {{culture}} Culture and +1 {{amenity}} Amenity bonus to trade routes to the city, and +1 {{production}} Production and +1 {{gold}} Gold to the Quarter in return, if the origin city does not have a Tailors' Quarter.
 
 ## 4. Fashion House
@@ -76,8 +72,9 @@ title: Tailors' Quarter
 * +1 {{citizen}} Citizen slot, and +1 {{culture}} Culture and +2 {{gold}} Gold to {{citizen}} Citizens in the Quarter.
 * +1 {{amenity}} Amenity in all cities within 6 tiles.
 * +1 {{culture}} Culture for every 5 {{citizen}} Citizens in the city to each adjacent Amphitheater, Bolshoi Theatre, Broadway or Sydney Opera House, and +1 {{production}} Production and +1 {{gold}} Gold to the Fashion House in return.
-* At Opera and Ballet, a Fashion House adjacent to improved {{base}} Base and {{spec}} Specialty Materials resources unlocks:
-   * A Stage Manager is established in an adjacent Theater Square with an Amphitheater.
-   * A Ballet Dancer is established at each adjacent Bolshoi Theatre, a Musical Actor at each adjacent Broadway, and an Opera Singer at each adjacent Sydney Opera House.
-   * Each service provides the city with +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point per turn from each adjacent supplied Fashion House. The Stage Manager also provides +1 {{citizen}} Citizen slot in the Theater Square; the Wonder services have no Citizen slot.
+* At Opera and Ballet:
+   * an Amphitheater adjacent to a supplied Fashion House establishes a Stage Manager service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Café, and +1 {{citizen}} Citizen slot in the Theater Square.
+   * Bolshoi Theatre adjacent to a supplied Fashion House establishes a Ballet Dancer service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House.
+   * Broadway adjacent to a supplied Fashion House establishes a Musical Actor service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House.
+   * Sydney Opera House adjacent to a supplied Fashion House establishes a Opera Singer service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House.
 * +1 {{culture}} Culture and +1 {{amenity}} Amenity bonus to trade routes to the city, and +1 {{production}} Production and +1 {{gold}} Gold to the Quarter in return, if the origin city does not have a Tailors' Quarter.

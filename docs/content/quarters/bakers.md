@@ -37,21 +37,17 @@ title: Bakers' Quarter
 
 The Water Mill has moved from the City Center to the Bakers' Quarter, and is only available if the Quarter has an adjacent river. The Wind Mill is available on both river and non-river sites, and receives its terrain logistics bonus from Hills instead. A Quarter can have only one of the two Mills.
 
-River-powered milling becomes available in the Classical era. Wind power extends milling to non-river Bakers' Quarters in the Medieval era.
-
 * Water Mill unlocks at Engineering
 * Wind Mill unlocks at Machinery
 * Costs 80 {{production}} Production
 * Maintenance: -2 {{gold}} Gold
 
 * +1 {{production}} Production from every 2 adjacent river edges to the Water Mill, or +1 {{production}} Production from being built on Hills terrain to the Wind Mill.
-* +1 {{food}} Food from each adjacent {{base}} Base Materials improvement.
+* +1 {{food}} Food from each adjacent {{base}} Base Materials improvement. 
    * +2 {{food}} Food from an Industry, and +3 {{food}} Food from a Corporation.
-* +1 {{production}} Production and +1 {{gold}} Gold from the local Bakery and Café, providing +1 {{food}} Food to each in return.
+* +1 {{production}} Production and +1 {{gold}} Gold from the local Bakery and Café, providing +1 {{food}} Food to each in return.   
 * +1 {{food}} Food to an adjacent Granary, and +1 {{production}} Production and +1 {{gold}} Gold to the Water Mill or Wind Mill in return.
-* At Feudalism, a Water Mill or Wind Mill adjacent to an improved {{base}} Base Materials resource unlocks:
-   * A Storekeeper is established in the adjacent City Center if it has a Granary.
-   * The Storekeeper provides the city with +10% growth and +1 {{engineer}} Great Engineer point per turn.
+* At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a Storekeeper service: +10% growth in the city and +1 {{engineer}} Great Engineer point per turn.
 
 ## 3. Bakery
 
@@ -64,9 +60,7 @@ River-powered milling becomes available in the Classical era. Wind power extends
 * +1 {{citizen}} Citizen slot, and +2 {{food}} Food to {{citizen}} Citizens in the Quarter.
 * +1 {{amenity}} Amenity in the city.
 * +0.1 {{food}} Food per {{citizen}} Citizen to each adjacent Market's city, and +0.1 {{production}} Production and +0.1 {{gold}} Gold per {{citizen}} Citizen to the Bakery's city in return.
-* At Medieval Faires, a Bakery adjacent to an improved {{base}} Base Materials resource unlocks:
-   * An Innkeeper is established in an adjacent Commercial Hub with a Market.
-   * The Innkeeper provides the city with +2 {{housing}} Housing, +1 {{citizen}} Citizen slot and +1 {{merchant}} Great Merchant point per turn.
+* At Medieval Faires, a Market adjacent to a supplied Bakery establishes an Innkeeper service: +2 {{housing}} Housing and +1 {{merchant}} Great Merchant point from each adjacent supplied Bakery, and +1 {{citizen}} Citizen slot in the Commercial Hub.
 * +1 {{food}} Food and +1 {{amenity}} Amenity bonus to trade routes to the city, and +1 {{production}} Production and +1 {{gold}} Gold to the Bakery in return, if it is locally supplied and the origin city does not have a Bakers' Quarter.
 
 ## 4. Café
@@ -82,8 +76,8 @@ River-powered milling becomes available in the Classical era. Wind power extends
 * +1 {{citizen}} Citizen slot, and an additional +1 {{food}} Food and +1 {{culture}} Culture to {{citizen}} Citizens in the Quarter.
 * +1 {{amenity}} Amenity in all cities within 6 tiles.
 * +1 {{culture}} Culture for every 5 {{citizen}} Citizens in the city to each adjacent Zoo, Ferris Wheel or Conservatory (Leugi's Garden District), and +1 {{production}} Production and +1 {{gold}} Gold to the Café in return.
-* At Urbanization, a Café adjacent to improved {{base}} Base and {{spec}} Specialty Materials resources unlocks:
-   * A Groundskeeper is established in an adjacent Entertainment Complex with a Zoo, a Ride Technician in a Water Park with a Ferris Wheel, and a Horticulturist in a Garden district with a Conservatory (Leugi).
-   * The Groundskeeper, Ride Technician and Horticulturist each provide the city with +2 {{tourism}} Tourism and +1 {{citizen}} Citizen slot.
-   * The Groundskeeper and Ride Technician provide +1 {{engineer}} Great Engineer point per turn, while the Horticulturist provides +1 {{artist}} Great Artist point per turn.
+* At Urbanization:
+   * a Zoo adjacent to a supplied Café establishes a Groundskeeper service: +2 {{tourism}} Tourism and +1 {{engineer}} Great Engineer point from each adjacent supplied Café, and +1 {{citizen}} Citizen slot in the Entertainment Complex.
+   * a Ferris Wheel adjacent to a supplied Café establishes a Ride Technician service: +2 {{tourism}} Tourism and +1 {{engineer}} Great Engineer point from each adjacent supplied Café, and +1 {{citizen}} Citizen slot in the Water Park.
+   * a Conservatory adjacent to a supplied Café establishes a Horticulturist service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Café, and +1 {{citizen}} Citizen slot in the Garden (Leugi).
 * +1 {{food}} Food and +1 {{amenity}} Amenity bonus to trade routes to the city, and +1 {{production}} Production and +1 {{gold}} Gold to the Café in return, if it is locally supplied and the origin city does not have a Bakers' Quarter.
