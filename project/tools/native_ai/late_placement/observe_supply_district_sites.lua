@@ -104,7 +104,8 @@ local function surveySupplyDistrict(district,cases,marker,nativeYield,recordFoot
                                     s.plot:GetAdjacencyYield(pid,city:GetID(),a.Index,dose.Index))
                             end
                             if weighted and s.plot.GetAdjacencyYield
-                                    and (marker=='CSC_TEOTIHUACAN_INDUSTRY' or marker=='CSC_MEROE_CROSS_CITY_HUB') then
+                                    and (marker=='CSC_TEOTIHUACAN_INDUSTRY' or marker=='CSC_MEROE_CROSS_CITY_HUB'
+                                         or marker=='CSC_SUPPLY_REPLAY') then
                                 print(marker..'_WEIGHTED',Game.GetCurrentGameTurn(),s.index,
                                     s.plot:GetAdjacencyYield(pid,city:GetID(),a.Index,weighted.Index))
                             end

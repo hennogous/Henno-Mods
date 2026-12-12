@@ -30,6 +30,7 @@ def check_policy(log):
 def district_outcome(log,start,end):
     states=[]
     previews=[]
+    weighted={}
     owners={}
     for line in log.splitlines():
         if 'CSC_SUPPLY_REPLAY_OWNER\t' in line:
@@ -41,6 +42,9 @@ def district_outcome(log,start,end):
                 states.append(dict(turn=int(turn),district_site=int(site),resource=int(resource),
                                    improvement=int(improvement),pillaged=pillaged=='true',
                                    **owners.get(int(turn),{})))
+        elif 'CSC_SUPPLY_REPLAY_WEIGHTED\t' in line:
+            turn,plot,value=line.split('CSC_SUPPLY_REPLAY_WEIGHTED\t',1)[1].split()
+            weighted[int(turn),int(plot)]=value
         elif 'CSC_SUPPLY_REPLAY_SITE\t' in line:
             turn,_,plot,group,at_risk,known,_,ordinary,private=line.split('CSC_SUPPLY_REPLAY_SITE\t',1)[1].split('\t')
             if start<=int(turn)<=end:
@@ -48,6 +52,10 @@ def district_outcome(log,start,end):
                                      known=known=='true',ordinary=ordinary,private=private.strip()))
     require(any(row['turn']==start for row in states) and any(row['turn']>=end-1 for row in states),
             'Missing supplier history around the decision')
+    # Keep both previews separate. Their native prices differ. Older
+    # surveys have no weighted read, which is distinct from a zero.
+    for row in previews:
+        row['weighted']=weighted.get((row['turn'],row['plot']))
     return dict(first_foundation=next((row for row in states if row['district_site']>=0),None),
                 supplier_history=states,site_previews=previews)
 

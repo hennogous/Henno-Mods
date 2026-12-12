@@ -418,6 +418,43 @@ class Exchange(unittest.TestCase):
             assert(stored.CSC_AI_LITE_EXCHANGE_target==12)
         """)
 
+    def test_protect_one_input_among_the_seventeen_scone_hub_sites(self):
+        # T130. The Flax and both safe river sites have five Tundra
+        # neighbors. Include all the unowned options in the cancellation.
+        LuaRuntime().execute("local unpack=unpack or table.unpack\n" +
+            section('local weightedMissMemo=', '-- Compile the same authored Service') + """
+            local rows={}
+            local keys={'TERRAIN_GRASS','TERRAIN_GRASS_HILLS','TERRAIN_PLAINS','TERRAIN_TUNDRA',
+                        'TERRAIN_TUNDRA_HILLS','TERRAIN_SNOW','TERRAIN_COAST','FEATURE_FOREST','FEATURE_MARSH'}
+            local rings={
+                {1,1,3,1,0,0,0,0,1},{2,0,2,2,0,0,0,1},{2,0,0,4,0,0,0,0,1},
+                {0,1,0,5},{0,0,0,5,1},{1,0,0,5},{1,1,0,4,0,0,0,1},
+                {0,0,0,3,1,2},{0,0,0,2,1,3},{0,0,0,5,1,0,0,3},{0,0,0,5,0,1,0,1},
+                {0,0,0,3,1,2},{0,0,0,1,1,4},{0,0,0,2,1,2,1,1},{0,0,0,3,0,2,1,1},
+                {0,0,0,1,1,4},{0,0,0,0,1,4,1}}
+            for i,counts in ipairs(rings) do
+                local clues={}
+                for j,n in ipairs(counts) do if n>0 then clues[keys[j]]=n end end
+                rows[i]={geometry={known=true,clues=clues}}
+            end
+            local target=rows[4]
+            local positive=makeWeightedCustomerSolver(rows,'HUB')
+            assert(not positive(target))
+            local solve=makeWeightedCustomerSolver(rows,'HUB',true)
+            local guard=solve(target)
+            assert(guard.gain==-1 and #guard.terms==5)
+            for i,row in ipairs(rows) do
+                local total=0
+                for _,term in ipairs(guard.terms) do
+                    assert(term.id:find(term.negative and '__N_' or '__P_'))
+                    total=total+(term.negative and -1 or 1)*math.floor((row.geometry.clues[term.clue] or 0)/term.tiles)
+                end
+                assert(total==(i==4 and -1 or 0))
+            end
+            rows[17].geometry.known=false
+            assert(not makeWeightedCustomerSolver(rows,'HUB',true))
+        """)
+
     def test_exact_rescue_cancels_every_rival_and_forgets_changed_geometry(self):
         LuaRuntime().execute("local unpack=unpack or table.unpack\n" +
             section('local weightedMissMemo=', '-- Compile the same authored Service') + """

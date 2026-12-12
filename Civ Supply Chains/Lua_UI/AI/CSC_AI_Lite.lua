@@ -1573,6 +1573,12 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
                         print('CSC_LITE_LAST_BASE',turn,pid,cid,d.DistrictType,clue,target,alternative,deficit,spill)
                     end
                 end
+                -- A signed deduction uses the same slot and search budget
+                -- as a customer proposal. Choose one at most across hosts.
+                if not clue and ownedAlternative and not hold and snapshot.canProtect
+                        and servicePolicy.weightedHosts[replacements[d.Index] or d.Index] then
+                    servicePolicy.considerExactGuard(city,pid,d,rows,snapshot)
+                end
                 if clue and snapshot.customerKeys and snapshot.customerKeys[
                         'CSC_AI_GUARD_'..d.DistrictType..'__'..clue:gsub('_AT_%d+$','')] then
                     clue=nil
@@ -1591,6 +1597,7 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
         end
     end
     setGuards(city,center,wanted)
+    if servicePolicy.finishGuard then servicePolicy.finishGuard(city,center,pid,turn,snapshot) end
 end
 -- Startup receipt distinguishes an installed policy from an eligible city
 -- actually activating a deduction during the game.
@@ -1922,6 +1929,52 @@ function servicePolicy.guardLastBase(city,pid,host,rows,snapshot)
         end
     end
     if best then return best.rule,best.target,best.anchor,best.deficit,best.spill end
+end
+
+-- A district that would erase its own last input can still have a
+-- competitive site elsewhere in the city. That site is evidence the
+-- loss is avoidable. It earns no preference and need not serve the
+-- same Quarter. Leave all the alternatives to the normal comparison.
+function servicePolicy.considerExactGuard(city,pid,host,rows,snapshot)
+    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+    if not ui or not ui.GetDistrictAdjacency then return end
+    local cid=city:GetID()
+    local plan=snapshot.chosenExchange
+    local function consider(target,anchor)
+        if not anchor.owned or anchor.threatened or
+                plan and (anchor.site.index==plan.source or anchor.site.index==plan.target) or
+                visibleResource(Players[pid],anchor.site.plot:GetResourceType(),snapshot.visibleResources) then return end
+        local before=ordinaryAdjacency(target,ui,pid,cid,host.Index)
+        local after=ordinaryAdjacency(anchor,ui,pid,cid,host.Index)
+        if not before or not after then return end
+        local gap=ordinaryDeficit(before,after)
+        if gap>1 then return end
+        local working=target.site.workingDependents or 0
+        local best=snapshot.exactGuard
+        -- Protect working inputs first. Prefer the least sacrifice, then
+        -- stable district and plot indices regardless of iteration order.
+        local use=not best
+        if best then
+            if working~=best.working then use=working>best.working
+            elseif gap~=best.gap then use=gap<best.gap
+            elseif host.Index~=best.host.Index then use=host.Index<best.host.Index
+            elseif target.site.index~=best.target.site.index then use=target.site.index<best.target.site.index
+            else use=anchor.site.index<best.anchor end
+        end
+        if not use then return end
+        snapshot.exactGuard={host=host,rows=rows,target=target,working=working,gap=gap,anchor=anchor.site.index}
+    end
+    for _,row in ipairs(rows) do if not row.geometry.known then return end end
+    for _,row in ipairs(rows) do
+        if row.owned and row.site.lastBase then
+            for _,quarter in pairs(row.site.lastBase) do
+                if partners[quarter] and partners[quarter][host.Index] then
+                    for _,anchor in ipairs(rows) do consider(row,anchor) end
+                    break
+                end
+            end
+        end
+    end
 end
 end
 
@@ -2497,7 +2550,7 @@ end
 -- vectors and target, never legality, plot objects or publication state.
 -- Losing the cache on load just repeats the calculation.
 local weightedMissMemo={size=0}
-local function makeWeightedCustomerSolver(rows,host)
+local function makeWeightedCustomerSolver(rows,host,protect)
     local seen,maxMatches={},{}
     for _,row in ipairs(rows) do
         if not row.geometry.known then return nil,0,0 end
@@ -2513,7 +2566,8 @@ local function makeWeightedCustomerSolver(rows,host)
     for clue in pairs(maxMatches) do clues[#clues+1]=clue end
     table.sort(clues)
     for _,clue in ipairs(clues) do
-        for tiles=1,math.min(4,maxMatches[clue]) do
+        local cap=protect and clue:sub(1,8)=='TERRAIN_' and 6 or 4
+        for tiles=1,math.min(cap,maxMatches[clue]) do
             for i,row in ipairs(rows) do bytes[i]=math.floor((row.geometry.clues[clue] or 0)/tiles) end
             local vector=string.char(unpack(bytes))
             if not seen[vector] then
@@ -2572,7 +2626,7 @@ local function makeWeightedCustomerSolver(rows,host)
             return positive~=nil
         end
         -- Preserve the short pattern and its strength whenever it exists.
-        for lift=(target.ready and target.headroom or 1),1,-1 do
+        for lift=(not protect and target.ready and target.headroom or 1),1,-1 do
             if match(lift,3) then break end
         end
         if not positive then
@@ -2608,6 +2662,10 @@ local function makeWeightedCustomerSolver(rows,host)
                 return nil,attempts
             end
         end
+        -- Negating both halves keeps every rival at exactly zero. The
+        -- native customer yield has weight six. Cap this at one raw unit
+        -- even when the destructive site would unlock multiple bonuses.
+        if protect then positive,negative,amount=negative,positive,-amount end
         local rules={}
         for _,sign in ipairs({'P_','N_'}) do
             local combo=sign=='P_' and positive or negative
@@ -2624,6 +2682,9 @@ end
 -- Compile once per map. A Stage 3 transaction with a Market, for example,
 -- gives no new Holy Site signal unless the actual Service names that host.
 local serviceHosts={}
+-- The SQL only registers the weighted vocabulary for Service hosts.
+-- Transaction-only districts can still use the ordinary guard rules.
+servicePolicy.weightedHosts={}
 for _,service in pairs(CSC_AI_EconomyFacts.ServiceCatalogue().byService) do
     local q=GameInfo.Districts['DISTRICT_CSC_'..service.quarter..'_QUARTER']
     for _,effect in ipairs(service.effects) do
@@ -2632,6 +2693,7 @@ for _,service in pairs(CSC_AI_EconomyFacts.ServiceCatalogue().byService) do
         local host=buyer and GameInfo.Districts[buyer.PrereqDistrict]
         if q and host and host.DistrictType~='DISTRICT_CITY_CENTER' and not effect.subject.wonder then
             serviceHosts[q.Index]=serviceHosts[q.Index] or {}
+            servicePolicy.weightedHosts[host.Index]=true
             local stage=tonumber(service.stage)
             serviceHosts[q.Index][host.Index]=math.min(stage,serviceHosts[q.Index][host.Index] or stage)
             local ranks=stageThreeHostRank[q.Index]
@@ -2802,7 +2864,8 @@ local function publishCustomerPattern(city,center,pid,host,pattern,target,turn)
     center:SetProperty(patternKey..'COUNT',#wanted>0 and #wanted or nil)
     if #wanted>0 then
         center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',pid)
-        print('CSC_LITE_SERVICE_SITE_PATTERN',turn,pid,city:GetID(),host.DistrictType,target,
+        print(pattern.gain<0 and 'CSC_LITE_EXACT_SUPPLIER_GUARD' or 'CSC_LITE_SERVICE_SITE_PATTERN',
+            turn,pid,city:GetID(),host.DistrictType,target,
             pattern.gain,table.concat(wanted,','))
     end
     return #wanted>0
@@ -2811,6 +2874,31 @@ end
 -- Clear the previous bundle before publishing an ordinary single hint.
 -- A graded hint has one owner even if the publisher changes on reload.
 servicePolicy.retirePattern=publishCustomerPattern
+
+-- Defer clearing a previous signed pattern until both passes have had
+-- their turn. An unchanged guard can then survive a review without
+-- detaching and reattaching five native adjustments.
+function servicePolicy.finishGuard(city,center,pid,turn,snapshot)
+    if snapshot.actualCustomer then return end
+    local guard=snapshot.exactGuard
+    if guard then
+        local host=guard.host
+        local solve,terms,attempts=makeWeightedCustomerSolver(guard.rows,host.DistrictType,true)
+        local pattern
+        if solve then pattern,attempts=solve(guard.target) end
+        if traceLite then
+            print('CSC_LITE_GUARD_SEARCH',turn,pid,city:GetID(),host.DistrictType,
+                guard.target.site.index,guard.anchor,guard.gap,terms,attempts,pattern and #pattern.terms or 0)
+        end
+        if pattern then
+            for _,term in ipairs(pattern.terms) do
+                servicePolicy.reserveCustomerClue(center,snapshot,host.DistrictType,term.clue)
+            end
+            return publishCustomerPattern(city,center,pid,host,pattern,guard.target.site.index,turn)
+        end
+    end
+    return publishCustomerPattern(city,center,pid)
+end
 local previousClear=servicePolicy.clear
 function servicePolicy.clear(city,center)
     publishCustomerPattern(city,center,city:GetOwner())
@@ -3103,14 +3191,15 @@ local function customerPatternPlan(city,pid,snapshot,plans)
     local best,searched=searchCustomerSites(city,pid,snapshot,working,reserved,ui)
     -- Keep the one-search budget and all established customer clues. Early
     -- supply can fill a quiet review only when no working site got a search.
-    if best or searched or snapshot.singleCustomerSite then return best end
+    if best or searched or snapshot.singleCustomerSite then return best,searched end
     return searchCustomerSites(city,pid,snapshot,early,reserved,ui)
 end
 
 local previousReview=servicePolicy.review
 function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     previousReview(city,center,pid,turn,snapshot,plans)
-    local best=customerPatternPlan(city,pid,snapshot,plans)
+    local best,searched=customerPatternPlan(city,pid,snapshot,plans)
+    snapshot.canProtect=not (best or searched or snapshot.singleCustomerSite)
     if best then
         clearCustomer(city,center)
         if servicePolicy.reserveCustomerClue then
@@ -3150,7 +3239,7 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
                 end
             end
         end
-    else publishCustomerPattern(city,center,pid) end
+    elseif not servicePolicy.guardSupply then publishCustomerPattern(city,center,pid) end
 end
 print('CSC_LITE_SERVICE_CUSTOMER_PATTERN_READY')
 

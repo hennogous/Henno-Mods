@@ -2,7 +2,7 @@
 
 ## AI Lite — following a layout across turns
 
-The `exchange2` candidate gives each city one preferred exchange. It can
+The current benchmark candidate (`exchange12`) gives each city one preferred layout. It can
 start from either district. A city with a Quarter may support a customer
 in the next city. A city with a customer may seek its own supplier Quarter.
 The [development cases](roadmap.md#next-design-to-test--follow-an-exchange-across-decisions)
@@ -14,7 +14,21 @@ explain where this matters.
 |---|---|
 | Earlier Lite (`lifecycle1`, Workshop `closeTrade`) | The active native clues, supplier switches, review state and recorded target plots survive. Each city review rebuilds its local `plans` table. The previous Quarter and customer plots have no shared identity to break a tie. |
 | AI Full | `CSC_AI_PlanContinuity.LayoutRecord` stores a proposed pair per city and Quarter, with both cities, deposits, substitutes and purchase cost. A separate record follows native-confirmed Quarter decisions. `CSC_AI_EconomyAdapters` reads and rechecks both. |
-| New Lite | One preferred spatial pair per city. The first turn and the two typed plots can survive the transition from two empty sites to one missing district. Later candidates also carry a separate building pair. |
+| New Lite | One preferred spatial pair per city. The first turn and the two typed plots can survive the transition from two empty sites to one missing district. A separate pair identifies the supplier Quarter and customer district for building decisions. |
+
+### What the current benchmark includes
+
+| Decision | Shared behavior in both Lite profiles |
+|---|---|
+| Before either district | Compare a short list of Quarter sites and possible customer plots. Publish compatible clues for both where capacity and terrain permit. |
+| One foundation | Recheck ownership, supply, slot availability and alternatives. Keep a viable second footprint during a temporary hold. A working supplier can justify a stronger clue beside a founded Quarter. |
+| Competing plans | Withdraw a competing Quarter clue if it would cover a critical supplier or the chosen footprint. Where possible, discourage other districts from taking the last input. |
+| Buildings | Recheck the two physical plots and the next legal step in each city. Forecast up to two investments. An operating partner can justify the higher closing value. |
+
+Standalone also prices the loss of a matching improvement more highly
+after the Stage 2 civic. Workshop keeps its original improvement amounts
+and early foundation planner. The stronger seller, direct first-work,
+repair and Workshop supplier-weight trials are separate experiments.
 
 ### Cross-city building reviews need two plots
 

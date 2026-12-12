@@ -568,7 +568,10 @@ WITH RECURSIVE ServiceGates (RequirementSetId) AS (
     SELECT DistrictType FROM ServiceHosts
     UNION SELECT CivUniqueDistrictType FROM DistrictReplaces WHERE ReplacesDistrictType IN ServiceHosts),
      Signs (Prefix, Amount) AS (VALUES ('P_', 1), ('N_', -1)),
-     Thresholds (TilesRequired) AS (VALUES (1), (2), (3), (4))
+     -- Long terrain runs can distinguish a threatened input from river
+     -- alternatives in the same biome. Only the exact supplier guard
+     -- uses five or six neighbors. Keep feature descriptors unchanged.
+     Thresholds (TilesRequired) AS (VALUES (1), (2), (3), (4), (5), (6))
 SELECT m.ModifierId AS Source,
        'CSC_AI_SERVICE_SITE_WEIGHTED_' || SUBSTR(m.ModifierId, 22, INSTR(SUBSTR(m.ModifierId, 22), '__') + 1)
            || Signs.Prefix || SUBSTR(m.ModifierId, 23 + INSTR(SUBSTR(m.ModifierId, 22), '__'))
@@ -579,6 +582,7 @@ SELECT m.ModifierId AS Source,
 FROM Modifiers m CROSS JOIN Signs CROSS JOIN Thresholds
 WHERE m.ModifierId GLOB 'CSC_AI_CUSTOMER_HINT_*' AND m.ModifierId NOT GLOB '*_PLUS_[23]'
     AND m.ModifierType IN ('MODIFIER_CSC_VOC_TERRAIN', 'MODIFIER_CSC_VOC_FEATURE')
+    AND (Thresholds.TilesRequired <= 4 OR m.ModifierType = 'MODIFIER_CSC_VOC_TERRAIN')
     AND SUBSTR(m.ModifierId, 22, INSTR(SUBSTR(m.ModifierId, 22), '__') - 1) IN HostTypes;
 
 INSERT INTO Requirements (RequirementId, RequirementType)

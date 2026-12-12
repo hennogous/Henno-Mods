@@ -666,6 +666,22 @@ class LiteLifecycle(unittest.TestCase):
             material=-1;snapshot.actualCustomer={host=11};assert(not test(0))
             snapshot.actualCustomer=nil;snapshot.singleCustomerSite={host='HUB'};assert(not test(0))
             snapshot.singleCustomerSite=nil
+            -- A deduction can protect an exchange with a competitive
+            -- nonadjacent fallback. Never count another reserved tile.
+            adjacent=99
+            local function fallback()
+                local risk=row(1,3)
+                risk.threatened=true
+                risk.site.lastBase={[43]=10}
+                local s={visibleResources={},chosenExchange=snapshot.chosenExchange}
+                servicePolicy.considerExactGuard(city,1,host,{row(2,1),row(3,3),risk},s)
+                return s.exactGuard
+            end
+            assert(fallback().anchor==2 and fallback().gap==1)
+            snapshot.chosenExchange={source=2};assert(not fallback())
+            snapshot.chosenExchange=nil;values[2]=1;assert(not fallback())
+            values[2]=2;material=5;assert(not fallback())
+            material=-1
             local preview=row(2,1)
             preview.cachePreview=true
             calls[2]=0

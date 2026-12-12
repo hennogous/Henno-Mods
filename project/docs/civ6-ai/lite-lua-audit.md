@@ -54,11 +54,30 @@ Any other affected sites must be strictly worse than both choices. Skip
 the fallback when the customer already has an active placement clue.
 This changes the AI forecast only.
 
-Compare `exchange4` and `exchange5` on the T125 Scone save, standalone
-51226097, through T140. Track plot 3017, all competing Hub previews,
-the first foundation and the surviving Base. The trace
-`CSC_LITE_LAST_BASE` records a proposed rule. Check the actual adjacency
-and choice separately. A Workshop test also needs a K243 comparison.
+### Scone exposed the limit of one terrain clue
+
+The original standalone 51226097 game lost the last Flax beside Bakers
+to a Commercial Hub. On the T125 save (`6b10a108e28d`), `exchange4` and
+`exchange5` both built toward a Diplomatic Quarter instead and kept the
+Flax through T140. Both logged 105 Service turns. Neither submitted the
+Hub in this window. Elsewhere, the new rule activated for a Theater
+Square in Kristiansand on T127 with an alternative costing one point.
+
+The Scone Hub previews show why the existing safeguard skipped the site.
+After Bakers completed, plot 3017 had +3 Gold and one private adjacency.
+The best owned alternative still adjacent to Bakers had +1 Gold. Two
+other river sites had +2 Gold but were farther away. All three river
+sites had five Tundra neighbors. A simple Tundra deduction also weakens
+both safe choices.
+
+The next comparison uses the same save and identical SQL in both arms.
+`guardExact` can spend an otherwise unused customer search on protecting
+the last Base. `guardOff` leaves that search off. The intended result
+is −1 in the separate customer-site yield on 3017 and zero on every
+other eligible site. The native weight is six. Keep this separate from
+the standing +1 when reading the survey. The captured 17-site map has
+a five-term solution in Lua. The replay measures the native preview
+and whether Civ actually proposes a Hub.
 
 ## A production check that can read the wrong item
 
@@ -81,8 +100,12 @@ the single-index call missed **11 of 11** districts and **12 of 12**
 buildings with work. Passing `0, row.Index` agreed with UI progress for
 all 23 and the five empty buildings. District index 23 in player 2's
 city 262147 had 46 Production. The two forms returned false and true.
-Both replay arms read the same initial state, counted once. Check an
-untouched district separately. The effect on RHAI5 depends on whether
+Both replay arms read the same initial state, counted once. The Scone
+T125 survey added ten invested districts and one untouched district.
+The two-argument call agreed on all eleven. The single-index call missed
+all ten investments. The same comparison agreed on nine buildings with
+two arguments and missed four with one. One building had incomplete
+observations and is excluded. The effect on RHAI5 depends on whether
 its earlier tests have already recognized the investment.
 
 The [Stage 3 census reader](../../tools/native_ai/late_placement/lite_stage3_audit.py)
