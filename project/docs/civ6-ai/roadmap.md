@@ -22,6 +22,19 @@ Service turns they can affect. Keep three full-game outcomes in view.
    Service turns from 2,697 to 3,544. Preserve that comparison when
    extending the approach to other stages.
 
+**Next decision for Lite.** Judge the combined placement and supplier
+changes in a full game on each AI profile. On the first two standalone
+maps, 132 of 173 observations of working, supplied Quarters lacked an
+adjacent functioning Stage 3 customer district. Count how many distinct
+Quarters gain their first such neighbor, keep a working Base, and then
+deliver a non-Storekeeper Service. Track newly established and inherited
+chains separately. With RHAI5, compare against the earlier paired-building
+treatment as well: on those two maps it earned 757 non-Storekeeper turns
+against 472 for the shared build. If the combined change closes too little
+of that gap, use the most common point of loss in that sequence to choose
+the next change. A city replay earns its place when its result changes
+that choice. [Two-map placement evidence](lite-supplier-lifecycle.md#getting-a-supplied-quarter-its-first-ordinary-customer)
+
 For each new candidate, compare total and non-Storekeeper Service turns,
 first activation, and popup-free turn times against the same-seed control.
 Use a city replay when it will decide which shared rule to change. Revisit
