@@ -53,6 +53,31 @@ See the [same-seed Full benchmark](benchmark-51226097.md) and
 
 ## Immediate priorities for both AI Lite profiles · 11 December 2026
 
+**12 December decision: grow the number of cities that complete a working
+exchange.** The next full-game comparison should answer three questions,
+in order:
+
+1. **Does a supplied Quarter get its customer? (1, 2.1, 14)** Count
+   home-grown Quarters that gain the mapped customer, in either build
+   order. In 26 observed Workshop district choices, the desired type won
+   eight times and all eight landed adjacent. The larger opportunity is
+   getting the right district into production while the layout is viable.
+2. **Does the pair keep its supply? (2.2, 3, 13)** Count pairs that keep a
+   working Base, the cause of first loss and time to recovery. Three of
+   five linked Workshop placements that failed to deliver their Service
+   lost their last working Base to a Commercial Hub. Judge changes on
+   suppliers kept across games before refining another single-plot clue.
+3. **Does the pair start trading? (4–12, 14)** At supplied pairs, count
+   which producer, buyer or unlock is still missing, and how long it takes
+   to arrive. Keep the paired-building treatment as the reference. If
+   enough pairs form and remain supplied, pursue the most frequent
+   remaining blocker across cities.
+
+Use locally established non-Storekeeper Service turns as the main payoff
+for this decision, alongside total Service turns, economy and turn time.
+Reserve city replays for failures recurring across sites that would change
+one of these decisions. [Placement and follow-through evidence](lite-supplier-lifecycle.md#getting-a-supplied-quarter-its-first-ordinary-customer)
+
 Keep one native-only city survey and economic model. Use the Workshop
 profile to account for early foundations, competing preferences and
 purchases. Keep AI Full independent. The [paired games](rhai5-coexistence.md#three-seed-paired-result-11-december-2026)
