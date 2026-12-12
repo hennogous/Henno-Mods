@@ -6,10 +6,17 @@ from unittest.mock import patch
 
 from driver import load, sha, write_json
 from large_guidance_benchmark import recovery_flags
-from surviving_observer import archive_for_recovery
+from surviving_observer import archive_for_recovery, recovery_handoff
 
 
 class ObserverRecoveryTests(unittest.TestCase):
+    def test_return_seat_changes_before_the_last_live_sample(self):
+        # T153 was still active on the first attempt. On reload the same
+        # observer died before the controller could hand back control.
+        self.assertEqual(recovery_handoff(150,153),151)
+        for last in (None,150,151):
+            self.assertEqual(recovery_handoff(150,last),150)
+
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)

@@ -77,6 +77,17 @@ def archive_for_recovery(out, recovery_file, saves=None, *, stalled_handoff=Fals
     return recovery
 
 
+def recovery_handoff(start, last_live):
+    """Leave a full turn before defeat for switching the return seat.
+
+    The last live sample can be in the middle of the turn that eliminates
+    player zero. Autoplay needs that player alive through the *end* of a
+    guarded interval. Use one guarded turn for any pending reload dialogue
+    only when we have room, otherwise switch seats on the loaded boundary.
+    """
+    return start + 1 if last_live is not None and last_live > start + 1 else start
+
+
 def finish(controller, start, end, out):
     """Keep every original AI autonomous until the final handoff and preserve the endpoint autosave."""
     controller.ready(start,'before-surviving-observer')

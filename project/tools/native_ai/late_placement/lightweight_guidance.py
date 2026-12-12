@@ -1842,15 +1842,14 @@ end)
             end)""",'CSC_AI_BakersGameplay','record-district-alternatives')
         log_offset=0
         if surviving_observer:
-            from surviving_observer import finish
+            from surviving_observer import finish, recovery_handoff
             elimination = previous/'observer-eliminated.json'
             if elimination.is_file():
                 last_alive = load(elimination)['last_live_turn']
-                # The original observer can still receive a pending dialogue
-                # on reload. Use the controller's guarded short playback up to
-                # a turn where this run previously verified the observer alive.
-                if last_alive is not None and start_turn < last_alive < end:
-                    handoff = min(start_turn + 5, last_alive)
+                # Leave the final live turn to the surviving return seat.
+                # Defeat can occur inside that turn before control returns.
+                handoff = recovery_handoff(start_turn, last_alive)
+                if start_turn < handoff < end:
                     c.play(handoff)
                     write_json(out/'observer-recovery-handoff.json', dict(turn=handoff))
             finish(c,c.last_interval_turn,end,out)
