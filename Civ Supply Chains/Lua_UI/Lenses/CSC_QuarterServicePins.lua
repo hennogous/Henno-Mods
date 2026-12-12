@@ -14,6 +14,7 @@ local resourceIconOffsetY = -16
 local grayscaleQuarterIcons = {
     BAKERS = "ICON_DISTRICT_CSC_BAKERS_QUARTER_GRAY",
     TAILORS = "ICON_DISTRICT_CSC_TAILORS_QUARTER_GRAY",
+    APOTHECARIES = "ICON_DISTRICT_CSC_APOTHECARIES_QUARTER_GRAY",
 }
 
 local function SetFocus(owner, key, record, id)

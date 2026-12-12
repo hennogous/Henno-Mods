@@ -65,7 +65,7 @@ if GameInfo.CSC_QuarterMaterialAdjacencyConfig ~= nil then
                 or config.SourceTag:match("_SPEC$") and quarter.specSet
             if target then
                 for row in GameInfo.TypeTags() do
-                    if row.Tag == config.SourceTag and GameInfo.Resources[row.Type]
+                    if row.Tag == config.SourceTag and (GameInfo.Resources[row.Type] or (GameInfo.Features and GameInfo.Features[row.Type]))
                         and MatchesFilter(row.Type, config.SourceFilter) then
                         target[row.Type] = true
                     end
@@ -300,6 +300,15 @@ function S.GetPlotEntries(key, includeIgnored, background)
             if CSC_Adjacency.ResourceVisible(playerID, plot:GetResourceType()) then
                 resourceType = GameInfo.Resources[plot:GetResourceType()].ResourceType
             end
+            -- A feature can supply a material even on a plot with another
+            -- resource. Keep the matching definition for its legend and icon.
+            local feature = GameInfo.Features and plot.GetFeatureType and GameInfo.Features[plot:GetFeatureType()]
+            local material = resourceType and GameInfo.Resources[resourceType]
+            if feature and (quarter.baseSet[feature.FeatureType] or
+                (quarter.specSet[feature.FeatureType] and not quarter.baseSet[resourceType])) then
+                material = feature
+                resourceType = feature.FeatureType
+            end
             -- Specificity wins: Quarter/customer sites take precedence over a
             -- resource on the same plot, and Base wins a shared Base/Spec match.
             local category = nil
@@ -329,7 +338,7 @@ function S.GetPlotEntries(key, includeIgnored, background)
             end
             if color ~= nil then
                 local definition = (category == "QUARTER" or category == "SALE" or category == "GOODS")
-                    and (wonder or district) or (resourceType and GameInfo.Resources[resourceType])
+                    and (wonder or district) or material
                 table.insert(result, {
                     index = index, quarterKey = key, category = category or "IGNORE", color = color,
                     readyStyle = readyStyle,
@@ -339,7 +348,7 @@ function S.GetPlotEntries(key, includeIgnored, background)
                         or category:match("^SPEC_") and "SPEC" or category == "SALE" and "SALE"
                         or category == "QUARTER" and "QUARTER" or category == "GOODS" and "GOODS"),
                     ready = isReady,
-                    icon = definition and "ICON_" .. (definition.BuildingType or definition.DistrictType or definition.ResourceType),
+                    icon = definition and "ICON_" .. (definition.BuildingType or definition.DistrictType or definition.ResourceType or definition.FeatureType),
                     name = definition and definition.Name,
                     wonder = wonder,
                     pillaged = plot:IsImprovementPillaged(),

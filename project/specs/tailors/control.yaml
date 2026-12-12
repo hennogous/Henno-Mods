@@ -5,11 +5,11 @@ status: implementing
 locked_sources:
   - path: docs/content/quarters/tailors.md
     role: canonical_design
-    sha256: 24df29fbdd6b4534bdf8fcfe71c85411c4ee6cd667639805f3991674a011e4c5
+    sha256: 20bdf4c5d43684b23e0cab301e4465db512b4e1ac42b7b8733b828f29ae1b6d6
   - path: Civ Supply Chains/Data/CSC_Q_BAKERS.sql
     role: gameplay_reference_core
     # Reviewed 17 November: shared SQL cleanup and seven-section reorganization; full database parity.
-    sha256: c9ce4d7e594c6353fc85275fd0ebdfc61355b814340739b0e5a0a4ae9b05dc20
+    sha256: 2fedce5a9bb4a94171d631eee056f632cc5d3db7fd2f2ab963c8c4fdb6bfd3b2
   - path: Civ Supply Chains/Data/CSC_Q_BAKERS_GOLD.sql
     role: gameplay_reference_gold
     sha256: 7f7ebba6cdce3d80272b84cad585aa3901212a8ce420fc9f9bced112d8d87955
@@ -22,7 +22,7 @@ locked_sources:
   - path: project/localization/CSC_BAKERS_TEXT.md
     role: localization_reference
     # Reviewed 17 November: trade-route wording/icon; local Civilopedia UI work retained.
-    sha256: 5ef0b26038342f27818d23c77f5151ce7606d2f764dd92bb0cea801ba39468b3
+    sha256: 7630b34165513dedef35200bba0e191508be542658543e2b8e0df08a6aed3b6e
 
 contract_approvals:
   design_transcription:

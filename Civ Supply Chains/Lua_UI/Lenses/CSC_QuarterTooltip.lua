@@ -238,6 +238,7 @@ end
 
 local routeImports = {
     BAKERS = {CONSUMER="BAKERY", SPECIALTY="CAFE"},
+    APOTHECARIES = {APOTHECARY="APOTHECARY", ALCHEMIST="ALCHEMIST"},
     TAILORS = {TAILOR="TAILOR", FASHION_HOUSE="FASHION_HOUSE"},
 }
 
@@ -300,6 +301,12 @@ local function AdjacentPayments()
                         adjacent = true
                     elseif improvementPayment and kind == "REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES" and arguments.Tag and not rule.tag then
                         rule.tag = arguments.Tag
+                    elseif improvementPayment and kind == "REQUIREMENT_REQUIREMENTSET_IS_MET"
+                        and arguments.RequirementSetId == "REQSET_CSC_APOTHECARIES_BASE_OR_KELP" then
+                        -- Mirror the optional Oceans OR gate without counting
+                        -- the same improved plot twice when both tests match.
+                        rule.tag = "CLASS_CSC_APOTHECARIES_BASE"
+                        rule.feature = GameInfo.Features.FEATURE_SUK_KELP
                     elseif improvementPayment and kind == "REQUIREMENT_PLOT_IMPROVEMENT_TYPE_MATCHES"
                         and arguments.ImprovementType and not rule.improvement then
                         local improvement = GameInfo.Improvements[arguments.ImprovementType]
@@ -336,6 +343,7 @@ local function MatchesPayment(rule, plot, owner)
         local improvement = plot:GetImprovementType()
         if improvement < 0 or plot:IsImprovementPillaged() or (rule.improvement and rule.improvement ~= improvement) then return false end
         local resource = GameInfo.Resources[plot:GetResourceType()]
+        if rule.feature and plot:GetFeatureType() == rule.feature.Index then return true end
         return resource and A.ResourceVisible(owner, resource.Index) and A.HasTag(rule.tag, resource.ResourceType)
     end
     if plot:GetDistrictType() ~= rule.district then return false end
@@ -502,6 +510,11 @@ local serviceProperties = {
         [3] = "CSC_BAKERS_STAGE_3_EFFECT_HOUSING",
         [4] = "CSC_BAKERS_STAGE_4_EFFECT_TOURISM",
     },
+    APOTHECARIES = {
+        [2] = "CSC_APOTHECARIES_STAGE_2_EFFECT_FAITH",
+        [3] = "CSC_APOTHECARIES_STAGE_3_EFFECT_HEALING",
+        [4] = "CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE",
+    },
     TAILORS = {
         [2] = "CSC_TAILORS_STAGE_2_EFFECT_PRODUCTION",
         [3] = "CSC_TAILORS_STAGE_3_EFFECT_FAITH",
@@ -548,7 +561,9 @@ local function YieldLines(lines, totals)
     local start = #lines
     for yield in GameInfo.Yields() do
         local amount = Number(totals[yield.YieldType] or 0)
-        if amount ~= "0" then
+        -- Placement scoring can appear in the native adjacency list. It
+        -- contributes no spendable yield to the city.
+        if amount ~= "0" and yield.YieldType ~= "YIELD_CSC_AI_PLACEMENT" then
             lines[#lines + 1] = amount .. " " .. yield.IconString .. " " .. Locale.Lookup(yield.Name)
         end
     end

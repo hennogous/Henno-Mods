@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 
@@ -198,9 +199,13 @@ class TailorsPhaseContractTests(unittest.TestCase):
                 self.assertIn("semantic_rows", contract["required_suites"])
 
     def test_future_red_semantic_sentinel_blocks_premature_handoff(self) -> None:
-        failures = ASSERTIONS.validate_phase_assertions(
-            PHASES.ROOT, "compatibility", self.implementation
-        )
+        # Compatibility now has executable assertions. Simulate an uncovered
+        # phase without tying this regression to a specific implementation date.
+        covered = ASSERTIONS.IMPLEMENTED_ASSERTION_PHASES - {"compatibility"}
+        with patch.object(ASSERTIONS, "IMPLEMENTED_ASSERTION_PHASES", covered):
+            failures = ASSERTIONS.validate_phase_assertions(
+                PHASES.ROOT, "compatibility", self.implementation
+            )
         self.assertTrue(any("still red" in item for item in failures))
 
     def test_stage3_semantics_do_not_require_blocked_stage4_wonder_types(self) -> None:

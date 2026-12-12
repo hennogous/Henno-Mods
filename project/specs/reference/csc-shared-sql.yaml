@@ -31,7 +31,7 @@ files:
     criteria: []
   ai_connectors:
     file: Data/CSC_Q_ALL_AI_Connectors.sql
-    load_order: 3001
+    load_order: 800011
     criteria: []
   material_hosts:
     file: Data/CSC_Q_ALL_MaterialHosts.sql
@@ -42,7 +42,7 @@ files:
     load_order: 9999000
     criteria: []
 
-dependency_order: [adjacency_schema, adjacency_sources, schema, common, transactions, adjacencies, ai_connectors, material_hosts, route_reader]
+dependency_order: [adjacency_schema, adjacency_sources, schema, common, transactions, adjacencies, material_hosts, ai_connectors, route_reader]
 
 # The compiler must see all authored terms, including optional venue/mode legs.
 declaration_tables:

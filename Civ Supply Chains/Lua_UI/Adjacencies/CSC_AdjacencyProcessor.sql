@@ -304,7 +304,7 @@ WHERE EXISTS
     );
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
---	Tailors' river adjacency
+--	Tailors' and Apothecaries' river adjacency
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 INSERT OR IGNORE INTO CSC_AdjacencyRules
@@ -332,6 +332,33 @@ WHERE EXISTS
 SELECT 1
 FROM Districts
 WHERE DistrictType = 'DISTRICT_CSC_TAILORS_QUARTER'
+	);
+
+INSERT OR IGNORE INTO CSC_AdjacencyRules
+    (
+        ID,
+        DistrictType,
+        ProvideType,
+        YieldType,
+        YieldChange,
+        AdjacencyType,
+        Rings,
+        DistrictModifiers
+    )
+SELECT
+        'CSC_APOTHECARIES_PRODUCTION_FROM_RIVER_EDGES',
+        'DISTRICT_CSC_APOTHECARIES_QUARTER',
+        'SelfBonus',
+        'YIELD_PRODUCTION',
+        0.5,
+        'FROM_RIVER_CROSSING',
+        1,
+        1
+WHERE EXISTS
+	(
+SELECT 1
+FROM Districts
+WHERE DistrictType = 'DISTRICT_CSC_APOTHECARIES_QUARTER'
 	);
 
 INSERT OR IGNORE INTO CSC_AdjacencyRules
@@ -405,3 +432,11 @@ VALUES  (   'CLASS_CSC_TAILORS_BASE',             'LOC_CLASS_CSC_BASE_NAME',    
         (   'CLASS_CSC_TAILORS_SALES',            'LOC_CLASS_CSC_SALES_NAME',                'CSC_Sales'   ),
         (   'DISTRICT_CSC_TAILORS_QUARTER',       'LOC_DISTRICT_CSC_TAILORS_QUARTER_NAME',   'CSC_Goods'   ),
         (   'CLASS_CSC_TAILORS_GOODS_PROVIDER',   'LOC_CLASS_CSC_GOODS_PROVIDER_NAME',       'CSC_Goods'   );
+
+INSERT OR IGNORE INTO CSC_AdjacencyObjects
+        (   CustomAdjacentObject,                 Name,                                      ArtdefOverlayEntry   )
+VALUES  (   'CLASS_CSC_APOTHECARIES_BASE',             'LOC_CLASS_CSC_BASE_NAME',                 'CSC_Base_Materials'   ),
+        (   'CLASS_CSC_APOTHECARIES_SPEC',             'LOC_CLASS_CSC_SPEC_NAME',                 'CSC_Spec_Materials'   ),
+        (   'CLASS_CSC_APOTHECARIES_SALES',            'LOC_CLASS_CSC_SALES_NAME',                'CSC_Sales'   ),
+        (   'DISTRICT_CSC_APOTHECARIES_QUARTER',       'LOC_DISTRICT_CSC_APOTHECARIES_QUARTER_NAME',   'CSC_Goods'   ),
+        (   'CLASS_CSC_APOTHECARIES_GOODS_PROVIDER',   'LOC_CLASS_CSC_GOODS_PROVIDER_NAME',       'CSC_Goods'   );

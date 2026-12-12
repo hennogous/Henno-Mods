@@ -1,0 +1,105 @@
+schema_version: 1
+quarter: apothecaries
+status: implementing
+locked_sources:
+- path: docs/content/quarters/apothecaries.md
+  role: canonical_design
+  sha256: c32073acbf06bf6eb04c32b984b2098ecd97bf7abea6571c1ec32297380cea64
+- path: Civ Supply Chains/Data/CSC_Q_BAKERS.sql
+  role: gameplay_reference_core
+  sha256: 2fedce5a9bb4a94171d631eee056f632cc5d3db7fd2f2ab963c8c4fdb6bfd3b2
+- path: Civ Supply Chains/Data/CSC_Q_BAKERS_GOLD.sql
+  role: gameplay_reference_gold
+  sha256: 7f7ebba6cdce3d80272b84cad585aa3901212a8ce420fc9f9bced112d8d87955
+- path: Civ Supply Chains/Data/CSC_Q_BAKERS_MC_MODE.sql
+  role: gameplay_reference_monopolies
+  sha256: cd5a6368b714aa5b330e82db2b1f9e108240d169cd8235382bc8f150082e4775
+- path: Civ Supply Chains/Data/CSC_Q_BAKERS_MC_MODE_GOLD.sql
+  role: gameplay_reference_monopolies_gold
+  sha256: a094f999d54d1250ac15284dde611a13b3ae4af6c7e94515548e3dbc13f53b16
+- path: project/localization/CSC_BAKERS_TEXT.md
+  role: localization_reference
+  sha256: 7630b34165513dedef35200bba0e191508be542658543e2b8e0df08a6aed3b6e
+contract_approvals:
+  design_transcription:
+    path: project/specs/apothecaries/design.yaml
+    status: pending
+    approved_by: null
+    approved_at: null
+    sha256: null
+  gameplay_pattern_catalog:
+    path: project/specs/reference/bakers-gameplay-patterns.yaml
+    status: pending
+    approved_by: null
+    approved_at: null
+    sha256: null
+  localization_pattern_catalog:
+    path: project/specs/reference/bakers-localization-patterns.yaml
+    status: pending
+    approved_by: null
+    approved_at: null
+    sha256: null
+  sql_style_catalog:
+    path: project/specs/reference/bakers-sql-style.yaml
+    status: pending
+    approved_by: null
+    approved_at: null
+    sha256: null
+  implementation_contract:
+    path: project/specs/apothecaries/implementation.yaml
+    status: pending
+    approved_by: null
+    approved_at: null
+    sha256: null
+phase_gates:
+  foundation:
+    status: ready_for_review
+    approved_by: user
+    approved_at: '2026-12-12'
+    design_sha256: 98a6d4d88fd73cfcbb728e9acdd0cb892fd618c4184bbaddf1fc86092dcd81d3
+    ready_at: '2026-12-12'
+    accepted_by: null
+    accepted_at: null
+  materials_and_stage2:
+    status: ready_for_review
+    approved_by: user
+    approved_at: '2026-12-12'
+    design_sha256: e558e2a42fc4b853a65aa4b612850153d7513a87a175b592d53185d3586e4560
+    ready_at: '2026-12-12'
+    accepted_by: null
+    accepted_at: null
+  stage3:
+    status: ready_for_review
+    approved_by: user
+    approved_at: '2026-12-12'
+    design_sha256: 062b6870db1f79beeb1b982bc87e1c1464c7706368f50fa0ba7e876ee674d481
+    ready_at: '2026-12-12'
+    accepted_by: null
+    accepted_at: null
+  stage4:
+    status: ready_for_review
+    approved_by: user
+    approved_at: '2026-12-12'
+    design_sha256: 7a55717cf72a4511b727f20a10e1e595c03225978e2a906c3b11fb0f43de6182
+    ready_at: '2026-12-12'
+    accepted_by: null
+    accepted_at: null
+  compatibility:
+    status: ready_for_review
+    approved_by: user
+    approved_at: '2026-12-12'
+    design_sha256: 81b46de6214f62ac749876bb38fb43752ad9ddee34e038e78453aa15dd4dd266
+    ready_at: '2026-12-12'
+    accepted_by: null
+    accepted_at: null
+  localization_and_integration:
+    status: ready_for_review
+    approved_by: user
+    approved_at: '2026-12-12'
+    design_sha256: 7118fbc240d51105f4571e4a82207e0e3fe933038e74511b119e066275582662
+    ready_at: '2026-12-12'
+    accepted_by: null
+    accepted_at: null
+exceptions: []
+approval_rule: Henno requested implementation of the current design in a separate worktree on 12 December 2026. Runtime review
+  and acceptance remain open.

@@ -52,7 +52,10 @@ REQUIREMENTS_BY_PHASE = {
 }
 
 
-IMPLEMENTED_ASSERTION_PHASES = {"foundation", "materials_and_stage2", "stage3", "stage4"}
+IMPLEMENTED_ASSERTION_PHASES = {
+    "foundation", "materials_and_stage2", "stage3", "stage4",
+    "compatibility", "localization_and_integration",
+}
 
 
 def _runtime_database() -> Path:
@@ -63,7 +66,7 @@ def _runtime_database() -> Path:
     return Path.home() / "AppData/Local/Firaxis Games/Sid Meier's Civilization VI/Cache/DebugGameplay.sqlite"
 
 
-def _clean_tailors_rows(connection: sqlite3.Connection) -> None:
+def _clean_quarter_rows(connection: sqlite3.Connection, quarter: str) -> None:
     connection.execute("PRAGMA foreign_keys = OFF")
     tables = connection.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
@@ -87,7 +90,7 @@ def _clean_tailors_rows(connection: sqlite3.Connection) -> None:
             continue
         predicate = " OR ".join(f'"{column}" LIKE ?' for column in text_columns)
         try:
-            connection.execute(f'DELETE FROM "{table}" WHERE {predicate}', ["%TAILORS%"] * len(text_columns))
+            connection.execute(f'DELETE FROM "{table}" WHERE {predicate}', [f"%{quarter}%"] * len(text_columns))
         except sqlite3.DatabaseError:
             # Read-only/virtual helper tables are irrelevant to gameplay rows.
             continue
@@ -109,7 +112,7 @@ def _load_phase_database(root: Path) -> tuple[sqlite3.Connection | None, list[st
             "big",
         ),
     )
-    _clean_tailors_rows(connection)
+    _clean_quarter_rows(connection, "TAILORS")
     helper_columns = {
         row[1] for row in connection.execute('PRAGMA table_info("CSC_AbilityAttachModifiers")')
     }
@@ -244,7 +247,7 @@ def _material_design_expectations(root: Path) -> tuple[list[dict[str, Any]], lis
                 for resource in resources:
                     tag = f"CLASS_CSC_{quarter}_{code}"
                     if implementation is not None:
-                        if category == "optional":
+                        if category == "optional" or resource.get("separate_input"):
                             bindings = [item for item in implementation.get("preserved_inputs", []) if item.get("resource") == resource["resource"] and item.get("class") == tag]
                             if len(bindings) != 1:
                                 failures.append(f"{design_path}: {resource['resource']} requires exactly one implementation binding")
@@ -299,8 +302,9 @@ def _validate_mapped_resource_pedia(root: Path) -> list[str]:
     for enabled in sorted(scenarios, key=lambda value: tuple(sorted(value))):
         connection = sqlite3.connect(":memory:")
         try:
-            connection.executescript("CREATE TABLE Resources(ResourceType TEXT PRIMARY KEY); CREATE TABLE TypeTags(Type TEXT, Tag TEXT, UNIQUE(Type,Tag)); CREATE TABLE LocalizedText(Language TEXT, Tag TEXT, Text TEXT, PRIMARY KEY(Language,Tag));")
+            connection.executescript("CREATE TABLE Features(FeatureType TEXT PRIMARY KEY); CREATE TABLE Resources(ResourceType TEXT PRIMARY KEY); CREATE TABLE TypeTags(Type TEXT, Tag TEXT, UNIQUE(Type,Tag)); CREATE TABLE LocalizedText(Language TEXT, Tag TEXT, Text TEXT, PRIMARY KEY(Language,Tag));")
             connection.executemany("INSERT INTO Resources VALUES(?)", ((resource,) for resource in sorted(resource_ids)))
+            connection.executemany("INSERT INTO Features VALUES(?)", ((item,) for item in sorted(resource_ids) if item.startswith("FEATURE_")))
             for action, statements in mapping_actions:
                 if set(action.get("criteria", [])).issubset(enabled):
                     for statement in statements:
@@ -328,7 +332,8 @@ def _validate_mapped_resource_pedia(root: Path) -> list[str]:
                     continue
                 quarter, role = match.groups()
                 label = "[ICON_CSC_BASE] Base Materials:" if role == "BASE" else "[ICON_CSC_SPEC] Specialty Materials:"
-                prefix = f"LOC_PEDIA_RESOURCES_PAGE_{resource}_CHAPTER_CSCQUAR"
+                pages = "FEATURES" if resource.startswith("FEATURE_") else "RESOURCES"
+                prefix = f"LOC_PEDIA_{pages}_PAGE_{resource}_CHAPTER_CSCQUAR"
                 title = _scalar(connection, "SELECT Text FROM LocalizedText WHERE Language='en_US' AND Tag=?", (prefix + "_TITLE",))
                 reverse = _scalar(connection, "SELECT Text FROM LocalizedText WHERE Language='en_US' AND Tag=?", (prefix + "_PARA_1",)) or ""
                 group = re.search(re.escape(label) + r"\[NEWLINE\]\[NEWLINE\](.*?)(?=\[ICON_CSC_(?:BASE|SPEC)\]\s+(?:Base|Specialty) Materials:|$)", reverse)
@@ -598,7 +603,7 @@ def _validate_city_lights_contract(
         root / "Civ Supply Chains/Lua_UI/Adjacencies/CSC_AdjacencyProcessor.sql"
     ).read_text(encoding="utf-8-sig")
     if not re.search(
-        r"'CLASS_CSC_TAILORS_GOODS_PROVIDER'\s*,\s*'LOC_CLASS_CSC_GOODS_PROVIDER_NAME'\s*,\s*'CSC_Goods_Provider'",
+        r"'CLASS_CSC_TAILORS_GOODS_PROVIDER'\s*,\s*'LOC_CLASS_CSC_GOODS_PROVIDER_NAME'\s*,\s*'CSC_Goods'",
         processor,
     ):
         failures.append(
@@ -606,8 +611,8 @@ def _validate_city_lights_contract(
         )
 
     reciprocal_description_lines = (
-        "[NEWLINE][NEWLINE]Yield bonus from Quarters, and+1 [ICON_Production] Production in return.",
-        "[NEWLINE][NEWLINE]Yield bonus from Quarters, and+1 [ICON_Gold] Gold in return.",
+        "[NEWLINE][NEWLINE]Yield bonus from Quarters, and +1 [ICON_Production] Production in return.",
+        "[NEWLINE][NEWLINE]Yield bonus from Quarters, and +1 [ICON_Gold] Gold in return.",
     )
     tailors_quarter_lines = (
         "+1 [ICON_Production] Production from each adjacent [ICON_CSC_GOODS] Rural Community, and +1 [ICON_Culture] Culture in return.",
@@ -679,7 +684,7 @@ def _validate_city_lights_contract(
                 gameplay_connection.execute(
                     "SELECT Name, ArtdefOverlayEntry FROM CSC_AdjacencyObjects WHERE CustomAdjacentObject='CLASS_CSC_TAILORS_GOODS_PROVIDER'"
                 ).fetchone(),
-                ("LOC_CLASS_CSC_GOODS_PROVIDER_NAME", "CSC_Goods_Provider"),
+                ("LOC_CLASS_CSC_GOODS_PROVIDER_NAME", "CSC_Goods"),
                 "Tailors Rural Community adjacency tooltip presentation",
             )
         except sqlite3.DatabaseError as failure:
@@ -1224,7 +1229,7 @@ def _validate_trade_route_yield_presentation(
             for bit in (2, 4, 8, 16):
                 expanded_entries.append({
                     **entry,
-                    "entry_id": entry["entry_id"] + f"_BIT_{bit}",
+                    "entry_id": entry["entry_id"][:-1] + str(bit),
                     "modifier_id": entry["modifier_id"] + f"_BIT_{bit}",
                     "property_name": entry["property_name"][:-1] + str(bit),
                     "amount": bit,
@@ -1340,22 +1345,19 @@ def _validate_trade_route_yield_presentation(
                 "Suk_YieldTT must consume the registry instead of hardcoding " + forbidden
             )
 
-    for tokens in (
-        (
-            "CSC_BAKERS_IMPORT_CONSUMER_FOOD",
-            "MOD_CSC_BAKERS_IMPORT_CONSUMER_FOOD",
-            "CSC_BAKERS_IMPORT_CONSUMER_ROUTE",
-        ),
-        (
-            "CSC_BAKERS_IMPORT_SPECIALTY_FOOD",
-            "MOD_CSC_BAKERS_IMPORT_SPECIALTY_FOOD",
-            "CSC_BAKERS_IMPORT_SPECIALTY_ROUTE",
-        ),
-    ):
-        if not all(token in modsupport_sql for token in tokens):
-            failures.append(
-                "Bakers trade-route presentation row is incomplete: " + tokens[0]
-            )
+    # Compare the projection with all loaded native origin payouts, including
+    # other Quarters sharing the reader. Each channel has five independent bits.
+    missing = connection.execute("""
+        SELECT P.ModifierId FROM CSC_TradeRoutePayouts P
+        JOIN CSC_TradeRouteChannels C USING (ChannelId)
+        LEFT JOIN CSC_TradeRouteYieldPresentation V ON V.ModifierId = P.ModifierId
+          AND V.EntryId = 'CSC_ROUTE_' || P.ChannelId || '_' || P.LegKey || '_BIT_' || P.Bit
+          AND V.PropertyName = C.ImportProperty || '_BIT_' || P.Bit
+          AND V.Amount = P.Amount AND V.YieldType = P.YieldType
+        WHERE P.Recipient = 'ORIGIN' AND P.YieldType <> 'AMENITY' AND V.EntryId IS NULL
+    """).fetchall()
+    if missing:
+        failures.append(f"Missing route presentation for {missing}")
     return failures
 
 
@@ -1563,8 +1565,8 @@ def _stage3_assertions(
         'local transactionKey = transaction.Id .. ":" .. customerPlotKey;',
         "CSC_ScanStage3CustomerTransactions(cityStates, stage3SellerRecords, stage3CustomerCitiesByTransaction);",
         "sellerState.Stage3PopulationByProperty[populationProperty]",
-        "sellerState.Stage3TargetYieldByProperty[returnProperty]",
-        "customerState.Stage3TargetYieldByProperty[customerProperty]",
+        "recipient.Stage3TargetYieldByProperty[output.Property]",
+        "customerPopulation * transaction.Amount",
     ):
         if token not in customer_lua:
             failures.append(f"Stage 3 registry Lua contract missing {token}")
@@ -1574,18 +1576,18 @@ def _stage3_assertions(
         failures.append("customer-population Lua must use direct one-level replacement expansion")
     route_ui = (root / "Civ Supply Chains/Lua_UI/TradeRoutes/CSC_TradeRouteInteractions.lua").read_text(encoding="utf-8")
     route_gameplay = (root / "Civ Supply Chains/Lua_UI/TradeRoutes/CSC_TradeRouteInteractions_Gameplay.lua").read_text(encoding="utf-8")
-    for token in ("CSC_GetTailorsTradeRouteState", "CSC_TAILORS_TAILOR_SUPPLIED", "CSC_TAILORS_IMPORT_TAILOR_ROUTE", "CSC_TAILORS_EXPORT_TAILOR_ROUTE"):
+    for token in ("R.ReadDefinitions(GameInfo)", "R.Accumulate(", "definitions.channels"):
         if token not in route_ui:
             failures.append(f"Tailors route UI bridge missing {token}")
-    for token in ("CSC_TAILORS_IMPORT_TAILOR_ROUTE", "CSC_TAILORS_EXPORT_TAILOR_ROUTE", '"ExportTailorRoute"', "local BITS = {1, 2, 4, 8, 16}"):
+    for token in ("CSC_TradeRouteCore.Fields(definitions)", "local BITS = {1, 2, 4, 8, 16}"):
         if token not in route_gameplay:
             failures.append(f"Tailors route gameplay bridge missing {token}")
     preview_lua = (root / "Civ Supply Chains/Lua_UI/TradeRoutes/CSC_BTS_TradeRoutePreviewSupport.lua").read_text(encoding="utf-8")
     unit_panel_lua = (root / "Civ Supply Chains/Lua_UI/TradeRoutes/UnitPanel.lua").read_text(encoding="utf-8")
-    for token in ("CSC_BTS_GetTailorsTradeRouteState", "PROP_TAILOR_SUPPLIED", "CULTURE_INDEX"):
+    for token in ("R.ReadDefinitions(GameInfo)", "R.Nominal("):
         if token not in preview_lua:
             failures.append(f"Tailors BTS route preview missing {token}")
-    for token in ("CSC_UnitPanel_GetTailorsTradeRouteCount", "CSC_PROP_TAILOR_SUPPLIED", 'GameInfo.Yields["YIELD_CULTURE"]'):
+    for token in ("CSC_TradeRouteCore.ReadDefinitions(GameInfo)", "CSC_TradeRouteCore.Nominal("):
         if token not in unit_panel_lua:
             failures.append(f"Tailors UnitPanel route display missing {token}")
     source = (root / "project/localization/CSC_TAILORS_TEXT.md").read_text(encoding="utf-8")
@@ -1670,11 +1672,13 @@ def _shared_service_art_bridge_assertions(root: Path, connection: sqlite3.Connec
             failures.append(f"{modifier_id} must reuse the complete Bakers Service gate")
     if re.search(r"REQSET_CSC_(?:ADJ_BAKERS_STAGE_2_ART|ADJ_BAKERY_STAGE_3_ART|ADJ_CAFE_STAGE_4_ART)", bakers_sql):
         failures.append("Bakers redundant art-only requirement sets remain in active SQL")
+    # The ordinary Market sale now lives in the shared population catalogue.
     if not re.search(
-        r"\(\s*'MOD_CSC_BAKERS_BAKERY_ATTACH_COMMERCIAL_HUB'\s*,\s*'MODIFIER_CSC_PLAYER_DISTRICTS_ATTACH_MODIFIER'\s*,\s*NULL\s*,\s*'REQSET_CSC_ADJ_MARKET'\s*\)",
+        r"'CSC_BAKERS_BAKERY_MARKET',\s*'BAKERS',\s*'BUILDING_CSC_BAKERS_BAKERY',"
+        r"\s*'BUILDING_MARKET',\s*'ADJACENT_OWNED',\s*'PARTNER_POPULATION',\s*0\.101,",
         bakers_sql,
     ):
-        failures.append("Bakers Stage 3 adjacent-building transaction has a material-supply owner gate")
+        failures.append("Bakers Stage 3 requires the adjacent Market population transaction")
     return failures
 
 
@@ -1710,6 +1714,8 @@ def validate_phase_assertions(
             "database-row, modifier-graph, replacement, and localization checks before handoff"
         )
         return failures
+    if phase_id in {"compatibility", "localization_and_integration"}:
+        phase_id = "stage4"  # Foundation also checks optional mappings and City Lights.
     connection, database_failures = _load_phase_database(root)
     failures.extend(database_failures)
     if connection is None:

@@ -778,7 +778,6 @@
           "LoadOrder": "100"
         },
         "files": [
-          "Data/CSC_Q_APOTHECARIES.sql",
           "Data/CSC_Q_BLACKSMITHS.sql",
           "Data/CSC_Q_BREWERS.sql",
           "Data/CSC_Q_CARPENTERS.sql",
@@ -808,7 +807,8 @@
         },
         "files": [
           "Data/CSC_Q_BAKERS.sql",
-          "Data/CSC_Q_TAILORS.sql"
+          "Data/CSC_Q_TAILORS.sql",
+          "Data/CSC_Q_APOTHECARIES.sql"
         ]
       },
       {
@@ -822,7 +822,8 @@
         ],
         "files": [
           "Data/CSC_Q_BAKERS_MC_MODE.sql",
-          "Data/CSC_Q_TAILORS_MC_MODE.sql"
+          "Data/CSC_Q_TAILORS_MC_MODE.sql",
+          "Data/CSC_Q_APOTHECARIES_MC_MODE.sql"
         ]
       },
       {
@@ -832,7 +833,8 @@
           "Icons/CSC_ALL_ICONS.sql",
           "Icons/CSC_BAKERS_ICONS.sql",
           "Icons/CSC_TAILORS_ICONS.sql",
-          "Lua_UI/Notifications_Suk_MCUIS/CSC_UI_Notifications_Icons.sql"
+          "Lua_UI/Notifications_Suk_MCUIS/CSC_UI_Notifications_Icons.sql",
+          "Icons/CSC_APOTHECARIES_ICONS.sql"
         ],
         "properties": {
           "LoadOrder": "100"
@@ -882,7 +884,8 @@
         "files": [
           "Data/CSC_Q_BAKERS_GOLD.sql",
           "Data/CSC_Q_TAILORS_GOLD.sql",
-          "Text/CSC_QUARTERS_PEDIA.sql"
+          "Text/CSC_QUARTERS_PEDIA.sql",
+          "Data/CSC_Q_APOTHECARIES_GOLD.sql"
         ]
       },
       {
@@ -896,7 +899,8 @@
         ],
         "files": [
           "Data/CSC_Q_BAKERS_MC_MODE_GOLD.sql",
-          "Data/CSC_Q_TAILORS_MC_MODE_GOLD.sql"
+          "Data/CSC_Q_TAILORS_MC_MODE_GOLD.sql",
+          "Data/CSC_Q_APOTHECARIES_MC_MODE_GOLD.sql"
         ]
       },
       {
@@ -987,6 +991,16 @@
       },
       {
         "type": "UpdateText",
+        "id": "CSC_APOTHECARIES_TEXT",
+        "properties": {
+          "LoadOrder": "102"
+        },
+        "files": [
+          "Text/CSC_APOTHECARIES_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateText",
         "id": "CSC_TAILORS_MC_MODE_TEXT",
         "properties": {
           "LoadOrder": "103"
@@ -1054,6 +1068,19 @@
       },
       {
         "type": "UpdateText",
+        "id": "CSC_APOTHECARIES_MC_MODE_TEXT",
+        "criteria": [
+          "Monopolies_Mode"
+        ],
+        "properties": {
+          "LoadOrder": "103"
+        },
+        "files": [
+          "Text/CSC_APOTHECARIES_MC_MODE_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateText",
         "id": "ModSupport_R2_SR_Text",
         "properties": {
           "LoadOrder": "104"
@@ -1064,6 +1091,112 @@
         ],
         "files": [
           "ModSupport/ModSupport_R2_SR_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateText",
+        "id": "ModSupport_A_APOTHECARIES_TEXT",
+        "criteria": [
+          "CSC_A_RESOURCES"
+        ],
+        "properties": {
+          "LoadOrder": "105"
+        },
+        "files": [
+          "ModSupport/ModSupport_A_APOTHECARIES_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateText",
+        "id": "ModSupport_CH_APOTHECARIES_TEXT",
+        "criteria": [
+          "ModSupport_CH"
+        ],
+        "properties": {
+          "LoadOrder": "105"
+        },
+        "files": [
+          "ModSupport/ModSupport_CH_APOTHECARIES_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateText",
+        "id": "ModSupport_LAR_APOTHECARIES_TEXT",
+        "criteria": [
+          "ModSupport_LAR"
+        ],
+        "properties": {
+          "LoadOrder": "105"
+        },
+        "files": [
+          "ModSupport/ModSupport_LAR_APOTHECARIES_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateText",
+        "id": "ModSupport_R2_APOTHECARIES_TEXT",
+        "criteria": [
+          "ModSupport_R2"
+        ],
+        "properties": {
+          "LoadOrder": "105"
+        },
+        "files": [
+          "ModSupport/ModSupport_R2_APOTHECARIES_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateText",
+        "id": "ModSupport_R2_A_APOTHECARIES_TEXT",
+        "criteria": [
+          "CSC_A_RESOURCES",
+          "ModSupport_R2"
+        ],
+        "properties": {
+          "LoadOrder": "105"
+        },
+        "files": [
+          "ModSupport/ModSupport_R2_A_APOTHECARIES_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateText",
+        "id": "ModSupport_SO_APOTHECARIES_TEXT",
+        "criteria": [
+          "ModSupport_SO"
+        ],
+        "properties": {
+          "LoadOrder": "105"
+        },
+        "files": [
+          "ModSupport/ModSupport_SO_APOTHECARIES_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateText",
+        "id": "ModSupport_SO_A_APOTHECARIES_TEXT",
+        "criteria": [
+          "CSC_A_RESOURCES",
+          "ModSupport_SO"
+        ],
+        "properties": {
+          "LoadOrder": "105"
+        },
+        "files": [
+          "ModSupport/ModSupport_SO_A_APOTHECARIES_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateText",
+        "id": "ModSupport_SR_APOTHECARIES_TEXT",
+        "criteria": [
+          "ModSupport_SR"
+        ],
+        "properties": {
+          "LoadOrder": "105"
+        },
+        "files": [
+          "ModSupport/ModSupport_SR_APOTHECARIES_TEXT.sql"
         ]
       },
       {
@@ -1260,6 +1393,16 @@
       },
       {
         "type": "AddGameplayScripts",
+        "id": "CSC_Surgeon",
+        "properties": {
+          "LoadOrder": "502"
+        },
+        "files": [
+          "Lua_UI/Surgeon/CSC_Surgeon.lua"
+        ]
+      },
+      {
+        "type": "AddGameplayScripts",
         "id": "CSC_TradeRouteInteractions_Gameplay",
         "properties": {
           "LoadOrder": "503"
@@ -1404,6 +1547,19 @@
         },
         "files": [
           "Data/CSC_Q_ALL_TransactionProcessor.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "ModSupport_SO_APOTHECARIES",
+        "criteria": [
+          "ModSupport_SO"
+        ],
+        "properties": {
+          "LoadOrder": "2501"
+        },
+        "files": [
+          "ModSupport/ModSupport_SO_APOTHECARIES.sql"
         ]
       },
       {

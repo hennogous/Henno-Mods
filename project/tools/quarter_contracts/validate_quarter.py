@@ -210,15 +210,20 @@ def collect_design_ids(value: Any) -> set[str]:
 
 def mapping_exists(path: Path, resource: str, material_class: str) -> bool:
     sql = path.read_text(encoding="utf-8")
-    pattern = re.compile(
-        r"SELECT\s+ResourceType\s*,\s*'"
-        + re.escape(material_class)
-        + r"'[\s\S]*?WHERE\s+ResourceType\s+IN\s*\([\s\S]*?'"
-        + re.escape(resource)
-        + r"'[\s\S]*?\)\s*;",
-        re.IGNORECASE,
-    )
-    return bool(pattern.search(sql))
+    # Resources and optional features are selected in separate statements.
+    # A match cannot cross the end of one class's IN list.
+    for statement in sql.split(";"):
+        if not re.search(r"INSERT\s+(?:OR IGNORE\s+)?INTO\s+TypeTags\b", statement, re.I):
+            continue
+        if re.search(rf"\(\s*'{resource}'\s*,\s*'{material_class}'\s*\)", statement):
+            return True
+        match = re.search(
+            rf"SELECT\s+(?:Resource|Feature)Type\s*,\s*'{material_class}'.*?\bIN\s*\(([^)]*)\)",
+            statement, re.I | re.S,
+        )
+        if match and f"'{resource}'" in match.group(1):
+            return True
+    return False
 
 
 def flatten_requirements(implementation: dict[str, Any]) -> list[dict[str, Any]]:
@@ -334,10 +339,11 @@ def validate_trade_route_yield_presentation_requirement(
         yield_type = entry.get("yield_type")
         amount = entry.get("amount")
         if isinstance(yield_type, str) and yield_type.startswith("YIELD_") and expected_tier:
-            expected_entry_id = (
-                f"CSC_{expected_quarter}_IMPORT_{expected_tier}_"
-                f"{yield_type.removeprefix('YIELD_')}"
-            )
+            # The contract declares the same channel identity as section 5.
+            channel = binding.get("channel_id", "")
+            if not channel.startswith(expected_quarter + "_"):
+                result.error(f"{requirement_id}: missing or foreign route channel {channel}")
+            expected_entry_id = f"CSC_ROUTE_{channel}_IMPORT_YIELD_BIT_1"
             if entry.get("entry_id") != expected_entry_id:
                 result.error(
                     f"{requirement_id}: presentation entry ID must be "

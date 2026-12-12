@@ -291,6 +291,7 @@ sql_style_profiles:
 implementation_rules:
   - GP.FILE.SECTION_ORDER
   - GP.ECONOMY.SHARED_COMPILER
+  - "Declare channels and directional payout bindings. The final route reader validates the native consumers. Shared Lua and Simple UI Adjustments read the resulting channel facts and payouts."
   - "Author ordinary terms in core section 5 and native bindings in section 6; generated registries are outputs, not a second partner list."
   - "Reuse shared Schema/Common, transaction compiler, bundled adjacency processor, material-host reconciliation and final route reader through shared_sql_contract."
   - GP.REPLACEMENT.DIRECT_ONE_LEVEL
@@ -700,16 +701,17 @@ phases:
         localization_patterns: [LP.TRADE.DOMESTIC_DEMAND_FIRST_BULLET]
         outputs: [core, gold, localization_source, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk]
         static_assertions:
-          - "Destination +1 Culture; origin Quarter +1 Production/+1 Gold only without Tailors; origin +1 Amenity."
+          - "Each eligible route grants +1 Culture and +1 Amenity to the origin and +1 Production and +1 Gold to the supplied destination Quarter. The origin must lack a Tailors’ Quarter."
           - "The Tailor building description presents its incoming Trade Route transaction in recipient-first order: Quarter +1 Production/+1 Gold, then route +1 Culture, followed by the origin condition and Amenity."
           - "The Tailor contributes one complete route transaction and stacks additively with the Fashion House transaction."
-          - "Each eligible route to a distinct supplied Tailor destination pays its full +1 Culture and +1 Amenity. The 1/2/4/8/16 import bits and their explicit CSC_TradeRouteYieldPresentation rows sum the route count; the base +1 Culture modifier has one explicit registry row and Sukritact's city-yield tooltip moves exactly that active amount from Modifiers to Outgoing Trade Routes without modifier-name inference."
+          - "Each eligible route to a distinct supplied Tailor destination pays its full +1 Culture and +1 Amenity. The 1/2/4/8/16 import bits and their generated CSC_TradeRouteYieldPresentation rows sum the route count; the base +1 Culture modifier has one explicit registry row and Sukritact's city-yield tooltip moves exactly that active amount from Modifiers to Outgoing Trade Routes without modifier-name inference."
         trade_route_yield_presentation:
+          channel_id: TAILORS_TAILOR
           registry_table: CSC_TradeRouteYieldPresentation
           registry_output: trade_route_yield_presentation_suk
           ui_output: trade_route_yield_tooltip_suk
           entries:
-            - entry_id: CSC_TAILORS_IMPORT_CONSUMER_CULTURE
+            - entry_id: CSC_ROUTE_TAILORS_TAILOR_IMPORT_YIELD_BIT_1
               quarter_key: TAILORS
               modifier_id: MOD_CSC_TAILORS_IMPORT_TAILOR_CULTURE
               property_name: CSC_TAILORS_IMPORT_TAILOR_ROUTE_BIT_1
@@ -885,15 +887,16 @@ phases:
         localization_patterns: [LP.TRADE.DOMESTIC_BULLET]
         outputs: [core, gold, localization_source, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk, trade_route_state_ui, trade_route_state_context, trade_route_state_gameplay, trade_route_preview_bts, trade_route_preview_unit_panel]
         static_assertions:
-          - "Destination +1 Culture; origin Quarter +1 Production/+1 Gold only without Tailors; origin +1 Amenity."
+          - "Each eligible route grants +1 Culture and +1 Amenity to the origin and +1 Production and +1 Gold to the supplied destination Quarter. The origin must lack a Tailors’ Quarter."
           - "The Fashion House contributes one complete route transaction and stacks additively with the Tailor transaction."
-          - "Each eligible route to a distinct supplied Fashion House destination pays its full +1 Culture and +1 Amenity through 1/2/4/8/16 import bits. Each Culture bit receives its own explicit presentation-registry row; when Tailor and Fashion House transactions both apply, their active registry entries add under Outgoing Trade Routes."
+          - "Each eligible route to a distinct supplied Fashion House destination pays its full +1 Culture and +1 Amenity through 1/2/4/8/16 import bits. Each Culture bit receives its own presentation row generated from CSC_TradeRoutePayouts; when Tailor and Fashion House transactions both apply, their active registry entries add under Outgoing Trade Routes."
         trade_route_yield_presentation:
+          channel_id: TAILORS_FASHION_HOUSE
           registry_table: CSC_TradeRouteYieldPresentation
           registry_output: trade_route_yield_presentation_suk
           ui_output: trade_route_yield_tooltip_suk
           entries:
-            - entry_id: CSC_TAILORS_IMPORT_SPECIALTY_CULTURE
+            - entry_id: CSC_ROUTE_TAILORS_FASHION_HOUSE_IMPORT_YIELD_BIT_1
               quarter_key: TAILORS
               modifier_id: MOD_CSC_TAILORS_IMPORT_FASHION_HOUSE_CULTURE
               property_name: CSC_TAILORS_IMPORT_FASHION_HOUSE_ROUTE_BIT_1
@@ -918,13 +921,13 @@ phases:
           - "Rows load only with City Lights."
           - "Rural workforce: Tailors +1 Production/provider +1 Culture; Urban goods sales: Tailors +1 Gold/customer +1 Culture."
           - "Every Rural Community type has CLASS_CSC_TAILORS_GOODS_PROVIDER and CLASS_CSC_TAILORS_SALES_CULTURE exactly once."
-          - "CLASS_CSC_TAILORS_GOODS_PROVIDER is registered in CSC_AdjacencyObjects with Name=LOC_CLASS_CSC_GOODS_PROVIDER_NAME and ArtdefOverlayEntry=CSC_Goods_Provider, matching Bakers, so adjacency tooltips render Rural Community instead of the raw class identifier."
+          - "CLASS_CSC_TAILORS_GOODS_PROVIDER is registered in CSC_AdjacencyObjects with Name=LOC_CLASS_CSC_GOODS_PROVIDER_NAME and ArtdefOverlayEntry=CSC_Goods, matching Bakers, so adjacency tooltips render Rural Community instead of the raw class identifier."
           - "Every Urban Borough type has CLASS_CSC_TAILORS_SALES and CLASS_CSC_TAILORS_SALES_CULTURE exactly once."
           - "Every participating Quarter pedia page lists all Rural Community variants once under Goods Providers and all Urban Borough variants once under Sales Districts; currently this is required for both Bakers and Tailors."
           - "Every Rural Community and Urban Borough pedia page has exactly one integrated Supply Chains title and one prose entry for the district's aggregate relationship with all Quarters, never one entry per Quarter."
           - "Rural Community prose presents the district family as a goods and workforce provider; Urban Borough prose presents the district family as an urban sales target. Each uses an evocative sentence followed by a separate precise adjacency-and-return sentence and does not hard-code the current Quarter roster."
-          - "Rural descriptions append exactly `[NEWLINE][NEWLINE]Yield bonus from Quarters, and+1 [ICON_Production] Production in return.`"
-          - "Urban descriptions append exactly `[NEWLINE][NEWLINE]Yield bonus from Quarters, and+1 [ICON_Gold] Gold in return.`"
+          - "Rural descriptions append exactly `[NEWLINE][NEWLINE]Yield bonus from Quarters, and +1 [ICON_Production] Production in return.`"
+          - "Urban descriptions append exactly `[NEWLINE][NEWLINE]Yield bonus from Quarters, and +1 [ICON_Gold] Gold in return.`"
           - "Bakers and Tailors composed district descriptions follow the shared canonical UI order even though tailors.md and bakers.md keep their optional interactions together: terrain/river, Materials, Rural Community when City Lights is active, then sales districts grouped by stage and returned yield."
           - "For Bakers, Urban Borough joins the Stage 2 City Center/Commercial Hub Food-return bullet; the Culture-return Entertainment Complex/Water Park/Garden group remains separate. For Tailors, Harbor remains the distinct Stage 2 Production-return bullet, while Urban Borough joins the Stage 3/4 Commercial Hub/Holy Site/Theater Square Culture-return bullet."
           - "The City Lights UpdateText patch inserts each Rural Community bullet immediately after Materials and merges Urban Borough into its matching returned-yield sales group; it never appends either interaction at the end merely because the public docs group City Lights content there."

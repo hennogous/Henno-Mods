@@ -54,6 +54,23 @@ WHERE Tag = 'LOC_DISTRICT_CSC_TAILORS_QUARTER_DESCRIPTION'
   AND instr(Text, 'adjacent Rural Community') = 0
   AND instr(Text, 'adjacent Urban Borough') = 0;
 
+UPDATE LocalizedText
+SET Text = REPLACE(
+    REPLACE(
+        Text,
+        '+1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.',
+        '+1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.[NEWLINE]+1 [ICON_Production] Production from each adjacent [ICON_CSC_GOODS] Rural Community, and +1 [ICON_Science] Science in return.'
+    ),
+    '+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Commercial Hub, Encampment and Campus, and +1 [ICON_Science] Science in return.',
+    '+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Commercial Hub, Encampment, Campus and Urban Borough, and +1 [ICON_Science] Science in return.'
+)
+WHERE Tag = 'LOC_DISTRICT_CSC_APOTHECARIES_QUARTER_DESCRIPTION'
+  AND Language = 'en_US'
+  AND instr(Text, 'Specialty Materials resource from this supply chain') > 0
+  AND instr(Text, 'Commercial Hub, Encampment and Campus') > 0
+  AND instr(Text, 'adjacent Rural Community') = 0
+  AND instr(Text, 'adjacent Urban Borough') = 0;
+
 -- Raw SQL 1
 UPDATE LocalizedText
 SET Text = Text || '[NEWLINE][NEWLINE]Yield bonus from Quarters, and +1 [ICON_Production] Production in return.'
@@ -61,7 +78,7 @@ WHERE Tag IN ('LOC_DISTRICT_RURALCOMMUNITYA_DESCRIPTION', 'LOC_DISTRICT_COREX_FR
   AND instr(Text, 'Yield bonus from Quarters, and +1 [ICON_Production] Production in return.') = 0;
 
 UPDATE LocalizedText
-SET Text = Text || '[NEWLINE][NEWLINE]Yield bonus from Quarters, an +1 [ICON_Gold] Gold in return.'
+SET Text = Text || '[NEWLINE][NEWLINE]Yield bonus from Quarters, and +1 [ICON_Gold] Gold in return.'
 WHERE Tag IN ('LOC_DISTRICT_COREEXPANSIONA_DESCRIPTION', 'LOC_DISTRICT_COREX_XIAN_DESCRIPTION', 'LOC_DISTRICT_COREX_UPAPITHA_DESCRIPTION', 'LOC_DISTRICT_COREEXPANSIONB_DESCRIPTION', 'LOC_DISTRICT_COREX_FUERTE_DESCRIPTION', 'LOC_DISTRICT_COREEXPANSIONC_DESCRIPTION', 'LOC_DISTRICT_COREX_ELYSEE_DESCRIPTION')
   AND instr(Text, 'Yield bonus from Quarters, and +1 [ICON_Gold] Gold in return.') = 0;
 

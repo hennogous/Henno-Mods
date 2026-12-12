@@ -102,7 +102,7 @@ def test_supply_chains_panel(runtime, colors, more_lenses=None, install_more=Non
                 return ({LOC_OPTIONS_KEY_Q='Q',LOC_HUD_CSC_BAKERS_LENS="Bakers' Quarter",LOC_HUD_CSC_TAILORS_LENS="Tailors' Quarter",LOC_HUD_APPEAL_LENS='Appeal'})[text] or text
             end
             Locale={Lookup=lookup,ToUpper=string.upper}
-            Mouse={eLClick=1}; Keys={VK_ESCAPE=27,Q=81,['1']=49,['2']=50}; KeyEvents={KeyDown=1,KeyUp=2}
+            Mouse={eLClick=1}; Keys={VK_ESCAPE=27,Q=81,['1']=49,['2']=50,['3']=51}; KeyEvents={KeyDown=1,KeyUp=2}
             InputContext={World=16}; activeContext=16; recording=false; editor=false; actionEnabled=true
             contextStack={}; maskPushes=0; maskPops=0; nativeDigits=0; nativeResources=0
             globalInstalls=0

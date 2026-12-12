@@ -277,7 +277,7 @@ class TailorsContractTests(unittest.TestCase):
             any("presentation yields differ from design origin_yields" in item for item in result.errors)
         )
 
-    def test_trade_presentation_entry_id_uses_transaction_tier(self) -> None:
+    def test_trade_presentation_entry_id_uses_channel_and_bit(self) -> None:
         implementation = VALIDATOR.load_yaml(
             VALIDATOR.SPEC_ROOT / "tailors" / "implementation.yaml"
         )
@@ -294,7 +294,7 @@ class TailorsContractTests(unittest.TestCase):
         )
         self.assertTrue(
             any(
-                "entry ID must be CSC_TAILORS_IMPORT_CONSUMER_CULTURE" in item
+                "entry ID must be CSC_ROUTE_TAILORS_TAILOR_IMPORT_YIELD_BIT_1" in item
                 for item in result.errors
             )
         )
