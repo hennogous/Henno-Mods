@@ -1,5 +1,14 @@
 # Current CSC AI status
 
+**12 December 2026. All six shared Lite games reached T250.** Comparing
+the two Workshop builds on each pair's common Service observations,
+shared Lite earned 3,084 turns against 3,551 for the earlier paired
+treatment. Storekeeper gained 116 turns, Innkeeper lost 441 and
+Sacristan lost 142. On the last map, 81226097, Innkeeper first opened
+at T114 versus T116, but only five chains opened versus nine. Count
+how many cities complete the exchange even where the first player
+opens it on time. [Results by Service](lite-supplier-lifecycle.md#third-workshop-development-seed)
+
 **Three standalone development games completed.** The shared Lite build
 earned 3,252 Service turns against 2,752 for earlier Lite (+18.2%).
 Non-Storekeeper output was 703 versus 649 (+8.3%). Restricting that

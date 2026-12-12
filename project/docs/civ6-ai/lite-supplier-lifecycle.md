@@ -969,3 +969,39 @@ and the share losing their last Base stayed near 46%. The next placement
 comparison must show more newly connected, supplied customers. Economy
 varies by seed: shared Lite finished ahead in Production on 51226097
 (2,183 vs 1,846) and 101226097 (1,719 vs 1,608), and behind on 81226097.
+
+## Third Workshop development seed
+
+On 81226097, both Workshop versions used the same saved opening and
+finished T250. Over 249 shared readings, the first Innkeeper opened two
+turns earlier under shared Lite. Five Innkeeper chains operated over
+the game compared with nine under the previous treatment. This cut
+potential time from first activation to the endpoint from 950 to 528
+chain-turns. Actual active time fell from 594 to 258. At T250 neither
+game had a working Innkeeper. Shared Lite still had two supplied Bakers
+with a functioning Hub and customer building but no working producer.
+
+| Service turns | Earlier Workshop | Shared Workshop | Change |
+|---|---:|---:|---:|
+| 81226097 Storekeeper | 882 | 999 | +117 |
+| 81226097 Innkeeper | 594 | 258 | −336 |
+| 81226097 Sacristan | 72 | 110 | +38 |
+| 81226097 total | 1,548 | 1,367 | −181 |
+| All three seeds, Storekeeper | 2,128 | 2,244 | +116 |
+| All three seeds, Innkeeper | 1,000 | 559 | −441 |
+| All three seeds, Sacristan | 423 | 281 | −142 |
+| All three seeds, total | 3,551 | 3,084 | −467 |
+
+These are pairwise common readings from `benchmark_results` on
+`lite-closeTrade-t250` and `lite-workshop-lifecycle1-t250` within each
+seed. Other comparisons can drop additional turns when matching more
+arms. On 81226097 the shared build averaged 10.55 seconds against 11.41
+on 192 matched popup-free intervals. Its AI players ended with 1,905
+Production versus 1,654 and 394 net Gold versus 804. Final Base losses
+rose from 24/55 to 26/53 supplied foundations. Eight losses followed
+an active Service versus four previously.
+
+For the next matched comparison, measure the number of supplied pairs
+that complete the buildings and start trading, plus the number still
+operating at T250. The first opening can look healthy while most other
+cities fail to follow through.
