@@ -2,6 +2,11 @@
 
 ## Next design to test — follow an exchange across decisions
 
+**Simultaneous foundations, 1.8 and 2.2.** [Madrid](architecture.md#when-two-proposals-consume-the-same-land)
+kept its only Tailors Pasture after redirecting a second Quarter in the
+same Workshop turn. Keep the conflict check. Count the displaced
+materials and first actual work for both districts.
+
 **Customer placement, 2.1.** At [Napata](architecture.md#napata-chose-the-holy-site-with-ordinary-lite-guidance)
 the stronger native cue secured the intended Holy Site beside another
 city's Tailors. Keep that bounded offer. In the full games follow these

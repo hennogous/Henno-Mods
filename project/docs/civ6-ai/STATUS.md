@@ -1,5 +1,10 @@
 # Current CSC AI status
 
+**12 December. [Two foundations on one turn in Madrid](architecture.md#when-two-proposals-consume-the-same-land).**
+Withdrawing a conflicting Bakers clue saved the only working Sheep for
+Tailors. Bakers took Cattle instead. By T25 Tailors still had a working
+Base and Bakers had none. The control lost supply for both.
+
 **12 December. [Cross-city building review](architecture.md#cross-city-building-reviews-need-two-plots).**
 Discard the original standalone T75–95 `exchange7` and `exchange8`
 replays on 101226097. Both lost reviews on T91. The regression test

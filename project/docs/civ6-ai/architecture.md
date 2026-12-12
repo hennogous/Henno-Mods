@@ -198,11 +198,24 @@ planner may spend one. Withdraw the entire conflicting clue, including
 its deductions, and omit it from the building and supplier review.
 The native engine may still choose that site.
 
-The Madrid replay compares `exchange2` with `exchange2safe` (only
-the above arbitration backported), using `--opening-end 25` in
-`rhai5_workshop_controls.py`. Check the first conflict, both K243
-placement lines, any K240 replacement and the first census. Use these
-short runs for mechanism decisions only.
+The Madrid replay compared `exchange2` with `exchange2safe` (only the
+above arbitration backported) from opening `5e55e82d5221`, using
+`--opening-end 25` in `rhai5_workshop_controls.py`. The intervention
+withdrew the competing Bakers clue on T15 and T16. In both runs
+RHAI5 founded both Quarters on T16, with Tailors first at 2162.
+
+| Madrid | exchange2 | exchange2safe |
+|---|---|---|
+| Bakers site and Workshop score | 2161, 84 | 2160, 25 |
+| Removed by Bakers (K240) | Sheep and Pasture | Unimproved Cattle |
+| Tailors working Base at foundation | 0 | 1 |
+| Bakers raw Base at foundation | 2 | 1 |
+| T25 census, Quarters with any Base | 0 of 2 | 1 of 2 |
+
+On T20 both control Cattle and the treatment's remaining Cattle at 2235
+disappeared without a district taking the plots. The protected Sheep
+still supplied Tailors at T25. All four foundations remained unfinished.
+Keep the conflict check and measure the remaining first-work delay.
 
 ### How the planner follows a layout
 
