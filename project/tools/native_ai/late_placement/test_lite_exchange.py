@@ -67,6 +67,47 @@ end
 
 
 class Exchange(unittest.TestCase):
+    def test_planned_supplier_is_the_deposit_that_makes_a_job_possible(self):
+        # The first deposit has an incompatible improvement. The second
+        # can start a job or be repaired. The third may already supply it.
+        LuaRuntime().execute("""
+            local function zero()return 0 end
+            local center={GetIndex=zero,GetX=zero,GetY=zero}
+            local profile={district={Index=2},resources={[8]=true},specialty={[9]=true}}
+            local validHosts={[2]={[8]={[6]=true},[9]={[6]=true}}}
+            local GameInfo={Improvements={[6]={}}}
+            local PlayersVisibility={{IsRevealed=function()return true end}}
+            local Players={{}}
+            local function visibleResource()return true end
+            local ImprovementBuilder={CanHaveImprovement=function(p,ix,pid)
+                return ix==6 and pid==1 and p.canBuild
+            end}
+            local plots={}
+            local function deposit(dir,resource,imp,damaged)
+                plots[dir]={GetX=zero,GetY=zero,canBuild=true,
+                    GetResourceType=function()return resource end,
+                    GetOwner=function()return 1 end,GetDistrictType=function()return -1 end,
+                    GetImprovementType=function()return imp end,
+                    IsImprovementPillaged=function()return damaged end}
+            end
+            local Map={GetAdjacentPlot=function(x,y,d)return plots[d]end}
+        """ + section('local function inspectRing(', 'local replacements={}') + """
+            deposit(0,8,7,false);deposit(1,8,-1,false);deposit(2,8,-1,false)
+            deposit(3,9,-1,false);plots[3].canBuild=false
+            deposit(4,9,6,true)
+            local function review()return inspectRing(center,profile,1,{},true)end
+            local r=review()
+            assert(r.baseJob and r.baseJobs==2 and r.basePlot==plots[1] and r.baseWorking==0)
+            assert(r.specJob and r.specJobs==1 and r.specPlot==plots[4] and r.specWorking==0)
+            deposit(2,8,6,false);deposit(5,9,6,false)
+            r=review()
+            assert(r.basePlot==plots[2] and r.specPlot==plots[5])
+            plots[2],plots[5],plots[4]=nil,nil,nil
+            plots[1].canBuild=false
+            r=review()
+            assert(not r.baseJob and r.basePlot==plots[0] and r.specPlot==plots[3])
+        """)
+
     def test_saved_footprints_wake_on_harvest_or_cross_city_displacement(self):
         LuaRuntime().execute(SETUP + MODEL + """
             local displaced=servicePolicy.exchangeDisplaced
@@ -129,8 +170,16 @@ class Exchange(unittest.TestCase):
             assert(check(s,3,10)=='base')
             ring.baseWorking=2
             assert(not check(s,3,10))
+            ring.baseWorking=0;ring.baseJobs=1
+            assert(check(s,3,10)=='base_job')
+            ring.baseJobs=2
+            assert(not check(s,3,10))
             ring.specPlot=supplier;ring.spec=1;ring.specWorking=0
             assert(check(s,3,10)=='specialty')
+            ring.spec=2;ring.specJobs=1
+            assert(check(s,3,10)=='specialty_job')
+            ring.specJobs=2
+            assert(not check(s,3,10))
             ring.spec=2;ring.specWorking=2
             assert(not check(s,3,10))
             rival.basePlot=q

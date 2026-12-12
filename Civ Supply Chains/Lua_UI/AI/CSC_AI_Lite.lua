@@ -749,7 +749,8 @@ local function inspectRing(site,profile,pid,snapshot,needsJobs)
     local bySite=snapshot.supplierRings and snapshot.supplierRings[profile.district.Index]
     local plotIndex=site:GetIndex()
     if bySite and bySite[plotIndex] then return bySite[plotIndex] end
-    local ring={base=0,spec=0,baseWorking=0,specWorking=0,baseJob=false,specJob=false,hosts={},open={}}
+    local ring={base=0,spec=0,baseWorking=0,specWorking=0,baseJob=false,specJob=false,
+        baseJobs=0,specJobs=0,hosts={},open={}}
     for i=0,5 do
         local p=Map.GetAdjacentPlot(site:GetX(),site:GetY(),i)
         if p and PlayersVisibility[pid]:IsRevealed(p:GetX(),p:GetY()) then
@@ -778,12 +779,21 @@ local function inspectRing(site,profile,pid,snapshot,needsJobs)
                     local catalogue=class=='base' and profile.resources or profile.specialty
                     if catalogue[resource] then
                         ring[class]=ring[class]+1
-                        -- Keep an actual working supplier ahead of an idle
-                        -- duplicate. The fixed direction order breaks ties.
-                        if not ring[class..'Plot'] or (working and ring[class..'Working']==0) then
+                        -- The exchange saves this plot and checks it again
+                        -- between surveys. When a job makes a layout viable,
+                        -- remember the deposit we can improve or repair,
+                        -- even if an unusable copy appeared first. A working
+                        -- supplier always wins. Direction order breaks ties.
+                        local firstJob=actionable and not ring[class..'Job']
+                        if not ring[class..'Plot'] or (ring[class..'Working']==0 and (working or firstJob)) then
                             ring[class..'Plot']=p
                         end
-                        ring[class..'Job']=ring[class..'Job'] or actionable
+                        -- Count each usable tile once even if two different
+                        -- improvements can legally supply the same resource.
+                        if actionable then
+                            ring[class..'Job']=true
+                            ring[class..'Jobs']=ring[class..'Jobs']+1
+                        end
                         if working then ring[class..'Working']=ring[class..'Working']+1 end
                     end
                 end
@@ -3817,12 +3827,18 @@ do
         local cached=snapshot.supplierRings and snapshot.supplierRings[ix]
         local ring=cached and cached[source]
         if not ring then return end
-        -- inspectRing records a working copy first. Preserve it until a
-        -- second copy works, even when other deposits remain improvable.
-        if ring.basePlot and ring.basePlot:GetIndex()==other and
-                (ring.base==1 or ring.baseWorking==1) then return 'base' end
-        if ring.specPlot and ring.specPlot:GetIndex()==other and
-                (ring.spec==1 or ring.specWorking==1) then return 'specialty' end
+        -- inspectRing records a working copy first. With none working,
+        -- a sole legal job is the only immediate path to supply. Do not
+        -- encourage a second Quarter to consume that plot just because
+        -- another deposit exists behind an unlock or incompatible use.
+        if ring.basePlot and ring.basePlot:GetIndex()==other then
+            if ring.base==1 or ring.baseWorking==1 then return 'base' end
+            if ring.baseWorking==0 and ring.baseJobs==1 then return 'base_job' end
+        end
+        if ring.specPlot and ring.specPlot:GetIndex()==other then
+            if ring.spec==1 or ring.specWorking==1 then return 'specialty' end
+            if ring.specWorking==0 and ring.specJobs==1 then return 'specialty_job' end
+        end
     end
 
     function servicePolicy.exchangeConflict(snapshot,ix,plot)

@@ -58,6 +58,24 @@ but never established the exchange. This table covers the openings
 where both district sites started empty. Other links, including those
 using an existing City Center, contribute separately to the game total.
 
+### Remember the supplier that can actually serve the plan
+
+After the `exchange15` pin, both profiles use the existing six-tile
+survey to rank material copies. Prefer a working improvement, then a
+mapped improvement that needs repair or an eligible new job, then a
+raw deposit. The first tile in the fixed ring order wins a tie. The
+saved plan keeps the Base plot, while conflict checks during the same
+survey can use both Base and Specialty plots.
+
+The earlier implementation could remember a blocked copy when another
+tile supplied the only eligible job. The regression fixture reproduced
+this with an incompatible improvement, a locked site and a damaged
+supplier. When nothing works yet, Lite now withholds its own competing
+Quarter clue on the only eligible job. Look for `base_job` and
+`specialty_job` in the conflict trace. A second eligible tile removes
+that restriction. Builder routing and district selection stay with
+the game. The change needs a full-game observation.
+
 ### Cross-city building reviews need two plots
 
 `exchange6` began saving the seller and customer plot indices together.
