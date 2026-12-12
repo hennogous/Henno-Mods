@@ -590,13 +590,19 @@ def read(folder, *, service=None, hosts=()):
                 active[p,c,d]=row
                 by_review[t,p,c,d]=row
                 records.append(row)
-            elif 'CSC_LITE_SLOT_DEFERRED\t' in line:
-                t,p,c,d,plot,host,target=line.split('CSC_LITE_SLOT_DEFERRED\t',1)[1].split()
+            elif 'CSC_LITE_SLOT_DEFERRED\t' in line or 'CSC_LITE_EXCHANGE_WITHHELD\t' in line:
+                # Both experiments log the candidate before arbitration.
+                # Exchange plans can protect either end of a pair, so only
+                # the older slot experiment identifies a customer here.
+                slot='CSC_LITE_SLOT_DEFERRED\t' in line
+                tag='CSC_LITE_SLOT_DEFERRED\t' if slot else 'CSC_LITE_EXCHANGE_WITHHELD\t'
+                t,p,c,d,plot,*partner=line.split(tag,1)[1].split()
                 row=active.get((p,c,d))
                 if row and row['turn']==int(t) and row['plot']==int(plot):
-                    # The survey proposed a Quarter pattern. Its writer
-                    # withdrew it in favour of the published customer site.
-                    row['deferred_for_customer']=(host,int(target))
+                    if slot:
+                        row['deferred_for_customer']=(partner[0],int(partner[1]))
+                    else:
+                        row['withheld_for_exchange']=True
                     row['until']=int(t)
                     del active[p,c,d]
             elif 'CSC_LIGHT_PLAN_SUPPLY\t' in line:
@@ -701,9 +707,14 @@ def read(folder, *, service=None, hosts=()):
                 foundations.append(event)
     # Lua offers survive in the merged log. Use the matching active native
     # session for each turn, including production bids made before recovery.
-    deferred=[row for row in records if 'deferred_for_customer' in row]
-    if deferred:
-        records=[row for row in records if 'deferred_for_customer' not in row]
+    deferred=[]
+    published=[]
+    for row in records:
+        if 'deferred_for_customer' in row or 'withheld_for_exchange' in row:
+            deferred.append(row)
+        else:
+            published.append(row)
+    records=published
     for fields in native_rows(segments(folder),'AI_CityBuild.csv'):
         if prepared_working and len(fields)>6 and fields[5].startswith('DISTRICT_') and fields[1].isdigit():
             type_selections[int(fields[0]),fields[1],fields[5]].add(fields[2])

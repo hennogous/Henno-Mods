@@ -16,6 +16,23 @@ REVIEW = SOURCE[SOURCE.index('local function reviewCity('):SOURCE.index('-- Late
 
 
 class CustomerSlot(unittest.TestCase):
+    def test_conflicting_exchange_is_withdrawn_before_a_workshop_choice(self):
+        quarter='DISTRICT_CSC_TAILORS_QUARTER'
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)
+            (path/'source.json').write_text('{"original_ai":[4],"map_signature":[74,46]}')
+            (path/'Lua.log').write_text(
+                f'CSC_VOCAB_SITE\t113\t4\t7\tCITY\t{quarter}\t2424\t12\t12\tfalse\tP_RIVER\t-1\n'
+                f'CSC_LITE_EXCHANGE_WITHHELD\t113\t4\t7\t{quarter}\t2424\n'
+                f'RH_m028: K243 T118 P4 CITY {quarter}~00c~56,32~1ig~3/3\n')
+            (path/'AI_CityBuild.csv').write_text(f'118,4,CITY,x,x,SUBMITTED,x,x,{quarter},500\n')
+            report=placement_results(path)
+        self.assertEqual(report['reviews'],0)
+        self.assertEqual(report['positive_offer_placement_choices'],{})
+        deferred,=report['deferred_quarter_proposals']
+        self.assertTrue(deferred['withheld_for_exchange'])
+        self.assertEqual(deferred['bids'],[])
+
     def test_deferred_proposal_is_excluded_from_actual_offers_and_wins(self):
         quarter='DISTRICT_CSC_TAILORS_QUARTER'
         with TemporaryDirectory() as tmp:
