@@ -1477,7 +1477,11 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
                     clue,target,alternative=servicePolicy.guardWithAlternative(city,pid,d,rows,snapshot)
                     if clue then print('CSC_LITE_WORKING_SUPPLY_GUARD',turn,pid,cid,d.DistrictType,clue,target,alternative,available) end
                 end
-                if not clue and ownedAlternative and early and mappedRaw then
+                -- A customer can cover its Quarter's last raw deposit on
+                -- the turn a population slot opens. Keep evaluating the
+                -- same supplier and adjacent alternative after admission.
+                -- A clean general guard, if available, already won above.
+                if not clue and ownedAlternative and mappedRaw then
                     local target,alternative
                     clue,target,alternative=servicePolicy.guardWithAlternative(city,pid,d,rows,snapshot,true)
                     if clue and center:GetProperty('CSC_AI_GUARD_'..d.DistrictType..'__'..clue)~=1 then
@@ -1664,8 +1668,10 @@ function servicePolicy.canPlanDistrict(city,pid,district)
         and (not district.PrereqCivic or civic and player:GetCulture():HasCivic(civic.Index))
 end
 
--- When no ordinary guard fits, a one-point deduction may also touch an
--- inferior alternative. The district must still have clear, owned land
+-- The SQL single-count guard deducts six private placement units. The
+-- counted terrain variant deducts one at its threshold. A matching
+-- inferior alternative can take the same deduction as the supplier.
+-- The district must still have clear, owned land
 -- at least as good in every ordinary yield as the supplier it would take.
 -- Compare previews lazily; each row caches one read for this district.
 local function protectedAlternative(target,rows,ui,pid,cid,district,snapshot,clue,step,requirePartner)

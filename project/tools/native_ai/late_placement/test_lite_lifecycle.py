@@ -353,7 +353,7 @@ class LiteLifecycle(unittest.TestCase):
             count=3;unlocked=false;assert(not check())
         """)
 
-    def test_raw_supplier_guard_keeps_a_competitive_partner_site_before_admission(self):
+    def test_raw_supplier_guard_keeps_a_competitive_partner_site_across_admission(self):
         LuaRuntime().execute("""
             local servicePolicy,guardIds={},{}
             local rule='CSC_AI_GUARD_HUB__RIVER'
@@ -370,10 +370,11 @@ class LiteLifecycle(unittest.TestCase):
             end
             local supplier={index=1,plot=plot(1),suppliers={[43]=10},geometry={index=1,known=true,clues={RIVER=1}}}
             local adjacent={index=2,plot=plot(2),geometry={index=2,known=true,clues={}}}
-            local snapshot={candidates={supplier,adjacent},frontier={},coastalFrontier={},visibleResources={}}
+            local rival={index=3,plot=plot(3),geometry={index=3,known=true,clues={RIVER=1}}}
+            local snapshot={candidates={supplier,adjacent,rival},frontier={},coastalFrontier={},visibleResources={}}
             local function threatened()return {[1]=supplier} end
             local function canSiteHost()return true end
-            local function canCityProduce()return false end
+            local function canCityProduce(_,_,_,_,hash)return admitted and hash==host.Hash end
             local function setGuards(_,_,wanted)result=wanted end
             local function print()end
             local city={GetID=function()return 5 end}
@@ -384,10 +385,10 @@ class LiteLifecycle(unittest.TestCase):
             local ExposedMembers={CSC_Adjacency={CanProduceItem=function()return false end,
                 GetDistrictAdjacency=function(_,_,tile)
                     return {available=true,plotDistrict=-1,yields={YIELD_FOOD=0,YIELD_PRODUCTION=0,
-                        YIELD_GOLD=tile==1 and 3 or gold,YIELD_SCIENCE=0,YIELD_CULTURE=0,YIELD_FAITH=0}}
+                        YIELD_GOLD=tile==1 and 3 or tile==3 and 1 or gold,YIELD_SCIENCE=0,YIELD_CULTURE=0,YIELD_FAITH=0}}
                 end}}
             local workshop=1
-        """ + section('function servicePolicy.guardSupply(', '-- Startup receipt')
+        """ + section('local function guardClue(', '-- Startup receipt')
             + section('local ordinaryYields=', '-- Local building forecasts for both Lite profiles.') + """
             servicePolicy.canPlanDistrict=function(_,_,district)
                 assert(district==host)
@@ -401,6 +402,9 @@ class LiteLifecycle(unittest.TestCase):
             end
             unlocked=true;neighbor=43;alternativeResource=-1;gold=3
             assert(guarded())
+            admitted=true; assert(guarded())
+            neighbor=77; assert(not guarded())
+            neighbor=43; admitted=false
             neighbor=77;assert(not guarded())
             neighbor=43;gold=2;assert(not guarded())
             gold=3;alternativeResource=8;assert(not guarded())
