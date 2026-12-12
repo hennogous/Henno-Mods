@@ -44,12 +44,12 @@ def build(payload, enabled):
             SQL:payload[SQL]+b'\n'+(HERE/'lite_first_work_direct.sql').read_bytes()}
 
 
-def pin_pair(root):
+def pin_pair(root, labels=LABELS, builder=build):
     original = (root/'candidate.modinfo').read_bytes()
     measured = load(root/'101226097/lite-workshop-layoutfit1-t250/protocol.json')['lite_release']
     payload = frozen_payload(root/'release-layoutfit1', original, measured)
-    for label in LABELS:
-        files = build(payload, label == LABELS[1])
+    for label in labels:
+        files = builder(payload, label == labels[1])
         hashes = {k:sha256(data).hexdigest() for k, data in files.items()}
         with TemporaryDirectory() as temp:
             for name, data in files.items():
@@ -60,7 +60,7 @@ def pin_pair(root):
         print(label, hashes[LUA], hashes[SQL], flush=True)
 
 
-def run(root, seed):
+def run(root, seed, labels=LABELS, output='worksite-comparison.json'):
     reference = root.parent/'csc-lite-rhai5-qualification'
     workshop = Path(load(root/'study.json')['pins']['packages']['rhai5']['path'])
     pins = controls.pin(root, reference, workshop)
@@ -69,12 +69,12 @@ def run(root, seed):
     results = {}
     home = root/str(seed)
     openings = []
-    for label in LABELS:
+    for label in labels:
         controls.play(root, reference, pins, manifest, seed, release=label, endpoint=75)
         arm = home/f'lite-workshop-{label}-t75'
         openings.append(load(arm/'protocol.json')['shared_save'])
         log = read(arm/'Lua.log')
-        require('CSC_TEST_FOUNDATION_READY\t'+str(label == LABELS[1]).lower() in log and
+        require('CSC_TEST_FOUNDATION_READY\t'+str(label == labels[1]).lower() in log and
                 not any('Runtime Error' in r and 'CSC_AI_Lite' in r for r in log.splitlines()),
                 'Check diagnostic initialization and event errors')
         record = future.report(arm)
@@ -84,10 +84,11 @@ def run(root, seed):
         results[label] = record
     require(openings[0] == openings[1], 'Opening save changed')
     paired = future.matched(dict(zip(future.LABELS, results.values())))
-    paired['order'] = LABELS
+    paired['order'] = labels
     results['matched'] = paired
-    write_json(home/'worksite-comparison.json', results)
+    write_json(home/output, results)
     print(paired, flush=True)
+    return results
 
 
 if __name__ == '__main__':

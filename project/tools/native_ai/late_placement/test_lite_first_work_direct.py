@@ -4,9 +4,39 @@ from contextlib import closing
 
 from lupa.lua51 import LuaRuntime
 from lite_first_work_direct import HERE, read
+from lite_worksite_calibration import isolate, measurement, LUA, SQL
 
 
 class FirstWorkDirect(unittest.TestCase):
+    def test_isolate_only_the_original_napata_foundation(self):
+        body = 'local function offer(city,pid,profile,d,ring,snapshot)\n return 1 end'
+        original = {LUA:body.encode(), SQL:read(HERE/'lite_first_work_direct.sql').encode()}
+        for weight in (256,512):
+            probe = isolate(original,weight)
+            self.assertIn(f'OccupiedCityChange, {weight}'.encode(),probe[SQL])
+            LuaRuntime().execute("""
+                local tile=1932
+                local Map={GetPlot=function()return {GetIndex=function()return tile end}end}
+                local id=393221
+                local d={GetID=function()return id end,GetX=function()return 8 end,GetY=function()return 26 end}
+            """ + probe[LUA].decode() + """
+                assert(offer(nil,1,nil,d)==1)
+                assert(not offer(nil,4,nil,d))
+                tile=1933
+                assert(not offer(nil,1,nil,d))
+                tile,id=1932,393222
+                assert(not offer(nil,1,nil,d))
+            """)
+
+    def test_preview_is_counted_once_and_is_independent_of_selection(self):
+        offer=dict(plot=1932,player=1,turn=44,district_id=393221)
+        observation='45 1 131073 1932 393221 1 RULE 44 1'.split()
+        site=dict(plot=1932,player=1,start=29,bids=[[45,'VALUE 15850.0']],selected=None,
+                  first_production=None,finished=None,released=None)
+        result=measurement(dict(offers=[offer],foundations=[site],readback=[observation,observation]))
+        self.assertEqual(result['preview_one'],[45])
+        self.assertIsNone(result['selected'])
+
     def test_one_raw_unit_on_an_independent_channel_per_contact_count(self):
         with closing(sqlite3.connect(':memory:')) as db:
             db.executescript("""

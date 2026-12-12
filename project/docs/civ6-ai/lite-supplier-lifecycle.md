@@ -1660,3 +1660,12 @@ before extending the rule. Keep expansion and ordinary district work
 in the comparison because the larger signal changed other choices too.
 Source files are `101226097/worksite-comparison.json`, the native logs
 and both T75 censuses.
+
+The [calibration replay](../../tools/native_ai/late_placement/lite_worksite_calibration.py)
+limits the experiment to the original Napata district. Run
+`lite_worksite_calibration.py STUDY --weight 256 --run`. Both sides
+use SQL `7beb05d05bdf`. The control and treatment differ only by a Lua
+switch. Check `napata256-outcome.json` for the first differing decision,
+the independent preview, first Production and the original completion.
+Try 512 if the lower weight reaches the preview without advancing work.
+The city and district filters belong exclusively to this test.
