@@ -1107,3 +1107,60 @@ For Problems 2.2, 3.1 and 13, keep district placement first (71 of
 improvement to a competing job on that same plot. A research-only change
 would miss almost every identified order. The earlier global yield trial
 [reduced harvests but lost Service output](ai-lite-80-20.md#native-valuation-of-retained-resources).
+
+## Does a prepared cue reach the Workshop choice?
+
+On 101226097, `layoutfit1` and `lifecycle1` used the same Workshop opening.
+Both finished T250 with 249 common Service readings and 194 comparable
+popup-free intervals. The layout game resumed from its T150 save.
+
+| Measure | Shared Lite | Earlier customer planning and layout ranking |
+|---|---:|---:|
+| Storekeeper turns | 762 | 402 |
+| Innkeeper turns | 39 | 90 |
+| Dockmaster turns | 0 | 30 |
+| Total | 801 | 522 |
+| First Storekeeper | T76 | T137 |
+| Lost the last Base / initially supplied | 20/71 | 16/64 |
+| Average seconds | 8.51 | 7.51 |
+
+The layout game recorded 131 signed site recommendations before ordinary
+production admission. Collapse renewals to the first preparation of each
+customer type in each city, then read the last completed review in Lua
+log order before that city's next ordinary K243 placement. Of 31 city/type
+combinations, 25 had a later decision, covering 23 distinct placements.
+
+| Last review before placement | Cases | Chose that type | Chose exact signed target |
+|---|---:|---:|---:|
+| Signed cue still present | 13 | 5 | 4 |
+| Replaced by a single clue for the same type | 1 | 0 | 0 |
+| Replaced by another customer type | 3 | 0 | 0 |
+| Search failed for the same type | 2 | 0 | 0 |
+| No customer cue recorded | 6 | 1 | 0 |
+
+This covers all prepared customers, including supplier jobs and adjacent
+Quarters belonging to another city. The earlier cohort follows only early
+working suppliers for Innkeeper and Sacristan. Use
+`vocabulary_outcomes.read(...)["workshop_customer_choices"]` for the
+broader comparison. Publication alone cannot identify the winning margin.
+
+**Open-slot experiment.** In Workshop v5.222, RH_m028.City at 8540 tests
+free population slots and its own eligible types. At 8655 it tests
+CanHaveDistrict on the tile. A stock CanProduce answer is absent from
+that comparison. Lite allowed advance preparation while the city was full
+but withdrew that permission as a slot opened. The Workshop-only change
+from `sharedhosts1` to `openslot1` allows a fresh legal and competitive
+site review in that gap. The trace marker `CSC_LITE_OPEN_SLOT_SITE`
+identifies that specific situation. A replay must establish its frequency.
+Standalone keeps the original queue and imminent growth checks.
+
+**A second delay occurs after placement.** The first seven Bakers
+foundations used the same tiles by T29. At T125, 11/16 Bakers next to an
+owned Base and City Center were operational districts in the shared game
+versus 3/13 in the layout game. Nine versus three also had working supply.
+Stirling's Bakers on (69,20) started receiving Production at T42 under
+shared Lite. In the layout game its Campus contract was cancelled at T39
+and completed at T44. The Workshop released the original Bakers at T71.
+The T102 Bakers production belonged to a replacement on (67,22). The
+city's first signed customer cue came at T52. The earlier divergence
+rules out attributing the initial Campus delay to that local clue.

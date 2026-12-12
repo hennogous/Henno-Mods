@@ -6,10 +6,40 @@ from unittest.mock import patch
 import rhai5_parity_results as results
 from vocabulary_outcomes import (city_center_starts, customer_first_opportunities, next_slot_choices,
                                 opening_pair_proximity, service_by_starting_host, service_output_by_acquisition,
-                                prepared_customer_choices, supplied_customer_followthrough)
+                                prepared_customer_choices, supplied_customer_followthrough, workshop_customer_choices)
 
 
 class CustomerHistoryTest(unittest.TestCase):
+    def test_prepared_site_follows_the_last_review_before_the_first_order(self):
+        names={('1','7'):{'CITY'}}
+        events=[('prepared','1','7',5,'HUB',42),
+                ('prepared','1','7',9,'HOLY',51),
+                ('prepared','1','7',10,'HUB',43),
+                ('order','1','CITY',10,'HUB',43),
+                ('none','1','7',10,None,None),
+                ('prepared','1','7',11,'HUB',44),
+                ('prepared','1','7',15,'HARBOR',60)]
+        result=workshop_customer_choices(events,names,[])
+        self.assertEqual((result['prepared_city_types'],result['distinct_orders'],
+                          result['no_matched_order']),(3,1,1))
+        last=result['by_last_review']
+        self.assertEqual(last['signed'],dict(cases=1,chose_type=1,chose_target=1))
+        self.assertEqual(last['different_host']['cases'],1)
+        self.assertEqual(last['different_host']['chose_type'],0)
+        names['1','8']={'CITY'}
+        self.assertEqual(workshop_customer_choices(events,names,[])['distinct_orders'],0)
+
+    def test_prepared_site_withdrawal_and_single_replacement_are_distinct(self):
+        for state in ('single','miss','none'):
+            events=[('prepared','1','7',5,'HUB',42),
+                    (state,'1','7',6,'HUB' if state!='none' else None,42 if state=='single' else None),
+                    ('order','1','CITY',6,'HUB',42)]
+            foundation=dict(player='1',city='7',rhai5_winner={'city_name':'CITY'})
+            last=workshop_customer_choices(events,{},[foundation])['by_last_review']
+            key=state if state!='none' else 'no_cue'
+            self.assertEqual(last[key]['chose_target'],int(state=='single'))
+            self.assertEqual(last[key]['chose_type'],1)
+
     def test_prepared_interest_attributes_overlapping_city_windows_once(self):
         windows={(10,'1','1','H'),(11,'1','2','H'),(12,'1','3','H')}
         names={('1','1'):{'A'},('1','2'):{'B'}}

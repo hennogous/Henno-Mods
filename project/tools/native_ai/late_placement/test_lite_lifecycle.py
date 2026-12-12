@@ -262,7 +262,11 @@ class LiteLifecycle(unittest.TestCase):
             workshop=0; assert(not prepareCustomerSite(city,1,host,ui,{}))
             cap.population=6; assert(prepareCustomerSite(city,1,host,ui,{}))
             cap.turnsToGrowth=14; assert(not prepareCustomerSite(city,1,host,ui,{}))
-            cap.used=1; workshop=1; assert(not prepareCustomerSite(city,1,host,ui,{}))
+            cap.used=1; cap.turnsToGrowth=8
+            assert(not prepareCustomerSite(city,1,host,ui,{}))
+            workshop=1; assert(prepareCustomerSite(city,1,host,ui,{}))
+            unlocked=false; assert(not prepareCustomerSite(city,1,host,ui,{}))
+            unlocked=true; cap.used=3; assert(not prepareCustomerSite(city,1,host,ui,{}))
             assert(not prepareCustomerSite(city,1,host,{},{}))
         """)
 

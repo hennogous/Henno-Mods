@@ -359,6 +359,55 @@ def supplied_customer_followthrough(censuses, foundations, events, links, resolv
     return dict(counts)
 
 
+def workshop_customer_choices(events, city_names, foundations):
+    """Follow each city's first prepared customer type to its next ordinary order.
+
+    Both systems write the same Lua log. Process in receipt order so a review
+    after foundation on the same turn can never explain that decision. Several
+    types can wait for one slot, so keep the distinct order count too.
+    """
+    names = {key:set(value) for key,value in city_names.items()}
+    for event in foundations:
+        winner = event.get('rhai5_winner')
+        if winner:
+            names.setdefault((event['player'],event['city']),set()).add(winner['city_name'])
+    cities=defaultdict(set)
+    for (pid,cid),labels in names.items():
+        for label in labels:
+            cities[pid,label].add(cid)
+    latest, pending, seen, orders = {}, {}, set(), set()
+    counts=defaultdict(Counter)
+    for kind,pid,cid,turn,host,plot in events:
+        if kind!='order':
+            latest[pid,cid]=(kind,host,plot)
+            if kind=='prepared' and (pid,cid,host) not in seen:
+                pending[pid,cid,host]=turn
+                seen.add((pid,cid,host))
+            continue
+        # K243 identifies a city by name. Decline ambiguous ID/name joins.
+        ids=cities.get((pid,cid),())
+        if len(ids)!=1:
+            continue
+        city=next(iter(ids))
+        if len(names[pid,city])!=1:
+            continue
+        state,offered,target=latest.get((pid,city),('none',None,None))
+        for key in list(pending):
+            if key[:2]!=(pid,city):
+                continue
+            pending.pop(key)
+            orders.add((pid,city,turn,host,plot))
+            wanted=key[2]
+            category=('signed' if state in ('prepared','available') else state) if offered==wanted else (
+                'different_host' if offered and state!='miss' else 'no_cue')
+            bucket=counts[category]
+            bucket['cases']+=1
+            bucket['chose_type']+=int(host==wanted)
+            bucket['chose_target']+=int(host==wanted==offered and target==plot and state!='miss')
+    return dict(prepared_city_types=len(seen),distinct_orders=len(orders),by_last_review=dict(counts),
+                no_matched_order=len(pending))
+
+
 def prepared_customer_choices(preparations, city_names, queries, selections):
     """Compare stock type choices during a prepared working site's interest window.
 
@@ -441,6 +490,11 @@ def read(folder, *, service=None, hosts=()):
     # original AI city/turn per gate. Signed preparation can precede ordinary
     # queue admission, so it has its own counter in both benchmark profiles.
     customer_reviews=defaultdict(set)
+    workshop_events=[]
+    # Each review ends with CSC_LOCAL_CUE_REVIEW. Signed patterns supersede
+    # earlier single clues in the same pass. A failed search leaves the
+    # single clue in place when there was one.
+    review_signal={}
     prepared_working=set()
     type_queries=set()
     type_selections=defaultdict(set)
@@ -458,9 +512,14 @@ def read(folder, *, service=None, hosts=()):
     resolved_turns=set()
     with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
         for line in stream:
-            if service and 'CSC_LOCAL_CUE_REVIEW\t' in line:
+            if 'CSC_LOCAL_CUE_REVIEW\t' in line:
                 turn,pid,cid,*_=line.split('CSC_LOCAL_CUE_REVIEW\t',1)[1].split()
-                slot_reviews[pid,cid][int(turn)]['surveyed']=True
+                if service: slot_reviews[pid,cid][int(turn)]['surveyed']=True
+                signal=review_signal.pop((pid,cid),('none',None,None))
+                workshop_events.append((signal[0],pid,cid,int(turn),*signal[1:]))
+            elif 'CSC_LITE_CUSTOMER_SEARCH_MISS\t' in line:
+                turn,pid,cid,host,*_=line.split('CSC_LITE_CUSTOMER_SEARCH_MISS\t',1)[1].split()
+                review_signal.setdefault((pid,cid),('miss',host,None))
             elif service and 'CSC_LITE_SERVICE_SITE_PATTERN\t' in line:
                 turn,pid,cid,host,*_=line.split('CSC_LITE_SERVICE_SITE_PATTERN\t',1)[1].split()
                 slot_reviews[pid,cid][int(turn)].setdefault('published',set()).add(host)
@@ -475,6 +534,7 @@ def read(folder, *, service=None, hosts=()):
             elif 'CSC_LIGHT_CUSTOMER\t' in line:
                 turn,pid,cid,host,plot,_,rank=line.split('CSC_LIGHT_CUSTOMER\t',1)[1].split()
                 if int(pid) in seats:
+                    review_signal[pid,cid]=('single',host,int(plot))
                     if service: slot_reviews[pid,cid][int(turn)].setdefault('published',set()).add(host)
                     customer_reviews['single_cue'].add((turn,pid,cid))
                     if int(rank)>=5:
@@ -485,8 +545,9 @@ def read(folder, *, service=None, hosts=()):
                 if item.startswith('DISTRICT_') and int(pid) in seats:
                     type_queries.add((int(turn),pid,item))
             elif 'CSC_LITE_CUSTOMER_INVESTMENT\t' in line:
-                turn,pid,cid,host,_,timing,supply=line.split('CSC_LITE_CUSTOMER_INVESTMENT\t',1)[1].split()
+                turn,pid,cid,host,plot,timing,supply=line.split('CSC_LITE_CUSTOMER_INVESTMENT\t',1)[1].split()
                 if int(pid) in seats:
+                    review_signal[pid,cid]=(timing,host,int(plot))
                     if service: slot_reviews[pid,cid][int(turn)].setdefault('published',set()).add(host)
                     customer_reviews['signed_'+timing].add((turn,pid,cid))
                     if timing=='prepared' and supply=='working_supply':
@@ -556,6 +617,8 @@ def read(folder, *, service=None, hosts=()):
                         # within the same class. Only label explicit receipts.
                         choice['slot_held_since'] = int(held[1])
                     direct[p,d,plot,int(turn)]=choice
+                    if choice['ordinary'] and int(p) in seats:
+                        workshop_events.append(('order',p,name,int(turn),d,plot))
                     for row in active.values():
                         if row['gain']<=0 or 'rhai5_resolved' in row or (row['player'],row['name'])!=(p,name):
                             continue
@@ -721,6 +784,8 @@ def read(folder, *, service=None, hosts=()):
                                                  for e in foundations if not e['previously_reviewed'])),
                 shared_quarter_targets=shared_targets,
                 next_slot_choices=next_slot_choices(direct,foundations,neighbors,district_indices,records,seats),
+                workshop_customer_choices=workshop_customer_choices(workshop_events,city_names,foundations)
+                    if direct and signed_timing else None,
                 prepared_customer_choices=prepared_customer_choices(prepared_working,city_names,type_queries,type_selections)
                     if signed_timing else None,
                 customer_placement={key:len(customer_reviews[key]) if not key.startswith('signed_') or signed_timing else None for key in

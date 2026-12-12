@@ -2496,8 +2496,14 @@ local function prepareCustomerSite(city,pid,host,ui,snapshot)
         snapshot.customerCapacity=ui.GetDistrictCapacity and ui.GetDistrictCapacity(pid,city:GetID()) or false
     end
     local cap=snapshot.customerCapacity
-    if not cap or not cap.allowed or not cap.used or cap.used~=cap.allowed then return false end
+    if not cap or not cap.allowed or not cap.used or cap.used>cap.allowed then return false end
+    -- RH_m028.City checks its own free slots and CanHaveDistrict, without
+    -- waiting for the stock production queue to accept a new item. Keep
+    -- testing the footprint as that slot opens. The site still has to pass
+    -- the normal ownership, supply, legality and rival checks below. Only
+    -- the placement cue crosses this gap, never a production preference.
     if workshop==1 then return true end
+    if cap.used~=cap.allowed then return false end
     -- Standalone's stock planner can also read a clue as growth opens a slot.
     -- Forecast only the next ordinary threshold; exceptions use actual admission.
     local rule=GameInfo.GlobalParameters.DISTRICT_POPULATION_REQUIRED_PER
@@ -2668,6 +2674,11 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
                     best.target,table.concat(best.pattern.peers,','))
             end
             local admitted=canCityProduce(ExposedMembers.CSC_Adjacency,snapshot,pid,city:GetID(),best.host.Hash)
+            if traceLite and workshop==1 and not admitted and snapshot.customerCapacity
+                    and snapshot.customerCapacity.used<snapshot.customerCapacity.allowed then
+                print('CSC_LITE_OPEN_SLOT_SITE',turn,pid,city:GetID(),best.host.DistrictType,
+                    best.target,snapshot.customerCapacity.used,snapshot.customerCapacity.allowed)
+            end
             print('CSC_LITE_CUSTOMER_INVESTMENT',turn,pid,city:GetID(),best.host.DistrictType,
                   best.target,admitted and 'available' or 'prepared',
                   best.rank==6 and 'working_supply' or 'supplier_job')
