@@ -1164,3 +1164,70 @@ and completed at T44. The Workshop released the original Bakers at T71.
 The T102 Bakers production belonged to a replacement on (67,22). The
 city's first signed customer cue came at T52. The earlier divergence
 rules out attributing the initial Campus delay to that local clue.
+
+## What actually won the next slot?
+
+The order below follows Workshop item 3840533557 v5.222, file
+`core/Strategies/m01/m03/m13/RH_m028.lua` (SHA-256 starts `5dd285f5b676`).
+Recheck those functions when the Workshop package changes.
+
+1. Lite publishes on OnGameTurnStarted. Growth can mark a city due for
+   review. RHAI5's OnPlayerTurn runs once per player on PlayerTurnActivated
+   (9409, 9822). Check the order in Lua.log on that turn. A clue can remain
+   useful for many turns if the map still matches it.
+2. Player surveys cities and resolves eligible types through Catalogue
+   (3831). Rejoin, ReGive, WonderFix and FreeRecv can change the layout
+   before City runs (9252–9271). City checks available population slots,
+   Wonder holds, imminent unlocks and reservations before scoring sites
+   (8540–8643). A qualifying kept candidate beats an unkept one first
+   (8681–8690). This includes the designated Government Plaza city. Some
+   inland Harbors get similar precedence.
+3. Ordinary placements compare TypeScore plus TileScore in a single pass.
+   The former includes strategic direction, Gold pressure, coastal access,
+   beliefs and other city and empire priorities (3738). Adj sums registered
+   yields and separates RH_YIELD_LAST_RESORT (720–723, 2418). Each point
+   of CSC adjacency returned by the plot therefore normally contributes
+   6 points, or 7.2 for a Harbor or Commercial Hub before other multipliers
+   (511, 4831). Reaching +4 adds 6 more for a Commercial Hub or Holy Site
+   (461, 4807). Land costs, clusters, saved sites and competing uses matter.
+   The built-in +15 pair preference is for a missing giver beside an
+   existing unique receiver (1556, 3791, 8588).
+4. Some customers are filtered before that calculation. Ordinary Water
+   Parks wait for the player's Renaissance. Earlier ordinary Entertainment
+   Complexes require the chosen city, no existing complex in the empire
+   and a Colosseum site (4062, 8945, 8651–8660). A larger placement cue
+   cannot change an eligibility check.
+5. After placement Civ decides what enters production. RH's Started
+   (4922) checks the current item, its progress marker or existing work.
+   FreeRecv (5299) can release an older unstarted foundation when another
+   use qualifies. The separate RH_DistrictPlanner.sql production strategies
+   favour specific vanilla types. The nine named lists omit CSC Quarters.
+
+**Workshop 101226097, layoutfit1.** The 13 cases above with a surviving
+signed cue produced four exact placements and one more matching type in
+another spot. The other eight went to two Industrial Zones, two Quarters,
+a Government Plaza, a Campus, a Holy Site and a Commercial Hub. The last
+two displaced cues for *other* mapped customers. The comparison reader
+records the winning type weight, final score, priority and last review.
+K243 has no losing scores.
+
+| City | Last clue | Next ordinary decision |
+|---|---|---|
+| Stirling | T52 Commercial Hub | T52 Government Plaza, explicit priority, 32.3 |
+| Texcoco | T102 Commercial Hub | T103 Hub at a different site, 41.0 |
+| Napata | T113 Commercial Hub | T124 exact Hub, 46.0 |
+| Forres | T195 Commercial Hub | T203 Tailors, 80.3 including 12 summed adjacency and zero type weight |
+
+Use the next comparable slot to recheck a reserved city's opportunity.
+Where a Quarter wins instead, compare the return from a second foundation
+against completing an existing pair before raising customer weights.
+
+**Separate first-work test.** `lite_foundation_forecast.py` pins two
+Workshop-only T1–75 replays on the same opening. Both follow an unstarted
+foundation with working Base and a completed host whose Stage 2 buyer is
+present and operational or buildable. Only `firstwork960` switches on an
+extra private forecast for one future seller. The large value tests early
+sensitivity. Match city, player, type, plot and foundation turn, then
+compare first offers, bids, selection, actual production, completion and
+release. Report new and relocated sites separately. These test packages
+are outside the player mod.

@@ -21,6 +21,10 @@ Service turns they can affect. Keep three full-game outcomes in view.
    12/17 early supplied Quarters with a working Stage 3 host ran the
    Service, versus 10/118 without one. Check whether more cities choose
    the host type and whether existing hosts attract a supplied Quarter.
+   [Trace the winner of the next slot](lite-supplier-lifecycle.md#what-actually-won-the-next-slot)
+   before raising weights. Preserve cues through growth, defer to RHAI5's
+   explicit reservations and check whether our own Quarters crowd out
+   customers.
 3. **Bring viable exchanges online earlier (4–12, 14).** Among cities
    that already have both districts and supply, identify the most common
    remaining delay: producer, customer building or Service unlock. In

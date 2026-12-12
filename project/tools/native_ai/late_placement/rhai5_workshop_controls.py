@@ -86,7 +86,11 @@ def select_holdout_release(root, measured, release):
 
 
 def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
-         release=None, control_arm=None):
+         release=None, control_arm=None, endpoint=250):
+    # Short opening diagnostics still start from the verified T1 save.
+    # Keep their receipts separate from T250 qualification and holdouts.
+    require(endpoint==250 or (endpoint==75 and seed in SEEDS and release
+            and not standalone and not trial), 'Expected a pinned Workshop opening diagnostic')
     # Standalone and Workshop use identical Lite policy bytes. Their saves,
     # seat checks, menu selections and controller recovery records must never
     # cross the mod boundary, even when their nominal map seed is the same.
@@ -135,7 +139,7 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
                     'Release needs the matching control opening')
         # Report readers key on the directory name, even across stacks.
         stack = 'standalone' if standalone else 'workshop'
-        arm = folder/f'lite-{stack}-{release}-t250'
+        arm = folder/f'lite-{stack}-{release}-t{endpoint}'
     if trial:
         require(trial in TRIALS and (not standalone or trial=='shared'),
                 'Only shared repairs can run in standalone Lite')
@@ -173,10 +177,10 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
     require(sha(Path(saved['archive'])) == saved['sha256'] == sha(Path(saved['native_save'])),
             'Opening save changed')
     if release:
-        # Package the actual ModBuddy files. No generated selectors,
-        # experiment patches or observer-written gameplay properties.
+        # A diagnostic provides two separately pinned test overlays. The
+        # ordinary T250 series continues using the ModBuddy release files.
         options = dict(lite_release=True, lite_release_pin=common_root/('release-selected' if selected else f'release-{release}'),
-                       rhai5=not standalone, replay_checkpoints=(75,100,125,150,175,200))
+                       rhai5=not standalone, replay_checkpoints=(75,100,125,150,175,200) if endpoint==250 else ())
     else:
         control = load(old/'protocol.json')
         options = {key:control[key] for key in CONTROL_OPTIONS}
@@ -187,6 +191,8 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
             if trial!='shared':
                 options['ready_producer_value']=LOCAL_SELLER_TRIALS.get(trial,12)
     variant = release or trial
+    if endpoint!=250:
+        variant=f'{variant}-t{endpoint}'
     recovery = folder/(f'resume-{variant}-trial.json' if variant else 'resume-control.json')
 
     def resume():
@@ -196,7 +202,7 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
 
     def verify_policy():
         protocol = load(arm/'protocol.json')
-        require(protocol['shared_save'] == saved['sha256'] and
+        require(protocol['turn']==endpoint and protocol['shared_save'] == saved['sha256'] and
                 protocol.get('rhai5') == (None if standalone else MOD_ID),
                 'Control used a different opening or package')
         require(protocol.get('workshop_trial')==trial, 'Different policy recorded for this arm')
@@ -234,13 +240,13 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
         try:
             preflight()
             try:
-                game.replay(root,seed,'native',250,label=arm.name,**options,**extra)
+                game.replay(root,seed,'native',endpoint,label=arm.name,**options,**extra)
             except ObserverEliminated:
                 if extra:
                     raise
                 extra = resume()
                 preflight()
-                game.replay(root,seed,'native',250,label=arm.name,**options,**extra)
+                game.replay(root,seed,'native',endpoint,label=arm.name,**options,**extra)
             except RuntimeError as error:
                 # A hidden presentation on the first tick after the
                 # observer returns can survive a reload of that same turn.
@@ -250,7 +256,7 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
                     raise
                 preflight()
                 archive_for_recovery(arm,recovery,Path(pins['saves']),stalled_handoff=True)
-                game.replay(root,seed,'native',250,label=arm.name,**options,**resume())
+                game.replay(root,seed,'native',endpoint,label=arm.name,**options,**resume())
         finally:
             game.launch = original_launch
     verify_policy()

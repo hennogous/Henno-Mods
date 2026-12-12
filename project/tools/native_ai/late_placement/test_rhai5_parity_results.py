@@ -29,6 +29,15 @@ class CustomerHistoryTest(unittest.TestCase):
         names['1','8']={'CITY'}
         self.assertEqual(workshop_customer_choices(events,names,[])['distinct_orders'],0)
 
+    def test_next_order_uses_exact_winner_record_and_last_pre_order_review(self):
+        events=[('prepared','1','7',5,'HUB',42),('available','1','7',9,'HUB',40),
+                ('order','1','CITY',10,'CAMPUS',41),('none','1','7',10,None,None)]
+        receipts={('1','CAMPUS',41,10):dict(priority='kept',type_weight=22,score=45)}
+        result=workshop_customer_choices(events,{('1','7'):{'CITY'}},[],receipts)
+        row,=result['comparisons']
+        self.assertEqual((row['prepared'],row['last_review'],row['target']),(5,9,40))
+        self.assertEqual((row['priority'],row['type_weight'],row['score']),('kept',22,45))
+
     def test_prepared_site_withdrawal_and_single_replacement_are_distinct(self):
         for state in ('single','miss','none'):
             events=[('prepared','1','7',5,'HUB',42),

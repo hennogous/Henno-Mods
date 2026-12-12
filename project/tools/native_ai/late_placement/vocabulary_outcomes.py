@@ -359,7 +359,7 @@ def supplied_customer_followthrough(censuses, foundations, events, links, resolv
     return dict(counts)
 
 
-def workshop_customer_choices(events, city_names, foundations):
+def workshop_customer_choices(events, city_names, foundations, direct=None):
     """Follow each city's first prepared customer type to its next ordinary order.
 
     Both systems write the same Lua log. Process in receipt order so a review
@@ -377,9 +377,10 @@ def workshop_customer_choices(events, city_names, foundations):
             cities[pid,label].add(cid)
     latest, pending, seen, orders = {}, {}, set(), set()
     counts=defaultdict(Counter)
+    comparisons=[]
     for kind,pid,cid,turn,host,plot in events:
         if kind!='order':
-            latest[pid,cid]=(kind,host,plot)
+            latest[pid,cid]=(kind,host,plot,turn)
             if kind=='prepared' and (pid,cid,host) not in seen:
                 pending[pid,cid,host]=turn
                 seen.add((pid,cid,host))
@@ -391,11 +392,11 @@ def workshop_customer_choices(events, city_names, foundations):
         city=next(iter(ids))
         if len(names[pid,city])!=1:
             continue
-        state,offered,target=latest.get((pid,city),('none',None,None))
+        state,offered,target,review=latest.get((pid,city),('none',None,None,None))
         for key in list(pending):
             if key[:2]!=(pid,city):
                 continue
-            pending.pop(key)
+            prepared=pending.pop(key)
             orders.add((pid,city,turn,host,plot))
             wanted=key[2]
             category=('signed' if state in ('prepared','available') else state) if offered==wanted else (
@@ -404,8 +405,17 @@ def workshop_customer_choices(events, city_names, foundations):
             bucket['cases']+=1
             bucket['chose_type']+=int(host==wanted)
             bucket['chose_target']+=int(host==wanted==offered and target==plot and state!='miss')
+            # K243 gives the winner's type weight and final score. It does
+            # not print rejected sites. Keep reservations separate since
+            # even a better ordinary score cannot override a kept choice.
+            receipt=(direct or {}).get((pid,host,plot,turn),{})
+            comparisons.append(dict(player=pid,city=cid,wanted=wanted,prepared=prepared,
+                                    last_review=review,state=category,target=target if offered==wanted else None,
+                                    turn=turn,winner=host,plot=plot,score=receipt.get('score'),
+                                    type_weight=receipt.get('type_weight'),
+                                    priority=receipt.get('priority')))
     return dict(prepared_city_types=len(seen),distinct_orders=len(orders),by_last_review=dict(counts),
-                no_matched_order=len(pending))
+                no_matched_order=len(pending),comparisons=comparisons)
 
 
 def prepared_customer_choices(preparations, city_names, queries, selections):
@@ -616,6 +626,14 @@ def read(folder, *, service=None, hosts=()):
                         # kept candidate before an unkept one, then their scores
                         # within the same class. Only label explicit receipts.
                         choice['slot_held_since'] = int(held[1])
+                        choice['priority']='kept'
+                    elif 'first: the inland Harbor' in line:
+                        choice['priority']='inland_harbor'
+                    elif 'the Government Plaza city, its next slot' in line:
+                        choice['priority']='plaza_city'
+                    type_weight=re.search(r'~1i7~(-?[\d.]+)~',line)
+                    if type_weight:
+                        choice['type_weight']=float(type_weight[1])
                     direct[p,d,plot,int(turn)]=choice
                     if choice['ordinary'] and int(p) in seats:
                         workshop_events.append(('order',p,name,int(turn),d,plot))
@@ -784,7 +802,7 @@ def read(folder, *, service=None, hosts=()):
                                                  for e in foundations if not e['previously_reviewed'])),
                 shared_quarter_targets=shared_targets,
                 next_slot_choices=next_slot_choices(direct,foundations,neighbors,district_indices,records,seats),
-                workshop_customer_choices=workshop_customer_choices(workshop_events,city_names,foundations)
+                workshop_customer_choices=workshop_customer_choices(workshop_events,city_names,foundations,direct)
                     if direct and signed_timing else None,
                 prepared_customer_choices=prepared_customer_choices(prepared_working,city_names,type_queries,type_selections)
                     if signed_timing else None,
