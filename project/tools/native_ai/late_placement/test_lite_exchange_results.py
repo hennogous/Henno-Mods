@@ -34,6 +34,19 @@ def evaluate(*events):
 
 
 class ExchangeResults(unittest.TestCase):
+    def test_cooperation_links_only_the_same_player_and_pass_without_double_counting(self):
+        from lite_cooperation_results import opportunities
+        hint = receipt('EXCHANGE_ADJUSTMENT',137,1,77,'DISTRICT_HOLY_SITE',1536,1610,1536,3,6,6)
+        choices = opportunities([
+            receipt('WORKSHOP_CUSTOMER_PASS',137,1,77), hint, hint,
+            'RH_m028: K243 T137 P1 CITY DISTRICT_DAM~00c~55,20~',
+            'RH_m028: K243 T137 P1 CITY DISTRICT_HOLY_SITE~00c~56,20~1b9~2 | ~1i6~54.3~',
+            receipt('WORKSHOP_CUSTOMER_PASS',137,1,78),
+            'RH_m028: K243 T137 P1 ELSEWHERE DISTRICT_CAMPUS~00c~55,22~'], 74)
+        result, = choices.values()
+        self.assertTrue(result['chosen'])
+        self.assertEqual([x['final'] for x in result['choices']], [None,54.3])
+
     def test_napata_replay_uses_the_customer_city_for_both_sites(self):
         from lite_working_input import napata_hub
         site = 'RH_m028: CSC_WORKSHOP_CUSTOMER_SITE\t113\tDISTRICT_COMMERCIAL_HUB\t1856\t34.2\t3\t3\t1\t1\t131073'

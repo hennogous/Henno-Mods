@@ -643,6 +643,12 @@ Both arms used `exchange2` and the same Workshop 81226097 save from
 T125 to T145. Each saw the same six eligible comparisons. The neutral
 arm ran the checks with a zero budget.
 
+The [comparison reader](../../tools/native_ai/late_placement/lite_cooperation_results.py)
+reproduces these six matches with `--budget 24`. It keeps each observed
+pass with its K243 placements, including a second slot used in that pass.
+Use the final placement record for the score. Workshop can adjust a site
+after TileScore for lost improvements, a held slot or another city's land.
+
 | City and turn | Planned site | Added points | Actual foundation at zero | Actual foundation with credit |
 | --- | --- | ---: | --- | --- |
 | Edinburgh 127 | Hub 2418 | 14.4 | Hub 2418 | Hub 2418 |
@@ -651,6 +657,16 @@ arm ran the checks with a zero budget.
 | Napata 137 | Holy Site 1536 | 6 | Industrial Zone 1536 | Holy Site 1536 |
 | El-Kurru 137 | Entertainment Complex 1381 | 18 | Water Park 1085 | Entertainment Complex 1381 |
 | Buhen 137 | Bakers 1686 | 0 | Bakers 1686 | Bakers 1686 |
+
+**Next sensitivity test.** On 101226097, Tenochtitlan completed Tailors
+2933 on T88 with working supply. Lite gave Harbor 2860 two private points
+from Floodplains Plains. Theater Square won on T94 and Industrial Zone on
+T97. Check the original T75 save through T100 for the actual Harbor
+comparison. If the standing and dynamic yield sum to three, the remaining
+point is worth 7.2 Workshop points at the Harbor multiplier. The controller
+caps the test credit at 12 and stops at four private units. Skip the
+second replay if no missed comparison has room for credit. Test a new
+native encoding only if the comparison warrants the additional work.
 
 Napata's Holy Site already had the best raw site score, 55.8 against
 43.4. The Industrial Zone's type preference was 18 against 2. Both
