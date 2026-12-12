@@ -85,6 +85,23 @@ def select_holdout_release(root, measured, release):
         write_json(record,selection)
 
 
+def check_release_queue(root, arm, release, endpoint):
+    """Retire expensive follow-up games at the boundary between controller sessions.
+
+    An operator can add a line to the study's paused-releases.txt while a batch
+    runs. A new process reads it before staging a T250 game. Keep completed
+    comparisons available, allow short diagnostics, and leave the current game
+    and its cleanup entirely in the owning controller's hands. Exit nonzero so
+    callers cannot mistake a skipped game for a measured endpoint.
+    """
+    pause = root/'paused-releases.txt'
+    if not release or endpoint != 250 or (arm/'measured.json').is_file() or not pause.is_file():
+        return
+    if release in {line.strip() for line in pause.read_text(encoding='utf-8-sig').splitlines()}:
+        print('Paused before launch:', arm, flush=True)
+        raise SystemExit(75)
+
+
 def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
          release=None, control_arm=None, endpoint=250):
     # Short opening diagnostics still start from the verified T1 save.
@@ -140,6 +157,7 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
         # Report readers key on the directory name, even across stacks.
         stack = 'standalone' if standalone else 'workshop'
         arm = folder/f'lite-{stack}-{release}-t{endpoint}'
+        check_release_queue(common_root, arm, release, endpoint)
     if trial:
         require(trial in TRIALS and (not standalone or trial=='shared'),
                 'Only shared repairs can run in standalone Lite')

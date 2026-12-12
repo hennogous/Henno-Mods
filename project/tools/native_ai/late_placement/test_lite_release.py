@@ -8,6 +8,25 @@ from lite_release import LiteRelease, frozen_payload
 import rhai5_delivery as delivery
 
 
+class ReleaseQueueTests(unittest.TestCase):
+    def test_retiring_one_build_preserves_diagnostics_and_measured_games(self):
+        from rhai5_workshop_controls import check_release_queue
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            arm = root/'standalone-lite'/'old-arm'
+            check_release_queue(root, arm, 'trial', 250)
+            (root/'paused-releases.txt').write_text('prior\ntrial\n', encoding='utf-8-sig')
+            for label, turn in [('trial2', 250), ('trial', 75), (None, 250)]:
+                check_release_queue(root, arm, label, turn)
+            with self.assertRaises(SystemExit) as exc:
+                check_release_queue(root, arm, 'trial', 250)
+            self.assertEqual(exc.exception.code, 75)
+            self.assertFalse(arm.exists())
+            arm.mkdir(parents=True)
+            (arm/'measured.json').touch()
+            check_release_queue(root, arm, 'trial', 250)
+
+
 class ReleaseTest(unittest.TestCase):
     def setUp(self):
         tmp=TemporaryDirectory()

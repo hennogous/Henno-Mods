@@ -2,6 +2,16 @@
 
 ## Next design to test — follow an exchange across decisions
 
+**Placement continuity, 1.2, 2.1 and 14.1.** Follow the original two plots
+through the first foundation, the next legal district slot and the second
+placement. Separate a city waiting for capacity from a failed clue search.
+Use the [first Workshop comparison](architecture.md#first-full-workshop-game-with-exchange2)
+as a diagnostic. End matched diagnostics once the decision and follow-through
+are recorded. Reserve T250 for competitive candidates and controls. In a
+running batch put retired release names one per line in the study root's
+`paused-releases.txt`. A new controller exits 75 before staging such a T250
+run. Its existing measurements and shorter trials remain available.
+
 The [Lua API audit](lite-lua-audit.md) maps native options across
 Problems 1–15. Start with the shared-tile loss cases in 2.2, then
 distinguish paused work from unstarted foundations in 1.6 and 14.1.
