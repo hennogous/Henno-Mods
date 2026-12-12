@@ -274,6 +274,48 @@ class Exchange(unittest.TestCase):
             plan.working=true;stageByBuilding.PARENT=nil;assert(not eligible())
         """)
 
+    def test_supplier_guard_survives_a_failed_customer_search_only_while_exact(self):
+        LuaRuntime().execute("""
+            local servicePolicy,DB,patternKey={},{MakeHash=function(k)return k end},'bundle'
+            local ids,props={},{}
+            for i,term in ipairs({'P_TERRAIN_PLAINS_AT_2','P_TERRAIN_TUNDRA_AT_4',
+                    'N_TERRAIN_GRASS_AT_2','N_TERRAIN_GRASS_HILLS_AT_1','N_TERRAIN_TUNDRA_AT_5'}) do
+                local id='CSC_AI_SERVICE_SITE_WEIGHTED_HUB__'..term
+                ids[i]={ModifierId=id}
+                props['bundle'..i]=id
+                props[id]=1
+            end
+            props.bundleCOUNT=5
+            local GameInfo={Modifiers=function()
+                local i=0
+                return function()i=i+1;return ids[i] end
+            end}
+            local city={GetID=function()return 3 end,GetProperty=function(_,k)return props[k]end,
+                SetProperty=function(_,k,v)props[k]=v end}
+            local function makeWeightedCustomerSolver()error('second solver search')end
+            local reserved=0
+            function servicePolicy.reserveCustomerClue(_,_,kind)
+                assert(kind=='HUB');reserved=reserved+1
+            end
+        """ + section('local patternIds={}', 'local previousClear=servicePolicy.clear') + """
+            local risk={site={index=3017},geometry={known=true,clues={TERRAIN_TUNDRA=5,TERRAIN_GRASS_HILLS=1}}}
+            local rival={geometry={known=true,clues={TERRAIN_TUNDRA=5}}}
+            local guard={host={DistrictType='HUB',Index=6},target=risk,rows={risk,rival}}
+            local snapshot={retryGuardHost=6,exactGuard=guard}
+            assert(servicePolicy.finishGuard(city,city,5,130,snapshot))
+            assert(props.bundleCOUNT==5 and reserved==5)
+            guard.host.DistrictType='HARBOR';assert(not recheckGuard(city,guard))
+            guard.host.DistrictType='HUB'
+            rival.geometry.known=false;assert(not recheckGuard(city,guard))
+            rival.geometry.known=true
+            risk.geometry.clues.TERRAIN_GRASS_HILLS=0;assert(not recheckGuard(city,guard))
+            risk.geometry.clues.TERRAIN_GRASS_HILLS=1
+            rival.geometry.clues.TERRAIN_TUNDRA=4
+            assert(not servicePolicy.finishGuard(city,city,5,131,snapshot))
+            assert(not props.bundleCOUNT)
+            for _,r in ipairs(ids) do assert(props[r.ModifierId]==0) end
+        """)
+
     def test_graded_clue_must_identify_exactly_one_target_and_retire_on_handoff(self):
         LuaRuntime().execute("""
             local id='CSC_AI_CUSTOMER_HINT_HUB__TERRAIN_GRASS_PLUS_3'

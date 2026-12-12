@@ -1583,9 +1583,11 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
                         print('CSC_LITE_LAST_BASE',turn,pid,cid,d.DistrictType,clue,target,alternative,deficit,spill)
                     end
                 end
-                -- A signed deduction uses the same slot and search budget
-                -- as a customer proposal. Choose one at most across hosts.
-                if not clue and ownedAlternative and not hold and snapshot.canProtect
+                -- A signed deduction shares the customer's search budget.
+                -- After a failed search, only the same host can revalidate
+                -- a previously published bundle, without a second search.
+                if not clue and ownedAlternative and not hold
+                        and (snapshot.canProtect or snapshot.retryGuardHost==d.Index)
                         and servicePolicy.weightedHosts[replacements[d.Index] or d.Index] then
                     servicePolicy.considerExactGuard(city,pid,d,rows,snapshot)
                 end
@@ -3014,6 +3016,36 @@ end
 -- A graded hint has one owner even if the publisher changes on reload.
 servicePolicy.retirePattern=publishCustomerPattern
 
+-- At Scone a failed Hub search erased the previous supplier deduction
+-- before the next Hub submission. Reuse at most six existing terms, read
+-- from the same plot properties that survive reload. The normal guard
+-- pass already rechecked the last Base and competitive alternative.
+-- Recompute every rounded term against today's owned and frontier sites.
+-- Even a one-point spill or an unknown neighbor must retire the bundle.
+local function recheckGuard(center,guard)
+    local count=center:GetProperty(patternKey..'COUNT') or 0
+    if count<1 or count>6 then return end
+    local terms={}
+    local prefix='CSC_AI_SERVICE_SITE_WEIGHTED_'..guard.host.DistrictType..'__'
+    for i=1,count do
+        local id=patternIds[center:GetProperty(patternKey..i)]
+        if not id or id:sub(1,#prefix)~=prefix or center:GetProperty(id)~=1 then return end
+        local sign,clue,tiles=id:sub(#prefix+1):match('^([PN])_(.+)_AT_([1-6])$')
+        if not sign then return end
+        terms[i]={id=id,clue=clue,tiles=tonumber(tiles),negative=sign=='N'}
+    end
+    for _,row in ipairs(guard.rows) do
+        if not row.geometry.known then return end
+        local value=0
+        for _,term in ipairs(terms) do
+            local amount=math.floor((row.geometry.clues[term.clue] or 0)/term.tiles)
+            value=value+(term.negative and -amount or amount)
+        end
+        if value~=(row==guard.target and -1 or 0) then return end
+    end
+    return {terms=terms,gain=-1}
+end
+
 -- Defer clearing a previous signed pattern until both passes have had
 -- their turn. An unchanged guard can then survive a review without
 -- detaching and reattaching five native adjustments.
@@ -3022,12 +3054,20 @@ function servicePolicy.finishGuard(city,center,pid,turn,snapshot)
     local guard=snapshot.exactGuard
     if guard then
         local host=guard.host
-        local solve,terms,attempts=makeWeightedCustomerSolver(guard.rows,host.DistrictType,true)
         local pattern
-        if solve then pattern,attempts=solve(guard.target) end
-        if traceLite then
-            print('CSC_LITE_GUARD_SEARCH',turn,pid,city:GetID(),host.DistrictType,
-                guard.target.site.index,guard.anchor,guard.gap,terms,attempts,pattern and #pattern.terms or 0)
+        if snapshot.retryGuardHost==host.Index then
+            pattern=recheckGuard(center,guard)
+            if traceLite then
+                print('CSC_LITE_GUARD_RECHECK',turn,pid,city:GetID(),host.DistrictType,
+                    guard.target.site.index,pattern and #pattern.terms or 0)
+            end
+        else
+            local solve,terms,attempts=makeWeightedCustomerSolver(guard.rows,host.DistrictType,true)
+            if solve then pattern,attempts=solve(guard.target) end
+            if traceLite then
+                print('CSC_LITE_GUARD_SEARCH',turn,pid,city:GetID(),host.DistrictType,
+                    guard.target.site.index,guard.anchor,guard.gap,terms,attempts,pattern and #pattern.terms or 0)
+            end
         end
         if pattern then
             for _,term in ipairs(pattern.terms) do
@@ -3300,6 +3340,7 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                                 host.DistrictType,terms,attempts)
                         end
                         if not pattern then
+                            snapshot.missedCustomerHost=host.Index
                             city:SetProperty(cursorKey..'HOST',host.Index)
                             city:SetProperty(plotKey,target.site.index)
                             print('CSC_LITE_CUSTOMER_SEARCH_MISS',Game.GetCurrentGameTurn(),pid,cid,
@@ -3368,6 +3409,10 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     previousReview(city,center,pid,turn,snapshot,plans)
     local best,searched=customerPatternPlan(city,pid,snapshot,plans)
     snapshot.canProtect=not (best or searched or snapshot.singleCustomerSite)
+    if searched and not best and not snapshot.singleCustomerSite
+            and snapshot.missedCustomerHost and center:GetProperty(patternKey..'COUNT') then
+        snapshot.retryGuardHost=snapshot.missedCustomerHost
+    end
     if best then
         clearCustomer(city,center)
         if servicePolicy.reserveCustomerClue then

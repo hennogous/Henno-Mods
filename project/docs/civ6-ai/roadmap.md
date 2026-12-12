@@ -126,10 +126,9 @@ and Service output before changing regular Lite. Keep the buyer eligible
 from foundation time given the many earlier contracts.
 
 **Last Base protection, 2.2.** [Scone](lite-lua-audit.md#scone-exposed-the-limit-of-one-terrain-clue)
-had two good river sites away from Bakers and one destructive site
-beside it. The first replay kept the Flax because the city chose a
-Diplomatic Quarter. Compare `guardExact` with `guardOff` to check the
-private yield on all 17 sites, then check RHAI5's four-adjacency
+proved the five terms isolate the Flax tile, then lost the penalty
+five turns before the Hub submission. Compare `exchange17` and
+`exchange18` at that decision. Check RHAI5's four-adjacency
 threshold independently.
 
 **First candidate, 12 December. Problems 1–5, 7–8, 13 and 14.** Keep RHAI5's

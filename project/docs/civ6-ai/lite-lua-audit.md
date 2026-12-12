@@ -70,14 +70,22 @@ other river sites had +2 Gold but were farther away. All three river
 sites had five Tundra neighbors. A simple Tundra deduction also weakens
 both safe choices.
 
-The next comparison uses the same save and identical SQL in both arms.
-`guardExact` can spend an otherwise unused customer search on protecting
-the last Base. `guardOff` leaves that search off. The intended result
-is −1 in the separate customer-site yield on 3017 and zero on every
-other eligible site. The native weight is six. Keep this separate from
-the standing +1 when reading the survey. The captured 17-site map has
-a five-term solution in Lua. The replay measures the native preview
-and whether Civ actually proposes a Hub.
+On the same T125 save with identical SQL, `guardExact` delivered −1
+in the separate customer-site yield on 3017 at T128–129. Every other
+site stayed at zero. The native weight is six. `guardOff` left all
+17 sites at zero. On T130 the solver tried to promote Hub 3016, missed,
+and withdrew the deduction. When Civ submitted the Hub at 563 on T135,
+Flax had +3 Gold, the standing +1 and no deduction. Neither arm founded
+the Hub by T140. Both retained the deposit and earned 105 Service turns.
+
+`exchange18` rechecks a previous signed bundle after a failed positive
+search on that same district. Its rules must still give exactly −1 on
+the eligible last supplier and zero elsewhere. A second combinatorial
+search is unnecessary. The five original terms passed the new Lua check
+offline on all 16 recorded sets of 17 plots, including T135. Compare
+the native T135 previews and Hub submission against `exchange17` on
+the same save. A new customer cue, changed eligibility or another
+affected site retires the deduction.
 
 ## A production check that can read the wrong item
 
