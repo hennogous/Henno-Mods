@@ -2,6 +2,13 @@
 
 ## Next design to test — follow an exchange across decisions
 
+**Customer buildings, 2.1 and 8.1.** [Stirling](architecture.md#cross-city-building-reviews-need-two-plots)
+carried a cross-city Bakers plan through Hub completion to a Market
+submission. Follow the submission through production and the first
+Innkeeper turn. Longer clues reached two extra customer sites in this
+window. Check how often those offers become adjacent foundations before
+expanding the search.
+
 **Simultaneous foundations, 1.8 and 2.2.** [Madrid](architecture.md#when-two-proposals-consume-the-same-land)
 kept its only Tailors Pasture after redirecting a second Quarter in the
 same Workshop turn. Keep the conflict check. Count the displaced

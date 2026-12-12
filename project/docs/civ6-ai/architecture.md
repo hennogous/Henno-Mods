@@ -36,8 +36,26 @@ check and did not store the two indices together.
 in `plot` carry the same correction on the original experiment pins.
 The offline regression supplies a district with coordinates and no
 plot API, then checks that the buyer proposes a Temple for an operating
-Tailor in the neighboring city. In the replay require later city
-reviews as well as an empty fault log.
+Tailor in the neighboring city.
+
+All three corrected standalone replays (`exchange7plot`, `exchange8plot`,
+`exchange9plot`) reached T95 without a review fault. There were 7, 6, 6
+and 7 city reviews on T92–95 respectively. Each replay recorded the
+same handoff in Stirling (player 5, city 65536).
+
+| Turn | Evidence |
+|---|---|
+| 80 | Lite recorded Commercial Hub 1859 beside another city's Bakers 1858, supplied by 1857. Civ submitted Hub contract 1344 at 768. |
+| 85 | Lite published the exact site clue. Civ selected contract 1344. |
+| 89 | Civ finished the Commercial Hub. |
+| 91 | The buyer's review proposed a Market linked to the neighboring Bakers. |
+| 92 | Civ submitted Market contract 1697 at 930. |
+| 93–95 | Lite renewed the Market offer on T93. The contract still awaited selection at T95. |
+
+Both interrupted runs lacked the T92 Market submission. The fix restored
+reviews across the empire, so isolate the Market offer separately to
+measure its contribution. All three corrected runs earned 67 Storekeeper
+turns and no other Services during the window.
 
 ### First full Workshop game with exchange2
 
@@ -176,8 +194,16 @@ Holy Site surveys (41226091 T79–83) recovered tile 1362 on all five
 turns. Each used six terms and 1,351 subsets. The short search in
 `exchange8` stopped after 211 subsets and missed all five. Both missed
 the Ayr Hub at 1417 on 101226097 T83, 86 and 87. The last identical
-miss needed only 154 subsets instead of 834. Replay the standalone
-T75–95 save on these two pins for actual publications and placements.
+miss needed only 154 subsets instead of 834.
+
+On the standalone 101226097 T75–95 save, the longer search reduced
+failed searches from 47 to 36. Of 21 plans for a customer beside an
+existing Quarter, 8 received a site clue with `exchange9plot`, up from
+6 with `exchange8plot`. The two additions were a five-term Commercial
+Hub clue at 2001 on T83 and a six-term Entertainment Complex clue at
+2749 on T91. Both remained open at T95. Each replay recorded one
+exact customer foundation and two alternative adjacent foundations.
+Ayr still had no Hub.
 
 ### Reading a competing city's current order
 
@@ -332,6 +358,13 @@ reports these counts in `opening_shortlist`. It credits a foundation
 only when the last completed review in that city changed the leader
 and published a matching cue that survived arbitration. A later
 unchanged review ends that attribution.
+
+The corrected standalone `exchange8plot` replay compared 41 shortlists.
+The leader changed 16 times and 10 changes survived to a published
+Quarter clue. None of those changed leaders became a foundation before
+the next review. The extra cost was 133 ordinary yield previews, at
+most nine per city per turn. Check the longer placement record before
+raising the preview budget.
 
 **With RHAI5 on 81226097.** Loading the same T125 `closeTrade` save
 with each pinned version gave the following totals across AI players
