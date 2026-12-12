@@ -5,10 +5,42 @@ import unittest
 from lupa.lua51 import LuaRuntime
 
 from lite_supplier_job import LUA, SQL, build, verify_strategy
+from lite_supplier_choice import HERE, read, district_outcome
 from test_lite_lifecycle import LUA as SCRIPT, SQL as DATABASE
 
 
 class SupplierJobTests(unittest.TestCase):
+    def test_follow_the_same_city_and_deposit_through_capture(self):
+        events=[]
+        vm=LuaRuntime()
+        vm.globals().record=lambda *row:events.append('\t'.join(map(str,row)))
+        vm.execute("""
+            local print=record
+            local owner,turn=1,100
+            local case={player=5,city='KAWA',district='HUB',plot=2436,followOwners=true}
+            local GameInfo={Districts={HUB={Index=6}}}
+            local Game={GetCurrentGameTurn=function()return turn end}
+            local city={GetName=function()return 'KAWA' end,GetID=function()return owner*10 end,
+                GetDistricts=function()return {GetDistrict=function()return nil end} end}
+            local function player(p)
+                return {GetID=function()return p end,GetCities=function()return {
+                    Members=function()return ipairs(owner==p and {city} or {}) end} end}
+            end
+            local Players={[1]=player(1),[5]=player(5)}
+            local PlayerManager={GetAliveMajors=function()return {Players[1],Players[5]} end}
+            local Map={GetPlotByIndex=function(i)assert(i==2436);return {
+                GetResourceType=function()return 3 end,GetImprovementType=function()return -1 end,
+                GetOwner=function()return owner end,IsImprovementPillaged=function()return false end} end}
+            local function surveySupplyDistrict(_,cases)assert(cases[1][1]==owner)end
+            local nextTurn
+            local Events={TurnBegin={Add=function(f)nextTurn=f end}}
+        """ + read(HERE/'lite_supplier_watch.lua') + """
+            owner,turn=5,101
+            nextTurn()
+        """)
+        history=district_outcome('\n'.join(events),100,102)['supplier_history']
+        self.assertEqual([(r['player'],r['city'],r['landowner']) for r in history],[(1,10,1),(5,50,5)])
+
     def test_strategy_uses_distinct_supply_hosts_in_both_arms(self):
         baseline = {LUA: SCRIPT.encode(),SQL: DATABASE.encode()}
         control, trial = [build(baseline, active) for active in (False, True)]

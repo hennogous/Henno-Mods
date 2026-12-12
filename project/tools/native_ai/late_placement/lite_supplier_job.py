@@ -74,12 +74,12 @@ def run(root):
             *(root/('release-'+label) for label in LABELS), 100, 115, 5, 'LOC_CITY_NAME_KAWA',
             2436, 'DISTRICT_COMMERCIAL_HUB', 'YIELD_GOLD', workshop_job=True)
     for label in LABELS:
-        out = source/'job-2436-100-115'/('release-'+label)
+        out = source/'job-transfer-2436-100-115'/('release-'+label)
         log = read(out/'Lua.log').splitlines()
         state = load(out/'result.json')['district']['supplier_history']
         print(label, 'Offer and strategy reads', [line for line in log if 'CSC_TEST_SUPPLIER_JOB_' in line])
         print(label, 'Changes', [row for i,row in enumerate(state) if not i or
-              any(row[k]!=state[i-1][k] for k in ('district_site','resource','improvement','pillaged'))])
+              any(row[k]!=state[i-1][k] for k in ('player','city','landowner','district_site','resource','improvement','pillaged'))])
 
 
 if __name__ == '__main__':

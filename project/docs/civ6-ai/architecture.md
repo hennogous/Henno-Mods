@@ -71,6 +71,15 @@ on 2436 on T109. The city put an Aerodrome there on T129. Bakers
 finished on T215 and the pair never operated. This was one of five
 last-deposit losses with a matching harvest across the game.
 
+Kawa changed hands around the start of this sequence. Player 1 placed
+a Holy Site on 2435 on T85. The T100 checkpoint did not yet expose
+Kawa under player 5. The city appears under player 5 in the original
+T101 production log. The first fixed-owner replay stopped at setup.
+The [revised observer](../../tools/native_ai/late_placement/lite_supplier_watch.lua)
+follows Kawa across owners and records the city ID and the Rice tile's
+owner separately. Use the actual owner's job offers and reservations
+when interpreting the replay.
+
 Reproduce with `lite_exchange_results.read(arm)['layout_handoffs']`.
 This counts planning attempts. Plot 1011 appears twice. A neighboring
 city picking up the same sites independently starts a separate plan.

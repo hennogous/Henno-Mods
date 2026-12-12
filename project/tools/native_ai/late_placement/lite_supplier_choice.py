@@ -30,12 +30,17 @@ def check_policy(log):
 def district_outcome(log,start,end):
     states=[]
     previews=[]
+    owners={}
     for line in log.splitlines():
-        if 'CSC_SUPPLY_REPLAY_STATE\t' in line:
+        if 'CSC_SUPPLY_REPLAY_OWNER\t' in line:
+            turn,player,city,land=map(int,line.split('CSC_SUPPLY_REPLAY_OWNER\t',1)[1].split())
+            owners[turn]=dict(player=player,city=city,landowner=land)
+        elif 'CSC_SUPPLY_REPLAY_STATE\t' in line:
             turn,site,resource,improvement,pillaged=line.split('CSC_SUPPLY_REPLAY_STATE\t',1)[1].split()
             if start<=int(turn)<=end:
                 states.append(dict(turn=int(turn),district_site=int(site),resource=int(resource),
-                                   improvement=int(improvement),pillaged=pillaged=='true'))
+                                   improvement=int(improvement),pillaged=pillaged=='true',
+                                   **owners.get(int(turn),{})))
         elif 'CSC_SUPPLY_REPLAY_SITE\t' in line:
             turn,_,plot,group,at_risk,known,_,ordinary,private=line.split('CSC_SUPPLY_REPLAY_SITE\t',1)[1].split('\t')
             if start<=int(turn)<=end:
@@ -81,24 +86,11 @@ def compare(source, qualification, control, candidate, start, end, player, city,
     survey = '\n'.join(read(HERE/name) for name in ('city_material_cue_sites.lua','observe_supply_district_sites.lua'))
     if wonder:
         case['wonder']=wonder
+    if workshop_job:
+        case['followOwners']=True
     survey += '\nlocal case='+lua(case)+'\n'
-    survey += read(HERE/'lite_supplier_wonder.lua') if wonder else """
-local function sample()
-    surveySupplyDistrict(case.district,{{case.player,case.city,case.plot}},'CSC_SUPPLY_REPLAY',case.ordinary,true)
-    for _,city in Players[case.player]:GetCities():Members() do
-        if city:GetName()==case.city then
-            local built=city:GetDistricts():GetDistrict(GameInfo.Districts[case.district].Index)
-            local tile=Map.GetPlotByIndex(case.plot)
-            print('CSC_SUPPLY_REPLAY_STATE',Game.GetCurrentGameTurn(),
-                built and Map.GetPlot(built:GetX(),built:GetY()):GetIndex() or -1,
-                tile:GetResourceType(),tile:GetImprovementType(),tostring(tile:IsImprovementPillaged()))
-        end
-    end
-end
-sample()
-Events.TurnBegin.Add(sample)
-"""
-    family='job' if workshop_job else 'retention' if wonder else 'supplier'
+    survey += read(HERE/('lite_supplier_wonder.lua' if wonder else 'lite_supplier_watch.lua'))
+    family='job-transfer' if workshop_job else 'retention' if wonder else 'supplier'
     pair = source/f'{family}-{plot}-{start}-{end}'
     for variant,(pin,expected) in enumerate(zip((control,candidate),packages)):
         out = pair/pin.name
