@@ -34,6 +34,40 @@ def evaluate(*events):
 
 
 class ExchangeResults(unittest.TestCase):
+    def slots(self, *between, target=44):
+        names = {4:'DISTRICT_CSC_TAILORS_QUARTER', 8:'DISTRICT_HOLY_SITE'}
+        events = [
+            plan(10, 'layout'),
+            'RH_m028: K243 T11 P2 CITY DISTRICT_CSC_TAILORS_QUARTER~00c~3,3~1ig~1/1',
+            district(12, 33, 4),
+            *between,
+            'RH_m028: K243 T19 P2 CITY DISTRICT_AQUEDUCT~00c~2,3~1gt~1.7',
+            district(19, 32, 8),
+            f'RH_m028: K243 T20 P2 CITY DISTRICT_HOLY_SITE~00c~{target%10},{target//10}~1gf~2/2',
+            receipt('LOCAL_CUE_REVIEW',20,2,11),
+            district(20, target, 8)]
+        return analyse(events,{33:{44}},names,width=10)['workshop_slots']
+
+    def test_next_slot_uses_last_review_before_workshop_not_before_observer(self):
+        result = self.slots(receipt('LIGHT_CUSTOMER',17,2,11,'DISTRICT_HOLY_SITE',45),
+                            receipt('LITE_SERVICE_SITE_PATTERN',17,2,11,'DISTRICT_HOLY_SITE',44),
+                            receipt('LOCAL_CUE_REVIEW',17,2,11))
+        self.assertEqual(result['counts'], dict(planned_quarters=1, filled_capacity=1,
+                         next_foundation=1, customer_cue=1, cue_beside_anchor=1, cued_site_chosen=1))
+        self.assertEqual(result['winners'], {'DISTRICT_HOLY_SITE':1})
+
+    def test_empty_review_and_type_interest_do_not_count_as_site_clues(self):
+        result = self.slots(receipt('LIGHT_CUSTOMER',15,2,11,'DISTRICT_HOLY_SITE',44),
+                            receipt('LOCAL_CUE_REVIEW',15,2,11),
+                            receipt('LITE_STANDING_CUSTOMER',17,2,11,'DISTRICT_HOLY_SITE',44),
+                            receipt('LOCAL_CUE_REVIEW',17,2,11))
+        self.assertEqual(result['counts']['no_customer_cue'], 1)
+
+    def test_next_slot_excludes_replaced_anchor(self):
+        result = self.slots(target=33)
+        self.assertEqual(result['counts']['anchor_replaced'], 1)
+        self.assertFalse(result['winners'])
+
     def test_competing_cue_expires_on_new_review_withdrawal_or_first_foundation(self):
         rival = receipt('VOCAB_SITE',10,2,11,'Town','HUB',34,12)
         withdraw = receipt('LITE_EXCHANGE_WITHHELD',10,2,11,'HUB',34)

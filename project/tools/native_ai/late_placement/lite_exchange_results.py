@@ -13,6 +13,7 @@ from pathlib import Path
 from statistics import mean
 
 from vocabulary_outcomes import opening_geography
+from lite_workshop_slots import WorkshopSlots
 
 
 def layout_handoffs(spells, attributed):
@@ -106,7 +107,8 @@ def physical_handoffs(spells, observations, neighbors, links, resolved):
     return dict(counts)
 
 
-def analyse(lines, neighbors, indices=None):
+def analyse(lines, neighbors, indices=None, width=None):
+    slots = WorkshopSlots(width) if width else None
     names, live, by_id, current = dict(indices or {}), {}, {}, {}
     observations, spells, links = [], [], []
     customer_cues, quarter_cues, resolved = set(), set(), set()
@@ -124,6 +126,8 @@ def analyse(lines, neighbors, indices=None):
         # actual log order for a foundation and review on the same turn.
         tag, *parts = line.rstrip().split('\t')
         tag = tag.split(': ')[-1]
+        if slots:
+            slots.record(pos, line, tag, parts)
         if tag in ('CSC_LOCAL_CUE_FAULT', 'CSC_QUARTER_WATCH_FAULT', 'CSC_MILESTONE_SERVICE_FAULT'):
             raise ValueError(line)
         if tag == 'CSC_LOCAL_CUE_LUA_MICROS':
@@ -284,6 +288,7 @@ def analyse(lines, neighbors, indices=None):
         shortlist['extra_previews']=sum(opening_reads.values())
         shortlist['max_extra_per_city_turn']=max(opening_reads.values(),default=0)
     return dict(last_review=last_review, by_step=dict(outcomes), lost_to=dict(lost_to),
+                workshop_slots=slots.report(spells, observations, neighbors) if slots and slots.starts else None,
                 layout_handoffs=layout_handoffs(spells, attributed),
                 physical_handoffs=physical_handoffs(spells,observations,neighbors,links,resolved),
                 competing_quarter_cues=dict(competing),
@@ -316,7 +321,7 @@ def read(folder):
                 fields=dict(k.split('=',1) for k in data.split())
                 names[int(fields['index'])]=fields['districtType']
         f.seek(0)
-        return analyse(f,neighbors,names)
+        return analyse(f,neighbors,names,geography.get('width') if geography else None)
 
 
 if __name__ == '__main__':

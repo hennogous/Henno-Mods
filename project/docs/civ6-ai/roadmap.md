@@ -26,6 +26,10 @@ materials and first actual work for both districts.
 the stronger native cue secured the intended Holy Site beside another
 city's Tailors. Keep that bounded offer. In the full games follow these
 investments through actual work, both buildings and first Service turns.
+The [next-slot audit](architecture.md#first-full-workshop-game-with-exchange2)
+found a customer site cue ahead of only 3 of 18 later Workshop placements.
+Compare coverage at that decision in the new candidate. Check why viable
+links disappear between the Quarter foundation and the next free slot.
 
 **Starting a founded Quarter, 1.6.** The [T75 Mill forecast trial](lite-supplier-lifecycle.md#can-an-early-mill-forecast-get-an-existing-quarter-started)
 left all five eligible foundations waiting. Test whether a weighted

@@ -190,6 +190,34 @@ on 2436 on T109. The city put an Aerodrome there on T129. Bakers
 finished on T215 and the pair never operated. This was one of five
 last-deposit losses with a matching harvest across the game.
 
+**What happened when the city placed its next district?** For the 23
+planned Quarters, RHAI5 reported 22 at the city's population limit
+immediately after placement. Four had no later recorded slot placement.
+Tenayuca replaced its original Quarter on the same plot. Of the 18
+remaining decisions, Madrid placed another Quarter in the same pass.
+The other 17 had at least one intervening Lite review.
+
+| Last completed city review before the next Workshop placement | Decisions |
+|---|---:|
+| Customer site cue | 3 |
+| Tried to encode a site and missed | 3 |
+| Neither a site cue nor a logged search miss | 11 |
+
+Kawa chose the indicated Hub. Cempoala chose an Aerodrome over a Holy
+Site. Haddington favoured a second Quarter over a Hub serving a neighbouring
+city's Bakers. The most frequent winners were Industrial Zones (4),
+Campuses (3) and other Quarters (3). Check host eligibility, remaining
+land and ordinary yields before raising the premium again. A larger
+premium alone reaches only the three decisions with a live customer cue.
+
+The [slot audit](../../tools/native_ai/late_placement/lite_workshop_slots.py)
+in `lite_exchange_results.py` joins capacity-bearing K243 entries to
+observed foundations by owner, plot, type and date. It follows the city
+ID and uses log order for same-turn decisions. The counts cover local
+site offers. Standing SQL adjacency and player-wide interest can also
+apply independently. The six cues above count offers at any point in
+the original plan, including those superseded before the next placement.
+
 Kawa changed hands around the start of this sequence. Player 1 placed
 a Holy Site on 2435 on T85. The T100 checkpoint did not yet expose
 Kawa under player 5. The city appears under player 5 in the original
