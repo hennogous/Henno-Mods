@@ -2372,6 +2372,30 @@ do
         return false
     end
 
+    -- A working Stage 3 customer can be waiting on the Quarter's first
+    -- building. Forecast only an unlocked prerequisite in this industry's
+    -- producer list. The ordinary review takes over after the Quarter
+    -- finishes and checks the actual build queue for the next legal step.
+    local function constructionStep(player,city,q,link)
+        if link.stage==2 then
+            if producerUnlocked(player,city,q,link.seller) then return link.seller.BuildingType,2 end
+        elseif link.stage==3 and link.service then
+            local parents=prerequisites[link.seller.Index]
+            if not parents then return end
+            local stock=city:GetBuildings()
+            local choice
+            for _,id in ipairs(parents) do
+                -- Either Mill satisfies the gate. Never propose its
+                -- alternative when one has already been constructed.
+                if stock:HasBuilding(id) then return end
+                local item=link.producers[id]
+                if item and (not choice or item.BuildingType<choice)
+                        and producerUnlocked(player,city,q,item) then choice=item.BuildingType end
+            end
+            if choice then return choice,1 end
+        end
+    end
+
     local function currentSeller(city,pid)
         -- One queue lookup per eligible city. Only an active Quarter
         -- warrants inspecting its six neighbours between regular reviews.
@@ -2386,7 +2410,7 @@ do
         if not q or q:GetOwner()~=pid or q:GetDistrictType()~=row.Index then return end
         local ring=inspectRing(q,profile,pid,{visibleResources={}},false)
         if ring.baseWorking==0 then return end
-        local name,target
+        local name,target,priority
         for _,p in ipairs(ring.hosts) do
             local host=p:GetDistrictType()
             local family=byHost[replacements[host] or host]
@@ -2396,13 +2420,14 @@ do
             if buyer and buyer:IsComplete() and not buyer:IsPillaged()
                     and buyer:GetX()==p:GetX() and buyer:GetY()==p:GetY() then
                 for _,link in ipairs(links) do
-                    local offer=link.seller.BuildingType
-                    -- A tied alternative (e.g. two Mills) gets no extra
-                    -- slot. Use the same lexical tie-break as producerStep.
-                    if link.stage==2 and link.paired and operating(owner:GetBuildings(),link.buyer,p)
-                            and producerUnlocked(Players[pid],city,q,link.seller)
-                            and (not name or offer<name or offer==name and p:GetIndex()<target) then
-                        name,target=offer,p:GetIndex()
+                    if link.paired and operating(owner:GetBuildings(),link.buyer,p) then
+                        local offer,rank=constructionStep(Players[pid],city,q,link)
+                        -- One spare slot. A direct exchange wins over a
+                        -- prerequisite. Ties use stable building and plot IDs.
+                        if offer and (not name or rank>priority or rank==priority and
+                                (offer<name or offer==name and p:GetIndex()<target)) then
+                            name,target,priority=offer,p:GetIndex(),rank
+                        end
                     end
                 end
             end

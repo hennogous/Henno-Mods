@@ -814,6 +814,28 @@ units. A building that would close a trade gets +144. A shared seller
 can outrank a comparable single-customer project. Its forecast stays
 at the same amount. New parent rows carry no global building preference.
 
+### Preparing a prerequisite beside a working customer
+
+The `exchange19` candidate extends the construction offer to a working
+Stage 3 Service customer. For example, a Temple beside a supplied
+Tailors foundation needs the Tailor, which needs the Textile Workshop.
+While the city is building Tailors, Lite can offer that Workshop using
+the same spare +48 forecast slot as an early Mill. A direct Stage 2
+exchange takes priority. The prerequisite must belong to this Quarter,
+be unlocked and pass the existing site checks. After district completion
+the ordinary building review decides which step is legal.
+
+The pending comparison uses the Workshop `lifecycle1` T100 save on
+81226097 (`b435219500da`). In the original game Barcelona had working
+Cotton at 2504, Tailors under development at 2578 and a Temple at 2651.
+The city finished Tailors on T107 and chose the Statue of Zeus. It
+started the Textile Workshop on T115 and the Tailor on T119. Replay
+T100–125 with `exchange18` and `exchange19`, watching trades and parents.
+Check the offer during construction, the first selection after completion
+and the first active Sacristan turn. The two pins differ only in Lua.
+Offline tests cover supply, unlocks, alternative parents, order of
+iteration and priority. The replay is still pending.
+
 ### Selecting a supplied building replay
 
 The first Bilbao replay on 81226097 used the Workshop `closeTrade`

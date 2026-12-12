@@ -95,6 +95,40 @@ class UnderConstruction(unittest.TestCase):
             publish(city,center,nil,nil);assert(center.TEST_WATER_MILL==0)
         """)
 
+    def test_prepare_one_local_parent_for_a_waiting_service(self):
+        model = section('local function enable(city,center,name,closes)',
+                        '    local clear,review=servicePolicy.clear,servicePolicy.review')
+        LuaRuntime().execute(self.fixture+"""
+            local function flag(x)return x==1 or x==true end
+            local plotKey='plot'
+            center.GetOwner=city.GetOwner
+            center.GetIndex=function()return 100 end
+            local links=byHost[3][7]
+            local direct=links[1]
+            local parent={Index=5,BuildingType='EARLY',PrereqTech='ENGINEERING'}
+            local later={Index=6,BuildingType='LATER'}
+            prerequisites[6]={8,5}
+            local nextStage={stage=3,paired=true,seller=later,buyer={Index=9},
+                service=true,producers={[5]=parent}}
+            links[1]=nextStage
+        """+model+"""
+            local function step(expected)
+                servicePolicy.prepareConstruction(city,center,1)
+                assert(center.CSC_AI_LITE_CONSTRUCTION_SELLER==expected)
+            end
+            step('EARLY')
+            nextStage.service=false;step(nil)
+            nextStage.service=true;tech=false;step(nil)
+            tech=true;online=false;step(nil)
+            online=true;working=0;step(nil)
+            working=1;links[2]=direct;step('WATER_MILL')
+            links[1],links[2]=links[2],links[1];step('WATER_MILL')
+            river=false;step('EARLY')
+            city.GetBuildings=function()return {HasBuilding=function(_,id)return id==8 end}end
+            step(nil)
+            assert(center.TEST_EARLY==0 and center.TEST_WATER_MILL==0)
+        """)
+
     def test_first_selection_and_forecast_in_same_city(self):
         lines=['CSC_SELLER_FOUNDATION\t12\t3\t77\tLAND\t125\tDISTRICT_CSC_Q\tfalse\t33\t40\tDISTRICT_CSC_Q\t3\t7',
                'CSC_TEST_CONSTRUCTION\t12\t3\t77\t125\t124\tBUILDING_MILL\t48',
