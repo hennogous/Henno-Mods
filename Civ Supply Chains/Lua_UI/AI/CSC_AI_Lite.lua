@@ -2691,9 +2691,10 @@ do
                 -- Base (+4 and +12) and sit below a working Base (+24).
                 -- This chooses a footprint; the native bid band is unchanged.
                 if not connected then item.partnerValue=item.partnerValue+16 end
-                -- This cheap first legal footprint proves the site has room.
-                -- Compare actual customer yields only for the Quarter sites
-                -- that receive a cue, after checking for founded partners.
+                -- This first legal footprint proves the site has room. The
+                -- shortlist can replace it with a stronger local host before
+                -- the Quarter cue is chosen. It remains useful when the
+                -- customer belongs to a neighbor or is still locked.
                 if snapshot.projected then
                     local byPlot=snapshot.projected[quarter] or {}
                     snapshot.projected[quarter]=byPlot
@@ -3225,6 +3226,109 @@ do
         return math.min(6,total)
     end
 
+    -- Each host preview is shared with the later pattern solver. If the
+    -- city budget runs out, tell the caller to discard *all* extra credits
+    -- for this industry. A failed native preview earns no extra points.
+    local function previewOpening(row,choices,ui,pid,cid,snapshot)
+        for _,plot in ipairs(row.site.geometry.openOwned) do
+            local site=snapshot.openingSites[plot:GetIndex()]
+            if site and not snapshot.threats[site.index] then
+                for _,host in ipairs(choices) do
+                    if canSiteHost(site,host,pid,cid) then
+                        if not site.exchangeYields or site.exchangeYields[host]==nil then
+                            if snapshot.openingReads>=24 then return false end
+                            snapshot.openingReads=snapshot.openingReads+1
+                        end
+                        local value=ordinaryValue(site,host,ui,pid,cid)
+                        -- Several hosts may share one tile. Credit only
+                        -- the best option and resolve ties by stable IDs.
+                        if value>0 and (not row.best or value>row.best
+                                or value==row.best and (host<row.host
+                                    or host==row.host and site.index<row.target)) then
+                            row.best,row.host,row.target=value,host,site.index
+                        end
+                    end
+                end
+            end
+        end
+        return true
+    end
+
+    -- Two equally supplied Quarter sites can leave very different options
+    -- for a Holy Site, Hub or Harbor. Compare the customer's own ordinary
+    -- yields before the signed Quarter search commits to one footprint.
+    -- These are local ranking points only. Leave the actual site bonus,
+    -- spill checks and competition with other districts to the usual paths.
+    function servicePolicy.compareOpenings(city,pid,profile,sites,snapshot,turn)
+        local ix=profile.district.Index
+        local projected=snapshot.projected and snapshot.projected[ix]
+        local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+        if not projected or not ui or not ui.GetDistrictAdjacency or #sites<2 then return end
+        local contenders,leader={},nil
+        local terrain=landscape[ix] or {}
+        for _,item in ipairs(sites) do
+            if item.baseCount>0 and not item.protected and not item.skipLayoutCue then
+                local index=item.geometry.index
+                local row={site=item,index=index,value=rank(item,terrain)}
+                contenders[#contenders+1]=row
+                if not leader or row.value>leader.value or row.value==leader.value and index<leader.index then
+                    leader=row
+                end
+            end
+        end
+        -- Four points per ordinary yield, capped at three. A future host
+        -- cannot pay for losing another Base (16) or a working input (24).
+        -- Skip the lookup when no alternative can reach the leading site.
+        local challenge=false
+        for _,row in ipairs(contenders) do
+            if row~=leader and row.value+12>=leader.value and projected[row.index] then
+                challenge=true;break
+            end
+        end
+        if not challenge then return end
+        local cid=city:GetID()
+        local choices={}
+        for _,link in ipairs(hosts[ix] or {}) do
+            if link.stage<=3 and servicePolicy.canPlanDistrict(city,pid,link.row) then
+                choices[#choices+1]=link.row.Index
+            end
+        end
+        if #choices==0 then return end
+        if not snapshot.openingSites then
+            snapshot.openingSites={}
+            for _,site in ipairs(snapshot.candidates) do snapshot.openingSites[site.index]=site end
+        end
+        -- At most four complete six-hex rings of new previews per city,
+        -- shared across all industries. Repeated sites cost no extra reads.
+        -- Discard the whole comparison on overflow, so iteration order
+        -- cannot award a bonus just to the first plot in a crowded city.
+        snapshot.openingReads=snapshot.openingReads or 0
+        local start=snapshot.openingReads
+        for _,row in ipairs(contenders) do
+            if row.value+12>=leader.value and projected[row.index]
+                    and not previewOpening(row,choices,ui,pid,cid,snapshot) then
+                if traceLite then print('CSC_LITE_OPENING_LIMIT',turn,pid,cid,ix,start) end
+                return
+            end
+        end
+        local best,highest=leader,leader.value
+        for _,row in ipairs(contenders) do
+            if row.best then
+                local credit=4*math.min(3,row.best)
+                row.site.partnerValue=row.site.partnerValue+credit
+                projected[row.index]={host=row.host,target=row.target}
+                local value=row.value+credit
+                if value>highest or value==highest and row.index<best.index then
+                    best,highest=row,value
+                end
+            end
+        end
+        if traceLite then
+            print('CSC_LITE_OPENING_RANK',turn,pid,cid,ix,leader.index,best.index,
+                best.host or -1,best.target or -1,best.best or 0,snapshot.openingReads-start)
+        end
+    end
+
     local function consider(city,pid,snapshot,ix,q)
         local ring=inspectRing(q,profiles[ix],pid,snapshot,true)
         if ring.baseWorking==0 and not ring.baseJob then return end
@@ -3463,6 +3567,9 @@ local function reviewCity(chosen,chosenCenter,id,turn)
         local cue
         if not chosen:GetDistricts():HasDistrict(profile.district.Index) then
             local sites = ownedSites(chosen,id,profile,snapshot)
+            if servicePolicy.compareOpenings then
+                servicePolicy.compareOpenings(chosen,id,profile,sites,snapshot,turn)
+            end
             evaluated = evaluated + #sites
             cue = pairPolicy.choose(sites,chosen,id,profile,turn)
             if cue then matched = matched + 1 end

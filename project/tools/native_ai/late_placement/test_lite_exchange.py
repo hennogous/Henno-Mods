@@ -67,6 +67,66 @@ end
 
 
 class Exchange(unittest.TestCase):
+    def test_customer_terrain_can_change_the_quarter_cue_before_either_is_founded(self):
+        LuaRuntime().execute(SETUP + """
+            local landscape={}
+            local calls=0
+            local function ordinaryAdjacency(row)
+                calls=calls+1
+                local value=siteYield[row.geometry.index]
+                if value then return {GOLD=value} end
+            end
+        """ + section('local function rank(site, spec)', '-- City survey cache.') + MODEL + """
+            local profile={district={Index=2}}
+            local function candidate(i,target,tag)
+                local plot=tile(i,-1)
+                plot.GetRiverCrossingCount=function()return 0 end
+                plot.IsHills=function()return false end
+                return {plot=plot,baseCount=1,materialTerrain={GRASS=true},partnerValue=16,customerRank=0,
+                        geometry={index=i,neighbors=6,unknown=0,clues={[tag]=2},openOwned={target}}}
+            end
+            local function survey()
+                local s={candidates={{plot=a,index=12},{plot=b,index=14}},threats={},
+                         projected={[2]={[8]={target=12,host=6},[9]={target=14,host=6}}}}
+                return s,{candidate(8,a,'FEATURE_A'),candidate(9,b,'FEATURE_B')}
+            end
+            local function choose(s,items)
+                servicePolicy.compareOpenings(city,1,profile,items,s,70)
+                return findCue(items,profile).target
+            end
+            local s,items=survey()
+            assert(findCue(items,profile).target==8)
+            assert(choose(s,items)==9 and calls==2)
+            assert(s.projected[2][9].target==14 and items[2].partnerValue==24)
+            -- An overlapping footprint is read once per review. Rerunning
+            -- with new game state may reverse the preference.
+            s,items=survey()
+            items[2].geometry.openOwned={a,b}
+            siteYield[12]=3
+            assert(choose(s,items)==8 and calls==4 and s.projected[2][9].target==12)
+            s,items=survey()
+            siteYield[14]=5
+            s.threats[14]={}
+            assert(choose(s,items)==8 and calls==5)
+            s,items=survey()
+            items[1].partnerValue=40
+            assert(choose(s,items)==8 and calls==5)
+            s,items=survey()
+            exists=true
+            assert(choose(s,items)==8 and calls==5)
+            exists=false
+            s,items=survey()
+            s.openingReads=23
+            assert(choose(s,items)==8 and calls==6 and s.openingReads==24)
+            assert(items[1].partnerValue==16 and items[2].partnerValue==16)
+            s,items=survey()
+            items[2].protected=true
+            assert(choose(s,items)==8 and calls==6)
+            s,items=survey()
+            siteYield[12]=nil
+            assert(choose(s,items)==9 and calls==8 and items[2].partnerValue==28)
+        """)
+
     def test_invested_supplier_requires_a_real_operating_producer_and_a_legal_successor(self):
         LuaRuntime().execute(SETUP + """
             local prerequisites={[102]={101}}

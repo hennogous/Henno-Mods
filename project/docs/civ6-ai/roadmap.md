@@ -7,6 +7,14 @@ Problems 1–15. Start with the shared-tile loss cases in 2.2, then
 distinguish paused work from unstarted foundations in 1.6 and 14.1.
 Use eligible legal building steps for the remaining supplied pairs.
 
+**Joint site ranking, 1.2 and 2.1.** Across nine games, 13 of 16
+early supplied Tailors with a working Holy Site established Sacristan.
+Only one of 69 without that district at the first qualifying census
+did so. [Compare the two placement orders](lite-supplier-lifecycle.md#which-side-of-the-exchange-should-go-first)
+and test the [customer terrain shortlist](architecture.md#ai-lite--following-a-layout-across-turns)
+on both T75 saves. Check later links and lost suppliers alongside
+the number of Quarter placements on revised sites.
+
 **Building handoff, 4–5, 7–8 and 14.** Test [earlier paired investment](architecture.md#ai-lite--following-a-layout-across-turns)
 on the Bilbao replay. Measure the first available prerequisite, the
 producer decision and the first operating Service. Keep the two-slot

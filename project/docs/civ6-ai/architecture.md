@@ -14,7 +14,8 @@ flowchart TD
     saved[Saved city plan] --> review
     review --> q[Find a Quarter beside an existing or feasible customer]
     review --> c[Find a customer for a founded Quarter]
-    q --> choice[Compare both orders]
+    q --> terrain[Preview customers on closely ranked Quarter layouts]
+    terrain --> choice[Compare both orders]
     c --> choice
     choice -->|No foundation to follow| opening[Compare customers beside shortlisted Quarter sites]
     opening --> cues
@@ -68,6 +69,42 @@ founded Quarters, six got the intended customer cue, one saw the
 exact placement and two saw another adjacent placement. All three
 versions, including `openslot1`, earned 67 Storekeeper turns and
 no other Service turns during T76–95. Ayr never founded a Hub.
+
+**Comparing layouts before committing to a Quarter tile.** Until
+`exchange7`, the first legal customer footprint earned 16 local points.
+Lite compared the actual yields of those future districts only after
+choosing a Quarter target. Two sites with space for a Holy Site could
+therefore tie even when only one left the Holy Site near mountains.
+
+In `exchange8`, an alternative within 12 points of the leader can
+trigger a comparison. The planner checks the city's own open, deposit-free
+neighbors for unlocked Stage 2 and 3 Service hosts using the player's
+district variants. Only the strongest future option on each layout
+earns credit. Each ordinary yield adds four local ranking points, up to
+12. The first additional Base contributes 16 and working supply contributes
+24. The early credit orders Quarter options and the signed search still
+checks the actual sites and competing tiles.
+
+The city shares up to 24 extra native adjacency previews across industries
+per review, equivalent to four six-tile rings for a single host type.
+When the budget runs out during an industry comparison, that industry
+keeps its previous ranking. The later customer pass can reuse the previews.
+No new recurring event or persistent cache is needed.
+
+For comparison, 23 of 34 standalone `lifecycle1` Tailors foundations
+on the exact suggested site came from reviews with at least two eligible
+Base sites. The figures were 44 of 64 on Workshop `closeTrade` and 42
+of 65 on Workshop `lifecycle1`. That is the pool to examine for better
+layouts. Only a subset will have close scores and rival customer sites.
+Reproduce with `vocabulary_outcomes.read`, filtering foundations by
+district, `plot == target` and `supplied_sites >= 2`.
+
+Compare `exchange7` and `exchange8` from T75 to T95 on standalone
+101226097 and Workshop 81226097. In trace builds, `CSC_LITE_OPENING_RANK`
+records turn, player, city, Quarter index, original and revised leader,
+host, host plot, ordinary yield and new preview count. Check the subsequent
+published target and the actual foundation separately. An
+`OPENING_LIMIT` entry records a discarded comparison.
 
 **With RHAI5 on 81226097.** Loading the same T125 `closeTrade` save
 with each pinned version gave the following totals across AI players
