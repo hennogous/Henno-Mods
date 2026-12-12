@@ -6,10 +6,18 @@ from unittest.mock import patch
 import rhai5_parity_results as results
 from vocabulary_outcomes import (city_center_starts, customer_first_opportunities, next_slot_choices,
                                 opening_pair_proximity, service_by_starting_host, service_output_by_acquisition,
-                                supplied_customer_followthrough)
+                                prepared_customer_choices, supplied_customer_followthrough)
 
 
 class CustomerHistoryTest(unittest.TestCase):
+    def test_prepared_interest_attributes_overlapping_city_windows_once(self):
+        windows={(10,'1','1','H'),(11,'1','2','H'),(12,'1','3','H')}
+        names={('1','1'):{'A'},('1','2'):{'B'}}
+        choices={(12,'1','H'):{'A','B','C'},(13,'1','H'):{'D'},(24,'1','H'):{'A'}}
+        result=prepared_customer_choices(windows,names,{(12,'1','H')},choices)
+        self.assertEqual(result,dict(prepared_city_types=3,with_native_strategy_query=2,
+            local_selections=2,other_city_selections=1,unresolved_city_selections=1))
+
     def test_first_supplied_census_tracks_host_order_and_ends_on_conquest(self):
         family='BUILDING_CSC_TEST_STAGE_3_SERVICE'
         q=dict(profile='TEST',player=1,plot=17,ready=True,customers=[],

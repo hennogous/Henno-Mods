@@ -708,6 +708,36 @@ ordinary trading partners as well as Service recipients. Named Wonders count
 only when the census identifies the mapped building. This puts customer
 placement ahead of a general increase in Stage 3 building preferences.
 
+**All three standalone development games.** Among own-founded Quarters first
+observed operating with working Base by turn 175, the Stage 3 recipient
+already present predicted very different outcomes. Count each Quarter once
+and follow the founding owner's tenure through turn 250.
+
+| Industry | Recipient absent at first supplied census | Later had supplied recipient | Later ran Service | Recipient present at first supplied census | Later ran Service |
+|---|---:|---:|---:|---:|---:|
+| Bakers (Commercial Hub family) | 26 | 3 | 1 | 3 | 1 |
+| Tailors (Holy Site family) | 20 | 0 | 0 | 5 | 5 |
+
+Those five Tailors supplied 423 Sacristan producer-turns from their first
+qualifying census. On 51226097 Full converted three of thirteen initially
+unpaired Bakers to Innkeeper, earning 139 producer-turns. These comparisons
+support both building orders: place Tailors beside functioning religious
+districts where possible and help a supplied Bakers obtain its first Hub.
+
+**Next-slot district interest (`nextslot1`).** Stock Civ checks an expiring
+player-wide preferred district type separately from a city's site adjacency.
+The signed customer cue previously waited for current queue admission to
+request the type. The standalone experiment requests it when the site is
+published and the Quarter already has working supply, one citizen before
+the next ordinary slot and within 12 turns of expected growth. It uses the
+existing review and expiry. Workshop v5.222's `RH_DPL.TypeScore` reads its
+own lane and local pair inputs, so its early foundation policy stays on the
+measured placement build. Compare against frozen `layoutfit1` on the first
+of 51226097 and 101226097 that actually prepares a working customer site.
+The benchmark reader counts matching native strategy queries and district
+selections inside and outside requesting cities on the subsequent 11 turns.
+Compare actual linked districts, operating Services, economy and elapsed time.
+
 On seed 101226097, the costlier fallback search for a native customer-site
 cue ran 99 times across 12 city/district combinations. Ten combinations
 recurred. On 51226097 it ran twice in standalone and zero times with

@@ -201,7 +201,7 @@ class LiteLifecycle(unittest.TestCase):
             assert(not prepareCustomerSite(city,1,host,{},{}))
         """)
 
-    def test_signed_customer_site_renews_district_demand_only_when_admitted(self):
+    def test_working_customer_site_renews_demand_in_each_planners_slot_window(self):
         vm=LuaRuntime()
         vm.execute("""
             local calls={}
@@ -219,10 +219,12 @@ class LiteLifecycle(unittest.TestCase):
         """ + section('local previousReview=servicePolicy.review',
                       'servicePolicy.deferFirstReview=true') + """
             local function review()servicePolicy.review(city,{},1,21,{},{});return #calls end
-            rank=6; published=true; admitted=false; assert(review()==0)
-            published=false; admitted=true; assert(review()==0)
-            published=true; assert(review()==1 and calls[1]=='DISTRICT_HOLY_SITE')
-            rank=5; assert(review()==1)
+            workshop=1; rank=6; published=true; admitted=false; assert(review()==0)
+            workshop=0; assert(review()==1 and calls[1]=='DISTRICT_HOLY_SITE')
+            published=false; admitted=true; assert(review()==1)
+            workshop=1; published=true; assert(review()==2)
+            rank=5; assert(review()==2)
+            workshop=0; admitted=false; assert(review()==2)
         """)
 
     def test_customer_layout_can_precede_improvement_when_a_mapped_job_is_available(self):

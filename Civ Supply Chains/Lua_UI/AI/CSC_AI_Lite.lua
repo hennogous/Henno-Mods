@@ -2623,15 +2623,25 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     if best then
         clearCustomer(city,center)
         local active=publishCustomerPattern(city,center,pid,best.host,best.pattern,best.target,turn)
-        -- The signed site cue and the district preference have different
-        -- readers. Renew the latter only when the city can actually invest.
+        -- The site cue is city-local. Stock Civ reads the district-type
+        -- preference at player level and can choose production between city
+        -- reviews. A prepared standalone site has already passed the unlock,
+        -- placement and next-slot growth test in prepareCustomerSite: the
+        -- slot is expected within the preference's 12-turn lifetime. Ask
+        -- ahead of growth only for a published site with working supply.
+        -- RHAI5's foundation comparison reads the site's adjacency directly.
+        -- It can prepare far ahead of growth, so keep its stock production
+        -- preference on the existing admission schedule.
         if active then
             local admitted=canCityProduce(ExposedMembers.CSC_Adjacency,snapshot,pid,city:GetID(),best.host.Hash)
             print('CSC_LITE_CUSTOMER_INVESTMENT',turn,pid,city:GetID(),best.host.DistrictType,
                   best.target,admitted and 'available' or 'prepared',
                   best.rank==6 and 'working_supply' or 'supplier_job')
-            if admitted and best.rank==6 then
+            if best.rank==6 and (admitted or workshop~=1) then
                 servicePolicy.wantDistrict(Players[pid],city,turn,best.host.DistrictType)
+                if not admitted then
+                    print('CSC_LITE_NEXT_SLOT_INTEREST',turn,pid,city:GetID(),best.host.DistrictType,best.target)
+                end
             end
         end
     else publishCustomerPattern(city,center,pid) end

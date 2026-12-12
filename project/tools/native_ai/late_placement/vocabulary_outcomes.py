@@ -334,6 +334,34 @@ def supplied_customer_followthrough(censuses, foundations, events, links, resolv
     return dict(counts)
 
 
+def prepared_customer_choices(preparations, city_names, queries, selections):
+    """Compare stock type choices during a prepared working site's interest window.
+
+    The strategy belongs to the player. A production selection can match
+    several overlapping city reviews. Count each recorded selection once,
+    giving the requesting city precedence. Start on the following turn:
+    the archive does not order same-turn Lua and native production records.
+    """
+    local, other, unknown = set(), set(), set()
+    reads = set()
+    for turn, pid, cid, host in preparations:
+        names = city_names.get((pid,cid), set())
+        for day in range(turn+1, turn+12):
+            if (day,pid,host) in queries:
+                reads.add((pid,cid,host))
+            for name in selections.get((day,pid,host), ()):
+                event = (day,pid,name,host)
+                if len(names)!=1:
+                    unknown.add(event)
+                elif name in names:
+                    local.add(event)
+                else:
+                    other.add(event)
+    return dict(prepared_city_types=len({(p,c,h) for _,p,c,h in preparations}),
+                with_native_strategy_query=len(reads), local_selections=len(local),
+                other_city_selections=len(other-local-unknown), unresolved_city_selections=len(unknown-local))
+
+
 def next_slot_choices(direct,foundations,neighbors,indices,records,seats):
     """Follow a Quarter to the city's next ordinary Workshop foundation."""
     events=defaultdict(list)
@@ -388,6 +416,10 @@ def read(folder, *, service=None, hosts=()):
     # original AI city/turn per gate. Signed preparation can precede ordinary
     # queue admission, so it has its own counter in both benchmark profiles.
     customer_reviews=defaultdict(set)
+    prepared_working=set()
+    type_queries=set()
+    type_selections=defaultdict(set)
+    city_names=defaultdict(set)
     # Optional historical comparison, compiled from existing receipts.
     # An absent admission line is unknown. A named cue is evidence of a
     # publication on that review, independent of which district was chosen.
@@ -423,11 +455,17 @@ def read(folder, *, service=None, hosts=()):
                     if int(rank)>=5:
                         customer_reviews['single_cue_for_founded'].add((turn,pid,cid))
                         customer_reviews['founded_customer_sites'].add((pid,cid,host,plot))
+            elif 'CSC_LIGHT_STRATEGY_QUERY\t' in line:
+                turn,pid,item=line.split('CSC_LIGHT_STRATEGY_QUERY\t',1)[1].split()
+                if item.startswith('DISTRICT_') and int(pid) in seats:
+                    type_queries.add((int(turn),pid,item))
             elif 'CSC_LITE_CUSTOMER_INVESTMENT\t' in line:
-                turn,pid,cid,host,_,timing,_=line.split('CSC_LITE_CUSTOMER_INVESTMENT\t',1)[1].split()
+                turn,pid,cid,host,_,timing,supply=line.split('CSC_LITE_CUSTOMER_INVESTMENT\t',1)[1].split()
                 if int(pid) in seats:
                     if service: slot_reviews[pid,cid][int(turn)].setdefault('published',set()).add(host)
                     customer_reviews['signed_'+timing].add((turn,pid,cid))
+                    if timing=='prepared' and supply=='working_supply':
+                        prepared_working.add((int(turn),pid,cid,host))
             elif 'CSC_RHAI5_LAYOUT_REVIEW\t' in line:
                 t,p,c,d,count,first,target,gain=line.split('CSC_RHAI5_LAYOUT_REVIEW\t',1)[1].split()
                 if int(p) in seats:
@@ -447,6 +485,7 @@ def read(folder, *, service=None, hosts=()):
                 t,p,c,name,d,plot,gain,margin,floor,rules,*rival=line.split('CSC_VOCAB_SITE\t',1)[1].split()
                 if int(p) not in seats:
                     continue
+                city_names[p,c].add(name)
                 row=dict(turn=int(t),player=p,city=c,name=name,district=d,plot=int(plot),gain=int(gain),
                          margin=int(margin),rules=rules.split(','),until=None,bids=[])
                 survey=latest_supply.get((p,c,d))
@@ -560,6 +599,8 @@ def read(folder, *, service=None, hosts=()):
     if deferred:
         records=[row for row in records if 'deferred_for_customer' not in row]
     for fields in native_rows(segments(folder),'AI_CityBuild.csv'):
+        if prepared_working and len(fields)>6 and fields[5].startswith('DISTRICT_') and fields[1].isdigit():
+            type_selections[int(fields[0]),fields[1],fields[5]].add(fields[2])
         if len(fields)<10 or fields[5]!='SUBMITTED' or 'DISTRICT_CSC_' not in fields[8]:
             continue
         t=int(fields[0])
@@ -655,6 +696,8 @@ def read(folder, *, service=None, hosts=()):
                                                  for e in foundations if not e['previously_reviewed'])),
                 shared_quarter_targets=shared_targets,
                 next_slot_choices=next_slot_choices(direct,foundations,neighbors,district_indices,records,seats),
+                prepared_customer_choices=prepared_customer_choices(prepared_working,city_names,type_queries,type_selections)
+                    if signed_timing else None,
                 customer_placement={key:len(customer_reviews[key]) if not key.startswith('signed_') or signed_timing else None for key in
                     ('mapped','admitted','single_cue','single_cue_for_founded','founded_customer_sites',
                      'signed_prepared','signed_available')},
