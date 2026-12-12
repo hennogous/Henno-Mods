@@ -245,7 +245,10 @@ def base_loss_cohort(folder, *, through=None):
         if not 0 < through <= endpoint:
             raise ValueError(f'Base loss comparison turn {through} outside the run window')
         endpoint = through
-    foundations={}
+    # A released footprint can receive another district ID in the same game.
+    # The supplier watcher reports the plot, while Service links identify
+    # the producer. Keep previous attempts when the occupant changes.
+    occupant={}
     at_foundation={}
     harvests={}
     lost_to_harvest=set()
@@ -276,14 +279,17 @@ def base_loss_cohort(folder, *, through=None):
                 pid,turn=int(row['player']),int(row['turn'])
                 if pid not in seats or turn>endpoint:
                     continue
-                if event=='SITE' and row['event']=='foundation' and int(row['base'])>0:
-                    foundations[pid,row['plot']]=row['districtID']
-                    at_foundation[pid,row['plot']] = (turn, int(row['base']), row['quarterType'])
+                if event=='SITE':
+                    key=pid,row['plot'],row['districtID']
+                    occupant[pid,row['plot']]=key
+                    if row['event']=='foundation' and int(row['base'])>0:
+                        at_foundation.setdefault(key, (turn, int(row['base']), row['quarterType'],
+                                                      int(row['baseWorking']) if 'baseWorking' in row else None))
                 elif event=='HARVEST':
                     harvests[pid,row['plot']]=(turn,int(row.get('unit',-1)))
                 elif event=='SUPPLIER_LOSS' and row['class']=='base' and row['lastDeposit']=='true':
-                    key=pid,row['quarter']
-                    if key not in foundations or key in losses:
+                    key=occupant.get((pid,row['quarter']))
+                    if key not in at_foundation or key in losses:
                         continue
                     cause=supplier_tile_state(row)
                     if cause=='district_on_tile':
@@ -302,9 +308,9 @@ def base_loss_cohort(folder, *, through=None):
     # losses separately, and distinguish operating chains from prospects.
     cases=[]
     collisions=defaultdict(set)
-    for (pid,plot),(turn,cause,supplier,working) in sorted(losses.items()):
-        service_turns=links[pid,foundations[pid,plot]]
-        cases.append(dict(player=pid,quarter_plot=int(plot),producer_id=foundations[pid,plot],supplier_plot=supplier,turn=turn,
+    for (pid,plot,producer),(turn,cause,supplier,working) in sorted(losses.items()):
+        service_turns=links[pid,producer]
+        cases.append(dict(player=pid,quarter_plot=int(plot),producer_id=producer,supplier_plot=supplier,turn=turn,
                           cause=cause,working_input=working,previously_active=any(t<turn for t in service_turns),
                           active_previous_turn=turn-1 in service_turns))
         if width and cause.startswith('DISTRICT_'):
@@ -318,23 +324,28 @@ def base_loss_cohort(folder, *, through=None):
     # faced later district and Builder decisions. Count each producer once
     # even when several customers or Services were active on the same turn.
     exposure = defaultdict(Counter)
-    for (pid,plot), (start, base, district) in at_foundation.items():
+    readiness = defaultdict(Counter)
+    for (pid,plot,producer), (start, base, district, working) in at_foundation.items():
         if start + 99 > endpoint:
             continue
         key = district + ('_multiple_base' if base > 1 else '_single_base')
-        group = exposure[key]
-        group['foundations'] += 1
-        loss = losses.get((pid,plot))
-        group['lost_last_base'] += int(loss is not None and start <= loss[0] < start+100)
-        operating = sum(start <= t < start+100 for t in links[pid,foundations[pid,plot]])
-        group['opened_service'] += int(operating > 0)
-        group['turns_with_service'] += operating
+        loss = losses.get((pid,plot,producer))
+        lost = loss is not None and start <= loss[0] < start+100
+        operating = sum(start <= t < start+100 for t in links[pid,producer])
+        initial = ('multiple' if base > 1 else 'unknown' if working is None
+                   else 'working' if working else 'nonworking')
+        counts = dict(foundations=1, lost_last_base=int(lost),
+                      opened_service=int(operating > 0), turns_with_service=operating)
+        exposure[key].update(counts)
+        readiness[district + '_' + initial].update(
+            counts, harvested=int(lost and loss[1]=='confirmed_harvest'))
     from ai_lite_harvest_records import harvest_jobs
-    return dict(supplied_foundations=len(foundations),first_losses=len(losses),
+    return dict(supplied_foundations=len(at_foundation),first_losses=len(losses),
                 harvest_jobs=harvest_jobs(folder/'supplier-AI_Behavior_Trees.csv',
                                           source['map_signature'][0],lost_to_harvest),
                 previously_active=sum(case['previously_active'] for case in cases),
                 first_100_turns_by_initial_supply=dict(exposure),
+                first_100_turns_by_readiness=dict(readiness),
                 first_loss_cause=dict(Counter(case['cause'] for case in cases)),
                 first_loss_from_working_base=dict(Counter(case['cause'] for case in cases if case['working_input'])),
                 distinct_supplier_losses={cause:len(plots) for cause,plots in collisions.items()},

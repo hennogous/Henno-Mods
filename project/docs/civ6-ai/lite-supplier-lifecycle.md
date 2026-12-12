@@ -1219,12 +1219,18 @@ lose the same deposit to one operation.
 
 | Three maps each | Initially supplied | Lost final Base | District or Wonder | Confirmed harvest | Distinct harvests | Identified Builder orders |
 |---|---:|---:|---:|---:|---:|---:|
-| Standalone Lite | 89 | 41 | 29 | 8 | 8 | 8 |
-| Lite + Workshop | 182 | 70 | 42 | 15 | 12 | 6 |
+| Standalone Lite | 89 | 40 | 29 | 7 | 7 | 7 |
+| Lite + Workshop | 188 | 70 | 42 | 15 | 12 | 6 |
 
-Thirteen of the 14 identified orders came from ordinary city improvement
+**12 December correction.** Count by founding player, plot and district ID.
+The Workshop refounded six supplied sites previously folded together by
+plot. The standalone Golf Course harvest on T204 affected a recaptured
+Quarter on 1858 with a different district ID. That operation belongs to
+the new occupant, outside the original foundation cohort.
+
+Twelve of the 13 identified orders came from ordinary city improvement
 jobs. Six were Solar Farms (three per profile), two Farms, one Wind Farm,
-one Beach Resort, one Golf Course, one Mission and one Mine. The other
+one Beach Resort, one Mission and one Mine. The other
 Mine came from an Apprenticeship boost. On 81226097 in the Workshop game,
 that boost reserved Spain's Sheep on (66,35), plot 2656, and Builder
 1376256 harvested it on T45. The Tailors at 2657 lost supply at T46.
@@ -1239,7 +1245,7 @@ reload, leaving six orders unknown. A replacement order identifies the reason fo
 clearing even if the Builder never finishes the improvement.
 
 For Problems 2.2, 3.1 and 13, keep district placement first (71 of
-111 losses). For the Builder path, compare the value of retaining an
+110 losses). For the Builder path, compare the value of retaining an
 improvement to a competing job on that same plot. A research-only change
 would miss almost every identified order. The earlier global yield trial
 [reduced harvests but lost Service output](ai-lite-80-20.md#native-valuation-of-retained-resources).
@@ -1247,17 +1253,17 @@ would miss almost every identified order. The earlier global yield trial
 ### Can an earlier improvement protect the only Base?
 
 Compare foundations with 100 observed turns available on Online speed
-(placed by T151, inclusive). Join `QUARTER_WATCH_SITE` at foundation
-to `base_loss_cohort.first_loss_cases` by player and plot. Count each
+(placed by T151, inclusive). Use the current plot occupant to attribute
+each supplier loss in `base_loss_cohort`. Count each
 producer district ID once per turn with any operating Service, including
 its first turn. Group by Base count and the recorded `baseWorking` value
 at placement. A nonworking deposit can include pillaged improvements.
 
 | Three matched seeds through T250 | Initial Base | Foundations | Lost last Base in 100 turns | Of those, harvest | Opened a Service | Turns operating |
 |---|---|---:|---:|---:|---:|---:|
-| Workshop, closeTrade and lifecycle1 pooled | One nonworking | 137 | 58 | 15 | 25 | 601 |
-| Workshop | One working | 102 | 23 | 2 | 24 | 775 |
-| Workshop | Multiple | 24 | 3 | 0 | 13 | 567 |
+| Workshop, closeTrade and lifecycle1 pooled | One nonworking | 138 | 58 | 15 | 25 | 601 |
+| Workshop | One working | 107 | 23 | 2 | 24 | 775 |
+| Workshop | Multiple | 26 | 3 | 0 | 13 | 567 |
 | Standalone lifecycle1 | One nonworking | 42 | 18 | 2 | 9 | 308 |
 | Standalone | One working | 23 | 5 | 0 | 11 | 742 |
 | Standalone | Multiple | 6 | 1 | 1 | 3 | 181 |
@@ -1267,6 +1273,38 @@ Base was still idle. Multiple-Base sites were especially productive in
 the Workshop sample. Location, industry and founding turn also vary.
 Give redundancy weight when choosing among real alternatives, and
 intervene early where only one deposit exists.
+
+### When does supply translate into a Service?
+
+The same 100-turn windows in `first_100_turns_by_readiness` show how
+often a foundation operated any Service at least once. Several active
+customers on one turn still count as one operating producer-turn.
+
+| Industry | Profile | One nonworking | One working | Multiple |
+|---|---|---:|---:|---:|
+| Bakers | Workshop | 24/101 | 18/51 | 12/25 |
+| Bakers | Standalone | 8/23 | 7/11 | 3/5 |
+| Tailors | Workshop | 1/37 | 6/56 | 1/1 |
+| Tailors | Standalone | 1/19 | 4/12 | 0/1 |
+
+For Bakers, look for working or backup supply. For Tailors, look for
+the actual customer first. Across the six Workshop games, 8/25 Tailors
+founded next to a Holy Site or Lavra ran Sacristan by T250 (632 Service
+turns), compared with 1/116 elsewhere (72). Standalone recorded 3/4
+(306) and 2/44 (118). This second comparison uses the full game and
+the `service_by_starting_host` report in `vocabulary_outcomes.py`.
+The single multi-Base Tailors in each profile gives little guidance on
+the value of redundancy for that industry.
+
+**Meroë, Workshop 101226097.** Both arms had a Holy Site on 2301
+and founded Bakers on 2447. In closeTrade the Oracle contract was
+cancelled on T36. Tailors followed on 2375 at T78. In exchange2 the
+planner backed Tailors on 2375 through T27. The city started the Oracle
+on T32, the plan ended on T33 and the Oracle finished on T41. The
+Forbidden City entered production on T81 and the T82 supplier watch
+found a Wonder over Flax 2448. In lifecycle1 a Hub took that same Flax
+on T135, cutting supply to both Quarters. Check footprint survival and
+shared inputs together when comparing new plans.
 
 **Kawa, 101226097, Problems 2.2 and 3.2.** In [the exchange2 game](architecture.md#first-full-workshop-game-with-exchange2)
 the only Rice at 2436 was harvested within seven turns of foundation.
