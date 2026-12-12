@@ -14,11 +14,10 @@ repair and measure how often a district must recover first.
 
 **First production choice, 4.2 and 14.1.** The
 [construction replay](architecture.md#first-full-workshop-game-with-exchange2)
-advanced Forres's first Storekeeper turn from 144 to 140. Repeat in
-the shared planner with the regular building offers enabled. Compare
-`exchange14Late` (ordinary reviews) and `exchange14` (a spare slot can
-prepare an unlocked seller during construction). Both use the same
-saved-plot check. In the full games compare lost-supplier review delays,
+advanced Forres's first Storekeeper turn from 144 to 140. The shared
+planner repeated the change in selection with regular offers enabled.
+It advanced the Service from 143 to 140 and kept both the Factory and
+Mill complete by 142. In the full games compare lost-supplier review delays,
 first selections, time to operation and displaced production.
 
 **Finish a supplied exchange, 7.2 and 14.1.** At Shaat in the

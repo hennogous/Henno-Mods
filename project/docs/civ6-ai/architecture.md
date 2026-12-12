@@ -597,6 +597,28 @@ completion callback. Regular building offers have priority and can
 take over the same forecast at closing grade. The two-slot limit and
 standalone behaviour still need verification in full games.
 
+**Integrated replay on the same T125 save.** The `exchange14Late`
+control omitted the construction check. `exchange14` used the ordinary
+planner, including its limit of two offers. Forres received the only
+advance offer, on T138 for Bakers 3086 and its Granary partner at 3085.
+Nine other recorded first choices following district completion agreed.
+
+| Forres, district 2687012 | Ordinary review | Prepare during construction |
+|---|---|---|
+| First choice on T138 | Factory 9,427.8 | Water Mill 9,927.2 |
+| Turns spent building the Mill | T142 | T139 |
+| Turns spent building the Factory | T139–141 | T140–142 |
+| First Coal Power Plant work | T143 | T143 |
+| Storekeeper on the original pair | T143–145 | T140–145 |
+
+This changed the order of two investments. Both were complete on T142.
+Service turns rose **239 → 242** across the replay. All three additional
+turns came from the same link between districts 2687012 and 1966106.
+The earlier diagnostic gained four because its control began a turn
+later. The UI still read zero on T138. Use the actual selection and
+queue records to check this transition. See `integrated-first-order.json`
+and the two `delivery-exchange14*` folders in the archived T125–145 pair.
+
 **Carrying the plan into construction.** The `exchange6` candidate
 keeps the physical producer and customer plots separately from the next
 district plan. The saved plot pair breaks ties only after the city's

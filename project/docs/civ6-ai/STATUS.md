@@ -13,11 +13,10 @@ The shared planner now covers both partners. The live comparison
 tested the producer. This change follows the `exchange14` pin.
 
 **12 December. [Production on the completion turn](architecture.md#first-full-workshop-game-with-exchange2).**
-Forres selected the Water Mill on T138 instead of the Factory and
-started Storekeeper four turns earlier. The shared planner now offers
-this preparation in a spare building slot. The integrated comparison
-uses the `exchange14` and `exchange14Late` pins. The earlier `exchange12`
-pin predates this change and the saved-plot check.
+Forres selected the Water Mill on T138 ahead of the Factory. The
+integrated comparison gained three Storekeeper turns (239 → 242
+overall) with both investments complete by T142. The earlier isolated
+test gained four. Both used the same T125 Workshop save.
 
 **12 December. [Two foundations on one turn in Madrid](architecture.md#when-two-proposals-consume-the-same-land).**
 Withdrawing a conflicting Bakers clue saved the only working Sheep for
