@@ -85,6 +85,31 @@ reconstructs the table and links losses to the district present when
 the deposit disappeared. The three seeds are 51226097, 81226097
 and 101226097. Treat games from different versions as separate observations.
 
+## When to prepare the next building
+
+The [production-order reader](../../tools/native_ai/late_placement/rhai5_foundation_delays.py)
+matched the first selection after Quarter completion in six Workshop
+games on the three seeds above. For each profile, keep the matches
+with a working Base at completion. Read the selected item's own contract
+in the same city and session. The [timing audit](rhai5-coexistence.md#a-faster-review-after-quarter-completion)
+describes the observation window and the earlier notification test.
+
+| First selection | closeTrade | lifecycle1 |
+| --- | ---: | ---: |
+| Matched completions with working Base | 75 | 77 |
+| Selected on the completion turn | 75 | 77 |
+| Winning contract submitted before completion | 56 | 55 |
+| Median lead among those earlier contracts | 2 turns | 2 turns |
+| Selected through Default Specialization | 19 | 20 |
+| Selected a Mill or Textile Workshop | 7 | 3 |
+
+All ten immediate producer selections came through Default Specialization.
+For the earlier contracts, 74 of 111 arrived one or two turns before
+completion. Start preparing the partner while the Quarter is under
+construction. Check the first selection separately from later purchases.
+The first selection can precede even a review scheduled for the turn
+immediately after completion.
+
 ## Decision map
 
 | Problem | Useful observations | How Lite can act |
