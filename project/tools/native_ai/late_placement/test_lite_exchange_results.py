@@ -34,6 +34,17 @@ def evaluate(*events):
 
 
 class ExchangeResults(unittest.TestCase):
+    def test_loss_uses_current_supplier_and_the_planning_city_review(self):
+        def loss(plot):
+            return receipt('QUARTER_WATCH_SUPPLIER_LOSS','player=2','class=base',
+                           'lastDeposit=true','turn=12','quarter=33','supplier='+str(plot))
+        events = [plan(10,'customer'),loss(50),receipt('LOCAL_CUE_REVIEW',13,2,11)]
+        self.assertEqual(evaluate(*events)['last_base_review'], dict(delays=[],pending=0))
+        events = [plan(10,'customer'),loss(56),receipt('LOCAL_CUE_REVIEW',13,2,20)]
+        self.assertEqual(evaluate(*events)['last_base_review'], dict(delays=[],pending=1))
+        events.extend([receipt('LITE_EXCHANGE_END',15,2,11),receipt('LOCAL_CUE_REVIEW',15,2,11)])
+        self.assertEqual(evaluate(*events)['last_base_review'], dict(delays=[3],pending=0))
+
     def slots(self, *between, target=44):
         names = {4:'DISTRICT_CSC_TAILORS_QUARTER', 8:'DISTRICT_HOLY_SITE'}
         events = [

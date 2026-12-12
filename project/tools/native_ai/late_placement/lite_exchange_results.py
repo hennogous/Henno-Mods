@@ -113,6 +113,7 @@ def analyse(lines, neighbors, indices=None, width=None):
     observations, spells, links = [], [], []
     customer_cues, quarter_cues, resolved = set(), set(), set()
     shortlist,opening_reads=Counter(),Counter()
+    waiting_for_review, loss_delays = {}, []
     proposed,issued={},{}
     # A preference saved on the city can coexist with a much larger
     # positive cue for another industry. Compare the next actual foundation
@@ -148,6 +149,8 @@ def analyse(lines, neighbors, indices=None, width=None):
                 proposed.setdefault((t,p,c),{})[names[ix]]=new
         elif tag == 'CSC_LOCAL_CUE_REVIEW':
             t,p,c=map(int,parts[:3])
+            if (p,c) in waiting_for_review:
+                loss_delays.append(t-waiting_for_review.pop((p,c)))
             last_review = max(last_review, t)
             offers.pop((t,p,c), None)
             if (p,c) in next_choice and next_choice[p,c][0]!=t:
@@ -170,6 +173,18 @@ def analyse(lines, neighbors, indices=None, width=None):
         elif tag in ('CSC_LIGHT_CUSTOMER', 'CSC_LITE_CUSTOMER_INVESTMENT',
                      'CSC_LITE_STANDING_CUSTOMER', 'CSC_LITE_SERVICE_SITE_PATTERN'):
             customer_cues.add((*map(int, parts[:3]), parts[3], int(parts[4])))
+        elif tag == 'CSC_QUARTER_WATCH_SUPPLIER_LOSS':
+            f = dict(k.split('=', 1) for k in parts if '=' in k)
+            if f.get('class') == 'base' and f.get('lastDeposit') == 'true':
+                # The observer's timestamp is when it first sees the loss.
+                # One physical supplier can invalidate two cities' plans.
+                # Join each to its next completed review, including when
+                # the planner withdraws the offer in that very review.
+                owner, source, supplier, turn = (int(f[k]) for k in ('player','quarter','supplier','turn'))
+                for key, plan in live.items():
+                    if (key[0] == owner and plan['step'] == 'customer' and
+                            plan['source'] == source and plan['supplier'] == supplier):
+                        waiting_for_review.setdefault(key,turn)
         elif tag == 'CSC_LITE_EXCHANGE_END':
             t, p, c = map(int, parts[:3])
             next_choice.pop((p,c),None)
@@ -288,6 +303,7 @@ def analyse(lines, neighbors, indices=None, width=None):
         shortlist['extra_previews']=sum(opening_reads.values())
         shortlist['max_extra_per_city_turn']=max(opening_reads.values(),default=0)
     return dict(last_review=last_review, by_step=dict(outcomes), lost_to=dict(lost_to),
+                last_base_review=dict(delays=loss_delays, pending=len(waiting_for_review)),
                 workshop_slots=slots.report(spells, observations, neighbors) if slots and slots.starts else None,
                 layout_handoffs=layout_handoffs(spells, attributed),
                 physical_handoffs=physical_handoffs(spells,observations,neighbors,links,resolved),
