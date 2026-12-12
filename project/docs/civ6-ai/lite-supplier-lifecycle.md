@@ -44,16 +44,38 @@ Workshop placement was logged for the three. On 81226097 in the earlier
 Workshop record. Its separate NoSlot calculation uses the value of the
 tile and reserved sites, without the ordinary district adjacency sum.
 
+### Stirling kept the Wheat because Edinburgh won Big Ben
+
 The [Workshop supplier experiment](../../tools/native_ai/late_placement/lite_workshop_retention.py)
-reuses the existing private yield with default weight six for mapped
-Base improvement rules, leaving the number and raw amount of these
-rules intact. Check the original Workshop gift inputs in the loaded
-database for both arms. The T125 replay on 81226097 asks whether Big
-Ben takes the Wheat at 2713 when Stirling has both buildings for
-Innkeeper and its Mill for Storekeeper. In the archived game, Big Ben
-was submitted T141 at 109,433 and selected T142. Compare legal
-alternatives and actual placement. A different bid can also arise
-from an earlier change in a Builder job.
+replayed T125–145 on 81226097 with `exchange12` and `input6`. The latter
+switched the private yield on mapped Base improvement rules from native
+weight one to six. Both loaded databases showed the same improvement
+families, district edges, raw amounts and tiles required. This leaves
+Workshop's raw adjacency input intact.
+
+The first four differences among 361 matched city production submissions
+through T128 were all increases for Tailors. Hyderabad went from 6,600 to
+6,709 and Roxburgh from 11,766 to 11,892 on T125. Faras went from 16,850
+to 17,415 and Bilbao from 21,019 to 21,182 on T126. The first queue
+differences came on T129. A higher weight on improvements also changes
+the native incentive to build the adjacent Quarter.
+
+On T142 Stirling had two legal sites in both games, its last Wheat Farm
+at 2713 and a resource-free alternative at 2861. Both showed zero private
+yield in the Wonder preview. In the control Edinburgh and Stirling
+finished Banks on T142 and submitted Big Ben at 108,838 and 110,319.
+Stirling selected it on T143 and covered the Wheat by T144. With
+`input6`, Edinburgh finished its Bank on T140, selected Big Ben on T141
+and completed it on T143. Stirling never submitted the Wonder.
+
+| T126–144, 19 common samples | Storekeeper | Innkeeper | Sacristan | Total |
+|---|---:|---:|---:|---:|
+| exchange12 | 141 | 75 | 8 | 224 |
+| input6 | 135 | 78 | 10 | 223 |
+
+Keep the broader weight change experimental. It moved the Wonder to
+another city and left total Service output effectively unchanged. A
+local protection test needs Stirling to select Big Ben in both games.
 
 ## What broke the standalone layouts on 101226097?
 
