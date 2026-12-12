@@ -51,6 +51,61 @@ def layout_handoffs(spells, attributed):
     return dict(counts)
 
 
+def physical_handoffs(spells, observations, neighbors, links, resolved):
+    """Follow actual investments even when a plan expires or changes plots.
+
+    An adjacent replacement can still deliver the original Service. Anchor
+    on the first district's owner and handle until that plot changes hands
+    or gets a new district. Count operating links once per turn, even when
+    multiple reviews or plans referred to the same pair.
+    """
+    counts=defaultdict(Counter)
+    for row in spells:
+        if row['step']!='layout' or row['outcome'] not in ('exact_quarter','exact_customer'):
+            continue
+        first=row['decision']
+        anchor=first['plot']
+        owner=first['player']
+        quarter_first=row['outcome']=='exact_quarter'
+        target=row['target'] if quarter_first else row['source']
+        kind=row['host'] if quarter_first else row['quarter']
+        group=counts['quarter' if quarter_first else 'customer']
+        group['starts']+=1
+        found={}
+        completed=set()
+        stop=float('inf')
+        for event in observations:
+            if event['pos']<=first['pos']:
+                continue
+            plot=event['plot']
+            if plot==anchor and (event['player'],event['handle'])!=(owner,first['handle']):
+                stop=event['pos']
+                break
+            if event['player']!=owner or event['district']!=kind:
+                continue
+            if plot!=target and plot not in neighbors.get(anchor,()):
+                continue
+            if event['event']=='foundation':
+                found[plot]=event['pos']
+            if plot in found and event['complete']:
+                completed.add(plot)
+        if not found:
+            continue
+        group['second_founded']+=1
+        group['original_plot' if target in found else 'alternate_only']+=1
+        if completed:
+            group['second_completed']+=1
+        operating=set()
+        for pos,turn,pid,q,h,service in links:
+            a,b=(q,h) if quarter_first else (h,q)
+            if pid==owner and a==anchor and b in found and found[b]<pos<stop and turn in resolved:
+                operating.add((turn,q,h,service))
+        if operating:
+            group['operated']+=1
+            group['service_turns']+=len(operating)
+    return dict(counts)
+
+
 def analyse(lines, neighbors, indices=None):
     names, live, by_id, current = dict(indices or {}), {}, {}, {}
     observations, spells, links = [], [], []
@@ -161,7 +216,7 @@ def analyse(lines, neighbors, indices=None):
                 competing[step][outcome]+=1
             if f['event']=='foundation' and issued.get((p,c),{}).pop(names[ix],None)==plot:
                 shortlist['founded_on_revised_cue']+=1
-            observations.append(dict(pos=pos, turn=t, player=p, city=c, plot=plot, district=names[ix],
+            observations.append(dict(pos=pos, turn=t, player=p, city=c, plot=plot, handle=did, district=names[ix],
                                      event=f['event'], complete=f.get('complete') == 'true'))
         elif tag == 'CSC_MILESTONE_SERVICE_LINK':
             t, p, _, _, service, seller, customer = parts
@@ -230,6 +285,7 @@ def analyse(lines, neighbors, indices=None):
         shortlist['max_extra_per_city_turn']=max(opening_reads.values(),default=0)
     return dict(last_review=last_review, by_step=dict(outcomes), lost_to=dict(lost_to),
                 layout_handoffs=layout_handoffs(spells, attributed),
+                physical_handoffs=physical_handoffs(spells,observations,neighbors,links,resolved),
                 competing_quarter_cues=dict(competing),
                 opening_shortlist=dict(shortlist),
                 exact_service_turns=Counter(row[-1] for row in attributed),

@@ -30,6 +30,34 @@ after the Stage 2 civic. Workshop keeps its original improvement amounts
 and early foundation planner. The stronger seller, direct first-work,
 repair and Workshop supplier-weight trials are separate experiments.
 
+### Follow the districts even when the plan changes
+
+The [layout reader](../../tools/native_ai/late_placement/lite_exchange_results.py)
+tracks both the saved plan and the districts it was trying to connect.
+For each exact first foundation it follows that owner's district until
+the plot changes owner or gets a new district handle. A later foundation
+of the same customer type on any adjacent plot can complete the layout,
+including one in another city. Count each actual Service link once per
+observed turn. This also works when the customer comes first.
+
+On 101226097, `exchange2` had the following Quarter-first outcomes.
+
+| What happened after an empty layout was proposed | Standalone | Workshop |
+|---|---:|---:|
+| Intended Quarter founded there | 13 | 23 |
+| Original plan continued | 6 | 12 |
+| Original plan issued a customer clue | 3 | 6 |
+| Both founded under the same plan | 0 | 1 |
+| Adjacent customer completed, including later revisions | 2 | 1 |
+| Layout produced a Service | 2 | 0 |
+| Service turns from those layouts | 151 | 0 |
+
+Standalone recovered one original Holy Site and one alternative Hub
+after a change of plans. Workshop completed Kawa's Hub beside Bakers
+but never established the exchange. This table covers the openings
+where both district sites started empty. Other links, including those
+using an existing City Center, contribute separately to the game total.
+
 ### Cross-city building reviews need two plots
 
 `exchange6` began saving the seller and customer plot indices together.

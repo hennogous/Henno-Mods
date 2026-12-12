@@ -59,6 +59,20 @@ class ExchangeResults(unittest.TestCase):
         revised = evaluate(plan(10,'layout'),quarter,plan(12,'customer',since=12),
                            district(13,44,8),*operate(15))
         self.assertEqual(revised['layout_handoffs']['quarter'],dict(first_foundations=1))
+        self.assertEqual(revised['physical_handoffs']['quarter']['service_turns'],1)
+        self.assertEqual(other['physical_handoffs']['customer']['original_plot'],1)
+
+    def test_follow_adjacent_alternative_until_anchor_captured(self):
+        alt=district(14,45,8,city=12)
+        finish=district(16,45,8,event='completion',city=12).replace('complete=false','complete=true')
+        link=receipt('MILESTONE_SERVICE_LINK',17,2,'TAILORS',3,'SACRISTAN',133,145)
+        done=receipt('MILESTONE_SERVICE_END',17,1,0)
+        rows=[plan(10,'layout'),district(11,33,4),receipt('LITE_EXCHANGE_END',12,2,11)]
+        data=evaluate(*rows,alt,finish,link,link,done)
+        self.assertEqual(data['physical_handoffs']['quarter'],dict(
+            starts=1,second_founded=1,alternate_only=1,second_completed=1,operated=1,service_turns=1))
+        lost=evaluate(*rows,district(13,33,4,event='ownership-change',player=3),alt,finish,link,done)
+        self.assertEqual(lost['physical_handoffs']['quarter'],dict(starts=1))
 
     def test_shortlist_needs_a_surviving_cue_until_the_foundation(self):
         rank=receipt('LITE_OPENING_RANK',10,2,11,4,34,33,8,44,2,9)
