@@ -210,6 +210,16 @@ Campuses (3) and other Quarters (3). Check host eligibility, remaining
 land and ordinary yields before raising the premium again. A larger
 premium alone reaches only the three decisions with a live customer cue.
 
+Of the 11 silent reviews, four still named a customer in the planning
+city. Bjarkoy, Palenque and Huexotla had a supplier job available.
+Kristiansand had working supply. Follow the actual landholder separately.
+Qasr Ibrim already had a Hub completed on T64. It proposed Bakers 1783
+on T80 and placed it on T87. **Napata** took up the matching Hub 1856
+on T88, renewed it through T113 and placed a Hub at 1861 that turn.
+RHAI5 credited that site with +9 for leaving space for Big Ben. The
+same-city slot count misses this cross-city opportunity. Check the two
+Hub scores in the Texcoco T100–125 replay on the same opening.
+
 The [slot audit](../../tools/native_ai/late_placement/lite_workshop_slots.py)
 in `lite_exchange_results.py` joins capacity-bearing K243 entries to
 observed foundations by owner, plot, type and date. It follows the city

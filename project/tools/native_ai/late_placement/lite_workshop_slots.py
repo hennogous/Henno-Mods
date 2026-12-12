@@ -32,6 +32,7 @@ class WorkshopSlots:
                 plot = int(y)*self.width + int(x)
                 self.starts[int(player), kind, plot, int(turn)] = (pos, *map(int, capacity.groups()))
         elif tag in ('CSC_LIGHT_CUSTOMER', 'CSC_LITE_SERVICE_SITE_PATTERN',
+                     'CSC_LITE_CUSTOMER_INVESTMENT', 'CSC_LITE_EXCHANGE',
                      'CSC_LITE_CUSTOMER_SEARCH_MISS', 'CSC_LOCAL_CUE_REVIEW'):
             turn, player, city = map(int, parts[:3])
             key = player, city
@@ -41,8 +42,12 @@ class WorkshopSlots:
                 self.reviews[key].append((pos, self.pending.pop(key)))
             elif tag == 'CSC_LITE_CUSTOMER_SEARCH_MISS':
                 review['miss'] = True
+            elif tag == 'CSC_LITE_EXCHANGE':
+                review['plan'] = parts[-1]
             else:
                 # The signed publisher clears any single clue from this pass.
+                # When the same pattern remains active, only the investment
+                # receipt repeats. Both receipts refer to one host and site.
                 review.update(host=parts[3], target=int(parts[4]), turn=turn)
 
     def report(self, spells, observations, neighbors):
@@ -103,4 +108,6 @@ class WorkshopSlots:
                 counts['search_miss'] += 1
             else:
                 counts['no_customer_cue'] += 1
+                if review.get('plan') == 'customer':
+                    counts['uncued_customer_plan'] += 1
         return dict(counts=counts, winners=winners)

@@ -79,6 +79,15 @@ class ExchangeResults(unittest.TestCase):
         self.assertEqual(result['counts']['anchor_replaced'], 1)
         self.assertFalse(result['winners'])
 
+    def test_next_slot_counts_renewal_without_a_new_pattern(self):
+        result = self.slots(receipt('LITE_SERVICE_SITE_PATTERN',14,2,11,'DISTRICT_HOLY_SITE',44),
+                            receipt('LOCAL_CUE_REVIEW',14,2,11),
+                            receipt('LITE_CUSTOMER_INVESTMENT',17,2,11,'DISTRICT_HOLY_SITE',44),
+                            plan(17,'customer'),receipt('LOCAL_CUE_REVIEW',17,2,11))
+        self.assertEqual(result['counts']['cued_site_chosen'], 1)
+        silent = self.slots(plan(17,'customer'),receipt('LOCAL_CUE_REVIEW',17,2,11))
+        self.assertEqual(silent['counts']['uncued_customer_plan'], 1)
+
     def test_competing_cue_expires_on_new_review_withdrawal_or_first_foundation(self):
         rival = receipt('VOCAB_SITE',10,2,11,'Town','HUB',34,12)
         withdraw = receipt('LITE_EXCHANGE_WITHHELD',10,2,11,'HUB',34)
