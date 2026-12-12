@@ -4,13 +4,11 @@ import unittest
 from lupa.lua51 import LuaRuntime
 
 from lite_construction_forecast import HERE, observed, read
+from test_lite_lifecycle import section
 
 
 class UnderConstruction(unittest.TestCase):
-    def test_only_live_supplied_orders_and_safe_handoff(self):
-        trial=read(HERE/'lite_construction_forecast.lua')
-        for amount in (0,48):
-            LuaRuntime().execute("""
+    fixture = """
                 local prefix,primaryKey,secondaryKey='TEST_','first','second'
                 local servicePolicy={clear=function() end}
                 local current,working,complete,broken,river,tech,online='QUARTER',1,false,false,true,true,true
@@ -45,7 +43,12 @@ class UnderConstruction(unittest.TestCase):
                     GetProperty=get,SetProperty=set,AttachModifierByID=function()binds=binds+1 end}
                 local Cities={GetPlotPurchaseCity=function()return city end}
                 local print=function()end
-            """+trial.replace('local amount=0',f'local amount={amount}')+"""
+            """
+
+    def test_only_live_supplied_orders_and_safe_handoff(self):
+        trial=read(HERE/'lite_construction_forecast.lua')
+        for amount in (0,48):
+            LuaRuntime().execute(self.fixture+trial.replace('local amount=0',f'local amount={amount}')+"""
                 local function step(active)
                     servicePolicy.constructionTrial(city,center,1)
                     assert((center.CSC_TEST_UNDER_CONSTRUCTION=='WATER_MILL')==active)
@@ -64,6 +67,33 @@ class UnderConstruction(unittest.TestCase):
                 complete=false;center.second=nil;step(true)
                 servicePolicy.clear(city,center);assert(center.TEST_WATER_MILL==0)
             """)
+
+    def test_shared_planner_borrows_a_slot_and_preserves_a_real_closing_offer(self):
+        model = section('local function enable(city,center,name,closes)',
+                        '    local clear,review=servicePolicy.clear,servicePolicy.review')
+        LuaRuntime().execute(self.fixture+"""
+            local function flag(x)return x==1 or x==true end
+            local plotKey='plot'
+            center.GetOwner=city.GetOwner
+            center.GetIndex=function()return 100 end
+        """+model+"""
+            local function step()servicePolicy.prepareConstruction(city,center,1)end
+            river=false;step();assert(binds==0)
+            river=true;working=0;step();assert(binds==0)
+            working=1;online=false;step();assert(binds==0)
+            online=true;step();step();assert(binds==1 and center.TEST_WATER_MILL==1)
+            publish(city,center,'A','B')
+            assert(center.TEST_WATER_MILL==0 and not center.CSC_AI_LITE_CONSTRUCTION_SELLER)
+            step();assert(center.TEST_WATER_MILL==0)
+            publish(city,center,'A',nil)
+            step();assert(center.TEST_WATER_MILL==1)
+            current='SETTLER';step();assert(center.TEST_WATER_MILL==0)
+            current='QUARTER';step();assert(center.TEST_WATER_MILL==1)
+            publish(city,center,'A','WATER_MILL',false,true)
+            complete=true;step()
+            assert(not center.CSC_AI_LITE_CONSTRUCTION_SELLER and center.TEST_WATER_MILL==2)
+            publish(city,center,nil,nil);assert(center.TEST_WATER_MILL==0)
+        """)
 
     def test_first_selection_and_forecast_in_same_city(self):
         lines=['CSC_SELLER_FOUNDATION\t12\t3\t77\tLAND\t125\tDISTRICT_CSC_Q\tfalse\t33\t40\tDISTRICT_CSC_Q\t3\t7',

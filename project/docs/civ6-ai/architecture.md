@@ -549,8 +549,32 @@ the player's submitted building contract. The first UI forecast can
 precede the first sample in which that building is legal. The comparison
 keeps legal previews, direct selections, production, purchases and actual
 operation separate. The queue opens on completion, sometimes before
-the next Lite review. Test preparation during construction before
-increasing the valuation of the last building.
+the next Lite review.
+
+**Preparing the next building during construction.** The
+[matched trial](../../tools/native_ai/late_placement/lite_construction_forecast.py)
+reloaded Workshop 81226097 at T125 and ran through T145. Both arms
+identified the same two finishing Quarters with working inputs and
+operating buyers. Only the trial arm activated the ordinary +48 private
+building forecast while the Quarter was in production.
+
+| First choice on completion | Zero | +48 | Storekeeper through T145 |
+|---|---|---|---|
+| Forres, T138 | Factory 9,427.8 | Water Mill 9,927.2, then Factory T139 | 2 → 6 turns |
+| El-Kurru, T139 | Water Mill 2,433.1 | Water Mill 9,379.2 | 4 → 4 turns |
+
+Both choices came through Default Specialization. El-Kurru's T139
+preview showed +48. Forres still showed zero in the earlier UI sample.
+Forres began operating on T140 instead of T144. Total Service turns
+in the window rose from 247 to 251, all four from that link.
+
+After the `exchange12` pin both Lite profiles check the active queue in
+the existing turn pass. Only an unfinished Quarter under construction
+gets a six-neighbour check. A matching Stage 2 trade can borrow one
+unused building slot until the next pass. It stays active across the
+completion callback. Regular building offers have priority and can
+take over the same forecast at closing grade. The two-slot limit and
+standalone behaviour still need verification in full games.
 
 **Carrying the plan into construction.** The `exchange6` candidate
 keeps the physical producer and customer plots separately from the next

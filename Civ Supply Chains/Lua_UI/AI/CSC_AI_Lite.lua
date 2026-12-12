@@ -2281,42 +2281,144 @@ do
     -- Saved attachments stay bound once per city. Their switches live on
     -- the City Center. Turn off a retired item only after checking both
     -- new slots so moving between them does not briefly disable a trade.
+    local function enable(city,center,name,closes)
+        if not name then return end
+        local rule=prefix..name
+        if city:GetProperty(rule..'_BOUND')~=1 then
+            city:AttachModifierByID(rule)
+            city:SetProperty(rule..'_BOUND',1)
+        end
+        -- A preparation gets the ordinary +48 forecast. Give an
+        -- additional +96 only to an immediately usable trading
+        -- building with its other side already operating. Both
+        -- rules read the same property. Move directly between
+        -- grades to avoid a detach/reattach on unchanged reviews.
+        if closes then
+            local closing='CSC_AI_CLOSE_'..name
+            if city:GetProperty(closing..'_BOUND')~=1 then
+                city:AttachModifierByID(closing)
+                city:SetProperty(closing..'_BOUND',1)
+            end
+        end
+        local grade=closes and 2 or 1
+        if center:GetProperty(rule)~=grade then
+            center:SetProperty(rule,grade)
+            print('CSC_LITE_TRADE_GRADE',Game.GetCurrentGameTurn(),center:GetIndex(),name,grade)
+        end
+    end
+
+    -- Civ can select the next item in the same transition that completes
+    -- a district. At Forres the ordinary +48 offer during construction
+    -- brought Storekeeper online four turns earlier. Predict only Stage 2
+    -- with a working input and an operating, adjacent transaction partner.
+    -- The stock queue still controls eligibility and all production.
+    local constructionKey='CSC_AI_LITE_CONSTRUCTION_SELLER'
+    local function producerUnlocked(player,city,q,item)
+        if flag(item.MustPurchase) or flag(item.IsWonder)
+                or city:GetBuildings():HasBuilding(item.Index) then return false end
+        local tech=item.PrereqTech and GameInfo.Technologies[item.PrereqTech]
+        local civic=item.PrereqCivic and GameInfo.Civics[item.PrereqCivic]
+        if item.PrereqTech and (not tech or not player:GetTechs():HasTech(tech.Index)) then return false end
+        if item.PrereqCivic and (not civic or not player:GetCulture():HasCivic(civic.Index)) then return false end
+        -- CanProduce rejects a seller until the district exists. Predict
+        -- just the hidden river flag granted at completion on this plot.
+        local requirements=prerequisites[item.Index]
+        if not requirements then return true end
+        for _,id in ipairs(requirements) do
+            if GameInfo.Buildings[id].BuildingType=='BUILDING_CSC_BAKERS_RIVER_ACCESS' then
+                if q:IsRiver() then return true end
+            elseif city:GetBuildings():HasBuilding(id) and not city:GetBuildings():IsPillaged(id) then
+                return true
+            end
+        end
+        return false
+    end
+
+    local function currentSeller(city,pid)
+        -- One queue lookup per eligible city. Only an active Quarter
+        -- warrants inspecting its six neighbours between regular reviews.
+        local queue=city.GetBuildQueue and city:GetBuildQueue()
+        local kind=queue and queue.CurrentlyBuilding and queue:CurrentlyBuilding()
+        local row=kind and GameInfo.Districts[kind]
+        local profile=row and profiles[row.Index]
+        if not profile then return end
+        local d=city:GetDistricts():GetDistrict(row.Index)
+        if not d or d:IsComplete() or d:IsPillaged() then return end
+        local q=Map.GetPlot(d:GetX(),d:GetY())
+        if not q or q:GetOwner()~=pid or q:GetDistrictType()~=row.Index then return end
+        local ring=inspectRing(q,profile,pid,{visibleResources={}},false)
+        if ring.baseWorking==0 then return end
+        local name,target
+        for _,p in ipairs(ring.hosts) do
+            local host=p:GetDistrictType()
+            local family=byHost[replacements[host] or host]
+            local links=family and family[row.Index]
+            local owner=links and Cities.GetPlotPurchaseCity(p)
+            local buyer=owner and owner:GetOwner()==pid and owner:GetDistricts():GetDistrict(host)
+            if buyer and buyer:IsComplete() and not buyer:IsPillaged()
+                    and buyer:GetX()==p:GetX() and buyer:GetY()==p:GetY() then
+                for _,link in ipairs(links) do
+                    local offer=link.seller.BuildingType
+                    -- A tied alternative (e.g. two Mills) gets no extra
+                    -- slot. Use the same lexical tie-break as producerStep.
+                    if link.stage==2 and link.paired and operating(owner:GetBuildings(),link.buyer,p)
+                            and producerUnlocked(Players[pid],city,q,link.seller)
+                            and (not name or offer<name or offer==name and p:GetIndex()<target) then
+                        name,target=offer,p:GetIndex()
+                    end
+                end
+            end
+        end
+        return name,q:GetIndex(),target
+    end
+
+    -- Borrow a spare building slot until the next turn pass. An ordinary
+    -- review can take over this same offer at a higher grade, or use both
+    -- slots elsewhere. The marker survives reload. Clearing on a production
+    -- event would remove the value before Civ's completion comparison.
+    local function clearConstruction(center)
+        local old=center:GetProperty(constructionKey)
+        if old then
+            center:SetProperty(prefix..old,0)
+            center:SetProperty(constructionKey,nil)
+        end
+    end
+
+    function servicePolicy.prepareConstruction(city,center,pid)
+        local name,source,target=currentSeller(city,pid)
+        local old=center:GetProperty(constructionKey)
+        if not (old or name) then return end
+        local first,second=center:GetProperty(primaryKey),center:GetProperty(secondaryKey)
+        if name==first or name==second or (first and second) then name=nil end
+        if name==old then return end
+        clearConstruction(center)
+        if name then
+            enable(city,center,name,false)
+            center:SetProperty(constructionKey,name)
+            center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',pid)
+            if traceLite then
+                print('CSC_LITE_CONSTRUCTION_SELLER',Game.GetCurrentGameTurn(),pid,city:GetID(),source,target,name)
+            end
+        end
+    end
+
     local function publish(city,center,first,second,closeFirst,closeSecond)
+        local prepared=center:GetProperty(constructionKey)
+        if prepared and (prepared==first or prepared==second) then
+            center:SetProperty(constructionKey,nil) -- ordinary forecast inherits this rule
+        elseif prepared and first and second then
+            clearConstruction(center)
+        end
         local oldFirst=center:GetProperty(primaryKey)
         local oldSecond=center:GetProperty(secondaryKey)
         if not (first or second or oldFirst or oldSecond) then return end
         local function retire(name)
             if name and name~=first and name~=second then center:SetProperty(prefix..name,0) end
         end
-        local function enable(name,closes)
-            if not name then return end
-            local rule=prefix..name
-            if city:GetProperty(rule..'_BOUND')~=1 then
-                city:AttachModifierByID(rule)
-                city:SetProperty(rule..'_BOUND',1)
-            end
-            -- A preparation gets the ordinary +48 forecast. Give an
-            -- additional +96 only to an immediately usable trading
-            -- building with its other side already operating. Both
-            -- rules read the same property. Move directly between
-            -- grades to avoid a detach/reattach on unchanged reviews.
-            if closes then
-                local closing='CSC_AI_CLOSE_'..name
-                if city:GetProperty(closing..'_BOUND')~=1 then
-                    city:AttachModifierByID(closing)
-                    city:SetProperty(closing..'_BOUND',1)
-                end
-            end
-            local grade=closes and 2 or 1
-            if center:GetProperty(rule)~=grade then
-                center:SetProperty(rule,grade)
-                print('CSC_LITE_TRADE_GRADE',Game.GetCurrentGameTurn(),center:GetIndex(),name,grade)
-            end
-        end
         retire(oldFirst)
         retire(oldSecond)
-        enable(first,closeFirst)
-        enable(second,closeSecond)
+        enable(city,center,first,closeFirst)
+        enable(city,center,second,closeSecond)
         if oldFirst~=first then
             center:SetProperty(primaryKey,first)
             center:SetProperty(plotKey,first and center:GetIndex() or nil)
@@ -2335,6 +2437,7 @@ do
     local clear,review=servicePolicy.clear,servicePolicy.review
     function servicePolicy.clear(city,center)
         clear(city,center)
+        clearConstruction(center)
         publish(city,center,nil,nil)
         remember(center,nil,nil)
     end
@@ -3836,6 +3939,9 @@ local function reviewPlayer(player, turn)
             center:SetProperty(ownerKey,nil)
         end
         if eligible then
+            if servicePolicy and servicePolicy.prepareConstruction then
+                servicePolicy.prepareConstruction(city,center,id)
+            end
             -- Coalesce with ordinary events and respect the same per-player
             -- review limit. Unchanged plans never reset their review age.
             if servicePolicy and servicePolicy.wakeDisplacedExchange then
