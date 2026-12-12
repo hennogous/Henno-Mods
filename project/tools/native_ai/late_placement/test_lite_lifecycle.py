@@ -17,6 +17,53 @@ def section(start, stop):
 
 
 class LiteLifecycle(unittest.TestCase):
+    def test_quarter_layout_credits_a_real_customer_footprint_and_retires_weak_second_cues(self):
+        LuaRuntime().execute("""
+            local servicePolicy={nativeDistrictType=function(_,d)return d.Index==12 end}
+            local profiles={[5]={},[6]={}}
+            local replacements={[12]=2}
+            local partners={[5]={[7]=true}}
+            local serviceHosts={[5]={[2]=3,[4]=4}}
+            local districts={{Index=2},{Index=4},{Index=12}}
+            local GameInfo={Districts=function()
+                local i=0;return function()i=i+1;return districts[i] end end}
+            local second,hasHost,range,legal,calls=false,false,2,true,0
+            local city={GetDistricts=function()
+                return {HasDistrict=function(_,i)return i==6 and second or i==12 and hasHost end} end,
+                GetID=function()return 4 end,GetX=function()return 0 end,GetY=function()return 0 end,
+                GetOwner=function()return 1 end}
+            local Cities={GetPlotPurchaseCity=function()return city end}
+            local Map={GetPlotDistance=function()return range end}
+            local tile={GetIndex=function()return 15 end,GetX=function()return 2 end,
+                GetY=function()return 1 end,CanHaveDistrict=function(_,ix,pid,cid)
+                    assert(ix==12 and pid==1 and cid==4);calls=calls+1;return legal end}
+            local profile={district={Index=5},customers={[1]=true}}
+            local function grade(host,tiles,base,spec,snapshot)
+                local item={baseCount=base or 1,hasSpecialty=spec,partnerValue=0,
+                    geometry={districts=host,openOwned=tiles}}
+                servicePolicy.gradeQuarterLayout(item,profile,1,city,snapshot or {})
+                return item.partnerValue,item.skipLayoutCue or false
+            end
+        """ + section('-- Before founding a Quarter,', 'local patternIds=') + """
+            local value,skip=grade({},{});assert(value==0 and not skip)
+            second=true
+            value,skip=grade({},{});assert(value==0 and skip)
+            for _,host in ipairs({1,7,12}) do
+                value,skip=grade({host},{});assert(value==16 and not skip)
+            end
+            local snapshot={}
+            assert(grade({},{tile},1,false,snapshot)==16)
+            assert(grade({},{tile},1,false,snapshot)==16 and calls==1)
+            legal=false
+            value,skip=grade({},{tile});assert(value==0 and skip and calls==2)
+            legal=true;hasHost=true
+            value,skip=grade({},{tile});assert(value==0 and skip and calls==2)
+            hasHost=false;range=4
+            value,skip=grade({},{tile});assert(value==0 and skip and calls==2)
+            value,skip=grade({},{},2);assert(not skip)
+            value,skip=grade({},{},1,true);assert(not skip)
+        """)
+
     def test_stage_three_pair_prepares_the_next_legal_step_and_then_closes(self):
         LuaRuntime().execute("""
             local function item(id,name)return {Index=id,Hash=id,BuildingType=name} end
@@ -491,5 +538,9 @@ class LiteLifecycle(unittest.TestCase):
             a.baseCount=0
             assert(choose({a}).floor)
             a.baseCount=1;a.protected=false
+            assert(choose({a}).target==1)
+            a.skipLayoutCue=true
+            assert(not choose({a,twin}).target and not choose({a}).floor)
+            a.skipLayoutCue=false
             assert(choose({a}).target==1)
         """)

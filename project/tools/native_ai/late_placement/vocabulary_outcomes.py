@@ -5,7 +5,7 @@ import gzip
 import json
 from pathlib import Path
 import re
-from full_game_results import native_rows, segments
+from full_game_results import native_rows, quarter_rows, segments
 
 
 # Both v5.32 and Workshop v5.222 emit K243 after directly founding a district.
@@ -223,6 +223,65 @@ def service_by_starting_host(foundations, neighbors, indices, links, turns, serv
         counts=result[group]
         counts.update(founded=1,with_base=event['base']>0,ever_operated=duration>0,service_turns=duration)
     return dict(result)
+
+
+def supplied_customer_followthrough(censuses, foundations, events, links, resolved, direct, service, hosts):
+    """Follow an original owner's supplied Quarter through its first ordinary Service customer.
+
+    The first qualifying census must be by T175 to allow time for another
+    district slot. The census gives physical readiness every 25 turns. Daily
+    Service links can capture exchanges that opened and closed between visits.
+    Stop at a transfer even if the original player later recaptures the site.
+    """
+    industry, stage = re.fullmatch(r'BUILDING_CSC_(\w+)_STAGE_([23])_SERVICE', service).groups()
+    district = f'DISTRICT_CSC_{industry}_QUARTER'
+    by_plot = defaultdict(set)
+    for (owner, seller), changes in events.items():
+        for turn, event, plot, _ in changes:
+            by_plot[plot].add((turn, owner, seller, event))
+    orders = defaultdict(list)
+    for (owner, kind, _, turn), choice in direct.items():
+        if kind in hosts:
+            orders[owner, choice['city_name']].append(turn)
+    history = defaultdict(list)
+    for turn, rows in censuses:
+        for q in rows:
+            if q['profile'] != industry:
+                continue
+            supplied = q['ready'] and any(c=='BASE' and w=='true' for _,c,_,w in q['materials'])
+            paired = any(st==stage and h in hosts and ready=='true' for _,st,h,ready,_ in q['customers'])
+            history[str(q['player']), q['plot']].append((turn, supplied, paired))
+    counts = defaultdict(Counter)
+    seen = set()
+    for f in sorted(foundations, key=lambda row: row['turn']):
+        owner, plot, seller, start = f['player'], f['plot'], f['district_id'], f['turn']
+        if f['district'] != district or not seller or plot in seen:
+            continue
+        seen.add(plot)
+        end = min((t-1 for t,p,id_,event in by_plot[plot] if t>=start and (p,id_)!=(owner,seller)),
+                  default=250)
+        observations = [row for row in history[owner,plot] if start<=row[0]<=end]
+        first = next((row for row in observations if row[0]<=175 and row[1]), None)
+        if first is None:
+            continue
+        turn, _, paired = first
+        counts_for_site = counts['with_customer' if paired else 'without_customer']
+        counts_for_site['sites'] += 1
+        later = [row for row in observations if row[0]>=turn]
+        counts_for_site['ever_customer'] += any(c for _,_,c in later)
+        counts_for_site['ever_supplied_customer'] += any(s and c for _,s,c in later)
+        active = {t for t,kind,_ in links.get((owner,seller),()) if turn<=t<=end and t in resolved and kind==service}
+        counts_for_site['ever_service'] += bool(active)
+        counts_for_site['active_producer_turns'] += len(active)
+        # RHAI5's direct orders allow a further split between a district
+        # chosen elsewhere and a city that never ordered this customer type.
+        winner = f.get('rhai5_winner')
+        if winner:
+            host_orders = [t for t in orders[owner,winner['city_name']] if t<=end]
+            when = ('before_quarter' if host_orders and min(host_orders)<winner['turn']
+                    else 'at_or_after_quarter' if host_orders else 'no_order')
+            counts_for_site['rhai5_'+when] += 1
+    return dict(counts)
 
 
 def next_slot_choices(direct,foundations,neighbors,indices,records,seats):
@@ -501,6 +560,13 @@ def read(folder, *, service=None, hosts=()):
     host_reads=[r for r in records if r['gain']==6 and r.get('ui',{}).get('preview',0)>0 and
                 (r['turn'],r['player'],r['city'],r['district'],r['plot']) in host_only_offers]
     opening = opening_geography(folder)
+    followthrough = None
+    if (service and hosts and re.fullmatch(r'BUILDING_CSC_\w+_STAGE_[23]_SERVICE', service)
+            and (folder/'full-census-250.json').is_file()):
+        snapshots = ((t,quarter_rows(folder/f'full-census-{t}.json')) for t in range(25,251,25)
+                     if (folder/f'full-census-{t}.json').is_file())
+        followthrough = supplied_customer_followthrough(snapshots,foundations,site_events,service_links,
+                                                       resolved_turns,direct,service,set(hosts))
     return dict(reviews=len(records),site_count=len({(r['district'],r['plot']) for r in records}),
                 established_customer_only_offers=len(host_only_offers),
                 established_customer_only_positive_reads=len(host_reads),
@@ -509,6 +575,7 @@ def read(folder, *, service=None, hosts=()):
                 opening_pair_proximity=opening_pair_proximity(opening,foundations),
                 customer_first_opportunities=customer_first_opportunities(opening,direct,seats,service,hosts),
                 center_at_foundation=city_center_starts(foundations,neighbors,district_indices.get('DISTRICT_CITY_CENTER')),
+                supplied_customer_followthrough=followthrough,
                 service_by_starting_host=service_by_starting_host(foundations,neighbors,district_indices,
                     service_links,resolved_turns,service,hosts) if service else None,
                 qualified_layout_reviews=len(qualified_reviews) if observed_layouts else None,

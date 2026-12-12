@@ -1,5 +1,16 @@
 # Current CSC AI status
 
+**Next full-game placement test.** On the two completed shared standalone
+maps, none of 32 own-founded, supplied Quarters initially missing its
+Stage 3 Service customer went on to deliver Innkeeper or Sacristan.
+Five of seven with the customer already present delivered 360 active
+producer-turns. With RHAI5 six of 47 initially unpaired Quarters
+subsequently delivered the Service. The new shared candidate qualifies
+a Quarter site against its customer's legal footprint and withdraws
+extra support for a weak second Quarter. The scheduled same-opening
+comparison covers both profiles on 51226097.
+[Cohort and candidate](lite-supplier-lifecycle.md#getting-a-supplied-quarter-its-first-ordinary-customer)
+
 **Second standalone result, seed 101226097.** Shared Lite established
 1,542 Service turns through turn 250 against 1,232 for earlier Lite
 from the same opening. Non-Storekeeper output rose from 279 to 335

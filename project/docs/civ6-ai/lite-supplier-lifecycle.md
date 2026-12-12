@@ -578,6 +578,53 @@ replay, outside the elapsed-time benchmark.
 
 ### Getting a supplied Quarter its first ordinary customer
 
+The order in which the map develops matters. Follow each original AI
+founder's Quarter from the first 25-turn census when it was operational
+with a working Base. Admit sites by T175, giving them at least 75 more
+game turns to reach the T250 endpoint, and stop attribution on conquest.
+For Bakers use the Commercial Hub family and Innkeeper. For Tailors use
+the Holy Site family and Sacristan. The table counts distinct Quarters
+and uses the per-turn Service observer for activations. A site with two
+buyers on one turn contributes one active producer-turn here.
+
+| Profile and seeds | Customer at first supplied census | Quarters | Ever had functioning customer | Ever had functioning customer and supply together | Ever ran the Service | Active producer-turns from admission |
+|---|---|---:|---:|---:|---:|---:|
+| Shared standalone, 51226097 + 101226097 | Yes | 7 | 7 | 7 | 5 | 360 |
+| Shared standalone, same seeds | No | 32 | 4 | 2 | 0 | 0 |
+| Shared RHAI5, same seeds | Yes | 5 | 5 | 5 | 3 | 171 |
+| Shared RHAI5, same seeds | No | 47 | 11 | 8 | 6 | 301 |
+| Full, 51226097 | No | 15 | 5 | 5 | 3 | 139 |
+
+All 15 eligible Full sites on this seed lacked an operating customer at
+admission. Full later established three Services from those sites.
+Standalone Lite especially needs to secure the customer footprint early.
+RHAI5 already converted six initially unpaired Quarters. Its direct
+placement log further splits the 47 into 24 whose city had no recorded
+foundation for that customer type, six whose city founded it before the
+Quarter and 17 whose city founded it at or after the Quarter. Placement
+and choosing which district gets the next slot both warrant attention.
+Reproduce the cohort with `vocabulary_outcomes.py --service ... --host ...`
+for each named Service and its host variants.
+
+**Placement candidate.** Before boosting a supplied Quarter site, Lite now
+checks for an existing trading partner or a viable owned footprint for an
+ordinary Stage 2/3 Service customer. It tests the player's actual district
+variant, the purchase city's district inventory and the plot's native
+placement rules. Another city of the same player can host the customer.
+A feasible footprint adds 16 local rank points, equal to the first
+additional Base deposit. A working supplier is worth 24. Existing partners
+also retain their previous rank. A city with an existing Quarter gets no
+extra site cue for a second single-Base Quarter without a partner, feasible
+footprint or Specialty material. Those plots remain in the clue comparison.
+The first Quarter can still receive a material-only cue. The survey spends
+no gold and caches footprint checks until the review ends.
+
+Compare frozen `layoutfit1` with `pairfirst1` on 51226097 in both profiles.
+Only the shared placement Lua differs within that pair. The Stage 3 building
+experiment has its own comparison. Judge placement by absolute supplied
+pairs, new operating Services, total and non-Storekeeper output, supplier
+retention, economy and popup-free elapsed times.
+
 Across the two completed standalone shared-build games, 132 of 173 observations
 of an operating Quarter with working Base lacked a functioning adjacent
 Stage 3 customer district. Three had the district and producer in place and

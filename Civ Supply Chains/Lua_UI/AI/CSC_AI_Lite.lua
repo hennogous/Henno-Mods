@@ -138,7 +138,7 @@ local function visibleResource(player, id, cache)
 end
 
 local function geometry(site, player, cache)
-    local g = {count={}, materials={}, districts={}, clearCoast=false, known=true, unknown=0, neighbors=0}
+    local g = {count={}, materials={}, districts={}, openOwned={}, clearCoast=false, known=true, unknown=0, neighbors=0}
     local x, y = site.plot:GetX(), site.plot:GetY()
     if pairPolicy and pairPolicy.vocabulary then
         g.clues={}
@@ -172,8 +172,12 @@ local function geometry(site, player, cache)
             end
             if owner == player and district >= 0 then
                 g.districts[#g.districts+1] = district
-            elseif owner == player and visibleResource(actor,resource,cache) then
-                g.materials[#g.materials+1] = {id=resource,terrain=key,plot=near}
+            elseif owner == player then
+                if visibleResource(actor,resource,cache) then
+                    g.materials[#g.materials+1] = {id=resource,terrain=key,plot=near}
+                else
+                    g.openOwned[#g.openOwned+1]=near
+                end
             end
             if key == 'TERRAIN_COAST' and district < 0 and (owner == player or owner < 0)
                     and near:GetFeatureType() < 0 and not visibleResource(actor,resource,cache) then
@@ -211,6 +215,9 @@ local function ownedSites(city, player, profile, snapshot)
             end
             if servicePolicy then
                 item.partnerValue=servicePolicy.partnerValue(candidate,profile,g,player,city,snapshot)
+                if item.baseCount>0 and not item.protected then
+                    servicePolicy.gradeQuarterLayout(item,profile,player,city,snapshot)
+                end
             end
             plots[#plots+1] = item
         end
@@ -231,7 +238,10 @@ local function ownedSites(city, player, profile, snapshot)
                 end
                 if not supplied then plots.frontierWeak[#plots.frontierWeak+1]=g end
                 if plots.frontierAll then
-                    plots.frontierAll[#plots.frontierAll+1]={geometry=g,supplied=supplied}
+                    -- A second Quarter's cue must also be safe before any
+                    -- land purchase. Its future customer has no secured
+                    -- footprint on unowned land. Keep these rivals at zero.
+                    plots.frontierAll[#plots.frontierAll+1]={geometry=g,supplied=supplied and not snapshot.hasQuarter}
                 end
             end
         end
@@ -368,7 +378,7 @@ local function findCue(sites,profile)
     for _,s in ipairs(sites) do
         -- Keep protected sites in the rival set. Dropping one here could
         -- give it the same positive native clue as our preferred site.
-        local supplied=s.baseCount>0 and not s.protected
+        local supplied=s.baseCount>0 and not s.protected and not s.skipLayoutCue
         row(s.geometry,supplied)
         if supplied then
             targets[#targets+1]={index=#rows,value=rank(s,landscape[profile.district.Index] or {})}
@@ -464,7 +474,7 @@ local function searchRows(sites, profile)
     end
     local quarterLandscape = landscape[profile.district.Index] or {}
     for _, site in ipairs(sites) do
-        local supplied = site.baseCount > 0 and not site.protected
+        local supplied = site.baseCount > 0 and not site.protected and not site.skipLayoutCue
         -- A protected supplied site has a different no-target fallback
         -- from a barren site. A negative sentinel is never a target rank.
         add(site.geometry, supplied, supplied and rank(site,quarterLandscape)
@@ -2267,6 +2277,83 @@ for _,service in pairs(CSC_AI_EconomyFacts.ServiceCatalogue().byService) do
 end
 
 local patternKey='CSC_AI_LITE_SERVICE_SITE_RULE_'
+
+-- Before founding a Quarter, ask whether one of its ordinary Stage 2/3
+-- Service customers could actually occupy neighboring land. Only a
+-- revealed, owned, deposit-free footprint of the player's native district
+-- variant earns planning credit. The purchase city may be a neighboring
+-- city. Growth and research can still arrive later; Civ decides when the
+-- district becomes available for construction.
+do
+    local options={}
+    for quarter,hosts in pairs(serviceHosts) do
+        local list={}
+        for district in GameInfo.Districts() do
+            local stage=hosts[district.Index] or hosts[replacements[district.Index]]
+            if stage and stage<=3 then list[#list+1]=district end
+        end
+        options[quarter]=list
+    end
+
+    local function futureCustomer(plot,quarter,pid,snapshot)
+        -- Nearby Quarter candidates often share a customer tile. Each city
+        -- survey tests a plot once per industry and discards both outcomes.
+        local cache=snapshot.customerFootprints[quarter]
+        local index=plot:GetIndex()
+        if cache[index]~=nil then return cache[index] end
+        local owner=Cities.GetPlotPurchaseCity(plot)
+        local suitable=false
+        if owner and owner:GetOwner()==pid and Map.GetPlotDistance(owner:GetX(),owner:GetY(),
+                plot:GetX(),plot:GetY())<=3 then
+            for _,host in ipairs(options[quarter] or {}) do
+                if servicePolicy.nativeDistrictType(pid,host) and not owner:GetDistricts():HasDistrict(host.Index)
+                        and plot:CanHaveDistrict(host.Index,pid,owner:GetID()) then
+                    suitable=true;break
+                end
+            end
+        end
+        cache[index]=suitable
+        return suitable
+    end
+
+    function servicePolicy.gradeQuarterLayout(item,profile,pid,city,snapshot)
+        local quarter=profile.district.Index
+        if snapshot.hasQuarter==nil then
+            snapshot.hasQuarter=false
+            for ix in pairs(profiles) do
+                if city:GetDistricts():HasDistrict(ix) then snapshot.hasQuarter=true;break end
+            end
+        end
+        for _,district in ipairs(item.geometry.districts) do
+            -- Includes the Bakers' City Center, trading-only customers and
+            -- unique replacements. Give them the same layout credit as a
+            -- future footprint, on top of the existing partner rank.
+            local family=replacements[district] or district
+            if profile.customers[district] or (partners[quarter] or {})[family]
+                    or (serviceHosts[quarter] or {})[family] then
+                item.partnerValue=item.partnerValue+16
+                return
+            end
+        end
+        snapshot.customerFootprints=snapshot.customerFootprints or {}
+        snapshot.customerFootprints[quarter]=snapshot.customerFootprints[quarter] or {}
+        for _,plot in ipairs(item.geometry.openOwned) do
+            if futureCustomer(plot,quarter,pid,snapshot) then
+                -- Sixteen local rank points match the first additional
+                -- Base (+4 and +12) and sit below a working Base (+24).
+                -- This chooses a footprint; the native bid band is unchanged.
+                item.partnerValue=item.partnerValue+16
+                return
+            end
+        end
+        -- A first industry, redundant Base or Specialty can justify a site
+        -- independently. For a second, single-Base Quarter without a
+        -- partner, retire the *extra* bid. Keep the plot in the rival set
+        -- so a cue for another Quarter site cannot reward it accidentally.
+        item.skipLayoutCue=snapshot.hasQuarter and item.baseCount==1 and not item.hasSpecialty
+    end
+end
+
 local patternIds={}
 for modifier in GameInfo.Modifiers() do
     local id=modifier.ModifierId

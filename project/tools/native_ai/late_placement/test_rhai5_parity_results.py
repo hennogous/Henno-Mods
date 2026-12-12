@@ -5,10 +5,27 @@ from unittest.mock import patch
 
 import rhai5_parity_results as results
 from vocabulary_outcomes import (city_center_starts, customer_first_opportunities, next_slot_choices,
-                                opening_pair_proximity, service_by_starting_host, service_output_by_acquisition)
+                                opening_pair_proximity, service_by_starting_host, service_output_by_acquisition,
+                                supplied_customer_followthrough)
 
 
 class CustomerHistoryTest(unittest.TestCase):
+    def test_first_supplied_census_tracks_host_order_and_ends_on_conquest(self):
+        family='BUILDING_CSC_TEST_STAGE_3_SERVICE'
+        q=dict(profile='TEST',player=1,plot=17,ready=True,customers=[],
+               materials=[('8','BASE','WHEAT','true')])
+        paired=dict(q,customers=[('5','3','HOST_UNIQUE','true','0')])
+        snapshots=[(150,[q]),(175,[paired]),(225,[q])]
+        foundation=dict(turn=140,plot=17,player='1',district_id='8',district='DISTRICT_CSC_TEST_QUARTER',
+                        rhai5_winner=dict(city_name='A',turn=139))
+        events={('1','8'):{(140,'foundation',17,'TEST')},('3','9'):{(189,'ownership-change',17,'TEST')}}
+        links={('1','8'):{(177,family,'1'),(177,family,'2'),(180,family,'1'),(220,family,'1')}}
+        orders={('1','HOST_UNIQUE',5,163):dict(city_name='A')}
+        result=supplied_customer_followthrough(snapshots,[foundation,foundation],events,links,
+                                                {177,220},orders,family,{'HOST','HOST_UNIQUE'})
+        self.assertEqual(result,{'without_customer':dict(sites=1,ever_customer=1,ever_supplied_customer=1,
+                          ever_service=1,active_producer_turns=1,rhai5_at_or_after_quarter=1)})
+
     def test_service_output_follows_owner_and_district_on_observed_turns(self):
         events={('1','7'):{(5,'foundation',43,'Q')},('2','7'):{(20,'ownership-change',43,'Q')},
                 ('1','9'):{(21,'ownership-change',43,'Q')}}
