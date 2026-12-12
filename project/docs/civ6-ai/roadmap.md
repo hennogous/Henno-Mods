@@ -2,6 +2,15 @@
 
 ## Next design to test — follow an exchange across decisions
 
+**First production choice, 4.2 and 14.1.** The
+[construction replay](architecture.md#first-full-workshop-game-with-exchange2)
+advanced Forres's first Storekeeper turn from 144 to 140. Repeat in
+the shared planner with the regular building offers enabled. Compare
+`exchange14Late` (ordinary reviews) and `exchange14` (a spare slot can
+prepare an unlocked seller during construction). Both use the same
+saved-plot check. In the full games compare lost-supplier review delays,
+first selections, time to operation and displaced production.
+
 **Finish a supplied exchange, 7.2 and 14.1.** At Shaat in the
 81226097 Workshop `closeTrade` game, the AI chose a Water Mill on T218
 and a Market on T219. The closing Bakery signal arrived on T222. Civ

@@ -19,13 +19,21 @@ from vocabulary_outcomes import opening_geography
 def offers(lines):
     """Match the two local slots to the city whose review just ran.
 
-    Slot-change messages carry only the center plot. The synchronous Lua
-    review prints the player and current city handle at its end. Joining
-    by this review also separates captured cities on the same plot.
+    New grade messages carry their own city because construction checks
+    can precede a different city's review. For older grades and ordinary
+    slot changes use the synchronous review's final player and city ID.
     """
     names = defaultdict(set)
     pending = []
     first = {}
+    def remember(turn, p, c, center, item, closing):
+        offer = first.setdefault((p, c, item), dict(turn=turn, player=p, city=c, center=center,
+                                                   item=item, close=None))
+        if center != offer['center']:
+            raise ValueError('Offer and city review disagree')
+        if closing and offer['close'] is None:
+            offer['close'] = turn
+
     for line in lines:
         tag, *fields = line.rstrip().split('\t')
         tag = tag.split(': ')[-1]
@@ -33,7 +41,10 @@ def offers(lines):
             raise ValueError(line)
         if tag in ('CSC_VOCAB_SITE', 'CSC_READY_YIELD', 'CSC_SECOND_READY_YIELD'):
             names[int(fields[1]), int(fields[2])].add(fields[3])
-        if tag in ('CSC_LITE_TRADE_GRADE', 'CSC_LITE_READY_PRODUCER', 'CSC_LITE_SECOND_READY_BUILDING'):
+        if tag == 'CSC_LITE_TRADE_GRADE' and len(fields) == 6:
+            turn, center, item, grade, p, c = fields
+            remember(int(turn),int(p),int(c),int(center),item,grade=='2')
+        elif tag in ('CSC_LITE_TRADE_GRADE', 'CSC_LITE_READY_PRODUCER', 'CSC_LITE_SECOND_READY_BUILDING'):
             if fields[-1] != '-':
                 grade = tag == 'CSC_LITE_TRADE_GRADE'
                 pending.append((int(fields[0]), int(fields[1]), fields[2] if grade else fields[-1],
@@ -41,12 +52,9 @@ def offers(lines):
         elif tag == 'CSC_LOCAL_CUE_REVIEW':
             t, p, c = map(int, fields[:3])
             for turn, center, item, closing in pending:
-                offer = first.setdefault((p, c, item), dict(turn=t, player=p, city=c, center=center,
-                                                          item=item, close=None))
-                if turn != t or center != offer['center']:
+                if turn != t:
                     raise ValueError('Offer and city review disagree')
-                if closing and offer['close'] is None:
-                    offer['close'] = turn
+                remember(turn,p,c,center,item,closing)
             pending.clear()
     if pending:
         raise ValueError('Unfinished city review')

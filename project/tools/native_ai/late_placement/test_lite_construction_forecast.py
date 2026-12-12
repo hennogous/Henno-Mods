@@ -108,3 +108,13 @@ class UnderConstruction(unittest.TestCase):
         self.assertEqual((row['hint']['target'],row['preview']),(124,'48'))
         self.assertEqual(row['choice']['contract'],dict(turn=11,value='VALUE 300'))
         self.assertIsNone(row['choice']['direct_value'])
+
+    def test_integrated_offer_and_same_turn_selection(self):
+        lines=['CSC_LITE_CONSTRUCTION_SELLER\t138\t5\t45\t86\t85\tBUILDING_MILL',
+               'CSC_SELLER_FOUNDATION\t138\t5\t45\tFORRES\t86\tDISTRICT_CSC_Q\tfalse\t33\t40\tDISTRICT_CSC_Q\t3\t7']
+        orders=['138,5,FORRES,,CONTRACT 5,COMPLETED,NO_UNIT,NO_BUILDING,DISTRICT_CSC_Q',
+                '138,5,FORRES,,,BUILDING_MILL,Default Specialization,,,Value 9927.2']
+        row,=observed(lines,[o.split(',') for o in orders])
+        self.assertEqual(row['hint'],dict(seller='BUILDING_MILL',target=85,amount=48))
+        self.assertIsNone(row['preview'])
+        self.assertEqual(row['choice']['direct_value'],'Value 9927.2')

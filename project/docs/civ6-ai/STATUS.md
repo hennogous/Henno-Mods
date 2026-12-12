@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**12 December. [Production on the completion turn](architecture.md#first-full-workshop-game-with-exchange2).**
+Forres selected the Water Mill on T138 instead of the Factory and
+started Storekeeper four turns earlier. The shared planner now offers
+this preparation in a spare building slot. The integrated comparison
+uses the `exchange14` and `exchange14Late` pins. The earlier `exchange12`
+benchmark predates this change and the saved-plot check.
+
 **12 December. [Two foundations on one turn in Madrid](architecture.md#when-two-proposals-consume-the-same-land).**
 Withdrawing a conflicting Bakers clue saved the only working Sheep for
 Tailors. Bakers took Cattle instead. By T25 Tailors still had a working

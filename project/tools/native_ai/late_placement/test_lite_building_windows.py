@@ -29,6 +29,19 @@ class TestWindows(unittest.TestCase):
         ]))
         self.assertEqual(rows, [dict(self.offer, turn=160, close=169, center=300)])
 
+    def test_prepared_offer_uses_its_own_queue_before_another_city_review(self):
+        rows = list(offers([
+            'CSC_LITE_TRADE_GRADE\t138\t300\tBUILDING_B\t1\t1\t2',
+            'CSC_LOCAL_CUE_REVIEW\t138\t1\t3\t1\t0',
+            'CSC_VOCAB_SITE\t139\t1\t2\tA\tDISTRICT_MARKET',
+            'CSC_LITE_TRADE_GRADE\t139\t300\tBUILDING_B\t2\t1\t2',
+            'CSC_LITE_READY_PRODUCER\t139\t300\t300\tBUILDING_B',
+            'CSC_LOCAL_CUE_REVIEW\t139\t1\t2\t1\t0',
+            'CSC_LITE_TRADE_GRADE\t140\t500\tBUILDING_X\t1\t4\t6',
+        ]))
+        self.assertEqual(rows[0],dict(self.offer,turn=138,close=139,center=300))
+        self.assertEqual((rows[1]['player'],rows[1]['city']), (4,6))
+
     def test_only_earlier_row_on_same_turn(self):
         for events, count in (([pick(), request()], 1), ([request(), pick()], 0),
                               ([pick(169), request()], 0)):

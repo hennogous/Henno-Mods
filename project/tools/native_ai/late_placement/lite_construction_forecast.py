@@ -18,6 +18,24 @@ from rhai5_saved_building_replay import compare
 
 
 LABELS=('during0','during48')
+INTEGRATED=('exchange14Late','exchange14')
+
+
+def pin_integrated(root):
+    """Keep normal city reviews in both arms. Omit only the early queue call."""
+    original=(root/'candidate.modinfo').read_bytes()
+    payload=frozen_payload(root/('release-'+INTEGRATED[1]),original)
+    call=b'                servicePolicy.prepareConstruction(city,center,id)'
+    require(payload[LUA].count(call)==1,'Expected one construction pass')
+    control={**payload,LUA:payload[LUA].replace(call,b'                -- ordinary reviews only')}
+    hashes={k:sha256(data).hexdigest() for k,data in control.items()}
+    with TemporaryDirectory() as temp:
+        for name,data in control.items():
+            path=Path(temp)/name
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(data)
+        frozen_payload(root/('release-'+INTEGRATED[0]),original,hashes,measured_files=Path(temp))
+    print(INTEGRATED[0],hashes[LUA],INTEGRATED[1],sha256(payload[LUA]).hexdigest())
 
 
 def build(payload,amount):
@@ -63,6 +81,11 @@ def observed(lines,orders):
         if 'CSC_TEST_CONSTRUCTION\t' in line:
             t,p,c,q,target,item,amount=line.split('CSC_TEST_CONSTRUCTION\t',1)[1].split()
             hints[t,p,c,q]=dict(seller=item,target=int(target),amount=int(amount))
+        elif 'CSC_LITE_CONSTRUCTION_SELLER\t' in line:
+            # The integrated marker records activation once. Do not copy
+            # its value into a later turn's UI preview on the same plot.
+            t,p,c,q,target,item=line.split('CSC_LITE_CONSTRUCTION_SELLER\t',1)[1].split()
+            hints[t,p,c,q]=dict(seller=item,target=int(target),amount=48)
         elif 'CSC_SELLER_FOUNDATION\t' in line:
             t,p,c,name,q,kind,complete,work,cost,current,_,district=line.split(
                 'CSC_SELLER_FOUNDATION\t',1)[1].strip().split('\t')
@@ -104,15 +127,20 @@ def observed(lines,orders):
     return results
 
 
-def results(pair):
-    arms=tuple('delivery-'+label for label in LABELS)
+def results(pair,integrated=False):
+    arms=tuple('delivery-'+label for label in (INTEGRATED if integrated else LABELS))
     comparison=compare(pair,arms,delivery=True)
     result={'service_turns':comparison['service_turns']}
     for arm,amount in zip(arms,(0,48)):
         folder=pair/arm
         log=read(folder/'Lua.log')
-        require(f'CSC_TEST_CONSTRUCTION_READY\t{amount}\n' in log and 'CSC_LOCAL_CUE_FAULT' not in log,
-                'Check diagnostic initialization and event failures')
+        require('CSC_LOCAL_CUE_FAULT' not in log and 'CSC_LOCAL_CUE_INSTALLED' in log,
+                'Check delivery initialization and event failures')
+        if integrated:
+            require('CSC_TEST_CONSTRUCTION_READY' not in log,'Remove the diagnostic forecast')
+            require(amount or 'CSC_LITE_CONSTRUCTION_SELLER\t' not in log,'Control gave an early offer')
+        else:
+            require(f'CSC_TEST_CONSTRUCTION_READY\t{amount}\n' in log,'Check diagnostic grade')
         result[arm]=observed(log.splitlines(),native_rows(segments(folder,146),'AI_CityBuild.csv'))
     return result
 
@@ -122,8 +150,10 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root',type=Path)
     parser.add_argument('--pin',action='store_true')
+    parser.add_argument('--integrated',action='store_true')
     args=parser.parse_args()
     if args.pin:
-        pin_pair(args.root)
+        (pin_integrated if args.integrated else pin_pair)(args.root)
     else:
-        print(json.dumps(results(args.root/'81226097/lite-closeTrade-t250/first-building-125-145'),indent=2))
+        print(json.dumps(results(args.root/'81226097/lite-closeTrade-t250/first-building-125-145',
+                                 args.integrated),indent=2))

@@ -2303,7 +2303,11 @@ do
         local grade=closes and 2 or 1
         if center:GetProperty(rule)~=grade then
             center:SetProperty(rule,grade)
-            print('CSC_LITE_TRADE_GRADE',Game.GetCurrentGameTurn(),center:GetIndex(),name,grade)
+            -- Construction checks run outside the ordinary city review.
+            -- Identify the actual queue here so an observer never assigns
+            -- this forecast to whichever city happens to be reviewed next.
+            print('CSC_LITE_TRADE_GRADE',Game.GetCurrentGameTurn(),center:GetIndex(),name,grade,
+                city:GetOwner(),city:GetID())
         end
     end
 
