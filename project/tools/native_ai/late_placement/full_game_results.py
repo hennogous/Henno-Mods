@@ -139,13 +139,17 @@ def summarize(path,*,quarter_filter=None):
     quarters={plot:q for plot,q in all_quarters.items()
               if quarter_filter is None or quarter_filter(q)}
     selected={(q['profile'],q['player'],q['city']) for q in quarters.values()}
-    services={profile: Counter() for profile in PROFILES}
+    # Older captures always returned the first two industries. Extend the
+    # result with newly observed Quarters without rewriting those baselines.
+    profiles = set(PROFILES) | {q['profile'] for q in all_quarters.values()}
+    profiles.update(row[2].split('_')[2] for row in service_rows)
+    services={profile: Counter() for profile in profiles}
     for pid,city,building,pillaged in service_rows:
         parts=building.split('_');profile=parts[2]
         if quarter_filter is None or (profile,pid,city) in selected:
             services[profile][parts[4]]+=1
     totals = {}
-    for profile in PROFILES:
+    for profile in sorted(profiles):
         stats = Counter()
         by_customer = {}
         for quarter in quarters.values():

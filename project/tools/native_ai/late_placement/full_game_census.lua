@@ -8,6 +8,11 @@ local keys = {
     BAKERS = {"GROWTH", "HOUSING", "TOURISM"},
     TAILORS = {"PRODUCTION", "FAITH", "TOURISM"},
 }
+-- Keep the three historical property columns on new maps. The independent
+-- live Service observer checks recipients and active effects each turn.
+if GameInfo.Districts.DISTRICT_CSC_APOTHECARIES_QUARTER then
+    keys.APOTHECARIES = {"FAITH", "HEALING", "SCIENCE"}
+end
 local count = 0
 local function emit(kind, ...)
     local fields = {...}
@@ -116,8 +121,7 @@ local function buildingAt(city, typeName, plot)
 end
 local serviceBuildings = {}
 for row in GameInfo.Buildings() do
-    if row.BuildingType:match("^BUILDING_CSC_BAKERS_STAGE_[234]_SERVICE")
-        or row.BuildingType:match("^BUILDING_CSC_TAILORS_STAGE_[234]_SERVICE") then
+    if keys[row.BuildingType:match("^BUILDING_CSC_(%u+)_STAGE_[234]_SERVICE")] then
         table.insert(serviceBuildings, row)
     end
 end

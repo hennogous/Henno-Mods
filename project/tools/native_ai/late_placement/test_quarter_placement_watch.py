@@ -38,6 +38,16 @@ GameInfo.Districts=function()
  local index=0
  return function()index=index+1;return entries[index]end
 end
+GameInfo.Districts=setmetatable({
+ DISTRICT_CSC_APOTHECARIES_QUARTER={Index=72,DistrictType='DISTRICT_CSC_APOTHECARIES_QUARTER'}
+},{__call=GameInfo.Districts})
+GameInfo.CSC_QuarterFlowBuildings=function()
+ local remaining=2
+ return function()
+  remaining=remaining-1
+  if remaining>=0 then return {QuarterKey='APOTHECARIES'} end
+ end
+end
 CSC_AI_DistrictBridge={Publish=function(...)args={...};return accepted,'receipt'end}
 accepted=true
 CSC_Adjacency={}
@@ -50,6 +60,13 @@ CE_AIDistrictScoresTraceRead=function()return trace end
         self.vm.execute(SOURCE)
 
     def output(self):return '\n'.join(self.vm.globals().rows.values())
+
+    def test_lite_industry_is_visible_before_full_registers_it(self):
+        self.vm.execute('added(1,42,327684,26,14,72)')
+        rows=[r for r in self.output().splitlines() if 'CSC_QUARTER_WATCH_SITE\t' in r]
+        self.assertEqual(len(rows),1)
+        self.assertIn('quarterType=DISTRICT_CSC_APOTHECARIES_QUARTER',rows[0])
+        self.assertNotIn('CSC_QUARTER_WATCH_OTHER_DISTRICT',self.output())
 
     def test_supplier_watch_names_districts_from_the_loaded_ruleset(self):
         entries = [line for line in self.output().splitlines() if line.startswith('CSC_QUARTER_WATCH_DISTRICT_INDEX\t')]

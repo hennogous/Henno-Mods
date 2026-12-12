@@ -32,6 +32,18 @@ class Results(unittest.TestCase):
             self.assertEqual([result[k]for k in('complete','base','base_improved','both','stage2_physical','service2_property')],[1,1,1,1,1,1])
             self.assertEqual(result['both_improved'],0)
 
+    def test_apothecaries_recipient_can_be_in_another_city(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=self.rows(folder,[
+                ['QUARTER','APOTHECARIES\t1\t42\t100\ttrue\tfalse\ttrue\t1\t0\t0'],
+                ['MATERIAL','100\t101\tBASE\tRESOURCE_TEST\ttrue'],
+                ['PRODUCER','100\t2\tBUILDING_CSC_APOTHECARIES_HERBALIST\t2'],
+                ['CUSTOMER','100\t99\t2\tDISTRICT_HOLY_SITE\ttrue\t2'],
+                ['SERVICE_BUILDING','1\t43\tBUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE\tfalse']])
+            result=summarize(path)['APOTHECARIES']
+            self.assertEqual((result['stage2_physical'],result['service2_buildings']),(1,1))
+            self.assertNotIn('APOTHECARIES',summarize(self.sample(folder)))
+
     def test_economy_reports_gross_and_net_separately(self):
         with tempfile.TemporaryDirectory()as folder:
             total,players=economy(self.sample(folder))

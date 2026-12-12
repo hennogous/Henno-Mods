@@ -10,6 +10,19 @@ local P=assert(CSC_AI_QuarterPlacement)
 local watched,offers,lastWrite,seen,managedDefaults={},{},{},{},{}
 local publicationVersion
 for _,profile in ipairs(P.StageTwoProfiles())do watched[profile.district.Index]=profile end
+-- Lite can plan a new Quarter before Full knows its Stage 2 Service.
+-- The passive supplier and adjacency readers need only its district and
+-- material classes. Do not register these observation rows with Full.
+if GameInfo.CSC_QuarterFlowBuildings then
+ for row in GameInfo.CSC_QuarterFlowBuildings()do
+  local key=row.QuarterKey
+  local district=GameInfo.Districts['DISTRICT_CSC_'..key..'_QUARTER']
+  if district and not watched[district.Index]then
+   watched[district.Index]={district=district,key=key,base='CLASS_CSC_'..key..'_BASE',
+     specialty='CLASS_CSC_'..key..'_SPEC'}
+  end
+ end
+end
 local function key(player,city,district,plot)
  return table.concat({player,city,district,plot},':')
 end
