@@ -57,6 +57,40 @@ reviews across the empire, so isolate the Market offer separately to
 measure its contribution. All three corrected runs earned 67 Storekeeper
 turns and no other Services during the window.
 
+### When does Civ invest in a suggested building?
+
+Run [lite_building_windows.py](../../tools/native_ai/late_placement/lite_building_windows.py)
+on the closed T250 folders for one profile at a time. Count the first
+local offer per player, city handle and building across both slots.
+Recover the city from the enclosing review. Include actual spending
+through T249, even if the offer later expired. The queue names the
+city without an owner, so omit ambiguous names and give each proposal
+at least ten turns before the cutoff. Purchases require a matching
+contract. The median covers only cases with observed spending.
+
+| Profile | First offers | Identifiable with time left | Spent by +10 | Spent by T249 | Median turns |
+|---|---:|---:|---:|---:|---:|
+| Standalone lifecycle1, three seeds | 62 | 54 | 36 | 50 | 6 |
+| Workshop closeTrade, three seeds | 151 | 109 | 41 | 88 | 13 |
+| Standalone exchange2, 101226097 | 27 | 26 | 21 | 26 | 5.5 |
+| Workshop exchange2, 101226097 | 53 | 34 | 11 | 28 | 16 |
+
+Workshop's earliest suggestions include Granaries beside unfinished
+Quarters. In the three controls only 4/41 received spending within ten
+turns, versus 26/53 Bakers producers and 11/15 Tailors producers.
+The early start of the Granary clock matters when comparing profiles.
+
+Within the ordered city decision log, another item had already been
+chosen on the same turn as the first later submission for 22/107
+Workshop control requests and 7/48 standalone control requests. For
+`exchange2` these counts were 4/34 and 3/20. At Sedeinga, Mont St.
+Michel was submitted T168 and chosen T170. The Tailor suggestion
+appeared T169 and its 10,569 request followed the Wonder selection
+on T170. T175 and T200 still showed a working Flax supplier and
+Temple. The city put 16 production entries into the Wonder and 26
+into Builders from T165 through T249, with none for the Tailor.
+Distinguish a late submission from a bid that competed and lost.
+
 ### First full Workshop game with exchange2
 
 On 101226097, the T250 comparison used the same opening as `closeTrade`.
