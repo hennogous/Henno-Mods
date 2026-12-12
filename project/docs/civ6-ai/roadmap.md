@@ -35,6 +35,26 @@ of that gap, use the most common point of loss in that sequence to choose
 the next change. A city replay earns its place when its result changes
 that choice. [Two-map placement evidence](lite-supplier-lifecycle.md#getting-a-supplied-quarter-its-first-ordinary-customer)
 
+**First full-game decision, 12 December.** Across Workshop seeds 51226097
+and 101226097, the earlier treatment and shared Lite earned 1,246 and
+1,245 Storekeeper turns respectively. Innkeeper fell from 406 to 301
+and Sacristan from 351 to 171. Together these two Services account for
+285 of the 286 lost turns. Their observed producer chains fell from
+12 to nine. Summing from each chain's first activation to the observation
+endpoint gives 989 potential active turns before and 573 after. Of those,
+757 and 472 were actually active. Earlier establishment and more chains
+are the first opportunities to recover that output.
+
+The next controller jobs use seed 101226097, where the deficit was largest.
+Run the same placement rules with and without paired Stage 3 building
+preferences through T250, first with RHAI5, then standalone. For supplied
+Quarters, compare how often the customer district appears, the two
+buildings finish and the Service opens. Compare total output and economy
+with the earlier treatment as well. If the customer districts seldom
+materialise, prioritise getting the right district built. If there are
+more operating chains, repeat the improvement on another seed. The two
+profiles each reuse their own opening save.
+
 For Workshop, measure the customer's district type as a separate outcome.
 On the two shared maps, eight of 26 next district choices at unpaired,
 supplied Quarters picked the desired Stage 3 host. All eight hosts landed
