@@ -247,6 +247,44 @@ the city spends Production on it, alongside Builder work on surviving
 deposits. For standalone, protecting suppliers before placement remains
 the larger immediate prize on the shared build's first map.
 
+### Which interruptions can Lite address?
+
+**12 December 2026, Problems 2.2, 3.2 and 13.** Prioritise keeping
+the last material, then getting its improvement working again. Of the
+21 interruptions in the standalone reference games where the Quarter
+was still healthy at the next census, 20 lacked working Base. The same
+was true for 18 of 24 in the Workshop reference games.
+
+| Three T250 controls per profile | Standalone `lifecycle1` | Workshop `closeTrade` |
+|---|---:|---:|
+| Interruptions of an operating link | 26 | 54 |
+| Healthy Quarter, no Base left | 13 | 13 |
+| Healthy Quarter, Base present but inactive | 7 | 5 |
+| Healthy Quarter, Base working | 1 | 6 |
+| Pillaged Quarter | 0 | 21 |
+| Quarter missing under its earlier owner | 4 | 5 |
+| No scheduled census during interruption | 1 | 4 |
+| Same links observed operating again | 2 | 6 |
+
+Late wars explain why district repairs deserve their own measurement.
+Of the 21 interruptions with a pillaged Quarter in the Workshop games,
+**17** coincided with another player's recorded nuclear target covering
+that Quarter. The first overlap was T198. One further overlapping link
+was missing under its original owner. None of the 18 resumed by T250.
+Together those outages covered 593 of 2,329 observed inactive link-turns.
+Keep the full Service results in comparisons. A city losing several
+districts and population together has a different recovery problem
+from Roxburgh's isolated Wind Mill.
+
+Run [the recovery audit](../../tools/native_ai/late_placement/lite_recovery_audit.py)
+on the closed folders for 51226097, 81226097 and 101226097. It joins
+the original producer ID and player to the first 25-turn census inside
+each outage. A Quarter can support more than one interrupted link.
+Workshop 5.222's `RH_m042.lua` logs a changed target. Only messages
+with explicit map coverage on the first inactive turn or the preceding
+turn count as overlaps. A target record alone cannot confirm damage.
+The physical census supplies the pillage state independently.
+
 The Workshop queue gives two concrete comparisons. In five damaged
 cities on 81226097 and 51226097, Builders received 37 city-turns of
 Production in the next ten turns per city. All eight recorded Builder

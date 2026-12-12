@@ -7,7 +7,13 @@ while the Mill was locked. Find a lower weight that gets a worthwhile
 foundation into production. Check the effect on expansion and other
 districts alongside actual completed exchanges.
 
-**Recovery, 13.1.** [Roxburgh's repair](lite-supplier-lifecycle.md#roxburgh-repaired-its-wind-mill)
+**Supplier continuity, 2.2, 3.2 and 13.** Across the six comparison
+games, [38 of 45 interrupted links with healthy Quarters](lite-supplier-lifecycle.md#which-interruptions-can-lite-address)
+lacked working Base at the next census. Prioritise retaining deposits
+and re-establishing improvements. Track late widespread district damage
+separately from isolated repairs while counting all Service turns.
+
+**Building recovery, 13.1.** [Roxburgh's repair](lite-supplier-lifecycle.md#roxburgh-repaired-its-wind-mill)
 recovered 22 Storekeeper turns on the original pair. Keep the legal
 repair offer in the shared profile. Look for an equivalent customer
 repair and measure how often a district must recover first.
@@ -48,12 +54,6 @@ The [next-slot audit](architecture.md#first-full-workshop-game-with-exchange2)
 found a customer site cue ahead of only 3 of 18 later Workshop placements.
 Compare coverage at that decision in the new candidate. Check why viable
 links disappear between the Quarter foundation and the next free slot.
-
-**Starting a founded Quarter, 1.6.** The [T75 Mill forecast trial](lite-supplier-lifecycle.md#can-an-early-mill-forecast-get-an-existing-quarter-started)
-left all five eligible foundations waiting. Test whether a weighted
-district adjacency can bring forward actual Production while keeping
-RHAI5's raw placement incentive small. Follow the same foundation
-through first work and any release.
 
 **Coordinating bids, 1.6 and 14.1.** The [first standalone result](architecture.md#standalone-exchange2-on-the-same-map-seed)
 gained 233 non-Storekeeper turns while Workshop lost 149. In Workshop
