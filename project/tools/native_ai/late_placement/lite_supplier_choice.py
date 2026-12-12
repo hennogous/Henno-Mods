@@ -1,4 +1,4 @@
-"""Replay a recorded district choice under two frozen standalone Lite policies."""
+"""Replay a recorded district choice or supplier job under two frozen Lite policies."""
 import argparse
 from contextlib import closing
 from pathlib import Path
@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 from driver import (HERE, HeldProcess, launch, load, lua, make_probe_controller, native_inventory,
                     read, require, restore_preferences, sha, write_json)
-from economy_factorial import native_profile, select_stack
+from economy_factorial import development_package_files, native_profile, rhai5_stack_options, select_stack
 from lightweight_guidance import observers, verify_modules
 from lite_release import LiteRelease
 from resume_lite_supplier_trial import services
@@ -38,12 +38,19 @@ def district_outcome(log,start,end):
 
 
 def compare(source, qualification, control, candidate, start, end, player, city, plot, district, ordinary,
-            *, wonder=None, audit_queue=False):
+            *, wonder=None, audit_queue=False, workshop_job=False):
     protocol = load(source/'protocol.json')
     pins = load(source.parent.parent/'study.json')['pins']
     seats = load(source/'source.json')['original_ai']
-    require(protocol.get('lite_release') and not protocol.get('rhai5') and player in seats
-            and 0 < start < end <= protocol['turn'] and end-start <= 25, 'Expected a short standalone replay')
+    enabled=['csc']
+    if workshop_job:
+        rh=pins['packages']['rhai5']
+        require(not wonder and protocol.get('rhai5')==rh['id']
+                and development_package_files(Path(rh['path']))==rh['files'],
+                'Use the same subscribed Workshop package as the supplier save')
+        enabled.append('rhai5')
+    require(protocol.get('lite_release') and bool(protocol.get('rhai5'))==workshop_job and player in seats
+            and 0 < start < end <= protocol['turn'] and end-start <= 25, 'Expected a short matched Lite replay')
     receipt = load(source/f'building-replay-saves/receipt-{start}.json')
     archive = source/'building-replay-saves'/Path(receipt['archive']).name
     require(receipt['turn']==start and receipt['status']=='archived' and sha(archive)==receipt['sha256']
@@ -79,7 +86,7 @@ end
 sample()
 Events.TurnBegin.Add(sample)
 """
-    family='retention' if wonder else 'supplier'
+    family='job' if workshop_job else 'retention' if wonder else 'supplier'
     pair = source/f'{family}-{plot}-{start}-{end}'
     for variant,(pin,expected) in enumerate(zip((control,candidate),packages)):
         out = pair/pin.name
@@ -108,13 +115,17 @@ Events.TurnBegin.Add(sample)
             release.install()
             session.start(lambda:launch(SimpleNamespace(binary=binary),out))
             session.wait_context('MainMenu',600)
-            select_stack(session,out,[csc['id']])
+            select_stack(session,out,[pins['packages'][key]['id'] for key in enabled],
+                         **rhai5_stack_options(pins,enabled))
             session.load_once(slot,sha256=receipt['sha256'],native_directory=saves,turn=start,
                               contexts=('GameCore_Tuner','PlotInfo','CSC_AI_Lite'),
                               eligibility=lambda:sha(slot)==receipt['sha256'],timeout=600)
             verify_modules(session,None,out,pins['core_sha256'])
             with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
-                release.verify(db,False,read(user/'Logs/Lua.log'))
+                release.verify(db,workshop_job,read(user/'Logs/Lua.log'))
+                if workshop_job:
+                    from lite_supplier_job import verify_strategy
+                    write_json(out/'supplier-strategies.json',verify_strategy(db))
                 if wonder:
                     from lite_supplier_retention import verify_edges
                     write_json(out/'retention-edges.json',verify_edges(db,bool(variant)))
@@ -140,6 +151,18 @@ Events.TurnBegin.Add(sample)
                         if (user/'Logs'/name).is_file():
                             shutil.copy2(user/'Logs'/name,out/name)
         log=read(out/'Lua.log')
+        if workshop_job:
+            # Keep competing Builder choices as well as a harvest. If the
+            # treatment prevents clearing there is no Clear Plot row to join.
+            from ai_lite_harvest_records import archive, archive_reservations
+            archive(out,user/'Logs',set(seats))
+            width=load(source/'source.json')['map_signature'][0]
+            archive_reservations(out/'supplier-reservations.csv',user/'Logs/AI_Behavior_Trees.csv',
+                                 {(player,plot)},width,competition=(out/'builder-competition.csv.gz',{player}))
+            require('RH_DistrictPlanner.lua OK - loaded' in log and 'CSC_LOCAL_CUE_FAULT' not in log
+                    and 'CSC_TEST_SUPPLIER_JOB_READY' in log and not any(
+                        'Runtime Error' in line and 'CSC_AI_Lite' in line for line in log.splitlines()),
+                    'Check Workshop and Lite initialization and runtime errors')
         # A sample of the city survives foundation even when the supplier
         # footprint is no longer legal. Separately require full Service data.
         observed={int(t) for t in re.findall(r'CSC_SUPPLY_REPLAY_CITY\s+(\d+)',log)}

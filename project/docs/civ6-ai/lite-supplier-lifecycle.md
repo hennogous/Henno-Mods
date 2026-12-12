@@ -1244,6 +1244,47 @@ improvement to a competing job on that same plot. A research-only change
 would miss almost every identified order. The earlier global yield trial
 [reduced harvests but lost Service output](ai-lite-80-20.md#native-valuation-of-retained-resources).
 
+### Can an earlier improvement protect the only Base?
+
+Compare foundations with 100 observed turns available on Online speed
+(placed by T151, inclusive). Join `QUARTER_WATCH_SITE` at foundation
+to `base_loss_cohort.first_loss_cases` by player and plot. Count each
+producer district ID once per turn with any operating Service, including
+its first turn. Group by Base count and the recorded `baseWorking` value
+at placement. A nonworking deposit can include pillaged improvements.
+
+| Three matched seeds through T250 | Initial Base | Foundations | Lost last Base in 100 turns | Of those, harvest | Opened a Service | Turns operating |
+|---|---|---:|---:|---:|---:|---:|
+| Workshop, closeTrade and lifecycle1 pooled | One nonworking | 137 | 58 | 15 | 25 | 601 |
+| Workshop | One working | 102 | 23 | 2 | 24 | 775 |
+| Workshop | Multiple | 24 | 3 | 0 | 13 | 567 |
+| Standalone lifecycle1 | One nonworking | 42 | 18 | 2 | 9 | 308 |
+| Standalone | One working | 23 | 5 | 0 | 11 | 742 |
+| Standalone | Multiple | 6 | 1 | 1 | 3 | 181 |
+
+Both stacks lost the last deposit about twice as often when a single
+Base was still idle. Multiple-Base sites were especially productive in
+the Workshop sample. Location, industry and founding turn also vary.
+Give redundancy weight when choosing among real alternatives, and
+intervene early where only one deposit exists.
+
+**Kawa, 101226097, Problems 2.2 and 3.2.** In [the exchange2 game](architecture.md#first-full-workshop-game-with-exchange2)
+the only Rice at 2436 was harvested within seven turns of foundation.
+The Workshop later reported a Golf Course on that tile when placing
+the Aerodrome. To identify the original Builder order, replay the
+verified pre-recovery T100 archive through T115 with
+`lite_supplier_job.py STUDY --run`. Compare the first decision,
+reservation, harvest or improvement, and competing jobs across player 5.
+
+Both controller pins register the same Improvements strategies from
+`CSC_AI_LightSupply`. Only the treatment answers yes during an
+eight-turn window for the selected layout's sole legal supplier job,
+while the tile stays bare and owned. The diagnostic uses 90, the Farm
+preference in the subscribed `RH_Trait_Leader.sql` list
+`RHGrowthImprovements`. Kawa alone triggers the test. The resulting
+preference applies to that improvement type across the player. Keep
+the experiment outside the shipped policy until the effect is known.
+
 ## Does a prepared cue reach the Workshop choice?
 
 On 101226097, `layoutfit1` and `lifecycle1` used the same Workshop opening.
