@@ -27,8 +27,11 @@ next to Tailors is a trade, while Sacristan needs a Temple.
 | **All observed pairs** | **31** | **70** | **60** |
 
 Across the three columns, **34 of the 45** pairs in the no-Base row
-had a recorded last-deposit loss. In **14** cases the new customer
-occupied that very plot. That makes a safe alternate customer site a
+had a recorded last-deposit loss. In **12** cases a Commercial Hub
+occupied the deposit at the loss (3 standalone, 4 earlier Workshop,
+5 shared Workshop). In two more, a Wonder took the supplier tile and a
+Hub later occupied it. Joining on the final footprint alone would have
+blamed those two on the customer. That makes a safe alternate site a
 higher priority than increasing every building forecast. A complete
 physical pair still needs its Service unlock. Turn-by-turn Service
 readings remain the output measure.
@@ -52,6 +55,11 @@ compares both call forms against UI progress on the same paused save.
 Use nonzero district and building indices with actual work, as well as
 untouched foundations. Keep the live disagreement count distinct from
 the number of times a Workshop decision actually depended on the fallback.
+
+The [Stage 3 census reader](../../tools/native_ai/late_placement/lite_stage3_audit.py)
+reconstructs the table and links losses to the district present when
+the deposit disappeared. The three seeds are 51226097, 81226097
+and 101226097. Treat games from different versions as separate observations.
 
 ## Decision map
 

@@ -1,8 +1,9 @@
 # Current CSC AI status
 
 **12 December. [Lua API audit](lite-lua-audit.md).** Across nine earlier
-games, 14 Stage 3 layouts lost the last Base to the paired customer
-itself. The native production-progress call also has an argument-order
+games, 12 Stage 3 layouts lost the last Base to the paired Hub.
+Two more lost it to a Wonder before the Hub arrived.
+The native production-progress call also has an argument-order
 trap. A read-only check is staged for the Meroë replay.
 
 **12 December. Standalone placement comparison.** On 101226097
