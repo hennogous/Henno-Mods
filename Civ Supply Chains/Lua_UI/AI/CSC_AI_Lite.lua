@@ -3558,6 +3558,37 @@ do
         snapshot.chosenExchange=best
     end
 
+    -- RHAI5 can lay several foundations before another review. In Madrid
+    -- the offered Bakers site was also the only Sheep for a Tailors plan.
+    -- The normal map guard cannot see an unfounded Quarter. Use the same
+    -- rings selectExchange just evaluated, with no second map survey.
+    local function criticalInput(snapshot,ix,source,other)
+        local cached=snapshot.supplierRings and snapshot.supplierRings[ix]
+        local ring=cached and cached[source]
+        if not ring then return end
+        -- inspectRing records a working copy first. Preserve it until a
+        -- second copy works, even when other deposits remain improvable.
+        if ring.basePlot and ring.basePlot:GetIndex()==other and
+                (ring.base==1 or ring.baseWorking==1) then return 'base' end
+        if ring.specPlot and ring.specPlot:GetIndex()==other and
+                (ring.spec==1 or ring.specWorking==1) then return 'specialty' end
+    end
+
+    function servicePolicy.exchangeConflict(snapshot,ix,plot)
+        local choice=snapshot.chosenExchange or snapshot.waitingExchange
+        if not choice then return end
+        if plot==choice.target then return 'customer' end
+        if ix==choice.quarter and plot==choice.source then return end
+        if plot==choice.source then return 'quarter' end
+        -- One city can safely develop two industries off a shared input.
+        -- Withhold a competing proposal only when a planned district would
+        -- consume a critical tile, including the competing plan's own input.
+        local loss=criticalInput(snapshot,choice.quarter,choice.source,plot)
+        if loss then return loss end
+        if criticalInput(snapshot,ix,plot,choice.source)
+                or criticalInput(snapshot,ix,plot,choice.target) then return 'dependent' end
+    end
+
     function servicePolicy.finishExchange(city,pid,turn,snapshot)
         local best=snapshot.chosenExchange or snapshot.waitingExchange
         -- A failed geometry search can hand off to another supported
@@ -3622,16 +3653,21 @@ local function reviewCity(chosen,chosenCenter,id,turn)
     for _,profile in ipairs(ordered) do
         local ix=profile.district.Index
         local cue=proposals[ix]
-        local choice=snapshot.chosenExchange
+        local conflict=cue and cue.target and servicePolicy.exchangeConflict
+            and servicePolicy.exchangeConflict(snapshot,ix,cue.target)
         -- Leave standalone negative floors intact. Withdraw the whole
         -- bundle for a conflicting positive proposal. Leaving only its
         -- negative terms on would penalize every tile for this Quarter.
-        if cue and cue.target and choice and ((choice.step=='customer' and cue.target==choice.target)
-                or (choice.quarter~=ix and (cue.target==choice.source or cue.target==choice.target))) then
+        if conflict then
             plans[ix]=nil
             cue={floor=false}
             print('CSC_LITE_EXCHANGE_WITHHELD',turn,id,chosen:GetID(),profile.district.DistrictType,
                 proposals[ix].target)
+            if traceLite then
+                local plan=snapshot.chosenExchange or snapshot.waitingExchange
+                print('CSC_LITE_EXCHANGE_CONFLICT',turn,id,chosen:GetID(),ix,proposals[ix].target,
+                    conflict,plan.quarter,plan.source,plan.target)
+            end
         end
         update(chosen,chosenCenter,id,profile,cue,turn)
     end

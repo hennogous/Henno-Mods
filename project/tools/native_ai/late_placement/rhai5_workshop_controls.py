@@ -106,7 +106,7 @@ def play(root, reference, pins, manifest, seed, *, standalone=False, trial=None,
          release=None, control_arm=None, endpoint=250):
     # Short opening diagnostics still start from the verified T1 save.
     # Keep their receipts separate from T250 qualification and holdouts.
-    require(endpoint==250 or (endpoint==75 and seed in SEEDS and release
+    require(endpoint==250 or (endpoint in (25,75) and seed in SEEDS and release
             and not standalone and not trial), 'Expected a pinned Workshop opening diagnostic')
     # Standalone and Workshop use identical Lite policy bytes. Their saves,
     # seat checks, menu selections and controller recovery records must never
@@ -293,12 +293,17 @@ if __name__ == '__main__':
     p.add_argument('--seed',type=int,choices=SEEDS+HOLDOUTS,action='append')
     p.add_argument('--holdouts',action='store_true',help='Use a separate study for the preregistered fresh seeds')
     p.add_argument('--release',help='Benchmark a named version of the main mod Lite actions')
+    p.add_argument('--opening-end',type=int,choices=(25,75),
+                   help='Stop a named Workshop diagnostic at the first census or turn 75')
     p.add_argument('--control-arm',type=Path,help='Existing matching control outside this study, single seed only')
     p.add_argument('--select-from',type=Path,help='Freeze this measured release for both unopened holdout maps')
     p.add_argument('--pin-only',action='store_true')
     p.add_argument('--standalone',action='store_true',help='Separate CSC-only opening and pinned Lite control')
     p.add_argument('--trial',choices=TRIALS,help='Replay a treatment against this exact control opening')
     args = p.parse_args()
+    require(not args.opening_end or (args.release and args.seed and not any(
+        (args.holdouts,args.trial,args.standalone,args.pin_only,args.control_arm))),
+        'Opening windows need an explicit development seed and a Workshop release')
     seeds = HOLDOUTS if args.holdouts else SEEDS
     require(all(seed in seeds for seed in args.seed or []) and
             (not args.control_arm or (len(args.seed or [])==1 and args.release)),
@@ -314,4 +319,4 @@ if __name__ == '__main__':
         qualified = load(args.reference.parent/'csc-service-proxies-20261128/qualification-package.json')
         for number in args.seed or seeds:
             play(args.root,args.reference,inputs,qualified,number,standalone=args.standalone,
-                 trial=args.trial,release=args.release,control_arm=args.control_arm)
+                 trial=args.trial,release=args.release,control_arm=args.control_arm,endpoint=args.opening_end or 250)

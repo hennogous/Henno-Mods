@@ -80,6 +80,31 @@ the Ayr Hub at 1417 on 101226097 T83, 86 and 87. The last identical
 miss needed only 154 subsets instead of 834. Replay the standalone
 T75–95 save on these two pins for actual publications and placements.
 
+### When two proposals consume the same land
+
+On Workshop 101226097, `exchange2` issued both of Madrid's Quarter
+clues on T15 and T16. Tailors at 2162 relied on Sheep 2161. Bakers
+targeted 2161 itself. RHAI5 recorded both foundations on T16, with
+the second replacing a Pasture and Sheep. Tailors had zero Base at
+the first foundation observation. The ordinary protection for an
+existing Quarter could only see this after the damage was done.
+
+`exchange10` checks proposals against the city's selected layout before
+publishing any of them. A customer waiting for capacity also retains its
+footprint when no active pair outranks it. Each proposal already has a
+survey of Base and Specialty inputs. Check both directions, including
+whether building the preferred pair would strand the second proposal.
+Two Quarters can still share a deposit. With two working copies the
+planner may spend one. Withdraw the entire conflicting clue, including
+its deductions, and omit it from the building and supplier review.
+The native engine may still choose that site.
+
+The Madrid replay compares `exchange2` with `exchange2safe` (only
+the above arbitration backported), using `--opening-end 25` in
+`rhai5_workshop_controls.py`. Check the first conflict, both K243
+placement lines, any K240 replacement and the first census. Use these
+short runs for mechanism decisions only.
+
 ### How the planner follows a layout
 
 ```mermaid

@@ -67,6 +67,32 @@ end
 
 
 class Exchange(unittest.TestCase):
+    def test_conflicting_quarter_cannot_spend_an_unfounded_partners_only_input(self):
+        LuaRuntime().execute(SETUP + MODEL + """
+            local chosen={quarter=2,source=9,target=12,step='layout'}
+            local ring={basePlot=supplier,base=1,baseWorking=0}
+            local rival={basePlot=supplier,base=1,baseWorking=1}
+            local s={chosenExchange=chosen,supplierRings={[2]={[9]=ring},[3]={[14]=rival}}}
+            local check=servicePolicy.exchangeConflict
+            assert(check(s,3,10)=='base' and check(s,3,12)=='customer')
+            assert(check(s,3,9)=='quarter' and not check(s,2,9))
+            assert(not check(s,3,14)) -- Two sellers can share an input.
+            ring.base=2;ring.baseWorking=1
+            assert(check(s,3,10)=='base')
+            ring.baseWorking=2
+            assert(not check(s,3,10))
+            ring.specPlot=supplier;ring.spec=1;ring.specWorking=0
+            assert(check(s,3,10)=='specialty')
+            ring.spec=2;ring.specWorking=2
+            assert(not check(s,3,10))
+            rival.basePlot=q
+            assert(check(s,3,14)=='dependent')
+            s.chosenExchange=nil;s.waitingExchange=chosen
+            assert(check(s,3,12)=='customer')
+            s.waitingExchange=nil
+            assert(not check(s,3,12))
+        """)
+
     def test_customer_terrain_can_change_the_quarter_cue_before_either_is_founded(self):
         LuaRuntime().execute(SETUP + """
             local landscape={}
