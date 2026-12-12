@@ -1,5 +1,50 @@
 # CSC AI roadmap
 
+## Next design to test — follow an exchange across decisions
+
+**Proposal, 12 December. Problems 1–5, 7–8, 13 and 14.** Keep RHAI5's
+early foundations and ordinary competition. Give Lite a small saved plan
+that identifies the supplier, Quarter, customer and their owning cities.
+The [next-slot audit](lite-supplier-lifecycle.md#what-actually-won-the-next-slot)
+shows why the plan should survive a different district winning one slot.
+The existing code retains individual clues and interests. Its next
+review reconstructs the opportunity and can favour a different link.
+
+1. Compare credible exchanges in both district orders. Start with one
+   preferred next investment per city. Let the same Quarter serve several
+   customers over time. Deduplicate claims on shared plots and score
+   a shared customer once with its combined benefit.
+2. Derive partners from gameplay transactions and Service gates. Keep
+   ordinary exchange benefits separate from the extra Service payoff.
+   Estimate how much earlier the exchange could operate after the next
+   step, accounting for supply, unlocks, population, construction and
+   what else the site or district slot could achieve. A working producer
+   makes its missing customer more urgent than a speculative link.
+3. Keep the goal through growth, a lost comparison or a temporary hold.
+   As soon as either district is founded, anchor that side on the real
+   plot. Check remaining sites, upkeep and the next legal step. Switch
+   when a materially better opportunity appears. Release invalid plans on
+   permanent loss, ownership change or an occupied footprint. Use stable
+   gameplay keys, local event invalidation and bounded regular reviews.
+4. Publish through the existing native clues, supplier guards, Builder
+   and production preferences. Avoid promoting incompatible projects in
+   the same review. Let RHAI5 resolve eligibility, reservations, tile
+   acquisition and district selection. Let Civ resolve actual production.
+5. Test the plan first with unchanged Workshop files. A separate
+   controller-only comparison can measure the value of an optional direct
+   score adjustment inside RHAI5's ordinary candidate comparison. Compare
+   current guidance, neutral adjustment and bounded adjustment on the same
+   save. Avoid crediting the same preference twice. Shipping a direct
+   callback would need Workshop support. Keep the proxy path independent.
+
+**Discriminating cases.** In Workshop 101226097 `layoutfit1`, Cullen's T245
+Holy Site target beside working Tailors was taken by a Hub on the same
+plot at T247. At Forres the alternative T203 Tailors had both working Base
+and Specialty. Preserve strong alternatives. At Stirling respect the T52
+Plaza reservation and recheck the Hub later. Use earlier opportunities in
+full games for conversion, supplier survival and local non-Storekeeper
+Service turns. Compare economy and popup-free times too.
+
 ## What should drive the next Lite decision?
 
 Use the completed development games to rank changes by how many cities and
