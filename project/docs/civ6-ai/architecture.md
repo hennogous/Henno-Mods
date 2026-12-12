@@ -23,8 +23,14 @@ flowchart TD
     cues --> native[Native placement and RHAI5 where active]
     native --> found[Actual foundation]
     found --> review
-    found --> paired[Existing building and supplier guidance]
-    paired --> service[Observe operating Services]
+    found --> paired[Check actual neighbors and working suppliers]
+    paired --> steps[Find legal building steps in each owning city]
+    previous[Saved building pair] --> steps
+    steps --> previous
+    steps --> offers[Forecast up to two local buildings]
+    offers --> orders[Native construction or purchase]
+    orders --> review
+    orders --> service[Observe operating Services]
 ```
 
 In `CSC_AI_Lite.lua`, `beginExchange` reads the owner, seller city,
@@ -78,6 +84,40 @@ customer. Matching cues rose from 16 to 17. Both saw two exact
 placements and one alternate adjacent placement. The Service gain
 therefore came alongside the same count of successful placements.
 Use complete games to judge the size and durability of the gain.
+
+The ten extra turns in `exchange2` relative to `exchange1` came from
+three producer cities. Abu Simbel's Bakery operated from T140 instead
+of T142. Two adjacent recipients gained two Innkeeper turns each.
+El-Kurru and Forres gained four and two Storekeeper turns respectively
+when their Water Mills came online at T142 and T144. The earlier arm
+still lacked both at T145. All three cities had received a closing
+forecast for the same building in both versions.
+
+**Carrying the plan into construction.** The `exchange6` candidate
+keeps the physical producer and customer plots separately from the next
+district plan. The saved plot pair breaks ties only after the city's
+current buildings, real partners, supply and legal steps qualify again.
+An alternative foundation can establish a different valid exchange.
+An empty review retires the saved building intent. The City Center
+properties survive reload and use the existing owner check.
+
+The shared SQL reads one level of customer prerequisites into
+`CSC_AI_LiteBuyerSteps`. It includes replacements in the same district
+family. A Shrine can now prepare a Temple. Only an actual transaction
+can qualify the pair. A functioning side may start preparing beside a
+foundation. Two working districts can advance together even when the
+buyer needs its parent first. The ordinary forecast is +48 private
+units. A building that would close a trade gets +144. A shared seller
+can outrank a comparable single-customer project. Its forecast stays
+at the same amount. New parent rows carry no global building preference.
+
+For replication use the Workshop `closeTrade` save for 81226097 at
+T150 through T170 with `--test-delivery --watch-trades --watch-parents`
+and pinned releases `exchange5` and `exchange6`. The UI reader derives
+prerequisites independently in both arms. Check Bilbao's Holy Site
+and neighboring Tailors, then compare actual Service turns and the
+two city queues. `CSC_LITE_BUILDING_PLAN` records the selected forecasts.
+Follow them through native evaluation, work or purchase and completion.
 
 **Testing an earlier customer cue.**
 `exchange3` builds on `continuity1`. When there is no founded partner

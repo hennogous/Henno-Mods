@@ -17,6 +17,40 @@ def section(start, stop):
 
 
 class LiteLifecycle(unittest.TestCase):
+    def test_only_local_ordinary_buyer_parents_receive_preparation_rules(self):
+        begin=SQL.index('CREATE TABLE CSC_AI_LiteBuyerSteps AS')
+        end=SQL.index('DROP TABLE CSC_AI_LiteClosingRules;',begin)
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE CSC_AI_LightInvestments(BuildingType,DistrictType,Role,Stage);
+                CREATE TABLE BuildingPrereqs(Building,PrereqBuilding);
+                CREATE TABLE BuildingReplaces(CivUniqueBuildingType,ReplacesBuildingType);
+                CREATE TABLE DistrictReplaces(CivUniqueDistrictType,ReplacesDistrictType);
+                CREATE TABLE Buildings(BuildingType,PrereqDistrict,IsWonder,MustPurchase);
+                CREATE TABLE Requirements(RequirementId PRIMARY KEY,RequirementType,Inverse);
+                CREATE TABLE RequirementArguments(RequirementId,Name,Value);
+                CREATE TABLE RequirementSets(RequirementSetId PRIMARY KEY,RequirementSetType);
+                CREATE TABLE RequirementSetRequirements(RequirementSetId,RequirementId);
+                CREATE TABLE Modifiers(ModifierId PRIMARY KEY,ModifierType,OwnerRequirementSetId);
+                CREATE TABLE ModifierArguments(ModifierId,Name,Value,PRIMARY KEY(ModifierId,Name));
+                INSERT INTO CSC_AI_LightInvestments VALUES
+                    ('Temple','Site','customer',3),('Temple','Site','customer',3),
+                    ('Late','Site','customer',4),('Mill','Quarter','producer',2);
+                INSERT INTO BuildingPrereqs VALUES ('Temple','Shrine'),('Temple','Foreign'),
+                    ('Temple','Faith'),('Temple','Wonder'),('Late','Other'),('Mill','Marker');
+                INSERT INTO BuildingReplaces VALUES ('Special','Shrine');
+                INSERT INTO DistrictReplaces VALUES ('Unique','Site');
+                INSERT INTO Buildings VALUES ('Shrine','Site',0,0),('Special','Unique',0,0),
+                    ('Foreign','Other',0,0),('Faith','Site',0,1),('Wonder','Site',1,0),
+                    ('Other','Site',0,0),('Marker','Quarter',0,0);
+            """)
+            db.executescript(SQL[begin:end])
+            self.assertEqual(sorted(db.execute('SELECT * FROM CSC_AI_LiteBuyerSteps')),
+                             [('Temple','Shrine'),('Temple','Special')])
+            self.assertEqual(sorted(db.execute("""SELECT ModifierId,Value FROM ModifierArguments
+                WHERE Name='Amount' AND (ModifierId LIKE '%Shrine' OR ModifierId LIKE '%Special')""")),
+                [('CSC_AI_READY_Shrine','48'),('CSC_AI_READY_Special','48')])
+
     def test_quarter_layout_credits_a_real_customer_footprint_and_retires_weak_second_cues(self):
         LuaRuntime().execute("""
             local servicePolicy={nativeDistrictType=function(_,d)return d.Index==12 end}
@@ -68,40 +102,87 @@ class LiteLifecycle(unittest.TestCase):
         LuaRuntime().execute("""
             local function item(id,name)return {Index=id,Hash=id,BuildingType=name} end
             local workshop,tailor,temple=item(1,'WORKSHOP'),item(2,'TAILOR'),item(3,'TEMPLE')
+            local shrine=item(4,'SHRINE')
             local link={seller=tailor,buyer=temple,stage=3,paired=true,producers={[1]=workshop}}
             local prerequisites={[2]={1}}
             local legal,owned,damaged={},{},{}
             local function canCityProduce(_,_,_,_,id)return legal[id] end
             local function operating(_,building)return owned[building.Index] and not damaged[building.Index] end
-            local function better(a,b)return not b or a.rank>b.rank or a.rank==b.rank and a.name<b.name end
             local function city(id)
                 return {GetID=function()return id end,GetBuildings=function()
                     return {HasBuilding=function(_,i)return owned[i] end} end}
             end
             local source,buyer=city(1),city(2)
-        """ + section('local function producerStep(', 'local function sourceReady(') + """
-            local function inspect(c,complete)
+            local function plot(ix)return {GetIndex=function()return ix end} end
+        """ + section('    -- The city can pursue another spatial layout', 'local function sourceReady(') + """
+            local function inspect(c,complete,hostReady)
                 local s={}
-                local offer=inspectPair(c,1,{},s,source,{},complete,buyer,{},{link})
-                return s,offer
+                inspectPair(c,1,{},s,source,plot(40),complete,buyer,plot(41),{link},hostReady~=false)
+                return buildingSlots(s)
             end
             legal[1]=true;legal[3]=true
-            assert(inspect(source,true).startSeller=='WORKSHOP')
-            assert(inspect(buyer,true).startBuyer=='TEMPLE')
-            assert(not inspect(buyer,false).startBuyer)
+            assert(inspect(source,true).name=='WORKSHOP')
+            assert(inspect(buyer,true).name=='TEMPLE')
+            assert(not inspect(buyer,false))
             legal[1]=false
-            assert(not inspect(buyer,true).startBuyer)
+            assert(not inspect(buyer,true))
             owned[1]=true;legal[2]=true
-            assert(inspect(source,true).startSeller=='TAILOR')
+            assert(inspect(source,true).name=='TAILOR')
             owned[2]=true
-            assert(inspect(buyer,true).buyer.rank==7)
+            assert(inspect(buyer,true).band==4)
             damaged[2]=true
-            assert(not inspect(buyer,true).buyer)
+            assert(not inspect(buyer,true))
             owned[2]=false;owned[3]=true
-            local _,direct=inspect(source,true)
-            assert(direct.name=='TAILOR' and direct.rank==7)
+            local direct=inspect(source,true)
+            assert(direct.name=='TAILOR' and direct.band==4)
             owned[3]=false;legal[3]=false
-            assert(not inspect(source,true).startSeller)
+            assert(not inspect(source,true))
+
+            -- An eligible parent lets both owners start. Never promote
+            -- the parent at closing strength even with an active seller.
+            link.parents={shrine};link.service=true;legal[4]=true
+            assert(inspect(source,true).name=='TAILOR')
+            assert(inspect(buyer,true).name=='SHRINE' and inspect(buyer,true).band==2)
+            assert(inspect(source,true,false).band==1 and not inspect(buyer,true,false))
+            assert(inspect(buyer,false).band==1 and not inspect(source,false))
+            owned[2]=true;damaged[2]=false
+            assert(inspect(buyer,true).band==3)
+            owned[4]=true
+            assert(not inspect(buyer,true))
+            legal[3]=true
+            assert(inspect(buyer,true).name=='TEMPLE' and inspect(buyer,true).band==4)
+            damaged[2]=true;assert(not inspect(buyer,true))
+        """)
+
+    def test_multiple_receivers_retain_the_handoff_without_stacking(self):
+        LuaRuntime().execute("""
+            local sourceKey,targetKey='source','target'
+        """ + section('    -- The city can pursue another spatial layout', '    -- For a supplied exchange,') + """
+            local center={GetProperty=function(o,k)return o[k]end,SetProperty=function(o,k,v)o[k]=v end}
+            local bakery,shop={BuildingType='BAKERY'},{BuildingType='SHOP'}
+            local service={service=true,stage=3}
+            local ordinary={service=false,stage=3}
+            local function choose(old)
+                local s={buildingSource=center.source,buildingTarget=center.target,priorExchange=old}
+                offer(s,bakery,4,service,15,20,20)
+                offer(s,bakery,4,service,15,20,20)
+                offer(s,shop,4,service,8,7,7)
+                return s
+            end
+            local s=choose({source=8,target=7})
+            assert(buildingSlots(s).name=='SHOP')
+            offer(s,bakery,4,service,15,30,30)
+            local a,b=buildingSlots(s)
+            assert(a.name=='BAKERY' and a.services==2 and a.partners==2 and b.name=='SHOP')
+            remember(center,a.source,a.target)
+            s=choose()
+            assert(buildingSlots(s).name=='BAKERY')
+            s={buildingSource=15,buildingTarget=20}
+            offer(s,shop,2,service,8,7,7)
+            offer(s,bakery,4,ordinary,15,20,20)
+            assert(buildingSlots(s).name=='BAKERY')
+            remember(center,nil,nil)
+            assert(not center.source and not center.target and not buildingSlots({}))
         """)
 
     def test_shared_site_uses_only_tied_supplied_customers_with_headroom(self):

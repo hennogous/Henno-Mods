@@ -7,6 +7,11 @@ Problems 1–15. Start with the shared-tile loss cases in 2.2, then
 distinguish paused work from unstarted foundations in 1.6 and 14.1.
 Use eligible legal building steps for the remaining supplied pairs.
 
+**Building handoff, 4–5, 7–8 and 14.** Test [earlier paired investment](architecture.md#ai-lite--following-a-layout-across-turns)
+on the Bilbao replay. Measure the first available prerequisite, the
+producer decision and the first operating Service. Keep the two-slot
+limit and compare actual output with the previous version.
+
 **Last Base protection, 2.2.** [The Hub cases](lite-lua-audit.md#when-the-hub-consumes-its-own-supplier)
 motivate a one-point trade-off when the customer can still serve the same
 Quarter. Compare `exchange5` with `exchange4` at Scone, then check RHAI5's

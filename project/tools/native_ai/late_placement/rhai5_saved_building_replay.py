@@ -711,14 +711,46 @@ def exchange_observer(trace,budget):
             if ok then score=score+delta else print('CSC_EXCHANGE_ADJUSTMENT_FAULT',tostring(delta)) end""")
 
 
+def trade_observer(parents=False):
+    """Include the same prerequisites even on an earlier pin without the new SQL table."""
+    survey=read(HERE/'observe_building_competition.lua')
+    if not parents:
+        return survey
+    boundary='table.sort(types,'
+    require(survey.count(boundary)==1,'Trade observer item list changed')
+    # Read the stock prerequisite graph once before registering the observer.
+    # The broader comparison set includes foreign hosts or unavailable
+    # replacements so a rejected choice still has a visible legality reading.
+    return survey.replace(boundary,"""do
+    local buyers,steps={},{}
+    for row in GameInfo.CSC_AI_LightInvestments() do
+        if row.Role=='customer' and row.Stage<=3 then buyers[row.BuildingType]=true end
+    end
+    for row in GameInfo.BuildingPrereqs() do
+        if buyers[row.Building] then steps[row.PrereqBuilding]=true end
+    end
+    for row in GameInfo.BuildingReplaces() do
+        if steps[row.ReplacesBuildingType] then steps[row.CivUniqueBuildingType]=true end
+    end
+    for name in pairs(steps) do
+        if not seen[name] and GameInfo.Buildings[name] then
+            seen[name]=true
+            types[#types+1]=GameInfo.Buildings[name]
+        end
+    end
+end
+"""+boundary)
+
+
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
            resume_interest=False, *, handoff=None, test_delivery=False, surviving_observer=False, layouts=False,
-           release_label=None, watch_trades=False, exchange_budget=None):
+           release_label=None, watch_trades=False, exchange_budget=None, watch_parents=False):
     protocol = load(source/'protocol.json')
     pins = load(source.parent.parent/'study.json')['pins']
     require(release_label is None or (test_delivery and release_label.isalnum()),
             'A named release is only used for a package replay')
     require(not watch_trades or test_delivery, 'The matched trade census is for automatic-load profiles')
+    require(not watch_parents or watch_trades, 'Prerequisites need the paired trade observer')
     require(exchange_budget is None or (test_delivery and watch_trades and release_label),
             'Score diagnostics require a pinned Workshop replay with paired observations')
     if layouts:
@@ -831,7 +863,7 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             identity['exchange_budget']=exchange_budget
         identity['workshop_customer_observer']=sha256(customer_trace.encode()).hexdigest()
     if watch_trades:
-        identity['paired_building_observer']=sha256(read(HERE/'observe_building_competition.lua').encode()).hexdigest()
+        identity['paired_building_observer']=sha256(trade_observer(watch_parents).encode()).hexdigest()
     install = Path(pins['packages']['csc']['path'])
     if layouts:
         identity['layout_observer']=sha256(survey.encode()).hexdigest()
@@ -844,6 +876,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         pin=source.parent.parent/f'release-{release_label}' if release_label else None
         policy=staged_profile(install,source,pin)
         out=out.parent/(f'delivery-{release_label}' if release_label else 'sharedLiteDelivery')
+        if watch_parents:
+            out=out.with_name(out.name+'-parents')
         if exchange_budget is not None:
             out=out.with_name(out.name+f'-cooperation{exchange_budget}')
         identity['delivery']={path.name:sha256(data).hexdigest() for path,data in policy.items()}
@@ -958,7 +992,7 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
         if layouts:
             ready='CSC_LAYOUT_READY'
         elif observe_foundation is None:
-            survey=read(HERE/'observe_building_competition.lua')
+            survey=trade_observer(watch_parents)
             if watch_trades:
                 survey='local CSC_OBSERVE_PAIRED_BUILDINGS=true\n'+survey
             if first_building:
@@ -1081,6 +1115,7 @@ if __name__=='__main__':
     parser.add_argument('--end',type=int,required=True)
     parser.add_argument('--release-label',help='Use a frozen Lite release for the automatic-load replay')
     parser.add_argument('--watch-trades',action='store_true',help='Sample the same Stage 2/3 trades and cities in both delivery arms')
+    parser.add_argument('--watch-parents',action='store_true',help='Include prerequisites of customer buildings in both arms')
     parser.add_argument('--exchange-budget',type=int,choices=(0,12,24),
                         help='Short replay only. Cap extra Workshop site points on a working exchange.')
     parser.add_argument('--layouts',action='store_true',help='Observe city reach, ownership and site clues from an archived recovery')
@@ -1096,6 +1131,7 @@ if __name__=='__main__':
                         help='Test a renewed Districts preference in the foundation replay')
     args=parser.parse_args()
     require(not args.watch_trades or args.test_delivery, 'Use --watch-trades with --test-delivery')
+    require(not args.watch_parents or args.watch_trades, 'Use --watch-parents with --watch-trades')
     if args.layouts:
         replay(**vars(args), extra=False)
         raise SystemExit(0)
@@ -1107,7 +1143,7 @@ if __name__=='__main__':
                 'Use an independent automatic-load replay')
         replay(args.source,args.receipt,args.manifest,args.end,False,first_building='afterCompletion',
                test_delivery=True,release_label=args.release_label,watch_trades=args.watch_trades,
-               exchange_budget=args.exchange_budget)
+               exchange_budget=args.exchange_budget,watch_parents=args.watch_parents)
         raise SystemExit(0)
     if args.first_building in SERIES:
         require(args.observe_foundation is None and not args.resume_interest,

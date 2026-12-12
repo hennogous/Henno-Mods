@@ -282,10 +282,34 @@ UNION ALL SELECT Rule, 'Description', 'LOC_CSC_AI_PLACEMENT_NAME' FROM CSC_AI_Li
 UNION ALL SELECT Rule, Argument, Clue FROM CSC_AI_LiteGuardRules WHERE Argument IS NOT NULL;
 DROP TABLE CSC_AI_LiteGuardRules;
 
+-- One local step towards a customer, e.g. Shrine before Temple. Include
+-- unique variants of the parent, but never borrow a prerequisite from a
+-- different district family. Lua verifies the actual adjacent trade and
+-- asks the owning city which variant it can produce. Keep parents out of
+-- LightInvestments so they cannot qualify as buyers or gain an empire-wide
+-- preference, a Service or a closing bonus by virtue of this relationship.
+CREATE TABLE CSC_AI_LiteBuyerSteps AS
+WITH Parents AS (
+    SELECT DISTINCT i.BuildingType AS Buyer, i.DistrictType, p.PrereqBuilding AS Parent
+    FROM CSC_AI_LightInvestments i JOIN BuildingPrereqs p ON p.Building = i.BuildingType
+    WHERE i.Role = 'customer' AND i.Stage IN (2, 3)
+), Variants AS (
+    SELECT Buyer, DistrictType, Parent FROM Parents
+    UNION
+    SELECT p.Buyer, p.DistrictType, r.CivUniqueBuildingType
+    FROM Parents p JOIN BuildingReplaces r ON r.ReplacesBuildingType = p.Parent
+)
+SELECT DISTINCT v.Buyer, v.Parent
+FROM Variants v JOIN Buildings b ON b.BuildingType = v.Parent
+LEFT JOIN DistrictReplaces d ON d.CivUniqueDistrictType = v.DistrictType
+LEFT JOIN DistrictReplaces h ON h.CivUniqueDistrictType = b.PrereqDistrict
+WHERE COALESCE(d.ReplacesDistrictType, v.DistrictType) = COALESCE(h.ReplacesDistrictType, b.PrereqDistrict)
+  AND b.IsWonder = 0 AND b.MustPurchase = 0;
+
 -- The local forecast is a private yield read by Civ's building evaluator.
 -- Up to two legal buildings receive 48 units each. A supplied exchange
 -- can prepare its Stage 2 buyer while the Quarter is still a foundation.
--- Stage 3 requires a completed Quarter and an adjacent functioning host.
+-- Shared preparation can start on the completed side of a supplied pair.
 -- Direct exchanges take priority over preparations. The paired Workshop
 -- games used this amount on both sides so an absent buyer could compete
 -- with a Mill. These units only inform valuation. Each building shares
@@ -293,7 +317,9 @@ DROP TABLE CSC_AI_LiteGuardRules;
 CREATE TEMP TABLE CSC_AI_LiteProducerRules AS
 SELECT DISTINCT BuildingType, 'CSC_AI_READY_' || BuildingType AS Rule, '48' AS Amount
 FROM CSC_AI_LightInvestments
-WHERE Stage IN (2, 3);
+WHERE Stage IN (2, 3)
+UNION
+SELECT Parent, 'CSC_AI_READY_' || Parent, '48' FROM CSC_AI_LiteBuyerSteps;
 
 INSERT INTO Requirements(RequirementId, RequirementType, Inverse)
 SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES', 0 FROM CSC_AI_LiteProducerRules

@@ -28,6 +28,8 @@ GameInfo={Buildings=b,CSC_BuildingTransactions=values({
     link('Mill','OrdinaryBuyer'),link('Bakery','Market'),link('Shop','Light')}),
     BuildingReplaces=values({{ReplacesBuildingType='OrdinaryBuyer',CivUniqueBuildingType='Buyer'}})}
 replacements={[7]=4}
+function include(name)assert(name=='CSC_AI_EconomyFacts')end
+CSC_AI_EconomyFacts={ServiceCatalogue=val({replacements={Buyer='OrdinaryBuyer'},byProducer={}})}
 prerequisites={[2]={1}}
 function item(role,stage,host,i)return {role=role,stage=stage,host=host,building=b[i]}end
 investments={
