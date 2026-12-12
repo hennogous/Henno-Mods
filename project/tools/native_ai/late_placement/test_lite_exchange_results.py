@@ -34,6 +34,19 @@ def evaluate(*events):
 
 
 class ExchangeResults(unittest.TestCase):
+    def test_follow_the_same_saved_pair_through_either_placement_order(self):
+        quarter, customer = district(11,33,4), district(11,44,8)
+        cue = receipt('LITE_SERVICE_SITE_PATTERN',12,2,11,'HOLY_SITE',44)
+        data = evaluate(plan(10,'layout'),quarter,cue,plan(12,'customer'),
+                        district(13,44,8),*operate(15))
+        self.assertEqual(data['layout_handoffs']['quarter'], dict(
+            first_foundations=1,same_plan=1,second_cue=1,both_founded=1,later_service=1))
+        other = evaluate(plan(10,'layout'),customer,plan(12,'quarter'),district(13,33,4))
+        self.assertEqual(other['layout_handoffs']['customer']['both_founded'],1)
+        revised = evaluate(plan(10,'layout'),quarter,plan(12,'customer',since=12),
+                           district(13,44,8),*operate(15))
+        self.assertEqual(revised['layout_handoffs']['quarter'],dict(first_foundations=1))
+
     def test_shortlist_needs_a_surviving_cue_until_the_foundation(self):
         rank=receipt('LITE_OPENING_RANK',10,2,11,4,34,33,8,44,2,9)
         limit=receipt('LITE_OPENING_LIMIT',10,2,11,5,9)

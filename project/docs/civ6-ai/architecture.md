@@ -8,6 +8,52 @@ in the next city. A city with a customer may seek its own supplier Quarter.
 The [development cases](roadmap.md#next-design-to-test--follow-an-exchange-across-decisions)
 explain where this matters.
 
+### What survives a review?
+
+| Version | What the next review inherits |
+|---|---|
+| Earlier Lite (`lifecycle1`, Workshop `closeTrade`) | The active native clues, supplier switches, review state and recorded target plots survive. Each city review rebuilds its local `plans` table. The previous Quarter and customer plots have no shared identity to break a tie. |
+| AI Full | `CSC_AI_PlanContinuity.LayoutRecord` stores a proposed pair per city and Quarter, with both cities, deposits, substitutes and purchase cost. A separate record follows native-confirmed Quarter decisions. `CSC_AI_EconomyAdapters` reads and rechecks both. |
+| New Lite | One preferred spatial pair per city. The first turn and the two typed plots can survive the transition from two empty sites to one missing district. Later candidates also carry a separate building pair. |
+
+### First full Workshop game with exchange2
+
+On 101226097, the T250 comparison used the same opening as `closeTrade`.
+All 249 turns from T2 were covered. Group the physical links by **first
+active turn** and credit each group all its active turns through T250.
+
+| First active | Prior links | New links | Prior Service turns | New Service turns |
+|---|---:|---:|---:|---:|
+| Through 150 | 7 | 4 | 332 | 298 |
+| 151–200 | 8 | 9 | 376 | 312 |
+| 201–250 | 8 | 5 | 230 | 87 |
+| Total | 23 | 18 | 938 | 697 |
+
+The last group accounts for 143 of the 241 lost turns. Across all
+links, dividing active turns by turns available from each first activation
+through T250 gives 938/1,836 (51%) and 697/1,326 (53%). Fewer openings
+and their timing deserve attention first. Storekeeper changed from 634
+to 542, Innkeeper 208 to 127, Sacristan 96 to zero and Dockmaster zero
+to 28. Mean popup-free time on 196 matched turns was 7.86 and 7.93 s.
+
+Of 72 attempts beginning with both sites empty, 35 spanned multiple
+reviews. All 72 received a Quarter clue and none a matching customer
+clue. In 23 attempts the Quarter landed on its planned tile. Twelve
+continued with the same planning city, first turn, seller and two
+typed plots. Six of those recorded the matching customer clue. One
+got both foundations during that plan. Player 5 proposed Bakers 2435
+and Hub 2508 on T102, founded Bakers that turn, retained the Hub on
+T104 and founded it on T106. No Service was recorded on that pair.
+
+Reproduce with `lite_exchange_results.read(arm)['layout_handoffs']`.
+This counts planning attempts. Plot 1011 appears twice. A neighboring
+city picking up the same sites independently starts a separate plan.
+Across **all** plan origins, six pairs eventually operated for 155
+turns, including exchanges first identified after a district existed.
+Use `lightweight_results.read_arm` for the whole-game cohort counts.
+
+### How the planner follows a layout
+
 ```mermaid
 flowchart TD
     facts[CSC gameplay definitions + observed map] --> review[Review a due city]

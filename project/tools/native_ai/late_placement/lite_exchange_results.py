@@ -15,6 +15,42 @@ from statistics import mean
 from vocabulary_outcomes import opening_geography
 
 
+def layout_handoffs(spells, attributed):
+    """Follow a saved two-site plan across the change of missing district.
+
+    Count continuous attempts, including a new attempt on a reused tile.
+    Require the same player, planning city, first turn, seller and both
+    typed footprints. Another city independently discovering the pair later
+    is useful, but cannot demonstrate continuity of this city's plan.
+    """
+    counts = defaultdict(Counter)
+    pending = {}
+    for row in spells:
+        identity = row['key'][:-1]  # Only the missing side may change.
+        if row['step'] == 'layout':
+            if row['outcome'] in ('exact_customer', 'exact_quarter'):
+                first = row['outcome'][6:]
+                counts[first]['first_foundations'] += 1
+                pending[identity] = (first, row['decision']['pos'])
+            continue
+        if identity not in pending:
+            continue
+        first, pos = pending[identity]
+        if row['first'] <= pos or row['step'] == first:
+            continue
+        del pending[identity]
+        group = counts[first]
+        group['same_plan'] += 1
+        group['second_cue'] += row[row['step'] + '_cued']
+        if row['outcome'] == 'exact_' + row['step']:
+            group['both_founded'] += 1
+            start = row['decision']['turn']
+            plots = (row['player'], row['source'], row['target'])
+            if any(link[0] >= start and link[1:4] == plots for link in attributed):
+                group['later_service'] += 1
+    return dict(counts)
+
+
 def analyse(lines, neighbors, indices=None):
     names, live, by_id, current = dict(indices or {}), {}, {}, {}
     observations, spells, links = [], [], []
@@ -166,6 +202,7 @@ def analyse(lines, neighbors, indices=None):
         shortlist['extra_previews']=sum(opening_reads.values())
         shortlist['max_extra_per_city_turn']=max(opening_reads.values(),default=0)
     return dict(last_review=last_review, by_step=dict(outcomes), lost_to=dict(lost_to),
+                layout_handoffs=layout_handoffs(spells, attributed),
                 opening_shortlist=dict(shortlist),
                 exact_service_turns=Counter(row[-1] for row in attributed),
                 exact_service_links=len({row[1:] for row in attributed}),
