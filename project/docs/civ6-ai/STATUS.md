@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**12 December. Combined candidate for the next full comparison.**
+`exchange15` includes the saved-plot review, the construction offer and
+the repair offer. The frozen tracing build matches [the main mod](https://github.com/hennogous/Henno-Mods/commit/2e07d422)
+with Lua SHA-256 prefix `62ddfd2955da` and SQL `9133a53c0e68`.
+Use 101226097 first against Workshop `closeTrade` and standalone
+`lifecycle1`. Retain `exchange12` for the individual mechanism tests.
+
 **12 December. [Wind Mill repair](lite-supplier-lifecycle.md#roxburgh-repaired-its-wind-mill).**
 Roxburgh chose the repair on T152 and recovered 22 Storekeeper turns.
 The shared planner now covers both partners. The live comparison
@@ -10,7 +17,7 @@ Forres selected the Water Mill on T138 instead of the Factory and
 started Storekeeper four turns earlier. The shared planner now offers
 this preparation in a spare building slot. The integrated comparison
 uses the `exchange14` and `exchange14Late` pins. The earlier `exchange12`
-benchmark predates this change and the saved-plot check.
+pin predates this change and the saved-plot check.
 
 **12 December. [Two foundations on one turn in Madrid](architecture.md#when-two-proposals-consume-the-same-land).**
 Withdrawing a conflicting Bakers clue saved the only working Sheep for

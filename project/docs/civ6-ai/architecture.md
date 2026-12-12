@@ -2,7 +2,7 @@
 
 ## AI Lite — following a layout across turns
 
-The current benchmark candidate (`exchange12`) gives each city one preferred layout. It can
+The current benchmark candidate (`exchange15`) gives each city one preferred layout. It can
 start from either district. A city with a Quarter may support a customer
 in the next city. A city with a customer may seek its own supplier Quarter.
 The [development cases](roadmap.md#next-design-to-test--follow-an-exchange-across-decisions)
