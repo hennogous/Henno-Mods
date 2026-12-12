@@ -1375,6 +1375,19 @@ local function setGuards(city,center,wanted)
 end
 function servicePolicy.clearProtection(city,center) setGuards(city,center,{}) end
 
+-- A temporary production hold need not expose land we were protecting.
+-- Reconstruct only the district names from this city's previous publication.
+-- A name permits a fresh check, never a blind renewal of an old map clue.
+function servicePolicy.previousGuards(center)
+    local previous={}
+    for i=1,center:GetProperty(slot..'COUNT') or 0 do
+        local id=guardIds[center:GetProperty(slot..i)]
+        local district=id and id:match('^CSC_AI_GUARD_(.-)__')
+        if district and center:GetProperty(id)==1 then previous[district]=true end
+    end
+    return previous
+end
+
 -- A deposit is at risk when it is the last copy or the only functioning
 -- supplier. A spare raw deposit cannot deliver today. Use the same ring
 -- for every dependent decision in this review, including a neighboring
@@ -1403,6 +1416,9 @@ local function threatened(city,pid,snapshot)
                     if baseOnly or specOnly then
                         targets[site.index]=site
                         site.suppliers=site.suppliers or {}
+                        if working and not site.suppliers[key] then
+                            site.workingDependents=(site.workingDependents or 0)+1
+                        end
                         site.suppliers[key]=profile.district.Index
                         if working then site.workingSupplierRisk=true end
                     end
@@ -1417,8 +1433,8 @@ end
 -- private score. Unknown neighboring terrain could repeat an apparent
 -- signature; a river edge is known directly on the rival footprint.
 -- A clue with multiple adjacent matches would exceed the -6 deduction.
-local function guardClue(rows)
-    local hit,unsafe={},{}
+local function guardClue(rows,requireWorking)
+    local hit,working,unsafe={},{},{}
     local alternatives,fog=0,false
     for _,r in ipairs(rows) do
         local g=r.geometry
@@ -1427,15 +1443,24 @@ local function guardClue(rows)
             if not g.known then fog=true end
         end
         for clue,count in pairs(g.clues) do
-            if r.threatened and g.known and count==1 then hit[clue]=(hit[clue] or 0)+1
+            if r.threatened and g.known and count==1 then
+                hit[clue]=(hit[clue] or 0)+1
+                -- Count distinct dependent Quarters per plot. Two sellers
+                -- sharing one working Farm can both lose their last input.
+                -- This ranks equally safe clues only. Each still deducts
+                -- six private units once on a matching plot.
+                working[clue]=(working[clue] or 0)+(r.site.workingDependents or 0)
             else unsafe[clue]=true end
         end
     end
     if alternatives==0 then return end
-    local best,coverage=nil,0
+    local best,coverage,dependents=nil,0,0
     for clue,n in pairs(hit) do
-        if not unsafe[clue] and (not fog or clue=='RIVER') and
-            (n>coverage or (n==coverage and clue<best)) then best,coverage=clue,n end
+        if not unsafe[clue] and (not requireWorking or working[clue]>0) and (not fog or clue=='RIVER') and
+            (working[clue]>dependents or (working[clue]==dependents and
+                (n>coverage or (n==coverage and clue<best)))) then
+            best,coverage,dependents=clue,n,working[clue]
+        end
     end
     return best
 end
@@ -1446,6 +1471,7 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     if next(targets) and ui and ui.CanProduceItem then
         local cid=city:GetID()
+        local previous=servicePolicy.previousGuards(center)
         for _,d in ipairs(guardingDistricts) do
             local atRisk,working,mappedRaw=false,false,false
             for _,site in pairs(targets) do
@@ -1471,7 +1497,14 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
             local early=(working or mappedRaw) and not available and
                 (workshop==1 and servicePolicy.canPlanDistrict(city,pid,d)
                     or workshop~=1 and servicePolicy.prepareDistrictSite(city,pid,d,ui,snapshot))
-            if available or early then
+            -- A closed queue can reopen between reviews. During a longer
+            -- hold recheck only previously guarded, unlocked types with a
+            -- working input at stake. Never pay for the ordinary adjacency
+            -- comparisons in this extra path, or carry a deduction onto
+            -- an unrelated tile after ownership or geometry changes.
+            local hold=working and not (available or early) and previous[d.DistrictType]
+                and servicePolicy.canPlanDistrict(city,pid,d)
+            if available or early or hold then
                 local rows={}
                 local ownedAlternative=false
                 for group,sites in ipairs({snapshot.candidates,snapshot.frontier,snapshot.coastalFrontier}) do
@@ -1483,9 +1516,11 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
                         end
                     end
                 end
-                local clue=ownedAlternative and available and
-                    (guardClue(rows) or servicePolicy.guardThreshold(city,pid,d,rows))
-                if not clue and ownedAlternative and working then
+                local clue=ownedAlternative and (available or working) and guardClue(rows,not available)
+                if not clue and ownedAlternative and available then
+                    clue=servicePolicy.guardThreshold(city,pid,d,rows)
+                end
+                if not clue and ownedAlternative and working and not hold then
                     local target,alternative
                     clue,target,alternative=servicePolicy.guardWithAlternative(city,pid,d,rows,snapshot)
                     if clue then print('CSC_LITE_WORKING_SUPPLY_GUARD',turn,pid,cid,d.DistrictType,clue,target,alternative,available) end
@@ -1494,7 +1529,7 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
                 -- the turn a population slot opens. Keep evaluating the
                 -- same supplier and adjacent alternative after admission.
                 -- A clean general guard, if available, already won above.
-                if not clue and ownedAlternative and mappedRaw then
+                if not clue and ownedAlternative and mappedRaw and not hold then
                     local target,alternative
                     clue,target,alternative=servicePolicy.guardWithAlternative(city,pid,d,rows,snapshot,true)
                     if clue and center:GetProperty('CSC_AI_GUARD_'..d.DistrictType..'__'..clue)~=1 then
@@ -1504,6 +1539,9 @@ function servicePolicy.guardSupply(city,center,pid,turn,snapshot)
                 if clue then
                     local rule='CSC_AI_GUARD_'..d.DistrictType..'__'..clue
                     wanted[#wanted+1]=rule
+                    if traceLite and hold then
+                        print('CSC_LITE_HELD_SUPPLY_GUARD',turn,pid,cid,d.DistrictType,clue)
+                    end
                     if center:GetProperty(rule)~=1 then
                         print('CSC_LITE_SUPPLY_GUARD',turn,pid,cid,d.DistrictType,clue)
                     end

@@ -48,6 +48,18 @@ City properties
 carry the identity through reload and supplier replacement. Each review
 rechecks the live map, including the actual position of a new district.
 
+**Supplier continuity experiment.** `continuity1` extends the last-input
+guard from `exchange2` across a temporary production hold. Each review
+reconstructs the previously guarded district types from the city's saved
+modifier slots. A held type must still be legal for that player, threaten
+a working input and have another owned site. Renew only a clue that
+deducts six private units once on each matching critical tile and leaves
+every other legal site untouched. Prefer protecting more dependent
+Quarters, then more deposits, then the stable clue name. The extra path
+does no ordinary yield queries. Replacing a lost input, losing ownership
+or discovering a conflicting alternative can retire the guard.
+Wonder placement follows a separate native path.
+
 The test trace records `CSC_LITE_EXCHANGE` for layouts, missing Quarters
 and missing customers. Compare with the published clue, actual foundation
 and later Service samples separately. A temporary slot hold can leave a

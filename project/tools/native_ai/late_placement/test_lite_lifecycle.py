@@ -469,6 +469,7 @@ class LiteLifecycle(unittest.TestCase):
                         YIELD_GOLD=tile==1 and 3 or tile==3 and 1 or gold,YIELD_SCIENCE=0,YIELD_CULTURE=0,YIELD_FAITH=0}}
                 end}}
             local workshop=1
+            servicePolicy.previousGuards=function()return {}end
         """ + section('local function guardClue(', '-- Startup receipt')
             + section('local ordinaryYields=', '-- Local building forecasts for both Lite profiles.') + """
             servicePolicy.canPlanDistrict=function(_,_,district)
@@ -492,6 +493,53 @@ class LiteLifecycle(unittest.TestCase):
             alternativeResource=-1;unlocked=false;assert(not guarded())
             workshop=0;imminent=false;assert(not guarded())
             imminent=true;assert(guarded())
+        """)
+
+    def test_safe_guard_survives_queue_hold_and_rechecks_shared_input(self):
+        LuaRuntime().execute("""
+            local servicePolicy,guardIds={},{}
+            local host={Index=7,Hash=77,DistrictType='DISTRICT_TEST'}
+            local guardingDistricts={host}
+            local DB={MakeHash=function(s)return s end}
+            local stored={}
+            local center={GetProperty=function(_,k)return stored[k]end,
+                SetProperty=function(_,k,v)stored[k]=v end}
+            local city={GetID=function()return 4 end,GetOwner=function()return 1 end,
+                GetProperty=center.GetProperty,SetProperty=center.SetProperty,AttachModifierByID=function()end}
+            local function print()end
+            local prefix='CSC_AI_GUARD_DISTRICT_TEST__'
+            for _,clue in ipairs({'RIVER','TERRAIN_PLAINS'})do guardIds[prefix..clue]=prefix..clue end
+            local function site(n,clue,dependents)
+                return {index=n,geometry={index=n,known=true,clues=clue and {[clue]=1} or {}},
+                        suppliers={},workingSupplierRisk=dependents>0,workingDependents=dependents}
+            end
+            local a,b,c=site(1,'RIVER',1),site(2,'TERRAIN_PLAINS',2),site(3,nil,0)
+            local snapshot={candidates={a,b,c},frontier={},coastalFrontier={}}
+            local function threatened()return {[1]=a,[2]=b}end
+            local function canSiteHost()return true end
+            local available,early=true,false
+            local function canCityProduce()return available end
+            local ExposedMembers={CSC_Adjacency={CanProduceItem=true}}
+            function servicePolicy.canPlanDistrict()return true end
+            function servicePolicy.prepareDistrictSite()return early end
+            function servicePolicy.guardWithAlternative()error('expensive fallback during hold')end
+        """ + section("local slot='CSC_AI_LITE_GUARD_SLOT_", '-- A deposit is at risk')
+            + section('local function guardClue(', '-- Startup receipt') + """
+            local function check(expected)
+                servicePolicy.guardSupply(city,center,1,63,snapshot)
+                for _,clue in ipairs({'RIVER','TERRAIN_PLAINS'}) do
+                    assert((stored[prefix..clue]==1)==(expected==clue))
+                end
+            end
+            check('TERRAIN_PLAINS')
+            available=false;check('TERRAIN_PLAINS')
+            c.geometry.clues.TERRAIN_PLAINS=1; check('RIVER')
+            c.geometry.clues.RIVER=1;check(nil)
+            c.geometry.clues={};check(nil)
+            early=true;check('TERRAIN_PLAINS')
+            early=false
+            a.workingDependents=0; a.workingSupplierRisk=false
+            c.geometry.clues.TERRAIN_PLAINS=1;check(nil)
         """)
 
     def test_unrelated_district_guard_preserves_strong_alternatives(self):
