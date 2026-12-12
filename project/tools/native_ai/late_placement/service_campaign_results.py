@@ -4,7 +4,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import json
 
-from driver import load, require, write_json
+from driver import load, require, sha, write_json
+from full_game_results import census, native_rows, segments
 from large_guidance_benchmark import benchmark_results, guidance_targets
 from service_proxy_results import STOREKEEPER
 
@@ -80,6 +81,50 @@ def bounded_policy_receipts(path):
             for key in markers.values()}
 
 
+def policy_identity(folder, protocol):
+    # ModInUse packages share the old connector hashes. Check the actual
+    # per-release Lua, SQL and manifest before pooling several maps.
+    files = protocol.get('lite_release') or {}
+    for path, digest in files.items():
+        require(sha(folder/'lite-release'/path)==digest, 'Archived Lite payload changed: '+path)
+    return protocol['gameplay_sha256'], protocol['active_sha256'], files
+
+
+def expansion(folder):
+    """Track early expansion separately from population gained or lost in war."""
+    seats = set(map(str, load(folder/'source.json')['original_ai']))
+    parts = list(segments(folder,251))
+    data = {p:dict(cities={}, purchases=0, selected=0, reached_cost=0) for p in sorted(seats)}
+    for t in (50,100,150,200,250):
+        path = folder/f'full-census-{t}.json'
+        if path.exists():
+            cities = Counter(row.split('\t',1)[0] for kind,row in census(path,t)['rows'] if kind=='CITY')
+            for p in seats:
+                data[p]['cities'][t] = cities[p]
+    if not all((part/name).is_file() for part,_,_ in parts
+               for name in ('AI_CityBuild.csv','City_BuildQueue.csv')):
+        return dict(players={p:dict(cities=r['cities']) for p,r in data.items()}, production_observed=False)
+    owners = defaultdict(set)
+    for row in native_rows(parts,'AI_CityBuild.csv'):
+        if len(row)>6:
+            owners[row[2]].add(row[1])
+            if row[1] in seats and row[5]=='UNIT_SETTLER':
+                key = 'purchases' if 'PURCHASE' in row[2] else 'selected'
+                data[row[1]][key] += 1
+    # The queue omits player IDs. Captured or reused names are ambiguous.
+    # Crossing the listed cost is a spending measurement, not a city count.
+    unresolved = 0
+    for row in native_rows(parts,'City_BuildQueue.csv'):
+        if len(row)<6 or row[3]!='UNIT_SETTLER' or float(row[4])<float(row[5]):
+            continue
+        ids = owners[row[1]]
+        if len(ids)!=1:
+            unresolved += 1
+        elif ids <= seats:
+            data[next(iter(ids))]['reached_cost'] += 1
+    return dict(players=data, production_observed=True, unresolved_cost_crossings=unresolved)
+
+
 def compare_campaign(fixtures):
     """Use each seed's four-way intersection, then pool sums and timings."""
     trials = {}
@@ -91,9 +136,13 @@ def compare_campaign(fixtures):
         seeds = {p['seed'] for p in protocols}
         require(len(seeds)==1 and {p['turn'] for p in protocols}=={250},
                 'All four arms must use the same seed through turn 250')
-        require(all(load(p/'session-closed.json')['verified'] for p in folders),
+        require(all(load(p/name)['verified'] for p in folders
+                    for name in ('session-closed.json','preferences-restored.json')),
                 'Each arm needs a completed controller session and restored settings')
-        hashes = [(p['gameplay_sha256'],p['active_sha256']) for p in protocols]
+        # Full requires a separate CE opening. benchmark_results verifies
+        # its map and roster. Both native Lite arms reuse the stock save.
+        require(len({p['shared_save'] for p in protocols[:3]})==1, 'Stock and Lite openings differ')
+        hashes = [policy_identity(folder,p) for folder,p in zip(folders,protocols)]
         if policy_hashes is None:
             policy_hashes = hashes
         require(hashes==policy_hashes, 'Campaign arms use different policy hashes across seeds')
@@ -102,6 +151,7 @@ def compare_campaign(fixtures):
         result = benchmark_results(folders)
         matched_turns = set(result['common_service_turns'])
         trials[seed] = dict(common_service_samples=result['common_service_samples'],
+            expansion={arm:expansion(folder) for arm,folder in zip(ARMS,folders)},
             common_popup_free_turns=result['common_popup_free_turns'],
             arms={arm:result['arms'][folder.name] for arm,folder in zip(ARMS,folders)},
             qualified_targets=result['targets_by_lite_arm'][folders[1].name],
