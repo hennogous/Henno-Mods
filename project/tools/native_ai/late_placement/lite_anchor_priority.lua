@@ -20,15 +20,18 @@ local function anchorPriority(snapshot,pid,profile,sites,cue,proposals)
         if (serviceHosts[ix] or {})[family] then return end
         local rows=buyerByHost[ix] or {}
         local buyerCity=Cities.GetPlotPurchaseCity(plot)
-        local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
         for _,host in ipairs({kind,family}) do
             if rows[host] then
-                if operatingBuyer(plot,rows[host])>0 or not buyerCity or not ui
-                        or not ui.GetEconomyCityNumber then return end
-                local queued=ui.GetEconomyCityNumber(pid,buyerCity:GetID(),'currentBuilding')
-                if queued==nil then return end
+                if operatingBuyer(plot,rows[host])>0 or not buyerCity then return end
+                -- The UI's currentBuilding returns nil while training a
+                -- Settler. Ask the gameplay queue for the current type
+                -- so a known unit order can be distinguished from no data.
+                local queue=buyerCity:GetBuildQueue()
+                local queued=queue and queue.CurrentlyBuilding and queue:CurrentlyBuilding()
+                if not queued then return end
+                print('CSC_TEST_ANCHOR_ORDER',Game.GetCurrentGameTurn(),pid,buyerCity:GetID(),cue.target,queued)
                 for _,r in ipairs(rows[host]) do
-                    if queued==r.building.Index then return end
+                    if queued==r.building.BuildingType then return end
                 end
             end
             if kind==family then break end

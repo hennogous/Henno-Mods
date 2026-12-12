@@ -39,7 +39,8 @@ def pin(root):
             path=Path(temp)/name
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_bytes(data)
-        frozen_payload(root/'release-exchange2priority',manifest,expected,measured_files=Path(temp))
+        # Preserve the measured UI-only version and its inactive offer.
+        frozen_payload(root/'release-exchange2priorityQ',manifest,expected,measured_files=Path(temp))
     return expected[LUA]
 
 

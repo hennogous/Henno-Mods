@@ -179,6 +179,17 @@ the Ayr Hub at 1417 on 101226097 T83, 86 and 87. The last identical
 miss needed only 154 subsets instead of 834. Replay the standalone
 T75–95 save on these two pins for actual publications and placements.
 
+### Reading a competing city's current order
+
+The first `exchange2priority` test left both offers at +12 in Meroë.
+No reduction was published. On T20 the city's production log shows a
+Settler. The UI helper `GetEconomyCityNumber(...,'currentBuilding')`
+returns nil for a unit. The original experiment treated nil as unknown
+and preserved the full alternative. The `exchange2priorityQ` diagnostic
+reads the active type through the gameplay queue instead. Keep a working
+or queued Granary protected, allow a known unit order through the check,
+and record the type and the resulting change separately.
+
 ### When two proposals consume the same land
 
 On Workshop 101226097, `exchange2` issued both of Madrid's Quarter
