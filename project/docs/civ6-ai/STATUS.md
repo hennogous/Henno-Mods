@@ -1,5 +1,11 @@
 # Current CSC AI status
 
+**12 December. [Two persistent layouts reached operation](architecture.md#two-standalone-plans-survived-both-foundations).**
+On 101226097, standalone `exchange15` earned 1,807 Service turns
+against 1,542 with `lifecycle1`. Non-Storekeeper rose from 335 to 592.
+The same build is queued on 51226097 and 81226097. Check expansion
+as well as Service output. The first map ended with 48 versus 53 cities.
+
 **12 December. [First combined Workshop result](architecture.md#kerma-and-heh-completed-the-customer-first-plan).**
 On 101226097, the combined candidate scored 953 Service turns against
 932 for `closeTrade` over the same observations. Non-Storekeeper fell
@@ -10,8 +16,7 @@ decisions followed a customer plan with no visible site cue.
 `exchange15` includes the saved-plot review, the construction offer and
 the repair offer. The frozen tracing build matches [the main mod](https://github.com/hennogous/Henno-Mods/commit/2e07d422)
 with Lua SHA-256 prefix `62ddfd2955da` and SQL `9133a53c0e68`.
-Use 101226097 first against Workshop `closeTrade` and standalone
-`lifecycle1`. Retain `exchange12` for the individual mechanism tests.
+Retain `exchange12` for the individual mechanism tests.
 
 **12 December. [Wind Mill repair](lite-supplier-lifecycle.md#roxburgh-repaired-its-wind-mill).**
 Roxburgh chose the repair on T152 and recovered 22 Storekeeper turns.

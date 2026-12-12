@@ -2,6 +2,12 @@
 
 ## Next design to test — follow an exchange across decisions
 
+**Standalone validation, 1, 2 and 14.** [The combined planner](architecture.md#two-standalone-plans-survived-both-foundations)
+gained 265 Service turns on 101226097, including 257 outside
+Storekeeper. Reuse this exact pin on 51226097 and 81226097. Check
+expansion at T100 and T150, Settler production and purchase, lost
+suppliers, operating pairs and late processing time alongside totals.
+
 **Order of investment, 1.6, 2.1 and 14.1.** With [an existing customer](architecture.md#which-half-of-the-plan-wins-a-district-slot)
 the Quarter won 7/11 ordinary Workshop decisions. With the Quarter first,
 the exact customer won 8/49 and another two customers landed adjacent.

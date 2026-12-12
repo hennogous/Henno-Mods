@@ -375,6 +375,60 @@ Across **all** plan origins, six pairs eventually operated for 155
 turns, including exchanges first identified after a district existed.
 Use `lightweight_results.read_arm` for the whole-game cohort counts.
 
+### Two standalone plans survived both foundations
+
+The standalone comparison on 101226097 uses the same opening
+`2fc9d929360c`, with 249 common Service readings from T2 through T250.
+The early placements in Teotihuacan and Atzcapotzalco show why the
+planner needs to remember two tiles across city reviews.
+
+| Measure | lifecycle1 | exchange15 |
+|---|---:|---:|
+| Storekeeper | 1,207 | 1,215 |
+| Innkeeper | 24 | 290 |
+| Sacristan | 291 | 302 |
+| Tailors Stage 4 | 20 | 0 |
+| All other Services | 0 | 0 |
+| Total / excluding Storekeeper | 1,542 / 335 | 1,807 / 592 |
+| Active chains at T250 | 9 | 14 |
+| Quarter foundations / initially supplied | 36 / 28 | 38 / 29 |
+| First losses of last Base | 8 | 8 |
+| Interruptions / resumptions | 8 / 0 | 8 / 3 |
+| Popup-free seconds, mean / maximum over 196 common intervals | 6.98 / 21.7 | 7.02 / 21.6 |
+| Mean by 50-turn interval | 2.26, 4.62, 6.89, 9.71, 11.49 | 2.16, 4.54, 6.73, 10.45, 11.28 |
+| AI cities / population at T250 | 53 / 581 | 48 / 540 |
+| Production / net Gold / food surplus at T250 | 1,719 / 219 / 195 | 1,627 / 548 / 122 |
+
+Of 16 two-empty-site plans where the Quarter landed first, ten
+retained the original pair and six issued a matching customer clue.
+Two completed both exact foundations during the plan.
+
+* Teotihuacan identified Bakers 2491 and Hub 2490 on T60. They
+  landed T61 and T78. Innkeeper operated T107–250 for 144 turns.
+* Atzcapotzalco identified Tailors 1955 and Holy Site 1880 on T183.
+  They landed T184 and T212. Sacristan operated T234–250 for 17 turns.
+
+Following those 16 physical Quarters even after revisions, six gained
+a completed customer of the intended type and five delivered 311
+Service turns. This includes Valencia, where the Holy Site landed on
+975 instead of 974. The two exact continuous plans above are part of
+that total. The first Innkeeper anywhere in the game advanced from
+T179 to T94.
+
+Expansion deserves a second map. Across the five AI seats, Settler
+queue cost crossings fell from 49 to 43. Norway alone went from 11
+to four and bought a Settler with Faith on T70. Nidaros spent T45
+finishing Tailors instead of a Settler. The Settler completed on T49.
+Norway had three cities on T150 against six in the reference. The
+other four players combined had 29 cities at T150 in both runs.
+Check the other two seeds before changing the opening priority.
+
+Use `standalone-lite/101226097/exchange15-vs-best.json` and
+`lite_exchange_results.py` on `lite-standalone-exchange15-t250`. Count
+Settler spending from `City_BuildQueue.csv` when progress reached cost,
+using unambiguous owner names from `AI_CityBuild.csv` and excluding
+the observer. Purchases appear separately.
+
 ### Standalone exchange2 on the same map seed
 
 The standalone arms shared the 101226097 opening, Small Continents,
@@ -434,6 +488,12 @@ clue. Keep all deductions. Spare mapped operating or current-production
 buyers, including the Granary, and preserve competing sites with their
 own non-Center Service host or multiple Base. Compare the T25 openings
 using `CSC_TEST_ANCHOR_PRIORITY` and the actual Workshop K243 placements.
+
+In the T25 replay `exchange2priorityQ`, Meroë was training a Settler
+on T20. Removing the river clue reduced the Bakers signal from +12
+to +6. Workshop's T22 score fell from 100.5 to 64.5, exactly six
+points for each unit removed. It chose Bakers 2447 both times.
+Keep the competing offer until a different investment proves useful.
 
 Sedeinga is a useful counterexample. Its T77 Bakers offer had +18,
 three Base and a river. The competing Tailors on 1929 landed later on
