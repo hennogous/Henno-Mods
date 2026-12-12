@@ -2,6 +2,16 @@
 
 ## Next design to test — follow an exchange across decisions
 
+**Order of investment, 1.6, 2.1 and 14.1.** With [an existing customer](architecture.md#which-half-of-the-plan-wins-a-district-slot)
+the Quarter won 7/11 ordinary Workshop decisions. With the Quarter first,
+the exact customer won 8/49 and another two customers landed adjacent.
+Test Cempoala from the recovered T75 opening. The Hub should have the
+first opportunity only while its site cue is live, both districts cannot
+fit together, a Base job is possible and neither supplier nor existing
+buyer is operating. Check both foundations, the original inputs and
+working exchanges through T165. A different district taking the slot
+would be a reason to keep the Quarter offer.
+
 **Customer placement, 2.1 and 14.2.** In the [combined Workshop game](architecture.md#kerma-and-heh-completed-the-customer-first-plan),
 only four of 22 next district slots had a customer cue at the last
 review. Seven more had a saved customer plan with no cue. Separate

@@ -777,7 +777,7 @@ end
 def replay(source, receipt, manifest, end, extra, observe_foundation=None, first_building=None,
            resume_interest=False, *, handoff=None, test_delivery=False, surviving_observer=False, layouts=False,
            release_label=None, watch_trades=False, exchange_budget=None, watch_parents=False, watch_repairs=False,
-           wonder_survey=None):
+           wonder_survey=None, recovered_pair=False):
     protocol = load(source/'protocol.json')
     pins = load(source.parent.parent/'study.json')['pins']
     require(release_label is None or (test_delivery and release_label.isalnum()),
@@ -789,7 +789,17 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
             'The Wonder survey needs a pinned passive delivery comparison')
     require(exchange_budget is None or (test_delivery and watch_trades and release_label),
             'Score diagnostics require a pinned Workshop replay with paired observations')
-    if layouts:
+    if recovered_pair:
+        # A recovered delivery already has a verified opening and an
+        # eliminated observer. Reuse its exact return-seat procedure. Both
+        # arms need to see growth through the second and third district slots.
+        from lite_layout_replay import recovered_opening
+        require(test_delivery and watch_trades and release_label and protocol.get('lite_release')
+                and load(receipt).get('surviving_observer') and not layouts
+                and exchange_budget is None and not wonder_survey,
+                'Use a recovered packaged game and passive district observations')
+        archive,start,digest = recovered_opening(source,receipt)
+    elif layouts:
         from lite_layout_replay import recovered_opening, foundation_cases, trace_reviews, describe_replay
         require(not any((first_building,extra,resume_interest,handoff,test_delivery,surviving_observer))
                 and observe_foundation is None, 'Observe the original placement policy on its own')
@@ -851,7 +861,7 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     # the closing signal attached. Start before that and follow the buyer
     # through the loss of the original supplier on T239.
     final_seller = graded_delivery and watch_trades and (start,end)==(200,240)
-    require(start<end<=protocol['turn'] and end-start<=(50 if early_slots else 40 if fresh or buyer_sign or future or final_seller else 25),
+    require(start<end<=protocol['turn'] and end-start<=(90 if recovered_pair else 50 if early_slots else 40 if fresh or buyer_sign or future or final_seller else 25),
             'Choose a short observed production window')
     require(not fresh or protocol.get('ready_producer_value') is None, 'Expected original +4 save')
     pair = source/f'building-slots-{start}-{end}'
@@ -892,6 +902,8 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
     if packaged:
         identity['opening_release']=protocol['lite_release']
         identity['source_script']=identity['script']
+    if recovered_pair:
+        identity['surviving_observer']=True
     # Watch the same city's actual district and site comparison in every
     # delivery on these openings. City IDs can repeat in unrelated games.
     watched_cities={
@@ -1096,7 +1108,7 @@ print('CSC_WORKSHOP_ENV',type(GameConfiguration and GameConfiguration.IsAnyMulti
                 ('CSC_BUILDING_COMPETITION_FAULT','CSC_FOUNDATION_SUPPLY_FAULT','CSC_FOUNDATION_SURVEY_FAULT','CSC_LAYOUT_FAULT')),
                 'Native production survey did not complete its initial sample')
         launched=int(load(out/'launch-bootstrap.json')['time']*1e9)
-        if surviving_observer:
+        if surviving_observer or recovered_pair:
             finish(c,start,end,out)
         elif continuous or first_building or (observe_foundation is not None and not (source/'resumed.json').exists()):
             # Use a normal return to the original observer in a source

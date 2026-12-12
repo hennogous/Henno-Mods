@@ -256,6 +256,18 @@ It supplements the 22 next-slot observations for the two-empty-site
 plans above. Different levels of supply and native adjacency affect
 which offers Lite can publish.
 
+**Cempoala replay.** In the Workshop game above, the city offered
+Hub 2775 and Bakers 2776 from T104. Bakers won T124 with a score of
+70 and filled the second slot. Supply was working by T127. Tailors
+took the next slot T141 and the Hub went to 2628 on T159.
+[The sequencing trial](../../tools/native_ai/late_placement/lite_customer_first.py)
+uses the original recovered T75 save, with a living return seat and
+the same observations for both runs. Run it with the benchmark root
+and `--run`. Only the test Lua differs. It can retire the entire Bakers
+clue bundle after the matching Hub clue is active. The shared plan
+survives. Each regular review starts again from current conditions.
+Keep the city and plot filter confined to this controller experiment.
+
 ### First full Workshop game with exchange2
 
 On 101226097, the T250 comparison used the same opening as `closeTrade`.

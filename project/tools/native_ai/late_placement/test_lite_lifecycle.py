@@ -17,6 +17,36 @@ def section(start, stop):
 
 
 class LiteLifecycle(unittest.TestCase):
+    def test_customer_first_probe_releases_on_supply_capacity_or_loss_of_cue(self):
+        from lite_customer_first import build
+        both,customer=[build(LUA.encode(),flag) for flag in (False,True)]
+        self.assertEqual(both.replace(b'local hold=false', b'local hold=true'),customer)
+        for script in (both,customer):
+            LuaRuntime().compile(script)
+        probe=Path(__file__).with_name('lite_customer_first.lua').read_text(encoding='utf8')
+        LuaRuntime().execute("""
+            local buyerByHost={[4]={[8]={}}}
+            local replacements={[9]=8}
+            local function operatingBuyer(p,rows)return rows and 12 or 0 end
+        """ + probe + """
+            local pair={quarter=4,step='layout',source=12,host=8,target=13}
+            local ring={baseWorking=0,baseJob=true,hosts={}}
+            local cap={used=1,allowed=1}
+            local snap={actualCustomer={host=8,plot=13},customerCapacity=cap,
+                        chosenExchange=pair,supplierRings={[4]={[12]=ring}}}
+            local function check() return customerFirstWindow({},3,snap,{[4]=12}) end
+            assert(check()==pair)
+            cap.allowed=2; assert(check()==pair)
+            cap.allowed=3; assert(not check())
+            cap.allowed=1
+            ring.baseWorking=1; assert(not check())
+            ring.baseWorking=0; ring.baseJob=false; assert(not check())
+            ring.baseJob=true; snap.actualCustomer.plot=14; assert(not check())
+            snap.actualCustomer.plot=13; pair.step='quarter'; assert(not check())
+            pair.step='layout'; assert(check()==pair)
+            ring.hosts={{GetDistrictType=function()return 9 end}}; assert(not check())
+        """)
+
     def test_only_local_ordinary_buyer_parents_receive_preparation_rules(self):
         begin=SQL.index('CREATE TABLE CSC_AI_LiteBuyerSteps AS')
         end=SQL.index('DROP TABLE CSC_AI_LiteClosingRules;',begin)
