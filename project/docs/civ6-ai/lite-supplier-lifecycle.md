@@ -1363,15 +1363,37 @@ Site on 2880 for 41 turns in addition to its local Temple. Keep both
 orders and compare actual district locations even when two cities have
 their own customer of the same type.
 
-**Isolated repair trial, Problem 13.** `lite_repair_forecast.py` freezes
-the current pair logic from exchange10. Replay the Workshop closeTrade
-T150 save through T175 on 81226097 with `--test-delivery --watch-trades
---watch-repairs`. Both versions require functioning buildings to retire
-the forecast. Only restorePair can offer the ordinary closing grade on
-a legal repair with working supply, two healthy districts and an operating
-trading partner. Compare restoreOff with restorePair on Roxburgh's Wind
-Mill, the queue, the actual repaired building and returning Service.
-The test leaves the installed Lite policy unchanged.
+### Roxburgh repaired its Wind Mill
+
+The [repair trial](../../tools/native_ai/late_placement/lite_repair_forecast.py)
+reloaded Workshop 81226097 from the same `closeTrade` T150 save
+through T175. Both corrected pins used the same cross-city lookup
+and inverse building requirement with `MustBeFunctioning=1`. Both
+could legally repair the Wind Mill beside the functioning Granary.
+Only `restorePairplot` offered the ordinary closing grade for the repair.
+
+| What the city did | restoreOffplot | restorePairplot |
+|---|---|---|
+| T152 selection | Industrial Zone project | Wind Mill repair, contract 4702 |
+| T153 Wind Mill | Still damaged | +144 private preview and work in the queue |
+| T154–175 Storekeeper on this pair | 0 turns | 22 turns |
+| All cities, Storekeeper | 146 | 174 |
+| All cities, Innkeeper / Sacristan | 172 / 25 | 172 / 25 |
+| All Service turns | 343 | 371 |
+
+Contract 4702 has a cancellation row on T153. The separate production
+queue shows the Mill on T153, the building was functioning on T154
+and the original link (851979 to 786442) operated every remaining turn.
+The extra six Storekeeper turns came from Forres, where the control lost
+its Water Mill on T170. Credit the repair at Roxburgh with 22.
+
+The shared planner now offers this grade on either side of an actual
+Stage 2 or 3 Service trade. Both districts must be complete and healthy,
+with working Base supply and the undamaged building operating on its
+mapped tile. Only the local queue can receive the offer. SQL closes
+both private forecasts as soon as the repaired building works. The
+customer-side and simultaneous-damage cases have offline coverage.
+Follow customer-side restoration in a live game separately.
 
 ### Can an earlier improvement protect the only Base?
 

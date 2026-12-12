@@ -2,6 +2,11 @@
 
 ## Next design to test — follow an exchange across decisions
 
+**Recovery, 13.1.** [Roxburgh's repair](lite-supplier-lifecycle.md#roxburgh-repaired-its-wind-mill)
+recovered 22 Storekeeper turns on the original pair. Keep the legal
+repair offer in the shared profile. Look for an equivalent customer
+repair and measure how often a district must recover first.
+
 **First production choice, 4.2 and 14.1.** The
 [construction replay](architecture.md#first-full-workshop-game-with-exchange2)
 advanced Forres's first Storekeeper turn from 144 to 140. Repeat in
@@ -592,8 +597,8 @@ For **1.1–1.4**, 64/71 active Quarter recommendations landed on the exact tile
 | 12.1 Unlock | Price the unlock from distinct ready Stage 4 chains. | Québec's Opera and Ballet bid reached the civic comparison, and Stage Manager activated on turn 264 in both arms. |
 | 12.2 Strategy | Value the effect for empire needs and victory direction. | Deferred. |
 | [13. Recovery and retention](#13-recovery-and-retention) | Repair damaged links, protect working supply and replan after permanent losses. | Repair and protection verified in matched replays. Broader recovery and replanning remain open. |
-| 13.1 Repair | Restore damaged suppliers, Quarters, producers and customers in established chains. | Matched supplier and Quarter recoveries verified. Stock Mill repair restored Storekeeper. Targeted Stage 2 building repair remains open. |
-| 13.2 Replan | Reassess after capture, destructive work, or permanent supplier loss. | Permanent-loss cases identified. Replanning follow-through remains open. |
+| 13.1 Repair | Restore damaged suppliers, Quarters, producers and customers in established chains. | Matched supplier, Quarter and producer repairs verified. Roxburgh recovered 22 Storekeeper turns. Check customer repairs in live games. |
+| 13.2 Replan | Reassess after capture, destructive work, or permanent supplier loss. | Saved plots now trigger a review after displacement. Measure live delays and replacement links. |
 | 13.3 Preserve supply in Builder decisions | Protect working supply from replacement and harvesting before reservation. | Protection implemented. Wider harvest and replacement coverage remains open. |
 | [14. Competing uses and shared plans](#14-competing-uses-and-shared-plans) | Compare new investments with finishing or repairing existing chains and avoid double-counting shared benefits. | Shared bids and Service forecasts partly implemented. Full-game calibration remains open. |
 | 14.1 Sequence investment | Compare opening, finishing, repairing, and deferring chains against ordinary costs. | Opening costs measured. Broader bidding and sequencing calibration remains open. |

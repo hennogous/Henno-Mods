@@ -263,6 +263,12 @@ class DeliveryTest(unittest.TestCase):
             rows.extend(tuple(v.replace('_BUY','_LATE') if isinstance(v,str) and '_BUY' in v
                               else 'LATE' if v=='BUY' else v for v in row) for row in related)
             rows.sort()
+        # Both published grades now remain available while a mapped
+        # building is pillaged. Repeated links share a single argument.
+        reference['RequirementArguments'].extend(
+            ('CSC_AI_READY_'+item+'_MISSING','MustBeFunctioning','1')
+            for item in ('MILL','SHOP','BUY','LATE'))
+        reference['RequirementArguments'].sort()
         self.assertEqual(records(rules[start:end]),reference)
 
     def test_disabled_workshop_planner_has_no_builder_strategy(self):

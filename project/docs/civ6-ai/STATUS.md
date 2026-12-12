@@ -1,5 +1,10 @@
 # Current CSC AI status
 
+**12 December. [Wind Mill repair](lite-supplier-lifecycle.md#roxburgh-repaired-its-wind-mill).**
+Roxburgh chose the repair on T152 and recovered 22 Storekeeper turns.
+The shared planner now covers both partners. The live comparison
+tested the producer. This change follows the `exchange14` pin.
+
 **12 December. [Production on the completion turn](architecture.md#first-full-workshop-game-with-exchange2).**
 Forres selected the Water Mill on T138 instead of the Factory and
 started Storekeeper four turns earlier. The shared planner now offers

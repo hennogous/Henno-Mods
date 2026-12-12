@@ -385,7 +385,13 @@ UNION ALL SELECT 'CSC_AI_READY_COMPUTER', 'REQUIREMENT_PLAYER_IS_HUMAN', 1;
 INSERT INTO RequirementArguments(RequirementId, Name, Value)
 SELECT Rule, 'PropertyName', Rule FROM CSC_AI_LiteProducerRules
 UNION ALL SELECT Rule, 'PropertyMinimum', '1' FROM CSC_AI_LiteProducerRules
-UNION ALL SELECT Rule || '_MISSING', 'BuildingType', BuildingType FROM CSC_AI_LiteProducerRules;
+UNION ALL SELECT Rule || '_MISSING', 'BuildingType', BuildingType FROM CSC_AI_LiteProducerRules
+-- A pillaged building still satisfies HasBuilding. The inverse requirement
+-- should stay open for a legal repair, then close when the building works
+-- again. Only the mapped trading buildings qualify. A prerequisite such as
+-- a Shrine keeps its ordinary missing-building test unless itself mapped.
+UNION ALL SELECT DISTINCT 'CSC_AI_READY_' || BuildingType || '_MISSING', 'MustBeFunctioning', '1'
+FROM CSC_AI_LightInvestments WHERE Stage IN (2, 3) AND Role IN ('producer', 'customer');
 INSERT INTO RequirementSets(RequirementSetId, RequirementSetType)
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_LiteProducerRules;
 INSERT INTO RequirementSetRequirements(RequirementSetId, RequirementId)
@@ -400,10 +406,10 @@ UNION ALL SELECT Rule, 'YieldType', 'YIELD_CSC_AI_PLACEMENT' FROM CSC_AI_LitePro
 UNION ALL SELECT Rule, 'Amount', Amount FROM CSC_AI_LiteProducerRules;
 -- Only Lua attaches these rules to an eligible city. The city center
 -- property selects its building. The ownership requirement ends the
--- forecast immediately after construction, before the next city review.
+-- forecast immediately after construction or repair, before the next city review.
 DROP TABLE CSC_AI_LiteProducerRules;
 
--- A property value of 2 marks the last missing trading building. A new
+-- A property value of 2 marks the last missing or damaged trading building. A new
 -- attachment shares the first rule's missing-building and original-AI
 -- checks. Closing a trade adds 96 private units to the normal 48. The
 -- game in turn decides whether to choose, purchase or build that item.

@@ -10,7 +10,11 @@ from rhai5_saved_building_replay import trade_observer
 
 class RepairForecast(TestCase):
     def test_trial_changes_only_the_offer_and_preserves_receipts(self):
-        baseline = {LUA: SCRIPT.encode(), SQL: b''}
+        # Reconstruct the earlier pair reader before injecting either
+        # diagnostic. The real planner is tested independently below.
+        start = SCRIPT.index('            -- The same private +48 and +96 switches')
+        end = SCRIPT.index('            if localSeller and complete and not hasSeller', start)
+        baseline = {LUA: (SCRIPT[:start]+SCRIPT[end:]).encode(), SQL: b''}
         off, on = [build(baseline, enabled) for enabled in (False, True)]
         self.assertEqual(off[SQL], on[SQL])
         self.assertEqual(off[LUA].replace(b'local allowRepairOffer=false',b'local allowRepairOffer=true'),on[LUA])
@@ -20,6 +24,10 @@ class RepairForecast(TestCase):
             code=script.decode()
             body=code[code.index('    -- The city can pursue another spatial layout'):code.index('    local function sourceReady(')]
             self.check_sides(body,enabled)
+
+    def test_integrated_repair_is_local_and_needs_the_other_side(self):
+        body=SCRIPT[SCRIPT.index('    -- The city can pursue another spatial layout'):SCRIPT.index('    local function sourceReady(')]
+        self.check_sides(body,1)
 
     def check_sides(self,body,enabled):
         LuaRuntime().execute("""

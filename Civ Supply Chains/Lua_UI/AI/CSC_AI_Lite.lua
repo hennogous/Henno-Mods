@@ -2182,8 +2182,9 @@ do
 
     -- Each owner evaluates the same pair from its own side. A foundation
     -- permits a small head start on the completed side, never a closing
-    -- grade. A pillaged building still occupies its slot and must be
-    -- repaired before the other city relies on it. No phantom replacements.
+    -- grade. The caller has already checked working Base supply and the
+    -- two district locations. A repair can restore a Service when the
+    -- partner is still operating. Ask only the damaged building's city.
     local function inspectPair(city,pid,ui,snapshot,source,q,complete,buyerCity,host,links,hostComplete)
         local localSeller=source:GetID()==city:GetID()
         local localBuyer=buyerCity:GetID()==city:GetID()
@@ -2194,6 +2195,27 @@ do
             local seller,buyer=link.seller,link.buyer
             local hasSeller=stock:HasBuilding(seller.Index)
             local hasBuyer=customer:HasBuilding(buyer.Index)
+            -- The same private +48 and +96 switches that close a new trade
+            -- can also price a legal repair. At Roxburgh this recovered
+            -- Storekeeper two turns after the offer. SQL retires both
+            -- amounts on restoration, even if the next review is later.
+            if complete and hostComplete and hasSeller and hasBuyer and link.service and link.paired then
+                local item,other
+                if localSeller and stock:IsPillaged(seller.Index)
+                        and stock:GetBuildingLocation(seller.Index)==a and operating(customer,buyer,host) then
+                    item,other=seller,b
+                elseif localBuyer and customer:IsPillaged(buyer.Index)
+                        and customer:GetBuildingLocation(buyer.Index)==b and operating(stock,seller,q) then
+                    item,other=buyer,a
+                end
+                if item and canCityProduce(ui,snapshot,pid,city:GetID(),item.Hash) then
+                    offer(snapshot,item,4,link,a,b,other)
+                    if traceLite then
+                        print('CSC_LITE_REPAIR_CANDIDATE',Game.GetCurrentGameTurn(),pid,city:GetID(),
+                            a,b,item.BuildingType)
+                    end
+                end
+            end
             if localSeller and complete and not hasSeller and hostComplete and operating(customer,buyer,host) then
                 local step,direct=producerStep(link,stock,ui,snapshot,pid,source:GetID())
                 offer(snapshot,step,direct and 4 or 3,link,a,b,b)
