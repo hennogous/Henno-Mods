@@ -49,6 +49,22 @@ district customers. Wonders and City Centers keep their existing paths.
 Several cities can still value the same producer. Cross-city arbitration
 and the effects of losing a contested footprint need live evaluation.
 
+### Measuring follow-through
+
+The controller's supplier observer also records ordinary district additions
+and completions in `CSC_QUARTER_WATCH_OTHER_DISTRICT`. The two district IDs
+in a live Service link can therefore be mapped to the planned plots in
+either district order. Run `lite_exchange_results.py <arm> --details` for
+the first competing district, exact or alternate location, and elapsed
+turns until a choice. One continuous attempt to place the same missing side
+counts once across reviews. A completed step can lead to a second attempt
+on the other side. Exact Service totals count each resolved physical link
+only once per turn, even if both attempts named it. Use the existing full
+game report for total output including alternative locations. Older logs
+without ordinary district records cannot establish this exact conversion.
+Use matched popup-free clocks for speed comparisons. In archived games
+the Lua timer advanced in whole seconds despite its microsecond label.
+
 ## AI Full — how customer SQL and Lua combine
 
 Customer scoring retains native site value, including the SQL private-yield

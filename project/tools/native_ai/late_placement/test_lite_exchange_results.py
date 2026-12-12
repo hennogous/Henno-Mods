@@ -1,0 +1,67 @@
+"""Verify attribution across the two physical district identities in a plan."""
+import unittest
+
+from lite_exchange_results import analyse
+
+
+def receipt(kind, *fields):
+    return 'Test: CSC_' + kind + '\t' + '\t'.join(map(str, fields))
+
+
+def district(t, plot, kind, event='foundation', player=2, city=11):
+    tag = 'SITE' if kind == 4 else 'OTHER_DISTRICT'
+    return receipt('QUARTER_WATCH_'+tag, 'turn='+str(t), 'player='+str(player), 'city='+str(city),
+                   'plot='+str(plot), 'district='+str(kind), 'districtID='+str(plot+100),
+                   'event='+event, 'complete=false')
+
+
+def plan(t, step, since=10, target=44):
+    return receipt('LITE_EXCHANGE', t, 2, 11, since, 11, 4, 33, 8, target, 56, 70, step)
+
+
+def operate(t, unresolved=0):
+    return [receipt('MILESTONE_SERVICE_LINK',t,2,'TAILORS',3,'SACRISTAN',133,144),
+            receipt('MILESTONE_SERVICE_END',t,1,unresolved)]
+
+
+def evaluate(*events):
+    indices = [receipt('QUARTER_WATCH_DISTRICT_INDEX','index='+str(ix),'districtType='+kind)
+               for ix,kind in [(4,'DISTRICT_CSC_TAILORS_QUARTER'),(8,'HOLY_SITE'),(9,'HUB')]]
+    return analyse(indices + list(events), {33:{44,45},44:{33,34}})
+
+
+class ExchangeResults(unittest.TestCase):
+    def test_spells_and_service_turns_use_distinct_identities(self):
+        result = evaluate(plan(10,'layout'), district(11,33,4),
+                          receipt('LIGHT_CUSTOMER',12,2,11,'HOLY_SITE',44,'X',1),
+                          plan(12,'customer'),plan(14,'customer'),district(14,44,8),
+                          receipt('LITE_EXCHANGE_END',15,2,11,33,44),
+                          *operate(23),*operate(23),*operate(24,1),*operate(25),
+                          district(26,44,8,'ownership-change',player=3),*operate(27))
+        self.assertEqual(result['by_step']['layout']['exact_quarter'],1)
+        customer = result['by_step']['customer']
+        self.assertEqual((customer['spells'],customer['spans_reviews'],customer['with_customer_cue']),(1,1,1))
+        self.assertEqual((customer['exact_customer'],result['exact_service_links']),(1,1))
+        self.assertEqual(result['exact_service_turns'],{'SACRISTAN':2})
+
+    def test_alternate_adjacent_site_and_first_competing_slot(self):
+        result = evaluate(district(8,33,4,'loaded'),plan(10,'customer'),district(11,80,9),
+                          district(15,45,8,city=12))
+        self.assertEqual(result['spells'][0]['next_city_district'],'HUB')
+        self.assertEqual(result['by_step']['customer']['alternate_adjacent'],1)
+        self.assertFalse(result['exact_service_turns'])
+
+    def test_unrelated_foundation_occupies_target_before_host(self):
+        result = evaluate(plan(10,'customer'),district(10,44,9),district(11,66,8))
+        self.assertEqual(result['lost_to']['customer'],{'HUB':1})
+        self.assertEqual(result['spells'][0]['delay'],0)
+
+    def test_reassignment_and_customer_first(self):
+        result = evaluate(district(10,44,8),plan(10,'quarter'),plan(12,'quarter',12,45),
+                          district(13,33,4,'first-observed'),district(14,33,4,'completion'))
+        self.assertEqual([r['outcome'] for r in result['spells']],['revised','open'])
+
+    def test_low_resolution_timer_is_flagged(self):
+        result = evaluate(receipt('LOCAL_CUE_LUA_MICROS',1,1000000),receipt('LOCAL_CUE_LUA_MICROS',2,0))
+        self.assertIsNone(result['sampled_guidance_ms']['maximum'])
+        self.assertEqual(result['sampled_guidance_ms']['increment'],1000)

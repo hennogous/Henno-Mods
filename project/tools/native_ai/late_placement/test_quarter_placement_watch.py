@@ -57,6 +57,23 @@ CE_AIDistrictScoresTraceRead=function()return trace end
         self.assertEqual({row['index']: row['districtType'] for row in pairs},
                          {'6': 'DISTRICT_COMMERCIAL_HUB', '71': 'DISTRICT_TEST'})
 
+    def test_customer_receipts_support_link_identity_and_separate_reload(self):
+        self.vm.execute("""
+            added(1,42,327684,26,14,6)
+            added(1,42,327684,26,14,6)
+            progress(1,42,327684,26,14,6)
+            complete=true
+            progress(1,42,327684,26,14,6)
+            progress(1,42,327684,26,14,6)
+            progress(1,43,327684,26,14,71)
+            added(2,44,327684,26,14,6)
+        """)
+        rows=[dict(f.split('=',1) for f in line.split('\t')[1:])
+              for line in self.output().splitlines() if 'CSC_QUARTER_WATCH_OTHER_DISTRICT' in line]
+        self.assertEqual([r['event'] for r in rows],['foundation','completion','first-observed'])
+        self.assertEqual((rows[0]['districtID'],rows[0]['plot'],rows[1]['complete']),('42','1062','true'))
+        self.assertNotIn('FAULT',self.output())
+
     def test_harvest_receipt_only_for_visible_unit_on_watched_seat(self):
         self.vm.execute("""
         Players[1].GetUnits=function()return {FindID=function(_,id)

@@ -1,0 +1,168 @@
+"""Follow Lite layout proposals to physical foundations and operating pairs.
+
+The unit of analysis is a continuous spell of planning one missing district
+in a city. Changing the supplier or reissuing a clue keeps the spell. A
+foundation that changes the missing side starts a new spell. Several spells
+can lead to the same pair, so count Service turns only once per actual link.
+"""
+import argparse
+from collections import Counter, defaultdict
+import json
+from math import gcd
+from pathlib import Path
+from statistics import mean
+
+from vocabulary_outcomes import opening_geography
+
+
+def analyse(lines, neighbors):
+    names, live, by_id, current = {}, {}, {}, {}
+    observations, spells, links = [], [], []
+    customer_cues, quarter_cues, resolved = set(), set(), set()
+    micros = defaultdict(int)
+    last_review = 0
+    for pos, line in enumerate(lines):
+        # Gameplay and PlotInfo can both report a decision turn. Preserve
+        # actual log order for a foundation and review on the same turn.
+        tag, *parts = line.rstrip().split('\t')
+        tag = tag.split(': ')[-1]
+        if tag in ('CSC_LOCAL_CUE_FAULT', 'CSC_QUARTER_WATCH_FAULT', 'CSC_MILESTONE_SERVICE_FAULT'):
+            raise ValueError(line)
+        if tag == 'CSC_LOCAL_CUE_LUA_MICROS':
+            micros[int(parts[0])] += int(parts[1])
+        elif tag == 'CSC_QUARTER_WATCH_DISTRICT_INDEX':
+            f = dict(k.split('=', 1) for k in parts)
+            names[int(f['index'])] = f['districtType']
+        elif tag == 'CSC_LOCAL_CUE_REVIEW':
+            last_review = max(last_review, int(parts[0]))
+        elif tag == 'CSC_VOCAB_SITE' and int(parts[6]) > 0:
+            quarter_cues.add((*map(int, parts[:3]), parts[4], int(parts[5])))
+        elif tag in ('CSC_LIGHT_CUSTOMER', 'CSC_LITE_CUSTOMER_INVESTMENT',
+                     'CSC_LITE_STANDING_CUSTOMER', 'CSC_LITE_SERVICE_SITE_PATTERN'):
+            customer_cues.add((*map(int, parts[:3]), parts[3], int(parts[4])))
+        elif tag == 'CSC_LITE_EXCHANGE_END':
+            t, p, c = map(int, parts[:3])
+            old = live.pop((p, c), None)
+            if old:
+                old.update(end=t, stop=pos)
+        elif tag == 'CSC_LITE_EXCHANGE':
+            t, p, c, since, seller, q, source, h, target, supplier = map(int, parts[:10])
+            step = parts[-1]
+            key = p, c, since, seller, q, source, h, target, step
+            old = live.get((p, c))
+            if not old or old['key'] != key:
+                if old:
+                    old.update(end=t, stop=pos)
+                old = dict(key=key, start=t, first=pos, stop=None, end=None, player=p, city=c,
+                           quarter=names[q], host=names[h], source=source, target=target,
+                           step=step, reviews=0, quarter_cued=False, customer_cued=False)
+                live[p, c] = old
+                spells.append(old)
+            old['reviews'] += 1
+            old['supplier'] = supplier
+            old['quarter_cued'] |= (t, p, c, names[q], source) in quarter_cues
+            old['customer_cued'] |= (t, p, c, names[h], target) in customer_cues
+        elif tag in ('CSC_QUARTER_WATCH_SITE', 'CSC_QUARTER_WATCH_OTHER_DISTRICT'):
+            f = dict(k.split('=', 1) for k in parts if '=' in k)
+            p, c, ix, plot, did, t = (int(f[k]) for k in ('player','city','district','plot','districtID','turn'))
+            # A capture changes the owner and district handle. Do not join
+            # later Service effects to the displaced owner's old proposal.
+            if plot in current and current[plot] != (p, did):
+                by_id.pop(current[plot], None)
+            by_id[p, did] = plot
+            current[plot] = p, did
+            observations.append(dict(pos=pos, turn=t, player=p, city=c, plot=plot, district=names[ix],
+                                     event=f['event'], complete=f.get('complete') == 'true'))
+        elif tag == 'CSC_MILESTONE_SERVICE_LINK':
+            t, p, _, _, service, seller, customer = parts
+            p = int(p)
+            source, target = by_id.get((p, int(seller))), by_id.get((p, int(customer)))
+            if source is not None and target is not None:
+                links.append((pos, int(t), p, source, target, service))
+        elif tag == 'CSC_MILESTONE_SERVICE_END' and int(parts[2]) == 0:
+            resolved.add(int(parts[0]))
+
+    # One row per spell. Identify the first district using the desired
+    # footprint, any alternate adjacency and the next city investment.
+    # The latter can coexist with a later success on another district slot.
+    outcomes = defaultdict(Counter)
+    lost_to = defaultdict(Counter)
+    attributed = set()
+    for s in spells:
+        p, c, source, target = s['player'], s['city'], s['source'], s['target']
+        step = s['step']
+        missing = {source: s['quarter'], target: s['host']}
+        if step == 'customer':
+            del missing[source]
+        if step == 'quarter':
+            del missing[target]
+        stop = s['stop'] if s['stop'] is not None else float('inf')
+        events = [o for o in observations if s['first'] < o['pos'] < stop and o['event']=='foundation']
+        s['next_city_district'] = next((o['district'] for o in events if
+                                       o['player']==p and o['city']==c), None)
+        result = 'revised' if s['stop'] is not None else 'open'
+        for o in events:
+            plot = o['plot']
+            if plot in missing:
+                if o['player'] == p and o['district'] == missing[plot]:
+                    result = 'exact_quarter' if plot == source else 'exact_customer'
+                else:
+                    result = 'footprint_lost'
+                    lost_to[step][o['district']] += 1
+            elif o['player']==p and o['district'] in missing.values():
+                anchor = source if o['district']==s['host'] else target
+                if step != 'layout' and plot in neighbors.get(anchor, ()):
+                    result = 'alternate_adjacent'
+                elif o['city'] == c and step != 'layout' and anchor in neighbors:
+                    result = 'same_type_elsewhere'
+                else:
+                    continue
+            else:
+                continue
+            s['decision'] = o
+            s['delay'] = o['turn']-s['start']
+            break
+        s['outcome'] = result
+        counts = outcomes[step]
+        counts['spells'] += 1
+        counts[result] += 1
+        counts['with_customer_cue'] += s['customer_cued']
+        counts['with_quarter_cue'] += s['quarter_cued']
+        counts['spans_reviews'] += s['reviews'] > 1
+        counts['next_district_seen'] += s['next_city_district'] is not None
+        # A chain might take many turns to open after the plan has moved
+        # on. Include those turns and deduplicate reissued intentions.
+        for pos, t, owner, q, h, service in links:
+            if pos > s['first'] and (owner,q,h)==(p,source,target) and t in resolved:
+                attributed.add((t, p, q, h, service))
+    return dict(last_review=last_review, by_step=dict(outcomes), lost_to=dict(lost_to),
+                exact_service_turns=Counter(row[-1] for row in attributed),
+                exact_service_links=len({row[1:] for row in attributed}),
+                ordinary_district_records=sum(not o['district'].startswith('DISTRICT_CSC_') for o in observations),
+                # Civ can expose a whole-second clock. Report the observed
+                # sampling increment and suppress a misleading worst turn
+                # when the timer resolves no better than a 100 ms tick.
+                sampled_guidance_ms=dict(turns=len(micros), mean=mean(micros.values())/1000,
+                                         increment=gcd(*micros.values())/1000,
+                                         maximum=max(micros.values())/1000
+                                         if 0 < gcd(*micros.values()) < 100000 else None) if micros else None,
+                spells=spells)
+
+
+def read(folder):
+    geography = next((data for parent in (folder, *folder.parents[:3])
+                      if (data := opening_geography(parent))), None)
+    neighbors = {p['index']:set(p['neighbors']) for p in geography['plots']} if geography else {}
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as f:
+        return analyse(f, neighbors)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('folder',type=Path)
+    parser.add_argument('--details',action='store_true')
+    args = parser.parse_args()
+    report = read(args.folder)
+    if not args.details:
+        report.pop('spells')
+    print(json.dumps(report,indent=2))

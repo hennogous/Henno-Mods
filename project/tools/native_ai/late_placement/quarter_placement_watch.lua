@@ -151,8 +151,40 @@ local function snapshot(kind,player,cityID,districtID,x,y,districtType,complete)
    pillaged=near:IsImprovementPillaged(),district=near:GetDistrictType()})
  end
 end
+-- Physical customer and competing foundations for the benchmark. A Lite
+-- review identifies the proposed pair by plot, whereas an operating
+-- Service identifies each end by owner and district ID. Retain the bridge
+-- even for ordinary districts that never appear in a Quarter's census.
+-- Only inspect changed districts after the opening scan. Progress ticks
+-- for a known completed district require no additional object lookups.
+local ordinary={}
+local function ordinarySite(kind,player,districtID,cityID,x,y,districtType,district)
+ if not CSC_OBSERVE_SUPPLIER_LOSS or not CSC_OBSERVE_SUPPLIER_LOSS[player] then return end
+ local tile=Map.GetPlot(x,y)
+ if not tile then return end
+ local index=tile:GetIndex()
+ local old=ordinary[index]
+ local same=old and old.player==player and old.city==cityID and old.id==districtID
+ if same and old.complete then return end
+ district=district or (Players[player] and Players[player]:GetDistricts():FindID(districtID))
+ if not district then return end
+ local complete=district:IsComplete()
+ if same and not complete then return end
+ local event
+ if kind=='seed' then event='loaded'
+ elseif same then event='completion'
+ elseif old and (old.player~=player or old.city~=cityID) then event='ownership-change'
+ elseif kind=='added' then event='foundation'
+ else event='first-observed' end
+ ordinary[index]={player=player,city=cityID,id=districtID,complete=complete}
+ emit('OTHER_DISTRICT',{event=event,turn=Game.GetCurrentGameTurn(),player=player,
+  city=cityID,plot=index,district=districtType,districtID=districtID,complete=complete})
+end
 local function inspect(kind,player,districtID,cityID,x,y,districtType)
- if not watched[districtType]then return end
+ if not watched[districtType]then
+  ordinarySite(kind,player,districtID,cityID,x,y,districtType)
+  return
+ end
  local city=CityManager.GetCity(player,cityID)
  local district=Players[player]and Players[player]:GetDistricts():FindID(districtID)
  if not city or not district then
@@ -260,6 +292,8 @@ local function scan(kind)
       seen[index]={player=player:GetID(),city=city:GetID(),districtID=d:GetID(),complete=d:IsComplete()}
       snapshot('loaded',player:GetID(),city:GetID(),d:GetID(),d:GetX(),d:GetY(),d:GetType(),d:IsComplete())
      else inspect('poll',player:GetID(),d:GetID(),city:GetID(),d:GetX(),d:GetY(),d:GetType())end
+    elseif d and kind=='seed' and CSC_OBSERVE_SUPPLIER_LOSS then
+     ordinarySite(kind,player:GetID(),d:GetID(),city:GetID(),d:GetX(),d:GetY(),d:GetType(),d)
     end
    end
   end
