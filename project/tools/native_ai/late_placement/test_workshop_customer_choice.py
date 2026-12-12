@@ -73,6 +73,7 @@ class WorkshopCustomerChoice(unittest.TestCase):
         source=Path(__file__).with_name('observe_workshop_customer_choice.lua').read_text(encoding='utf8')
         LuaRuntime().execute("""
             local observedOwner,observedCity=1,7
+            local observeAllTradeCities=false
             local events={}
             local function print(key,...) events[key]=(events[key] or 0)+1 end
             local player={GetID=function()return 1 end}
@@ -86,7 +87,7 @@ class WorkshopCustomerChoice(unittest.TestCase):
             local RH_DPL=planner
             local function sampledCity(p,c,ctx)
                 assert(planner.TypeScore(ctx,row,{})==5)
-                local score,adj,aux,extra,tags,cluster,work=planner.TileScore(p,c,ctx,{},row,{index=19})
+                local score,adj,aux,extra,tags,cluster,work=planner.TileScore(p,c,ctx,{},row,{index=19,plot=ctx.plot})
                 assert(score==14 and adj==2 and aux==nil and extra==0 and tags==nil and cluster==1 and work==0)
                 if ctx.fail then error('original failure') end
                 return nil,3,nil
@@ -104,4 +105,11 @@ class WorkshopCustomerChoice(unittest.TestCase):
             assert(typeCalls==3 and siteCalls==3 and events.CSC_WORKSHOP_CUSTOMER_PASS==2)
             assert(events.CSC_WORKSHOP_CUSTOMER_TYPE==2 and events.CSC_WORKSHOP_CUSTOMER_SITE==2)
             assert(events.CSC_WORKSHOP_QUARTER_PARTNER==2)
+            assert(events.CSC_WORKSHOP_SITE_CONTEXT==nil)
+            observeAllTradeCities=true
+            local function none() return -1 end
+            check(planner.City(player,other,{plot={GetOwner=none,GetResourceType=none,
+                GetImprovementType=none,GetDistrictType=none}},13))
+            assert(events.CSC_WORKSHOP_SITE_CONTEXT==1 and events.CSC_WORKSHOP_CUSTOMER_PASS==3)
+            assert(typeCalls==4 and siteCalls==4 and planner.TypeScore==typeScore and planner.TileScore==tileScore)
         """)

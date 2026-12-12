@@ -1005,3 +1005,52 @@ For the next matched comparison, measure the number of supplied pairs
 that complete the buildings and start trading, plus the number still
 operating at T250. The first opening can look healthy while most other
 cities fail to follow through.
+
+## What the six shared games say about customers
+
+Small Continents, Online, T250. Each profile has its own opening for
+each seed. Each cell gives total Service turns / turns outside Storekeeper.
+
+| Seed | Standalone Lite | Lite + Workshop v5.222 |
+|---|---:|---:|
+| 51226097 | 891 / 193 | 916 / 433 |
+| 81226097 | 819 / 175 | 1,367 / 368 |
+| 101226097 | 1,542 / 335 | 801 / 39 |
+| Pooled | 3,252 / 703 | 3,084 / 840 |
+
+Across each game's available popup-free intervals, standalone averaged
+6.87 seconds (587 intervals) and Workshop averaged 9.85 (589). At T250
+the three maps had 19 and 20 active chains respectively. Workshop's pooled
+result hides a large loss on 101226097 and the regression relative to
+its own previous build described above.
+
+**Problems 1, 2.1, 7–9 and 14.** For Innkeeper and Sacristan, follow
+each founder's first working Base and finished Quarter census by T175.
+Across the six games 12 of 17 Quarters with a working adjacent customer
+district at that census subsequently operated the Service, compared with
+10 of 118 without one. Stop at ownership change. The groups also differ
+in city development, so use this contrast to prioritise links to test.
+
+* **Quarter first.** For Workshop cities without an earlier order for
+  the required customer, 43 Quarter cases had a subsequent ordinary
+  district choice. Eleven chose the customer type, ten placed it adjacent
+  and four went on to run the Service. A city with both Quarters can
+  contribute two cases. The last earlier review showed no matching
+  dynamic customer cue in any of the 43.
+* **Customer first.** Among 44 Hubs and 77 Holy Sites founded without
+  an adjacent matching Quarter, 18 and 28 respectively had plausible
+  space next to a Base on the opening map. Only three and thirteen
+  received a fresh positive Quarter cue on such a site. Two Bakers and
+  nine Tailors placements followed on those targets. Earlier Workshop
+  had 23 such cues across 51 opportunities, with 13 subsequent matches.
+  The map screen omits ownership, harvests and live district legality.
+  A later match can occur after a cue expires.
+
+Reproduce with `vocabulary_outcomes.read`, setting `service` to each
+Stage 3 Service and `hosts` to Commercial Hub/Suguba or Holy Site/Lavra.
+Use `supplied_customer_followthrough` and `customer_first_opportunities`.
+The latter counts customers once and requires a review strictly between
+the customer order and first recorded occupation of the proposed tile.
+The short paired-building replay now records competing site scores for
+all Workshop cities. Check legal alternatives and the winning order
+before increasing the weight of an already well-placed customer.

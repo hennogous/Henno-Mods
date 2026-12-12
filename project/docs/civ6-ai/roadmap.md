@@ -13,8 +13,10 @@ Service turns they can affect. Keep three full-game outcomes in view.
 2. **Get the first ordinary customer next to a supplied Quarter (1, 2.1,
    14).** Count new working pairs in both placement orders, by customer
    family. Give particular weight to non-City-Center customers, since the
-   same approach can serve future Quarters. Compare the early-customer
-   candidate with its pinned predecessor on full-game outcomes.
+   same approach can serve future Quarters. In the [six shared games](lite-supplier-lifecycle.md#what-the-six-shared-games-say-about-customers),
+   12/17 early supplied Quarters with a working Stage 3 host ran the
+   Service, versus 10/118 without one. Check whether more cities choose
+   the host type and whether existing hosts attract a supplied Quarter.
 3. **Bring viable exchanges online earlier (4–12, 14).** Among cities
    that already have both districts and supply, identify the most common
    remaining delay: producer, customer building or Service unlock. In

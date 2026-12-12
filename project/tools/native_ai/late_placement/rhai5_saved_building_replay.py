@@ -798,15 +798,19 @@ def replay(source, receipt, manifest, end, extra, observe_foundation=None, first
         # arms. Other windows from the same save keep their original inputs.
         watched_cities['4227d3cca7b53cc879b3cd4a4fa67da6adbab926039c4817c6909c61469b525b']=(1,131073)
     customer_trace=None
-    if test_delivery and digest in watched_cities:
-        owner,city=watched_cities[digest]
+    if test_delivery and (digest in watched_cities or watch_trades):
+        owner,city=watched_cities.get(digest,(-1,-1))
         other_city='local otherOwner,otherName\n'
         if (owner,city)==(1,458758):
             # Cempoala founded a Holy Site on 131 with room for a supplied
             # Tailors. It can be founded after the checkpoint; match its
             # native name during the pass rather than assigning a city ID.
             other_city="local otherOwner,otherName=3,'LOC_CITY_NAME_CEMPOALA'\n"
-        customer_trace=f'local observedOwner,observedCity={owner},{city}\n'+other_city+read(HERE/'observe_workshop_customer_choice.lua')
+        # Both arms of the short paired-building replay need the competing
+        # district sites in every city. Ordinary replays retain the two-city
+        # filter and full games never load this diagnostic.
+        scope='local observeAllTradeCities=true\n' if watch_trades else ''
+        customer_trace=scope+f'local observedOwner,observedCity={owner},{city}\n'+other_city+read(HERE/'observe_workshop_customer_choice.lua')
         if (owner,city)==(1,131073):
             customer_trace+='\nlocal observedMaterialPlot=1389\n'+read(HERE/'observe_workshop_material_cost.lua')
         identity['workshop_customer_observer']=sha256(customer_trace.encode()).hexdigest()

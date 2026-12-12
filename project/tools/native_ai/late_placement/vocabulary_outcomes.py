@@ -65,7 +65,7 @@ def opening_pair_proximity(opening, foundations):
     return results
 
 
-def customer_first_opportunities(opening,direct,seats,service,hosts):
+def customer_first_opportunities(opening,direct,seats,service,hosts,records=None):
     """Follow a Workshop customer foundation to subsequent same-owner Quarter sites."""
     if not opening or not service or not hosts:
         return None
@@ -77,6 +77,16 @@ def customer_first_opportunities(opening,direct,seats,service,hosts):
     # Insertion order disambiguates two decisions on the same turn. Collapse
     # repeating log records by the same native key before walking the chronology.
     history=sorted(direct,key=lambda key:key[3])
+    # An opening-map site can be outside the city's working range. Look for
+    # positive hints actually published by any city of this owner and count
+    # a customer only once, even when several cities review it repeatedly.
+    offers=defaultdict(list)
+    first_use={}
+    for row in records or ():
+        if row['district']==quarter and row['gain']>0:
+            offers[row['player'],row['plot']].append(row['turn'])
+    for event in history:
+        first_use.setdefault(event[2],event)
     built=defaultdict(set)
     occupied=set()
     totals=Counter()
@@ -105,6 +115,21 @@ def customer_first_opportunities(opening,direct,seats,service,hosts):
             totals['with_opening_base_layout']+=1
             totals['later_quarter_on_layout']+=any(pid==owner and kind==quarter and at in sites
                 for pid,kind,at,_ in history[i+1:])
+            if records is not None:
+                # Require a fresh survey after the customer and before the
+                # first observed occupation. Same-turn ordering between the
+                # two logs is ambiguous. A cue can expire before construction.
+                targets={at for at in sites if any(
+                    t>turn and (at not in first_use or t<first_use[at][3])
+                    for t in offers[owner,at])}
+                if targets:
+                    totals['later_positive_target']+=1
+                    if any(first_use.get(at,())[:2]==(owner,quarter) for at in targets):
+                        totals['target_later_founded']+=1
+                    elif all(at in first_use for at in targets):
+                        totals['all_targets_taken_elsewhere']+=1
+                    else:
+                        totals['target_left_unclaimed']+=1
     return dict(totals)
 
 
@@ -677,7 +702,7 @@ def read(folder, *, service=None, hosts=()):
                 foundation_supply=foundation_supply(opening,foundations,neighbors),
                 service_output_by_acquisition=service_output_by_acquisition(site_events,service_links,resolved_turns),
                 opening_pair_proximity=opening_pair_proximity(opening,foundations),
-                customer_first_opportunities=customer_first_opportunities(opening,direct,seats,service,hosts),
+                customer_first_opportunities=customer_first_opportunities(opening,direct,seats,service,hosts,records),
                 center_at_foundation=city_center_starts(foundations,neighbors,district_indices.get('DISTRICT_CITY_CENTER')),
                 supplied_customer_followthrough=followthrough,
                 service_by_starting_host=service_by_starting_host(foundations,neighbors,district_indices,

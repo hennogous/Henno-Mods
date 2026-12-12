@@ -11,7 +11,7 @@ local function pack(...) return {n=select('#',...),...} end
 
 planner.City=function(player,city,ctx,turn)
     local owner,id=player:GetID(),city:GetID()
-    if not ((owner==observedOwner and id==observedCity) or
+    if not (observeAllTradeCities or (owner==observedOwner and id==observedCity) or
             (owner==otherOwner and city:GetName()==otherName)) then
         return originalCity(player,city,ctx,turn)
     end
@@ -40,6 +40,15 @@ planner.City=function(player,city,ctx,turn)
         local score,adjacency,aux,extra,tags,cluster,work=originalSite(p,c,context,survey,row,site)
         if c:GetID()==id and p:GetID()==owner then
             print('CSC_WORKSHOP_CUSTOMER_SITE',turn,row.DistrictType,site.index,score,adjacency,cluster,work,owner,id)
+            -- TileScore can also be consulted for hypothetical neighbours.
+            -- Keep the live plot and adjustment breakdown for comparison
+            -- with the actual K243 placement. Never repeat a scoring call.
+            if observeAllTradeCities and site.plot then
+                local plot=site.plot
+                print('CSC_WORKSHOP_SITE_CONTEXT',turn,owner,id,row.DistrictType,site.index,
+                    plot:GetOwner(),plot:GetResourceType(),plot:GetImprovementType(),
+                    plot:GetDistrictType(),aux,extra,tags or '-')
+            end
         end
         return score,adjacency,aux,extra,tags,cluster,work
     end

@@ -89,6 +89,27 @@ class CustomerHistoryTest(unittest.TestCase):
         result=customer_first_opportunities(opening,blocked,{2},'BUILDING_CSC_TEST_SERVICE',['HOST'])
         self.assertFalse(result.get('with_opening_base_layout'))
 
+    def test_customer_first_requires_a_new_offer_before_the_site_is_taken(self):
+        quarter='DISTRICT_CSC_TEST_QUARTER'
+        opening=dict(plots=[dict(index=i,neighbors=ring,water=False,impassable=False,
+            resource='R' if i==2 else None) for i,ring in enumerate([[1,3],[0,2],[1,3],[0,2]])],
+            features=[],material_tags=[dict(tag='CLASS_CSC_TEST_BASE',type='R')])
+        def cue(turn,plot=1,owner='2',gain=6):
+            return dict(player=owner,district=quarter,plot=plot,turn=turn,gain=gain)
+        def count(events,rows):
+            return customer_first_opportunities(opening,{('2','HOST',0,10):{},**events},
+                {2},'BUILDING_CSC_TEST_SERVICE',['HOST'],rows)
+        foundation={('2',quarter,1,20):{}}
+        ignored=[cue(9),cue(10),cue(20),cue(21),cue(12,owner='3'),cue(12,gain=0)]
+        self.assertNotIn('later_positive_target',count(foundation,ignored))
+        offers=[cue(11),cue(12),cue(13,plot=3)]
+        converted=count(foundation,offers)
+        self.assertEqual(converted['later_positive_target'],1)
+        self.assertEqual(converted['target_later_founded'],1)
+        rival={('3',quarter,1,15):{}}
+        self.assertEqual(count(rival,offers)['target_left_unclaimed'],1)
+        self.assertEqual(count(rival,[cue(11)])['all_targets_taken_elsewhere'],1)
+
     def test_next_slot_follows_one_city_and_uses_the_second_quarters_own_service_turns(self):
         a,b='DISTRICT_CSC_A_QUARTER','DISTRICT_CSC_B_QUARTER'
         direct={}
