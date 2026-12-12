@@ -523,6 +523,14 @@ the next review. The extra cost was 133 ordinary yield previews, at
 most nine per city per turn. Check the longer placement record before
 raising the preview budget.
 
+The corrected Workshop comparison on 81226097 made three shortlist
+comparisons for seven additional ordinary previews, at most five in one
+city review. On T92 Stirling changed its Tailors cue from 2935 to 2716
+for a Holy Site at 2641 with one extra ordinary yield. Both arms logged
+the same 61 distinct K243 placements through T95 and 45 Storekeeper
+turns. Neither recorded a different foundation on the revised clue.
+Keep this as a low-cost tie-breaker while measuring full games.
+
 **With RHAI5 on 81226097.** Loading the same T125 `closeTrade` save
 with each pinned version gave the following totals across AI players
 over all 20 turns from T126 through T145.
