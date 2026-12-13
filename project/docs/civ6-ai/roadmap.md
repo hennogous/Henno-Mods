@@ -1,6 +1,27 @@
 # CSC AI roadmap
 
-## Next design to test — follow an exchange across decisions
+## Immediate focus — standalone Lite supplier retention
+
+Park RHAI5 compatibility and its queue. Prioritize **2.2, 3.2 and 13.3**
+with the persistent planner. On [121226117](apothecaries-lite-121226117.md),
+all 43 Quarters finished. Of 32 founded with Base, 12 lost the last
+deposit. Six losses followed confirmed harvests, two involved a district
+and four involved other resource changes. Four of the twelve Quarters
+had previously operated a Service.
+
+Start with the Farm job on Bananas 1770 (T168), the Mine job on Sheep
+2437 (T216) and the Aqueduct on Rice 1989 (T184). Check the first job
+proposal and the alternative sites. The pasture on 2437 was pillaged
+on T213. Its value as a repair target should survive the interruption.
+Trace the last working copy separately from the last remaining deposit.
+
+Compare against existing standalone Lite on identical three-Quarter
+builds with the wildcard performance fix. Aim for a third fewer
+avoidable last-supplier losses per exposed Quarter and increased pooled
+Service turns, including gains outside Storekeeper. Track unsupplied
+starts, repair delays, expansion, economy and popup-free timing.
+
+## Previous work — follow an exchange across decisions
 
 **Standalone validation, 1, 2 and 14.** [The combined planner](architecture.md#two-standalone-plans-survived-both-foundations)
 gained 265 Service turns on 101226097, including 257 outside
