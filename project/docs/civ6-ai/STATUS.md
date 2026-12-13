@@ -1,5 +1,11 @@
 # Current CSC AI status
 
+**Next — [five standalone Lite priorities](roadmap.md#five-priorities-in-order).**
+Start with the missing Holy Site contract at Sarpsborg. Follow the
+district decision through construction and customer building completion.
+Use the same games to measure Quarter quality, recovery and Service
+research against the current Lite control and a fresh Full benchmark.
+
 **13 December. [Research for ready Services](standalone-lite-unlocks.md).**
 Standalone Lite now reads Stage 2–4 research gates from gameplay.
 Montezuma chose Opera and Ballet on T182. Both theaters ran Stage
@@ -11,7 +17,7 @@ Keep `supply1` for standalone Lite. Across three matched T250 games,
 Service turns rose 4,334 → 5,283, including 1,571 → 1,708 outside
 Storekeeper. Last-Base losses to recorded decisions fell from 20/107
 to 13/105 exposed Quarters. Popup-free turns averaged 6.81 → 6.98 s.
-The [roadmap](roadmap.md#immediate-focus--standalone-lite-supplier-retention)
+The [roadmap](roadmap.md#completed-comparison--standalone-lite-supplier-retention)
 tracks remaining customer and supplier gaps. RHAI5 work is parked.
 
 **12 December. [Two persistent layouts reached operation](architecture.md#two-standalone-plans-survived-both-foundations).**

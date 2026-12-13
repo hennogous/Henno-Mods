@@ -1,5 +1,70 @@
 # CSC AI roadmap
 
+## Immediate focus — standalone Lite customer investment
+
+**13 December 2026. Get more supplied Quarters trading, especially with
+customers outside the City Center.** In the [three matched supplier
+games](standalone-lite-supply.md#matched-outcomes), 105 of 144 starts had
+Base, yet only 52 Quarters ever ran a Service. Storekeeper accounted for
+3,575 of 5,283 Service turns (68%) and 812 of the 949 additional turns.
+Innkeeper lost 55 turns and Incense Bearer lost 138. Separate the reasons
+the other chains stalled before deciding which incentives to change.
+
+### Five priorities in order
+
+| Priority | Roadmap | What to improve | What to measure |
+|---|---|---|---|
+| 1. Customer investment | 2.1, 14.1–14.2 | Get a viable customer district proposed, placed and completed beside a supplied Quarter. Reconsider it after competing work finishes. | Share of viable opportunities reaching each step, delays, competing investments and resulting non-Storekeeper turns. |
+| 2. Paired buildings | 4–5, 7–8, 10–11 | Once the districts exist, prioritize the producer or customer building that would complete a viable exchange. Include unique replacements and relevant Wonders. | Time from eligibility to start, purchase or completion and first working exchange. Compare cities still missing one building. |
+| 3. Quarter quality | 1.1–1.8, 2.2 | Reduce weak foundations. Prefer multiple Base suppliers or Base plus Specialty, terrain-compatible customers and achievable tile purchases. Keep the frontier check. | Starts without Base (39/144), with Specialty (10/144) or with redundant Base (16/144). Track how many operate and how often a better available layout lost. |
+| 4. Recovery | 13.1–13.3 | Restore the broken link after pillage, prevent avoidable harvests and replacement, and replan after permanent loss. | Track each interruption to the original Service resuming or a replacement operating. In the supplier games 9/13 interrupted links resumed, with a five-turn median among returns. |
+| 5. Service research | 6.1, 9.1, 12.1 | Test the cost-scaled incentive on earlier stages and technology gates. Check release and renewed eligibility after disruption. | Compare native rankings, research choice, ownership and active benefits. Keep the two-theater replay as a regression case. |
+
+Use the order to choose experiments. Capture evidence for all five during
+each full game. Reorder if the measured losses point elsewhere. RHAI5
+remains parked and Full is the independent benchmark.
+
+### First replay and decision to test
+
+Start with [Sarpsborg on 131226127](standalone-lite-supply.md#where-a-service-was-lost-or-restored).
+Both versions promoted Holy Site 1499 from T71. One founded it on T96
+and earned 143 Incense Bearer turns. The other built Chichen Itza,
+continued suggesting the site through T129 and lost it to a Commercial
+Hub on T135. No Holy Site contract appeared in that city.
+
+1. Check when the city had an unlock, a free district slot, a legal
+   footprint and an opportunity to choose production. Record the winner
+   when it chose something else. Follow the first choice after the Wonder.
+2. Isolate whether Lite can increase interest in **building the district**
+   while keeping its current placement clues fixed. Test a conditional
+   private-yield forecast as one candidate. Check the native consumer,
+   city scope and expiry before increasing the value.
+3. Trace placement and completion separately. Retain the plan while it
+   remains viable, yield to stronger investments and recheck after delays.
+   Protect working supply and prevent two plans claiming one plot.
+   Repeat with a different Quarter and customer family.
+
+### Benchmark and acceptance
+
+Pin standalone Lite at [the cost-scaled research build](https://github.com/hennogous/Henno-Mods/commit/c8da4da6)
+with the three-Quarter gameplay package and policy fix. The supplier
+games predate that research change. Use them for diagnosis and obtain a
+matched current Lite control before attributing gains to new work.
+
+Run Small Continents, Online, through T250 on 121226117, 131226127 and
+131226137, plus a fresh seed selected before seeing results. Compare
+stock, current Lite, candidate Lite and Full. Verify Full recognizes
+Apothecaries and report any coverage gaps. Reuse compatible control
+games and opening saves. Where Full needs a separate opening, verify
+the map, resources, leaders and starting plots.
+
+Prefer repeatable gains in non-Storekeeper and total Service turns
+without material losses in expansion, economy or turn time. Report each
+seed as well as pooled results. Track Lite's share of Full's gain over
+stock and its share of Full's extra popup-free time. Aim for roughly
+80% of the gain at 30% of the cost. Use absolute differences when Full
+and stock are close or Full trails stock.
+
 ## Standalone Lite research for ready Services
 
 **6.1, 9.1 and 12.1.** One gameplay-driven rule covers all three stages.
@@ -8,7 +73,7 @@ The [matched Montezuma replay](standalone-lite-unlocks.md) produced
 Service waiting on research and verify a technology choice. Keep the
 empire-strategy adjustments in 6.2, 9.2 and 12.2 deferred.
 
-## Immediate focus — standalone Lite supplier retention
+## Completed comparison — standalone Lite supplier retention
 
 **Keep `supply1` for standalone Lite.** On 13 December all six
 [matched games](standalone-lite-supply.md) reached T250. Against
@@ -30,7 +95,8 @@ total Service output on every seed. RHAI5 remains parked.
   additional local ranking points. The existing job check also protects
   the only actionable job if another deposit is locked. No unique case
   for that extra check appeared in the three games. For Stages 2 and 3
-  use Base. Stage 4 requires Specialty as well and remains unmeasured.
+  use Base. Stage 4 requires Specialty as well. The supplier trials
+  recorded no Stage 4 operation.
 * **13.1–13.3.** Track restored supply and the original Service
   separately. Nine of 13 links interrupted alongside supplier outages
   resumed, up from five of 20. The [first Farm and Mine tests](apothecaries-lite-121226117.md)
@@ -38,21 +104,10 @@ total Service output on every seed. RHAI5 remains parked.
   support keeping the current job prices. A competing improvement can
   remove an input before the eventual harvest.
 
-### Remaining opportunities
-
-1. **14.1 and 2.1.** Prioritize follow-through where Lite has a working
-   supplier and seller and keeps proposing the same legal customer site.
-   In [Sarpsborg](standalone-lite-supply.md#where-a-service-was-lost-or-restored)
-   that offer never became a Holy Site contract. Compare competing city
-   investments alongside the placement score. Incense Bearer and
-   Innkeeper turns fell in the pooled comparison.
-2. **1.8 and 2.2.** Check why late unsupplied starts still win and
-   whether other districts have competitive alternatives to covering
-   a raw input. No Tailors started with two Base inputs. Include the
-   competing value of water infrastructure.
-3. **13.3.** Keep following replacement jobs from the first improvement
-   removal. Record actual repairs, harvests and returned Services.
-   Keep the diagnostic overlays out of full games.
+The [five priorities](#five-priorities-in-order) carry the unresolved
+cases forward. Include water infrastructure when assessing competing
+footprints. No Tailors started with two Base inputs. For replacement
+jobs, trace the first improvement removal through any later harvest.
 
 ## Previous work — follow an exchange across decisions
 
