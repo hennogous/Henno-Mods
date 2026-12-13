@@ -51,6 +51,41 @@ eleven Quarters ended beside Campuses, but no site could support a
 Pharmacologist. The useful distinction here is scarce double-material
 geometry versus five starts without even a Base.
 
+## When the last working supplier went down
+
+The [supply history reader](../../tools/native_ai/late_placement/lite_supply_history.py)
+finds 23 interruptions to working Base supply. Sixteen involved pillage,
+five left the resource without its improvement and two covered the tile
+with a district. Eight coincided with an operating Service stopping.
+The [Service history](../../tools/native_ai/late_placement/lightweight_results.py)
+tracks the same owner, producer, customer and Service through T250.
+
+| Supplier | Service | First inactive turn | Same link resumed |
+|---|---|---:|---:|
+| 1424 | Storekeeper | 104 | 121 |
+| 1770 | Storekeeper | 166 | 167 |
+| 1770 | Storekeeper | 168 | — |
+| 2437 | Sacristan | 178 | 179 |
+| 1989 | Storekeeper | 184 | — |
+| 2437 | Sacristan | 213 | — |
+| 757 | Storekeeper | 221 | — |
+| 2075 | Incense Bearer | 232 | — |
+
+For Bananas 1770 and Sheep 2437 the final Service interruption preceded
+the observed disappearance of the deposit on T169 and T217 respectively.
+For 2437 the Pasture was already pillaged on T213. A strategy that
+protects only currently operating Services would miss the later harvest.
+
+Of 32 foundations with Base, eight lost their last deposit to a recorded
+harvest or district (25%). This is the pool of decisions to examine for
+alternatives. Four other deposits disappeared without either receipt.
+Twenty-five foundations with Base had 100 turns available on the game
+clock. Four lost their last Base to a recorded decision within that
+window (16%). Two changed owners before a loss could be observed.
+Only five foundations started with Specialty, and all five kept it
+through their observed ownership. Use the fixed gameplay build for
+new comparisons. The original game predates the supplier return log.
+
 ## Run record
 
 The 199 popup-free turns averaged 8.15 seconds, median 6.49, maximum
