@@ -381,8 +381,15 @@ explicitly says Repairing Improvement. The T204 plot reading confirmed a
 functioning Farm. Both original links from district 2424866 to 2293793
 and 3670063 worked every turn from T204 through T221. The trial still
 built the Solar Farm at 1470 on T207. Other ordinary Farms went up at
-1691 and 1765, outside the tested Bakers' ring. Check for excess
-non-material Farms on more maps before adopting a broader rule.
+1691 and 1765, outside the tested Bakers' ring.
+
+On T201 the same player's other cities revealed the scope of the
+incentive. Meroë reserved a resource-free pillaged Farm on 1246 beside
+Bakers 1171 in both runs. Its value rose from 197 to 298. Kawa's Farm
+reservation on 1027 held at 725. This is a reason to keep the permanent
+increase experimental and try a temporary strategy while a working
+exchange is interrupted. Even a player-wide strategy can affect Meroë
+during Buhen's outage.
 
 The [replay controller](../../tools/native_ai/late_placement/lite_service_unlock_replay.py)
 accepts `--start 200 --end 221 --player 1 --supplier 1543`. Compare
