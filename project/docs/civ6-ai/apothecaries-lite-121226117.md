@@ -128,6 +128,23 @@ and 2064 for an Industrial Zone by T126. Treat the later Aqueduct
 as a competing city investment. There was no second legal site to
 reward at T150.
 
+### T200 replay of the threatened Pasture
+
+The original continuous game harvested Sheep 2437 on T216 for a
+Mine. Both replays from save `ee11722929b0` instead reserved a Farm
+at 48 on T208 and T209. With the ordinary Lite rules, the Farm
+reservation was 27 on T210, the Pasture disappeared on T211 and
+a Pasture order at 283 restored supply on T212. The Sacristan at
+Tailors 2436 worked 19 of the 20 observed turns.
+
+Removing the three Specialty-only Mine bonuses left that plot open
+to a Farm order at 395. Builder 5832719 harvested Sheep on T210.
+The Farm was in place on T212. The same Sacristan delivered nine
+turns. Across the map, the treatment gained eight Storekeeper turns
+and lost ten Sacristan turns, moving from 246 to 244. Keep the Mine
+signal. Target the wider risk of a Builder clearing a working or
+repairable input for a different improvement.
+
 ## Run record
 
 The 199 popup-free turns averaged 8.15 seconds, median 6.49, maximum

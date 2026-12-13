@@ -19,6 +19,7 @@ CASES = {
     # sites before Teayo fills the western approach to the city.
     'farm': (150, 172, 1770, 'TEAYO', 1989, 'DISTRICT_AQUEDUCT'),
     'mine': (200, 220, 2437, 'MALINALCO', 2437, 'DISTRICT_COMMERCIAL_HUB'),
+    'power': (225, 238, 2067, 'XOCHICALCO', 2067, 'DISTRICT_COMMERCIAL_HUB'),
 }
 # Reuse the control from T150. The two Sheep and the Bananas are all
 # threatened in that replay. These are isolated diagnostic edits. The
@@ -38,6 +39,30 @@ FILTERS = {
 
 
 def statement(test):
+    if test=='power':
+        # These are the non-supplier improvements in the fixed control's
+        # four harvest orders. One negative clue (-6) tests whether the
+        # Builder values an alternative plot for the same improvement.
+        # Shared district adjacency can also reach empty land. Measure
+        # displaced orders before considering this for the main policy.
+        return """
+-- Controller-only study. Keep the two existing supplier bonuses intact.
+CREATE TEMP TABLE CSC_TestAlternatives AS
+SELECT DISTINCT 'CSC_AI_TEST_REPLACE_' || s.QuarterKey || '__' || i.ImprovementType AS Rule,
+       i.ImprovementType, 'DISTRICT_CSC_' || s.QuarterKey || '_QUARTER' AS Quarter
+FROM CSC_AI_LightSupply s CROSS JOIN Improvements i
+WHERE i.ImprovementType IN ('IMPROVEMENT_WIND_FARM','IMPROVEMENT_SOLAR_FARM','IMPROVEMENT_GOLF_COURSE')
+    AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0)
+    AND NOT EXISTS (SELECT 1 FROM CSC_AI_LightSupply h WHERE h.QuarterKey=s.QuarterKey
+                    AND h.ImprovementType=i.ImprovementType);
+INSERT INTO Adjacency_YieldChanges
+        (   ID,   Description,   YieldType,   YieldChange,   TilesRequired,   AdjacentDistrict   )
+SELECT Rule,'LOC_CSC_AI_PLACEMENT_NAME','YIELD_CSC_AI_PLACEMENT',-6,1,Quarter
+FROM CSC_TestAlternatives ORDER BY Rule;
+INSERT INTO Improvement_Adjacencies (ImprovementType,YieldChangeId)
+SELECT ImprovementType,Rule FROM CSC_TestAlternatives ORDER BY Rule;
+DROP TABLE CSC_TestAlternatives;
+"""
     if test in BOOSTS:
         industry,host=BOOSTS[test]
         # A proposed Farm can clear these resources. A Plantation or
@@ -62,7 +87,8 @@ def pin(root, test):
     manifest = (root/'candidate.modinfo').read_bytes()
     payload = frozen_payload(root/'release-control',manifest)
     payload[SQL] += statement(test).encode()
-    label = root/(f'release-stronger-{test}' if test in BOOSTS else f'release-without{test}')
+    prefix='penalize-' if test=='power' else 'stronger-' if test in BOOSTS else 'without'
+    label = root/f'release-{prefix}{test}'
     hashes = {k:sha256(data).hexdigest() for k,data in payload.items()}
     with TemporaryDirectory() as temp:
         for name,data in payload.items():
@@ -79,11 +105,18 @@ def run(root, source, test):
     other=pin(root,test)
     require(load(source/'protocol.json')['lite_release']==load(base/'identity.json')['files'],
             'Use the exact original Lite control')
+    extra=((4,1719),(5,692),(5,757)) if test=='power' else ()
     compare(source,root/'qualification.json',base,other,start,end,3,'LOC_CITY_NAME_'+city,
-            tile,district,'YIELD_GOLD',standalone_job=job)
+            tile,district,'YIELD_GOLD',standalone_job=job,other_jobs=extra)
     pair=source/f'job-{job}-{start}-{end}'
     old,new=(set(map(tuple,load(pair/p.name/'job-edges.json'))) for p in (base,other))
     removed=sorted(old-new)
+    if test=='power':
+        require(not removed and len(new-old)==9 and all(
+            row[1].startswith('CSC_AI_TEST_REPLACE_') and row[4]==-6 for row in new-old),
+            'Check the competing improvement rules in the three-Quarter fixture')
+        write_json(pair/'power-rules.json',sorted(new-old))
+        return
     if test in BOOSTS:
         industry,host=BOOSTS[test]
         require(len(removed)==1 and removed[0][1]==f'CSC_AI_RETAIN_{industry}__IMPROVEMENT_{host}'

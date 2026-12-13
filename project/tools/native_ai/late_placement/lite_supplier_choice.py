@@ -61,7 +61,8 @@ def district_outcome(log,start,end):
 
 
 def compare(source, qualification, control, candidate, start, end, player, city, plot, district, ordinary,
-            *, wonder=None, audit_queue=False, workshop_job=False, center=None, standalone_job=None):
+            *, wonder=None, audit_queue=False, workshop_job=False, center=None, standalone_job=None,
+            other_jobs=()):
     protocol = load(source/'protocol.json')
     pins = load(source.parent.parent/'study.json')['pins']
     seats = load(source/'source.json')['original_ai']
@@ -84,6 +85,8 @@ def compare(source, qualification, control, candidate, start, end, player, city,
     packages = [load(p/'identity.json')['files'] for p in (control,candidate)]
     require(not standalone_job or not (workshop_job or wonder or protocol.get('rhai5')),
             'Standalone job survey needs a standalone save')
+    require(not other_jobs or standalone_job and all(pid in seats for pid,_ in other_jobs),
+            'Additional plots must belong to the standalone job survey')
     require(packages[0].keys()==packages[1].keys() and
             [k for k in packages[0] if packages[0][k]!=packages[1][k]]==[SQL if wonder or standalone_job else LUA],
             'Expected one changed Lite policy file')
@@ -106,7 +109,10 @@ def compare(source, qualification, control, candidate, start, end, player, city,
         # A second city may be using the same plot as a supplier. Observe
         # the physical input even when the district survey is in another city.
         case['job_plot']=standalone_job
-        survey+='\nlocal trackedInput='+str(int(standalone_job))+'\n'+read(HERE/'lite_input_state.lua')
+        if other_jobs:
+            case['other_jobs']=[list(row) for row in other_jobs]
+        for ix in [standalone_job]+[other for _,other in other_jobs]:
+            survey+='\ndo local trackedInput='+str(int(ix))+'\n'+read(HERE/'lite_input_state.lua')+'\nend\n'
     family='job-deposit' if workshop_job else 'retention' if wonder else 'supplier'
     pair = source/f'{family}-{plot}-{start}-{end}'
     if standalone_job:
@@ -192,8 +198,9 @@ def compare(source, qualification, control, candidate, start, end, player, city,
             from ai_lite_harvest_records import archive, archive_reservations
             archive(out,user/'Logs',set(seats))
             width=load(source/'source.json')['map_signature'][0]
+            jobs={(player,standalone_job or plot),*other_jobs}
             archive_reservations(out/'supplier-reservations.csv',user/'Logs/AI_Behavior_Trees.csv',
-                                 {(player,standalone_job or plot)},width,competition=(out/'builder-competition.csv.gz',{player}))
+                                 jobs,width,competition=(out/'builder-competition.csv.gz',{pid for pid,_ in jobs}))
             if workshop_job:
                 require('RH_DistrictPlanner.lua OK - loaded' in log and 'CSC_TEST_SUPPLIER_JOB_READY' in log,
                         'Check Workshop and Lite initialization and runtime errors')

@@ -28,6 +28,24 @@ def back(turn, plot=11, material='base'):
 
 
 class InputHistory(TestCase):
+    def test_pooled_rates_weight_exposure_and_use_matched_turns(self):
+        from lite_supply_comparison import pooled
+
+        def game(exposed, losses, n, seconds):
+            sample = dict(exposed=exposed, lost_to_decisions=losses,
+                          decision_rate=losses/exposed if exposed else None)
+            runs = dict(turns=42, non_storekeeper=20, by_service={}, economy={},
+                        turn_seconds=dict(mean=seconds, maximum=seconds+1),
+                        cohorts={m:{k:sample for k in ('100','all')} for m in ('base','specialty')})
+            return dict(common_popup_free=n, profiles={'control':runs})
+        summary = pooled([game(2,1,100,6), game(8,1,150,8)], 'control')
+        self.assertEqual(summary['cohorts']['base']['100']['decision_rate'], 0.2)
+        self.assertEqual(summary['mean_seconds'], 7.2)
+        self.assertEqual(summary['max_seconds'], 9)
+        self.assertEqual(summary['non_storekeeper'], 40)
+        no_input = pooled([game(0,0,20,10)], 'control')
+        self.assertIsNone(no_input['cohorts']['specialty']['all']['decision_rate'])
+
     def test_decisions_are_distinct_from_affected_quarters_and_natural_losses(self):
         f, losses, _ = events([
             site(), site(12), site(14), site(15, base=0), site(16, turn=152),

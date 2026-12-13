@@ -60,6 +60,25 @@ saved two Sheep deposits but yielded three fewer Service turns over
 the replay. Keep the existing Farm protection while testing whether
 the resource-dependent improvements can win those jobs themselves.
 
+**First fixed-build control.** The new 121226117 game reached T250.
+The [paired reader](../../tools/native_ai/late_placement/lite_supply_comparison.py)
+counts 1,110 Service turns on the complete T2–249 readings. Storekeeper
+delivered 979 and Surgeon 131. Of 43 foundations, 33 had Base, two had
+multiple Base and three had Specialty. Nine lost their final Base. Two
+Dams, one Wonder, one Aqueduct and four Builder jobs account for eight
+of these. The other loss was a resource change. Six of 13 last-working
+outages recovered supply on the original tile, with a median delay of
+three turns among recoveries. Four outages coincided with lost Service.
+
+All four recorded harvests came late. A Golf Course took Maize on T225,
+a Solar Farm took Cattle on T228 and Wind Farms took Sheep on T231
+and T233. Compare the T225 save with a private deduction for those
+competing jobs at completed Quarters. Check ordinary alternative work
+as well. The test overlay also reaches empty land. For Stirling, check
+the Dam's T54 investment immediately after the Water Mill finished.
+The only Base for a Quarter with two Specialty materials disappeared
+under the Dam on T55. Keep these diagnostic prices out of full games.
+
 ## Previous work — follow an exchange across decisions
 
 **Standalone validation, 1, 2 and 14.** [The combined planner](architecture.md#two-standalone-plans-survived-both-foundations)
