@@ -23,6 +23,12 @@ starts, repair delays, expansion, economy and popup-free timing.
 
 ### Three-Quarter comparison
 
+The [three completed controls and matched replays](standalone-lite-supply.md)
+set the reference for this candidate. Roxburgh selected a Theater
+Square on the same tile after the stronger deduction. Compare the
+share of supplied starts and the number of viable Quarters that
+actually operate across the three full games.
+
 The 13 December package matches Apothecaries `9cceb0b1` across 154
 SQL, XML and Lua files after normalizing line endings. The remaining
 three files match the policy fix in `946d08d9`. The Lite control uses
