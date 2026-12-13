@@ -228,6 +228,45 @@ after building a Solar Farm. On T232 the Solar Farm was back, then gone
 again on T233. The deduction follows the nearby Quarter even after the
 input disappears. Exclude this rule from the full-game candidate.
 
+### Price of keeping the deposit
+
+The same T225 save (`f334457b5572`) tested a different decision input.
+An isolated SQL change added one private yield to each harvestable
+resource in `CSC_AI_LightSupply`. The database contained eight matching
+resource types, including Copper for Specialty. On all four observed
+tiles the private plot yield rose from zero to one.
+
+| Builder reservation at harvest | Control | With private resource yield |
+|---|---:|---:|
+| T225 Golf Course on Maize 757 | 830 | 814 |
+| T228 Solar Farm on Cattle 1719 | 1,259 | 1,239 |
+| T231 Wind Farm on Sheep 2067 | 544 | 535 |
+| T233 Wind Farm on Sheep 692 | 270 | 250 |
+
+The Builder harvested the same four inputs on the same turns. Both
+arms recorded 102 Service turns over T226–238. The effect reached
+replacement job values, including the Golf Course proposal on a tile
+that had already lost its Farm. The price follows each resource
+worldwide and can affect [citizen assignment](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n035).
+Keep it out of the release.
+
+### Water infrastructure
+
+**Kerma on 131226127.** Bakers 1093 depended on Wheat 1018. Flax 1017
+was two hexes from the Quarter. In the full game, Dam contract 941
+appeared T67 and occupied 1017 on T78. The Aqueduct contract followed
+on T113 and occupied Wheat 1018 on T126. The next reading showed the
+loss of the city's sole Base after 58 Storekeeper turns.
+
+In the T50 survey replay (`ba2611a1bdf9`), at T67 Civ allowed a Dam on
+1016, 1017, 1018 or 1019 and an Aqueduct only on 1017 or 1018. Both 1016
+and 1019 were resource-free Farms. The city had 10 population, 17
+housing and fresh water. This replay pursued Kilwa Kisiwani and did
+not repeat the T67 Dam contract. Use the site sets to investigate
+whether the AI could preserve **one future water connection** by
+placing the Dam elsewhere. By the time the Aqueduct is up for
+consideration, the last alternative may already be gone.
+
 **Stirling, Dam on Flax 678.** All three T50 replays with the fixed
 gameplay package found one legal footprint. The Water Mill finished
 on T53. The regular timing test waited on the city's production check,
@@ -238,6 +277,8 @@ zero to −6 by T51 and stayed there through T55. All three games
 submitted the Dam at 1,060 on T54, started work on T55 and completed
 it on T59. Leave the only-site exception out of the release. A changed
 preview alone provides no basis for tuning this contract.
+
+### Builder recruitment
 
 **Meroë, repair at Flax 1172.** Raising the temporary Builder preference
 from 10 to 60 yielded [the same purchases and repair gap](lite-supplier-lifecycle.md#a-shared-farm-stayed-down-for-88-turns)
