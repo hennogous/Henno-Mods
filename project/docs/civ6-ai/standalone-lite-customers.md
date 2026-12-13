@@ -40,7 +40,46 @@ submitted Campus contracts on T97, T100 and T103 and Tailors on T106.
 Its first choice after the Wonder was a Water Mill repair, followed by
 Tailors. A city can nominate a different district while it builds a Wonder.
 
-## What to test
+## An unbuilt Shrine changed the district nomination
+
+On seed 131226127 we replayed the same T100 save through T112. The
+standalone cost-scaled build, city placement clues and other preferences
+were identical. Sarpsborg had two of five slots occupied. The AI could
+start a Holy Site and Chichen Itza was already under construction.
+
+| T100 contract 1726 | Missing Shrine forecast | District submitted | Value |
+|---|---:|---|---:|
+| Control | 0 | Campus | 971 |
+| Forecast enabled in Sarpsborg | 48 | Holy Site | 1,110 |
+
+These are two different nominees. The difference between their scores
+cannot price the effect on the Holy Site itself. The UI read zero in
+both arms at setup. On T101 it read 48 only in the treated city, with
+zero in the other 52 city-turn readings for the same player through T112.
+The [diagnostic switch](../../tools/native_ai/late_placement/lite_customer_forecast_trial.lua)
+only changed the potential building benefit. No Holy Site foundation
+appeared by the cutoff. Check follow-through after the Wonder finishes.
+
+At T100 the [native site survey](../../tools/native_ai/late_placement/lite_customer_site_alternatives.lua)
+found 14 legal owned alternatives. Plots 1499 and 1572 both had +3
+Faith, the highest reading. The Quarter neighbor 1499 had one adjacent
+woods and no mountain. The other site had neither. Each arm showed
+the same two private placement points at 1499. Keep ordinary adjacency,
+including all native terrain modifiers, separate from the forecast.
+
+The earlier T75 reload with current Lite followed a different production
+path. It chose 1499 on T99, finished the district T104, finished the
+Shrine T113 and activated Incense Bearer T114. A UI queue method failed
+in that replay. These dates come from independent native contracts,
+district events and live effects. We removed that call before both
+T100 tests. The matched checkpoint SHA-256 is
+`11b9e94eaf5200f5bfa7d2937c6aa6b6c4d42c8af3a24d11266d0ec5d9b984c6`.
+Use [the replay controller](../../tools/native_ai/late_placement/lite_service_unlock_replay.py)
+with the `supply1` source arm, study root, cost-scaled release and
+distinct labels. Set `--start 100 --end 112 --player 2 --customer 131073 1499 DISTRICT_HOLY_SITE`
+and `--forecast BUILDING_SHRINE off` or `--forecast BUILDING_SHRINE on`.
+
+## Why a building forecast can change the district
 
 The Windows Steam XP2 GameCore `4de40abf` at RVA `0x3df7a0` matches the
 earlier Ghidra reference `324c51e9` at `0x3dfee0` for the relevant steps
@@ -51,8 +90,7 @@ by district type, then adds a common value to positive plot entries
 Shrine could make a Holy Site competitive across this city. Choosing a
 specific tile still depends on the district's site comparison.
 
-Keep the placement clues fixed. Record each owned legal alternative's
-ordinary yields separately from CSC's private signals. Use native Faith
-adjacency for mountains, woods, natural wonders and civilization-specific
-rules. Count neighboring terrain to explain those totals without adding it
-again. Retain the protection of critical suppliers.
+AI+ uses strategic lists to change `PSEUDOYIELD_DISTRICT` globally.
+Real Strategy and RHAI5 tune its default in their main SQL files. For an
+opportunity in one city, keep that broad setting unchanged and test the
+local forecast with the existing supplier guard.

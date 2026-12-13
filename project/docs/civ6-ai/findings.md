@@ -1,5 +1,13 @@
 # CSC findings and evidence
 
+## AI-C234 — A potential Shrine changed the district proposed in Sarpsborg
+
+13 December 2026. Problems 2.1 and 14.1. On the same T100 save,
+contract 1726 switched from Campus (971) to Holy Site (1,110) when
+Sarpsborg received 48 private forecast units on its future Shrine.
+The intended Holy Site tied for best ordinary Faith at +3. No foundation
+appeared through T112. [Site and contract comparison](standalone-lite-customers.md)
+
 ## AI-C233 — Two ready theaters brought Opera and Ballet forward
 
 13 December 2026. Problems 6.1, 9.1 and 12.1. Standalone Lite reads

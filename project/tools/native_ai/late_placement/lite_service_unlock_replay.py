@@ -1,4 +1,5 @@
-"""Paired, read-only Service research observations on an archived standalone Lite campaign."""
+"""Observe standalone Lite from a pinned save. An explicit short customer
+trial can vary a single private buyer forecast in the replay only."""
 from pathlib import Path
 import shutil
 import sqlite3
@@ -15,7 +16,7 @@ from rhai5_delivery import MANIFEST
 from rhai5_saved_building_replay import ReplaySession
 
 
-def replay(source, study, pin, start, end, player, label):
+def replay(source, study, pin, start, end, player, label, customer=None, forecast=None):
     """The first launch freezes the restored package for subsequent matched arms."""
     pins=load(source.parent.parent/'study.json')['pins']
     protocol=load(source/'protocol.json')
@@ -86,6 +87,29 @@ def replay(source, study, pin, start, end, player, label):
         raw=c.cmd('local observedPlayer='+str(player)+'\n'+read(HERE/'lite_service_unlock_watch.lua'),
                   'PlotInfo','watch-service-research')
         require('CSC_UNLOCK_WATCH_READY' in raw,'Research observer unavailable')
+        if customer:
+            city, plot, district = customer
+            require(isinstance(city,int) and isinstance(plot,int) and district.startswith('DISTRICT_')
+                    and district.replace('_','').isalnum(), 'Invalid district observation')
+            write_json(out/'customer.json',dict(city=city,plot=plot,district=district,player=player))
+            setup=f"local pid,cid,plot,kind={player},{city},{plot},'{district}'\n"
+            if forecast:
+                # Short paired mechanism test only. Use the same frozen SQL,
+                # placement logic and observer in both arms. Never change orders.
+                buyer, enabled = forecast
+                require(buyer.startswith('BUILDING_') and buyer.replace('_','').isalnum()
+                        and isinstance(enabled,bool) and end-start<=15,'Invalid buyer forecast trial')
+                setup+=f"local buyer,enabled='{buyer}',{str(enabled).lower()}\n"
+                write_json(out/'trial.json',dict(buyer=buyer,enabled=enabled))
+                raw=c.cmd(setup+read(HERE/'lite_customer_forecast_trial.lua'),
+                          'GameCore_Tuner','test-future-customer')
+                require('CSC_BUYER_TRIAL_READY' in raw,'Unqualified customer trial')
+            raw=c.cmd(setup+read(HERE/'lite_customer_investment_watch.lua'),
+                      'PlotInfo','watch-customer-investment')
+            require('CSC_CUSTOMER_WINDOW_READY' in raw,'Customer observer unavailable')
+            raw=c.cmd(setup+read(HERE/'lite_customer_site_alternatives.lua'),
+                      'GameCore_Tuner','watch-customer-alternatives')
+            require('CSC_ALTERNATIVES_READY' in raw,'Customer site comparison unavailable')
         c.play_replay(end)
     finally:
         try:
@@ -103,6 +127,13 @@ def replay(source, study, pin, start, end, player, label):
                     if (user/'Logs'/name).is_file():
                         shutil.copy2(user/'Logs'/name,out/name)
     log=read(out/'Lua.log')
+    if customer:
+        require('CSC_CUSTOMER_WINDOW\t' in log and 'CSC_CUSTOMER_WINDOW_FAULT' not in log
+                and 'CSC_ALTERNATIVES_FAULT' not in log,
+                'Customer observer incomplete')
+    if forecast:
+        require('CSC_BUYER_PREVIEW\t' in log and 'CSC_BUYER_TRIAL_FAULT' not in log,
+                'Missing preview or test failure')
     check_policy(log)
     require('CSC_MILESTONE_SERVICE_FAULT' not in log and 'CSC_LITE_UNLOCK_FAULT' not in log
             and 'CSC_UNLOCK_PATH' in log,'Incomplete observers or research failure')
@@ -122,7 +153,17 @@ if __name__ == '__main__':
     parser.add_argument('--player', type=int, required=True)
     parser.add_argument('--start', type=int, required=True)
     parser.add_argument('--end', type=int, required=True)
+    parser.add_argument('--customer',nargs=3,metavar=('CITY_ID','PLOT','DISTRICT'))
+    parser.add_argument('--forecast',nargs=2,metavar=('BUILDING','off|on'),
+                        help='Short matched test of a future buyer, requires --customer')
     args = parser.parse_args()
+    if args.customer:
+        city,plot,district=args.customer
+        args.customer=(int(city),int(plot),district)
+    if args.forecast:
+        buyer,switch=args.forecast
+        require(args.customer and switch in ('off','on'),'Specify a customer and off or on')
+        args.forecast=(buyer,switch=='on')
     require(args.pin.is_dir() and (args.pin/'identity.json').is_file(), 'Use a pinned release')
     require(Path(args.label).name == args.label and args.label not in ('', '.', '..'), 'Invalid arm name')
     args.study.mkdir(parents=True, exist_ok=True)

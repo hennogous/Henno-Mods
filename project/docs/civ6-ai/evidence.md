@@ -1,5 +1,7 @@
 # Research evidence archive
 
+- [Standalone Lite customer opportunities and Sarpsborg Shrine test — 13 December 2026](standalone-lite-customers.md)
+
 - [Standalone Lite and Montezuma's two Stage Managers — 13 December 2026](standalone-lite-unlocks.md)
 
 - [Standalone Lite supplier protection, matched T250 outcomes and decision replays — 13 December 2026](standalone-lite-supply.md)
