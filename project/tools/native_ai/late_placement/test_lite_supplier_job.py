@@ -124,16 +124,26 @@ class SupplierJobTests(unittest.TestCase):
     def test_follow_the_city_center_through_a_rename(self):
         self.assertEqual(self.capture_history(1,2509),[(1,10,1),(5,50,5)])
 
-    def capture_history(self,initial,center=None):
+    def test_pre_settlement_survey_tracks_both_districts_after_founding(self):
+        readings=[]
+        history=self.capture_history(62,2509,readings)
+        self.assertEqual(history,[(-1,-1,62),(5,50,5)])
+        self.assertEqual(readings, [(101,'HUB','CSC_SUPPLY_REPLAY'),(101,'CAMPUS','CSC_SECONDARY')])
+
+    def capture_history(self,initial,center=None,readings=None):
         events=[]
         vm=LuaRuntime()
         vm.globals().initial=initial
         vm.globals().anchor=center
+        if readings is not None:
+            vm.globals().additional='CAMPUS'
+            vm.globals().survey=lambda *row:readings.append(row)
         vm.globals().record=lambda *row:events.append('\t'.join(map(str,row)))
         vm.execute("""
             local print=record
             local owner,turn=initial,100
-            local case={player=5,city='KAWA',district='HUB',plot=2436,followOwners=true,center=anchor}
+            local case={player=5,city='KAWA',district='HUB',plot=2436,followOwners=true,center=anchor,
+                        secondary=additional}
             local GameInfo={Districts={HUB={Index=6}}}
             local Game={GetCurrentGameTurn=function()return turn end}
             local city={GetName=function()return anchor and 'OTHER' or 'KAWA' end,GetID=function()return owner*10 end,
@@ -149,8 +159,9 @@ class SupplierJobTests(unittest.TestCase):
                 GetResourceType=function()return 3 end,GetImprovementType=function()return -1 end,
                 GetOwner=function()return owner end,IsImprovementPillaged=function()return false end} end}
             Map.GetPlot=function(x,y)return {GetIndex=function()return x+74*y end} end
-            local function surveySupplyDistrict(_,cases)
+            local function surveySupplyDistrict(district,cases,marker)
                 assert(cases[1][1]==owner and cases[1][2]==city:GetName())
+                if survey then survey(turn,district,marker) end
             end
             local nextTurn
             local Events={TurnBegin={Add=function(f)nextTurn=f end}}

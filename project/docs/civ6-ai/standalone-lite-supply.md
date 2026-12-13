@@ -285,6 +285,37 @@ from 10 to 60 yielded [the same purchases and repair gap](lite-supplier-lifecycl
 on the second seed. All 19 readings in each arm totaled 145 Service
 turns. Neither restored the two Storekeepers. Keep the existing weight.
 
+### What a spare district site would cost
+
+Two surveys on the `supply1` game on 121226117 repeated the final
+choice of tile. They used the same pin for the saves and the surveys.
+The competing locations explain where a future guard could help.
+
+| City and decision | Site that took Base | Best clear owned alternative |
+|---|---|---|
+| Toledo, Campus submitted T137 and founded T141 | 1511, Bananas, +1 Science | 1435 or 1509, +0 |
+| Heh, Theater Square submitted T191 and founded T197 | 1469, Flax, +3 Culture | 1470, +2 Culture |
+
+Toledo was founded on T129, four turns after the checkpoint. The first
+attempt stopped at load. The corrected observer followed the proposed
+city center at 1510 until settlement. It then read Campus and Entertainment
+Complex alternatives. The Campus contract arrived while the T137 city
+production check still returned false. The plot check already allowed
+three owned options. The loss of Bakers 1584's only Base registered T142.
+
+Heh's Theater Square received the ordinary +3 and one private adjacency
+point on Flax. Flax was raw at the T191 submission and started supplying
+Tailors 1543 on T192. The replay lost its last working supplier on T198,
+whereas the original full game lost a raw deposit. These paths agree
+on the occupied footprint and differ on supplier development.
+
+Both footprints were uniquely identifiable among the surveyed alternatives
+by their count of neighboring districts, two in Toledo and three in Heh.
+The current single-match guard rejects repeated matches and uses count
+thresholds only for terrain. A future short replay could test a district
+count threshold just before the contract, with a one-point ceiling on the
+ordinary adjacency sacrificed. Keep that experiment outside `supply1`.
+
 ## Where a Service was lost or restored
 
 **Sarpsborg on 131226127.** This city accounts for 143 of the 238

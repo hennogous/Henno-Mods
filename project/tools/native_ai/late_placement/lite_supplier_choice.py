@@ -74,6 +74,12 @@ def settlement_result(out, inputs, seats):
     district=district_outcome(log,start,end)
     owners={r['turn']:r['player'] for r in district['supplier_history']}
     require(all(owners.get(t)==case['player'] for t in range(first,end)), 'Missing city after settlement')
+    if case.get('secondary'):
+        # A pre-settlement replay can only observe district alternatives
+        # once the city exists. Check all interior readings after founding.
+        for marker in ('CSC_SUPPLY_REPLAY_CITY', 'CSC_SECONDARY_CITY'):
+            turns={int(t) for t in re.findall(marker+r'\s+(\d+)',log)}
+            require(set(range(first,end))<=turns, 'Missing district survey after settlement')
     # TurnBegin sometimes ends one reading before the controller's stop
     # boundary. Use the same interior turns in both arms of the site test.
     counts=services([(out/'Lua.log',start+1,end-1)],set(seats))
@@ -116,7 +122,7 @@ def compare(source, qualification, control, candidate, start, end, player, city,
             and start < settlement < end and center is not None),
             'A future city needs a known center and an in-window founding turn')
     if candidate is None:
-        require(secondary_district and not (wonder or workshop_job or standalone_job or settlement)
+        require(secondary_district and not (wonder or workshop_job or standalone_job)
                 and packages[0]==protocol['lite_release'], 'Passive survey requires the original policy')
     else:
         require(packages[0].keys()==packages[1].keys() and
@@ -227,7 +233,7 @@ def compare(source, qualification, control, candidate, start, end, player, city,
             pending = ((workshop_job or settlement is not None) and 'CSC_SUPPLY_REPLAY_PENDING' in reply
                        and 'CSC_SUPPLY_REPLAY_STATE' in reply)
             require(ready or pending, 'Could not survey the recorded city or supplier')
-            if secondary_district:
+            if secondary_district and not pending:
                 require('CSC_SECONDARY_CITY' in reply and 'CSC_SECONDARY_DONE' in reply,
                         'Missing second district survey')
             c.play_replay(end)
