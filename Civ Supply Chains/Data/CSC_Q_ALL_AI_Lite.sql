@@ -34,7 +34,13 @@ WITH Quarters(District) AS (
     SELECT 'FEATURE', FeatureType FROM Features UNION ALL
     SELECT 'IMPROVEMENT', ImprovementType FROM Improvements UNION ALL
     SELECT 'DISTRICT','ANY_DISTRICT' UNION ALL SELECT 'RIVER','RIVER'
-), Signs(Sign,Amount) AS (VALUES ('P',6),('N',-6),('F',-1),('U',5),('D',-7))
+), Signs(Sign,Amount) AS (
+    VALUES ('P',6),('N',-6),('F',-1),('U',5),('D',-7)
+    -- Standalone only. One complete ring with no Base receives -12,
+    -- matching the magnitude of the planner's preferred +12 site cue.
+    -- Never stack this with the -1 used to shape positive site patterns.
+    UNION ALL SELECT 'B', -2 FROM CSC_AI_LiteProfile WHERE Workshop = 0
+)
 SELECT 'CSC_AI_VOC_' || District || '__' || Sign || '_' || Clue AS Rule,
        District, Kind, Argument, Clue, Amount
 FROM Quarters CROSS JOIN Clues JOIN CSC_VocabKinds USING(Kind) CROSS JOIN Signs

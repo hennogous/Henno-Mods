@@ -535,6 +535,23 @@ function pairPolicy.choose(sites,city,player,profile,turn)
     else
         cue,good=memoizedCue(sites,city,player,profile,turn)
     end
+    -- All eleven unsupplied starts on 121226117 followed a no-Base
+    -- review. In standalone, double the ordinary -1 per neighboring
+    -- terrain only when every known option lacks Base. Preserve the
+    -- original price if a border purchase could unlock a supplied site
+    -- or its ring is partly hidden. The memo stores the spatial solution
+    -- alone. Never change it when this review's frontier is different.
+    if workshop==0 and cue.floor and not cue.target and #sites>0 and sites.frontierAll
+            and #sites.frontierAll==#sites.frontierWeak then
+        local known=true
+        for _,r in ipairs(sites.frontierAll) do
+            if not r.geometry.known then known=false;break end
+        end
+        if known then
+            cue={floor=true,noBase=true}
+            print('CSC_LITE_NO_BASE',turn,player,city:GetID(),profile.district.DistrictType)
+        end
+    end
     local district=profile.district.DistrictType
     print('CSC_FLOOR_REVIEW',turn,player,city:GetID(),district,#sites,good,cue.floor,cue.target or -1,
           cue.rules and cue.rules[1] or '-')
@@ -564,7 +581,7 @@ local function effectiveRules(cue)
         else result[#result+1]=rule end
     end
     for _,terrain in ipairs(allTerrains) do
-        result[#result+1]=(terrainSigns[terrain] or 'F_')..terrain
+        result[#result+1]=(terrainSigns[terrain] or (cue.noBase and 'B_' or 'F_'))..terrain
     end
     return result
 end
@@ -1183,7 +1200,18 @@ function servicePolicy.partnerValue(candidate,profile,g,pid,city,snapshot)
     for _,host in ipairs(g.districts) do
         if ranks then hostRank=math.max(hostRank,ranks[host] or 0,ranks[replacements[host]] or 0) end
     end
-    return value+(working and 24 or 0)+12*math.min(2,math.max(0,supplied-1))+hostRank
+    -- The second raw Base already earns 16 local points including rank().
+    -- If two different deposits can deliver or take a Builder job now,
+    -- lift that backup to the 24-point band of one working input. A
+    -- locked or occupied spare still gets the original geographic credit.
+    -- Only multi-Base contenders need a job check. The exchange planner
+    -- can reuse the resulting ring until this city review ends.
+    local backup=0
+    if workshop==0 and supplied>1 then
+        local ring=inspectRing(candidate.plot,profile,pid,snapshot,true)
+        if ring.baseWorking+ring.baseJobs>=2 then backup=8 end
+    end
+    return value+(working and 24 or 0)+12*math.min(2,math.max(0,supplied-1))+hostRank+backup
 end
 
 local prerequisites={}
@@ -1439,14 +1467,32 @@ local function threatened(city,pid,snapshot)
                 if profile and q:GetOwner()==pid and (profile.resources[resource] or profile.specialty[resource]) then
                     local key=q:GetIndex()
                     local ring=checked[key]
-                    if not ring then ring=inspectRing(q,profile,pid,snapshot,false);checked[key]=ring end
+                    -- Standalone protects the same sole legal Builder job
+                    -- here as it does between two proposed exchanges. Ask
+                    -- once per neighboring Quarter. Later customer and
+                    -- building reviews reuse this city's job-aware ring.
+                    if not ring then
+                        ring=inspectRing(q,profile,pid,snapshot,workshop==0)
+                        checked[key]=ring
+                    end
                     local hosts=validHosts[profile.district.Index]
                     local allowed=hosts and hosts[resource]
                     local working=allowed and allowed[plot:GetImprovementType()] and not plot:IsImprovementPillaged()
                     local baseOnly=profile.resources[resource] and (ring.base==1 or working and ring.baseWorking==1)
                     local specOnly=profile.specialty[resource] and ring.base>0
                             and (ring.spec==1 or working and ring.specWorking==1)
-                    if baseOnly or specOnly then
+                    -- A second deposit behind an unlock cannot substitute
+                    -- for a repair or improvement the Builder can do today.
+                    -- Reserve no extra land when two jobs are possible.
+                    -- Keep this distinct from working supply and from the
+                    -- final physical Base, which permits a larger trade-off.
+                    local soleJob=workshop==0 and (
+                        (ring.baseWorking==0 and ring.baseJobs==1 and ring.basePlot:GetIndex()==site.index)
+                        or (ring.base>0 and ring.specWorking==0 and ring.specJobs==1 and ring.specPlot:GetIndex()==site.index))
+                    if traceLite and soleJob and not (baseOnly or specOnly) then
+                        print('CSC_LITE_ONLY_SUPPLY_JOB',Game.GetCurrentGameTurn(),pid,city:GetID(),key,site.index)
+                    end
+                    if baseOnly or specOnly or soleJob then
                         targets[site.index]=site
                         site.suppliers=site.suppliers or {}
                         if working and not site.suppliers[key] then
@@ -3678,7 +3724,7 @@ do
             end
         end
         -- Four points per ordinary yield, capped at three. A future host
-        -- cannot pay for losing another Base (16) or a working input (24).
+        -- cannot pay for losing a second Base (16–24) or a working input (24).
         -- Skip the lookup when no alternative can reach the leading site.
         local challenge=false
         for _,row in ipairs(contenders) do

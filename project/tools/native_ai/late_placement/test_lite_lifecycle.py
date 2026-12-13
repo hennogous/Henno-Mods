@@ -399,6 +399,35 @@ class LiteLifecycle(unittest.TestCase):
             assert(not review(1) and properties.CSC_AI_LITE_CUSTOMER_RETRY_1_3==10)
         """)
 
+    def test_a_usable_backup_outranks_two_deposits_with_only_one_legal_job(self):
+        LuaRuntime().execute("""
+            local servicePolicy={partnerValue=function()return 0 end}
+            local validHosts,stageThreeHostRank={[1]={[8]={[6]=true}}},{}
+            local plot={GetImprovementType=function()return -1 end}
+            local raw={id=8,plot=plot}
+            local profile={district={Index=1},resources={[8]=true}}
+            local ring={baseWorking=0,baseJobs=1}
+            local calls=0
+            local function inspectRing(p,q,pid,snapshot,jobs)
+                assert(p==plot and q==profile and jobs)
+                calls=calls+1
+                return ring
+            end
+        """ + section('local previousPartner=servicePolicy.partnerValue', 'local prerequisites={}') + """
+            local function score(...)
+                return servicePolicy.partnerValue({plot=plot},profile,{materials={...},districts={}},1,{},{})
+            end
+            workshop=0
+            assert(score(raw)==0 and calls==0)
+            assert(score(raw,raw)==12 and calls==1)
+            ring.baseJobs=2
+            assert(score(raw,raw)==20)
+            ring.baseWorking=1;ring.baseJobs=1
+            assert(score(raw,raw)==20)
+            workshop=1
+            assert(score(raw,raw)==12 and calls==3)
+        """)
+
     def test_quarter_ranks_an_actual_service_host_above_an_ordinary_trading_partner(self):
         vm=LuaRuntime()
         vm.execute("""
@@ -854,6 +883,62 @@ class LiteLifecycle(unittest.TestCase):
                     expected = [(0,)] if not marker else ([(1,)] if strategy and enabled else [])
                     self.assertEqual(db.execute('SELECT Workshop FROM CSC_AI_LiteProfile').fetchall(),expected)
 
+    def test_no_base_price_keeps_the_ordinary_signed_pattern_and_frontier(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            local pairPolicy={}
+            local city={GetID=function()return 4 end,GetName=function()return 'X' end}
+            local profile={district={DistrictType='Q'}}
+            local GameInfo={Terrains=function()
+                local i=0
+                return function() i=i+1;if i==1 then return {TerrainType='TERRAIN_GRASS'} end end
+            end}
+            local saved={floor=true}
+            local function print()end
+            local function memoizedCue()return saved,0 end
+        """ + section('function pairPolicy.choose(', 'local activeByPlot,') + """
+            local frontier={geometry={known=true}}
+            local sites={{},frontierAll={frontier},frontierWeak={frontier}}
+            local function pick()
+                local cue=pairPolicy.choose(sites,city,1,profile,32)
+                return effectiveRules(cue)[1]
+            end
+            workshop=0
+            assert(pick()=='B_TERRAIN_GRASS' and not saved.noBase)
+            frontier.geometry.known=false
+            assert(pick()=='F_TERRAIN_GRASS')
+            frontier.geometry.known=true
+            sites.frontierWeak={}
+            assert(pick()=='F_TERRAIN_GRASS')
+            sites.frontierAll={}
+            workshop=1
+            assert(pick()=='F_TERRAIN_GRASS')
+            workshop=0
+            saved={floor=true,target=42,rules={'P_TERRAIN_GRASS'},gain=12,margin=6}
+            assert(pick()=='U_TERRAIN_GRASS')
+            sites.incomplete=true
+            assert(pick()==nil)
+        """)
+
+    def test_no_base_ground_rules_load_for_standalone_only(self):
+        for workshop in (0,1):
+            db=sqlite3.connect(':memory:')
+            self.addCleanup(db.close)
+            db.executescript("""
+                CREATE TABLE CSC_AI_LiteProfile(Workshop);
+                CREATE TABLE CSC_QuarterMaterialAdjacencyConfig(QuarterKey,SourceTag,SourceFilter,AdjacencyType);
+                INSERT INTO CSC_QuarterMaterialAdjacencyConfig VALUES ('TEST','CLASS_CSC_TEST_BASE','','FROM_RINGS_TYPETAG_RESOURCE');
+                CREATE TABLE Terrains(TerrainType);
+                INSERT INTO Terrains VALUES('TERRAIN_PLAINS');
+                CREATE TABLE Features(FeatureType);
+                CREATE TABLE Improvements(ImprovementType);
+            """)
+            db.execute('INSERT INTO CSC_AI_LiteProfile VALUES (?)',(workshop,))
+            db.executescript(SQL[SQL.index('CREATE TEMP TABLE CSC_VocabKinds'):SQL.index('INSERT OR IGNORE INTO Types')])
+            db.executescript(SQL[SQL.index('CREATE TEMP TABLE CSC_VocabRules'):SQL.index('INSERT INTO Requirements')])
+            self.assertEqual(db.execute("SELECT Kind,Amount FROM CSC_VocabRules WHERE Rule GLOB '*__B_*'").fetchall(),
+                             [] if workshop else [('TERRAIN',-2)])
+
     def test_hidden_deposit_looks_like_empty_land_until_revealed(self):
         vm = LuaRuntime()
         vm.compile(LUA)
@@ -885,7 +970,11 @@ class LiteLifecycle(unittest.TestCase):
             validHosts={[3]={[4]={[5]=true}}}
             profiles={[3]={resources={[4]=true},specialty={},district={Index=3}}}
             local reads=0
-            inspectRing=function()reads=reads+1;return ring end
+            inspectRing=function(_,_,_,_,jobs)
+                assert(jobs==(workshop==0))
+                reads=reads+1
+                return ring
+            end
             local function protected()
                 local state={candidates={{plot=p,index=20}},visibleResources={}}
                 local first=threatened({},1,state)
@@ -901,6 +990,17 @@ class LiteLifecycle(unittest.TestCase):
             assert(not protected())
             ring.base=1;ring.baseWorking=0
             assert(protected())
+            workshop=0
+            ring.base=2;ring.baseJobs=1
+            ring.basePlot={GetIndex=function()return 20 end}
+            assert(protected())
+            ring.baseJobs=2
+            assert(not protected())
+            ring.baseJobs=1;ring.baseWorking=1
+            assert(not protected())
+            ring.baseWorking=0;workshop=1
+            assert(not protected())
+            ring.baseJobs=0;workshop=0
             profiles[3].resources={};profiles[3].specialty={[4]=true}
             ring.spec=2;ring.specWorking=1;pillaged=false
             assert(protected())
@@ -908,6 +1008,11 @@ class LiteLifecycle(unittest.TestCase):
             assert(not protected())
             ring.spec=1;ring.specWorking=0;pillaged=true
             assert(protected())
+            ring.spec=2;ring.specJobs=1
+            ring.specPlot={GetIndex=function()return 20 end}
+            assert(protected())
+            ring.base=0
+            assert(not protected())
         """)
 
     def test_protected_site_cannot_be_target_or_receive_spill_on_a_cache_hit(self):

@@ -39,6 +39,27 @@ starts working again. Match owner, Quarter identity and material class
 to the earlier loss, then check the supplier plot and the Service
 separately. A different plot can restore supply before a Service resumes.
 
+**Standalone candidate under test.** On 121226117 the last review
+before each of the 11 unsupplied starts already applied the standard
+penalty. Test two private points per neighboring terrain in cities
+with a complete survey, at least one owned option and no supplied
+option in the owned or frontier survey. Keep signed positive patterns
+at their existing price. Compare Roxburgh's T53 Apothecaries decision
+from the T50 save.
+
+Among otherwise comparable sites, a second immediately usable Base
+now gets eight more local ranking points when both copies work or
+can take a Builder job. Existing Quarters also protect their only
+actionable job from conflicting district recommendations while a
+second deposit is unavailable. Test Base and Specialty independently.
+Both changes use the same job check as the persistent exchange planner.
+The Workshop profile retains its prior weights and checks.
+
+The [first Farm comparison](apothecaries-lite-121226117.md#t150-replay-of-competing-improvement-jobs)
+saved two Sheep deposits but yielded three fewer Service turns over
+the replay. Keep the existing Farm protection while testing whether
+the resource-dependent improvements can win those jobs themselves.
+
 ## Previous work — follow an exchange across decisions
 
 **Standalone validation, 1, 2 and 14.** [The combined planner](architecture.md#two-standalone-plans-survived-both-foundations)
