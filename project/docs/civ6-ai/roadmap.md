@@ -41,8 +41,11 @@ Hub on T135. No Holy Site contract appeared in that city during that window.
 The [T100 paired replay](standalone-lite-customers.md#an-unbuilt-shrine-changed-the-district-nomination)
 changed the district nomination from Campus to Holy Site by forecasting
 a Shrine in that city. Plot 1499 tied one other site for the best
-ordinary yield of +3 Faith. Next check the automatic offer, its lifetime
-and follow-through after the queue frees up.
+ordinary yield of +3 Faith. The integrated offer carried through the
+Wonder, repair and Walls. Sarpsborg started the Holy Site on 1499 at
+T116, finished T122 and submitted a Shrine contract T126. Check actual
+Service activation. Texcoco's Market forecast arrived one turn after
+the Encampment nomination. Test the matching seller's queue head there.
 
 1. Check when the city had an unlock, a free district slot, a legal
    footprint and an opportunity to choose production. Record the winner
@@ -89,8 +92,10 @@ and stock are close or Full trails stock.
 
 **6.1, 9.1 and 12.1.** One gameplay-driven rule covers all three stages.
 The [matched Montezuma replay](standalone-lite-unlocks.md) produced
-36 Stage Manager link-turns by T200. Next, look for a ready earlier
-Service waiting on research and verify a technology choice. Keep the
+36 Stage Manager link-turns by T200 with research alone and 74 when
+Stage 4 building guidance helped advance the Fashion House. The earlier
+Feudalism test raised its score but both runs already chose it. Look
+for an earlier Service waiting on research and verify a technology choice. Keep the
 empire-strategy adjustments in 6.2, 9.2 and 12.2 deferred.
 
 ## Completed comparison — standalone Lite supplier retention

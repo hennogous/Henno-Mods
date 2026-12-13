@@ -2,10 +2,37 @@
 
 13 December 2026 · Problems 6.1, 9.1 and 12.1 · AI-C233
 
-**Montezuma took Opera and Ballet on T182, between Totalitarianism and
-Cold War.** Both Stage Managers were operating on T183. The original
-Lite replay reached T200 without either one. Keep the cost-scaled rule
-as the first standalone candidate for all three stages.
+**With cost-scaled research Montezuma completed Opera and Ballet on
+T182. Adding Stage 4 building guidance brought that forward to T163.**
+The two Stage Managers produced 74 active link-turns by T200 in the
+integrated replay. Earlier versions earned 36 with research guidance
+alone and zero with the original Lite rules.
+
+## What changed when the Fashion House came earlier
+
+Both replays used the same T150 save on 131226137, player 3. The
+[integrated candidate](https://github.com/hennogous/Henno-Mods/commit/37dc67cd)
+kept the research weights. It also offered a producer forecast once
+the working Base and Specialty inputs and both customers were in place.
+
+| Atzcapotzalco and Tenochtitlan | Cost-scaled research | Integrated Lite |
+|---|---:|---:|
+| Fashion House selected | T161 | T151 |
+| Fashion House completed in Atzcapotzalco | T166 | T156 |
+| First Opera and Ballet offer with both links ready | T166 | T156 |
+| Civic completed | T182 | T163 |
+| First active turn of both Stage Managers | T183 | T164 |
+| Service turns through T200 | 36 | 74 |
+
+In the integrated run Atzcapotzalco finished a Builder on T151 and
+picked the Fashion House on its existing contract 2917. Construction
+took five turns in both arms. With both links ready, the civic score
+rose from 205.8 on T156 to 15,640.8 on T157. The research window
+shortened from 16 to seven turns. Both theaters received the benefit
+every turn from activation through the endpoint. Compare
+`scaled-150-200` with `theaters-buyer2`. The latter also contains the
+new district forecasts and Specialty ranking, so this measures their
+combined outcome.
 
 ## What the planner values
 
