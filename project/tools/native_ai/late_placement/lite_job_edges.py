@@ -1,4 +1,4 @@
-"""Remove one family of Lite offers at a time in the archived three-Quarter game.
+"""Change one family of Lite offers at a time in the archived three-Quarter game.
 
 These SQL overlays are diagnostics. They preserve the real improvement
 yields, material tags and all other Lite policy. A matched reservation
@@ -20,6 +20,10 @@ CASES = {
     'farm': (150, 172, 1770, 'TEAYO', 1989, 'DISTRICT_AQUEDUCT'),
     'mine': (200, 220, 2437, 'MALINALCO', 2437, 'DISTRICT_COMMERCIAL_HUB'),
 }
+# Reuse the control from T150. The two Sheep and the Bananas are all
+# threatened in that replay. These are isolated diagnostic edits. The
+# candidate policy must derive eligibility from actual supply families.
+BOOSTS = {'plantation': ('BAKERS','PLANTATION'), 'pasture': ('TAILORS','PASTURE')}
 FILTERS = {
     'farm': "ImprovementType='IMPROVEMENT_FARM' AND YieldChangeId GLOB 'CSC_AI_RETAIN_*'",
     'mine': """ImprovementType='IMPROVEMENT_MINE' AND YieldChangeId GLOB 'CSC_AI_SUPPLY_JOB_*'
@@ -34,6 +38,18 @@ FILTERS = {
 
 
 def statement(test):
+    if test in BOOSTS:
+        industry,host=BOOSTS[test]
+        # A proposed Farm can clear these resources. A Plantation or
+        # Pasture needs the deposit, so test whether one extra private
+        # point after the same civic changes which job wins instead.
+        return f"""
+-- Diagnostic only. Preserve all competitors and real yields.
+UPDATE Adjacency_YieldChanges SET YieldChange = 3
+WHERE ID = 'CSC_AI_RETAIN_{industry}__IMPROVEMENT_{host}' AND YieldChange = 2
+    AND YieldType = 'YIELD_CSC_AI_PLACEMENT'
+    AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0);
+"""
     return """
 -- Diagnostic only. Withdraw the selected family bonus without changing
 -- any real yields, build restrictions or linked producer definitions.
@@ -46,7 +62,7 @@ def pin(root, test):
     manifest = (root/'candidate.modinfo').read_bytes()
     payload = frozen_payload(root/'release-control',manifest)
     payload[SQL] += statement(test).encode()
-    label = root/f'release-without{test}'
+    label = root/(f'release-stronger-{test}' if test in BOOSTS else f'release-without{test}')
     hashes = {k:sha256(data).hexdigest() for k,data in payload.items()}
     with TemporaryDirectory() as temp:
         for name,data in payload.items():
@@ -58,7 +74,7 @@ def pin(root, test):
 
 
 def run(root, source, test):
-    start,end,job,city,tile,district=CASES[test]
+    start,end,job,city,tile,district=CASES['farm' if test in BOOSTS else test]
     base=root/'release-control'
     other=pin(root,test)
     require(load(source/'protocol.json')['lite_release']==load(base/'identity.json')['files'],
@@ -68,6 +84,14 @@ def run(root, source, test):
     pair=source/f'job-{job}-{start}-{end}'
     old,new=(set(map(tuple,load(pair/p.name/'job-edges.json'))) for p in (base,other))
     removed=sorted(old-new)
+    if test in BOOSTS:
+        industry,host=BOOSTS[test]
+        require(len(removed)==1 and removed[0][1]==f'CSC_AI_RETAIN_{industry}__IMPROVEMENT_{host}'
+                and removed[0][4]==2 and new-old=={(*removed[0][:4],3,removed[0][5])},
+                'Expected one civic-gated private point on the matching host')
+        write_json(pair/(test+'-changed.json'),dict(before=removed,after=sorted(new-old)))
+        print(test,'raised',removed,flush=True)
+        return
     require(removed and not new-old and all(row[0]=='IMPROVEMENT_'+test.upper() for row in removed),
             'Check isolated edge change')
     write_json(pair/'removed-edges.json',removed)
@@ -78,7 +102,7 @@ if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
     parser.add_argument('root',type=Path)
     parser.add_argument('source',type=Path)
-    parser.add_argument('tests',nargs='+',choices=CASES)
+    parser.add_argument('tests',nargs='+',choices=(*CASES,*BOOSTS))
     args=parser.parse_args()
     for test in args.tests:
         run(args.root,args.source,test)

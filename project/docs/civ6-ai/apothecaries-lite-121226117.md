@@ -86,6 +86,48 @@ Only five foundations started with Specialty, and all five kept it
 through their observed ownership. Use the fixed gameplay build for
 new comparisons. The original game predates the supplier return log.
 
+### T150 replay of competing improvement jobs
+
+13 December 2026. Both arms reloaded the same T150 save with the
+policy fix. The [job experiment](../../tools/native_ai/late_placement/lite_job_edges.py)
+removed the civic-gated +2 Farm edge for Bakers and Tailors while
+leaving the ordinary +1 in place. The live database comparison found
+exactly these two changes. Values below come from Build City Improvement
+and its immediately following reservation on the named tile.
+
+| Choice | Existing Lite | Without the extra Farm bonus |
+|---|---:|---:|
+| Atzcapotzalco Farm on Bananas 1770, T155 | 411 | 361 |
+| Plantation on 1770, T156 | 206 | 206 |
+| Tenayuca Farm on Sheep 2067, T154 | 187 | 86 |
+| Tenayuca on 2067, T157 | Farm 439, harvested | Pasture 340, working T158 |
+| Malinalco on Sheep 2437, T154 | Pasture 265 | Pasture 265 |
+| Sheep 2437 by T172 | Harvested T163 | Working again T156, retained |
+| All Service turns T151–172 | 254 | 251 |
+
+Bananas had one completed Bakers nearby for the first Farm job.
+Both Sheep plots touched a completed Bakers and Tailors. The same
+rule that [protected Wheat from Broadway](lite-supplier-lifecycle.md#meroë-kept-three-services-when-broadway-lost)
+also increased the value of replacing a different improvement. The
+Farm value fell by 50 beside one Quarter and 101 beside two. These
+are separate reservations, with the first values observed on different
+turns. Treat them as examples of stacking, not a universal exchange rate.
+
+In the matched control, Builders removed and rebuilt the Plantation
+twice and it survived T172. With the extra Farm edge removed there
+were three such interruptions. In the original continuous game the
+Bananas were harvested on T168. Reloading T150 preserved the opening
+Farm and Plantation reservations but changed the eventual harvest.
+Use the matched comparison for job prices and fresh games for outcomes.
+
+**Teayo.** Both arms reported Rice 1989 as the only legal Aqueduct
+site at T150, before the original Commercial Hub foundation on T158.
+The city already had fresh water, 16 population and 17 housing.
+The original game had used sites 1915 for Bakers, 1991 for a Dam
+and 2064 for an Industrial Zone by T126. Treat the later Aqueduct
+as a competing city investment. There was no second legal site to
+reward at T150.
+
 ## Run record
 
 The 199 popup-free turns averaged 8.15 seconds, median 6.49, maximum
