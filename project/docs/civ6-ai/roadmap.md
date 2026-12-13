@@ -1,5 +1,13 @@
 # CSC AI roadmap
 
+## Standalone Lite research for ready Services
+
+**6.1, 9.1 and 12.1.** One gameplay-driven rule covers all three stages.
+The [matched Montezuma replay](standalone-lite-unlocks.md) produced
+36 Stage Manager link-turns by T200. Next, look for a ready earlier
+Service waiting on research and verify a technology choice. Keep the
+empire-strategy adjustments in 6.2, 9.2 and 12.2 deferred.
+
 ## Immediate focus — standalone Lite supplier retention
 
 **Keep `supply1` for standalone Lite.** On 13 December all six
@@ -646,7 +654,7 @@ For **1.1–1.4**, 64/71 active Quarter recommendations landed on the exact tile
 | [5. Stage 2 customer](#5-stage-2-customer) | Complete the mapped customer building and verify its exchange with the producer. | Verified in matched replays and ordinary play for Bakers and Tailors. |
 | 5.1 Build | Favor the mapped customer building, including unique replacements. | Québec bought its Lighthouse while building a Commercial Hub. The endpoint verified both sides of the Workshop exchange. Unique Granary pricing passed the gameplay-definition fixture. |
 | [6. Stage 2 Service](#6-stage-2-service) | Value the unlock when a chain is ready and verify the Service operates. | Representative Storekeeper follow-through verified in ordinary Fractal play. |
-| 6.1 Unlock | Combine the value of distinct ready chains when pricing the unlock. | The ordinary Fractal civic receipt identified Feudalism as the immediate step. The player completed it and the same offered source activated Storekeeper on turn 71. |
+| 6.1 Unlock | Combine the value of distinct ready chains when pricing the unlock. | Full reached Storekeeper T71 via Feudalism on Fractal. [Lite](standalone-lite-unlocks.md) reads the Stage 2 gates and working Base. Live Lite choice pending. |
 | 6.2 Strategy | Adjust the value for empire needs and victory direction. | Deferred. |
 | [7. Stage 3 producer](#7-stage-3-producer) | Unlock and build the producer when city population and expected returns justify it. | Representative Guilds research and Bakery production are verified. |
 | 7.1 Unlock | Value the tech or civic from population 7 when the investment pays. | Pangaea player 5 received the Guilds bid, selected it as the immediate step and owned it on turn 91. The longer goal stayed in place. |
@@ -654,7 +662,7 @@ For **1.1–1.4**, 64/71 active Quarter recommendations landed on the exact tile
 | [8. Stage 3 customer](#8-stage-3-customer) | Build the mapped customer building and verify its exchange. | Representative Market build and exchange verified in ordinary Fractal play. |
 | 8.1 Build | Favor the adjacent mapped Stage 3 customer and verify the exchange. | Urumqi's exact Market bid was applied, it completed on turn 205, and the Bakery and Market each received 26 units. |
 | [9. Stage 3 Service](#9-stage-3-service) | Value the unlock and useful benefits of each ready Stage 3 chain. | Innkeeper and Sacristan operate in the campaign. The matched Kish replay verifies the Sacristan unlock path. |
-| 9.1 Unlock | Price the unlock from the distinct ready Stage 3 chains. | The Divine Right bid reached three native comparisons. The AI selected Divine Right as its immediate step and operated Sacristan from turn 71. |
+| 9.1 Unlock | Price the unlock from the distinct ready Stage 3 chains. | Full reached Sacristan T71 via Divine Right. [Lite](standalone-lite-unlocks.md) reads both civic and technology gates, including the Surgeon. Live Lite choice pending. |
 | 9.2 Strategy | Value the effect for empire needs and victory direction. | Deferred. |
 | [10. Stage 4 producer](#10-stage-4-producer) | Unlock and build the producer when population, Base supply and Specialty supply justify it. | Humanism comparison and completion and Café production timing verified in matched replays. |
 | 10.1 Unlock | Value the tech or civic from population 7 with viable Base and Specialty supply. | Humanism bids reached the civic comparison. Higher-scoring goals retained priority and both arms unlocked it on turn 113. |
@@ -663,7 +671,7 @@ For **1.1–1.4**, 64/71 active Quarter recommendations landed on the exact tile
 | 11.1 Customer building | Favor the mapped building in an adjacent customer district. | Qaraqorum's Zoo received the exact bid, completed on turn 213, and paid both sides of its Café exchange. |
 | 11.2 Wonder | Favor a legal mapped Wonder tile beside a Quarter with the required supply. | Hagmatana's Broadway bid raised the contract by 24. Both copies of the controlled payment trial finished at the credited site on 168 and paid both sides from 169. |
 | [12. Stage 4 Service](#12-stage-4-service) | Favor the unlock when the linked supply chain can deliver useful benefits. | Representative Stage Manager follow-through verified in the Québec replay. |
-| 12.1 Unlock | Price the unlock from distinct ready Stage 4 chains. | Québec's Opera and Ballet bid reached the civic comparison, and Stage Manager activated on turn 264 in both arms. |
+| 12.1 Unlock | Price the unlock from distinct ready Stage 4 chains. | [Lite moved Opera and Ballet](standalone-lite-unlocks.md) to T182. Two Stage Managers operated from T183 versus none by T200. Earlier Québec comparison reached operation T264 in both arms. |
 | 12.2 Strategy | Value the effect for empire needs and victory direction. | Deferred. |
 | [13. Recovery and retention](#13-recovery-and-retention) | Repair damaged links, protect working supply and replan after permanent losses. | Repair and protection verified in matched replays. Broader recovery and replanning remain open. |
 | 13.1 Repair | Restore damaged suppliers, Quarters, producers and customers in established chains. | Matched supplier, Quarter and producer repairs verified. Roxburgh recovered 22 Storekeeper turns. Check customer repairs in live games. |

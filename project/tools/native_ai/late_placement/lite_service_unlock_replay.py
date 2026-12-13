@@ -1,0 +1,129 @@
+"""Paired, read-only Service research observations on an archived standalone Lite campaign."""
+from pathlib import Path
+import shutil
+import sqlite3
+from contextlib import closing
+from types import SimpleNamespace
+
+from driver import (HERE, HeldProcess, launch, load, make_probe_controller, native_inventory,
+                    read, require, restore_preferences, sha, write_json)
+from economy_factorial import development_package_files, native_profile, rhai5_stack_options, select_stack
+from lightweight_guidance import observers, verify_modules
+from lite_release import LiteRelease
+from lite_supplier_choice import check_policy
+from rhai5_delivery import MANIFEST
+from rhai5_saved_building_replay import ReplaySession
+
+
+def replay(source, study, pin, start, end, player, label):
+    """The first launch freezes the restored package for subsequent matched arms."""
+    pins=load(source.parent.parent/'study.json')['pins']
+    protocol=load(source/'protocol.json')
+    seats=load(source/'source.json')['original_ai']
+    installed=Path(pins['packages']['csc']['path'])
+    binary,user,saves=(Path(pins[k]) for k in ('binary','userdata','saves'))
+    require(0<start<end<=protocol['turn'] and not protocol.get('rhai5') and player in seats,
+            'Use a standalone game and an original AI seat')
+    require(native_profile(binary)==(pins['executable_sha256'],pins['core_sha256']), 'Game version changed')
+    require(not native_inventory() and not (study/'PAUSE').exists(), 'Check game controller')
+    require(shutil.disk_usage(study).free>10*1024**3, 'Check storage')
+    receipt=load(source/f'building-replay-saves/receipt-{start}.json')
+    save=source/'building-replay-saves'/Path(receipt['archive']).name
+    require(receipt['status']=='archived' and receipt['turn']==start and sha(save)==receipt['sha256']
+            and receipt['native_owner']==load(source/'session-owner.json')
+            and receipt['opening_sha256']==protocol['shared_save'], 'Checkpoint mismatch')
+    package=development_package_files(installed)
+    identity=study/'base.json'
+    if not identity.exists():
+        # Tooltips and localization can have changed since the full game.
+        # Require the same gameplay and manifest, then pin every current file.
+        original=pins['packages']['csc']['files']
+        changed=[k for k in set(original)|set(package) if package.get(k)!=original.get(k)]
+        require(all(k.startswith(('Lua_UI\\Lenses\\','Lua_UI\\Pedia\\','Text\\'))
+                    or Path(k).name in ('ToolTipLoader_CSCQuarterCustomers.lua','CSC_ServicePresentation.lua',
+                                       'CSC_WonderServicePlotTooltip_Base.lua','CSC_WonderServicePlotTooltip_Suk.lua')
+                    for k in changed), 'Unreviewed deployment changes: '+str(changed))
+        write_json(identity,package)
+    require(package==load(identity), 'Installed package changed between arms')
+    out=study/label
+    out.mkdir()
+    release=LiteRelease(installed/MANIFEST,out,pin)
+    write_json(out/'inputs.json',dict(save=receipt['sha256'],start=start,end=end,player=player,
+                                     release=release.identity,source=str(source)))
+    c=make_probe_controller(out,user_root=user)
+    c.study_endpoint=end
+    c.observer_warning_senders=seats
+    c.allow_observer_warning_dismissal=c.allow_observer_first_meet_dismissal=True
+    c.allow_observer_congress_review=c.allow_one_more_turn=True
+    session=ReplaySession(out,c,inventory=native_inventory,hold=HeldProcess,write=write_json)
+    slot=saves/f'CSC_LiteResearch_{start}_{receipt["sha256"][:12]}.Civ6Save'
+    created=not slot.exists()
+    if created:
+        shutil.copyfile(save,slot)
+    try:
+        require(sha(slot)==receipt['sha256'],'Native save slot differs')
+        release.install()
+        session.start(lambda:launch(SimpleNamespace(binary=binary),out))
+        session.wait_context('MainMenu',600)
+        select_stack(session,out,[pins['packages']['csc']['id']],**rhai5_stack_options(pins,['csc']))
+        session.load_once(slot,sha256=receipt['sha256'],native_directory=saves,turn=start,
+                          contexts=('GameCore_Tuner','PlotInfo','CSC_AI_Lite'),
+                          eligibility=lambda:sha(slot)==receipt['sha256'],timeout=600)
+        verify_modules(session,None,out,pins['core_sha256'])
+        with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+            release.verify(db,False,read(user/'Logs/Lua.log'))
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='CSC_AI_ServiceResearch'").fetchone():
+                links=db.execute("""SELECT Service,Producer,Customer,Topic,BaseCount,SpecCount
+                    FROM CSC_AI_ServiceResearch ORDER BY 1,2,3,4""").fetchall()
+                write_json(out/'service-research.json',links)
+                require(links and db.execute("""SELECT COUNT(*) FROM Strategy_Priorities
+                    WHERE StrategyType GLOB 'CSC_AI_UNLOCK_*'""").fetchone()[0]==2*len({r[3] for r in links}),
+                    'Incomplete research priorities')
+            write_json(out/'research-lists.json',db.execute("""SELECT a.ListType,l.System,l.LeaderType,a.Item,a.Favored,a.Value
+                FROM AiFavoredItems a JOIN AiLists l USING(ListType)
+                WHERE l.System IN ('Civics','Technologies') ORDER BY a.ListType,a.Item""").fetchall())
+        observers(c,seats)
+        raw=c.cmd('local observedPlayer='+str(player)+'\n'+read(HERE/'lite_service_unlock_watch.lua'),
+                  'PlotInfo','watch-service-research')
+        require('CSC_UNLOCK_WATCH_READY' in raw,'Research observer unavailable')
+        c.play_replay(end)
+    finally:
+        try:
+            if session.owner is not None and session.owner.poll() is None:
+                session.close(restore_preferences=lambda:restore_preferences(c,out) if
+                              (out/'original-preferences.json').is_file() else None,menu_timeout=600)
+        finally:
+            if not native_inventory():
+                release.restore()
+                if created and slot.is_file() and sha(slot)==receipt['sha256']:
+                    slot.unlink()
+                for name in ('Lua.log','AI_CityBuild.csv','City_BuildQueue.csv','AI_Research.csv',
+                             'AI_Victories.csv','AI_Planning.csv','AI_GovtPolicies.csv',
+                             'AI_Strategies.csv','Database.log'):
+                    if (user/'Logs'/name).is_file():
+                        shutil.copy2(user/'Logs'/name,out/name)
+    log=read(out/'Lua.log')
+    check_policy(log)
+    require('CSC_MILESTONE_SERVICE_FAULT' not in log and 'CSC_LITE_UNLOCK_FAULT' not in log
+            and 'CSC_UNLOCK_PATH' in log,'Incomplete observers or research failure')
+    require(development_package_files(installed)==package and load(out/'preferences-restored.json')['verified']
+            and load(out/'session-closed.json')['verified'], 'Verify restored settings and mod')
+    print('Verified and restored',label,flush=True)
+
+
+if __name__ == '__main__':
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('source', type=Path, help='Completed game containing building-replay-saves')
+    parser.add_argument('study', type=Path, help='Shared output root for the matched replays')
+    parser.add_argument('pin', type=Path, help='Existing frozen Lite release directory')
+    parser.add_argument('label', help='New arm name')
+    parser.add_argument('--player', type=int, required=True)
+    parser.add_argument('--start', type=int, required=True)
+    parser.add_argument('--end', type=int, required=True)
+    args = parser.parse_args()
+    require(args.pin.is_dir() and (args.pin/'identity.json').is_file(), 'Use a pinned release')
+    require(Path(args.label).name == args.label and args.label not in ('', '.', '..'), 'Invalid arm name')
+    args.study.mkdir(parents=True, exist_ok=True)
+    replay(**vars(args))

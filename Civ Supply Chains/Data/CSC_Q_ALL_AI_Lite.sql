@@ -636,3 +636,151 @@ SELECT DISTINCT 'CSC_AI_RH_FIRST_PRODUCERS', BuildingType, 1, 0
 FROM CSC_AI_LightInvestments
 WHERE Role = 'producer' AND Stage = 2
     AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 1);
+
+-- Service research (standalone Lite, Problems 6.1 / 9.1 / 12.1).
+-- Read the activation gates, including benefits without a scalar yield
+-- (e.g. healing). Each anchor ties a producer to one recipient. The owner's
+-- "at least one of these districts" test is witnessed by that same recipient.
+-- Following that collection would incorrectly require all alternative venues.
+CREATE TEMP TABLE CSC_UnlockArgs AS
+WITH RECURSIVE Gates(Root, Side, Gate, Minimum) AS (
+    SELECT m.ModifierId, side.Name,
+        CASE side.Name WHEN 'owner' THEN m.OwnerRequirementSetId ELSE m.SubjectRequirementSetId END, 1
+    FROM CSC_AbilityAttachModifiers a
+    JOIN Modifiers m ON m.ModifierId = a.ModifierId
+    CROSS JOIN (SELECT 'owner' AS Name UNION ALL SELECT 'buyer') side
+    WHERE a.AbilityIconTarget GLOB 'BUILDING_CSC_*_STAGE_[234]_SERVICE*'
+        AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0)
+    UNION
+    SELECT g.Root, g.Side, child.Value, COALESCE(CAST(n.Value AS INTEGER), g.Minimum)
+    FROM Gates g
+    JOIN RequirementSetRequirements r ON r.RequirementSetId = g.Gate
+    JOIN RequirementArguments child ON child.RequirementId = r.RequirementId AND child.Name = 'RequirementSetId'
+    LEFT JOIN RequirementArguments n ON n.RequirementId = r.RequirementId AND n.Name = 'Count'
+    LEFT JOIN RequirementArguments c ON c.RequirementId = r.RequirementId AND c.Name = 'CollectionType'
+    WHERE c.Value IS NULL OR c.Value = 'COLLECTION_PLAYER_IMPROVEMENTS'
+)
+SELECT g.Root, g.Side, g.Minimum, a.Name, a.Value
+FROM Gates g
+JOIN RequirementSetRequirements r ON r.RequirementSetId = g.Gate
+JOIN RequirementArguments a ON a.RequirementId = r.RequirementId;
+
+-- One row per authored link. Only accept an unambiguous single research
+-- gate and receiver. Unique replacements are resolved on the actual plot.
+CREATE TABLE CSC_AI_ServiceResearch
+    (
+    Service TEXT NOT NULL,
+    Producer TEXT NOT NULL,
+    Topic TEXT NOT NULL,
+    Customer TEXT NOT NULL,
+    BaseCount INTEGER NOT NULL,
+    SpecCount INTEGER NOT NULL,
+    PRIMARY KEY (Service, Producer, Customer, Topic)
+    );
+
+INSERT INTO CSC_AI_ServiceResearch
+        (   Service, Producer, Topic, Customer, BaseCount, SpecCount   )
+SELECT DISTINCT a.AbilityIconTarget, b.BuildingType,
+    MAX(COALESCE(c.CivicType, t.TechnologyType)) AS Topic,
+    MAX(COALESCE(buyer.BuildingType, w.HostType)) AS Customer,
+    MAX(CASE WHEN x.Name = 'Tag' AND x.Value = 'CLASS_CSC_' || f.QuarterKey || '_BASE' THEN x.Minimum END) AS BaseCount,
+    MAX(CASE WHEN x.Name = 'Tag' AND x.Value = 'CLASS_CSC_' || f.QuarterKey || '_SPEC' THEN x.Minimum ELSE 0 END) AS SpecCount
+FROM CSC_UnlockArgs x
+JOIN CSC_AbilityAttachModifiers a ON a.ModifierId = x.Root
+JOIN BuildingModifiers b ON b.ModifierId = x.Root
+JOIN CSC_QuarterFlowBuildings f ON f.BuildingType = b.BuildingType
+LEFT JOIN Civics c ON x.Side = 'owner' AND x.Name = 'CivicType' AND c.CivicType = x.Value
+LEFT JOIN Technologies t ON x.Side = 'owner' AND x.Name IN ('TechType', 'TechnologyType') AND t.TechnologyType = x.Value
+LEFT JOIN Buildings buyer ON x.Side = 'buyer' AND x.Name = 'BuildingType' AND buyer.BuildingType = x.Value
+LEFT JOIN CSC_QuarterWonderServices w ON x.Side = 'buyer' AND x.Name = 'PropertyName' AND w.ActivationProperty = x.Value
+GROUP BY x.Root, b.BuildingType
+HAVING COUNT(DISTINCT COALESCE(c.CivicType, t.TechnologyType)) = 1
+    AND COUNT(DISTINCT COALESCE(buyer.BuildingType, w.HostType)) = 1 AND BaseCount > 0;
+DROP TABLE CSC_UnlockArgs;
+
+-- Civ evaluates a topic's attached yield when comparing research. A
+-- private yield per topic lets a strategy value just that unlock. The
+-- economic gate requires a civic AND its inverse, so it can never pay out.
+CREATE TEMP TABLE CSC_UnlockTopics AS
+SELECT DISTINCT Topic, 'YIELD_CSC_AI_UNLOCK_' || Topic AS Signal, 'MOD_CSC_AI_UNLOCK_' || Topic AS Forecast,
+    MIN(400, MAX(64, CAST(COALESCE(c.Cost, t.Cost) / 2 AS INTEGER))) AS Weight
+FROM CSC_AI_ServiceResearch
+LEFT JOIN Civics c ON c.CivicType = Topic
+LEFT JOIN Technologies t ON t.TechnologyType = Topic
+ORDER BY Topic;
+
+INSERT INTO Requirements
+        (   RequirementId,                  RequirementType,                 Inverse   )
+SELECT  'REQ_CSC_AI_UNLOCK_HAS',            'REQUIREMENT_PLAYER_HAS_CIVIC',  0 WHERE EXISTS (SELECT 1 FROM CSC_UnlockTopics)
+UNION ALL SELECT 'REQ_CSC_AI_UNLOCK_LACKS', 'REQUIREMENT_PLAYER_HAS_CIVIC',  1 WHERE EXISTS (SELECT 1 FROM CSC_UnlockTopics);
+
+INSERT INTO RequirementArguments (RequirementId, Name, Value)
+SELECT RequirementId, 'CivicType', 'CIVIC_FUTURE_CIVIC'
+FROM Requirements WHERE RequirementId IN ('REQ_CSC_AI_UNLOCK_HAS', 'REQ_CSC_AI_UNLOCK_LACKS');
+
+INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
+SELECT 'REQSET_CSC_AI_UNLOCK_NEVER', 'REQUIREMENTSET_TEST_ALL' WHERE EXISTS (SELECT 1 FROM CSC_UnlockTopics);
+
+INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
+SELECT 'REQSET_CSC_AI_UNLOCK_NEVER', RequirementId
+FROM Requirements WHERE RequirementId IN ('REQ_CSC_AI_UNLOCK_HAS', 'REQ_CSC_AI_UNLOCK_LACKS');
+
+INSERT INTO Types (Type, Kind)
+SELECT Signal, 'KIND_YIELD' FROM CSC_UnlockTopics;
+
+INSERT INTO Yields (YieldType, Name, IconString, OccupiedCityChange, DefaultValue)
+SELECT Signal, 'LOC_CSC_AI_PLACEMENT_NAME', '', 0, 1 FROM CSC_UnlockTopics;
+
+INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+SELECT Forecast, 'MODIFIER_PLAYER_CAPITAL_CITY_ADJUST_CITY_YIELD_CHANGE', 'REQSET_CSC_AI_UNLOCK_NEVER'
+FROM CSC_UnlockTopics;
+
+-- Private forecast units per ready link. Use half the authored base cost
+-- as a scale across eras, with a floor for cheap gates and a ceiling for
+-- expensive ones. In the two-theater replay 100 per link bought 3,858
+-- civic points together, short of the 11-13k post-government leaders.
+-- Civ applies its own priority and timing weights to the forecast.
+INSERT INTO ModifierArguments (ModifierId, Name, Value)
+SELECT Forecast, 'YieldType', Signal FROM CSC_UnlockTopics
+UNION ALL SELECT Forecast, 'Amount', Weight FROM CSC_UnlockTopics;
+
+INSERT INTO CivicModifiers (CivicType, ModifierId)
+SELECT Topic, Forecast FROM CSC_UnlockTopics JOIN Civics ON CivicType = Topic;
+
+INSERT INTO TechnologyModifiers (TechnologyType, ModifierId)
+SELECT Topic, Forecast FROM CSC_UnlockTopics JOIN Technologies ON TechnologyType = Topic;
+
+-- Cancel the default weight until the Lua callback confirms a ready
+-- exchange. One more tier rewards multiple links without letting a large
+-- empire pile on unbounded bonuses. 101/102 ask for the inverse condition.
+CREATE TEMP TABLE CSC_UnlockBands AS
+SELECT Topic, Signal, Links, 'CSC_AI_UNLOCK_' || Topic || '_' || Links AS Strategy,
+    'CSC_AI_UNLOCK_BIAS_' || Topic || '_' || Links AS Bias
+FROM CSC_UnlockTopics CROSS JOIN (SELECT 1 AS Links UNION ALL SELECT 2);
+
+INSERT INTO Types (Type, Kind)
+SELECT Strategy, 'KIND_VICTORY_STRATEGY' FROM CSC_UnlockBands;
+
+INSERT INTO Strategies (StrategyType, NumConditionsNeeded)
+SELECT Strategy, 1 FROM CSC_UnlockBands;
+
+INSERT INTO StrategyConditions
+        (   StrategyType, ConditionFunction, StringValue, ThresholdValue, Forbidden, Exclusive   )
+SELECT Strategy, 'Call Lua Function', 'CSC_LiteResearch_' || Topic, Links, 0, 0 FROM CSC_UnlockBands
+UNION ALL SELECT Strategy, 'Call Lua Function', 'CSC_LiteResearch_' || Topic, 100 + Links, 1, 1 FROM CSC_UnlockBands;
+
+INSERT INTO AiListTypes (ListType)
+SELECT Bias FROM CSC_UnlockBands;
+
+INSERT INTO AiLists (ListType, System)
+SELECT Bias, 'Yields' FROM CSC_UnlockBands;
+
+INSERT INTO Strategy_Priorities (StrategyType, ListType)
+SELECT Strategy, Bias FROM CSC_UnlockBands;
+
+INSERT INTO AiFavoredItems (ListType, Item, Favored, Value)
+SELECT 'DefaultYieldBias', Signal, 0, -100 FROM CSC_UnlockTopics
+UNION ALL SELECT Bias, Signal, 0, 100 FROM CSC_UnlockBands;
+
+DROP TABLE CSC_UnlockBands;
+DROP TABLE CSC_UnlockTopics;

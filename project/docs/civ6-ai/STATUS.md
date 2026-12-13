@@ -1,5 +1,11 @@
 # Current CSC AI status
 
+**13 December. [Research for ready Services](standalone-lite-unlocks.md).**
+Standalone Lite now reads Stage 2–4 research gates from gameplay.
+Montezuma chose Opera and Ballet on T182. Both theaters ran Stage
+Manager T183–200. Keep the cost-scaled offer. Verify earlier stages
+and technology follow-through as live opportunities arise.
+
 **13 December. [Standalone Lite supplier protection](standalone-lite-supply.md).**
 Keep `supply1` for standalone Lite. Across three matched T250 games,
 Service turns rose 4,334 → 5,283, including 1,571 → 1,708 outside

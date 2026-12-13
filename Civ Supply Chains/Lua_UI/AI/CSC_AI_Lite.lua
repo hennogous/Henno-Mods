@@ -4495,6 +4495,149 @@ if GameEvents and GameEvents.OnImprovementPillaged then
         if plot then improvementChanged(plot:GetX(),plot:GetY()) end
     end)
 end
+-- Service research. At the native strategy check, value a technology
+-- or civic only if learning it would switch on a real exchange now.
+-- The SQL reader supplies both ends and the material tests independently
+-- of the effect's shape (growth, tourism, healing, etc.).
+if workshop==0 and GameInfo.CSC_AI_ServiceResearch then
+    local topics,byQuarter,alternatives,cache={},{},{},{}
+    for row in GameInfo.BuildingReplaces() do
+        local parent=row.ReplacesBuildingType
+        alternatives[parent]=alternatives[parent] or {}
+        table.insert(alternatives[parent],GameInfo.Buildings[row.CivUniqueBuildingType])
+    end
+
+    -- A naval production Service loses its strategic value once its last
+    -- supported unit era has passed. Derive that cutoff from its effects.
+    local lastEra={}
+    for name,service in pairs(CSC_AI_EconomyFacts.ServiceCatalogue().byService) do
+        for _,effect in ipairs(service.effects) do
+            local era=effect.kind=='NAVAL_PRODUCTION_PERCENT' and effect.era and GameInfo.Eras[effect.era]
+            if era then lastEra[name]=math.max(lastEra[name] or 0,era.Index) end
+        end
+    end
+    for row in GameInfo.CSC_AI_ServiceResearch() do
+        local producer,customer=GameInfo.Buildings[row.Producer],GameInfo.Buildings[row.Customer]
+        local district=producer and producer.PrereqDistrict and GameInfo.Districts[producer.PrereqDistrict]
+        local civic=GameInfo.Civics[row.Topic]
+        local def=civic or GameInfo.Technologies[row.Topic]
+        if def and district and profiles[district.Index] and customer then
+            topics[row.Topic]={civic=civic~=nil,index=def.Index}
+            local links=byQuarter[district.Index] or {}
+            byQuarter[district.Index]=links
+            links[#links+1]={producer=producer,customer=customer,service=row.Service,topic=row.Topic,
+                base=tonumber(row.BaseCount),spec=tonumber(row.SpecCount),lastEra=lastEra[row.Service]}
+        end
+    end
+
+    local function present(stock,plot,item)
+        return stock:HasBuilding(item.Index) and not stock:IsPillaged(item.Index)
+            and stock:GetBuildingLocation(item.Index)==plot:GetIndex()
+    end
+    local function working(city,plot,item)
+        local stock=city:GetBuildings()
+        if present(stock,plot,item) then return true end
+        for _,unique in ipairs(alternatives[item.BuildingType] or {}) do
+            if present(stock,plot,unique) then return true end
+        end
+        return false
+    end
+    local function recipient(p,pid,item)
+        if not p or p:GetOwner()~=pid then return false end
+        if item.IsWonder==true or item.IsWonder==1 then
+            return p:GetWonderType()==item.Index and p:IsWonderComplete()
+        end
+        -- Adjacent districts can belong to a different city. Test the
+        -- building's location in that city's stock, including replacements.
+        local ix=p:GetDistrictType()
+        local city=ix>=0 and Cities.GetPlotPurchaseCity(p)
+        local d=city and city:GetOwner()==pid and city:GetDistricts():GetDistrict(ix)
+        return d and d:IsComplete() and not d:IsPillaged() and working(city,p,item)
+    end
+
+    local function countLinks(city,pid,ix,d,links,state,snapshot)
+        local q=Map.GetPlot(d:GetX(),d:GetY())
+        local ring
+        for _,link in ipairs(links) do
+            local count=state[link.topic]
+            if count and count<2 and (not link.lastEra or Players[pid]:GetEra()<=link.lastEra)
+                    and working(city,q,link.producer) then
+                ring=ring or inspectRing(q,profiles[ix],pid,snapshot,false)
+                if ring.baseWorking>=link.base and ring.specWorking>=link.spec then
+                    for direction=0,5 do
+                        local p=Map.GetAdjacentPlot(q:GetX(),q:GetY(),direction)
+                        if recipient(p,pid,link.customer) then
+                            -- Count separate theaters even when they share a
+                            -- seller. Multiple effects on one link count once.
+                            local key=link.service..':'..q:GetIndex()..':'..p:GetIndex()
+                            if not snapshot.seen[key] then
+                                snapshot.seen[key]=true
+                                count=count+1
+                                state[link.topic]=count
+                                if count==2 then break end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    local function readiness(pid,turn)
+        local player=Players[pid]
+        local state={}
+        local culture,science=player:GetCulture(),player:GetTechs()
+        for topic,def in pairs(topics) do
+            local owned
+            if def.civic then owned=culture:HasCivic(def.index)
+            else owned=science:HasTech(def.index) end
+            if not owned then state[topic]=0 end
+        end
+        if next(state) then
+            local snapshot={visibleResources={},seen={}}
+            for _,city in player:GetCities():Members() do
+                local districts=city:GetDistricts()
+                for ix,links in pairs(byQuarter) do
+                    local d=districts:GetDistrict(ix)
+                    if d and d:IsComplete() and not d:IsPillaged() then
+                        countLinks(city,pid,ix,d,links,state,snapshot)
+                    end
+                end
+            end
+        end
+        if traceLite then
+            for topic,count in pairs(state) do
+                if count>0 then print('CSC_LITE_UNLOCK_READY',turn,pid,topic,count) end
+            end
+        end
+        return state
+    end
+
+    local function register(topic)
+        GameEvents['CSC_LiteResearch_'..topic].Add(function(pid,threshold)
+            -- The two tiers and their release tests share one snapshot per
+            -- AI turn. A reload rebuilds it. No persistent plan, queue edits
+            -- or dependence on which strategy the engine asks about first.
+            local inverse=threshold>100
+            local minimum=inverse and threshold-100 or threshold
+            local active=false
+            if eligibleSeat(pid) and Players[pid]:IsAlive() and Players[pid]:IsMajor() then
+                local turn=Game.GetCurrentGameTurn()
+                local entry=cache[pid]
+                if not entry or entry.turn~=turn then
+                    local ok,state=pcall(readiness,pid,turn)
+                    if not ok then logLite('CSC_LITE_UNLOCK_FAULT',turn,pid,state) end
+                    entry={turn=turn,counts=ok and state or {}}
+                    cache[pid]=entry
+                end
+                active=(entry.counts[topic] or 0)>=minimum
+            end
+            if inverse then return not active end
+            return active
+        end)
+    end
+    for topic in pairs(topics) do register(topic) end
+end
+
 -- On load, process any saved urgent cities only after installing the same
 -- dispatcher that handles the following turns. The pass stamp deduplicates
 -- the subsequent LoadScreenClose callback.

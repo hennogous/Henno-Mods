@@ -1,5 +1,16 @@
 # CSC findings and evidence
 
+## AI-C233 — Two ready theaters brought Opera and Ballet forward
+
+13 December 2026. Problems 6.1, 9.1 and 12.1. Standalone Lite reads
+the Service attachments for the exact producer, customer, materials and
+research. Two ready Stage Manager links triggered one topic on T166.
+Flat 100-unit offers changed the civic score but lost. At 400 per link
+Montezuma chose the civic on T182 and both links operated T183–200,
+adding 36 link-turns. Keep cost scaling and check the remaining stages
+and technology choices in future games.
+[Three matched replays](standalone-lite-unlocks.md)
+
 ## AI-C232 — Standalone Lite operated more chains with fewer foundations
 
 13 December 2026. Problems 1.8, 2.2, 3.2, 13 and 14. On three paired
