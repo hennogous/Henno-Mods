@@ -63,3 +63,26 @@ Use `opening-map.json.gz` for geometry, and the `lite-standalone-apothecaries-t2
 folder for the Lua observations, censuses, measured clocks and endpoint.
 Session closure, preferences, installed package and the native T250 save
 hash were verified. This is a single map with no matched control.
+
+## What took 77.84 seconds on turn 181?
+
+World Congress granted a wildcard slot on T161 and removed it on T181.
+In the original Firaxis `GameEffects.log`, the interval from detaching
+`78804:GOVT_ADD_WILDCARD_SLOT` at 1811844.984 to the next Congress
+modifier at 1811912.047 spans **67.063 seconds**. Civ removed the slot
+player by player and reapplied policy cards. The final player finished
+their normal turn at 21:42:54 and the next turn update began at 21:44:02
+in `net_message_debug.log`. All controller popup checks returned without
+dismissing anything.
+
+Of 74,120 effect log lines in that interval, 73,897 reference CSC policy
+adjacencies. Tailors accounted for 34,365, Apothecaries 32,769 and Bakers
+6,763. Economic Union alone accounted for 30,424. All ten bit positions
+from 1 through 512 appeared for the generated rules. There were 150
+failed removal messages among those lines. No line contained `CSC_AI_`.
+
+The first performance suspect is the shared gameplay policy attachment
+in `Lua_UI/Adjacencies/CSC_AdjacencyModifiers.sql`, which applies across
+a player's districts. The elapsed time covers the whole slot change,
+including native policy work and logging. A matched comparison would
+be needed to isolate the seconds attributable to CSC.
