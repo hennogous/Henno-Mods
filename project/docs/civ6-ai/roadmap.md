@@ -59,6 +59,11 @@ the Encampment nomination. Test the matching seller's queue head there.
    Protect working supply and prevent two plans claiming one plot.
    Repeat with a different Quarter and customer family.
 
+For [Buhen's damaged supplier](standalone-lite-supply.md#a-farm-repair-restored-two-services-in-buhen),
+six civic-gated private units brought the repair forward and recovered
+36 Service turns in the T200–221 replay. Check wider effects on empty
+tiles and competing improvement jobs before changing the default.
+
 ### Benchmark and acceptance
 
 Pin standalone Lite at [the cost-scaled research build](https://github.com/hennogous/Henno-Mods/commit/c8da4da6)

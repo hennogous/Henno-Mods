@@ -355,3 +355,37 @@ T150 and T200 fixtures remain with the original Apothecaries game.
 ```powershell
 python -B project/tools/native_ai/late_placement/lite_supply_comparison.py "$HOME/Desktop/Codex/csc-lite-supply-20261213" control supply1
 ```
+
+## A Farm repair restored two Services in Buhen
+
+14 December 2026 · Problems 3.2 and 13.1 · AI-C235
+
+On 131226127, replay the T200 checkpoint of `supply1` through T221.
+Player 1's Bakers 1544 had a pillaged Farm on its sole adjacent Wheat
+1543. Its Storekeeper and Innkeeper shared the same input. The prior
+full run recovered on T218. We used two new replays from the same
+checkpoint (`5b8edbb2f90b`), each with cost-scaled research.
+
+| Buhen | Current Lite | Farm trial |
+|---|---|---|
+| Extra private adjacency after Feudalism | 2 | 6 |
+| First reservation T201 | Solar Farm 1470, value 261 | Farm 1543, value 267 |
+| First Wheat reservation | T216, value 166 | T201, value 267 |
+| Builder found on reservation turn | No | Yes |
+| Repair action | Pending at T221 | T203 |
+| Active turns through T221 | 0 | 18 Storekeeper + 18 Innkeeper |
+
+Only the amount on `CSC_AI_RETAIN_BAKERS__IMPROVEMENT_FARM` changed.
+The native job was labeled Improve at reservation. Its execution record
+explicitly says Repairing Improvement. The T204 plot reading confirmed a
+functioning Farm. Both original links from district 2424866 to 2293793
+and 3670063 worked every turn from T204 through T221. The trial still
+built the Solar Farm at 1470 on T207. Other ordinary Farms went up at
+1691 and 1765, outside the tested Bakers' ring. Check for excess
+non-material Farms on more maps before adopting a broader rule.
+
+The [replay controller](../../tools/native_ai/late_placement/lite_service_unlock_replay.py)
+accepts `--start 200 --end 221 --player 1 --supplier 1543`. Compare
+`buhen-current` and `buhen-farm6` in the customer study. Use
+`supplier-reservations.csv`, `builder-competition.csv.gz` and
+`CSC_TEST_INPUT_STATE` alongside `CSC_MILESTONE_SERVICE_LINK`.

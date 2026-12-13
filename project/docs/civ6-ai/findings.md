@@ -1,12 +1,23 @@
 # CSC findings and evidence
 
+## AI-C235 — Earlier Wheat repair restored Storekeeper and Innkeeper
+
+14 December 2026. Problems 3.2 and 13.1. Increasing the civic-gated
+Farm adjacency from two to six changed Buhen's T201 reservation from
+a Solar Farm to the damaged Wheat Farm. A Builder repaired it on T203.
+Both Services ran for 18 turns through T221. The matched control first
+reserved the repair on T216 and neither Service resumed by the cutoff.
+[Reservation, execution and active links](standalone-lite-supply.md#a-farm-repair-restored-two-services-in-buhen)
+
 ## AI-C234 — A potential Shrine changed the district proposed in Sarpsborg
 
 13 December 2026. Problems 2.1 and 14.1. On the same T100 save,
 contract 1726 switched from Campus (971) to Holy Site (1,110) when
 Sarpsborg received 48 private forecast units on its future Shrine.
 The intended Holy Site tied for best ordinary Faith at +3. No foundation
-appeared through T112. [Site and contract comparison](standalone-lite-customers.md)
+appeared through T112. In the automatic replay Sarpsborg started the
+intended site on T116 and completed it T122.
+[Site and contract comparison](standalone-lite-customers.md)
 
 ## AI-C233 — Two ready theaters brought Opera and Ballet forward
 
