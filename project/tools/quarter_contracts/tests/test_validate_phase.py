@@ -177,6 +177,67 @@ class ModBuddyWiringTests(unittest.TestCase):
         self.assertTrue(any("inverse is False" in item for item in failures))
 
 
+class HistoricalContextTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.implementation = PHASES.CONTRACTS.load_yaml(
+            PHASES.SPEC_ROOT / "apothecaries/implementation.yaml"
+        )
+
+    def validate_with_edit(self, page, change, phase="stage4"):
+        # Change only a local copy of the generated rows. This exercises the
+        # same page discovery as handoff, even when a whole chapter is absent.
+        original = PHASES.check_history_rows
+        def mutate(rows, pages, scope):
+            group = "DISTRICTS" if page.startswith("DISTRICT_") else "BUILDINGS"
+            prefix = f"LOC_PEDIA_{group}_PAGE_{page}_CHAPTER_HISTORY_"
+            change(rows, prefix)
+            return original(rows, pages, scope)
+        with patch.object(PHASES, "check_history_rows", mutate):
+            return PHASES.validate_history(self.implementation, phase)
+
+    def test_published_pages_and_variants(self):
+        for quarter in ("tailors", "apothecaries"):
+            with self.subTest(quarter=quarter):
+                implementation = PHASES.CONTRACTS.load_yaml(
+                    PHASES.SPEC_ROOT / quarter / "implementation.yaml"
+                )
+                self.assertEqual(PHASES.validate_history(implementation, "localization_and_integration"), [])
+
+    def test_missing_quarter_paragraph_fails_at_foundation(self):
+        errors = self.validate_with_edit("DISTRICT_CSC_APOTHECARIES_QUARTER",
+            lambda rows, prefix: rows.pop(prefix + "PARA_2"), "foundation")
+        self.assertTrue(any("missing" in error and "PARA_2" in error for error in errors))
+
+    def test_producer_and_service_stubs_are_rejected(self):
+        for name in ("HERBALIST", "APOTHECARY", "ALCHEMIST", "STAGE_2_SERVICE", "STAGE_3_SERVICE", "STAGE_4_SERVICE"):
+            with self.subTest(name=name):
+                errors = self.validate_with_edit("BUILDING_CSC_APOTHECARIES_" + name,
+                    lambda rows, prefix: rows.update({prefix + "PARA_1": "A short historical note."}))
+                self.assertTrue(any("4 words" in error and name in error for error in errors))
+
+    def test_later_producer_is_only_required_from_its_phase(self):
+        def remove(rows, prefix):
+            rows.pop(prefix + "PARA_3")
+        page = "BUILDING_CSC_APOTHECARIES_ALCHEMIST"
+        self.assertEqual(self.validate_with_edit(page, remove, "stage3"), [])
+        self.assertTrue(any("PARA_3" in e for e in self.validate_with_edit(page, remove)))
+
+    def test_duplicate_paragraph_cannot_fill_a_slot(self):
+        def copy(rows, prefix):
+            rows[prefix + "PARA_2"] = rows[prefix + "PARA_1"]
+        errors = self.validate_with_edit("BUILDING_CSC_APOTHECARIES_HERBALIST", copy)
+        self.assertTrue(any("duplicates" in e for e in errors))
+
+    def test_individually_long_enough_paragraphs_can_still_fall_short(self):
+        def trim(rows, prefix):
+            for i in (1, 2):
+                key = prefix + f"PARA_{i}"
+                rows[key] = " ".join(rows[key].split()[:65])
+        errors = self.validate_with_edit("DISTRICT_CSC_APOTHECARIES_QUARTER", trim)
+        self.assertTrue(any("expected at least 150" in e for e in errors))
+
+
 class TailorsPhaseContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:

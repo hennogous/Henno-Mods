@@ -1310,7 +1310,7 @@ phases:
     - LP.PEDIA.DISTRICT_CHAPTERS
     - LP.PEDIA.BUILDING_CHAPTERS
     - LP.PEDIA.CUSTOMER_APPEND
-    - LP.PEDIA.DISTRICT_CHAPTERS
+    - LP.PEDIA.SERVICE_CHAPTERS
     - LP.PEDIA.RESOURCE_REVERSE_APPEND
     - LP.PEDIA.SALES_DISTRICT_APPEND
     - LP.CIVIC.APPEND
@@ -1323,6 +1323,9 @@ phases:
     - city_lights_localization_generated
     static_assertions:
     - Generate localization from Markdown. Verify every native preview, notification family and Civilopedia title.
+    - Enforce historical_context from the localization catalog on the generated English text. Require two paragraphs each for the Quarter, Herbalist and Apothecary, three for the Alchemist and one for each of the three Services.
+    - The Quarter connects local and imported supplies to ceremony, public care and scholarship. The Herbalist covers identification and trade. The Apothecary covers the shop and institutional orders. The Alchemist covers workshop practice, materials and university teaching.
+    - Each Service history illustrates the occupation at work in a distinct historical setting and explains its use of supplies.
     - "Check the generated Base and Specialty lists for exactly one [ICON_BULLET] before every material icon, including the first item, Honey and optional packs."
     runtime_scenarios:
     - Inspect names, chapters, tooltips and notification transitions.

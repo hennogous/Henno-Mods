@@ -42,6 +42,19 @@ The Civilopedia generator removes Markdown list markers. Each material line
 now carries its own game bullet. The shared validator checks the generated
 chapter after conditional text actions, including Honey and optional packs.
 
+## Historical Context sources
+
+The seven English pages use twelve numbered paragraphs. The Quarter overview connects aromatic trade with religious, military and scholarly demand. The Metropolitan Museum's [survey of southwestern Arabian trade](https://resources.metmuseum.org/resources/metpublications/pdf/The_World_between_Empires_Art_and_Identity_in_the_Ancient_Middle_East.pdf#page=49) covers the movement and ritual use of frankincense.
+
+| Page | Historical reference |
+| --- | --- |
+| Herbalist | The [University of Padua](https://www.unipd.it/orto-dei-semplici) explains how identifying medicinal plants shaped its teaching garden. |
+| Apothecary | The Met's [Preparing Medicine from Honey](https://www.metmuseum.org/art/collection/search/451400) shows a customer watching a preparation in a manuscript dated 1224. The [Society of Apothecaries timeline](https://www.apothecaries.org/timeline/) records the London charter, laboratory and naval supply company. |
+| Alchemist | The [Science History Institute](https://www.sciencehistory.org/education/scientific-biographies/elisabeth-bakker/) describes household distillation. [Oxford's History of Science Museum](https://hsm.ox.ac.uk/history-museum) documents the 1683 Ashmolean laboratory and teaching rooms. |
+| Incense Bearer | The Met's [Egyptian censer](https://www.metmuseum.org/art/collection/search/546100) illustrates the ritual gesture and shape of the implement. |
+| Surgeon | The [Mary Rose Museum](https://maryrose.org/meet-the-crew/the-surgeon/) identifies the contents of the surgeon's chest. |
+| Pharmacologist | The [University of Tartu's history of chemistry](https://chem.ut.ee/sites/default/files/2022-01/history_of_chemistry_1802-1919.pdf#page=6) covers Buchheim's laboratory and the development of experimental pharmacology. |
+
 ## Recheck
 
 Run from the repository root with PyYAML, jsonschema, Pillow and Lupa installed. Set `CSC_GAMEPLAY_DATABASE` to an offline Gathering Storm gameplay snapshot or use the local debug database after exiting the game.

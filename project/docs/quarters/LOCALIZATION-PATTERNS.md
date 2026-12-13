@@ -34,6 +34,12 @@ game does not implement.
 The exact slot structures live in the YAML catalog so validators and future
 generators can consume them.
 
+## Historical Context
+
+The localization catalog's `historical_context` section sets paragraph counts and English word minimums by page type, based on the shorter Bakers and Tailors examples. Write two paragraphs for the Quarter, two each for Stage 2 and Stage 3 producers, three for Stage 4 and one for each Service. Each distinct Wonder Service has its own page.
+
+At each phase, `validate_phase.py` executes the generated localization in memory. It derives the required pages from the design and Wonder bindings, checks the plain title and numbered paragraphs, and rejects short or duplicated prose. Review the historical evidence, the individual voice of each occupation and its connection to the Quarter separately. The [Apothecaries review](apothecaries-review.md#historical-context-sources) records an example.
+
 ## Coverage beyond object descriptions
 
 A complete Quarter localization implementation includes:

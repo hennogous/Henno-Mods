@@ -981,6 +981,7 @@ phases:
           - "Every resource page contains at most one `[ICON_CSC_BASE] Base Materials:` group and at most one `[ICON_CSC_SPEC] Specialty Materials:` group; each Quarter is one bullet beneath its applicable group."
           - "Each resource role label is followed by exactly one open line (`[NEWLINE][NEWLINE]`) before its first Quarter bullet; additional bullets in that role use one `[NEWLINE]`."
           - "Flax composes as one Base Materials group containing separate Bakers' Quarter and Tailors' Quarter bullets, never two singular Base material lines."
+          - "Enforce historical_context from the localization catalog on the generated English text. Require two paragraphs each for the Quarter, Textile Workshop and Tailor, three for the Fashion House and one per Service including each Wonder variant."
           - "Tailors' Quarter Historical Context lets the supply chain progression emerge through original prose and never labels or announces it as an arc."
           - "Every ordinary Tailors sales district appends an evocative relationship sentence and a separate gameplay sentence to one shared Supply Chains section without replacing other Quarter entries."
           - "The Commercial Hub is deliberately curated as one integrated Bakers-and-Tailors passage rather than accumulated from deterministic Quarter fragments."

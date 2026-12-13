@@ -210,7 +210,10 @@ Sales Districts
 Historical Context
 
 ## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CSC_APOTHECARIES_QUARTER_CHAPTER_HISTORY_PARA_1
-A street of apothecaries could be recognized by its smells. A visitor might pass baskets of bark and roots drying in the sun, then catch the sharper scent of a still in a back room. Merchants brought goods from distant ports, while nearby growers delivered plants that travelled poorly. A shop needed both kinds of supplier.
+A street of apothecaries could be recognized by its smells. A visitor might pass baskets of bark and roots drying in the sun, then catch the scent of rose water from a still in a back room. Fresh flowers came in from gardens just outside the walls. A few streets away, a merchant might be opening a chest of frankincense that had spent months on the road from southern Arabia. Both deliveries had customers waiting for them.
+
+## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CSC_APOTHECARIES_QUARTER_CHAPTER_HISTORY_PARA_2
+In the Apothecaries' Quarter, the shops that dealt in fragrant woods and resins supplied the city's shrines as well as its sickrooms. An apothecary might spend the morning blending incense for a procession and the afternoon filling a surgeon's chest for a long voyage. A scholar might take an interest in the very plant whose dried leaves the shop sold by the ounce. In cities with a university, a short walk could take a curious apprentice from the shop counter to a garden where the plant grew, with its flowers, fruit and roots all intact.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_HERBALIST_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -222,10 +225,10 @@ The Herbalist sorts the plants brought in from nearby improvements. Dried leaves
 Historical Context
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_HERBALIST_CHAPTER_HISTORY_PARA_1
-Timing mattered to a gatherer. Roots, flowers and seeds from the same plant could be collected in different seasons, and a damp storeroom could spoil a year’s work.
+A flowering plant is a good deal easier to recognize than a handful of its dried roots. For an herbalist who bought from gatherers at the town gate, the difference mattered. A familiar name might refer to two different plants in neighboring valleys, while a single plant could acquire several names on its way to market. Knowing where a specimen grew and when it had been gathered helped a buyer judge what lay in the basket.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_HERBALIST_CHAPTER_HISTORY_PARA_2
-Herb markets brought together people who knew the local landscape and merchants who knew the value of unfamiliar plants from distant places.
+One way to settle a dispute over names was to grow the plants side by side. In 1545 the Venetian Senate authorized a garden at the University of Padua where students could examine medicinal plants from across the republic's territories. Such gardens gave teachers and students a living counterpart to the illustrated herbals they consulted. They also made a fine place to learn just how much of a plant's identity could disappear between the hillside and the herbalist's shelf.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_APOTHECARY_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -237,10 +240,10 @@ The Apothecary buys prepared ingredients from the Herbalist. The Market brings a
 Historical Context
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_APOTHECARY_CHAPTER_HISTORY_PARA_1
-An apothecary’s shop was part storeroom, part workshop and part shopfront. Customers could buy spices, pigments and sweets from the same person who prepared their medicines.
+In an Arabic manuscript dated 1224, a man stirs a cauldron of honey and water, a golden cup poised in his other hand. His customer sits close enough to watch. The illustration accompanies a much older Greek work on medicinal substances by Dioscorides. For all the distance the text had traveled, the scene would have been familiar to anyone who had watched an apothecary at work in a market stall.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_APOTHECARY_CHAPTER_HISTORY_PARA_2
-Balances and sets of small weights allowed a shop to repeat a preparation. Written recipes helped an apprentice learn the work and made it possible to compare the practices of different shops.
+An order for a fleet presented quite a different problem. In London, apothecaries secured a charter separating them from the grocers in 1617. Their society opened a laboratory at its hall in 1672, and in 1705 a company formed there to supply the Royal Navy. Medicines from the hall even sailed with Captain Cook. Few customers at a neighborhood shop had quite so long to wait before they could come back for a refill.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_ALCHEMIST_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -252,13 +255,13 @@ The Alchemist combines the Herbalist’s stock with minerals from nearby improve
 Historical Context
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_ALCHEMIST_CHAPTER_HISTORY_PARA_1
-Alchemical workshops brought furnaces, crucibles and glass vessels together under one roof. The expense of fuel and equipment made a dependable patron a valuable asset.
+An alchemist's workshop could occupy a room in a prince's palace or a corner of a family kitchen. A furnace, a supply of fuel and a collection of glass vessels put some experiments beyond the means of most households. A small still was another matter. The same apparatus that produced scented waters from a garden's flowers could earn its owner a living making perfumes and medicines.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_ALCHEMIST_CHAPTER_HISTORY_PARA_2
-Craft workers and scholars traded knowledge about pigments, metals and the behavior of materials under heat. Their accounts sometimes record a failed experiment in as much detail as a successful one.
+Metals posed a different set of puzzles. A coppersmith knew how the surface of a vessel changed in the fire. An assayer could tell a merchant how much silver a piece of ore contained. Alchemists drew on the experience of both trades, sometimes in the hope of making gold, sometimes in pursuit of a medicine. Even a patron skeptical of the first ambition might be willing to pay for a reliable judgment on the value of a mine.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_ALCHEMIST_CHAPTER_HISTORY_PARA_3
-Teaching laboratories later made these operations familiar to generations of students. A demonstration could be repeated at a bench and its results discussed in a lecture hall.
+When the Ashmolean Museum opened at Oxford in 1683, visitors could admire the collection upstairs while a chemical laboratory occupied part of the basement. The building also had space for lectures. It was an arrangement that would have pleased many an alchemist. A scholar could describe a remarkable change of color to an audience and then go downstairs to see if the substance would oblige a second time.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -272,7 +275,7 @@ The Incense Bearer tends the burner during worship, contributing to Faith and th
 Historical Context
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_CHAPTER_HISTORY_PARA_1
-In many traditions, fragrant smoke marks a procession or a moment in a ceremony. Resins carried over long trade routes joined locally gathered woods and herbs in the burner.
+In ancient Egypt, an incense bearer could offer a god a gift in the palm of a metal hand. Some temple censers took the shape of an outstretched arm, with a little cup for the incense and a falcon's head at the other end. The gesture echoed the hieroglyph for giving. A few grains of resin from a merchant's stores were enough to fill a sanctuary with the scent of the offering.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -286,7 +289,7 @@ The Surgeon cares for friendly units in the city’s territory and supports the 
 Historical Context
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_CHAPTER_HISTORY_PARA_1
-Campaigns brought together practitioners accustomed to treating injuries under difficult conditions. Their instruments and supplies travelled with the army, while permanent garrisons could draw on local shops.
+When the Mary Rose sank in 1545, she took her surgeon's medicine chest with her. Centuries later, the wreck yielded nine wooden containers that still held ointments, along with spatulas and a supply of peppercorns. The contents give some idea of the everyday work of a military surgeon. A ship's company needed someone to tend to its ordinary ailments throughout a voyage, even if the ship never fired a shot.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -300,7 +303,7 @@ The Pharmacologist compares their effects, advancing Science and helping Great S
 Historical Context
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_CHAPTER_HISTORY_PARA_1
-The study of medicines grew from a long conversation between shop and classroom. Collections of specimens allowed students to compare similar plants and question the names given to them by different merchants.
+An apothecary could tell a student which plant a medicine came from. What happened to the medicine once it entered the body was a question for the pharmacologist. In 1847 Rudolf Buchheim established a laboratory at the University of Tartu to investigate questions of this kind. There, students trained in chemistry and medicine could compare the effects of different substances and put the claims of a well-thumbed handbook to the test.
 
 ## Material Civilopedia entries
 mode: raw
