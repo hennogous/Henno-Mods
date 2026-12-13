@@ -1,9 +1,10 @@
--- Extend the district info tooltip's native adjacency list with Quarter sales returns.
+-- Show the player's district and improvement bonuses, including Quarter sales
+-- returns. AI scoring uses the same native adjacency tables in gameplay.
+include("CSC_ServicePresentation")
+CSC_ServicePresentation.FilterUIYields()
 local stockGetAdjacencyBonuses = ToolTipHelper.GetAdjacencyBonuses
 local rules = GameInfo.CSC_AdjacencyRules
-if not rules then
-    return
-end
+if not rules then return end
 
 local returnsByDistrict = {}
 for rule in rules() do
@@ -13,6 +14,7 @@ for rule in rules() do
         and rule.AdjacencyType == "FROM_RINGS_CAO_DISTRICT"
         and rule.CustomAdjacentObject:match("^DISTRICT_CSC_%w+_QUARTER$")
         and rule.MinRings == 1 and (rule.MaxRings or rule.Rings) == 1
+        and not CSC_ServicePresentation.IsPlanningYield(rule.YieldType)
         and rule.YieldChange > 0 then
         local districtReturns = returnsByDistrict[rule.DistrictType]
         if not districtReturns then

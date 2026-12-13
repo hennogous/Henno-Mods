@@ -56,7 +56,7 @@ include('CSC_ServicePresentation');
 function GetDetails(data:table)
     -- Show actual co-located Service buildings, including persistent inactive
     -- ones. Eligibility belongs to gameplay and is not inferred by this tooltip.
-    local details:table = BASE_CSC_WONDER_SERVICES_GetDetails(data);
+    local details:table = BASE_CSC_WONDER_SERVICES_GetDetails(CSC_ServicePresentation.VisiblePlotData(data));
     local foundService:boolean = false;
 
     if data.WonderType ~= nil and data.BuildingTypes ~= nil then

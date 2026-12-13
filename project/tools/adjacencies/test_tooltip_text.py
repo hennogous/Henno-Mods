@@ -11,7 +11,39 @@ import sqlite3
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from test_parity import CODE,ROOT,TESTS,lua_value
+from test_parity import CODE,ROOT,TESTS,lua_value,untype
+
+
+def check_plot_yields(lua):
+    """Run both tooltip wrappers with a stock reader that captures its inputs."""
+    presentation=CODE.parent/'Notifications_Suk_MCUIS/CSC_ServicePresentation.lua'
+    lua.execute(presentation.read_text(encoding='utf-8-sig'))
+    for variant in ('Base','Suk'):
+        lua.execute("""
+            include=function() end
+            Initialize=function() end
+            GetDetails=function(data) observed=data; return {'original'} end
+            GameInfo.Buildings.BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BROADWAY={Index=71,Name='Service'}
+        """)
+        wrapper=CODE.parent/'WonderServices'/f'CSC_WonderServicePlotTooltip_{variant}.lua'
+        lua.execute(untype(wrapper.read_text(encoding='utf-8-sig')))
+        lua.execute("""
+            local data={Yields={YIELD_CSC_AI_CUSTOMER_SITE=2},
+                DistrictYields={YIELD_GOLD=4,YIELD_PRODUCTION=2,YIELD_CSC_AI_PLACEMENT=5},
+                BuildingTypes={71},WonderType='BROADWAY'}
+            local details=GetDetails(data)
+            assert(next(observed.Yields)==nil and not observed.DistrictYields.YIELD_CSC_AI_PLACEMENT)
+            assert(observed.DistrictYields.YIELD_GOLD==4 and observed.DistrictYields.YIELD_PRODUCTION==2)
+            assert(data.DistrictYields.YIELD_CSC_AI_PLACEMENT==5 and data.Yields.YIELD_CSC_AI_CUSTOMER_SITE==2)
+            assert(details[1]=='original' and details[3]=='- Service')
+            local tile={Yields={YIELD_CSC_AI_PLACEMENT=1,YIELD_FOOD=2,YIELD_OTHER_MOD=3}}
+            GetDetails(tile)
+            assert(not observed.Yields.YIELD_CSC_AI_PLACEMENT and observed.Yields.YIELD_FOOD==2)
+            assert(observed.Yields.YIELD_OTHER_MOD==3 and observed.DistrictYields==nil)
+            local ordinary={Yields={YIELD_FOOD=2}}
+            GetDetails(ordinary)
+            assert(observed==ordinary)
+        """)
 
 
 def main():
@@ -41,7 +73,9 @@ def main():
         return re.sub(r'\{(\d+)[^{}]*\}',lambda match:str(values[int(match.group(1))-1]),result)
     lua=LuaRuntime(unpack_returned_tuples=True)
     lua.execute((TESTS/'world.lua').read_text(encoding='utf-8'))
-    def include(name): lua.execute((CODE/f'{name}.lua').read_text(encoding='utf-8-sig'))
+    def include(name):
+        source=CODE.parent/'Notifications_Suk_MCUIS' if name=='CSC_ServicePresentation' else CODE
+        lua.execute((source/f'{name}.lua').read_text(encoding='utf-8-sig'))
     g=lua.globals(); g.include=include; g.Locale.Lookup=lookup
     for table in ['Sources','Providers','Objects']:
         rows=[dict(row) for row in db.execute('SELECT * FROM CSC_Adjacency'+table)]
@@ -138,6 +172,7 @@ def main():
              ModifierOwner='PolicyModifiers'),
         dict(ID='D_UNIQUE',DistrictType=unique,CustomAdjacentObject=quarter,YieldType='YIELD_GOLD'),
         dict(ID='E_NON_QUARTER',DistrictType=customer,CustomAdjacentObject='DISTRICT_HARBOR',YieldType='YIELD_GOLD'),
+        dict(ID='F_PRIVATE',DistrictType=customer,CustomAdjacentObject=quarter,YieldType='YIELD_CSC_AI_PLACEMENT'),
     ]
     defaults=dict(ModifierOwner='DistrictModifiers',ProvideType='SelfBonus',AdjacencyType='FROM_RINGS_CAO_DISTRICT',
                   MinRings=1,Rings=1,YieldChange=1)
@@ -149,7 +184,34 @@ def main():
         {DistrictType="DISTRICT_CSC_TAILORS_QUARTER",Name="LOC_TAILORS_TEST"},
         {DistrictType="DISTRICT_HARBOR",Name="LOC_HARBOR_TEST"}
     })
+    UI={}
+    GameInfo.Adjacency_YieldChanges=info({
+        {ID='signal',YieldType='YIELD_CSC_AI_PLACEMENT'},
+        {ID='customer',YieldType='YIELD_CSC_AI_CUSTOMER_SITE'},
+        {ID='stock',YieldType='YIELD_GOLD'},
+        {ID='other',YieldType='YIELD_ANOTHER_MOD'}
+    })
+    local function links(field,key)
+        local rows={}
+        for _,id in ipairs({'signal','customer','stock','other','signal'}) do
+            table.insert(rows,{[field]=key,YieldChangeId=id})
+        end
+        return rows
+    end
+    local districts=links('DistrictType','DISTRICT_CSC_APOTHECARIES_QUARTER')
+    for _,v in ipairs(links('DistrictType','DISTRICT_COMMERCIAL_HUB')) do table.insert(districts,v) end
+    table.insert(districts,{DistrictType='TEST',YieldChangeId='signal'})
+    GameInfo.District_Adjacencies=info(districts)
+    GameInfo.Improvement_Adjacencies=info(links('ImprovementType','IMPROVEMENT_FARM'))
+    originalInfo=GameInfo
     ToolTipHelper = { GetAdjacencyBonuses = function(t, field, key)
+        if t then
+            local result={}
+            for link in t() do
+                if link[field]==key then table.insert(result,link.YieldChangeId) end
+            end
+            return result
+        end
         if key == "DISTRICT_COMMERCIAL_HUB" then return {"native first", "native second"} end
         return {}
     end }
@@ -171,6 +233,18 @@ def main():
     assert list(get_bonuses(None,'DistrictType',unique).values())==[tag]
     assert list(get_bonuses(None,'DistrictType','DISTRICT_HARBOR').values())==[]
     assert list(get_bonuses(None,'ImprovementType',customer).values())==['native first','native second']
+    # The stock reader iterates the links twice when two separate
+    # tooltips open. Both must see the same visible rows in native order.
+    for field,key in [('DistrictType','DISTRICT_CSC_APOTHECARIES_QUARTER'),
+                      ('ImprovementType','IMPROVEMENT_FARM'),('DistrictType',customer)]:
+        table='District_Adjacencies' if field=='DistrictType' else 'Improvement_Adjacencies'
+        source=g.GameInfo[table]
+        expected=['stock','other']+([tag,tag] if key==customer else [])
+        for _ in range(2):
+            assert list(get_bonuses(source,field,key).values())==expected
+        count=lua.eval('function(t) local n=0 for _ in t() do n=n+1 end return n end')
+        assert count(g.originalInfo[table])==(11 if field=='DistrictType' else 5)
+    assert not list(get_bonuses(g.GameInfo.District_Adjacencies,'DistrictType','TEST').values())
     # Keep the retired general-purpose district appendix out of the package.
     assert 'LOC_CSC_ADJ_HEADING' not in text
     assert not (CODE/'ToolTipLoader_CSCAdjacency.lua').exists()
@@ -181,7 +255,8 @@ def main():
     assert 'ToolTipLoader_CSCAdjacency' not in (ROOT/'Civ Supply Chains/Civ Supply Chains.civ6proj').read_text(encoding='utf-8-sig')
     customer_loader='Lua_UI/Adjacencies/ToolTipLoader_CSCQuarterCustomers.lua'
     assert any(customer_loader in action.get('files',[]) for action in actions['blocks']['inGameActions'])
-    print(f'PASS: {cases} MAB placement sentences, missing GameInfo tables, and native-style Quarter customer entries')
+    check_plot_yields(lua)
+    print(f'PASS: {cases} MAB sentences, customer entries and private-yield filters for districts, improvements and both tile tooltips')
 
 
 

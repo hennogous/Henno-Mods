@@ -131,6 +131,8 @@ def test_quarter_tooltip(runtime):
             {Index=0,YieldType=food,IconString='[ICON_Food]',Name='Food'},
             {Index=1,YieldType=prod,IconString='[ICON_Production]',Name='Production'},
             {Index=2,YieldType=gold,IconString='[ICON_Gold]',Name='Gold'},
+            {Index=3,YieldType='YIELD_CSC_AI_PLACEMENT',IconString='',Name='Hidden placement'},
+            {Index=4,YieldType='YIELD_CSC_AI_CUSTOMER_SITE',IconString='',Name='Hidden customer'},
         },'YieldType')
         local prefix='MOD_CSC_BAKERS_'
         local source=prefix..'SALE'
@@ -278,7 +280,7 @@ def test_quarter_tooltip(runtime):
                 GetImprovementType=function() return props.improvement or -1 end,
                 GetResourceType=function() return props.resource or -1 end,
                 IsImprovementPillaged=function() return props.pillaged==true end,
-                GetWorkerCount=function() return 2 end,GetYield=function(_,i) return i==0 and 2 or 0 end,
+                GetWorkerCount=function() return 2 end,GetYield=function(_,i) return i==0 and 2 or i>=3 and 1 or 0 end,
                 GetAdjacencyYield=function(_,owner,cityID,district,yield)
                     assert(owner==0 and district==1 and yield==0)
                     return index==0 and 1 or 0
@@ -349,6 +351,7 @@ def test_quarter_tooltip(runtime):
     lua.execute((root / 'Civ Supply Chains/Lua_UI/Lenses/CSC_QuarterTooltip.lua').read_text())
     lua.execute('''
         local text=CSC_QuarterTooltip.Format(tooltipSnapshot,'BAKERS',0)
+        assert(not text:find("Hidden ",1,true),text)
         assert(text:find("Bakers' Quarter",1,true),text)
         assert(text:find("2 [ICON_Food] Food[NEWLINE]2 [ICON_Production] Production[NEWLINE]4 [ICON_Gold] Gold",1,true),text)
         assert(text:find("4.5 [ICON_Food] Food[NEWLINE]4 [ICON_Production] Production[NEWLINE]5 [ICON_Gold] Gold",1,true),text)

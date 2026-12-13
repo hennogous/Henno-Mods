@@ -25,7 +25,7 @@ include('CSC_ServicePresentation');
 function GetDetails(data:table)
     -- Read the buildings stored on this plot, rather than predicting which
     -- Service its Wonder type ought to host. Inactive persistent Services still show.
-    local details:table = BASE_CSC_WONDER_SERVICES_GetDetails(data);
+    local details:table = BASE_CSC_WONDER_SERVICES_GetDetails(CSC_ServicePresentation.VisiblePlotData(data));
     local foundService:boolean = false;
 
     if data.WonderType ~= nil and data.BuildingTypes ~= nil then

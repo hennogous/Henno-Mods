@@ -62,6 +62,8 @@ class QuarterDistrictPediaTests(unittest.TestCase):
             function GetChapterBody() return { 'Stock chapter' } end
             SetPlayer('ROME', 'TRAJAN')
         """)
+        self.lua.globals().include = lambda name: self.lua.execute(
+            (SCRIPT.parent.parent/'Notifications_Suk_MCUIS'/f'{name}.lua').read_text(encoding='utf-8-sig'))
         self.lua.execute(SCRIPT.read_text(encoding="utf-8"))
 
     def chapter(self, page, chapter):
