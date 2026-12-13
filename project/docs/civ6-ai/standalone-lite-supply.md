@@ -7,6 +7,111 @@ five AI players plus the observer, CSC alone, through T250.
 Replays use the same opening save within each seed. The two new
 seeds were selected before map generation.
 
+## Decision
+
+Keep standalone Lite [`supply1`](https://github.com/hennogous/Henno-Mods/commit/7d11e01e).
+All three matched games delivered more Service turns. Across the maps,
+**52 Quarters operated a Service, up from 44**, even though the AI founded
+seven fewer Quarters. Service turns rose 22% and output outside Storekeeper
+rose 9%. The main setback was losing three Incense Bearer chains
+[on the second map](#where-a-service-was-lost-or-restored).
+
+The candidate applies a stronger penalty when a complete survey finds
+no supplied site on owned land or the visible frontier. It ranks a usable
+backup Base higher and protects the only available supplier job when
+another deposit is locked. The latter condition added no unique guard
+in these games. Keep the profile's existing improvement and Builder
+preferences. Full and RHAI5 have separate policies.
+
+## Matched outcomes
+
+Each cell gives `exchange19 → supply1`. Both sides used the same opening
+save on each map and the same three-Quarter gameplay package. The package
+matched Apothecaries `9cceb0b1` on 154 SQL, Lua and XML files after line
+ending normalization. The other three matched the wildcard policy fix
+`946d08d9`. The game ran on Windows XP2 `4de40abf`.
+
+| Map seed | Service turns | Outside Storekeeper | Distinct links | Starts with Base / all | Last Base lost to decisions | Seconds per turn |
+|---|---:|---:|---:|---:|---:|---:|
+| 121226117 | 1,110 → 1,342 | 131 → 292 | 12 → 19 | 33/43 → 41/51 | 8 → 8 | 6.21 → 6.66 |
+| 131226127 | 1,494 → 1,650 | 511 → 282 | 19 → 17 | 37/50 → 31/40 | 7 → 3 | 6.79 → 6.64 |
+| 131226137 | 1,730 → 2,291 | 929 → 1,134 | 19 → 27 | 37/58 → 33/53 | 5 → 2 | 7.43 → 7.65 |
+| Pooled | **4,334 → 5,283** | **1,571 → 1,708** | **50 → 63** | **107/151 → 105/144** | **20 → 13** | **6.81 → 6.98** |
+
+| Service | Distinct links | Active turns | Change |
+|---|---:|---:|---:|
+| Storekeeper | 31 → 36 | 2,763 → 3,575 | +812 |
+| Innkeeper | 7 → 8 | 499 → 444 | −55 |
+| Dockmaster | 2 → 3 | 52 → 137 | +85 |
+| Sacristan | 3 → 6 | 282 → 448 | +166 |
+| Incense Bearer | 4 → 3 | 369 → 231 | −138 |
+| Surgeon | 3 → 7 | 369 → 448 | +79 |
+
+One link is one player's producer, Service and recipient. Each active
+turn counts once for each working link. The last common readings
+showed 31 → 53 operating links across the three maps. The pairs shared
+248, 249 and 249 Service readings. For elapsed turn time they shared
+188, 194 and 187 popup-free intervals. The maximum went from 32.16 to
+30.75 seconds. The extra 0.17 seconds on average includes the cost of
+playing out the different empires.
+
+### Keeping supply
+
+The screen counts the first loss of a founding owner's final Base
+deposit to harvest, district or Wonder placement. **20/107 → 13/105**
+is a 33.8% relative drop. Physical decisions and affected Quarters
+were equal here. The fixed first 100 turns after each eligible
+foundation gave **11/68 → 6/66**, down 44%. In that same window
+28 → 39 of those Quarters operated a Service. Two candidate Quarters
+changed hands before a full-game loss was observed.
+
+* Seven → six harvests, four → zero Wonders and four → two ordinary
+  districts account for the difference. Dams, Aqueducts and Canals
+  took five deposits on each side. Their footprints can be forced by
+  geography. Excluding all three water districts gives 15/107 → 8/105.
+  The replays below test specific alternatives. The six games measure
+  the combined policy, including differences in what else the AI built.
+* Previously operating Quarters suffered five → three decision losses.
+  Including all causes, 25 → 16 Quarters lost the last Base. Weak starts
+  fell from 44 to 39. Only one of the 83 starts without Base later ran
+  a Service for the founding owner.
+* Multiple-Base starts rose from 12 to 16. Eight → twelve operated a
+  Service. All seven control and nine candidate multi-Base starts with
+  100 turns of follow-up escaped a last-Base decision loss in that window.
+  The candidate's 16 were 14 Bakers and two Apothecaries. Tailors had
+  no redundant starts on either side.
+* Ten candidate and twelve control foundations started with Specialty.
+  No decision took the last Specialty and no Stage 4 Service ran.
+  Use the Base results for Stages 2 and 3. Stage 4 needs separate evidence.
+
+### Service recovery
+
+The passive observer recorded 45 → 35 outages of a final working
+supplier. Pillage accounted for 27 → 22, missing improvements for
+12 → 11 and district coverage for 6 → 2. Supply returned after
+21 → 26 outages, with median delays of 11 → 9.5 turns among returns.
+
+When a Service stopped on the same turn as a required input,
+**5 of 20 → 9 of 13** interrupted links resumed with the original
+customer. Median time to observed resumption fell from 11 to five
+turns among those recoveries. A simultaneous Base and Specialty loss
+counts once for a Stage 4 link. Across all causes, including
+interruptions without a supplier event, 8/27 → 15/25 links resumed.
+
+### Economic context at T250
+
+| Across 15 AI player seats | Control | Candidate |
+|---|---:|---:|
+| Cities | 148 | 158 |
+| Population | 1,712 | 1,793 |
+| Production per turn | 5,613 | 5,756 |
+| Net Gold per turn | 2,406 | 2,801 |
+| Food surplus per turn | 678 | 891 |
+
+Map 131226137 drove the largest Service increase and finished with
+five fewer cities and 200 less Production per turn. The first two maps
+offset that decline. Keep expansion in the next comparison.
+
 ## Control games
 
 | Map seed | Service turns | Outside Storekeeper | Quarters | No Base at foundation | Decision losses / starts with Base | Mean seconds | Maximum seconds |
@@ -174,3 +279,7 @@ restoration. It joins the [passive supply history](../../tools/native_ai/late_pl
 to the existing Service, timing and economy readers. The Shadow study
 directory is `Desktop/Codex/csc-lite-supply-20261213`. Earlier T50,
 T150 and T200 fixtures remain with the original Apothecaries game.
+
+```powershell
+python -B project/tools/native_ai/late_placement/lite_supply_comparison.py "$HOME/Desktop/Codex/csc-lite-supply-20261213" control supply1
+```

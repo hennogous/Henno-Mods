@@ -1,5 +1,7 @@
 # Research evidence archive
 
+- [Standalone Lite supplier protection, matched T250 outcomes and decision replays — 13 December 2026](standalone-lite-supply.md)
+
 - [Axum Builder availability after a controlled Flax outage — 20 November 2026](../research/mods/csc-ai-axum-builder-availability-20261120.md)
 - [Axum’s delayed Tailors supply and Builder follow-through — 20 November 2026](../research/mods/csc-ai-axum-builder-handoff-20261120.md)
 

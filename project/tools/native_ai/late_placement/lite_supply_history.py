@@ -148,6 +148,15 @@ def events(lines, seats):
         if 'back' in gap:
             gap['delay'] = gap['back'] - gap['down']
             gap['same_plot'] = bool(set(gap['lost_plots']).intersection(gap['returned_plots']))
+    # Keep an activation clock per founding owner and required input. A captured Quarter may
+    # continue trading for someone else without vindicating the original
+    # plan. Every stage uses Base, so that one series covers every Service.
+    for (pid, _, producer), entry in foundations.items():
+        for material in ('base', 'specialty'):
+            entry['first_'+material] = min(
+                (t for (m,link), turns in history.items() if m == material and link[:2] == (pid, producer)
+                 for t in turns if t >= entry['turn'] and ('ended' not in entry or t < entry['ended'])),
+                default=None)
     return foundations, losses, episodes
 
 
@@ -170,7 +179,12 @@ def window(foundations, losses, material, end, duration=None):
     rows = [r for r in losses if r['material'] == material and first.get(r['key']) == r['turn']]
     actions = [r for r in rows if r['decision']]
     affected = {r['key'] for r in actions}
+    first_link = 'first_'+material
+    operating = {k for k, v in eligible.items() if v.get(first_link) is not None
+                 and v[first_link] <= end and (not duration or v[first_link] < v['turn']+duration)}
     return dict(foundations=len(eligible), exposed=len(exposed), started_without=len(eligible)-len(exposed),
+                operated=len(operating), operated_with_initial_input=len(operating & exposed),
+                operated_with_backup=sum(eligible[k][material] > 1 for k in operating),
                 multiple=sum(v[material] > 1 for v in eligible.values()),
                 ownership_ended_before_loss=len(censored - first.keys()),
                 lost=len(first), lost_to_decisions=len(affected),

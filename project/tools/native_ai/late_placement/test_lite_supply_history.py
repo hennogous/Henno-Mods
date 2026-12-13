@@ -34,7 +34,7 @@ class InputHistory(TestCase):
         def game(exposed, losses, n, seconds):
             sample = dict(exposed=exposed, lost_to_decisions=losses,
                           decision_rate=losses/exposed if exposed else None)
-            runs = dict(turns=42, non_storekeeper=20, by_service={}, economy={},
+            runs = dict(turns=42, non_storekeeper=20, by_service={}, chains={'S':2}, economy={},
                         supply_service_gaps=dict(interrupted=1, resumed=1, delays=[5]),
                         turn_seconds=dict(mean=seconds, maximum=seconds+1),
                         cohorts={m:{k:sample for k in ('100','all')} for m in ('base','specialty')})
@@ -42,6 +42,7 @@ class InputHistory(TestCase):
         summary = pooled([game(2,1,100,6), game(8,1,150,8)], 'control')
         self.assertEqual(summary['cohorts']['base']['100']['decision_rate'], 0.2)
         self.assertEqual(summary['mean_seconds'], 7.2)
+        self.assertEqual(summary['chains'], {'S':4})
         self.assertEqual(summary['supply_service_gaps'], dict(interrupted=2, resumed=2, delays=[5,5]))
         self.assertEqual(summary['max_seconds'], 9)
         self.assertEqual(summary['non_storekeeper'], 40)
@@ -103,3 +104,16 @@ class InputHistory(TestCase):
         self.assertEqual(service_gaps(events(lines,{1})[2]),dict(interrupted=1,resumed=0,delays=[]))
         lines.append(back(24,material='specialty'))
         self.assertEqual(service_gaps(events(lines,{1})[2]),dict(interrupted=1,resumed=1,delays=[5]))
+
+    def test_activation_window_uses_founding_owner_and_first_complete_reading(self):
+        readings = [site(base=2), site(11,base=0), site(12,base=1),
+                    site(12,turn=110,pid=2,event='ownership-change')]
+        for t,d in [(109,110),(110,111),(111,112)]:
+            readings.extend([f'CSC_MILESTONE_SERVICE_END\t{t}\t1\t0',
+                             f'CSC_MILESTONE_SERVICE_LINK\t{t}\t1\tQ\t2\tS2\t{d}\t101'])
+        f, losses, _ = events(readings, {1,2})
+        early = window(f,losses,'base',250,100)
+        self.assertEqual((early['operated'],early['operated_with_backup']), (1,1))
+        all_turns = window(f,losses,'base',250)
+        self.assertEqual((all_turns['operated'],all_turns['operated_with_initial_input']), (2,1))
+        self.assertEqual(window(f,losses,'specialty',250)['operated'], 0)

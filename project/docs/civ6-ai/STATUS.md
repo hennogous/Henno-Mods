@@ -1,13 +1,12 @@
 # Current CSC AI status
 
 **13 December. [Standalone Lite supplier protection](standalone-lite-supply.md).**
-All three `exchange19` controls reached T250 on the Apothecaries build
-with the policy fix. They delivered 4,334 Service turns, including
-1,571 outside Storekeeper. Of 151 foundations, 44 started without Base.
-In a short replay the stronger site penalty changed Roxburgh's choice
-from an unsupplied Apothecaries Quarter to a Theater Square. The
-[roadmap](roadmap.md#immediate-focus--standalone-lite-supplier-retention)
-tracks the candidate and outstanding comparisons. RHAI5 work is parked.
+Keep `supply1` for standalone Lite. Across three matched T250 games,
+Service turns rose 4,334 → 5,283, including 1,571 → 1,708 outside
+Storekeeper. Last-Base losses to recorded decisions fell from 20/107
+to 13/105 exposed Quarters. Popup-free turns averaged 6.81 → 6.98 s.
+The [roadmap](roadmap.md#immediate-focus--standalone-lite-supplier-retention)
+tracks remaining customer and supplier gaps. RHAI5 work is parked.
 
 **12 December. [Two persistent layouts reached operation](architecture.md#two-standalone-plans-survived-both-foundations).**
 On 101226097, standalone `exchange15` earned 1,807 Service turns

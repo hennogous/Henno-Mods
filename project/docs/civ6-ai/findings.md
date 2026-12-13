@@ -1,5 +1,17 @@
 # CSC findings and evidence
 
+## AI-C232 — Standalone Lite operated more chains with fewer foundations
+
+13 December 2026. Problems 1.8, 2.2, 3.2, 13 and 14. On three paired
+Small Continents maps with Apothecaries and the wildcard fix,
+`supply1` produced 63 distinct links from 144 foundations versus
+50 from 151 for `exchange19`. In the first 100 turns after eligible
+supplied starts, recorded decisions cost the last Base at 6/66 versus
+11/68. Roxburgh demonstrated a change in the chosen district after a
+stronger no-Base penalty. Retain the combined policy. The games gave
+no independent activation of the extra sole-job guard and no Stage 4
+operation. [Matched outcomes and replay evidence](standalone-lite-supply.md)
+
 ## AI-C231 — The calibrated planner produced more supplied pairs in both matched games
 
 25 November 2026, roadmap Problems 1 and 2. Four matched Online Small

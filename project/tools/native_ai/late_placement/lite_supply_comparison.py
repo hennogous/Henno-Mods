@@ -52,9 +52,10 @@ def one_seed(root, seed, profiles):
         interruptions = history['working_interruptions']
         recovered = [e for e in interruptions if 'back' in e]
         counts = {name:row['active_chain_turns'] for name,row in report['services'].items()}
+        chains = {name:row['chains'] for name,row in report['services'].items()}
         results[profile] = dict(
             turns=sum(counts.values()), non_storekeeper=sum(counts.values())-counts.get(STOREKEEPER,0),
-            by_service=counts, active_at_end=report.get('endpoint_services'),
+            by_service=counts, chains=chains, active_at_end=report.get('endpoint_services'),
             service_interruptions=report['service_interruptions'],
             service_resumptions=report['service_resumptions'],
             supply_service_gaps=history['supply_service_gaps'],
@@ -71,9 +72,10 @@ def pooled(games, profile):
     arms = [game['profiles'][profile] for game in games]
     total = sum(arm['turns'] for arm in arms)
     other = sum(arm['non_storekeeper'] for arm in arms)
-    services, economy = Counter(), Counter()
+    services, chains, economy = Counter(), Counter(), Counter()
     for arm in arms:
         services.update(arm['by_service'])
+        chains.update(arm['chains'])
         economy.update(arm['economy'])
     cohorts = {}
     for material in ('base','specialty'):
@@ -91,7 +93,7 @@ def pooled(games, profile):
                for game in games)/sum(game['common_popup_free'] for game in games)
     gaps = [a['supply_service_gaps'] for a in arms]
     delays = sorted(turns for g in gaps for turns in g['delays'])
-    return dict(turns=total, non_storekeeper=other, by_service=dict(services), cohorts=cohorts,
+    return dict(turns=total, non_storekeeper=other, by_service=dict(services), chains=dict(chains), cohorts=cohorts,
                 supply_service_gaps=dict(interrupted=sum(g['interrupted'] for g in gaps),
                                          resumed=len(delays), delays=delays),
                 economy=dict(economy), mean_seconds=mean, max_seconds=max(a['turn_seconds']['maximum'] for a in arms))

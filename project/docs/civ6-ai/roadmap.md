@@ -2,88 +2,49 @@
 
 ## Immediate focus — standalone Lite supplier retention
 
-Park RHAI5 compatibility and its queue. Prioritize **2.2, 3.2 and 13.3**
-with the persistent planner. On [121226117](apothecaries-lite-121226117.md),
-all 43 Quarters finished. Of 32 founded with Base, 12 lost the last
-deposit. Six losses followed confirmed harvests, two involved a district
-and four involved other resource changes. Four of the twelve Quarters
-had previously operated a Service.
+**Keep `supply1` for standalone Lite.** On 13 December all six
+[matched games](standalone-lite-supply.md) reached T250. Against
+`exchange19` on identical three-Quarter openings, Service turns rose
+22%, including 9% outside Storekeeper. The last-Base loss rate for
+recorded decisions fell 34% over the full games and 44% over the
+first 100 turns after each eligible foundation. The candidate improved
+total Service output on every seed. RHAI5 remains parked.
 
-Start with the Farm job on Bananas 1770 (T168), the Mine job on Sheep
-2437 (T216) and the Aqueduct on Rice 1989 (T184). Check the first job
-proposal and the alternative sites. The pasture on 2437 was pillaged
-on T213. Its value as a repair target should survive the interruption.
-Trace the last working copy separately from the last remaining deposit.
+### What changes in play
 
-Compare against existing standalone Lite on identical three-Quarter
-builds with the wildcard performance fix. Aim for a third fewer
-avoidable last-supplier losses per exposed Quarter and increased pooled
-Service turns, including gains outside Storekeeper. Track unsupplied
-starts, repair delays, expansion, economy and popup-free timing.
+* **1.8 and 14.1.** With a complete survey and no supplied option on
+  owned land or the visible frontier, Lite now deducts two private
+  points per neighboring terrain. Preserve the existing positive bid
+  range. Roxburgh switched to a Theater Square. Edinburgh still founded
+  a successful Quarter beside unclaimed inputs. Of 39 candidate starts
+  without Base, none ran a Service for the founding player.
+* **2.2, 3.2 and 14.2.** An immediately usable backup Base earns eight
+  additional local ranking points. The existing job check also protects
+  the only actionable job if another deposit is locked. No unique case
+  for that extra check appeared in the three games. For Stages 2 and 3
+  use Base. Stage 4 requires Specialty as well and remains unmeasured.
+* **13.1–13.3.** Track restored supply and the original Service
+  separately. Nine of 13 links interrupted alongside supplier outages
+  resumed, up from five of 20. The [first Farm and Mine tests](apothecaries-lite-121226117.md)
+  and [additional Builder replays](standalone-lite-supply.md#short-replays)
+  support keeping the current job prices. A competing improvement can
+  remove an input before the eventual harvest.
 
-### Three-Quarter comparison
+### Remaining opportunities
 
-The [three completed controls and matched replays](standalone-lite-supply.md)
-set the reference for this candidate. Roxburgh selected a Theater
-Square on the same tile after the stronger deduction. Compare the
-share of supplied starts and the number of viable Quarters that
-actually operate across the three full games.
-
-The 13 December package matches Apothecaries `9cceb0b1` across 154
-SQL, XML and Lua files after normalizing line endings. The remaining
-three files match the policy fix in `946d08d9`. The Lite control uses
-the recorded `exchange19` payload. Pin that package for both sides on
-Small Continents, Online through T250. Reuse the opening from 121226117
-and pair the new games on 131226127 and 131226137 by opening save.
-
-The [Builder replays](../../tools/native_ai/late_placement/lite_job_edges.py)
-withdraw the extra civic-gated Farm bonus or the Specialty-only Mine
-bonus separately. Check the first reservation, the actual Builder order
-and the resource afterwards. Keep these diagnostic changes out of the
-full-game controls. The passive observer records when Base or Specialty
-starts working again. Match owner, Quarter identity and material class
-to the earlier loss, then check the supplier plot and the Service
-separately. A different plot can restore supply before a Service resumes.
-
-**Standalone candidate under test.** On 121226117 the last review
-before each of the 11 unsupplied starts already applied the standard
-penalty. Test two private points per neighboring terrain in cities
-with a complete survey, at least one owned option and no supplied
-option in the owned or frontier survey. Keep signed positive patterns
-at their existing price. Compare Roxburgh's T53 Apothecaries decision
-from the T50 save.
-
-Among otherwise comparable sites, a second immediately usable Base
-now gets eight more local ranking points when both copies work or
-can take a Builder job. Existing Quarters also protect their only
-actionable job from conflicting district recommendations while a
-second deposit is unavailable. Test Base and Specialty independently.
-Both changes use the same job check as the persistent exchange planner.
-The Workshop profile retains its prior weights and checks.
-
-The [first Farm comparison](apothecaries-lite-121226117.md#t150-replay-of-competing-improvement-jobs)
-saved two Sheep deposits but yielded three fewer Service turns over
-the replay. Keep the existing Farm protection while testing whether
-the resource-dependent improvements can win those jobs themselves.
-
-**First fixed-build control.** The new 121226117 game reached T250.
-The [paired reader](../../tools/native_ai/late_placement/lite_supply_comparison.py)
-counts 1,110 Service turns on the complete T2–249 readings. Storekeeper
-delivered 979 and Surgeon 131. Of 43 foundations, 33 had Base, two had
-multiple Base and three had Specialty. Nine lost their final Base. Two
-Dams, one Wonder, one Aqueduct and four Builder jobs account for eight
-of these. The other loss was a resource change. Six of 13 last-working
-outages recovered supply on the original tile, with a median delay of
-three turns among recoveries. Four outages coincided with lost Service.
-
-All four recorded harvests came late. A Golf Course took Maize on T225,
-a Solar Farm took Cattle on T228 and Wind Farms took Sheep on T231
-and T233. Compare the T225 save with a private deduction for those
-competing jobs at completed Quarters. Check ordinary alternative work
-as well. The test overlay also reaches empty land. For Stirling, check
-the Dam's T54 investment immediately after the Water Mill finished.
-The only Base for a Quarter with two Specialty materials disappeared
-under the Dam on T55. Keep these diagnostic prices out of full games.
+1. **14.1 and 2.1.** Prioritize follow-through where Lite has a working
+   supplier and seller and keeps proposing the same legal customer site.
+   In [Sarpsborg](standalone-lite-supply.md#where-a-service-was-lost-or-restored)
+   that offer never became a Holy Site contract. Compare competing city
+   investments alongside the placement score. Incense Bearer and
+   Innkeeper turns fell in the pooled comparison.
+2. **1.8 and 2.2.** Check why late unsupplied starts still win and
+   whether other districts have competitive alternatives to covering
+   a raw input. No Tailors started with two Base inputs. Include the
+   competing value of water infrastructure.
+3. **13.3.** Keep following replacement jobs from the first improvement
+   removal. Record actual repairs, harvests and returned Services.
+   Keep the diagnostic overlays out of full games.
 
 ## Previous work — follow an exchange across decisions
 
@@ -671,10 +632,10 @@ For **1.1–1.4**, 64/71 active Quarter recommendations landed on the exact tile
 | 1.5 Tile purchase | Secure worthwhile Quarter, customer and supplier tiles. | Paid Quarter and supplier acquisition verified. Meroë demonstrates a customer bid, purchase and completed pair in a matched replay. |
 | 1.6 Construction readiness and follow-through | Carry legal, affordable plans through capacity checks, foundation, and completion. | Matched games and replays recorded supplied completions in both build orders. City Lights exact follow-through remains a calibration measure. |
 | 1.7 Place or defer | Defer weak city plans and reconsider when viable supply appears. | Deferral and reconsideration verified in separate representative cases. |
-| 1.8 Discourage poor placements | Reduce the value of individual weak or destructive sites. | Weak-site suppression verified. Wider siting calibration remains open. |
+| 1.8 Discourage poor placements | Reduce the value of individual weak or destructive sites. | Standalone Lite reversed Roxburgh's choice. Unsupplied starts fell from 44 to 39 but still account for 27% of starts. |
 | [2. Other district placement](#2-other-district-placement) | Put customers near their supplier Quarters and protect important deposits from construction. | Joint customer and provider guidance enabled, with finite material protection and alternate-site release verified. |
 | 2.1 Customer placement | Prefer viable sites beside an existing or feasible supplier Quarter. | Enabled for single player. In the final matched games, customer pairs with working Base rose 15 → 26 standalone and 9 → 18 with City Lights. |
-| 2.2 Material protection | Account for deposits and working suppliers a district would cover. | Finite protection and release verified. Matched games retained more working supply with some material losses. |
+| 2.2 Material protection | Account for deposits and working suppliers a district would cover. | [Standalone Lite](standalone-lite-supply.md) lost the last Base to recorded decisions at 13/105 exposed starts, down from 20/107. Water infrastructure still took five. |
 | [3. Material work and Builder capacity](#3-material-work-and-builder-capacity) | Develop and repair Base and Specialty supply with available Builders. | Builder follow-through verified in matched and ordinary play. Track recurring delays in combined runs. |
 | 3.1 Exact job and timing | Prepare mapped supply ahead of the buyer and aim for working supply by Online turn +10. | Base results were mixed in the two matched pairs. Treatment reached 8/11 and 4/9. Tailors and Specialty coverage are limited. |
 | 3.2 Assignment and supply | Use reachable charged Builders and price additional capacity for uncovered work. | Verified for idle-worker handoffs and on-site finishing. Axum's Bamboo recovered, Edinburgh's Pasture advanced by 38 turns, and the integrated scheduler completed Mashhad's sole Pasture. |
@@ -707,7 +668,7 @@ For **1.1–1.4**, 64/71 active Quarter recommendations landed on the exact tile
 | [13. Recovery and retention](#13-recovery-and-retention) | Repair damaged links, protect working supply and replan after permanent losses. | Repair and protection verified in matched replays. Broader recovery and replanning remain open. |
 | 13.1 Repair | Restore damaged suppliers, Quarters, producers and customers in established chains. | Matched supplier, Quarter and producer repairs verified. Roxburgh recovered 22 Storekeeper turns. Check customer repairs in live games. |
 | 13.2 Replan | Reassess after capture, destructive work, or permanent supplier loss. | Saved plots now trigger a review after displacement. Measure live delays and replacement links. |
-| 13.3 Preserve supply in Builder decisions | Protect working supply from replacement and harvesting before reservation. | Protection implemented. Wider harvest and replacement coverage remains open. |
+| 13.3 Preserve supply in Builder decisions | Protect working supply from replacement and harvesting before reservation. | Standalone Lite recorded six final-Base harvests versus seven. Stronger job prices moved reservations but still allowed clearance. |
 | [14. Competing uses and shared plans](#14-competing-uses-and-shared-plans) | Compare new investments with finishing or repairing existing chains and avoid double-counting shared benefits. | Shared bids and Service forecasts partly implemented. Full-game calibration remains open. |
 | 14.1 Sequence investment | Compare opening, finishing, repairing, and deferring chains against ordinary costs. | Opening costs measured. Broader bidding and sequencing calibration remains open. |
 | 14.2 Resolve conflicts | Resolve shared suppliers, customer benefits, and competing footprints. | Shared Granary bid deduplication verified in a fixture. Wider conflicts remain open. |
