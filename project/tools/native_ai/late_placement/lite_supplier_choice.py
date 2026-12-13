@@ -60,9 +60,30 @@ def district_outcome(log,start,end):
                 supplier_history=states,site_previews=previews)
 
 
+def settlement_result(out, inputs, seats):
+    """Reconcile pre-settlement data from a closed replay, including after a late UI handoff."""
+    start,end=inputs['start'],inputs['end']
+    case=inputs['case']
+    first=case['settlement']+1
+    require(load(out/'session-load-input.json')['sha256']==inputs['save']
+            and all(sha(out/'lite-release'/k)==v for k,v in inputs['policy'].items())
+            and load(out/'session-closed.json')['verified'] and load(out/'preferences-restored.json')['verified']
+            and load(out/'live-status.json')['turn']==end, 'Verify settlement replay inputs or restoration')
+    log=read(out/'Lua.log')
+    check_policy(log)
+    district=district_outcome(log,start,end)
+    owners={r['turn']:r['player'] for r in district['supplier_history']}
+    require(all(owners.get(t)==case['player'] for t in range(first,end)), 'Missing city after settlement')
+    # TurnBegin sometimes ends one reading before the controller's stop
+    # boundary. Use the same interior turns in both arms of the site test.
+    counts=services([(out/'Lua.log',start+1,end-1)],set(seats))
+    require(set(range(start+1,end))==set(counts['observed_turns']), 'Incomplete settlement readings')
+    return dict(inputs=inputs,services=counts,district=district)
+
+
 def compare(source, qualification, control, candidate, start, end, player, city, plot, district, ordinary,
             *, wonder=None, audit_queue=False, workshop_job=False, center=None, standalone_job=None,
-            other_jobs=()):
+            other_jobs=(), settlement=None):
     protocol = load(source/'protocol.json')
     pins = load(source.parent.parent/'study.json')['pins']
     seats = load(source/'source.json')['original_ai']
@@ -87,6 +108,9 @@ def compare(source, qualification, control, candidate, start, end, player, city,
             'Standalone job survey needs a standalone save')
     require(not other_jobs or standalone_job and all(pid in seats for pid,_ in other_jobs),
             'Additional plots must belong to the standalone job survey')
+    require(settlement is None or (not any((wonder,workshop_job,standalone_job))
+            and start < settlement < end and center is not None),
+            'A future city needs a known center and an in-window founding turn')
     require(packages[0].keys()==packages[1].keys() and
             [k for k in packages[0] if packages[0][k]!=packages[1][k]]==[SQL if wonder or standalone_job else LUA],
             'Expected one changed Lite policy file')
@@ -99,10 +123,12 @@ def compare(source, qualification, control, candidate, start, end, player, city,
     survey = '\n'.join(read(HERE/name) for name in ('city_material_cue_sites.lua','observe_supply_district_sites.lua'))
     if wonder:
         case['wonder']=wonder
-    if workshop_job:
+    if workshop_job or settlement is not None:
         case['followOwners']=True
         if center is not None:
             case['center']=center
+        if settlement is not None:
+            case['settlement']=settlement
     survey += '\nlocal case='+lua(case)+'\n'
     survey += read(HERE/('lite_supplier_wonder.lua' if wonder else 'lite_supplier_watch.lua'))
     if standalone_job:
@@ -117,12 +143,16 @@ def compare(source, qualification, control, candidate, start, end, player, city,
             survey+=read(HERE/'lite_input_state.lua')+'\nend\n'
             watched_players.add(pid)
     family='job-deposit' if workshop_job else 'retention' if wonder else 'supplier'
+    if settlement is not None:
+        family='settlement'
     pair = source/f'{family}-{plot}-{start}-{end}'
     if standalone_job:
         pair = source/f'job-{standalone_job}-{start}-{end}'
     for variant,(pin,expected) in enumerate(zip((control,candidate),packages)):
         out = pair/pin.name
         inputs = dict(case=case, save=receipt['sha256'], start=start, end=end, policy=expected)
+        if settlement is not None and (out/'session-closed.json').is_file() and not (out/'result.json').exists():
+            write_json(out/'result.json',settlement_result(out,inputs,seats))
         if (out/'result.json').is_file():
             require(load(out/'result.json')['inputs']==inputs and load(out/'session-closed.json')['verified']
                     and load(out/'preferences-restored.json')['verified'], 'Prior replay inputs or restoration differ')
@@ -180,7 +210,7 @@ def compare(source, qualification, control, candidate, start, end, player, city,
             # At T100 no major reported the expected city name. Preserve
             # its real Rice tile now and require the city after this turn.
             ready = 'CSC_SUPPLY_REPLAY_CITY' in reply and 'CSC_SUPPLY_REPLAY_DONE' in reply
-            pending = (workshop_job and 'CSC_SUPPLY_REPLAY_PENDING' in reply
+            pending = ((workshop_job or settlement is not None) and 'CSC_SUPPLY_REPLAY_PENDING' in reply
                        and 'CSC_SUPPLY_REPLAY_STATE' in reply)
             require(ready or pending, 'Could not survey the recorded city or supplier')
             c.play_replay(end)
@@ -197,6 +227,9 @@ def compare(source, qualification, control, candidate, start, end, player, city,
                     for name in ('Lua.log','AI_CityBuild.csv','City_BuildQueue.csv'):
                         if (user/'Logs'/name).is_file():
                             shutil.copy2(user/'Logs'/name,out/name)
+        if settlement is not None:
+            write_json(out/'result.json',settlement_result(out,inputs,seats))
+            continue
         log=read(out/'Lua.log')
         if workshop_job or standalone_job:
             # Keep competing Builder choices as well as a harvest. If the

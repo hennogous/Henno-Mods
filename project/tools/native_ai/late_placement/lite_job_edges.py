@@ -28,6 +28,10 @@ CASES = {
 BOOSTS = {'plantation': ('BAKERS','PLANTATION'), 'pasture': ('TAILORS','PASTURE')}
 FILTERS = {
     'farm': "ImprovementType='IMPROVEMENT_FARM' AND YieldChangeId GLOB 'CSC_AI_RETAIN_*'",
+    # Isolate low coverage. The loaded Farm family applies to four
+    # resources for Bakers and only one for Tailors. Keep the two-Bakers
+    # displacement value that saved the shared Meroë Farm from Broadway.
+    'sparse': "ImprovementType='IMPROVEMENT_FARM' AND YieldChangeId='CSC_AI_RETAIN_TAILORS__IMPROVEMENT_FARM'",
     'mine': """ImprovementType='IMPROVEMENT_MINE' AND YieldChangeId GLOB 'CSC_AI_SUPPLY_JOB_*'
         AND NOT EXISTS (
             SELECT 1 FROM Adjacency_YieldChanges a JOIN CSC_AI_LightSupply s
@@ -110,7 +114,7 @@ def pin(root, test):
 
 
 def run(root, source, test):
-    start,end,job,city,tile,district=CASES['farm' if test in BOOSTS else test]
+    start,end,job,city,tile,district=CASES['farm' if test in BOOSTS or test=='sparse' else test]
     base=root/'release-control'
     other=pin(root,test)
     require(load(source/'protocol.json')['lite_release']==load(base/'identity.json')['files'],
@@ -122,6 +126,11 @@ def run(root, source, test):
     pair=source/f'job-{job}-{start}-{end}'
     old,new=(set(map(tuple,load(pair/p.name/'job-edges.json'))) for p in (base,other))
     removed=sorted(old-new)
+    if test=='sparse':
+        require(not new-old and len(removed)==1 and removed[0][1]=='CSC_AI_RETAIN_TAILORS__IMPROVEMENT_FARM',
+                'Expected to withdraw only the Tailors civic Farm bonus')
+        write_json(pair/'sparse-removed.json',removed)
+        return
     if test=='worker':
         weights=[load(pair/p.name/'builder-preference.json') for p in (base,other)]
         require(old==new and weights==[[[10]],[[60]]], 'Verify the isolated Builder list change')
@@ -150,7 +159,7 @@ if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
     parser.add_argument('root',type=Path)
     parser.add_argument('source',type=Path)
-    parser.add_argument('tests',nargs='+',choices=(*CASES,*BOOSTS))
+    parser.add_argument('tests',nargs='+',choices=(*CASES,*BOOSTS,'sparse'))
     args=parser.parse_args()
     for test in args.tests:
         run(args.root,args.source,test)

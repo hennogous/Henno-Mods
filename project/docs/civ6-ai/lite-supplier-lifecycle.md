@@ -34,6 +34,18 @@ holds. This diagnostic tests recruitment separately from the value
 of a Farm job. Check worker positions, occupancy, charges, actual
 repair and Service recovery before adopting a higher preference.
 
+**Matched outcome.** Both arms queried the active preference on all
+19 turns from T175 through T193. Both selected a Farm job at 317 on
+T178. Two charged Builders were in the empire then. Neither became
+available to this job. On T179 the Commercial Hub tree reserved the
+same tile and on T181 a Wonder tree also reserved it. Both replays
+showed zero charged Builders at the T180–189 boundaries. Heh selected
+a Builder on T181 and the player issued two Builder purchases on T189
+in both games. Neither arm restored the Flax Farm by T194. Both
+recorded 145 Service turns. Keep the ordinary Builder weight at 10.
+When diagnosing a repair, follow competing reservations on the same
+plot and which job the next Builder actually receives.
+
 ## When a Builder and a district claim the same input
 
 The Workshop `closeTrade` controls contain four deposits where a Builder

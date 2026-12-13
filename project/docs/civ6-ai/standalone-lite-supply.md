@@ -77,8 +77,57 @@ district wins even when the preferred tile stays the same.
 **Builder replacements, Problems 2.2 and 3.2.** See the
 [Farm and Mine comparisons](apothecaries-lite-121226117.md#t150-replay-of-competing-improvement-jobs).
 Keep existing Farm and Mine signals as the starting point. The
-additional tests check whether the resource-bound improvement or a
-competing job is the better place to intervene.
+additional tests checked both the resource-bound improvement and
+the competing job.
+
+On the T150 opening, one more private point for the Bakers Plantation
+raised its T156 reservation on Bananas 1770 from 206 to 231. Once the
+Plantation was in place, the competing T163 Farm fell from 210 to 185.
+One more point for the Tailors Pasture raised its T154 reservation on
+Sheep 2437 from 265 to 290. The Farm on Sheep 2067 fell from 187 to
+162 at T154. Both variants still harvested the two Sheep and delivered
+the same 254 Service turns as the control through T172. Keep the
+ordinary weights.
+
+Withdrawing just the extra Tailors Farm edge brought the Pasture on
+Sheep 2437 back on T164. The Sacristan resumed, but the same run
+harvested Bananas 1770 on T169 and still harvested Sheep 2067.
+Sacristan gained nine turns and Storekeeper lost nine. Total Service
+turns stayed at 254. Leave this out of the full-game candidate too.
+
+**Late replacements.** The T225 save of the fixed 121226117 control
+reproduced all four recorded harvests. The trial deducted six private
+points from Golf Course, Solar Farm and Wind Farm jobs beside each
+Quarter. The game database showed nine new improvement adjacencies.
+
+| Supplier | Turn | Control order and value | With deduction |
+|---|---:|---|---|
+| Maize 757 | 225 | Golf Course 830 | Golf Course 679 |
+| Cattle 1719 | 228 | Solar Farm 1,259 | Solar Farm 1,109 |
+| Sheep 2067 | 231 | Wind Farm 544 | Wind Farm 417 |
+| Sheep 692 | 233 | Wind Farm 270 | Farm 218 |
+
+All four resources still disappeared. Both arms delivered 102 Service
+turns through T238. On plot 1719, the treatment reserved a Farm again
+after building a Solar Farm. On T232 the Solar Farm was back, then gone
+again on T233. The deduction follows the nearby Quarter even after the
+input disappears. Exclude this rule from the full-game candidate.
+
+**Stirling, Dam on Flax 678.** All three T50 replays with the fixed
+gameplay package found one legal footprint. The Water Mill finished
+on T53. The regular timing test waited on the city's production check,
+which still read false on T54 when native contract 664 appeared. In
+the early variant, the supplier deduction activated on T50 while the
+player lacked Buttress. Private adjacency at the Dam site fell from
+zero to −6 by T51 and stayed there through T55. All three games
+submitted the Dam at 1,060 on T54, started work on T55 and completed
+it on T59. Leave the only-site exception out of the release. A changed
+preview alone provides no basis for tuning this contract.
+
+**Meroë, repair at Flax 1172.** Raising the temporary Builder preference
+from 10 to 60 yielded [the same purchases and repair gap](lite-supplier-lifecycle.md#a-shared-farm-stayed-down-for-88-turns)
+on the second seed. All 19 readings in each arm totaled 145 Service
+turns. Neither restored the two Storekeepers. Keep the existing weight.
 
 ## Reproduction
 
