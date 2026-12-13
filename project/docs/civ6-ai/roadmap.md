@@ -26,6 +26,12 @@ remains parked and Full is the independent benchmark.
 
 ### First replay and decision to test
 
+The [customer audit](standalone-lite-customers.md) found 30 foundations
+in 55 repeated opportunities, with 14 on a proposed plot. Judge Holy Site
+choices by the native Faith preview, including mountains, woods and
+civilization-specific bonuses. Keep genuinely better alternatives viable.
+Check both the nomination and the placement while the queue is occupied.
+
 Start with [Sarpsborg on 131226127](standalone-lite-supply.md#where-a-service-was-lost-or-restored).
 Both versions promoted Holy Site 1499 from T71. One founded it on T96
 and earned 143 Incense Bearer turns. The other built Chichen Itza,
