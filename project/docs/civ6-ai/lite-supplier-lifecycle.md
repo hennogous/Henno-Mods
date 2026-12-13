@@ -1,5 +1,39 @@
 # Keeping a Quarter supplied in AI Lite
 
+## A shared Farm stayed down for 88 turns
+
+13 December 2026. On the fixed three-Quarter control for 131226127,
+the Flax Farm at 1172 served Bakers 1171 and 1099 plus Tailors 1098.
+The Pasture at 1100 gave Bakers 1099 a second input. Both improvements
+were pillaged on T163. Two Storekeepers went offline together and
+neither resumed by T250. Kawa reserved the Cattle for the Terracotta
+Army on T163, began it on T167 and cancelled it on T171. St Basil's
+Cathedral used the same plot on T179. The Farm became the only way
+to restore all three suppliers with one job.
+
+| Meroë Farm reservation | Job value | Next recorded step |
+|---|---:|---|
+| T168 | 317 | Builder request accepted after failed worker search |
+| T178 | 317 | Same |
+| T206 | 219 | Found a Builder, movement running |
+| T226 | 322 | Found a Builder, movement running |
+| T228 | 321 | Found a Builder, movement running |
+| T240 | 567 | Builder request accepted after failed worker search |
+
+Use the compressed Builder competition log alongside the reservations.
+The T168 request became contract 3720. Meroë chose military units in
+the following turns. The native strategy queried Lite's positive Builder
+preference every turn from T160 through T200. From T190 the player also
+made Builder purchases. The Farm still read inactive at every census
+from T175 through T250.
+
+The [worker replay](../../tools/native_ai/late_placement/lite_job_edges.py)
+starts on T175, after pillage and before the second failed search. It
+changes the Units weight from 10 to 60 while the same demand condition
+holds. This diagnostic tests recruitment separately from the value
+of a Farm job. Check worker positions, occupancy, charges, actual
+repair and Service recovery before adopting a higher preference.
+
 ## When a Builder and a district claim the same input
 
 The Workshop `closeTrade` controls contain four deposits where a Builder

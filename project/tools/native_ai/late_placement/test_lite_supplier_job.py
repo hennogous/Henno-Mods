@@ -10,6 +10,53 @@ from test_lite_lifecycle import LUA as SCRIPT, SQL as DATABASE
 
 
 class SupplierJobTests(unittest.TestCase):
+    def test_worker_trial_changes_only_the_active_standalone_units_list(self):
+        from lite_job_edges import statement
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE CSC_AI_LiteProfile(Workshop);
+                CREATE TABLE AiFavoredItems(ListType,Item,Value);
+                INSERT INTO CSC_AI_LiteProfile VALUES(1);
+                INSERT INTO AiFavoredItems VALUES
+                    ('CSC_AI_WANT_UNIT_BUILDER','UNIT_BUILDER',10),
+                    ('UnitPriorityBoosts','UNIT_BUILDER',10);
+            """)
+            for workshop,expected in [(1,10),(0,60)]:
+                db.execute('UPDATE CSC_AI_LiteProfile SET Workshop=?',(workshop,))
+                db.executescript(statement('worker'))
+                self.assertEqual(db.execute('SELECT Value FROM AiFavoredItems ORDER BY ListType').fetchall(),
+                                 [(expected,),(10,)])
+
+    def test_record_worker_positions_once_for_two_deposits(self):
+        events=[]
+        vm=LuaRuntime()
+        vm.globals().record=lambda *row:events.append(row)
+        survey=read(HERE/'lite_input_state.lua')
+        vm.execute("""
+            local print=record
+            Game={GetCurrentGameTurn=function()return 175 end}
+            local p={GetResourceType=function()return 1 end,GetImprovementType=function()return -1 end,
+                     GetOwner=function()return 1 end,IsImprovementPillaged=function()return false end,
+                     GetDistrictType=function()return -1 end}
+            Map={GetPlotByIndex=function()return p end}
+            GameInfo={Resources={},Yields={},Improvements={},Units={UNIT_BUILDER={Index=4}}}
+            local worker={GetOwner=function()return 1 end,GetType=function()return 4 end,
+                          GetID=function()return 19 end,GetX=function()return 20 end,GetY=function()return 9 end,
+                          GetBuildCharges=function()return 2 end,GetMovesRemaining=function()return 0 end}
+            Units={GetUnitsInPlot=function()return {worker} end}
+            Players={{GetUnits=function()return {Members=function()return ipairs({worker}) end} end}}
+            Events={TurnBegin={Add=function()end}}
+            do local trackedInput,surveyPlayer,surveyBuilders=1172,1,true
+        """ + survey + """
+            end
+            do local trackedInput,surveyPlayer,surveyBuilders=1100,1,false
+        """ + survey + """
+            end
+        """)
+        self.assertEqual([r[2] for r in events if r[0]=='CSC_TEST_INPUT_STATE'],[1172,1100])
+        self.assertEqual([r[3] for r in events if r[0]=='CSC_TEST_INPUT_OCCUPIED'],['1/19/4']*2)
+        self.assertEqual([r[3] for r in events if r[0]=='CSC_TEST_INPUT_BUILDER'],[19])
+
     def test_job_variants_keep_base_mines_and_workshop_offers(self):
         from lite_job_edges import statement
         with sqlite3.connect(':memory:') as db:

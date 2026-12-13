@@ -20,6 +20,7 @@ CASES = {
     'farm': (150, 172, 1770, 'TEAYO', 1989, 'DISTRICT_AQUEDUCT'),
     'mine': (200, 220, 2437, 'MALINALCO', 2437, 'DISTRICT_COMMERCIAL_HUB'),
     'power': (225, 238, 2067, 'XOCHICALCO', 2067, 'DISTRICT_COMMERCIAL_HUB'),
+    'worker': (175, 194, 1172, 'MEROE', 1172, 'DISTRICT_COMMERCIAL_HUB'),
 }
 # Reuse the control from T150. The two Sheep and the Bananas are all
 # threatened in that replay. These are isolated diagnostic edits. The
@@ -39,6 +40,15 @@ FILTERS = {
 
 
 def statement(test):
+    if test=='worker':
+        # Test sensitivity in the existing demand window. A larger Units
+        # preference affects the entire player. It cannot assign a Builder.
+        return """
+-- Diagnostic only. Change the magnitude, keeping the same Lua condition.
+UPDATE AiFavoredItems SET Value=60
+WHERE ListType='CSC_AI_WANT_UNIT_BUILDER' AND Item='UNIT_BUILDER' AND Value=10
+    AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop=0);
+"""
     if test=='power':
         # These are the non-supplier improvements in the fixed control's
         # four harvest orders. One negative clue (-6) tests whether the
@@ -87,7 +97,7 @@ def pin(root, test):
     manifest = (root/'candidate.modinfo').read_bytes()
     payload = frozen_payload(root/'release-control',manifest)
     payload[SQL] += statement(test).encode()
-    prefix='penalize-' if test=='power' else 'stronger-' if test in BOOSTS else 'without'
+    prefix='penalize-' if test=='power' else 'stronger-' if test in BOOSTS or test=='worker' else 'without'
     label = root/f'release-{prefix}{test}'
     hashes = {k:sha256(data).hexdigest() for k,data in payload.items()}
     with TemporaryDirectory() as temp:
@@ -105,12 +115,17 @@ def run(root, source, test):
     other=pin(root,test)
     require(load(source/'protocol.json')['lite_release']==load(base/'identity.json')['files'],
             'Use the exact original Lite control')
-    extra=((4,1719),(5,692),(5,757)) if test=='power' else ()
-    compare(source,root/'qualification.json',base,other,start,end,3,'LOC_CITY_NAME_'+city,
+    extra={'power':((4,1719),(5,692),(5,757)), 'worker':((1,1100),)}.get(test,())
+    player=1 if test=='worker' else 3
+    compare(source,root/'qualification.json',base,other,start,end,player,'LOC_CITY_NAME_'+city,
             tile,district,'YIELD_GOLD',standalone_job=job,other_jobs=extra)
     pair=source/f'job-{job}-{start}-{end}'
     old,new=(set(map(tuple,load(pair/p.name/'job-edges.json'))) for p in (base,other))
     removed=sorted(old-new)
+    if test=='worker':
+        weights=[load(pair/p.name/'builder-preference.json') for p in (base,other)]
+        require(old==new and weights==[[[10]],[[60]]], 'Verify the isolated Builder list change')
+        return
     if test=='power':
         require(not removed and len(new-old)==9 and all(
             row[1].startswith('CSC_AI_TEST_REPLACE_') and row[4]==-6 for row in new-old),

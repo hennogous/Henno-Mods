@@ -111,8 +111,11 @@ def compare(source, qualification, control, candidate, start, end, player, city,
         case['job_plot']=standalone_job
         if other_jobs:
             case['other_jobs']=[list(row) for row in other_jobs]
-        for ix in [standalone_job]+[other for _,other in other_jobs]:
-            survey+='\ndo local trackedInput='+str(int(ix))+'\n'+read(HERE/'lite_input_state.lua')+'\nend\n'
+        watched_players=set()
+        for pid,ix in [(player,standalone_job),*other_jobs]:
+            survey+=f'\ndo local trackedInput,surveyPlayer,surveyBuilders={int(ix)},{int(pid)},{lua(pid not in watched_players)}\n'
+            survey+=read(HERE/'lite_input_state.lua')+'\nend\n'
+            watched_players.add(pid)
     family='job-deposit' if workshop_job else 'retention' if wonder else 'supplier'
     pair = source/f'{family}-{plot}-{start}-{end}'
     if standalone_job:
@@ -160,6 +163,9 @@ def compare(source, qualification, control, candidate, start, end, player, city,
                         WHERE a.ID GLOB 'CSC_AI_*' ORDER BY a.ID""").fetchall()
                     require(edges,'No Lite improvement edges loaded')
                     write_json(out/'job-edges.json',edges)
+                    preference=db.execute("""SELECT Value FROM AiFavoredItems
+                        WHERE ListType='CSC_AI_WANT_UNIT_BUILDER' AND Item='UNIT_BUILDER'""").fetchall()
+                    write_json(out/'builder-preference.json',preference)
                 if workshop_job:
                     from lite_supplier_job import verify_strategy
                     write_json(out/'supplier-strategies.json',verify_strategy(db))
