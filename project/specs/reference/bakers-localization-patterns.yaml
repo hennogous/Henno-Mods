@@ -243,6 +243,7 @@ patterns:
     invariant:
       - "Supply-chain chapters describe the implemented stage roles."
       - "Use the exact unadorned title text Base Materials, Specialty Materials, Goods Providers, Sales Districts, and Historical Context; never put icon tokens in pedia section headers."
+      - "Every Base or Specialty Materials entry in the final LocalizedText starts with exactly one [ICON_BULLET] followed by the mapped resource or feature icon and its label. Include the first entry and conditional additions. Separate entries with one [NEWLINE]. Markdown list markers alone are stripped during generation."
 
   - id: LP.PEDIA.RESOURCE_REVERSE_APPEND
     classification: exact_bakers_structure

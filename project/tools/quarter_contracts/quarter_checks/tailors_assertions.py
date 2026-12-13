@@ -344,6 +344,9 @@ def _validate_mapped_resource_pedia(root: Path) -> list[str]:
                 quarter_text = _scalar(connection, "SELECT Text FROM LocalizedText WHERE Language='en_US' AND Tag=?", (quarter_tag,)) or ""
                 if quarter_text.count(f"[ICON_{resource}]") != 1:
                     failures.append(f"[{scenario}] {resource} -> {tag}: Quarter material list entry missing or duplicated")
+                elif not any(re.fullmatch(rf"\[ICON_BULLET\]\s*\[ICON_{resource}\] +\S.*", line.strip())
+                             for line in quarter_text.split("[NEWLINE]")):
+                    failures.append(f"[{scenario}] {resource} -> {tag}: expected one Civilopedia bullet before the material icon")
         except (OSError, sqlite3.DatabaseError) as error:
             failures.append(f"mapped resource pedia validation failed: {error}")
         finally:

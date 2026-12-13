@@ -194,8 +194,8 @@ local function SetLegend()
     Controls.LegendStack:ReprocessAnchoring()
 end
 
-local function SharedServiceEffects(playerID)
-    if serviceEffects == nil then serviceEffects = S.CollectServiceEffects(playerID) end
+local function SharedServiceEffects()
+    if serviceEffects == nil then serviceEffects = S.CollectServiceEffects() end
     return serviceEffects
 end
 

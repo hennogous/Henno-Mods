@@ -11,7 +11,7 @@ def test_service_markers(runtime, db):
         Locale={Lookup=function(s) return s end}
         for _,p in ipairs(world) do
             p.owner=0
-            p.purchaseCity={GetID=function() return p.index+100 end}
+            p.purchaseCity={GetID=function() return p.index+100 end, GetOwner=function() return p.owner end}
         end
         entries={}
         for _,index in ipairs({0,1}) do

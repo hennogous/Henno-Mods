@@ -28,6 +28,20 @@ Three disposable games used the existing mod selection with Monopolies and Corpo
 
 No Lua runtime errors appeared in the final game. Startup logs included duplicate game localization and GameEffects entries, absent optional DevCE gate tables, and repeated MCUIS registration warnings across Quarters including these Services. The gameplay and lens checks above completed. All 145 captured mod and auto-start entries matched after testing. The Windows icon package was cooked separately. Other cooked assets were reused.
 
+## Foreign lens and Civilopedia follow-up, 13 December 2026
+
+On turn 250 the viewer owned none of the relevant Malinalco plots. The old
+lens classified the tiles but omitted all three links. With the new reader,
+FireTuner returned Honey 1541 → Quarter 1466 and Quarter 1466 → Encampments
+1392 and 1540. Each Encampment had a live Surgeon effect and a separate pin.
+Focusing either pin included the Honey feeder. The automated test in
+`project/tests/qa/apothecaries_lens.lua` checks the native wave arguments,
+pin publication, ownership, visibility, overlapping IDs and inactive effects.
+
+The Civilopedia generator removes Markdown list markers. Each material line
+now carries its own game bullet. The shared validator checks the generated
+chapter after conditional text actions, including Honey and optional packs.
+
 ## Recheck
 
 Run from the repository root with PyYAML, jsonschema, Pillow and Lupa installed. Set `CSC_GAMEPLAY_DATABASE` to an offline Gathering Storm gameplay snapshot or use the local debug database after exiting the game.

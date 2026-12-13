@@ -32,7 +32,7 @@ class MappedResourcePediaTests(unittest.TestCase):
         self.text = """INSERT INTO LocalizedText VALUES
             ('en_US','LOC_PEDIA_RESOURCES_PAGE_RESOURCE_NOVEL_CHAPTER_CSCQUAR_TITLE','Supply Chains'),
             ('en_US','LOC_PEDIA_RESOURCES_PAGE_RESOURCE_NOVEL_CHAPTER_CSCQUAR_PARA_1','[ICON_CSC_SPEC] Specialty Materials:[NEWLINE][NEWLINE][ICON_BULLET] [ICON_TEST] Test Quarter'),
-            ('en_US','LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CSC_TEST_QUARTER_CHAPTER_CSCSPEC_PARA_1','[ICON_RESOURCE_NOVEL] Novel');"""
+            ('en_US','LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CSC_TEST_QUARTER_CHAPTER_CSCSPEC_PARA_1','[ICON_BULLET] [ICON_RESOURCE_NOVEL] Novel');"""
         (self.mod / "text.sql").write_text(self.text)
         import yaml
         folder = self.root / "project/specs/test"
@@ -88,6 +88,14 @@ class MappedResourcePediaTests(unittest.TestCase):
     def test_wrong_role_is_rejected(self) -> None:
         (self.mod / "text.sql").write_text(self.text.replace('[ICON_CSC_SPEC] Specialty Materials:', '[ICON_CSC_BASE] Base Materials:'))
         self.assertTrue(any('wrong material role' in failure for failure in ASSERTIONS._validate_mapped_resource_pedia(self.root)))
+
+    def test_material_icon_requires_one_bullet_on_its_line(self) -> None:
+        for prefix in ("", "[ICON_BULLET] [ICON_BULLET] ", "[ICON_BULLET][NEWLINE]"):
+            with self.subTest(prefix=prefix):
+                text = self.text.replace("[ICON_BULLET] [ICON_RESOURCE_NOVEL]", prefix + "[ICON_RESOURCE_NOVEL]")
+                (self.mod / "text.sql").write_text(text)
+                failures = ASSERTIONS._validate_mapped_resource_pedia(self.root)
+                self.assertTrue(any("RESOURCE_NOVEL" in f and "Civilopedia bullet" in f for f in failures))
 
     def test_missing_quarter_entry_is_rejected(self) -> None:
         (self.mod / "text.sql").write_text(self.text.replace('[ICON_RESOURCE_NOVEL]', '[ICON_RESOURCE_OTHER]'))

@@ -977,6 +977,7 @@ phases:
           - "Every replacement-sensitive customer description is appended to the base type and each direct replacement exactly once."
           - "Tailors district pedia has the plain headers Base Materials, Specialty Materials, Goods Providers, Sales Districts, and Historical Context in the Bakers order. Native Civilopedia chapter headings never contain texticons. Other visible relationship-class references carry their matching texticon, including prose, material shorthand, resource roles and lens text."
           - "Core and conditional modded Tailors resources each receive a Supply Chains reverse entry identifying their Base or Specialty material role."
+          - "Every Base and Specialty material line in the rendered district chapter starts with one [ICON_BULLET] followed by the material icon and name, including optional resources."
           - "Every resource page contains at most one `[ICON_CSC_BASE] Base Materials:` group and at most one `[ICON_CSC_SPEC] Specialty Materials:` group; each Quarter is one bullet beneath its applicable group."
           - "Each resource role label is followed by exactly one open line (`[NEWLINE][NEWLINE]`) before its first Quarter bullet; additional bullets in that role use one `[NEWLINE]`."
           - "Flax composes as one Base Materials group containing separate Bakers' Quarter and Tailors' Quarter bullets, never two singular Base material lines."
@@ -997,6 +998,7 @@ phases:
         static_assertions:
           - "All contracted gameplay, UI, and generated-localization outputs are present in Content and wired to the exact unconditional or conditional actions declared above, including mutually exclusive base/Simple UI Adjustments PlotToolTip replacements."
           - "Generated action manifest and .civ6proj CDATA agree."
+          - "The manual lens links adjacent same-owner producers, improved materials and functioning customers across city boundaries. Visible foreign chains use the same rules. Require current sight of both foreign endpoints and resolve active Service pins by owner, city and exact district."
         runtime_scenarios:
           - "Database and localization logs show every Tailors action loaded without errors; each UpdateText action must log its declared SQL/XML file load, not merely the component name."
 

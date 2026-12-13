@@ -100,6 +100,7 @@ planned_outputs:
   lens_palette: Civ Supply Chains/Lua_UI/Lenses/CSC_Lens_Colors.sql
   lens_descriptions: Civ Supply Chains/Lua_UI/Lenses/CSC_Lens_Text.sql
   lens_support: Civ Supply Chains/Lua_UI/Lenses/CSC_QuarterLensSupport.lua
+  service_presentation: Civ Supply Chains/Lua_UI/Notifications_Suk_MCUIS/CSC_ServicePresentation.lua
   lens_panel: Civ Supply Chains/Lua_UI/Lenses/CSC_SupplyChainsLensPanel.lua
   service_pins: Civ Supply Chains/Lua_UI/Lenses/CSC_QuarterServicePins.lua
   quarter_tooltip: Civ Supply Chains/Lua_UI/Lenses/CSC_QuarterTooltip.lua
@@ -116,6 +117,7 @@ build_wiring:
     lens_palette: Lua_UI/Lenses/CSC_Lens_Colors.sql
     lens_descriptions: Lua_UI/Lenses/CSC_Lens_Text.sql
     lens_support: Lua_UI/Lenses/CSC_QuarterLensSupport.lua
+    service_presentation: Lua_UI/Notifications_Suk_MCUIS/CSC_ServicePresentation.lua
     lens_panel: Lua_UI/Lenses/CSC_SupplyChainsLensPanel.lua
     service_pins: Lua_UI/Lenses/CSC_QuarterServicePins.lua
     quarter_tooltip: Lua_UI/Lenses/CSC_QuarterTooltip.lua
@@ -500,6 +502,7 @@ phase_validation:
     - lens_palette
     - lens_descriptions
     - lens_support
+    - service_presentation
     - lens_panel
     - service_pins
     - quarter_tooltip
@@ -1320,8 +1323,10 @@ phases:
     - city_lights_localization_generated
     static_assertions:
     - Generate localization from Markdown. Verify every native preview, notification family and Civilopedia title.
+    - "Check the generated Base and Specialty lists for exactly one [ICON_BULLET] before every material icon, including the first item, Honey and optional packs."
     runtime_scenarios:
     - Inspect names, chapters, tooltips and notification transitions.
+    - Compare the alignment of all seven Base and four Specialty rows with Honey when enabled.
   - id: I.MODBUDDY_WIRING
     design_refs: []
     gameplay_patterns:
@@ -1372,16 +1377,20 @@ phases:
     - lens_palette
     - lens_descriptions
     - lens_support
+    - service_presentation
     - lens_panel
     - service_pins
     - quarter_tooltip
     - icon_package
     static_assertions:
     - Register all files exactly once with the approved criteria and order.
+    - Exercise Science waves from improved Honey to the Herbalist and from the Apothecary to both adjacent Armories of the same owner, including a different city. Verify the directions in the native wave calls.
+    - Verify active Surgeon icons at both visible foreign recipients and the Honey feeder when focused. Reject cross-border links, foreign activity in fog, inactive grants and collisions between different owners with equal city and district IDs.
     - Validate eight atlas sizes, texture registration, Service and district slots, the Science flow palette and Q+3 panel
       shortcut.
     runtime_scenarios:
     - Verify the active actions with mode and optional packs enabled and disabled.
     - Inspect Quarter, material and customer highlights, focused Service pins, placement overlay, tooltips and flow directions.
+    - With Q+3 compare an owned Quarter with a visible foreign Quarter. Trace Honey to the Quarter and each served Encampment. Check both Surgeon pins before and after the viewer loses sight.
 resolved_engine_decisions: []
 open_engine_decisions: []

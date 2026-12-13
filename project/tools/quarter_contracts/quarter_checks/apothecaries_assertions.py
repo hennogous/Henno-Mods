@@ -273,6 +273,42 @@ def check_surgeon(root):
     return []
 
 
+def check_lens(root, db):
+    """Feed compiled gameplay rows to the real lens and its native wave/pin calls."""
+    from lupa.lua51 import LuaError, LuaRuntime
+
+    mod = root / "Civ Supply Chains"
+    lua = LuaRuntime(unpack_returned_tuples=True)
+    lua.execute((root / "project/tests/adjacencies/world.lua").read_text(encoding="utf-8"))
+    lua.execute("CSC_Adjacency = {ResourceVisible = function(_, index) return index >= 0 end}")
+    # Reuse the in-memory copy only after core mapping checks have finished.
+    db.executescript((mod / "Data/CSC_A_RESOURCES.sql").read_text(encoding="utf-8-sig"))
+    db.executescript((mod / "Lua_UI/Lenses/CSC_Lens_Colors.sql").read_text(encoding="utf-8-sig"))
+    for table in ("Districts", "Buildings", "Resources", "TypeTags", "CSC_QuarterMaterialAdjacencyConfig",
+                  "CSC_QuarterFlowBuildings", "CSC_QuarterCustomerBuildings", "CSC_Stage3CustomerTransactions",
+                  "CSC_AbilityAttachModifiers", "CSC_LensQuarterColors", "CSC_LensFlowYieldColors"):
+        columns = {"Districts": "DistrictType", "Buildings": "BuildingType", "Resources": "ResourceType"}
+        query = db.execute(f"SELECT {columns.get(table, '*')} FROM {table}")
+        names = [col[0] for col in query.description]
+        rows = [dict(zip(names, row)) for row in query]
+        if table in columns:
+            for index, row in enumerate(rows):
+                row["Index"] = index
+        lua.globals().GameInfo[table] = lua.globals().info(lua.table_from(rows, recursive=True))
+
+    def include(name):
+        folder = "Notifications_Suk_MCUIS" if name == "CSC_ServicePresentation" else "Lenses"
+        lua.execute((mod / "Lua_UI" / folder / (name + ".lua")).read_text(encoding="utf-8-sig"))
+
+    lua.globals().include = include
+    try:
+        include("CSC_QuarterLensSupport")
+        lua.execute((root / "project/tests/qa/apothecaries_lens.lua").read_text(encoding="utf-8"))
+    except LuaError as error:
+        return [f"Apothecaries lens: {error}"]
+    return []
+
+
 def check_presentation(root, expect):
     import xml.etree.ElementTree as ET
     from PIL import Image
@@ -414,6 +450,7 @@ def validate_phase_assertions(root, phase_id, implementation):
                     SELECT YieldType,YieldChange FROM CSC_AdjacencyRules WHERE DistrictType=? AND CustomAdjacentObject=? AND ModifierOwner='DistrictModifiers'
                     """, ("DISTRICT_" + district, QUARTER)).fetchall(),
                     [("YIELD_FAITH" if district == "HOLY_SITE" else "YIELD_SCIENCE", 1)])
+            failures.extend(check_lens(root, db))
             check_kelp(root, db, expect)
         except sqlite3.Error as error:
             failures.append(f"mode={mode}, gold={gold}: {error}")

@@ -102,9 +102,12 @@ function P.FindServiceOnPlot(buildingsAtPlot, serviceType)
     return nil
 end
 
-function P.Collect(playerID, cityID)
-    local cities = {}
-    if playerID == -1 or GameEffects == nil then return cities end
+-- A lens refresh can cover several civilizations. Index one modifier scan
+-- by owner before city and district, since their IDs are only player-local.
+-- MCUIS still requests just one owner's city through Collect below.
+function P.CollectByOwner(playerID, cityID)
+    local byOwner = {}
+    if playerID == -1 or GameEffects == nil then return byOwner end
     for _, modifier in pairs(GameEffects.GetModifiers() or {}) do
         local definition = GameEffects.GetModifierDefinition(modifier)
         local row = definition and P.Anchors[definition.Id]
@@ -116,11 +119,13 @@ function P.Collect(playerID, cityID)
                     for name, value in (GameEffects.GetObjectString(subject) or ""):gmatch("(%w+):%s*(-?%d+)") do
                         info[name] = tonumber(value)
                     end
-                    if info.Owner == playerID and info.City and info.District
+                    if info.Owner and (playerID == nil or info.Owner == playerID) and info.City and info.District
                         and (cityID == nil or cityID == info.City) then
                         -- Keep unresolved anchors observable for diagnostics,
                         -- but only resolved effects can produce icons/tooltips.
                         local effectID = row.AbilityEffectModifierId or row.ModifierId
+                        byOwner[info.Owner] = byOwner[info.Owner] or {}
+                        local cities = byOwner[info.Owner]
                         cities[info.City] = cities[info.City] or {}
                         local city = cities[info.City]
                         city[effectID] = city[effectID] or {count=0, districts={}, row=row}
@@ -132,7 +137,11 @@ function P.Collect(playerID, cityID)
             end
         end
     end
-    return cities
+    return byOwner
+end
+
+function P.Collect(playerID, cityID)
+    return P.CollectByOwner(playerID, cityID)[playerID] or {}
 end
 
 local function Signed(amount)
