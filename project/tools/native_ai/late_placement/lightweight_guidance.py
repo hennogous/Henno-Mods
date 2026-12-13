@@ -1014,8 +1014,14 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         # Keep the byte checks on every common AI script the pin declares.
         pinned_files={e.text.replace('\\','/') for e in ET.fromstring(original).findall('Files/File')}
         common=[p.relative_to(mod_source).as_posix() for p in sorted((mod_source/'Lua_UI/AI').glob('*.lua'))]
-        checked.extend(name for name in common if as_installed or name in pinned_files)
-        if as_installed and 'Lua_UI/AI/CSC_AI_Lite.lua' in common:
+        # A pre-Lite gameplay pin can still contain the entire shipped Full
+        # planner. Only the inactive Lite path may be absent from that
+        # comparator. Continue checking every shared and Full file by hash.
+        lite_entry='Lua_UI/AI/CSC_AI_Lite.lua'
+        full_only=mode=='advanced' and lite_entry not in pinned_files
+        checked.extend(name for name in common if (as_installed or name in pinned_files)
+                       and not (full_only and name==lite_entry))
+        if as_installed and not full_only and lite_entry in common:
             checked.extend(('Data/CSC_Q_ALL_AI_Lite.sql','ModSupport/ModSupport_RHAI5_Lite.sql'))
         hashes={f:sha(mod_source/f) for f in checked}
         require(all(sha(manifest.parent/f)==digest for f,digest in hashes.items()),

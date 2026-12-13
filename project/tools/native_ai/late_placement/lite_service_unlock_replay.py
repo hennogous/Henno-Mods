@@ -16,7 +16,7 @@ from rhai5_delivery import MANIFEST
 from rhai5_saved_building_replay import ReplaySession
 
 
-def replay(source, study, pin, start, end, player, label, customer=None, forecast=None):
+def replay(source, study, pin, start, end, player, label, customer=None, forecast=None, supplier=None):
     """The first launch freezes the restored package for subsequent matched arms."""
     pins=load(source.parent.parent/'study.json')['pins']
     protocol=load(source/'protocol.json')
@@ -87,6 +87,12 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
         raw=c.cmd('local observedPlayer='+str(player)+'\n'+read(HERE/'lite_service_unlock_watch.lua'),
                   'PlotInfo','watch-service-research')
         require('CSC_UNLOCK_WATCH_READY' in raw,'Research observer unavailable')
+        if supplier is not None:
+            require(isinstance(supplier,int) and supplier>=0,'Invalid supplier index')
+            setup=f'local trackedInput,surveyPlayer,surveyBuilders={supplier},{player},true\n'
+            raw=c.cmd(setup+read(HERE/'lite_input_state.lua'),'PlotInfo','watch-supplier-recovery')
+            require('CSC_TEST_INPUT_STATE' in raw,'Supplier observer unavailable')
+            write_json(out/'supplier.json',dict(plot=supplier,player=player))
         if customer:
             city, plot, district = customer
             require(isinstance(city,int) and isinstance(plot,int) and district.startswith('DISTRICT_')
@@ -126,6 +132,14 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
                              'AI_Strategies.csv','Database.log'):
                     if (user/'Logs'/name).is_file():
                         shutil.copy2(user/'Logs'/name,out/name)
+                if supplier is not None and (user/'Logs/AI_Behavior_Trees.csv').exists():
+                    # Preserve the selected reservation and competitors before
+                    # the next game rotates the much larger behavior tree log.
+                    from ai_lite_harvest_records import archive_reservations
+                    width=load(source/'source.json')['map_signature'][0]
+                    archive_reservations(out/'supplier-reservations.csv',user/'Logs/AI_Behavior_Trees.csv',
+                                         {(player,supplier)},width,
+                                         competition=(out/'builder-competition.csv.gz',{player}))
     log=read(out/'Lua.log')
     if customer:
         require('CSC_CUSTOMER_WINDOW\t' in log and 'CSC_CUSTOMER_WINDOW_FAULT' not in log
@@ -154,6 +168,7 @@ if __name__ == '__main__':
     parser.add_argument('--start', type=int, required=True)
     parser.add_argument('--end', type=int, required=True)
     parser.add_argument('--customer',nargs=3,metavar=('CITY_ID','PLOT','DISTRICT'))
+    parser.add_argument('--supplier',type=int,help='Observe the specified material plot and nearby Builder decisions')
     parser.add_argument('--forecast',nargs=2,metavar=('BUILDING','off|on'),
                         help='Short matched test of a future buyer, requires --customer')
     args = parser.parse_args()

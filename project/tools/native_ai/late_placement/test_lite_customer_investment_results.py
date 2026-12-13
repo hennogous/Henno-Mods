@@ -7,11 +7,13 @@ from lite_customer_investment_results import opportunities
 
 
 class CustomerOpportunity(unittest.TestCase):
-    def cases(self,events,city='CITY'):
+    def cases(self,events,city='CITY',forecasts=()):
         lines=['X: CSC_QUARTER_WATCH_DISTRICT_INDEX\tdistrictType=HOST\tindex=2',
                f'X: CSC_VOCAB_SITE\t50\t1\t2\tLOC_{city}\tQ']
         for t,plot in events:
             lines.append(f'X: CSC_LITE_CUSTOMER_INVESTMENT\t{t}\t1\t2\tHOST\t{plot}\tavailable\tworking_supply')
+        for t,plot in forecasts:
+            lines.append(f'X: CSC_LITE_FUTURE_BUYER\t{t}\t1\t2\t{plot}\tCUSTOMER')
         for t,phase,did,complete in [(88,'foundation',11,'false'),(90,'completion',12,'true')]:
             lines.append(f'X: CSC_QUARTER_WATCH_OTHER_DISTRICT\tcity=2\tcomplete={complete}\tdistrict=2'
                          f'\tdistrictID={did}\tevent={phase}\tplayer=1\tplot=33\tturn={t}')
@@ -36,3 +38,12 @@ class CustomerOpportunity(unittest.TestCase):
 
     def test_two_callbacks_in_one_turn_are_one_opportunity(self):
         self.assertEqual(self.cases([(70,22),(70,33)]),[])
+
+    def test_retargeted_or_post_contract_buyer(self):
+        events=[(70,22),(77,33),(81,33)]
+        row,=self.cases(events,forecasts=[(77,22),(81,33)])
+        self.assertEqual(row['future_buyers'],[(81,33,'CUSTOMER')])
+        self.assertTrue(row['submitted'])
+        self.assertIsNone(row['submitted_from_offer'])
+        row,=self.cases(events,forecasts=[(77,33)])
+        self.assertEqual(row['submitted_from_offer'],79)

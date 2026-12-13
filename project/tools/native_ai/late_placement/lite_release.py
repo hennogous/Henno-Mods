@@ -92,8 +92,7 @@ class LiteRelease:
             path.unlink()
         self.created.clear()
 
-    @staticmethod
-    def verify(db, workshop, log):
+    def verify(self, db, workshop, log):
         """Check selection and the actual native inputs before autoplay."""
         require(db.execute('SELECT Workshop FROM CSC_AI_LiteProfile').fetchall() == [(int(workshop),)],
                 'ModInUse selected the wrong Lite policy')
@@ -106,3 +105,24 @@ class LiteRelease:
         for table in ('CSC_AI_LightInvestments', 'CSC_AI_LightSupply', 'CSC_AI_LiteInvestmentTypes'):
             require(db.execute('SELECT 1 FROM ' + table + ' LIMIT 1').fetchone(),
                     'Empty Lite catalogue: ' + table)
+        # A failed SQL action can leave the early tables and Lua context
+        # intact. Verify the end of each section promised by this pin.
+        # Historical controls predate Service research and still need to run.
+        from rhai5_delivery import SQL
+        definitions=self.payload[SQL]
+        if b'YIELD_CSC_AI_CUSTOMER_SITE' in definitions:
+            require(db.execute("SELECT 1 FROM Yields WHERE YieldType='YIELD_CSC_AI_CUSTOMER_SITE'").fetchone(),
+                    'Incomplete Lite customer rules')
+        if not workshop and b'CREATE TABLE CSC_AI_ServiceResearch' in definitions:
+            require(db.execute('SELECT 1 FROM CSC_AI_ServiceResearch LIMIT 1').fetchone(),
+                    'Empty Lite research catalogue')
+            missing=db.execute("""SELECT DISTINCT r.Topic FROM CSC_AI_ServiceResearch r
+                WHERE (SELECT COUNT(*) FROM Strategy_Priorities s WHERE s.StrategyType IN
+                    ('CSC_AI_UNLOCK_'||r.Topic||'_1','CSC_AI_UNLOCK_'||r.Topic||'_2')) <> 2""").fetchall()
+            require(not missing,'Incomplete research strategies: '+str(missing))
+        if not workshop and b'CSC_AI_PairedInvestments' in definitions:
+            missing=db.execute("""SELECT DISTINCT i.BuildingType FROM CSC_AI_LightInvestments i
+                WHERE i.Stage=4 AND NOT EXISTS (SELECT 1 FROM ModifierArguments a
+                    WHERE a.ModifierId='CSC_AI_CLOSE_'||i.BuildingType AND a.Name='BuildingType'
+                    AND a.Value=i.BuildingType)""").fetchall()
+            require(not missing,'Incomplete Stage 4 closing rules: '+str(missing))

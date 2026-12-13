@@ -16,6 +16,8 @@ def opportunities(folder, through=250, followup=30):
     names = defaultdict(set)
     kinds, founded, done = {}, {}, {}
     plans = defaultdict(list)
+    forecasts = defaultdict(set)
+    hosts = defaultdict(set)
     with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
         for line in stream:
             if '\t' not in line:
@@ -29,8 +31,12 @@ def opportunities(folder, through=250, followup=30):
                 kinds[int(row['index'])] = row['districtType']
             elif tag == 'CSC_LITE_CUSTOMER_INVESTMENT':
                 t,p,c,host,plot,availability,basis = a
+                hosts[int(t),int(p),int(c),int(plot)].add(host)
                 if availability=='available' and basis=='working_supply' and int(t)<=through:
                     plans[int(p),int(c),host].append((int(t),int(plot)))
+            elif tag == 'CSC_LITE_FUTURE_BUYER':
+                t,p,c,plot,building = a
+                forecasts[int(t),int(p),int(c),int(plot)].add(building)
             elif tag == 'CSC_QUARTER_WATCH_OTHER_DISTRICT':
                 row = dict(x.split('=',1) for x in a)
                 key = int(row['player']),int(row['city']),kinds[int(row['district'])]
@@ -67,8 +73,15 @@ def opportunities(folder, through=250, followup=30):
         # first readiness (or outside that tail) are separately inspectable.
         end = min(start or through,last+12)
         trials = [r for r in offers[p,name] if first<=r[0]<=end]
+        # A city can retarget the same plot. Join an offer only to an
+        # unambiguous district from that review turn. Keep later nominations
+        # separate so an earlier contract cannot count as follow-through.
+        buyers = [(t,i,b) for t,i in events if hosts[t,p,c,i]=={host}
+                  for b in sorted(forecasts.get((t,p,c,i),()))]
+        later = [r for r in trials if buyers and r[0]>=buyers[0][0] and r[1]==host]
         yield dict(player=p,city=c,name=name,host=host,first=first,last=last,
                    reviews=len(events),targets=sorted({i for _,i in events}),
+                   future_buyers=buyers, submitted_from_offer=later[0][0] if later else None,
                    submitted=any(r[1]==host for r in trials) if name else None,
                    contracts=trials,foundation=start,plot=tile,
                    exact=any(tile==i for _,i in events),completion=done.get((key,district)))
@@ -76,6 +89,8 @@ def opportunities(folder, through=250, followup=30):
 
 def totals(rows):
     return dict(opportunities=len(rows),identified=sum(bool(r['name']) for r in rows),
+                with_forecast=sum(bool(r['future_buyers']) for r in rows),
+                submitted_from_offer=sum(r['submitted_from_offer'] is not None for r in rows),
                 submitted=sum(r['submitted'] is True for r in rows),
                 founded=sum(bool(r['foundation']) for r in rows),
                 exact=sum(r['exact'] for r in rows),
