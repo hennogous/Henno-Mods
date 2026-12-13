@@ -170,6 +170,34 @@ The controller now checks downstream rules against the frozen release
 before autoplay. The isolated T100 Shrine experiment used the valid
 cost-scaled build.
 
+## Two other customer decisions
+
+**Texcoco, seed 131226127, T75–104.** A Commercial Hub at 2618 beside
+Bakers had the highest Gold preview (+3, next best +2). The Bakery
+entered production on T90, when the exchange score rose from 66 to 90.
+The Encampment contract arrived T91 and the first Market forecast T92.
+Both arms started the Encampment T93 and Mont St. Michel T97. The next
+timing test uses the producing city's current queue head to identify
+the exact seller one review earlier.
+
+**Faras, seed 121226117, T75–96.** Both arms submitted a Holy Site at
+635 on T88 and built it on 1759 on T90, completing T95. The game showed
++1 Faith there, +2 at mountain-adjacent 1609 and +3 at 1685 beside
+Tailors. The last site also carried two private placement points. Lite
+withdrew the conflicting Bakers proposal on all four reviews. Tailors
+had working supply but lacked a ready seller for this customer. No
+future buyer was forecast. This case isolates the remaining **site**
+problem. Civ can still prefer another plot after we get the district
+type and ordinary adjacency right.
+
+For four-way runs, use the [investment report](../../tools/native_ai/late_placement/lite_investment_results.py)
+with the study root and `--arms stock current buyer2 full`. It counts
+Service turns on the common observations, pools elapsed time by shared
+popup-free turns and breaks out Full's two managed industries. The
+earlier three-map check with `--arms control supply1` reproduces 4,334
+and 5,283 Service turns. Running each arm separately can include extra
+readings near the endpoint.
+
 AI+ uses strategic lists to change `PSEUDOYIELD_DISTRICT` globally.
 Real Strategy and RHAI5 tune its default in their main SQL files. For an
 opportunity in one city, keep that broad setting unchanged and test the
