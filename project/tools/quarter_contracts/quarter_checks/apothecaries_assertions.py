@@ -335,6 +335,16 @@ def check_text(root, db, expect):
             WHERE NotificationQuarter='APOTHECARIES'"""):
         required.update(row)
     expect("missing localized gameplay or notification keys", required - rows.keys(), set())
+    # Markdown list markers disappear during localization generation. Check
+    # the actual Civilopedia lines, including the first item of each chapter.
+    for role in ("BASE", "SPEC"):
+        tag = f"LOC_PEDIA_DISTRICTS_PAGE_{QUARTER}_CHAPTER_CSC{role}_PARA_1"
+        materials = [row[0] for row in db.execute(
+            "SELECT Type FROM TypeTags WHERE Tag=? ORDER BY Type", ("CLASS_CSC_APOTHECARIES_" + role,))]
+        lines = rows.get(tag, "").split("[NEWLINE]")
+        icons = [re.fullmatch(r"\[ICON_BULLET\] \[ICON_(RESOURCE_\w+)\] .+", line) for line in lines]
+        expect(tag + " material bullets", sorted(m[1] if m else "" for m in icons), materials)
+
     for producer in ("HERBALIST", "ALCHEMIST"):
         desc = rows.get("LOC_" + PREFIX + producer + "_DESCRIPTION", "")
         for tier in ("Industry", "Corporation"):
