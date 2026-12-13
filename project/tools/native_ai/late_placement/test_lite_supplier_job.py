@@ -10,6 +10,41 @@ from test_lite_lifecycle import LUA as SCRIPT, SQL as DATABASE
 
 
 class SupplierJobTests(unittest.TestCase):
+    def test_job_variants_keep_base_mines_and_workshop_offers(self):
+        from lite_job_edges import statement
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE CSC_AI_LiteProfile(Workshop);
+                INSERT INTO CSC_AI_LiteProfile VALUES(1);
+                CREATE TABLE CSC_AI_LightSupply(QuarterKey,ImprovementType,MaterialClass);
+                INSERT INTO CSC_AI_LightSupply VALUES
+                    ('A','IMPROVEMENT_MINE','CLASS_CSC_A_SPEC'),
+                    ('B','IMPROVEMENT_MINE','CLASS_CSC_B_BASE');
+                CREATE TABLE Adjacency_YieldChanges(ID,AdjacentDistrict);
+                INSERT INTO Adjacency_YieldChanges VALUES
+                    ('CSC_AI_SUPPLY_JOB_A','DISTRICT_CSC_A_QUARTER'),
+                    ('CSC_AI_SUPPLY_JOB_B','DISTRICT_CSC_B_QUARTER');
+                CREATE TABLE Improvement_Adjacencies(ImprovementType,YieldChangeId);
+                INSERT INTO Improvement_Adjacencies VALUES
+                    ('IMPROVEMENT_MINE','CSC_AI_SUPPLY_JOB_A'),
+                    ('IMPROVEMENT_MINE','CSC_AI_SUPPLY_JOB_B'),
+                    ('IMPROVEMENT_FARM','CSC_AI_SUPPLY_JOB_F'),
+                    ('IMPROVEMENT_FARM','CSC_AI_RETAIN_F'),
+                    ('IMPROVEMENT_PLANTATION','CSC_AI_RETAIN_P');
+            """)
+            def rows():
+                return {v for v, in db.execute('SELECT YieldChangeId FROM Improvement_Adjacencies')}
+            original=rows()
+            for test,removed in [('farm','CSC_AI_RETAIN_F'),('mine','CSC_AI_SUPPLY_JOB_A')]:
+                db.execute('SAVEPOINT policy')
+                db.execute(statement(test))
+                self.assertEqual(rows(),original)
+                db.execute('UPDATE CSC_AI_LiteProfile SET Workshop=0')
+                db.execute(statement(test))
+                self.assertEqual(original-rows(),{removed})
+                db.execute('ROLLBACK TO policy')
+                db.execute('RELEASE policy')
+
     def test_follow_the_same_city_and_deposit_through_capture(self):
         self.assertEqual(self.capture_history(1),[(1,10,1),(5,50,5)])
 

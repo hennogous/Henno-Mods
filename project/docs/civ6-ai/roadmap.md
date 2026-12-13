@@ -21,6 +21,24 @@ avoidable last-supplier losses per exposed Quarter and increased pooled
 Service turns, including gains outside Storekeeper. Track unsupplied
 starts, repair delays, expansion, economy and popup-free timing.
 
+### Three-Quarter comparison
+
+The 13 December package matches Apothecaries `9cceb0b1` across 154
+SQL, XML and Lua files after normalizing line endings. The remaining
+three files match the policy fix in `946d08d9`. The Lite control uses
+the recorded `exchange19` payload. Pin that package for both sides on
+Small Continents, Online through T250. Reuse the opening from 121226117
+and pair the new games on 131226127 and 131226137 by opening save.
+
+The [Builder replays](../../tools/native_ai/late_placement/lite_job_edges.py)
+withdraw the extra civic-gated Farm bonus or the Specialty-only Mine
+bonus separately. Check the first reservation, the actual Builder order
+and the resource afterwards. Keep these diagnostic changes out of the
+full-game controls. The passive observer records when Base or Specialty
+starts working again. Match owner, Quarter identity and material class
+to the earlier loss, then check the supplier plot and the Service
+separately. A different plot can restore supply before a Service resumes.
+
 ## Previous work — follow an exchange across decisions
 
 **Standalone validation, 1, 2 and 14.** [The combined planner](architecture.md#two-standalone-plans-survived-both-foundations)

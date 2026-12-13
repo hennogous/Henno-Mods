@@ -91,6 +91,36 @@ CE_AIDistrictScoresTraceRead=function()return trace end
         self.assertEqual((rows[0]['districtID'],rows[0]['plot'],rows[1]['complete']),('42','1062','true'))
         self.assertNotIn('FAULT',self.output())
 
+    def test_supply_recovery_requires_adjacent_turns_and_identifies_replacement(self):
+        self.vm.execute("""
+        district.GetID=function()return 42 end
+        district.GetX=function()return 26 end
+        district.GetY=function()return 14 end
+        district.GetType=function()return 37 end
+        city.GetID=function()return 327684 end
+        city.GetDistricts=function()return {GetNumDistricts=function()return 1 end,
+            GetDistrictByIndex=function()return district end}end
+        Players[1].GetID=function()return 1 end
+        Players[1].GetCities=function()return {Members=function()return ipairs({city})end}end
+        PlayerManager.GetAlive=function()return {Players[1]}end
+        Map.GetPlotByIndex=function()return {
+          GetResourceType=function()return -1 end,GetDistrictType=function()return -1 end,
+          GetOwner=function()return 1 end,IsImprovementPillaged=function()return false end,
+          GetWonderType=function()return 19 end,GetImprovementType=function()return -1 end}end
+        CSC_AI_QuarterPlacement.ReadSuppliers=function()
+          local deposit=turn==150 and 1061 or (turn==152 or turn==153 or turn==156) and 1063
+          return {base=deposit and {{plot=deposit,working=true,resource='WHEAT'}} or {},specialty={}}
+        end
+        for _,t in ipairs({150,151,152,153,154,156})do turn=t;poll()end
+        """)
+        log=self.output()
+        self.assertNotIn('FAULT',log)
+        online=[line for line in log.splitlines() if 'CSC_QUARTER_WATCH_SUPPLIER_ONLINE' in line]
+        self.assertEqual(len(online),1)
+        for field in ('turn=152','supplier=1063','districtID=42','class=base'):
+            self.assertIn(field,online[0])
+        self.assertIn('wonderAfter=19',log)
+
     def test_harvest_receipt_only_for_visible_unit_on_watched_seat(self):
         self.vm.execute("""
         Players[1].GetUnits=function()return {FindID=function(_,id)

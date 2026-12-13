@@ -269,9 +269,10 @@ local function observeSuppliers(player,district,profile)
  local past=supplierHistory[id]
  if past and past.owner==owner and past.turn==turn-1 and past.district==district:GetID() then
   for _,class in ipairs({'base','specialty'})do
-   local working=false
+   local working,wasWorking=false,false
    for _,material in ipairs(supply[class])do working=working or material.working end
    for _,old in ipairs(past.supply[class])do
+    wasWorking=wasWorking or old.working
     -- All former working suppliers are listed when several disappear in a
     -- single interval. Count one loss per turn, Quarter and material class.
     if (#supply[class]==0 or (old.working and not working)) then
@@ -280,8 +281,21 @@ local function observeSuppliers(player,district,profile)
      emit('SUPPLIER_LOSS',{turn=turn,player=owner,quarter=id,quarterType=profile.district.DistrictType,class=class,supplier=old.plot,
       resource=old.resource,district=plot:GetDistrictType(),ownerAfter=plot:GetOwner(),
       resourceAfter=newResource and newResource.ResourceType or '-',pillaged=plot:IsImprovementPillaged(),
-      improvementAfter=plot:GetImprovementType(),lastDeposit=#supply[class]==0,
+      improvementAfter=plot:GetImprovementType(),wonderAfter=plot.GetWonderType and plot:GetWonderType(),
+      districtID=district:GetID(),lastDeposit=#supply[class]==0,
       lastWorking=old.working and not working})
+    end
+   end
+   -- Record transitions only. The first working input can be a new
+   -- development or a recovery. Join it to an earlier loss by owner,
+   -- district and class before calling it a recovery. Keep every working
+   -- plot so a second supplier never looks like a repair of the old one.
+   if working and not wasWorking then
+    for _,material in ipairs(supply[class])do
+     if material.working then
+      emit('SUPPLIER_ONLINE',{turn=turn,player=owner,quarter=id,districtID=district:GetID(),
+       class=class,supplier=material.plot,resource=material.resource})
+     end
     end
    end
   end

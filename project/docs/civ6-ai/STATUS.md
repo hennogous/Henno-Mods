@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**13 December. [Standalone Lite supplier protection](roadmap.md#immediate-focus--standalone-lite-supplier-retention).**
+Use the three-Quarter Apothecaries package with the policy fix and
+`exchange19` as the control. RHAI5 work is parked. The first
+[Apothecaries game](apothecaries-lite-121226117.md) supplies the
+diagnostic saves. Its 1,621 Service turns predate the performance fix.
+Run both sides of the comparison again on the same updated gameplay.
+
 **12 December. [Two persistent layouts reached operation](architecture.md#two-standalone-plans-survived-both-foundations).**
 On 101226097, standalone `exchange15` earned 1,807 Service turns
 against 1,542 with `lifecycle1`. Non-Storekeeper rose from 335 to 592.
