@@ -73,6 +73,19 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
         verify_modules(session,None,out,pins['core_sha256'])
         with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
             release.verify(db,False,read(user/'Logs/Lua.log'))
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='CSC_AI_RecoverJobs'").fetchone():
+                # Experimental strategies can exist in the gameplay file
+                # even if a later statement failed. Verify both weights.
+                signals=db.execute("""SELECT j.Host,j.Job,j.Signal,j.Strategy,a.YieldChange,d.Value,b.Value
+                    FROM CSC_AI_RecoverJobs j JOIN Adjacency_YieldChanges a ON a.YieldType=j.Signal
+                    JOIN AiFavoredItems d ON d.ListType='DefaultYieldBias' AND d.Item=j.Signal
+                    JOIN AiFavoredItems b ON b.ListType=j.Bias AND b.Item=j.Signal
+                    JOIN Strategy_Priorities s ON s.StrategyType=j.Strategy AND s.ListType=j.Bias
+                    ORDER BY j.Strategy""").fetchall()
+                write_json(out/'repair-signals.json',signals)
+                require(signals and all(tuple(r[4:])==(4,-100,125) for r in signals)
+                        and len(signals)==db.execute("SELECT COUNT(*) FROM CSC_AI_RecoverJobs").fetchone()[0],
+                        'Incomplete repair signals')
             if db.execute("SELECT 1 FROM sqlite_master WHERE name='CSC_AI_ServiceResearch'").fetchone():
                 links=db.execute("""SELECT Service,Producer,Customer,Topic,BaseCount,SpecCount
                     FROM CSC_AI_ServiceResearch ORDER BY 1,2,3,4""").fetchall()

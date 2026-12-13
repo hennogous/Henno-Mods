@@ -87,7 +87,7 @@ class ServiceResearch(unittest.TestCase):
                       'CivicModifiers','TechnologyModifiers','RequirementSets'):
             self.assertEqual(db.execute('SELECT * FROM '+table).fetchall(), [], table)
 
-    def runtime(self):
+    def runtime(self, repair=None):
         vm = LuaRuntime()
         vm.execute("""
             workshop=0; turn=1; eligible=true; scans=0; base=1; spec=1; calls={}
@@ -128,8 +128,40 @@ class ServiceResearch(unittest.TestCase):
                 GetTechs=function()return {HasTech=function()return tech end}end,
                 GetCities=function()return {Members=function()return ipairs({q.city})end}end}}
         """)
-        vm.execute(LUA[LUA.index('-- Service research.'):LUA.index('-- On load, process any saved urgent')])
+        lua=LUA
+        if repair is not None:
+            from lite_repair_trial import variant
+            import rhai5_delivery as delivery
+            data=variant({delivery.LUA:lua.encode(),delivery.SQL:SQL.encode()},repair)
+            lua=data[delivery.LUA].decode()
+            vm.execute("""
+                GameInfo.Improvements={I={Index=12}}
+                GameInfo.CSC_AI_RecoverJobs=function()
+                    local job={Host='Q',Job='I',Strategy='CSC_AI_RECOVER_JOB'}
+                    return function() local row=job;job=nil;return row end
+                end
+                base=0;damaged=true;civic=true;tech=true
+                function inspectRing()
+                    return {baseWorking=base,specWorking=spec,baseJob=damaged,basePlot={
+                        GetIndex=function()return 1 end,GetImprovementType=function()return 12 end,
+                        IsImprovementPillaged=function()return damaged end}}
+                end
+            """)
+        vm.execute(lua[lua.index('-- Service research.'):lua.index('-- On load, process any saved urgent')])
         return vm
+
+    def test_repair_trial_closes_and_reopens_only_for_a_restorable_service(self):
+        for enabled in (False,True):
+            self.runtime(repair=enabled).execute("""
+                local active=...
+                local f=calls.CSC_AI_RECOVER_JOB
+                assert(f(3,1)==active and f(3,101)~=active)
+                turn=2;damaged=false;base=1;assert(not f(3,1))
+                turn=3;damaged=true;base=0;assert(f(3,1)==active)
+                turn=4;a.broken=true;assert(not f(3,1))
+                turn=5;a.broken=false;spec=0;civic=false;assert(not f(3,1))
+                turn=6;civic=true;base=1;assert(not f(3,1))
+            """,enabled)
 
     def test_independent_links_and_loss(self):
         self.runtime().execute("""
