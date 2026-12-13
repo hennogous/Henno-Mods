@@ -535,9 +535,9 @@ function pairPolicy.choose(sites,city,player,profile,turn)
     else
         cue,good=memoizedCue(sites,city,player,profile,turn)
     end
-    -- All eleven unsupplied starts on 121226117 followed a no-Base
-    -- review. In standalone, double the ordinary -1 per neighboring
-    -- terrain only when every known option lacks Base. Preserve the
+    -- In standalone, use -4 per adjacent terrain only when every known
+    -- option lacks Base. At -2, Roxburgh still started an unsupplied
+    -- Quarter. The stronger rule changed its nomination. Preserve the
     -- original price if a border purchase could unlock a supplied site
     -- or its ring is partly hidden. The memo stores the spatial solution
     -- alone. Never change it when this review's frontier is different.
@@ -581,7 +581,7 @@ local function effectiveRules(cue)
         else result[#result+1]=rule end
     end
     for _,terrain in ipairs(allTerrains) do
-        result[#result+1]=(terrainSigns[terrain] or (cue.noBase and 'B_' or 'F_'))..terrain
+        result[#result+1]=(terrainSigns[terrain] or (cue.noBase and 'X_' or 'F_'))..terrain
     end
     return result
 end
@@ -1049,12 +1049,18 @@ local function readySeller(plot,profile,pid,snapshot,sources)
     if ring.baseWorking==0 then return false end
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     local queued=ui and ui.GetEconomyCityNumber and ui.GetEconomyCityNumber(pid,city:GetID(),'currentBuilding')
+    -- The district comparison may run before this producer finishes.
+    -- Return its ID only when the queue head is an actual seller for this
+    -- customer. Checking first keeps the answer independent of table order
+    -- when one eligible producer is built and another is under construction.
+    local stage=queued and sources[queued]
+    if stage and (stage<4 or ring.specWorking>0) then return true,queued end
     local buildings=city:GetBuildings()
     for ix,stage in pairs(sources) do
         if stage<4 or ring.specWorking>0 then
             local operating=buildings:HasBuilding(ix) and not buildings:IsPillaged(ix)
                 and buildings:GetBuildingLocation(ix)==plot:GetIndex()
-            if operating or queued==ix then return true end
+            if operating then return true end
         end
     end
     return false
@@ -2641,7 +2647,13 @@ do
             end
         end
         for _,link in ipairs(links) do
-            if link.paired and link.service and operating(stock,link.seller,q) then
+            -- In Texcoco the Bakery was building one turn before the
+            -- district comparison. Waiting for completion missed that
+            -- comparison. Use only this review's queue head. A changed
+            -- queue, lost input or different seller cancels the forecast.
+            if link.paired and link.service and (link.stage<4 or plan.specialty)
+                    and (operating(stock,link.seller,q) or
+                         plan.queuedSeller and plan.queuedSeller==link.seller.Index) then
                 -- A direct first building outranks preparation. With no
                 -- host, propose only an unlocked first step, e.g. a Shrine
                 -- for a later Temple. Never add both to the same district.
@@ -3929,13 +3941,15 @@ do
             if (stage<4 or ring.specWorking>0 or ring.specJob)
                     and servicePolicy.canPlanDistrict(city,pid,host) then
                 local working=ring.baseWorking>0 and (stage<4 or ring.specWorking>0)
-                local ready=working and readySeller(q,profiles[ix],pid,snapshot,link.producers)
+                local ready,queuedSeller
+                if working then ready,queuedSeller=readySeller(q,profiles[ix],pid,snapshot,link.producers) end
                 local score=(working and 40 or 0)+(ready and 24 or 0)+(district:IsComplete() and 8 or 0)
                     +4*math.min(2,ring.base-1)+4*(4-stage)
                 for _,site in ipairs(snapshot.candidates) do
                     if ring.open[site.index] and canSiteHost(site,host.Index,pid,city:GetID()) then
                         local plan={quarter=ix,source=q:GetIndex(),seller=source:GetID(),
                             host=host.Index,target=site.index,supplier=ring.basePlot:GetIndex(),
+                            queuedSeller=queuedSeller,specialty=ring.specWorking>0,
                             step='customer',working=working,ready=ready,score=score}
                         -- The two-point tie preference is smaller than one
                         -- ordinary yield (four). Never retain an inferior

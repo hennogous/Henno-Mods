@@ -958,7 +958,7 @@ class LiteLifecycle(unittest.TestCase):
                 return effectiveRules(cue)[1]
             end
             workshop=0
-            assert(pick()=='B_TERRAIN_GRASS' and not saved.noBase)
+            assert(pick()=='X_TERRAIN_GRASS' and not saved.noBase)
             frontier.geometry.known=false
             assert(pick()=='F_TERRAIN_GRASS')
             frontier.geometry.known=true
@@ -972,6 +972,38 @@ class LiteLifecycle(unittest.TestCase):
             assert(pick()=='U_TERRAIN_GRASS')
             sites.incomplete=true
             assert(pick()==nil)
+        """)
+
+    def test_loaded_city_retires_earlier_price_before_the_new_one_activates(self):
+        LuaRuntime().execute("""
+            local pairPolicy={}
+            local key='CSC_AI_VOC_Q'
+            local old=key..'__B_TERRAIN_GRASS'
+            local new=key..'__X_TERRAIN_GRASS'
+            local properties={[key..'_ACTIVE']=1,[old]=1}
+            local center={GetIndex=function()return 4 end,
+                GetProperty=function(_,id)return properties[id] end,
+                SetProperty=function(_,id,value)
+                    if id==new and value==1 then assert(properties[old]==0) end
+                    properties[id]=value
+                end}
+            local count=0
+            local city={GetProperty=center.GetProperty,SetProperty=center.SetProperty,
+                AttachModifierByID=function(_,id)assert(id==new);count=count+1 end}
+            local GameInfo={Modifiers=function()
+                local list={{ModifierId=old},{ModifierId=new}}
+                return function()return table.remove(list,1)end
+            end}
+            local function effectiveRules(cue)
+                return cue and {'X_TERRAIN_GRASS'} or {}
+            end
+        """ + section('local activeByPlot,', '-- Native production preferences.') + """
+            for turn=1,2 do
+                pairPolicy.update(city,center,1,{district={DistrictType='Q'}},{noBase=true},turn,'OWNER')
+            end
+            assert(count==1 and properties[new]==1 and properties[old]==0)
+            pairPolicy.update(city,center,1,{district={DistrictType='Q'}},nil,3,'OWNER')
+            assert(properties[new]==0 and properties[old]==0)
         """)
 
     def test_no_base_ground_rules_load_for_standalone_only(self):
@@ -992,6 +1024,8 @@ class LiteLifecycle(unittest.TestCase):
             db.executescript(SQL[SQL.index('CREATE TEMP TABLE CSC_VocabRules'):SQL.index('INSERT INTO Requirements')])
             self.assertEqual(db.execute("SELECT Kind,Amount FROM CSC_VocabRules WHERE Rule GLOB '*__B_*'").fetchall(),
                              [] if workshop else [('TERRAIN',-2)])
+            self.assertEqual(db.execute("SELECT Kind,Amount FROM CSC_VocabRules WHERE Rule GLOB '*__X_*'").fetchall(),
+                             [] if workshop else [('TERRAIN',-4)])
 
     def test_hidden_deposit_looks_like_empty_land_until_revealed(self):
         vm = LuaRuntime()

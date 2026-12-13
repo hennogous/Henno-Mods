@@ -36,10 +36,14 @@ WITH Quarters(District) AS (
     SELECT 'DISTRICT','ANY_DISTRICT' UNION ALL SELECT 'RIVER','RIVER'
 ), Signs(Sign,Amount) AS (
     VALUES ('P',6),('N',-6),('F',-1),('U',5),('D',-7)
-    -- Standalone only. One complete ring with no Base receives -12,
-    -- matching the magnitude of the planner's preferred +12 site cue.
-    -- Never stack this with the -1 used to shape positive site patterns.
+    -- Standalone only. Keep the former B definition so a loaded city
+    -- can find and retire its saved property. Repricing an already active
+    -- modifier did not change Roxburgh's decision on reload. Switching to
+    -- X changed the observed private preview from -11 to -23 and the city
+    -- chose an Entertainment Complex over an unsupplied Quarter. Use one
+    -- price per terrain, never stack these with the ordinary -1 floor.
     UNION ALL SELECT 'B', -2 FROM CSC_AI_LiteProfile WHERE Workshop = 0
+    UNION ALL SELECT 'X', -4 FROM CSC_AI_LiteProfile WHERE Workshop = 0
 )
 SELECT 'CSC_AI_VOC_' || District || '__' || Sign || '_' || Clue AS Rule,
        District, Kind, Argument, Clue, Amount

@@ -162,6 +162,15 @@ the district on T122. On T124 the next review identified the Shrine as
 the final building and on T126 the AI submitted a 3,135-point contract.
 The Encampment still occupied the queue at the cutoff.
 
+The extended T100–150 pair (`incense150-current` and `incense150-buyer2`)
+repeated this sequence. **Incense Bearer operated for 21 turns versus
+zero**. Apothecaries 1425 (district 655369) served Holy Site 1499
+(1703959) on every reading from T130 through T150. The Encampment
+continued receiving Production through T132. No Shrine production entry
+appeared in this city's queue, so the exact acquisition method remains
+open. In the cost-scaled control a Campus took 1499 on T135. The
+historical `supply1` run used it for a Commercial Hub.
+
 Discard the earlier `buyer1` and `stage4` pilots. Civ reported a missing
 `BuildingType` column while loading gameplay SQL. The early building
 rules survived but later customer and research definitions were absent.
@@ -176,9 +185,17 @@ cost-scaled build.
 Bakers had the highest Gold preview (+3, next best +2). The Bakery
 entered production on T90, when the exchange score rose from 66 to 90.
 The Encampment contract arrived T91 and the first Market forecast T92.
-Both arms started the Encampment T93 and Mont St. Michel T97. The next
-timing test uses the producing city's current queue head to identify
-the exact seller one review earlier.
+Both arms started the Encampment T93 and Mont St. Michel T97.
+
+The `queued3` replay recognized the exact Bakery at the head of the
+production queue. The T90 Market forecast changed T91 contract 1492
+from Encampment (1,287) to Commercial Hub (1,558). The Hub started T93,
+finished T96 and the Market finished T98. The AI chose 2395, the same
+tile used by the Encampment before. It became available T89 and had
++2 Gold on a desert river. Plot 2618 remained the +3 Gold floodplain
+option beside Bakers. By T92 the private placement readings were −2
+and +2 respectively. No Market exchange developed at the new location.
+Test the spatial signal here separately from district investment.
 
 **Faras, seed 121226117, T75–96.** Both arms submitted a Holy Site at
 635 on T88 and built it on 1759 on T90, completing T95. The game showed
@@ -191,7 +208,7 @@ problem. Civ can still prefer another plot after we get the district
 type and ordinary adjacency right.
 
 For four-way runs, use the [investment report](../../tools/native_ai/late_placement/lite_investment_results.py)
-with the study root and `--arms stock current buyer2 full`. It counts
+with the study root and `--arms stock current early4 full`. It counts
 Service turns on the common observations, pools elapsed time by shared
 popup-free turns and breaks out Full's two managed industries. The
 earlier three-map check with `--arms control supply1` reproduces 4,334

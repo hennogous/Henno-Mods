@@ -43,9 +43,11 @@ changed the district nomination from Campus to Holy Site by forecasting
 a Shrine in that city. Plot 1499 tied one other site for the best
 ordinary yield of +3 Faith. The integrated offer carried through the
 Wonder, repair and Walls. Sarpsborg started the Holy Site on 1499 at
-T116, finished T122 and submitted a Shrine contract T126. Check actual
-Service activation. Texcoco's Market forecast arrived one turn after
-the Encampment nomination. Test the matching seller's queue head there.
+T116, finished T122 and submitted a Shrine contract T126. Incense Bearer
+operated T130–150 for 21 turns versus zero. In Texcoco, starting the
+Market forecast while the Bakery was in production changed the choice
+to Commercial Hub. The Hub and Market finished by T98 on a lower-Gold
+site away from Bakers. Investigate the location decision separately.
 
 1. Check when the city had an unlock, a free district slot, a legal
    footprint and an opportunity to choose production. Record the winner
@@ -58,6 +60,11 @@ the Encampment nomination. Test the matching seller's queue head there.
    remains viable, yield to stronger investments and recheck after delays.
    Protect working supply and prevent two plans claiming one plot.
    Repeat with a different Quarter and customer family.
+
+In [Roxburgh](standalone-lite-supply.md#roxburgh-passed-on-an-unsupplied-quarter)
+the stronger no-Base price changed the choice on the same plot from
+Apothecaries to Entertainment Complex. Compare placement quality and
+overall numbers on the four maps.
 
 For [Buhen's damaged supplier](standalone-lite-supply.md#a-farm-repair-restored-two-services-in-buhen),
 six civic-gated private units brought the repair forward and recovered

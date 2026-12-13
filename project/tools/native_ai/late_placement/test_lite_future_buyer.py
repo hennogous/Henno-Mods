@@ -6,12 +6,45 @@ from test_lite_lifecycle import section
 
 
 class FutureBuyer(unittest.TestCase):
+    def test_exact_queue_head_requires_current_supply(self):
+        LuaRuntime().execute("""
+            local ring={baseWorking=1,specWorking=0}
+            local function inspectRing()return ring end
+            local district={IsComplete=function()return true end,IsPillaged=function()return false end,
+                GetX=function()return 1 end,GetY=function()return 2 end}
+            local built=false
+            local stock={HasBuilding=function(_,id)return id==8 and built end,
+                IsPillaged=function()return false end,GetBuildingLocation=function()return 10 end}
+            local city={GetDistricts=function()return {GetDistrict=function()return district end} end,
+                GetBuildings=function()return stock end,GetID=function()return 4 end}
+            local Cities={GetPlotPurchaseCity=function()return city end}
+            local queue=9
+            local ExposedMembers={CSC_Adjacency={GetEconomyCityNumber=function()return queue end}}
+        """ + section('local function readySeller(', 'local function siteAllowance(') + """
+            district.GetIndex=function()return 10 end
+            local function read()
+                return readySeller(district,{district={Index=1}},2,{}, {[8]=2,[9]=4})
+            end
+            assert(not read())
+            ring.specWorking=1
+            local ready,which=read()
+            assert(ready and which==9)
+            queue=15;assert(not read())
+            built=true
+            ready,which=read()
+            assert(ready and not which)
+            queue=9
+            ready,which=read()
+            assert(ready and which==9)
+            ring.baseWorking=0;assert(not read())
+        """)
+
     def test_only_the_delivered_safe_site_with_working_partner_earns_a_forecast(self):
         LuaRuntime().execute("""
             local servicePolicy={nativeBuyer=function(_,b)return not b.foreign end}
             local buyer={BuildingType='CUSTOMER'}
             local parent={BuildingType='FIRST_STEP'}
-            local link={paired=true,service=true,buyer=buyer,seller={},parents={parent}}
+            local link={paired=true,service=true,stage=3,buyer=buyer,seller={Index=17},parents={parent}}
             local replacements={[9]=4}
             local byHost={[4]={[8]={link}}}
             local plan={step='customer',ready=true,working=true,source=11,quarter=8}
@@ -32,7 +65,13 @@ class FutureBuyer(unittest.TestCase):
         """ + section('    local function futureBuyer(', '    local clear,review=servicePolicy.clear') + """
             local function run()servicePolicy.finishBuildings(city,3,101,snapshot);return result end
             assert(run()[1]=='CUSTOMER' and not result[3])
-            up=false;assert(not run()[1]);up=true
+            up=false;assert(not run()[1])
+            plan.queuedSeller=18;assert(not run()[1])
+            plan.queuedSeller=17;assert(run()[1]=='CUSTOMER')
+            link.stage=4;assert(not run()[1])
+            plan.specialty=true;assert(run()[1]=='CUSTOMER')
+            plan.queuedSeller=nil;assert(not run()[1])
+            link.stage=3;up=true
             site.plot=14;assert(not run()[1]);site.plot=12
             site.admitted=false;assert(not run()[1]);site.admitted=true
             snapshot.actualCustomer=nil;assert(not run()[1]);snapshot.actualCustomer=site

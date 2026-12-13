@@ -45,7 +45,7 @@ local sellers={[2]={[3]={[101]=2,[102]=3}}}
 local function readySeller(_,_,_,_,sources)
     assert(sources[102] and not sources[101]);return true
 end
-local ring={baseWorking=1,base=1,basePlot=supplier,open={[12]=true,[14]=true},hosts={}}
+local ring={baseWorking=1,specWorking=0,base=1,basePlot=supplier,open={[12]=true,[14]=true},hosts={}}
 local function inspectRing()return ring end
 local function visitNeighboringQuarters(_,_,_,_,visit)if remote then visit(2,q)end end
 local function canSiteHost(site)return site.plot:GetDistrictType()<0 end

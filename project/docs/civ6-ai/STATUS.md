@@ -1,10 +1,13 @@
 # Current CSC AI status
 
-**Next — [five standalone Lite priorities](roadmap.md#five-priorities-in-order).**
-Start with the missing Holy Site contract at Sarpsborg. Follow the
-district decision through construction and customer building completion.
-Use the same games to measure Quarter quality, recovery and Service
-research against the current Lite control and a fresh Full benchmark.
+**14 December — [five standalone Lite priorities](roadmap.md#five-priorities-in-order).**
+In matched replays Sarpsborg completed the planned Holy Site on T122,
+earned 21 Incense Bearer turns by T150 and Montezuma earned 74 Stage
+Manager turns by T200. Roxburgh passed
+on an unsupplied Apothecaries site. A separate [repair experiment](standalone-lite-supply.md#a-farm-repair-restored-two-services-in-buhen)
+restored two Services in Buhen and also raised the value of an empty
+Farm in Meroë. Test a temporary incentive. Compare the integrated
+candidate with cost-scaled Lite, stock and Full over four maps.
 
 **13 December. [Research for ready Services](standalone-lite-unlocks.md).**
 Standalone Lite now reads Stage 2–4 research gates from gameplay.

@@ -396,3 +396,28 @@ accepts `--start 200 --end 221 --player 1 --supplier 1543`. Compare
 `buhen-current` and `buhen-farm6` in the customer study. Use
 `supplier-reservations.csv`, `builder-competition.csv.gz` and
 `CSC_TEST_INPUT_STATE` alongside `CSC_MILESTONE_SERVICE_LINK`.
+
+## Roxburgh passed on an unsupplied Quarter
+
+14 December 2026 · Problems 1.8 and 2.2
+
+On seed 121226117 we ran two T100–114 replays of checkpoint
+`3555b8a04b38`. Both had the same SQL rules and an empty Base survey
+for Apothecaries in Roxburgh. A prior test edited the amount on a
+modifier already present in the save. Both runs still submitted
+Apothecaries at 815. In the repeated test a fresh modifier ID made the
+changed price visible in the native site preview.
+
+| Same city and plot 1047 | `b2fresh` | `b4fresh` |
+|---|---:|---:|
+| Private points per neighboring terrain | −2 | −4 |
+| Placement preview T100–112 | −11 | −23 |
+| T104 contract 1723 | Apothecaries 815 | Entertainment Complex 733 |
+| T112 foundation | Apothecaries | Entertainment Complex |
+
+The standalone candidate uses the stronger price only with complete
+information and no supplied option, including the frontier. The old
+identifier remains in the catalogue to clear saved flags. The stronger
+price does not stack with the positive layout clues. The city still
+invested in the same tile. Test the wider shift in Quarter numbers,
+supplier access and competing districts in the full games.
