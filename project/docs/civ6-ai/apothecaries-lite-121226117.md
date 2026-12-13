@@ -86,3 +86,46 @@ in `Lua_UI/Adjacencies/CSC_AdjacencyModifiers.sql`, which applies across
 a player's districts. The elapsed time covers the whole slot change,
 including native policy work and logging. A matched comparison would
 be needed to isolate the seconds attributable to CSC.
+
+## Replaying the fix
+
+13 December 2026. Replayed the T175 autosave `e64a13fc5e3a` through
+T185 with the same Lite pin and the game controller. The
+[new policy bindings](../integrations/csc-adjacencies.md) read the
+ordinary customer return count directly on the receiving plot.
+
+| Same T175 opening | T181 duration | Wildcard removal | CSC policy log lines |
+|---|---:|---:|---:|
+| Old bindings | 57.530 s | 46.911 s | 73,897 |
+| Direct steps with save compatibility | 13.242 s | 3.520 s | 25,121 |
+| Repeat, same files | 12.867 s | 3.813 s | 25,121 |
+
+Use the replay control for timing. The original uninterrupted game took
+77.84 seconds for the same turn. The two corrected runs saved 44–45 seconds
+each against the replay control. Both reproduced the same 50 T181 policy
+selections. All 1,224 paired rule and native yield readings through T184
+matched, including those immediately after the wildcard expired. Norway
+switched to Fascism on T184 in both corrected runs. Eight of the 150
+T185 readings differed, all in Norwegian Holy Sites and Campuses.
+Do not assume identical policy valuations or later game trajectories.
+
+The original save contains active old effects. It still logged 150
+failed removals during the switch, all on the old bindings. No new
+direct step reported that failure. An earlier discarded trial removed
+legacy definitions and loaded incorrect yields, including 3,069
+Production on a Harbor. Keep the compatibility definitions even though
+new cards no longer attach them.
+
+After timing the second corrected run, the controller held the ordinary
+Food return of Hub 1614 steady at one and varied the count read by
+Economic Union through 0, 1, 2, 3, 4, 5, 6, 0. Native Food was
+1, 2, 3, 4, 5, 6, 7, 1. Restoring count one restored two Food.
+This was a disposable probe with no saved changes.
+
+The [replay](../../tools/native_ai/late_placement/policy_expiry_replay.py)
+expects the original installed package, the archived run directory and
+its Lite pin. Supply a distinct variant name and pass the new adjacency
+directory via `--replacement` for treatment. Only use `--probe` on this
+fixture. The [comparison reader](../../tools/native_ai/late_placement/policy_expiry_results.py)
+takes the two folders under `policy-expiry`. Use `control` against
+`compatible` or `steps`. Exclude the discarded `direct` trial.

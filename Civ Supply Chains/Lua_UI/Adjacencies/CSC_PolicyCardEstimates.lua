@@ -39,13 +39,14 @@ for link in GameInfo.PolicyModifiers() do registered[link.PolicyType .. ':' .. l
 for _,rule in ipairs(A.Rules) do
     if rule.ModifierOwner == 'PolicyModifiers' and rule.ProvideType == 'SelfBonus'
         and rule.AdjacencyType == 'FROM_RINGS_CAO_DISTRICT' then
-        -- These wrappers encode ONE return in ten property bits. Forecast the
-        -- whole return on the first registered wrapper, zero on the rest. Never
-        -- sum the ten literal bit weights or require a card to be active first.
+        -- Forecast the whole return once. Direct steps may start above
+        -- one for a fractional rate. Generic rules can still use wrappers.
         -- Match exact registered IDs, leaving all other mod/vanilla effects alone.
         local first = true;
-        for _,bit in ipairs(A.Bits) do
-            local id = 'ATTACH_MOD_CSC_ADJ_' .. rule.ID .. '_' .. bit;
+        local direct = A.PolicySteps and A.PolicySteps[rule.ID];
+        for _,step in ipairs(direct and {1,2,3,4,5,6} or A.Bits) do
+            local id = direct and 'MOD_CSC_ADJ_' .. rule.ID .. '_NEIGHBOR_' .. step
+                or 'ATTACH_MOD_CSC_ADJ_' .. rule.ID .. '_' .. step;
             if registered[rule.WhoIsTheOwner .. ':' .. id] then
                 attachments[id] = {Rule=rule, First=first};
                 policies[rule.WhoIsTheOwner] = true;
@@ -99,8 +100,8 @@ function DecodeModifier(modifierID, playerID, cityID, mainSubjects, mainSubjectT
         -- district total. RMA adds it to its independently estimated vanilla bonus.
         YieldTableSetYield(impact,entry.Rule.YieldType,amount);
     end
-    -- End the attach chain here: RMA must not evaluate the live property bits
-    -- again. Preserve its seven-value DecodeModifier contract and metadata.
+    -- End decoding here so RMA cannot count the same return again.
+    -- Preserve its seven-value DecodeModifier contract and metadata.
     local modifier = {ModifierId=modifierID, SubjectReqSetId=nil};
     return modifierID .. '[NEWLINE]' .. FormatImpact(impact), impact, nil, false, modifier, {}, 'District';
 end

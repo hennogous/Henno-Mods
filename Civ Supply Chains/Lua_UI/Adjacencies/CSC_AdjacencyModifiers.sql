@@ -1,6 +1,6 @@
 -- Compile declarative CSC rules to plot-property-gated modifiers.
--- Generic rules keep the signed ten-bit encoding. Local Mill rules explicitly
--- use bounded +1 thresholds, so they never contain large encoding weights.
+-- Local Mills and policy returns have known bounds. Generic rules keep
+-- the signed ten-bit encoding for other sources.
 INSERT OR IGNORE INTO CSC_AdjacencyRules
     (
         ID,
@@ -126,6 +126,27 @@ WHERE EXISTS (
         AND BuildingModifiers.ModifierId = 'ATTACH_MOD_CSC_ADJ_' || R.ID || '_' || B.Bit
 );
 
+-- A policy duplicates one customer return. A radius-one ring contains
+-- at most six distinct Quarters. Read the ordinary return's count on the
+-- receiving plot, even if the policy was just slotted. Civ owns the card
+-- lifetime and tests this property directly on each subject district.
+-- The old attach chain created children even on unrelated districts
+-- whenever a wildcard slot changed (see the T181 replay).
+CREATE TEMP TABLE CSC_AdjacencyPolicyReturns AS
+SELECT P.ID, P.WhoIsTheOwner AS PolicyType, P.YieldType, P.YieldChange, R.ID AS ReturnId
+FROM CSC_AdjacencyRules AS P
+JOIN CSC_AdjacencyRules AS R ON P.ID = R.ID || '_' || P.WhoIsTheOwner
+    AND R.ModifierOwner = 'DistrictModifiers' AND R.DistrictType = P.DistrictType
+    AND R.CustomAdjacentObject = P.CustomAdjacentObject AND R.MustOwn = P.MustOwn
+    AND R.AdjacencyType = P.AdjacencyType AND R.Rings = P.Rings
+    AND R.MinRings = P.MinRings AND R.MaxRings IS P.MaxRings
+WHERE P.ModifierOwner = 'PolicyModifiers' AND P.CollectionType = 'COLLECTION_PLAYER_DISTRICTS'
+    AND P.ProvideType = 'SelfBonus' AND P.AdjacencyType = 'FROM_RINGS_CAO_DISTRICT'
+    AND P.MinRings = 1 AND COALESCE(P.MaxRings, P.Rings) = 1 AND P.FreeCompose = 0;
+
+-- Existing saves can still load child effects by their original IDs. Keep
+-- their definitions in the same order as the legacy compiler. No new card
+-- receives these wrappers. Append the new definitions after the old ones.
 CREATE TEMP TABLE CSC_AdjacencyCompile AS
 WITH RECURSIVE UnitSteps (Step) AS (
     SELECT 1
@@ -213,7 +234,8 @@ SELECT WhoIsTheOwner,'ATTACH_' || ModifierId FROM CSC_AdjacencyCompile
 WHERE ModifierOwner='BuildingModifiers' AND ActiveAttachment=1;
 INSERT OR IGNORE INTO PolicyModifiers
         (   PolicyType,   ModifierId   )
-SELECT WhoIsTheOwner,'ATTACH_' || ModifierId FROM CSC_AdjacencyCompile WHERE ModifierOwner='PolicyModifiers';
+SELECT WhoIsTheOwner,'ATTACH_' || ModifierId FROM CSC_AdjacencyCompile
+WHERE ModifierOwner='PolicyModifiers' AND ID NOT IN (SELECT ID FROM CSC_AdjacencyPolicyReturns);
 INSERT OR IGNORE INTO TechnologyModifiers
         (   TechnologyType,   ModifierId   )
 SELECT WhoIsTheOwner,'ATTACH_' || ModifierId FROM CSC_AdjacencyCompile WHERE ModifierOwner='TechnologyModifiers';
@@ -230,3 +252,47 @@ INSERT OR IGNORE INTO GovernorPromotionModifiers
         (   GovernorPromotionType,   ModifierId   )
 SELECT WhoIsTheOwner,'ATTACH_' || ModifierId FROM CSC_AdjacencyCompile WHERE ModifierOwner='GovernorPromotionModifiers';
 DROP TABLE CSC_AdjacencyCompile;
+
+-- Each step pays the difference between successive rounded totals.
+-- For +2 per neighbor the six steps each pay +2. For +0.5 only the
+-- second, fourth and sixth steps pay. Match A.Amount's signed cap.
+CREATE TEMP TABLE CSC_AdjacencyPolicySteps AS
+WITH Neighbors(N) AS (VALUES (1),(2),(3),(4),(5),(6))
+SELECT P.*, N, 'MOD_CSC_ADJ_' || P.ID || '_NEIGHBOR_' || N AS ModifierId,
+    MAX(-1023, MIN(1023, CAST(N * P.YieldChange AS INTEGER))) -
+    MAX(-1023, MIN(1023, CAST((N - 1) * P.YieldChange AS INTEGER))) AS Amount
+FROM CSC_AdjacencyPolicyReturns AS P CROSS JOIN Neighbors;
+
+-- Retire only old bindings for converted rules when rebuilding a cache.
+-- Keep other mods' policies and the ordinary district returns untouched.
+DELETE FROM PolicyModifiers
+WHERE ModifierId IN (
+    SELECT 'ATTACH_MOD_CSC_ADJ_' || P.ID || '_' || B.Bit
+    FROM CSC_AdjacencyPolicyReturns AS P CROSS JOIN CSC_AdjacencyBits AS B
+    WHERE P.PolicyType = PolicyModifiers.PolicyType
+);
+INSERT OR IGNORE INTO Requirements
+        (   RequirementId,   RequirementType   )
+SELECT 'REQ_' || ModifierId, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AdjacencyPolicySteps;
+INSERT OR IGNORE INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
+SELECT 'REQ_' || ModifierId, 'PropertyName', 'CSC_ADJ_' || ReturnId || '_TOTAL' FROM CSC_AdjacencyPolicySteps
+UNION ALL SELECT 'REQ_' || ModifierId, 'PropertyMinimum', N FROM CSC_AdjacencyPolicySteps;
+INSERT OR IGNORE INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
+SELECT 'REQSET_' || ModifierId, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AdjacencyPolicySteps;
+INSERT OR IGNORE INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
+SELECT 'REQSET_' || ModifierId, 'REQ_' || ModifierId FROM CSC_AdjacencyPolicySteps;
+INSERT OR IGNORE INTO Modifiers
+        (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
+SELECT ModifierId, 'MODIFIER_CSC_ADJ_ProvideToADJ', 'REQSET_' || ModifierId FROM CSC_AdjacencyPolicySteps;
+INSERT OR IGNORE INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
+SELECT ModifierId, 'Amount', Amount FROM CSC_AdjacencyPolicySteps
+UNION ALL SELECT ModifierId, 'YieldType', YieldType FROM CSC_AdjacencyPolicySteps;
+INSERT OR IGNORE INTO PolicyModifiers
+        (   PolicyType,   ModifierId   )
+SELECT PolicyType, ModifierId FROM CSC_AdjacencyPolicySteps WHERE Amount <> 0;
+DROP TABLE CSC_AdjacencyPolicySteps;
+DROP TABLE CSC_AdjacencyPolicyReturns;

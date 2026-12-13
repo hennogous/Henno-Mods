@@ -23,6 +23,13 @@ EXPECTED = {
     ('TAILORS', 'DISTRICT_THEATER', 'POLICY_AESTHETICS'),
     ('TAILORS', 'DISTRICT_THEATER', 'POLICY_SPORTS_MEDIA'),
 }
+APOTHECARIES = {
+    ('APOTHECARIES', 'DISTRICT_HOLY_SITE', 'POLICY_SCRIPTURE'),
+    ('APOTHECARIES', 'DISTRICT_COMMERCIAL_HUB', 'POLICY_TOWN_CHARTERS'),
+    ('APOTHECARIES', 'DISTRICT_COMMERCIAL_HUB', 'POLICY_ECONOMIC_UNION'),
+    ('APOTHECARIES', 'DISTRICT_CAMPUS', 'POLICY_NATURAL_PHILOSOPHY'),
+    ('APOTHECARIES', 'DISTRICT_CAMPUS', 'POLICY_FIVE_YEAR_PLAN'),
+}
 
 
 def policy_declarations(db):
@@ -44,17 +51,22 @@ def database(source):
     db.create_function('Make_Hash', 1, lambda value: zlib.crc32(value.encode()))
     db.execute('PRAGMA foreign_keys=ON')
     old_violations = {tuple(r) for r in db.execute('PRAGMA foreign_key_check')}
-    native = [tuple(r) for r in db.execute("SELECT * FROM PolicyModifiers WHERE ModifierId NOT LIKE 'ATTACH_MOD_CSC_ADJ_%' ORDER BY PolicyType,ModifierId")]
+    unrelated = """SELECT * FROM PolicyModifiers WHERE ModifierId NOT GLOB 'ATTACH_MOD_CSC_ADJ_*'
+        AND ModifierId NOT GLOB 'MOD_CSC_ADJ_*_NEIGHBOR_*' ORDER BY PolicyType,ModifierId"""
+    native = [tuple(r) for r in db.execute(unrelated)]
     for name in ('Schema', 'Sources'):
         db.executescript((CODE / f'CSC_Adjacency{name}.sql').read_text(encoding='utf-8-sig'))
     policy_declarations(db)
     configs = {tuple(r) for r in db.execute('SELECT QuarterKey,DistrictType,PolicyType FROM CSC_QuarterPolicyAdjacencyConfig')}
-    assert configs == EXPECTED, configs ^ EXPECTED
+    expected_configs = set(EXPECTED)
+    if db.execute("SELECT 1 FROM Districts WHERE DistrictType='DISTRICT_CSC_APOTHECARIES_QUARTER'").fetchone():
+        expected_configs.update(APOTHECARIES)
+    assert configs == expected_configs, configs ^ expected_configs
     for name in ('Processor', 'Modifiers'):
         db.executescript((CODE / f'CSC_Adjacency{name}.sql').read_text(encoding='utf-8-sig'))
     new_violations = {tuple(r) for r in db.execute('PRAGMA foreign_key_check')} - old_violations
     assert not new_violations, new_violations
-    assert native == [tuple(r) for r in db.execute("SELECT * FROM PolicyModifiers WHERE ModifierId NOT LIKE 'ATTACH_MOD_CSC_ADJ_%' ORDER BY PolicyType,ModifierId")]
+    assert native == [tuple(r) for r in db.execute(unrelated)]
     rules = [dict(r) for r in db.execute("SELECT * FROM CSC_AdjacencyRules WHERE ModifierOwner='PolicyModifiers' ORDER BY ID")]
     expected = set()
     for quarter, district, policy in configs:
@@ -73,21 +85,54 @@ def database(source):
         district_base = db.execute('SELECT ReplacesDistrictType FROM DistrictReplaces WHERE CivUniqueDistrictType=?', (rule['DistrictType'],)).fetchone()
         district_base = district_base[0] if district_base else rule['DistrictType']
         expected_yield = 'YIELD_FOOD' if rule['CustomAdjacentObject'] == 'DISTRICT_CSC_BAKERS_QUARTER' else ('YIELD_PRODUCTION' if district_base == 'DISTRICT_HARBOR' else 'YIELD_CULTURE')
+        if rule['CustomAdjacentObject'] == 'DISTRICT_CSC_APOTHECARIES_QUARTER':
+            expected_yield = 'YIELD_FAITH' if district_base == 'DISTRICT_HOLY_SITE' else 'YIELD_SCIENCE'
         assert rule['YieldType'] == expected_yield, rule
-        for bit in (1,2,4,8,16,32,64,128,256,512):
-            modifier = f"MOD_CSC_ADJ_{rule['ID']}_{bit}"
-            assert db.execute('SELECT 1 FROM PolicyModifiers WHERE PolicyType=? AND ModifierId=?', (rule['WhoIsTheOwner'], 'ATTACH_' + modifier)).fetchone()
-            assert db.execute("SELECT Value FROM ModifierArguments WHERE ModifierId=? AND Name='ModifierId'", ('ATTACH_' + modifier,)).fetchone()[0] == modifier
-            action = db.execute('SELECT M.OwnerRequirementSetId,D.CollectionType,D.EffectType FROM Modifiers M JOIN DynamicModifiers D USING(ModifierType) WHERE ModifierId=?', (modifier,)).fetchone()
-            assert tuple(action)[1:] == ('COLLECTION_OWNER', 'EFFECT_ADJUST_DISTRICT_BASE_YIELD_CHANGE')
+        assert not db.execute("SELECT 1 FROM PolicyModifiers WHERE ModifierId GLOB ?",
+                              ('ATTACH_MOD_CSC_ADJ_'+rule['ID']+'_*',)).fetchone()
+        for n in range(1,7):
+            modifier = f"MOD_CSC_ADJ_{rule['ID']}_NEIGHBOR_{n}"
+            assert db.execute('SELECT 1 FROM PolicyModifiers WHERE PolicyType=? AND ModifierId=?', (rule['WhoIsTheOwner'], modifier)).fetchone()
+            action = db.execute('SELECT M.SubjectRequirementSetId,D.CollectionType,D.EffectType FROM Modifiers M JOIN DynamicModifiers D USING(ModifierType) WHERE ModifierId=?', (modifier,)).fetchone()
+            assert tuple(action)[1:] == ('COLLECTION_PLAYER_DISTRICTS', 'EFFECT_ADJUST_DISTRICT_BASE_YIELD_CHANGE')
             requirement = db.execute('SELECT RequirementId FROM RequirementSetRequirements WHERE RequirementSetId=?', (action[0],)).fetchone()[0]
-            assert db.execute("SELECT Value FROM RequirementArguments WHERE RequirementId=? AND Name='PropertyName'", (requirement,)).fetchone()[0] == f"CSC_ADJ_{rule['ID']}_{bit}"
-            assert db.execute("SELECT Value FROM ModifierArguments WHERE ModifierId=? AND Name='Amount'", (modifier,)).fetchone()[0] == str(bit)
+            assert dict(db.execute('SELECT Name,Value FROM RequirementArguments WHERE RequirementId=?',(requirement,))) == {
+                'PropertyName':f"CSC_ADJ_{base_id}_TOTAL", 'PropertyMinimum':str(n)}
+            assert dict(db.execute('SELECT Name,Value FROM ModifierArguments WHERE ModifierId=?',(modifier,))) == {
+                'Amount':'1','YieldType':expected_yield}
     counts = tuple(db.execute('SELECT COUNT(*) FROM ' + table).fetchone()[0] for table in ('CSC_AdjacencyRules', 'Modifiers', 'PolicyModifiers'))
     for name in ('Processor', 'Modifiers'):
         db.executescript((CODE / f'CSC_Adjacency{name}.sql').read_text(encoding='utf-8-sig'))
     assert counts == tuple(db.execute('SELECT COUNT(*) FROM ' + table).fetchone()[0] for table in ('CSC_AdjacencyRules', 'Modifiers', 'PolicyModifiers'))
     return db, rules
+
+
+def check_policy_rates(db, rule):
+    """Compile new rules with fresh IDs, then read the actual bound thresholds."""
+    rates = (2, 0.5, 1.5, -0.5, -2, 200, 0)
+    test_ids = {}
+    for i,rate in enumerate(rates):
+        source = 'FIXTURE_POLICY_RATE_' + str(i)
+        card = source + '_' + rule['WhoIsTheOwner']
+        test_ids[card] = rate
+        for key in (source,card):
+            entry = dict(rule, ID=key, YieldChange=rate)
+            if key == source:
+                entry.update(ModifierOwner='DistrictModifiers', WhoIsTheOwner=None)
+            db.execute('INSERT INTO CSC_AdjacencyRules (' + ','.join(entry) + ') VALUES ('
+                       + ','.join('?' for _ in entry) + ')',tuple(entry.values()))
+    db.executescript((CODE / 'CSC_AdjacencyModifiers.sql').read_text(encoding='utf-8-sig'))
+    for card, rate in test_ids.items():
+        steps = db.execute("""
+            SELECT CAST(R.Value AS INT), CAST(A.Value AS INT)
+            FROM PolicyModifiers P JOIN Modifiers M USING(ModifierId)
+            JOIN ModifierArguments A ON A.ModifierId=M.ModifierId AND A.Name='Amount'
+            JOIN RequirementSetRequirements S ON S.RequirementSetId=M.SubjectRequirementSetId
+            JOIN RequirementArguments R ON R.RequirementId=S.RequirementId AND R.Name='PropertyMinimum'
+            WHERE P.ModifierId GLOB ?""",('MOD_CSC_ADJ_'+card+'_NEIGHBOR_*',)).fetchall()
+        for n in range(7):
+            actual=sum(value for threshold,value in steps if threshold<=n)
+            assert actual == max(-1023,min(1023,int(rate*n))), (card,rate,n,actual)
 
 
 def lua_checks(db, policy_rules):
@@ -160,6 +205,11 @@ def lua_checks(db, policy_rules):
         base_id = rule['ID'].removesuffix('_' + rule['WhoIsTheOwner'])
         for count in range(7):
             g.prepare(rule['DistrictType'], rule['CustomAdjacentObject'], count)
+            legacy = 'CSC_ADJ_' + rule['ID'] + '_1'
+            if count == 3:
+                # The old writer set this key on every participating plot,
+                # including when the amount was zero.
+                g.center.SetProperty(g.center, legacy, 0)
             g.CSC_RefreshAdjacencies()
             assert g.center.GetProperty(g.center, 'CSC_ADJ_' + rule['ID'] + '_ENCODED_AMOUNT') == 0
             g.setPolicy('POLICY_URBAN_PLANNING', 0)
@@ -172,6 +222,8 @@ def lua_checks(db, policy_rules):
             g.Events.GovernmentPolicyChanged.Fire()
             for identity in (base_id, rule['ID']):
                 assert g.center.GetProperty(g.center, 'CSC_ADJ_' + identity + '_ENCODED_AMOUNT') == count, (identity, count)
+            assert g.center.GetProperty(g.center,'CSC_ADJ_'+base_id+'_TOTAL') == count
+            assert g.center.GetProperty(g.center,legacy) == (1 if count == 3 else None)
             # Ownership changes remove only the foreign Quarter contribution.
             if count:
                 neighbor = g.Map.GetAdjacentPlot(g.center.x, g.center.y, 0)
@@ -195,7 +247,12 @@ def lua_checks(db, policy_rules):
             g.nativeYields[yield_index] = 8
             g.setPolicy(rule['WhoIsTheOwner'], 0)
             icons, tooltip, required = g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)
-            native_total = 16 if rule['DistrictType'] in ('DISTRICT_THEATER', 'DISTRICT_ACROPOLIS') else 8
+            native_kind = db.execute('SELECT ReplacesDistrictType FROM DistrictReplaces WHERE CivUniqueDistrictType=?',
+                                     (rule['DistrictType'],)).fetchone()
+            native_kind = native_kind[0] if native_kind else rule['DistrictType']
+            same_yield = {'DISTRICT_HOLY_SITE':'YIELD_FAITH', 'DISTRICT_CAMPUS':'YIELD_SCIENCE',
+                          'DISTRICT_THEATER':'YIELD_CULTURE'}.get(native_kind) == rule['YieldType']
+            native_total = 16 if same_yield else 8
             assert icons == g.GetYieldString(rule['YieldType'], native_total + 2 * count), (rule['ID'], icons, count)
             assert required is None
             if count:
@@ -311,7 +368,8 @@ def main():
     sys.path.insert(0, str(args.dependencies))
     db, rules = database(args.database)
     cases = lua_checks(db, rules)
-    print(f'PASS: 9 policy mappings, {len(rules)} base/unique rules, {len(rules)*10} policy modifiers; {cases} gameplay/UI cases plus mixed returns, ownership, events, native totals and Housing')
+    check_policy_rates(db, rules[0])
+    print(f'PASS: {len(rules)} base/unique rules, {len(rules)*6} policy steps; {cases} gameplay/UI cases plus mixed returns, ownership, events, native totals and Housing')
 
 
 if __name__ == '__main__':

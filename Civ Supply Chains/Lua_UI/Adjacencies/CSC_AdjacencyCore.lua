@@ -456,6 +456,11 @@ function A.Write(plot, rule, count)
     set(key .. '_TOTAL',count);
     set(key .. '_ACTUAL_AMOUNT',raw);
     set(key .. '_ENCODED_AMOUNT',amount);
+    -- New cards use the ordinary district count. An older save can still
+    -- have the original children until its next policy change. The old
+    -- writer always set bit one (even for zero), so only those plots need
+    -- the compatibility writes. New districts never acquire these flags.
+    if A.PolicySteps and A.PolicySteps[rule.ID] and plot:GetProperty(key .. '_1') == nil then return; end
     local magnitude = math.abs(amount);
     local maximum = A.UnitSteps[rule.ID];
     if maximum then
@@ -472,6 +477,15 @@ function A.Initialize()
     -- Cache database definitions only. Player knowledge, policies and map state
     -- are evaluated live; sorting rules also fixes gameplay property-write order.
     A.Rules={}; A.ByDistrict={}; A.Tags={}; A.Objects={}; A.SourceInfo={}; A.Providers={}; A.UnitSteps={};
+    -- Follow the bindings actually loaded, including unique districts.
+    -- Unrelated policy rules can still use the generic compiler.
+    A.PolicySteps={};
+    if GameInfo.PolicyModifiers then
+        for link in GameInfo.PolicyModifiers() do
+            local id = link.ModifierId:match('^MOD_CSC_ADJ_(.+)_NEIGHBOR_[1-6]$');
+            if id then A.PolicySteps[id]=true; end
+        end
+    end
     if GameInfo.CSC_AdjacencyUnitSteps then
         for item in GameInfo.CSC_AdjacencyUnitSteps() do
             local maximum = tonumber(item.MaxAmount);

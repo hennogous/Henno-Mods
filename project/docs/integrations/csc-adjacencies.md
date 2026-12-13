@@ -152,22 +152,34 @@ the AI's omitted conditions; native forecast and save behavior still need checki
 Quarter SQL declares `CSC_QuarterPolicyAdjacencyConfig` rows. The late processor
 copies each matching customer return into a policy-owned `SelfBonus` rule,
 retaining its actual yield, rings, ownership and direct unique replacements.
-The existing compiler attaches the additional property-bit modifiers through
-`PolicyModifiers`. Each adjacent owned Quarter contributes independently: two
-sites return +2 normally and +4 with the corresponding card. Foreign Quarters
-do not count. Quarter-side sales and building/population transactions are unchanged.
+Since 13 December 2026, the card pays its share directly to the receiving
+district. Six thresholds read the exact base return's `_TOTAL` property,
+which counts matching owned neighbors. Each pays the difference between
+the current and previous rounded totals. Two neighbors at +1 give +2
+normally and +4 with the card. At +2 the same layout would give +4 and
++8. Fractional rates accumulate before truncation. No per-district child
+modifiers are created by the new card bindings.
+
+The compiler still declares the original IDs in their original order.
+Existing saves can carry old active modifiers until the next card change.
+Removing those definitions gave one Harbor 3,069 Production on reload.
+The Lua writer maintains old flags only on plots that already have them.
+Ordinary district adjacency, the two local Mills and unrelated providers
+retain their respective encodings. See the [wildcard replay](../civ6-ai/apothecaries-lite-121226117.md#replaying-the-fix).
 
 | Receiving district | Quarter return doubled | Policies |
 |---|---|---|
-| Commercial Hub | Bakers Food; Tailors Culture | Town Charters, Economic Union |
+| Commercial Hub | Bakers Food, Tailors Culture, Apothecaries Science | Town Charters, Economic Union |
 | Harbor | Tailors Production | Naval Infrastructure, Economic Union |
-| Holy Site | Tailors Culture | Scripture |
+| Holy Site | Tailors Culture, Apothecaries Faith | Scripture |
+| Campus | Apothecaries Science | Natural Philosophy, Five-Year Plan |
 | Theater Square | Tailors Culture | Aesthetics, Sports Media |
 
 The shared core already checks the receiving player's active policy. Gameplay
 now refreshes on native `GovernmentPolicyChanged` and `GovernmentPolicyObsoleted`
 events as well as `GovernmentChanged`; the old `PolicyChanged` name was incorrect.
-The policy-owned attachment also supplies the native activation/removal gate.
+The native policy binding activates and removes the extra yield. The UI
+and tooltip properties still use the player's current card choices.
 
 Placement previews expose numeric custom totals to the Firaxis yield formatter
 through an optional fourth argument. It adds them to the native adjacency before
@@ -183,12 +195,11 @@ The retired district tooltip appendix remains absent.
 --dependencies <lupa-folder>` verifies SQL policy graphs, duplicate-safe generation,
 native modifier preservation, policy events, 0–6 adjacent sites, ownership/removal,
 unique replacements, mixed Bakers/Tailors returns and merged native/custom UI.
-Against both the frozen optional-mod fixture and the current gameplay cache,
-the focused suite passes **9 mappings, 20 base/unique policy rules, 200 bit
-modifiers and 220 gameplay/UI cases**, plus mixed-return/native/Housing checks.
-The historical **61-rule / 1,465-comparison parity suite** and the six placement
-text comparisons also pass. These are offline SQL and executed-Lua checks;
-ModBuddy rebuild and native in-game confirmation of this change remain pending.
+The three-Quarter replay database covers **14 mappings, 32 base/unique
+policy rules, 192 direct steps and 383 gameplay/UI cases**. The fixture
+also checks rates of 0, ±0.5, 1.5, ±2 and 200 at all seven counts,
+including the existing cap. The earlier two-Quarter suite covered nine
+mappings and 20 rules with the previous encoding.
 
 Tailors records this user-authorized amendment in its implementation contract.
 The Bakers gameplay-reference hash was refreshed only for the authorized SQL
@@ -419,9 +430,9 @@ The adapter recognizes exact registered CSC policy-return attachment IDs. It
 forecasts each rule once from completed, unpillaged receiving districts using
 the shared ownership/rings/count/amount evaluator. Only the active-card gate is
 bypassed, so unslotted cards and slotted cards report the same intrinsic policy
-benefit. It terminates the property's attach chain and returns the full rule
-amount on its first wrapper, zero on the other encoding wrappers. This prevents
-live property state and ten literal bit weights from corrupting forecasts.
+benefit. It returns the full forecast on the first registered step and
+zero on its siblings. This also covers a fractional rate where the first
+paying threshold requires two neighbors.
 Numeric yield tables, compact summaries and detailed tooltips all receive the
 CSC return. Forecast state lasts for a single synchronous RMA request.
 
@@ -431,8 +442,8 @@ includes Food in affected policy summaries and CSC detail text without
 duplicating it if the installed formatter is already corrected.
 
 `test_policy_card_estimates.py` executes the adapter with the installed RMA's
-actual aggregation and formatting functions under Lua 5.1. Eighty fixtures cover
-all 20 base/unique policy rules at 0/1/2/6 adjacent sites, unslotted/slotted cards,
+actual aggregation and formatting functions under Lua 5.1. The 128 fixtures cover
+all 32 base/unique policy rules at 0/1/2/6 adjacent sites, unslotted/slotted cards,
 pillage/construction, city filtering, foreign ownership and refreshes. Additional
 mixed Economic Union checks retain native Gold while adding Bakers Food and
 Tailors Culture, and check missing-player and unrelated-modifier passthrough.

@@ -1,6 +1,6 @@
 # Policy-card estimates: CSC, BRS and EPC
 
-Updated 17 November 2026.
+Updated 13 December 2026.
 
 Extended Policy Cards (EPC) uses Better Report Screen (BRS)'s public
 `ExposedMembers.RMA.CalculateModifierEffect` function while constructing cards.
@@ -29,10 +29,11 @@ An optional Quarter estimate must not prevent opening the Government screen.
 
 ## Calculation boundary
 
-CSC matches exact registered policy-return attachments from the shared adjacency
-rules. These wrappers encode one return in ten property bits: forecast the whole
-amount on the first wrapper and zero on its siblings, instead of adding their
-literal bit weights. Only the active-policy gate is bypassed. Ownership, rings,
+CSC matches the exact registered modifier IDs for each card. Six possible
+neighbor counts represent one customer return. Forecast the whole amount
+on the first registered step and zero on its siblings. This also handles
+fractional rates where some steps contribute zero. Only the active-policy
+gate is bypassed. Ownership, rings,
 rounding, caps, unique districts, construction and pillage retain shared rules.
 
 For policies with CSC attachments, the adapter folds public decoder results
@@ -58,7 +59,7 @@ same RMA replacement action/properties as the failing build; the exact trigger
 within the restructuring has not been reproduced.
 
 The revised adapter removes that initialization dependency. Offline validation
-executes all 80 policy/unique/count fixtures with installed BRS aggregation and
+executes all 128 policy/unique/count fixtures with installed BRS aggregation and
 formatting. Separate Lua contexts verify immediate/delayed/missing API behavior,
 original table/functions, unrelated passthrough and duplicate-event handling.
 An injected forecast failure verifies recovery. EPC's actual card renderer also
