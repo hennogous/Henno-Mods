@@ -1,3 +1,7 @@
+-- Civilopedia pages enumerate adjacency rules independently of ToolTipHelper.
+include("CSC_ServicePresentation")
+CSC_ServicePresentation.FilterUIYields()
+
 -- The stock Civilopedia loads CivilopediaPage_* files after its chapter helpers.
 -- Keep the native district layout and supply just the two CSC chapter bodies.
 local chapterTags = { CSCGOODS = "_GOODS_PROVIDER", CSCSALES = "_SALES" }

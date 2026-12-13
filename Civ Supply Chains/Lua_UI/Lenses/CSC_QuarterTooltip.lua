@@ -1,6 +1,7 @@
 -- Read-only accounting for a single Quarter plot. The lens requests this on
 -- hover so opening the map does not scan modifiers for every visible pin.
 include("CSC_AdjacencyCore")
+include("CSC_ServicePresentation")
 CSC_QuarterTooltip = {}
 local T = CSC_QuarterTooltip
 local A = CSC_Adjacency
@@ -548,7 +549,9 @@ local function YieldLines(lines, totals)
     local start = #lines
     for yield in GameInfo.Yields() do
         local amount = Number(totals[yield.YieldType] or 0)
-        if amount ~= "0" then
+        -- Native adjacencies can include private AI scores. Keep them out
+        -- of every visible section, including specialist and trade totals.
+        if amount ~= "0" and not CSC_ServicePresentation.IsPlanningYield(yield.YieldType) then
             lines[#lines + 1] = amount .. " " .. yield.IconString .. " " .. Locale.Lookup(yield.Name)
         end
     end

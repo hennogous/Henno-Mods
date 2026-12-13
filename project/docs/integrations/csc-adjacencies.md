@@ -316,6 +316,32 @@ template. The loader reads the generated rules, so it picks up unique replacemen
 and enabled mod integrations. Policy doubling remains conditional and is shown
 in placement previews.
 
+### Private AI yields in tooltips
+
+CSC reserves `YIELD_CSC_AI_*` for planning. Keep those rows available to
+gameplay and out of player-facing text. `CSC_ServicePresentation` provides
+the following UI helpers.
+
+* `FilterUIYields` gives the current UI context a filtered view of yield
+  and adjacency iterators. Native indexed lookups remain available.
+  `ToolTipLoader_CSCQuarterCustomers` installs it for ToolTipHelper,
+  including the stock CitySupport, report and PlotInfo paths. The
+  Civilopedia page installs it independently. Do not install it in
+  gameplay or the AI's separate adjacency reader.
+* `VisiblePlotData` gives the stock and Simple UI tile tooltips a clean
+  view of both `Yields` and `DistrictYields` before formatting. This also
+  handles specialist output. The Quarter lens uses `IsPlanningYield`
+  when formatting its own totals.
+
+The 13 December three-Quarter database contained 60 private adjacency
+entries. Running the installed stock formatter offline removed all 60,
+including the twelve lines on Apothecaries, and preserved ordinary
+adjacency text. The Gathering Storm plot formatter kept 4 Gold,
+2 Production, Herbalist and Apothecary when given a private score of 5.
+Use `test_tooltip_text.py`, `test_ai_ui_filter.py`, the Pedia tests and
+the Quarter lens suite when changing those paths. A third-party UI that
+replaces these readers entirely needs its own check.
+
 ### Tooltip regression corrected (2 October)
 
 Henno's screenshot caught a wording regression: the initial placement line omitted
