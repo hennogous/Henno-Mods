@@ -8,7 +8,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 import shutil
 
-from driver import load, native_inventory, require, sha
+from driver import load, native_inventory, require, sha, write_json
 from economy_factorial import development_package_files, native_profile
 from full_game_controller.controller import ObserverEliminated
 from large_guidance_benchmark import recovery_flags
@@ -16,7 +16,23 @@ from lightweight_guidance import replay
 from lite_full_comparison import verify_session
 from lite_release import frozen_payload
 from lite_supplier_choice import check_policy
+from processing_time_summary import summarise
 from surviving_observer import archive_for_recovery
+
+
+def audit_full(log, endpoint):
+    """Keep actual publisher coverage visible alongside common turn times.
+
+    Start after the opening save. The UI can miss the final gameplay tick,
+    so retain the gaps for inspection instead of inventing a zero duration.
+    """
+    report = summarise(log, first=2, last=endpoint)
+    faults = ('CSC_AI_BAKERS_DISTRICTS_FAILED', 'CSC_AI_INDUSTRY_PLACEMENT_FAILED',
+              'CSC_FULL_RUN_OBSERVATION_FAILED', 'CSC_QUARTER_WATCH_FAULT',
+              'CSC_PLANNING_FAULT', 'CSC_PLANNING_LIMIT', 'CSC_DISTRICT_UI_FAULT',
+              'CSC_CUSTOMER_WATCH_FAULT')
+    return dict(published=report['published_packets'], failed=report['failed_attempts'],
+                missing=report['unobserved_turns'], faults=[x for x in faults if x in log])
 
 
 def run(root, seeds, arms):
@@ -95,6 +111,12 @@ def run(root, seeds, arms):
                 log = (output/'Lua.log').read_text(encoding='utf-8-sig',errors='replace')
                 check_policy(log)
                 require('CSC_LITE_UNLOCK_FAULT' not in log,'Research callback failed')
+            elif ce:
+                report = audit_full((output/'Lua.log').read_text(encoding='utf-8-sig',errors='replace'),250)
+                write_json(output/'full-coverage.json',report)
+                print('Full publisher coverage',report,flush=True)
+                require(report['published'] and not report['faults'] and not report['failed'],
+                        'Review Full publisher failures')
             preflight(ce)
             print('Verified',seed,arm,flush=True)
 

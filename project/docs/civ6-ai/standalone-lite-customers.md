@@ -110,6 +110,32 @@ by district type, then adds a common value to positive plot entries
 Shrine could make a Holy Site competitive across this city. Choosing a
 specific tile still depends on the district's site comparison.
 
+## What protects a good natural site
+
+The UI bridge calls `plot:GetAdjacencyYield` for the actual player, city
+and district. Lite compares Food, Production, Gold, Science, Culture and
+Faith separately. In the loaded rules a Holy Site earns one Faith per
+adjacent mountain, one per pair of adjacent woods and two per adjacent
+natural wonder, alongside district, civilization and other bonuses.
+The game calculates the total. Counting the terrain again would distort it.
+Sarpsborg's single adjacent wood on 1499 therefore cannot explain +3
+on its own.
+
+An owned alternative with at least as much of every ordinary yield and
+more of one normally blocks the proposed customer cue. The exception
+protects the last supplier for the ready exchange. The alternative still
+competes in Civ and the pattern must avoid rewarding the damaging tile.
+Frontier sites enter the check for unintended bonuses. A missing preview
+for an owned alternative withholds the pattern.
+
+The regression case compares a +3 Holy Site with two private points
+against a +4 Holy Site with none. The latter blocks the proposal. The
+[opportunity reader](../../tools/native_ai/late_placement/lite_customer_investment_results.py)
+associates a potential buyer with a single city, turn, plot and unambiguous
+district. It reports subsequent submissions separately from all nominations
+during the opportunity. A submission can coincide with the first offer
+on the same turn.
+
 AI+ uses strategic lists to change `PSEUDOYIELD_DISTRICT` globally.
 Real Strategy and RHAI5 tune its default in their main SQL files. For an
 opportunity in one city, keep that broad setting unchanged and test the

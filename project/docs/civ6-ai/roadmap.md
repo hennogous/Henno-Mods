@@ -32,11 +32,17 @@ choices by the native Faith preview, including mountains, woods and
 civilization-specific bonuses. Keep genuinely better alternatives viable.
 Check both the nomination and the placement while the queue is occupied.
 
-Start with [Sarpsborg on 131226127](standalone-lite-supply.md#where-a-service-was-lost-or-restored).
-Both versions promoted Holy Site 1499 from T71. One founded it on T96
+In [Sarpsborg on 131226127](standalone-lite-supply.md#where-a-service-was-lost-or-restored),
+both versions promoted Holy Site 1499 from T71. One founded it on T96
 and earned 143 Incense Bearer turns. The other built Chichen Itza,
 continued suggesting the site through T129 and lost it to a Commercial
-Hub on T135. No Holy Site contract appeared in that city.
+Hub on T135. No Holy Site contract appeared in that city during that window.
+
+The [T100 paired replay](standalone-lite-customers.md#an-unbuilt-shrine-changed-the-district-nomination)
+changed the district nomination from Campus to Holy Site by forecasting
+a Shrine in that city. Plot 1499 tied one other site for the best
+ordinary yield of +3 Faith. Next check the automatic offer, its lifetime
+and follow-through after the queue frees up.
 
 1. Check when the city had an unlock, a free district slot, a legal
    footprint and an opportunity to choose production. Record the winner
@@ -58,11 +64,19 @@ games predate that research change. Use them for diagnosis and obtain a
 matched current Lite control before attributing gains to new work.
 
 Run Small Continents, Online, through T250 on 121226117, 131226127 and
-131226137, plus a fresh seed selected before seeing results. Compare
+131226137, plus 141226147 selected before seeing results. Compare
 stock, current Lite, candidate Lite and Full. Verify Full recognizes
 Apothecaries and report any coverage gaps. Reuse compatible control
 games and opening saves. Where Full needs a separate opening, verify
 the map, resources, leaders and starting plots.
+
+The pinned Full build covers Apothecaries through generic SQL customer
+edges. Its managed placement profiles in `CSC_AI_QuarterPlacement.lua`
+and economic families in `CSC_AI_EconomyFacts.lua` cover Bakers and
+Tailors. Keep that comparator unchanged. Show the common two industries
+and Apothecaries separately alongside total Service turns. The
+[benchmark controller](../../tools/native_ai/late_placement/lite_investment_benchmark.py)
+records Full publication failures and missing turns in `full-coverage.json`.
 
 Prefer repeatable gains in non-Storekeeper and total Service turns
 without material losses in expansion, economy or turn time. Report each
