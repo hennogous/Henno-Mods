@@ -48,11 +48,13 @@ class LiteLifecycle(unittest.TestCase):
         """)
 
     def test_only_local_ordinary_buyer_parents_receive_preparation_rules(self):
-        begin=SQL.index('CREATE TABLE CSC_AI_LiteBuyerSteps AS')
+        begin=SQL.index('CREATE TEMP TABLE CSC_AI_PairedInvestments')
         end=SQL.index('DROP TABLE CSC_AI_LiteClosingRules;',begin)
         with sqlite3.connect(':memory:') as db:
             db.executescript("""
                 CREATE TABLE CSC_AI_LightInvestments(BuildingType,DistrictType,Role,Stage);
+                CREATE TABLE CSC_AI_LiteProfile(Workshop);
+                INSERT INTO CSC_AI_LiteProfile VALUES (0);
                 CREATE TABLE BuildingPrereqs(Building,PrereqBuilding);
                 CREATE TABLE BuildingReplaces(CivUniqueBuildingType,ReplacesBuildingType);
                 CREATE TABLE DistrictReplaces(CivUniqueDistrictType,ReplacesDistrictType);
@@ -76,7 +78,10 @@ class LiteLifecycle(unittest.TestCase):
             """)
             db.executescript(SQL[begin:end])
             self.assertEqual(sorted(db.execute('SELECT * FROM CSC_AI_LiteBuyerSteps')),
-                             [('Temple','Shrine'),('Temple','Special')])
+                             [('Late','Other'),('Temple','Shrine'),('Temple','Special')])
+            self.assertEqual(sorted(db.execute("""SELECT ModifierId,Value FROM ModifierArguments
+                WHERE Name='Amount' AND (ModifierId LIKE '%Other' OR ModifierId LIKE '%Late')""")),
+                [('CSC_AI_CLOSE_Late','96'),('CSC_AI_READY_Late','48'),('CSC_AI_READY_Other','48')])
             self.assertEqual(sorted(db.execute("""SELECT ModifierId,Value FROM ModifierArguments
                 WHERE Name='Amount' AND (ModifierId LIKE '%Shrine' OR ModifierId LIKE '%Special')""")),
                 [('CSC_AI_READY_Shrine','48'),('CSC_AI_READY_Special','48')])
@@ -118,6 +123,12 @@ class LiteLifecycle(unittest.TestCase):
             local snapshot={}
             assert(grade({},{tile},1,false,snapshot)==16)
             assert(grade({},{tile},1,false,snapshot)==16 and calls==1)
+            workshop=0
+            assert(grade({},{tile},1,true,snapshot)==24 and calls==1)
+            assert(grade({1,7},{tile},1,true,snapshot)==24)
+            assert(grade({},{},1,true)==0)
+            workshop=1
+            assert(grade({1},{},1,true)==16)
             legal=false
             value,skip=grade({},{tile});assert(value==0 and skip and calls==2)
             legal=true;hasHost=true
@@ -126,6 +137,33 @@ class LiteLifecycle(unittest.TestCase):
             value,skip=grade({},{tile});assert(value==0 and skip and calls==2)
             value,skip=grade({},{},2);assert(not skip)
             value,skip=grade({},{},1,true);assert(not skip)
+        """)
+
+    def test_completed_owned_wonder_prepares_the_correct_seller(self):
+        LuaRuntime().execute("""
+            local producer={Index=3,Hash=3,BuildingType='ARTIST'}
+            local venues={[2]={[6]=producer}}
+            local producerChoices={[2]={[3]=producer}}
+            local prerequisites={}
+            local city={GetID=function()return 7 end,GetBuildings=function()return {} end}
+            local function canCityProduce(_,_,_,_,id)return id==3 end
+            local owner,complete,already=1,false,false
+            local function operating()return already end
+            local plot={GetIndex=function()return 71 end,GetX=function()return 1 end,GetY=function()return 2 end}
+            local host={GetOwner=function()return owner end,GetIndex=function()return 72 end,
+                GetWonderType=function()return 6 end,IsWonderComplete=function()return complete end}
+            local Map={GetAdjacentPlot=function(x,y,d) if d==2 then return host end end}
+        """ + section('    -- The city can pursue another spatial layout', 'local function sourceReady(') + """
+            local function plan()
+                local snapshot={}
+                inspectVenues(city,1,{},snapshot,plot,2)
+                return buildingSlots(snapshot)
+            end
+            assert(not plan())
+            complete=true
+            assert(plan().name=='ARTIST' and plan().band==4 and plan().target==72)
+            owner=2;assert(not plan())
+            owner=1;already=true;assert(not plan())
         """)
 
     def test_stage_three_pair_prepares_the_next_legal_step_and_then_closes(self):
@@ -145,9 +183,9 @@ class LiteLifecycle(unittest.TestCase):
             local source,buyer=city(1),city(2)
             local function plot(ix)return {GetIndex=function()return ix end} end
         """ + section('    -- The city can pursue another spatial layout', 'local function sourceReady(') + """
-            local function inspect(c,complete,hostReady)
+            local function inspect(c,complete,hostReady,ring)
                 local s={}
-                inspectPair(c,1,{},s,source,plot(40),complete,buyer,plot(41),{link},hostReady~=false)
+                inspectPair(c,1,{},s,source,plot(40),complete,buyer,plot(41),{link},hostReady~=false,ring)
                 return buildingSlots(s)
             end
             legal[1]=true;legal[3]=true
@@ -165,6 +203,13 @@ class LiteLifecycle(unittest.TestCase):
             owned[2]=false;owned[3]=true
             local direct=inspect(source,true)
             assert(direct.name=='TAILOR' and direct.band==4)
+            link.stage=4
+            assert(not inspect(source,true,true,{specWorking=0}))
+            assert(inspect(source,true,true,{specWorking=1}).band==4)
+            owned[3]=false;owned[2]=true;damaged[2]=false
+            assert(not inspect(buyer,true,true,{specWorking=0}))
+            assert(inspect(buyer,true,true,{specWorking=1}).band==4)
+            link.stage=3;owned[2]=false
             owned[3]=false;legal[3]=false
             assert(not inspect(source,true))
 
@@ -302,8 +347,9 @@ class LiteLifecycle(unittest.TestCase):
                 if mode=='limit' then b.plot.room=0 end
                 if mode=='excess' then b.geometry.clues.A=2 end
                 if mode=='stronger' then targets[11]=nil end
-                if mode=='trace' or mode=='quiet' then
-                    traceLite=mode=='trace'
+                local faith=mode=='holy_site'
+                if mode=='trace' or mode=='quiet' or faith then
+                    traceLite=mode~='quiet'
                     targets[11]=nil
                     snap.focus={host=3,target=10,step='customer'}
                 end
@@ -311,6 +357,13 @@ class LiteLifecycle(unittest.TestCase):
                     if mode=='missing' and index==11 then return end
                     local y={}
                     for _,key in ipairs(ordinaryYields) do y[key]=0 end
+                    -- Civ's preview already includes terrain, features and
+                    -- civilization-specific modifiers. A private clue must
+                    -- never disguise a stronger natural Faith alternative.
+                    if faith then
+                        y.YIELD_FAITH=index==10 and 3 or 4
+                        y.YIELD_CSC_AI_CUSTOMER_SITE=index==10 and 2 or 0
+                    end
                     if index==11 then
                         if mode=='weaker' then y.YIELD_GOLD=-1 end
                         if mode=='stronger' or mode=='different' then y.YIELD_GOLD=1 end
@@ -320,7 +373,7 @@ class LiteLifecycle(unittest.TestCase):
                     return {available=true,plotDistrict=-1,yields=y}
                 end}
                 local best=searchCustomerSites(city,1,snap,{[3]=targets},reserved,ui)
-                if mode=='trace' or mode=='quiet' then
+                if mode=='trace' or mode=='quiet' or faith then
                     assert(not best)
                     return snap.customerBlock,snap.customerRival
                 end
@@ -329,6 +382,7 @@ class LiteLifecycle(unittest.TestCase):
         """)
         self.assertEqual(check('tie'),(10,1,11))
         self.assertEqual(check('trace'),('stronger_site',11))
+        self.assertEqual(check('holy_site'),('stronger_site',11))
         self.assertEqual(check('quiet'),(None,None))
         for case in ('frontier','deposit','reserved','fog','early','unrelated','limit',
                      'excess','stronger','weaker','different','missing'):

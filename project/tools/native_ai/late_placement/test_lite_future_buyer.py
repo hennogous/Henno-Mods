@@ -1,0 +1,66 @@
+"""Exercise district forecasts separately from ordinary building production."""
+import unittest
+from lupa.lua51 import LuaRuntime
+
+from test_lite_lifecycle import section
+
+
+class FutureBuyer(unittest.TestCase):
+    def test_only_the_delivered_safe_site_with_working_partner_earns_a_forecast(self):
+        LuaRuntime().execute("""
+            local servicePolicy={nativeBuyer=function(_,b)return not b.foreign end}
+            local buyer={BuildingType='CUSTOMER'}
+            local parent={BuildingType='FIRST_STEP'}
+            local link={paired=true,service=true,buyer=buyer,seller={},parents={parent}}
+            local replacements={[9]=4}
+            local byHost={[4]={[8]={link}}}
+            local plan={step='customer',ready=true,working=true,source=11,quarter=8}
+            local site={host=9,plot=12,admitted=true}
+            local snapshot={actualCustomer=site,links={[9]={[12]=plan}}}
+            local queue
+            local center={GetProperty=function()return queue end}
+            local Map={GetPlotByIndex=function()return {} end,GetPlot=function()return center end}
+            local city={GetX=function()return 1 end,GetY=function()return 2 end}
+            local source={GetOwner=function()return 3 end,GetBuildings=function()return {} end}
+            local Cities={GetPlotPurchaseCity=function()return source end}
+            local Players={[3]={}}
+            local function producerUnlocked(_,_,_,b)return not b.locked end
+            local up=true
+            local function operating()return up end
+            local result
+            local function publish(_,_,a,b,closeA,closeB)result={a,b,closeA,closeB} end
+        """ + section('    local function futureBuyer(', '    local clear,review=servicePolicy.clear') + """
+            local function run()servicePolicy.finishBuildings(city,3,101,snapshot);return result end
+            assert(run()[1]=='CUSTOMER' and not result[3])
+            up=false;assert(not run()[1]);up=true
+            site.plot=14;assert(not run()[1]);site.plot=12
+            site.admitted=false;assert(not run()[1]);site.admitted=true
+            snapshot.actualCustomer=nil;assert(not run()[1]);snapshot.actualCustomer=site
+            plan.working=false;assert(not run()[1]);plan.working=true
+            plan.step='layout';assert(not run()[1]);plan.step='customer'
+            link.service=false;assert(not run()[1]);link.service=true
+            buyer.locked=true;assert(run()[1]=='FIRST_STEP')
+            parent.foreign=true;assert(not run()[1]);buyer.locked=false
+            snapshot.firstBuilding={name='REPAIR',band=4}
+            assert(run()[1]=='REPAIR' and result[2]=='CUSTOMER' and result[3] and not result[4])
+            queue='PREPARED';assert(not run()[2]);queue=nil
+            snapshot.secondBuilding={name='SECOND',band=3}
+            assert(run()[2]=='SECOND')
+        """)
+
+    def test_actual_civilization_replacement_only(self):
+        LuaRuntime().execute("""
+            local servicePolicy={}
+            local availableByPlayer={[1]={traits={TRAIT=true}},[2]={traits={}}}
+            local parent={BuildingType='GENERIC'}
+            local child={BuildingType='SPECIAL',TraitType='TRAIT'}
+            local GameInfo={Buildings={SPECIAL=child},BuildingReplaces=function()
+                local done=false
+                return function()
+                    if not done then done=true;return {CivUniqueBuildingType='SPECIAL',ReplacesBuildingType='GENERIC'} end
+                end
+            end}
+        """ + section('function servicePolicy.nativeBuyer(', '-- The supplier guard and the customer site planner') + """
+            assert(servicePolicy.nativeBuyer(1,child) and not servicePolicy.nativeBuyer(1,parent))
+            assert(servicePolicy.nativeBuyer(2,parent) and not servicePolicy.nativeBuyer(2,child))
+        """)

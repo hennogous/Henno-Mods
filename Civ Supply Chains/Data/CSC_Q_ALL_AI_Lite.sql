@@ -351,11 +351,25 @@ DROP TABLE CSC_AI_LiteGuardRules;
 -- asks the owning city which variant it can produce. Keep parents out of
 -- LightInvestments so they cannot qualify as buyers or gain an empire-wide
 -- preference, a Service or a closing bonus by virtue of this relationship.
+-- Standalone also follows an established Stage 4 pair. Leave the Workshop
+-- profile's supported stages unchanged. Reuse this set for prerequisites,
+-- ordinary forecasts and closing grades so they cannot drift apart.
+CREATE TEMP TABLE CSC_AI_PairedInvestments
+    (
+    BuildingType TEXT NOT NULL,
+    DistrictType TEXT NOT NULL,
+    Stage INTEGER NOT NULL,
+    Role TEXT NOT NULL
+    );
+INSERT INTO CSC_AI_PairedInvestments (BuildingType, DistrictType, Stage, Role)
+SELECT BuildingType, DistrictType, Stage, Role FROM CSC_AI_LightInvestments
+WHERE Stage IN (2, 3) OR (Stage = 4 AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0));
+
 CREATE TABLE CSC_AI_LiteBuyerSteps AS
 WITH Parents AS (
     SELECT DISTINCT i.BuildingType AS Buyer, i.DistrictType, p.PrereqBuilding AS Parent
-    FROM CSC_AI_LightInvestments i JOIN BuildingPrereqs p ON p.Building = i.BuildingType
-    WHERE i.Role = 'customer' AND i.Stage IN (2, 3)
+    FROM CSC_AI_PairedInvestments i JOIN BuildingPrereqs p ON p.Building = i.BuildingType
+    WHERE i.Role = 'customer'
 ), Variants AS (
     SELECT Buyer, DistrictType, Parent FROM Parents
     UNION
@@ -378,9 +392,8 @@ WHERE COALESCE(d.ReplacesDistrictType, v.DistrictType) = COALESCE(h.ReplacesDist
 -- with a Mill. These units only inform valuation. Each building shares
 -- one switch across all its transactions, so repeated demand cannot stack.
 CREATE TEMP TABLE CSC_AI_LiteProducerRules AS
-SELECT DISTINCT BuildingType, 'CSC_AI_READY_' || BuildingType AS Rule, '48' AS Amount
-FROM CSC_AI_LightInvestments
-WHERE Stage IN (2, 3)
+SELECT DISTINCT i.BuildingType AS BuildingType, 'CSC_AI_READY_' || i.BuildingType AS Rule, '48' AS Amount
+FROM CSC_AI_PairedInvestments i
 UNION
 SELECT Parent, 'CSC_AI_READY_' || Parent, '48' FROM CSC_AI_LiteBuyerSteps;
 
@@ -397,7 +410,7 @@ UNION ALL SELECT Rule || '_MISSING', 'BuildingType', BuildingType FROM CSC_AI_Li
 -- again. Only the mapped trading buildings qualify. A prerequisite such as
 -- a Shrine keeps its ordinary missing-building test unless itself mapped.
 UNION ALL SELECT DISTINCT 'CSC_AI_READY_' || BuildingType || '_MISSING', 'MustBeFunctioning', '1'
-FROM CSC_AI_LightInvestments WHERE Stage IN (2, 3) AND Role IN ('producer', 'customer');
+FROM CSC_AI_PairedInvestments WHERE Role IN ('producer', 'customer');
 INSERT INTO RequirementSets(RequirementSetId, RequirementSetType)
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_LiteProducerRules;
 INSERT INTO RequirementSetRequirements(RequirementSetId, RequirementId)
@@ -421,10 +434,9 @@ DROP TABLE CSC_AI_LiteProducerRules;
 -- game in turn decides whether to choose, purchase or build that item.
 CREATE TEMP TABLE CSC_AI_LiteClosingRules AS
 SELECT DISTINCT 'CSC_AI_CLOSE_' || i.BuildingType AS Rule,
-                'CSC_AI_READY_' || i.BuildingType AS Existing, i.BuildingType
-FROM CSC_AI_LightInvestments i
-JOIN Modifiers m ON m.ModifierId = 'CSC_AI_READY_' || i.BuildingType
-WHERE i.Stage IN (2, 3);
+                'CSC_AI_READY_' || i.BuildingType AS Existing, i.BuildingType AS BuildingType
+FROM CSC_AI_PairedInvestments i
+JOIN Modifiers m ON m.ModifierId = 'CSC_AI_READY_' || i.BuildingType;
 
 -- The ordinary property uses 0 for off and 1 for a forecast. At 2 both
 -- rules apply. The original missing-building and AI gates end the bonus
@@ -447,6 +459,7 @@ SELECT Rule, 'BuildingType', BuildingType FROM CSC_AI_LiteClosingRules
 UNION ALL SELECT Rule, 'YieldType', 'YIELD_CSC_AI_PLACEMENT' FROM CSC_AI_LiteClosingRules
 UNION ALL SELECT Rule, 'Amount', '96' FROM CSC_AI_LiteClosingRules;
 DROP TABLE CSC_AI_LiteClosingRules;
+DROP TABLE CSC_AI_PairedInvestments;
 
 
 -- AI Lite can raise a customer clue to two or three private adjacency units.

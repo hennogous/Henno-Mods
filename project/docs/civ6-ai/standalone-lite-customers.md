@@ -136,6 +136,40 @@ district. It reports subsequent submissions separately from all nominations
 during the opportunity. A submission can coincide with the first offer
 on the same turn.
 
+## Automatic guidance in Sarpsborg
+
+The integrated `buyer2` build uses one spare building preference after
+the city publishes a customer site. It checks the operating seller,
+working inputs, district slot and unlocked buyer or prerequisite. Normal
+trades and repairs have priority for both slots. Completion moves the
+pair to the ordinary building review. Both the placement and forecast
+are reconsidered on later city reviews.
+
+The T100–129 replays used the same saved position as the Shrine test.
+The control ran cost-scaled research. The integrated build also expanded
+Stage 4 building pairs and the layout ranking for Specialty access.
+
+| Sarpsborg | Control | Integrated Lite |
+|---|---|---|
+| District submitted T100 | Campus, 971 | Holy Site, 1,110 |
+| First district started after Chichen Itza | Theater Square 1572, T120 | Holy Site 1499, T116 |
+| Next district started | Entertainment Complex 1128, T128 | Encampment 1500, T125 |
+| Incense Bearer at T129 | Inactive | Inactive |
+
+Lite forecast the Shrine on T100, T104, T111 and T115. The Holy Site
+won again at 1,908 on T115 after the Wonder finished. The city completed
+the district on T122. On T124 the next review identified the Shrine as
+the final building and on T126 the AI submitted a 3,135-point contract.
+The Encampment still occupied the queue at the cutoff.
+
+Discard the earlier `buyer1` and `stage4` pilots. Civ reported a missing
+`BuildingType` column while loading gameplay SQL. The early building
+rules survived but later customer and research definitions were absent.
+The corrected release declares the intermediate table columns explicitly.
+The controller now checks downstream rules against the frozen release
+before autoplay. The isolated T100 Shrine experiment used the valid
+cost-scaled build.
+
 AI+ uses strategic lists to change `PSEUDOYIELD_DISTRICT` globally.
 Real Strategy and RHAI5 tune its default in their main SQL files. For an
 opportunity in one city, keep that broad setting unchanged and test the

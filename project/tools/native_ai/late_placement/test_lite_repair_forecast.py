@@ -14,7 +14,9 @@ class RepairForecast(TestCase):
         # diagnostic. The real planner is tested independently below.
         start = SCRIPT.index('            -- The same private +48 and +96 switches')
         end = SCRIPT.index('            if localSeller and complete and not hasSeller', start)
-        baseline = {LUA: (SCRIPT[:start]+SCRIPT[end:]).encode(), SQL: b''}
+        # The historical experiment predates the Stage 4 supply argument.
+        original = (SCRIPT[:start]+SCRIPT[end:]).replace('links,hostComplete,ring)', 'links,hostComplete)')
+        baseline = {LUA: original.encode(), SQL: b''}
         off, on = [build(baseline, enabled) for enabled in (False, True)]
         self.assertEqual(off[SQL], on[SQL])
         self.assertEqual(off[LUA].replace(b'local allowRepairOffer=false',b'local allowRepairOffer=true'),on[LUA])

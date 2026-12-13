@@ -1,5 +1,6 @@
 """Exercise the actual release overlay on a throwaway pre-Lite package."""
 from pathlib import Path
+import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -44,6 +45,37 @@ class ReleaseTest(unittest.TestCase):
             </InGameActions><Files/></Mod>""".encode()
         self.manifest.write_bytes(self.original)
         self.release=LiteRelease(self.manifest,self.base/'observations')
+
+    def test_partial_database_action_aborts_before_autoplay(self):
+        # A Lua startup receipt can survive failure halfway through gameplay
+        # SQL. Exercise the same checks as a pinned, standalone replay.
+        db=sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE CSC_AI_LiteProfile AS SELECT 0 Workshop;
+            CREATE TABLE AiFavoredItems(ListType);
+            CREATE TABLE CSC_AI_LightInvestments AS SELECT 4 Stage,'SELLER' BuildingType;
+            CREATE TABLE CSC_AI_LightSupply AS SELECT 1;
+            CREATE TABLE CSC_AI_LiteInvestmentTypes AS SELECT 1;
+            CREATE TABLE Yields(YieldType);
+            CREATE TABLE CSC_AI_ServiceResearch AS SELECT 'TOPIC' Topic;
+            CREATE TABLE Strategy_Priorities(StrategyType);
+            CREATE TABLE ModifierArguments(ModifierId,Name,Value);
+        """)
+        log='CSC_AI_Lite: CSC_LITE_STANDALONE_START\nCSC_AI_Lite: CSC_LOCAL_CUE_INSTALLED'
+        def verify():
+            self.release.verify(db,False,log)
+        with self.assertRaisesRegex(RuntimeError,'Incomplete Lite customer'):
+            verify()
+        db.execute("INSERT INTO Yields VALUES ('YIELD_CSC_AI_CUSTOMER_SITE')")
+        db.execute("INSERT INTO Strategy_Priorities VALUES ('CSC_AI_UNLOCK_TOPIC_1')")
+        with self.assertRaisesRegex(RuntimeError,'Incomplete research'):
+            verify()
+        db.execute("INSERT INTO Strategy_Priorities VALUES ('CSC_AI_UNLOCK_TOPIC_2')")
+        with self.assertRaisesRegex(RuntimeError,'Incomplete Stage 4'):
+            verify()
+        db.execute("INSERT INTO ModifierArguments VALUES ('CSC_AI_CLOSE_SELLER','BuildingType','SELLER')")
+        verify()
 
     def test_identical_manifest_and_policy_for_both_stacks(self):
         self.release.install()

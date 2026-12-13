@@ -1823,6 +1823,25 @@ function servicePolicy.nativeDistrictType(pid,district)
     return chosen==nil or chosen==district.Index
 end
 
+-- Before its host exists the queue rejects every building, including the
+-- right one. Use the same fixed seat traits as the district check to avoid
+-- forecasting another civilization's unique or its replaced parent.
+function servicePolicy.nativeBuyer(pid,item)
+    local types=availableByPlayer[pid]
+    if not types then return false end
+    if not types.buyers then
+        types.buyers={}
+        for row in GameInfo.BuildingReplaces() do
+            local b=GameInfo.Buildings[row.CivUniqueBuildingType]
+            if b and b.TraitType and types.traits[b.TraitType] then
+                types.buyers[row.ReplacesBuildingType]=true
+            end
+        end
+    end
+    return not types.buyers[item.BuildingType]
+        and (not item.TraitType or item.TraitType=='' or types.traits[item.TraitType])
+end
+
 -- The supplier guard and the customer site planner may publish local
 -- adjacency before population permits a foundation. Only the player's
 -- actual, unlocked district variant is eligible for either kind of clue.
@@ -2082,10 +2101,34 @@ do
     -- buys the same output but cannot host that Service. Count each physical
     -- link once, irrespective of how many modifiers grant the benefit.
     local catalogue=CSC_AI_EconomyFacts.ServiceCatalogue()
+    -- Standalone can also identify Services whose benefits are scripted
+    -- instead of expressed as an ordinary yield. Reuse the activation
+    -- reader for the exact producer and customer, including Wonder hosts.
+    local recipients,venues={},{}
+    servicePolicy.venueBuildings={}
+    if workshop==0 and GameInfo.CSC_AI_ServiceResearch then
+        for rule in GameInfo.CSC_AI_ServiceResearch() do
+            local producer=GameInfo.Buildings[rule.Producer]
+            local buyer=GameInfo.Buildings[rule.Customer]
+            if producer and buyer then
+                recipients[rule.Producer]=recipients[rule.Producer] or {}
+                recipients[rule.Producer][rule.Customer]=true
+                if buyer.IsWonder==true or buyer.IsWonder==1 then
+                    local district=GameInfo.Districts[producer.PrereqDistrict]
+                    if district and trades(producer.Index,buyer.Index) then
+                        venues[district.Index]=venues[district.Index] or {}
+                        venues[district.Index][buyer.Index]=producer
+                        servicePolicy.venueBuildings[buyer.Index]=buyer
+                    end
+                end
+            end
+        end
+    end
     local function serviceLink(seller,buyer)
         local sources=catalogue.byProducer
         local s=catalogue.replacements[seller.BuildingType] or seller.BuildingType
         local b=catalogue.replacements[buyer.BuildingType] or buyer.BuildingType
+        if recipients[s] and recipients[s][b] then return true end
         for _,effect in ipairs(sources[s] or {}) do
             if effect.service and effect.subject.buildings[b] then return true end
         end
@@ -2104,17 +2147,20 @@ do
 
     -- Index both directions with one list. Check only the six neighbors
     -- of a real Quarter or a mapped customer host, including City Centers.
-    local byHost,pairedHosts={},{}
+    local byHost,pairedHosts,producerChoices={},{},{}
+    local maxStage=workshop==0 and 4 or 3
+    servicePolicy.pairedStage=maxStage
     for quarter,rows in pairs(investments) do
         local producers={}
+        producerChoices[quarter]=producers
         for _,row in ipairs(rows) do
-            if row.role=='producer' and row.stage<=3 then producers[row.building.Index]=row.building end
+            if row.role=='producer' and row.stage<=maxStage then producers[row.building.Index]=row.building end
         end
         for _,b in ipairs(rows) do
-            if b.role=='customer' and b.stage<=3 then
+            if b.role=='customer' and b.stage<=maxStage then
                 local family=replacements[b.host] or b.host
                 for _,s in ipairs(rows) do
-                    if s.role=='producer' and s.stage<=3 and trades(s.building.Index,b.building.Index) then
+                    if s.role=='producer' and s.stage<=maxStage and trades(s.building.Index,b.building.Index) then
                         byHost[family]=byHost[family] or {}
                         local list=byHost[family]
                         list[quarter]=list[quarter] or {}
@@ -2243,13 +2289,13 @@ do
     -- grade. The caller has already checked working Base supply and the
     -- two district locations. A repair can restore a Service when the
     -- partner is still operating. Ask only the damaged building's city.
-    local function inspectPair(city,pid,ui,snapshot,source,q,complete,buyerCity,host,links,hostComplete)
+    local function inspectPair(city,pid,ui,snapshot,source,q,complete,buyerCity,host,links,hostComplete,ring)
         local localSeller=source:GetID()==city:GetID()
         local localBuyer=buyerCity:GetID()==city:GetID()
         local stock=source:GetBuildings()
         local customer=buyerCity:GetBuildings()
         local a,b=q:GetIndex(),host:GetIndex()
-        for _,link in ipairs(links) do
+        local function quote(link)
             local seller,buyer=link.seller,link.buyer
             local hasSeller=stock:HasBuilding(seller.Index)
             local hasBuyer=customer:HasBuilding(buyer.Index)
@@ -2298,6 +2344,29 @@ do
                 end
             end
         end
+        -- Both directions already checked working Base. Only let late
+        -- investments use a slot if their Specialty input also works.
+        -- Earlier customers remain eligible if the Specialty is pillaged.
+        for _,link in ipairs(links) do
+            if link.stage<4 or (ring and ring.specWorking>0) then quote(link) end
+        end
+    end
+
+    -- A completed Wonder already supplies the receiving end. Its building
+    -- is unique, so only the Quarter city can advance this transaction.
+    -- Reuse the two ordinary slots and the real prerequisites, including
+    -- when the producer itself needs repairs.
+    local function inspectVenues(city,pid,ui,snapshot,q,kind)
+        local stock=city:GetBuildings()
+        for dir=0,5 do
+            local p=Map.GetAdjacentPlot(q:GetX(),q:GetY(),dir)
+            local seller=p and p:GetOwner()==pid and venues[kind][p:GetWonderType()]
+            if seller and p:IsWonderComplete() and not operating(stock,seller,q) then
+                local link={service=true,stage=4,seller=seller,producers=producerChoices[kind]}
+                local step,direct=producerStep(link,stock,ui,snapshot,pid,city:GetID())
+                offer(snapshot,step,direct and 4 or 3,link,q:GetIndex(),p:GetIndex(),p:GetIndex())
+            end
+        end
     end
 
     local function sourceReady(ui,snapshot,pid,city,district,profile)
@@ -2308,19 +2377,22 @@ do
     local advance=servicePolicy.advanceChain
     function servicePolicy.advanceChain(city,player,turn,profile,ring,district,snapshot)
         advance(city,player,turn,profile,ring,district,snapshot)
-        if not district or ring.baseWorking==0 or #ring.hosts==0 then return end
+        if not district or ring.baseWorking==0 then return end
+        local kind=profile.district.Index
+        local checkVenues=venues[kind] and district:IsComplete() and ring.specWorking>0
+        if #ring.hosts==0 and not checkVenues then return end
         local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
         local pid=player:GetID()
         if not ui or not ui.CanProduceItem or not sourceReady(ui,snapshot,pid,city,district,profile) then return end
-        local kind=profile.district.Index
         local q=Map.GetPlot(district:GetX(),district:GetY())
+        if checkVenues then inspectVenues(city,pid,ui,snapshot,q,kind) end
         for _,plot in ipairs(ring.hosts) do
             local host=plot:GetDistrictType()
             local family=byHost[replacements[host] or host]
             local partner=family and family[kind] and Cities.GetPlotPurchaseCity(plot)
             local d=partner and partner:GetOwner()==pid and partner:GetDistricts():GetDistrict(host)
             if d and not d:IsPillaged() and d:GetX()==plot:GetX() and d:GetY()==plot:GetY() then
-                inspectPair(city,pid,ui,snapshot,city,q,district:IsComplete(),partner,plot,family[kind],d:IsComplete())
+                inspectPair(city,pid,ui,snapshot,city,q,district:IsComplete(),partner,plot,family[kind],d:IsComplete(),ring)
             end
         end
     end
@@ -2342,15 +2414,16 @@ do
                     local source=links and profiles[ix] and q:GetOwner()==pid and Cities.GetPlotPurchaseCity(q)
                     local d=source and source:GetOwner()==pid and source:GetID()~=city:GetID()
                         and source:GetDistricts():GetDistrict(ix)
-                    if d and d:GetX()==q:GetX() and d:GetY()==q:GetY()
+                    local ring=d and d:GetX()==q:GetX() and d:GetY()==q:GetY()
                             and sourceReady(ui,snapshot,pid,source,d,profiles[ix])
-                            and inspectRing(q,profiles[ix],pid,snapshot,false).baseWorking>0 then
+                            and inspectRing(q,profiles[ix],pid,snapshot,false)
+                    if ring and ring.baseWorking>0 then
                         -- GetDistrictByIndex returns a district. The pair
                         -- stores plot IDs and checks GetBuildingLocation
                         -- against them, just like the seller-side pass.
                         local buyerPlot=Map.GetPlot(host:GetX(),host:GetY())
                         if buyerPlot then
-                            inspectPair(city,pid,ui,snapshot,source,q,d:IsComplete(),city,buyerPlot,links,true)
+                            inspectPair(city,pid,ui,snapshot,source,q,d:IsComplete(),city,buyerPlot,links,true,ring)
                         end
                     end
                 end
@@ -2543,6 +2616,63 @@ do
         end
     end
 
+    -- Sarpsborg's same-save test moved the native nomination from Campus
+    -- to Holy Site with +48 on its potential Shrine. The forecast raises
+    -- the value of the district type throughout this city. Only consider
+    -- it after the signed site solver has protected stronger ordinary
+    -- alternatives (including terrain Faith) and found a viable target.
+    local function futureBuyer(city,pid,snapshot)
+        local site=snapshot.actualCustomer
+        local choices=site and site.admitted and snapshot.links[site.host]
+        local plan=choices and choices[site.plot]
+        if not plan or plan.step~='customer' or not plan.working or not plan.ready then return end
+        local family=byHost[replacements[site.host] or site.host]
+        local links=family and family[plan.quarter]
+        if not links then return end
+        local q=Map.GetPlotByIndex(plan.source)
+        local source=Cities.GetPlotPurchaseCity(q)
+        if not source or source:GetOwner()~=pid then return end
+        local stock=source:GetBuildings()
+        local best,priority
+        local function consider(item,rank)
+            if servicePolicy.nativeBuyer(pid,item) and producerUnlocked(Players[pid],city,q,item)
+                    and (not best or rank>priority or rank==priority and item.BuildingType<best) then
+                best,priority=item.BuildingType,rank
+            end
+        end
+        for _,link in ipairs(links) do
+            if link.paired and link.service and operating(stock,link.seller,q) then
+                -- A direct first building outranks preparation. With no
+                -- host, propose only an unlocked first step, e.g. a Shrine
+                -- for a later Temple. Never add both to the same district.
+                consider(link.buyer,2)
+                for _,parent in ipairs(link.parents or {}) do consider(parent,1) end
+            end
+        end
+        return best
+    end
+
+    function servicePolicy.finishBuildings(city,pid,turn,snapshot)
+        local center=Map.GetPlot(city:GetX(),city:GetY())
+        local first,second=snapshot.firstBuilding,snapshot.secondBuilding
+        -- Use one spare slot. A real trade, repair or preparation for a
+        -- Quarter under construction keeps its place. The normal publisher
+        -- clears the previous forecast when a site, input or seller is lost,
+        -- and hands it to ordinary building selection after foundation.
+        if not second and not (first and center:GetProperty(constructionKey)) then
+            local name=futureBuyer(city,pid,snapshot)
+            if name and (not first or name~=first.name) then
+                local offer={name=name,band=1}
+                if first then second=offer else first=offer end
+                if traceLite then
+                    print('CSC_LITE_FUTURE_BUYER',turn,pid,city:GetID(),snapshot.actualCustomer.plot,name)
+                end
+            end
+        end
+        publish(city,center,first and first.name,second and second.name,
+            first and first.band==4,second and second.band==4)
+    end
+
     local clear,review=servicePolicy.clear,servicePolicy.review
     function servicePolicy.clear(city,center)
         clear(city,center)
@@ -2559,9 +2689,14 @@ do
         neighboringSellers(city,pid,snapshot)
         local first,second=buildingSlots(snapshot)
         remember(center,first and first.source,first and first.target)
-        -- Only band 4 adds the closing +96 on top of the +48 preparation.
-        publish(city,center,first and first.name,second and second.name,
-            first and first.band==4,second and second.band==4)
+        -- Standalone finishes once the site's ordinary adjacency comparison
+        -- is known. A single publication keeps the saved slot grades stable.
+        if workshop==0 and snapshot.links then
+            snapshot.firstBuilding,snapshot.secondBuilding=first,second
+        else
+            publish(city,center,first and first.name,second and second.name,
+                first and first.band==4,second and second.band==4)
+        end
         if traceLite and first then
             print('CSC_LITE_BUILDING_PLAN',turn,pid,city:GetID(),first.source,first.target,
                 first.name,first.band,first.partners,first.services,second and second.name or '-',
@@ -2977,6 +3112,12 @@ do
             item.skipLayoutCue=true
             return
         end
+        -- One genuinely usable customer footprint earns 16 local points.
+        -- With Base and Specialty, add eight once: together with the eight
+        -- raw Specialty points in rank(), this matches a second Base (16)
+        -- and remains below working supply (24). Never reward a deposit
+        -- without a buyer option here, or increase the native cue amount.
+        local partnerCredit=workshop==0 and item.hasSpecialty and 24 or 16
         local connected=false
         for _,district in ipairs(item.geometry.districts) do
             -- Includes the Bakers' City Center, trading-only customers and
@@ -2985,7 +3126,7 @@ do
             local family=replacements[district] or district
             if profile.customers[district] or (partners[quarter] or {})[family]
                     or (serviceHosts[quarter] or {})[family] then
-                item.partnerValue=item.partnerValue+16
+                item.partnerValue=item.partnerValue+partnerCredit
                 connected=true
                 break
             end
@@ -3008,10 +3149,8 @@ do
         for _,plot in ipairs(item.geometry.openOwned) do
             local host=futureCustomer(plot,quarter,pid,snapshot)
             if host then
-                -- Sixteen local rank points match the first additional
-                -- Base (+4 and +12) and sit below a working Base (+24).
-                -- This chooses a footprint; the native bid band is unchanged.
-                if not connected then item.partnerValue=item.partnerValue+16 end
+                -- A real partner and an empty footprint share one credit.
+                if not connected then item.partnerValue=item.partnerValue+partnerCredit end
                 -- This first legal footprint proves the site has room. The
                 -- shortlist can replace it with a stronger local host before
                 -- the Quarter cue is chosen. It remains useful when the
@@ -3508,6 +3647,7 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
                     best.target,table.concat(best.pattern.peers,','))
             end
             local admitted=canCityProduce(ExposedMembers.CSC_Adjacency,snapshot,pid,city:GetID(),best.host.Hash)
+            snapshot.actualCustomer.admitted=admitted
             if traceLite and workshop==1 and not admitted and snapshot.customerCapacity
                     and snapshot.customerCapacity.used<snapshot.customerCapacity.allowed then
                 print('CSC_LITE_OPEN_SLOT_SITE',turn,pid,city:GetID(),best.host.DistrictType,
@@ -4095,6 +4235,7 @@ local function reviewCity(chosen,chosenCenter,id,turn)
     if servicePolicy then
         servicePolicy.review(chosen,chosenCenter,id,turn,snapshot,plans)
         if servicePolicy.finishExchange then servicePolicy.finishExchange(chosen,id,turn,snapshot) end
+        if workshop==0 and snapshot.links then servicePolicy.finishBuildings(chosen,id,turn,snapshot) end
         if servicePolicy.guardSupply then servicePolicy.guardSupply(chosen,chosenCenter,id,turn,snapshot) end
     end
     chosen:SetProperty(lastReview,turn)
@@ -4304,6 +4445,12 @@ end
 -- city can change the producer's opportunity across the city boundary.
 local relevant={}
 local sourceResources={}
+-- Wonders do not enter the ordinary production list. A completion beside
+-- another city's Quarter still wakes its seller through buildingChanged.
+for ix,b in pairs(servicePolicy.venueBuildings or {}) do
+    relevant[ix]=ix
+    relevant[b.Hash]=ix
+end
 for _,resources in pairs(validHosts) do
     for resource in pairs(resources) do sourceResources[resource]=true end
 end
@@ -4334,7 +4481,7 @@ local buyerHosts={}
 for quarter,rows in pairs(investments) do
     local hosts={}
     for _,r in ipairs(rows) do
-        if r.role=='customer' and r.stage<=3 then hosts[r.host]=true end
+        if r.role=='customer' and r.stage<=servicePolicy.pairedStage then hosts[r.host]=true end
     end
     if next(hosts) then buyerHosts[quarter]=hosts end
 end

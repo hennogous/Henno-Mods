@@ -231,6 +231,8 @@ class DeliveryTest(unittest.TestCase):
             self.addCleanup(db.close)
             db.executescript("""
                 CREATE TABLE CSC_AI_LightInvestments(BuildingType,DistrictType,Role,Stage);
+                CREATE TEMP TABLE CSC_AI_LiteProfile(Workshop);
+                INSERT INTO CSC_AI_LiteProfile VALUES (1);
                 INSERT INTO CSC_AI_LightInvestments VALUES
                     ('MILL','Q','producer',2),('SHOP','Q','producer',3),('OTHER','Q','producer',4),
                     ('BUY','D','customer',2),('BUY','D','customer',2),('LATE','D','customer',3);
@@ -243,6 +245,9 @@ class DeliveryTest(unittest.TestCase):
                 CREATE TABLE DistrictModifiers(DistrictType,ModifierId);
             """)
             db.execute("CREATE TEMP TABLE CSC_AI_LiteBuyerSteps(Buyer,Parent)")
+            live=self.overlay[delivery.SQL].decode()
+            db.executescript(live[live.index('CREATE TEMP TABLE CSC_AI_PairedInvestments'):
+                                  live.index('CREATE TABLE CSC_AI_LiteBuyerSteps AS')])
             db.executescript(body)
             return {name:sorted(db.execute('SELECT * FROM '+name)) for name, in
                     db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
