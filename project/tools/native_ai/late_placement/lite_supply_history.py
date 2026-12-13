@@ -53,7 +53,9 @@ def events(lines, seats):
                 if old in foundations:
                     foundations[old].setdefault('ended', turn)
                 for material in ('base', 'specialty'):
-                    missing.pop((old, material), None)
+                    gap = missing.pop((old, material), None)
+                    if gap:
+                        gap['until'] = turn
             current[plot] = key
             if pid in seats and row['event'] == 'foundation':
                 foundations.setdefault(key, dict(turn=turn, base=int(row['base']),
@@ -81,6 +83,8 @@ def events(lines, seats):
             # downtime clock. Retain all of their plot IDs for the repair.
             gap = missing.get(k)
             if not gap or gap['down'] != turn:
+                if gap:
+                    gap['until'] = turn
                 gap = dict(key=key, material=material, down=turn, lost_plots=set(),
                            returned_plots=set(), states=set())
                 missing[k] = gap
@@ -92,6 +96,14 @@ def events(lines, seats):
 
     # Join at the end. The harvest can be recorded after the supply sample
     # on the very same turn. District indices depend on the loaded package.
+    # One uninterrupted exchange can depend on both classes. Keep the
+    # class-specific evidence here. Totals across classes must deduplicate
+    # by turn, owner, producer, Service and recipient.
+    history = defaultdict(list)
+    for (turn, material), links in active.items():
+        if turn in readings:
+            for identity in links:
+                history[material, identity].append(turn)
     losses = []
     for key, material, turn, supplier, row in deposits:
         cause = supplier_tile_state(row)
@@ -103,7 +115,11 @@ def events(lines, seats):
             elif cause == 'resource_changed_or_removed' and any(
                     (key[0], supplier, t) in harvests for t in (turn-1, turn)):
                 cause = 'harvest'
-        losses.append(dict(key=key, material=material, turn=turn, supplier=supplier,
+        pid, _, producer = key
+        operated = any(m == material and link[:2] == (pid, producer)
+                       and any(foundations[key]['turn'] <= t < turn for t in turns)
+                       for (m,link), turns in history.items())
+        losses.append(dict(key=key, material=material, turn=turn, supplier=supplier, operated=operated,
                            cause=cause, decision=cause == 'harvest' or cause.startswith('DISTRICT_')))
     for gap in episodes:
         pid, _, producer = gap['key']
@@ -111,8 +127,22 @@ def events(lines, seats):
         stopped = previous - active[gap['down'], gap['material']]
         # A partial log can end between the supply and Service readings.
         # Missing output on that turn cannot count as a broken link.
-        gap['links_interrupted'] = (sum(p == pid and d == producer for p, d, _, _ in stopped)
-                                    if {gap['down']-1, gap['down']} <= readings else None)
+        gap['links_interrupted'] = None
+        if {gap['down']-1, gap['down']} <= readings:
+            # A repaired plot can feed a different buyer. Count only the
+            # first observed return of the original link before a second
+            # outage or capture. A missing input reading cannot establish
+            # a repair even if the Service later reappears.
+            links = []
+            for link in sorted(stopped):
+                if link[:2] != (pid, producer):
+                    continue
+                restored = min((t for t in history[gap['material'],link]
+                                if 'back' in gap and t >= gap['back'] and
+                                ('until' not in gap or t < gap['until'])), default=None)
+                links.append(dict(service=link[2], customer=link[3], restored=restored))
+            gap['links_interrupted'] = len(links)
+            gap['links'] = links
         for k in ('lost_plots', 'returned_plots', 'states'):
             gap[k] = sorted(gap[k])
         if 'back' in gap:
@@ -144,9 +174,23 @@ def window(foundations, losses, material, end, duration=None):
                 multiple=sum(v[material] > 1 for v in eligible.values()),
                 ownership_ended_before_loss=len(censored - first.keys()),
                 lost=len(first), lost_to_decisions=len(affected),
+                previously_operating=len({r['key'] for r in actions if r['operated']}),
                 physical_decisions=len({(r['turn'], r['supplier']) for r in actions}),
                 by_cause=dict(Counter(r['cause'] for r in rows)),
                 decision_rate=len(affected)/len(exposed) if exposed else None)
+
+
+def service_gaps(episodes):
+    """Count each interrupted exchange once, including a dual Stage 4 loss."""
+    returns = {}
+    for gap in episodes:
+        for link in gap.get('links', []):
+            key = (gap['down'], gap['key'], link['service'], link['customer'])
+            returns.setdefault(key, []).append(link['restored'])
+    # A joint outage requires credible restoration of both inputs. Use the
+    # later return when the two feeds come back on different readings.
+    delays = sorted(max(turns)-key[0] for key, turns in returns.items() if None not in turns)
+    return dict(interrupted=len(returns), resumed=len(delays), delays=delays)
 
 
 def summarize(arm):
@@ -158,6 +202,7 @@ def summarize(arm):
         cohorts={m: {str(d or 'all'): window(foundations, losses, m, end, d)
                      for d in (100, None)} for m in ('base', 'specialty')},
         first_owner_deposit_events=losses,
+        supply_service_gaps=service_gaps(episodes),
         working_interruptions=episodes)
 
 

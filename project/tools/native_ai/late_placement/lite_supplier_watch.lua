@@ -17,6 +17,11 @@ local function sampleCity(pid)
         if case.center then match=Map.GetPlot(city:GetX(),city:GetY()):GetIndex()==case.center end
         if match then
             surveySupplyDistrict(case.district,{{pid,city:GetName(),case.plot}},'CSC_SUPPLY_REPLAY',case.ordinary,true)
+            -- Record alternatives before either district occupies the
+            -- footprint. Keep both previews separate from queue decisions.
+            if case.secondary then
+                surveySupplyDistrict(case.secondary,{{pid,city:GetName(),case.plot}},'CSC_SECONDARY',case.ordinary,true)
+            end
             local built=city:GetDistricts():GetDistrict(GameInfo.Districts[case.district].Index)
             recordTile(pid,city:GetID(),built and Map.GetPlot(built:GetX(),built:GetY()):GetIndex() or -1)
             return true

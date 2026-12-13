@@ -83,7 +83,7 @@ def settlement_result(out, inputs, seats):
 
 def compare(source, qualification, control, candidate, start, end, player, city, plot, district, ordinary,
             *, wonder=None, audit_queue=False, workshop_job=False, center=None, standalone_job=None,
-            other_jobs=(), settlement=None):
+            other_jobs=(), settlement=None, secondary_district=None):
     protocol = load(source/'protocol.json')
     pins = load(source.parent.parent/'study.json')['pins']
     seats = load(source/'source.json')['original_ai']
@@ -103,7 +103,11 @@ def compare(source, qualification, control, candidate, start, end, player, city,
     require(receipt['turn']==start and receipt['status']=='archived' and sha(saved_game)==receipt['sha256']
             and receipt['native_owner']==load(source/'session-owner.json')
             and receipt['opening_sha256']==protocol['shared_save'], 'Source save identity changed')
-    packages = [load(p/'identity.json')['files'] for p in (control,candidate)]
+    # A passive survey can precede a matched intervention. Replay the
+    # exact policy that produced the saved game when checking if a second
+    # district could use the threatened footprint later in the same city.
+    releases=(control,) if candidate is None else (control,candidate)
+    packages = [load(p/'identity.json')['files'] for p in releases]
     require(not standalone_job or not (workshop_job or wonder or protocol.get('rhai5')),
             'Standalone job survey needs a standalone save')
     require(not other_jobs or standalone_job and all(pid in seats for pid,_ in other_jobs),
@@ -111,15 +115,22 @@ def compare(source, qualification, control, candidate, start, end, player, city,
     require(settlement is None or (not any((wonder,workshop_job,standalone_job))
             and start < settlement < end and center is not None),
             'A future city needs a known center and an in-window founding turn')
-    require(packages[0].keys()==packages[1].keys() and
-            [k for k in packages[0] if packages[0][k]!=packages[1][k]]==[SQL if wonder or standalone_job else LUA],
-            'Expected one changed Lite policy file')
+    if candidate is None:
+        require(secondary_district and not (wonder or workshop_job or standalone_job or settlement)
+                and packages[0]==protocol['lite_release'], 'Passive survey requires the original policy')
+    else:
+        require(packages[0].keys()==packages[1].keys() and
+                [k for k in packages[0] if packages[0][k]!=packages[1][k]]==[SQL if wonder or standalone_job else LUA],
+                'Expected one changed Lite policy file')
     csc = pins['packages']['csc']
     installed = Path(csc['path'])
     binary,user,saves = (Path(pins[k]) for k in ('binary','userdata','saves'))
     require(native_profile(binary)==(pins['executable_sha256'],pins['core_sha256']), 'Game version changed')
     require(load(source/'session-closed.json')['verified'], 'Source session still open')
     case = dict(player=player, city=city, plot=plot, district=district, ordinary=ordinary)
+    if secondary_district:
+        require(secondary_district!=district and not wonder, 'Need two distinct district types')
+        case['secondary']=secondary_district
     survey = '\n'.join(read(HERE/name) for name in ('city_material_cue_sites.lua','observe_supply_district_sites.lua'))
     if wonder:
         case['wonder']=wonder
@@ -148,7 +159,7 @@ def compare(source, qualification, control, candidate, start, end, player, city,
     pair = source/f'{family}-{plot}-{start}-{end}'
     if standalone_job:
         pair = source/f'job-{standalone_job}-{start}-{end}'
-    for variant,(pin,expected) in enumerate(zip((control,candidate),packages)):
+    for variant,(pin,expected) in enumerate(zip(releases,packages)):
         out = pair/pin.name
         inputs = dict(case=case, save=receipt['sha256'], start=start, end=end, policy=expected)
         if settlement is not None and (out/'session-closed.json').is_file() and not (out/'result.json').exists():
@@ -193,6 +204,9 @@ def compare(source, qualification, control, candidate, start, end, player, city,
                         WHERE a.ID GLOB 'CSC_AI_*' ORDER BY a.ID""").fetchall()
                     require(edges,'No Lite improvement edges loaded')
                     write_json(out/'job-edges.json',edges)
+                    prices=db.execute("""SELECT ResourceType, YieldChange FROM Resource_YieldChanges
+                        WHERE YieldType='YIELD_CSC_AI_PLACEMENT' ORDER BY ResourceType""").fetchall()
+                    write_json(out/'deposit-prices.json',prices)
                     preference=db.execute("""SELECT Value FROM AiFavoredItems
                         WHERE ListType='CSC_AI_WANT_UNIT_BUILDER' AND Item='UNIT_BUILDER'""").fetchall()
                     write_json(out/'builder-preference.json',preference)
@@ -213,6 +227,9 @@ def compare(source, qualification, control, candidate, start, end, player, city,
             pending = ((workshop_job or settlement is not None) and 'CSC_SUPPLY_REPLAY_PENDING' in reply
                        and 'CSC_SUPPLY_REPLAY_STATE' in reply)
             require(ready or pending, 'Could not survey the recorded city or supplier')
+            if secondary_district:
+                require('CSC_SECONDARY_CITY' in reply and 'CSC_SECONDARY_DONE' in reply,
+                        'Missing second district survey')
             c.play_replay(end)
         finally:
             try:

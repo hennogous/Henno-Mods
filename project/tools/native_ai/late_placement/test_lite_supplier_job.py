@@ -10,6 +10,29 @@ from test_lite_lifecycle import LUA as SCRIPT, SQL as DATABASE
 
 
 class SupplierJobTests(unittest.TestCase):
+    def test_deposit_trials_price_each_harvestable_input_once_only_for_standalone(self):
+        from lite_job_edges import statement, RESOURCE_TRIALS
+        for test,amount in RESOURCE_TRIALS.items():
+            with sqlite3.connect(':memory:') as db:
+                db.executescript("""
+                    CREATE TABLE CSC_AI_LiteProfile(Workshop);
+                    INSERT INTO CSC_AI_LiteProfile VALUES(1);
+                    CREATE TABLE CSC_AI_LightSupply(ResourceType);
+                    INSERT INTO CSC_AI_LightSupply VALUES('shared'),('shared'),('locked'),('prior');
+                    CREATE TABLE Resource_Harvests(ResourceType);
+                    INSERT INTO Resource_Harvests VALUES('shared'),('shared'),('other'),('prior');
+                    CREATE TABLE Resource_YieldChanges(ResourceType,YieldType,YieldChange);
+                    INSERT INTO Resource_YieldChanges VALUES('prior','YIELD_CSC_AI_PLACEMENT',2),
+                                                           ('shared','YIELD_FOOD',1);
+                """)
+                db.executescript(statement(test))
+                self.assertEqual(db.execute('SELECT count(*) FROM Resource_YieldChanges').fetchone(),(2,))
+                db.execute('UPDATE CSC_AI_LiteProfile SET Workshop=0')
+                db.executescript(statement(test)*2)
+                self.assertEqual(db.execute('SELECT * FROM Resource_YieldChanges ORDER BY 1,2').fetchall(),
+                    [('prior','YIELD_CSC_AI_PLACEMENT',2),('shared','YIELD_CSC_AI_PLACEMENT',amount),
+                     ('shared','YIELD_FOOD',1)])
+
     def test_worker_trial_changes_only_the_active_standalone_units_list(self):
         from lite_job_edges import statement
         with sqlite3.connect(':memory:') as db:

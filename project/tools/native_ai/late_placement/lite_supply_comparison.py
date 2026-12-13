@@ -57,6 +57,7 @@ def one_seed(root, seed, profiles):
             by_service=counts, active_at_end=report.get('endpoint_services'),
             service_interruptions=report['service_interruptions'],
             service_resumptions=report['service_resumptions'],
+            supply_service_gaps=history['supply_service_gaps'],
             cohorts=history['cohorts'], working_losses=len(interruptions),
             returned=len(recovered), same_plot=sum(e['same_plot'] for e in recovered),
             median_turns_to_supply=median(e['delay'] for e in recovered) if recovered else None,
@@ -88,7 +89,11 @@ def pooled(games, profile):
                 counts['lost_to_decisions']/counts['exposed'] if counts['exposed'] else None))
     mean = sum(game['common_popup_free']*game['profiles'][profile]['turn_seconds']['mean']
                for game in games)/sum(game['common_popup_free'] for game in games)
+    gaps = [a['supply_service_gaps'] for a in arms]
+    delays = sorted(turns for g in gaps for turns in g['delays'])
     return dict(turns=total, non_storekeeper=other, by_service=dict(services), cohorts=cohorts,
+                supply_service_gaps=dict(interrupted=sum(g['interrupted'] for g in gaps),
+                                         resumed=len(delays), delays=delays),
                 economy=dict(economy), mean_seconds=mean, max_seconds=max(a['turn_seconds']['maximum'] for a in arms))
 
 

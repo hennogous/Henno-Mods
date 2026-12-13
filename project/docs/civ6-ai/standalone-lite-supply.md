@@ -74,6 +74,16 @@ stronger penalty, the same contract selected a Theater Square at 532
 and founded it on 901 on T54. A local valuation can change which
 district wins even when the preferred tile stays the same.
 
+**Edinburgh, frontier exception.** Across the controls only one of 44
+Quarters founded without owned Base later ran a Service for the founding
+player. Bakers 614 gained Flax 540, improved it by T148 and delivered 88
+Storekeeper turns. A T125 replay checked whether the stronger penalty
+would cost the city that opportunity. Edinburgh settled T127. Neither
+arm applied the strong penalty there. Both submitted contract 2450 at
+346 on T128 and founded Bakers 614 beside unclaimed Flax and Cattle on
+T129. By completion on T135 the city owned one input. These readings
+cover the common interior of the two T125–138 replays.
+
 **Builder replacements, Problems 2.2 and 3.2.** See the
 [Farm and Mine comparisons](apothecaries-lite-121226117.md#t150-replay-of-competing-improvement-jobs).
 Keep existing Farm and Mine signals as the starting point. The
@@ -128,6 +138,32 @@ preview alone provides no basis for tuning this contract.
 from 10 to 60 yielded [the same purchases and repair gap](lite-supplier-lifecycle.md#a-shared-farm-stayed-down-for-88-turns)
 on the second seed. All 19 readings in each arm totaled 145 Service
 turns. Neither restored the two Storekeepers. Keep the existing weight.
+
+## Where a Service was lost or restored
+
+**Sarpsborg on 131226127.** This city accounts for 143 of the 238
+Incense Bearer turns lost in the first candidate. Both games founded
+Apothecaries on plot 1425 on T57. Tobacco 1424 worked from T64 in
+`supply1`. Both versions promoted Holy Site 1499 from T71. The control
+submitted a Holy Site at 1,246 on T91, founded it T96 and started work
+on the Stave Church on T108. The candidate selected Chichen Itza on
+T88, completed it on T116 and took up a Tailors plan. Lite continued
+to suggest Holy Site 1499 until T129. No Holy Site contract appeared
+for this city. On T135 the Commercial Hub took 1499. A stronger clue
+choosing between Holy Site plots addresses a different decision.
+
+**Flax 1172 on 131226127.** In the full candidate game, the two
+dependent Quarters lost working supply on T169. Both regained it on
+T185. The Storekeeper linking producer 131073 to customer 65536 stopped
+on T169 and resumed on T185. Only count the original Service and
+recipient when measuring recovery. A shared repair can supply multiple
+Quarters while restoring just one Service.
+
+**Skien on 121226117.** Storekeeper at Bakers 2006 ran through T234.
+On T235 Wheat 2007 still existed but the Farm had gone. Solar Farm
+reservations on that plot appear on T240 and T241. The Builder harvested
+the Wheat on T243. The harvest removed the option to restore supply
+eight turns after the interruption began. The first removal is unresolved.
 
 ## Reproduction
 

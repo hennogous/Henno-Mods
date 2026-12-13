@@ -22,6 +22,10 @@ CASES = {
     'power': (225, 238, 2067, 'XOCHICALCO', 2067, 'DISTRICT_COMMERCIAL_HUB'),
     'worker': (175, 194, 1172, 'MEROE', 1172, 'DISTRICT_COMMERCIAL_HUB'),
 }
+# Reuse the late control with four verified replacement jobs. Start at the
+# smallest private yield, then test sensitivity without changing the map,
+# payout, improvement edges or worker demand. No runtime policy uses this.
+RESOURCE_TRIALS = {'deposit1': 1, 'deposit4': 4}
 # Reuse the control from T150. The two Sheep and the Bananas are all
 # threatened in that replay. These are isolated diagnostic edits. The
 # candidate policy must derive eligibility from actual supply families.
@@ -44,6 +48,19 @@ FILTERS = {
 
 
 def statement(test):
+    if test in RESOURCE_TRIALS:
+        # Resource_YieldChanges prices the resource type everywhere. Even
+        # a positive result here needs a separate check on unrelated tiles.
+        return f"""
+-- Diagnostic only. One price per harvestable resource across all suppliers.
+INSERT INTO Resource_YieldChanges (ResourceType, YieldType, YieldChange)
+SELECT DISTINCT s.ResourceType, 'YIELD_CSC_AI_PLACEMENT', {RESOURCE_TRIALS[test]}
+FROM CSC_AI_LightSupply s JOIN Resource_Harvests h USING (ResourceType)
+WHERE EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0)
+    AND NOT EXISTS (SELECT 1 FROM Resource_YieldChanges y WHERE y.ResourceType = s.ResourceType
+                    AND y.YieldType = 'YIELD_CSC_AI_PLACEMENT')
+ORDER BY s.ResourceType;
+"""
     if test=='worker':
         # Test sensitivity in the existing demand window. A larger Units
         # preference affects the entire player. It cannot assign a Builder.
@@ -102,7 +119,7 @@ def pin(root, test):
     payload = frozen_payload(root/'release-control',manifest)
     payload[SQL] += statement(test).encode()
     prefix='penalize-' if test=='power' else 'stronger-' if test in BOOSTS or test=='worker' else 'without'
-    label = root/f'release-{prefix}{test}'
+    label = root/f'release-{test}' if test in RESOURCE_TRIALS else root/f'release-{prefix}{test}'
     hashes = {k:sha256(data).hexdigest() for k,data in payload.items()}
     with TemporaryDirectory() as temp:
         for name,data in payload.items():
@@ -114,18 +131,24 @@ def pin(root, test):
 
 
 def run(root, source, test):
-    start,end,job,city,tile,district=CASES['farm' if test in BOOSTS or test=='sparse' else test]
+    fixture='farm' if test in BOOSTS or test=='sparse' else 'power' if test in RESOURCE_TRIALS else test
+    start,end,job,city,tile,district=CASES[fixture]
     base=root/'release-control'
     other=pin(root,test)
     require(load(source/'protocol.json')['lite_release']==load(base/'identity.json')['files'],
             'Use the exact original Lite control')
-    extra={'power':((4,1719),(5,692),(5,757)), 'worker':((1,1100),)}.get(test,())
+    extra={'power':((4,1719),(5,692),(5,757)), 'worker':((1,1100),)}.get(fixture,())
     player=1 if test=='worker' else 3
     compare(source,root/'qualification.json',base,other,start,end,player,'LOC_CITY_NAME_'+city,
             tile,district,'YIELD_GOLD',standalone_job=job,other_jobs=extra)
     pair=source/f'job-{job}-{start}-{end}'
     old,new=(set(map(tuple,load(pair/p.name/'job-edges.json'))) for p in (base,other))
     removed=sorted(old-new)
+    if test in RESOURCE_TRIALS:
+        resources=load(pair/other.name/'deposit-prices.json')
+        require(old==new and len(resources)==8 and all(value==RESOURCE_TRIALS[test] for _,value in resources),
+                'Expected the eight harvestable inputs of the pinned three-Quarter fixture only')
+        return
     if test=='sparse':
         require(not new-old and len(removed)==1 and removed[0][1]=='CSC_AI_RETAIN_TAILORS__IMPROVEMENT_FARM',
                 'Expected to withdraw only the Tailors civic Farm bonus')
@@ -159,7 +182,7 @@ if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
     parser.add_argument('root',type=Path)
     parser.add_argument('source',type=Path)
-    parser.add_argument('tests',nargs='+',choices=(*CASES,*BOOSTS,'sparse'))
+    parser.add_argument('tests',nargs='+',choices=(*CASES,*BOOSTS,*RESOURCE_TRIALS,'sparse'))
     args=parser.parse_args()
     for test in args.tests:
         run(args.root,args.source,test)

@@ -1,7 +1,7 @@
 """Small passive-log fixtures for supply follow-up and the two material gates."""
 from unittest import TestCase
 
-from lite_supply_history import events, window
+from lite_supply_history import events, window, service_gaps
 
 
 def record(kind, **fields):
@@ -35,12 +35,14 @@ class InputHistory(TestCase):
             sample = dict(exposed=exposed, lost_to_decisions=losses,
                           decision_rate=losses/exposed if exposed else None)
             runs = dict(turns=42, non_storekeeper=20, by_service={}, economy={},
+                        supply_service_gaps=dict(interrupted=1, resumed=1, delays=[5]),
                         turn_seconds=dict(mean=seconds, maximum=seconds+1),
                         cohorts={m:{k:sample for k in ('100','all')} for m in ('base','specialty')})
             return dict(common_popup_free=n, profiles={'control':runs})
         summary = pooled([game(2,1,100,6), game(8,1,150,8)], 'control')
         self.assertEqual(summary['cohorts']['base']['100']['decision_rate'], 0.2)
         self.assertEqual(summary['mean_seconds'], 7.2)
+        self.assertEqual(summary['supply_service_gaps'], dict(interrupted=2, resumed=2, delays=[5,5]))
         self.assertEqual(summary['max_seconds'], 9)
         self.assertEqual(summary['non_storekeeper'], 40)
         no_input = pooled([game(0,0,20,10)], 'control')
@@ -82,3 +84,22 @@ class InputHistory(TestCase):
                              back(23,material='specialty')], {1})
         self.assertEqual(gaps[0]['links_interrupted'], 1)
         self.assertEqual(gaps[0]['delay'], 3)
+
+    def test_return_needs_same_customer_before_another_outage_or_capture(self):
+        readings = [f'CSC_MILESTONE_SERVICE_END\t{t}\t0\t0' for t in range(19,31)]
+        for turn,customer in [(19,111),(19,112),(19,113),(22,114),(23,111),(26,112),(29,113)]:
+            readings.append(f'CSC_MILESTONE_SERVICE_LINK\t{turn}\t1\tQ\t2\tS2\t110\t{customer}')
+        for stop in (lost(turn=26), site(turn=26,pid=2,event='ownership-change')):
+            f, losses, gaps = events([site(), *readings, lost(district=4), back(22,12), stop], {1})
+            self.assertEqual(window(f, losses, 'base', 250)['previously_operating'], 1)
+            self.assertEqual(gaps[0]['links_interrupted'], 3)
+            self.assertEqual([link['restored'] for link in gaps[0]['links']], [23,None,None])
+
+    def test_stage_four_dual_outage_has_one_clock_for_the_exchange(self):
+        readings = [f'CSC_MILESTONE_SERVICE_END\t{t}\t0\t0' for t in range(19,26)]
+        for t in (19,25):
+            readings.append(f'CSC_MILESTONE_SERVICE_LINK\t{t}\t1\tQ\t4\tS4\t110\t111')
+        lines = [site(), *readings, lost(), lost(**{'class':'specialty'}), back(22)]
+        self.assertEqual(service_gaps(events(lines,{1})[2]),dict(interrupted=1,resumed=0,delays=[]))
+        lines.append(back(24,material='specialty'))
+        self.assertEqual(service_gaps(events(lines,{1})[2]),dict(interrupted=1,resumed=1,delays=[5]))
