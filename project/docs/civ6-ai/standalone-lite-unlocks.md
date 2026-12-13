@@ -74,12 +74,22 @@ Service link-turns across the replay rose from 153 to 189. Across the
 five original AI seats the total rose from 668 to 701. Count these as
 a matched example, not a population estimate.
 
+## A single early link raised Feudalism's score
+
+The T75 checkpoint on 131226137 already had a working Mill at 2206,
+improved Maize at 2281 and a Granary at 2132. Replay to T86 with
+`supply1` and the cost-scaled build. Both versions researched Civil
+Service first. The new one adopted one Feudalism strategy on T75.
+Feudalism's score on T76 rose from 160.4 to 4,070.9. Both started it
+on T77, and the strategy stopped on T80. In both games Storekeeper
+was active T81–86. Keep the current price. The AI was already going
+to take this path as soon as it finished Civil Service.
+
 ## Scope of the evidence
 
-This game gave a live test of the Stage 4 civic path. The earlier-stage
-and technology mappings loaded, but no other gate received a ready
-signal during this window. Check a naturally late Stage 2 or 3 unlock
-and a technology choice next. The offline tests cover withdrawal on
+The Stage 4 civic changed actual research. The Stage 2 civic increased
+in value and held its existing place in the queue. Check a naturally
+late Stage 3 unlock and a technology choice next. The offline tests cover withdrawal on
 lost supply, pillage and research completion. A lost link returning
 before research finishes deserves a separate native check because
 [earlier strategy trials](../research/mods/csc-research-influence-findings-20261021.md)

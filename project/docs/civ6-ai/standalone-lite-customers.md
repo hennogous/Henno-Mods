@@ -27,6 +27,26 @@ In 19 of the 25 unfounded cases the city submitted another district and
 no matching district from first suggestion through 12 turns after the last.
 Two city names could not be joined to the contract log.
 
+### The building gap narrows over time
+
+The three archived `supply1` games had 35 Quarter and stage combinations
+at T150 with functioning required materials and at least one completed
+customer district. Of these, 26 had both building roles operating.
+At T250 it was 59 of 60. The counts come from `chain_funnel` on each
+full census. They include trading partners such as Markets that do not
+host every associated Service. Measure how early the exchange opens,
+since a final building count alone can hide a long delay.
+
+### Comparing with Full
+
+Use the pinned three-Quarter version throughout, including the policy
+fix. Full's `StageTwoProfiles` and the economy module's `families`
+table explicitly list Bakers and Tailors. The installed files matched
+the repository. Report the two original Quarters separately alongside
+whole-mod totals because Apothecaries have different guidance coverage.
+The benchmark seeds are 121226117, 131226127, 131226137 and a fourth
+registered before map generation, 141226147.
+
 ## Sarpsborg on 131226127
 
 In the earlier `exchange19` game, the AI also had a Holy Site request from
