@@ -208,7 +208,7 @@ problem. Civ can still prefer another plot after we get the district
 type and ordinary adjacency right.
 
 For four-way runs, use the [investment report](../../tools/native_ai/late_placement/lite_investment_results.py)
-with the study root and `--arms stock current early4 full`. It counts
+with the study root and `--arms stock current restore5 full`. It counts
 Service turns on the common observations, pools elapsed time by shared
 popup-free turns and breaks out Full's two managed industries. The
 earlier three-map check with `--arms control supply1` reproduces 4,334

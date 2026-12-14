@@ -85,6 +85,7 @@ class Exchange(unittest.TestCase):
             local plots={}
             local function deposit(dir,resource,imp,damaged)
                 plots[dir]={GetX=zero,GetY=zero,canBuild=true,
+                    GetIndex=function()return dir+10 end,
                     GetResourceType=function()return resource end,
                     GetOwner=function()return 1 end,GetDistrictType=function()return -1 end,
                     GetImprovementType=function()return imp end,
@@ -99,6 +100,22 @@ class Exchange(unittest.TestCase):
             local r=review()
             assert(r.baseJob and r.baseJobs==2 and r.basePlot==plots[1] and r.baseWorking==0)
             assert(r.specJob and r.specJobs==1 and r.specPlot==plots[4] and r.specWorking==0)
+            assert(not r.baseRecovery and not r.specRecovery)
+            local function recovery()
+                -- Match the strategy pass. A low-cost supply count precedes
+                -- the legality check and must not hide a rebuild opportunity.
+                local snapshot={recovery=true}
+                local count=inspectRing(center,profile,1,snapshot,false)
+                local jobs=inspectRing(center,profile,1,snapshot,true)
+                assert(count.baseWorking==jobs.baseWorking)
+                assert(jobs==inspectRing(center,profile,1,snapshot,true))
+                return jobs
+            end
+            r=recovery()
+            assert(r.baseRecovery.plot==11 and r.baseRecovery.job==6 and not r.baseRecovery.repair)
+            assert(r.specRecovery.plot==14 and r.specRecovery.repair)
+            deposit(2,8,6,true)
+            assert(recovery().baseRecovery.plot==12)
             deposit(2,8,6,false);deposit(5,9,6,false)
             r=review()
             assert(r.basePlot==plots[2] and r.specPlot==plots[5])
@@ -106,6 +123,7 @@ class Exchange(unittest.TestCase):
             plots[1].canBuild=false
             r=review()
             assert(not r.baseJob and r.basePlot==plots[0] and r.specPlot==plots[3])
+            assert(not recovery().baseRecovery)
         """)
 
     def test_saved_footprints_wake_on_harvest_or_cross_city_displacement(self):

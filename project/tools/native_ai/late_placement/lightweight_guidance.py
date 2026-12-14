@@ -1976,7 +1976,11 @@ end)
                 # Civ already writes route starts, ends, both city names and
                 # ordinary yields. Retain them before the next game resets
                 # the log so we can audit customer catchments and imports.
-                for name in ('AI_CityBuild.csv','City_BuildQueue.csv','Game_TradeManager.csv'):
+                # The Lua callback can become true again inside Civ's
+                # strategy cooldown. Compare readiness with actual adoption,
+                # civic and technology choices before attributing an effect.
+                for name in ('AI_CityBuild.csv','City_BuildQueue.csv','Game_TradeManager.csv',
+                             'AI_Victories.csv','AI_GovtPolicies.csv','AI_Research.csv'):
                     path=user/'Logs'/name
                     if path.is_file():
                         shutil.copyfile(path,out/name)

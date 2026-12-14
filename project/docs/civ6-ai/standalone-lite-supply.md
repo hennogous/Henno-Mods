@@ -397,6 +397,35 @@ accepts `--start 200 --end 221 --player 1 --supplier 1543`. Compare
 `supplier-reservations.csv`, `builder-competition.csv.gz` and
 `CSC_TEST_INPUT_STATE` alongside `CSC_MILESTONE_SERVICE_LINK`.
 
+### Temporary recovery and a second disruption
+
+The [diagnostic pair](../../tools/native_ai/late_placement/lite_repair_trial.py)
+gave both arms the same private yields and the same callback. Only
+`pulse-on` returned a positive preference while an eligible Farm was
+pillaged. T200–212 results on the same saved position:
+
+| Result | Off | On |
+|---|---:|---:|
+| All Service turns | 131 | 141 |
+| Storekeeper and Innkeeper turns in Buhen | 0 | 10 |
+| Resource-free Farm 1246 reservation value T201 | 197 | 298 |
+| Other Farm 1027 reservation value T201 | 725 | 725 |
+
+The native strategy started T200, the Farm won at 267 on T201, the
+Builder repaired T203 and the strategy stopped T204. Both links ran
+T204–208. On T209 the Farm disappeared but the Wheat remained. This
+motivated including a legal rebuild in the integrated candidate.
+
+The integrated `buhen-restore5` replay through T221 recognized the first
+repair and earned six Service turns from T204 through T206. This time
+the Farm was pillaged again, still present, on T207. Lua renewed demand
+on T207–220. The game did not resume the strategy. The T216 reservation
+was worth 165 and found no available Builder. The first strategy stop
+on T204 put the next ordinary adoption outside this replay window.
+The [strategy timing note](topics/csc/research-and-strategies.md) explains
+the 20-turn gate. Rebuilding after outright removal still needs a live
+example.
+
 ## Roxburgh passed on an unsupplied Quarter
 
 14 December 2026 · Problems 1.8 and 2.2

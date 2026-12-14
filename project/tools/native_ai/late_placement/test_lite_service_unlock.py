@@ -87,7 +87,32 @@ class ServiceResearch(unittest.TestCase):
                       'CivicModifiers','TechnologyModifiers','RequirementSets'):
             self.assertEqual(db.execute('SELECT * FROM '+table).fetchall(), [], table)
 
-    def runtime(self, repair=None):
+    def test_recovery_job_maps_are_private_and_deduplicated(self):
+        for workshop in (0,1):
+            db=self.database(workshop)
+            db.executescript("""
+                CREATE TABLE CSC_AI_LightSupply(QuarterKey, ImprovementType);
+                CREATE TABLE Improvement_Adjacencies(ImprovementType,YieldChangeId);
+                CREATE TABLE Adjacency_YieldChanges(ID PRIMARY KEY,Description,YieldType,YieldChange,
+                                                    TilesRequired,AdjacentDistrict);
+                INSERT INTO CSC_AI_LightSupply VALUES ('X','F'),('X','F'),('X','G'),('X','H');
+                INSERT INTO Improvement_Adjacencies VALUES
+                    ('F','CSC_AI_SUPPLY_JOB_1'),('G','CSC_AI_SUPPLY_JOB_2'),('H','UNRELATED');
+                INSERT INTO Adjacency_YieldChanges(ID,AdjacentDistrict) VALUES
+                    ('CSC_AI_SUPPLY_JOB_1','DISTRICT_CSC_X_QUARTER'),
+                    ('CSC_AI_SUPPLY_JOB_2','DISTRICT_CSC_X_QUARTER'),
+                    ('UNRELATED','DISTRICT_CSC_X_QUARTER');
+            """)
+            db.executescript(SQL[SQL.index('CREATE TABLE CSC_AI_RecoverJobs'):SQL.index('-- Service research (standalone')])
+            rows=db.execute("""SELECT j.Job,a.YieldChange,d.Value,b.Value
+                FROM CSC_AI_RecoverJobs j JOIN Adjacency_YieldChanges a ON a.YieldType=j.Signal
+                JOIN AiFavoredItems d ON d.ListType='DefaultYieldBias' AND d.Item=j.Signal
+                JOIN AiFavoredItems b ON b.ListType=j.Bias AND b.Item=j.Signal
+                JOIN Strategy_Priorities s ON s.StrategyType=j.Strategy AND s.ListType=j.Bias
+                ORDER BY j.Job""").fetchall()
+            self.assertEqual(rows,[] if workshop else [('F',4,-100,125),('G',4,-100,125)])
+
+    def runtime(self, repair=False):
         vm = LuaRuntime()
         vm.execute("""
             workshop=0; turn=1; eligible=true; scans=0; base=1; spec=1; calls={}
@@ -129,11 +154,7 @@ class ServiceResearch(unittest.TestCase):
                 GetCities=function()return {Members=function()return ipairs({q.city})end}end}}
         """)
         lua=LUA
-        if repair is not None:
-            from lite_repair_trial import variant
-            import rhai5_delivery as delivery
-            data=variant({delivery.LUA:lua.encode(),delivery.SQL:SQL.encode()},repair)
-            lua=data[delivery.LUA].decode()
+        if repair:
             vm.execute("""
                 GameInfo.Improvements={I={Index=12}}
                 GameInfo.CSC_AI_RecoverJobs=function()
@@ -141,27 +162,29 @@ class ServiceResearch(unittest.TestCase):
                     return function() local row=job;job=nil;return row end
                 end
                 base=0;damaged=true;civic=true;tech=true
-                function inspectRing()
-                    return {baseWorking=base,specWorking=spec,baseJob=damaged,basePlot={
-                        GetIndex=function()return 1 end,GetImprovementType=function()return 12 end,
-                        IsImprovementPillaged=function()return damaged end}}
+                function inspectRing(_,_,_,snapshot,needsJobs)
+                    local job=needsJobs and snapshot.recovery and (damaged or empty)
+                        and {plot=1,job=12,repair=damaged} or nil
+                    return {baseWorking=base,specWorking=spec,base=1,spec=1,
+                        baseRecovery=job,specRecovery=job}
                 end
             """)
         vm.execute(lua[lua.index('-- Service research.'):lua.index('-- On load, process any saved urgent')])
         return vm
 
-    def test_repair_trial_closes_and_reopens_only_for_a_restorable_service(self):
-        for enabled in (False,True):
-            self.runtime(repair=enabled).execute("""
-                local active=...
-                local f=calls.CSC_AI_RECOVER_JOB
-                assert(f(3,1)==active and f(3,101)~=active)
-                turn=2;damaged=false;base=1;assert(not f(3,1))
-                turn=3;damaged=true;base=0;assert(f(3,1)==active)
-                turn=4;a.broken=true;assert(not f(3,1))
-                turn=5;a.broken=false;spec=0;civic=false;assert(not f(3,1))
-                turn=6;civic=true;base=1;assert(not f(3,1))
-            """,enabled)
+    def test_recovery_closes_and_reopens_only_for_a_restorable_service(self):
+        self.runtime(repair=True).execute("""
+            local f=calls.CSC_AI_RECOVER_JOB
+            assert(f(3,1) and not f(3,101))
+            turn=2;damaged=false;base=1;assert(not f(3,1))
+            turn=3;damaged=true;base=0;assert(f(3,1))
+            turn=4;a.broken=true;assert(not f(3,1))
+            turn=5;a.broken=false;spec=0;civic=false;assert(not f(3,1))
+            turn=6;base=1;assert(f(3,1))
+            turn=7;spec=1;assert(not f(3,1))
+            turn=8;damaged=false;empty=true;base=0;civic=true;assert(f(3,1))
+            turn=9;empty=false;assert(not f(3,1))
+        """)
 
     def test_independent_links_and_loss(self):
         self.runtime().execute("""

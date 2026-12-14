@@ -71,4 +71,29 @@ Limits: An arbitrary numerical placement formula needs a separately proved consu
 
 Sources: [Current future-economy study](../../../research/mods/csc-future-economy-forecast-20261103.md), [profile source audit](../../../research/mods/csc-ai-profile-source-audit-20261028.md).
 
+## Timing for repeat demand
+
+14 December 2026. **Allow 20 turns for ordinary readoption after a
+strategy stops.** On Windows Steam XP2 `4de40abf`, the native strategy
+pass compares the current turn to the per-strategy deadline. Start and
+stop both set it to the current turn plus 20. The inverse release
+condition can stop an active strategy earlier. A new positive callback
+still has to wait for the deadline.
+
+The [Buhen replay](../../standalone-lite-supply.md#temporary-recovery-and-a-second-disruption)
+shows the difference. Recovery stopped T204 and Lua asked again T207.
+The next ordinary adoption could occur from T224. The same issue can
+affect a Service unlock when the exchange breaks and then comes back.
+The callback receipt, the Following or Stopped event in AI_Victories.csv
+and the native choice each answer a different question.
+
+The Ghidra reference `324c51e9` identifies VictoryStrategy Execute,
+StartStrategy and EndStrategy at RVAs `536b00`, `538fb0` and `5366c0`.
+REA verified the current counterparts at `536ae0`, `538f90` and
+`5366a0`. Execute checks the deadline array at offset `0x90`. The two
+writers add `0x14` to the turn counter. In the short customer study
+replay logs, 14 of 26 same-player, same-strategy `CSC_AI_WANT_*`
+restarts occurred exactly 20 turns after stopping. None were earlier.
+These observations include repeated checkpoints.
+
 [Complete source map](source-map.md).

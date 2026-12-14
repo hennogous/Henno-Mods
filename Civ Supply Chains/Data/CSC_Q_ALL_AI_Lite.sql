@@ -654,6 +654,64 @@ FROM CSC_AI_LightInvestments
 WHERE Role = 'producer' AND Stage = 2
     AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 1);
 
+-- Restore an exchange missing one improvement (standalone, 3.2 and 13.1).
+-- Use the same Quarter / improvement edges as normal Builder guidance,
+-- including modded hosts. One signal serves all materials on that edge.
+-- A Farm can also go on bare land. Lua therefore switches on the matching
+-- player-wide priority only while one legal job could restore a Service.
+CREATE TABLE CSC_AI_RecoverJobs AS
+SELECT DISTINCT a.ID AS Origin, a.AdjacentDistrict AS Host, i.ImprovementType AS Job,
+    'YIELD_CSC_AI_RECOVER_' || s.QuarterKey || '__' || i.ImprovementType AS Signal,
+    'CSC_AI_RECOVER_' || s.QuarterKey || '__' || i.ImprovementType AS Strategy,
+    'CSC_AI_RECOVER_BIAS_' || s.QuarterKey || '__' || i.ImprovementType AS Bias
+FROM CSC_AI_LightSupply s
+JOIN Improvement_Adjacencies i ON i.ImprovementType = s.ImprovementType
+JOIN Adjacency_YieldChanges a ON a.ID = i.YieldChangeId
+    AND a.AdjacentDistrict = 'DISTRICT_CSC_' || s.QuarterKey || '_QUARTER'
+WHERE a.ID GLOB 'CSC_AI_SUPPLY_JOB_*'
+    AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0);
+
+INSERT INTO Types (Type, Kind)
+SELECT Signal, 'KIND_YIELD' FROM CSC_AI_RecoverJobs
+UNION ALL SELECT Strategy, 'KIND_VICTORY_STRATEGY' FROM CSC_AI_RecoverJobs;
+
+INSERT INTO Yields (YieldType, Name, IconString, OccupiedCityChange, DefaultValue)
+SELECT Signal, 'LOC_CSC_AI_PLACEMENT_NAME', '', 0, 1 FROM CSC_AI_RecoverJobs;
+
+-- Four extra private units moved Buhen's repair ahead of a Solar Farm.
+-- Lua checks the actual Service unlock. Keeping this yield distinct from
+-- the standing retention edge lets the AI withdraw the extra weight alone.
+INSERT INTO Adjacency_YieldChanges
+        (   ID, Description, YieldType, YieldChange, TilesRequired, AdjacentDistrict   )
+SELECT 'CSC_EXTRA_' || Origin, 'LOC_CSC_AI_PLACEMENT_NAME', Signal, 4, 1, Host
+FROM CSC_AI_RecoverJobs ORDER BY Origin;
+
+INSERT INTO Improvement_Adjacencies (ImprovementType, YieldChangeId)
+SELECT Job, 'CSC_EXTRA_' || Origin FROM CSC_AI_RecoverJobs ORDER BY Origin;
+
+INSERT INTO Strategies (StrategyType, NumConditionsNeeded)
+SELECT Strategy, 1 FROM CSC_AI_RecoverJobs;
+
+INSERT INTO StrategyConditions
+        (   StrategyType, ConditionFunction, StringValue, ThresholdValue, Forbidden, Exclusive   )
+SELECT Strategy, 'Call Lua Function', Strategy, 1, 0, 0 FROM CSC_AI_RecoverJobs
+UNION ALL SELECT Strategy, 'Call Lua Function', Strategy, 101, 1, 1 FROM CSC_AI_RecoverJobs;
+
+INSERT INTO AiListTypes (ListType)
+SELECT Bias FROM CSC_AI_RecoverJobs;
+
+INSERT INTO AiLists (ListType, System)
+SELECT Bias, 'Yields' FROM CSC_AI_RecoverJobs;
+
+INSERT INTO Strategy_Priorities (StrategyType, ListType)
+SELECT Strategy, Bias FROM CSC_AI_RecoverJobs;
+
+-- Cancel the default, then restore the normal private placement weight
+-- (100 + 25) during recovery. The yield has no spendable counterpart.
+INSERT INTO AiFavoredItems (ListType, Item, Favored, Value)
+SELECT 'DefaultYieldBias', Signal, 0, -100 FROM CSC_AI_RecoverJobs
+UNION ALL SELECT Bias, Signal, 0, 125 FROM CSC_AI_RecoverJobs;
+
 -- Service research (standalone Lite, Problems 6.1 / 9.1 / 12.1).
 -- Read the activation gates, including benefits without a scalar yield
 -- (e.g. healing). Each anchor ties a producer to one recipient. The owner's

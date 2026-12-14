@@ -782,6 +782,7 @@ local function inspectRing(site,profile,pid,snapshot,needsJobs)
                 local allowed=hosts[resource] or {}
                 local working=allowed[imp] and not p:IsImprovementPillaged()
                 local actionable=allowed[imp] and p:IsImprovementPillaged()
+                local job=actionable and imp
                 if needsJobs and not working and not actionable and imp<0 then
                     for ix in pairs(allowed) do
                         local def=GameInfo.Improvements[ix]
@@ -789,7 +790,14 @@ local function inspectRing(site,profile,pid,snapshot,needsJobs)
                         local civic=def.PrereqCivic and GameInfo.Civics[def.PrereqCivic]
                         if (not tech or Players[pid]:GetTechs():HasTech(tech.Index))
                             and (not civic or Players[pid]:GetCulture():HasCivic(civic.Index))
-                            and ImprovementBuilder.CanHaveImprovement(p,ix,pid) then actionable=true;break end
+                            and ImprovementBuilder.CanHaveImprovement(p,ix,pid) then
+                            actionable=true
+                            if not snapshot.recovery then break end
+                            -- In a recovery snapshot the improvement identity
+                            -- selects a strategy. Prefer a stable loaded ID
+                            -- when several legal hosts supply the same input.
+                            if not job or ix<job then job=ix end
+                        end
                     end
                 end
                 for _,class in ipairs({'base','spec'}) do
@@ -810,6 +818,14 @@ local function inspectRing(site,profile,pid,snapshot,needsJobs)
                         if actionable then
                             ring[class..'Job']=true
                             ring[class..'Jobs']=ring[class..'Jobs']+1
+                            if snapshot.recovery then
+                                -- Repair before rebuilding. Direction order
+                                -- breaks ties even if a separate copy works.
+                                local old=ring[class..'Recovery']
+                                if not old or (imp>=0 and not old.repair) then
+                                    ring[class..'Recovery']={plot=p:GetIndex(),job=job,repair=imp>=0}
+                                end
+                            end
                         end
                         if working then ring[class..'Working']=ring[class..'Working']+1 end
                     end
@@ -4716,15 +4732,60 @@ if workshop==0 and GameInfo.CSC_AI_ServiceResearch then
         return d and d:IsComplete() and not d:IsPillaged() and working(city,p,item)
     end
 
+    -- This is a strategy weight, not a Builder order. The extra four
+    -- private points apply to the player's matching jobs until the next
+    -- strategy review. In Buhen the Farm won on T201, was repaired on
+    -- T203, then disappeared T209. Also recognize an empty, still legal
+    -- supply plot. Never ask for a different use of an occupied tile.
+    local recovery={}
+    if GameInfo.CSC_AI_RecoverJobs then
+        for row in GameInfo.CSC_AI_RecoverJobs() do
+            local host,job=GameInfo.Districts[row.Host],GameInfo.Improvements[row.Job]
+            if host and job then
+                recovery[host.Index]=recovery[host.Index] or {}
+                recovery[host.Index][job.Index]=row.Strategy
+            end
+        end
+    end
+    local function restoreInput(q,pid,ix,link,ring,state,snapshot)
+        local class
+        if ring.baseWorking+1==link.base and ring.specWorking>=link.spec then class='base'
+        elseif ring.specWorking+1==link.spec and ring.baseWorking>=link.base then class='spec'
+        else return end
+        if ring[class]==0 then return end
+        for dir=0,5 do
+            if recipient(Map.GetAdjacentPlot(q:GetX(),q:GetY(),dir),pid,link.customer) then
+                -- Defer improvement legality checks until both ends work.
+                -- The job-aware ring is reused for every other recipient.
+                local job=inspectRing(q,profiles[ix],pid,snapshot,true)[class..'Recovery']
+                local strategy=job and recovery[ix][job.job]
+                if strategy and not state[strategy] then
+                    state[strategy]=1
+                    if traceLite then
+                        print('CSC_RECOVERY_READY',Game.GetCurrentGameTurn(),pid,q:GetIndex(),
+                            job.plot,strategy,link.service,job.repair and 'repair' or 'build')
+                    end
+                end
+                return
+            end
+        end
+    end
+
     local function countLinks(city,pid,ix,d,links,state,snapshot)
         local q=Map.GetPlot(d:GetX(),d:GetY())
         local ring
         for _,link in ipairs(links) do
             local count=state[link.topic]
-            if count and count<2 and (not link.lastEra or Players[pid]:GetEra()<=link.lastEra)
+            -- A known topic has no research count. Only an owned unlock
+            -- can produce a recovery request. An unowned one still needs
+            -- a fully working chain to justify research.
+            if ((count and count<2) or (not count and recovery[ix]))
+                    and (not link.lastEra or Players[pid]:GetEra()<=link.lastEra)
                     and working(city,q,link.producer) then
                 ring=ring or inspectRing(q,profiles[ix],pid,snapshot,false)
-                if ring.baseWorking>=link.base and ring.specWorking>=link.spec then
+                if not count then
+                    restoreInput(q,pid,ix,link,ring,state,snapshot)
+                elseif ring.baseWorking>=link.base and ring.specWorking>=link.spec then
                     for direction=0,5 do
                         local p=Map.GetAdjacentPlot(q:GetX(),q:GetY(),direction)
                         if recipient(p,pid,link.customer) then
@@ -4753,8 +4814,8 @@ if workshop==0 and GameInfo.CSC_AI_ServiceResearch then
             else owned=science:HasTech(def.index) end
             if not owned then state[topic]=0 end
         end
-        if next(state) then
-            local snapshot={visibleResources={},seen={}}
+        if next(state) or next(recovery) then
+            local snapshot={visibleResources={},seen={},recovery=true}
             for _,city in player:GetCities():Members() do
                 local districts=city:GetDistricts()
                 for ix,links in pairs(byQuarter) do
@@ -4767,14 +4828,14 @@ if workshop==0 and GameInfo.CSC_AI_ServiceResearch then
         end
         if traceLite then
             for topic,count in pairs(state) do
-                if count>0 then print('CSC_LITE_UNLOCK_READY',turn,pid,topic,count) end
+                if topics[topic] and count>0 then print('CSC_LITE_UNLOCK_READY',turn,pid,topic,count) end
             end
         end
         return state
     end
 
-    local function register(topic)
-        GameEvents['CSC_LiteResearch_'..topic].Add(function(pid,threshold)
+    local function register(topic,event)
+        GameEvents[event].Add(function(pid,threshold)
             -- The two tiers and their release tests share one snapshot per
             -- AI turn. A reload rebuilds it. No persistent plan, queue edits
             -- or dependence on which strategy the engine asks about first.
@@ -4796,7 +4857,10 @@ if workshop==0 and GameInfo.CSC_AI_ServiceResearch then
             return active
         end)
     end
-    for topic in pairs(topics) do register(topic) end
+    for topic in pairs(topics) do register(topic,'CSC_LiteResearch_'..topic) end
+    for _,jobs in pairs(recovery) do
+        for _,strategy in pairs(jobs) do register(strategy,strategy) end
+    end
 end
 
 -- On load, process any saved urgent cities only after installing the same

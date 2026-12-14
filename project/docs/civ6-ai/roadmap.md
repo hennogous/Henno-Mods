@@ -68,8 +68,11 @@ overall numbers on the four maps.
 
 For [Buhen's damaged supplier](standalone-lite-supply.md#a-farm-repair-restored-two-services-in-buhen),
 six civic-gated private units brought the repair forward and recovered
-36 Service turns in the T200–221 replay. Check wider effects on empty
-tiles and competing improvement jobs before changing the default.
+36 Service turns in the T200–221 replay. The integrated version adds
+four temporarily, only for a job that can restart an exchange. Check
+unrelated improvements across the empire, legal rebuilding and the
+[20-turn readoption delay](topics/csc/research-and-strategies.md#timing-for-repeat-demand)
+after repeated disruption.
 
 ### Benchmark and acceptance
 
