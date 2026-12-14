@@ -215,6 +215,42 @@ earlier three-map check with `--arms control supply1` reproduces 4,334
 and 5,283 Service turns. Running each arm separately can include extra
 readings near the endpoint.
 
+## Pricing a specific footprint
+
+14 December 2026. A +3 site has no fixed bid. The
+[three-map control data](../research/mods/csc-ai-district-value-audit-20261115.json)
+contains four +3 Gold Commercial Hub choices on T76–150, median 1,450
+and range 1,232–1,803. The six later choices had median 3,405. All Hub
+foundations averaged +3.06 Gold in the middle period and +2.36 later.
+The [historical site test](../research/mods/csc-ai-native-customer-signal-20261116.md)
+measured a marginal 35–48 native utility per private point across four
+cities. Use these as calibration references. A production contract
+and a native plot score are distinct observations.
+
+The [matched price trial](../../tools/native_ai/late_placement/lite_customer_price_trial.py)
+selects one city, one customer type and a first eligible turn. Lite
+chooses the plot. A larger clue requires working supply, no shared
+positive footprint and ordinary yields at least as good as the owned
+alternatives. Preserve both signs of the original pattern.
+
+| Texcoco T75 save, 131226127 | Hub submission | Plot founded | Innkeeper through T101 |
+|---|---|---|---:|
+| Early Market forecast, original clues | T91, 1,558 | 2395 on T93 | 0 |
+| Multiply signed amounts by 6 | T91, 1,573 | 2471 on T93 | 0 |
+| Multiply signed amounts by 12 | T79, 1,042 | 2618 on T81 | 9 |
+
+The last run completed the Hub on T84, Bakery T90 and Market T92.
+The intended link operated T93–101. The smaller winning contract is
+from an earlier turn with a different set of alternatives.
+
+**Multiplying raw amounts also rewards the wrong plots.** One point
+per two districts gave zero for a single neighbor. With amount 12 it
+gave six there. The intended site went from 13 to 19 private points
+including the standing edge when a third neighbor counted. Faras also
+showed this effect. A rival with one adjacent district received three
+extra private points under amount six, and the AI chose it. Keep the
+unit requirement on both signs and test the weight of the result.
+
 AI+ uses strategic lists to change `PSEUDOYIELD_DISTRICT` globally.
 Real Strategy and RHAI5 tune its default in their main SQL files. For an
 opportunity in one city, keep that broad setting unchanged and test the

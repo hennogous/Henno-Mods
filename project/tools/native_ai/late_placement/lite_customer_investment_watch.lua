@@ -16,6 +16,10 @@ local function sample()
         capacity.population,capacity.used,capacity.allowed,tostring(allowed),
         p:GetOwner(),p:GetDistrictType(),tostring(legal),
         signal.YIELD_CSC_AI_CUSTOMER_SITE or 0,signal.YIELD_CSC_AI_PLACEMENT or 0)
+    if signal.YIELD_CSC_AI_SITE_TRIAL then
+        print('CSC_CUSTOMER_TRIAL_READBACK',Game.GetCurrentGameTurn(),pid,cid,plot,
+            signal.YIELD_CSC_AI_SITE_TRIAL,signal.YIELD_CSC_AI_PLACEMENT or 0)
+    end
     if buyer then
         local b=GameInfo.Buildings[buyer]
         for _,other in Players[pid]:GetCities():Members() do

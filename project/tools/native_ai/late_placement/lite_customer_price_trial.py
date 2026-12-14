@@ -1,0 +1,91 @@
+"""Short matched customer-placement experiment, independent of CE.
+
+The generated overlay is diagnostic only. Limit both the start turn and
+the observed city so other players retain the exact pinned policy. The site
+is still chosen by Lite's ordinary solver. No plot ID enters this treatment.
+"""
+from driver import require
+from rhai5_delivery import LUA, SQL
+
+RULES = """
+-- Reprice the signed clues as a unit. Keep old IDs for their saved flags.
+-- Positive and negative terms need identical scaling to preserve cancellation.
+CREATE TEMP TABLE CSC_TrialCustomerClues AS
+SELECT ModifierId AS Source, ModifierId || '_TRIAL' AS Rule, ModifierType
+FROM Modifiers WHERE ModifierId GLOB 'CSC_AI_SERVICE_SITE_{host}__*';
+INSERT INTO Requirements(RequirementId,RequirementType)
+SELECT Rule,'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_TrialCustomerClues;
+INSERT INTO RequirementArguments(RequirementId,Name,Value)
+SELECT Rule,'PropertyName',Rule FROM CSC_TrialCustomerClues
+UNION ALL SELECT Rule,'PropertyMinimum',1 FROM CSC_TrialCustomerClues;
+INSERT INTO RequirementSets(RequirementSetId,RequirementSetType)
+SELECT Rule,'REQUIREMENTSET_TEST_ALL' FROM CSC_TrialCustomerClues;
+INSERT INTO RequirementSetRequirements(RequirementSetId,RequirementId)
+SELECT Rule,Rule FROM CSC_TrialCustomerClues;
+INSERT INTO Modifiers(ModifierId,ModifierType,SubjectRequirementSetId)
+SELECT Rule,ModifierType,Rule FROM CSC_TrialCustomerClues;
+INSERT INTO ModifierArguments(ModifierId,Name,Value)
+SELECT r.Rule,a.Name,CASE WHEN a.Name='Amount' THEN a.Value*{scale} ELSE a.Value END
+FROM CSC_TrialCustomerClues r JOIN ModifierArguments a ON a.ModifierId=r.Source;
+DROP TABLE CSC_TrialCustomerClues;
+"""
+
+GRADE = """
+                    -- Trial only. Keep the native seller forecast, legality,
+                    -- supply protection and every ordinary placement score.
+                    if pattern and pattern.gain>0 and pattern.gain*MAX_SCALE<=12
+                            and target.priority==6 and pid==TEST_PLAYER and cid==TEST_CITY
+                            and host.DistrictType=='TEST_HOST' and Game.GetCurrentGameTurn()>=FIRST_TURN then
+                        local safe=true
+                        for _,term in ipairs(pattern.terms) do if term.id then safe=false end end
+                        for _,row in ipairs(rows) do
+                            if row~=target then
+                                if row.owned then
+                                    local other=ordinaryAdjacency(row,ui,pid,cid,host.Index)
+                                    if not other or not noWorse(yields,other) then safe=false end
+                                end
+                                -- Tied sites are allowed one point in an ordinary plan.
+                                -- A larger offer requires an exclusive positive footprint.
+                                if row.sharedPoint then safe=false end
+                            end
+                        end
+                        if safe then
+                            pattern.trial=true
+                            pattern.gain=pattern.gain*MAX_SCALE
+                        end
+                        print('CSC_CUSTOMER_TRIAL',Game.GetCurrentGameTurn(),pid,cid,host.DistrictType,
+                            target.site.index,pattern.gain,tostring(safe))
+                    end
+"""
+
+WEIGHT = """
+-- Keep signed clue amounts at one. Civ scales an amount before dividing
+-- by TilesRequired. A weight on the resulting yield preserves whole pairs.
+INSERT INTO Types(Type,Kind) VALUES('YIELD_CSC_AI_SITE_TRIAL','KIND_YIELD');
+INSERT INTO Yields(YieldType,Name,IconString,OccupiedCityChange,DefaultValue)
+SELECT 'YIELD_CSC_AI_SITE_TRIAL',Name,IconString,OccupiedCityChange,{scale}
+FROM Yields WHERE YieldType='YIELD_CSC_AI_PLACEMENT';
+INSERT INTO AiFavoredItems(ListType,Item,Favored,Value)
+SELECT ListType,'YIELD_CSC_AI_SITE_TRIAL',Favored,Value FROM AiFavoredItems
+WHERE ListType='DefaultYieldBias' AND Item='YIELD_CSC_AI_PLACEMENT';
+UPDATE ModifierArguments SET Value='YIELD_CSC_AI_SITE_TRIAL'
+WHERE ModifierId GLOB 'CSC_AI_SERVICE_SITE_{host}__*_TRIAL' AND Name='YieldType';
+"""
+
+def variant(payload,player,city,host,first,scale,*,weighted=False):
+    import re
+    require(re.fullmatch(r'DISTRICT_[A-Z0-9_]+',host) and scale in (1,3,6,12)
+            and all(type(n) is int and n>=0 for n in (player,city,first)),'Invalid pilot')
+    data=dict(payload)
+    data[SQL]+=RULES.format(host=host,scale=1 if weighted else scale).encode()
+    if weighted:
+        data[SQL]+=WEIGHT.format(host=host,scale=scale).encode()
+    lua=data[LUA].decode().replace('\r\n','\n')
+    gate='                    if pattern and (not best or target.priority>best.rank or'
+    marker='            local hash=DB.MakeHash(id)\n            if not patternIds[hash]'
+    require(lua.count(gate)==1 and lua.count(marker)==1,'Unknown customer code')
+    grade=(GRADE.replace('MAX_SCALE',str(scale)).replace('TEST_PLAYER',str(player))
+           .replace('TEST_CITY',str(city)).replace('TEST_HOST',host).replace('FIRST_TURN',str(first)))
+    lua=lua.replace(gate,grade+gate).replace(marker,"            if pattern.trial then id=id..'_TRIAL' end\n"+marker)
+    data[LUA]=lua.encode()
+    return data

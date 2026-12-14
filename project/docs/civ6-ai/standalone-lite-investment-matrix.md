@@ -4,9 +4,10 @@
 through T250. Windows Steam XP2 `4de40abf`. All games use the three-Quarter
 gameplay package and policy performance fix. RHAI5 is parked.
 
-**Study in progress.** The four registered seeds in play order are
-131226127, 121226117, 131226137 and 141226147. The last is new.
-Use all four maps before choosing a default.
+**Paused after seven games.** The four registered seeds in play order
+are 131226127, 121226117, 131226137 and 141226147. The last is new.
+The Full opening on 121226117 closed with settings restored. Henno
+redirected testing to customer placement before the eighth game.
 
 | Profile | Treatment |
 |---|---|
@@ -65,3 +66,30 @@ population and production all contribute to wall time. During the previous
 Lite run the observer switched at T235. The comparison uses the restored
 prefix and tail. A local binary analysis also overlapped part of that run.
 Full published on all 249 monitored turns without failure.
+
+## 121226117
+
+249 common Service readings and 193 shared popup-free turns for these
+three completed runs. The previous and candidate games shared the same
+stock opening.
+
+| Measure | Stock | Previous Lite | Candidate |
+|---|---:|---:|---:|
+| Total Service turns | 0 | 1,070 | 1,193 |
+| Outside Storekeeper | 0 | 203 | 265 |
+| Apothecaries | 0 | 194 | 0 |
+| Founded with Base / starts | 4/46 | 35/47 | 44/54 |
+| Both material classes | 0 | 3 | 8 |
+| Supply interruptions restored | 0/0 | 0/4 | 3/11 |
+| Cities at T250 | 50 | 48 | 54 |
+| Combined Production at T250 | 1,440 | 1,574 | 1,862 |
+| Mean seconds | 6.29 | 7.58 | 8.94 |
+| Maximum seconds | 22.80 | 24.71 | 27.87 |
+
+Across both maps the candidate gained 131 Service turns, from 3,578
+to 3,709. It lost 153 outside Storekeeper, from 1,413 to 1,260.
+The candidate completed 24 customer districts in 40 repeated working
+supply opportunities, with **seven on a proposed tile**. Previous Lite
+completed 18 in 43, five on a proposed tile. Stronger investment in a
+district needs stronger site selection to turn into a trading pair.
+See [the matched site experiments](standalone-lite-customers.md#pricing-a-specific-footprint).

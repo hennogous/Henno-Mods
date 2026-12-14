@@ -76,10 +76,11 @@ after repeated disruption.
 
 ### Benchmark and acceptance
 
-The [first four-way comparison](standalone-lite-investment-matrix.md)
-shows 14 → 6 unsupplied starts and 4/13 → 7/11 supply interruptions
-restored. Earlier Commercial Hub links and turn time need attention.
-Wait for the other three maps before choosing a default.
+The [comparisons paused after seven games](standalone-lite-investment-matrix.md).
+The candidate increased customer completions from 18 to 24 but lost
+153 Service turns outside Storekeeper across the two maps. Prioritize
+[the value and timing of a specific footprint](standalone-lite-customers.md#pricing-a-specific-footprint).
+Keep the remaining long games paused until the placement trials are reviewed.
 
 Pin standalone Lite at [the cost-scaled research build](https://github.com/hennogous/Henno-Mods/commit/c8da4da6)
 with the three-Quarter gameplay package and policy fix. The supplier
