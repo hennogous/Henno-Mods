@@ -289,6 +289,13 @@ def _validate_mapped_resource_pedia(root: Path) -> list[str]:
         if statements:
             mapping_actions.append((action, statements))
     scenarios = {item["criteria"] for item in expected} | {frozenset()}
+    # Resourceful 2 and Sukritact both supply Gold. Test the combination in
+    # manifest order as well as each pack alone, including the animal setting.
+    gold_tags = {item["tag"] for item in expected if item["resource"] == "RESOURCE_GOLD2"} & {
+        item["tag"] for item in expected if item["resource"] == "RESOURCE_GOLD"}
+    both_gold = frozenset({"ModSupport_R2", "ModSupport_SR"})
+    if gold_tags:
+        scenarios.update((both_gold, both_gold | {"CSC_A_RESOURCES"}))
     # Observe additional conditions to detect undeclared optional mappings too.
     for action, statements in mapping_actions:
         if any(f"CLASS_CSC_{quarter}_{role}" in statement
@@ -324,9 +331,22 @@ def _validate_mapped_resource_pedia(root: Path) -> list[str]:
             intended = {(item["resource"], item["tag"]) for item in expected if item["criteria"].issubset(enabled)}
             for resource, tag in sorted(actual - intended):
                 failures.append(f"[{scenario}] {resource} -> {tag}: unexpected gameplay material mapping")
+            # Late gameplay cleanup deletes the R2 resource but leaves its
+            # TypeTags. A surviving tag alone must not create a Pedia entry.
+            for tag in sorted(gold_tags):
+                quarter, role = re.fullmatch(r"CLASS_CSC_(\w+)_(BASE|SPEC)", tag).groups()
+                chapter = f"LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CSC_{quarter}_QUARTER_CHAPTER_CSC{role}_PARA_1"
+                body = _scalar(connection, "SELECT Text FROM LocalizedText WHERE Language='en_US' AND Tag=?", (chapter,)) or ""
+                icons = re.findall(r"\[ICON_(RESOURCE_GOLD2?)\]", body)
+                wanted = (["RESOURCE_GOLD"] if "ModSupport_SR" in enabled else
+                          ["RESOURCE_GOLD2"] if "ModSupport_R2" in enabled else [])
+                if icons != wanted:
+                    failures.append(f"[{scenario}] {quarter}: expected Gold icons {wanted}, got {icons}")
             for resource, tag in sorted(intended):
                 if (resource, tag) not in actual:
                     failures.append(f"[{scenario}] {resource} -> {tag}: design-required gameplay mapping is missing")
+                if resource == "RESOURCE_GOLD2" and tag in gold_tags and both_gold.issubset(enabled):
+                    continue
                 match = re.fullmatch(r"CLASS_CSC_(\w+)_(BASE|SPEC)", tag)
                 if not match:
                     continue

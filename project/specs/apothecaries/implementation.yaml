@@ -91,6 +91,8 @@ planned_outputs:
   so_localization_generated: Civ Supply Chains/ModSupport/ModSupport_SO_APOTHECARIES_TEXT.sql
   so_a_localization_source: project/localization/ModSupport_SO_A_APOTHECARIES_TEXT.md
   so_a_localization_generated: Civ Supply Chains/ModSupport/ModSupport_SO_A_APOTHECARIES_TEXT.sql
+  r2_sr_localization_source: project/localization/ModSupport_R2_SR_TEXT.md
+  r2_sr_localization_generated: Civ Supply Chains/ModSupport/ModSupport_R2_SR_TEXT.sql
   sr_localization_source: project/localization/ModSupport_SR_APOTHECARIES_TEXT.md
   sr_localization_generated: Civ Supply Chains/ModSupport/ModSupport_SR_APOTHECARIES_TEXT.sql
   surgeon: Civ Supply Chains/Lua_UI/Surgeon/CSC_Surgeon.lua
@@ -273,6 +275,14 @@ build_wiring:
       criteria: &id007
       - CSC_A_RESOURCES
       - ModSupport_SO
+    r2_sr_localization_generated:
+      id: ModSupport_R2_SR_Text
+      type: UpdateText
+      file: ModSupport/ModSupport_R2_SR_TEXT.sql
+      load_order: 106
+      criteria:
+      - ModSupport_R2
+      - ModSupport_SR
     sr_localization_generated:
       id: ModSupport_SR_APOTHECARIES_TEXT
       type: UpdateText
@@ -438,6 +448,8 @@ phase_validation:
     - so_a_localization_generated
     - sr_localization_source
     - sr_localization_generated
+    - r2_sr_localization_source
+    - r2_sr_localization_generated
     - surgeon
     - adjacency_rules
     - art_mirror
@@ -495,6 +507,8 @@ phase_validation:
     - so_a_localization_generated
     - sr_localization_source
     - sr_localization_generated
+    - r2_sr_localization_source
+    - r2_sr_localization_generated
     - surgeon
     - adjacency_rules
     - art_mirror
@@ -1266,6 +1280,8 @@ phases:
     - so_a_localization_generated
     - sr_localization_source
     - sr_localization_generated
+    - r2_sr_localization_source
+    - r2_sr_localization_generated
     - so_gameplay
     preserved_input_refs:
     - MS.A.RESOURCE_HONEY
@@ -1288,6 +1304,7 @@ phases:
     - MS.SR.RESOURCE_GOLD
     static_assertions:
     - Optional mappings and reciprocal Civilopedia chapters share action criteria.
+    - When both resource packs are enabled, the shared Gold cleanup follows both text additions. Only Sukritact's RESOURCE_GOLD appears in Specialty Materials. Each pack alone retains its own Gold icon exactly once.
     - Oceans Kelp is a feature. Count it for adjacency and share the Base Material test across the ordinary input, returns
       and supply checks.
     runtime_scenarios:
@@ -1373,6 +1390,8 @@ phases:
     - so_a_localization_generated
     - sr_localization_source
     - sr_localization_generated
+    - r2_sr_localization_source
+    - r2_sr_localization_generated
     - surgeon
     - adjacency_rules
     - art_mirror
