@@ -76,6 +76,11 @@ after repeated disruption.
 
 ### Benchmark and acceptance
 
+The [first four-way comparison](standalone-lite-investment-matrix.md)
+shows 14 → 6 unsupplied starts and 4/13 → 7/11 supply interruptions
+restored. Earlier Commercial Hub links and turn time need attention.
+Wait for the other three maps before choosing a default.
+
 Pin standalone Lite at [the cost-scaled research build](https://github.com/hennogous/Henno-Mods/commit/c8da4da6)
 with the three-Quarter gameplay package and policy fix. The supplier
 games predate that research change. Use them for diagnosis and obtain a
