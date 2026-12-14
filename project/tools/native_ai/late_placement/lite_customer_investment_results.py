@@ -11,6 +11,23 @@ import json
 from pathlib import Path
 
 
+def contract_segments(folder):
+    """Keep the original production history up to a saved turn's start.
+
+    The controller joins Lua observations when it changes observer. Native
+    contracts live in separate CSV files. The AI decisions on that boundary
+    belong to the resumed game, including where execution diverges.
+    """
+    receipt = folder/'resumed.json'
+    if receipt.is_file():
+        recovery = json.loads(receipt.read_text(encoding='utf-8-sig'))
+        prior = folder.parent/Path(recovery['prior']).name
+        yield prior, 0, recovery['turn']
+        yield folder, recovery['turn'], None
+    else:
+        yield folder, 0, None
+
+
 def opportunities(folder, through=250, followup=30):
     """Retain repeat offers with working supply and at least 30 turns to act."""
     names = defaultdict(set)
@@ -52,11 +69,14 @@ def opportunities(folder, through=250, followup=30):
     # city IDs. Keep uncertain joins out of the contract denominator.
     owners = Counter((p,n) for (p,_),aliases in names.items() for n in aliases)
     offers = defaultdict(list)
-    with (folder/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace') as stream:
-        for record in csv.reader(stream):
-            r = [cell.strip() for cell in record]
-            if len(r)>10 and r[5]=='SUBMITTED' and r[8].startswith('DISTRICT_') and r[1].isdigit():
-                offers[int(r[1]),r[2]].append((int(r[0]),r[8],r[9],r[10]))
+    for path,first_turn,limit in contract_segments(folder):
+        with (path/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace') as stream:
+            for record in csv.reader(stream):
+                r = [cell.strip() for cell in record]
+                if len(r)>10 and r[5]=='SUBMITTED' and r[8].startswith('DISTRICT_') and r[1].isdigit():
+                    t=int(r[0])
+                    if t>=first_turn and (limit is None or t<limit):
+                        offers[int(r[1]),r[2]].append((t,r[8],r[9],r[10]))
 
     for key,events in sorted(plans.items()):
         p,c,host = key
