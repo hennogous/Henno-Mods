@@ -34,6 +34,7 @@ local function survey()
                 row[#row+1]=tostring(y.YIELD_CSC_AI_CUSTOMER_SITE)
                 row[#row+1]=tostring(y.YIELD_CSC_AI_PLACEMENT)
                 if y.YIELD_CSC_AI_SITE_TRIAL then row[#row+1]=tostring(y.YIELD_CSC_AI_SITE_TRIAL) end
+                if y.YIELD_CSC_AI_SITE_PRIORITY then row[#row+1]=tostring(y.YIELD_CSC_AI_SITE_PRIORITY) end
                 now[index]=table.concat(row,'\t')
             end
         end

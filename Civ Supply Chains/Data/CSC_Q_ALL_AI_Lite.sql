@@ -560,7 +560,6 @@ INSERT INTO ModifierArguments (ModifierId, Name, Value)
 SELECT s.Rule, a.Name, CASE WHEN a.Name = 'Amount' THEN s.Amount ELSE a.Value END
 FROM CSC_AI_LiteServiceSiteRules s JOIN ModifierArguments a ON a.ModifierId = s.Source
 UNION ALL SELECT Rule, 'TilesRequired', TilesRequired FROM CSC_AI_LiteServiceSiteRules WHERE TilesRequired > 1;
-DROP TABLE CSC_AI_LiteServiceSiteRules;
 
 -- Stock terrain and feature descriptors for the bounded exact site search.
 -- Their unit amounts keep native count rounding intact. A separate yield
@@ -575,6 +574,24 @@ FROM Yields WHERE YieldType = 'YIELD_CSC_AI_PLACEMENT';
 INSERT INTO AiFavoredItems (ListType, Item, Favored, Value)
 SELECT ListType, 'YIELD_CSC_AI_CUSTOMER_SITE', Favored, Value
 FROM AiFavoredItems WHERE ListType = 'DefaultYieldBias' AND Item = 'YIELD_CSC_AI_PLACEMENT';
+
+-- A single complete pair can be the only way to distinguish a good site.
+-- In Texcoco a weight of 18 moved the Hub where 12 did not. Raising Amount
+-- instead paid half the offer to *one* neighbor. Keep both signs at one
+-- and price the result after the game has counted whole pairs. Lite uses
+-- the existing six-point yield for patterns that already give 2–3 units.
+INSERT INTO Types (Type, Kind)
+SELECT 'YIELD_CSC_AI_SITE_PRIORITY', 'KIND_YIELD' FROM CSC_AI_LiteProfile WHERE Workshop = 0;
+
+INSERT INTO Yields (YieldType, Name, IconString, OccupiedCityChange, DefaultValue)
+SELECT 'YIELD_CSC_AI_SITE_PRIORITY', Name, IconString, OccupiedCityChange, 18
+FROM Yields WHERE YieldType = 'YIELD_CSC_AI_PLACEMENT'
+    AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0);
+
+INSERT INTO AiFavoredItems (ListType, Item, Favored, Value)
+SELECT ListType, 'YIELD_CSC_AI_SITE_PRIORITY', Favored, Value
+FROM AiFavoredItems WHERE ListType = 'DefaultYieldBias' AND Item = 'YIELD_CSC_AI_PLACEMENT'
+    AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0);
 
 CREATE TEMP TABLE CSC_AI_WeightedServiceSiteRules AS
 -- Discover ordinary hosts from the same Service anchors as the Lua
@@ -607,12 +624,31 @@ SELECT m.ModifierId AS Source,
            || '_AT_' || Thresholds.TilesRequired AS Rule,
        m.ModifierType AS ModifierType,
        Signs.Amount AS Amount,
-       Thresholds.TilesRequired AS TilesRequired
+       Thresholds.TilesRequired AS TilesRequired,
+       'YIELD_CSC_AI_CUSTOMER_SITE' AS SiteYield
 FROM Modifiers m CROSS JOIN Signs CROSS JOIN Thresholds
 WHERE m.ModifierId GLOB 'CSC_AI_CUSTOMER_HINT_*' AND m.ModifierId NOT GLOB '*_PLUS_[23]'
     AND m.ModifierType IN ('MODIFIER_CSC_VOC_TERRAIN', 'MODIFIER_CSC_VOC_FEATURE')
     AND (Thresholds.TilesRequired <= 4 OR m.ModifierType = 'MODIFIER_CSC_VOC_TERRAIN')
-    AND SUBSTR(m.ModifierId, 22, INSTR(SUBSTR(m.ModifierId, 22), '__') - 1) IN HostTypes;
+    AND SUBSTR(m.ModifierId, 22, INSTR(SUBSTR(m.ModifierId, 22), '__') - 1) IN HostTypes
+-- Reuse the ordinary signed vocabulary, including river, improvement
+-- and district counts. Only actual Service hosts and their replacements
+-- receive these extra definitions. Lua attaches only the chosen terms.
+UNION ALL
+SELECT s.Source, REPLACE(s.Rule, 'CSC_AI_SERVICE_SITE_', 'CSC_AI_SERVICE_SITE_PRIORITY_'),
+       s.ModifierType, s.Amount, s.TilesRequired, 'YIELD_CSC_AI_SITE_PRIORITY'
+FROM CSC_AI_LiteServiceSiteRules s
+WHERE EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0)
+    AND SUBSTR(s.Source, 22, INSTR(SUBSTR(s.Source, 22), '__') - 1) IN HostTypes
+UNION ALL
+SELECT s.Source, REPLACE(s.Rule, 'CSC_AI_SERVICE_SITE_', 'CSC_AI_SERVICE_SITE_WEIGHTED_')
+           || CASE WHEN s.TilesRequired = 1 THEN '_AT_1' ELSE '' END,
+       s.ModifierType, s.Amount, s.TilesRequired, 'YIELD_CSC_AI_CUSTOMER_SITE'
+FROM CSC_AI_LiteServiceSiteRules s
+WHERE EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0)
+    AND s.ModifierType NOT IN ('MODIFIER_CSC_VOC_TERRAIN', 'MODIFIER_CSC_VOC_FEATURE')
+    AND SUBSTR(s.Source, 22, INSTR(SUBSTR(s.Source, 22), '__') - 1) IN HostTypes;
+DROP TABLE CSC_AI_LiteServiceSiteRules;
 
 INSERT INTO Requirements (RequirementId, RequirementType)
 SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_WeightedServiceSiteRules;
@@ -628,7 +664,7 @@ SELECT Rule, ModifierType, Rule FROM CSC_AI_WeightedServiceSiteRules;
 INSERT INTO ModifierArguments (ModifierId, Name, Value)
 SELECT s.Rule, a.Name, CASE a.Name
     WHEN 'Amount' THEN s.Amount
-    WHEN 'YieldType' THEN 'YIELD_CSC_AI_CUSTOMER_SITE'
+    WHEN 'YieldType' THEN s.SiteYield
     ELSE a.Value END
 FROM CSC_AI_WeightedServiceSiteRules s JOIN ModifierArguments a ON a.ModifierId = s.Source
 UNION ALL SELECT Rule, 'TilesRequired', TilesRequired

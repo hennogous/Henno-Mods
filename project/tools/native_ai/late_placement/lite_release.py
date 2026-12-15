@@ -113,6 +113,14 @@ class LiteRelease:
         if b'YIELD_CSC_AI_CUSTOMER_SITE' in definitions:
             require(db.execute("SELECT 1 FROM Yields WHERE YieldType='YIELD_CSC_AI_CUSTOMER_SITE'").fetchone(),
                     'Incomplete Lite customer rules')
+        if b'YIELD_CSC_AI_SITE_PRIORITY' in definitions:
+            priority=db.execute("""SELECT DISTINCT y.DefaultValue,CAST(a.Value AS INTEGER)
+                FROM ModifierArguments u JOIN Yields y ON y.YieldType=u.Value
+                JOIN ModifierArguments a USING(ModifierId)
+                WHERE u.Name='YieldType' AND u.Value='YIELD_CSC_AI_SITE_PRIORITY'
+                AND a.Name='Amount' ORDER BY 2""").fetchall()
+            require(priority==([] if workshop else [(18,-1),(18,1)]),
+                    'Unexpected signed customer weights: '+str(priority))
         if not workshop and b'CREATE TABLE CSC_AI_ServiceResearch' in definitions:
             require(db.execute('SELECT 1 FROM CSC_AI_ServiceResearch LIMIT 1').fetchone(),
                     'Empty Lite research catalogue')

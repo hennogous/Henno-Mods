@@ -542,7 +542,9 @@ class LiteLifecycle(unittest.TestCase):
                 calls[#calls+1]=kind end}
             local city={GetID=function()return 7 end}
             local host={Hash=123,DistrictType='DISTRICT_HOLY_SITE'}
-            local function customerPatternPlan()return {host=host,pattern={},target=32,rank=rank} end
+            local function customerPatternPlan()
+                return {host=host,pattern={},target=32,rank=rank,confident=workshop==0 and precise}
+            end
             local function clearCustomer() end
             local function publishCustomerPattern()return published end
             local function canCityProduce()return admitted end
@@ -551,7 +553,8 @@ class LiteLifecycle(unittest.TestCase):
                       'servicePolicy.deferFirstReview=true') + """
             local function review()servicePolicy.review(city,{},1,21,{},{});return #calls end
             workshop=1; rank=6; published=true; admitted=false; assert(review()==0)
-            workshop=0; assert(review()==1 and calls[1]=='DISTRICT_HOLY_SITE')
+            workshop=0; precise=false; assert(review()==0)
+            precise=true; assert(review()==1 and calls[1]=='DISTRICT_HOLY_SITE')
             published=false; admitted=true; assert(review()==1)
             workshop=1; published=true; assert(review()==2)
             rank=5; assert(review()==2)

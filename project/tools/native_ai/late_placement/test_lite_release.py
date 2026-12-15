@@ -57,7 +57,7 @@ class ReleaseTest(unittest.TestCase):
             CREATE TABLE CSC_AI_LightInvestments AS SELECT 4 Stage,'SELLER' BuildingType;
             CREATE TABLE CSC_AI_LightSupply AS SELECT 1;
             CREATE TABLE CSC_AI_LiteInvestmentTypes AS SELECT 1;
-            CREATE TABLE Yields(YieldType);
+            CREATE TABLE Yields(YieldType,DefaultValue);
             CREATE TABLE CSC_AI_ServiceResearch AS SELECT 'TOPIC' Topic;
             CREATE TABLE Strategy_Priorities(StrategyType);
             CREATE TABLE ModifierArguments(ModifierId,Name,Value);
@@ -67,7 +67,13 @@ class ReleaseTest(unittest.TestCase):
             self.release.verify(db,False,log)
         with self.assertRaisesRegex(RuntimeError,'Incomplete Lite customer'):
             verify()
-        db.execute("INSERT INTO Yields VALUES ('YIELD_CSC_AI_CUSTOMER_SITE')")
+        db.execute("INSERT INTO Yields VALUES ('YIELD_CSC_AI_CUSTOMER_SITE',6)")
+        with self.assertRaisesRegex(RuntimeError,'signed customer'):
+            verify()
+        db.execute("INSERT INTO Yields VALUES ('YIELD_CSC_AI_SITE_PRIORITY',18)")
+        db.executemany("INSERT INTO ModifierArguments VALUES (?,?,?)",[
+            (sign,key,value) for sign in (-1,1) for key,value in
+            [('YieldType','YIELD_CSC_AI_SITE_PRIORITY'),('Amount',sign)]])
         db.execute("INSERT INTO Strategy_Priorities VALUES ('CSC_AI_UNLOCK_TOPIC_1')")
         with self.assertRaisesRegex(RuntimeError,'Incomplete research'):
             verify()

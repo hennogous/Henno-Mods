@@ -2645,7 +2645,7 @@ do
     -- alternatives (including terrain Faith) and found a viable target.
     local function futureBuyer(city,pid,snapshot)
         local site=snapshot.actualCustomer
-        local choices=site and site.admitted and snapshot.links[site.host]
+        local choices=site and site.admitted and site.confident and snapshot.links[site.host]
         local plan=choices and choices[site.plot]
         if not plan or plan.step~='customer' or not plan.working or not plan.ready then return end
         local family=byHost[replacements[site.host] or site.host]
@@ -3250,6 +3250,29 @@ local function publishCustomerPattern(city,center,pid,host,pattern,target,turn)
     return #wanted>0
 end
 
+-- Price the complete signed expression, never its raw amounts. The engine
+-- divides each amount by TilesRequired before summing the private yield.
+-- One point at weight 18 moved Texcoco's +3 Hub. Two or three at weight
+-- six stay in the same 12–18 range. Existing exact terrain solutions and
+-- negative supplier guards already own their yield and keep their prices.
+-- Resolve every ID before changing any term so older catalogues can still
+-- publish the ordinary expression without mixing two cancellation rates.
+function servicePolicy.priceCustomerSite(pattern,host)
+    if not pattern.gain or pattern.gain<1 or pattern.gain>3 then return end
+    local single=pattern.gain==1
+    local prefix=single and 'CSC_AI_SERVICE_SITE_PRIORITY_' or 'CSC_AI_SERVICE_SITE_WEIGHTED_'
+    local names={}
+    for i,term in ipairs(pattern.terms) do
+        if term.id then return end
+        local suffix=(single and term.tiles==1) and '' or '_AT_'..term.tiles
+        local id=prefix..host..'__'..(term.negative and 'N_' or 'P_')..term.clue..suffix
+        if patternIds[DB.MakeHash(id)]~=id then return end
+        names[i]=id
+    end
+    for i,id in ipairs(names) do pattern.terms[i].id=id end
+    pattern.weight=single and 18 or 6
+end
+
 -- Clear the previous bundle before publishing an ordinary single hint.
 -- A graded hint has one owner even if the publisher changes on reload.
 servicePolicy.retirePattern=publishCustomerPattern
@@ -3521,6 +3544,11 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                             if room and room>=3 then target.premium=host.DistrictType end
                         end
                     end
+                    -- Ask for production only when the pairing is credible.
+                    -- Use the same previews as the ordinary search, including
+                    -- natural Faith, river bonuses and unique replacements.
+                    -- Rank 6 requires a real Quarter with working supply.
+                    local precise=workshop==0 and target.priority==6
                     if competitive then
                         for _,row in ipairs(rows) do
                             local other=ordinaryAdjacency(row,ui,pid,cid,host.Index)
@@ -3537,6 +3565,9 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                             row.sharedPoint=row~=target and target.priority==6
                                 and row.priority==6 and dominates and not strict
                                 and siteAllowance(row.site.plot,host.Index,pid,snapshot,nil)>0
+                            if row~=target and (row.sharedPoint or (row.owned and not dominates)) then
+                                precise=false
+                            end
                             -- Leave a truly stronger owned site to its
                             -- ordinary decision. Missing stock data also
                             -- withholds the pattern for that comparison.
@@ -3585,10 +3616,14 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                                 host.DistrictType,target.site.index,#targets)
                         end
                     end
+                    if pattern and precise then
+                        servicePolicy.priceCustomerSite(pattern,host.DistrictType)
+                    end
                     if pattern and (not best or target.priority>best.rank or
                             #pattern.terms<#best.pattern.terms or
                             (#pattern.terms==#best.pattern.terms and host.Index<best.host.Index)) then
-                        best={host=host,pattern=pattern,target=target.geometry.index,rank=target.priority}
+                        best={host=host,pattern=pattern,target=target.geometry.index,rank=target.priority,
+                            confident=precise}
                     end
                 end
             end
@@ -3669,7 +3704,11 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
         -- It can prepare far ahead of growth, so keep its stock production
         -- preference on the existing admission schedule.
         if active then
-            snapshot.actualCustomer={host=best.host.Index,plot=best.target}
+            snapshot.actualCustomer={host=best.host.Index,plot=best.target,confident=best.confident}
+            if traceLite and workshop==0 then
+                print('CSC_LITE_SITE_PRICE',turn,pid,city:GetID(),best.host.DistrictType,best.target,
+                    best.pattern.gain,best.pattern.weight or 0,tostring(best.confident))
+            end
             if traceLite and best.pattern.peers then
                 print('CSC_LITE_SHARED_CUSTOMER_SITES',turn,pid,city:GetID(),best.host.DistrictType,
                     best.target,table.concat(best.pattern.peers,','))
@@ -3684,7 +3723,7 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
             local basis=best.rank==6 and 'working_supply' or best.rank==5 and 'supplier_job' or 'layout'
             print('CSC_LITE_CUSTOMER_INVESTMENT',turn,pid,city:GetID(),best.host.DistrictType,
                   best.target,admitted and 'available' or 'prepared',basis)
-            if best.rank==6 and (admitted or workshop~=1) then
+            if best.rank==6 and (workshop==1 and admitted or best.confident) then
                 servicePolicy.wantDistrict(Players[pid],city,turn,best.host.DistrictType)
                 if not admitted then
                     print('CSC_LITE_NEXT_SLOT_INTEREST',turn,pid,city:GetID(),best.host.DistrictType,best.target)

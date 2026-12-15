@@ -33,7 +33,7 @@ DROP TABLE CSC_TrialCustomerClues;
 GRADE = """
                     -- Trial only. Keep the native seller forecast, legality,
                     -- supply protection and every ordinary placement score.
-                    if pattern and pattern.gain>0 and pattern.gain*MAX_SCALE<=12
+                    if pattern and pattern.gain>0 and pattern.gain*MAX_SCALE<=MAX_POINTS
                             and target.priority==6 and pid==TEST_PLAYER and cid==TEST_CITY
                             and host.DistrictType=='TEST_HOST' and Game.GetCurrentGameTurn()>=FIRST_TURN then
                         local safe=true
@@ -74,7 +74,7 @@ WHERE ModifierId GLOB 'CSC_AI_SERVICE_SITE_{host}__*_TRIAL' AND Name='YieldType'
 
 def variant(payload,player,city,host,first,scale,*,weighted=False):
     import re
-    require(re.fullmatch(r'DISTRICT_[A-Z0-9_]+',host) and scale in (1,3,6,12)
+    require(re.fullmatch(r'DISTRICT_[A-Z0-9_]+',host) and scale in (1,3,6,12,18)
             and all(type(n) is int and n>=0 for n in (player,city,first)),'Invalid pilot')
     data=dict(payload)
     data[SQL]+=RULES.format(host=host,scale=1 if weighted else scale).encode()
@@ -84,8 +84,12 @@ def variant(payload,player,city,host,first,scale,*,weighted=False):
     gate='                    if pattern and (not best or target.priority>best.rank or'
     marker='            local hash=DB.MakeHash(id)\n            if not patternIds[hash]'
     require(lua.count(gate)==1 and lua.count(marker)==1,'Unknown customer code')
-    grade=(GRADE.replace('MAX_SCALE',str(scale)).replace('TEST_PLAYER',str(player))
+    grade=(GRADE.replace('MAX_SCALE',str(scale)).replace('MAX_POINTS','18' if weighted else '12')
+           .replace('TEST_PLAYER',str(player))
            .replace('TEST_CITY',str(city)).replace('TEST_HOST',host).replace('FIRST_TURN',str(first)))
+    # Calibrate against the ordinary expression even if the source already
+    # includes the production pricing pass. Only the diagnostic can reprice it.
+    lua=lua.replace('servicePolicy.priceCustomerSite(pattern,host.DistrictType)', 'do end')
     lua=lua.replace(gate,grade+gate).replace(marker,"            if pattern.trial then id=id..'_TRIAL' end\n"+marker)
     data[LUA]=lua.encode()
     return data

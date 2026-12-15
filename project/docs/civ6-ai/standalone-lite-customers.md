@@ -255,3 +255,28 @@ AI+ uses strategic lists to change `PSEUDOYIELD_DISTRICT` globally.
 Real Strategy and RHAI5 tune its default in their main SQL files. For an
 opportunity in one city, keep that broad setting unchanged and test the
 local forecast with the existing supplier guard.
+
+### Keeping complete pairs intact
+
+The weight experiment kept Amount at +1 and −1 for the entire pattern.
+The native preview then showed a positive value on just the intended plot
+among observed legal city sites. All these observations used the same
+Steam XP2 build and the saved city named in each comparison.
+
+| City and turn window | Result with local pricing | Consequence |
+|---|---|---|
+| Texcoco T75–101 | Weight 12 left the +2 desert choice intact. Weight 18 moved the Hub to +3 Gold at 2618 on T81. | Hub complete T84, Market T92, Innkeeper T93–101 for nine turns. |
+| Faras T75–96 | Weight 12 moved the Holy Site from +1 Faith at 1759 to +3 at 1685 on T90. | Holy Site complete T95. No Service yet by T96. |
+| Madrid T200–228 | Three units at weight 6 reached +3 Gold at 2501, an improved floodplain. | The Hub still took +2 desert at 2427 on T225. |
+
+Barcelona's earlier raw amount experiment moved the Holy Site to 1646 on
+T205. Keep it as a check for the integrated version. In Texcoco the raw
+amount 12 starting T90 sent the Hub to 2471. Test the timing with a clean
+weighted signal before drawing conclusions about the decision deadline.
+
+The standalone implementation uses a weight of 18 for one net unit and 6
+for two or three. It checks ordinary yield dominance and working supply
+before upgrading the signed pattern. Existing terrain-only fallback
+patterns retain their prior weight. The city-level forecast still needs
+an available slot, the exact operating or queued producer and spare
+building capacity in the two-offer budget.

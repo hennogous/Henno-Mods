@@ -48,7 +48,7 @@ class FutureBuyer(unittest.TestCase):
             local replacements={[9]=4}
             local byHost={[4]={[8]={link}}}
             local plan={step='customer',ready=true,working=true,source=11,quarter=8}
-            local site={host=9,plot=12,admitted=true}
+            local site={host=9,plot=12,admitted=true,confident=true}
             local snapshot={actualCustomer=site,links={[9]={[12]=plan}}}
             local queue
             local center={GetProperty=function()return queue end}
@@ -74,6 +74,7 @@ class FutureBuyer(unittest.TestCase):
             link.stage=3;up=true
             site.plot=14;assert(not run()[1]);site.plot=12
             site.admitted=false;assert(not run()[1]);site.admitted=true
+            site.confident=false;assert(not run()[1]);site.confident=true
             snapshot.actualCustomer=nil;assert(not run()[1]);snapshot.actualCustomer=site
             plan.working=false;assert(not run()[1]);plan.working=true
             plan.step='layout';assert(not run()[1]);plan.step='customer'

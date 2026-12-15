@@ -16,7 +16,8 @@ from rhai5_delivery import MANIFEST
 from rhai5_saved_building_replay import ReplaySession
 
 
-def replay(source, study, pin, start, end, player, label, customer=None, forecast=None, supplier=None):
+def replay(source, study, pin, start, end, player, label, customer=None, forecast=None, supplier=None,
+           recover_from=None):
     """The first launch freezes the restored package for subsequent matched arms."""
     pins=load(source.parent.parent/'study.json')['pins']
     protocol=load(source/'protocol.json')
@@ -66,6 +67,14 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
         release.install()
         session.start(lambda:launch(SimpleNamespace(binary=binary),out))
         session.wait_context('MainMenu',600)
+        if recover_from is not None:
+            # A host shutdown can leave the prior probe's narrow mod set
+            # active. Restore the user's exact stack before the next game
+            # captures what it will restore on its own clean exit.
+            require(recover_from.parent==study and not (recover_from/'preferences-restored.json').exists()
+                    and load(recover_from/'inputs.json')['save']==receipt['sha256'],
+                    'Recovery must be for the same interrupted checkpoint')
+            restore_preferences(c,recover_from)
         select_stack(session,out,[pins['packages']['csc']['id']],**rhai5_stack_options(pins,['csc']))
         session.load_once(slot,sha256=receipt['sha256'],native_directory=saves,turn=start,
                           contexts=('GameCore_Tuner','PlotInfo','CSC_AI_Lite'),
