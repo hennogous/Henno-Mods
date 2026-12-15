@@ -5,12 +5,43 @@ import unittest
 
 from lupa.lua51 import LuaRuntime
 
-from lite_customer_price_trial import peer_variant, variant
+from lite_customer_price_trial import exact_variant, peer_variant, variant
 from rhai5_delivery import LUA, SQL
 from test_lite_lifecycle import section
 
 
 class PriceTrial(unittest.TestCase):
+    def test_exact_fallback_adds_only_missing_thresholds_for_the_pinned_host(self):
+        source = Path(__file__).resolve().parents[4]/'Civ Supply Chains'
+        data = {p:(source/p).read_bytes() for p in (LUA,SQL)}
+        payload = exact_variant(data,1,7,'DISTRICT_TEST',100)
+        LuaRuntime().compile(payload[LUA].decode('utf-8-sig'))
+        sql=payload[SQL].decode()
+        extra=sql[sql.index('INSERT INTO CSC_AI_WeightedServiceSiteRules (Source, Rule,'):
+                  sql.index('DROP TABLE CSC_AI_LiteServiceSiteRules;')]
+        db=sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE CSC_AI_LiteProfile(Workshop);
+            INSERT INTO CSC_AI_LiteProfile VALUES(1);
+            CREATE TABLE CSC_AI_WeightedServiceSiteRules(
+                Source,Rule TEXT PRIMARY KEY,ModifierType,Amount,TilesRequired,SiteYield);
+        """)
+        for district in ('TEST','OTHER'):
+            for n in range(1,7):
+                for sign,value in [('P',1),('N',-1)]:
+                    name=f'CSC_AI_SERVICE_SITE_WEIGHTED_DISTRICT_{district}__{sign}_TERRAIN_GRASS_AT_{n}'
+                    db.execute("INSERT INTO CSC_AI_WeightedServiceSiteRules VALUES('T',?,'MODIFIER_CSC_VOC_TERRAIN',?,?,'Y')",
+                               (name,value,n))
+        priority="""SELECT TilesRequired,Amount FROM CSC_AI_WeightedServiceSiteRules
+            WHERE SiteYield='YIELD_CSC_AI_SITE_PRIORITY' ORDER BY 1,2"""
+        db.executescript(extra)
+        self.assertEqual(list(db.execute(priority)),[])
+        db.execute("UPDATE CSC_AI_LiteProfile SET Workshop=0")
+        db.executescript(extra)
+        self.assertEqual(list(db.execute(priority)),[(2,-1),(3,-1),(3,1),(4,-1),(4,1)])
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM CSC_AI_WeightedServiceSiteRules WHERE SiteYield='Y'").fetchone()[0],24)
+
     def test_shared_peer_replay_preserves_other_signals(self):
         source = Path(__file__).resolve().parents[4]/'Civ Supply Chains'/LUA
         pinned = {LUA:source.read_bytes(),SQL:b'unmodified'}

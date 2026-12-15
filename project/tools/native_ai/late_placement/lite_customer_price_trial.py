@@ -72,6 +72,62 @@ UPDATE ModifierArguments SET Value='YIELD_CSC_AI_SITE_TRIAL'
 WHERE ModifierId GLOB 'CSC_AI_SERVICE_SITE_{host}__*_TRIAL' AND Name='YieldType';
 """
 
+def exact_variant(payload,player,city,host,first):
+    """Replay only. Keep the one-point terrain solution at the original price.
+
+    The ordinary catalogue already covers either sign at one and a positive
+    pair. The exact solver also needs negative pairs and both signs at three
+    and four. Leave the existing six-weight definitions for supplier guards.
+    No placement, amount, threshold, strategy or buyer forecast is authored
+    by the test. The additional definitions cover one district family.
+    """
+    import re
+    require(re.fullmatch(r'DISTRICT_[A-Z0-9_]+',host)
+            and all(type(n) is int and n>=0 for n in (player,city,first)),'Invalid exact trial')
+    sql = payload[SQL].decode().replace('\r\n','\n')
+    marker = 'DROP TABLE CSC_AI_LiteServiceSiteRules;'
+    require(sql.count(marker)==1,'Unknown price catalogue')
+    extra = f"""
+INSERT INTO CSC_AI_WeightedServiceSiteRules (Source, Rule, ModifierType, Amount, TilesRequired, SiteYield)
+SELECT Source, REPLACE(Rule, 'SITE_WEIGHTED_', 'SITE_PRIORITY_'),
+       ModifierType, Amount, TilesRequired, 'YIELD_CSC_AI_SITE_PRIORITY'
+FROM CSC_AI_WeightedServiceSiteRules
+WHERE Rule GLOB 'CSC_AI_SERVICE_SITE_WEIGHTED_{host}__*'
+    AND ModifierType IN ('MODIFIER_CSC_VOC_TERRAIN', 'MODIFIER_CSC_VOC_FEATURE')
+    AND (TilesRequired IN (3, 4) OR (TilesRequired = 2 AND Amount = -1))
+    AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0);
+"""
+    lua = payload[LUA].decode().replace('\r\n','\n')
+    gate = '                    if pattern and precise then'
+    require(lua.count(gate)==1,'Unknown exact site gate')
+    trial = f"""
+                    -- Replay only. Price a copy so a missing catalogue
+                    -- entry leaves the current signed expression untouched.
+                    if precise and pattern and pattern.gain==1 and pattern.terms[1].id
+                            and pid=={player} and cid=={city} and host.DistrictType=='{host}'
+                            and Game.GetCurrentGameTurn()>={first} then
+                        local proposal={{terms={{}},gain=1}}
+                        local valid=true
+                        for i,term in ipairs(pattern.terms) do
+                            if not term.id or term.id:find('CSC_AI_SERVICE_SITE_WEIGHTED_',1,true)~=1 then
+                                valid=false;break
+                            end
+                            proposal.terms[i]={{clue=term.clue,tiles=term.tiles,negative=term.negative}}
+                        end
+                        if valid then
+                            servicePolicy.priceCustomerSite(proposal,host.DistrictType)
+                            if proposal.weight==18 then
+                                pattern.terms=proposal.terms
+                                pattern.weight=proposal.weight
+                                print('CSC_EXACT_PRICE_TRIAL',Game.GetCurrentGameTurn(),pid,cid,host.DistrictType,
+                                    target.site.index,pattern.gain,pattern.weight)
+                            end
+                        end
+                    end
+"""
+    return {**payload,LUA:lua.replace(gate,trial+gate).encode(),SQL:sql.replace(marker,extra+marker).encode()}
+
+
 def peer_variant(payload,player,city,host,first):
     """Diagnostic only. Price two viable sites before an existing request.
 

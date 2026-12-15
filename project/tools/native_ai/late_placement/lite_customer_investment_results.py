@@ -28,6 +28,25 @@ def contract_segments(folder):
         yield folder, 0, None
 
 
+def district_strategy_history(folder):
+    """Keep actual native strategy changes distinct from Lua demand events."""
+    history = defaultdict(list)
+    for path,start,stop in contract_segments(folder):
+        source = path/'AI_Victories.csv'
+        if not source.exists():
+            return {}
+        with source.open(encoding='utf-8-sig',errors='replace') as stream:
+            for record in csv.reader(stream,skipinitialspace=True):
+                if len(record)<4 or not record[0].isdigit() or not record[1].isdigit():
+                    continue
+                turn,player = int(record[0]),int(record[1])
+                key,state = record[2].strip(),record[3].strip()
+                if (start<=turn and (stop is None or turn<stop)
+                        and key.startswith('CSC_AI_WANT_DISTRICT_') and state in ('Following','Stopped')):
+                    history[player,key.removeprefix('CSC_AI_WANT_')].append((turn,state))
+    return history
+
+
 def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_turns=None):
     """Keep the repeated-offer series comparable, optionally include fast decisions.
 
@@ -92,6 +111,7 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
     offers = defaultdict(list)
     submitted = defaultdict(set)
     selected = defaultdict(set)
+    strategies = district_strategy_history(folder)
     for path,first_turn,limit in contract_segments(folder):
         with (path/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace') as stream:
             for record in csv.reader(stream):
@@ -147,12 +167,23 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
         first_cue = guidance[0][0]
         prior = [(t,i) for t,i in guidance if nomination is not None and t<nomination]
         latest = prior[-1] if prior else None
+        # A target can survive even as the clues change underneath it.
+        # Weight zero means no additional price pass was logged. An exact
+        # solver term can still have the ordinary six-weight private yield.
+        last_price = prices.get((p,c,host,*latest)) if latest else None
+        # The player-wide strategy can be renewed by another city. Report
+        # the last state before nomination to avoid ordering events across
+        # different logs within a single turn.
+        prior_state = next(((t,state) for t,state in reversed(strategies.get((p,host),()))
+                            if nomination is not None and t<nomination),None)
         timing = None if nomination is None else (
             'before' if first_cue<nomination else 'same_turn' if first_cue==nomination else 'after')
         yield dict(player=p,city=c,name=name,host=host,first=first,last=last,
                    reviews=len(events),repeat=first!=last,targets=sorted({i for _,i in events}),
                    first_cue=first_cue,winning_request=nomination,offer_timing=timing,
                    last_prior_cue=latest,matching_prior=bool(latest and latest[1]==tile),
+                   last_prior_price=last_price[0] if last_price else None,
+                   last_prior_strategy=prior_state,
                    first_upgrade=upgrades[0][0] if upgrades else None,
                    upgraded_match=any(i==tile for _,i in upgrades),
                    first_service=working[0][0] if working else None,service_turns=len(working),
@@ -170,6 +201,8 @@ def totals(rows):
                 matching_prior=sum(r['matching_prior'] for r in rows),
                 upgraded=sum(r['first_upgrade'] is not None for r in rows),
                 upgraded_match=sum(r['upgraded_match'] for r in rows),
+                priced_before_request=sum(bool(r['last_prior_price']) for r in rows),
+                priced_before_request_match=sum(bool(r['last_prior_price']) and r['matching_prior'] for r in rows),
                 operating=sum(r['first_service'] is not None for r in rows),
                 operating_by_150=sum((r['first_service'] or 9999)<=150 for r in rows),
                 service_turns=sum(r['service_turns'] for r in rows),

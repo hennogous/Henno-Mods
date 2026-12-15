@@ -325,3 +325,37 @@ the stronger natural alternative as regression cases. The Barcelona
 signal was specific to Holy Sites, so it did not reward the Commercial
 Hub that later occupied 1793. The four-ring Quarter penalty optimization
 is a separate change and leaves these customer patterns unchanged.
+
+### Price on the last recorded offer before nomination
+
+16 December. In the first two [integrated games](standalone-lite-investment-matrix.md#both-native-comparisons),
+22 available working-supply suggestions led to a foundation by T250.
+The [reader](../../tools/native_ai/late_placement/lite_customer_investment_results.py)
+joins the winning contract to its submission and checks the latest
+working-supply offer strictly before that turn. It includes prepared
+offers in this history. A recorded offer can subsequently be withdrawn.
+
+| Last recorded pricing pass | Founded on that plot / founded |
+|---|---:|
+| 18 on one ordinary pattern unit | 9/9 |
+| 6 on two or three ordinary pattern units | 6/6 |
+| No price upgrade recorded on that offer | 2/7 |
+
+Two of the seven had received the upgrade earlier. The map changed and
+the ordinary pattern gave way to a solution using longer terrain or
+feature thresholds. These solutions keep the existing six-weight yield.
+The zero in the price diagnostic identifies a skipped upgrade. The site
+can still have private adjacency.
+
+| City | Last recorded price before request | Submission | Actual plot |
+|---|---|---|---|
+| Meroë, 121226117 | T123, 1687, one net unit using Grassland and floodplain thresholds of four and a floodplain deduction per pair | T126 | 1838 |
+| Malinalco, 131226127 | T168, 2614, one unit from three Grassland tiles | T171 | 2470 |
+
+Both had buyer forecasts and an adopted player strategy before the
+submission. Use the [diagnostic overlay](../../tools/native_ai/late_placement/lite_customer_price_trial.py)
+to test stronger prices on the exact fallback. Its additional definitions
+cover one host type and leave the supplier deduction untouched. The
+separate Sedeinga case had two viable sites and a player-wide Hub strategy
+adopted on T167, before its T181 nomination. Test the two-site pattern
+independently. Neither test directs construction.

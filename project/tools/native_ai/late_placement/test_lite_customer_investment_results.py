@@ -21,6 +21,9 @@ class CustomerOpportunity(unittest.TestCase):
         lines.extend(extra)
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
+            (root/'AI_Victories.csv').write_text(
+                '72, 1, CSC_AI_WANT_DISTRICT_HOST, Following\n'
+                '79, 1, CSC_AI_WANT_DISTRICT_HOST, Stopped\n')
             (root/'Lua.log').write_text('\n'.join(lines).replace('HOST','DISTRICT_HOST'))
             (root/'AI_CityBuild.csv').write_text(
                 '79, 1, LOC_CITY, , CONTRACT 44, SUBMITTED, NO_UNIT, NO_BUILDING, DISTRICT_HOST, VALUE 10, Build City District\n'+orders)
@@ -47,6 +50,16 @@ class CustomerOpportunity(unittest.TestCase):
         self.assertEqual((row['first_cue'],row['offer_timing']),(76,'before'))
         row,=self.cases([(79,33),(85,33)],orders=orders)
         self.assertEqual(row['offer_timing'],'same_turn')
+
+    def test_latest_pre_request_price_can_differ_from_earliest_upgrade(self):
+        orders='88, 1, LOC_CITY, , , DISTRICT_HOST, Build City District, CONTRACT 44\n'
+        prices=['X: CSC_LITE_SITE_PRICE\t75\t1\t2\tHOST\t33\t1\t18\ttrue',
+                'X: CSC_LITE_SITE_PRICE\t78\t1\t2\tHOST\t33\t1\t0\ttrue']
+        row,=self.cases([(75,33),(78,33)],orders=orders,extra=prices)
+        self.assertEqual(row['last_prior_price'],0)
+        self.assertEqual(row['last_prior_strategy'],(72,'Following'))
+        self.assertEqual(totals([row])['upgraded_match'],1)
+        self.assertEqual(totals([row])['priced_before_request_match'],0)
 
     def test_fast_placement_and_realised_benefit_use_the_same_recipient_and_turns(self):
         extra=['X: CSC_LITE_SITE_PRICE\t77\t1\t2\tHOST\t33\t1\t18\ttrue']

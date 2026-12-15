@@ -29,6 +29,15 @@ Use the registered four maps below and retain the five priorities as outcome
 checks. Judge success by earlier working links and sustained total and
 non-Storekeeper Service turns alongside healthy expansion and economy.
 
+**16 December checkpoint.** [The first two maps](standalone-lite-investment-matrix.md#both-native-comparisons)
+gained 422 non-Storekeeper turns over restore5 but only 24 overall.
+Retain the four-ring optimization. In [the timing audit](standalone-lite-customers.md#price-on-the-last-recorded-offer-before-nomination),
+15/15 last offers with an upgraded price matched the actual foundation.
+Test the two exact-pattern downgrades and the two-site tie, and check
+future customer terrain before Quarter placement. Keep investment,
+supplier development and time to the first exchange in the comparison.
+The remaining two maps and the Full controls are still required.
+
 ## Evidence behind the five priorities
 
 **13 December 2026. Get more supplied Quarters trading, especially with

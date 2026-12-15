@@ -89,3 +89,18 @@ CSC_LITE_NATURAL_RIVAL when a focused site is rejected.
 Both price1 games are complete and documented. At 22:17 UTC terrain1
 was starting. controls-1 (20848) waits on peer-replay, then runs the
 121226117 Full and 131226137 stock controls. Do not start a parallel game.
+
+Fifth Neon review at 23:19 UTC. Next no earlier than 00:20 UTC on
+16 December. Terrain1 preserved the entire T250 game with 940 fewer
+bindings. The practical savings were 0.365 s mean and 0.928 in T201–250.
+The installed district-yield flat effects use existing district subjects,
+so keep that idea exploratory. Do not omit frontier rivals. AI-N198 in
+the reusable skill records the T250 comparison.
+
+At 23:18 UTC the first Sedeinga replay had started. controls-1, then
+terrain-probes (14088) run automatically. The latter uses dbe8a98e
+future1, on 121226117 T25–66 versus terrain1, and Roxburgh T175–198
+to check the natural rival. long-pattern-replays (7324) waits on it
+to test Meroë T100–135 and Malinalco T150–179. All scripts and same-name
+logs are under the Dec 15 placement study. Verify the last results and
+decide which candidate to run before spending the remaining full games.
