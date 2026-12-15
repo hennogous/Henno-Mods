@@ -72,6 +72,52 @@ UPDATE ModifierArguments SET Value='YIELD_CSC_AI_SITE_TRIAL'
 WHERE ModifierId GLOB 'CSC_AI_SERVICE_SITE_{host}__*_TRIAL' AND Name='YieldType';
 """
 
+def peer_variant(payload,player,city,host,first):
+    """Diagnostic only. Price two viable sites before an existing request.
+
+    Start from the integrated release. Keep district strategy and building
+    demand unchanged to isolate placement. The solver already permits at
+    most one unit on each approved peer. Only reprice a two- or three-unit
+    target, so the secondary site can receive at most six weighted points.
+    """
+    import re
+    require(re.fullmatch(r'DISTRICT_[A-Z0-9_]+',host)
+            and all(type(n) is int and n>=0 for n in (player,city,first)),'Invalid peer trial')
+    lua = payload[LUA].decode().replace('\r\n','\n')
+    gate = '                    if pattern and precise then'
+    require(lua.count(gate)==1,'Unknown price gate')
+    trial = f"""
+                    -- Replay only. Test a valid tie between customers of
+                    -- the same working seller. No target plot is specified.
+                    if workshop==0 and pattern and not precise and target.priority==6
+                            and pattern.gain>=2 and pattern.gain<=3
+                            and pid=={player} and cid=={city} and host.DistrictType=='{host}'
+                            and Game.GetCurrentGameTurn()>={first} then
+                        local plans=snapshot.links and snapshot.links[host.Index]
+                        local plan=plans and plans[target.site.index]
+                        local safe,shared=plan and plan.working,false
+                        for _,row in ipairs(rows) do
+                            if row~=target and row.owned then
+                                local other=ordinaryAdjacency(row,ui,pid,cid,host.Index)
+                                if not other or not noWorse(yields,other) then safe=false end
+                                if row.sharedPoint then
+                                    shared=true
+                                    local peer=plans and plans[row.site.index]
+                                    if not peer or not peer.working or not plan
+                                            or peer.source~=plan.source then safe=false end
+                                end
+                            end
+                        end
+                        if safe and shared then
+                            servicePolicy.priceCustomerSite(pattern,host.DistrictType)
+                            print('CSC_PEER_TRIAL',Game.GetCurrentGameTurn(),pid,cid,host.DistrictType,
+                                target.site.index,pattern.gain,pattern.weight or 0)
+                        end
+                    end
+"""
+    return {**payload,LUA:lua.replace(gate,trial+gate).encode()}
+
+
 def variant(payload,player,city,host,first,scale,*,weighted=False):
     import re
     require(re.fullmatch(r'DISTRICT_[A-Z0-9_]+',host) and scale in (1,3,6,12,18)

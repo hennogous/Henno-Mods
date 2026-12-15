@@ -5,12 +5,44 @@ import unittest
 
 from lupa.lua51 import LuaRuntime
 
-from lite_customer_price_trial import variant
+from lite_customer_price_trial import peer_variant, variant
 from rhai5_delivery import LUA, SQL
 from test_lite_lifecycle import section
 
 
 class PriceTrial(unittest.TestCase):
+    def test_shared_peer_replay_preserves_other_signals(self):
+        source = Path(__file__).resolve().parents[4]/'Civ Supply Chains'/LUA
+        pinned = {LUA:source.read_bytes(),SQL:b'unmodified'}
+        payload = peer_variant(pinned,1,7,'DISTRICT_TEST',175)
+        self.assertEqual(payload[SQL],pinned[SQL])
+        self.assertNotIn(b'CSC_PEER_TRIAL',pinned[LUA])
+        vm = LuaRuntime()
+        text = payload[LUA].decode('utf-8-sig')
+        vm.compile(text)
+        block = text[text.index('-- Replay only. Test a valid tie'):text.index('if pattern and precise then')]
+        check = vm.execute("""
+            return function(when,city,source,better,points,shared)
+                local workshop,precise,pid,cid=0,false,1,city
+                local Game={GetCurrentGameTurn=function()return when end}
+                local host={Index=5,DistrictType='DISTRICT_TEST'}
+                local pattern={gain=points}
+                local target={priority=6,site={index=44}}
+                local rows={target,{owned=true,site={index=45},sharedPoint=shared}}
+                local snapshot={links={[5]={[44]={source=8,working=true},[45]={source=source,working=true}}}}
+                local servicePolicy={priceCustomerSite=function(p)p.weight=6 end}
+                local function ordinaryAdjacency()return {}end
+                local function noWorse()return not better end
+                local function print()end
+        """ + block + """
+                return pattern.weight or 0
+            end
+        """)
+        self.assertEqual(check(175,7,8,False,2,True),6)
+        for args in [(174,7,8,False,2,True),(175,1,8,False,2,True),(175,7,9,False,2,True),
+                     (175,7,8,True,2,True),(175,7,8,False,1,True),(175,7,8,False,2,False)]:
+            self.assertEqual(check(*args),0)
+
     def trial(self,weighted):
         base=Path(__file__).resolve().parents[4]/'Civ Supply Chains'
         data={LUA:(base/LUA).read_bytes(),SQL:b''}

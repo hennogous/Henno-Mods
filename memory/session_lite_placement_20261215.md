@@ -56,3 +56,23 @@ terrain-matched (12420) waits for it to exit and both comparisons to
 verify, then adds the separate terrain1 profile and runs 131226127 from
 the same native opening. The pin under matrix/release-terrain1 is from
 82ff1ada and only the main Lite Lua differs from price1.
+
+Third Neon review started 21:17 UTC. Next review no earlier than
+22:18 UTC. Neon recommended checking lapsed district interest first,
+then pricing ties, while keeping one pattern per city. The T220
+observer-interruption archive on 131226127 shows nine upgraded cases
+that founded in the 30-turn follow-up cohort. Eight hit the proposed
+plot. The T179 Sedeinga Hub had two equally useful sites (1247, 1174)
+and a player-level positive strategy query on its winning request turn
+T181. It founded elsewhere on T184. Barcelona was a later eligibility
+change, not one of those accepted ties.
+
+peer-replay (23024) waits for terrain-matched, then tests Sedeinga T175–190
+twice, using the interrupted game archive's verified original checkpoint.
+Release peer1 changes only the diagnostic city. Keep primary and secondary
+sites linked to the same seller, boost a two- or three-unit primary only,
+keep the single-unit peer bounded and leave player demand untouched. The
+baseline must reproduce the T179 shared signal before the second arm runs.
+The first profile's controller automatically handled the observer loss
+at T222 by restoring T220. Recompute final results with the latest reader
+since controller drivers imported older readers before launch.
