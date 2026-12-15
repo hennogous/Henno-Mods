@@ -44,7 +44,7 @@ def build(payload,amount):
     experiment=read(HERE/'lite_construction_forecast.lua')
     require(experiment.count('local amount=0')==1,'Unexpected test switch')
     experiment=experiment.replace('local amount=0',f'local amount={amount}')
-    lua=insert_once(lua,'    local clear,review=servicePolicy.clear,servicePolicy.review',experiment)
+    lua=insert_once(lua,'    local clear=servicePolicy.clear',experiment)
     lua=insert_once(lua,'            local reviewed = city:GetProperty(lastReview) or -reviewInterval',
                     '            servicePolicy.constructionTrial(city,center,id)')
     return {**payload,LUA:lua.encode('utf8')}

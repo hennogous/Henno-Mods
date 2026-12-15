@@ -280,3 +280,26 @@ before upgrading the signed pattern. Existing terrain-only fallback
 patterns retain their prior weight. The city-level forecast still needs
 an available slot, the exact operating or queued producer and spare
 building capacity in the two-offer budget.
+
+### The placement signal has to precede the nomination
+
+15 December. The matched T75 save tested a weight of 18 in Texcoco
+with the Market forecast active in both arms. The same Hub request
+(1492) arrived on T91. The site preview showed the added private
+unit only at 2618 in both arms by T92.
+
+| First offer | T91 submission | T93 foundation | T96 completion | Innkeeper through T101 |
+|---|---:|---|---|---:|
+| T90 | 1,586 | 2618 beside Bakers | Yes | 3, from T99 |
+| T92 | 1,558 | 2395 away from Bakers | Yes | 0 |
+
+This decision still used the earlier choice when the signal arrived
+between submission and foundation. Give an eligible site its price
+while the previous item is under construction. Do not wait for an empty
+queue. Earlier still, the T75 treatment allowed a different nomination
+on T79 and six more active turns by the same cutoff.
+
+The logs and restoration receipts are in
+`Desktop/Codex/csc-lite-placement-20261215/texcoco-weight18-t90` and
+`texcoco-weight18-t92`. The current manifest changes the load order of
+an inactive resource-mod text patch. The gameplay and opening match.

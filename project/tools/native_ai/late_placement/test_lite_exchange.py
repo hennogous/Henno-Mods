@@ -385,6 +385,9 @@ class Exchange(unittest.TestCase):
             local function clearCustomer() stored.single=nil end
             local function buildingOpportunities()end
             local function customerCue()error('second publisher competed with the plan')end
+            function servicePolicy.readBuildingPlan()end
+            function servicePolicy.selectBuildings()end
+            local function requestStandingCustomer()end
             local function siteAllowance()return active and 3 or 1 end
             local function openCustomerSite()return true end
             local function noWorse(l,r)return l.GOLD>=r.GOLD,l.GOLD>r.GOLD end
@@ -401,7 +404,7 @@ class Exchange(unittest.TestCase):
             local function makeWeightedCustomerSolver()return nil,0,0 end
         """
         LuaRuntime().execute(fixture +
-            section('function servicePolicy.review(city,center,pid,turn,snapshot,plans)',
+            section('local function reviewIndustry(',
                     '-- AI Lite gives a customer site') +
             section('local function solveCustomerPattern(', 'local function makeWeightedCustomerSolver(') +
             section('local patternIds={}', 'local previousClear=servicePolicy.clear') +

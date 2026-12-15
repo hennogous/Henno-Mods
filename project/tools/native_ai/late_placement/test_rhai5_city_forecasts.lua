@@ -99,7 +99,12 @@ function exercise(mask,other,backwards,withGrade)
     pillaged={[5]=flag(16),[1]=flag(17)}
     local city=towns[other and 2 or 1]
     local center=plots[city:GetX()]
-    servicePolicy.review(city,center,1,10,{}, {})
+    -- This fixture substitutes the city survey. The archived planner
+    -- wrapped it, while the current pipeline calls these two phases explicitly.
+    local snapshot={}
+    if servicePolicy.readBuildingPlan then servicePolicy.readBuildingPlan(center,1,snapshot) end
+    servicePolicy.review(city,center,1,10,snapshot,{})
+    if servicePolicy.selectBuildings then servicePolicy.selectBuildings(city,center,1,10,snapshot) end
     local a=center.CSC_AI_LITE_READY_BUILDING
     local b=center.CSC_AI_LITE_SECOND_READY_BUILDING
     for _,name in ipairs({'Mill','Bakery','Shop','Buyer','Light','Market'})do

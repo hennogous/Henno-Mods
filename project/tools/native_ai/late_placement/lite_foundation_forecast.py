@@ -33,7 +33,7 @@ def build(payload, enabled):
     require(trial.count('local enabled=false')==1, 'Unexpected test switch')
     if enabled:
         trial=trial.replace('local enabled=false','local enabled=true')
-    lua=insert_once(lua,'    local clear,review=servicePolicy.clear,servicePolicy.review',trial)
+    lua=insert_once(lua,'    local clear=servicePolicy.clear',trial)
     lua=insert_once(lua,'            local reviewed = city:GetProperty(lastReview) or -reviewInterval',
                     '            servicePolicy.checkFoundation(city,center,id)')
     sql=payload[SQL]+b'\n'+(HERE/'lite_foundation_forecast.sql').read_bytes()

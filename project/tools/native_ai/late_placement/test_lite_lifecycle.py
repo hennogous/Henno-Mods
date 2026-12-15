@@ -17,6 +17,78 @@ def section(start, stop):
 
 
 class LiteLifecycle(unittest.TestCase):
+    def test_building_refresh_yields_to_pending_placement_and_preserves_review_age(self):
+        LuaRuntime().execute("""
+            local props={last=41}
+            local city={GetProperty=function(_,k)return props[k]end,
+                GetID=function()return 7 end,
+                SetProperty=function()error('spatial review age changed')end}
+            local patternKey='bundle'
+            local ordered={{district={Index=10}},{district={Index=12}}}
+            local steps={}
+            local function print()end
+            local function reviewIndustry(c,pid,t,i,profile,s)
+                assert(c==city and t==45 and pid==2 and s.visibleResources and s.links)
+                steps[#steps+1]=i
+            end
+            local servicePolicy={
+                readBuildingPlan=function()steps[#steps+1]='read' end,
+                selectBuildings=function()steps[#steps+1]='select' end,
+                finishBuildings=function()steps[#steps+1]='finish' end}
+        """ + section('local function reviewBuildings(', 'local function singlePlayer()') + """
+            for _,key in ipairs({'CSC_AI_LITE_EXCHANGE_owner','bundleCOUNT','CSC_AI_LIGHT_CUSTOMER_HASH'}) do
+                props[key]=2
+                assert(not reviewBuildings(city,city,2,45) and #steps==0)
+                props[key]=nil
+            end
+            assert(reviewBuildings(city,city,2,45))
+            assert(table.concat(steps,',')=='read,10,12,select,finish')
+        """)
+
+    def test_growth_uses_real_capacity_and_preserves_preparation(self):
+        LuaRuntime().execute("""
+            local workshop=0
+            local cap={used=1,allowed=2,population=4}
+            local values={}
+            local c={GetProperty=function(_,k)return values[k]end,
+                     SetProperty=function(_,k,v)values[k]=v end}
+            local CityManager={GetCity=function()return c end}
+            local GameInfo={GlobalParameters={DISTRICT_POPULATION_REQUIRED_PER={Value='3'}}}
+            local ExposedMembers={CSC_Adjacency={GetDistrictCapacity=function()return cap end}}
+            local function eligibleSeat()return true end
+            local reasons={}
+            local function wakeCity(_,why)reasons[#reasons+1]=why end
+        """ + section('local function populationChanged(', '-- Firaxis supplies') + """
+            populationChanged(1,2)
+            cap.population=5; populationChanged(1,2)
+            assert(#reasons==1)
+            cap.population=6; cap.used=2; populationChanged(1,2)
+            assert(reasons[2]=='before_slot')
+            cap.population=7; cap.allowed=3; populationChanged(1,2)
+            assert(reasons[3]=='population_with_open_slot')
+            cap.population=8; populationChanged(1,2); assert(#reasons==3)
+            workshop=1; populationChanged(1,2); assert(#reasons==4)
+        """)
+
+    def test_map_events_override_coalesced_building_work_in_either_order(self):
+        LuaRuntime().execute("""
+            local workshop,lastReview,reviewInterval=0,'last',12
+            local Game={GetCurrentGameTurn=function()return 50 end}
+            local props={}
+            local city={GetOwner=function()return 1 end,GetID=function()return 8 end,
+                GetProperty=function(_,k)return props[k]end,SetProperty=function(_,k,v)props[k]=v end}
+        """ + section('local function wakeCity(', 'function servicePolicy.wakeDisplacedExchange') + """
+            props.last=48
+            wakeCity(city,'mapped_building');assert(props.last==48)
+            wakeCity(city,'supplier_state');assert(props.last==38)
+            wakeCity(city,'neighbor_building');assert(props.last==38)
+            assert(props.CSC_AI_LITE_URGENT_1==50)
+            props.last=48
+            wakeCity(city,'mapped_building_queue');assert(props.last==38)
+            props.last=48;workshop=1
+            wakeCity(city,'mapped_building');assert(props.last==38)
+        """)
+
     def test_customer_first_probe_releases_on_supply_capacity_or_loss_of_cue(self):
         from lite_customer_first import build
         both,customer=[build(LUA.encode(),flag) for flag in (False,True)]
@@ -467,9 +539,9 @@ class LiteLifecycle(unittest.TestCase):
                 calls=calls+1
                 return ring
             end
-        """ + section('local previousPartner=servicePolicy.partnerValue', 'local prerequisites={}') + """
+        """ + section('local function supplyValue(', 'local prerequisites={}') + """
             local function score(...)
-                return servicePolicy.partnerValue({plot=plot},profile,{materials={...},districts={}},1,{},{})
+                return supplyValue({plot=plot},profile,{materials={...},districts={}},1,{})
             end
             workshop=0
             assert(score(raw)==0 and calls==0)
@@ -499,7 +571,7 @@ class LiteLifecycle(unittest.TestCase):
         """ + section('local stageThreeHostRank=', 'local prerequisites=') +
             section('local serviceHosts={}', 'local patternKey=') + """
             local function rank(...)
-                return servicePolicy.partnerValue(nil,{district={Index=10}}, {districts={...},materials={}})
+                return supplyValue(nil,{district={Index=10}}, {districts={...},materials={}})
             end
             assert(rank(1)==40 and rank(2)==56 and rank(20)==56)
             assert(rank(1,2,20)==56 and rank(3)==0)
@@ -542,6 +614,10 @@ class LiteLifecycle(unittest.TestCase):
                 calls[#calls+1]=kind end}
             local city={GetID=function()return 7 end}
             local host={Hash=123,DistrictType='DISTRICT_HOLY_SITE'}
+            local function reviewCustomerSites()end
+            local function requestStandingCustomer()end
+            function servicePolicy.readBuildingPlan()end
+            function servicePolicy.selectBuildings()end
             local function customerPatternPlan()
                 return {host=host,pattern={},target=32,rank=rank,confident=workshop==0 and precise}
             end
@@ -549,7 +625,7 @@ class LiteLifecycle(unittest.TestCase):
             local function publishCustomerPattern()return published end
             local function canCityProduce()return admitted end
             local function print() end
-        """ + section('local previousReview=servicePolicy.review',
+        """ + section('-- The city has one investment review.',
                       'servicePolicy.deferFirstReview=true') + """
             local function review()servicePolicy.review(city,{},1,21,{},{});return #calls end
             workshop=1; rank=6; published=true; admitted=false; assert(review()==0)
@@ -598,7 +674,7 @@ class LiteLifecycle(unittest.TestCase):
                 if sites.tag=='working' then return existing,searched end
                 return 'early'
             end
-        """ + section('local function customerPatternPlan(', 'local previousReview=servicePolicy.review') + """
+        """ + section('local function customerPatternPlan(', '-- The city has one investment review.') + """
             local function plan(clue)return customerPatternPlan(city,1,{singleCustomerSite=clue},{}) end
             assert(plan()=='early' and plan(true)==nil)
             searched=true; assert(plan()==nil)
@@ -962,6 +1038,9 @@ class LiteLifecycle(unittest.TestCase):
             end
             workshop=0
             assert(pick()=='X_TERRAIN_GRASS' and not saved.noBase)
+            sites.futureBase=true
+            assert(pick()=='F_TERRAIN_GRASS' and not saved.noBase)
+            sites.futureBase=nil
             frontier.geometry.known=false
             assert(pick()=='F_TERRAIN_GRASS')
             frontier.geometry.known=true

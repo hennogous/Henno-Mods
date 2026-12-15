@@ -1,5 +1,11 @@
 # Current CSC AI status
 
+**15 December — [standalone customer placement](standalone-lite-customers.md#the-placement-signal-has-to-precede-the-nomination).**
+Texcoco used the strong Hub signal on T90, submitted T91, founded beside
+Bakers T93 and activated Innkeeper T99. The same signal starting T92
+missed that choice. Test the integrated policy with the new city review
+schedule. [The roadmap](roadmap.md) gives the order and performance budget.
+
 **14 December — [five standalone Lite priorities](roadmap.md#five-priorities-in-order).**
 In matched replays Sarpsborg completed the planned Holy Site on T122,
 earned 21 Incense Bearer turns by T150 and Montezuma earned 74 Stage

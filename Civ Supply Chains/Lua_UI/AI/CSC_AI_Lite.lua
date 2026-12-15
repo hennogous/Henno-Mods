@@ -179,6 +179,14 @@ local function geometry(site, player, cache)
                     g.openOwned[#g.openOwned+1]=near
                 end
             end
+            -- A visible frontier input can arrive through border growth.
+            -- Keep it separate from current supply: it earns no adjacency,
+            -- Builder demand, exchange or buyer forecast until acquired.
+            if workshop==0 and owner<0 and district<0 and resource>=0
+                    and not near:IsImpassable() and visibleResource(actor,resource,cache) then
+                g.unclaimed=g.unclaimed or {}
+                g.unclaimed[#g.unclaimed+1]={id=resource,plot=near}
+            end
             if key == 'TERRAIN_COAST' and district < 0 and (owner == player or owner < 0)
                     and near:GetFeatureType() < 0 and not visibleResource(actor,resource,cache) then
                 g.clearCoast = true
@@ -212,6 +220,19 @@ local function ownedSites(city, player, profile, snapshot)
             end
             for _, district in ipairs(g.districts) do
                 if profile.customers[district] then item.customerRank = 2; break end
+            end
+            -- A free, revealed deposit on the city's workable frontier
+            -- exempts this city from the harshest no-Base price. Still
+            -- require owned supply for a positive proposal. A purchase
+            -- or border change makes the city due for a new survey.
+            if not plots.futureBase and not item.protected and g.unclaimed then
+                for _,input in ipairs(g.unclaimed) do
+                    if profile.resources[input.id] and Map.GetPlotDistance(city:GetX(),city:GetY(),
+                            input.plot:GetX(),input.plot:GetY())<=3 then
+                        plots.futureBase=true
+                        break
+                    end
+                end
             end
             if servicePolicy then
                 item.partnerValue=servicePolicy.partnerValue(candidate,profile,g,player,city,snapshot)
@@ -541,7 +562,7 @@ function pairPolicy.choose(sites,city,player,profile,turn)
     -- original price if a border purchase could unlock a supplied site
     -- or its ring is partly hidden. The memo stores the spatial solution
     -- alone. Never change it when this review's frontier is different.
-    if workshop==0 and cue.floor and not cue.target and #sites>0 and sites.frontierAll
+    if workshop==0 and cue.floor and not cue.target and not sites.futureBase and #sites>0 and sites.frontierAll
             and #sites.frontierAll==#sites.frontierWeak then
         local known=true
         for _,r in ipairs(sites.frontierAll) do
@@ -621,11 +642,11 @@ function pairPolicy.update(city,center,player,profile,cue,turn,ownerKey)
     local current=slot[key]
     -- The stock UI observer reads these two plot IDs and the review turn.
     -- Neither property participates in the AI decision.
-    if cue and cue.target then
+    if (traceLite or workshop==1) and cue and cue.target then
         center:SetProperty(key..'_TARGET',cue.target)
         center:SetProperty(key..'_RIVAL',cue.rival)
         center:SetProperty(key..'_REVIEW',turn)
-    elseif #current>0 then
+    elseif #current>0 and center:GetProperty(key..'_TARGET') then
         center:SetProperty(key..'_TARGET',nil)
         center:SetProperty(key..'_RIVAL',nil)
         center:SetProperty(key..'_REVIEW',nil)
@@ -712,7 +733,7 @@ local function request(player,city,turn,item)
     end
     if previous~=turn+11 then player:SetProperty(key,turn+11) end
 end
-function servicePolicy.partnerValue(candidate,profile,g,pid,city,snapshot)
+local function geographyValue(candidate,profile,g,pid,city,snapshot)
     local mapped=partners[profile.district.Index] or {}
     local credit=0
     for _,d in ipairs(g.districts) do
@@ -936,19 +957,27 @@ local function customerCue(city,pid,host,desired,snapshot)
     end
     return best
 end
-function servicePolicy.review(city,center,pid,turn,snapshot,plans)
+-- Existing links do not need a map search. Both the normal survey and
+-- a building-only refresh use this same path for producers and repairs.
+local function reviewIndustry(city,pid,turn,ix,profile,snapshot,proposed)
+    local d=city:GetDistricts():GetDistrict(ix)
+    local site=d and Map.GetPlot(d:GetX(),d:GetY()) or (proposed and Map.GetPlotByIndex(proposed))
+    if not site then return end
+    local ring=inspectRing(site,profile,pid,snapshot,d~=nil)
+    if d then buildingOpportunities(city,Players[pid],turn,ix,ring,site,snapshot) end
+    if servicePolicy.advanceChain then
+        servicePolicy.advanceChain(city,Players[pid],turn,profile,ring,d,snapshot)
+    end
+    return site,d,ring
+end
+
+local function reviewCustomerSites(city,center,pid,turn,snapshot,plans)
     local desired={}
     local reserved={}
     for _,plot in pairs(plans) do reserved[plot]=true end
     for ix,profile in pairs(profiles) do
-        local d=city:GetDistricts():GetDistrict(profile.district.Index)
-        local site=d and Map.GetPlot(d:GetX(),d:GetY()) or (plans[ix] and Map.GetPlotByIndex(plans[ix]))
+        local site,d,ring=reviewIndustry(city,pid,turn,ix,profile,snapshot,plans[ix])
         if site then
-            local ring=inspectRing(site,profile,pid,snapshot,d~=nil)
-            if d then buildingOpportunities(city,Players[pid],turn,ix,ring,site,snapshot) end
-            if servicePolicy.advanceChain then
-                servicePolicy.advanceChain(city,Players[pid],turn,profile,ring,d,snapshot)
-            end
             if not d then
                 -- Trace the exact exposed deposits before foundation. Stock
                 -- CityBuild supplies the separate city/type submission time.
@@ -1155,9 +1184,7 @@ customerCue=function(city,pid,host,desired,snapshot)
     end
 end
 
-local reviewCustomerSites=servicePolicy.review
-function servicePolicy.review(city,center,pid,turn,snapshot,plans)
-    reviewCustomerSites(city,center,pid,turn,snapshot,plans)
+local function requestStandingCustomer(city,pid,turn,snapshot)
     local best=snapshot.standingCustomer
     if best and not snapshot.hasFoundedCustomerClue and servicePolicy.wantDistrict then
         -- Reuse the same expiring player preference and its next native
@@ -1201,9 +1228,7 @@ for quarter,rows in pairs(investments) do
     end
     stageThreeHostRank[quarter]=ranks
 end
-local previousPartner=servicePolicy.partnerValue
-function servicePolicy.partnerValue(candidate,profile,g,pid,city,snapshot)
-    local value=previousPartner(candidate,profile,g,pid,city,snapshot)
+local function supplyValue(candidate,profile,g,pid,snapshot)
     local supplied,working=0,false
     local hosts=validHosts[profile.district.Index] or {}
     for _,deposit in ipairs(g.materials) do
@@ -1233,7 +1258,7 @@ function servicePolicy.partnerValue(candidate,profile,g,pid,city,snapshot)
         local ring=inspectRing(candidate.plot,profile,pid,snapshot,true)
         if ring.baseWorking+ring.baseJobs>=2 then backup=8 end
     end
-    return value+(working and 24 or 0)+12*math.min(2,math.max(0,supplied-1))+hostRank+backup
+    return (working and 24 or 0)+12*math.min(2,math.max(0,supplied-1))+hostRank+backup,supplied
 end
 
 local prerequisites={}
@@ -1352,10 +1377,12 @@ local function operatingBuyer(plot,rows)
     return best
 end
 
-local beforeOperatingBuyer=servicePolicy.partnerValue
 function servicePolicy.partnerValue(candidate,profile,g,pid,city,snapshot)
-    local prior=beforeOperatingBuyer(candidate,profile,g,pid,city,snapshot)
-    if #g.districts==0 then return prior end
+    -- Score the same map facts once. An active buyer only contributes
+    -- when this footprint also has the industry's own Base deposit.
+    local supply,supplied=supplyValue(candidate,profile,g,pid,snapshot)
+    local prior=geographyValue(candidate,profile,g,pid,city,snapshot)+supply
+    if supplied==0 or #g.districts==0 then return prior end
     local quarter=profile.district.Index
     local hosts=buyerByHost[quarter]
     if not hosts then return prior end
@@ -1364,11 +1391,6 @@ function servicePolicy.partnerValue(candidate,profile,g,pid,city,snapshot)
         if hosts[d] or hosts[replacements[d]] then matches=true;break end
     end
     if not matches then return prior end
-    local supplied=false
-    for _,m in ipairs(g.materials) do
-        if profile.resources[m.id] then supplied=true;break end
-    end
-    if not supplied then return prior end
     -- Several candidate sites can border the same district. Cache positive
     -- and zero values for one city survey, keyed by Quarter and plot. A new
     -- review reads new buildings, pillage and owners.
@@ -1716,7 +1738,7 @@ local function ordinaryAdjacency(row,ui,pid,cid,district)
             end
             row.ordinaryAdjacency=projected
         end
-        if site and row.cachePreview then
+        if site and (workshop==0 or row.cachePreview) then
             site.exchangeYields=site.exchangeYields or {}
             site.exchangeYields[district]=row.ordinaryAdjacency
         end
@@ -2701,19 +2723,21 @@ do
             first and first.band==4,second and second.band==4)
     end
 
-    local clear,review=servicePolicy.clear,servicePolicy.review
+    local clear=servicePolicy.clear
     function servicePolicy.clear(city,center)
         clear(city,center)
         clearConstruction(center)
         publish(city,center,nil,nil)
         remember(center,nil,nil)
     end
-    function servicePolicy.review(city,center,pid,turn,snapshot,plans)
+    function servicePolicy.readBuildingPlan(center,pid,snapshot)
         if center:GetProperty('CSC_AI_LOCAL_CUE_OWNER')==pid then
             snapshot.buildingSource=center:GetProperty(sourceKey)
             snapshot.buildingTarget=center:GetProperty(targetKey)
         end
-        review(city,center,pid,turn,snapshot,plans)
+    end
+
+    function servicePolicy.selectBuildings(city,center,pid,turn,snapshot)
         neighboringSellers(city,pid,snapshot)
         local first,second=buildingSlots(snapshot)
         remember(center,first and first.source,first and first.target)
@@ -3677,9 +3701,15 @@ local function customerPatternPlan(city,pid,snapshot,plans)
     return searchCustomerSites(city,pid,snapshot,early,reserved,ui)
 end
 
-local previousReview=servicePolicy.review
+-- The city has one investment review. First collect existing exchanges
+-- and simple placement hints. Then reserve building slots for real pairs
+-- before the signed site search can ask for its prospective buyer.
+-- finishBuildings publishes once, after the final site is known.
 function servicePolicy.review(city,center,pid,turn,snapshot,plans)
-    previousReview(city,center,pid,turn,snapshot,plans)
+    servicePolicy.readBuildingPlan(center,pid,snapshot)
+    reviewCustomerSites(city,center,pid,turn,snapshot,plans)
+    requestStandingCustomer(city,pid,turn,snapshot)
+    servicePolicy.selectBuildings(city,center,pid,turn,snapshot)
     local best,searched=customerPatternPlan(city,pid,snapshot,plans)
     snapshot.canProtect=not (best or searched or snapshot.singleCustomerSite)
     if searched and not best and not snapshot.singleCustomerSite
@@ -4241,6 +4271,27 @@ table.sort(ordered,function(a,b) return a.district.DistrictType < b.district.Dis
 local lastReview = 'CSC_AI_LOCAL_REVIEW_TURN'
 local ownerKey = 'CSC_AI_LOCAL_CUE_OWNER'
 
+-- A buyer completion can change which building should be prepared even
+-- if the map is unchanged. Never reuse a pending district comparison here:
+-- it needs live supply, queue head, capacity and a fresh check of rivals.
+-- Leave the spatial timestamp untouched so repeated construction events
+-- cannot postpone the ordinary survey. A fresh snapshot also avoids
+-- retaining plot handles or eligibility results across reloads.
+local function reviewBuildings(city,center,pid,turn)
+    if city:GetProperty('CSC_AI_LITE_EXCHANGE_owner')==pid
+            or center:GetProperty(patternKey..'COUNT')
+            or center:GetProperty('CSC_AI_LIGHT_CUSTOMER_HASH') then return false end
+    local snapshot={visibleResources={},links={}}
+    servicePolicy.readBuildingPlan(center,pid,snapshot)
+    for _,profile in ipairs(ordered) do
+        reviewIndustry(city,pid,turn,profile.district.Index,profile,snapshot)
+    end
+    servicePolicy.selectBuildings(city,center,pid,turn,snapshot)
+    servicePolicy.finishBuildings(city,pid,turn,snapshot)
+    print('CSC_LITE_BUILDING_REVIEW',turn,pid,city:GetID())
+    return true
+end
+
 local function singlePlayer()
     if GameConfiguration and type(GameConfiguration.IsAnyMultiplayer) == 'function' and type(GameConfiguration.IsHotseat) == 'function' then
         return GameConfiguration.IsAnyMultiplayer() == false and GameConfiguration.IsHotseat() == false
@@ -4332,7 +4383,7 @@ local function reviewPlayer(player, turn)
     if player:GetProperty('CSC_AI_LOCAL_PASS_TURN') == turn then return end
     player:SetProperty('CSC_AI_LOCAL_PASS_TURN',turn)
 
-    local chosen, chosenCenter, oldest
+    local chosen, chosenCenter, oldest, pending
     for _, city in player:GetCities():Members() do
         local center = Map.GetPlot(city:GetX(),city:GetY())
         local previousOwner = center:GetProperty(ownerKey)
@@ -4354,16 +4405,17 @@ local function reviewPlayer(player, turn)
                 servicePolicy.wakeDisplacedExchange(city,id)
             end
             local reviewed = city:GetProperty(lastReview) or -reviewInterval
+            if workshop==0 and not pending then pending=city:GetProperty('CSC_AI_LITE_URGENT_'..id) end
             if turn-reviewed >= reviewInterval and
                     (not chosen or reviewed < oldest or (reviewed == oldest and center:GetIndex() < chosenCenter:GetIndex())) then
                 chosen,chosenCenter,oldest = city,center,reviewed
             end
         end
     end
-    if not chosen then return end
+    if not chosen and not pending then return end
     -- The ordinary pass always serves the oldest due city. A consequential
     -- change can justify one additional scan in the responsive review.
-    reviewCity(chosen,chosenCenter,id,turn)
+    if chosen then reviewCity(chosen,chosenCenter,id,turn) end
     if servicePolicy and servicePolicy.reviewUrgentCity then
         servicePolicy.reviewUrgentCity(player,turn,chosen)
     end
@@ -4443,7 +4495,11 @@ local function wakeCity(city,reason)
     if not city then return end
     local due=Game.GetCurrentGameTurn()-reviewInterval
     local old=city:GetProperty(lastReview)
-    if old and old>due then city:SetProperty(lastReview,due) end
+    -- Only a building change may leave the map current. A concurrent
+    -- ownership, slot, queue or supplier event always wins by making the
+    -- survey due. Keep Workshop's original schedule and saved keys intact.
+    local buildings=workshop==0 and (reason=='mapped_building' or reason=='neighbor_building')
+    if not buildings and old and old>due then city:SetProperty(lastReview,due) end
     local key='CSC_AI_LITE_URGENT_'..city:GetOwner()
     if city:GetProperty(key)==nil then
         city:SetProperty(key,Game.GetCurrentGameTurn())
@@ -4466,13 +4522,13 @@ end
 function servicePolicy.reviewUrgentCity(player,turn,ordinary)
     local pid=player:GetID()
     local key='CSC_AI_LITE_URGENT_'..pid
-    if ordinary:GetProperty(key) then ordinary:SetProperty(key,nil) end
+    if ordinary and ordinary:GetProperty(key) then ordinary:SetProperty(key,nil) end
     local chosen,oldest,due,prior
     for _,city in player:GetCities():Members() do
         local since=city:GetProperty(key)
         if since and (not chosen or since<oldest or (since==oldest and city:GetID()<chosen:GetID())) then
             chosen,oldest=city,since
-        elseif not chosen and city:GetID()~=ordinary:GetID() then
+        elseif not chosen and ordinary and city:GetID()~=ordinary:GetID() then
             local reviewed=city:GetProperty(lastReview)
             if reviewed and turn-reviewed>=reviewInterval then
                 local demand=city:GetProperty(lastDemand)
@@ -4489,23 +4545,41 @@ function servicePolicy.reviewUrgentCity(player,turn,ordinary)
     end
     if chosen then
         chosen:SetProperty(key,nil)
-        reviewCity(chosen,Map.GetPlot(chosen:GetX(),chosen:GetY()),pid,turn)
+        local center=Map.GetPlot(chosen:GetX(),chosen:GetY())
+        local reviewed=chosen:GetProperty(lastReview)
+        if workshop==0 and reviewed and turn-reviewed<reviewInterval
+                and reviewBuildings(chosen,center,pid,turn) then return end
+        reviewCity(chosen,center,pid,turn)
         print('CSC_LITE_EXTRA_REVIEW',turn,pid,chosen:GetID(),oldest)
     end
 end
 
--- The UI bridge reads the native capacity, including civilization and
--- district exceptions. Growth can open a slot between ordinary scans.
--- Leave a fully zoned city on its existing review schedule.
+-- Compare the native allowance rather than assuming every third citizen
+-- creates a slot. Keep the one-citizen preparation window for a full city.
+-- Store the previous allowance per owner so reloads and conquests are safe.
 local function populationChanged(pid,cid)
     if not eligibleSeat(pid) then return end
     local city=CityManager.GetCity(pid,cid)
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     if city and ui and ui.GetDistrictCapacity then
         local capacity=ui.GetDistrictCapacity(pid,cid)
-        if capacity and capacity.allowed and capacity.used and capacity.allowed>capacity.used then
-            wakeCity(city,'population_with_open_slot')
+        if not capacity or not capacity.allowed or not capacity.used then return end
+        if workshop==0 then
+            local key='CSC_AI_LITE_SLOT_LIMIT_'..pid
+            local prior=city:GetProperty(key)
+            if prior~=capacity.allowed then city:SetProperty(key,capacity.allowed) end
+            if capacity.allowed==capacity.used then
+                local rule=GameInfo.GlobalParameters.DISTRICT_POPULATION_REQUIRED_PER
+                local step=rule and tonumber(rule.Value)
+                if step and step>0 and capacity.population and capacity.population>0
+                        and capacity.population==capacity.allowed*step then
+                    wakeCity(city,'before_slot')
+                end
+                return
+            end
+            if prior==capacity.allowed then return end
         end
+        if capacity.allowed>capacity.used then wakeCity(city,'population_with_open_slot') end
     end
 end
 

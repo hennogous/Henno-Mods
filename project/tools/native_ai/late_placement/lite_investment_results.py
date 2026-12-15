@@ -100,6 +100,34 @@ def pool(games):
     return result
 
 
+def review_counts(path):
+    """Count work performed, separately from requests coalesced by the scheduler."""
+    counts=Counter()
+    reasons=Counter()
+    with (path/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
+        for line in lines:
+            if '\t' not in line:
+                continue
+            tag,fields=line.rstrip().split('\t',1)
+            event=tag.rsplit(': ',1)[-1]
+            if event=='CSC_LITE_REVIEW_DUE':
+                reasons[fields.rsplit('\t',1)[-1]]+=1
+            elif event=='CSC_LOCAL_CUE_REVIEW':
+                counts['spatial']+=1
+            elif event=='CSC_LITE_EXTRA_REVIEW':
+                counts['second_spatial']+=1
+            elif event=='CSC_LITE_BUILDING_REVIEW':
+                counts['buildings_only']+=1
+            elif event=='CSC_LITE_SITE_PRICE':
+                _,_,_,_,_,_,weight,confident=fields.split('\t')
+                counts['patterns']+=1
+                if confident=='true':
+                    counts['precise']+=1
+                if weight in ('6','18'):
+                    counts['repriced']+=1
+    return dict(counts,urgent_requests=dict(reasons))
+
+
 def compare_seed(root, seed, profiles):
     folder = root/str(seed)
     spec = load(root/'study.json')
@@ -112,12 +140,24 @@ def compare_seed(root, seed, profiles):
         save = load(opening/'checkpoint.json')['sha256']
         require(sha(opening/'opening.Civ6Save')==save, 'Opening save changed')
         arm = folder/((f'lite-standalone-{profile}' if lite else profile)+'-t250')
+        # A registered control can live beside its original frozen release.
+        # Validate its own manifest and receipts against this game's start.
+        # Never substitute an older observation for a failed new candidate.
+        external = spec.get('matched_controls',{}).get(str(seed),{}).get(profile)
+        study = root
+        if external:
+            require(not arm.exists(), 'Both a local and an archived control exist')
+            study = Path(external)
+            old = load(study/'study.json')
+            require(all(old['pins'][k]==spec['pins'][k] for k in ('core_sha256','executable_sha256')),
+                    'Game version differs from control')
+            arm = study/str(seed)/arm.name
         ids = [spec['pins']['packages']['csc']['id']]
         if full:
             ids.append(spec['pins']['packages']['ce']['id'])
         verify_session(arm,ids)
         if lite:
-            verify_game(root,arm,seed,profile,save)
+            verify_game(study,arm,seed,profile,save)
         else:
             p = load(arm/'protocol.json')
             require(p['seed']==seed and p['shared_save']==save and p['turn']==250 and
@@ -150,6 +190,7 @@ def compare_seed(root, seed, profiles):
         if profile=='full':
             out['coverage'] = load(path/'full-coverage.json')
         elif profile!='stock':
+            out['reviews'] = review_counts(path)
             cases = list(opportunities(path))
             out['opportunities'] = totals(cases)
             out['by_host'] = {h:totals([r for r in cases if r['host']==h])
