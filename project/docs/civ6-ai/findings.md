@@ -1,5 +1,15 @@
 # CSC findings and evidence
 
+## AI-C237 — Strong customer prices reached their plots more often than their district types were selected
+
+15 December 2026. Problems 2.1 and 14.1. On 131226127 the integrated
+standalone policy upgraded 22 customer opportunities with working supply
+and an available offer by T220. By T250 the AI founded 12 of these
+districts. Eleven used an upgraded plot and ten hosted a Service. Keep
+the signed site pricing for the next comparison. Look at competing
+district choices and the timing of the missing producer or buyer before
+raising the price further. [First integrated game](standalone-lite-investment-matrix.md#map-131226127)
+
 ## AI-C236 — Texcoco needed the Hub signal before the district request
 
 15 December 2026. Problems 2.1 and 14.1. In two replays of the same

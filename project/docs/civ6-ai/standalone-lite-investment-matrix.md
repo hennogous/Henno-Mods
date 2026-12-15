@@ -134,6 +134,62 @@ prices and attachments retained from earlier turns affect actual savings.
 Compare from T1 to measure those costs. Loading an established city retains
 its earlier attachments.
 
+## First integrated results
+
+### Map 131226127
+
+The five profiles share 249 Service readings and 192 popup-free turn
+times. The controller restored the `price1` game from T220 when the
+original observer fell on T222. Its final receipts verify the endpoint,
+process exit, preferences and installed package. The common timing window
+is slightly smaller than the original four-profile comparison below.
+
+| T250 measure | Stock | Previous Lite | restore5 | price1 | Full |
+|---|---:|---:|---:|---:|---:|
+| Total Service turns | 23 | 2,508 | 2,516 | 2,423 | 1,854 |
+| Outside Storekeeper | 0 | 1,210 | 995 | 1,055 | 287 |
+| Bakers | 23 | 1,953 | 2,017 | 1,690 | 1,854 |
+| Tailors | 0 | 9 | 0 | 488 | 0 |
+| Apothecaries | 0 | 546 | 499 | 245 | 0 |
+| Distinct active links over game | 1 | 32 | 28 | 31 | 19 |
+| Active at T250 | 0 | 23 | 22 | 23 | 18 |
+| Founded with Base / starts | 5/42 | 42/56 | 40/46 | 50/60 | 27/41 |
+| Both material classes at foundation | 2 | 3 | 5 | 5 | 2 |
+| Observed Service returns / interruptions | 0/1 | 8/17 | 9/15 | 9/17 | 5/6 |
+| Cities | 49 | 54 | 49 | 62 | 43 |
+| Population | 536 | 658 | 580 | 712 | 535 |
+| Production per turn | 1,570 | 2,136 | 2,008 | 2,204 | 1,781 |
+| Net Gold per turn | 536 | 592 | 713 | 810 | 389 |
+| Mean seconds | 5.39 | 8.06 | 8.77 | 8.26 | 7.66 |
+| T201–250 mean seconds | 9.97 | 14.61 | 16.10 | 15.32 | 12.68 |
+| Maximum seconds | 19.38 | 26.21 | 28.70 | 24.07 | 23.11 |
+
+**Where the stronger price helped.** Of 29 opportunities with working
+supply and at least one available offer by T220, Lite upgraded 22.
+The city founded 12 of these districts and placed 11 on an upgraded
+site. Ten went on to receive a Service. Of the seven other opportunities,
+four districts were founded, one on the proposed site. Across all offers,
+`price1` hit 12/16 proposed placements compared with 6/19 for `restore5`
+and 8/17 for previous Lite. The matching sites earned 728, 337 and 659
+Service turns respectively. Different empires generate different offers.
+Compare the [matched replays](standalone-lite-customers.md#integrated-price1-replays)
+for the effect on specific choices.
+
+**Where it fell short.** `price1` gained 60 non-Storekeeper turns over
+`restore5` and lost 93 total. Tailors' 88 Dockmaster, 387 Sacristan and
+13 Stage 4 turns came alongside declines for Bakers and Apothecaries.
+The first Incense Bearer only opened on T199. By T250 there were 34
+working-Base Quarters, 14 with an operational mapped customer beyond the
+City Center and 11 with the two relevant buildings for a supplied stage.
+Of 12 supplied Quarters that saw a later local customer placed elsewhere,
+five Bakers saw only Stage 4 districts. Check Specialty before treating
+these sites as lost opportunities for immediate Services.
+
+**Timing.** The new schedule ran 1,681 spatial surveys versus 1,775 on
+`restore5`, plus 31 building-only checks. By T250 it had 4,144 bound
+Quarter rules on 62 owners. The mean remained 2.87 seconds above stock.
+The paired `terrain1` game will test cheaper rules from the same opening.
+
 ## Original comparison
 
 14 December 2026. Small Continents, Online, five AI seats and one observer,

@@ -6,8 +6,11 @@ Bakers T93 and activated Innkeeper T99. The same signal starting T92
 missed that choice. [The five integrated replays](standalone-lite-customers.md#integrated-price1-replays)
 produced the intended placements in Texcoco and Sarpsborg, released
 Faras for a stronger site and exposed different limits in Barcelona and
-Madrid. The [T250 comparison](standalone-lite-investment-matrix.md) has
-started. [The roadmap](roadmap.md) gives the order and performance budget.
+Madrid. [First T250 result](standalone-lite-investment-matrix.md#map-131226127)
+on 131226127 improved target placement to 12/16. Tailors gained 488 Service
+turns over restore5 but the total fell by 93. Mean turns were still 2.87
+seconds over stock. Compare the second map and the lighter terrain rules.
+[The roadmap](roadmap.md) gives the order and performance budget.
 
 **14 December — [five standalone Lite priorities](roadmap.md#five-priorities-in-order).**
 In matched replays Sarpsborg completed the planned Holy Site on T122,
