@@ -6,6 +6,7 @@ timing sample for both the candidate and the incumbent.
 """
 from argparse import ArgumentParser
 from collections import Counter
+import gzip
 import json
 from pathlib import Path
 
@@ -16,6 +17,26 @@ from lite_full_comparison import verify_session
 from lite_supply_comparison import verify_game
 from lite_supply_history import summarize, events
 from service_proxy_results import STOREKEEPER
+
+
+def base_catalogue(paths):
+    """Prefer the in-game database. Older runs exported the same tags at T1."""
+    catalogues = {frozenset(map(tuple,load(p/'base-tags.json'))) for p in paths
+                  if (p/'base-tags.json').is_file()}
+    if not catalogues:
+        # Use the matched game's own catalogue. Shared deposits such as Flax
+        # count independently for each industry to which they were mapped.
+        for opening in {p.parent/'opening-map.json.gz' for p in paths}:
+            if opening.is_file():
+                with gzip.open(opening) as stream:
+                    rows = json.load(stream).get('material_tags',[])
+                tags = frozenset((r['tag'].removeprefix('CLASS_CSC_').removesuffix('_BASE'),r['type'])
+                                 for r in rows if r['tag'].startswith('CLASS_CSC_')
+                                 and r['tag'].endswith('_BASE'))
+                if tags:
+                    catalogues.add(tags)
+    require(len(catalogues)<=1,'Different material definitions in matched games')
+    return next(iter(catalogues),frozenset())
 
 
 def foundation_access(path, tags):
@@ -109,7 +130,7 @@ def review_counts(path):
         for line in lines:
             if '\t' not in line:
                 continue
-            tag,fields=line.rstrip().split('\t',1)
+            tag,fields=line.rstrip('\r\n').split('\t',1)
             event=tag.rsplit(': ',1)[-1]
             if event=='CSC_LITE_REVIEW_DUE':
                 reasons[fields.rsplit('\t',1)[-1]]+=1
@@ -174,10 +195,7 @@ def compare_seed(root, seed, profiles):
     data = benchmark_results(list(paths.values()))
     # A previous arm may predate the tag export. Reuse its matched partner's
     # gameplay catalogue only within this seed and check every available copy.
-    catalogues = {tuple(map(tuple,load(p/'base-tags.json'))) for p in paths.values()
-                  if (p/'base-tags.json').is_file()}
-    require(len(catalogues)<=1,'Different material definitions in matched games')
-    tags = set(next(iter(catalogues),()))
+    tags = base_catalogue(paths.values())
     results = {}
     for profile,path in paths.items():
         arm = data['arms'][path.name]

@@ -2,11 +2,30 @@
 import unittest
 
 from lite_investment_benchmark import audit_full
-from lite_investment_results import measures, pool
+from lite_investment_results import base_catalogue, measures, pool, review_counts
 from service_proxy_results import STOREKEEPER
 
 
 class FullCoverage(unittest.TestCase):
+    def test_old_opening_retains_shared_base_and_excludes_specialty(self):
+        import gzip
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/'old'
+            path.mkdir()
+            rows = [{'tag':'CLASS_CSC_'+name,'type':'FLAX'}
+                    for name in ('BAKERS_BASE','TAILORS_BASE','OTHER_SPEC')]
+            with gzip.open(path.parent/'opening-map.json.gz','wt') as f:
+                json.dump({'material_tags':rows},f)
+            self.assertEqual(base_catalogue([path]),{('BAKERS','FLAX'),('TAILORS','FLAX')})
+            (path/'base-tags.json').write_text('[["OTHER","X"]]')
+            self.assertEqual(base_catalogue([path]),{('OTHER','X')})
+            (path/'Lua.log').write_text('Unrelated:\t\nCSC_LOCAL_CUE_REVIEW\t30\t1\t1\t4\t2\n')
+            self.assertEqual(review_counts(path)['spatial'],1)
+
     def test_two_industry_and_whole_game_totals(self):
         counts = {STOREKEEPER:60, 'BUILDING_CSC_TAILORS_STAGE_2_SERVICE':30,
                   'BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE':45}
