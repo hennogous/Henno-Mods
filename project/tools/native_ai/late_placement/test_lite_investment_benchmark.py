@@ -2,11 +2,42 @@
 import unittest
 
 from lite_investment_benchmark import audit_full
-from lite_investment_results import base_catalogue, measures, pool, review_counts
+from lite_investment_results import base_catalogue, local_customer, measures, outside_center, pool, review_counts
 from service_proxy_results import STOREKEEPER
 
 
 class FullCoverage(unittest.TestCase):
+    def test_customer_timing_uses_only_same_city_foundations_by_the_cutoff(self):
+        quarter = dict(profile='Q',plot=5,customers=[])
+        records = [(60,5,'DISTRICT_CSC_Q_QUARTER'),(80,9,'UNIQUE'),(150,7,'HUB')]
+        def category(t):
+            return local_customer(quarter,{'UNIQUE','HUB'},records,t)
+        self.assertEqual(category(70),'no_local_start')
+        self.assertEqual(category(90),'elsewhere_later')
+        records.append((45,22,'HUB'))
+        self.assertEqual(category(70),'elsewhere_earlier')
+        records.append((60,15,'UNIQUE'))
+        self.assertEqual(category(70),'elsewhere_same_turn')
+        self.assertEqual(category(90),'elsewhere_later')
+        quarter['customers'] = [['30','2','HUB','true','0']]
+        self.assertEqual(category(90),'local_or_neighbor_adjacent')
+
+    def test_outside_center_counts_each_supplied_quarter_once_without_mixing_stages(self):
+        quarter = dict(profile='Q',ready=True,player=2,materials=[['1','BASE','X','true']],
+                       producers=[['2','P2','2'],['4','P4','2']],sales=[],customer_hosts=[],
+                       customers=[['1','2','DISTRICT_CITY_CENTER','true','2'],
+                                  ['2','2','HARBOR','true','0'],['3','3','HUB','true','2'],
+                                  ['4','4','DISTRICT_WONDER','true','2']])
+        rows = [quarter,dict(quarter,player=3),dict(quarter,ready=False)]
+        counts = outside_center(rows,{2})['Q']
+        self.assertEqual(counts,dict(operational_quarter=1,working_base=1,adjacent_host=1,
+                                    supplied_host=1,either_side_can_close=1))
+        quarter['materials'].append(['5','SPEC','Y','true'])
+        self.assertEqual(outside_center(rows,{2})['Q']['buildings_ready'],1)
+        quarter['customers'] = [['1','2','DISTRICT_CITY_CENTER','true','2'],
+                                ['2','3','HUB','false','2'],['4','4','DISTRICT_WONDER','true','0']]
+        self.assertEqual(outside_center(rows,{2})['Q'],dict(operational_quarter=1,working_base=1))
+
     def test_old_opening_retains_shared_base_and_excludes_specialty(self):
         import gzip
         import json

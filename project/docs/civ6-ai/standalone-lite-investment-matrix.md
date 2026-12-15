@@ -66,6 +66,45 @@ The concentration metric is the maximum per native owner for a family.
 Compare how counts grow with the number of cities. Earlier logs have
 no census and cannot supply a zero baseline for modifier counts.
 
+### Where working supply led by T150
+
+The two completed maps in the original comparison (121226117 and
+131226127) show a timing problem. At T100 previous Lite already had six
+working-Base Quarters beside a completed customer outside the City
+Center. The `restore5` candidate had three. By T150 it had overtaken
+previous Lite in absolute numbers, but connected a smaller share of the
+Quarters it had supplied.
+
+| T150, both maps combined | Stock | Previous Lite | restore5 |
+|---|---:|---:|---:|
+| Completed, undamaged Quarters | 40 | 56 | 60 |
+| With a working Base supplier | 3 | 32 | 42 |
+| Also beside an operational mapped customer district outside the City Center | 0 | 13 | 15 |
+| With working inputs for at least one such customer stage | 0 | 10 | 11 |
+| With producer and customer buildings working at the same eligible stage | 0 | 6 | 7 |
+
+The last row measures physical readiness. Service turns still require an
+active benefit on the receiving district. Each Quarter contributes once
+per row, even with multiple possible customers. The input check adds
+Specialty for Stage 4. A Wonder only qualifies for the mapped building.
+
+Of the other 27 supplied `restore5` Quarters, **12 saw their own city
+found a mapped district elsewhere after the Quarter**. Three saw such a
+district only earlier, ten had no local start of that kind, one had an
+adjacent unfinished or pillaged district and one had uncertain origin.
+Six of those 12 later cases were Tailors. Only one of 11 supplied Tailors
+had a functioning adjacent customer district outside the City Center.
+Prioritize the missed site decisions here. The other major gap was
+investment in a customer at all, especially for Bakers (nine of the ten
+without a local start).
+
+The report uses the same seed's gameplay-derived adjacency relationships,
+including unique replacements, to identify district types even for stock.
+It accepts adjacent customers in a neighboring city. For a missing neighbor,
+it checks starts in the Quarter's own city through that census. A district
+can serve several Quarters. These counts locate cases for review, where
+legality, supply at the time and better natural alternatives still matter.
+
 ### Terrain bindings to test from a fresh opening
 
 The Sarpsborg replay had 2,321 bound Quarter rules across 27 owners at

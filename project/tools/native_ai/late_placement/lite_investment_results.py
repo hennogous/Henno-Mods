@@ -5,12 +5,13 @@ separate from the overall gameplay result. Use the same seeds and common
 timing sample for both the candidate and the incumbent.
 """
 from argparse import ArgumentParser
-from collections import Counter
+from collections import Counter, defaultdict
 import gzip
 import json
 from pathlib import Path
 
 from driver import load, require, sha
+from full_game_results import customer_coverage, quarter_rows
 from large_guidance_benchmark import benchmark_results
 from lite_customer_investment_results import opportunities, totals
 from lite_full_comparison import verify_session
@@ -90,6 +91,114 @@ def measures(arm):
                 bakers_tailors=common, apothecaries=sum(n for k,n in services.items()
                     if k.startswith('BUILDING_CSC_APOTHECARIES_')),
                 mean_seconds=arm['turn_seconds']['mean'])
+
+
+def customer_map(paths):
+    """Share the district relationships across matched controls, including stock.
+
+    The private rows are generated from the loaded interactions and include
+    unique replacements. Stock has no such rows of its own. Only use the
+    district identities, never another profile's scores or game decisions.
+    """
+    mappings = set()
+    for path in paths:
+        pairs = frozenset((quarter,host) for host,quarter,*_ in load(path/'stock-controls.json')['placements']
+                          if quarter and quarter.startswith('DISTRICT_CSC_')
+                          and host not in ('DISTRICT_CITY_CENTER','DISTRICT_WONDER'))
+        if pairs:
+            mappings.add(pairs)
+    require(len(mappings)<=1,'Different customer relationships in matched games')
+    result = defaultdict(set)
+    for quarter,host in next(iter(mappings),()):
+        result[quarter.removeprefix('DISTRICT_CSC_').removesuffix('_QUARTER')].add(host)
+    return result
+
+
+def district_starts(path):
+    starts = defaultdict(list)
+    kinds = {}
+    with (path/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
+        for line in lines:
+            if 'CSC_QUARTER_WATCH_' not in line:
+                continue
+            tag,_,fields = line.split('CSC_QUARTER_WATCH_',1)[1].partition('\t')
+            if tag not in ('DISTRICT_INDEX','OTHER_DISTRICT','SITE'):
+                continue
+            row = dict(f.split('=',1) for f in fields.strip().split('\t') if '=' in f)
+            if tag=='DISTRICT_INDEX':
+                kinds[row['index']] = row['districtType']
+            elif row.get('event')=='foundation':
+                key = int(row['player']),int(row['city'])
+                starts[key].append((int(row['turn']),int(row['plot']),kinds[row['district']]))
+    return starts
+
+
+def local_customer(q, hosts, starts, turn):
+    """Explain a missing neighbor without assuming another placement was legal."""
+    nearby = [h for h in q['customers'] if h[2] in hosts]
+    if any(h[3]=='true' for h in nearby):
+        return 'local_or_neighbor_adjacent'
+    if nearby:
+        return 'adjacent_unfinished_or_pillaged'
+    kind = 'DISTRICT_CSC_'+q['profile']+'_QUARTER'
+    dates = {t for t,i,k in starts if t<=turn and i==q['plot'] and k==kind}
+    if len(dates)!=1:
+        return 'uncertain_origin'
+    founded, = dates
+    others = [t for t,i,k in starts if t<=turn and k in hosts]
+    if any(t>founded for t in others):
+        return 'elsewhere_later'
+    if founded in others:
+        return 'elsewhere_same_turn'
+    return 'elsewhere_earlier' if others else 'no_local_start'
+
+
+def outside_center(quarters, seats, mapping=None, starts=None, turn=None):
+    """Which supplied Quarters can trade beyond a pre-existing City Center?
+
+    Compare the same physical milestones for stock, Lite and Full, even when
+    no placement offer was logged. Count a Quarter once at its best available
+    stage. A Stage 4 opportunity needs working Specialty too. Keep this
+    inventory separate from actual Service turns and research gates.
+    """
+    results = {}
+    for q in quarters:
+        if q['player'] not in seats or not q['ready']:
+            continue
+        counts = results.setdefault(q['profile'], Counter())
+        counts['operational_quarter'] += 1
+        working = {m[1] for m in q['materials'] if m[3]=='true'}
+        if 'BASE' not in working:
+            continue
+        counts['working_base'] += 1
+        if mapping and mapping.get(q['profile']):
+            # A neighboring city can supply the actual customer. Only use
+            # local founding history to explain a gap when none is adjacent.
+            local = starts.get((q['player'],q['city']),())
+            counts[local_customer(q,mapping[q['profile']],local,turn)] += 1
+        # A map can contain several adjacent districts serving one stage.
+        # Require a producer and buyer from the same stage on this Quarter.
+        stages = {p[0] for p in q['producers'] if p[2]=='2'}
+        hosts = [h for h in customer_coverage(q)['confirmed']
+                 if h[2]!='DISTRICT_CITY_CENTER' and h[3]=='true']
+        if hosts:
+            counts['adjacent_host'] += 1
+        available = [(h[1] in stages, h[4]=='2') for h in hosts
+                     if h[1]!='4' or 'SPEC' in working]
+        if not available:
+            continue
+        counts['supplied_host'] += 1
+        if (True,True) in available:
+            counts['buildings_ready'] += 1
+        elif (True,False) in available and (False,True) in available:
+            counts['either_side_can_close'] += 1
+        elif (True,False) in available:
+            counts['needs_customer'] += 1
+        elif (False,True) in available:
+            counts['needs_producer'] += 1
+        else:
+            counts['needs_both'] += 1
+    return results
 
 
 def pool(games):
@@ -196,6 +305,7 @@ def compare_seed(root, seed, profiles):
     # A previous arm may predate the tag export. Reuse its matched partner's
     # gameplay catalogue only within this seed and check every available copy.
     tags = base_catalogue(paths.values())
+    mapping = customer_map(paths.values())
     results = {}
     for profile,path in paths.items():
         arm = data['arms'][path.name]
@@ -208,6 +318,11 @@ def compare_seed(root, seed, profiles):
                'economy','turn_seconds','timing_by_50_turns','quarters','planner_processing')}
         out.update(performance=measures(arm),endpoint=arm.get('endpoint_services'),
                    retention=series['cohorts'],supply_gaps=series['supply_service_gaps'])
+        seats = set(load(path/'source.json')['original_ai'])
+        starts = district_starts(path) if mapping else {}
+        out['outside_center'] = {turn:outside_center(quarter_rows(sample),seats,mapping,starts,turn)
+                                 for turn in (100,150,200,250)
+                                 if (sample:=path/f'full-census-{turn}.json').is_file()}
         if tags:
             out['foundation_access'] = foundation_access(path,tags)
         if profile=='full':
