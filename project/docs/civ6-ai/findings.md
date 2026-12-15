@@ -1,5 +1,15 @@
 # CSC findings and evidence
 
+## AI-C236 — Texcoco needed the Hub signal before the district request
+
+15 December 2026. Problems 2.1 and 14.1. In two replays of the same
+T75 save, a signed weight-18 offer starting on T90 placed the Commercial
+Hub beside Bakers. Starting on T92 left it on a different site. Both
+submitted contract 1492 on T91 and founded on T93. The T90 arm delivered
+three Innkeeper turns by T101. Keep the queue-head trigger and check
+the placement preview before the first matching contract.
+[Price, timing and active Service](standalone-lite-customers.md#the-placement-signal-has-to-precede-the-nomination)
+
 ## AI-C235 — Earlier Wheat repair restored Storekeeper and Innkeeper
 
 14 December 2026. Problems 3.2 and 13.1. Increasing the civic-gated

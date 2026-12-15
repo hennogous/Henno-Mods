@@ -1,5 +1,7 @@
 # Research evidence archive
 
+- [Standalone Lite signed site pricing and timing in Texcoco — 15 December 2026](standalone-lite-customers.md#keeping-complete-pairs-intact)
+
 - [Standalone Lite customer opportunities and Sarpsborg Shrine test — 13 December 2026](standalone-lite-customers.md)
 
 - [Standalone Lite and Montezuma's two Stage Managers — 13 December 2026](standalone-lite-unlocks.md)

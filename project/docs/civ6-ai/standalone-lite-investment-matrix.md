@@ -1,5 +1,38 @@
 # Standalone Lite investment benchmarks
 
+## Follow-up candidate, 15 December
+
+The `price1` release combines [customer pricing](standalone-lite-customers.md#keeping-complete-pairs-intact)
+with a cheaper review schedule. The old seven results remain in their
+original study. The new comparison points to them by profile and seed.
+Only the inactive R2/SR localization action and its translation changed in
+the installed base. Recheck the opening hash, game version, gameplay
+catalogue and enabled mods before admitting a comparison.
+
+The two previous candidate logs contained 3,505 full reviews and 2,721
+urgent requests, of which 1,419 came from population changes and 764 from
+mapped buildings. The new schedule uses the real capacity change and
+prepares one citizen ahead of a normal new slot. A mapped building event
+can refresh the existing chains alone when the survey is fresh and there
+is no active layout or customer hint. An expired survey, supplier change,
+queue-head offer or displaced footprint still gets the full pass. The
+building refresh leaves the spatial review date intact.
+
+Neon's review suggested partial checks for both growth and buildings.
+Keep a full review for a genuine capacity transition because a newly
+available district can immediately displace a supplier. Count events,
+full surveys, second surveys, and building-only passes separately. Engine
+turns include the different empires' own work. The previous Lua timer
+reported whole seconds despite its microsecond label, so compare matched
+popup-free times and review counts before attributing a speed change.
+
+The controller reads `Desktop/Codex/csc-lite-placement-20261215/matrix`.
+Use `lite_investment_results.py` with that root and
+`--arms stock current restore5 price1 full` once a map has all five results.
+The targets and review cadence are in the [roadmap](roadmap.md).
+
+## Original comparison
+
 14 December 2026. Small Continents, Online, five AI seats and one observer,
 through T250. Windows Steam XP2 `4de40abf`. All games use the three-Quarter
 gameplay package and policy performance fix. RHAI5 is parked.
