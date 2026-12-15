@@ -1,11 +1,40 @@
 # CSC AI roadmap
 
-## Immediate focus — standalone Lite customer investment
+## Immediate focus — standalone Lite placement and turn time
+
+**15 December 2026.** Follow the [seven completed games](standalone-lite-investment-matrix.md)
+with three changes in order. Keep the existing research and supply policies,
+park RHAI5 and leave Full independent.
+
+1. **Coordinate placement and production (1, 2 and 14).** Weight the result
+   of a signed pattern. Check rivals and ordinary yields before encouraging
+   a district and its future buyer. Test the timing of the offer against
+   the first nomination and actual foundation. Separate owned Base from
+   unclaimed adjacent deposits and genuinely barren sites.
+2. **Reduce spatial reviews.** Check actual district slot transitions and
+   distinguish construction changes from map changes. Retain the queue-head
+   signal, cross-city opportunities, supplier guards and a periodic fallback.
+   Count full surveys separately from the events requesting them. Track late
+   and worst turns alongside the mean. Aim for 10–15% over stock with an
+   initial practical budget of 1.5 extra seconds per popup-free turn.
+3. **Consolidate city reviews.** Give the existing exchange plan, partner
+   scoring, construction and protection one explicit evaluation order.
+   Reuse survey facts. Expand saved planning state only for a demonstrated
+   missed decision.
+
+During this goal, review new evidence or implementation decisions with
+Gemini 4 Neon through Copilot at most once per hour of active work. Verify
+the advice against the code and fold material differences into the next test.
+Use the registered four maps below and retain the five priorities as outcome
+checks. Judge success by earlier working links and sustained total and
+non-Storekeeper Service turns alongside healthy expansion and economy.
+
+## Evidence behind the five priorities
 
 **13 December 2026. Get more supplied Quarters trading, especially with
 customers outside the City Center.** In the [three matched supplier
 games](standalone-lite-supply.md#matched-outcomes), 105 of 144 starts had
-Base, yet only 52 Quarters ever ran a Service. Storekeeper accounted for
+owned Base, yet only 52 Quarters ever ran a Service. Storekeeper accounted for
 3,575 of 5,283 Service turns (68%) and 812 of the 949 additional turns.
 Innkeeper lost 55 turns and Incense Bearer lost 138. Separate the reasons
 the other chains stalled before deciding which incentives to change.

@@ -14,8 +14,50 @@ from large_guidance_benchmark import benchmark_results
 from lite_customer_investment_results import opportunities, totals
 from lite_full_comparison import verify_session
 from lite_supply_comparison import verify_game
-from lite_supply_history import summarize
+from lite_supply_history import summarize, events
 from service_proxy_results import STOREKEEPER
+
+
+def foundation_access(path, tags):
+    """Split owned supply from possible border growth using the loaded map's tags.
+
+    An unclaimed adjacent resource is prospective only. Ownership, improvement
+    and activation can each come later. Never credit another player's land.
+    """
+    seats = set(load(path/'source.json')['original_ai'])
+    with (path/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
+        foundations, _, _ = events(lines,seats)
+        lines.seek(0)
+        neighbors = {}
+        for line in lines:
+            if 'CSC_QUARTER_WATCH_NEIGHBOR\t' not in line or 'event=foundation' not in line:
+                continue
+            row = dict(part.split('=',1) for part in line.rstrip().split('\t')[1:] if '=' in part)
+            key = int(row['turn']),int(row['plot'])
+            ring = neighbors.setdefault(key,set())
+            if int(row['district']) < 0:
+                ring.add((int(row['owner']),row['resource']))
+    grouped = {kind:dict(starts=0,operated=0)
+               for kind in ('owned_viable','owned_uncounted','unclaimed','foreign_only','no_base','unknown')}
+    for (pid,plot,_),q in foundations.items():
+        sites = neighbors.get((q['turn'],plot))
+        family = q['industry'].removeprefix('DISTRICT_CSC_').removesuffix('_QUARTER')
+        owners = {owner for owner,resource in sites or () if (family,resource) in tags}
+        if q['base']:
+            group = 'owned_viable'
+        elif sites is None or not any(name==family for name,_ in tags):
+            group = 'unknown'
+        elif pid in owners:
+            # ReadSuppliers checks improvement viability and visibility in
+            # addition to ownership. Keep failures out of the barren group.
+            group = 'owned_uncounted'
+        elif -1 in owners:
+            group = 'unclaimed'
+        else:
+            group = 'foreign_only' if owners else 'no_base'
+        grouped[group]['starts'] += 1
+        grouped[group]['operated'] += int(q['first_base'] is not None)
+    return grouped
 
 
 def measures(arm):
@@ -85,6 +127,12 @@ def compare_seed(root, seed, profiles):
         paths[profile] = arm
 
     data = benchmark_results(list(paths.values()))
+    # A previous arm may predate the tag export. Reuse its matched partner's
+    # gameplay catalogue only within this seed and check every available copy.
+    catalogues = {tuple(map(tuple,load(p/'base-tags.json'))) for p in paths.values()
+                  if (p/'base-tags.json').is_file()}
+    require(len(catalogues)<=1,'Different material definitions in matched games')
+    tags = set(next(iter(catalogues),()))
     results = {}
     for profile,path in paths.items():
         arm = data['arms'][path.name]
@@ -97,6 +145,8 @@ def compare_seed(root, seed, profiles):
                'economy','turn_seconds','timing_by_50_turns','quarters','planner_processing')}
         out.update(performance=measures(arm),endpoint=arm.get('endpoint_services'),
                    retention=series['cohorts'],supply_gaps=series['supply_service_gaps'])
+        if tags:
+            out['foundation_access'] = foundation_access(path,tags)
         if profile=='full':
             out['coverage'] = load(path/'full-coverage.json')
         elif profile!='stock':

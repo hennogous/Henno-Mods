@@ -28,6 +28,26 @@ def back(turn, plot=11, material='base'):
 
 
 class InputHistory(TestCase):
+    def test_foundation_access_separates_ownership_from_viability(self):
+        import tempfile
+        from pathlib import Path
+        from lite_investment_results import foundation_access
+        lines=[]
+        for plot,owner,resource,district in [(1,1,'X',-1),(2,-1,'X',-1),(3,3,'X',-1),
+                                              (4,1,'Y',-1),(5,1,'X',3),(6,1,'X',-1)]:
+            lines.append(site(plot=plot,base=int(plot==6),quarterType='DISTRICT_CSC_Q_QUARTER'))
+            lines.append(record('NEIGHBOR',event='foundation',turn=10,plot=plot,owner=owner,
+                                resource=resource,district=district))
+        lines.extend(['CSC_MILESTONE_SERVICE_LINK\t15 1 Q 2 S 102 101','CSC_MILESTONE_SERVICE_END\t15 1 0'])
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)
+            (path/'source.json').write_text('{"original_ai":[1]}')
+            (path/'Lua.log').write_text('\n'.join(lines))
+            counts=foundation_access(path,{('Q','X'),('OTHER','Y')})
+            self.assertEqual(counts['unclaimed'],dict(starts=1,operated=1))
+            self.assertEqual([counts[k]['starts'] for k in ('owned_viable','owned_uncounted',
+                              'foreign_only','no_base','unknown')],[1,1,1,2,0])
+
     def test_pooled_rates_weight_exposure_and_use_matched_turns(self):
         from lite_supply_comparison import pooled
 

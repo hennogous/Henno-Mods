@@ -73,8 +73,9 @@ changed hands before a full-game loss was observed.
   the combined policy, including differences in what else the AI built.
 * Previously operating Quarters suffered five → three decision losses.
   Including all causes, 25 → 16 Quarters lost the last Base. Weak starts
-  fell from 44 to 39. Only one of the 83 starts without Base later ran
-  a Service for the founding owner.
+  fell from 44 to 39. Only one of the 83 starts without **viable owned** Base
+  later ran a Service for the founding owner. The count includes sites
+  with accessible materials outside the borders at foundation.
 * Multiple-Base starts rose from 12 to 16. Eight → twelve operated a
   Service. All seven control and nine candidate multi-Base starts with
   100 turns of follow-up escaped a last-Base decision loss in that window.
@@ -83,6 +84,22 @@ changed hands before a full-game loss was observed.
 * Ten candidate and twelve control foundations started with Specialty.
   No decision took the last Specialty and no Stage 4 Service ran.
   Use the Base results for Stages 2 and 3. Stage 4 needs separate evidence.
+
+**Ownership correction, 15 December.** In the 121226117 control, player 5
+founded Bakers 2031645 on plot 614 on T129 beside unclaimed Cattle 615
+and Flax 540. The player owned the Cattle by completion on T135. The
+supplier observer recorded working Flax on T148. Storekeeper then served
+1966108 for all 88 readings T162–249. The gameplay requirement for an
+improved Base held. For prospective layouts record unclaimed neighbors
+separately and check when the owner actually acquires and improves them.
+
+The [retrospective audit](../../tools/native_ai/late_placement/lite_investment_results.py)
+matched the six games' founding rings to the three-Quarter gameplay tags.
+Of those 83 starts, 78 had no free adjacent Base deposit, three had unclaimed
+Base, one had only another player's Base and one had owned Wheat that the
+supplier reader did not count (plot 2550 on 131226137). That reader also
+checks visibility and improvement viability. The only Service came from the
+unclaimed group. None of the 78 barren starts operated.
 
 ### Service recovery
 

@@ -1593,6 +1593,15 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
         # list generated for this treatment before attributing results to it.
         with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
             if release:release.verify(db,rhai5,read(user/'Logs/Lua.log'))
+            # Keep the actual loaded material tags for retrospective placement
+            # audits, including optional and multiply mapped resources.
+            if (root/'study.json').is_file() and db.execute(
+                    "SELECT 1 FROM sqlite_master WHERE name='CSC_QuarterFlowBuildings'").fetchone():
+                tags=db.execute("""SELECT DISTINCT q.QuarterKey,t.Type
+                    FROM CSC_QuarterFlowBuildings q JOIN TypeTags t
+                    ON t.Tag='CLASS_CSC_'||q.QuarterKey||'_BASE'
+                    JOIN Resources r ON r.ResourceType=t.Type ORDER BY 1,2""").fetchall()
+                write_json(out/'base-tags.json',tags)
             if rhai5:
                 # The menu enables the exact Workshop ID. Check that the
                 # loaded gameplay database actually contains RHAI5's rows.
