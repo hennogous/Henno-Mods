@@ -1941,12 +1941,18 @@ function servicePolicy.nativeBuyer(pid,item)
         and (not item.TraitType or item.TraitType=='' or types.traits[item.TraitType])
 end
 
--- The supplier guard and the customer site planner may publish local
--- adjacency before population permits a foundation. Only the player's
--- actual, unlocked district variant is eligible for either kind of clue.
+-- A Quarter can leave space for a district before its technology arrives.
+-- Only compare that future footprint when the city lacks the player's
+-- actual district variant. The spatial preview still checks the plot.
+function servicePolicy.missingDistrict(city,pid,district)
+    return servicePolicy.nativeDistrictType(pid,district)
+        and not city:GetDistricts():HasDistrict(district.Index)
+end
+
+-- A customer bid or a supplier guard changes the current decision. For
+-- those two uses, wait for the real unlock even when a slot is imminent.
 function servicePolicy.canPlanDistrict(city,pid,district)
-    if not servicePolicy.nativeDistrictType(pid,district)
-            or city:GetDistricts():HasDistrict(district.Index) then return false end
+    if not servicePolicy.missingDistrict(city,pid,district) then return false end
     local player=Players[pid]
     local tech=district.PrereqTech and GameInfo.Technologies[district.PrereqTech]
     local civic=district.PrereqCivic and GameInfo.Civics[district.PrereqCivic]
@@ -3186,7 +3192,7 @@ do
         if owner and owner:GetOwner()==pid and Map.GetPlotDistance(owner:GetX(),owner:GetY(),
                 plot:GetX(),plot:GetY())<=3 then
             for _,host in ipairs(options[quarter] or {}) do
-                if servicePolicy.nativeDistrictType(pid,host) and not owner:GetDistricts():HasDistrict(host.Index)
+                if servicePolicy.missingDistrict(owner,pid,host)
                         and plot:CanHaveDistrict(host.Index,pid,owner:GetID()) then
                     suitable=host.Index;break
                 end
@@ -3668,6 +3674,17 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                                     if tracking then
                                         snapshot.customerBlock='stronger_site'
                                         snapshot.customerRival=row.site.index
+                                        -- Diagnostic only. Log the two six-yield
+                                        -- previews already compared. No extra
+                                        -- UI reads or change to the veto.
+                                        local offered,rival=0,0
+                                        for _,kind in ipairs(ordinaryYields) do
+                                            offered=offered+yields[kind]
+                                            rival=rival+other[kind]
+                                        end
+                                        print('CSC_LITE_NATURAL_RIVAL',Game.GetCurrentGameTurn(),pid,cid,
+                                            host.DistrictType,target.site.index,row.site.index,offered,rival,
+                                            target.priority,tostring(target.ready==true))
                                     end
                                     competitive=false;break
                                 end
@@ -4026,9 +4043,15 @@ do
         end
         if not challenge then return end
         local cid=city:GetID()
+        -- Founding can precede Currency, Celestial Navigation or another
+        -- host unlock. Rank future terrain while the Quarter can still move.
+        -- Only this bounded comparison sees locked hosts. planOpening and
+        -- the customer publisher still require canPlanDistrict before an
+        -- actual buyer or a district preference can reach Civ.
         local choices={}
+        local eligible=workshop==0 and servicePolicy.missingDistrict or servicePolicy.canPlanDistrict
         for _,link in ipairs(hosts[ix] or {}) do
-            if link.stage<=3 and servicePolicy.canPlanDistrict(city,pid,link.row) then
+            if link.stage<=3 and eligible(city,pid,link.row) then
                 choices[#choices+1]=link.row.Index
             end
         end
@@ -4065,6 +4088,10 @@ do
         if traceLite then
             print('CSC_LITE_OPENING_RANK',turn,pid,cid,ix,leader.index,best.index,
                 best.host or -1,best.target or -1,best.best or 0,snapshot.openingReads-start)
+            if best.host and workshop==0 and not servicePolicy.canPlanDistrict(city,pid,GameInfo.Districts[best.host]) then
+                print('CSC_LITE_FUTURE_TERRAIN',turn,pid,cid,ix,leader.index,best.index,
+                    best.host,best.target,best.best)
+            end
         end
     end
 

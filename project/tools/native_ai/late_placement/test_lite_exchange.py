@@ -239,33 +239,49 @@ class Exchange(unittest.TestCase):
             assert(findCue(items,profile).target==8)
             assert(choose(s,items)==9 and calls==2)
             assert(s.projected[2][9].target==14 and items[2].partnerValue==24)
+            -- A promised district can affect the Quarter's location
+            -- before its unlock. The separate admission test stays closed.
+            local canPlan=servicePolicy.canPlanDistrict
+            servicePolicy.missingDistrict=canPlan
+            servicePolicy.canPlanDistrict=function()return false end
+            workshop=0
+            s,items=survey()
+            assert(choose(s,items)==9 and calls==4)
+            assert(not servicePolicy.canPlanDistrict(city,1,host))
+            workshop=1
+            s,items=survey()
+            assert(choose(s,items)==8 and calls==4)
+            workshop=0;exists=true
+            s,items=survey()
+            assert(choose(s,items)==8 and calls==4)
+            exists=false;servicePolicy.canPlanDistrict=canPlan
             -- An overlapping footprint is read once per review. Rerunning
             -- with new game state may reverse the preference.
             s,items=survey()
             items[2].geometry.openOwned={a,b}
             siteYield[12]=3
-            assert(choose(s,items)==8 and calls==4 and s.projected[2][9].target==12)
+            assert(choose(s,items)==8 and calls==6 and s.projected[2][9].target==12)
             s,items=survey()
             siteYield[14]=5
             s.threats[14]={}
-            assert(choose(s,items)==8 and calls==5)
+            assert(choose(s,items)==8 and calls==7)
             s,items=survey()
             items[1].partnerValue=40
-            assert(choose(s,items)==8 and calls==5)
+            assert(choose(s,items)==8 and calls==7)
             s,items=survey()
             exists=true
-            assert(choose(s,items)==8 and calls==5)
+            assert(choose(s,items)==8 and calls==7)
             exists=false
             s,items=survey()
             s.openingReads=23
-            assert(choose(s,items)==8 and calls==6 and s.openingReads==24)
+            assert(choose(s,items)==8 and calls==8 and s.openingReads==24)
             assert(items[1].partnerValue==16 and items[2].partnerValue==16)
             s,items=survey()
             items[2].protected=true
-            assert(choose(s,items)==8 and calls==6)
+            assert(choose(s,items)==8 and calls==8)
             s,items=survey()
             siteYield[12]=nil
-            assert(choose(s,items)==9 and calls==8 and items[2].partnerValue==28)
+            assert(choose(s,items)==9 and calls==10 and items[2].partnerValue==28)
         """)
 
     def test_invested_supplier_requires_a_real_operating_producer_and_a_legal_successor(self):

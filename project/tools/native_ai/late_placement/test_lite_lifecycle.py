@@ -185,7 +185,8 @@ class LiteLifecycle(unittest.TestCase):
                 servicePolicy.gradeQuarterLayout(item,profile,1,city,snapshot or {})
                 return item.partnerValue,item.skipLayoutCue or false
             end
-        """ + section('-- Before founding a Quarter,', 'local patternIds=') + """
+        """ + section('function servicePolicy.missingDistrict(', 'function servicePolicy.canPlanDistrict(')
+            + section('-- Before founding a Quarter,', 'local patternIds=') + """
             local value,skip=grade({},{});assert(value==0 and not skip)
             second=true
             value,skip=grade({},{});assert(value==0 and skip)

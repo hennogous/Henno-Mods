@@ -100,7 +100,7 @@ class FutureBuyer(unittest.TestCase):
                     if not done then done=true;return {CivUniqueBuildingType='SPECIAL',ReplacesBuildingType='GENERIC'} end
                 end
             end}
-        """ + section('function servicePolicy.nativeBuyer(', '-- The supplier guard and the customer site planner') + """
+        """ + section('function servicePolicy.nativeBuyer(', 'function servicePolicy.missingDistrict(') + """
             assert(servicePolicy.nativeBuyer(1,child) and not servicePolicy.nativeBuyer(1,parent))
             assert(servicePolicy.nativeBuyer(2,parent) and not servicePolicy.nativeBuyer(2,child))
         """)
