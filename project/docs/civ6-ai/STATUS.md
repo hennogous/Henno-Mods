@@ -9,7 +9,10 @@ Faras for a stronger site and exposed different limits in Barcelona and
 Madrid. [First T250 result](standalone-lite-investment-matrix.md#map-131226127)
 on 131226127 improved target placement to 12/16. Tailors gained 488 Service
 turns over restore5 but the total fell by 93. Mean turns were still 2.87
-seconds over stock. Compare the second map and the lighter terrain rules.
+seconds over stock. [The second map](standalone-lite-investment-matrix.md#map-121226117)
+gained 117 Service turns over restore5 but had no Innkeeper. Together
+the maps gained 422 turns outside Storekeeper. Compare the lighter
+terrain rules and test earlier previews of the customer's own terrain.
 [The roadmap](roadmap.md) gives the order and performance budget.
 
 **14 December — [five standalone Lite priorities](roadmap.md#five-priorities-in-order).**

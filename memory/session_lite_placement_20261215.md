@@ -76,3 +76,16 @@ baseline must reproduce the T179 shared signal before the second arm runs.
 The first profile's controller automatically handled the observer loss
 at T222 by restoring T220. Recompute final results with the latest reader
 since controller drivers imported older readers before launch.
+
+Fourth Neon review at 22:18 UTC. Next no earlier than 23:19 UTC.
+Neon flagged stronger natural sites blocking Hub offers and suggested
+accepting up to two points less ordinary adjacency. Preserve native
+advantages. First test earlier terrain comparisons. On 121226117 only
+5 of 13 Bakers founded with Base ever received a shortlist comparison
+in the city beforehand. The other cases include sole viable locations
+and districts still locked. Measure the actual gap in the new diagnostic
+CSC_LITE_NATURAL_RIVAL when a focused site is rejected.
+
+Both price1 games are complete and documented. At 22:17 UTC terrain1
+was starting. controls-1 (20848) waits on peer-replay, then runs the
+121226117 Full and 131226137 stock controls. Do not start a parallel game.

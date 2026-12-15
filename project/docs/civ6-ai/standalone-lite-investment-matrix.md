@@ -190,6 +190,65 @@ these sites as lost opportunities for immediate Services.
 Quarter rules on 62 owners. The mean remained 2.87 seconds above stock.
 The paired `terrain1` game will test cheaper rules from the same opening.
 
+### Map 121226117
+
+The four native profiles share 249 Service readings and 191 popup-free
+timings. Full is queued on its verified CE opening.
+
+| T250 measure | Stock | Previous Lite | restore5 | price1 |
+|---|---:|---:|---:|---:|
+| Total Service turns | 0 | 1,070 | 1,193 | 1,310 |
+| Outside Storekeeper | 0 | 203 | 265 | 627 |
+| Bakers | 0 | 867 | 1,193 | 683 |
+| Tailors | 0 | 9 | 0 | 502 |
+| Apothecaries | 0 | 194 | 0 | 125 |
+| Distinct active links over game | 0 | 11 | 14 | 15 |
+| Active at T250 | 0 | 7 | 6 | 12 |
+| Founded with Base / starts | 4/46 | 35/47 | 44/54 | 31/38 |
+| Both material classes at foundation | 0 | 3 | 8 | 3 |
+| Observed Service returns / interruptions | 0/0 | 0/4 | 4/12 | 1/4 |
+| Cities | 50 | 48 | 54 | 46 |
+| Population | 519 | 553 | 654 | 570 |
+| Production per turn | 1,440 | 1,574 | 1,862 | 1,669 |
+| Net Gold per turn | 355 | 511 | 1,123 | 819 |
+| Mean seconds | 6.25 | 7.58 | 8.93 | 7.54 |
+| T201–250 mean seconds | 11.65 | 14.34 | 17.71 | 14.83 |
+| Maximum seconds | 22.80 | 24.71 | 27.87 | 28.22 |
+
+**Why no Innkeeper?** Through T225 the 25-turn censuses found no
+operational Bakers beside a Commercial Hub. At T200 six had working Base,
+including three with an operating Stage 3 producer. At T250 one Hub
+stood beside a Bakers without working Base or the corresponding buyer.
+Only Meroë had a working-supply Hub opportunity admitted by T220. The
+Hub went to 1838 instead of 1687. The earlier 18-weight offer had
+changed to an exact four-neighbor pattern with weight six by T114,
+before the T126 submission. The upgrade count records an earlier offer,
+so inspect the actual price before the winning request as well.
+
+Other cities, including Roxburgh, repeatedly had stronger natural Hub
+sites elsewhere. The next candidate considers ordinary adjacency for a
+future Stage 2 or 3 host while comparing close Quarter locations, even
+before the host unlocks. Keep the 24-preview budget and the normal
+customer unlock and natural-site checks. The `CSC_LITE_FUTURE_TERRAIN`
+marker records a locked host winning the local terrain comparison.
+
+### Both native comparisons
+
+Common observations across stock and the three Lite versions give 384
+popup-free samples, including one extra shared turn on 131226127 when
+Full is omitted. `price1` averaged 7.91 seconds against 5.83 stock,
+7.83 previous Lite and 8.87 `restore5`. It added 2.08 seconds over stock.
+
+Across both maps `price1` delivered 3,733 Service turns versus 3,709 for
+`restore5`, including **1,682 versus 1,260 outside Storekeeper**. Tailors
+gained 990. Bakers lost 837 and Apothecaries lost 129. Of 35 upgraded
+opportunities, 18 led to foundations and 16 of those used an upgraded
+plot. The 45 total available offers led to 22 foundations, 17 matches
+and 1,245 Service turns at those matches. Previous Lite had 9 matches
+in 26 foundations and `restore5` had 8 in 27. Keep the precision gain.
+Recover the missing early layouts before increasing prices across all
+customer types.
+
 ## Original comparison
 
 14 December 2026. Small Continents, Online, five AI seats and one observer,
