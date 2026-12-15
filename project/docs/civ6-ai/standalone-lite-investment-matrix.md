@@ -66,6 +66,35 @@ The concentration metric is the maximum per native owner for a family.
 Compare how counts grow with the number of cities. Earlier logs have
 no census and cannot supply a zero baseline for modifier counts.
 
+### Terrain bindings to test from a fresh opening
+
+The Sarpsborg replay had 2,321 bound Quarter rules across 27 owners at
+T150, compared with 108 customer rules. Each new Quarter terrain and
+price combination uses a city attachment that persists when switched off.
+The census's active count reads the native owner's activation flag. The
+city-center property and the site's actual yield preview tell us whether
+the rule contributes to a bid.
+
+The follow-up `terrain1` keeps `price1`'s scores. It restricts the blanket
+penalty to the terrain types within four tiles of the city, once all
+those tiles have been revealed. The scan is shared by the Quarters in
+one city review. Neon identified a gap in the first draft, which considered
+only currently legal footprints. A technology or border change between
+reviews could leave a new rival underpriced. The fourth ring includes
+neighbors of every potential site, even when the footprint currently
+belongs to another city. Any fog restores the full set. Newly attached
+rules remain available after their properties are retired.
+
+The [offline coverage check](../../tools/native_ai/late_placement/lite_terrain_coverage.py)
+tested the current Lua on the two recorded `restore5` opening maps at
+all 103 eventual city locations where a penalty was used. All 133,488
+ordinary, strong and signed terrain score comparisons agreed. With full
+visibility, 281 city–Quarter pairs would use 2,163 of 4,777 terrain
+terms for a single price, typically seven of 17. Fog, changes between
+prices and attachments retained from earlier turns affect actual savings.
+Compare from T1 to measure those costs. Loading an established city retains
+its earlier attachments.
+
 ## Original comparison
 
 14 December 2026. Small Continents, Online, five AI seats and one observer,

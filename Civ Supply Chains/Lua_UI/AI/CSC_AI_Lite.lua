@@ -546,7 +546,36 @@ local function memoizedCue(sites, city, player, profile, turn)
     return previous.cue,previous.good
 end
 
-function pairPolicy.choose(sites,city,player,profile,turn)
+-- Civ retains each terrain binding after the price is withdrawn. A Quarter
+-- can occupy any of the first three rings, so the fourth includes every
+-- neighbor that could contribute a deduction. Cover even today's illegal
+-- and foreign sites. An unlock or tile transfer can make one eligible before
+-- our next review. Never read hidden terrain. One unknown plot means we
+-- need the whole vocabulary, otherwise a rival might escape a deduction.
+-- Share the scan across Quarters in this review only (terrain can change).
+local function floorTerrains(city,player,snapshot)
+    if not snapshot then return end
+    if snapshot.floorTerrains~=nil then return snapshot.floorTerrains end
+    snapshot.floorTerrains=false
+    local x,y=city:GetX(),city:GetY()
+    local vision=PlayersVisibility[player]
+    local present={}
+    for dy=-4,4 do
+        for dx=-4,4 do
+            local p=Map.GetPlotXYWithRangeCheck(x,y,dx,dy,4)
+            if p then
+                if not vision:IsRevealed(p:GetX(),p:GetY()) then return end
+                local terrain=GameInfo.Terrains[p:GetTerrainType()]
+                if not terrain then return end
+                present[terrain.TerrainType]=true
+            end
+        end
+    end
+    if next(present) then snapshot.floorTerrains=present end
+    return snapshot.floorTerrains
+end
+
+function pairPolicy.choose(sites,city,player,profile,turn,snapshot)
     local cue,good
     if sites.incomplete then
         -- Withdrawal also closes any previously active target or citywide
@@ -583,6 +612,16 @@ function pairPolicy.choose(sites,city,player,profile,turn)
         print('CSC_VOCAB_SITE',turn,player,city:GetID(),city:GetName(),district,cue.target,
               cue.gain,cue.margin,cue.floor,table.concat(cue.rules,','),cue.rival)
     end
+    if workshop==0 and cue.floor then
+        local present=floorTerrains(city,player,snapshot)
+        if present then
+            -- The solver memo may be shared across a later border change.
+            -- Only this publication belongs to the current terrain set.
+            local current={terrains=present}
+            for k,v in pairs(cue) do current[k]=v end
+            return current
+        end
+    end
     return cue
 end
 
@@ -601,8 +640,11 @@ local function effectiveRules(cue)
         if sign then terrainSigns[terrain]=sign=='P' and 'U_' or 'D_'
         else result[#result+1]=rule end
     end
+    local present=cue.terrains
     for _,terrain in ipairs(allTerrains) do
-        result[#result+1]=(terrainSigns[terrain] or (cue.noBase and 'X_' or 'F_'))..terrain
+        if not present or present[terrain] or terrainSigns[terrain] then
+            result[#result+1]=(terrainSigns[terrain] or (cue.noBase and 'X_' or 'F_'))..terrain
+        end
     end
     return result
 end
@@ -652,9 +694,14 @@ function pairPolicy.update(city,center,player,profile,cue,turn,ownerKey)
         center:SetProperty(key..'_REVIEW',nil)
     end
     if #current==#nextRules and table.concat(current,',')==table.concat(nextRules,',') then return end
-    local keep={}
+    -- Standalone centre flags persist across reviews. Retire changed
+    -- signs first, then write just the new ones. This avoids resending
+    -- every retained flag whenever one terrain changes sign.
+    -- Keep the Workshop profile's original publication order intact.
+    local keep,previous={},{}
     for _,rule in ipairs(nextRules) do keep[rule]=true end
     for _,rule in ipairs(current) do
+        previous[rule]=true
         if not keep[rule] then center:SetProperty(key..'__'..rule,0) end
     end
     for _,rule in ipairs(nextRules) do
@@ -663,7 +710,14 @@ function pairPolicy.update(city,center,player,profile,cue,turn,ownerKey)
             city:AttachModifierByID(id)
             city:SetProperty(id..'_BOUND',1)
         end
-        center:SetProperty(id,1)
+        if workshop==1 then
+            center:SetProperty(id,1)
+            center:SetProperty(ownerKey,player)
+        elseif not previous[rule] then
+            center:SetProperty(id,1)
+        end
+    end
+    if workshop==0 and #nextRules>0 and center:GetProperty(ownerKey)~=player then
         center:SetProperty(ownerKey,player)
     end
     slot[key]=nextRules
@@ -672,8 +726,9 @@ end
 
 -- Native production preferences. A normal city review supplies
 -- owned deposits, planned Quarter footprints and actual buildings. Native
--- strategy callbacks read short-lived demand and city modifiers add at most
--- one private adjacency unit to an identified customer footprint.
+-- strategy callbacks read short-lived demand. Signed city modifiers then
+-- price a customer site separately, including the stronger standalone
+-- signal when the native yield and rival checks agree on one footprint.
 servicePolicy={}
 local partners,investments,roleItems={}, {}, {}
 local builder='UNIT_BUILDER'
@@ -4324,7 +4379,7 @@ local function reviewCity(chosen,chosenCenter,id,turn)
                 servicePolicy.compareOpenings(chosen,id,profile,sites,snapshot,turn)
             end
             evaluated = evaluated + #sites
-            cue = pairPolicy.choose(sites,chosen,id,profile,turn)
+            cue = pairPolicy.choose(sites,chosen,id,profile,turn,snapshot)
             if cue then matched = matched + 1 end
             if servicePolicy and cue and cue.target then plans[profile.district.Index]=cue.target end
         end

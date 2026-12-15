@@ -34,3 +34,18 @@ the parent PAUSE file and for full games the matrix PAUSE file. Keep the
 Dec 13 folders paused. Use the thread game heartbeat at 15-minute intervals.
 Review schedule 047446d3-bfbd-4b85-b021-cca044187d99 and game schedule
 0a773f28-c112-40c3-8fb5-47bd516d52e7 are specific to this goal.
+
+The second Neon review started 20:16 UTC (next review no earlier than
+21:17). It caught the newly-legal footprint risk. The terrain1 variant
+now takes the entire four-ring terrain union or falls back to all terrain
+terms under fog. Neon suggested paused-writer replays with existing
+bindings if the paired T1 test shows little time saved. Keep those
+diagnostic-only, and remember that disabling publication alone leaves
+existing native flags in force. Recheck the latest review time before
+starting any additional Copilot call.
+
+Faras intentionally withdrew its offer against superior Faith. The
+matched-start driver follows first-maps and accepts that outcome once it
+has checked the natural preview and withdrawal. Let it verify both
+settings restoration and the planned Texcoco and Sarpsborg foundations
+before the first two full price1 games.

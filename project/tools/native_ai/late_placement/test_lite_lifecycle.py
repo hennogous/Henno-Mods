@@ -1016,6 +1016,62 @@ class LiteLifecycle(unittest.TestCase):
                     expected = [(0,)] if not marker else ([(1,)] if strategy and enabled else [])
                     self.assertEqual(db.execute('SELECT Workshop FROM CSC_AI_LiteProfile').fetchall(),expected)
 
+    def test_local_terrain_floor_covers_rivals_and_reacts_to_fog_and_border_changes(self):
+        LuaRuntime().execute("""
+            local workshop=0
+            local city={GetID=function()return 7 end,GetName=function()return 'X' end,
+                        GetX=function()return 0 end,GetY=function()return 0 end}
+            local profile={district={DistrictType='Q'}}
+            local pairPolicy={}
+            local types={{TerrainType='TERRAIN_TUNDRA'},{TerrainType='TERRAIN_GRASS'},
+                         {TerrainType='TERRAIN_PLAINS'},{TerrainType='TERRAIN_COAST'}}
+            local GameInfo={Terrains=setmetatable(types,{__call=function()
+                local i=0
+                return function()i=i+1;return types[i]end
+            end})}
+            local unknown,edgeType,reads=false,4,0
+            local PlayersVisibility={[1]={IsRevealed=function(_,x)return not unknown or x~=4 end}}
+            local Map={GetPlotXYWithRangeCheck=function(x,y,dx,dy,r)
+                assert(r==4);reads=reads+1
+                if dy~=0 or dx<0 or dx>4 then return end
+                return {GetX=function()return dx end,GetY=function()return dy end,
+                        GetTerrainType=function()
+                            assert(dx~=4 or not unknown)
+                            return dx==4 and edgeType or 2
+                        end}
+            end}
+            local function print()end
+            local saved={floor=true,target=42,rules={'P_TERRAIN_GRASS','N_TERRAIN_PLAINS','P_RIVER'}}
+            local function memoizedCue()return saved,1 end
+        """ + section('local function floorTerrains(', 'local activeByPlot,') + """
+            local edge={geometry={known=true,count={TERRAIN_COAST=2}}}
+            local sites={{geometry={known=true,count={TERRAIN_GRASS=2}}},
+                         {geometry={known=true,count={TERRAIN_PLAINS=1}}},
+                         frontierAll={edge},frontierWeak={edge}}
+            local function rules(snapshot)
+                local cue=pairPolicy.choose(sites,city,1,profile,55,snapshot or {})
+                assert(not saved.terrains)
+                return table.concat(effectiveRules(cue),',')
+            end
+            local expected='P_RIVER,F_TERRAIN_COAST,U_TERRAIN_GRASS,D_TERRAIN_PLAINS'
+            local snapshot={}
+            assert(rules(snapshot)==expected and rules(snapshot)==expected and reads==81)
+            -- The only fog is beyond an excluded site. All legal sites'
+            -- own adjacent terrain is known.
+            unknown=true
+            assert(rules()==expected..',F_TERRAIN_TUNDRA')
+            unknown=false;edgeType=1
+            edge.geometry.count={TERRAIN_TUNDRA=2}
+            assert(rules()=='P_RIVER,U_TERRAIN_GRASS,D_TERRAIN_PLAINS,F_TERRAIN_TUNDRA')
+            workshop=1
+            assert(rules()==expected..',F_TERRAIN_TUNDRA')
+            workshop=0; saved={floor=true}
+            assert(rules()=='X_TERRAIN_GRASS,X_TERRAIN_TUNDRA')
+            sites={frontierAll={},frontierWeak={}}
+            unknown=true
+            assert(rules()=='F_TERRAIN_COAST,F_TERRAIN_GRASS,F_TERRAIN_PLAINS,F_TERRAIN_TUNDRA')
+        """)
+
     def test_no_base_price_keeps_the_ordinary_signed_pattern_and_frontier(self):
         vm=LuaRuntime()
         vm.execute("""
@@ -1029,7 +1085,7 @@ class LiteLifecycle(unittest.TestCase):
             local saved={floor=true}
             local function print()end
             local function memoizedCue()return saved,0 end
-        """ + section('function pairPolicy.choose(', 'local activeByPlot,') + """
+        """ + section('local function floorTerrains(', 'local activeByPlot,') + """
             local frontier={geometry={known=true}}
             local sites={{},frontierAll={frontier},frontierWeak={frontier}}
             local function pick()
@@ -1054,6 +1110,49 @@ class LiteLifecycle(unittest.TestCase):
             assert(pick()=='U_TERRAIN_GRASS')
             sites.incomplete=true
             assert(pick()==nil)
+        """)
+
+    def test_binding_changes_survive_reload_with_no_republication_of_unchanged_rules(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            workshop=0
+            pairPolicy={}
+            profile={district={DistrictType='Q'}}
+            properties={}
+            writes={}
+            bound={}
+            city={GetProperty=function(_,k)return properties[k]end,
+                SetProperty=function(_,k,v)properties[k]=v end,
+                AttachModifierByID=function(_,k)
+                    assert(not bound[k]);bound[k]=true
+                end}
+            center={GetIndex=function()return 7 end,GetProperty=city.GetProperty,
+                SetProperty=function(_,k,v)
+                    writes[k]=(writes[k] or 0)+1;properties[k]=v
+                end}
+            GameInfo={Modifiers=function()
+                local k
+                return function()
+                    k=next(bound,k)
+                    if k then return {ModifierId=k} end
+                end
+            end}
+            effectiveRules=function(cue)return cue or {} end
+            function apply(cue)pairPolicy.update(city,center,5,profile,cue,20,'owner') end
+            key='CSC_AI_VOC_Q__'
+        """)
+        publisher=section('local activeByPlot,', '-- Native production preferences.')
+        vm.execute(publisher)
+        vm.execute("apply({'F_GRASS','F_PLAINS'})")
+        vm.execute(publisher)  # Lose the Lua cache while keeping saved properties.
+        vm.execute("""
+            apply({'F_GRASS','F_COAST'})
+            assert(writes[key..'F_GRASS']==1 and writes.owner==1)
+            assert(properties[key..'F_PLAINS']==0 and properties[key..'F_COAST']==1)
+            apply(nil)
+            assert(properties[key..'F_COAST']==0 and properties[key..'F_GRASS']==0)
+            apply({'F_PLAINS'})
+            assert(properties[key..'F_PLAINS']==1 and writes.owner==1)
         """)
 
     def test_loaded_city_retires_earlier_price_before_the_new_one_activates(self):
