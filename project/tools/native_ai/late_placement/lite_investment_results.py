@@ -104,6 +104,7 @@ def review_counts(path):
     """Count work performed, separately from requests coalesced by the scheduler."""
     counts=Counter()
     reasons=Counter()
+    attached={}
     with (path/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
         for line in lines:
             if '\t' not in line:
@@ -112,6 +113,10 @@ def review_counts(path):
             event=tag.rsplit(': ',1)[-1]
             if event=='CSC_LITE_REVIEW_DUE':
                 reasons[fields.rsplit('\t',1)[-1]]+=1
+            elif event=='CSC_LITE_MODIFIER_CENSUS':
+                turn,family,bound,active,owners,peak=fields.split('\t')
+                attached.setdefault(turn,{})[family]=dict(bound=int(bound),active=int(active),
+                    owners=int(owners),most_per_owner=int(peak))
             elif event=='CSC_LOCAL_CUE_REVIEW':
                 counts['spatial']+=1
             elif event=='CSC_LITE_EXTRA_REVIEW':
@@ -125,7 +130,7 @@ def review_counts(path):
                     counts['precise']+=1
                 if weight in ('6','18'):
                     counts['repriced']+=1
-    return dict(counts,urgent_requests=dict(reasons))
+    return dict(counts,urgent_requests=dict(reasons),modifier_census=attached)
 
 
 def compare_seed(root, seed, profiles):
@@ -191,7 +196,9 @@ def compare_seed(root, seed, profiles):
             out['coverage'] = load(path/'full-coverage.json')
         elif profile!='stock':
             out['reviews'] = review_counts(path)
-            cases = list(opportunities(path))
+            all_cases = list(opportunities(path,min_reviews=1,shared_turns=set(data['common_service_turns'])))
+            cases = [r for r in all_cases if r['repeat']]
+            out['including_single_offers'] = totals(all_cases)
             out['opportunities'] = totals(cases)
             out['by_host'] = {h:totals([r for r in cases if r['host']==h])
                               for h in sorted({r['host'] for r in cases})}

@@ -28,13 +28,22 @@ def contract_segments(folder):
         yield folder, 0, None
 
 
-def opportunities(folder, through=250, followup=30):
-    """Retain repeat offers with working supply and at least 30 turns to act."""
+def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_turns=None):
+    """Keep the repeated-offer series comparable, optionally include fast decisions.
+
+    The recipient district ID identifies the physical link even for a customer
+    of another city's producer. Restrict benefit counts to observed, complete
+    readings. A nomination or mere adjacency cannot create Service turns here.
+    """
     names = defaultdict(set)
     kinds, founded, done = {}, {}, {}
     plans = defaultdict(list)
     forecasts = defaultdict(set)
     hosts = defaultdict(set)
+    prices = {}
+    prepared = defaultdict(set)
+    links = defaultdict(set)
+    readings = set()
     with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
         for line in stream:
             if '\t' not in line:
@@ -46,9 +55,21 @@ def opportunities(folder, through=250, followup=30):
             elif tag == 'CSC_QUARTER_WATCH_DISTRICT_INDEX':
                 row = dict(x.split('=',1) for x in a)
                 kinds[int(row['index'])] = row['districtType']
+            elif tag == 'CSC_MILESTONE_SERVICE_END':
+                t,_,unresolved = map(int,a)
+                if not unresolved and t<=through and (shared_turns is None or t in shared_turns):
+                    readings.add(t)
+            elif tag == 'CSC_MILESTONE_SERVICE_LINK':
+                t,p,_,_,service,source,receiver = a
+                links[int(p),receiver].add((int(t),source,service))
+            elif tag == 'CSC_LITE_SITE_PRICE':
+                t,p,c,host,plot,_,weight,confident = a
+                prices[int(p),int(c),host,int(t),int(plot)] = int(weight),confident=='true'
             elif tag == 'CSC_LITE_CUSTOMER_INVESTMENT':
                 t,p,c,host,plot,availability,basis = a
                 hosts[int(t),int(p),int(c),int(plot)].add(host)
+                if availability=='prepared' and basis=='working_supply' and int(t)<=through:
+                    prepared[int(p),int(c),host].add((int(t),int(plot)))
                 if availability=='available' and basis=='working_supply' and int(t)<=through:
                     plans[int(p),int(c),host].append((int(t),int(plot)))
             elif tag == 'CSC_LITE_FUTURE_BUYER':
@@ -69,20 +90,30 @@ def opportunities(folder, through=250, followup=30):
     # city IDs. Keep uncertain joins out of the contract denominator.
     owners = Counter((p,n) for (p,_),aliases in names.items() for n in aliases)
     offers = defaultdict(list)
+    submitted = defaultdict(set)
+    selected = defaultdict(set)
     for path,first_turn,limit in contract_segments(folder):
         with (path/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace') as stream:
             for record in csv.reader(stream):
                 r = [cell.strip() for cell in record]
-                if len(r)>10 and r[5]=='SUBMITTED' and r[8].startswith('DISTRICT_') and r[1].isdigit():
-                    t=int(r[0])
-                    if t>=first_turn and (limit is None or t<limit):
-                        offers[int(r[1]),r[2]].append((t,r[8],r[9],r[10]))
+                if len(r)<8 or not r[0].isdigit() or not r[1].isdigit():
+                    continue
+                t=int(r[0])
+                if t<first_turn or (limit is not None and t>=limit):
+                    continue
+                pid=int(r[1])
+                if len(r)>10 and r[5]=='SUBMITTED' and r[8].startswith('DISTRICT_'):
+                    offers[pid,r[2]].append((t,r[8],r[9],r[10]))
+                    if r[4].startswith('CONTRACT '):
+                        submitted[pid,r[2],r[8],r[4]].add(t)
+                elif r[5].startswith('DISTRICT_') and r[7].startswith('CONTRACT '):
+                    selected[pid,r[2],r[5],t].add(r[7])
 
     for key,events in sorted(plans.items()):
         p,c,host = key
         start,tile,district = founded.get(key,(None,None,None))
         events = sorted(set((t,i) for t,i in events if start is None or t<=start))
-        if len({t for t,_ in events})<2 or events[0][0]>through-followup:
+        if not events or len({t for t,_ in events})<min_reviews or events[0][0]>through-followup:
             continue
         first, last = events[0][0], events[-1][0]
         aliases = names[p,c]
@@ -99,8 +130,32 @@ def opportunities(folder, through=250, followup=30):
         buyers = [(t,i,b) for t,i in events if hosts[t,p,c,i]=={host}
                   for b in sorted(forecasts.get((t,p,c,i),()))]
         later = [r for r in trials if buyers and r[0]>=buyers[0][0] and r[1]==host]
+        # A change in the review cadence can remove the second observation
+        # even when the first offer succeeds. Keep the date of the first
+        # signed upgrade and its target independently of subsequent retries.
+        upgrades = [(t,i) for t,i in events if prices.get((p,c,host,t,i),(0,False))[0]>0]
+        working = sorted((t,source,service) for t,source,service in links.get((p,district),())
+                         if start is not None and t>=start and t in readings)
+        # A T93 foundation can use a contract submitted on T91. A T92
+        # match in the city preview can then be too late. Keep the saved
+        # contract number, rather than assuming the last offer was chosen.
+        winners = selected.get((p,name,host,start),set())
+        winner = next(iter(winners)) if len(winners)==1 else None
+        bids = submitted.get((p,name,host,winner),set())
+        nomination = min((t for t in bids if t<=start),default=None) if winner else None
+        guidance = sorted(set(events) | {(t,i) for t,i in prepared[key] if t<=(start or through)})
+        first_cue = guidance[0][0]
+        prior = [(t,i) for t,i in guidance if nomination is not None and t<nomination]
+        latest = prior[-1] if prior else None
+        timing = None if nomination is None else (
+            'before' if first_cue<nomination else 'same_turn' if first_cue==nomination else 'after')
         yield dict(player=p,city=c,name=name,host=host,first=first,last=last,
-                   reviews=len(events),targets=sorted({i for _,i in events}),
+                   reviews=len(events),repeat=first!=last,targets=sorted({i for _,i in events}),
+                   first_cue=first_cue,winning_request=nomination,offer_timing=timing,
+                   last_prior_cue=latest,matching_prior=bool(latest and latest[1]==tile),
+                   first_upgrade=upgrades[0][0] if upgrades else None,
+                   upgraded_match=any(i==tile for _,i in upgrades),
+                   first_service=working[0][0] if working else None,service_turns=len(working),
                    future_buyers=buyers, submitted_from_offer=later[0][0] if later else None,
                    submitted=any(r[1]==host for r in trials) if name else None,
                    contracts=trials,foundation=start,plot=tile,
@@ -109,6 +164,16 @@ def opportunities(folder, through=250, followup=30):
 
 def totals(rows):
     return dict(opportunities=len(rows),identified=sum(bool(r['name']) for r in rows),
+                before_request=sum(r['offer_timing']=='before' for r in rows),
+                same_turn=sum(r['offer_timing']=='same_turn' for r in rows),
+                after_request=sum(r['offer_timing']=='after' for r in rows),
+                matching_prior=sum(r['matching_prior'] for r in rows),
+                upgraded=sum(r['first_upgrade'] is not None for r in rows),
+                upgraded_match=sum(r['upgraded_match'] for r in rows),
+                operating=sum(r['first_service'] is not None for r in rows),
+                operating_by_150=sum((r['first_service'] or 9999)<=150 for r in rows),
+                service_turns=sum(r['service_turns'] for r in rows),
+                service_turns_on_target=sum(r['service_turns'] for r in rows if r['exact']),
                 with_forecast=sum(bool(r['future_buyers']) for r in rows),
                 submitted_from_offer=sum(r['submitted_from_offer'] is not None for r in rows),
                 submitted=sum(r['submitted'] is True for r in rows),

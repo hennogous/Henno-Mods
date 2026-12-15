@@ -72,11 +72,36 @@ local function sampleTopics(turn, initial)
     end
 end
 
+-- The native list is already open for the Service census. At checkpoints
+-- count live modifier instances by family without another traversal. An
+-- attachment can remain bound long after its activating property goes low.
+-- Count active and bound separately. This diagnostic never changes policy.
+local function countRule(counts,id,name)
+    if type(name)~='string' or name:sub(1,7)~='CSC_AI_' then return end
+    local family
+    if name:find('CSC_AI_VOC_',1,true)==1 then family='quarter'
+    elseif name:find('CSC_AI_SERVICE_SITE_',1,true)==1 then family='customer'
+    elseif name:find('CSC_AI_CUSTOMER_HINT_',1,true)==1 then family='hint'
+    elseif name:find('CSC_AI_GUARD_',1,true)==1 then family='guard'
+    elseif name:find('CSC_AI_READY_',1,true)==1 or name:find('CSC_AI_CLOSE_',1,true)==1 then
+        family='building'
+    end
+    if not family then return end
+    local row=counts[family]
+    if not row then row={bound=0,active=0,owners={}};counts[family]=row end
+    row.bound=row.bound+1
+    if effects.GetModifierActive(id) then row.active=row.active+1 end
+    local owner=effects.GetModifierOwner(id)
+    if owner then row.owners[owner]=(row.owners[owner] or 0)+1 end
+end
+
 local function snapshot(turn)
     local attachments, activeLeaves = {}, {}
+    local counts=turn%25==0 and {} or nil
     for _, id in pairs(assert(effects.GetModifiers())) do
         local definition = effects.GetModifierDefinition(id)
         local name = definition and definition.Id
+        if counts then countRule(counts,id,name) end
         if name and (roots[name] or leaves[name]) and effects.GetModifierActive(id)
             and effects.GetModifierSubjectCount(id) > 0 then
             local owner = effects.GetModifierOwner(id)
@@ -125,6 +150,17 @@ local function snapshot(turn)
         end
     end
     print(table.concat({'CSC_MILESTONE_SERVICE_END', turn, links, unreadable}, '\t'))
+    if counts then
+        for _,family in ipairs({'quarter','customer','hint','guard','building'}) do
+            local row=counts[family]
+            local owners,peak=0,0
+            if row then
+                for _,n in pairs(row.owners) do owners=owners+1;peak=math.max(peak,n) end
+            end
+            print(table.concat({'CSC_LITE_MODIFIER_CENSUS',turn,family,row and row.bound or 0,
+                row and row.active or 0,owners,peak},'\t'))
+        end
+    end
     sampleTopics(turn, false)
 end
 

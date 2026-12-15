@@ -31,6 +31,41 @@ Use `lite_investment_results.py` with that root and
 `--arms stock current restore5 price1 full` once a map has all five results.
 The targets and review cadence are in the [roadmap](roadmap.md).
 
+### Measuring early placements
+
+The original two-review filter misses some quick decisions. The new
+report keeps that series and adds an inclusive measure for a working
+supplier and at least one available offer by T220. Match customer and
+owner to the actual recipient ID on each shared Service reading. Count
+whatever the district went on to receive, even if a different Quarter
+became its supplier. The site match alone says nothing about causality.
+
+| Two maps through T250 | Previous Lite | restore5 |
+|---|---:|---:|
+| Repeated opportunities / recipients ever active | 43 / 8 | 40 / 9 |
+| Including one-off suggestions / ever active | 49 / 12 | 47 / 10 |
+| Of those, active by T150 | 6 | 3 |
+| Service turns at all those recipients | 1,027 | 696 |
+| Service turns at recipients on suggested sites | 668 | 493 |
+| Founded after any working-supply suggestion | 26 | 27 |
+| First cue earlier than winning request / same turn / later | 23 / 1 / 2 | 26 / 0 / 1 |
+| Last cue before the request matched actual site | 6 | 7 |
+
+Use the native contract ID from the start row to find the submission.
+Prepared cues count for timing even when capacity is still blocked.
+In previous Lite the four one-off matches at Bergen, Kristiansand,
+Mumbai and Stavanger produced 363 turns. Bergen and Kristiansand
+submitted their Hubs a turn before the first working-supply suggestion.
+Across the repeated cases, the first cue preceded every matched winning
+request. Placement quality and follow-through deserve more attention
+than simply issuing more reviews.
+
+At 25-turn checkpoints the passive observer also counts attached versus
+active site and building modifiers in its existing Service traversal.
+The concentration metric is the maximum per native owner for a family.
+Compare how counts grow with the number of cities. Earlier logs have
+no census and cannot supply a zero baseline for modifier counts.
+
 ## Original comparison
 
 14 December 2026. Small Continents, Online, five AI seats and one observer,

@@ -4,11 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from lite_customer_investment_results import opportunities
+from lite_customer_investment_results import opportunities, totals
 
 
 class CustomerOpportunity(unittest.TestCase):
-    def cases(self,events,city='CITY',forecasts=(),resumed=False):
+    def cases(self,events,city='CITY',forecasts=(),resumed=False,extra=(),orders='',**kwargs):
         lines=['X: CSC_QUARTER_WATCH_DISTRICT_INDEX\tdistrictType=HOST\tindex=2',
                f'X: CSC_VOCAB_SITE\t50\t1\t2\tLOC_{city}\tQ']
         for t,plot in events:
@@ -18,11 +18,12 @@ class CustomerOpportunity(unittest.TestCase):
         for t,phase,did,complete in [(88,'foundation',11,'false'),(90,'completion',12,'true')]:
             lines.append(f'X: CSC_QUARTER_WATCH_OTHER_DISTRICT\tcity=2\tcomplete={complete}\tdistrict=2'
                          f'\tdistrictID={did}\tevent={phase}\tplayer=1\tplot=33\tturn={t}')
+        lines.extend(extra)
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
             (root/'Lua.log').write_text('\n'.join(lines).replace('HOST','DISTRICT_HOST'))
             (root/'AI_CityBuild.csv').write_text(
-                '79, 1, LOC_CITY, , CONTRACT 44, SUBMITTED, NO_UNIT, NO_BUILDING, DISTRICT_HOST, VALUE 10, Build City District\n')
+                '79, 1, LOC_CITY, , CONTRACT 44, SUBMITTED, NO_UNIT, NO_BUILDING, DISTRICT_HOST, VALUE 10, Build City District\n'+orders)
             if resumed:
                 arm=root/'tail'
                 arm.mkdir()
@@ -34,7 +35,31 @@ class CustomerOpportunity(unittest.TestCase):
                 (arm/'AI_CityBuild.csv').write_text(row)
                 (arm/'Lua.log').write_text((root/'Lua.log').read_text())
                 return list(opportunities(arm))
-            return list(opportunities(root))
+            return list(opportunities(root,**kwargs))
+
+    def test_matched_request_not_the_most_recent_bid_controls_timing(self):
+        orders=('84, 1, LOC_CITY, , CONTRACT 45, SUBMITTED, NO_UNIT, NO_BUILDING, DISTRICT_HOST, VALUE 8, Build City District\n'
+                '88, 1, LOC_CITY, , , DISTRICT_HOST, Build City District, CONTRACT 44\n')
+        row,=self.cases([(81,33),(85,33)],orders=orders)
+        self.assertEqual((row['winning_request'],row['offer_timing']),(79,'after'))
+        early=['X: CSC_LITE_CUSTOMER_INVESTMENT\t76\t1\t2\tHOST\t33\tprepared\tworking_supply']
+        row,=self.cases([(81,33),(85,33)],orders=orders,extra=early)
+        self.assertEqual((row['first_cue'],row['offer_timing']),(76,'before'))
+        row,=self.cases([(79,33),(85,33)],orders=orders)
+        self.assertEqual(row['offer_timing'],'same_turn')
+
+    def test_fast_placement_and_realised_benefit_use_the_same_recipient_and_turns(self):
+        extra=['X: CSC_LITE_SITE_PRICE\t77\t1\t2\tHOST\t33\t1\t18\ttrue']
+        for t in (89,90,91):
+            for pid,did in [(1,11),(2,11),(1,12),(1,11)]:
+                extra.append(f'X: CSC_MILESTONE_SERVICE_LINK\t{t}\t{pid}\tQ\t3\tS\t42\t{did}')
+            extra.append(f'X: CSC_MILESTONE_SERVICE_END\t{t}\t3\t{int(t==90)}')
+        self.assertFalse(self.cases([(77,33)],extra=extra))
+        rows=self.cases([(77,33)],extra=extra,min_reviews=1,shared_turns={90,91})
+        self.assertFalse(rows[0]['repeat'])
+        self.assertEqual(rows[0]['first_service'],91)
+        self.assertEqual(totals(rows)['upgraded_match'],1)
+        self.assertEqual(totals(rows)['service_turns_on_target'],1)
 
     def test_resume_retains_prior_contracts_and_counts_the_boundary_once(self):
         row,=self.cases([(70,22),(77,33)],resumed=True)
