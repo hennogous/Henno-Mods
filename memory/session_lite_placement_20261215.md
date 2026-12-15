@@ -49,3 +49,10 @@ matched-start driver follows first-maps and accepts that outcome once it
 has checked the natural preview and withdrawal. Let it verify both
 settings restoration and the planned Texcoco and Sarpsborg foundations
 before the first two full price1 games.
+
+All five replays restored settings. Results are in standalone-lite-customers.md.
+At 20:31 UTC matched-start (22028) had started the first T250 game.
+terrain-matched (12420) waits for it to exit and both comparisons to
+verify, then adds the separate terrain1 profile and runs 131226127 from
+the same native opening. The pin under matrix/release-terrain1 is from
+82ff1ada and only the main Lite Lua differs from price1.

@@ -3,8 +3,11 @@
 **15 December — [standalone customer placement](standalone-lite-customers.md#the-placement-signal-has-to-precede-the-nomination).**
 Texcoco used the strong Hub signal on T90, submitted T91, founded beside
 Bakers T93 and activated Innkeeper T99. The same signal starting T92
-missed that choice. Test the integrated policy with the new city review
-schedule. [The roadmap](roadmap.md) gives the order and performance budget.
+missed that choice. [The five integrated replays](standalone-lite-customers.md#integrated-price1-replays)
+produced the intended placements in Texcoco and Sarpsborg, released
+Faras for a stronger site and exposed different limits in Barcelona and
+Madrid. The [T250 comparison](standalone-lite-investment-matrix.md) has
+started. [The roadmap](roadmap.md) gives the order and performance budget.
 
 **14 December — [five standalone Lite priorities](roadmap.md#five-priorities-in-order).**
 In matched replays Sarpsborg completed the planned Holy Site on T122,

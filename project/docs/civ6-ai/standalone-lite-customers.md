@@ -303,3 +303,25 @@ The logs and restoration receipts are in
 `Desktop/Codex/csc-lite-placement-20261215/texcoco-weight18-t90` and
 `texcoco-weight18-t92`. The current manifest changes the load order of
 an inactive resource-mod text patch. The gameplay and opening match.
+
+### Integrated price1 replays
+
+15 December. Five completed replays on the same saved positions combined
+the signed prices, investment checks and updated review schedule. The
+controller verified each release and restored settings after each replay.
+The [full-game comparison](standalone-lite-investment-matrix.md) measures
+how frequently these situations arise across the maps.
+
+| City | What happened | What to take forward |
+|---|---|---|
+| Texcoco, T75–101 | Commercial Hub founded at 2618 T81, finished T84. Innkeeper worked T95–101, seven turns. | The stronger local price still moved a district after integration. The exchange opened two turns later than the isolated weight-18 trial. |
+| Sarpsborg, T100–150 | Holy Site at 1499 T119, complete T126. Incense Bearer worked T130–150, 21 turns. | The two-unit signal and buyer forecast carried through to the intended customer. |
+| Faras, T75–96 | The city submitted a Holy Site while Jebel Barkal occupied the queue. T91 brought a +4 Faith alternative at 1683. Lite withdrew from +3 at 1685. No Holy Site founded by T96. | Preserve the natural-site check. The earlier isolated trial founded the district before that alternative appeared. |
+| Barcelona, T175–212 | Lite promoted Holy Site 1646 T196, forecast a Shrine T198. The city submitted Commercial Hub 4637 T203, founded it at 1793 T207 and interrupted it T211. | The competing district won. Separately, plot 1793 left the Holy Site candidate list T182, reappeared T202 and received one of the pattern's three private units before the next review. Track changes to eligible rivals. |
+| Madrid, T200–228 | The +3 Gold site at 2501 held all three weighted units before request 5360 T221. The city founded on +2 desert at 2427 T225. | The signal reached the intended plot in time. Keep the cost of displacing the improved floodplain in the comparison. |
+
+These are selected mechanism checks. Keep the two successful links and
+the stronger natural alternative as regression cases. The Barcelona
+signal was specific to Holy Sites, so it did not reward the Commercial
+Hub that later occupied 1793. The four-ring Quarter penalty optimization
+is a separate change and leaves these customer patterns unchanged.
