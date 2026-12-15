@@ -134,6 +134,31 @@ prices and attachments retained from earlier turns affect actual savings.
 Compare from T1 to measure those costs. Loading an established city retains
 its earlier attachments.
 
+### Matched terrain result on 131226127
+
+16 December. **Keep the four-ring optimization.** Both controller games
+started at T1, resumed from T220 when the observer fell on T222 and
+finished at T250. Sorting the corresponding Lua event payloads gave
+identical records for all 2,423 physical Service links by turn, 872
+other-district observations, 250 Quarter observations, 362 customer
+prices and 1,114 Quarter site offers. Both had 1,681 spatial reviews,
+31 building-only checks, 62 cities and the same final economy.
+
+| Same two games, 196 common popup-free turns | price1 | terrain1 | Saved seconds |
+|---|---:|---:|---:|
+| T2–50 | 2.86 | 2.83 | 0.03 |
+| T51–100 | 4.92 | 4.69 | 0.23 |
+| T101–150 | 7.57 | 7.35 | 0.22 |
+| T151–200 | 11.21 | 10.77 | 0.44 |
+| T201–250 | 15.38 | 14.46 | 0.93 |
+| Whole game | 8.36 | 8.00 | 0.37 |
+
+Differences use unrounded samples. The T250 Quarter binding count fell
+from 4,144 to 3,204 (23%). Across all six profiles on the 192 shared
+intervals, the mean fell from 8.26 to 7.89 seconds, the maximum from
+24.07 to 22.81 seconds. That still leaves a 2.50-second mean difference
+from stock. Stock finished with 49 cities versus 62 here.
+
 ## First integrated results
 
 ### Map 131226127
