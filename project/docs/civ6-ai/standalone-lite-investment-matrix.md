@@ -384,6 +384,15 @@ amount tuples. Repeated SQL structure alone offers little opportunity
 to merge switches. A test of the cost of unused definitions needs the
 same set of attached effects and identical gameplay in both arms.
 
+The [unused-feature timing test](../../tools/native_ai/late_placement/lite_review_clock.py)
+uses a complete archived opening map for **diagnosis only**. On 131226137
+four natural wonders are on the map. Thirty feature types for other
+natural wonders are absent. They account for 11,400 private modifiers.
+Compare the T225 quiet replay with the same Lua and 30 yields, omitting
+only those absent features from the three clue generators. Verify the
+loaded rule totals, then check production and Service readings for
+divergence. No map-specific filter belongs in the shipped planner.
+
 **Keep separate Farm activation in the next full game.** Across the
 four `sea1` games through T249, the trace contains 441 distinct
 player–industry–job turns requesting restoration. Grouping by player,

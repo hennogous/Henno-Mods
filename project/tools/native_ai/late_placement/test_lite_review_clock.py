@@ -1,15 +1,38 @@
 """Verify that timing the standalone pass never controls a game decision."""
+import gzip
+import json
 from pathlib import Path
+import tempfile
 import sqlite3
 from unittest import TestCase
 
 from lupa.lua51 import LuaError, LuaRuntime
 
 from lite_review_clock import LUA, dormant_trial, install, samples, timed_pin, verify_omission
-from lite_review_clock import SQL, extra_yield_pin, verify_extra_yields
+from lite_review_clock import SQL, extra_yield_pin, verify_extra_yields, unused_feature_pin
 
 
 class LiteReviewClock(TestCase):
+    def test_feature_clock_never_excludes_present_wonders_or_absent_ordinary_features(self):
+        source=(Path(__file__).resolve().parents[4]/'Civ Supply Chains'/SQL).read_bytes()
+        world=dict(width=2,height=1,plots=[dict(index=1,feature='FEATURE_A'),dict(index=0)],
+                   features=[dict(type='FEATURE_'+k,natural_wonder=k!='C') for k in 'ABC'])
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'opening.gz'
+            def write():
+                with gzip.open(path,'wt') as stream:
+                    json.dump(world,stream)
+            write()
+            payload={SQL:source,LUA:b'unchanged'}
+            pin,skip=unused_feature_pin(payload,path)
+            self.assertEqual(skip,['FEATURE_B'])
+            self.assertEqual(pin[LUA],payload[LUA])
+            self.assertEqual(pin[SQL].count(b"FeatureType NOT IN ('FEATURE_B')"),3)
+            world['plots'].pop()
+            write()
+            with self.assertRaisesRegex(RuntimeError,'complete recorded map'):
+                unused_feature_pin(payload,path)
+
     def test_inert_yields_match_recovery_count_and_have_no_gameplay_references(self):
         db=sqlite3.connect(':memory:')
         data={LUA:b'unchanged',SQL:b"""

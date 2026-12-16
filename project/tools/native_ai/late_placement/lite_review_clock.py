@@ -5,6 +5,8 @@ fractional timer. Bracket the callback in a separate diagnostic pin and
 return the number only to the logger, never to the decision code. Nothing
 here is installed as part of CSC or its ordinary benchmark.
 """
+import gzip
+import json
 import math
 import re
 from statistics import mean
@@ -12,6 +14,43 @@ from statistics import mean
 from driver import require, read, write_json
 from economy_guidance_timing import observed_turns
 from rhai5_delivery import LUA, SQL
+
+
+def unused_feature_pin(payload, opening):
+    """Timing diagnostic only. Vary unbound definitions at fixed yield count.
+
+    A recorded map supplies the absent natural wonders. Omit only those
+    names when generating the three private clue catalogues. No map data
+    reaches the planner, and no existing feature, yield or site changes.
+    Never use a map-dependent vocabulary for a release or qualification.
+    """
+    with gzip.open(opening,'rt',encoding='utf-8-sig') as stream:
+        world=json.load(stream)
+    require(len(world['plots'])==world['width']*world['height'] and
+            {p['index'] for p in world['plots']}==set(range(len(world['plots']))),
+            'Need a complete recorded map')
+    names={f['type'] for f in world['features'] if f['natural_wonder']}
+    absent=sorted(names-{p.get('feature') for p in world['plots']})
+    require(absent and all(re.fullmatch('FEATURE_[A-Z0-9_]+',f) for f in absent),
+            'Check absent feature identifiers')
+    old='FROM Features UNION ALL'
+    sql=payload[SQL].decode()
+    require(sql.count(old)==3,'Review the private feature generators')
+    skip=','.join("'"+f+"'" for f in absent)
+    new=f'FROM Features WHERE NaturalWonder=0 OR FeatureType NOT IN ({skip}) UNION ALL'
+    return {**payload,SQL:sql.replace(old,new).encode()},absent
+
+
+def rule_counts(db):
+    """Read the actual loaded names, excluding other mods and game definitions."""
+    counts={}
+    for table,key in [('Modifiers','ModifierId'),('Requirements','RequirementId'),
+                      ('RequirementSets','RequirementSetId'),('AiFavoredItems','ListType')]:
+        counts[table]=db.execute(f"SELECT COUNT(*) FROM {table} WHERE {key} GLOB 'CSC_AI_*'").fetchone()[0]
+    counts['yields']=db.execute('SELECT COUNT(*) FROM Yields').fetchone()[0]
+    counts['features']=dict(db.execute("""SELECT Value,COUNT(*) FROM ModifierArguments
+        WHERE ModifierId GLOB 'CSC_AI_*' AND Name='FeatureType' GROUP BY Value"""))
+    return counts
 
 
 def extra_yield_pin(payload):
