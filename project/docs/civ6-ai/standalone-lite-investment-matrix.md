@@ -58,6 +58,38 @@ reviews skipped before choosing where to cut work. Test supplier
 protection against actual alternatives and check customer placements
 alongside losses.
 
+### Where a second Base paid off
+
+Across all four maps, the 20 integrated Lite foundations with multiple
+owned Base deposits produced 2,335 Service turns for their founding
+players. That is 30% of total output from 10% of starts. Compare early
+foundations separately so that every site has at least 100 turns to
+develop. A producer can supply more than one operating link per turn.
+
+| Owned viable Base at foundation | Founded by T150 | Ever operated by T250 | Service turns from those starts |
+|---|---:|---:|---:|
+| None | 15 | 0 | 0 |
+| One | 77 | 38 | 4,785 |
+| Two or more | 16 | 15 | 2,278 |
+
+The [comparison tool](../../tools/native_ai/late_placement/lite_investment_results.py)
+reports this under `foundation_mix`. Previous Lite converted 15/17 early
+multi-Base starts for 1,778 turns. Full converted 17/29 for 2,176.
+Keep single-Base sites viable. Most output still comes from those sites.
+Of 48 integrated Lite starts lacking owned Base across the entire game,
+45 had no adjacent Base deposit, two had an unclaimed one and one had
+only foreign supply. None subsequently operated for its founding player.
+
+Dumfries on 131226137 is a useful test of competing industries.
+Lite repeatedly suggested Tailors on 1578 from T94, including T149
+with a projected +12 private points. The T149 Apothecaries request
+at 2,038 won, and on T154 the city used that very tile for Apothecaries.
+The six neighbors included two owned Cotton Plantations and no
+Apothecaries Base. Of the five unsupplied starts with two or more
+Base deposits for a different industry, four already had that other
+Quarter in town. Only Dumfries presents this direct choice. Check its
+actual private yields, legal alternatives and contract from T125.
+
 ### Which district actually took the last Base?
 
 The [contract audit](../../tools/native_ai/late_placement/lite_supplier_contracts.py)
@@ -130,6 +162,13 @@ on T85 at 369, founded it on 643 on T90, and submitted a Hub at 838
 on T96. Both games lost the supplier on T91. A change to the district
 winner is insufficient here. Check whether another legal water connection
 exists before extending any penalty to an Aqueduct.
+
+The `kerma-water` replay resolved that question. Kerma had two legal
+Aqueduct plots at the start of T75, 717 and 643. The Bakers foundation
+on 717 left **only Flax 643** from T76 until the T90 Aqueduct. The +2 Hub
+alternative 642 never qualified for an Aqueduct. Preserve the city's
+water option. The earlier Quarter choice is where another layout or
+backup supply would need to make the difference.
 
 On 121226117, the T200–208 Atzcapotzalco replay reproduced the loss of
 an operating Dockmaster. Flax 2365 offered +1 Culture and one private

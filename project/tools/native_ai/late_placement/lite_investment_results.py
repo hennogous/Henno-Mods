@@ -225,6 +225,28 @@ def source_cities(starts, founders, seats, links, shared):
                 quarters=rows,other_turns=sum(earned.values()))
 
 
+def foundation_mix(quarters, through=150):
+    """Split Service output by redundancy at placement, keeping exposure visible.
+
+    Count a distinct Quarter once, even if it served multiple customers.
+    Early starts get 100 or more turns of follow-up in the T250 study.
+    Use the original owner's measured links only. Deposits acquired after
+    placement cannot promote the original site to a better cohort.
+    """
+    mix={}
+    for q in quarters:
+        group=('none','single','multiple')[min(q['base'],2)]
+        row=mix.setdefault(group,dict(founded=0,operated=0,turns=0,early=0,early_operated=0,early_turns=0))
+        row['founded']+=1
+        row['operated']+=int(q['turns']>0)
+        row['turns']+=q['turns']
+        if q['founded']<=through:
+            row['early']+=1
+            row['early_operated']+=int(q['turns']>0)
+            row['early_turns']+=q['turns']
+    return mix
+
+
 def local_customer(q, hosts, starts, turn):
     """Explain a missing neighbor without assuming another placement was legal."""
     nearby = [h for h in q['customers'] if h[2] in hosts]
@@ -526,6 +548,7 @@ def compare_seed(root, seed, profiles):
         if origins:
             require(sum(r['turns'] for r in origins['quarters'])+origins['other_turns']
                     == out['performance']['total'], 'Unreconciled Service sources')
+            out['foundation_mix']=foundation_mix(origins['quarters'])
         out['outside_center'] = {turn:outside_center(quarter_rows(sample),seats,mapping,starts,turn)
                                  for turn in (100,150,200,250)
                                  if (sample:=path/f'full-census-{turn}.json').is_file()}

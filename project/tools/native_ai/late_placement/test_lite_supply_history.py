@@ -28,6 +28,16 @@ def back(turn, plot=11, material='base'):
 
 
 class InputHistory(TestCase):
+    def test_supply_at_founding_is_fixed_even_if_operation_changes_later(self):
+        from lite_investment_results import foundation_mix
+        rows=[dict(founded=150,base=2,turns=140),dict(founded=151,base=3,turns=24),
+              dict(founded=80,base=1,turns=0),dict(founded=100,base=0,turns=11)]
+        mix=foundation_mix(rows)
+        self.assertEqual(mix['multiple'],dict(founded=2,operated=2,turns=164,
+                         early=1,early_operated=1,early_turns=140))
+        self.assertEqual(mix['none']['operated'],1)
+        self.assertEqual(mix['single']['early_operated'],0)
+
     def test_industry_exposure_is_separate_from_later_operation_and_loss(self):
         readings = [f'CSC_MILESTONE_SERVICE_END\t{t}\t0\t0' for t in (150,151)]
         lines = [site(turn=100), site(plot=12,turn=101,quarterType='R',base=0),

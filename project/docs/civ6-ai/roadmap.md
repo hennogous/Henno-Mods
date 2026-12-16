@@ -2,6 +2,13 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**1.1, 2.2 and 14.1, 16 December.** [The four maps](standalone-lite-investment-matrix.md#where-a-second-base-paid-off)
+show 15/16 early multi-Base starts delivered a Service, versus 38/77
+single-Base starts. Test whether a safe second input is getting enough
+weight in the actual district comparison. Keep good single-input pairs.
+Where a Quarter leaves its only supplier as the only legal Aqueduct tile,
+compare the layout earlier. Keep the water connection available.
+
 **16 December, later trials.** [Compact penalties](standalone-lite-investment-matrix.md#smaller-penalty-catalogue-offline-experiment)
 left 14 unsupplied starts on 131226137. Keep the original prices while
 testing the visibility fallback separately. The [matched timing replay](standalone-lite-investment-matrix.md#three-integrated-maps-and-the-late-turn-timing-question)

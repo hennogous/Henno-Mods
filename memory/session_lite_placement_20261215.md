@@ -381,3 +381,11 @@ pooling. Copilot suggested 24–48 extra inert yields. Use 12 to match
 the actual recovery catalogue. PID 14312 waits for 8880 then replays
 T225 quiet to T240 with those 12. Check city choices, links, timers.
 388 tests passed. These are isolated replay experiments.
+
+17:11 UTC. Last check 17:03:12, next 17:18:15. Kerma survey shows
+the only available Aqueduct used the last Base. Theater T200 control
+reproduced the T205 Theater, treatment in progress at the check.
+PID 5444 follows 14312 and replays T125–156 Dumfries on the same
+131226137 pin. Inspect 1578 for both industries, and the Hub alternative
+1504. Added foundation_mix, recompiled the four games x five arms,
+389 tests passed. No change to release or installed package.
