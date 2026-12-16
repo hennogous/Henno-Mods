@@ -80,6 +80,26 @@ def channels(db):
     return dict(rows)
 
 
+def channel_report(db):
+    """Audit the combined pin before the first native decisions."""
+    research=channels(db)
+    jobs=db.execute("""SELECT j.Host,j.Job,j.Signal,j.Strategy
+        FROM CSC_AI_RecoverJobs j JOIN Adjacency_YieldChanges a
+          ON a.ID='CSC_EXTRA_'||j.Origin AND a.AdjacentDistrict=j.Host
+          AND a.YieldType=j.Signal AND a.YieldChange=4
+        JOIN Strategy_Priorities s ON s.StrategyType=j.Strategy AND s.ListType=j.Bias
+        JOIN AiFavoredItems b ON b.ListType=j.Bias AND b.Item=j.Signal AND b.Value=125
+        JOIN AiFavoredItems d ON d.ListType='DefaultYieldBias' AND d.Item=j.Signal AND d.Value=-100
+        ORDER BY j.Job,j.Host""").fetchall()
+    require(len(jobs)==db.execute('SELECT COUNT(*) FROM CSC_AI_RecoverJobs').fetchone()[0],
+            'Incomplete repair signal catalogue')
+    expected={(kind,host if kind=='IMPROVEMENT_FARM' else None) for host,kind,_,_ in jobs}
+    require(len(expected)==len({r[2] for r in jobs})==len({r[3] for r in jobs}),
+            'Unexpected number of recovery strategies')
+    return dict(total=db.execute('SELECT COUNT(*) FROM Yields').fetchone()[0],
+                research=research,recovery=jobs)
+
+
 def exposure(folder, signals):
     """Count potential spill into another quoted topic at the next comparison.
 

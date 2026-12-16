@@ -779,6 +779,53 @@ clues could not isolate remains exempt. Keep separate counters for rejected
 layouts and barren land. Test overall starts, Service output and delays
 before deciding whether to adopt the price.
 
+### Strong price on the full map
+
+The `price12` run on 131226137 used the same T1 opening as `sea1`,
+the Roxburgh sale rule and the stronger penalty. Shadow restarted after
+the T85 checkpoint. The controller recovered with the same package,
+combined 249 Service readings and excluded the reload interval.
+The endpoint save hash starts with `92c263f1a6b7`.
+
+| Five AI players through T250 | sea1 | price12 |
+|---|---:|---:|
+| Quarter starts | 56 | 51 |
+| Owned viable Base | 42 | 43 |
+| Multiple Base | 5 | 6 |
+| No owned viable Base | 14 | 8 |
+| Later decisions that cost the last Base | 10 | 14 |
+| Quarters that operated a Service for their founder | 22 | 19 |
+| Total Service turns | 2,152 | 2,079 |
+| Outside Storekeeper | 1,039 | 925 |
+| Active links at T250 | 15 | 16 |
+| Cities / population | 54 / 678 | 60 / 685 |
+| Production / net Gold per turn at T250 | 2,360 / 1,116 | 1,910 / 1,111 |
+| Mean seconds, 182 matched intervals | 8.93 | 9.00 |
+| T201–250 mean / maximum seconds | 16.12 / 24.67 | 16.72 / 28.12 |
+
+Both games reached T150 with 33 starts, four unsupplied and 546
+Service turns. In the stronger run Dumfries requested a Theater at
+1,946 on T149 and Madrid requested a Harbor at 2,115 on T154. Both
+avoided an unsupplied Quarter. A low request can still enter production
+later. Buhen submitted Bakers contract 5679 at −5 on T212, selected it
+on T220, spent Production on T221 and completed it on T230. The final
+contract row read 4,118. Keep those clocks separate.
+
+The largest gap was in Tailors, down 166 turns. In Meroë a Campus
+replaced Flax 866 on T168. Two Stage 3 links from Tailors 865 stopped
+42 turns earlier than in `sea1`, when a Spaceport took that plot on T210.
+The other 82 lost turns were Dockmasters. At Sarpsborg the Plantation
+on Bananas 1502 disappeared on T173. A Hub took the plot on T196.
+Its Storekeeper ended 45 turns earlier. These are differences between
+the histories. The new price did not target the Campus or Hub.
+
+**Decision.** Leave −12 out of `balanced1`. The improved ratio of
+supplied starts did not carry through to operating exchanges on this
+map. Keep the separately tested sale rule and bring in the stronger
+supplier protection, isolated multiple-Base preference, six recovery
+signals and six research signals. Verify the loaded catalogue at T1
+and compare 131226137 and 121226117 before continuing.
+
 ### Smaller penalty catalogue, offline experiment
 
 The [terrain screen](../../tools/native_ai/late_placement/lite_compact_floor.py)

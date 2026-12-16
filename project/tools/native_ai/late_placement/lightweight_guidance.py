@@ -1593,6 +1593,14 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
         # list generated for this treatment before attributing results to it.
         with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
             if release:release.verify(db,rhai5,read(user/'Logs/Lua.log'))
+            if release and not rhai5:
+                # Count the actual database channels once at startup. A
+                # merged price still needs every authored job attachment
+                # and both tiers of each topic's independent switch.
+                from rhai5_delivery import SQL as lite_rules
+                if b'CREATE TEMP TABLE CSC_ResearchPairs' in release.payload[lite_rules]:
+                    from lite_research_pool import channel_report
+                    write_json(out/'signal-catalogue.json',channel_report(db))
             # Keep the actual loaded material tags for retrospective placement
             # audits, including optional and multiply mapped resources.
             if (root/'study.json').is_file() and db.execute(

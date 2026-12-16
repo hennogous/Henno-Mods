@@ -440,3 +440,11 @@ to research or recovery yet. New contract audit found 16/48 unsupplied
 starts came from a request the turn after settlement. Through T150 of
 price12 and sea1 on 131226137, both had 33 starts, four without owned
 Base, 546 Service turns and 207 outside Storekeeper. 399 tests passed.
+
+20:47 UTC. Next check 20:58 UTC, Neon 26 completed around 20:45,
+review again by 21:45. T250 price12 verified 2079 / 925 with original
+preferences restored. Compare with 2152 / 1039 for sea1. See roadmap.
+PID 9084 (balanced-first-pair) has frozen the integrated balanced1 pin
+and waits for 20016, then runs 131226137 and 121226117. No −12.
+Inspect all predecessor receipts if the chain stops. The controller
+refuses missing session-closed and preferences-restored receipts.

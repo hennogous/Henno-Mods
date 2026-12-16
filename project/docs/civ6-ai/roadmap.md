@@ -2,6 +2,14 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**16 December — next integrated comparison.** [The strong penalty](standalone-lite-investment-matrix.md#strong-price-on-the-full-map)
+cut unsupplied starts from 14 to eight, but lost 114 turns outside
+Storekeeper on 131226137. Keep the earlier penalty for `balanced1`.
+Combine supplier protection, the verified local sale exception,
+redundant supply and fewer native yields. Begin with 131226137 and
+121226117. Check total and non-Storekeeper output, supplier losses,
+Production, expansion and matched turn times before the other two maps.
+
 **1.7–1.8 — the first district request.** On four maps, [16 of 48
 unsupplied starts](standalone-lite-investment-matrix.md#where-the-unsupplied-starts-came-from)
 came from a contract submitted the turn after settlement, with no

@@ -64,11 +64,11 @@ class ServiceResearch(unittest.TestCase):
 
     def test_farm_cooldowns_remain_independent_for_all_mapped_industries(self):
         from lite_recovery_pool import pooled_jobs
+        from lite_research_pool import channel_report
         from rhai5_delivery import LUA as code, SQL as definitions
         pin=pooled_jobs({code:LUA.encode(),definitions:SQL.encode()},separate_farms=True)
-        db=self.database(1)
+        db=self.database(0)
         db.executescript("""
-            UPDATE CSC_AI_LiteProfile SET Workshop=0;
             CREATE TABLE CSC_AI_LightSupply(QuarterKey,ImprovementType);
             CREATE TABLE Improvement_Adjacencies(ImprovementType,YieldChangeId);
             CREATE TABLE Adjacency_YieldChanges(ID PRIMARY KEY,Description,YieldType,YieldChange,
@@ -86,7 +86,11 @@ class ServiceResearch(unittest.TestCase):
         self.assertEqual(db.execute("""SELECT Job,COUNT(*),COUNT(DISTINCT Signal),COUNT(DISTINCT Strategy)
             FROM CSC_AI_RecoverJobs GROUP BY Job ORDER BY Job""").fetchall(),
             [('IMPROVEMENT_FARM',3,3,3),('OTHER',3,1,1)])
-        self.assertEqual(db.execute("SELECT COUNT(*) FROM Strategies").fetchone()[0],4)
+        report=channel_report(db)
+        self.assertEqual((report['total'],len(report['research']),len(report['recovery'])),(6,2,6))
+        db.execute("DELETE FROM Adjacency_YieldChanges WHERE ID='CSC_EXTRA_CSC_AI_SUPPLY_JOB_XOTHER'")
+        with self.assertRaisesRegex(RuntimeError,'Incomplete repair'):
+            channel_report(db)
 
     def test_authored_topics_counts_and_impossible_payout(self):
         db = self.database(0)
