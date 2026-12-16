@@ -130,3 +130,32 @@ Roxburgh overlay. This is diagnostic only. The physical supply analysis
 is in standalone-lite-investment-matrix.md under Storekeeper. Keep the
 natural-site veto on speculative investments. The fourth map stays
 unseen until the candidate is frozen.
+
+02:22 UTC, 16 December, eighth Gemini 4 Neon review. Next no earlier
+than 03:23 UTC. Adopt the Sedeinga result on exactly one equivalent
+alternative by the same working seller. Protect defensive locations
+by requiring at least one ordinary point. Among 40 shared records,
+39 city-turns after removing the duplicate T220 from the handoff,
+eight distinct site pairs included three Encampments. The integrated
+check monitors a Holy Site and an Encampment as well as Sedeinga.
+Both longer-pattern overlays yielded unchanged production contracts,
+so keep their definitions diagnostic. See AI-N200 and the paired tests.
+
+The frozen integrated release is matrix/release-pair1 (76f99de0,
+traced Lua hash 9378a4913a1f5939ba208c294b4132426b1ac30b1eafb9f1e04bafc1785a38e8).
+356 tests passed. The T175–190 replay moved Sedeinga's Hub to plot
+1247 T184, complete T189, under the isolated treatment. On the first
+two recorded maps in four games, all 138,600 test scores matched
+under simulated coastal fog. Do not mix in release-coast1. It is an
+unused intermediate pin without the customer change.
+
+Controller order at 02:27 UTC: controls-2 (1616) on map 131226137,
+exchange-replay (18940), paired-qualification (8024). Check their log
+and -errors.log files every 15 minutes. The last waits for Roxburgh,
+tests the integrated candidate twice from T175 (sedeinga-pair1 and
+encampment-pair1), registers pair1 in study.json, then runs the three
+known maps on pair1 followed by stock/current/restore5/pair1/full
+on 141226147. Treat a short-replay gate as a cue to inspect the logs.
+Compare all four with lite_investment_results.py using --arms stock
+current restore5 pair1 full. Record pooled and individual outcomes.
+Settings and the installed build must restore after every game.
