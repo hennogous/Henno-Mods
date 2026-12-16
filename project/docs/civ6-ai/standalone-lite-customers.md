@@ -372,6 +372,13 @@ for 88 Quarter offers, 26 Quarter observations, 43 other district
 observations and 18 customer prices. The early preview works, but this
 window gives no reason to expand the search budget.
 
+On T34 the player 3 research file scored Currency with 12 turns remaining.
+The candidate found a legal Hub tile and a +2 ordinary preview anyway.
+Player 4 likewise had nine turns of research cost showing on T43. Its
+T60 callback still saw the gate closed when the research file for T60
+recorded ownership. Use T34 and T43 for the unambiguous locked cases.
+Keep the distinction between an ordinary map preview and admission.
+
 The new trace recorded eleven rejections for a stronger natural site,
 including repeat reviews. Ten compared sites one ordinary point apart.
 None of the eleven had the matching producer ready. Keep the existing
