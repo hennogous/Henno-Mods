@@ -102,6 +102,41 @@ deposit can tie the local rank of two raw ones. The saved-turn comparison
 is restricted to Dumfries and runs only if the control reproduces the
 Apothecaries foundation on 1578.
 
+### Where the unsupplied starts came from
+
+The [contract audit](../../tools/native_ai/late_placement/lite_supplier_contracts.py)
+with `--unsupplied` joins each of the 48 `sea1` starts without an owned
+viable Base to the first submission of its winning request. A survey
+on the same turn can be too late. Keep the strictly earlier window
+alongside the most recent one.
+
+| Latest survey up to and including submission | Starts | Same category on an earlier turn |
+|---|---:|---:|
+| Strong no-Base penalty | 24 | 17 |
+| Ordinary penalty | 8 | 4 |
+| Solver identified a supplied site | 10 | 7 |
+| Layout rejected | 3 | 3 |
+| No usable pattern | 2 | 1 |
+| No survey yet | 1 | 0 |
+
+**All 16 without a strictly earlier review were in cities founded one
+turn before submission.** Fifteen of them had a review on the request
+turn itself. Test whether a stronger price changes that first contract
+before adding a new settlement callback. A faster periodic scan could
+still miss the city's entire first production window.
+
+Eight of the ten solver targets had an associated supply plan.
+Six of those eight went to other sites, including Zaragoza on 131226137
+(Tailors 2339 instead of 2563). The other two illustrate why counting
+exact site matches alone can be misleading.
+
+* Malinalco, 131226127. The T38 plan linked Tailors 2690 to Sheep
+  2691. A Wonder occupied 2691 on T40, the turn of the Tailors request.
+  The Quarter eventually went to 2690 on T56.
+* Selkirk, 121226117. The T221 plan linked Bakers 2782 to plot 2856.
+  The opening map had Flax on Plains there. The T222 foundation census
+  reported empty Coast on 2856.
+
 ### Which district actually took the last Base?
 
 The [contract audit](../../tools/native_ai/late_placement/lite_supplier_contracts.py)

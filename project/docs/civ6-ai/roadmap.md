@@ -2,6 +2,12 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**1.7–1.8 — the first district request.** On four maps, [16 of 48
+unsupplied starts](standalone-lite-investment-matrix.md#where-the-unsupplied-starts-came-from)
+came from a contract submitted the turn after settlement, with no
+earlier survey. Compare the first contract with and without the stronger
+penalty. Check settlement timing before spending more on periodic reviews.
+
 **3.2 and 13.1 — reduce native cost.** [Adding 12 unused yields](standalone-lite-investment-matrix.md#cost-of-registered-yields)
 increased the late-game wait by 2.37 seconds with the same production
 and Service records. Test one recovery signal per job for timing. Keep

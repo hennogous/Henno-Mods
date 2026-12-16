@@ -131,7 +131,7 @@ def customer_map(paths):
     return result
 
 
-def district_starts(path):
+def district_starts(path, *, surveys=None):
     """Read the last completed planning window before each foundation.
 
     The floor review starts a fresh survey for this player, city and
@@ -195,6 +195,13 @@ def district_starts(path):
                         base=int(row['base']), supplied=int(row['base'])>0,
                         earlier_review=previous, suggested=history.get(previous),
                         screen=screens.get((*key,row['quarterType'],previous),'unobserved'))
+    if surveys is not None:
+        # A diagnostic can join this sparse history to the winning request.
+        # Preserve withdrawals and the distinction between the solver
+        # finding a site and the publisher selecting it after arbitration.
+        for key,history in plans.items():
+            surveys[key]={t:(screens.get((*key,t),'unobserved'),site)
+                          for t,site in history.items()}
     return starts,founders
 
 

@@ -3,10 +3,34 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from lite_supplier_contracts import district_losses, trace
+from lite_supplier_contracts import district_losses, trace, unsupplied
 
 
 class SupplierContracts(unittest.TestCase):
+    def test_limit_to_winning_request_and_keep_same_turn_separate(self):
+        q='DISTRICT_CSC_A_QUARTER'
+        lines=[
+            f'CSC_QUARTER_WATCH_DISTRICT_INDEX\tdistrictType={q}\tindex=40',
+            f'CSC_FLOOR_REVIEW\t15\t1\t2\t{q}\t4\t1\tfalse\t80\tP_RIVER',
+            f'CSC_LIGHT_PLAN_SUPPLY\t15\t1\t2\t{q}\t80\t81\t-1',
+            f'CSC_LITE_NO_BASE\t17\t1\t2\t{q}',
+            f'CSC_FLOOR_REVIEW\t17\t1\t2\t{q}\t4\t0\ttrue\t-1\t-',
+            f'CSC_FLOOR_REVIEW\t18\t1\t2\t{q}\t5\t1\tfalse\t82\tP_RIVER',
+            f'CSC_QUARTER_WATCH_SITE\tturn=20\tplayer=1\tcity=2\tplot=80\tdistrictID=9'
+            f'\tquarterType={q}\tdistrict=40\tbase=0\tspec=0\tevent=foundation']
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            (folder/'source.json').write_text('{"original_ai":[1]}')
+            (folder/'Lua.log').write_text('\n'.join('X: '+r for r in lines))
+            (folder/'AI_CityBuild.csv').write_text(
+                f'15,1,LOC_NAME,,CONTRACT 3,SUBMITTED,,,{q},VALUE 505,Build City District\n'
+                f'17,1,LOC_NAME,,CONTRACT 5,SUBMITTED,,,{q},VALUE 500,Build City District\n'
+                f'20,1,LOC_NAME,,,{q},Build City District,CONTRACT 5\n')
+            row,=unsupplied(folder)
+            self.assertEqual((row['prior_screen'],row['screen'],row['bid']),('target','no_base',17))
+            self.assertTrue(row['same_turn'])
+            self.assertIsNone(row['proposed'])
+
     def test_keep_first_loss_including_simultaneous_decisions(self):
         quarter = {1: dict(base=1), 2: dict(base=0)}
         first = dict(turn=5, cause='DISTRICT_CAMPUS', material='base', key=1)

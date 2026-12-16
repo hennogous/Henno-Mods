@@ -28,6 +28,49 @@ def district_losses(quarters, losses):
             yield row
 
 
+def unsupplied(folder):
+    """Join the survey to the contract that actually placed a Quarter.
+
+    An offer on the request turn has uncertain ordering. Report it
+    separately from an earlier review. A founded Quarter can match the
+    proposal while losing its only supplier in the intervening turns.
+    """
+    surveys={}
+    districts,founders=district_starts(folder,surveys=surveys)
+    seats=set(load(folder/'source.json')['original_ai'])
+    _,submitted,selected=district_contracts(folder)
+    names=defaultdict(set)
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
+        for line in lines:
+            if 'CSC_VOCAB_SITE\t' in line or 'CSC_READY_YIELD\t' in line:
+                _,t,p,c,name,*rest=line.rstrip().split('\t')
+                if name.startswith('LOC_'):
+                    names[int(p),int(c)].add(name)
+    aliases=Counter((p,n) for (p,c),items in names.items() for n in items)
+    starts=Counter((r['city'][0],r['industry'],r['founded']) for r in founders.values())
+    for record in founders.values():
+        p,c=record['city']
+        if p not in seats or record['base']:
+            continue
+        industry,turn=record['industry'],record['founded']
+        possible={n for pid,n,q,t in selected if (pid,q,t)==(p,industry,turn)}
+        known={n for n in names[p,c] if aliases[p,n]==1}
+        name=None
+        if len(known)==1 and len(names[p,c])==1:
+            name=next(iter(known))
+        elif len(possible)==1 and starts[p,industry,turn]==1:
+            name=next(iter(possible))
+        contract,bid=winning_request(p,name,industry,turn,submitted,selected)
+        history=surveys.get((p,c,industry),{})
+        review=max((t for t in history if bid and t<=bid),default=None)
+        prior=max((t for t in history if bid and t<bid),default=None)
+        settled=min((t for t,plot,kind in districts[p,c] if kind=='DISTRICT_CITY_CENTER'),default=None)
+        screen,target=history.get(review,('no_review' if bid else 'unknown',None))
+        yield dict(player=p,city=c,name=name,industry=industry,founded=turn,plot=record['plot'],settled=settled,
+                   contract=contract,bid=bid,review=review,same_turn=bool(bid and bid==review),
+                   screen=screen,proposed=target,prior=prior,prior_screen=history.get(prior,(None,None))[0])
+
+
 def trace(folder):
     with (folder/'Lua.log').open(encoding='utf-8-sig', errors='replace') as stream:
         quarters, losses, _ = events(stream, set(load(folder/'source.json')['original_ai']))
@@ -82,4 +125,6 @@ def trace(folder):
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
-    print(json.dumps(list(trace(parser.parse_args().folder)), indent=2))
+    parser.add_argument('--unsupplied',action='store_true',help='Audit missing Base at foundation')
+    options=parser.parse_args()
+    print(json.dumps(list((unsupplied if options.unsupplied else trace)(options.folder)), indent=2))

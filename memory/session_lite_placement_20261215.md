@@ -420,3 +420,23 @@ extra bindings. The separate yield replay may overlap REA (started
 intervals +2.462s. All 1,497 common city rows matched. Compare using
 lite_clock_comparison.py. PID 12524 waits for integrated count and runs
 T225 quiet with 5 job signals. 395 tests passed before next edits.
+
+20:18 UTC. Shadow restarted after T85. The previous benchmark and
+waiting workers vanished. Recovered from the verified T85 autosave with
+the original preference file. Checked 20:12:40 UTC at T152, next check
+20:27:40. In Desktop/Codex/csc-lite-placement-20261215, worker 1576
+(shadow85-resume) now handles price12, three-hubs-livecount and
+late-clock-pooled. Worker 4008 (partners-verify) follows that with
+theater-200-integrated. Worker 20016 (paired-clock) then compares
+late-clock-restart, late-clock-both and the two Opera T200–211 arms.
+Each waits for settings restoration. Keep the existing pins.
+
+Neon 25 ended 19:57 UTC, next due by 20:57 UTC. Separate activation
+per research topic. The actual GS database has Gunpowder on a path
+to Chemistry. Six research signals, separate Farms in the next T1
+candidate (total 21 yield types). See research overlay in 2e7b5da9,
+supplier sharing in de875b23 and civ6-ai 29b8ff1. No release change
+to research or recovery yet. New contract audit found 16/48 unsupplied
+starts came from a request the turn after settlement. Through T150 of
+price12 and sea1 on 131226137, both had 33 starts, four without owned
+Base, 546 Service turns and 207 outside Storekeeper. 399 tests passed.
