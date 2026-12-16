@@ -334,3 +334,8 @@ compact-qualification.py PID 11792 waits for its terminal receipts then
 runs 131226137 T1–250 with compact1, a test-only overlay on sea1.
 This keeps the new sale rule separate until we have the timing contrast.
 Next game check 15:11 UTC.
+
+15:11 UTC. Edinburgh control and early comparison restored. Earlier
+Shrine displayed +48 on T127 vs T131 but left 23 city records unchanged.
+Do not promote. Integrated Roxburgh T175 live, subsequent Kerma and
+earlier Theater pair on 2112, then compact1 on 11792. Next check 15:26.

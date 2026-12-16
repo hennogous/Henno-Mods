@@ -598,6 +598,15 @@ other customer's unlock, working supply and stage gates. Compare the
 passive Shrine preview and native district submissions through T140.
 Only the diagnostic pin uses the earlier forecast.
 
+**16 December result.** Edinburgh received the Shrine forecast four turns
+earlier. In `edinburgh-sale-early` Lite published it on T126 and the
+city's potential Shrine yield read +48 from T127. In `edinburgh-sale-sea1`
+the equivalent turns were T130 and T131. Both retained the same Holy
+Site signal on 2676. All 23 Edinburgh production records matched. The
+Industrial Zone request 2717 at 2,247 on T130 led to a foundation on
+2308 on T138 in both. The earlier forecast reached the city in time.
+Keep the existing rule and the spare slot for other building work.
+
 ### A possible sale in Roxburgh
 
 The `future1` T175–198 control found a functioning seller beside Hub
