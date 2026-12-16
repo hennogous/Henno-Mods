@@ -1,0 +1,113 @@
+"""Screen a cheaper citywide penalty against the benchmark's opening maps.
+
+Use only observed city/industry pairs where the no-Base gate fired.
+The map gives a full-visibility planning bound. A frozen replay still
+needs to measure fog, lifetime bindings, nominations and actual spending.
+"""
+import argparse
+from collections import Counter
+import gzip
+import json
+from pathlib import Path
+
+
+def variant(payload, *, seat=None):
+    """Generate an isolated short-replay pin. Reuse existing N rules and prices."""
+    from driver import require
+    from rhai5_delivery import LUA
+    data=dict(payload)
+    lua=data[LUA].decode().replace('\r\n','\n')
+    code=Path(__file__).with_suffix('.lua').read_text(encoding='utf-8')
+    def replace(fragment,updated):
+        nonlocal lua
+        require(lua.count(fragment)==1,'Unknown floor publisher near '+fragment)
+        lua=lua.replace(fragment,updated)
+    choose='function pairPolicy.choose(sites,city,player,profile,turn,snapshot)'
+    replace(choose,code+'\n'+choose)
+    replace('snapshot.floorTerrains=false','snapshot.floorTerrains=false\n    snapshot.floorSignature={}')
+    replace('present[terrain.TerrainType]=true','''present[terrain.TerrainType]=true
+                    table.insert(snapshot.floorSignature,terrain.TerrainType)''')
+    replace('offshore=offshore+1', '''offshore=offshore+1
+                    table.insert(snapshot.floorSignature,'?')''')
+    replace('local current={terrains=present}', '''local current={terrains=present}
+            if cue.noBase then
+                local reduced=compactTerrainTypes(city,player,snapshot,present)
+                if reduced then
+                    current.terrains=reduced
+                    current.reduced=true
+                    if traceLite then print('CSC_TRIAL_COMPACT',turn,player,city:GetID(),district) end
+                end
+            end''')
+    replace("cue.noBase and 'X_' or 'F_'","cue.reduced and 'N_' or cue.noBase and 'X_' or 'F_'")
+    if seat is not None:
+        # A matched short trial narrows the intervention to one city's
+        # decision. The solver receives no desired plot, weight or outcome.
+        player,city=seat
+        require(all(type(i) is int and i>=0 for i in seat),'Invalid diagnostic city')
+        replace('if cue.noBase then\n                local reduced=',
+                f'if cue.noBase and player=={player} and city:GetID()=={city} then\n                local reduced=')
+    data[LUA]=lua.encode()
+    return data
+
+
+def solver():
+    from lupa.lua51 import LuaRuntime
+    script=Path(__file__).with_suffix('.lua').read_text(encoding='utf-8')
+    vm=LuaRuntime()
+    choose=vm.execute(script+'\nreturn compactFloor')
+    def select(rings):
+        chosen=choose(vm.table_from(rings,recursive=True))
+        return set(chosen) if chosen else set()
+    return select
+
+
+def screen(arm):
+    with gzip.open(arm.parent/'opening-map.json.gz') as stream:
+        plots={p['index']:p for p in json.load(stream)['plots']}
+    centers={}
+    center_types=set()
+    uses=set()
+    with (arm/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
+        for line in lines:
+            if 'CSC_QUARTER_WATCH_DISTRICT_INDEX\t' in line and 'districtType=DISTRICT_CITY_CENTER\t' in line:
+                row=dict(x.split('=',1) for x in line.rstrip().split('\t')[1:])
+                center_types.add(row['index'])
+            if 'CSC_QUARTER_WATCH_OTHER_DISTRICT\t' in line:
+                row=dict(x.split('=',1) for x in line.rstrip().split('\t')[1:])
+                if row['district'] in center_types:
+                    centers[row['player'],row['city']]=int(row['plot'])
+            if 'CSC_LITE_NO_BASE\t' in line:
+                _,_,p,c,q=line.rstrip().split('\t')
+                uses.add((p,c,q))
+    select=solver()
+    totals=Counter(pairs=len(uses))
+    prices=Counter()
+    for p,c,q in sorted(uses):
+        center=centers.get((p,c))
+        if center is None:
+            totals['missing_center']+=1
+            continue
+        sites={center}
+        for _ in range(3):
+            sites.update({i for j in sites for i in plots[j]['neighbors']})
+        nearby=sites | {i for j in sites for i in plots[j]['neighbors']}
+        original={plots[i]['terrain'] for i in nearby}
+        rings=[Counter(plots[i]['terrain'] for i in plots[j]['neighbors'])
+               for j in sorted(sites-{center}) if not plots[j]['water']]
+        selected=select(rings)
+        assert selected and selected==select(list(reversed(rings))) and selected<=original
+        use_new=len(selected)<len(original)
+        totals.update(dict(ordinary=len(original),compact=len(selected),reduced=int(use_new)))
+        for ring in rings:
+            before=4*sum(ring.values())
+            after=6*sum(ring[k] for k in selected) if use_new else before
+            assert before<=after<=36
+            prices[-after]+=1
+    return dict(totals=totals,private_points=prices)
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('arms',type=Path,nargs='+')
+    for folder in parser.parse_args().arms:
+        print(folder.parent.name,json.dumps(screen(folder),sort_keys=True))

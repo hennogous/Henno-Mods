@@ -131,11 +131,26 @@ def customer_map(paths):
     return result
 
 
-def district_starts(path, founders=None):
+def district_starts(path):
+    """Read the last completed planning window before each foundation.
+
+    The floor review starts a fresh survey for this player, city and
+    industry. The supply trace follows arbitration. Do not retain an
+    earlier suggestion if the next survey withdrew it or found no target.
+    A foundation can follow an older contract, so this measures overlap
+    with a recent plan, independently of the native nomination clock.
+    """
     starts = defaultdict(list)
+    plans = defaultdict(dict)
+    founders = {}
     kinds = {}
     with (path/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
         for line in lines:
+            if 'CSC_FLOOR_REVIEW\t' in line or 'CSC_LIGHT_PLAN_SUPPLY\t' in line:
+                marker,turn,player,city,industry,site,*_ = line.rstrip().split('\t')
+                plans[int(player),int(city),industry][int(turn)] = (
+                    int(site) if marker.endswith('CSC_LIGHT_PLAN_SUPPLY') else None)
+                continue
             if 'CSC_QUARTER_WATCH_' not in line:
                 continue
             tag,_,fields = line.split('CSC_QUARTER_WATCH_',1)[1].partition('\t')
@@ -147,10 +162,18 @@ def district_starts(path, founders=None):
             elif row.get('event')=='foundation':
                 key = int(row['player']),int(row['city'])
                 starts[key].append((int(row['turn']),int(row['plot']),kinds[row['district']]))
-                if founders is not None and tag=='SITE':
-                    founders[key[0],int(row['districtID'])] = (
-                        key, int(row['turn']), int(row['base'])>0, row['quarterType'])
-    return starts
+                if tag=='SITE':
+                    turn = int(row['turn'])
+                    history = plans[key[0],key[1],row['quarterType']]
+                    # The normal 12-turn fallback bounds this retrospective
+                    # comparison. Never resolve same-turn callback ordering
+                    # by guessing which action the engine saw first.
+                    previous = max((t for t in history if turn-12<=t<turn),default=None)
+                    founders[key[0],int(row['districtID'])] = dict(
+                        city=key, founded=turn, plot=int(row['plot']), industry=row['quarterType'],
+                        base=int(row['base']), supplied=int(row['base'])>0,
+                        earlier_review=previous, suggested=history.get(previous))
+    return starts,founders
 
 
 def source_cities(starts, founders, seats, links, shared):
@@ -170,12 +193,12 @@ def source_cities(starts, founders, seats, links, shared):
         if link['player'] in seats:
             earned[link['player'], link['source']] += len(shared.intersection(link['turns']))
     rows = []
-    for producer,(key,turn,supplied,industry) in sorted(founders.items()):
+    for producer,record in sorted(founders.items()):
+        key=record['city']
         if key[0] not in seats:
             continue
         settled,plot = centers.get(key,(None,None))
-        rows.append(dict(player=key[0],center=plot,settled=settled,industry=industry,
-                         founded=turn,supplied=supplied,turns=earned.pop(producer,0)))
+        rows.append(dict(record,player=key[0],center=plot,settled=settled,turns=earned.pop(producer,0)))
     return dict(centers=sorted((key[0],plot,t) for key,(t,plot) in centers.items()),
                 quarters=rows,other_turns=sum(earned.values()))
 
@@ -475,8 +498,7 @@ def compare_seed(root, seed, profiles):
                    by_industry=series['by_industry'],
                    retention=series['cohorts'],supply_gaps=series['supply_service_gaps'])
         seats = set(load(path/'source.json')['original_ai'])
-        founders = {}
-        starts = district_starts(path,founders)
+        starts,founders = district_starts(path)
         out['city_samples'] = city_samples(path,seats,data['common_service_turns'],starts,founders)
         origins = out['city_samples'].get('origins')
         if origins:

@@ -269,3 +269,13 @@ quiet and skip T225–240 after three-hub-survey. Launcher PID 19940,
 late-clock-comparison.py. Check planner-clock.json, UI clock resolution
 and AI orders before quoting timing. The three release pins are diagnostics
 only. 369 offline tests pass. Fourth map stock finished with zero Services.
+
+10:49 UTC Neon review 16. Next no earlier than 11:50:25 UTC. Assess
+median, worst case and seed wins alongside totals. The 141226147 previous
+Lite game earned 1,708/446. On first three maps sea1's 19 post-T175
+starts without recent offers had no viable Base. 7/30 with offers worked.
+Test a narrower existing terrain deduction in the isolated Madrid T150
+replay, PID 828 after late-clock-comparison 19940. Control must repeat
+Bakers 2935. Confirm the price, the rival and the selected district.
+Use lite_compact_floor.py for offline bounds and regeneration. 372 tests
+passed. This is diagnostic only. All qualification pins remain unchanged.

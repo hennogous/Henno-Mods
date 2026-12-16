@@ -256,6 +256,68 @@ between quiet and skipped passes would limit the likely benefit from
 less frequent spatial surveys. It would leave the separate costs of
 empire growth and existing modifiers unresolved.
 
+### Which Quarter starts are worth protecting?
+
+On the three integrated maps, the last survey in the 12 turns strictly
+before foundation had a Quarter site proposal for 105 of 151 starts.
+Ninety landed on that plot. The 105 starts produced 5,295 Service turns,
+including 218 from the 30 starts after T175. The remaining 46 produced
+573, all from earlier starts. Acquired producers added another 78. The
+reader records the previous survey and site in `city_samples.origins`.
+A prior offer measures site agreement. The native contract can predate it.
+
+| sea1 starts | Founded | Owned viable Base | Operated by T250 |
+|---|---:|---:|---:|
+| Through T175 with a recent proposal | 75 | 72 | 43 |
+| Through T175 without one | 27 | 13 | 6 |
+| After T175 with a recent proposal | 30 | 27 | 7 |
+| After T175 without one | 19 | 0 | 0 |
+
+Twelve Quarters had at least two viable Base inputs at foundation.
+Nine subsequently operated, for 1,204 turns. Among the 100 with only
+one, 47 operated for 4,664 turns. Full had multiple Base inputs at 25
+of 87 supplied starts. The opportunity to select two is map-dependent.
+All 39 starts lacking owned viable Base remained inactive for their
+founders. Avoid an era cutoff that would also suppress the 218 late turns.
+
+**Protection has two different timing problems.** Match a deposit's
+first loss to the same owner's original Quarter. Check for an exchange
+that stopped on that supply reading or the preceding one on the same
+supplier plot. The one-turn allowance covers removal before harvest.
+
+| Cause | Physical decisions | Quarters losing last Base | Within 20 turns of founding | Links interrupted at the loss |
+|---|---:|---:|---:|---:|
+| Commercial Hub | 4 | 4 | 4 | 0 |
+| Dam | 3 | 3 | 1 | 0 |
+| Other districts | 6 | 6 | 0 | 5 |
+| Wonder | 5 | 5 | 2 | 3 |
+| Harvest | 6 | 7 | 1 | 2 |
+
+The four Hub losses preceded any working Service at the affected
+Quarter. Big Ben in Tenochtitlan (contract 3185, T152) and Broadway
+in Stirling (3431, T147) together removed three operating links. Civ
+prices Wonders through the building evaluator. The current Lite
+improvement edge already adds two private units after the Service civic.
+Raising that across all Farms would also change unrelated Builder jobs.
+
+### Smaller penalty catalogue, offline experiment
+
+The [terrain screen](../../tools/native_ai/late_placement/lite_compact_floor.py)
+uses the recorded no-Base gate on 280 city and Quarter pairs. It includes
+every potential land site within three tiles, including currently illegal
+and foreign land. On the full opening maps, four matches of the existing
+−6 rule suffice to cover the ordinary six-neighbor −24 penalty. Greedy
+selection with stable terrain ties reduced 2,108 terrain terms to 1,261.
+On 7,020 footprint comparisons the new price was −24 on 862, −30 on
+2,240 and −36 on 3,918. These are possible rule counts for that one
+penalty under full visibility. Existing attachments persist after use.
+
+Test a separate replay pin on 131226137 at T150. Madrid's T154 contract
+3669 valued a Bakers on 2935 at 2,526. The original city built there on
+T156 without Base. Verify the changed terrain score and which district
+gets production. Leave ordinary supplied sites, the frontier check and
+the four-map qualification build unchanged.
+
 ## Three completed control maps, 16 December
 
 The **previous Lite** build sets the higher Service target. The `restore5`
