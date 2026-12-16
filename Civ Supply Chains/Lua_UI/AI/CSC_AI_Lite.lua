@@ -54,6 +54,21 @@ for row in GameInfo.TypeTags() do
 end
 local function flag(value) return value == true or tonumber(value) == 1 end
 
+-- CanHaveDistrict accepts shallow lake water. The stock AI then values a
+-- Coast district there at -9,999 before reading adjacency (AI-N201).
+-- Filter new plans at both ends of a layout, including unique districts.
+-- Leave existing lake customers and the Workshop foundation path alone.
+local seaOnly={}
+if workshop==0 then
+    for d in GameInfo.Districts() do
+        if flag(d.Coast) then seaOnly[d.Index]=true end
+    end
+end
+local function canPlanPlot(plot,district,pid,cid)
+    if not plot:CanHaveDistrict(district,pid,cid) then return false end
+    return not seaOnly[district] or not plot:IsLake()
+end
+
 -- Candidate records belong to one synchronous review of one city's sites.
 -- Quarter, customer and protection passes can ask about the same footprint.
 -- Neither district legality nor production eligibility needs a second native
@@ -61,7 +76,7 @@ local function flag(value) return value == true or tonumber(value) == 1 end
 local function canSiteHost(site,district,pid,cid)
     site.legal=site.legal or {}
     if site.legal[district]==nil then
-        site.legal[district]=site.plot:CanHaveDistrict(district,pid,cid) or false
+        site.legal[district]=canPlanPlot(site.plot,district,pid,cid)
     end
     return site.legal[district]
 end
@@ -188,7 +203,8 @@ local function geometry(site, player, cache)
                 g.unclaimed[#g.unclaimed+1]={id=resource,plot=near}
             end
             if key == 'TERRAIN_COAST' and district < 0 and (owner == player or owner < 0)
-                    and near:GetFeatureType() < 0 and not visibleResource(actor,resource,cache) then
+                    and near:GetFeatureType() < 0 and not visibleResource(actor,resource,cache)
+                    and (workshop==1 or not near:IsLake()) then
                 g.clearCoast = true
             end
         end
@@ -818,8 +834,8 @@ local function geographyValue(candidate,profile,g,pid,city,snapshot)
     for _,d in ipairs(g.districts) do
         if mapped[d] and not profile.customers[d] then credit=4;break end
     end
-    -- The older geographic screen includes unowned water and inland lakes.
-    -- Distinguish a legal, owned Harbor footprint from longer-term potential.
+    -- Distinguish an owned Harbor site from a longer-term coastal prospect.
+    -- A different sea tile can set clearCoast even if this one is a lake.
     -- Keep existing customers worth more than either coastal possibility.
     if profile.coastal and g.clearCoast then
         for i=0,5 do
@@ -829,7 +845,7 @@ local function geographyValue(candidate,profile,g,pid,city,snapshot)
                 local owner=Cities.GetPlotPurchaseCity(water)
                 if owner and owner:GetID()==city:GetID() then
                     for ix in pairs(profile.customers) do
-                        if flag(GameInfo.Districts[ix].Coast) and water:CanHaveDistrict(ix,pid,city:GetID()) then
+                        if flag(GameInfo.Districts[ix].Coast) and canPlanPlot(water,ix,pid,city:GetID()) then
                             return credit+4
                         end
                     end
@@ -3217,7 +3233,7 @@ do
                 plot:GetX(),plot:GetY())<=3 then
             for _,host in ipairs(options[quarter] or {}) do
                 if servicePolicy.missingDistrict(owner,pid,host)
-                        and plot:CanHaveDistrict(host.Index,pid,owner:GetID()) then
+                        and canPlanPlot(plot,host.Index,pid,owner:GetID()) then
                     suitable=host.Index;break
                 end
             end

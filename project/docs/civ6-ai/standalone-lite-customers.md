@@ -450,6 +450,47 @@ including repeat reviews. Ten compared sites one ordinary point apart.
 None of the eleven had the matching producer ready. Keep the existing
 natural-site limit while investigating mature sellers.
 
+### Why two cities chased Harbors on a lake
+
+**16 December, standalone Lite.** On 121226117 Edinburgh and Aberdeen
+were competing to serve Tailors 905 from different sides of the same
+lake. The district eligibility check passed. The native AI assigns a
+coastal district on a lake an intrinsic value of **−9,999** before the
+ordinary adjacency calculation. Stronger placement clues cannot repair
+that part of the evaluation.
+
+| City and proposed Harbor | Available reviews / Lighthouse forecasts | First to last suggestion | Local Harbor submitted |
+|---|---:|---|---|
+| Edinburgh 906 | 15 / 14 | T101–155 | No |
+| Aberdeen 831 | 10 / 10 | T107–183 | No |
+
+In `price1`, Scotland followed the Harbor strategy from T101 and stopped
+on T195. Forres submitted a Harbor on T103. The two lake offers used the
+same Sheep at 978. In Kerma on 131226127 the sea site at 660 received a
+single available offer and went on to earn 88 Service turns. Across ten
+T250 games on these two maps, 78 of 80 distinct Harbor starts were on sea
+at T1. The other two starts were on plot 2579, classified as land at T1.
+None were on an opening lake. Use owner-filtered foundation events,
+deduplicated per plot per game, and the original map for this classification.
+
+**Engine trace.** Ghidra on Windows XP2 `324c51e9` maps CanHaveDistrict
+to the placement check at RVA `25a360`. For the district flag at byte
+`e1`, bit zero, it requires shallow water. The district Value function
+at `52d500` tests the same flag, calls IsLake at `52d647` and returns
+the signed value at `b66cb0` on a lake. In the actual benchmark core
+`4de40abf`, the calls at `25a7f9` and `25a812` distinguish shallow water
+from ordinary land. The value routine at `52d4e0` tests the flag at
+`52d5de` and calls the lake predicate at `52d627`. The branch returns
+−2,559,744 in Q8, equivalent to −9,999. This is the district's intrinsic
+input to NetValue. Final contracts use different units.
+
+**Test the correction.** `sea1` starts with `pair1`. Remove lake credit
+from the initial coastline scan, planned customer footprints and proposed
+sites for every loaded district with the Coast flag. Retain all built
+customers, including existing lake Harbors. The Workshop planner uses
+its own placement path. Replay both versions from the T100 Edinburgh
+checkpoint (`e077e47f8f57`) before measuring the candidate on four maps.
+
 ### A possible sale in Roxburgh
 
 The `future1` T175–198 control found a functioning seller beside Hub

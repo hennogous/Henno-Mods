@@ -17,6 +17,33 @@ def section(start, stop):
 
 
 class LiteLifecycle(unittest.TestCase):
+    def test_only_standalone_filters_new_coast_plans_on_lakes(self):
+        trial=LuaRuntime().execute("""
+            return function(workshop)
+            local GameInfo={Districts=function()
+                local rows={{Index=7,Coast=1},{Index=12,Coast=true},{Index=5,Coast=0}}
+                return function()return table.remove(rows,1)end
+            end}
+        """ + section('local function flag(value)', 'local function canCityProduce(') + """
+            local lake,allowed,reads=true,true,0
+            local plot={CanHaveDistrict=function(_,d,p,c)
+                assert(p==3 and c==9);reads=reads+1;return allowed
+            end,IsLake=function()assert(allowed);return lake end}
+            local site={plot=plot}
+            local keep=workshop==1
+            assert(canSiteHost(site,7,3,9)==keep)
+            assert(canSiteHost(site,7,3,9)==keep and reads==1)
+            assert(canPlanPlot(plot,12,3,9)==keep)
+            assert(canPlanPlot(plot,5,3,9))
+            lake=false
+            assert(canSiteHost({plot=plot},7,3,9) and canPlanPlot(plot,12,3,9))
+            allowed=false
+            assert(not canPlanPlot(plot,7,3,9))
+            end
+        """)
+        trial(0)
+        trial(1)
+
     def test_building_refresh_yields_to_pending_placement_and_preserves_review_age(self):
         LuaRuntime().execute("""
             local props={last=41}
@@ -165,7 +192,8 @@ class LiteLifecycle(unittest.TestCase):
             local replacements={[12]=2}
             local partners={[5]={[7]=true}}
             local serviceHosts={[5]={[2]=3,[4]=4}}
-            local districts={{Index=2},{Index=4},{Index=12}}
+            local workshop,lake=0,false
+            local districts={{Index=2},{Index=4},{Index=12,Coast=1}}
             local GameInfo={Districts=function()
                 local i=0;return function()i=i+1;return districts[i] end end}
             local second,hasHost,range,legal,calls=false,false,2,true,0
@@ -175,7 +203,7 @@ class LiteLifecycle(unittest.TestCase):
                 GetOwner=function()return 1 end}
             local Cities={GetPlotPurchaseCity=function()return city end}
             local Map={GetPlotDistance=function()return range end}
-            local tile={GetIndex=function()return 15 end,GetX=function()return 2 end,
+            local tile={GetIndex=function()return 15 end,GetX=function()return 2 end,IsLake=function()return lake end,
                 GetY=function()return 1 end,CanHaveDistrict=function(_,ix,pid,cid)
                     assert(ix==12 and pid==1 and cid==4);calls=calls+1;return legal end}
             local profile={district={Index=5},customers={[1]=true}}
@@ -185,7 +213,8 @@ class LiteLifecycle(unittest.TestCase):
                 servicePolicy.gradeQuarterLayout(item,profile,1,city,snapshot or {})
                 return item.partnerValue,item.skipLayoutCue or false
             end
-        """ + section('function servicePolicy.missingDistrict(', 'function servicePolicy.canPlanDistrict(')
+        """ + section('local function flag(value)', '-- Candidate records belong')
+            + section('function servicePolicy.missingDistrict(', 'function servicePolicy.canPlanDistrict(')
             + section('-- Before founding a Quarter,', 'local patternIds=') + """
             local value,skip=grade({},{});assert(value==0 and not skip)
             second=true
@@ -210,6 +239,9 @@ class LiteLifecycle(unittest.TestCase):
             value,skip=grade({},{tile});assert(value==0 and skip and calls==2)
             value,skip=grade({},{},2);assert(not skip)
             value,skip=grade({},{},1,true);assert(not skip)
+            workshop=0;range=2;lake=true
+            value,skip=grade({},{tile});assert(value==0 and skip)
+            value,skip=grade({12},{tile});assert(value==16 and not skip)
         """)
 
     def test_completed_owned_wonder_prepares_the_correct_seller(self):
