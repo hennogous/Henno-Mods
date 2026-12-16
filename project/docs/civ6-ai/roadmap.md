@@ -2,6 +2,12 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**3.2 and 13.1 — reduce native cost.** [Adding 12 unused yields](standalone-lite-investment-matrix.md#cost-of-registered-yields)
+increased the late-game wait by 2.37 seconds with the same production
+and Service records. Test one recovery signal per job while keeping
+every industry’s actual supplier and exchange checks. Compare Builder
+choices and supply recovery alongside timing before changing the release.
+
 **1.1, 2.2 and 14.1, 16 December.** [The four maps](standalone-lite-investment-matrix.md#where-a-second-base-paid-off)
 show 15/16 early multi-Base starts delivered a Service, versus 38/77
 single-Base starts. Test whether a safe second input is getting enough

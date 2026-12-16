@@ -87,6 +87,43 @@ class ServiceResearch(unittest.TestCase):
                       'CivicModifiers','TechnologyModifiers','RequirementSets'):
             self.assertEqual(db.execute('SELECT * FROM '+table).fetchall(), [], table)
 
+    def test_pooling_jobs_keeps_both_host_edges_and_a_single_listener(self):
+        from lite_recovery_pool import pooled_jobs
+        from rhai5_delivery import LUA as code, SQL as definitions
+        pin=pooled_jobs({code:LUA.encode(),definitions:SQL.encode()})
+        sql=pin[definitions].decode()
+        db=self.database(0)
+        db.executescript("""
+            CREATE TABLE CSC_AI_LightSupply(QuarterKey, ImprovementType);
+            CREATE TABLE Improvement_Adjacencies(ImprovementType,YieldChangeId);
+            CREATE TABLE Adjacency_YieldChanges(ID PRIMARY KEY,Description,YieldType,YieldChange,
+                                                TilesRequired,AdjacentDistrict);
+            INSERT INTO CSC_AI_LightSupply VALUES ('X','F'),('X','F'),('Y','F'),('Y','G');
+            INSERT INTO Improvement_Adjacencies VALUES
+                ('F','CSC_AI_SUPPLY_JOB_1'),('F','CSC_AI_SUPPLY_JOB_2'),('G','CSC_AI_SUPPLY_JOB_3');
+            INSERT INTO Adjacency_YieldChanges(ID,AdjacentDistrict) VALUES
+                ('CSC_AI_SUPPLY_JOB_1','DISTRICT_CSC_X_QUARTER'),
+                ('CSC_AI_SUPPLY_JOB_2','DISTRICT_CSC_Y_QUARTER'),
+                ('CSC_AI_SUPPLY_JOB_3','DISTRICT_CSC_Y_QUARTER');
+        """)
+        db.executescript(sql[sql.index('CREATE TABLE CSC_AI_RecoverJobs'):sql.index('-- Service research (standalone')])
+        self.assertEqual(db.execute('SELECT COUNT(*) FROM CSC_AI_RecoverJobs').fetchone()[0],3)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM Yields WHERE YieldType GLOB 'YIELD_CSC_AI_RECOVER_*'").fetchone()[0],2)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM Strategies WHERE StrategyType GLOB 'CSC_AI_RECOVER_*'").fetchone()[0],2)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM AiFavoredItems WHERE Item GLOB 'YIELD_CSC_AI_RECOVER_*'").fetchone()[0],4)
+        self.assertEqual(db.execute("""SELECT COUNT(*) FROM CSC_AI_RecoverJobs j
+            JOIN Adjacency_YieldChanges a ON a.ID='CSC_EXTRA_' || j.Origin AND a.YieldType=j.Signal
+            AND a.AdjacentDistrict=j.Host AND a.YieldChange=4""").fetchone()[0],3)
+        lua=pin[code].decode()
+        body=lua[lua.index('    local listeners={}\n    for _,jobs in pairs(recovery)'):lua.index('-- On load, process any saved urgent')]
+        vm=LuaRuntime()
+        vm.compile(lua)
+        vm.execute("""do
+            local recovery={{'F'},{'F','G'}}
+            local seen={}
+            local function register(k,v)assert(not seen[k] and v==k);seen[k]=true end
+        """ + body.rstrip()[:-3] + 'assert(seen.F and seen.G) end')
+
     def test_recovery_job_maps_are_private_and_deduplicated(self):
         for workshop in (0,1):
             db=self.database(workshop)

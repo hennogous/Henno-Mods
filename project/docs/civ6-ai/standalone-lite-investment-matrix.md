@@ -280,6 +280,35 @@ same intervals. Retaining many unused bindings can matter. The effect of
 removing a smaller number still needs a direct comparison, as the
 visible-only experiment illustrates.
 
+### Cost of registered yields
+
+The same T225 quiet build with 12 empty yield types (42 total instead
+of 30) averaged **15.979 seconds versus 13.609**. All 12 common
+intervals were slower. The paired median increase was 1.989 seconds.
+The [timing comparison](../../tools/native_ai/late_placement/lite_clock_comparison.py)
+matched all 1,497 city production rows after removing only the extra
+zero-valued test columns, and matched all 210 physical Service readings.
+Offline binary analysis may have overlapped the first 26 seconds.
+Excluding the first two intervals (`--first 228`) increased the gap
+from 2.371 to 2.462 seconds. Test a real reduction before extrapolating
+to an eight-Quarter configuration.
+
+The [recovery experiment](../../tools/native_ai/late_placement/lite_recovery_pool.py)
+preserves the twelve authored Quarter–improvement edges but gives them
+five signals, one per improvement. The same local readiness check triggers
+each request. Simultaneous requests for the same improvement use one
+strategy and one weight. Check possible misallocation to unrelated
+Quarters, especially for Farms. A shared signal can affect another
+city even if that city never requests a repair.
+
+Keep technology and civic forecasts independent in this trial. Across
+the four `sea1` games there were 78 player-turns ready for Feudalism,
+31 for Opera and Ballet and seven for Divine Right. The next comparison
+records included both Gunpowder and Chemistry on all 31 Opera and Ballet
+occasions. Independent research trees can still read the same yield
+preference. Pairing an arbitrary civic with a technology risks directing
+Science toward an unrelated unlock.
+
 The earlier `theater-175-control` branched before that window. The city
 requested Bakers on T201 and did not build the Theater. Dockmaster ran
 T194–202. The Flax remained improved, owned and intact through T208,

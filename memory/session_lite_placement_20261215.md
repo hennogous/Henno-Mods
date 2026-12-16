@@ -414,3 +414,9 @@ PID 22388 follows price12 to verify the integrated release-livecount
 on the three Hubs. Dormant replay ran before REA, +0.834s for 2703
 extra bindings. The separate yield replay may overlap REA (started
 18:38:07 and finished by 18:45:55), check clock and repeat as needed.
+
+19:12 UTC. Last check 19:05:17, next 19:20:20. Neon review 24 ended
+19:06:41, next after 20:06:41 UTC. Yield trial +2.371s, after first two
+intervals +2.462s. All 1,497 common city rows matched. Compare using
+lite_clock_comparison.py. PID 12524 waits for integrated count and runs
+T225 quiet with 5 job signals. 395 tests passed before next edits.

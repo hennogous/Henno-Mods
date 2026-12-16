@@ -112,15 +112,24 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
                 # Experimental strategies can exist in the gameplay file
                 # even if a later statement failed. Verify both weights.
                 signals=db.execute("""SELECT j.Host,j.Job,j.Signal,j.Strategy,a.YieldChange,d.Value,b.Value
-                    FROM CSC_AI_RecoverJobs j JOIN Adjacency_YieldChanges a ON a.YieldType=j.Signal
+                    FROM CSC_AI_RecoverJobs j JOIN Adjacency_YieldChanges a
+                        ON a.ID='CSC_EXTRA_' || j.Origin AND a.YieldType=j.Signal AND a.AdjacentDistrict=j.Host
                     JOIN AiFavoredItems d ON d.ListType='DefaultYieldBias' AND d.Item=j.Signal
                     JOIN AiFavoredItems b ON b.ListType=j.Bias AND b.Item=j.Signal
                     JOIN Strategy_Priorities s ON s.StrategyType=j.Strategy AND s.ListType=j.Bias
-                    ORDER BY j.Strategy""").fetchall()
+                    ORDER BY j.Strategy,j.Host""").fetchall()
                 write_json(out/'repair-signals.json',signals)
                 require(signals and all(tuple(r[4:])==(4,-100,125) for r in signals)
                         and len(signals)==db.execute("SELECT COUNT(*) FROM CSC_AI_RecoverJobs").fetchone()[0],
                         'Incomplete repair signals')
+                if timed=='pooled-jobs':
+                    jobs={r[1] for r in signals}
+                    types={r[2] for r in signals}
+                    require(len(jobs)==len(types)==len({r[3] for r in signals})<len(signals)
+                            and len({(r[1],r[2],r[3]) for r in signals})==len(jobs),
+                            'Expected one active recovery catalogue entry per improvement')
+                    write_json(out/'yield-count.json',dict(edges=len(signals),jobs=len(jobs),
+                               total=db.execute('SELECT COUNT(*) FROM Yields').fetchone()[0]))
             if db.execute("SELECT 1 FROM sqlite_master WHERE name='CSC_AI_ServiceResearch'").fetchone():
                 links=db.execute("""SELECT Service,Producer,Customer,Topic,BaseCount,SpecCount
                     FROM CSC_AI_ServiceResearch ORDER BY 1,2,3,4""").fetchall()
