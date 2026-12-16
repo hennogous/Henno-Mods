@@ -9,6 +9,36 @@ from rhai5_delivery import LUA
 
 
 class CompactFloor(TestCase):
+    def test_map_price_distinguishes_barren_sites_from_rejected_layouts(self):
+        from lite_compact_floor import price_trial
+        from rhai5_delivery import SQL
+        root=Path(__file__).resolve().parents[4]/'Civ Supply Chains'
+        data=price_trial({key:(root/key).read_bytes() for key in (SQL,LUA)},None,None,12)
+        code=data[LUA].decode()
+        vm=LuaRuntime()
+        vm.compile(code)
+        vm.execute("""
+            local workshop,pairPolicy=0,{}
+            local city={GetID=function()return 99 end}
+            local profile={district={DistrictType='Q',Coast=0}}
+            local seen={}
+            local function print(key)seen[key]=true end
+            local function floorTerrains()return nil end
+            local function memoizedCue(s)return {floor=s.absent},s.eligible or 0 end
+        """ + code[code.index('function pairPolicy.choose('):code.index('local allTerrains={}')] + """
+            local s={{},frontierAll={},frontierWeak={}}
+            local function choose()seen={};return pairPolicy.choose(s,city,3,profile,3,{})end
+            assert(choose().trialPrice and seen.CSC_TRIAL_NO_LAYOUT and not seen.CSC_LITE_NO_BASE)
+            s.absent=true
+            assert(choose().trialPrice and seen.CSC_LITE_NO_BASE and not seen.CSC_TRIAL_NO_LAYOUT)
+            s.frontierAll={{geometry={known=true}}};assert(not choose().trialPrice)
+            s.frontierWeak=s.frontierAll;s.frontierAll[1].geometry.known=false
+            assert(not choose().trialPrice)
+            s.frontierAll[1].geometry.known=true;s.futureBase=true;assert(not choose().trialPrice)
+            s.futureBase=false;s.absent=false;s.eligible=1;assert(not choose().floor)
+            s.eligible=0;workshop=1;assert(not choose().floor)
+        """)
+
     def test_strong_trial_is_local_and_keeps_good_layouts_eligible(self):
         import sqlite3
         from lite_compact_floor import price_trial

@@ -21,7 +21,7 @@ def price_trial(payload, player, city, amount):
     """
     from driver import require
     from rhai5_delivery import LUA, SQL
-    require(all(type(x) is int and x >= 0 for x in (player, city)) and
+    require(((player,city)==(None,None) or all(type(x) is int and x >= 0 for x in (player, city))) and
             type(amount) is int and amount in (8, 10, 12), 'Unknown test band')
     code = payload[LUA].decode().replace('\r\n', '\n')
     sql = payload[SQL].decode().replace('\r\n', '\n')
@@ -33,12 +33,22 @@ def price_trial(payload, player, city, amount):
     sql = sql.replace(sign,sign+f"\n    UNION ALL SELECT 'Z', -{amount} FROM CSC_AI_LiteProfile WHERE Workshop = 0")
     # Apply the same decision to every missing industry. No plot enters
     # the test. The complete frontier and available supply checks still run.
-    code = code.replace(gate,f"""local priceTrial=workshop==0 and player=={player} and city:GetID()=={city}
+    # Both parameters absent selects all standalone AI cities for a T1 run.
+    # Keep a separate trace for a visible Base behind a rejected layout;
+    # never merge those starts into the no-deposit cohort.
+    scope='' if player is None else f' and player=={player} and city:GetID()=={city}'
+    code = code.replace(gate,f"""local priceTrial=workshop==0{scope}
     local rejected=priceTrial and not sites.incomplete and good==0
     if workshop==0 and (cue.floor or rejected) and not cue.target and not sites.futureBase""")
     code = code.replace('cue={floor=true,noBase=true}',"""cue={floor=true,noBase=true,trialPrice=priceTrial}
             if priceTrial then print('CSC_TRIAL_LAYOUT_PRICE',turn,player,city:GetID(),profile.district.DistrictType) end""")
     code = code.replace(price,"cue.trialPrice and 'Z_' or "+price)
+    if player is None:
+        code=code.replace('local rejected=priceTrial and not sites.incomplete and good==0',
+                          'local rejected=priceTrial and not sites.incomplete and not cue.floor and good==0')
+        old="print('CSC_LITE_NO_BASE',turn,player,city:GetID(),profile.district.DistrictType)"
+        require(code.count(old)==1, 'Check survey classification')
+        code=code.replace(old,old.replace("'CSC_LITE_NO_BASE'","rejected and 'CSC_TRIAL_NO_LAYOUT' or 'CSC_LITE_NO_BASE'"))
     return {**payload,LUA:code.encode(),SQL:sql.encode()}
 
 

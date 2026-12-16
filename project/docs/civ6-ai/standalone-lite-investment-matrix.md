@@ -572,6 +572,32 @@ prices Wonders through the building evaluator. The current Lite
 improvement edge already adds two private units after the Service civic.
 Raising that across all Farms would also change unrelated Builder jobs.
 
+### Madrid chose a Harbor when both weak Quarters became expensive
+
+The matched T150 replay on 131226137 used the same Madrid sites and
+turns. With the original guidance, the city had no supplied Bakers site
+and no acceptable Tailors layout. One Tailors input existed but every
+layout was rejected by the normal planner. A Bakers-only penalty shifted
+the mistake to Tailors. Applying a deduction of 12 per adjacent terrain
+to both industries changed the decision.
+
+| T154 contract 3669 | Original | Stronger deductions |
+|---|---:|---:|
+| Bakers private preview on 2935 | −21 | −69 |
+| District requested | Bakers at 2,526 | Harbor at 2,115 |
+| Founded T156 | 2935 | 2936 |
+| Completed | T157 | T157 |
+
+Madrid put production into a Lighthouse on T158 in the stronger run.
+This changes district selection while preserving the AI's competition
+with other priorities. The [map trial](../../tools/native_ai/late_placement/lite_compact_floor.py)
+combines that price with the tested Roxburgh sale rule. Keep the original
+frontier check. Give the stronger deduction only when no eligible owned
+site exists and the survey is complete. A legal supplied layout that the
+clues could not isolate remains exempt. Keep separate counters for rejected
+layouts and barren land. Test overall starts, Service output and delays
+before deciding whether to adopt the price.
+
 ### Smaller penalty catalogue, offline experiment
 
 The [terrain screen](../../tools/native_ai/late_placement/lite_compact_floor.py)
@@ -677,6 +703,25 @@ one ordinary penalty each, down from a full catalogue of 3,468. All
 143,154 checks on known footprints agreed, including both orders of the
 signed and unsigned surveys. These synthetic counts describe the first
 attachment opportunity. Use the T1 game to measure lifetime bindings.
+
+**T250 result, 131226137.** The visible-only shortcut applied 507 times.
+All 925 site suggestions, 807 post-arbitration supply proposals, 322
+customer price records, 170 Quarter observations, 596 other district
+observations and 2,152 physical Service readings agreed with sea1 after
+sorting each event family. Both games recorded 1,039 non-Storekeeper
+turns and lost ten last Base inputs to AI decisions. End economies agreed.
+
+| Same opening and 181 matched popup-free turns | sea1 | visible1 |
+|---|---:|---:|
+| Bound Quarter rules on 54 cities at T250 | 2,712 | 2,187 |
+| Maximum rules per city | 95 | 74 |
+| Mean seconds | 8.910 | 8.901 |
+| T201–250 mean seconds | 16.214 | 16.481 |
+| Maximum seconds | 24.67 | 25.02 |
+
+Keep the original visibility fallback. Dropping 525 bindings saved
+little time here and risks a weaker deduction when the border expands.
+Use the matched retained-rule replay to check the engine cost directly.
 
 ## Three completed control maps, 16 December
 

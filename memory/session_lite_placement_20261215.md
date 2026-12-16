@@ -399,3 +399,9 @@ Neon 23 18:01:22–18:02:21, next after 19:02 UTC. First test +18 with
 12 lead and at most five flags for multi-Base offers. Keep single-Base
 decisions. PID 4768 waits on 3872 and runs only if Dumfries T125 control
 actually founds Apothecaries on 1578. 391 offline checks passed.
+
+18:22 UTC. Checked 18:19:22. Visible1 saved 0.009s with identical
+gameplay. Madrid -12 worked, Harbor replaced Bakers. Three Hubs running.
+Next check 18:34:30, next Neon after 19:02:21 UTC. PID 22524 follows
+4768 to run price12 T250 on 131226137 with sale1 and strong prices,
+keeping original visibility. 392 tests passed. Actual release unchanged.

@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**16 December — investment and cost.** [Madrid](standalone-lite-investment-matrix.md#madrid-chose-a-harbor-when-both-weak-quarters-became-expensive)
+chose a Harbor instead of an unsupplied Bakers in the stronger pricing
+replay. Test across the map alongside Roxburgh's sale rule. The
+[visibility shortcut](standalone-lite-investment-matrix.md#can-pure-penalties-use-fewer-permanent-bindings-under-fog)
+reproduced 2,152 Service turns with 525 fewer Quarter bindings but saved
+only 0.009 seconds per turn. Leave it out pending better timing evidence.
+
 **16 December — customer follow-through.** [Roxburgh](standalone-lite-customers.md#roxburgh-followed-through-with-an-innkeeper)
 completed the Hub and Market and gained 22 matched Innkeeper turns when
 the planner allowed a small adjacency trade-off for a real sale. That
