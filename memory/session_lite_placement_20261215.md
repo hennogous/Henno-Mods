@@ -222,3 +222,12 @@ trials changes the matched timing coverage. See the investment matrix
 report. Neon suggested lazy attachment. The publisher already attaches
 on first use, then keeps the modifier. Check permanent cost separately
 from the contribution to today's site score.
+
+07:38:52 UTC thirteenth Neon review, next no earlier than 08:39 UTC.
+Second sea1 map 121226117 completed. The investment matrix now splits
+output by originating settlement and industry. Neon suggested checking
+the seven-start Bakers deficit at shared cities. Only one of five missing
+early starts there ever served. The player on centre 951 lost the new
+site's Base. Check the T201 Atzcapotzalco Theater request, whose guard
+first appeared on T205. Keep the frozen candidate and replays unchanged.
+Recalculate the comparisons after all four maps with the new reader.

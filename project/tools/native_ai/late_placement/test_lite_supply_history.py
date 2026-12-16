@@ -1,7 +1,7 @@
 """Small passive-log fixtures for supply follow-up and the two material gates."""
 from unittest import TestCase
 
-from lite_supply_history import events, window, service_gaps
+from lite_supply_history import events, window, service_gaps, industry_outcomes
 
 
 def record(kind, **fields):
@@ -28,6 +28,19 @@ def back(turn, plot=11, material='base'):
 
 
 class InputHistory(TestCase):
+    def test_industry_exposure_is_separate_from_later_operation_and_loss(self):
+        readings = [f'CSC_MILESTONE_SERVICE_END\t{t}\t0\t0' for t in (150,151)]
+        lines = [site(turn=100), site(plot=12,turn=101,quarterType='R',base=0),
+                 *readings, 'CSC_MILESTONE_SERVICE_LINK\t150\t1\tQ\t2\tS2\t110\t5',
+                 'CSC_MILESTONE_SERVICE_LINK\t151\t1\tR\t2\tS2\t112\t6',
+                 lost(turn=151,district=4)]
+        report = industry_outcomes(*events(lines,{1}),250)
+        self.assertEqual(report['Q'],dict(starts=1,supplied=1,operated=1,supplied_starts_by_100=1,
+                                          operated_by_150=1,last_base_decisions=1,already_operated=1,
+                                          interruptions=1,resumed=0))
+        self.assertEqual((report['R']['supplied'],report['R']['operated_by_150'],
+                          report['R']['operated'],report['R']['interruptions']), (0,0,1,0))
+
     def test_foundation_access_separates_ownership_from_viability(self):
         import tempfile
         from pathlib import Path

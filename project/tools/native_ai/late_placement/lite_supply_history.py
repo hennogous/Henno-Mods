@@ -207,6 +207,30 @@ def service_gaps(episodes):
     return dict(interrupted=len(returns), resumed=len(delays), delays=delays)
 
 
+def industry_outcomes(foundations, losses, episodes, end):
+    """Split early investment from later attrition in the Online T250 study.
+
+    An early start here has a viable owned deposit at foundation. Activation
+    uses the founding player's first observed Service on this Quarter, even
+    if the deposit was obtained later. Measure a lost last input separately
+    from the exchange outages it caused, since one can affect several buyers.
+    """
+    result = {}
+    for industry in sorted({q['industry'] for q in foundations.values()}):
+        rows = {k:q for k,q in foundations.items() if q['industry']==industry}
+        base = window(rows, losses, 'base', end)
+        gaps = service_gaps([x for x in episodes if x['key'] in rows])
+        result[industry] = dict(
+            starts=len(rows), supplied=base['exposed'], operated=base['operated'],
+            supplied_starts_by_100=sum(q['turn']<=100 and q['base']>0 for q in rows.values()),
+            operated_by_150=sum(q['first_base'] is not None and q['first_base']<=150
+                                for q in rows.values()),
+            last_base_decisions=base['lost_to_decisions'],
+            already_operated=base['previously_operating'],
+            interruptions=gaps['interrupted'], resumed=gaps['resumed'])
+    return result
+
+
 def summarize(arm):
     end = load(arm/'protocol.json')['turn']
     seats = set(load(arm/'source.json')['original_ai'])
@@ -215,6 +239,7 @@ def summarize(arm):
     return dict(
         cohorts={m: {str(d or 'all'): window(foundations, losses, m, end, d)
                      for d in (100, None)} for m in ('base', 'specialty')},
+        by_industry=industry_outcomes(foundations, losses, episodes, end) if end==250 else {},
         first_owner_deposit_events=losses,
         supply_service_gaps=service_gaps(episodes),
         working_interruptions=episodes)

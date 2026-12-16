@@ -49,6 +49,105 @@ the local leader across three cities. None of those three revised
 Quarter sites was eventually built. Keep checking that step on the
 other maps.
 
+### Map 121226117, second of four
+
+The new candidate earned **436 Sacristan, 133 Surgeon, 14 Dockmaster,
+11 Innkeeper and 581 Storekeeper turns**. Four of six customer opportunities
+available by T150 converted to a Service from the intended seller for 335
+turns. Previous Lite converted one of eleven for nine turns. The new
+candidate finished all 31 Quarters founded by T200, 27 within ten turns.
+Two of seven supply-related interruptions recovered in two and 18 turns.
+
+| T250 | Stock | Previous Lite | restore5 | sea1 | Full |
+|---|---:|---:|---:|---:|---:|
+| Total Service turns | 0 | 1,070 | 1,193 | 1,175 | 1,491 |
+| Outside Storekeeper | 0 | 203 | 265 | 594 | 148 |
+| Bakers and Tailors | 0 | 876 | 1,193 | 1,042 | 1,491 |
+| Owned viable Base at foundation / starts | 4/46 | 35/47 | 44/54 | 34/48 | 28/48 |
+| Cities | 50 | 48 | 54 | 50 | 51 |
+| Population | 519 | 553 | 654 | 591 | 592 |
+| Production per turn | 1,440 | 1,574 | 1,862 | 1,828 | 1,832 |
+| Net Gold per turn | 355 | 511 | 1,123 | 1,049 | 857 |
+| Mean seconds, 188 matched turns | 6.19 | 7.44 | 8.77 | 7.41 | 7.67 |
+| T201–250 mean seconds | 11.81 | 14.22 | 17.65 | 14.96 | 14.74 |
+| Maximum seconds | 22.80 | 24.71 | 27.87 | 23.23 | 26.89 |
+
+The smaller catalogue applied in 107 offshore surveys across 12 cities.
+At T250, 50 cities had 2,532 Quarter rules bound. One of six locked-host
+terrain checks changed the leader, a T23 Tailors proposal that never
+reached foundation. Across both maps that makes seven revisions in four
+city and industry combinations, with zero revised sites built.
+
+### Where the first two integrated games gained and lost
+
+The 382 shared popup-free intervals averaged 7.42 seconds versus 7.76
+on previous Lite and 5.78 on stock. The final 50 turns were close to
+previous Lite (14.31 vs 14.40). The early customer offers yielded 1,265
+turns from 13 of 21 intended sellers, up from 530 turns from six of 30
+opportunities. The new mix gained 216 turns overall and 567 outside
+Storekeeper. Sacristan alone supplied 731 new turns.
+
+| Industry | T250 Service turns | Supplied starts by T100 | Supplied starts by T250 | Operated by T150 | Last Base lost to decisions | Unrecovered interruptions |
+|---|---:|---:|---:|---:|---:|---:|
+| Bakers | 2,820 → 2,245 | 22 → 15 | 34 → 31 | 14 → 11 | 9 → 11 | 10 → 6 |
+| Tailors | 18 → 756 | 9 → 8 | 24 → 22 | 0 → 4 | 5 → 4 | 1 → 2 |
+| Apothecaries | 740 → 793 | 10 → 4 | 19 → 17 | 4 → 3 | 0 → 0 | 2 → 1 |
+
+Read each arrow as previous Lite to sea1. The new `by_industry`
+breakdown counts viable owned Base at foundation, activation for the
+founding owner, and distinct interrupted exchanges still offline at
+the end of their observed recovery window. An input may support more
+than one Quarter. Storekeeper lost 351 turns and Innkeeper 224.
+
+**Did the seven fewer early Bakers starts explain those 575 turns?**
+Only partly. Use `city_samples.origins` to match player and City Center
+plot within a seed, with both cities founded by T100. A city name alone
+can move to a different part of the map. Count every shared observation
+for that city's original producer, wherever its customer lives.
+
+| Origin of Bakers Service turns | Previous Lite | sea1 | Change |
+|---|---:|---:|---:|
+| Same early cities, supplied Bakers by T100 in both games | 1,037 | 858 | −179 |
+| Same early cities, supplied Bakers by T100 only in previous Lite | 103 | 0 | −103 |
+| Other shared early cities | 0 | 45 | +45 |
+| Different settlements or at least one settled after T100 | 1,566 | 1,342 | −224 |
+| Acquired Bakers on plot 1720, first map | 114 | 0 | −114 |
+
+Five comparable locations lost an early supplied Bakers start. Only one
+of those old starts actually operated. On 131226127 at city centre 951,
+previous Lite founded on 877 at T64 and first served on T72. The new
+candidate founded on 953 at T105 and lost its input to the Entertainment
+Complex on 878 at T128. Across the shared early cities **all three**
+industries together earned 1,834 turns, up from 1,596. Prioritize a
+specific missed exchange over raising every early Bakers bid. Also check
+the future of the supplier when the preferred site wins.
+
+**What happened to the inputs on 121226117?** Of 34 supplied starts,
+12 lost their final Base to a recorded decision. Eight lost it to a
+district or Wonder. Three harvests affected four Quarters, including
+Sheep 978 shared by two Tailors. The Pasture disappeared on T219 and
+the T219 harvest left both without Sheep on T220. The timing matters
+when choosing a replay.
+
+* Atzcapotzalco's Theater Square contract 4288 appeared on T201.
+  The first logged Theater deduction came on T205, when the district
+  went onto working Flax 2365. Tailors 2440 lost its input on T206.
+* Teayo's Neighborhood contract 4068 appeared on T194. Construction
+  on Bananas 1771 on T197 interrupted two exchanges on T198.
+* Dumbarton lost the Farm on Maize 757 on T209. Theater contract 4739
+  followed on T215 and occupied the deposit on T217. Improving the
+  district choice here could preserve a repair option, while the
+  initial interruption needs its own explanation.
+
+**Starts without Base.** Seven of 14 had the strong citywide penalty
+at the last recorded review before foundation, one had the ordinary
+penalty and six had a positive site suggestion. Five of those six built
+on a different tile. Check proposals against nomination time before
+changing prices. For example Madrid had already proposed supplied
+Bakers 1352 by T79, submitted the district on T83 and founded at 1426
+on T84. In contrast Selkirk built at the suggested 2782. Its T221 plan
+identified Flax 2856, which was open water by the T222 foundation.
+
 ## Three completed control maps, 16 December
 
 The **previous Lite** build sets the higher Service target. The `restore5`

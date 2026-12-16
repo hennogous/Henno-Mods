@@ -131,7 +131,7 @@ def customer_map(paths):
     return result
 
 
-def district_starts(path):
+def district_starts(path, founders=None):
     starts = defaultdict(list)
     kinds = {}
     with (path/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
@@ -147,7 +147,37 @@ def district_starts(path):
             elif row.get('event')=='foundation':
                 key = int(row['player']),int(row['city'])
                 starts[key].append((int(row['turn']),int(row['plot']),kinds[row['district']]))
+                if founders is not None and tag=='SITE':
+                    founders[key[0],int(row['districtID'])] = (
+                        key, int(row['turn']), int(row['base'])>0, row['quarterType'])
     return starts
+
+
+def source_cities(starts, founders, seats, links, shared):
+    """Track where a Service originates, even if its buyer is in another city.
+
+    City names and internal IDs can move to different settlements on a replay.
+    Match only original founders on the same centre tile. A captured Quarter
+    has a new producer identity and stays in the unattributed remainder.
+    """
+    centers = {}
+    for key, districts in starts.items():
+        sites = [(turn,plot) for turn,plot,d in districts if d=='DISTRICT_CITY_CENTER']
+        if key[0] in seats and len(sites)==1:
+            centers[key] = sites[0]
+    earned = Counter()
+    for link in links:
+        if link['player'] in seats:
+            earned[link['player'], link['source']] += len(shared.intersection(link['turns']))
+    rows = []
+    for producer,(key,turn,supplied,industry) in sorted(founders.items()):
+        if key[0] not in seats:
+            continue
+        settled,plot = centers.get(key,(None,None))
+        rows.append(dict(player=key[0],center=plot,settled=settled,industry=industry,
+                         founded=turn,supplied=supplied,turns=earned.pop(producer,0)))
+    return dict(centers=sorted((key[0],plot,t) for key,(t,plot) in centers.items()),
+                quarters=rows,other_turns=sum(earned.values()))
 
 
 def local_customer(q, hosts, starts, turn):
@@ -218,7 +248,7 @@ def outside_center(quarters, seats, mapping=None, starts=None, turn=None):
     return results
 
 
-def city_samples(folder, seats, shared):
+def city_samples(folder, seats, shared, starts, founders):
     """Measure exchange density where the controller actually counted cities.
 
     A rapidly expanding empire has fewer cities in the opening than at
@@ -229,8 +259,8 @@ def city_samples(folder, seats, shared):
     if not times:
         return {}
     snapshots = service_durations((folder/'Lua.log').read_text(encoding='utf-8-sig',errors='replace'),
-                                  min(times),max(times)+1)
-    require(times.issubset(snapshots['observed_turns']), 'Missing link readings for city census')
+                                  min(shared),max(shared)+1)
+    require(set(shared).issubset(snapshots['observed_turns']), 'Missing link readings for city census')
     cities = {}
     for t in sorted(times):
         counts = census(folder/f'full-census-{t}.json',t)['rows']
@@ -240,7 +270,8 @@ def city_samples(folder, seats, shared):
         if link['player'] in seats:
             observed[link['service']] += len(times.intersection(link['turns']))
     total = sum(observed.values())
-    return dict(cities=cities,city_observations=sum(cities.values()),links=total,
+    origins = source_cities(starts,founders,seats,snapshots['chains'],set(shared))
+    return dict(cities=cities,city_observations=sum(cities.values()),links=total,origins=origins,
                 non_storekeeper=total-observed[STOREKEEPER],
                 bakers_tailors=sum(n for k,n in observed.items() if k.startswith(
                     ('BUILDING_CSC_BAKERS_','BUILDING_CSC_TAILORS_'))))
@@ -412,10 +443,16 @@ def compare_seed(root, seed, profiles):
                'chain_funnel','customer_placement_orders','service_interruptions','service_resumptions',
                'economy','turn_seconds','timing_by_50_turns','quarters','planner_processing')}
         out.update(performance=measures(arm),endpoint=arm.get('endpoint_services'),
+                   by_industry=series['by_industry'],
                    retention=series['cohorts'],supply_gaps=series['supply_service_gaps'])
         seats = set(load(path/'source.json')['original_ai'])
-        out['city_samples'] = city_samples(path,seats,data['common_service_turns'])
-        starts = district_starts(path) if mapping else {}
+        founders = {}
+        starts = district_starts(path,founders)
+        out['city_samples'] = city_samples(path,seats,data['common_service_turns'],starts,founders)
+        origins = out['city_samples'].get('origins')
+        if origins:
+            require(sum(r['turns'] for r in origins['quarters'])+origins['other_turns']
+                    == out['performance']['total'], 'Unreconciled Service sources')
         out['outside_center'] = {turn:outside_center(quarter_rows(sample),seats,mapping,starts,turn)
                                  for turn in (100,150,200,250)
                                  if (sample:=path/f'full-census-{turn}.json').is_file()}

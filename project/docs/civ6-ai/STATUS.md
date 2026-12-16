@@ -1,10 +1,12 @@
 # Current CSC AI status
 
-**16 December — [first integrated map](standalone-lite-investment-matrix.md#map-131226127-first-of-four).**
-Standalone Lite `sea1` earned 2,619 Service turns, including 1,386
-outside Storekeeper. Mean time fell from 8.06 to 7.43 seconds relative
-to previous Lite. The additional 2.05 seconds over stock remains above
-budget. Finish the three other maps before deciding what to keep.
+**16 December — [two integrated maps](standalone-lite-investment-matrix.md#where-the-first-two-integrated-games-gained-and-lost).**
+Standalone Lite `sea1` earned 3,794 Service turns, including 1,980
+outside Storekeeper. Relative to previous Lite it gained 738 Tailors
+and 53 Apothecaries turns while losing 575 Bakers turns. Mean time fell
+from 7.76 to 7.42 seconds, still 1.64 seconds over stock. Continue the
+same build on the remaining two maps. Check supplier loss timing before
+revising early investment.
 
 **16 December — standalone Lite, coastal district planning.** The stock
 AI values a coastal district on a lake at −9,999 before adjacency, even

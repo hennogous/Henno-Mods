@@ -2,11 +2,21 @@
 import unittest
 
 from lite_investment_benchmark import audit_full
-from lite_investment_results import base_catalogue, local_customer, measures, outside_center, pool, review_counts
+from lite_investment_results import (base_catalogue, local_customer, measures, outside_center,
+                                     pool, review_counts, source_cities)
 from service_proxy_results import STOREKEEPER
 
 
 class FullCoverage(unittest.TestCase):
+    def test_source_uses_founding_center_and_only_shared_turns_for_original_owner(self):
+        starts = {(1,10): [(8,444,'DISTRICT_CITY_CENTER')], (2,10): [(15,555,'DISTRICT_CITY_CENTER')]}
+        founders = {(1,42): ((1,10),20,True,'Q'), (2,42): ((2,10),60,False,'R')}
+        links = [dict(player=p,source=q,turns=[80,81,82]) for p,q in [(1,42),(1,42),(2,99),(3,42)]]
+        result = source_cities(starts,founders,{1,2},links,{80,82})
+        self.assertEqual(result['centers'],[(1,444,8),(2,555,15)])
+        self.assertEqual([(r['center'],r['turns']) for r in result['quarters']],[(444,4),(555,0)])
+        self.assertEqual(result['other_turns'],2)
+
     def test_customer_timing_uses_only_same_city_foundations_by_the_cutoff(self):
         quarter = dict(profile='Q',plot=5,customers=[])
         records = [(60,5,'DISTRICT_CSC_Q_QUARTER'),(80,9,'UNIQUE'),(150,7,'HUB')]

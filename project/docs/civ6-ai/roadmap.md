@@ -29,7 +29,16 @@ Use the registered four maps below and retain the five priorities as outcome
 checks. Judge success by earlier working links and sustained total and
 non-Storekeeper Service turns alongside healthy expansion and economy.
 
-**16 December checkpoint.** [The first two maps](standalone-lite-investment-matrix.md#two-maps-with-all-five-profiles)
+**16 December integrated checkpoint.** [The two completed sea1 maps](standalone-lite-investment-matrix.md#where-the-first-two-integrated-games-gained-and-lost)
+gained 216 Service turns overall and 567 outside Storekeeper against
+previous Lite. Early customer conversion improved to 13 of 21. Check
+where an already working supplier loses its last deposit between the
+native proposal and the foundation, especially Theater Square 4288 at
+Atzcapotzalco. Keep the candidate fixed for the last two maps. Only one
+of five missing early Bakers starts at comparable city locations had
+actually served on previous Lite.
+
+**Earlier pricing checkpoint.** [The first two maps](standalone-lite-investment-matrix.md#two-maps-with-all-five-profiles)
 gained 422 non-Storekeeper turns over restore5 but only 24 overall.
 Retain the four-ring optimization. In [the timing audit](standalone-lite-customers.md#price-on-the-last-recorded-offer-before-nomination),
 15/15 last offers with an upgraded price matched the actual foundation.
