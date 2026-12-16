@@ -363,21 +363,39 @@ sea1 reviews on the shared turns, against 218 on previous Lite and
 72 and 92 of those boundaries respectively. The callback alone looks
 cheaper. The end-to-end wait remains above the 1.5 second budget.
 
-**Next measurement.** Use the same T225 save on 131226137
-(`320edb7e9b4b`) through T240 for three short replays. The
+**16 December measurement.** Three replays used the same T225 save on 131226137
+(`320edb7e9b4b`) through T240. The
 [diagnostic timer](../../tools/native_ai/late_placement/lite_review_clock.py)
 reads the UI clock on either side of the normal Lua pass. When that clock
 is present the Service observer also logs its own scan as
 `CSC_SERVICE_OBSERVER_SECONDS`. Keep that cost separate when interpreting
-the results. The first
-arm retains the benchmark trace. The second keeps just the controller's
-startup, survey and fault receipts. The third skips the turn pass after
-the saved turn. A saved city can still have native adjustments, and
-event callbacks, AI orders and simulation continue. Check the game
-trajectories and compare paired clean intervals. A small difference
-between quiet and skipped passes would limit the likely benefit from
-less frequent spatial surveys. It would leave the separate costs of
-empire growth and existing modifiers unresolved.
+the results. The first arm retains the benchmark trace. The second keeps
+just the controller's startup, survey and fault receipts. The third skips
+the turn pass after the saved turn. Saved adjustments and other callbacks
+continue in all three games.
+
+| Seconds | Trace | Quiet | Skip review |
+|---|---:|---:|---:|
+| Lua review mean, 15 turns | 0.228 | 0.198 | skipped |
+| Lua review maximum | 0.633 | 0.533 | skipped |
+| Service observer mean | 0.125 | 0.129 | 0.134 |
+| Mean wait across 12 common popup-free intervals | 13.736 | 13.609 | 14.017 |
+| Median wait | 13.125 | 12.849 | 12.712 |
+| Last interval, T239 to T240 | 22.512 | 22.198 | 29.630 |
+| Mean over the preceding 11 intervals | 12.938 | 12.828 | 12.597 |
+
+The two active arms matched all 1,497 city production CSV rows and
+recorded 210 Service turns apiece. Skipping reviews changed production
+and yielded 209. The last interval was the slowest in every game. It
+reverses the mean comparison, so retain it and show the sensitivity
+alongside the full sample. The direct quiet review averaged about a
+fifth of a second. Cutting it alone is unlikely to recover the full
+gap over stock. Test a smaller set of city-bound rules from T1.
+
+The original traced observer installed the same clock twice. Every
+turn had two identical timestamps. The report counted each pair once
+from a temporary copy and retained the raw log. The quiet and skipped
+arms used the corrected single registration.
 
 ### Which Quarter starts are worth protecting?
 
@@ -435,11 +453,34 @@ On 7,020 footprint comparisons the new price was −24 on 862, −30 on
 2,240 and −36 on 3,918. These are possible rule counts for that one
 penalty under full visibility. Existing attachments persist after use.
 
-Test a separate replay pin on 131226137 at T150. Madrid's T154 contract
-3669 valued a Bakers on 2935 at 2,526. The original city built there on
-T156 without Base. Verify the changed terrain score and which district
-gets production. Leave ordinary supplied sites, the frontier check and
-the four-map qualification build unchanged.
+**Madrid changed industry on the same unsupplied plot.** The T150 pair
+on 131226137 (`madrid-floor-sea1`, `madrid-floor-compact`) compared the
+same decision in one city. The private Bakers preview on 2935 fell from
+−21 to −27. The T154 request 3669 changed from Bakers at 2,526 to Tailors
+at 2,450. Both used 2935 on T156 with no Base or Specialty. Both finished
+on T157. The Tailors survey had eight sites, zero qualified targets and
+no penalty. At least one site had Base but every supplied option was
+rejected for protection or layout reasons.
+
+Across all four sea1 games the most recent spatial survey in the 12
+turns strictly before a foundation explains why the distinction matters.
+These are survey outcomes before any conflict with another proposed plan.
+
+| Survey result | Foundations | Without owned Base | Ever operated for founder |
+|---|---:|---:|---:|
+| Positive target identified | 151 | 10 | 68 |
+| Strong no-Base penalty | 25 | 25 | 0 |
+| Ordinary penalty | 8 | 8 | 0 |
+| No acceptable supplied layout | 6 | 3 | 0 |
+| Acceptable but no safe clue | 8 | 1 | 4 |
+| No recent survey | 1 | 1 | 0 |
+
+The `compact1` experiment uses sea1 and its unchanged customer forecasts.
+Use fewer terrain rules for the strong price and cover the rejected
+layout case after the same visibility and frontier checks. Leave viable
+layouts without a safe clue alone. The first T1 test uses 131226137.
+Measure the change in all unsupplied foundations, city-bound rules and
+wait time because a shift from one poor Quarter to another saves no slot.
 
 ## Three completed control maps, 16 December
 

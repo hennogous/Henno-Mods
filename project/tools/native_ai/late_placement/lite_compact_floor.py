@@ -11,8 +11,8 @@ import json
 from pathlib import Path
 
 
-def variant(payload, *, seat=None):
-    """Generate an isolated short-replay pin. Reuse existing N rules and prices."""
+def variant(payload, *, seat=None, rejected=False):
+    """Generate a frozen test pin. Keep the original Madrid test reproducible."""
     from driver import require
     from rhai5_delivery import LUA
     data=dict(payload)
@@ -24,6 +24,20 @@ def variant(payload, *, seat=None):
         lua=lua.replace(fragment,updated)
     choose='function pairPolicy.choose(sites,city,player,profile,turn,snapshot)'
     replace(choose,code+'\n'+choose)
+    if rejected:
+        require(seat is None, 'The all-industry trial covers every eligible city')
+        # A stronger floor on Bakers in Madrid just moved the same request
+        # to an unpriced Tailors. The normal search distinguishes eligible
+        # targets from ones that would take another supplier or leave a
+        # second industry with one input and no customer footprint.
+        gate='if workshop==0 and cue.floor and not cue.target and not sites.futureBase and #sites>0 and sites.frontierAll'
+        replace(gate, """-- Diagnostic only. Do not penalize failed encodings of good layouts.
+    -- Require the same clear survey and absence of future supply as for
+    -- the strong no-Base penalty. A frontier purchase can still exempt it.
+    local rejected=not sites.incomplete and not cue.floor and not cue.target and good==0
+    if workshop==0 and (cue.floor or rejected) and not cue.target and not sites.futureBase and #sites>0 and sites.frontierAll""")
+        replace("print('CSC_LITE_NO_BASE',turn,player,city:GetID(),profile.district.DistrictType)",
+                "print(rejected and 'CSC_TRIAL_NO_LAYOUT' or 'CSC_LITE_NO_BASE',turn,player,city:GetID(),profile.district.DistrictType)")
     replace('snapshot.floorTerrains=false','snapshot.floorTerrains=false\n    snapshot.floorSignature={}')
     replace('present[terrain.TerrainType]=true','''present[terrain.TerrainType]=true
                     table.insert(snapshot.floorSignature,terrain.TerrainType)''')

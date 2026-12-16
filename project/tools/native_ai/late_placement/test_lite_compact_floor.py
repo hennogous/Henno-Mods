@@ -84,6 +84,32 @@ class CompactFloor(TestCase):
         self.assertEqual(choose([{'A':4,'B':2},{'C':4,'B':2}]),{'A','C'})
         self.assertFalse(choose([{}]))
 
+    def test_expanded_gate_preserves_eligible_and_future_supply(self):
+        root=Path(__file__).resolve().parents[4]/'Civ Supply Chains'
+        source=variant({LUA:(root/LUA).read_bytes()},rejected=True)[LUA].decode()
+        vm=LuaRuntime()
+        vm.compile(source)
+        vm.execute("""
+            local workshop,pairPolicy=0,{}
+            local city={GetID=function()return 1 end,GetName=function()return 'Trial' end}
+            local profile={district={DistrictType='Q',Coast=0}}
+            local function print()end
+            local function floorTerrains()return nil end
+            local function memoizedCue(s)return {floor=false,target=s.target,rules={}},s.eligible or 0 end
+        """ + source[source.index('function pairPolicy.choose('):source.index('local allTerrains={}')] + """
+            local s={{},frontierAll={},frontierWeak={}}
+            local function choose()return pairPolicy.choose(s,city,1,profile,3,{})end
+            assert(choose().noBase)
+            s.eligible=1;assert(not choose().floor)
+            s.target=91;assert(choose().target==91 and not choose().floor)
+            s.eligible=0;s.target=nil;s.futureBase=true;assert(not choose().floor)
+            s.futureBase=false;s.incomplete=true;assert(not choose().floor)
+            s.incomplete=false;s.frontierAll={{geometry={known=true}}};assert(not choose().floor)
+            s.frontierWeak=s.frontierAll;assert(choose().noBase)
+            s.frontierAll[1].geometry.known=false;assert(not choose().floor)
+            s.frontierAll={};s.frontierWeak={};workshop=1;assert(not choose().floor)
+        """)
+
     def test_publisher_updates_observed_terrain_without_leaking_into_real_offers(self):
         root=Path(__file__).resolve().parents[4]/'Civ Supply Chains'
         source=variant({LUA:(root/LUA).read_bytes()})[LUA].decode()

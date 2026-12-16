@@ -325,3 +325,12 @@ Desktop/Codex/csc-lite-placement-20261215, continue-after-clock.py (PID
 2112), started quiet at 14:10 UTC, then skip, Madrid pair, Edinburgh pair,
 integrated Roxburgh, Kerma, and the two earlier Theater checks. Next
 game check 14:25 UTC. Next Neon review no earlier than 14:57 UTC.
+
+14:59 UTC. Timers and Madrid pair complete, see investment matrix.
+Review 20 by Neon finished about 14:58 UTC, next no earlier than 15:59.
+379 tests after the clock fix, 380 after the rejected layout gate.
+The short queue was at Edinburgh control on 14:55 check, PID 2112.
+compact-qualification.py PID 11792 waits for its terminal receipts then
+runs 131226137 T1–250 with compact1, a test-only overlay on sea1.
+This keeps the new sale rule separate until we have the timing contrast.
+Next game check 15:11 UTC.
