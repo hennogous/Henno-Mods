@@ -505,6 +505,34 @@ layouts without a safe clue alone. The first T1 test uses 131226137.
 Measure the change in all unsupplied foundations, city-bound rules and
 wait time because a shift from one poor Quarter to another saves no slot.
 
+**T250 on 131226137.** Leave compact1 outside the release. Both games
+recorded 249 common Service readings and the six-profile comparison
+retained 181 popup-free turn intervals.
+
+| Outcome | sea1 | compact1 |
+|---|---:|---:|
+| Service turns | 2,152 | 2,178 |
+| Outside Storekeeper | 1,039 | 996 |
+| Dockmaster | 82 | 0 |
+| Active Services T250 | 15 | 16 |
+| Quarters founded | 56 | 54 |
+| Started without owned Base | 14 | 14 |
+| Last Base lost to later decisions | 10/42 | 16/40 |
+| Bound Quarter rules at T250 | 2,712 | 2,429 |
+| Mean wait in seconds | 8.91 | 9.02 |
+| T201–250 mean | 16.21 | 16.64 |
+| Maximum | 24.67 | 26.19 |
+| Cities / population T250 | 54 / 678 | 57 / 633 |
+| Production / net Gold per turn | 2,360 / 1,116 | 2,258 / 422 |
+
+With both industries priced, Madrid again started Bakers on 2935 at
+T156. Contract 3669 at T154 fell to 2,187 from 2,526. The two games
+diverged elsewhere. A 10% reduction in bound Quarter rules here brought
+no observed reduction in waiting time. The next local trial measures a
+larger deduction in Madrid alone with fresh modifier IDs. Keep the same
+frontier exception, avoid all changes to supplied bids and check which
+district actually gets production.
+
 The city API returns a numeric receipt from `AttachModifierByID`. The two
 inspected builds have no matching city method for removing a binding
 ([AI-N203](https://github.com/hennogous/civ6-ai/blob/03f0966/references/engine/findings.md#ai-n203)).

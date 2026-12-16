@@ -361,3 +361,9 @@ and isolate from repricing. 383 tests passed. visible-qualification.py
 PID 21928 waits on 17828 after the water and Theater checks, then tests
 visible1 on the same T1 opening as sea1 and compact1. It is an experiment
 on the old release. Main standalone Lua includes the repaid-sale rule.
+
+16:45 UTC. Compact1 T250 completed and compared. 2,178 total, 996 outside
+Storekeeper, 9.02s vs 8.91s on sea1, 14 unsupplied in both. Leave out of
+release. At 16:43, 9536 had launched Kerma water check. Then Theater T200
+17828, visible1 21928 and T150 Madrid price check 13584. Next check
+16:58 UTC, next Neon no earlier than 17:00 UTC.

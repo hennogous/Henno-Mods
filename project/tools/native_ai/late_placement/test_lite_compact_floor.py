@@ -9,6 +9,54 @@ from rhai5_delivery import LUA
 
 
 class CompactFloor(TestCase):
+    def test_strong_trial_is_local_and_keeps_good_layouts_eligible(self):
+        import sqlite3
+        from lite_compact_floor import price_trial
+        from rhai5_delivery import SQL
+        root=Path(__file__).resolve().parents[4]/'Civ Supply Chains'
+        data=price_trial({key:(root/key).read_bytes() for key in (SQL,LUA)},4,17,12)
+        sql=data[SQL].decode()
+        db=sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE CSC_AI_LiteProfile(Workshop);
+            INSERT INTO CSC_AI_LiteProfile VALUES(0);
+            CREATE TABLE CSC_VocabKinds(Kind,Argument);
+            INSERT INTO CSC_VocabKinds VALUES('TERRAIN','TerrainType'),('FEATURE','FeatureType');
+            CREATE TABLE CSC_QuarterMaterialAdjacencyConfig(QuarterKey,SourceTag,SourceFilter,AdjacencyType);
+            INSERT INTO CSC_QuarterMaterialAdjacencyConfig VALUES('TEST','CLASS_CSC_TEST_BASE','','FROM_RINGS_TYPETAG_RESOURCE');
+            CREATE TABLE Terrains(TerrainType);
+            INSERT INTO Terrains VALUES('TERRAIN_A');
+            CREATE TABLE Features(FeatureType);
+            INSERT INTO Features VALUES('FEATURE_A');
+            CREATE TABLE Improvements(ImprovementType);
+        """)
+        query=sql[sql.index('CREATE TEMP TABLE CSC_VocabRules'):sql.index('INSERT INTO Requirements(')]
+        db.executescript(query)
+        self.assertEqual(db.execute("SELECT Rule,Amount FROM CSC_VocabRules WHERE Rule LIKE '%__Z_%'").fetchall(),
+                         [('CSC_AI_VOC_DISTRICT_CSC_TEST_QUARTER__Z_TERRAIN_A',-12)])
+        db.executescript('DROP TABLE CSC_VocabRules;UPDATE CSC_AI_LiteProfile SET Workshop=1;'+query)
+        self.assertFalse(db.execute("SELECT * FROM CSC_VocabRules WHERE Amount=-12").fetchall())
+        code=data[LUA].decode()
+        vm=LuaRuntime()
+        vm.compile(code)
+        vm.execute("""
+            local workshop,pairPolicy=0,{}
+            local city={GetID=function()return 17 end}
+            local profile={district={DistrictType='Q',Coast=0}}
+            local function print()end
+            local function floorTerrains()return nil end
+            local function memoizedCue(s)return {floor=s.absent},s.eligible or 0 end
+        """ + code[code.index('function pairPolicy.choose('):code.index('local allTerrains={}')] + """
+            local s={{},frontierAll={},frontierWeak={}}
+            local function choose(p)return pairPolicy.choose(s,city,p,profile,3,{})end
+            assert(choose(4).trialPrice and not choose(3).floor)
+            s.eligible=1;assert(not choose(4).floor)
+            s.eligible=0;s.absent=true;assert(choose(4).trialPrice and not choose(3).trialPrice)
+            s.futureBase=true;assert(not choose(4).trialPrice)
+            s.futureBase=false;s.incomplete=true;assert(not choose(4).floor)
+        """)
+
     def test_partial_fog_never_removes_signed_counterweights(self):
         from lite_terrain_coverage import solver as survey
         check,vm=survey(['TERRAIN_A','TERRAIN_B','TERRAIN_C'],partial=True)

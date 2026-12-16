@@ -11,6 +11,37 @@ import json
 from pathlib import Path
 
 
+def price_trial(payload, player, city, amount):
+    """Measure a city's next nomination against a stronger private deduction.
+
+    The T154 Madrid bid fell from 2,526 to 2,187 on compact1. At that
+    sensitivity a further 39 private points might change the winner.
+    Test -12 per neighbor. Keep the existing rules available for withdrawal
+    on reload. Repricing the old ID can leave the saved amount intact.
+    """
+    from driver import require
+    from rhai5_delivery import LUA, SQL
+    require(all(type(x) is int and x >= 0 for x in (player, city)) and
+            type(amount) is int and amount in (8, 10, 12), 'Unknown test band')
+    code = payload[LUA].decode().replace('\r\n', '\n')
+    sql = payload[SQL].decode().replace('\r\n', '\n')
+    sign = "UNION ALL SELECT 'X', -4 FROM CSC_AI_LiteProfile WHERE Workshop = 0"
+    gate = 'if workshop==0 and cue.floor and not cue.target and not sites.futureBase'
+    price = "cue.noBase and 'X_' or 'F_'"
+    require(sql.count(sign)==code.count(gate)==code.count(price)==code.count('cue={floor=true,noBase=true}')==1,
+            'Check original strong floor and terrain catalogue')
+    sql = sql.replace(sign,sign+f"\n    UNION ALL SELECT 'Z', -{amount} FROM CSC_AI_LiteProfile WHERE Workshop = 0")
+    # Apply the same decision to every missing industry. No plot enters
+    # the test. The complete frontier and available supply checks still run.
+    code = code.replace(gate,f"""local priceTrial=workshop==0 and player=={player} and city:GetID()=={city}
+    local rejected=priceTrial and not sites.incomplete and good==0
+    if workshop==0 and (cue.floor or rejected) and not cue.target and not sites.futureBase""")
+    code = code.replace('cue={floor=true,noBase=true}',"""cue={floor=true,noBase=true,trialPrice=priceTrial}
+            if priceTrial then print('CSC_TRIAL_LAYOUT_PRICE',turn,player,city:GetID(),profile.district.DistrictType) end""")
+    code = code.replace(price,"cue.trialPrice and 'Z_' or "+price)
+    return {**payload,LUA:code.encode(),SQL:sql.encode()}
+
+
 def visible_penalties(payload):
     """Isolate the cost of the fog fallback on the original release.
 

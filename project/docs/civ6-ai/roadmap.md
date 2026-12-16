@@ -2,6 +2,12 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**16 December, later trials.** [Compact penalties](standalone-lite-investment-matrix.md#smaller-penalty-catalogue-offline-experiment)
+left 14 unsupplied starts on 131226137. Keep the original prices while
+testing the visibility fallback separately. The [matched timing replay](standalone-lite-investment-matrix.md#three-integrated-maps-and-the-late-turn-timing-question)
+puts the quiet late-game Lua pass near 0.20 seconds. Focus on the cost
+of lasting native rules and game outcomes before reducing review frequency.
+
 **2.1 and 14.1, 16 December.** [Roxburgh's Innkeeper](standalone-lite-customers.md#roxburgh-followed-through-with-an-innkeeper)
 earned a narrow exception for an operating local seller that can repay
 one point of ordinary adjacency. Test the integrated rule alongside
