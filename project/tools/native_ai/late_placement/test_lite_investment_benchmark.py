@@ -88,6 +88,19 @@ class FullCoverage(unittest.TestCase):
         self.assertEqual(report['total'],15)
         self.assertNotIn('per_100_cities',report['added'])
 
+    def test_late_timing_and_early_opportunities_have_separate_denominators(self):
+        def game(n,seconds,peaktime,offers,turns):
+            return dict(samples=n+5,profiles={'lite':dict(
+                performance=dict(total=turns,mean_seconds=3),
+                timing_by_50_turns={'1-50':dict(samples=5,mean=2,maximum=3),
+                                    '201-250':dict(samples=n,mean=seconds,maximum=peaktime)},
+                early_customers=dict(opportunities=offers,seller_turns=turns,
+                                     per_opportunity=turns/offers if offers else None))})
+        report=pool([game(10,4,9,0,0),game(20,7,8,2,70),game(10,6,6,3,15)])['lite']
+        self.assertEqual(report['early_customers']['per_opportunity'],17)
+        self.assertEqual(report['maximum_seconds'],9)
+        self.assertEqual(report['timing_by_50_turns']['201-250'],dict(samples=40,mean=6,maximum=9))
+
     def test_partial_coverage_survives_one_published_packet(self):
         log = """CSC_AI_PROCESSING turn=1 published=1 ok=1 wallMicros=7
 CSC_AI_PROCESSING turn=2 published=1 ok=1 wallMicros=12

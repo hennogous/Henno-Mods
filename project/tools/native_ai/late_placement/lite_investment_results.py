@@ -261,6 +261,28 @@ def pool(games):
         counts['mean_seconds'] = sum(a['performance']['mean_seconds']*g['samples']
                                       for a,g in zip(arms,games))/samples
         result[profile] = dict(counts)
+        if all('timing_by_50_turns' in arm for arm in arms):
+            # Use each band's own clean sample count. A map with many
+            # popup exclusions in the late game contributes less there.
+            bands=defaultdict(list)
+            for arm in arms:
+                for label,row in arm['timing_by_50_turns'].items():
+                    if row['samples']:
+                        bands[label].append(row)
+            times={}
+            for label,rows in bands.items():
+                n=sum(r['samples'] for r in rows)
+                times[label]=dict(samples=n,mean=sum(r['mean']*r['samples'] for r in rows)/n,
+                                  maximum=max(r['maximum'] for r in rows))
+            require(sum(r['samples'] for r in times.values())==samples,'Timing bands differ from game coverage')
+            result[profile]['timing_by_50_turns']=times
+            result[profile]['maximum_seconds']=max(r['maximum'] for r in times.values())
+        if all('early_customers' in arm for arm in arms):
+            early=Counter()
+            for arm in arms:
+                early.update({k:v for k,v in arm['early_customers'].items() if k!='per_opportunity'})
+            n=early['opportunities']
+            result[profile]['early_customers']=dict(early,per_opportunity=early['seller_turns']/n if n else None)
         if all(arm.get('city_samples') for arm in arms):
             n = sum(arm['city_samples']['city_observations'] for arm in arms)
             if n:

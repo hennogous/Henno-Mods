@@ -1,5 +1,41 @@
 # Standalone Lite investment benchmarks
 
+## Three completed control maps, 16 December
+
+The **previous Lite** build sets the higher Service target. The `restore5`
+build led on production, population and net Gold. Full and previous Lite
+were close on the two industries that Full plans explicitly. Use all
+three comparisons to judge the incoming `sea1` build.
+
+| T250 controls | Total Service turns | Outside Storekeeper | Bakers + Tailors | Cities | Population | Production | Net Gold |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Stock | 132 | 2 | 132 | 148 | 1,583 | 4,703 | 1,182 |
+| Previous Lite | 5,920 | 2,701 | 4,785 | 156 | 1,772 | 5,688 | 1,387 |
+| restore5 | 5,834 | 2,196 | 4,980 | 161 | 1,919 | 6,067 | 2,819 |
+| Full | 4,836 | 666 | 4,836 | 149 | 1,708 | 5,833 | 1,743 |
+
+This table pools 131226127, 121226117 and 131226137. Economy columns
+sum the three endpoint observations. Among customer opportunities first
+available by T150, the intended seller served 13/40 for 1,211 turns on
+previous Lite and 8/44 for 924 turns on `restore5`. That is 30.3 versus
+21.0 turns per early opportunity. See [the definition](#early-customer-opportunities).
+
+| Matched seconds per turn | T1–50 | T51–100 | T101–150 | T151–200 | T201–250 | Mean | Worst |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Stock | 2.20 | 3.54 | 5.30 | 7.71 | 10.85 | 5.88 | 22.80 |
+| Previous Lite | 2.59 | 4.62 | 7.27 | 10.64 | 14.29 | 7.83 | 26.48 |
+| restore5 | 2.87 | 4.98 | 8.14 | 11.62 | 16.96 | 8.86 | 28.70 |
+| Full | 2.58 | 5.34 | 7.55 | 10.82 | 14.08 | 8.02 | 26.89 |
+
+The [reader](../../tools/native_ai/late_placement/lite_investment_results.py)
+weights each band by its own shared popup-free intervals. The four
+controls share 572 intervals overall. On 131226137 file analysis ran
+alongside part of the previous Lite game. For the stock and previous
+Lite pair alone, its extra time averaged 1.85 seconds across 191 turns,
+or 1.61 seconds after excluding 13 overlapping intervals from both arms.
+Retain the complete common sample as the headline and check late turns
+again when adding the candidate.
+
 ## Follow-up candidate, 15 December
 
 The `price1` release combines [customer pricing](standalone-lite-customers.md#keeping-complete-pairs-intact)
