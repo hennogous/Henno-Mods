@@ -258,3 +258,14 @@ three-hub-survey.py PID 18780. No live pin changes. All 366 tests pass.
 Use current summaries with the same five arms, then inspect the three
 city-specific opportunities before choosing any new guard. Qasr Ibrim
 did take its reranked site but lost the host to Holy Site contract 860.
+
+08:39:47 UTC Neon review 14. Compare shared geometry for threats to
+the same deposit and cheap guarded alternatives with limited collateral.
+Recheck legal sites and ordinary adjacency separately for each district.
+09:41:05 UTC review 15. Next no earlier than 10:42:09 UTC. Neon recommended
+a third matched diagnostic arm omitting the turn pass at T225, which
+leaves lifetime modifiers and ordinary gameplay active. Queued trace,
+quiet and skip T225–240 after three-hub-survey. Launcher PID 19940,
+late-clock-comparison.py. Check planner-clock.json, UI clock resolution
+and AI orders before quoting timing. The three release pins are diagnostics
+only. 369 offline tests pass. Fourth map stock finished with zero Services.

@@ -34,7 +34,7 @@ def site_surveys(requests,seats):
 
 
 def replay(source, study, pin, start, end, player, label, customer=None, forecast=None, supplier=None,
-           recover_from=None, surveys=()):
+           recover_from=None, surveys=(), timed=False):
     """The first launch freezes the restored package for subsequent matched arms."""
     pins=load(source.parent.parent/'study.json')['pins']
     protocol=load(source/'protocol.json')
@@ -166,6 +166,9 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
                 raw=c.cmd(setup+read(HERE/'lite_customer_site_alternatives.lua'),
                           'GameCore_Tuner',f'rivals-{p}-{city}-{kind}')
                 require('CSC_ALTERNATIVES_READY' in raw,'Site comparison unavailable')
+        if timed:
+            import lite_review_clock
+            lite_review_clock.install(c)
         c.play_replay(end)
     finally:
         try:
@@ -211,11 +214,17 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
     if forecast:
         require('CSC_BUYER_PREVIEW\t' in log and 'CSC_BUYER_TRIAL_FAULT' not in log,
                 'Missing preview or test failure')
-    check_policy(log)
+    if timed=='skip':
+        lite_review_clock.verify_omission(log,start,end)
+    else:
+        check_policy(log)
+        require('CSC_PASS_SKIPPED' not in log,'Unexpected pass omission')
     require('CSC_MILESTONE_SERVICE_FAULT' not in log and 'CSC_LITE_UNLOCK_FAULT' not in log
             and 'CSC_UNLOCK_PATH' in log,'Incomplete observers or research failure')
     require(development_package_files(installed)==package and load(out/'preferences-restored.json')['verified']
             and load(out/'session-closed.json')['verified'], 'Verify restored settings and mod')
+    if timed:
+        lite_review_clock.report(out,start,end,skipped=timed=='skip')
     print('Verified and restored',label,flush=True)
 
 

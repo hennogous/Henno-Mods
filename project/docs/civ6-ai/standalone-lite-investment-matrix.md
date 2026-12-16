@@ -220,6 +220,42 @@ Spatial reviews rose from 1,725 to 1,752 and customer bindings from
 170 to 263. More cities early and higher output coincided with slower
 turns. Isolate engine overhead on matching game states.
 
+### Three integrated maps and the late-turn timing question
+
+| Three maps through T250 | Total | Outside Storekeeper | Mean seconds | T201–250 seconds | Worst seconds | Population | Production | Net Gold |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Stock | 132 | 2 | 5.83 | 10.78 | 22.80 | 1,583 | 4,703 | 1,182 |
+| Previous Lite | 5,920 | 2,701 | 7.77 | 14.22 | 26.48 | 1,772 | 5,688 | 1,387 |
+| restore5 | 5,834 | 2,196 | 8.76 | 16.81 | 28.39 | 1,919 | 6,067 | 2,819 |
+| sea1 | 5,946 | 3,019 | 7.91 | 14.93 | 24.67 | 1,868 | 6,278 | 3,034 |
+| Full | 4,836 | 666 | 7.94 | 13.98 | 26.89 | 1,708 | 5,833 | 1,743 |
+
+These are 564 clean intervals shared by all five arms. The Service
+counts use the original AI seats. Economy columns sum the three T250
+observations. The new planner increased non-Storekeeper output by 318
+against previous Lite, while adding just 26 turns overall. The third map
+alone went from 22 to 28 cities by T100. By T250 those empires had 54
+cities each and a population gap of 117.
+
+The coarse gameplay timer crossed 125 one-second boundaries during
+sea1 reviews on the shared turns, against 218 on previous Lite and
+242 on restore5. The last 50 turns of each game accounted for 34,
+72 and 92 of those boundaries respectively. The callback alone looks
+cheaper. The end-to-end wait remains above the 1.5 second budget.
+
+**Next measurement.** Use the same T225 save on 131226137
+(`320edb7e9b4b`) through T240 for three short replays. The
+[diagnostic timer](../../tools/native_ai/late_placement/lite_review_clock.py)
+reads the UI clock on either side of the normal Lua pass. The first
+arm retains the benchmark trace. The second keeps just the controller's
+startup, survey and fault receipts. The third skips the turn pass after
+the saved turn. A saved city can still have native adjustments, and
+event callbacks, AI orders and simulation continue. Check the game
+trajectories and compare paired clean intervals. A small difference
+between quiet and skipped passes would limit the likely benefit from
+less frequent spatial surveys. It would leave the separate costs of
+empire growth and existing modifiers unresolved.
+
 ## Three completed control maps, 16 December
 
 The **previous Lite** build sets the higher Service target. The `restore5`

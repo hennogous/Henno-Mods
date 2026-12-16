@@ -1,0 +1,62 @@
+"""Verify that timing the standalone pass never controls a game decision."""
+from pathlib import Path
+from unittest import TestCase
+
+from lupa.lua51 import LuaRuntime
+
+from lite_review_clock import LUA, samples, timed_pin, verify_omission
+
+
+class LiteReviewClock(TestCase):
+    def test_incomplete_or_duplicate_measurements_fail(self):
+        record='CSC_AI_Lite: CSC_PASS_SECONDS\t226\t0.173000\n'
+        self.assertEqual(samples(record,226,226),{226:0.173})
+        with self.assertRaises(RuntimeError):
+            samples(record,226,227)
+        with self.assertRaises(RuntimeError):
+            samples(record*2,226,226)
+        with self.assertRaises(RuntimeError):
+            samples(record.replace('0.173000','0.000000'),226,226)
+
+    def test_missing_clock_and_quiet_logging_preserve_each_player_pass(self):
+        root=Path(__file__).resolve().parents[4]/'Civ Supply Chains'
+        original=(root/LUA).read_bytes().replace(b'local traceLite = false',b'local traceLite = true')
+        for quiet,skip in [(True,225),(True,None),(False,None)]:
+            payload={LUA:original,'manifest':b'base'}
+            timed=timed_pin(payload,quiet=quiet,skip_after=skip)
+            self.assertEqual((timed['manifest'],payload[LUA]),(b'base',original))
+            code=timed[LUA].decode().replace('\r\n','\n')
+            trace=code[code.index('local traceLite ='):code.index('\ndo\n-- The map supplies sites.')]
+            calculate=code[code.index('local disabled = false\nlocal function advance()'):
+                           code.index('GameEvents.OnGameTurnStarted.Add(advance)')]
+            runtime=LuaRuntime()
+            runtime.globals().omitted=skip is not None
+            runtime.execute("""
+                local calls,received=0,{}
+                local function print(key,...) received[key]={...} end
+                local singlePlayer=function() return true end
+                local ExposedMembers={}
+                local PlayerManager={GetAliveMajors=function() return {3,4} end}
+                local Game={GetCurrentGameTurn=function() return 226 end}
+                local reviewPlayer=function(p) calls=calls+1 end
+            """ + trace + calculate + """
+                advance()
+                assert(calls==(omitted and 0 or 2) and not received.CSC_PASS_SECONDS)
+                local now=1
+                ExposedMembers.CSC_ReplaySeconds=function() now=now+.25 return now end
+                advance()
+                assert(calls==(omitted and 0 or 4) and received.CSC_PASS_SECONDS[2]=='0.250000')
+                assert((received.CSC_PASS_SKIPPED~=nil)==omitted)
+                Game.GetCurrentGameTurn=function()return 225 end
+                advance()
+                assert(calls==(omitted and 2 or 6))
+                print('CSC_LOCAL_CUE_REVIEW',226)
+                assert(received.CSC_LOCAL_CUE_REVIEW and not received.CSC_LOCAL_CUE_FAULT)
+            """)
+
+    def test_skip_requires_each_turn_and_no_unexpected_survey(self):
+        trace='CSC_LOCAL_CUE_REVIEW\t225\nCSC_PASS_SKIPPED\t226\nCSC_PASS_SKIPPED\t227\n'
+        verify_omission(trace,225,227)
+        for wrong in [trace*2, trace.replace('226','227'), trace+'CSC_LOCAL_CUE_REVIEW\t227']:
+            with self.assertRaises(RuntimeError):
+                verify_omission(wrong,225,227)
