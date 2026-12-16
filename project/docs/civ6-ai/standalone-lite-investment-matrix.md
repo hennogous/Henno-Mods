@@ -99,6 +99,37 @@ searches produced an expression. Only 54 changed the published deduction.
 Revalidating an existing exact expression is another option if the Lua
 clock identifies that pass as expensive.
 
+### Three Hubs and a Theater, 16 December
+
+The T75–97 replay of 131226137 (`three-hubs-sea1`) reproduced all
+three losses. The risky river sites showed +2 Gold while the Quarter was
+under construction, then +3 Gold and one private adjacency point after
+completion. Each city had resource-free land with +2 and no private bonus.
+Contract IDs changed on reload. These are the replay's readings.
+
+| City | Lost Base | Clear plot | First +3 reading | Hub request | Founded |
+|---|---|---:|---:|---:|---:|
+| Haddington | Bananas 1803 | 1727 | T85 | T86 at 966 | T87 |
+| Tenayuca | Cattle 1763 | 1837 | T88 | T88 at 500 | T93 |
+| Kerma | Flax 643 | 642 | T81 | T89 at 690 | T90 |
+
+Tenayuca illustrates why a longer search can still fail. Cattle 1763 and
+frontier 1691 each had four Plains, two Grassland and three Rainforest
+neighbors. Every signed sum using only those terrain and feature counts
+will agree on both sites. Their river access differs. The existing
+six-term terrain and feature search exhausted 2,626 combinations on T81
+and T83, then reused the miss on T87. Kerma had a different issue.
+Its exact solution for 643 targeted the Entertainment Complex on T83,
+T85 and T88. Test that same expression against the Hub's own legal set.
+
+On 121226117, the T200–208 Atzcapotzalco replay reproduced the loss of
+an operating Dockmaster. Flax 2365 offered +1 Culture and one private
+point. Legal alternative 2441 beside the Quarter had zero Culture and
+one private point. The Theater request arrived on T201 at 1,410 and
+took the Flax on T205. Dockmaster was active through T205 and absent
+from T206. A fresh test needs the earlier T175 checkpoint to cover
+the last pre-request review on T199.
+
 ### Map 131226127, first of four
 
 The first game improved early customer placement. **Nine of 15 early

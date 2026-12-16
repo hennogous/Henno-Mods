@@ -306,3 +306,10 @@ tests passed. The sale1 T175–210 check is queued behind Edinburgh via
 roxburgh-integrated.py (23436). The two-host supplier overlay is ready
 for review against the T75 Hub survey before scheduling. Only the main
 Lua differed from frozen sea1 in the sale1 pin.
+
+13:57 UTC. Neon review 19, next no earlier than 14:57 UTC. Prefer a
+penalty on the sole Base with a close substitute. The suggested single
+district-agnostic private adjacency has no equivalent in our active SQL.
+Three Hubs and Theater reproduced in their short controls. Scheduled
+kerma-guard.py 15484 after 23436, then atz-guard.py 21252 with its
+own T175 control and treatment only if the Flax loss repeats.
