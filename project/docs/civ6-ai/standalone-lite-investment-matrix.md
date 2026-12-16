@@ -139,6 +139,32 @@ took the Flax on T205. Dockmaster was active through T205 and absent
 from T206. A fresh test needs the earlier T175 checkpoint to cover
 the last pre-request review on T199.
 
+### A cheaper distinction than terrain alone
+
+The three Hub losses in the T75 replay shared a useful property. On
+the last pre-request survey the supplier had two adjacent districts,
+including the Quarter foundation. The alternative had fewer. Counted
+from the plot survey, these are physical neighbors. Check the actual
+private yield separately as the Quarter finishes.
+
+| City and turn | Supplier / neighboring districts | Clear +2 site / neighbors | Other sites reaching two |
+|---|---|---|---|
+| Haddington T84 | 1803 / 2 | 1727 / 0 | 1951 at +0 |
+| Tenayuca T87 | 1763 / 2 | 1837 / 1 | 1839 at +0 |
+| Kerma T88 | 643 / 2 | 642 / 1 | None |
+
+Adding river access to the exact Tenayuca search still found no
+solution after 2,952 combinations across 27 sites. Try a single
+[negative district pair](../../tools/native_ai/late_placement/lite_district_pair_guard.py)
+on the three-city replay. Require an alternative within one ordinary
+point and allow the same deduction only on strictly inferior sites.
+Preserve active customer offers. The two +0 sites were themselves
+potential customers, already passed over for better natural adjacency.
+Check those choices again after completion. Count frontier plots as
+if acquired, since their district adjacency can switch on at purchase.
+The adjustment only deducts, so a change of ownership cannot give a
+positive award elsewhere. A stronger competing district could still win.
+
 The earlier `theater-175-control` branched before that window. The city
 requested Bakers on T201 and did not build the Theater. Dockmaster ran
 T194–202. The Flax remained improved, owned and intact through T208,
@@ -415,6 +441,15 @@ The original traced observer installed the same clock twice. Every
 turn had two identical timestamps. The report counted each pair once
 from a temporary copy and retained the raw log. The quiet and skipped
 arms used the corrected single registration.
+
+The next timing test reuses the quiet pin on the same T225 save.
+[The replay controller](../../tools/native_ai/late_placement/lite_review_clock.py)
+attaches the historical B terrain definitions once before timing.
+This pin never sets those switches. Check every receipt and verify
+that the extra rules have zero subjects before allowing autoplay.
+Compare production choices, Service readings, observer cost and
+turn intervals with the quiet run. This isolates the cost of retaining
+unused rules from the cost of changing which sites Civ values.
 
 ### Which Quarter starts are worth protecting?
 

@@ -2,12 +2,52 @@
 from pathlib import Path
 from unittest import TestCase
 
-from lupa.lua51 import LuaRuntime
+from lupa.lua51 import LuaError, LuaRuntime
 
-from lite_review_clock import LUA, install, samples, timed_pin, verify_omission
+from lite_review_clock import LUA, dormant_trial, install, samples, timed_pin, verify_omission
 
 
 class LiteReviewClock(TestCase):
+    def test_retained_rules_never_activate_or_touch_existing_switches(self):
+        vm=LuaRuntime()
+        vm.execute("""
+            Game={GetCurrentGameTurn=function()return 225 end}
+            local prefix='CSC_AI_VOC_DISTRICT_CSC_BAKERS_QUARTER__'
+            GameInfo={Modifiers=function()
+                local ids={'B_TERRAIN_SNOW','F_TERRAIN_SNOW','B_TERRAIN_PLAINS'}
+                return function()
+                    local key=table.remove(ids,1)
+                    if key then return {ModifierId=prefix..key} end
+                end
+            end}
+            local city={GetX=function()return 2 end, GetY=function()return 3 end,
+                GetProperty=function()return nil end, AttachModifierByID=function(_,id)
+                    assert(id:find('__B_TERRAIN_'))
+                    attached[#attached+1]=id
+                    return receipt
+                end}
+            attached={};receipt=0;applied=0
+            Map={GetPlot=function()return {GetProperty=function()return flag end} end}
+            Players={[1]={GetCities=function()return {Members=function()return ipairs({city})end} end}}
+            GameEffects={GetModifiers=function()return {1,2}end,
+                GetModifierDefinition=function(i)return {Id=attached[i]}end,
+                GetModifierSubjectCount=function()return applied end}
+            function print(...)output=table.concat({...},' ')end
+        """)
+        class Controller:
+            def cmd(self,script,context,label):
+                vm.execute(script)
+                return vm.globals().output
+        self.assertEqual(dormant_trial(Controller(),[1],225),
+                         dict(bound=2,cities=1,per_city=2,subjects=0))
+        vm.execute('attached={}; flag=1')
+        with self.assertRaisesRegex(LuaError,'assertion failed'):
+            dormant_trial(Controller(),[1],225)
+        self.assertEqual(vm.eval('#attached'),0)
+        vm.execute('flag=nil; applied=1')
+        with self.assertRaisesRegex(RuntimeError,'Mismatch'):
+            dormant_trial(Controller(),[1],225)
+
     def test_only_clock_bridge_added_to_existing_observers(self):
         from unittest.mock import Mock
         controller = Mock()

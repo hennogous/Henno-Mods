@@ -367,3 +367,10 @@ Storekeeper, 9.02s vs 8.91s on sea1, 14 unsupplied in both. Leave out of
 release. At 16:43, 9536 had launched Kerma water check. Then Theater T200
 17828, visible1 21928 and T150 Madrid price check 13584. Next check
 16:58 UTC, next Neon no earlier than 17:00 UTC.
+
+16:56 UTC. User-requested queue check at 16:47:53 moved next check
+to 17:03. Two diagnostic jobs follow Madrid. PID 10812 replays the
+three Hubs with a counted neighboring-district deduction, then 8880
+measures unused B-rule retention on the quiet T225 pin. The B gates
+must remain off. Check the game and timing receipts. 387 offline
+tests passed, including the two new overlays. No changes to the mod.

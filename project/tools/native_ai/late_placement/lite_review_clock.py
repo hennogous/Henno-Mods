@@ -68,6 +68,71 @@ print('CSC_REPLAY_TIMER_READY')
     require('CSC_REPLAY_TIMER_READY' in response,'Missing UI timer')
 
 
+def dormant_trial(c, seats, start):
+    """Replay only. Increase the cost of retaining *unused* Quarter bindings.
+
+    The historical B terrain switch is still registered for old saves,
+    but the current pin only publishes F/X or signed terms. Reject a save
+    with this switch already in use. Never set its activating property.
+    Compare against the identical quiet release and saved opening. The
+    one-time attachment occurs before the first timed autoplay interval.
+    """
+    require(seats and all(type(pid) is int and pid>=0 for pid in seats)
+            and type(start) is int and start>0, 'Unknown timer seats or turn')
+    script = 'local seats={'+','.join(map(str,sorted(seats)))+'}\n'+f'local saved={start}\n'+"""
+assert(Game.GetCurrentGameTurn()==saved)
+local rules={}
+for row in GameInfo.Modifiers() do
+    if row.ModifierId:match('^CSC_AI_VOC_DISTRICT_CSC_.+_QUARTER__B_TERRAIN_') then
+        rules[#rules+1]=row.ModifierId
+    end
+end
+table.sort(rules)
+assert(#rules>0)
+local cities={}
+for _,pid in ipairs(seats) do
+    local player=assert(Players[pid])
+    for _,city in player:GetCities():Members() do
+        local center=Map.GetPlot(city:GetX(),city:GetY())
+        for _,id in ipairs(rules) do
+            assert(not city:GetProperty(id..'_BOUND') and (center:GetProperty(id) or 0)==0)
+        end
+        cities[#cities+1]=city
+    end
+end
+local total=0
+for _,city in ipairs(cities) do
+    for _,id in ipairs(rules) do
+        local receipt=city:AttachModifierByID(id)
+        assert(type(receipt)=='number' and receipt>=0)
+        total=total+1
+    end
+end
+print('CSC_DORMANT_ATTACHED',total,#cities,#rules)
+"""
+    raw=c.cmd(script,'GameCore_Tuner','measure-unused-attachments')
+    attached=re.search(r'CSC_DORMANT_ATTACHED\s+(\d+)\s+(\d+)\s+(\d+)',raw)
+    require(attached is not None, 'Inactive rules were unavailable or already used')
+    count,cities,rules=map(int,attached.groups())
+    require(count>0 and count==cities*rules,'Unexpected number of trial rules')
+    verify="""
+local total,applied=0,0
+for _,id in pairs(GameEffects.GetModifiers()) do
+    local row=GameEffects.GetModifierDefinition(id)
+    if row and row.Id and row.Id:match('^CSC_AI_VOC_DISTRICT_CSC_.+_QUARTER__B_TERRAIN_') then
+        total=total+1
+        applied=applied+GameEffects.GetModifierSubjectCount(id)
+    end
+end
+print('CSC_DORMANT_CHECK',total,applied)
+"""
+    raw=c.cmd(verify,'PlotInfo','verify-unused-attachments')
+    observed=re.search(r'CSC_DORMANT_CHECK\s+(\d+)\s+(\d+)',raw)
+    require(observed and tuple(map(int,observed.groups()))==(count,0),
+            'Mismatch between retained and unused rules')
+    return dict(bound=count,cities=cities,per_city=rules,subjects=0)
+
+
 def samples(log, first, last):
     measured={}
     for t,elapsed in re.findall(r'CSC_PASS_SECONDS\s+(\d+)\s+([\d.]+)',log):

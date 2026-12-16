@@ -178,6 +178,8 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
         if timed:
             import lite_review_clock
             lite_review_clock.install(c)
+            if timed=='dormant':
+                write_json(out/'dormant-trial.json',lite_review_clock.dormant_trial(c,seats,start))
         c.play_replay(end)
     finally:
         try:
