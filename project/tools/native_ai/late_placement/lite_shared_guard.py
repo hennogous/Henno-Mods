@@ -1,4 +1,4 @@
-"""Replay-only extension of one signed supplier deduction to a second host.
+"""Replay-only reuse of one signed supplier deduction on competing hosts.
 
 The winning host still owns the city's single solver call. Reuse its
 already rounded expression only if the other district independently
@@ -71,7 +71,7 @@ end
 """
 
 
-def variant(payload, player, city, first):
+def variant(payload, player, city, first, *, share_six=False):
     """Isolate a diagnostic to one district-owning city in a matched replay."""
     require(all(type(v) is int and v >= 0 for v in (player, city, first)), 'Invalid guard trial')
     code = payload[LUA].decode().replace('\r\n', '\n')
@@ -139,4 +139,27 @@ def variant(payload, player, city, first):
         end
     end
     if #terms<1 or #terms>6 then return end""")
+    if share_six:
+        # Atzcapotzalco had three simultaneous threats to one working
+        # supplier. Reprice all independently eligible hosts that fit in
+        # the ordinary six terms. Always test against the *original* two
+        # terms, never the growing publication list. No second solve.
+        replace('if count<1 or count>12 then return end', 'if count<1 or count>6 then return end')
+        replace('local sibling,terms=otherGuard(pattern,guard,snapshot.guardCandidates)',
+                """local source={gain=pattern.gain,terms={}}
+            for i,term in ipairs(pattern.terms) do source.terms[i]=term end
+            local choices={}
+            for _,entry in ipairs(snapshot.guardCandidates or {}) do
+                choices[#choices+1]=entry
+            end
+            while #source.terms>0 and #pattern.terms+#source.terms<=6 do
+                local sibling,terms=otherGuard(source,guard,choices)
+                if not sibling then break end
+                -- Remove by identity, not candidate order. The helper
+                -- chooses smallest ordinary gap, then stable host ID.
+                for i,entry in ipairs(choices) do
+                    if entry==sibling then table.remove(choices,i);break end
+                end""")
+        replace('            if sibling then\n                for _,term in ipairs(terms) do',
+                '                for _,term in ipairs(terms) do')
     return {**payload, LUA: code.encode()}

@@ -389,3 +389,7 @@ PID 5444 follows 14312 and replays T125–156 Dumfries on the same
 131226137 pin. Inspect 1578 for both industries, and the Hub alternative
 1504. Added foundation_mix, recompiled the four games x five arms,
 389 tests passed. No change to release or installed package.
+
+17:20 UTC. Checked 17:18:27. Visible1 at T65, theater guard repeated
+the loss. Added the six-term retry, PID 3872 after 5444. 390 tests passed.
+Next game check at 17:33:30, next Neon after 18:01 UTC.

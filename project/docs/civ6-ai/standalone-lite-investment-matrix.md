@@ -178,6 +178,18 @@ took the Flax on T205. Dockmaster was active through T205 and absent
 from T206. A fresh test needs the earlier T175 checkpoint to cover
 the last pre-request review on T199.
 
+**Matched T200 result.** The extra review preserved the original failure
+in `theater-200-control`. In `theater-200-guard`, the Holy Site, Commercial
+Hub and Theater Square all qualified for a deduction on Flax 2365. The
+two-host limit left the Theater out. Both games submitted contract 4288
+at 1,410 on T201, placed the Theater on T205 and lost Dockmaster at T206.
+The [next test](../../tools/native_ai/late_placement/lite_shared_guard.py)
+allocates the ordinary six terms across all hosts where the expression
+is valid. One two-term search can cover three hosts in this example.
+The saved term limit stays at six. Of the 54 changes to a signed supplier
+deduction on the four maps, 35 used one to three terms, short enough for
+at least one reuse if another district independently passes its checks.
+
 ### A cheaper distinction than terrain alone
 
 The three Hub losses in the T75 replay shared a useful property. On

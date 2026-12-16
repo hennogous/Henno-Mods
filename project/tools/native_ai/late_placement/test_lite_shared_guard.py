@@ -45,9 +45,16 @@ class SharedGuard(TestCase):
             """)
 
     def test_validate_reuse_reload_and_withdrawal(self):
+        self.check_publication(share_six=False)
+
+    def test_share_one_solve_among_three_competing_districts(self):
+        self.check_publication(share_six=True)
+
+    def check_publication(self,share_six):
         project = Path(__file__).resolve().parents[4]/'Civ Supply Chains'
-        code = variant({LUA: (project/LUA).read_bytes()}, 1, 7, 75)[LUA].decode()
+        code = variant({LUA: (project/LUA).read_bytes()}, 1, 7, 75, share_six=share_six)[LUA].decode()
         vm = LuaRuntime()
+        vm.globals().shareSix = share_six
         vm.execute("assert(loadstring(...))", code)
         publisher = code[code.index('local patternIds={}'):code.index('local previousClear=servicePolicy.clear')]
         vm.execute("""
@@ -89,9 +96,9 @@ class SharedGuard(TestCase):
             local a,b,c=case('COMPLEX',7,0),case('HUB',6,0),case('THEATER',8,1)
             local s={exactGuard=a,guardCandidates={c,b,a}}
             assert(servicePolicy.finishGuard(city,city,1,80,s))
-            assert(calls==1 and props.bundleCOUNT==4 and props[ids[4].ModifierId]==1)
+            assert(calls==1 and props.bundleCOUNT==(shareSix and 6 or 4) and props[ids[4].ModifierId]==1)
             assert(recheckGuard(city,b).gain==-1 and recheckGuard(city,a).gain==-1)
-            assert(not recheckGuard(city,c))
+            assert((recheckGuard(city,c)~=nil)==shareSix)
             b.rows[2].geometry.known=false
             assert(servicePolicy.finishGuard(city,city,1,81,s))
             assert(props[ids[4].ModifierId]==0 and props[ids[6].ModifierId]==1)
