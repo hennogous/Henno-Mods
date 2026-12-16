@@ -1,7 +1,7 @@
 """Small passive-log fixtures for supply follow-up and the two material gates."""
 from unittest import TestCase
 
-from lite_supply_history import events, window, service_gaps, industry_outcomes
+from lite_supply_history import events, window, service_gaps, industry_outcomes, base_exposure
 
 
 def record(kind, **fields):
@@ -28,6 +28,24 @@ def back(turn, plot=11, material='base'):
 
 
 class InputHistory(TestCase):
+    def test_shared_supplier_has_one_action_and_separate_exchange_clocks(self):
+        def interruption(plot,material='base',**clock):
+            return dict(key=(1,plot,str(plot+100)),material=material,down=12,
+                        lost_plots=[99],links=[{}],**clock)
+        first=interruption(10,back=18)
+        first['links'].append({})
+        second=interruption(20,until=16)
+        gaps=[first,second,interruption(10,'specialty'),interruption(30,back=13)]
+        removals=[dict(key=g['key'],material='base',decision=True,turn=14,
+                       supplier=99,cause='harvest') for g in gaps]
+        rows=base_exposure(gaps,removals,20)
+        self.assertEqual(len(rows),1)
+        self.assertEqual((rows[0]['links'],rows[0]['turns']),(4,17))
+        self.assertEqual(rows[0]['actions'],[(14,99,'harvest')])
+        self.assertEqual(base_exposure([gaps[-1]],removals,20)[0]['actions'],[])
+        early=base_exposure(gaps,removals,12)[0]
+        self.assertEqual((early['turns'],early['actions']),(4,[]))
+
     def test_supply_at_founding_is_fixed_even_if_operation_changes_later(self):
         from lite_investment_results import foundation_mix
         rows=[dict(founded=150,base=2,turns=140),dict(founded=151,base=3,turns=24),

@@ -1005,6 +1005,48 @@ other improvements of that type around the same Quarter industry in
 the empire. Compare the same two sites, Builder choices and Services.
 Stop if the control keeps both resources.
 
+### Which supplier interruptions put the most trade at risk?
+
+On all four `sea1` maps, **nine single deposits serving multiple
+exchanges accounted for 768 of 1,495 turns without working Base**
+after an interruption. This counts a separate turn for each previously
+active seller–buyer link. Four of those nine outages had no associated
+district, Wonder or harvest. Five such decisions interrupted ten
+exchanges, accounting for 728 turns of exposure.
+
+The [supply reader](../../tools/native_ai/late_placement/lite_supply_history.py)
+reports `base_exposure` for exchanges active immediately before a
+last-working-Base loss and absent on the following reading. Stop at
+restoration of working Base, the end of the ownership stint, a new
+outage or T250. Keep simultaneous losses of several deposits in one
+group, separate from a single deposit supporting multiple links.
+Join a subsequent last-deposit decision only on the same Quarter and
+plot during that outage. For example, at Salamanca the Wheat Farm
+disappeared T176 and the loss census saw the University of Sankore
+on T187 following the T186 foundation. The time exposed
+includes those eleven turns. Other requirements may also fail during
+an outage, so use these numbers to prioritize replays.
+
+| Four maps | Interrupted links | Turns without Base | Of which a single deposit supported multiple links |
+|---|---:|---:|---:|
+| Previous Lite | 28 | 1,092 | 466 |
+| restore5 | 41 | 1,167 | 100 |
+| sea1 | 45 | 1,495 | 768 |
+| Full | 15 | 335 | 52 |
+
+For `sea1`, four Wonder losses affected six links for 637 turns.
+Ordinary districts accounted for 273 turns and harvests for 151.
+Big Ben alone accounted for 462. It requires a river site beside a
+Commercial Hub, precisely the land a Bakers and Hub layout can use.
+In Nidaros, only Wheat 2019 met the river condition beside Hub 2020
+without an earlier district. Contract 2239 arrived T114 and took that
+site T115. In Tenochtitlan, Hub 2247 had two other river neighbors,
+2320 and 2321, free of districts when contract 3185 arrived T152.
+The map gives the river and earlier foundations. Use the T150 replay
+(`d94b38544605`) to verify actual Wonder legality before testing the
+same shared-input strategy on Maize 2248. Confirm the selected site,
+the submitted bid and both Storekeeper and Innkeeper independently.
+
 ### Smaller penalty catalogue, offline experiment
 
 The [terrain screen](../../tools/native_ai/late_placement/lite_compact_floor.py)

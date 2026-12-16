@@ -6,7 +6,7 @@ import sqlite3
 from contextlib import closing
 from types import SimpleNamespace
 
-from driver import (HERE, HeldProcess, launch, load, make_probe_controller, native_inventory,
+from driver import (HERE, HeldProcess, launch, load, lua, make_probe_controller, native_inventory,
                     read, require, restore_preferences, sha, write_json)
 from economy_factorial import development_package_files, native_profile, rhai5_stack_options, select_stack
 from lightweight_guidance import observers, verify_modules
@@ -33,13 +33,27 @@ def site_surveys(requests,seats):
     return result
 
 
+def wonder_observer(player, supplier, watch_wonder):
+    """Reuse the site census without changing the earlier SQL experiment."""
+    city,building=watch_wonder
+    require(type(supplier) is int and supplier>=0
+            and all(isinstance(s,str) and s.startswith(prefix) and s.isascii()
+                    and s.replace('_','').isalnum()
+                    for s,prefix in ((city,'LOC_CITY_NAME_'),(building,'BUILDING_'))),
+            'Expected an input plot, city name key and Wonder')
+    case=dict(player=player,plot=supplier,city=city,wonder=building)
+    return '\n'.join([read(HERE/'city_material_cue_sites.lua'),read(HERE/'observe_supply_district_sites.lua'),
+                      'local case='+lua(case),read(HERE/'lite_supplier_wonder.lua')])
+
+
 def replay(source, study, pin, start, end, player, label, customer=None, forecast=None, supplier=None,
-           recover_from=None, surveys=(), timed=False, watch_buyer=None, other_inputs=()):
+           recover_from=None, surveys=(), timed=False, watch_buyer=None, other_inputs=(), watch_wonder=None):
     """The first launch freezes the restored package for subsequent matched arms."""
     pins=load(source.parent.parent/'study.json')['pins']
     protocol=load(source/'protocol.json')
     seats=load(source/'source.json')['original_ai']
     watches=site_surveys(surveys,seats)
+    wonder=wonder_observer(player,supplier,watch_wonder) if watch_wonder is not None else None
     require(not other_inputs or (supplier is not None and
             all(type(plot) is int and plot>=0 and plot!=supplier for plot in other_inputs)),
             'Additional supply plots require a different primary supplier')
@@ -153,6 +167,11 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
         raw=c.cmd('local observedPlayer='+str(player)+'\n'+read(HERE/'lite_service_unlock_watch.lua'),
                   'PlotInfo','watch-service-research')
         require('CSC_UNLOCK_WATCH_READY' in raw,'Research observer unavailable')
+        if wonder:
+            response=c.cmd(wonder,'PlotInfo','watch-wonder-alternatives')
+            require('CSC_SUPPLY_REPLAY_CITY' in response and 'CSC_SUPPLY_REPLAY_DONE' in response,
+                    'Wonder survey did not reach the city')
+            write_json(out/'wonder.json',dict(player=player,plot=supplier,city=watch_wonder[0],wonder=watch_wonder[1]))
         if supplier is not None:
             require(isinstance(supplier,int) and supplier>=0,'Invalid supplier index')
             setup=f'local trackedInput,surveyPlayer,surveyBuilders={supplier},{player},true\n'
@@ -239,6 +258,12 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
                                          {(player,plot) for plot in (supplier,*other_inputs)},width,
                                          competition=(out/'builder-competition.csv.gz',{player}))
     log=read(out/'Lua.log')
+    if wonder:
+        from lite_supplier_retention import decisions
+        import re
+        seen={int(t) for t in re.findall(r'CSC_SUPPLY_REPLAY_CITY\s+(\d+)',log)}
+        require(set(range(start,end))<=seen,'Missing Wonder survey turns')
+        write_json(out/'wonder-sites.json',decisions(out,load(out/'wonder.json'),start,end))
     if watches:
         require('CSC_CUSTOMER_WINDOW_FAULT' not in log and 'CSC_ALTERNATIVES_FAULT' not in log,
                 'Site observer fault')

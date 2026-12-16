@@ -2,6 +2,13 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**2.2 and 13.1 — shared inputs.** [The four-map interruption study](standalone-lite-investment-matrix.md#which-supplier-interruptions-put-the-most-trade-at-risk)
+found nine shared deposits behind just over half of previously active
+exchanges' time without Base. Test whether an early preference for an
+intact supplier also influences Wonder placement where Civ has a
+second legal option. Check Big Ben in Tenochtitlan and the Solar Farm
+jobs in Meroë before adding pressure across an entire empire.
+
 **17 December — supplier loss before the replacement unlock.** The
 [first balanced map](standalone-lite-investment-matrix.md#balanced-candidate-first-map)
 gained 49 Service turns and saved 0.51 seconds per turn versus `sea1`,

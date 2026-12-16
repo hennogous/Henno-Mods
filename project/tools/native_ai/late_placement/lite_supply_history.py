@@ -231,6 +231,48 @@ def industry_outcomes(foundations, losses, episodes, end):
     return result
 
 
+def base_exposure(episodes, losses, end):
+    """Rank interruptions by the time the original links lacked working Base.
+
+    Unlike a simple deposit-loss count, this gives a long-running exchange
+    and several simultaneous customers appropriate weight. This is exposure,
+    not a forecast of the turns a fix would recover. The seller, recipient
+    or city might have stopped trading for another reason in the meantime.
+    """
+    affected = defaultdict(list)
+    for row in losses:
+        if row['material']=='base' and row['decision']:
+            affected[row['key']].append(row)
+    grouped = {}
+    for gap in episodes:
+        if gap['material']!='base' or not gap.get('links') or gap['down']>end:
+            continue
+        # Crop at the first return, ownership change or next independent
+        # outage. Count a later harvest only if it removed this same input
+        # before any restoration. Preserve both clocks in the result.
+        until = min(end+1, gap.get('back',end+1), gap.get('until',end+1))
+        plots = tuple(sorted(gap['lost_plots']))
+        player,quarter,_ = gap['key']
+        key = player,gap['down'],plots
+        entry = grouped.setdefault(key,dict(player=player,down=gap['down'],plots=list(plots),
+                                            actions=set(),quarters=set(),links=0,turns=0))
+        entry['quarters'].add(quarter)
+        entry['links'] += len(gap['links'])
+        entry['turns'] += len(gap['links'])*(until-gap['down'])
+        for r in affected[gap['key']]:
+            if gap['down']<=r['turn']<until and r['supplier'] in plots:
+                entry['actions'].add((r['turn'],r['supplier'],r['cause']))
+    rows = []
+    for key in sorted(grouped):
+        entry = grouped[key]
+        # If two deposits go down together one exchange has one clock.
+        # Keep the group separate from a single plot serving two Quarters.
+        entry['quarters'] = sorted(entry['quarters'])
+        entry['actions'] = sorted(entry['actions'])
+        rows.append(entry)
+    return rows
+
+
 def summarize(arm):
     end = load(arm/'protocol.json')['turn']
     seats = set(load(arm/'source.json')['original_ai'])
@@ -241,6 +283,7 @@ def summarize(arm):
                      for d in (100, None)} for m in ('base', 'specialty')},
         by_industry=industry_outcomes(foundations, losses, episodes, end) if end==250 else {},
         first_owner_deposit_events=losses,
+        base_exposure=base_exposure(episodes, losses, end),
         supply_service_gaps=service_gaps(episodes),
         working_interruptions=episodes)
 

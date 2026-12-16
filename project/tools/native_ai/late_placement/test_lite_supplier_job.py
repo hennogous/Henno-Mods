@@ -10,6 +10,17 @@ from test_lite_lifecycle import LUA as SCRIPT, SQL as DATABASE
 
 
 class SupplierJobTests(unittest.TestCase):
+    def test_wonder_replay_uses_ordinary_placement_query_on_named_city(self):
+        from lite_service_unlock_replay import wonder_observer
+        setup=('LOC_CITY_NAME_TENOCHTITLAN','BUILDING_BIG_BEN')
+        script=wonder_observer(3,2248,setup)
+        LuaRuntime().compile(script)
+        for token in (*setup,'2248','p:CanHaveWonder','CSC_RETAIN_WONDER'):
+            self.assertIn(token,script)
+        self.assertNotIn('SetProperty(',script)
+        with self.assertRaises(RuntimeError):
+            wonder_observer(3,None,setup)
+
     def test_deposit_trials_price_each_harvestable_input_once_only_for_standalone(self):
         from lite_job_edges import statement, RESOURCE_TRIALS
         for test,amount in RESOURCE_TRIALS.items():
