@@ -339,3 +339,9 @@ Next game check 15:11 UTC.
 Shrine displayed +48 on T127 vs T131 but left 23 city records unchanged.
 Do not promote. Integrated Roxburgh T175 live, subsequent Kerma and
 earlier Theater pair on 2112, then compact1 on 11792. Next check 15:26.
+
+15:26 UTC. Integrated Roxburgh delivered six Innkeeper readings T205–210.
+Kerma five-term shared guard reached Hub on T83 but moved the T90 choice
+to an Aqueduct on the same sole Base 643. Keep diagnostic only pending
+Atzcapotzalco. Next scheduled check 15:41:30. Helper sup29 checks both
+PIDs. No changes to the main release beyond the sale exception.

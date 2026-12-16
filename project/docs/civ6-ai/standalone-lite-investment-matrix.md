@@ -120,7 +120,16 @@ will agree on both sites. Their river access differs. The existing
 six-term terrain and feature search exhausted 2,626 combinations on T81
 and T83, then reused the miss on T87. Kerma had a different issue.
 Its exact solution for 643 targeted the Entertainment Complex on T83,
-T85 and T88. Test that same expression against the Hub's own legal set.
+T85 and T88.
+
+The `three-hubs-guard` replay validated those same five terms for the
+Commercial Hub on T83, 85, 88 and 90. Plot 643 showed −1 at weight six
+in the Hub preview, alongside +3 ordinary Gold and the standing private
+point. The T89 Hub request disappeared. The AI now proposed an Aqueduct
+on T85 at 369, founded it on 643 on T90, and submitted a Hub at 838
+on T96. Both games lost the supplier on T91. A change to the district
+winner is insufficient here. Check whether another legal water connection
+exists before extending any penalty to an Aqueduct.
 
 On 121226117, the T200–208 Atzcapotzalco replay reproduced the loss of
 an operating Dockmaster. Flax 2365 offered +1 Culture and one private

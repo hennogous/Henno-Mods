@@ -674,4 +674,11 @@ within one candidate comparison. A prerequisite such as a Shrine cannot
 promise a Temple's returns. The normal signed pattern, production and
 capacity checks still apply. The experiment used a city-specific
 [overlay](https://github.com/hennogous/Henno-Mods/blob/1ffdcd30/project/tools/native_ai/late_placement/lite_customer_price_trial.py).
-Check the integrated pin `sale1` separately before measuring broader gains.
+The [integrated code](https://github.com/hennogous/Henno-Mods/commit/94f456e1)
+repeated the outcome in `roxburgh-integrated-sale1` from the same
+T175 checkpoint. The T193 Hub request at 3,575 was followed by a
+second at 3,211 on T196. This second contract, 4244, won. Hub 688
+started T197 and finished T201. The Market drew a request at 2,663
+on T203. The city queue spent T202–206 on a unit, so leave the Market
+acquisition method open. The same producer and new recipient operated
+an Innkeeper on all six readings from T205 through T210.
