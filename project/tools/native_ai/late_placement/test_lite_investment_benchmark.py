@@ -76,6 +76,18 @@ class FullCoverage(unittest.TestCase):
         self.assertAlmostEqual(report['candidate']['share']['total'],0.5)
         self.assertIsNone(report['candidate']['share']['non_storekeeper'])
 
+    def test_density_pools_simultaneous_city_and_link_counts(self):
+        def game(cities,links):
+            return dict(samples=12,profiles={name:dict(
+                performance=dict(total=links,mean_seconds=3),
+                city_samples=dict(city_observations=cities,links=links,
+                                  non_storekeeper=1,bakers_tailors=2))
+                for name in ('stock','full','candidate')})
+        report=pool([game(10,5),game(90,10)])['candidate']
+        self.assertEqual(report['per_100_cities'],dict(links=15,non_storekeeper=2,bakers_tailors=4))
+        self.assertEqual(report['total'],15)
+        self.assertNotIn('per_100_cities',report['added'])
+
     def test_partial_coverage_survives_one_published_packet(self):
         log = """CSC_AI_PROCESSING turn=1 published=1 ok=1 wallMicros=7
 CSC_AI_PROCESSING turn=2 published=1 ok=1 wallMicros=12

@@ -29,7 +29,7 @@ Use the registered four maps below and retain the five priorities as outcome
 checks. Judge success by earlier working links and sustained total and
 non-Storekeeper Service turns alongside healthy expansion and economy.
 
-**16 December checkpoint.** [The first two maps](standalone-lite-investment-matrix.md#both-native-comparisons)
+**16 December checkpoint.** [The first two maps](standalone-lite-investment-matrix.md#two-maps-with-all-five-profiles)
 gained 422 non-Storekeeper turns over restore5 but only 24 overall.
 Retain the four-ring optimization. In [the timing audit](standalone-lite-customers.md#price-on-the-last-recorded-offer-before-nomination),
 15/15 last offers with an upgraded price matched the actual foundation.

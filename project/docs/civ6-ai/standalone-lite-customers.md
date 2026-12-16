@@ -328,7 +328,7 @@ is a separate change and leaves these customer patterns unchanged.
 
 ### Price on the last recorded offer before nomination
 
-16 December. In the first two [integrated games](standalone-lite-investment-matrix.md#both-native-comparisons),
+16 December. In the first two [integrated games](standalone-lite-investment-matrix.md#two-maps-with-all-five-profiles),
 22 available working-supply suggestions led to a foundation by T250.
 The [reader](../../tools/native_ai/late_placement/lite_customer_investment_results.py)
 joins the winning contract to its submission and checks the latest

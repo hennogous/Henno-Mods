@@ -11,7 +11,8 @@ import json
 from pathlib import Path
 
 from driver import load, require, sha
-from full_game_results import customer_coverage, quarter_rows
+from full_game_results import census, customer_coverage, quarter_rows
+from later_stage_results import service_durations
 from large_guidance_benchmark import benchmark_results
 from lite_customer_investment_results import opportunities, totals
 from lite_full_comparison import verify_session
@@ -201,6 +202,34 @@ def outside_center(quarters, seats, mapping=None, starts=None, turn=None):
     return results
 
 
+def city_samples(folder, seats, shared):
+    """Measure exchange density where the controller actually counted cities.
+
+    A rapidly expanding empire has fewer cities in the opening than at
+    victory. Sample links and cities on the same every-25-turn censuses.
+    Preserve counts for pooling before division. A city can host many links.
+    """
+    times = {t for t in shared if t>0 and t%25==0}
+    if not times:
+        return {}
+    snapshots = service_durations((folder/'Lua.log').read_text(encoding='utf-8-sig',errors='replace'),
+                                  min(times),max(times)+1)
+    require(times.issubset(snapshots['observed_turns']), 'Missing link readings for city census')
+    cities = {}
+    for t in sorted(times):
+        counts = census(folder/f'full-census-{t}.json',t)['rows']
+        cities[t] = sum(tag=='CITY' and int(row.split('\t',1)[0]) in seats for tag,row in counts)
+    observed = Counter()
+    for link in snapshots['chains']:
+        if link['player'] in seats:
+            observed[link['service']] += len(times.intersection(link['turns']))
+    total = sum(observed.values())
+    return dict(cities=cities,city_observations=sum(cities.values()),links=total,
+                non_storekeeper=total-observed[STOREKEEPER],
+                bakers_tailors=sum(n for k,n in observed.items() if k.startswith(
+                    ('BUILDING_CSC_BAKERS_','BUILDING_CSC_TAILORS_'))))
+
+
 def pool(games):
     """Add Service counts. Weight wall time by shared popup-free turns."""
     result = {}
@@ -216,13 +245,22 @@ def pool(games):
         counts['mean_seconds'] = sum(a['performance']['mean_seconds']*g['samples']
                                       for a,g in zip(arms,games))/samples
         result[profile] = dict(counts)
+        if all(arm.get('city_samples') for arm in arms):
+            n = sum(arm['city_samples']['city_observations'] for arm in arms)
+            if n:
+                # The number of counted cities is a weight, not a percent
+                # of the total output or a per-city runtime estimate.
+                result[profile]['per_100_cities'] = {
+                    key:100*sum(arm['city_samples'][key] for arm in arms)/n
+                    for key in ('links','non_storekeeper','bakers_tailors')}
     # A non-positive Full gain has no meaningful percentage target.
     # Retain the raw differences, including when Lite beats stock on time.
     if 'stock' in profiles and 'full' in profiles:
         for name in sorted(profiles-{'stock','full'}):
             current = result[name]
             delta, share = {}, {}
-            for key,base in result['stock'].items():
+            for key in games[0]['profiles']['stock']['performance']:
+                base = result['stock'][key]
                 gain = result['full'][key]-base
                 delta[key] = current[key]-base
                 share[key] = delta[key]/gain if gain>0 else None
@@ -319,6 +357,7 @@ def compare_seed(root, seed, profiles):
         out.update(performance=measures(arm),endpoint=arm.get('endpoint_services'),
                    retention=series['cohorts'],supply_gaps=series['supply_service_gaps'])
         seats = set(load(path/'source.json')['original_ai'])
+        out['city_samples'] = city_samples(path,seats,data['common_service_turns'])
         starts = district_starts(path) if mapping else {}
         out['outside_center'] = {turn:outside_center(quarter_rows(sample),seats,mapping,starts,turn)
                                  for turn in (100,150,200,250)

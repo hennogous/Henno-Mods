@@ -104,3 +104,19 @@ to check the natural rival. long-pattern-replays (7324) waits on it
 to test Meroë T100–135 and Malinalco T150–179. All scripts and same-name
 logs are under the Dec 15 placement study. Verify the last results and
 decide which candidate to run before spending the remaining full games.
+
+00:20 UTC, 16 December, sixth Neon review. Next no earlier than 01:21.
+The Full control on 121226117 verified all 249 packets, 1,491 Service
+turns, 148 outside Storekeeper. Use the pooled five-profile report in
+standalone-lite-investment-matrix.md. City exposure uses simultaneous
+observations on T25, T50 through T250, not two summed endpoint counts.
+
+The Sedeinga control reproduced both sites on T178 rather than T179
+and still selected T181 contract 4160. peer-after-pricing (22920)
+checks that the correct pair preceded that nomination and follows
+long-pattern-replays. controls-2 (1616) waits for it, then runs the
+131226137 previous Lite, restore5 and Full controls. 141226147 remains
+held for the integrated qualification. At 00:19 UTC controls-1 was
+running stock on 131226137. If the driver stops, check current game
+ownership, receipt and error logs before requeuing. Benchmark games
+keep their T1 control identities in matrix/study.json.

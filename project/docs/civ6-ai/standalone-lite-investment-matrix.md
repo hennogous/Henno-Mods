@@ -217,28 +217,28 @@ The paired `terrain1` game will test cheaper rules from the same opening.
 
 ### Map 121226117
 
-The four native profiles share 249 Service readings and 191 popup-free
-timings. Full is queued on its verified CE opening.
+The five profiles share 249 Service readings and 190 popup-free
+timings. Full published all 249 packets, with no reported failure.
 
-| T250 measure | Stock | Previous Lite | restore5 | price1 |
-|---|---:|---:|---:|---:|
-| Total Service turns | 0 | 1,070 | 1,193 | 1,310 |
-| Outside Storekeeper | 0 | 203 | 265 | 627 |
-| Bakers | 0 | 867 | 1,193 | 683 |
-| Tailors | 0 | 9 | 0 | 502 |
-| Apothecaries | 0 | 194 | 0 | 125 |
-| Distinct active links over game | 0 | 11 | 14 | 15 |
-| Active at T250 | 0 | 7 | 6 | 12 |
-| Founded with Base / starts | 4/46 | 35/47 | 44/54 | 31/38 |
-| Both material classes at foundation | 0 | 3 | 8 | 3 |
-| Observed Service returns / interruptions | 0/0 | 0/4 | 4/12 | 1/4 |
-| Cities | 50 | 48 | 54 | 46 |
-| Population | 519 | 553 | 654 | 570 |
-| Production per turn | 1,440 | 1,574 | 1,862 | 1,669 |
-| Net Gold per turn | 355 | 511 | 1,123 | 819 |
-| Mean seconds | 6.25 | 7.58 | 8.93 | 7.54 |
-| T201–250 mean seconds | 11.65 | 14.34 | 17.71 | 14.83 |
-| Maximum seconds | 22.80 | 24.71 | 27.87 | 28.22 |
+| T250 measure | Stock | Previous Lite | restore5 | price1 | Full |
+|---|---:|---:|---:|---:|---:|
+| Total Service turns | 0 | 1,070 | 1,193 | 1,310 | 1,491 |
+| Outside Storekeeper | 0 | 203 | 265 | 627 | 148 |
+| Bakers | 0 | 867 | 1,193 | 683 | 1,491 |
+| Tailors | 0 | 9 | 0 | 502 | 0 |
+| Apothecaries | 0 | 194 | 0 | 125 | 0 |
+| Distinct active links over game | 0 | 11 | 14 | 15 | 16 |
+| Active at T250 | 0 | 7 | 6 | 12 | 14 |
+| Founded with Base / starts | 4/46 | 35/47 | 44/54 | 31/38 | 28/48 |
+| Both material classes at foundation | 0 | 3 | 8 | 3 | 10 |
+| Observed Service returns / interruptions | 0/0 | 0/4 | 4/12 | 1/4 | 1/3 |
+| Cities | 50 | 48 | 54 | 46 | 51 |
+| Population | 519 | 553 | 654 | 570 | 592 |
+| Production per turn | 1,440 | 1,574 | 1,862 | 1,669 | 1,832 |
+| Net Gold per turn | 355 | 511 | 1,123 | 819 | 857 |
+| Mean seconds | 6.24 | 7.54 | 8.90 | 7.51 | 7.79 |
+| T201–250 mean seconds | 11.75 | 14.32 | 17.81 | 14.89 | 14.95 |
+| Maximum seconds | 22.80 | 24.71 | 27.87 | 28.22 | 26.89 |
 
 **Why no Innkeeper?** Through T225 the 25-turn censuses found no
 operational Bakers beside a Commercial Hub. At T200 six had working Base,
@@ -257,12 +257,38 @@ before the host unlocks. Keep the 24-preview budget and the normal
 customer unlock and natural-site checks. The `CSC_LITE_FUTURE_TERRAIN`
 marker records a locked host winning the local terrain comparison.
 
-### Both native comparisons
+### Two maps with all five profiles
 
-Common observations across stock and the three Lite versions give 384
-popup-free samples, including one extra shared turn on 131226127 when
-Full is omitted. `price1` averaged 7.91 seconds against 5.83 stock,
-7.83 previous Lite and 8.87 `restore5`. It added 2.08 seconds over stock.
+The following means use the same 382 popup-free turns. The population,
+Production and net Gold columns sum the two endpoints. Use the original
+maps above to check whether growth and output improved on each seed.
+
+| Profile | Service turns | Outside Storekeeper | Bakers + Tailors | Mean seconds | Cities | Population | Production | Net Gold |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Stock | 23 | 0 | 23 | 5.82 | 99 | 1,055 | 3,010 | 891 |
+| Previous Lite | 3,578 | 1,413 | 2,838 | 7.80 | 102 | 1,211 | 3,710 | 1,103 |
+| restore5 | 3,709 | 1,260 | 3,210 | 8.84 | 103 | 1,234 | 3,870 | 1,836 |
+| price1 | 3,733 | 1,682 | 3,363 | 7.89 | 108 | 1,282 | 3,873 | 1,628 |
+| Full | 3,345 | 435 | 3,345 | 7.73 | 94 | 1,127 | 3,613 | 1,245 |
+
+The two industries explicitly managed by Full were within 18 turns
+in aggregate. Full led the second map by 306 turns for those industries.
+`price1` spent 2.07 extra seconds per turn versus stock. The separate
+terrain comparison retains its own matched timings above.
+
+**Adjusting for expansion.** At T25, T50 and each subsequent 25-turn
+census through T250, count the actual AI cities and the active links
+on the same reading. Add the observations over both maps before dividing.
+A city can support several Services. The main turn-time measure remains
+the matched player wait.
+
+| Profile | City observations | Active links per 100 cities | Outside Storekeeper per 100 | Bakers + Tailors per 100 |
+|---|---:|---:|---:|---:|
+| Stock | 577 | 0.2 | 0.0 | 0.2 |
+| Previous Lite | 573 | 27.4 | 11.0 | 21.5 |
+| restore5 | 593 | 27.5 | 9.3 | 23.8 |
+| price1 | 589 | 27.8 | 12.6 | 25.0 |
+| Full | 563 | 26.5 | 3.6 | 26.5 |
 
 Across both maps `price1` delivered 3,733 Service turns versus 3,709 for
 `restore5`, including **1,682 versus 1,260 outside Storekeeper**. Tailors
