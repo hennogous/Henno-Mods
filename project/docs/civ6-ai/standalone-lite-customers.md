@@ -491,6 +491,29 @@ customers, including existing lake Harbors. The Workshop planner uses
 its own placement path. Replay both versions from the T100 Edinburgh
 checkpoint (`e077e47f8f57`) before measuring the candidate on four maps.
 
+### Testing the remaining nomination gap
+
+On the first two `price1` maps, 23 of the 45 working-supply opportunities
+never saw that district founded. Twelve were Holy Sites. In 21 of the 23
+cities another district type got a local Build City District submission
+before the last offer plus twelve turns. Ten missing customers had received
+both an upgraded site and a buyer forecast at some point. Those ten
+included Edinburgh and Aberdeen, six Holy Sites, one Hub and one Encampment.
+Only one of the ten received a local submission for the proposed district
+in the window.
+
+Neon suggested a higher ceiling on one map to check whether the target
+was within reach. Use Tenochtitlan because it repeated a two-unit Holy
+Site offer at 1953 five times on the T175–190 replay. Oslo's two units
+from the original game fell to one when resumed. Compare the T175 control
+with a [diagnostic switch](../../tools/native_ai/late_placement/lite_customer_price_trial.py)
+in Tenochtitlan alone. Two isolated units at weight 18 instead of six
+raise the local price from 12 to 36. Retain the actual Shrine forecast,
+signed thresholds, rival checks and capacity. No extra SQL or new modifier
+types. This is a separate test after the four-map evaluation. Check the
+native comparison, eventual construction and Service benefit before
+considering a change to the ordinary price.
+
 ### A possible sale in Roxburgh
 
 The `future1` T175–198 control found a functioning seller beside Hub

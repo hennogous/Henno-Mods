@@ -72,6 +72,37 @@ UPDATE ModifierArguments SET Value='YIELD_CSC_AI_SITE_TRIAL'
 WHERE ModifierId GLOB 'CSC_AI_SERVICE_SITE_{host}__*_TRIAL' AND Name='YieldType';
 """
 
+def ceiling_variant(payload,player,city,host,first):
+    """Reprice a two-unit isolated offer at 36 instead of 12 for one city.
+
+    Replay only. Keep the same native count thresholds, solver, forecasts
+    and demand. Reuse the production priority yield on BOTH signed terms.
+    A missing priority rule leaves the ordinary six-weight bundle intact.
+    """
+    import re
+    require(re.fullmatch(r'DISTRICT_[A-Z0-9_]+',host)
+            and all(type(n) is int and n>=0 for n in (player,city,first)),'Invalid ceiling trial')
+    lua=payload[LUA].decode().replace('\r\n','\n')
+    gate='                    if pattern and precise then\n                        servicePolicy.priceCustomerSite(pattern,host.DistrictType)'
+    signature='function servicePolicy.priceCustomerSite(pattern,host)'
+    grade='    local single=pattern.gain==1'
+    require(all(lua.count(k)==1 for k in (gate,signature,grade)),'Unknown customer pricing')
+    # Keep gain=2 throughout. The code under test resolves all IDs before
+    # changing any terms, so a failed lookup can use the regular path.
+    replacement=f"""                    if pattern and precise then
+                        local test=pattern.gain==2 and pid=={player} and cid=={city}
+                            and host.DistrictType=='{host}' and Game.GetCurrentGameTurn()>={first}
+                        if test then servicePolicy.priceCustomerSite(pattern,host.DistrictType,true) end
+                        if test and pattern.weight==18 then
+                            print('CSC_CEILING_TRIAL',Game.GetCurrentGameTurn(),pid,cid,host.DistrictType,
+                                target.site.index,pattern.gain,pattern.weight)
+                        else
+                            servicePolicy.priceCustomerSite(pattern,host.DistrictType)
+                        end"""
+    lua=lua.replace(signature,signature[:-1]+',ceiling)').replace(grade,grade+' or ceiling==true')
+    return {**payload,LUA:lua.replace(gate,replacement).encode()}
+
+
 def exchange_variant(payload,player,city,host,first):
     """Test a one-point gap when the actual sale would repay that same yield.
 

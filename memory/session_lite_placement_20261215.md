@@ -178,3 +178,16 @@ while that control ran. Check sensitivity to that timing window if needed.
 The 65e40fc7 report now counts Service turns with the intended seller.
 The earlier two maps yielded 16/17 conversions. Oslo lost Sheep to
 Tromsø's St. Basil's Cathedral just before Opera and Ballet.
+
+03:23 UTC ninth review with Gemini 4 Neon. Next no earlier than 04:24 UTC.
+After the four-map queue, holy-site-comparison (13568) waits on 12756
+then compares tenochtitlan-price1 and tenochtitlan-ceiling from T175
+to T190 on 131226127. Only this two-unit isolated offer uses the existing
+weight-18 channel for both signs. The integrated four-map build is unchanged.
+Use Sedeinga's T175 control to check reproducibility. Oslo changed to
+one unit on the replay so avoid that case for this two-unit test.
+The previous Lite control on 131226137 finished with 2,342 Service turns
+including 1,288 outside Storekeeper. In the 191 pairwise timing samples
+the mean over stock was 1.85 seconds. Removing 13 intervals overlapping
+the REA file analysis on the same host leaves 1.61 seconds on the other
+178 samples. Retain all common turns as primary in the final comparison.

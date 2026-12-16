@@ -5,12 +5,51 @@ import unittest
 
 from lupa.lua51 import LuaRuntime
 
-from lite_customer_price_trial import exact_variant, exchange_variant, peer_variant, variant
+from lite_customer_price_trial import ceiling_variant, exact_variant, exchange_variant, peer_variant, variant
 from rhai5_delivery import LUA, SQL
 from test_lite_lifecycle import section
 
 
 class PriceTrial(unittest.TestCase):
+    def test_ceiling_reuses_priority_only_for_the_isolated_two_unit_case(self):
+        source = Path(__file__).resolve().parents[4]/'Civ Supply Chains'/LUA
+        pinned = {LUA:source.read_bytes(),SQL:b'unmodified'}
+        payload = ceiling_variant(pinned,2,7,'DISTRICT_TEST',175)
+        self.assertEqual(payload[SQL],pinned[SQL])
+        self.assertNotIn(b'CSC_CEILING_TRIAL',pinned[LUA])
+        text=payload[LUA].decode('utf-8-sig')
+        vm=LuaRuntime()
+        vm.compile(text)
+        check=vm.execute("""
+            local servicePolicy={}
+            local patternIds={}
+            local DB={MakeHash=function(id)return id end}
+            local function print()end
+        """ + text[text.index('function servicePolicy.priceCustomerSite('):text.index('-- Clear the previous bundle')] + """
+            return function(when,cid,available,gain,precise)
+                local host={DistrictType='DISTRICT_TEST'}
+                local pid,target=2,{site={index=22}}
+                local Game={GetCurrentGameTurn=function()return when end}
+                local pattern={gain=gain,terms={{clue='A',tiles=2},{clue='B',negative=true,tiles=1}}}
+                for _,name in ipairs({'PRIORITY','WEIGHTED'}) do
+                    local key='CSC_AI_SERVICE_SITE_'..name..'_DISTRICT_TEST__'
+                    local p,n=key..'P_A_AT_2',key..(name=='PRIORITY' and 'N_B' or 'N_B_AT_1')
+                    patternIds[p]=p
+                    patternIds[n]=(available or name=='WEIGHTED') and n or nil
+                end
+        """ + text[text.index('                    if pattern and precise then'):
+                   text.index('                    elseif pattern and workshop==0 then')] + """
+                end
+                return (pattern.weight or 0)*pattern.gain
+            end
+        """)
+        self.assertEqual(check(175,7,True,2,True),36)
+        self.assertEqual(check(175,7,False,2,True),12)
+        self.assertEqual(check(174,7,True,2,True),12)
+        self.assertEqual(check(175,6,True,2,True),12)
+        self.assertEqual(check(175,7,True,2,False),0)
+        self.assertEqual(check(175,7,True,3,True),18)
+
     def test_release_accepts_one_equivalent_neighbor_of_the_same_supplied_quarter(self):
         LuaRuntime().execute("""
             local workshop=0
