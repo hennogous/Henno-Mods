@@ -12,7 +12,7 @@ from economy_factorial import development_package_files, native_profile, rhai5_s
 from lightweight_guidance import observers, verify_modules
 from lite_release import LiteRelease
 from lite_supplier_choice import check_policy
-from rhai5_delivery import MANIFEST
+from rhai5_delivery import MANIFEST, SQL
 from rhai5_saved_building_replay import ReplaySession
 
 
@@ -137,6 +137,9 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
                 require(links and db.execute("""SELECT COUNT(*) FROM Strategy_Priorities
                     WHERE StrategyType GLOB 'CSC_AI_UNLOCK_*'""").fetchone()[0]==2*len({r[3] for r in links}),
                     'Incomplete research priorities')
+                if b'CREATE TEMP TABLE CSC_ResearchPairs' in release.payload[SQL]:
+                    from lite_research_pool import channels
+                    write_json(out/'research-signals.json',channels(db))
             write_json(out/'research-lists.json',db.execute("""SELECT a.ListType,l.System,l.LeaderType,a.Item,a.Favored,a.Value
                 FROM AiFavoredItems a JOIN AiLists l USING(ListType)
                 WHERE l.System IN ('Civics','Technologies') ORDER BY a.ListType,a.Item""").fetchall())

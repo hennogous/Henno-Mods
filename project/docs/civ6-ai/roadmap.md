@@ -4,9 +4,22 @@
 
 **3.2 and 13.1 — reduce native cost.** [Adding 12 unused yields](standalone-lite-investment-matrix.md#cost-of-registered-yields)
 increased the late-game wait by 2.37 seconds with the same production
-and Service records. Test one recovery signal per job while keeping
-every industry’s actual supplier and exchange checks. Compare Builder
-choices and supply recovery alongside timing before changing the release.
+and Service records. Test one recovery signal per job for timing. Keep
+separate Farm strategies for the full candidate to avoid a 17-turn
+gap when a different Quarter requests a Farm during the cooldown.
+Compare Builder choices and supply recovery alongside timing.
+
+**6.1, 9.1 and 12.1 — keep the research decisions.** Test
+[six signals for nine topics](standalone-lite-investment-matrix.md#sharing-research-signals-between-distant-prerequisites)
+with individual strategy activation and costs. On four maps we found
+no overlapping quotes during the proposed windows. Verify Opera and
+Ballet in a replay and check the combined effect on late turn time.
+
+**2.2 — cover competing customers.** [Atzcapotzalco](standalone-lite-investment-matrix.md#which-district-actually-took-the-last-base)
+kept its working Flax when the same deduction reached a third district.
+Share the existing six terms only where every new host independently
+passes the alternate-site and spill checks. Compare retained suppliers
+and working exchanges separately in the next full game.
 
 **1.1, 2.2 and 14.1, 16 December.** [The four maps](standalone-lite-investment-matrix.md#where-a-second-base-paid-off)
 show 15/16 early multi-Base starts delivered a Service, versus 38/77

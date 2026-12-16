@@ -15,16 +15,21 @@ from statistics import mean, median
 from driver import load, read, require
 
 
-def production(path):
+def production(path, pooling=False):
     with path.open(encoding='utf-8-sig',errors='replace') as stream:
         # City specialization records repeat one column per registered
         # yield. Only zero-valued timing columns may be omitted. Never
         # drop a changed production order or price to make two arms agree.
-        return [[v for v in row if not re.fullmatch(r'YIELD_CSC_TIMING_\w+: 0\.0',v)]
+        omit=r'YIELD_CSC_TIMING_\w+: 0\.0'
+        if pooling:
+            # A different catalogue has different zero columns. Preserve
+            # every nonzero valuation, including a changed specialization.
+            omit=r'YIELD_CSC_AI_(RECOVER|UNLOCK)_\w+: 0\.0'
+        return [[v for v in row if not re.fullmatch(omit,v)]
                 for row in csv.reader(stream,skipinitialspace=True)]
 
 
-def measurements(folder):
+def measurements(folder, pooling=False):
     report=load(folder/'planner-clock.json')
     log=read(folder/'Lua.log')
     require(not report['skipped'],'Use a measured Lua pass')
@@ -37,15 +42,15 @@ def measurements(folder):
         observer=float(sensors[following])
         intervals[int(turn)]=dict(wall=wall,planner=planner,observer=observer,
                                   remaining=wall-planner-observer)
-    return intervals,production(folder/'AI_CityBuild.csv'),links
+    return intervals,production(folder/'AI_CityBuild.csv',pooling),links
 
 
-def compare(control,trial,first=0):
+def compare(control,trial,first=0,pooling=False):
     inputs=[load(p/'inputs.json') for p in (control,trial)]
     require(all(inputs[0][key]==inputs[1][key] for key in ('save','start','end','player')),
             'Different starts, players or endpoints')
-    a,build,links=measurements(control)
-    b,other,observed=measurements(trial)
+    a,build,links=measurements(control,pooling)
+    b,other,observed=measurements(trial,pooling)
     common=sorted(t for t in a.keys() & b.keys() if t>=first)
     require(common,'No shared popup-free intervals')
     stats={}
@@ -55,7 +60,7 @@ def compare(control,trial,first=0):
         gaps=[y-x for x,y in zip(left,right)]
         stats[key]=dict(control=mean(left),trial=mean(right),change=mean(gaps),
                         median_change=median(gaps),slower=sum(g>0 for g in gaps))
-    return dict(intervals=common,production_equal=build==other,rows=[len(build),len(other)],
+    return dict(intervals=common,pooled_columns=pooling,production_equal=build==other,rows=[len(build),len(other)],
                 links_equal=links==observed,readings=[sum(links.values()),sum(observed.values())],
                 seconds=stats)
 
@@ -65,5 +70,6 @@ if __name__=='__main__':
     parser.add_argument('control',type=Path)
     parser.add_argument('trial',type=Path)
     parser.add_argument('--first',type=int,default=0,help='First interval start to include')
+    parser.add_argument('--pooling',action='store_true',help='Omit zero-valued recovery and research columns only')
     options=parser.parse_args()
     print(json.dumps(compare(options.control,options.trial,options.first),indent=2))

@@ -117,10 +117,11 @@ to take this path as soon as it finished Civil Service.
 The Stage 4 civic changed actual research. The Stage 2 civic increased
 in value and held its existing place in the queue. Check a naturally
 late Stage 3 unlock and a technology choice next. The offline tests cover withdrawal on
-lost supply, pillage and research completion. A lost link returning
-before research finishes deserves a separate native check because
-[earlier strategy trials](../research/mods/csc-research-influence-findings-20261021.md)
-found that stopped strategies could remain inactive after recovery.
+lost supply, pillage and research completion. Allow for the
+[20-turn strategy cooldown](topics/csc/research-and-strategies.md#timing-for-repeat-demand)
+when a lost link returns before research finishes. Keep the two activation
+strategies per topic independent in the
+[shared-yield experiment](standalone-lite-investment-matrix.md#sharing-research-signals-between-distant-prerequisites).
 
 ## Reproducing the comparison
 

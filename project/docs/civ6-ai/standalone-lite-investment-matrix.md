@@ -313,6 +313,19 @@ strategy and one weight. Check possible misallocation to unrelated
 Quarters, especially for Farms. A shared signal can affect another
 city even if that city never requests a repair.
 
+**Keep separate Farm activation in the next full game.** Across the
+four `sea1` games through T249, the trace contains 441 distinct
+player–industry–job turns requesting restoration. Grouping by player,
+job and turn gives 438, of which 387 requested Farms. On 131226137
+player 2 stopped a Bakers Farm strategy on T213 and started a Tailors
+Farm strategy on T214. That request ran through T230. With one shared
+strategy, the [20-turn readoption gate](topics/csc/research-and-strategies.md#timing-for-repeat-demand)
+would have covered all 17 turns, assuming unchanged demand. The T225
+replay starts too late to test that transition. Use six recovery
+signals in the full candidate, retaining independent Farm activation
+on each mapped industry. On this gameplay build that preserves all 12
+industry–improvement relationships.
+
 Keep technology and civic forecasts independent in this trial. Across
 the four `sea1` games there were 78 player-turns ready for Feudalism,
 31 for Opera and Ballet and seven for Divine Right. The next comparison
@@ -321,13 +334,53 @@ occasions. Independent research trees can still read the same yield
 preference. Pairing an arbitrary civic with a technology risks directing
 Science toward an unrelated unlock.
 
-The earlier `theater-175-control` branched before that window. The city
+### Sharing research signals between distant prerequisites
+
+The [experimental SQL](../../tools/native_ai/late_placement/lite_research_pool.py)
+reads the active prerequisite tables. It matches two topics only if
+every path from the descendant to the ancestor has at least four steps.
+Each topic retains its own strategy, two tiers, cost and withdrawal test.
+This keeps early opportunities available, including Feudalism and Naval
+Tradition. One unready topic could still benefit while the other is
+active if the AI looks far enough ahead.
+
+| First topic | Later topic | Shortest path in this build |
+|---|---|---:|
+| Feudalism | Opera and Ballet | 4 |
+| Medieval Faires | Urbanization | 4 |
+| Gunpowder | Chemistry | 4 |
+
+This leaves six research signals for nine topics. The in-game
+`TechnologyPrereqs` table connects Gunpowder to Chemistry through Metal
+Casting, Economics and Replaceable Parts. The tree also has a route via
+Sanitation. Two branches with a common ancestor, such as Urbanization
+and Opera and Ballet, remain separate.
+
+In the four `sea1` games, the AI listed Medieval Faires on 56 of 60
+recorded comparisons during Feudalism guidance. Sharing those adjacent
+topics would be risky. None of the three proposed pairs overlapped
+across the 98 player-turns with an active first tier and next-turn
+research records (60 Feudalism, 31 Opera and Ballet, 7 Divine Right).
+These are actual strategy windows, which can be shorter than the
+physical readiness counts above. No technology activated in that sample.
+Test the decision on 131226127 from T200, when player 5 adopted the
+Opera and Ballet strategy on T208 in the full game. Also repeat the
+quiet T225 timing control after the host restart.
+
+This is a cooldown. On 131226137
+player 1 followed the same Bakers Farm recovery strategy on T118,
+stopped on T129, followed again on T170 and stopped on T176
+(`AI_Victories.csv`). Keep the separate research callbacks so one
+topic never depends on another topic's restart behavior.
+
+### Earlier Atzcapotzalco control
+
+The earlier `theater-175-control` branched before the Theater request. The city
 requested Bakers on T201 and did not build the Theater. Dockmaster ran
 T194–202. The Flax remained improved, owned and intact through T208,
 so keep this as a separate interruption with an unresolved cause.
-Skip the unmatched treatment. [The next diagnostic](../../tools/native_ai/late_placement/lite_shared_guard.py)
-uses the T200 checkpoint. Give both arms one normal review of the affected
-city on the saved turn before testing a second guard. The unchanged T200
+The matched tests above used the T200 checkpoint with one normal
+review of the affected city on the saved turn. The unchanged T200
 game last reviewed this city on T199 and next on T205, after the T201
 contract.
 

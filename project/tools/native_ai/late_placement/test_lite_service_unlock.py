@@ -62,6 +62,32 @@ class ServiceResearch(unittest.TestCase):
         db.executescript(SQL[SQL.index('-- Service research (standalone'):])
         return db
 
+    def test_farm_cooldowns_remain_independent_for_all_mapped_industries(self):
+        from lite_recovery_pool import pooled_jobs
+        from rhai5_delivery import LUA as code, SQL as definitions
+        pin=pooled_jobs({code:LUA.encode(),definitions:SQL.encode()},separate_farms=True)
+        db=self.database(1)
+        db.executescript("""
+            UPDATE CSC_AI_LiteProfile SET Workshop=0;
+            CREATE TABLE CSC_AI_LightSupply(QuarterKey,ImprovementType);
+            CREATE TABLE Improvement_Adjacencies(ImprovementType,YieldChangeId);
+            CREATE TABLE Adjacency_YieldChanges(ID PRIMARY KEY,Description,YieldType,YieldChange,
+                                                TilesRequired,AdjacentDistrict);
+        """)
+        for industry in ('X','Y','Z'):
+            for job in ('IMPROVEMENT_FARM','OTHER'):
+                key='CSC_AI_SUPPLY_JOB_'+industry+job
+                db.execute('INSERT INTO CSC_AI_LightSupply VALUES (?,?)',(industry,job))
+                db.execute('INSERT INTO Improvement_Adjacencies VALUES (?,?)',(job,key))
+                db.execute('INSERT INTO Adjacency_YieldChanges(ID,AdjacentDistrict) VALUES (?,?)',
+                           (key,'DISTRICT_CSC_'+industry+'_QUARTER'))
+        sql=pin[definitions].decode()
+        db.executescript(sql[sql.index('CREATE TABLE CSC_AI_RecoverJobs'):sql.index('-- Service research (standalone')])
+        self.assertEqual(db.execute("""SELECT Job,COUNT(*),COUNT(DISTINCT Signal),COUNT(DISTINCT Strategy)
+            FROM CSC_AI_RecoverJobs GROUP BY Job ORDER BY Job""").fetchall(),
+            [('IMPROVEMENT_FARM',3,3,3),('OTHER',3,1,1)])
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM Strategies").fetchone()[0],4)
+
     def test_authored_topics_counts_and_impossible_payout(self):
         db = self.database(0)
         self.assertEqual(db.execute('SELECT Topic,Customer,BaseCount,SpecCount FROM CSC_AI_ServiceResearch ORDER BY 1').fetchall(),

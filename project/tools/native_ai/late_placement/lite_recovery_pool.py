@@ -9,14 +9,24 @@ from driver import require
 from rhai5_delivery import LUA, SQL
 
 
-def pooled_jobs(payload):
+def pooled_jobs(payload, *, separate_farms=False):
+    """Keep distinct Farm strategies if switching industries costs a cooldown.
+
+    Farms made up 387 of 438 job-turns. They can also be placed on
+    empty land. Preserve the existing industry-specific signal for every
+    supply edge that actually uses a Farm, including modded resources.
+    """
     sql=payload[SQL].decode().replace('\r\n','\n')
     start=sql.index('CREATE TABLE CSC_AI_RecoverJobs AS')
     end=sql.index('-- Service research (standalone',start)
     rules=sql[start:end]
     fragment=" || s.QuarterKey || '__' || i.ImprovementType"
     require(rules.count(fragment)==3,'Review the recovery strategy keys')
-    rules=rules.replace(fragment,' || i.ImprovementType')
+    suffix=" || i.ImprovementType"
+    if separate_farms:
+        suffix=""" || CASE WHEN i.ImprovementType = 'IMPROVEMENT_FARM'
+        THEN s.QuarterKey || '__' ELSE '' END || i.ImprovementType"""
+    rules=rules.replace(fragment,suffix)
     # Keep every named improvement adjacency. Only the signal, strategy
     # and its switch are shared. Deduplicate before registering any type.
     signals=rules.index('INSERT INTO Types')
