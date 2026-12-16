@@ -6,6 +6,28 @@ local district=assert(GameInfo.Districts[kind])
 local ui=assert(ExposedMembers.CSC_Adjacency)
 local ordinary={'YIELD_FOOD','YIELD_PRODUCTION','YIELD_GOLD','YIELD_SCIENCE','YIELD_CULTURE','YIELD_FAITH'}
 local last={}
+-- Batch replays compare the cost of sparing a deposit across cities. Save
+-- the terrain and feature counts available to Lite's signed solver. Include
+-- revealed frontier competitors, whose private bonus may change on purchase.
+-- These extra columns are absent from ordinary single-city replays.
+local function describeSite(p)
+    local parts={}
+    local resource=GameInfo.Resources[p:GetResourceType()]
+    local imp=GameInfo.Improvements[p:GetImprovementType()]
+    local vision=PlayersVisibility[pid]
+    for dir=0,5 do
+        local n=Map.GetAdjacentPlot(p:GetX(),p:GetY(),dir)
+        if n and vision:IsRevealed(n:GetX(),n:GetY()) then
+            local f=GameInfo.Features[n:GetFeatureType()]
+            parts[#parts+1]=GameInfo.Terrains[n:GetTerrainType()].TerrainType
+            if f then parts[#parts+1]=f.FeatureType end
+            if n:GetDistrictType()>=0 then parts[#parts+1]='ANY_DISTRICT' end
+        elseif n then parts[#parts+1]='unknown' end
+    end
+    table.sort(parts)
+    return table.concat({p:GetOwner(),resource and resource.ResourceType or '-',
+        imp and imp.ImprovementType or '-',tostring(p:IsRiver()),table.concat(parts,',')},'|')
+end
 local function survey()
     local city=CityManager.GetCity(pid,cid)
     if not city then return end
@@ -14,14 +36,16 @@ local function survey()
         for dx=-3,3 do
             local p=Map.GetPlotXYWithRangeCheck(city:GetX(),city:GetY(),dx,dy,3)
             local owner=p and p:GetOwner()==pid and Cities.GetPlotPurchaseCity(p)
-            if owner and owner:GetID()==cid and p:GetDistrictType()<0 and p:CanHaveDistrict(district.Index,pid,cid) then
+            local frontier=detailed and p and p:GetOwner()<0 and not p:IsImpassable()
+                and PlayersVisibility[pid]:IsRevealed(p:GetX(),p:GetY())
+            if ((owner and owner:GetID()==cid) or frontier) and p:GetDistrictType()<0 and p:CanHaveDistrict(district.Index,pid,cid) then
                 local index=p:GetIndex()
                 local read=ui.GetDistrictAdjacency(pid,cid,index,district.Index)
                 local y=read.yields or {}
                 local mountains,woods,quarters=0,0,0
                 for dir=0,5 do
                     local n=Map.GetAdjacentPlot(p:GetX(),p:GetY(),dir)
-                    if n then
+                    if n and (not detailed or PlayersVisibility[pid]:IsRevealed(n:GetX(),n:GetY())) then
                         local terrain=GameInfo.Terrains[n:GetTerrainType()]
                         if terrain and (terrain.Mountain==true or terrain.Mountain==1) then mountains=mountains+1 end
                         if n:GetFeatureType()==GameInfo.Features.FEATURE_FOREST.Index then woods=woods+1 end
@@ -35,6 +59,7 @@ local function survey()
                 row[#row+1]=tostring(y.YIELD_CSC_AI_PLACEMENT)
                 if y.YIELD_CSC_AI_SITE_TRIAL then row[#row+1]=tostring(y.YIELD_CSC_AI_SITE_TRIAL) end
                 if y.YIELD_CSC_AI_SITE_PRIORITY then row[#row+1]=tostring(y.YIELD_CSC_AI_SITE_PRIORITY) end
+                if detailed then row[#row+1]=describeSite(p) end
                 now[index]=table.concat(row,'\t')
             end
         end

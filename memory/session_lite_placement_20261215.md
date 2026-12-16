@@ -250,3 +250,11 @@ eligibility, guard state and trigger coalescing still need checking before
 estimating the safe saving. Test on a separate pin only. Profile code is
 unchanged. All 364 offline tests passed, including repeated-offer
 accounting with the single-supplier and withdrawn-offer traces.
+
+08:34 UTC. 131226137 sea1 complete. 141226147 stock T25. 15/20
+qualified. Three Hubs destroyed the only Base beside Bakers T88–93.
+One T75–97 passive replay for all three queued behind 21564, launcher
+three-hub-survey.py PID 18780. No live pin changes. All 366 tests pass.
+Use current summaries with the same five arms, then inspect the three
+city-specific opportunities before choosing any new guard. Qasr Ibrim
+did take its reranked site but lost the host to Holy Site contract 860.

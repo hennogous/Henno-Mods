@@ -164,6 +164,62 @@ The first request can coalesce with later slot, supply or ownership
 changes. Keep the building and repair decisions live. Test reusing
 unchanged spatial inputs before changing the review interval.
 
+### Map 131226137, third of four
+
+The third map lost 190 Service turns against previous Lite. The candidate
+had more supplied starts in all three industries and lost more supplies
+after founding. Among the 48 Quarters placed by T200, 43 finished in ten
+turns and 47 by T250. Seven of 14 interrupted exchanges returned.
+
+| T250 | Stock | Previous Lite | restore5 | sea1 | Full |
+|---|---:|---:|---:|---:|---:|
+| Total Service turns | 109 | 2,342 | 2,125 | 2,152 | 1,491 |
+| Outside Storekeeper | 2 | 1,288 | 936 | 1,039 | 231 |
+| Bakers and Tailors | 109 | 1,947 | 1,770 | 1,763 | 1,491 |
+| Owned viable Base at foundation / starts | 5/42 | 36/55 | 42/60 | 42/56 | 32/48 |
+| Last Base lost to decisions | 2 | 6 | 7 | 10 | 1 |
+| Cities at T100 → T250 | 24 → 49 | 22 → 54 | 24 → 58 | 28 → 54 | 26 → 55 |
+| Population | 528 | 561 | 685 | 678 | 581 |
+| Production per turn | 1,693 | 1,978 | 2,197 | 2,360 | 2,220 |
+| Net Gold per turn | 291 | 284 | 983 | 1,116 | 497 |
+| Mean seconds, 182 matched turns | 5.94 | 7.78 | 8.76 | 8.93 | 8.53 |
+| T201–250 mean seconds | 10.76 | 13.88 | 16.99 | 16.12 | 14.66 |
+| Maximum seconds | 18.16 | 26.48 | 27.45 | 24.67 | 24.42 |
+
+Service mix on sea1 versus previous Lite, in turns. Storekeeper gained
+59, Innkeeper lost 153, Dockmaster lost seven, Sacristan gained 24,
+Tailors Stage 4 lost 107, Incense Bearer lost 202 and Surgeon gained 196.
+The intended seller converted six of 21 early offers for 467 turns,
+down from seven of ten for 681. The AI submitted three Commercial Hubs
+in four turns that each consumed the only Base beside a new Bakers.
+
+| City | Quarter | Contract and submission | Foundation | Deposit lost |
+|---|---:|---|---|---|
+| Haddington | 1877, T83 | 1456, T86 | T88 | Bananas 1803 |
+| Tenayuca | 1764, T78 | 1502, T88 | T93 | Cattle 1763 |
+| Kerma | 717, T75 | 1524, T89 | T90 | Flax 643 |
+
+These are distinct misses. Haddington withheld a +0 Hub suggestion when
+a +2 rival was available. Tenayuca searched for a way to protect Cattle
+three times and found no exact expression. Kerma's one signed deduction
+was busy protecting Flax from an Entertainment Complex. Compare the three
+decisions in one T75–97 replay of save `60700d058f41`. Read each legal
+competitor's ordinary yield, private yield, ownership, deposit, improvement
+and visible neighbor counts before choosing a rule to change.
+
+**Forecast timing.** Of 20 locked-host terrain comparisons, 11 changed
+the leader across four cities. Qasr Ibrim did take a revised site. The
+T39 survey favored Bakers 1013 and a future +3 Commercial Hub on 939.
+Bakers went down on T40. Holy Site contract 860 appeared on T63, one turn
+before the Hub offer, and took 939 on T65. The eventual Hub went to 938
+on T183. Bakers 1013 supplied 156 Storekeeper turns and zero Innkeeper
+turns. A successful first placement can still lose the second footprint.
+
+At T250 sea1 carried 2,712 bound Quarter rules versus 3,942 previously.
+Spatial reviews rose from 1,725 to 1,752 and customer bindings from
+170 to 263. More cities early and higher output coincided with slower
+turns. Isolate engine overhead on matching game states.
+
 ## Three completed control maps, 16 December
 
 The **previous Lite** build sets the higher Service target. The `restore5`

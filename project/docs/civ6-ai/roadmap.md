@@ -29,7 +29,14 @@ Use the registered four maps below and retain the five priorities as outcome
 checks. Judge success by earlier working links and sustained total and
 non-Storekeeper Service turns alongside healthy expansion and economy.
 
-**16 December integrated checkpoint.** [The two completed sea1 maps](standalone-lite-investment-matrix.md#where-the-first-two-integrated-games-gained-and-lost)
+**16 December, third map.** Revisit 2.2 alongside 2.1. On
+[131226137](standalone-lite-investment-matrix.md#map-131226137-third-of-four)
+three Hubs took their own sellers' only Base inputs. Compare the T75
+save's actual alternatives before revising any private placement price.
+The four-map study is still running. On the first three we gained 318
+non-Storekeeper turns but only 26 overall. Turn time remains over budget.
+
+**First two integrated maps.** [Two sea1 games](standalone-lite-investment-matrix.md#where-the-first-two-integrated-games-gained-and-lost)
 gained 216 Service turns overall and 567 outside Storekeeper against
 previous Lite. Early customer conversion improved to 13 of 21. Check
 where an already working supplier loses its last deposit between the

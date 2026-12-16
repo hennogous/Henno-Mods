@@ -16,12 +16,31 @@ from rhai5_delivery import MANIFEST
 from rhai5_saved_building_replay import ReplaySession
 
 
+def site_surveys(requests,seats):
+    """Build read-only watches for several decisions from the same opening.
+
+    The player and city ID form a pair. Several empires can have a city
+    with the same internal ID. Keep each Lua observer's locals separate.
+    """
+    result = {}
+    for pid,cid,plot,kind in requests:
+        require(all(type(i) is int and i>=0 for i in (pid,cid,plot)) and pid in seats
+                and isinstance(kind,str) and kind.startswith('DISTRICT_')
+                and kind.isascii() and kind.replace('_','').isalnum(), 'Invalid survey')
+        key = pid,cid,kind
+        require(key not in result, 'One footprint comparison per city and district')
+        result[key] = f"local pid,cid,plot,kind,detailed={pid},{cid},{plot},'{kind}',true\n"
+    return result
+
+
 def replay(source, study, pin, start, end, player, label, customer=None, forecast=None, supplier=None,
-           recover_from=None):
+           recover_from=None, surveys=()):
     """The first launch freezes the restored package for subsequent matched arms."""
     pins=load(source.parent.parent/'study.json')['pins']
     protocol=load(source/'protocol.json')
     seats=load(source/'source.json')['original_ai']
+    watches=site_surveys(surveys,seats)
+    require(not watches or not (customer or forecast),'Use batch surveys independently of customer trials')
     installed=Path(pins['packages']['csc']['path'])
     binary,user,saves=(Path(pins[k]) for k in ('binary','userdata','saves'))
     require(0<start<end<=protocol['turn'] and not protocol.get('rhai5') and player in seats,
@@ -120,7 +139,7 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
             require(isinstance(city,int) and isinstance(plot,int) and district.startswith('DISTRICT_')
                     and district.replace('_','').isalnum(), 'Invalid district observation')
             write_json(out/'customer.json',dict(city=city,plot=plot,district=district,player=player))
-            setup=f"local pid,cid,plot,kind={player},{city},{plot},'{district}'\n"
+            setup=f"local pid,cid,plot,kind,detailed={player},{city},{plot},'{district}',false\n"
             if forecast:
                 # Short paired mechanism test only. Use the same frozen SQL,
                 # placement logic and observer in both arms. Never change orders.
@@ -138,6 +157,15 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
             raw=c.cmd(setup+read(HERE/'lite_customer_site_alternatives.lua'),
                       'GameCore_Tuner','watch-customer-alternatives')
             require('CSC_ALTERNATIVES_READY' in raw,'Customer site comparison unavailable')
+        if watches:
+            write_json(out/'site-surveys.json',surveys)
+            for (p,city,kind),setup in watches.items():
+                raw=c.cmd(setup+read(HERE/'lite_customer_investment_watch.lua'),
+                          'PlotInfo',f'window-{p}-{city}-{kind}')
+                require('CSC_CUSTOMER_WINDOW_READY' in raw,'Site window unavailable')
+                raw=c.cmd(setup+read(HERE/'lite_customer_site_alternatives.lua'),
+                          'GameCore_Tuner',f'rivals-{p}-{city}-{kind}')
+                require('CSC_ALTERNATIVES_READY' in raw,'Site comparison unavailable')
         c.play_replay(end)
     finally:
         try:
@@ -163,6 +191,19 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
                                          {(player,supplier)},width,
                                          competition=(out/'builder-competition.csv.gz',{player}))
     log=read(out/'Lua.log')
+    if watches:
+        require('CSC_CUSTOMER_WINDOW_FAULT' not in log and 'CSC_ALTERNATIVES_FAULT' not in log,
+                'Site observer fault')
+        windows=set()
+        rivals=set()
+        for line in log.splitlines():
+            if 'CSC_CUSTOMER_WINDOW\t' in line:
+                windows.add(tuple(line.split('\t')[2:6]))
+            if 'CSC_CUSTOMER_ALTERNATIVE\t' in line:
+                rivals.add(tuple(line.split('\t')[2:5]))
+        for p,city,plot,kind in surveys:
+            require((str(p),str(city),str(plot),kind) in windows
+                    and (str(p),str(city),kind) in rivals,'Missing city in site surveys')
     if customer:
         require('CSC_CUSTOMER_WINDOW\t' in log and 'CSC_CUSTOMER_WINDOW_FAULT' not in log
                 and 'CSC_ALTERNATIVES_FAULT' not in log,
