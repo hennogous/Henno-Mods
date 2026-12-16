@@ -60,6 +60,10 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
     forecasts = defaultdict(set)
     hosts = defaultdict(set)
     prices = {}
+    sellers = defaultdict(set)
+    districts = defaultdict(set)
+    shared_sites = defaultdict(set)
+    shared_prices = {}
     prepared = defaultdict(set)
     links = defaultdict(set)
     readings = set()
@@ -84,6 +88,23 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
             elif tag == 'CSC_LITE_SITE_PRICE':
                 t,p,c,host,plot,_,weight,confident = a
                 prices[int(p),int(c),host,int(t),int(plot)] = int(weight),confident=='true'
+            elif tag == 'CSC_LITE_SHARED_PRICE':
+                t,p,c,host,plot,peer,_ = a
+                shared_prices[int(p),int(c),host,int(t),int(plot)] = int(peer)
+            elif tag == 'CSC_LITE_SHARED_CUSTOMER_SITES':
+                t,p,c,host,plot,peers = a
+                shared_sites[int(p),int(c),host,int(t),int(plot)].update(map(int,peers.split(',')))
+            elif tag == 'CSC_QUARTER_WATCH_SITE':
+                row = dict(x.split('=',1) for x in a)
+                site = tuple(int(row[k]) for k in ('player','city','district','plot'))
+                districts[site].add((int(row['turn']),row['districtID']))
+            elif tag == 'CSC_LITE_EXCHANGE':
+                t,p,c,_,seller,q,source,ix,plot,_,_,step = a
+                # The saved plan can refer to an empty Quarter site. Only
+                # a real seller in a customer step can explain a live sale.
+                if step=='customer' and int(ix) in kinds:
+                    key = int(p),int(c),kinds[int(ix)],int(t),int(plot)
+                    sellers[key].add((int(p),int(seller),int(q),int(source)))
             elif tag == 'CSC_LITE_CUSTOMER_INVESTMENT':
                 t,p,c,host,plot,availability,basis = a
                 hosts[int(t),int(p),int(c),int(plot)].add(host)
@@ -171,6 +192,19 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
         # Weight zero means no additional price pass was logged. An exact
         # solver term can still have the ordinary six-weight private yield.
         last_price = prices.get((p,c,host,*latest)) if latest else None
+        # A district may take deliveries from several Quarters. Measure
+        # the proposed link separately from all benefits at that recipient.
+        # A peer must actually receive positive spill before it counts.
+        cue = (p,c,host,*latest) if latest else None
+        peer = shared_prices.get(cue)
+        peer_used = peer is not None and peer==tile and tile in shared_sites.get(cue,())
+        seller = None
+        if cue and len(sellers.get(cue,()))==1:
+            site, = sellers[cue]
+            ids = {i for t,i in districts[site] if t<=latest[0]}
+            if len(ids)==1:
+                seller, = ids
+        seller_turns = [t for t,source,_ in working if source==seller]
         # The player-wide strategy can be renewed by another city. Report
         # the last state before nomination to avoid ordering events across
         # different logs within a single turn.
@@ -183,6 +217,9 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
                    first_cue=first_cue,winning_request=nomination,offer_timing=timing,
                    last_prior_cue=latest,matching_prior=bool(latest and latest[1]==tile),
                    last_prior_price=last_price[0] if last_price else None,
+                   shared_price_peer=peer,shared_peer_used=peer_used,
+                   planned_seller=seller,planned_seller_turns=len(seller_turns),
+                   planned_seller_first=min(seller_turns,default=None),
                    last_prior_strategy=prior_state,
                    first_upgrade=upgrades[0][0] if upgrades else None,
                    upgraded_match=any(i==tile for _,i in upgrades),
@@ -203,6 +240,11 @@ def totals(rows):
                 upgraded_match=sum(r['upgraded_match'] for r in rows),
                 priced_before_request=sum(bool(r['last_prior_price']) for r in rows),
                 priced_before_request_match=sum(bool(r['last_prior_price']) and r['matching_prior'] for r in rows),
+                shared_price_before_request=sum(r['shared_price_peer'] is not None for r in rows),
+                shared_alternate_used=sum(r['shared_peer_used'] for r in rows),
+                seller_identified=sum(r['planned_seller'] is not None for r in rows),
+                seller_served=sum(r['planned_seller_first'] is not None for r in rows),
+                seller_turns=sum(r['planned_seller_turns'] for r in rows),
                 operating=sum(r['first_service'] is not None for r in rows),
                 operating_by_150=sum((r['first_service'] or 9999)<=150 for r in rows),
                 service_turns=sum(r['service_turns'] for r in rows),

@@ -78,6 +78,27 @@ class CustomerOpportunity(unittest.TestCase):
         row,=self.cases([(70,22),(77,33)],resumed=True)
         self.assertEqual([x[0] for x in row['contracts']],[77,79])
 
+    def test_planned_seller_and_tied_site_are_distinct_from_recipient_total(self):
+        order='88, 1, LOC_CITY, , , DISTRICT_HOST, Build City District, CONTRACT 44\n'
+        extra=['X: CSC_LITE_EXCHANGE\t77\t1\t2\t60\t3\t37\t20\t2\t22\t19\t40\tcustomer',
+               'X: CSC_QUARTER_WATCH_SITE\tplayer=1\tcity=3\tdistrict=37\tplot=20\tdistrictID=42\tturn=61',
+               'X: CSC_LITE_SHARED_PRICE\t77\t1\t2\tHOST\t22\t33\t2',
+               'X: CSC_MILESTONE_SERVICE_LINK\t91\t1\tQ\t3\tS\t42\t11',
+               'X: CSC_MILESTONE_SERVICE_LINK\t91\t1\tQ\t3\tS\t55\t11',
+               'X: CSC_MILESTONE_SERVICE_END\t91\t2\t0']
+        row,=self.cases([(76,22),(77,22)],orders=order,extra=extra)
+        self.assertFalse(row['shared_peer_used'])
+        extra.append('X: CSC_LITE_SHARED_CUSTOMER_SITES\t77\t1\t2\tHOST\t22\t33')
+        row,=self.cases([(76,22),(77,22)],orders=order,extra=extra)
+        self.assertEqual((row['matching_prior'],row['shared_peer_used']),(False,True))
+        self.assertEqual((row['planned_seller'],row['planned_seller_first']),('42',91))
+        self.assertEqual((row['planned_seller_turns'],row['service_turns']),(1,2))
+        self.assertEqual(totals([row])['seller_served'],1)
+        # A later plan is irrelevant to a nomination already filed.
+        extra.append('X: CSC_LITE_EXCHANGE\t80\t1\t2\t80\t3\t37\t21\t2\t22\t19\t40\tcustomer')
+        row,=self.cases([(76,22),(77,22),(80,22)],orders=order,extra=extra)
+        self.assertEqual(row['planned_seller_turns'],1)
+
     def test_founded_elsewhere_and_unrelated_completion(self):
         row,=self.cases([(70,22),(77,22),(95,33)])
         self.assertTrue(row['submitted'])

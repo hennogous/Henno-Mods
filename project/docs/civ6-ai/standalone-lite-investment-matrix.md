@@ -329,6 +329,43 @@ in 26 foundations and `restore5` had 8 in 27. Keep the precision gain.
 Recover the missing early layouts before increasing prices across all
 customer types.
 
+### Did the intended Quarter actually sell to its customer?
+
+**16 December. In the first two price1 games, 16 of 17 customers placed
+on the last suggested tile received an active Service from the planned
+Quarter.** All 17 finished construction. The five founded elsewhere
+recorded zero turns with their intended seller. The largest remaining
+opportunity in this group is getting more of the right districts started.
+
+| Both maps | Opportunities / founded | Founded on last proposed plot | Planned seller identified / served | Service turns from planned seller / all sellers at those recipients¹ |
+|---|---:|---:|---:|---:|
+| Previous Lite | 49 / 26 | 6 | 23 / 8 | 575 / 1,027 |
+| restore5 | 47 / 27 | 7 | 26 / 8 | 608 / 696 |
+| price1 | 45 / 22 | 17 | 22 / 16 | 1,154 / 1,245 |
+
+¹ The second number counts all recipients in the founded group, including
+cases where the earlier plan could not be joined. For example, on 121226117
+Oslo's Holy Site received 233 Service turns, 142 from the intended Quarter.
+The [reader](../../tools/native_ai/late_placement/lite_customer_investment_results.py)
+includes cities with a working-supply offer by T220 even if it appeared
+only once. It uses the last matching district offer strictly before the
+winning submission, including a prepared offer. Match the saved plan on
+the same turn by city, district and plot. Require a single seller identity
+observed by then. Count each verified turn with the same owner, producing
+district ID and receiving district ID. A successful alternative can still
+serve a different supplier.
+
+**Oslo on 131226127 explains the missed exchange.** Norway nominated
+Theater Square 838 on T191, founded it T193 and finished it T198. It
+started an Amphitheater that turn. Tailors 765 and the buyer satisfied
+the readiness check for Opera and Ballet on T200–216. Tromsø submitted
+St. Basil's Cathedral on T209 (contract 5121) and started it on Sheep
+690 on T216. The T217 supplier record shows the last working Base gone.
+Opera and Ballet unlocked T220. The T225 census still had the Fashion
+House, Amphitheater and working Specialty, with no Base left. Keep this
+case for testing protection across city boundaries. The existing Lite
+district penalties exclude the Wonder's separate placement decision.
+
 ### Why Storekeeper fell by 398 turns
 
 The two maps diverged at different times. This comparison uses completed
