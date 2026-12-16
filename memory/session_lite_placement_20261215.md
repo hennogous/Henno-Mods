@@ -159,3 +159,22 @@ on 141226147. Treat a short-replay gate as a cue to inspect the logs.
 Compare all four with lite_investment_results.py using --arms stock
 current restore5 pair1 full. Record pooled and individual outcomes.
 Settings and the installed build must restore after every game.
+
+02:51 UTC update supersedes the earlier queue. The original waiter 8024
+was verified idle and retired. Controls-2 (1616) and exchange-replay
+(18940) remain in order. New coastal-qualification (12756) waits for
+18940. Keep the game controller check cadence at 15 minutes. Follow
+coastal-qualification.log and -errors.log in the same folder. It compares
+edinburgh-pair1 to edinburgh-sea1 from T100 then runs sedeinga-sea1 and
+encampment-sea1 from T175. It registers sea1 for the first three seeds,
+then stock/current/restore5/sea1/full on 141226147. Keep pair1 as a
+matched control for the new lake filter only. The new frozen Lua hash
+is cb4b753136adabe7d4023e0695dcf7a6612bf27d13612abaa4d8693a2a61e71f
+from 34588f49. 358 tests passed. AI-N201 documents the lake penalty.
+
+At 02:50:54 UTC the previous Lite control on 131226137 was T210.
+REA inspected the live version of the game file around 02:41–02:48 UTC
+while that control ran. Check sensitivity to that timing window if needed.
+The 65e40fc7 report now counts Service turns with the intended seller.
+The earlier two maps yielded 16/17 conversions. Oslo lost Sheep to
+Tromsø's St. Basil's Cathedral just before Opera and Ballet.

@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**16 December — standalone Lite, coastal district planning.** The stock
+AI values a coastal district on a lake at −9,999 before adjacency, even
+when the game allows construction. [Edinburgh and Aberdeen](standalone-lite-customers.md#why-two-cities-chased-harbors-on-a-lake)
+offered 25 such placements for one Tailors. The four-map candidate is
+`sea1`, which retains `pair1` and excludes lakes from plans for new coastal
+districts. Existing customers still count.
+
 **16 December — standalone Lite, placement and cost.** Keep the stronger
 prices on isolated customer sites. [Both tests of higher prices for longer
 patterns](standalone-lite-customers.md#stronger-prices-on-longer-patterns)

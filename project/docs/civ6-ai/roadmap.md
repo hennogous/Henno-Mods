@@ -36,11 +36,16 @@ Retain the four-ring optimization. In [the timing audit](standalone-lite-custome
 The two longer patterns changed no orders under a stronger price.
 [Sedeinga's shared signal](standalone-lite-customers.md#two-good-hub-sites-in-sedeinga)
 moved a Hub beside Bakers on the same T181 order. Keep the two-site
-exception local. Compare `pair1` on all four maps with the existing
-controls. Check that the ordinary-yield restriction protects defensive
+exception local. Compare `pair1` with its [lake correction](standalone-lite-customers.md#why-two-cities-chased-harbors-on-a-lake)
+in Edinburgh, then qualify the corrected `sea1` on all four maps.
+Check that the ordinary-yield restriction protects defensive
 choices, whether locked customer terrain changes the leading Quarter,
 and how many attachments the coastal optimization avoids. Measure
 supplier recovery, time to the first exchange and actual Service turns.
+The [producer audit](standalone-lite-investment-matrix.md#did-the-intended-quarter-actually-sell-to-its-customer)
+found the intended seller serving 16 of 17 correctly sited districts.
+For unbuilt customers, check the native value of the proposed site before
+raising the price or repeating the request.
 
 The [Storekeeper breakdown](standalone-lite-investment-matrix.md#why-storekeeper-fell-by-398-turns)
 points to early Base retention and later restoration. Check for backup
