@@ -458,3 +458,11 @@ logs instead of partners-verify. Performance 30/23/20 yields gave
 13.497/13.234/13.591 seconds, no reliable saving in that range.
 Control Opera T211 closed, paired running. PID 20016, then 9084 and
 8236. 399 tests passed. Do not mix pending adjacency edits into commits.
+
+21:59 UTC. Check again 22:14 UTC, Neon due by 22:29 UTC. Matched
+Opera complete and restored. Both 480.2 to 8520.2 with identical
+tech/civic logs. Worker 9084 running the balanced1 pair at T50 on
+131226137, with 21 loaded yields, all nine topics and 12 supply edges.
+8236 waits behind it. Earlier workers finished. After both games
+review the gains and decide on 131226127 and 141226147. Keep previous
+Lite and restore5 via matched_controls. Latest civ6-ai 1e65b89.

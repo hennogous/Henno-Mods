@@ -434,9 +434,14 @@ across the 98 player-turns with an active first tier and next-turn
 research records (60 Feudalism, 31 Opera and Ballet, 7 Divine Right).
 These are actual strategy windows, which can be shorter than the
 physical readiness counts above. No technology activated in that sample.
-Test the decision on 131226127 from T200, when player 5 adopted the
-Opera and Ballet strategy on T208 in the full game. Also repeat the
-quiet T225 timing control after the host restart.
+
+On 131226127 the matched T200–211 replays `opera200-control` and
+`opera200-paired` reproduced the Opera and Ballet strategy for player 5
+on T208. Its civic score rose from 480.2 to 8,520.2 on T209 in both.
+The civic and technology logs matched in full, as did all 216 Service
+readings and all 948 production rows after dropping only zero-valued
+private research and recovery columns. Feudalism received no competing
+quote in that window. Both sessions closed and restored preferences.
 
 This is a cooldown. On 131226137
 player 1 followed the same Bakers Farm recovery strategy on T118,
