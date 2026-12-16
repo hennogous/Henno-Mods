@@ -341,6 +341,15 @@ def review_counts(path):
     """Count work performed, separately from requests coalesced by the scheduler."""
     counts=Counter()
     reasons=Counter()
+    pending,previous = {},{}
+    signals = defaultdict(list)
+    repeat = defaultdict(Counter)
+    # These traces describe the spatial offer. Supply guards and building
+    # demand have independent lifetimes, so an unchanged offer alone cannot
+    # establish that the whole review was expendable.
+    spatial_tags = {'CSC_FLOOR_REVIEW','CSC_VOCAB_SITE','CSC_LITE_SITE_PRICE',
+                    'CSC_LITE_EXCHANGE','CSC_LITE_CUSTOMER_INVESTMENT','CSC_LITE_NO_BASE',
+                    'CSC_LIGHT_PLAN_SUPPLY','CSC_LITE_EXCHANGE_WITHHELD'}
     attached={}
     coastal=set()
     with (path/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
@@ -349,18 +358,37 @@ def review_counts(path):
                 continue
             tag,fields=line.rstrip('\r\n').split('\t',1)
             event=tag.rsplit(': ',1)[-1]
+            if event in spatial_tags:
+                _,pid,cid,detail=fields.split('\t',3)
+                signals[pid,cid].append((event,detail))
             if event=='CSC_LITE_REVIEW_DUE':
-                reasons[fields.rsplit('\t',1)[-1]]+=1
+                _,pid,cid,reason=fields.split('\t')
+                reasons[reason]+=1
+                pending[pid,cid]=reason
             elif event=='CSC_LITE_MODIFIER_CENSUS':
                 turn,family,bound,active,owners,peak=fields.split('\t')
                 attached.setdefault(turn,{})[family]=dict(bound=int(bound),active=int(active),
                     owners=int(owners),most_per_owner=int(peak))
             elif event=='CSC_LOCAL_CUE_REVIEW':
                 counts['spatial']+=1
+                turn,pid,cid,*_=fields.split('\t')
+                key=pid,cid
+                first=pending.pop(key,'ordinary')
+                repeat[first]['surveys']+=1
+                now=sorted(signals.pop(key,[]))
+                if key in previous:
+                    prior,then=previous[key]
+                    if 0<int(turn)-prior<=3:
+                        repeat[first]['within_three']+=1
+                        if now==then:
+                            repeat[first]['same_offer_within_three']+=1
+                previous[key]=int(turn),now
             elif event=='CSC_LITE_EXTRA_REVIEW':
                 counts['second_spatial']+=1
             elif event=='CSC_LITE_BUILDING_REVIEW':
                 counts['buildings_only']+=1
+                _,pid,cid=fields.split('\t')
+                pending.pop((pid,cid),None)
             elif event=='CSC_LITE_SHARED_PRICE':
                 counts['shared_prices']+=1
             elif event=='CSC_LITE_OFFSHORE':
@@ -386,7 +414,8 @@ def review_counts(path):
                     counts['precise']+=1
                 if weight in ('6','18'):
                     counts['repriced']+=1
-    return dict(counts,urgent_requests=dict(reasons),modifier_census=attached)
+    return dict(counts,urgent_requests=dict(reasons),modifier_census=attached,
+                spatial_by_first_event=dict(repeat))
 
 
 def compare_seed(root, seed, profiles):

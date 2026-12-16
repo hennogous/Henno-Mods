@@ -67,6 +67,24 @@ class FullCoverage(unittest.TestCase):
             (path/'Lua.log').write_text('Unrelated:\t\nCSC_LOCAL_CUE_REVIEW\t30\t1\t1\t4\t2\n')
             self.assertEqual(review_counts(path)['spatial'],1)
 
+    def test_repeated_survey_compares_city_signals_and_consumes_building_only_events(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)
+            lines=[]
+            for t,plot in [(1,55),(4,55),(6,60),(10,60)]:
+                lines.extend([f'CSC_LITE_REVIEW_DUE\t{t}\t2\t3\tmapped_building',
+                              f'CSC_LIGHT_PLAN_SUPPLY\t{t}\t2\t3\tQ\t5\t{plot}\t-1',
+                              f'CSC_LOCAL_CUE_REVIEW\t{t}\t2\t3\t4\t2'])
+            lines.extend(['CSC_LITE_REVIEW_DUE\t11\t2\t3\tmapped_building',
+                          'CSC_LITE_BUILDING_REVIEW\t12\t2\t3',
+                          'CSC_LOCAL_CUE_REVIEW\t19\t2\t3\t4\t2'])
+            (path/'Lua.log').write_text('\n'.join(lines))
+            report=review_counts(path)['spatial_by_first_event']
+            self.assertEqual(report['mapped_building'],dict(surveys=4,within_three=2,same_offer_within_three=1))
+            self.assertEqual(report['ordinary'],dict(surveys=1))
+
     def test_two_industry_and_whole_game_totals(self):
         counts = {STOREKEEPER:60, 'BUILDING_CSC_TAILORS_STAGE_2_SERVICE':30,
                   'BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE':45}

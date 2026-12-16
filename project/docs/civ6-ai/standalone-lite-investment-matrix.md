@@ -148,6 +148,22 @@ Bakers 1352 by T79, submitted the district on T83 and founded at 1426
 on T84. In contrast Selkirk built at the suggested 2782. Its T221 plan
 identified Flax 2856, which was open water by the T222 foundation.
 
+### Which reviews repeated spatial work?
+
+Across the first two maps, 746 of 3,032 full surveys had a mapped
+building change as their first outstanding request. Of those, 471
+followed another full survey of the same city within three turns.
+In 257 cases the recorded placement signals repeated exactly. These
+include Quarter clues, projected single suppliers, withheld offers,
+active exchanges and customer prices. The remaining 214 changed at
+least one of those signals. A blanket three-turn delay would skip
+nearly as many changed offers as repeated ones.
+
+Use the reader's `reviews.spatial_by_first_event` for this comparison.
+The first request can coalesce with later slot, supply or ownership
+changes. Keep the building and repair decisions live. Test reusing
+unchanged spatial inputs before changing the review interval.
+
 ## Three completed control maps, 16 December
 
 The **previous Lite** build sets the higher Service target. The `restore5`

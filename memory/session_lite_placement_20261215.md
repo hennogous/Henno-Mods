@@ -231,3 +231,22 @@ early starts there ever served. The player on centre 951 lost the new
 site's Base. Check the T201 Atzcapotzalco Theater request, whose guard
 first appeared on T205. Keep the frozen candidate and replays unchanged.
 Recalculate the comparisons after all four maps with the new reader.
+
+07:45 UTC. Queued theater-flax-survey.py (21564) after both extended
+Roxburgh runs. Unchanged sea1 from the 121226117 T200 save b517cd36a4c4
+through T208, player 3, city 458758, district THEATER, supplier 2365.
+Use the customer window, alternative plots and supplier state to see
+what actually competed with Flax when contract 4288 first appeared.
+At T199 the full run guarded against Campus and searched for a Holy Site
+guard. At T203 the other city's new Bakers caused a supplier custody
+refresh. At T205 ten types, including Theater, got a desert hills clue.
+This could be a change of rival options rather than a missed review.
+
+For performance, grouping the two finished games' logs by first event
+shows 746 full surveys attributed to mapped_building. In 257 the prior
+spatial review was at most three turns earlier and the recorded Quarter
+suggestions, exchange and customer prices repeated. Hidden changes to
+eligibility, guard state and trigger coalescing still need checking before
+estimating the safe saving. Test on a separate pin only. Profile code is
+unchanged. All 364 offline tests passed, including repeated-offer
+accounting with the single-supplier and withdrawn-offer traces.
