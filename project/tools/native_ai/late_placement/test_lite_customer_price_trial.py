@@ -11,6 +11,37 @@ from test_lite_lifecycle import section
 
 
 class PriceTrial(unittest.TestCase):
+    def test_release_accepts_one_equivalent_neighbor_of_the_same_supplied_quarter(self):
+        LuaRuntime().execute("""
+            local workshop=0
+            local servicePolicy={}
+            local ordinaryYields={'GOLD','FAITH'}
+        """ + section('local function noWorse(', 'local function ordinaryAdjacency(') +
+            section('function servicePolicy.sharedCustomerSite(', '-- Price the complete signed expression') + """
+            local function row(i,gold,share)
+                return {owned=true,site={index=i},priority=6,sharedPoint=share,
+                        ordinaryAdjacency={GOLD=gold,FAITH=0}}
+            end
+            local a,b,c=row(1,1,false),row(2,1,true),row(3,0,false)
+            local links={{working=true,source=10},{working=true,source=10},{working=true,source=10}}
+            local function price()
+                return servicePolicy.sharedCustomerSite({gain=2},{Index=7},{a,b,c},a,{links={[7]=links}})
+            end
+            assert(price()==2)
+            workshop=1;assert(not price());workshop=0
+            links[2].source=11;assert(not price());links[2].source=10
+            links[1].working=false;assert(not price());links[1].working=true
+            links[2].working=false;assert(not price());links[2].working=true
+            b.sharedPoint=false;assert(not price());b.sharedPoint=true
+            a.ordinaryAdjacency.GOLD=0;b.ordinaryAdjacency.GOLD=0;assert(not price())
+            a.ordinaryAdjacency.GOLD=1;b.ordinaryAdjacency.GOLD=1
+            c.ordinaryAdjacency.FAITH=1;assert(not price());c.ordinaryAdjacency.FAITH=0
+            c.ordinaryAdjacency.GOLD=1;c.sharedPoint=true;assert(not price())
+            c.ordinaryAdjacency=nil;c.sharedPoint=false;assert(not price())
+            c.owned=false;assert(price()==2) -- solver independently checks spill onto frontier
+            a.priority=5;assert(not price())
+        """)
+
     def test_trial_requires_matching_actual_returns_and_preserves_superior_alternatives(self):
         source = Path(__file__).resolve().parents[4]/'Civ Supply Chains'/LUA
         text=exchange_variant({LUA:source.read_bytes()},1,7,'DISTRICT_TEST',175)[LUA].decode('utf-8-sig')

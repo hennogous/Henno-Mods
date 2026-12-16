@@ -382,6 +382,10 @@ class LiteLifecycle(unittest.TestCase):
         # have the same single clue, so isolation is impossible.
         check=LuaRuntime().execute("""
             local traceLite=true
+            local workshop,servicePolicy=0,{}
+            local name='CSC_AI_SERVICE_SITE_WEIGHTED_HUB__P_A_AT_1'
+            local patternIds={[name]=name}
+            local DB={MakeHash=function(id)return id end}
             local GameInfo={Districts=function()
                 local hosts={{Index=3,DistrictType='HUB'}}
                 return function() return table.remove(hosts,1) end
@@ -399,6 +403,7 @@ class LiteLifecycle(unittest.TestCase):
             local Game={GetCurrentGameTurn=function()return 12 end}
             local function print()end
         """ + section('local ordinaryYields=', 'local function joinsPreservedQuarter(') +
+            section('function servicePolicy.sharedCustomerSite(', '-- Clear the previous bundle') +
             section('local function solveCustomerPattern(', 'local function makeWeightedCustomerSolver(') +
             'local function makeWeightedCustomerSolver()return nil,0,0 end\n' +
             section('local function followsCursor(', 'local function customerPatternPlan(') + """
@@ -411,6 +416,12 @@ class LiteLifecycle(unittest.TestCase):
                 local snap={candidates={a,b},frontier={},coastalFrontier={}}
                 local targets={[10]=6,[11]=6}
                 local reserved={}
+                local pair=mode=='paired' or mode=='paired_quiet'
+                traceLite=mode~='paired_quiet'
+                if pair then
+                    a.geometry.clues.A=2
+                    snap.links={[3]={[10]={working=true,source=7},[11]={working=true,source=7}}}
+                end
                 if mode=='frontier' then snap.candidates[2]=nil;snap.frontier[1]=b end
                 if mode=='deposit' then b.resource=true end
                 if mode=='reserved' then reserved[11]=true end
@@ -430,6 +441,7 @@ class LiteLifecycle(unittest.TestCase):
                     if mode=='missing' and index==11 then return end
                     local y={}
                     for _,key in ipairs(ordinaryYields) do y[key]=0 end
+                    if pair then y.YIELD_GOLD=1 end
                     -- Civ's preview already includes terrain, features and
                     -- civilization-specific modifiers. A private clue must
                     -- never disguise a stronger natural Faith alternative.
@@ -450,10 +462,13 @@ class LiteLifecycle(unittest.TestCase):
                     assert(not best)
                     return snap.customerBlock,snap.customerRival
                 end
+                if pair then return best.target,best.pattern.weight,best.pattern.sharedSite,best.confident end
                 if best then return best.target,best.pattern.gain,best.pattern.peers[1] end
             end
         """)
         self.assertEqual(check('tie'),(10,1,11))
+        self.assertEqual(check('paired'),(10,6,11,False))
+        self.assertEqual(check('paired_quiet'),(10,6,11,False))
         self.assertEqual(check('trace'),('stronger_site',11))
         self.assertEqual(check('holy_site'),('stronger_site',11))
         self.assertEqual(check('quiet'),(None,None))
@@ -1022,7 +1037,7 @@ class LiteLifecycle(unittest.TestCase):
             local workshop=0
             local city={GetID=function()return 7 end,GetName=function()return 'X' end,
                         GetX=function()return 0 end,GetY=function()return 0 end}
-            local profile={district={DistrictType='Q'}}
+            local profile={district={DistrictType='Q',Coast=0}}
             local pairPolicy={}
             local types={{TerrainType='TERRAIN_TUNDRA'},{TerrainType='TERRAIN_GRASS'},
                          {TerrainType='TERRAIN_PLAINS'},{TerrainType='TERRAIN_COAST'}}
@@ -1031,7 +1046,10 @@ class LiteLifecycle(unittest.TestCase):
                 return function()i=i+1;return types[i]end
             end})}
             local unknown,edgeType,reads=false,4,0
-            local PlayersVisibility={[1]={IsRevealed=function(_,x)return not unknown or x~=4 end}}
+            local hiddenThird,channel,other=false,false,false
+            local PlayersVisibility={[1]={IsRevealed=function(_,x,y)
+                return (not unknown or x~=4) and not (hiddenThird and x==3 and y==1)
+            end}}
             local Map={GetPlotXYWithRangeCheck=function(x,y,dx,dy,r)
                 assert(r==4);reads=reads+1
                 if dy~=0 or dx<0 or dx>4 then return end
@@ -1039,6 +1057,15 @@ class LiteLifecycle(unittest.TestCase):
                         GetTerrainType=function()
                             assert(dx~=4 or not unknown)
                             return dx==4 and edgeType or 2
+                        end}
+            end,GetPlotDistance=function(_,_,x)return x end,
+            GetAdjacentPlot=function(x,y,dir)
+                assert(x==4 and y==0)
+                if dir>1 then return end
+                return {GetX=function()return 3 end,GetY=function()return dir end,
+                        IsWater=function()
+                            assert(not hiddenThird or dir==0)
+                            return (dir==0 and channel) or (dir==1 and other)
                         end}
             end}
             local function print()end
@@ -1061,6 +1088,19 @@ class LiteLifecycle(unittest.TestCase):
             -- own adjacent terrain is known.
             unknown=true
             assert(rules()==expected..',F_TERRAIN_TUNDRA')
+            -- The two possible inward footprints must BOTH be revealed
+            -- water. A future water Quarter must ignore the land cache.
+            channel=true
+            assert(rules()==expected..',F_TERRAIN_TUNDRA')
+            other=true
+            local coastal={}
+            assert(rules(coastal)=='P_RIVER,U_TERRAIN_GRASS,D_TERRAIN_PLAINS')
+            profile.district.Coast=true
+            assert(rules(coastal)==expected..',F_TERRAIN_TUNDRA')
+            profile.district.Coast=false
+            hiddenThird=true
+            assert(rules()==expected..',F_TERRAIN_TUNDRA')
+            hiddenThird=false;channel=false;other=false
             unknown=false;edgeType=1
             edge.geometry.count={TERRAIN_TUNDRA=2}
             assert(rules()=='P_RIVER,U_TERRAIN_GRASS,D_TERRAIN_PLAINS,F_TERRAIN_TUNDRA')

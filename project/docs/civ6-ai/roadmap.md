@@ -33,10 +33,14 @@ non-Storekeeper Service turns alongside healthy expansion and economy.
 gained 422 non-Storekeeper turns over restore5 but only 24 overall.
 Retain the four-ring optimization. In [the timing audit](standalone-lite-customers.md#price-on-the-last-recorded-offer-before-nomination),
 15/15 last offers with an upgraded price matched the actual foundation.
-Test the two exact-pattern downgrades and the two-site tie, and check
-future customer terrain before Quarter placement. Keep investment,
-supplier development and time to the first exchange in the comparison.
-The remaining two maps and the Full controls are still required.
+The two longer patterns changed no orders under a stronger price.
+[Sedeinga's shared signal](standalone-lite-customers.md#two-good-hub-sites-in-sedeinga)
+moved a Hub beside Bakers on the same T181 order. Keep the two-site
+exception local. Compare `pair1` on all four maps with the existing
+controls. Check that the ordinary-yield restriction protects defensive
+choices, whether locked customer terrain changes the leading Quarter,
+and how many attachments the coastal optimization avoids. Measure
+supplier recovery, time to the first exchange and actual Service turns.
 
 The [Storekeeper breakdown](standalone-lite-investment-matrix.md#why-storekeeper-fell-by-398-turns)
 points to early Base retention and later restoration. Check for backup

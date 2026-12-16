@@ -159,6 +159,35 @@ intervals, the mean fell from 8.26 to 7.89 seconds, the maximum from
 24.07 to 22.81 seconds. That still leaves a 2.50-second mean difference
 from stock. Stock finished with 49 cities versus 62 here.
 
+### Keeping the short terrain list on a coast
+
+16 December. One hidden fourth-ring tile used to force all 17 terrain types
+into the coverage check. For a land Quarter, look at its neighbors within
+three tiles of the city. When every one of those neighbors is revealed
+water, the unknown tile cannot contribute to any potential Quarter site.
+The new check skips that tile without reading its terrain. A single hidden
+inner tile or possible land approach still calls for the full list. A water
+Quarter would always use the full list. This only changes standalone Lite.
+
+The [offline coverage test](../../tools/native_ai/late_placement/lite_terrain_coverage.py)
+uses the recorded city positions in four games and their T1 geography.
+The same locations can recur between versions. For the coastal test,
+conceal every fourth-ring tile behind known water. Compare private scores
+with the complete catalogue for every land footprint including foreign,
+currently unavailable and protected sites.
+
+| Map and source | City positions checked | Positions with offshore fog simulated | Scores matched in clear / coastal tests |
+|---|---:|---:|---:|
+| 131226127 terrain1 | 60 | 43 | 77,760 / 37,656 |
+| 121226117 price1 | 46 | 37 | 59,616 / 32,040 |
+| 131226127 restore5 | 50 | 35 | 64,800 / 30,996 |
+| 121226117 restore5 | 53 | 44 | 68,688 / 37,908 |
+
+All 138,600 coastal comparisons agreed. To see the real opportunity in
+games, count `CSC_LITE_OFFSHORE` once per successful city survey, then
+compare actual Quarter bindings and matched player wait. A city may have
+retained a full set from a previous review.
+
 ## First integrated results
 
 ### Map 131226127

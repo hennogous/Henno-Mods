@@ -273,6 +273,7 @@ def review_counts(path):
     counts=Counter()
     reasons=Counter()
     attached={}
+    coastal=set()
     with (path/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
         for line in lines:
             if '\t' not in line:
@@ -291,6 +292,24 @@ def review_counts(path):
                 counts['second_spatial']+=1
             elif event=='CSC_LITE_BUILDING_REVIEW':
                 counts['buildings_only']+=1
+            elif event=='CSC_LITE_SHARED_PRICE':
+                counts['shared_prices']+=1
+            elif event=='CSC_LITE_OFFSHORE':
+                # This scan is shared by the city's missing land Quarters.
+                # The census measures attachments retained across surveys.
+                _,pid,cid,skipped=fields.split('\t')
+                coastal.add((pid,cid))
+                counts['offshore_surveys']+=1
+                counts['offshore_cities']=len(coastal)
+                counts['offshore_hexes']+=int(skipped)
+            elif event in ('CSC_LITE_OPENING_RANK','CSC_LITE_FUTURE_TERRAIN'):
+                # The locked-host trace is a subset of the general ranking.
+                # A changed leader still has to get an encodable site cue.
+                key='opening' if event=='CSC_LITE_OPENING_RANK' else 'locked_host'
+                before,after=fields.split('\t')[4:6]
+                counts[key+'_reviews']+=1
+                if before!=after:
+                    counts[key+'_reranks']+=1
             elif event=='CSC_LITE_SITE_PRICE':
                 _,_,_,_,_,_,weight,confident=fields.split('\t')
                 counts['patterns']+=1

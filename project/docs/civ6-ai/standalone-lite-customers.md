@@ -383,6 +383,49 @@ the checkpoint hashes. Use `CSC_CUSTOMER_PRIORITY_READBACK` for the
 two yield channels, `CSC_CUSTOMER_WINDOW` for slot availability and
 `AI_CityBuild.csv` for the actual submissions.
 
+### Two good Hub sites in Sedeinga
+
+**16 December. One safe alternative can be worth keeping.** On map
+131226127 the Commercial Hub moved next to Bakers 1173 without changing
+the production schedule. Both adjacent plots gave +1 Gold. The site
+chosen by the control gave zero. The same city, original supplier and
+contract can be followed across both T175–190 replays.
+
+| Sedeinga | Existing price | Shared price |
+|---|---:|---:|
+| Ordinary Gold at 1247 / 1174 / 1469 | 1 / 1 / 0 | 1 / 1 / 0 |
+| Private site units at 1247 / 1174, T178 | 2 / 1 at weight 1 | 2 / 1 at weight 6 |
+| T179 submission 4083 | 2,531 | 2,816 |
+| T181 submission 4160 | 2,270 | 2,539 |
+| Foundation T184, finished T189 | 1469 | 1247 |
+
+The private units came from one point per **pair** of adjacent Plains.
+The [overlay](../../tools/native_ai/late_placement/lite_customer_price_trial.py)
+switched to the existing weighted yield. The standing private point for
+being beside a Quarter stayed in place. The +269 difference in the winning
+bid includes a change of plot. The diagnostic ended one turn after completion,
+before assessing a Market or an Innkeeper. Compare `sedeinga-price1` with
+`sedeinga-peer1` under `Desktop/Codex/csc-lite-placement-20261215`.
+Both used the T175 checkpoint with SHA-256 prefix `62767059c058`.
+
+The two original price1 logs have 40 shared-site records. One T220 record
+repeats across the observer handoff. The other 39 city-turns represent eight
+pairs, two for Hubs, three for Holy Sites and three for Encampments. The
+Sedeinga Hub and one Holy Site were the only subsequent foundations of
+those customer types in those cities. The Holy Site already used an
+offered site. Treat access to another eligible plot as a narrow exception.
+
+For `pair1`, allow exactly one other safe plot with an equal preview in
+all six ordinary yields and working supply from the same Quarter. Require
+at least one ordinary point and no better owned alternative in any yield.
+This keeps a zero-yield defensive choice with Civ. Retain the solver's
+checks for resources, reserved sites, unknown neighbors and unowned
+competition. The preferred site may receive 12 or 18 private points and
+the other site at most six. Keep the broader production and forecast
+signals at their previous confidence threshold. The trace records the
+eligible alternative in `CSC_LITE_SHARED_PRICE` and the actual positive
+spill in `CSC_LITE_SHARED_CUSTOMER_SITES`.
+
 ### Looking ahead before Currency
 
 The T25–66 replay on 121226117 compared `terrain1` with `future1` on

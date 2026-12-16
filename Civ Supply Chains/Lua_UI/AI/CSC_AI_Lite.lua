@@ -549,9 +549,8 @@ end
 -- Civ retains each terrain binding after the price is withdrawn. A Quarter
 -- can occupy any of the first three rings, so the fourth includes every
 -- neighbor that could contribute a deduction. Cover even today's illegal
--- and foreign sites. An unlock or tile transfer can make one eligible before
--- our next review. Never read hidden terrain. One unknown plot means we
--- need the whole vocabulary, otherwise a rival might escape a deduction.
+-- and foreign land. An unlock or tile transfer can make it eligible before
+-- the next review. Only land Quarters use this shortlist.
 -- Share the scan across Quarters in this review only (terrain can change).
 local function floorTerrains(city,player,snapshot)
     if not snapshot then return end
@@ -560,16 +559,40 @@ local function floorTerrains(city,player,snapshot)
     local x,y=city:GetX(),city:GetY()
     local vision=PlayersVisibility[player]
     local present={}
+    -- One unknown neighbor of a possible Quarter requires the full set.
+    -- On coasts, the fourth ring often reaches beyond the water. A hidden
+    -- hex out there cannot affect a land Quarter if every neighbor back
+    -- towards the city is revealed water. Never inspect the hidden terrain
+    -- itself. A single unseen or landward route cancels this shortcut.
+    local function beyondWater(px,py)
+        if Map.GetPlotDistance(x,y,px,py)~=4 then return false end
+        local water=false
+        for dir=0,5 do
+            local near=Map.GetAdjacentPlot(px,py,dir)
+            if near and Map.GetPlotDistance(x,y,near:GetX(),near:GetY())<=3 then
+                if not vision:IsRevealed(near:GetX(),near:GetY()) or not near:IsWater() then return false end
+                water=true
+            end
+        end
+        return water
+    end
+    local offshore=0
     for dy=-4,4 do
         for dx=-4,4 do
             local p=Map.GetPlotXYWithRangeCheck(x,y,dx,dy,4)
             if p then
-                if not vision:IsRevealed(p:GetX(),p:GetY()) then return end
-                local terrain=GameInfo.Terrains[p:GetTerrainType()]
-                if not terrain then return end
-                present[terrain.TerrainType]=true
+                if vision:IsRevealed(p:GetX(),p:GetY()) then
+                    local terrain=GameInfo.Terrains[p:GetTerrainType()]
+                    if not terrain then return end
+                    present[terrain.TerrainType]=true
+                elseif beyondWater(p:GetX(),p:GetY()) then
+                    offshore=offshore+1
+                else return end
             end
         end
+    end
+    if traceLite and offshore>0 then
+        print('CSC_LITE_OFFSHORE',Game.GetCurrentGameTurn(),player,city:GetID(),offshore)
     end
     if next(present) then snapshot.floorTerrains=present end
     return snapshot.floorTerrains
@@ -612,7 +635,8 @@ function pairPolicy.choose(sites,city,player,profile,turn,snapshot)
         print('CSC_VOCAB_SITE',turn,player,city:GetID(),city:GetName(),district,cue.target,
               cue.gain,cue.margin,cue.floor,table.concat(cue.rules,','),cue.rival)
     end
-    if workshop==0 and cue.floor then
+    local coast=profile.district.Coast
+    if workshop==0 and cue.floor and (coast==false or coast==0) then
         local present=floorTerrains(city,player,snapshot)
         if present then
             -- The solver memo may be shared across a later border change.
@@ -3335,6 +3359,40 @@ local function publishCustomerPattern(city,center,pid,host,pattern,target,turn)
     return #wanted>0
 end
 
+-- Two equivalent plots can serve one working supplier. In Sedeinga, two
+-- units at weight six on the preferred plot and one on the alternative
+-- moved the same Hub order beside the seller. Keep this a local site price.
+-- The empire preference and buyer forecast still require a unique target.
+-- Use the solver's eligibility and cached previews, never its trace list.
+function servicePolicy.sharedCustomerSite(pattern,host,rows,target,snapshot)
+    if workshop~=0 or target.priority~=6 or (pattern.gain~=2 and pattern.gain~=3) then return end
+    local links=snapshot.links and snapshot.links[host.Index]
+    local plan=links and links[target.site.index]
+    if not plan or not plan.working or not plan.source then return end
+    -- Require some ordinary return too. Two zero-yield sites can have very
+    -- different strategic value, for example as defensive positions.
+    local yields=target.ordinaryAdjacency
+    if not yields then return end
+    local total=0
+    for _,kind in ipairs(ordinaryYields) do total=total+yields[kind] end
+    if total<1 then return end
+    local peer
+    for _,row in ipairs(rows) do
+        if row~=target and row.owned then
+            if not row.ordinaryAdjacency or not noWorse(yields,row.ordinaryAdjacency) then return end
+            if row.sharedPoint then
+                -- sharedPoint already requires equal ordinary yields, safe
+                -- land and rank 6. The solver limits its gain to one unit.
+                -- Both plots must retain the same supplier this review.
+                local other=links[row.site.index]
+                if peer or not other or not other.working or other.source~=plan.source then return end
+                peer=row.site.index
+            end
+        end
+    end
+    return peer
+end
+
 -- Price the complete signed expression, never its raw amounts. The engine
 -- divides each amount by TilesRequired before summing the private yield.
 -- One point at weight 18 moved Texcoco's +3 Hub. Two or three at weight
@@ -3714,6 +3772,12 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                     end
                     if pattern and precise then
                         servicePolicy.priceCustomerSite(pattern,host.DistrictType)
+                    elseif pattern and workshop==0 then
+                        local peer=servicePolicy.sharedCustomerSite(pattern,host,rows,target,snapshot)
+                        if peer then
+                            servicePolicy.priceCustomerSite(pattern,host.DistrictType)
+                            if pattern.weight==6 then pattern.sharedSite=peer end
+                        end
                     end
                     if pattern and (not best or target.priority>best.rank or
                             #pattern.terms<#best.pattern.terms or
@@ -3810,6 +3874,10 @@ function servicePolicy.review(city,center,pid,turn,snapshot,plans)
             if traceLite and workshop==0 then
                 print('CSC_LITE_SITE_PRICE',turn,pid,city:GetID(),best.host.DistrictType,best.target,
                     best.pattern.gain,best.pattern.weight or 0,tostring(best.confident))
+                if best.pattern.sharedSite then
+                    print('CSC_LITE_SHARED_PRICE',turn,pid,city:GetID(),best.host.DistrictType,best.target,
+                        best.pattern.sharedSite,best.pattern.gain)
+                end
             end
             if traceLite and best.pattern.peers then
                 print('CSC_LITE_SHARED_CUSTOMER_SITES',turn,pid,city:GetID(),best.host.DistrictType,

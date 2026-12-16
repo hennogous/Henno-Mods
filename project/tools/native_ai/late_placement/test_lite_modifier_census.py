@@ -9,6 +9,24 @@ from lite_investment_results import review_counts
 
 
 class ModifierCensus(unittest.TestCase):
+    def test_coastal_work_and_locked_site_leaders_are_separate(self):
+        lines=[
+            'CSC_LITE_OFFSHORE\t34\t3\t65536\t4',
+            'CSC_LITE_OFFSHORE\t38\t3\t65536\t2',
+            'CSC_LITE_OFFSHORE\t38\t4\t65536\t1',
+            'CSC_LITE_OPENING_RANK\t34\t3\t65536\t38\t2066\t2066\t1\t1993\t2\t4',
+            'CSC_LITE_FUTURE_TERRAIN\t34\t3\t65536\t38\t2066\t2066\t1\t1993\t2',
+            'CSC_LITE_OPENING_RANK\t39\t4\t65536\t38\t120\t121\t1\t122\t3\t5',
+        ]
+        with TemporaryDirectory() as root:
+            path=Path(root)
+            (path/'Lua.log').write_text('\n'.join('CSC_AI_Lite: '+s for s in lines))
+            counts=review_counts(path)
+        self.assertEqual((counts['offshore_cities'],counts['offshore_surveys'],counts['offshore_hexes']),(2,3,7))
+        self.assertEqual((counts['opening_reviews'],counts['opening_reranks']),(2,1))
+        self.assertEqual(counts['locked_host_reviews'],1)
+        self.assertNotIn('locked_host_reranks',counts)
+
     def test_existing_service_census_also_counts_dormant_bindings(self):
         source = Path(__file__).with_name('later_stage_service_watch.lua').read_text(encoding='utf8')
         vm = LuaRuntime()

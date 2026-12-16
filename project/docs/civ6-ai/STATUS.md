@@ -1,5 +1,18 @@
 # Current CSC AI status
 
+**16 December — standalone Lite, placement and cost.** Keep the stronger
+prices on isolated customer sites. [Both tests of higher prices for longer
+patterns](standalone-lite-customers.md#stronger-prices-on-longer-patterns)
+left the cities' district choices unchanged. Keep those extra definitions
+in the test harness. The [four-ring terrain change](standalone-lite-investment-matrix.md#matched-terrain-result-on-131226127)
+saved 0.37 seconds per turn on 131226127 with the same Service output.
+In [Sedeinga](standalone-lite-customers.md#two-good-hub-sites-in-sedeinga),
+one alternative beside the same seller let the AI found a Hub on the
+intended plot and finish on schedule. The integrated `pair1` candidate
+combines this local price with early customer terrain
+previews and [a smaller terrain list on some coasts](standalone-lite-investment-matrix.md#keeping-the-short-terrain-list-on-a-coast).
+Check actual turn times, bindings and placements on all four maps.
+
 **15 December — [standalone customer placement](standalone-lite-customers.md#the-placement-signal-has-to-precede-the-nomination).**
 Texcoco used the strong Hub signal on T90, submitted T91, founded beside
 Bakers T93 and activated Innkeeper T99. The same signal starting T92

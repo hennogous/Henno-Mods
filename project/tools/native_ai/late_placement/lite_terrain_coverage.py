@@ -1,8 +1,9 @@
 """Offline check of the Quarter terrain penalty against recorded city locations.
 
 Feed every plot within three rings into the real Lua publisher, including
-impossible sites. The union is an upper bound on the terrain catalogue needed
-on this map with full visibility. It does not estimate native runtime cost.
+impossible sites under full visibility. Also simulate unexplored water margins
+and check every possible land site in that case. These synthetic visibility
+masks test equivalence. Actual exploration and timing require a live game.
 """
 import argparse
 from collections import Counter
@@ -22,7 +23,7 @@ def solver(terrains):
     return lua.execute("""
         local workshop=0
         local pairPolicy={}
-        local profile={district={DistrictType='Q'}}
+        local profile={district={DistrictType='Q',Coast=0}}
         local city={GetID=function()return 1 end,GetName=function()return 'study' end,
                     GetX=function()return 0 end,GetY=function()return 0 end}
         local types={}
@@ -34,18 +35,21 @@ def solver(terrains):
                 if terrains[i] then return {TerrainType=terrains[i]} end
             end
         end})}
-        local PlayersVisibility={[1]={IsRevealed=function()return true end}}
         local board
-        -- Python walks the actual map edges. Give the Lua union every
-        -- radius-four member once, independent of wrapping and latitude.
+        local PlayersVisibility={[1]={IsRevealed=function(_,i)return not board[i].hidden end}}
+        -- Use local indices as virtual coordinates. Python resolves real
+        -- wrapping, ring membership and all six edges of outer-ring cells.
+        local function plot(i)
+            if not i or not board[i] then return end
+            return {GetX=function()return i end,GetY=function()return 0 end,
+                    IsWater=function()assert(not board[i].hidden);return board[i].water end,
+                    GetTerrainType=function()assert(not board[i].hidden);return board[i].terrain end}
+        end
         local Map={GetPlotXYWithRangeCheck=function(x,y,dx,dy,r)
             assert(r==4)
-            local terrain=board[(dy+4)*9+dx+5]
-            if terrain then
-                return {GetX=function()return dx end,GetY=function()return dy end,
-                        GetTerrainType=function()return terrain end}
-            end
-        end}
+            return plot((dy+4)*9+dx+5)
+        end,GetPlotDistance=function(_,_,i)return board[i].distance end,
+            GetAdjacentPlot=function(i,y,dir)return plot(board[i].neighbors[dir+1]) end}
         local print=function()end
         local offer
         local function memoizedCue()return offer,1 end
@@ -110,7 +114,7 @@ def coverage(arm):
                 if floor=='true':
                     uses[pid,cid,quarter]=centers[pid,cid]
     sizes={}
-    verified=0
+    verified=offshore_checks=offshore_cities=hidden=0
     for center in sorted(set(uses.values())):
         sites={center}
         for _ in range(3):
@@ -118,13 +122,32 @@ def coverage(arm):
         nearby=sites | {i for j in sites for i in plots[j]['neighbors']}
         sites.remove(center)
         rings=[dict(Counter(plots[i]['terrain'] for i in plots[s]['neighbors'])) for s in sorted(sites)]
-        sizes[center],checks=check(lua.table_from(rings,recursive=True),
-                                  lua.table_from([plots[i]['terrain'] for i in sorted(nearby)]))
+        ids={p:i for i,p in enumerate(sorted(nearby),1)}
+        grid=[dict(terrain=plots[i]['terrain'],water=plots[i]['water'],
+                   distance=4 if i not in sites and i!=center else 3,
+                   neighbors=[ids[j] for j in plots[i]['neighbors'] if j in ids])
+              for i in ids]
+        sizes[center],checks=check(lua.table_from(rings,recursive=True),lua.table_from(grid,recursive=True))
         verified+=checks
+        # Conceal every fourth-ring hex that can touch only water sites.
+        # Do not use the hidden plots' own water flags in this test.
+        offshore=[p for p in nearby-sites-{center}
+                  if all(plots[j]['water'] for j in plots[p]['neighbors'] if j in sites)]
+        if offshore:
+            for p in offshore:
+                grid[ids[p]-1]['hidden']=True
+            land=[r for r,p in zip(rings,sorted(sites)) if not plots[p]['water']]
+            size,checks=check(lua.table_from(land,recursive=True),lua.table_from(grid,recursive=True))
+            assert size<=sizes[center], 'Unreachable fog forced the entire catalogue'
+            offshore_cities+=1
+            offshore_checks+=checks
+            hidden+=len(offshore)
     counts=[sizes[c] for c in uses.values()]
     return dict(cities=len(sizes),city_quarter_pairs=len(counts),equivalent_scores=verified,
                 full_terms=len(counts)*len(terrain),local_terms=sum(counts),
-                median_local=median(counts) if counts else None)
+                median_local=median(counts) if counts else None,
+                coastal_cities=offshore_cities,synthetic_hidden_cells=hidden,
+                land_scores_checked_under_fog=offshore_checks)
 
 
 if __name__=='__main__':
