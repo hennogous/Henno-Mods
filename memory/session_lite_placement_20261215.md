@@ -393,3 +393,9 @@ PID 5444 follows 14312 and replays T125–156 Dumfries on the same
 17:20 UTC. Checked 17:18:27. Visible1 at T65, theater guard repeated
 the loss. Added the six-term retry, PID 3872 after 5444. 390 tests passed.
 Next game check at 17:33:30, next Neon after 18:01 UTC.
+
+18:05 UTC. Last check 18:04:07 visible1 T245. Next 18:19:10.
+Neon 23 18:01:22–18:02:21, next after 19:02 UTC. First test +18 with
+12 lead and at most five flags for multi-Base offers. Keep single-Base
+decisions. PID 4768 waits on 3872 and runs only if Dumfries T125 control
+actually founds Apothecaries on 1578. 391 offline checks passed.

@@ -90,6 +90,18 @@ Base deposits for a different industry, four already had that other
 Quarter in town. Only Dumfries presents this direct choice. Check its
 actual private yields, legal alternatives and contract from T125.
 
+The [multi-Base experiment](../../tools/native_ai/late_placement/lite_redundant_site.py)
+uses the original vocabulary. It prefers an existing +18 expression
+for an eligible site with two or more owned Base deposits if the lead
+is at least 12 and the expression uses at most five flags in the solver
+(the blanket penalty counts as one). Other supplied sites can then earn
+at most +6. The ordinary solver still rejects any reward on a weak site.
+The control's preference for +12 remains for single-input sites. Cache
+the second-input threshold separately because an already improved
+deposit can tie the local rank of two raw ones. The saved-turn comparison
+is restricted to Dumfries and runs only if the control reproduces the
+Apothecaries foundation on 1578.
+
 ### Which district actually took the last Base?
 
 The [contract audit](../../tools/native_ai/late_placement/lite_supplier_contracts.py)
