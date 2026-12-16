@@ -191,3 +191,13 @@ including 1,288 outside Storekeeper. In the 191 pairwise timing samples
 the mean over stock was 1.85 seconds. Removing 13 intervals overlapping
 the REA file analysis on the same host leaves 1.61 seconds on the other
 178 samples. Retain all common turns as primary in the final comparison.
+
+04:24 UTC tenth Neon review. Next no earlier than 05:25 UTC. Use
+early_customers from lite_investment_results.py on all four games
+and report both turns and opportunities. Previous Lite had 681/10
+on 131226137 against 445/13 in restore5. The third map's two Lite
+controls share an early failure in Meroë (941 vs 866). Corrected
+timing and count in the investment report: survey before reservation,
+7/17 barren restore5 foundations from T228 onward. The Full control
+was at T115 at 04:22:15 UTC. Recompute final reports using the current
+reader. Drivers imported older versions when the processes started.

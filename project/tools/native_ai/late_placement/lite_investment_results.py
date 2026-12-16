@@ -83,6 +83,22 @@ def foundation_access(path, tags):
     return grouped
 
 
+def early_customers(rows):
+    """Keep 100 turns to convert an available offer into a running exchange.
+
+    All early opportunities enter the denominator, even the ones never
+    nominated. Report counts alongside the ratio so a planner cannot look
+    successful just by dropping hard cases. Pool by summing both counts.
+    """
+    early = [r for r in rows if r['first'] <= 150]
+    served = sum(r['planned_seller_turns'] for r in early)
+    return dict(opportunities=len(early), founded=sum(bool(r['foundation']) for r in early),
+                matched=sum(r['matching_prior'] for r in early),
+                resolved=sum(r['planned_seller'] is not None for r in early),
+                served=sum(r['planned_seller_first'] is not None for r in early),
+                seller_turns=served, per_opportunity=served/len(early) if early else None)
+
+
 def measures(arm):
     services = {k:v['active_chain_turns'] for k,v in arm['services'].items()}
     common = sum(n for k,n in services.items() if k.startswith(
@@ -390,6 +406,7 @@ def compare_seed(root, seed, profiles):
             all_cases = list(opportunities(path,min_reviews=1,shared_turns=set(data['common_service_turns'])))
             cases = [r for r in all_cases if r['repeat']]
             out['including_single_offers'] = totals(all_cases)
+            out['early_customers'] = early_customers(all_cases)
             out['opportunities'] = totals(cases)
             out['by_host'] = {h:totals([r for r in cases if r['host']==h])
                               for h in sorted({r['host'] for r in cases})}

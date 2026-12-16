@@ -366,6 +366,37 @@ House, Amphitheater and working Specialty, with no Base left. Keep this
 case for testing protection across city boundaries. The existing Lite
 district penalties exclude the Wonder's separate placement decision.
 
+### Early customer opportunities
+
+Count the first available working-supply suggestion by T150 and follow
+that city and customer type through T250. Include one-off suggestions and
+those that never reach production. Credit only the Service links with the
+identified pre-submission seller as described above. Report both counts
+since reducing the number of offers can increase a ratio.
+
+| First two maps | Early opportunities | Founded | Planned sellers identified / served | Their Service turns | Turns per opportunity |
+|---|---:|---:|---:|---:|---:|
+| Previous Lite | 30 | 21 | 18 / 6 | 530 | 17.7 |
+| restore5 | 31 | 19 | 18 / 4 | 479 | 15.5 |
+| price1 | 23 | 13 | 13 / 8 | 873 | 38.0 |
+
+The third map, 131226137, sets a harder benchmark. Previous Lite
+generated 681 turns from ten early opportunities including nine
+foundations. The `restore5` control also founded nine customers and
+yielded 445 turns from thirteen opportunities. Compare `sea1` against
+both controls. Check total output as well as efficiency.
+
+**A failed Quarter layout in Meroë.** On this map both controls proposed
+Tailors at 941 beside the Farm on Flax 866. In `restore5` the solver gave
+941 a local advantage of 12 on T23. On T24 the AI submitted Tailors
+contract 291 for 272 and reserved coordinates (52, 11), plot 866.
+T25's updated clue still aimed at 941 and T26's foundation occupied
+the Flax itself. Plot 941 now had a Farm. The T23 signal preceded the
+reservation. A later change to a neighboring improvement can alter the
+value of the pattern. Check this case in the integrated game before
+raising the price across the board. Seven of the 17 barren starts in
+this control came on T228 or later.
+
 ### Why Storekeeper fell by 398 turns
 
 The two maps diverged at different times. This comparison uses completed

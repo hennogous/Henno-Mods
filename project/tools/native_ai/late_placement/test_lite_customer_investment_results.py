@@ -5,9 +5,20 @@ import unittest
 from pathlib import Path
 
 from lite_customer_investment_results import opportunities, totals
+from lite_investment_results import early_customers
 
 
 class CustomerOpportunity(unittest.TestCase):
+    def test_early_denominator_includes_unbuilt_sites_and_excludes_late_first_offers(self):
+        sold=dict(first=150,foundation=171,matching_prior=True,planned_seller='63',
+                  planned_seller_turns=60,planned_seller_first=191)
+        missed=dict(first=100,foundation=None,matching_prior=False,planned_seller=None,
+                    planned_seller_turns=0,planned_seller_first=None)
+        late=dict(sold,first=151)
+        self.assertIsNone(early_customers([late])['per_opportunity'])
+        self.assertEqual(early_customers([sold,missed,late]),dict(opportunities=2,
+            founded=1,matched=1,resolved=1,served=1,seller_turns=60,per_opportunity=30))
+
     def cases(self,events,city='CITY',forecasts=(),resumed=False,extra=(),orders='',**kwargs):
         lines=['X: CSC_QUARTER_WATCH_DISTRICT_INDEX\tdistrictType=HOST\tindex=2',
                f'X: CSC_VOCAB_SITE\t50\t1\t2\tLOC_{city}\tQ']
