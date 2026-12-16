@@ -80,6 +80,49 @@ class SupplierJobTests(unittest.TestCase):
         self.assertEqual([r[3] for r in events if r[0]=='CSC_TEST_INPUT_OCCUPIED'],['1/19/4']*2)
         self.assertEqual([r[3] for r in events if r[0]=='CSC_TEST_INPUT_BUILDER'],[19])
 
+    def test_partner_observer_tracks_damage_across_city_lines_only_near_input(self):
+        events=[]
+        vm=LuaRuntime()
+        vm.globals().record=lambda *row:events.append(row)
+        vm.execute("""
+            local print=record
+            local trackedInput,surveyPlayer=1,3
+            local turn=200
+            local function plot(i)
+                return {GetIndex=function()return i end,GetX=function()return i end,
+                    GetY=function()return 0 end,GetOwner=function()return 3 end,
+                    GetDistrictType=function()return i end,GetType=function()return i end,
+                    IsComplete=function()return true end,IsPillaged=function()return false end}
+            end
+            Map={GetPlotByIndex=plot,GetPlot=plot,
+                GetAdjacentPlots=function(x)return {plot(x+1)} end}
+            Game={GetCurrentGameTurn=function()return turn end}
+            GameInfo={Districts={{},{DistrictType="Producer"},{DistrictType="Buyer"}},
+                Buildings=function()
+                    local read=false
+                    return function()
+                        if read then return end
+                        read=true
+                        return {Index=7,BuildingType="Customer"}
+                    end
+                end}
+            local function city(i)
+                return {GetID=function()return i*10 end,
+                    GetDistricts=function()return {GetNumDistricts=function()return 1 end,
+                        GetDistrictByIndex=function()return plot(i) end}end,
+                    GetBuildings=function()return {HasBuilding=function()return i~=2 end,
+                        GetBuildingLocation=function()return i end,
+                        IsPillaged=function()return turn>200 end}end}
+            end
+            Players={[3]={GetCities=function()return {Members=function()
+                return ipairs({city(2),city(3),city(4)}) end}end}}
+            Events={TurnBegin={Add=function(f)turn=201;f()end}}
+        """ + read(HERE/'lite_input_partners.lua'))
+        self.assertEqual([r[3:5] for r in events if r[0]=='CSC_TEST_PARTNER_DISTRICT'],
+                         [(20,2),(30,3)]*2)
+        self.assertEqual([(r[1],r[4],r[-1]) for r in events if r[0]=='CSC_TEST_PARTNER_BUILDING'],
+                         [(200,3,'false'),(201,3,'true')])
+
     def test_job_variants_keep_base_mines_and_workshop_offers(self):
         from lite_job_edges import statement
         with sqlite3.connect(':memory:') as db:

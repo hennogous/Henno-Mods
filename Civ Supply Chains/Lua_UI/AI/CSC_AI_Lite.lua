@@ -2233,6 +2233,19 @@ function servicePolicy.considerExactGuard(city,pid,host,rows,snapshot)
         local gap=ordinaryDeficit(before,after)
         if gap>1 then return end
         local working=target.site.workingDependents or 0
+        -- Keep at most one witness per deposit and host during this
+        -- survey. A single exact expression may protect the same input
+        -- from several independently eligible customer districts. Never
+        -- add candidates during a retry of one saved host.
+        if workshop==0 and snapshot.canProtect then
+            snapshot.guardCandidates=snapshot.guardCandidates or {}
+            local plot=target.site.index
+            local hosts=snapshot.guardCandidates[plot] or {}
+            snapshot.guardCandidates[plot]=hosts
+            if not hosts[host.Index] or gap<hosts[host.Index].gap then
+                hosts[host.Index]={host=host,rows=rows,target=target,gap=gap}
+            end
+        end
         local best=snapshot.exactGuard
         -- Protect working inputs first. Prefer the least sacrifice, then
         -- stable district and plot indices regardless of iteration order.
@@ -3569,12 +3582,24 @@ end
 -- A graded hint has one owner even if the publisher changes on reload.
 servicePolicy.retirePattern=publishCustomerPattern
 
--- At Scone a failed Hub search erased the previous supplier deduction
--- before the next Hub submission. Reuse at most six existing terms, read
--- from the same plot properties that survive reload. The normal guard
--- pass already rechecked the last Base and competitive alternative.
--- Recompute every rounded term against today's owned and frontier sites.
--- Even a one-point spill or an unknown neighbor must retire the bundle.
+-- Exact guards use only terrain and feature counts. Verify every rounded
+-- term on the new host's own legal plots, including its frontier.
+local function exactDeduction(guard,terms)
+    for _,row in ipairs(guard.rows) do
+        if not row.geometry.known then return false end
+        local value=0
+        for _,term in ipairs(terms) do
+            local amount=math.floor((row.geometry.clues[term.clue] or 0)/term.tiles)
+            value=value+(term.negative and -amount or amount)
+        end
+        if value~=(row==guard.target and -1 or 0) then return false end
+    end
+    return true
+end
+
+-- A failed customer search can renew one previously published guard.
+-- Recover only that host's terms from the plot properties after reload.
+-- Publication drops all other hosts unless the survey qualifies them.
 local function recheckGuard(center,guard)
     local count=center:GetProperty(patternKey..'COUNT') or 0
     if count<1 or count>6 then return end
@@ -3582,21 +3607,53 @@ local function recheckGuard(center,guard)
     local prefix='CSC_AI_SERVICE_SITE_WEIGHTED_'..guard.host.DistrictType..'__'
     for i=1,count do
         local id=patternIds[center:GetProperty(patternKey..i)]
-        if not id or id:sub(1,#prefix)~=prefix or center:GetProperty(id)~=1 then return end
-        local sign,clue,tiles=id:sub(#prefix+1):match('^([PN])_(.+)_AT_([1-6])$')
-        if not sign then return end
-        terms[i]={id=id,clue=clue,tiles=tonumber(tiles),negative=sign=='N'}
-    end
-    for _,row in ipairs(guard.rows) do
-        if not row.geometry.known then return end
-        local value=0
-        for _,term in ipairs(terms) do
-            local amount=math.floor((row.geometry.clues[term.clue] or 0)/term.tiles)
-            value=value+(term.negative and -amount or amount)
+        if not id or center:GetProperty(id)~=1 then return end
+        if id:sub(1,#prefix)==prefix then
+            local sign,clue,tiles=id:sub(#prefix+1):match('^([PN])_(.+)_AT_([1-6])$')
+            if not sign or not (clue:match('^TERRAIN_') or clue:match('^FEATURE_')) then return end
+            terms[#terms+1]={id=id,clue=clue,tiles=tonumber(tiles),negative=sign=='N'}
         end
-        if value~=(row==guard.target and -1 or 0) then return end
     end
-    return {terms=terms,gain=-1}
+    if #terms>0 and exactDeduction(guard,terms) then return {terms=terms,gain=-1} end
+end
+
+-- In Atzcapotzalco a Holy Site and a Hub used four terms between
+-- them. A Theater took the Flax until it received the same two terms.
+-- Spend the unused part of the six-term budget, never a second search.
+-- Stable ordering favors the hosts with the closest clear alternative.
+local function shareDeduction(center,snapshot,guard,pattern)
+    local width=#pattern.terms
+    if not snapshot.guardCandidates or width==0 or width>3 or pattern.gain~=-1 then return end
+    local hosts=snapshot.guardCandidates[guard.target.site.index]
+    if not hosts then return end
+    local choices={}
+    for index,other in pairs(hosts) do
+        if index~=guard.host.Index then choices[#choices+1]=other end
+    end
+    if #choices==0 then return end
+    table.sort(choices,function(a,b)
+        if a.gap~=b.gap then return a.gap<b.gap end
+        return a.host.Index<b.host.Index
+    end)
+    for _,other in ipairs(choices) do
+        if #pattern.terms+width>6 then break end
+        local name=other.host.DistrictType
+        local terms={}
+        for i=1,width do
+            local term=pattern.terms[i]
+            local id='CSC_AI_SERVICE_SITE_WEIGHTED_'..name..'__'..(term.negative and 'N_' or 'P_')
+                ..term.clue..'_AT_'..term.tiles
+            if patternIds[DB.MakeHash(id)]~=id then break end
+            terms[i]={id=id,clue=term.clue,tiles=term.tiles,negative=term.negative}
+        end
+        -- Never publish only half a cancellation, even on a modded host.
+        if #terms==width and exactDeduction(other,terms) then
+            for _,term in ipairs(terms) do
+                servicePolicy.reserveCustomerClue(center,snapshot,name,term.clue)
+                pattern.terms[#pattern.terms+1]=term
+            end
+        end
+    end
 end
 
 -- Defer clearing a previous signed pattern until both passes have had
@@ -3626,6 +3683,7 @@ function servicePolicy.finishGuard(city,center,pid,turn,snapshot)
             for _,term in ipairs(pattern.terms) do
                 servicePolicy.reserveCustomerClue(center,snapshot,host.DistrictType,term.clue)
             end
+            shareDeduction(center,snapshot,guard,pattern)
             return publishCustomerPattern(city,center,pid,host,pattern,guard.target.site.index,turn)
         end
     end

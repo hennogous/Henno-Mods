@@ -195,12 +195,24 @@ in `theater-200-control`. In `theater-200-guard`, the Holy Site, Commercial
 Hub and Theater Square all qualified for a deduction on Flax 2365. The
 two-host limit left the Theater out. Both games submitted contract 4288
 at 1,410 on T201, placed the Theater on T205 and lost Dockmaster at T206.
-The [next test](../../tools/native_ai/late_placement/lite_shared_guard.py)
-allocates the ordinary six terms across all hosts where the expression
-is valid. One two-term search can cover three hosts in this example.
+The [six-term replay](../../tools/native_ai/late_placement/lite_shared_guard.py)
+shared the two-term deduction across all three eligible hosts. Each host
+needed its own competitive alternative. The rounded deduction had to
+be exactly one private unit on Flax and zero on every other legal site.
 The saved term limit stays at six. Of the 54 changes to a signed supplier
 deduction on the four maps, 35 used one to three terms, short enough for
 at least one reuse if another district independently passes its checks.
+
+In `theater-200-six`, contract 4288 changed to a Campus at 1,391 on
+T201. It went to 2368 on T205. The Farm on Flax 2365 was still intact
+and owned on T208. The Dockmaster at Tailors 2440 and Harbor 2513
+operated on T201–205 in both arms. Protecting the Farm therefore saved
+a supplier and added zero Service turns in this replay. The Seaport
+finished on T205 in the new arm. Check the districts and their actual
+buildings before attributing the interruption to any particular cause.
+Both arms requested a one-time city survey on loading T200. In normal
+play the second and third hosts can share a fresh survey without any
+additional search or change to the review schedule.
 
 ### A cheaper distinction than terrain alone
 
