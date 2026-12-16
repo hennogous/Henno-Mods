@@ -14,6 +14,66 @@ class PairGuard(unittest.TestCase):
         project = Path(__file__).resolve().parents[4]/'Civ Supply Chains'
         cls.profile = {k:(project/k).read_bytes() for k in (LUA, SQL)}
 
+    def test_completion_and_ownership_are_distinct_from_a_physical_foundation(self):
+        source=self.profile[LUA].decode()
+        LuaRuntime().execute("""
+            local workshop=0
+            local function flag(x)return x==1 or x==true end
+            local GameInfo={Districts={[1]={},[2]={InternalOnly=1}}}
+            local done,reads=false,0
+            local districts={FindID=function(_,id)
+                reads=reads+1
+                assert(id==42)
+                return {IsComplete=function()return done end}
+            end}
+            local Players={[3]={GetDistricts=function()return districts end}}
+            local near={GetIndex=function()return 75 end,GetDistrictID=function()return 42 end}
+        """ + source[source.index('local function districtClue('):source.index('local function geometry(')] + """
+            local cache={}
+            local function count(ix,pid)
+                local g={clues={}}
+                districtClue(g,near,ix,pid,3,cache)
+                return g
+            end
+            assert(not count(1,2).clues.ANY_DISTRICT and not count(2,3).clues.ANY_DISTRICT and reads==0)
+            local g=count(1,3)
+            assert(g.clues.ANY_DISTRICT==1 and g.pendingDistricts==1)
+            done=true
+            assert(count(1,3).pendingDistricts==1 and reads==1)
+            cache={}
+            assert(not count(1,3).pendingDistricts and reads==2)
+            workshop=1
+            assert(count(1,2).clues.ANY_DISTRICT==1)
+        """)
+
+    def test_unfinished_district_cannot_cancel_on_rival_or_promise_customer(self):
+        source=self.profile[LUA].decode()
+        LuaRuntime().execute("""
+            local profile={district={Index=1}}
+            local landscape={}
+            local city={GetID=function()return 5 end}
+            local function rank()return 8 end
+        """ + source[source.index('local function family(key)'):source.index('local function floorTerrains(')]
+            + source[source.index('local function solveCustomerPattern('):source.index('local weightedMissMemo=')] + """
+            local function row(i,clues,base)
+                return {geometry={clues=clues,known=true,unknown=0,neighbors=6,index=i},baseCount=base}
+            end
+            local a=row(1,{FEATURE_FOREST=1},1)
+            local b=row(2,{FEATURE_FOREST=1,ANY_DISTRICT=1},0)
+            local function quarter()return memoizedCue({a,b},city,1,profile,3) end
+            assert(quarter().target==1 and solveCustomerPattern({a,b},a))
+            b.geometry.pendingDistricts=1
+            assert(not quarter().target and not solveCustomerPattern({a,b},a))
+            b.geometry.pendingDistricts=nil
+            assert(quarter().target==1 and solveCustomerPattern({a,b},a))
+            a.geometry.clues={ANY_DISTRICT=1}
+            b.geometry.clues={}
+            a.geometry.pendingDistricts=1
+            assert(not quarter().target and not solveCustomerPattern({a,b},a))
+            a.geometry.pendingDistricts=nil
+            assert(quarter().target==1 and solveCustomerPattern({a,b},a))
+        """)
+
     def test_pair_is_negative_only_and_does_not_change_terrain(self):
         sql = self.profile[SQL].decode()
         db = sqlite3.connect(':memory:')

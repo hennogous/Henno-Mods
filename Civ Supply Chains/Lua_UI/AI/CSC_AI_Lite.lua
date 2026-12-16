@@ -152,6 +152,31 @@ local function visibleResource(player, id, cache)
     return cache[id]
 end
 
+-- AI-N204. Plot:GetDistrictType sees a foundation. The generic native
+-- adjacency counts it only after completion, for the same owner, and
+-- excludes InternalOnly districts. Keep both bounds for signed clues.
+-- A pure deduction can be ready before completion. Cancellation on a
+-- rival site needs a contribution that is available now.
+-- Share one read per district plot in this city survey. The resource
+-- cache uses numeric resource indices, so the named field is separate.
+local function districtClue(g,near,district,owner,player,cache)
+    if workshop==0 then
+        if owner~=player then return end
+        local def=GameInfo.Districts[district]
+        if def and flag(def.InternalOnly) then return end
+        local known=cache.completedDistricts
+        if not known then known={};cache.completedDistricts=known end
+        local index=near:GetIndex()
+        if known[index]==nil then
+            local districts=Players[player]:GetDistricts()
+            local d=districts and districts:FindID(near:GetDistrictID())
+            known[index]=d and d:IsComplete() or false
+        end
+        if not known[index] then g.pendingDistricts=(g.pendingDistricts or 0)+1 end
+    end
+    g.clues.ANY_DISTRICT=(g.clues.ANY_DISTRICT or 0)+1
+end
+
 local function geometry(site, player, cache)
     local g = {count={}, materials={}, districts={}, openOwned={}, clearCoast=false, known=true, unknown=0, neighbors=0}
     local x, y = site.plot:GetX(), site.plot:GetY()
@@ -183,7 +208,7 @@ local function geometry(site, player, cache)
                     local i=imp.ImprovementType
                     g.clues[i]=(g.clues[i] or 0)+1
                 end
-                if district>=0 then g.clues.ANY_DISTRICT=(g.clues.ANY_DISTRICT or 0)+1 end
+                if district>=0 then districtClue(g,near,district,owner,player,cache) end
             end
             if owner == player and district >= 0 then
                 g.districts[#g.districts+1] = district
@@ -322,6 +347,14 @@ local function patternQuality(gain,flags,unique)
     return (unique and 10000 or 0)+100*math.min(12,gain)-4*flags-gain
 end
 
+-- A rival must remain safe even if no pending neighbor finishes before
+-- the next nomination. A border purchase can only increase this count.
+local function usableDeduction(row,clue,n)
+    if clue~='ANY_DISTRICT' then return n end
+    if row.frontier then return 0 end
+    return n-(row.g.pendingDistricts or 0)
+end
+
 local function patternFor(rows,keys,target,positive,floor,hits,incumbent)
     local wanted=rows[target]
     local gain=6*hits-(floor and wanted.g.neighbors or 0)
@@ -375,9 +408,9 @@ local function patternFor(rows,keys,target,positive,floor,hits,incumbent)
                 local excess=scores[i]-limit
                 if excess>0 then
                     for k,n in pairs(s.g.clues) do
-                        if not used[k] and not wanted.g.clues[k]
-                                and not (s.frontier and k=='ANY_DISTRICT') then
-                            benefits[k]=(benefits[k] or 0)+math.min(6*n,excess)
+                        if not used[k] and not wanted.g.clues[k] then
+                            local available=usableDeduction(s,k,n)
+                            benefits[k]=(benefits[k] or 0)+math.min(6*available,excess)
                         end
                     end
                 end
@@ -399,9 +432,7 @@ local function patternFor(rows,keys,target,positive,floor,hits,incumbent)
         for i,s in ipairs(rows) do
             -- An owned rival may have justified this flag. A different,
             -- unowned rival still has to pass without the same deduction.
-            if not (s.frontier and choice=='ANY_DISTRICT') then
-                scores[i]=scores[i]-6*(s.g.clues[choice] or 0)
-            end
+            scores[i]=scores[i]-6*usableDeduction(s,choice,s.g.clues[choice] or 0)
         end
     end
 end
@@ -450,7 +481,12 @@ local function findCue(sites,profile)
         if best and t.value<best.rank then break end
         local g=rows[t.index].g
         local candidates,positive={},{}
-        for _,k in ipairs(keys) do if g.clues[k] then candidates[#candidates+1]=k end end
+        -- Avoid quoting a different price before and after completion.
+        for _,k in ipairs(keys) do
+            if g.clues[k] and not (k=='ANY_DISTRICT' and g.pendingDistricts) then
+                candidates[#candidates+1]=k
+            end
+        end
         -- Enumerate smaller combinations first. Four positive contributions
         -- already yield +18 even with the six-hex floor. More positive terms
         -- exceed the bid band; the number of useful deductions remains open.
@@ -506,7 +542,7 @@ local function searchRows(sites, profile)
         -- no Plot or City objects across reviews, nor any live legality.
         rows[#rows+1] = {
             index=geometry.index, unknown=geometry.unknown, neighbors=geometry.neighbors,
-            clues=geometry.clues, supplied=supplied, rank=score
+            clues=geometry.clues, pendingDistricts=geometry.pendingDistricts, supplied=supplied, rank=score
         }
     end
     local quarterLandscape = landscape[profile.district.Index] or {}
@@ -528,7 +564,7 @@ local function sameSearchRows(left, right)
     for i, a in ipairs(left) do
         local b = right[i]
         if a.index ~= b.index or a.unknown ~= b.unknown or a.neighbors ~= b.neighbors
-                or a.supplied ~= b.supplied or a.rank ~= b.rank then return false end
+                or a.supplied ~= b.supplied or a.rank ~= b.rank or a.pendingDistricts~=b.pendingDistricts then return false end
         -- Presence matters in the selector. Check both directions so an
         -- added or removed clue invalidates the search even at equal counts.
         for key, count in pairs(a.clues) do
@@ -1033,7 +1069,7 @@ local function customerCue(city,pid,host,desired,snapshot)
                 local priority=group==1 and desired[s.index]
                 if not g.known then fog=true end
                 for clue,n in pairs(g.clues) do
-                    if priority and n==1 then
+                    if priority and n==1 and not (clue=='ANY_DISTRICT' and g.pendingDistricts) then
                         local old=good[clue]
                         if not old or priority>old.priority or (priority==old.priority and s.index<old.plot) then
                             good[clue]={clue=clue,plot=s.index,priority=priority}
@@ -3001,7 +3037,11 @@ local function solveCustomerPattern(sites,target)
         end
     end
     local clues, negatives={},{}
-    for clue in pairs(target.geometry.clues) do clues[#clues+1]=clue end
+    -- Require a stable price before promising a buyer. On rival sites
+    -- test the maximum reward if a neighbor completes between reviews.
+    for clue in pairs(target.geometry.clues) do
+        if not (clue=='ANY_DISTRICT' and target.geometry.pendingDistricts) then clues[#clues+1]=clue end
+    end
     local seen={}
     for _,row in ipairs(rows) do
         for clue in pairs(row.geometry.clues) do
@@ -3024,6 +3064,9 @@ local function solveCustomerPattern(sites,target)
     local function clueCount(row,clue,includeUnknown)
         if row.districtGateClosed and clue=='ANY_DISTRICT' then return 0 end
         local known=row.geometry.clues[clue] or 0
+        if clue=='ANY_DISTRICT' and not includeUnknown then
+            return known-(row.geometry.pendingDistricts or 0)
+        end
         -- Each descriptor truncates its contribution on its own. Unknown
         -- neighbors can match anything other than the footprint's river flag.
         local unknown=includeUnknown and clue~='RIVER' and row.geometry.unknown or 0

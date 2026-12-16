@@ -405,3 +405,12 @@ gameplay. Madrid -12 worked, Harbor replaced Bakers. Three Hubs running.
 Next check 18:34:30, next Neon after 19:02:21 UTC. PID 22524 follows
 4768 to run price12 T250 on 131226137 with sale1 and strong prices,
 keeping original visibility. 392 tests passed. Actual release unchanged.
+
+18:53 UTC. Last check 18:49:54, next 19:05 UTC. Neon due after 19:02:21.
+The three Hubs test saved 2 suppliers, including six Storekeeper turns.
+Integrated the pair fallback and fixed generic district ownership and
+completion accounting. See AI-N204 in civ6-ai 739f9c9. 394 tests passed.
+PID 22388 follows price12 to verify the integrated release-livecount
+on the three Hubs. Dormant replay ran before REA, +0.834s for 2703
+extra bindings. The separate yield replay may overlap REA (started
+18:38:07 and finished by 18:45:55), check clock and repeat as needed.

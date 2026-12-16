@@ -255,6 +255,31 @@ completion and the district definition's InternalOnly flag. A separate
 native projected-placement list can contribute a simulated district.
 Keep planning around the foundation and check the live score separately.
 
+The [engine trace](https://github.com/hennogous/civ6-ai/blob/739f9c9/references/engine/findings.md#ai-n204)
+exposed an overcount in both Quarter and customer clues. Standalone
+Lite had counted foreign districts, internal districts and unfinished
+foundations equally. The new survey keeps completed and pending own
+districts separate. Test a positive rival against its possible future
+count. Credit a cancelling deduction only for districts already counting.
+Do not base a positive target price on a fluctuating count. Pre-arm
+standalone deductions such as the two-neighbor supplier check, which
+can only become more protective when a district finishes. Recheck
+completion on the next city review, including after reload. The
+economic planner can still see the future customer.
+
+### Cost of dormant rules, T225–240
+
+On 131226137 the quiet pin attached 2,703 extra historical terrain rules
+across 53 AI cities in a separate replay. Native readback verified zero
+subjects. Both games produced the same 1,497 city production rows and
+210 physical Service readings. Across 12 matched popup-free intervals,
+mean time rose from 13.609 to 14.443 seconds. Eleven intervals ran slower.
+The median paired increase was 0.720 seconds. The Service observer added
+0.013 seconds and the Lite review itself added 0.086 seconds on those
+same intervals. Retaining many unused bindings can matter. The effect of
+removing a smaller number still needs a direct comparison, as the
+visible-only experiment illustrates.
+
 The earlier `theater-175-control` branched before that window. The city
 requested Bakers on T201 and did not build the Theater. Dockmaster ran
 T194–202. The Flax remained improved, owned and intact through T208,
