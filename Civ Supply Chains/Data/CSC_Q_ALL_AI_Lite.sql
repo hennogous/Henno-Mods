@@ -494,18 +494,24 @@ FROM CSC_AI_GradedCustomerClues G JOIN ModifierArguments A ON A.ModifierId = G.B
 DROP TABLE CSC_AI_GradedCustomerClues;
 
 -- Customer placement guard. Keep the existing named gameplay partner
--- rows as the catalogue. A city may attach one signed terrain clue per
--- mapped customer district after its ordinary single-count guard fails.
--- Amount -1 is divided by the matching-tile threshold in the native reader.
--- Lua checks the full legal footprint set before activating any rule.
+-- rows as the catalogue. After a single-count clue fails, Lua can
+-- activate one threshold per customer. Civ divides Amount -1 by the
+-- threshold after counting neighbors. The separate six-weight yield
+-- prices a complete district pair without penalizing one neighbor.
+-- A generic district count takes no TerrainType argument.
 CREATE TEMP TABLE CSC_AI_LiteCustomerGuardThresholds AS
 WITH Hosts(District) AS (
     SELECT DISTINCT DistrictType FROM District_Adjacencies
     WHERE YieldChangeId GLOB 'CSC_AI_CUSTOMER_*'
 ), Counts(TilesRequired) AS (VALUES (2), (3), (4), (5), (6))
 SELECT 'CSC_AI_GUARD_' || District || '__' || TerrainType || '_AT_' || TilesRequired AS Rule,
-       District, TerrainType, TilesRequired
-FROM Hosts CROSS JOIN Terrains CROSS JOIN Counts;
+       District, TerrainType, TilesRequired, 'MODIFIER_CSC_VOC_TERRAIN' AS ModifierType,
+       'YIELD_CSC_AI_PLACEMENT' AS SiteYield
+FROM Hosts CROSS JOIN Terrains CROSS JOIN Counts
+UNION ALL
+SELECT 'CSC_AI_GUARD_' || District || '__ANY_DISTRICT_AT_2',
+       District, NULL, 2, 'MODIFIER_CSC_VOC_DISTRICT', 'YIELD_CSC_AI_CUSTOMER_SITE'
+FROM Hosts WHERE EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0);
 
 INSERT INTO Requirements (RequirementId, RequirementType)
 SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_LiteCustomerGuardThresholds;
@@ -517,12 +523,12 @@ SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_LiteCustomerGuardThresholds;
 INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
 SELECT Rule, Rule FROM CSC_AI_LiteCustomerGuardThresholds;
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
-SELECT Rule, 'MODIFIER_CSC_VOC_TERRAIN', Rule FROM CSC_AI_LiteCustomerGuardThresholds;
+SELECT Rule, ModifierType, Rule FROM CSC_AI_LiteCustomerGuardThresholds;
 INSERT INTO ModifierArguments (ModifierId, Name, Value)
 SELECT Rule, 'DistrictType', District FROM CSC_AI_LiteCustomerGuardThresholds
-UNION ALL SELECT Rule, 'TerrainType', TerrainType FROM CSC_AI_LiteCustomerGuardThresholds
+UNION ALL SELECT Rule, 'TerrainType', TerrainType FROM CSC_AI_LiteCustomerGuardThresholds WHERE TerrainType IS NOT NULL
 UNION ALL SELECT Rule, 'TilesRequired', TilesRequired FROM CSC_AI_LiteCustomerGuardThresholds
-UNION ALL SELECT Rule, 'YieldType', 'YIELD_CSC_AI_PLACEMENT' FROM CSC_AI_LiteCustomerGuardThresholds
+UNION ALL SELECT Rule, 'YieldType', SiteYield FROM CSC_AI_LiteCustomerGuardThresholds
 UNION ALL SELECT Rule, 'Amount', -1 FROM CSC_AI_LiteCustomerGuardThresholds
 UNION ALL SELECT Rule, 'Description', 'LOC_CSC_AI_PLACEMENT_NAME' FROM CSC_AI_LiteCustomerGuardThresholds;
 DROP TABLE CSC_AI_LiteCustomerGuardThresholds;

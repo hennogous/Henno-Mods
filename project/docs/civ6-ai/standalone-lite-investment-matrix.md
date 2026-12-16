@@ -228,6 +228,33 @@ if acquired, since their district adjacency can switch on at purchase.
 The adjustment only deducts, so a change of ownership cannot give a
 positive award elsewhere. A stronger competing district could still win.
 
+**T75–97 replay, 131226137.** All three original Hub requests went
+away in `three-hubs-pair`. The control and treatment used the same
+T75 save (`60700d058f41`). Two suppliers survived through T97.
+
+| City | Control | With the district-pair deduction |
+|---|---|---|
+| Haddington | Hub on Bananas 1803 T87 | Bananas online T91. Storekeeper active T92–97, six additional readings. |
+| Tenayuca | Hub on Cattle 1763 T93 | Aqueduct on 1837 T93. Cattle 1763 stayed clear. |
+| Kerma | Hub on Flax 643 T90 | Aqueduct on Flax 643 T90, the only legal water site. |
+
+Use the deduction only on a mapped customer about to take a last
+Base. Keep the existing lighter terrain guard first. Read both the
+supplier and the free alternative. Spare active customer offers, reject
+alternatives more than one ordinary point behind, and require any other
+affected site to be strictly weaker than both. This rule entered the
+standalone source after the `price12` benchmark was pinned.
+
+**When the pair counts.** The Tenayuca rule went up on T81. The preview
+for Cattle still read zero through T87. Bakers completed during T87.
+The T88 preview read −1 on the six-weight yield, +1 on the standing
+private yield and +3 Gold. Haddington showed the same transition at
+T84–85. The map already reported both adjacent district types during
+construction. The generic count for present map conditions checks owner,
+completion and the district definition's InternalOnly flag. A separate
+native projected-placement list can contribute a simulated district.
+Keep planning around the foundation and check the live score separately.
+
 The earlier `theater-175-control` branched before that window. The city
 requested Bakers on T201 and did not build the Theater. Dockmaster ran
 T194–202. The Flax remained improved, owned and intact through T208,

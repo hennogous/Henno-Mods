@@ -1,11 +1,10 @@
-"""Use the real guard comparisons and generated SQL from the trial pin."""
+"""Exercise the integrated standalone guard against the three-Hub conditions."""
 from pathlib import Path
 import sqlite3
 import unittest
 
 from lupa.lua51 import LuaRuntime
 
-from lite_district_pair_guard import variant
 from rhai5_delivery import LUA, SQL
 
 
@@ -13,12 +12,15 @@ class PairGuard(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         project = Path(__file__).resolve().parents[4]/'Civ Supply Chains'
-        cls.profile = variant({k:(project/k).read_bytes() for k in (LUA, SQL)}, [(3,7)])
+        cls.profile = {k:(project/k).read_bytes() for k in (LUA, SQL)}
 
     def test_pair_is_negative_only_and_does_not_change_terrain(self):
         sql = self.profile[SQL].decode()
         db = sqlite3.connect(':memory:')
+        query=sql[sql.index('CREATE TEMP TABLE CSC_AI_LiteCustomerGuardThresholds'):sql.index('-- Signed versions of')]
         db.executescript("""
+            CREATE TABLE CSC_AI_LiteProfile(Workshop);
+            INSERT INTO CSC_AI_LiteProfile VALUES(0);
             CREATE TABLE District_Adjacencies (DistrictType,YieldChangeId);
             INSERT INTO District_Adjacencies VALUES ('HUB','CSC_AI_CUSTOMER_1'),
                 ('HUB','CSC_AI_CUSTOMER_2'),('CAMPUS','SCIENCE');
@@ -30,7 +32,7 @@ class PairGuard(unittest.TestCase):
             CREATE TABLE RequirementSetRequirements(RequirementSetId,RequirementId);
             CREATE TABLE Modifiers(ModifierId PRIMARY KEY,ModifierType,SubjectRequirementSetId);
             CREATE TABLE ModifierArguments(ModifierId,Name,Value);
-        """ + sql[sql.index('CREATE TEMP TABLE CSC_AI_LiteCustomerGuardThresholds'):sql.index('-- Signed versions of')])
+        """ + query)
         self.assertEqual(db.execute('SELECT COUNT(*) FROM Modifiers').fetchone()[0],6)
         name='CSC_AI_GUARD_HUB__ANY_DISTRICT_AT_2'
         self.assertEqual(db.execute('SELECT ModifierType FROM Modifiers WHERE ModifierId=?',(name,)).fetchone()[0],
@@ -39,6 +41,17 @@ class PairGuard(unittest.TestCase):
         self.assertEqual(args,dict(DistrictType='HUB',YieldType='YIELD_CSC_AI_CUSTOMER_SITE',
                                   Amount=-1,TilesRequired=2,Description='LOC_CSC_AI_PLACEMENT_NAME'))
         self.assertEqual(db.execute("SELECT COUNT(*) FROM ModifierArguments WHERE Name='TerrainType' AND Value='GRASS'").fetchone()[0],5)
+        db.executescript("""
+            UPDATE CSC_AI_LiteProfile SET Workshop=1;
+            DELETE FROM Modifiers;
+            DELETE FROM ModifierArguments;
+            DELETE FROM RequirementSetRequirements;
+            DELETE FROM RequirementSets;
+            DELETE FROM RequirementArguments;
+            DELETE FROM Requirements;
+        """ + query)
+        self.assertEqual(db.execute('SELECT COUNT(*) FROM Modifiers').fetchone()[0],5)
+        self.assertIsNone(db.execute('SELECT 1 FROM Modifiers WHERE ModifierId=?',(name,)).fetchone())
         db.close()
 
     def test_only_a_competitive_clear_alternative_with_no_equal_spill(self):

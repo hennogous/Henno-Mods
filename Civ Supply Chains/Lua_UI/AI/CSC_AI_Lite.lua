@@ -2067,7 +2067,7 @@ end
 -- the Stage 3 audit also received the +4 breakpoint award. In five
 -- cases the site was exactly at four. Let a viable pair concede one
 -- ordinary point if a -1 private threshold can preserve the input.
--- Never spend the larger single-match deduction on this compromise.
+-- Keep this terrain trade-off separate from the district-pair fallback.
 local function ordinaryDeficit(original,alternative)
     local missing=0
     for _,yieldType in ipairs(ordinaryYields) do
@@ -2094,6 +2094,16 @@ local function safeThreshold(rows,target,anchor,clue,threshold,ui,pid,cid,distri
         end
     end
     return spill
+end
+
+-- When protecting the last deposit, a viable fallback can be elsewhere
+-- in the city. Never count either end of the current exchange as free.
+-- A fallback establishes that the loss is avoidable. It earns no bonus.
+local function freeGuardAlternative(row,pid,snapshot)
+    if not row.owned or row.threatened then return false end
+    local plan=snapshot.chosenExchange
+    if plan and (row.site.index==plan.source or row.site.index==plan.target) then return false end
+    return not visibleResource(Players[pid],row.site.plot:GetResourceType(),snapshot.visibleResources)
 end
 
 function servicePolicy.guardLastBase(city,pid,host,rows,snapshot)
@@ -2125,31 +2135,49 @@ function servicePolicy.guardLastBase(city,pid,host,rows,snapshot)
         best={rule=rule,target=target.site.index,anchor=anchor.site.index,
             dependents=dependents,deficit=deficit,spill=spill}
     end
-    local function compare(target,anchor)
+    local function compare(target,anchor,pair)
         if not anchor.owned or anchor.threatened or not anchor.geometry.known then return end
-        if visibleResource(Players[pid],anchor.site.plot:GetResourceType(),snapshot.visibleResources)
+        if pair then
+            if (anchor.geometry.clues.ANY_DISTRICT or 0)>=2 or not freeGuardAlternative(anchor,pid,snapshot) then return end
+        elseif visibleResource(Players[pid],anchor.site.plot:GetResourceType(),snapshot.visibleResources)
                 or not joinsPreservedQuarter(anchor.site,target.site.lastBase,host.Index) then return end
         local wanted=ordinaryAdjacency(target,ui,pid,cid,host.Index)
         local alternative=ordinaryAdjacency(anchor,ui,pid,cid,host.Index)
         if not wanted or not alternative then return end
         local deficit=ordinaryDeficit(wanted,alternative)
         if deficit>1 then return end
+        if pair then
+            consider(target,anchor,'ANY_DISTRICT',2,deficit)
+            return
+        end
         for clue,count in pairs(target.geometry.clues) do
             if count>=2 and clue:sub(1,8)=='TERRAIN_' and (anchor.geometry.clues[clue] or 0)<count then
                 consider(target,anchor,clue,count,deficit)
             end
         end
     end
-    for _,target in ipairs(rows) do
-        if target.site.lastBase and target.geometry.known then
-            for _,quarter in pairs(target.site.lastBase) do
-                if partners[quarter] and partners[quarter][host.Index] then
-                    for _,anchor in ipairs(rows) do compare(target,anchor) end
-                    break
+    local function scan(pair)
+        for _,target in ipairs(rows) do
+            if target.site.lastBase and target.geometry.known and
+                    (not pair or target.owned and (target.geometry.clues.ANY_DISTRICT or 0)>=2) then
+                for _,quarter in pairs(target.site.lastBase) do
+                    if partners[quarter] and partners[quarter][host.Index] then
+                        for _,anchor in ipairs(rows) do compare(target,anchor,pair) end
+                        break
+                    end
                 end
             end
         end
     end
+    scan(false)
+    -- In Haddington and Tenayuca, the Hub's +3 site consumed the only
+    -- Base beside a Quarter. The clear +2 alternative had fewer than two
+    -- district neighbors. At weight six, a single -1 per pair spared both
+    -- deposits through T97. Keep the lighter terrain guard if possible.
+    -- AI-N176: the district count can switch on at purchase. safeThreshold
+    -- checks that larger count even on the frontier. Until purchase a
+    -- zero deduction is safe because this rule has no positive component.
+    if workshop==0 and not best then scan(true) end
     if best then return best.rule,best.target,best.anchor,best.deficit,best.spill end
 end
 
@@ -2161,11 +2189,8 @@ function servicePolicy.considerExactGuard(city,pid,host,rows,snapshot)
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     if not ui or not ui.GetDistrictAdjacency then return end
     local cid=city:GetID()
-    local plan=snapshot.chosenExchange
     local function consider(target,anchor)
-        if not anchor.owned or anchor.threatened or
-                plan and (anchor.site.index==plan.source or anchor.site.index==plan.target) or
-                visibleResource(Players[pid],anchor.site.plot:GetResourceType(),snapshot.visibleResources) then return end
+        if not freeGuardAlternative(anchor,pid,snapshot) then return end
         local before=ordinaryAdjacency(target,ui,pid,cid,host.Index)
         local after=ordinaryAdjacency(anchor,ui,pid,cid,host.Index)
         if not before or not after then return end
