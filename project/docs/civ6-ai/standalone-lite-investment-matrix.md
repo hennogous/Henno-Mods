@@ -87,6 +87,18 @@ and 87. Tile 1837 matched its ordinary adjacency, but the solver could
 not isolate 1763. Check both the reuse of an existing pattern across
 eligible hosts and the sites that defeat isolation.
 
+The [two-host replay](../../tools/native_ai/late_placement/lite_shared_guard.py)
+tests whether one exact search can serve two districts. Both must have a
+safe owned alternative within one ordinary point. The second district
+must give exactly −1 private unit at the same supplier and zero on every
+other candidate, including the frontier. The ordinary publisher retires
+both sets of terms together. The overlay logs admission, candidates and
+reuse. Verify the change in the rival previews and final plot separately.
+This is a diagnostic outside the mod. On the four maps, 155 of 281 such
+searches produced an expression. Only 54 changed the published deduction.
+Revalidating an existing exact expression is another option if the Lua
+clock identifies that pass as expensive.
+
 ### Map 131226127, first of four
 
 The first game improved early customer placement. **Nine of 15 early
@@ -323,7 +335,10 @@ cheaper. The end-to-end wait remains above the 1.5 second budget.
 **Next measurement.** Use the same T225 save on 131226137
 (`320edb7e9b4b`) through T240 for three short replays. The
 [diagnostic timer](../../tools/native_ai/late_placement/lite_review_clock.py)
-reads the UI clock on either side of the normal Lua pass. The first
+reads the UI clock on either side of the normal Lua pass. When that clock
+is present the Service observer also logs its own scan as
+`CSC_SERVICE_OBSERVER_SECONDS`. Keep that cost separate when interpreting
+the results. The first
 arm retains the benchmark trace. The second keeps just the controller's
 startup, survey and fault receipts. The third skips the turn pass after
 the saved turn. A saved city can still have native adjustments, and

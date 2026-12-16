@@ -175,10 +175,21 @@ if CSC_MILESTONE_SERVICE_EVERY_TURN then
         if fault or turn == lastTurn then return end
         if not CSC_MILESTONE_INCLUDE_HANDOFFS and not AutoplayManager.IsActive() then return end
         lastTurn = turn
+        -- Only timed diagnostic replays install this UI clock. The observer
+        -- visits even inactive guidance rules. Measure its own cost apart
+        -- from the gameplay callback before attributing late turns to Lite.
+        local clock = ExposedMembers and ExposedMembers.CSC_ReplaySeconds
+        local started, before
+        if clock then started, before = pcall(clock) end
         local ok, reason = pcall(snapshot, turn)
         if not ok then
             fault = true
             print('CSC_MILESTONE_SERVICE_FAULT', turn, reason)
+        elseif started and type(before)=='number' then
+            local ended, after = pcall(clock)
+            if ended and type(after)=='number' and after>=before then
+                print('CSC_SERVICE_OBSERVER_SECONDS',turn,string.format('%.6f',after-before))
+            end
         end
     end)
     CSC_MILESTONE_SERVICE_WATCH_INSTALLED = true

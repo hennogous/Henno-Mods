@@ -37,7 +37,7 @@ class ModifierCensus(unittest.TestCase):
             print=capture
             Game={GetCurrentGameTurn=function()return turn end}
             local root={root='ROOT',leaf='LEAF',service='SERVICE',quarter='Q',stage=2}
-            CSC_AI_EconomyFacts={ServiceCatalogue=function()return {byProducer={{root}}}end}
+            CSC_AI_EconomyFacts={ServiceCatalogue=function()return {byProducer={{root}},omissions={}}end}
             local names={'CSC_AI_VOC_Q__F_PLAINS','CSC_AI_VOC_Q__X_PLAINS',
                 'CSC_AI_VOC_Q__F_HILLS','CSC_AI_SERVICE_SITE_PRIORITY_HOST','ROOT','LEAF',42}
             GameEffects={
@@ -62,3 +62,24 @@ class ModifierCensus(unittest.TestCase):
         self.assertEqual(samples['25']['quarter'],dict(bound=3,active=2,owners=2,most_per_owner=2))
         self.assertEqual(samples['25']['customer']['bound'],1)
         self.assertEqual(samples['25']['guard']['bound'],0)
+
+        # A timed replay can install the UI clock after the observer.
+        # Losing that diagnostic must never take down the Service readings.
+        vm.globals().print = lambda *args: lines.append('\t'.join(map(str, args)))
+        vm.execute("""
+            CSC_MILESTONE_SERVICE_EVERY_TURN=true
+            CSC_MILESTONE_INCLUDE_HANDOFFS=true
+            Events={TurnBegin={Add=function(f) run=f end}}
+        """)
+        vm.execute(source)
+        vm.execute("""
+            turn=26;run()
+            local now=1
+            ExposedMembers={CSC_ReplaySeconds=function()now=now+0.125;return now end}
+            turn=27;run();run()
+            ExposedMembers.CSC_ReplaySeconds=function()error('Timer lost')end
+            turn=28;run()
+        """)
+        self.assertIn('CSC_MILESTONE_SERVICE_END\t28\t1\t0', lines)
+        self.assertEqual([x for x in lines if x.startswith('CSC_SERVICE_OBSERVER_SECONDS')],
+                         ['CSC_SERVICE_OBSERVER_SECONDS\t27\t0.125000'])
