@@ -34,12 +34,16 @@ def site_surveys(requests,seats):
 
 
 def replay(source, study, pin, start, end, player, label, customer=None, forecast=None, supplier=None,
-           recover_from=None, surveys=(), timed=False):
+           recover_from=None, surveys=(), timed=False, watch_buyer=None):
     """The first launch freezes the restored package for subsequent matched arms."""
     pins=load(source.parent.parent/'study.json')['pins']
     protocol=load(source/'protocol.json')
     seats=load(source/'source.json')['original_ai']
     watches=site_surveys(surveys,seats)
+    if watch_buyer is not None:
+        require(customer and not forecast and isinstance(watch_buyer,str) and watch_buyer.isascii()
+                and watch_buyer.startswith('BUILDING_') and watch_buyer.replace('_','').isalnum(),
+                'Use the passive building preview independently of a forecast override')
     require(not watches or not (customer or forecast),'Use batch surveys independently of customer trials')
     installed=Path(pins['packages']['csc']['path'])
     binary,user,saves=(Path(pins[k]) for k in ('binary','userdata','saves'))
@@ -140,6 +144,11 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
                     and district.replace('_','').isalnum(), 'Invalid district observation')
             write_json(out/'customer.json',dict(city=city,plot=plot,district=district,player=player))
             setup=f"local pid,cid,plot,kind,detailed={player},{city},{plot},'{district}',false\n"
+            if watch_buyer:
+                # Read the real forecast from the running policy. No trial
+                # modifier or forced preview is installed by this observer.
+                setup+=f"local buyer='{watch_buyer}'\n"
+                write_json(out/'buyer-observer.json',dict(building=watch_buyer))
             if forecast:
                 # Short paired mechanism test only. Use the same frozen SQL,
                 # placement logic and observer in both arms. Never change orders.
@@ -211,6 +220,8 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
         require('CSC_CUSTOMER_WINDOW\t' in log and 'CSC_CUSTOMER_WINDOW_FAULT' not in log
                 and 'CSC_ALTERNATIVES_FAULT' not in log,
                 'Customer observer incomplete')
+    if watch_buyer:
+        require('CSC_BUYER_PREVIEW\t' in log,'Missing passive buyer forecast')
     if forecast:
         require('CSC_BUYER_PREVIEW\t' in log and 'CSC_BUYER_TRIAL_FAULT' not in log,
                 'Missing preview or test failure')

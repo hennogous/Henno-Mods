@@ -5,12 +5,53 @@ import unittest
 
 from lupa.lua51 import LuaRuntime
 
-from lite_customer_price_trial import ceiling_variant, exact_variant, exchange_variant, peer_variant, variant
+from lite_customer_price_trial import (ceiling_variant, closing_seller_variant, exact_variant,
+                                       exchange_variant, peer_variant, variant)
 from rhai5_delivery import LUA, SQL
 from test_lite_lifecycle import section
 
 
 class PriceTrial(unittest.TestCase):
+    def test_real_trade_can_prime_only_its_own_sellers_other_buyer(self):
+        source=Path(__file__).resolve().parents[4]/'Civ Supply Chains'/LUA
+        pinned={LUA:source.read_bytes(),SQL:b'unmodified'}
+        payload=closing_seller_variant(pinned,5,7,125)
+        self.assertEqual(payload[SQL],pinned[SQL])
+        text=payload[LUA].decode('utf-8-sig')
+        vm=LuaRuntime()
+        vm.compile(text)
+        vm.execute("""
+            local servicePolicy={nativeBuyer=function()return true end}
+            local buyer={BuildingType='CUSTOMER'}
+            local seller={Index=17,BuildingType='PRODUCER'}
+            local link={paired=true,service=true,stage=3,seller=seller,buyer=buyer}
+            local replacements,byHost={},{[1]={[38]={link}}}
+            local city={GetID=function()return 7 end,GetOwner=function()return 5 end,
+                        GetBuildings=function()return {} end}
+            local Cities={GetPlotPurchaseCity=function()return city end}
+            local Map={GetPlotByIndex=function()return {} end}
+            local Players={[5]={}}
+            local turn=125
+            local Game={GetCurrentGameTurn=function()return turn end}
+            local function producerUnlocked()return true end
+            local function operating()return false end
+            local lead={source=10,target=12,band=4,side='seller',name='PRODUCER'}
+            local plan={quarter=38,source=10,seller=7,step='customer',working=true}
+            local site={host=1,admitted=true,confident=true,plot=11}
+            local s={firstBuilding=lead,actualCustomer=site,links={[1]={[11]=plan}}}
+        """ + text[text.index('    local function futureBuyer('):text.index('    function servicePolicy.finishBuildings(')] + """
+            local function test()return futureBuyer(city,5,s) end
+            assert(test()=='CUSTOMER')
+            for key,other in pairs({name='OTHER',source=14,target=11,band=3,side='buyer'}) do
+                local old=lead[key]; lead[key]=other; assert(not test()); lead[key]=old
+            end
+            site.confident=false;assert(not test());site.confident=true
+            plan.working=false;assert(not test());plan.working=true
+            plan.seller=2;assert(not test());plan.seller=7
+            turn=124;assert(not test())
+            plan.ready=true;plan.queuedSeller=17;assert(test()=='CUSTOMER')
+        """)
+
     def test_ceiling_reuses_priority_only_for_the_isolated_two_unit_case(self):
         source = Path(__file__).resolve().parents[4]/'Civ Supply Chains'/LUA
         pinned = {LUA:source.read_bytes(),SQL:b'unmodified'}

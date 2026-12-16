@@ -279,3 +279,13 @@ replay, PID 828 after late-clock-comparison 19940. Control must repeat
 Bakers 2935. Confirm the price, the rival and the selected district.
 Use lite_compact_floor.py for offline bounds and regeneration. 372 tests
 passed. This is diagnostic only. All qualification pins remain unchanged.
+
+11:50:38 UTC Neon review 17. Next no earlier than 12:51:40 UTC. Test
+ownership transition before considering a compact floor. Simulated
+foreign-to-owned, reload and withdrawal passed in test_lite_compact_floor.
+Keep the separate native readback and fresh lifetime binding questions.
+At 12:05 UTC fourth map sea1 completed 1820/537, Full T75. All native
+profiles finished. Tailors failed even with precise Holy Sites in three
+cities. Check earlier complementary Shrine forecast on T125 before
+Edinburgh's T130 IZ request. Two T125–140 replays, launcher 15104,
+edinburgh-early-sale.py after Madrid. 374 offline tests passed.

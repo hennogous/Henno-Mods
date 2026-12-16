@@ -9,6 +9,73 @@ from rhai5_delivery import LUA
 
 
 class CompactFloor(TestCase):
+    def test_returning_supplier_retires_deduction_across_reloads(self):
+        # Feed the publisher the results of a complete survey, then one
+        # with Base and an ordinary supplied-site signal. Reload the Lua
+        # state both before and after the ownership change, retaining city
+        # attachments as Civ does. Native readback remains a replay check.
+        root=Path(__file__).resolve().parents[4]/'Civ Supply Chains'
+        source=variant({LUA:(root/LUA).read_bytes()})[LUA].decode()
+        publisher=source[source.index('local allTerrains={}'):source.index('-- Native production preferences.')]
+        vm=LuaRuntime()
+        vm.execute("""
+            workshop=0
+            pairPolicy={}
+            profile={district={DistrictType='Q'}}
+            GameInfo={Terrains=function()
+                local i=0
+                return function()
+                    i=i+1
+                    if i<=2 then return {TerrainType=i==1 and 'A' or 'B'} end
+                end
+            end,Modifiers=function()
+                local keys={'N_A','N_B','P_A','X_A','X_B'}
+                local i=0
+                return function()
+                    i=i+1
+                    if keys[i] then return {ModifierId='CSC_AI_VOC_Q__'..keys[i]} end
+                end
+            end}
+            attached={}
+            function create(id)
+                local props={}
+                local city={GetIndex=function()return id end,
+                    GetProperty=function(_,k)return props[k]end,
+                    SetProperty=function(_,k,v)props[k]=v end,
+                    AttachModifierByID=function(_,k)
+                        assert(not attached[id..k])
+                        attached[id..k]=true
+                    end}
+                function city:price()
+                    local total=0
+                    for rule,price in pairs({N_A=-24,N_B=-12,P_A=24,X_A=-16,X_B=-8}) do
+                        if self:GetProperty('CSC_AI_VOC_Q__'..rule)==1 then total=total+price end
+                    end
+                    return total
+                end
+                function city:offer(cue)
+                    pairPolicy.update(self,self,1,profile,cue,20,'owner')
+                end
+                return city
+            end
+            changed,control=create(1),create(2)
+            absent={floor=true,noBase=true,reduced=true,terrains={A=true}}
+            supplied={floor=false,rules={'P_A'}}
+        """)
+        vm.execute(publisher)
+        vm.execute('changed:offer(absent);control:offer(supplied);assert(changed:price()==-24)')
+        vm.execute(publisher)
+        vm.execute('changed:offer(supplied);assert(changed:price()==24 and changed:price()==control:price())')
+        vm.execute(publisher)
+        vm.execute("""
+            changed:offer(supplied)
+            assert(changed:price()==control:price() and changed:price()==24)
+            changed:offer(absent)
+            assert(changed:price()==-24)
+            changed:offer(nil)
+            assert(changed:price()==0)
+        """)
+
     def test_rounding_and_stable_ties(self):
         choose=solver()
         self.assertEqual(choose([{'A':4,'B':2}]),{'A'})

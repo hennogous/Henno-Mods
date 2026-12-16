@@ -532,6 +532,44 @@ types. This is a separate test after the four-map evaluation. Check the
 native comparison, eventual construction and Service benefit before
 considering a change to the ordinary price.
 
+### Edinburgh and Stirling waited over 100 turns for their Holy Sites
+
+On the fourth `sea1` map (141226147) the original AI seats earned
+1,820 Service turns. Bakers accounted for 1,759 and Surgeons for 61.
+**No Tailors Service operated.** At T250 six of 14 Tailors had a
+working Base and all six had a Textile Workshop. Four had a Tailor.
+No supplied Quarter had an adjacent Harbor. The three Holy Sites in
+the table all took a proposed site beside their intended Tailors.
+
+| City | Quarter | First site offer | Winning district request | Foundation | Completion |
+|---|---:|---:|---:|---:|---|
+| Edinburgh | 2677 | T122 | T232 | T234 | T239 |
+| Xalapa | 971 | T191 | T240 | T244 | Unfinished |
+| Stirling | 2677 | T101 | T242 | T248 | Unfinished |
+
+Two cities planned around the same working Flax at 2678. Stirling
+submitted a Holy Site on T200 and again on T217 before the winning
+request. Edinburgh spent the middle game building an Industrial Zone,
+Theater Square and Spaceport. It finished the Holy Site, started a power
+plant on T239, picked Launch Mars Base on T242 and submitted the Shrine
+on T243 at 1,220. There was still no Temple on T250.
+
+**A decision to test.** Edinburgh proposed its exact Holy Site on 2676
+on T122 with two private units at weight six. The player's Holy Site
+preference was active that turn. A new Tailor could already sell to
+the Market at 2602. Lite gave that Tailor its top closing priority,
+and the city selected it on T129. The first Shrine forecast appeared
+on T130, the same turn the Industrial Zone entered the comparison at
+2,247. This is a timing candidate even with a good placement cue.
+
+The [closing-seller diagnostic](../../tools/native_ai/late_placement/lite_customer_price_trial.py)
+uses T125 save `7afff6b5fd04`. Allow a spare forecast when this city's
+first building offer would close a real exchange and the exact same
+producer could serve another confidently placed customer. Keep the
+other customer's unlock, working supply and stage gates. Compare the
+passive Shrine preview and native district submissions through T140.
+Only the diagnostic pin uses the earlier forecast.
+
 ### A possible sale in Roxburgh
 
 The `future1` T175–198 control found a functioning seller beside Hub

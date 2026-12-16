@@ -72,6 +72,32 @@ UPDATE ModifierArguments SET Value='YIELD_CSC_AI_SITE_TRIAL'
 WHERE ModifierId GLOB 'CSC_AI_SERVICE_SITE_{host}__*_TRIAL' AND Name='YieldType';
 """
 
+def closing_seller_variant(payload,player,city,first):
+    """Replay only. Open the spare buyer slot one production decision earlier.
+
+    An exact site already has working supply. A producer which would
+    close a real exchange with a different buyer may also support the
+    proposed district. The release normally waits for the queue head
+    or a completed producer. Keep all existing prices and safety gates.
+    """
+    require(all(type(n) is int and n>=0 for n in (player,city,first)),'Invalid seller trial')
+    lua=payload[LUA].decode().replace('\r\n','\n')
+    gate="if not plan or plan.step~='customer' or not plan.working or not plan.ready then return end"
+    queued='plan.queuedSeller and plan.queuedSeller==link.seller.Index) then'
+    require(lua.count(gate)==lua.count(queued)==1,'Unknown future buyer code')
+    new=f"""if not plan or plan.step~='customer' or not plan.working then return end
+        -- Replay only. This city's real closing producer keeps its first
+        -- slot. A speculative or cross-city request never qualifies.
+        local lead=snapshot.firstBuilding
+        local prepared=pid=={player} and city:GetID()=={city} and Game.GetCurrentGameTurn()>={first}
+            and plan.seller==city:GetID() and lead and lead.band==4 and lead.side=='seller'
+            and lead.source==plan.source and lead.target~=site.plot and lead.name
+        if not (plan.ready or prepared) then return end"""
+    match="""plan.queuedSeller and plan.queuedSeller==link.seller.Index or
+                         prepared and prepared==link.seller.BuildingType) then"""
+    return {**payload,LUA:lua.replace(gate,new).replace(queued,match).encode()}
+
+
 def ceiling_variant(payload,player,city,host,first):
     """Reprice a two-unit isolated offer at 36 instead of 12 for one city.
 
