@@ -10,7 +10,7 @@ import re
 from statistics import mean
 
 from driver import require, read, write_json
-from economy_guidance_timing import install_clocks, observed_turns
+from economy_guidance_timing import observed_turns
 from rhai5_delivery import LUA
 
 
@@ -57,7 +57,8 @@ def timed_pin(payload, *, quiet, skip_after=None):
 
 
 def install(c):
-    install_clocks(c,stock=True)
+    # lightweight_guidance.observers has registered the turn and popup
+    # clocks. Install only the read-only bridge to time the gameplay pass.
     response=c.cmd("""
 local seconds=assert(Automation.GetTime)
 assert(type(seconds())=='number')

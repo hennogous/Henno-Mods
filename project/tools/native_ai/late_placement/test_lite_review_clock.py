@@ -4,10 +4,21 @@ from unittest import TestCase
 
 from lupa.lua51 import LuaRuntime
 
-from lite_review_clock import LUA, samples, timed_pin, verify_omission
+from lite_review_clock import LUA, install, samples, timed_pin, verify_omission
 
 
 class LiteReviewClock(TestCase):
+    def test_only_clock_bridge_added_to_existing_observers(self):
+        from unittest.mock import Mock
+        controller = Mock()
+        controller.cmd.return_value = 'CSC_REPLAY_TIMER_READY'
+        install(controller)
+        controller.cmd.assert_called_once()
+        script, context, _ = controller.cmd.call_args.args
+        self.assertEqual(context, 'PlotInfo')
+        self.assertIn('ExposedMembers.CSC_ReplaySeconds', script)
+        self.assertNotIn('TurnBegin.Add', script)
+
     def test_incomplete_or_duplicate_measurements_fail(self):
         record='CSC_AI_Lite: CSC_PASS_SECONDS\t226\t0.173000\n'
         self.assertEqual(samples(record,226,226),{226:0.173})

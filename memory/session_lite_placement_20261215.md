@@ -313,3 +313,15 @@ district-agnostic private adjacency has no equivalent in our active SQL.
 Three Hubs and Theater reproduced in their short controls. Scheduled
 kerma-guard.py 15484 after 23436, then atz-guard.py 21252 with its
 own T175 control and treatment only if the Flax loss repeats.
+
+14:10 UTC. The timing pin's first game finished T240 and restored. The
+report stopped all waiting processes on duplicate turn marks. The stock
+observer already owns the clock, so the diagnostic now installs only its
+UI bridge. All 15 pairs of turn and time stamps matched exactly. Recovered
+the report from a temporary copy with one of each pair. The original trace
+is intact. Mean 0.228s, max 0.633s inside the pass. Observer 0.125s.
+All earlier controller handles exited. One sequential driver under
+Desktop/Codex/csc-lite-placement-20261215, continue-after-clock.py (PID
+2112), started quiet at 14:10 UTC, then skip, Madrid pair, Edinburgh pair,
+integrated Roxburgh, Kerma, and the two earlier Theater checks. Next
+game check 14:25 UTC. Next Neon review no earlier than 14:57 UTC.
