@@ -1,13 +1,35 @@
 """Verify that timing the standalone pass never controls a game decision."""
 from pathlib import Path
+import sqlite3
 from unittest import TestCase
 
 from lupa.lua51 import LuaError, LuaRuntime
 
 from lite_review_clock import LUA, dormant_trial, install, samples, timed_pin, verify_omission
+from lite_review_clock import SQL, extra_yield_pin, verify_extra_yields
 
 
 class LiteReviewClock(TestCase):
+    def test_inert_yields_match_recovery_count_and_have_no_gameplay_references(self):
+        db=sqlite3.connect(':memory:')
+        data={LUA:b'unchanged',SQL:b"""
+            CREATE TABLE CSC_AI_RecoverJobs AS SELECT 'X' Signal UNION ALL SELECT 'Y';
+            CREATE TABLE Types(Type PRIMARY KEY,Kind);
+            CREATE TABLE Yields(YieldType PRIMARY KEY,Name,IconString,OccupiedCityChange,DefaultValue);
+            INSERT INTO Yields(YieldType) VALUES('YIELD_FOOD');
+            CREATE TABLE ModifierArguments(Value);
+            CREATE TABLE AiFavoredItems(Item);
+            CREATE TABLE Adjacency_YieldChanges(YieldType);
+        """}
+        pin=extra_yield_pin(data)
+        self.assertEqual(pin[LUA],data[LUA])
+        db.executescript(pin[SQL].decode())
+        self.assertEqual(verify_extra_yields(db),dict(extra=2,total=3))
+        db.execute("INSERT INTO Adjacency_YieldChanges VALUES('YIELD_CSC_TIMING_Y')")
+        with self.assertRaisesRegex(RuntimeError,'Unexpected timing'):
+            verify_extra_yields(db)
+        db.close()
+
     def test_retained_rules_never_activate_or_touch_existing_switches(self):
         vm=LuaRuntime()
         vm.execute("""

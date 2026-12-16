@@ -374,3 +374,10 @@ three Hubs with a counted neighboring-district deduction, then 8880
 measures unused B-rule retention on the quiet T225 pin. The B gates
 must remain off. Check the game and timing receipts. 387 offline
 tests passed, including the two new overlays. No changes to the mod.
+
+17:02 UTC. Neon review 22 started 17:00:17, finished 17:01:09.
+Next due after 18:01 UTC. Isolate the cost of registered yields before
+pooling. Copilot suggested 24–48 extra inert yields. Use 12 to match
+the actual recovery catalogue. PID 14312 waits for 8880 then replays
+T225 quiet to T240 with those 12. Check city choices, links, timers.
+388 tests passed. These are isolated replay experiments.

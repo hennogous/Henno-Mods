@@ -451,6 +451,20 @@ Compare production choices, Service readings, observer cost and
 turn intervals with the quiet run. This isolates the cost of retaining
 unused rules from the cost of changing which sites Civ values.
 
+**Also measure the size of the yield table.** The T225 game has nine
+private research signals and twelve recovery signals in addition to
+three placement yields. Recovery distinguishes each Quarter and type
+of improvement. Across the four games, 426 player-turns had at least
+one recovery request. Only three of those player-turns requested the
+same job for two different Quarters. Pooling by job would cut twelve
+signals to five, but a Farm request for Bakers could then also promote
+an unrelated job beside Tailors. Keep that distinction while measuring
+the cost. The second quiet timing pin adds twelve unreferenced yield
+types, matching the size of the current recovery catalogue. Its database
+check rejects any added preference, adjacency or modifier argument for
+the new types. Compare the same T225–240 save, choices and clocks before
+considering a change to the meaning of the recovery strategies.
+
 ### Which Quarter starts are worth protecting?
 
 On the three integrated maps, the last survey in the 12 turns strictly

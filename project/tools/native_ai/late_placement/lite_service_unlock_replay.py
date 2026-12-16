@@ -105,6 +105,9 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
         verify_modules(session,None,out,pins['core_sha256'])
         with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
             release.verify(db,False,read(user/'Logs/Lua.log'))
+            if timed=='yield-count':
+                from lite_review_clock import verify_extra_yields
+                write_json(out/'yield-count.json',verify_extra_yields(db))
             if db.execute("SELECT 1 FROM sqlite_master WHERE name='CSC_AI_RecoverJobs'").fetchone():
                 # Experimental strategies can exist in the gameplay file
                 # even if a later statement failed. Verify both weights.

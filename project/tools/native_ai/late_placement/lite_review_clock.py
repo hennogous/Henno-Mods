@@ -11,7 +11,38 @@ from statistics import mean
 
 from driver import require, read, write_json
 from economy_guidance_timing import observed_turns
-from rhai5_delivery import LUA
+from rhai5_delivery import LUA, SQL
+
+
+def extra_yield_pin(payload):
+    """Replay-only marginal cost of a second recovery-sized yield catalogue.
+
+    Add one empty yield per authored recovery edge after the existing
+    yields. Leave it out of strategies, forecasts and adjacencies. The
+    quiet build's real edges keep their prices, even during a repair.
+    """
+    sql=payload[SQL].decode()
+    require(sql.count('CREATE TABLE CSC_AI_RecoverJobs AS')==1 and 'YIELD_CSC_TIMING_' not in sql,
+            'Expected an unchanged recovery catalogue')
+    return {**payload,SQL:(sql+"""
+INSERT INTO Types (Type, Kind)
+SELECT 'YIELD_CSC_TIMING_' || Signal, 'KIND_YIELD'
+FROM CSC_AI_RecoverJobs ORDER BY Signal;
+INSERT INTO Yields (YieldType, Name, IconString, OccupiedCityChange, DefaultValue)
+SELECT 'YIELD_CSC_TIMING_' || Signal, 'LOC_CSC_AI_PLACEMENT_NAME', '', 0, 1
+FROM CSC_AI_RecoverJobs ORDER BY Signal;
+""").encode()}
+
+
+def verify_extra_yields(db):
+    """Check the database actually loaded the extra, unreferenced types."""
+    jobs=db.execute("SELECT COUNT(*) FROM CSC_AI_RecoverJobs").fetchone()[0]
+    count=db.execute("SELECT COUNT(*) FROM Yields WHERE YieldType GLOB 'YIELD_CSC_TIMING_*'").fetchone()[0]
+    require(jobs==count and count>0, 'Wrong timing yield count')
+    for table,column in [('AiFavoredItems','Item'),('ModifierArguments','Value'),('Adjacency_YieldChanges','YieldType')]:
+        require(not db.execute(f"SELECT 1 FROM {table} WHERE {column} GLOB 'YIELD_CSC_TIMING_*'").fetchone(),
+                'Unexpected timing yield reference')
+    return dict(extra=count,total=db.execute("SELECT COUNT(*) FROM Yields").fetchone()[0])
 
 
 def timed_pin(payload, *, quiet, skip_after=None):
