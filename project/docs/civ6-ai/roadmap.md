@@ -10,6 +10,7 @@ Environmentalism harvested sole inputs for four exchanges. The first
 harvest came 17 turns before Satellites. Test an earlier improvement
 preference for shared inputs while they still work. Compare the next
 map before extending the full-game series.
+
 **16 December — next integrated comparison.** [The strong penalty](standalone-lite-investment-matrix.md#strong-price-on-the-full-map)
 cut unsupplied starts from 14 to eight, but lost 114 turns outside
 Storekeeper on 131226137. Keep the earlier penalty for `balanced1`.
@@ -21,8 +22,14 @@ Production, expansion and matched turn times before the other two maps.
 **1.7–1.8 — the first district request.** On four maps, [16 of 48
 unsupplied starts](standalone-lite-investment-matrix.md#where-the-unsupplied-starts-came-from)
 came from a contract submitted the turn after settlement, with no
-earlier survey. Compare the first contract with and without the stronger
-penalty. Check settlement timing before spending more on periodic reviews.
+earlier survey. In the Huexotla replay, compare the ordinary first
+review to the same guidance on the settlement turn. Look for a switch
+from unsupplied Tailors to Bakers beside existing Wheat.
+
+**Turn cost.** [The four-map curve](standalone-lite-investment-matrix.md#when-the-wait-grows)
+exceeds the 1.5 second budget in the middle 50 turns while AI city
+counts still match closely. Compare the effects of unused yield columns
+and unused placement rules before reducing the frequency of surveys.
 
 **3.2 and 13.1 — reduce native cost.** [Adding 12 unused yields](standalone-lite-investment-matrix.md#cost-of-registered-yields)
 increased the late-game wait by 2.37 seconds with the same production

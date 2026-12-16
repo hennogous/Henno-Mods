@@ -102,6 +102,27 @@ deposit can tie the local rank of two raw ones. The saved-turn comparison
 is restricted to Dumfries and runs only if the control reproduces the
 Apothecaries foundation on 1578.
 
+### When the wait grows
+
+The same five profiles and 743 shared intervals as the four-map table.
+Each time is a mean in seconds. City and population counts are means
+across maps for the original AI seats at the end of the band.
+
+| Turns | Intervals | Stock | Previous Lite | sea1 | Full | Cities, stock / sea1 | Population, stock / sea1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1–50 | 156 | 2.19 | 2.57 | 2.82 | 2.57 | 12 / 10.75 | 57 / 50 |
+| 51–100 | 151 | 3.52 | 4.54 | 4.69 | 5.24 | 23.5 / 22.25 | 165.5 / 168.75 |
+| 101–150 | 145 | 5.20 | 6.99 | 7.06 | 7.49 | 31.5 / 31.25 | 279.25 / 291.75 |
+| 151–200 | 147 | 7.46 | 10.35 | 10.47 | 10.46 | 38.5 / 41 | 402 / 449.75 |
+| 201–250 | 144 | 10.24 | 13.99 | 14.76 | 14.06 | 47.25 / 51 | 503.75 / 601.25 |
+
+The delay already reached 0.63 seconds in the first band with fewer
+cities and citizens. By the middle band sea1 cost 1.86 seconds extra
+at nearly equal city counts. Late turns include larger empires,
+so keep stock play fixed when testing the cost of 15 additional yield
+columns. Compare decision records before using that result to choose
+a smaller signalling scheme.
+
 ### Where the unsupplied starts came from
 
 The [contract audit](../../tools/native_ai/late_placement/lite_supplier_contracts.py)
@@ -124,6 +145,18 @@ turn before submission.** Fifteen of them had a review on the request
 turn itself. Test whether a stronger price changes that first contract
 before adding a new settlement callback. A faster periodic scan could
 still miss the city's entire first production window.
+
+**First request replay.** On 131226127 Huexotla settled T126. On T127
+the plan priced Bakers at +12 private units on 2545 beside a Wheat
+Farm at 2619. The city submitted contract 2461 for Tailors at 807 and
+founded it on 2545 on T128. That Quarter had no Base or Specialty.
+The [timing trial](../../tools/native_ai/late_placement/lite_first_request.py)
+uses the same T125 save (`d1ed6ae2522c`) and surveys both districts.
+Compare normal timing with an extra publication at the end of the
+settlement turn. If that still fails, omit only the T127 Quarter
+signals and compare the submitted price. Both trials leave the normal
+customer, building and supply checks in place. Stop on a changed bid
+that delivers Bakers on the Wheat site.
 
 Eight of the ten solver targets had an associated supply plan.
 Six of those eight went to other sites, including Zaragoza on 131226137
