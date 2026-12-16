@@ -345,3 +345,11 @@ Kerma five-term shared guard reached Hub on T83 but moved the T90 choice
 to an Aqueduct on the same sole Base 643. Keep diagnostic only pending
 Atzcapotzalco. Next scheduled check 15:41:30. Helper sup29 checks both
 PIDs. No changes to the main release beyond the sale exception.
+
+15:43 UTC. The T175 Theater control diverged and closed with preferences
+verified. 2112 exited. At the 15:41 check 11792 had started compact1 on
+131226137 (Civ 6136). 9536 kerma-water-check.py waits for that comparison
+to finish, then uses the T75 pin to check the Aqueduct alternatives.
+17828 theater-load-pair.py waits for 9536 then gives both arms a fresh
+T200 review before the Theater request. AI-N203 pushed to civ6-ai.
+Next game check 15:57 UTC, next Neon review no earlier than 15:59 UTC.

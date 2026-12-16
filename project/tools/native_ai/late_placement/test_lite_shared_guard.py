@@ -4,11 +4,46 @@ from unittest import TestCase
 
 from lupa.lua51 import LuaRuntime
 
-from lite_shared_guard import variant
+from lite_shared_guard import review_on_load, variant
 from rhai5_delivery import LUA
 
 
 class SharedGuard(TestCase):
+    def test_matched_review_runs_once_on_saved_turn_for_original_ai(self):
+        project = Path(__file__).resolve().parents[4]/'Civ Supply Chains'
+        payload = {LUA: (project/LUA).read_bytes()}
+        for data in (payload,variant(payload,3,7,200)):
+            code = review_on_load(data,3,7,200)[LUA].decode()
+            vm=LuaRuntime()
+            vm.compile(code)
+            vm.execute("""
+                local turn,ordinary,extra,eligible,checked,owner,workshop=199,0,0,true,0,3,0
+                local player={}
+                local Players={[3]=player}
+                local city={GetOwner=function()return owner end,GetX=function()return 3 end,
+                    GetY=function()return 6 end, GetProperty=function()return checked end}
+                local CityManager={GetCity=function(p,c)assert(p==3 and c==7);return city end}
+                local Map={GetPlot=function(x,y)return x+y end}
+                local Game={GetCurrentGameTurn=function()return turn end}
+                local PlayerManager={GetAliveMajors=function()return {player}end}
+                local function print()end
+                local function singlePlayer()return true end
+                local function originalComputer()return eligible end
+                local function reviewPlayer()ordinary=ordinary+1 end
+                local function reviewCity(c,i,p,t)
+                    assert(c==city and i==9 and p==3 and t==200)
+                    extra=extra+1;checked=t
+                end
+            """ + code[code.index('local disabled = false'):code.index('GameEvents.OnGameTurnStarted.Add(advance)')] + """
+                advance();turn=200
+                eligible=false;advance();eligible=true
+                owner=4;advance();owner=3
+                workshop=1;advance();workshop=0
+                assert(extra==0)
+                advance();advance();turn=201;advance()
+                assert(extra==1 and ordinary==7)
+            """)
+
     def test_validate_reuse_reload_and_withdrawal(self):
         project = Path(__file__).resolve().parents[4]/'Civ Supply Chains'
         code = variant({LUA: (project/LUA).read_bytes()}, 1, 7, 75)[LUA].decode()

@@ -139,6 +139,16 @@ took the Flax on T205. Dockmaster was active through T205 and absent
 from T206. A fresh test needs the earlier T175 checkpoint to cover
 the last pre-request review on T199.
 
+The earlier `theater-175-control` branched before that window. The city
+requested Bakers on T201 and did not build the Theater. Dockmaster ran
+T194–202. The Flax remained improved, owned and intact through T208,
+so keep this as a separate interruption with an unresolved cause.
+Skip the unmatched treatment. [The next diagnostic](../../tools/native_ai/late_placement/lite_shared_guard.py)
+uses the T200 checkpoint. Give both arms one normal review of the affected
+city on the saved turn before testing a second guard. The unchanged T200
+game last reviewed this city on T199 and next on T205, after the T201
+contract.
+
 ### Map 131226127, first of four
 
 The first game improved early customer placement. **Nine of 15 early

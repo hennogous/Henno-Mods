@@ -10,6 +10,29 @@ from driver import require
 from rhai5_delivery import LUA
 
 
+def review_on_load(payload, player, city, turn):
+    """Matched diagnostic only. Both arms review the same city on the saved turn.
+
+    The T175 control can diverge before the T201 request. On the T200 save
+    the previous review is already baked in. Rebuild that opportunity once
+    using normal survey inputs, eligibility and arbitration. Never name a
+    desired district or a plot here. Keep normal rotation in both arms.
+    """
+    require(all(type(v) is int and v >= 0 for v in (player, city, turn)), 'Invalid review window')
+    code = payload[LUA].decode().replace('\r\n', '\n')
+    loop = 'for _, player in ipairs(PlayerManager.GetAliveMajors()) do reviewPlayer(player,turn) end'
+    require(code.count(loop)==1, 'Expected one normal Lite review pass')
+    extra = f"""
+        if turn=={turn} and workshop==0 and originalComputer(Players[{player}],{player},turn) then
+            local checked=CityManager.GetCity({player},{city})
+            if checked and checked:GetOwner()=={player} and checked:GetProperty(lastReview)~=turn then
+                reviewCity(checked,Map.GetPlot(checked:GetX(),checked:GetY()),{player},turn)
+                print('CSC_GUARD_LOAD_REVIEW',turn,{player},{city})
+            end
+        end"""
+    return {**payload, LUA:code.replace(loop,loop+extra).encode()}
+
+
 COPY = """
 -- The two districts can have different legal sites, including on the
 -- frontier. Re-evaluate the complete signed sum against the second set.
