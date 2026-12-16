@@ -4,7 +4,9 @@
 7,766 Service turns including 3,556 outside Storekeeper, versus 7,628
 and 3,147 on previous Lite. The intended seller served 20/50 early
 opportunities for 1,828 turns against 15/48 for 1,392 previously.
-Recalculate matched timings when the last Full game finishes. Three
+The [20 completed games](standalone-lite-investment-matrix.md#four-map-result-16-december)
+put Lite and Full at 7.86 seconds per turn versus 5.65 for stock.
+Lite lost the last Base at 29/151 supplied starts versus 2/114 on Full. Three
 [Holy Sites](standalone-lite-customers.md#edinburgh-and-stirling-waited-over-100-turns-for-their-holy-sites)
 placed beside the intended sellers in the last game all arrived too late
 for a Service. Compare Edinburgh's district proposal with an earlier

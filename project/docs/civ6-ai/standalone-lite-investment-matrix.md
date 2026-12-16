@@ -10,6 +10,54 @@ and verified matching geography and starts for the CE-enabled Full arm.
 Use `lite_investment_results.py` with the 15 December study's matrix
 folder and `--arms stock current restore5 sea1 full`.
 
+### Four-map result, 16 December
+
+All 20 games reached T250 on Small Continents at Online speed. The new
+Lite improved both total and non-Storekeeper turns on three maps. Its
+largest gain was Tailors Stage 3, up from 515 to 1,159. Bakers Stage 2
+fell by 271 and Stage 3 fell by 236. The new mix brought more variety
+and a modest overall gain. Full recorded no Apothecaries turns here.
+On the two older Quarters, Lite and Full finished within 31 turns.
+
+| Across four games per profile | Stock | Previous Lite | restore5 | sea1 | Full |
+|---|---:|---:|---:|---:|---:|
+| Service turns | 132 | 7,628 | 7,153 | 7,766 | 6,492 |
+| Outside Storekeeper | 2 | 3,147 | 2,621 | 3,556 | 716 |
+| Bakers and Tailors | 132 | 6,493 | 6,224 | 6,523 | 6,492 |
+| Active Services at T250 | 1 | 59 | 62 | 63 | 55 |
+| Owned viable Base at foundation / starts | 21/168 | 142/201 | 153/194 | 151/199 | 114/182 |
+| Last Base lost to later decisions | 8 | 26 | 33 | 29 | 2 |
+| T250 cities | 189 | 201 | 200 | 204 | 193 |
+| T250 population | 2,015 | 2,307 | 2,376 | 2,405 | 2,216 |
+| T250 Production per turn | 6,093 | 7,416 | 7,245 | 8,036 | 7,275 |
+| T250 net Gold per turn | 1,581 | 2,283 | 3,444 | 3,521 | 1,808 |
+| Mean seconds, 743 matched popup-free turns | 5.65 | 7.59 | 8.20 | 7.86 | 7.86 |
+| T201–250 mean seconds | 10.24 | 13.99 | 15.68 | 14.76 | 14.06 |
+| Maximum seconds | 22.80 | 28.51 | 28.39 | 29.11 | 26.89 |
+
+| Seed | sea1 total | Change vs previous | Outside Storekeeper | Change vs previous | Mean seconds |
+|---|---:|---:|---:|---:|---:|
+| 131226127 | 2,619 | +111 | 1,386 | +176 | 7.43 |
+| 121226117 | 1,175 | +105 | 594 | +391 | 7.41 |
+| 131226137 | 2,152 | −190 | 1,039 | −249 | 8.93 |
+| 141226147 | 1,820 | +112 | 537 | +91 | 7.69 |
+
+Exact early customer placements rose from 13 to 22. The intended sellers
+served 20/50 early opportunities for 1,828 turns, up from 15/48 for
+1,392. Of 156 Quarters founded by T200, 145 finished within ten turns
+and 155 by T250. Supplier survival deserves attention before adding more
+pressure to finish foundations. Four Commercial Hubs removed the sole
+Base within 20 turns of founding. Dams cost three links, other districts
+seven, Wonders seven and harvesting eight. One harvest affected two
+links. Eleven of the 29 affected Quarters had already operated.
+
+The mean is 2.20 seconds above stock, 0.70 seconds beyond the initial
+budget. These games include the cost of supporting different empires.
+Compare late turns from the same save with tracing reduced and with
+reviews skipped before choosing where to cut work. Test supplier
+protection against actual alternatives and check customer placements
+alongside losses.
+
 ### Map 131226127, first of four
 
 The first game improved early customer placement. **Nine of 15 early

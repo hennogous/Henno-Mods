@@ -289,3 +289,11 @@ profiles finished. Tailors failed even with precise Holy Sites in three
 cities. Check earlier complementary Shrine forecast on T125 before
 Edinburgh's T130 IZ request. Two T125–140 replays, launcher 15104,
 edinburgh-early-sale.py after Madrid. 374 offline tests passed.
+
+12:53 UTC. All 20 games finished. See four-map section of the investment
+matrix. Controller running Tenochtitlan first of 13 short replays.
+Neon review 18 finished around 12:54 UTC. Next no earlier than 13:55 UTC.
+Recommended removing locked previews, testing last-Base protection against
+actual placements and separating trace from review cost. Verify whether
+native controls can redirect each loss type. Test preview and protection
+changes separately to preserve attribution.

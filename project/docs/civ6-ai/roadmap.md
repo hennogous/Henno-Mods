@@ -2,6 +2,15 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**16 December 2026.** [Four matched maps](standalone-lite-investment-matrix.md#four-map-result-16-december)
+show 13% more turns outside Storekeeper than previous Lite. The next
+priorities are keeping the last Base when a district has a reasonable
+alternative (2.2) and separating late-turn costs of logging, spatial
+reviews and active native rules. Check actual customer follow-through
+before increasing placement incentives. Earlier previews of locked
+customers changed 19 local winners across nine city and Quarter pairs.
+Only one revised site was founded. Test their removal separately.
+
 **15 December 2026.** Follow the [seven completed games](standalone-lite-investment-matrix.md)
 with three changes in order. Keep the existing research and supply policies,
 park RHAI5 and leave Full independent.
