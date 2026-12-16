@@ -201,3 +201,15 @@ timing and count in the investment report: survey before reservation,
 7/17 barren restore5 foundations from T228 onward. The Full control
 was at T115 at 04:22:15 UTC. Recompute final reports using the current
 reader. Drivers imported older versions when the processes started.
+
+05:25 UTC eleventh Neon review. Next no earlier than 06:26 UTC. In
+Roxburgh the exchange diagnostic changed contract 4122 to a Commercial
+Hub at 688. Wait for the Market before considering a release change.
+Queued roxburgh-outcome (18856) behind holy-site-comparison (13568)
+to follow the exact pair through T225. At 05:35:59 coastal-qualification
+(12756) had verified both Edinburgh replays and Sedeinga, and was running
+encampment-sea1. The corrected Scottish cities made zero lake offers
+and Sedeinga's Hub again went to 1247. No issues with the saved pins.
+See standalone-lite-customers.md and the pooled three-map control table.
+05:51 UTC. The Encampment retained its original price. All four checks
+passed. The first sea1 game on 131226127 reached T77.

@@ -426,6 +426,14 @@ signals at their previous confidence threshold. The trace records the
 eligible alternative in `CSC_LITE_SHARED_PRICE` and the actual positive
 spill in `CSC_LITE_SHARED_CUSTOMER_SITES`.
 
+The integrated `sea1` replay repeated the same T181 Hub request at 2,539,
+foundation on 1247 at T184 and completion at T189. Another city in this
+replay received the shared Holy Site signal at 2346 and 2273. Each plot
+had +1 ordinary Faith. That city founded a Dam at 2197 on T187.
+In the separate T175–184 Encampment check on 121226117, both 2528
+and 2602 had zero ordinary adjacency. The T178 shared pattern retained
+its ordinary weight. The new price did not apply.
+
 ### Looking ahead before Currency
 
 The T25–66 replay on 121226117 compared `terrain1` with `future1` on
@@ -491,6 +499,16 @@ customers, including existing lake Harbors. The Workshop planner uses
 its own placement path. Replay both versions from the T100 Edinburgh
 checkpoint (`e077e47f8f57`) before measuring the candidate on four maps.
 
+**Matched result through T116.** The corrected build removed all seven
+lake offers (five Edinburgh, two Aberdeen) and all five Lighthouse
+forecasts in the two cities. Aberdeen kept considering the Holy Site at
+830 beside Edinburgh's Tailors. The same T111 order 1808 changed from
+a Campus at 1,172 to a Tailors Quarter at 1,501. The control founded the
+Campus on 1050 T113. The corrected build founded Tailors 977 on T115,
+adjacent to the working Sheep pasture at 978. Both Quarters can use this
+input, and damage to it would affect both cities. Check the longer games
+for an operating sale and any lost Campus investment.
+
 ### Testing the remaining nomination gap
 
 On the first two `price1` maps, 23 of the 45 working-supply opportunities
@@ -528,3 +546,31 @@ alternative when there is an operating seller in the same city. Require
 an unlocked buyer and enough population for its declared exchange to
 replace the missing yield with another two units projected on an improved
 plot. Check the actual winner. The replay has no effect on release pricing.
+
+**16 December result.** The exchange changed the choice of district.
+Both arms loaded the T175 checkpoint `30bf806f6382`. They started the
+same Entertainment Complex on T176 and Campus on T186. The city put
+production into the Library on T192 and University on T193 in both games.
+
+| Same district opportunity in Roxburgh | Control, future1 | Trial, exchange1 |
+|---|---|---|
+| At population 9, Hub 688 +1 vs +2 elsewhere | Withheld | Withheld |
+| At population 10, T190 | Withheld | Two units at weight 6 and a Market forecast |
+| T193 district contract 4122 | Theater Square, 2,991 | Commercial Hub, 3,575 |
+| T197 foundation | 540 | 688, beside Bakers 762 |
+
+The Bakery–Market declaration gives 0.101 units per customer citizen.
+The trial conservatively counted only whole units of each declared
+return. At ten population the same city could recover a point of Gold,
+plus a point each of Food and Production once the Market operated.
+The two extra units cover the trial's allowance for displacing a Farm.
+The projected benefit depends on completing both the Hub and its Market.
+The T198 endpoint captured the foundation.
+
+The comparison also exposed another opportunity. The +2 rivals at 540
+and 615 started with Flax and Cattle. As late as T190 and T195 two nearby
+cities still planned Tailors relying on that same Flax at 540. The
+control's Theater Square occupied it on T197. Check whether a stronger
+natural site would cost a planned supplier before allowing it to veto a
+safe alternative. Keep independent evidence for a sale repaying the gap
+and for the value of preserving the deposit.
