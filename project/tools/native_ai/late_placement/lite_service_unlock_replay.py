@@ -34,12 +34,15 @@ def site_surveys(requests,seats):
 
 
 def replay(source, study, pin, start, end, player, label, customer=None, forecast=None, supplier=None,
-           recover_from=None, surveys=(), timed=False, watch_buyer=None):
+           recover_from=None, surveys=(), timed=False, watch_buyer=None, other_inputs=()):
     """The first launch freezes the restored package for subsequent matched arms."""
     pins=load(source.parent.parent/'study.json')['pins']
     protocol=load(source/'protocol.json')
     seats=load(source/'source.json')['original_ai']
     watches=site_surveys(surveys,seats)
+    require(not other_inputs or (supplier is not None and
+            all(type(plot) is int and plot>=0 and plot!=supplier for plot in other_inputs)),
+            'Additional supply plots require a different primary supplier')
     if watch_buyer is not None:
         require(customer and not forecast and isinstance(watch_buyer,str) and watch_buyer.isascii()
                 and watch_buyer.startswith('BUILDING_') and watch_buyer.replace('_','').isalnum(),
@@ -161,7 +164,14 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
                            'watch-supplier-partners')
             require('CSC_TEST_INPUT_STATE' in raw and 'CSC_TEST_PARTNERS_END' in partners,
                     'Supplier or partner observer unavailable')
-            write_json(out/'supplier.json',dict(plot=supplier,player=player))
+            for other in sorted(set(other_inputs)):
+                # The primary plot already records this player's Builder
+                # inventory. Keep the extra watches to physical tile state.
+                setup=f'local trackedInput,surveyPlayer,surveyBuilders={other},{player},false\n'
+                raw=c.cmd(setup+read(HERE/'lite_input_state.lua'),'PlotInfo',f'watch-input-{other}')
+                require('CSC_TEST_INPUT_STATE' in raw,'Additional input observer unavailable')
+            write_json(out/'supplier.json',dict(plot=supplier,player=player,
+                       **({'other_inputs':sorted(set(other_inputs))} if other_inputs else {})))
         if customer:
             city, plot, district = customer
             require(isinstance(city,int) and isinstance(plot,int) and district.startswith('DISTRICT_')
@@ -226,7 +236,7 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
                     from ai_lite_harvest_records import archive_reservations
                     width=load(source/'source.json')['map_signature'][0]
                     archive_reservations(out/'supplier-reservations.csv',user/'Logs/AI_Behavior_Trees.csv',
-                                         {(player,supplier)},width,
+                                         {(player,plot) for plot in (supplier,*other_inputs)},width,
                                          competition=(out/'builder-competition.csv.gz',{player}))
     log=read(out/'Lua.log')
     if watches:

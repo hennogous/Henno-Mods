@@ -886,6 +886,92 @@ supplier protection, isolated multiple-Base preference, six recovery
 signals and six research signals. Verify the loaded catalogue at T1
 and compare 131226137 and 121226117 before continuing.
 
+### Balanced candidate, first map
+
+On 131226137, `balanced1` paired the original −4 price with the sale
+rule, supplier guards, stronger backup-supply preference and smaller
+research and recovery catalogues. The loaded database had 21 yields,
+all 12 supply edges and nine research topics. Feudalism and Divine
+Right were active for 12 and seven quote windows respectively, with
+no paired topic quoted at the same time. This map improved on `sea1`
+for overall turns and speed. Both measures still trailed previous Lite.
+
+| Five original AI players, T250 | Stock | Previous Lite | restore5 | sea1 | balanced1 | Full |
+|---|---:|---:|---:|---:|---:|---:|
+| Service turns | 109 | 2,342 | 2,125 | 2,152 | 2,201 | 1,491 |
+| Outside Storekeeper | 2 | 1,288 | 936 | 1,039 | 1,023 | 231 |
+| Active links at T250 | 1 | 16 | 19 | 15 | 16 | 11 |
+| Mean seconds, 181 matched intervals | 5.91 | 7.76 | 8.72 | 8.90 | 8.39 | 8.52 |
+| T201–250 mean seconds | 10.75 | 13.94 | 17.02 | 16.17 | 15.09 | 14.74 |
+| Maximum seconds | 18.16 | 26.48 | 27.45 | 24.67 | 25.28 | 24.42 |
+
+Relative to `sea1`, Apothecaries gained 120 turns and Bakers gained
+34. Tailors lost 105. The number of adjacent Quarter-first and
+customer-first district pairs went from 25 and six to 23 and nine.
+Of 47 starts through T200, 42 completed within ten turns and 45 by
+T250. Cities went from 54 to 53, population 678 to 656, Production
+2,360 to 2,239 and net Gold 1,116 to 866 per turn.
+
+At placement, 42/58 Quarters had viable owned Base, matching the
+previous 42/56 in absolute count. One reached accessible supply later.
+Barcelona founded Bakers 2929 on T92 with adjacent unclaimed Flax 2928.
+That input came online T227. Its Innkeeper operated T227–250 for 24
+turns. None of the 14 starts with no adjacent Base ever operated.
+Another start had a mapped owned resource that failed the viability check.
+
+### Protecting a supplier shared by operating exchanges
+
+On the first `balanced1` map the original three Commercial Hub losses
+had gone away by T100. Kerma still used its Flax for an Aqueduct,
+Haddington's Bananas supported a Storekeeper from T100 through T157
+and an Aqueduct took them on T158. Tenayuca lost Cattle on T114.
+
+Two working Farms lost their improvements first, then the deposits
+were harvested. At T175 both were serving two exchanges. The native
+strategy log shows that player 1 followed both recovery requests as
+soon as the improvement disappeared.
+
+| Supplier | Exchanges at T175 | Farm absent and strategy on | Deposit absent and strategy off |
+|---|---|---:|---:|
+| Flax 866 | Tailors 865 to two customers | T178 | T179 |
+| Maize 940 | Bakers 941 and 1013 to their City Centers | T192 | T195 |
+
+The first-map ledger counted 15 losses to decisions on 14 physical
+deposits, versus ten on ten in `sea1`. Six harvests affected seven
+Quarters. Three were making way for Farms, one for a Wind Farm and
+two for Solar Farms. **Both shared inputs were cleared for the
+Environmentalism civic boost.** The Flax reservation appeared T177
+at 693 and Builder 7471107 harvested it T178. Builder 7077900
+harvested the Maize T194 with a Solar Farm order at 2,401. This
+explains why waiting for the Farm to disappear may be too late.
+
+**The first harvest preceded Satellites by 17 turns.** Gathering Storm
+sets the Environmentalism boost to two Solar Farms
+(`Expansion2_Civics.xml`) and requires Satellites for that improvement
+(`Expansion2_Improvements.xml`). In `AI_Research.csv` player 1 still
+estimated 21 turns for Satellites on T177. The technology was a goal
+on T187, was being researched on T194 and first appeared as owned
+on T195. At (52,11) Builder 7471107 had already cleared twice, T177
+and T178. The T178 harvest matched the owner, worker, turn and plot.
+The second Solar Farm job at (52,12) appeared on T187 at 1,307.
+The boost tree reported a successful build on T195. An earlier
+reservation for a Solar Farm can therefore remove the original supplier
+well before the new improvement is available. The branch at issue
+is a civic boost, even when deciding how to value a technology.
+Endpoint SHA-256 begins `1b5355b727b0`. Use the archived
+`supplier-AI_Behavior_Trees.csv`, Builder competition, `AI_Research.csv`,
+and the harvest events in `Lua.log`.
+
+The [T175 diagnostic](../../tools/native_ai/late_placement/lite_shared_supply_trial.py)
+reuses the existing job strategy while the same sole working supplier
+supports at least two distinct exchanges with their unlocks, healthy
+buildings and customers in place. Count a second customer or a second
+Quarter, but never a second effect on the same link. The test only
+changes when Lua raises a request. The native preference still reaches
+other improvements of that type around the same Quarter industry in
+the empire. Compare the same two sites, Builder choices and Services.
+Stop if the control keeps both resources.
+
 ### Smaller penalty catalogue, offline experiment
 
 The [terrain screen](../../tools/native_ai/late_placement/lite_compact_floor.py)

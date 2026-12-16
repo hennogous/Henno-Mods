@@ -179,7 +179,7 @@ class ServiceResearch(unittest.TestCase):
                 ORDER BY j.Job""").fetchall()
             self.assertEqual(rows,[] if workshop else [('F',4,-100,125),('G',4,-100,125)])
 
-    def runtime(self, repair=False):
+    def runtime(self, repair=False, trial=None):
         vm = LuaRuntime()
         vm.execute("""
             workshop=0; turn=1; eligible=true; scans=0; base=1; spec=1; calls={}
@@ -220,7 +220,7 @@ class ServiceResearch(unittest.TestCase):
                 GetTechs=function()return {HasTech=function()return tech end}end,
                 GetCities=function()return {Members=function()return ipairs({q.city})end}end}}
         """)
-        lua=LUA
+        lua=trial or LUA
         if repair:
             vm.execute("""
                 GameInfo.Improvements={I={Index=12}}
@@ -238,6 +238,30 @@ class ServiceResearch(unittest.TestCase):
             """)
         vm.execute(lua[lua.index('-- Service research.'):lua.index('-- On load, process any saved urgent')])
         return vm
+
+    def test_only_shared_operating_input_earns_replay_retention(self):
+        from lite_shared_supply_trial import keep_shared
+        from rhai5_delivery import LUA as code
+        trial=keep_shared({code:LUA.encode()})[code].decode()
+        vm=self.runtime(repair=True,trial=trial)
+        vm.execute("""
+            local f=calls.CSC_AI_RECOVER_JOB
+            local tile={GetIndex=function()return 999 end,GetImprovementType=function()return 12 end}
+            local inspect=inspectRing
+            function inspectRing(...)
+                local r=inspect(...)
+                r.basePlot=tile
+                return r
+            end
+            base=1;damaged=false;spec=0;tech=false
+            assert(not f(3,1)) -- duplicated definition, single recipient
+            turn=2;neighbors[1]=b;assert(f(3,1))
+            turn=3;base=2;assert(not f(3,1))
+            turn=4;base=1;b.broken=true;assert(not f(3,1))
+            turn=5;b.broken=false;civic=false;assert(not f(3,1))
+            turn=6;civic=true;damaged=true;base=0;assert(f(3,1))
+            turn=7;damaged=false;assert(not f(3,1))
+        """)
 
     def test_recovery_closes_and_reopens_only_for_a_restorable_service(self):
         self.runtime(repair=True).execute("""

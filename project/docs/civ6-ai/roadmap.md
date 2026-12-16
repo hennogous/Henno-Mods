@@ -2,6 +2,14 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**17 December — supplier loss before the replacement unlock.** The
+[first balanced map](standalone-lite-investment-matrix.md#balanced-candidate-first-map)
+gained 49 Service turns and saved 0.51 seconds per turn versus `sea1`,
+but lost 16 turns outside Storekeeper. Two Solar Farm jobs targeting
+Environmentalism harvested sole inputs for four exchanges. The first
+harvest came 17 turns before Satellites. Test an earlier improvement
+preference for shared inputs while they still work. Compare the next
+map before extending the full-game series.
 **16 December — next integrated comparison.** [The strong penalty](standalone-lite-investment-matrix.md#strong-price-on-the-full-map)
 cut unsupplied starts from 14 to eight, but lost 114 turns outside
 Storekeeper on 131226137. Keep the earlier penalty for `balanced1`.
