@@ -38,6 +38,12 @@ future customer terrain before Quarter placement. Keep investment,
 supplier development and time to the first exchange in the comparison.
 The remaining two maps and the Full controls are still required.
 
+The [Storekeeper breakdown](standalone-lite-investment-matrix.md#why-storekeeper-fell-by-398-turns)
+points to early Base retention and later restoration. Check for backup
+supply at comparable sites. A sole legal Dam can still remove a deposit.
+Ten early one-point customer gaps in the paired preview test had no ready
+producer. Preserve the stronger natural site in that situation.
+
 ## Evidence behind the five priorities
 
 **13 December 2026. Get more supplied Quarters trading, especially with

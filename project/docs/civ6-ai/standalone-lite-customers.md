@@ -359,3 +359,20 @@ cover one host type and leave the supplier deduction untouched. The
 separate Sedeinga case had two viable sites and a player-wide Hub strategy
 adopted on T167, before its T181 nomination. Test the two-site pattern
 independently. Neither test directs construction.
+
+### Looking ahead before Currency
+
+The T25–66 replay on 121226117 compared `terrain1` with `future1` on
+the same checkpoint. The latter allowed the existing shortlist to price
+future host terrain before the unlock. Seven additional comparisons
+found +2 Gold Hub plots in two cities. In each, the leading Quarter
+footprint stayed ahead. On T34 the AI kept Bakers 2066 with space at
+1993, then founded the Quarter on T35. Both runs had identical records
+for 88 Quarter offers, 26 Quarter observations, 43 other district
+observations and 18 customer prices. The early preview works, but this
+window gives no reason to expand the search budget.
+
+The new trace recorded eleven rejections for a stronger natural site,
+including repeat reviews. Ten compared sites one ordinary point apart.
+None of the eleven had the matching producer ready. Keep the existing
+natural-site limit while investigating mature sellers.

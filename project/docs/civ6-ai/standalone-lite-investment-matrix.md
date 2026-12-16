@@ -300,6 +300,48 @@ in 26 foundations and `restore5` had 8 in 27. Keep the precision gain.
 Recover the missing early layouts before increasing prices across all
 customer types.
 
+### Why Storekeeper fell by 398 turns
+
+The two maps diverged at different times. This comparison uses completed
+Service readings and the same ten 25-turn censuses per game.
+
+| Map and release | T1–100 | T101–150 | T151–200 | T201–250 | Distinct Storekeeper links |
+|---|---:|---:|---:|---:|---:|
+| 131226127 restore5 | 111 | 328 | 522 | 560 | 14 |
+| 131226127 price1 | 117 | 342 | 410 | 499 | 17 |
+| 121226117 restore5 | 64 | 209 | 363 | 292 | 11 |
+| 121226117 price1 | 60 | 100 | 248 | 275 | 7 |
+
+On 131226127 the new build led by 20 turns at T150. It opened three
+more links overall, but three first opened on T230 or later. At the
+checkpoints an intact Bakers beside a complete City Center and a Base
+deposit had both buildings but lacked working supply 13 times, up from
+two. Three suppliers were removed by a Wonder, Dam and harvest. A
+pillage on T183 interrupted working Base at two Quarters sharing Cattle
+878. Both regained supply on T245.
+
+On 121226117 the second Storekeeper started on T76 and the third only
+on T156. The number of intact Bakers observations with Base and an
+adjacent operational City Center fell from 62 to 37. The latter 37 already
+had a Granary in 36 observations, a Mill in 32 and working supply in 30.
+The early losses were Rice 2141 under a Wonder (T42), Flax 678 under
+a Dam (T60) and Rice 1930 under a Dam (T87). These are the first readings
+without the deposits. [Stirling's earlier matched test](standalone-lite-supply.md#water-infrastructure)
+found only one Dam site and the same request even after a deduction.
+Raising the Granary forecast or making that sole site less attractive
+looks unlikely to solve the early loss.
+
+**Look for backup supply first.** Across both maps and all three Lite
+versions, consider founding owners retained through 50 turns, starts by
+T200 and complete matches between the recorded Base count and the map's
+Base tags. Within that window 15 of 20 Bakers with multiple Base deposits
+operated a Service, versus 10 of 23 single floodplain cases and 26 of
+58 other single deposits. The last deposit disappeared in 8 of 23 single
+floodplain cases, seven under Dams. Keep useful river layouts viable.
+Check for an equally good site with a second supplier before applying a
+general penalty to floodplain resources. The small sample includes
+repeated geography across builds.
+
 ## Original comparison
 
 14 December 2026. Small Continents, Online, five AI seats and one observer,
