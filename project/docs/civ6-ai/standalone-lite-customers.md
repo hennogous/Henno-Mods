@@ -520,17 +520,45 @@ included Edinburgh and Aberdeen, six Holy Sites, one Hub and one Encampment.
 Only one of the ten received a local submission for the proposed district
 in the window.
 
-Neon suggested a higher ceiling on one map to check whether the target
-was within reach. Use Tenochtitlan because it repeated a two-unit Holy
-Site offer at 1953 five times on the T175–190 replay. Oslo's two units
-from the original game fell to one when resumed. Compare the T175 control
-with a [diagnostic switch](../../tools/native_ai/late_placement/lite_customer_price_trial.py)
-in Tenochtitlan alone. Two isolated units at weight 18 instead of six
-raise the local price from 12 to 36. Retain the actual Shrine forecast,
-signed thresholds, rival checks and capacity. No extra SQL or new modifier
-types. This is a separate test after the four-map evaluation. Check the
-native comparison, eventual construction and Service benefit before
-considering a change to the ordinary price.
+### Tenochtitlan at three times the price
+
+On 16 December, the T175–190 replays `tenochtitlan-price1` and
+`tenochtitlan-ceiling` compared a [local price change](../../tools/native_ai/late_placement/lite_customer_price_trial.py)
+in this one city on 131226127. Plot 1953 showed two private units at
+weight six in the control and two at weight 18 in the trial. The native
+preview confirmed the swap on **all 16 readings**. Both retained one
+standing point, room for a seventh district, legal placement, an available
+Holy Site and five Shrine forecasts. The city grew from 20 to 21.
+
+All 20 of Tenochtitlan's production rows were identical. The city made
+no Holy Site submission. Its five new `Build City District` contracts
+requested Military Engineers, including contract 4298 at 3,324 on T184,
+selected T185. The Café selected T186 was cancelled T187 when the city
+chose a Settler. Keep the existing price. This window points to the step
+between an attractive site and a district construction request.
+
+Filtering T1–250 `AI_CityBuild.csv` by original AI seats, `SUBMITTED`
+and the `Build City District` tree gives these counts across four maps.
+Use the item columns to separate the requests and include each resumed
+turn only once. An individual unit can attract several requests.
+
+| Profile | District requests | Builder requests | Military Engineer requests |
+|---|---:|---:|---:|
+| Stock | 1,634 | 981 | 202 |
+| Previous Lite | 1,642 | 606 | 204 |
+| restore5 | 1,643 | 808 | 299 |
+| sea1 | 1,652 | 787 | 271 |
+| Full | 1,613 | 874 | 345 |
+
+Only Montezuma issued these unit requests in this roster. In the shipped
+tree node 24 receives the district, while nodes 25–34 include the player
+ability check and the hurry contract. The 1,058 unit submissions on sea1
+are separate from its 1,652 district requests. Of 46 named customer
+opportunities that never reached foundation (including single reviews
+through T250), 12 had either kind of unit request in the same city from
+first offer through 12 turns after the last, including three with Engineers.
+That leaves 34 misses elsewhere to diagnose. Preserve the native hurry
+behavior and keep the district filter on the actual item.
 
 ### Edinburgh and Stirling waited over 100 turns for their Holy Sites
 
