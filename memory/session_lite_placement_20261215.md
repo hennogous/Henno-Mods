@@ -297,3 +297,12 @@ Recommended removing locked previews, testing last-Base protection against
 actual placements and separating trace from review cost. Verify whether
 native controls can redirect each loss type. Test preview and protection
 changes separately to preserve attribution.
+
+13:42 UTC. Tenochtitlan and Roxburgh pairs restored. Tripling the Holy
+Site price had no effect on submissions. AI-N202 pushed in civ6-ai.
+Roxburgh gained 22 matched Innkeeper turns, 23 including the final turn.
+Integrated population-sale check uses the compiled buyer lookup. All 378
+tests passed. The sale1 T175–210 check is queued behind Edinburgh via
+roxburgh-integrated.py (23436). The two-host supplier overlay is ready
+for review against the T75 Hub survey before scheduling. Only the main
+Lua differed from frozen sea1 in the sale1 pin.

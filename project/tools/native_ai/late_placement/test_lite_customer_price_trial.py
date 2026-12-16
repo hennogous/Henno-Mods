@@ -6,7 +6,7 @@ import unittest
 from lupa.lua51 import LuaRuntime
 
 from lite_customer_price_trial import (ceiling_variant, closing_seller_variant, exact_variant,
-                                       exchange_variant, peer_variant, variant)
+                                       peer_variant, variant)
 from rhai5_delivery import LUA, SQL
 from test_lite_lifecycle import section
 
@@ -122,41 +122,29 @@ class PriceTrial(unittest.TestCase):
             a.priority=5;assert(not price())
         """)
 
-    def test_trial_requires_matching_actual_returns_and_preserves_superior_alternatives(self):
+    def test_lite_requires_matching_actual_returns_and_preserves_superior_alternatives(self):
         source = Path(__file__).resolve().parents[4]/'Civ Supply Chains'/LUA
-        text=exchange_variant({LUA:source.read_bytes()},1,7,'DISTRICT_TEST',175)[LUA].decode('utf-8-sig')
+        text=source.read_text(encoding='utf-8-sig')
         vm=LuaRuntime()
         vm.compile(text)
-        helper=text[text.index('    function servicePolicy.repaidGap('):text.index('    function servicePolicy.finishBuildings(')]
+        helper=text[text.index('    function servicePolicy.saleCoversGap('):text.index('    function servicePolicy.finishBuildings(')]
         check=vm.execute("""
             local servicePolicy={}
             local ordinaryYields={'GOLD','FAITH'}
             local Game={GetCurrentGameTurn=function()return 7 end}
             local Map={GetPlotByIndex=function()return {}end}
             local function print()end
-            local function futureBuyer()return 'BUYER'end
-            local function operating()return true end
-            local function records(list)
-                return function()
-                    local i=0
-                    return function()i=i+1;return list[i]end
-                end
-            end
-            local GameInfo={Buildings={},CSC_BuildingTransactions=records({
-                {TransactionId='DEAL',PartnerBuildingType='BUYER',SpatialRule='ADJACENT_OWNED',
-                 QuantityKind='PARTNER_POPULATION',QuantityAmount=0.101}})}
+            local deal={id='DEAL',rate=0.101}
+            local function futureBuyer()return 'BUYER',deal end
         """ + helper + """
             return function(pop,improvement,tar,rival,hasGold,otherReturn,ready)
-                local city={GetID=function()return 1 end,GetBuildings=function()return {}end,
-                            GetPopulation=function()return pop end}
-                local legs={{TransactionId='DEAL',YieldType=hasGold and 'GOLD' or 'SCIENCE',AmountPerUnit=1},
-                            {TransactionId='DEAL',YieldType='FOOD',AmountPerUnit=1}}
-                if otherReturn then legs[3]={TransactionId='DEAL',YieldType='PRODUCTION',AmountPerUnit=1} end
-                GameInfo.CSC_BuildingTransactionYields=records(legs)
+                local city={GetID=function()return 1 end,GetPopulation=function()return pop end}
+                deal.legs={{yield=hasGold and 'GOLD' or 'SCIENCE',amount=1},{yield='FOOD',amount=1}}
+                if otherReturn then deal.legs[3]={yield='PRODUCTION',amount=1} end
                 local plan={seller=1,source=2}
                 local target={ready=ready,site={index=3,plot={GetImprovementType=function()return improvement end}}}
                 local row={owned=true,site={index=4}}
-                return servicePolicy.repaidGap(city,5,{Index=9},{links={[9]={[3]=plan}}},target,row,
+                return servicePolicy.saleCoversGap(city,5,{Index=9},{links={[9]={[3]=plan}}},target,row,
                     {GOLD=tar,FAITH=0},{GOLD=rival,FAITH=0})
             end
         """)

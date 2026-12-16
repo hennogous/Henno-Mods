@@ -2,6 +2,11 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**2.1 and 14.1, 16 December.** [Roxburgh's Innkeeper](standalone-lite-customers.md#roxburgh-followed-through-with-an-innkeeper)
+earned a narrow exception for an operating local seller that can repay
+one point of ordinary adjacency. Test the integrated rule alongside
+supplier protection. Leave the site price ceiling unchanged.
+
 **16 December 2026.** [Four matched maps](standalone-lite-investment-matrix.md#four-map-result-16-december)
 show 13% more turns outside Storekeeper than previous Lite. The next
 priorities are keeping the last Base when a district has a reasonable

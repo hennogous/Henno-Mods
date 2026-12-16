@@ -640,3 +640,29 @@ control's Theater Square occupied it on T197. Check whether a stronger
 natural site would cost a planned supplier before allowing it to veto a
 safe alternative. Keep independent evidence for a sale repaying the gap
 and for the value of preserving the deposit.
+
+### Roxburgh followed through with an Innkeeper
+
+The longer pair from [the same checkpoint](#a-possible-sale-in-roxburgh)
+repeated the two T197 foundations. In `roxburgh-exchange1-t225` the Hub
+finished on T201. The city immediately chose a Market at 871.9. Its
+production reached 64.5/60 on T202. That Bakery and Market operated
+an Innkeeper on every reading from **T203 through T225**. Flax 540
+still featured in Tailors plans on T225. In `roxburgh-future1-t225`
+the Theater completed T203 and the city selected an Amphitheater.
+No Innkeeper operated in Roxburgh. The control's last complete Service
+reading was T224, giving 22 extra Innkeeper turns on the common sample.
+All players together recorded 611 versus 586 Service turns on T176–224.
+
+Standalone Lite now compiles the population-based transaction with its
+actual producer and buyer. Replacements can inherit the same sale.
+Reconsider a +1 site facing a +2 alternative only if an operating local
+producer can sell to the unlocked buyer. Count whole units of the actual
+returns. Cover the missing yield in kind and leave at least one additional
+unit, or two if the AI would lose an improvement. Keep competing paired
+sites and stronger alternatives protected. Reuse this calculation only
+within one candidate comparison. A prerequisite such as a Shrine cannot
+promise a Temple's returns. The normal signed pattern, production and
+capacity checks still apply. The experiment used a city-specific
+[overlay](https://github.com/hennogous/Henno-Mods/blob/1ffdcd30/project/tools/native_ai/late_placement/lite_customer_price_trial.py).
+Check the integrated pin `sale1` separately before measuring broader gains.

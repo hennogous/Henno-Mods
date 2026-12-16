@@ -435,6 +435,7 @@ class LiteLifecycle(unittest.TestCase):
             local Game={GetCurrentGameTurn=function()return 12 end}
             local function print()end
         """ + section('local ordinaryYields=', 'local function joinsPreservedQuarter(') +
+            section('    function servicePolicy.saleCoversGap(', '    function servicePolicy.finishBuildings(') +
             section('function servicePolicy.sharedCustomerSite(', '-- Clear the previous bundle') +
             section('local function solveCustomerPattern(', 'local function makeWeightedCustomerSolver(') +
             'local function makeWeightedCustomerSolver()return nil,0,0 end\n' +

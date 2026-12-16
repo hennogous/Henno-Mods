@@ -6,6 +6,61 @@ from test_lite_lifecycle import section
 
 
 class FutureBuyer(unittest.TestCase):
+    def test_existing_sale_needs_actual_partner_and_is_cached_for_one_pass(self):
+        # A unique Market inherits the sale. An unlocked parent can still
+        # earn an ordinary forecast, but cannot repay the terrain gap itself.
+        LuaRuntime().execute("""
+            local workshop=0
+            local ordinaryYields={'YIELD_GOLD','YIELD_FOOD','YIELD_PRODUCTION'}
+            local buyer={Index=8,BuildingType='CUSTOM_MARKET'}
+            local producer={Index=7,BuildingType='SELLER'}
+            local inputs={{TransactionId='SALE',SourceBuildingType='SELLER',PartnerBuildingType='MARKET',
+                SpatialRule='ADJACENT_OWNED',QuantityKind='PARTNER_POPULATION',QuantityAmount=0.101}}
+            local function records(rows)
+                return function()
+                    local i=0
+                    return function() i=i+1;return rows[i] end
+                end
+            end
+            local GameInfo={Buildings={SELLER=producer,MARKET={Index=4},CUSTOM_MARKET=buyer},
+                CSC_BuildingTransactions=records(inputs),
+                BuildingReplaces=records({{ReplacesBuildingType='MARKET',CivUniqueBuildingType='CUSTOM_MARKET'}}),
+                CSC_BuildingTransactionYields=records({
+                    {TransactionId='SALE',YieldType='YIELD_GOLD',AmountPerUnit=1},
+                    {TransactionId='SALE',YieldType='YIELD_PRODUCTION',AmountPerUnit=1},
+                    {TransactionId='SALE',YieldType='YIELD_FOOD',AmountPerUnit=1}})}
+            local servicePolicy={nativeBuyer=function()return true end}
+        """ + section('    local sellers,baseBuilding=', '    -- Only a mapped transaction') + """
+            local link={sale=trades(7,8),seller=producer,buyer=buyer,stage=3,paired=true,
+                service=true,parents={{BuildingType='FIRST_STEP'}}}
+            local calls,active,unlocked=0,true,true
+            local replacements,Players={},{}
+            local byHost={[9]={[6]={link}}}
+            local plan={source=5,seller=2,step='customer',quarter=6,working=true,ready=true}
+            local snapshot={links={[9]={[12]=plan}}}
+            local city={GetID=function()return 2 end,GetOwner=function()return 1 end,
+                GetBuildings=function()return {}end,GetPopulation=function()return 10 end}
+            local Map={GetPlotByIndex=function()return {} end}
+            local Cities={GetPlotPurchaseCity=function()return city end}
+            local function operating()calls=calls+1;return active end
+            local function producerUnlocked(_,_,_,b)return b~=buyer or unlocked end
+        """ + section('    local function futureBuyer(', '    function servicePolicy.finishBuildings(') + """
+            local function test(target)
+                target=target or {ready=true,site={index=12,plot={GetImprovementType=function()return 2 end}}}
+                local ok=servicePolicy.saleCoversGap(city,1,{Index=9},snapshot,target,{owned=true},
+                    {YIELD_GOLD=1,YIELD_FOOD=0,YIELD_PRODUCTION=0},
+                    {YIELD_GOLD=2,YIELD_FOOD=0,YIELD_PRODUCTION=0})
+                return ok,target
+            end
+            local ok,target=test()
+            assert(ok and test(target) and calls==1)
+            plan.queuedSeller=7;assert(not test());plan.queuedSeller=nil
+            plan.seller=3;assert(not test());plan.seller=2
+            active=false;assert(not test());active=true
+            unlocked=false;assert(not test());unlocked=true
+            plan.working=false;assert(not test())
+        """)
+
     def test_exact_queue_head_requires_current_supply(self):
         LuaRuntime().execute("""
             local ring={baseWorking=1,specWorking=0}

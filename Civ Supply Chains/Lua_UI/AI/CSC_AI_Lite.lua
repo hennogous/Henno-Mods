@@ -2218,13 +2218,28 @@ do
     -- establish who sells to whom. A unique building can inherit its
     -- parent's mapping, but must pass the actual city's eligibility check.
     local sellers,baseBuilding={},{}
+    -- Compile the population-scaled sale once for the same seller/buyer
+    -- lookup used by building selection. A native district comparison can
+    -- have dozens of rivals. Never walk the transaction tables per plot.
+    local saleLegs={}
+    if workshop==0 and GameInfo.CSC_BuildingTransactionYields then
+        for leg in GameInfo.CSC_BuildingTransactionYields() do
+            local list=saleLegs[leg.TransactionId] or {}
+            list[#list+1]={yield=leg.YieldType,amount=leg.AmountPerUnit}
+            saleLegs[leg.TransactionId]=list
+        end
+    end
     for row in GameInfo.CSC_BuildingTransactions() do
         if row.SpatialRule=='ADJACENT_OWNED' then
             local source=GameInfo.Buildings[row.SourceBuildingType]
             local buyer=GameInfo.Buildings[row.PartnerBuildingType]
             if source and buyer then
                 sellers[buyer.Index]=sellers[buyer.Index] or {}
-                sellers[buyer.Index][source.Index]=true
+                -- Other quantity rules remain valid trades for investment.
+                -- They give no terrain concession under the current model.
+                local legs=row.QuantityKind=='PARTNER_POPULATION' and saleLegs[row.TransactionId]
+                sellers[buyer.Index][source.Index]=legs and
+                    {id=row.TransactionId,rate=row.QuantityAmount,legs=legs} or true
             end
         end
     end
@@ -2305,7 +2320,8 @@ do
             if b.role=='customer' and b.stage<=maxStage then
                 local family=replacements[b.host] or b.host
                 for _,s in ipairs(rows) do
-                    if s.role=='producer' and s.stage<=maxStage and trades(s.building.Index,b.building.Index) then
+                    local deal=s.role=='producer' and s.stage<=maxStage and trades(s.building.Index,b.building.Index)
+                    if deal then
                         byHost[family]=byHost[family] or {}
                         local list=byHost[family]
                         list[quarter]=list[quarter] or {}
@@ -2314,7 +2330,7 @@ do
                         local paired=s.stage==b.stage
                         if paired then pairedHosts[family]=true end
                         table.insert(list[quarter],{seller=s.building,buyer=b.building,
-                            stage=s.stage,paired=paired,producers=producers,
+                            stage=s.stage,paired=paired,producers=producers,sale=type(deal)=='table' and deal or nil,
                             service=serviceLink(s.building,b.building),parents=parents[b.building.Index]})
                     end
                 end
@@ -2778,11 +2794,11 @@ do
         local source=Cities.GetPlotPurchaseCity(q)
         if not source or source:GetOwner()~=pid then return end
         local stock=source:GetBuildings()
-        local best,priority
-        local function consider(item,rank)
+        local best,priority,sale
+        local function consider(item,rank,deal)
             if servicePolicy.nativeBuyer(pid,item) and producerUnlocked(Players[pid],city,q,item)
                     and (not best or rank>priority or rank==priority and item.BuildingType<best) then
-                best,priority=item.BuildingType,rank
+                best,priority,sale=item.BuildingType,rank,deal
             end
         end
         for _,link in ipairs(links) do
@@ -2796,11 +2812,60 @@ do
                 -- A direct first building outranks preparation. With no
                 -- host, propose only an unlocked first step, e.g. a Shrine
                 -- for a later Temple. Never add both to the same district.
-                consider(link.buyer,2)
+                consider(link.buyer,2,link.sale)
                 for _,parent in ipairs(link.parents or {}) do consider(parent,1) end
             end
         end
-        return best
+        return best,sale
+    end
+
+    -- Roxburgh completed the +1 Hub and its Market, then ran an Innkeeper
+    -- for all 23 remaining observations. Only trade one ordinary point on
+    -- +1 versus +2. Keep +3 sites, other feasible customer pairs, mixed
+    -- yield trade-offs and ordinary terrain spill checks intact.
+    function servicePolicy.saleCoversGap(city,pid,host,snapshot,target,row,yields,other)
+        if not target.ready or not row.owned or not other or row.priority then return false end
+        local total,loss,kind=0,0
+        for _,id in ipairs(ordinaryYields) do
+            local delta=other[id]-yields[id]
+            if delta<0 then return false end
+            if delta>0 then kind=id;loss=loss+delta end
+            total=total+other[id]
+        end
+        if total~=2 or loss~=1 then return false end
+        -- Reuse the real buyer forecast. A queued seller, prerequisite
+        -- building or remote sale cannot repay this city's lost yield.
+        -- The row belongs to this one host search, so later rivals can
+        -- share the result without extending its lifetime into a new turn.
+        if target.sale==nil then
+            target.sale=false
+            local links=snapshot.links and snapshot.links[host.Index]
+            local plan=links and links[target.site.index]
+            if plan and plan.seller==city:GetID() and not plan.queuedSeller then
+                local site={host=host.Index,plot=target.site.index,admitted=true,confident=true}
+                local _,deal=futureBuyer(city,pid,{actualCustomer=site,links=snapshot.links})
+                if deal then
+                    local quantity=city:GetPopulation()*deal.rate
+                    local credit={total=0,id=deal.id}
+                    -- Count whole units of each declared leg conservatively.
+                    -- The two parties share a city. No assumed Service value.
+                    for _,leg in ipairs(deal.legs) do
+                        local n=math.floor(quantity*leg.amount)
+                        credit[leg.yield]=(credit[leg.yield] or 0)+n
+                        credit.total=credit.total+n
+                    end
+                    target.sale=credit
+                end
+            end
+        end
+        -- Require one extra unit on bare land or two over an improvement.
+        -- Civ still values the displaced tile and chooses production.
+        local sale=target.sale
+        local buffer=target.site.plot:GetImprovementType()>=0 and 2 or 1
+        if not sale or (sale[kind] or 0)<loss or sale.total<loss+buffer then return false end
+        if traceLite then print('CSC_LITE_SALE_GAP',Game.GetCurrentGameTurn(),pid,city:GetID(),
+            sale.id,kind,target.site.index,row.site.index,city:GetPopulation()) end
+        return true
     end
 
     function servicePolicy.finishBuildings(city,pid,turn,snapshot)
@@ -3724,7 +3789,9 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                             row.sharedPoint=row~=target and target.priority==6
                                 and row.priority==6 and dominates and not strict
                                 and siteAllowance(row.site.plot,host.Index,pid,snapshot,nil)>0
-                            if row~=target and (row.sharedPoint or (row.owned and not dominates)) then
+                            local repaid=workshop==0 and row~=target and not dominates
+                                and servicePolicy.saleCoversGap(city,pid,host,snapshot,target,row,yields,other)
+                            if row~=target and (row.sharedPoint or (row.owned and not dominates and not repaid)) then
                                 precise=false
                             end
                             -- Leave a truly stronger owned site to its
@@ -3744,7 +3811,7 @@ local function searchCustomerSites(city,pid,snapshot,desired,reserved,ui)
                                 -- It still participates in all spill checks.
                                 local destroys=target.ready and snapshot.threats and snapshot.threats[row.site.index]
                                 destroys=destroys and destroys.suppliers and destroys.suppliers[focus.source]
-                                if better and strictly and not destroys then
+                                if better and strictly and not destroys and not repaid then
                                     if tracking then
                                         snapshot.customerBlock='stronger_site'
                                         snapshot.customerRival=row.site.index

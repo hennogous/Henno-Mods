@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**16 December — customer follow-through.** [Roxburgh](standalone-lite-customers.md#roxburgh-followed-through-with-an-innkeeper)
+completed the Hub and Market and gained 22 matched Innkeeper turns when
+the planner allowed a small adjacency trade-off for a real sale. That
+rule is in standalone Lite for integrated testing. Tripling the Holy Site
+incentive in [Tenochtitlan](standalone-lite-customers.md#tenochtitlan-at-three-times-the-price)
+left all 20 production rows unchanged. Retain the existing prices.
+
 **16 December — four standalone maps.** Standalone Lite `sea1` earned
 7,766 Service turns including 3,556 outside Storekeeper, versus 7,628
 and 3,147 on previous Lite. The intended seller served 20/50 early
