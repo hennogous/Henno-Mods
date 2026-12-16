@@ -120,3 +120,13 @@ held for the integrated qualification. At 00:19 UTC controls-1 was
 running stock on 131226137. If the driver stops, check current game
 ownership, receipt and error logs before requeuing. Benchmark games
 keep their T1 control identities in matrix/study.json.
+
+01:21 UTC, 16 December, seventh Neon review. Next no earlier than
+02:22 UTC. Three short terrain-probes completed and restored the
+settings. AI-N199 verifies the locked Hub preview. Meroë and
+Malinalco are next, then Sedeinga, then three controls on 131226137.
+Exchange-replay (18940) follows controls-2 with one matched T175–198
+Roxburgh overlay. This is diagnostic only. The physical supply analysis
+is in standalone-lite-investment-matrix.md under Storekeeper. Keep the
+natural-site veto on speculative investments. The fourth map stays
+unseen until the candidate is frozen.

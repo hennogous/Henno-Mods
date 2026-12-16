@@ -383,3 +383,18 @@ The new trace recorded eleven rejections for a stronger natural site,
 including repeat reviews. Ten compared sites one ordinary point apart.
 None of the eleven had the matching producer ready. Keep the existing
 natural-site limit while investigating mature sellers.
+
+### A possible sale in Roxburgh
+
+The `future1` T175–198 control found a functioning seller beside Hub
+site 688. That site had a Farm, started at zero Gold and reached +1.
+Site 540 had +2 Gold. The comparison withheld the Hub signal throughout
+and the AI founded a Theater Square on 540 at T197. The human-facing
+design grants additional income only once the buyer exists.
+
+The diagnostic `exchange1` replay keeps Civ's land cost and the guard
+against placing on resources. Test only a +1 candidate facing a +2
+alternative when there is an operating seller in the same city. Require
+an unlocked buyer and enough population for its declared exchange to
+replace the missing yield with another two units projected on an improved
+plot. Check the actual winner. The replay has no effect on release pricing.

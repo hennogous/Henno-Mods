@@ -5,12 +5,56 @@ import unittest
 
 from lupa.lua51 import LuaRuntime
 
-from lite_customer_price_trial import exact_variant, peer_variant, variant
+from lite_customer_price_trial import exact_variant, exchange_variant, peer_variant, variant
 from rhai5_delivery import LUA, SQL
 from test_lite_lifecycle import section
 
 
 class PriceTrial(unittest.TestCase):
+    def test_trial_requires_matching_actual_returns_and_preserves_superior_alternatives(self):
+        source = Path(__file__).resolve().parents[4]/'Civ Supply Chains'/LUA
+        text=exchange_variant({LUA:source.read_bytes()},1,7,'DISTRICT_TEST',175)[LUA].decode('utf-8-sig')
+        vm=LuaRuntime()
+        vm.compile(text)
+        helper=text[text.index('    function servicePolicy.repaidGap('):text.index('    function servicePolicy.finishBuildings(')]
+        check=vm.execute("""
+            local servicePolicy={}
+            local ordinaryYields={'GOLD','FAITH'}
+            local Game={GetCurrentGameTurn=function()return 7 end}
+            local Map={GetPlotByIndex=function()return {}end}
+            local function print()end
+            local function futureBuyer()return 'BUYER'end
+            local function operating()return true end
+            local function records(list)
+                return function()
+                    local i=0
+                    return function()i=i+1;return list[i]end
+                end
+            end
+            local GameInfo={Buildings={},CSC_BuildingTransactions=records({
+                {TransactionId='DEAL',PartnerBuildingType='BUYER',SpatialRule='ADJACENT_OWNED',
+                 QuantityKind='PARTNER_POPULATION',QuantityAmount=0.101}})}
+        """ + helper + """
+            return function(pop,improvement,tar,rival,hasGold,otherReturn,ready)
+                local city={GetID=function()return 1 end,GetBuildings=function()return {}end,
+                            GetPopulation=function()return pop end}
+                local legs={{TransactionId='DEAL',YieldType=hasGold and 'GOLD' or 'SCIENCE',AmountPerUnit=1},
+                            {TransactionId='DEAL',YieldType='FOOD',AmountPerUnit=1}}
+                if otherReturn then legs[3]={TransactionId='DEAL',YieldType='PRODUCTION',AmountPerUnit=1} end
+                GameInfo.CSC_BuildingTransactionYields=records(legs)
+                local plan={seller=1,source=2}
+                local target={ready=ready,site={index=3,plot={GetImprovementType=function()return improvement end}}}
+                local row={owned=true,site={index=4}}
+                return servicePolicy.repaidGap(city,5,{Index=9},{links={[9]={[3]=plan}}},target,row,
+                    {GOLD=tar,FAITH=0},{GOLD=rival,FAITH=0})
+            end
+        """)
+        self.assertTrue(check(10,1,1,2,True,True,True))
+        for args in [(9,1,1,2,True,True,True),(10,1,0,2,True,True,True),
+                     (10,1,3,4,True,True,True),(10,1,1,2,False,True,True),
+                     (10,1,1,2,True,False,True),(10,1,1,2,True,True,False)]:
+            self.assertFalse(check(*args))
+
     def test_exact_fallback_adds_only_missing_thresholds_for_the_pinned_host(self):
         source = Path(__file__).resolve().parents[4]/'Civ Supply Chains'
         data = {p:(source/p).read_bytes() for p in (LUA,SQL)}
