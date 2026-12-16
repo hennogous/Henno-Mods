@@ -448,3 +448,13 @@ PID 9084 (balanced-first-pair) has frozen the integrated balanced1 pin
 and waits for 20016, then runs 131226137 and 121226117. No −12.
 Inspect all predecessor receipts if the chain stops. The controller
 refuses missing session-closed and preferences-restored receipts.
+
+21:45 UTC. Last check 21:43:51. Next 21:58:51. Neon 27 finished
+21:29:55, next by 22:29 UTC. T75 Hubs integrated confirmed 88 vs 82.
+The T200 partner survey needs the gameplay district objects. The UI
+trial did close and restore settings. Worker 8236 waits for 9084 and
+repeats with gameplay context in theater-200-core. Use partners-retry
+logs instead of partners-verify. Performance 30/23/20 yields gave
+13.497/13.234/13.591 seconds, no reliable saving in that range.
+Control Opera T211 closed, paired running. PID 20016, then 9084 and
+8236. 399 tests passed. Do not mix pending adjacency edits into commits.

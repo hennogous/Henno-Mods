@@ -72,4 +72,4 @@ if __name__=='__main__':
     parser.add_argument('--first',type=int,default=0,help='First interval start to include')
     parser.add_argument('--pooling',action='store_true',help='Omit zero-valued recovery and research columns only')
     options=parser.parse_args()
-    print(json.dumps(compare(options.control,options.trial,options.first),indent=2))
+    print(json.dumps(compare(**vars(options)),indent=2))

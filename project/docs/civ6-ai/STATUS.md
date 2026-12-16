@@ -1,8 +1,11 @@
 # Current CSC AI status
 
-**16 December — investment and cost.** [Madrid](standalone-lite-investment-matrix.md#madrid-chose-a-harbor-when-both-weak-quarters-became-expensive)
-chose a Harbor instead of an unsupplied Bakers in the stronger pricing
-replay. Test across the map alongside Roxburgh's sale rule. The
+**16 December — investment and cost.** [The T250 pricing trial](standalone-lite-investment-matrix.md#strong-price-on-the-full-map)
+reduced unsupplied starts from 14 to eight, but lost 114 turns outside
+Storekeeper. Retain the original penalty. The integrated
+[supplier replay](standalone-lite-investment-matrix.md#a-cheaper-distinction-than-terrain-alone)
+protected two of three deposits and added six Storekeeper turns.
+Test fewer private yields in the next integrated comparison. The
 [visibility shortcut](standalone-lite-investment-matrix.md#can-pure-penalties-use-fewer-permanent-bindings-under-fog)
 reproduced 2,152 Service turns with 525 fewer Quarter bindings but saved
 only 0.009 seconds per turn. Leave it out pending better timing evidence.

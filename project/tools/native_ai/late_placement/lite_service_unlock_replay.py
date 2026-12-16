@@ -150,9 +150,13 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
         if supplier is not None:
             require(isinstance(supplier,int) and supplier>=0,'Invalid supplier index')
             setup=f'local trackedInput,surveyPlayer,surveyBuilders={supplier},{player},true\n'
-            raw=c.cmd(setup+read(HERE/'lite_input_state.lua')+'\n'+read(HERE/'lite_input_partners.lua'),
-                      'PlotInfo','watch-supplier-recovery')
-            require('CSC_TEST_INPUT_STATE' in raw and 'CSC_TEST_PARTNERS_END' in raw,
+            raw=c.cmd(setup+read(HERE/'lite_input_state.lua'),'PlotInfo','watch-supplier-recovery')
+            # Use the same gameplay objects as the normal district census.
+            # The UI context supplies unit positions but its indexed
+            # districts do not expose the same location methods.
+            partners=c.cmd(setup+read(HERE/'lite_input_partners.lua'),'CSC_AI_BakersGameplay',
+                           'watch-supplier-partners')
+            require('CSC_TEST_INPUT_STATE' in raw and 'CSC_TEST_PARTNERS_END' in partners,
                     'Supplier or partner observer unavailable')
             write_json(out/'supplier.json',dict(plot=supplier,player=player))
         if customer:

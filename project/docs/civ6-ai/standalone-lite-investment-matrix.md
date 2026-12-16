@@ -285,6 +285,11 @@ T75 save (`60700d058f41`). Two suppliers survived through T97.
 | Tenayuca | Hub on Cattle 1763 T93 | Aqueduct on 1837 T93. Cattle 1763 stayed clear. |
 | Kerma | Hub on Flax 643 T90 | Aqueduct on Flax 643 T90, the only legal water site. |
 
+The integrated replay `three-hubs-livecount` repeated all three
+outcomes with the district completion and ownership checks in place.
+All 82 control link-turns were present. The same six Haddington
+Storekeeper turns brought the total to 88.
+
 Use the deduction only on a mapped customer about to take a last
 Base. Keep the existing lighter terrain guard first. Read both the
 supplier and the free alternative. Spare active customer offers, reject
@@ -347,6 +352,37 @@ each request. Simultaneous requests for the same improvement use one
 strategy and one weight. Check possible misallocation to unrelated
 Quarters, especially for Farms. A shared signal can affect another
 city even if that city never requests a repair.
+
+After Shadow restarted, the quiet control reproduced every production
+row and Service reading. The 12 shared intervals averaged 13.497 s.
+The five-job trial (23 yields in total) averaged 13.234 s. Nine intervals
+were faster, with a median difference of −0.589 s. The first changed
+production record was a Builder request, 6073, on T227. Its value rose
+from 169 to 267. The shared Farm strategy was active for player 2,
+who previously had only the Tailors version. That game logged 1,580
+production rows and 212 Service readings. Treat the observed 0.263 s
+saving as a comparison of the two runs with their different decisions.
+
+| T225–240 after restart | Total yields | Mean seconds | Production rows | Service turns |
+|---|---:|---:|---:|---:|
+| Quiet control | 30 | 13.497 | 1,497 | 210 |
+| Shared recovery | 23 | 13.234 | 1,580 | 212 |
+| Shared recovery and research | 20 | 13.591 | 1,580 | 212 |
+
+On the same 12 intervals the two smaller catalogues matched every
+production row after excluding zero-valued research and recovery columns
+and matched every active link. The 20-yield run was slower on nine
+intervals, by 0.358 s on average. The native city specialization rows
+confirmed 30, 23 and 20 yield columns respectively. There is no reliable
+per-yield saving to extrapolate from the 42-yield test. Use the full
+maps to judge whether reducing these definitions helps at ordinary sizes.
+
+The 20-yield test database contained 45,856 Lite modifiers with a
+`CSC_AI_` prefix and 45,829 distinct plot property names. The 81
+`CSC_AI_` list entries had no identical list, item, preference and
+amount tuples. Repeated SQL structure alone offers little opportunity
+to merge switches. A test of the cost of unused definitions needs the
+same set of attached effects and identical gameplay in both arms.
 
 **Keep separate Farm activation in the next full game.** Across the
 four `sea1` games through T249, the trace contains 441 distinct

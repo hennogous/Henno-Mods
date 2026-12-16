@@ -116,7 +116,7 @@ class SupplierJobTests(unittest.TestCase):
             end
             Players={[3]={GetCities=function()return {Members=function()
                 return ipairs({city(2),city(3),city(4)}) end}end}}
-            Events={TurnBegin={Add=function(f)turn=201;f()end}}
+            GameEvents={OnGameTurnStarted={Add=function(f)turn=201;f()end}}
         """ + read(HERE/'lite_input_partners.lua'))
         self.assertEqual([r[3:5] for r in events if r[0]=='CSC_TEST_PARTNER_DISTRICT'],
                          [(20,2),(30,3)]*2)

@@ -1,4 +1,4 @@
--- Short replay only, in PlotInfo. Record the supplier's potential
+-- Short replay only, in the gameplay census context. Record the supplier's potential
 -- producers and their adjacent customers, including other cities.
 -- A Farm can survive a placement while a damaged building stops trade.
 -- Match these physical states to the independent Service effect census.
@@ -42,4 +42,4 @@ local function watchPartners()
     print('CSC_TEST_PARTNERS_END',turn,trackedInput)
 end
 watchPartners()
-Events.TurnBegin.Add(watchPartners)
+GameEvents.OnGameTurnStarted.Add(watchPartners)
