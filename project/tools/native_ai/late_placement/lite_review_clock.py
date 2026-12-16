@@ -73,15 +73,36 @@ FROM CSC_AI_RecoverJobs ORDER BY Signal;
 """).encode()}
 
 
-def verify_extra_yields(db):
+def stock_timing_sql():
+    """Diagnostic stack only. Match 21 total columns without any Lite policy.
+
+    The controller stages this in place of its pinned connector. Use
+    unique timing IDs so the ordinary placement checks still apply.
+    """
+    rows=',\n'.join(f"('YIELD_CSC_TIMING_{i:02d}', 'KIND_YIELD')" for i in range(1,16))
+    return f"""INSERT INTO Types (Type, Kind) VALUES
+{rows};
+INSERT INTO Yields (YieldType, Name, IconString, OccupiedCityChange, DefaultValue)
+SELECT Type, 'LOC_CSC_AI_PLACEMENT_NAME', '', 0, 1 FROM Types
+WHERE Type GLOB 'YIELD_CSC_TIMING_*' ORDER BY Type;
+""".encode()
+
+
+def verify_extra_yields(db, *, stock=False):
     """Check the database actually loaded the extra, unreferenced types."""
-    jobs=db.execute("SELECT COUNT(*) FROM CSC_AI_RecoverJobs").fetchone()[0]
+    jobs=15 if stock else db.execute("SELECT COUNT(*) FROM CSC_AI_RecoverJobs").fetchone()[0]
     count=db.execute("SELECT COUNT(*) FROM Yields WHERE YieldType GLOB 'YIELD_CSC_TIMING_*'").fetchone()[0]
     require(jobs==count and count>0, 'Wrong timing yield count')
     for table,column in [('AiFavoredItems','Item'),('ModifierArguments','Value'),('Adjacency_YieldChanges','YieldType')]:
         require(not db.execute(f"SELECT 1 FROM {table} WHERE {column} GLOB 'YIELD_CSC_TIMING_*'").fetchone(),
                 'Unexpected timing yield reference')
-    return dict(extra=count,total=db.execute("SELECT COUNT(*) FROM Yields").fetchone()[0])
+    total=db.execute('SELECT COUNT(*) FROM Yields').fetchone()[0]
+    if stock:
+        require(total==21 and not db.execute("""SELECT 1 FROM Yields
+                WHERE YieldType GLOB 'YIELD_CSC_AI_*'""").fetchone() and
+                not db.execute("""SELECT 1 FROM sqlite_master WHERE name='CSC_AI_LiteProfile'""").fetchone(),
+                'Expected six stock yields and only fifteen empty additions')
+    return dict(extra=count,total=total)
 
 
 def timed_pin(payload, *, quiet, skip_after=None):

@@ -778,8 +778,12 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
            rhai5_early_supply_guard=False, rhai5_prospective_quarter_cue=False,
            rhai5_material_cluster_cue=False,rhai5_established_customer=False,rhai5_second_building=False,
            replay_checkpoints=(), replay_archived_lite=False, workshop_trial=None, lite_release=False,
-           lite_release_pin=None, full_reference=None):
+           lite_release_pin=None, full_reference=None, stock_yield_clock=False):
     study=load(root/'study.json')
+    if stock_yield_clock:
+        require(mode=='stock' and label=='stock-empty-yields-t250' and end==250
+                and not (rhai5 or ce_opening or as_installed or lite_release or full_reference),
+                'Isolate the empty yield clock from controls and active profiles')
     require(not surviving_observer or resume_save is not None, 'Surviving observer requires a verified checkpoint')
     # This survey stops early but must replay the general policy and its
     # original opening. Never substitute the single-city diagnostic hooks.
@@ -1051,8 +1055,22 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         doc=ET.fromstring(original)
         actions=doc.find('InGameActions');connectors=actions.find("UpdateDatabase[@id='CSC_AI_Connectors']")
         require(connectors is not None,'Expected native action')
-        actions.remove(connectors)
-        active=ET.tostring(doc,encoding='utf-8',xml_declaration=True)
+        if stock_yield_clock:
+            # Use the normal controller restore path. Leave no active
+            # connector instruction from either AI planner in this file.
+            from lite_review_clock import stock_timing_sql
+            name='Data/CSC_Q_ALL_AI_Connectors.sql'
+            require([f.text for f in connectors.findall('File')]==[name],'Review connector packaging')
+            staged_path=manifest.parent/name
+            require(sha(staged_path)==pins['packages']['csc']['files'][str(Path(name))]['sha256'],
+                    'Verify pinned connector before the timing test')
+            original=staged_path.read_bytes()
+            (out/'original-connectors.sql').write_bytes(original)
+            active=stock_timing_sql()
+            (out/'empty-yields.sql').write_bytes(active)
+        else:
+            actions.remove(connectors)
+            active=ET.tostring(doc,encoding='utf-8',xml_declaration=True)
     if release_trial:
         staged_path=manifest.parent/'Data/CSC_Q_ALL_AI_Connectors.sql'
         original=staged_path.read_bytes()
@@ -1456,6 +1474,7 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         gameplay_sha256=hashlib.sha256(script_active).hexdigest() if script_active else None,
         material_hosts_sha256=hashlib.sha256(host_active).hexdigest() if host_active else None,active_file=staged_path.name,
         active_sha256=hashlib.sha256(active).hexdigest(),
+        **({'stock_yield_clock':True} if stock_yield_clock else {}),
         **({'cue_cache':True} if cue_cache else {}),
         **({'tile_facts_cache':True} if tile_facts_cache else {}),
         **({'coalesce_growth_reviews':True} if coalesce_growth_reviews else {}),
@@ -1592,6 +1611,9 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
         # Confirm the ordinary AI actually loaded the exact customer-building
         # list generated for this treatment before attributing results to it.
         with closing(sqlite3.connect((user/'Cache/DebugGameplay.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+            if stock_yield_clock:
+                from lite_review_clock import verify_extra_yields
+                write_json(out/'yield-count.json',verify_extra_yields(db,stock=True))
             if release:release.verify(db,rhai5,read(user/'Logs/Lua.log'))
             if release and not rhai5:
                 # Count the actual database channels once at startup. A

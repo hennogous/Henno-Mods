@@ -466,3 +466,13 @@ tech/civic logs. Worker 9084 running the balanced1 pair at T50 on
 8236 waits behind it. Earlier workers finished. After both games
 review the gains and decide on 131226127 and 141226147. Keep previous
 Lite and restore5 via matched_controls. Latest civ6-ai 1e65b89.
+
+22:18 UTC. Next check 22:29:15. Neon review 28 finished 22:15 UTC,
+next by 23:15. At T135 balanced1 had 416/111 vs sea1 358/109, 4.91s
+vs stock 3.36. After the T250 pair and the partner-health replay,
+worker 2012 (clock-absent) runs a T225 matched pair dropping 11,400
+unbound rules for absent natural wonders, then worker 300
+(empty-yield-run) runs stock-empty-yields T250. Both use 131226137.
+Verify predecessor receipts. In a hard shutdown during stock-empty-yields,
+the original-connectors.sql backup is pinned in the run folder. Check
+the exact staged SHA before restoring it. 401 tests passed.

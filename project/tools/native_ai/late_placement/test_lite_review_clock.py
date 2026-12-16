@@ -13,6 +13,24 @@ from lite_review_clock import SQL, extra_yield_pin, verify_extra_yields, unused_
 
 
 class LiteReviewClock(TestCase):
+    def test_stock_timing_only_adds_empty_yields(self):
+        from lite_review_clock import stock_timing_sql
+        db=sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE Types(Type PRIMARY KEY,Kind);
+            CREATE TABLE Yields(YieldType PRIMARY KEY,Name,IconString,OccupiedCityChange,DefaultValue);
+            CREATE TABLE ModifierArguments(Value);
+            CREATE TABLE AiFavoredItems(Item);
+            CREATE TABLE Adjacency_YieldChanges(YieldType);
+        """)
+        db.executemany("INSERT INTO Yields(YieldType) VALUES (?)",[(i,) for i in range(6)])
+        db.executescript(stock_timing_sql().decode())
+        self.assertEqual(verify_extra_yields(db,stock=True),dict(extra=15,total=21))
+        db.execute('CREATE TABLE CSC_AI_LiteProfile(Workshop)')
+        with self.assertRaisesRegex(RuntimeError,'six stock yields'):
+            verify_extra_yields(db,stock=True)
+
     def test_feature_clock_never_excludes_present_wonders_or_absent_ordinary_features(self):
         source=(Path(__file__).resolve().parents[4]/'Civ Supply Chains'/SQL).read_bytes()
         world=dict(width=2,height=1,plots=[dict(index=1,feature='FEATURE_A'),dict(index=0)],

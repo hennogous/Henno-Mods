@@ -57,7 +57,8 @@ def run(root, seeds, arms):
         folder = root/str(seed)
         folder.mkdir(exist_ok=True)
         for arm in ['opening',*arms]:
-            require(arm in ('opening','stock','full') or arm in config['profiles'], 'Use a pinned arm')
+            require(arm in ('opening','stock','full','stock-empty-yields') or arm in config['profiles'],
+                    'Use a pinned arm')
             ce = arm=='full'
             ids = [packages['csc']['id']]
             if ce:
@@ -79,6 +80,11 @@ def run(root, seeds, arms):
                 options.update(ce_opening=True,as_installed=True,deposit_cues=True)
             elif arm=='stock':
                 mode,label = 'stock','stock-t250'
+            elif arm=='stock-empty-yields':
+                # Same opening and stack as stock, with inert columns as
+                # the sole change. Keep it out of the qualification report.
+                mode,label = 'stock','stock-empty-yields-t250'
+                options.update(stock_yield_clock=True)
             else:
                 mode,label = 'native',f'lite-standalone-{arm}-t250'
                 release = root/('release-'+arm)
@@ -103,6 +109,11 @@ def run(root, seeds, arms):
                            **options,**recovery_flags(load(resume)))
             verify_session(output,ids)
             protocol = load(output/'protocol.json')
+            if arm=='stock-empty-yields':
+                require(protocol.get('stock_yield_clock') and
+                        load(output/'yield-count.json')==dict(total=21,extra=15) and
+                        sha(output/'empty-yields.sql')==protocol['active_sha256'],
+                        'Empty-yield timing test missing its inputs')
             require(protocol['seed']==seed and protocol['turn']==250 and not protocol.get('rhai5')
                     and protocol['mode']==mode and protocol['shared_save']==header['sha256']
                     and load(output/'source.json')==load(start/'source.json'), 'Wrong benchmark arm')

@@ -393,6 +393,16 @@ only those absent features from the three clue generators. Verify the
 loaded rule totals, then check production and Service readings for
 divergence. No map-specific filter belongs in the shipped planner.
 
+The separate `stock-empty-yields` diagnostic starts from the same
+stock opening on 131226137. Its temporary connector registers 15 empty
+yield types, matching the width of `balanced1`. No placement rules,
+Lite strategies or planner attach to them. The controller checks for
+21 total yields and rejects active references. Compare the 50-turn
+bands against `stock-t250` on their common clean intervals. Check
+Service links and production rows before interpreting the difference.
+This tests the cost of going from six to 21 columns, which the late
+replay starting at 30 could not answer.
+
 **Keep separate Farm activation in the next full game.** Across the
 four `sea1` games through T249, the trace contains 441 distinct
 player–industry–job turns requesting restoration. Grouping by player,
