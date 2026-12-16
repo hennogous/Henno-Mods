@@ -360,6 +360,29 @@ separate Sedeinga case had two viable sites and a player-wide Hub strategy
 adopted on T167, before its T181 nomination. Test the two-site pattern
 independently. Neither test directs construction.
 
+### Stronger prices on longer patterns
+
+**16 December. Keep the existing catalogue.** The extra definitions moved
+one unit of private adjacency from weight 6 to weight 18 on each intended
+plot. The two cities submitted exactly the same orders at the same values
+in both versions. Adding these definitions to every customer would expand
+the database without an observed improvement.
+
+| Same checkpoint for each pair | Strong signal in the trial | Native district decisions in both replays |
+|---|---|---|
+| Meroë T100–135 | Commercial Hub 1687, T114–133 | The sixth slot opened T113. The AI submitted Industrial Zone 2208 at 2,031 on T126 and founded it on 1909 T129. All 70 city contract rows matched. |
+| Malinalco T150–179 | Holy Site 2614, T156–169. The control first reached this price T166. | The AI submitted Entertainment Complex 3453 at 3,884 T161 and Commercial Hub 3573 at 3,102 T165. It founded both by T168 and had no slot left T169. All 83 contract rows matched. |
+
+These resumes changed which district the city pursued compared with the
+original uninterrupted games. They answer the narrower question of whether
+a stronger site signal changes **district choice** in these positions.
+The original same-district site losses remain unexplained. Compare the
+paired `meroe-` and `malinalco-` folders with the suffixes `price1` and
+`long1` under `Desktop/Codex/csc-lite-placement-20261215`. The inputs record
+the checkpoint hashes. Use `CSC_CUSTOMER_PRIORITY_READBACK` for the
+two yield channels, `CSC_CUSTOMER_WINDOW` for slot availability and
+`AI_CityBuild.csv` for the actual submissions.
+
 ### Looking ahead before Currency
 
 The T25–66 replay on 121226117 compared `terrain1` with `future1` on
