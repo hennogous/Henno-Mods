@@ -123,6 +123,43 @@ class SupplierJobTests(unittest.TestCase):
         self.assertEqual([(r[1],r[4],r[-1]) for r in events if r[0]=='CSC_TEST_PARTNER_BUILDING'],
                          [(200,3,'false'),(201,3,'true')])
 
+    def test_solar_observer_follows_alternatives_through_clearing_and_unlock(self):
+        events=[]
+        vm=LuaRuntime()
+        vm.globals().record=lambda *row:events.append(row)
+        vm.execute("""
+            local print=record
+            local trackedInput,surveyPlayer=1,3
+            local turn=175
+            local function tile(i)
+                return {GetIndex=function()return i end,GetX=function()return i end,
+                    GetY=function()return 0 end,GetOwner=function()return i==3 and turn>=177 and 2 or 3 end,
+                    GetTerrainType=function()return 4 end,GetFeatureType=function()return -1 end,
+                    GetResourceType=function()return i==1 and turn<177 and 13 or -1 end,
+                    GetImprovementType=function()return i==1 and turn<177 and 9 or -1 end,
+                    GetDistrictType=function()return -1 end}
+            end
+            Game={GetCurrentGameTurn=function()return turn end}
+            GameInfo={Improvements={IMPROVEMENT_FARM={Index=9},
+                IMPROVEMENT_SOLAR_FARM={Index=12,PrereqTech='S'}},Technologies={S={Index=11}}}
+            Map={GetPlotByIndex=tile,GetAdjacentPlots=function()return {} end,
+                GetPlotXYWithRangeCheck=function(x,y,dx,dy,r)
+                    if dy==0 and dx>=0 and dx<3 then return tile(x+dx) end end}
+            Players={[3]={GetCities=function()return {Members=function()return ipairs({}) end} end,
+                GetTechs=function()return {HasTech=function(_,i)return i==11 and turn>=178 end}end}}
+            ImprovementBuilder={CanHaveImprovement=function(p,ix,pid)
+                return p:GetImprovementType()<0 and ix==12 and pid==3 end}
+            GameEvents={OnGameTurnStarted={Add=function(f)
+                for t=176,178 do turn=t;f() end end}}
+        """ + read(HERE/'lite_input_partners.lua'))
+        self.assertFalse([r for r in events if r[0]=='CSC_TEST_SOLAR_ERROR'])
+        changes=[(r[1],r[3],r[4]) for r in events if r[0]=='CSC_TEST_SOLAR_SITE']
+        self.assertEqual([(t,i) for t,i,s in changes],[(175,1),(175,2),(175,3),
+                         (177,1),(177,3),(178,1),(178,2)])
+        self.assertTrue(changes[1][-1].endswith('false,true'))
+        self.assertTrue(changes[-1][-1].endswith('true,true'))
+        self.assertTrue(changes[4][-1].startswith('2,'))
+
     def test_job_variants_keep_base_mines_and_workshop_offers(self):
         from lite_job_edges import statement
         with sqlite3.connect(':memory:') as db:
