@@ -213,3 +213,12 @@ and Sedeinga's Hub again went to 1247. No issues with the saved pins.
 See standalone-lite-customers.md and the pooled three-map control table.
 05:51 UTC. The Encampment retained its original price. All four checks
 passed. The first sea1 game on 131226127 reached T77.
+
+06:37 UTC twelfth Neon review, next no earlier than 07:38 UTC.
+At 06:45:45 UTC the second sea1 map 121226117 was at T100.
+The first is complete. Compare just stock/current/restore5/sea1/full
+for the headline results, as including the extra pricing and terrain
+trials changes the matched timing coverage. See the investment matrix
+report. Neon suggested lazy attachment. The publisher already attaches
+on first use, then keeps the modifier. Check permanent cost separately
+from the contribution to today's site score.

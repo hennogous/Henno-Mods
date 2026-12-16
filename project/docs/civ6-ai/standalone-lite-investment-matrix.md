@@ -1,5 +1,54 @@
 # Standalone Lite investment benchmarks
 
+## Integrated standalone Lite, sea1
+
+The [pinned candidate](https://github.com/hennogous/Henno-Mods/commit/34588f49)
+combines weighted prices, earlier terrain previews, the two-site rule,
+the lake check and the revised survey and terrain publication paths.
+All comparisons below use the same T1 opening within the native profiles
+and verified matching geography and starts for the CE-enabled Full arm.
+Use `lite_investment_results.py` with the 15 December study's matrix
+folder and `--arms stock current restore5 sea1 full`.
+
+### Map 131226127, first of four
+
+The first game improved early customer placement. **Nine of 15 early
+opportunities** led to the intended seller supplying the customer, up
+from five of 19 on previous Lite. The 249 shared readings included
+930 Service turns from those sellers, up from 521. All 39 Quarters
+founded by T200 finished within ten turns. Five of nine Service interruptions
+associated with supply loss recovered, with delays of 2, 8, 25, 28
+and 29 turns.
+
+| T250 | Stock | Previous Lite | restore5 | sea1 | Full |
+|---|---:|---:|---:|---:|---:|
+| Total Service turns | 23 | 2,508 | 2,516 | 2,619 | 1,854 |
+| Outside Storekeeper | 0 | 1,210 | 995 | 1,386 | 287 |
+| Bakers and Tailors | 23 | 1,962 | 2,017 | 1,959 | 1,854 |
+| Owned viable Base at foundation / starts | 5/42 | 42/56 | 40/46 | 36/47 | 27/41 |
+| Cities | 49 | 54 | 49 | 50 | 43 |
+| Population | 536 | 658 | 580 | 599 | 535 |
+| Production per turn | 1,570 | 2,136 | 2,008 | 2,090 | 1,781 |
+| Net Gold per turn | 536 | 592 | 713 | 869 | 389 |
+| Mean seconds, 194 matched turns | 5.38 | 8.06 | 8.75 | 7.43 | 7.65 |
+| T201–250 mean seconds | 9.85 | 14.56 | 15.86 | 13.72 | 12.59 |
+| Maximum seconds | 19.38 | 26.21 | 28.39 | 22.83 | 23.11 |
+
+The result gained 114 Apothecaries turns and lost three across Bakers
+and Tailors versus previous Lite. The mean is still 2.05 seconds over
+stock. City count and population differed, so use the paired terrain
+experiment below for evidence of the cost reduction on an identical
+game trajectory.
+
+Twelve cities kept the smaller terrain catalogue despite offshore fog
+in 96 surveys. At T250, 50 cities had 2,348 bound Quarter rules. Lite
+attaches these on first use. Some stay bound after their price has
+been withdrawn. Of 1,553 full spatial reviews, 617 used the extra
+review slot. Six of 22 locked-customer terrain comparisons changed
+the local leader across three cities. None of those three revised
+Quarter sites was eventually built. Keep checking that step on the
+other maps.
+
 ## Three completed control maps, 16 December
 
 The **previous Lite** build sets the higher Service target. The `restore5`
