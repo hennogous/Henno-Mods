@@ -2,6 +2,12 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**17 December — gate after two maps.** [The balanced comparison](standalone-lite-investment-matrix.md#balanced-candidate-first-two-maps)
+improved non-Storekeeper output by 144 turns over `sea1`. The two
+outstanding issues are working suppliers lost to harvests and +1.98 s
+over stock. Run the short placement and protection trials and the
+controlled cost comparisons before choosing the four-map build.
+
 **2.2 and 13.1 — shared inputs.** [The four-map interruption study](standalone-lite-investment-matrix.md#which-supplier-interruptions-put-the-most-trade-at-risk)
 found nine shared deposits behind just over half of previously active
 exchanges' time without Base. Test whether an early preference for an

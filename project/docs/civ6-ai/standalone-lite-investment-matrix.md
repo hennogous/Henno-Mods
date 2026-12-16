@@ -952,6 +952,70 @@ That input came online T227. Its Innkeeper operated T227–250 for 24
 turns. None of the 14 starts with no adjacent Base ever operated.
 Another start had a mapped owned resource that failed the viability check.
 
+### Balanced candidate, first two maps
+
+The second game, 121226117, reached T250 with 1,165 Service turns,
+754 outside Storekeeper. Against `sea1` the total fell ten while the
+other Services gained 160. Innkeeper rose from 11 to 161, and Stage 4
+Tailors from zero to 31. Storekeeper fell from 581 to 411.
+All 40 Quarters started by T200 finished, 36 within ten turns. Nine
+of 49 starts lacked owned Base, down from 14 of 48. Eight Services
+remained active at T250, down from ten. The new build averaged 7.63 s
+versus 7.36 s on this seed.
+
+The two completed maps share 364 popup-free intervals. Service turns,
+T250 economies and counts sum over the ten original AI player starts.
+The last-Base column counts affected Quarters on their initial ownership
+stint. The number in parentheses is how many had operated a Service.
+
+| Profile | Service turns | Outside Storekeeper | Starts with Base | Last Base lost to decisions | Cities | Production | Net Gold | Mean s | Late s | Max s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Stock | 109 | 2 | 9/88 | 4 (0) | 99 | 3,133 | 645 | 6.03 | 11.26 | 22.80 |
+| Previous Lite | 3,412 | 1,491 | 71/102 | 13 (4) | 102 | 3,552 | 795 | 7.56 | 14.08 | 26.48 |
+| restore5 | 3,318 | 1,201 | 86/114 | 18 (5) | 112 | 4,059 | 2,106 | 8.70 | 17.33 | 27.87 |
+| sea1 | 3,327 | 1,633 | 76/104 | 22 (8) | 104 | 4,188 | 2,165 | 8.13 | 15.58 | 24.67 |
+| balanced1 | 3,366 | 1,777 | 82/107 | 28 (12) | 101 | 3,989 | 2,165 | 8.01 | 15.44 | 26.02 |
+| Full | 2,982 | 379 | 60/96 | 1 (0) | 106 | 4,052 | 1,354 | 8.06 | 14.74 | 26.89 |
+
+Both standalone candidates had eight starts with multiple owned Base
+deposits. The premium has yet to raise that count. The pooled timing
+improved by 0.12 s against `sea1`, with opposite signs on the two maps.
+The additional 1.98 s over stock remains above the 1.5 s budget.
+The second game had 15 Opera and Ballet strategy readings with no
+simultaneous quote for its partner.
+
+**What changed in the losses?** Ordinary district and Wonder losses
+combined stayed at 15 affected Quarters. Hubs fell from four to one.
+Dams, Aqueducts and Canals rose from three to seven. Harvest losses
+rose from seven to thirteen, enough to explain the entire net increase.
+The early guard against taking the supplier for a Hub remains useful.
+
+**Did the stronger multiple-Base signal run?** On the same two maps,
+the final plan records show 22 distinct player, city, Quarter and
+plot combinations with backup supply. Match `CSC_LIGHT_PLAN_SUPPLY`
+on the same survey as `CSC_VOCAB_SITE`. For a positive supplied
+proposal the absence of a *sole* Base ID means at least two deposits.
+Ten combinations reached +18 on at least one survey. Four of those
+ten subsequently founded that Quarter in the named city, three on
+the proposed tile. Seven planned combinations across all prices
+eventually had their industry founded in that city. Keep late
+opportunities separate when estimating conversion.
+
+* Forres received eleven +18 Tailors signals on 1578. Its T132 district
+  contract went to a Theater at 1,620. The actual work queue took a
+  Campus on T151. The planner had correctly identified two inputs.
+* Kawa submitted Tailors at 2,645 on T213. The Flood Barrier selected
+  T206 was still in production on T249 at 392.8/1,200. Improving the
+  district offer alone cannot complete a second build in this queue.
+
+**Decision after independent review.** Finish the diagnostic replays
+before extending the T250 schedule. Keep the tests for improvement
+retention, early signals and native yield cost separate. A second
+usable Base already gives 24 local ranking points. The extra +18
+is a different decision, the signed yield sent to Civ. Keep the
+restriction on spill to weak sites. A yield's DefaultValue alone
+cannot establish the exact effect on a competing Wonder or Builder.
+
 ### Protecting a supplier shared by operating exchanges
 
 On the first `balanced1` map the original three Commercial Hub losses
@@ -1004,6 +1068,17 @@ changes when Lua raises a request. The native preference still reaches
 other improvements of that type around the same Quarter industry in
 the empire. Compare the same two sites, Builder choices and Services.
 Stop if the control keeps both resources.
+
+**The second map repeated this pattern.** In Meroë Flax 1612 supported
+Bakers 1613 and Tailors 1611. Storekeeper, Innkeeper and Sacristan
+were all active T218. The Environmentalism branch had reserved (58,21)
+from T216 and cleared with Builder 9961485 at 2,101 on T218. On T219
+the city took over the Solar Farm job at 2,545. The same Builder
+harvested the Flax. This time Satellites was already owned. Both Farm
+strategies began T219 and stopped T220. The harvest removed the last
+Base for three Quarters including a third yet to operate. Across the
+two maps the three shared Solar Farm sites left seven formerly active
+links without their working inputs for a combined 360 turns through T250.
 
 ### Which supplier interruptions put the most trade at risk?
 

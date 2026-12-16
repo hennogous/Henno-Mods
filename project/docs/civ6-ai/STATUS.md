@@ -1,5 +1,15 @@
 # Current CSC AI status
 
+**17 December — standalone Lite.** [The two-map test](standalone-lite-investment-matrix.md#balanced-candidate-first-two-maps)
+found 3,366 Service turns, 1,777 outside Storekeeper. Compared with
+`sea1`, that is +39 total and +144 outside, with 0.12 s saved per turn.
+The gap over stock is still 1.98 s. Hub losses declined from four to
+one, while harvest losses rose from seven to thirteen. Three Solar
+Farm sites interrupted seven active exchanges. Test whether earlier
+supplier protection changes the native choice before proceeding with
+the other two maps. The additional investment and signal pooling are
+still experimental.
+
 **16 December — investment and cost.** [The T250 pricing trial](standalone-lite-investment-matrix.md#strong-price-on-the-full-map)
 reduced unsupplied starts from 14 to eight, but lost 114 turns outside
 Storekeeper. Retain the original penalty. The integrated
