@@ -47,6 +47,38 @@ def district_strategy_history(folder):
     return history
 
 
+def district_contracts(folder):
+    """Share the nomination clock across successful sales and lost suppliers."""
+    offers = defaultdict(list)
+    submitted = defaultdict(set)
+    selected = defaultdict(set)
+    for path,first_turn,limit in contract_segments(folder):
+        with (path/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace') as stream:
+            for record in csv.reader(stream):
+                r = [cell.strip() for cell in record]
+                if len(r)<8 or not r[0].isdigit() or not r[1].isdigit():
+                    continue
+                t=int(r[0])
+                if t<first_turn or (limit is not None and t>=limit):
+                    continue
+                pid=int(r[1])
+                if len(r)>10 and r[5]=='SUBMITTED' and r[8].startswith('DISTRICT_'):
+                    offers[pid,r[2]].append((t,r[8],r[9],r[10]))
+                    if r[4].startswith('CONTRACT '):
+                        submitted[pid,r[2],r[8],r[4]].add(t)
+                elif r[5].startswith('DISTRICT_') and r[7].startswith('CONTRACT '):
+                    selected[pid,r[2],r[5],t].add(r[7])
+    return offers, submitted, selected
+
+
+def winning_request(player, name, host, start, submitted, selected):
+    """Only join the unique selection at foundation to its own earlier request."""
+    winners = selected.get((player,name,host,start),set())
+    winner = next(iter(winners)) if len(winners)==1 else None
+    bids = submitted.get((player,name,host,winner),set())
+    return winner, min((t for t in bids if t<=start),default=None) if winner else None
+
+
 def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_turns=None):
     """Keep the repeated-offer series comparable, optionally include fast decisions.
 
@@ -129,26 +161,8 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
     # The native production file supplies city names, the watcher supplies
     # city IDs. Keep uncertain joins out of the contract denominator.
     owners = Counter((p,n) for (p,_),aliases in names.items() for n in aliases)
-    offers = defaultdict(list)
-    submitted = defaultdict(set)
-    selected = defaultdict(set)
+    offers, submitted, selected = district_contracts(folder)
     strategies = district_strategy_history(folder)
-    for path,first_turn,limit in contract_segments(folder):
-        with (path/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace') as stream:
-            for record in csv.reader(stream):
-                r = [cell.strip() for cell in record]
-                if len(r)<8 or not r[0].isdigit() or not r[1].isdigit():
-                    continue
-                t=int(r[0])
-                if t<first_turn or (limit is not None and t>=limit):
-                    continue
-                pid=int(r[1])
-                if len(r)>10 and r[5]=='SUBMITTED' and r[8].startswith('DISTRICT_'):
-                    offers[pid,r[2]].append((t,r[8],r[9],r[10]))
-                    if r[4].startswith('CONTRACT '):
-                        submitted[pid,r[2],r[8],r[4]].add(t)
-                elif r[5].startswith('DISTRICT_') and r[7].startswith('CONTRACT '):
-                    selected[pid,r[2],r[5],t].add(r[7])
 
     for key,events in sorted(plans.items()):
         p,c,host = key
@@ -180,10 +194,7 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
         # A T93 foundation can use a contract submitted on T91. A T92
         # match in the city preview can then be too late. Keep the saved
         # contract number, rather than assuming the last offer was chosen.
-        winners = selected.get((p,name,host,start),set())
-        winner = next(iter(winners)) if len(winners)==1 else None
-        bids = submitted.get((p,name,host,winner),set())
-        nomination = min((t for t in bids if t<=start),default=None) if winner else None
+        winner, nomination = winning_request(p,name,host,start,submitted,selected)
         guidance = sorted(set(events) | {(t,i) for t,i in prepared[key] if t<=(start or through)})
         first_cue = guidance[0][0]
         prior = [(t,i) for t,i in guidance if nomination is not None and t<nomination]

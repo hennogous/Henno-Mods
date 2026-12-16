@@ -58,6 +58,35 @@ reviews skipped before choosing where to cut work. Test supplier
 protection against actual alternatives and check customer placements
 alongside losses.
 
+### Which district actually took the last Base?
+
+The [contract audit](../../tools/native_ai/late_placement/lite_supplier_contracts.py)
+joins the plot that changed to the district owner's city, the selected
+contract on its foundation turn and the first submission of that contract.
+Run it on each `lite-standalone-sea1-t250` directory. All 14 district
+losses had a completed spatial review strictly after the Quarter appeared
+and before submission. This leaves an opportunity to change the decision
+without running more reviews. A review alone cannot show whether a
+specific district was eligible yet.
+
+| City and seed | Lost tile | Quarter founded | Last review | Winning request | District placed |
+|---|---:|---:|---:|---:|---|
+| Haddington 131226137 | 1803 | 83 | 84 | 86 | Hub 88 |
+| Tenayuca 131226137 | 1763 | 78 | 87 | 88 | Hub 93 |
+| Kerma 131226137 | 643 | 75 | 88 | 89 | Hub 90 |
+| Tenayuca 121226117 | 2431 | 204 | 206 | 208 | Hub 210 |
+| Atzcapotzalco 121226117 | 2365 | 166 | 199 | 201 | Theater 205 |
+
+In seven of 14 cases a signed penalty had targeted that same tile for
+a different district at some point before the winning request. These
+traces record changes to an offer. Check active values in replay before
+inferring what reached Civ. In Kerma the solver found a five-term penalty
+against the Entertainment Complex on tile 643 and repeated that search
+on T88. In Tenayuca it tried to protect tile 1763 from a Hub on T81, 83
+and 87. Tile 1837 matched its ordinary adjacency, but the solver could
+not isolate 1763. Check both the reuse of an existing pattern across
+eligible hosts and the sites that defeat isolation.
+
 ### Map 131226127, first of four
 
 The first game improved early customer placement. **Nine of 15 early
