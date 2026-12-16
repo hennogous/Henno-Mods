@@ -36,6 +36,27 @@ class FullCoverage(unittest.TestCase):
             self.assertEqual([(v['earlier_review'],v['suggested']) for v in founders.values()],
                              [(38,88),(None,None),(48,None)])
 
+    def test_reserved_penalties_are_separate_from_failed_encodings(self):
+        import tempfile
+        from pathlib import Path
+        lines=['CSC_QUARTER_WATCH_DISTRICT_INDEX\tindex=37\tdistrictType=Q']
+        for i,(tag,good,floor,target) in enumerate([
+                ('CSC_TRIAL_NO_LAYOUT',0,'true',-1),('CSC_LITE_NO_BASE',0,'true',-1),
+                ('CSC_VOCAB_FOG_DEFERRED',0,'false',-1),('',0,'false',-1),
+                ('',1,'false',-1),('',1,'true',88)]):
+            if tag:
+                lines.append(f'CSC_AI_Lite: {tag}\t80\t2\t{i}\tQ')
+            lines.append(f'CSC_FLOOR_REVIEW\t80\t2\t{i}\tQ\t4\t{good}\t{floor}\t{target}\t-')
+            lines.append(f'CSC_QUARTER_WATCH_SITE\tplayer=2\tcity={i}\tdistrictID={i+100}'
+                         '\tturn=84\tplot=99\tdistrict=37\tquarterType=Q\tbase=0\tevent=foundation')
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)
+            (folder/'Lua.log').write_text('\n'.join(lines))
+            _,founders=district_starts(folder)
+            self.assertEqual([v['screen'] for v in founders.values()],
+                ['rejected_penalty','no_base','incomplete','rejected','no_pattern','target'])
+            self.assertTrue(all(v['suggested'] is None for v in founders.values()))
+
     def test_customer_timing_uses_only_same_city_foundations_by_the_cutoff(self):
         quarter = dict(profile='Q',plot=5,customers=[])
         records = [(60,5,'DISTRICT_CSC_Q_QUARTER'),(80,9,'UNIQUE'),(150,7,'HUB')]

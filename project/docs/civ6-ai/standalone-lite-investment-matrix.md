@@ -474,6 +474,10 @@ rejected for protection or layout reasons.
 Across all four sea1 games the most recent spatial survey in the 12
 turns strictly before a foundation explains why the distinction matters.
 These are survey outcomes before any conflict with another proposed plan.
+The [reader](../../tools/native_ai/late_placement/lite_investment_results.py)
+records this in `city_samples.origins.quarters[].screen`. Use `suggested`
+separately for the post-arbitration site. The compact trial distinguishes
+`rejected_penalty` from `no_base` so they can be tracked independently.
 
 | Survey result | Foundations | Without owned Base | Ever operated for founder |
 |---|---:|---:|---:|
@@ -490,6 +494,12 @@ layout case after the same visibility and frontier checks. Leave viable
 layouts without a safe clue alone. The first T1 test uses 131226137.
 Measure the change in all unsupplied foundations, city-bound rules and
 wait time because a shift from one poor Quarter to another saves no slot.
+
+The city API returns a numeric receipt from `AttachModifierByID`. The two
+inspected builds have no matching city method for removing a binding
+([AI-N203](https://github.com/hennogous/civ6-ai/blob/03f0966/references/engine/findings.md#ai-n203)).
+Measure bound rules over the whole game. A property change can withdraw
+the current yield without removing a rule from the census.
 
 ## Three completed control maps, 16 December
 

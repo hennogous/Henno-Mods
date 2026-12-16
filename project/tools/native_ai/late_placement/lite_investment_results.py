@@ -142,14 +142,35 @@ def district_starts(path):
     """
     starts = defaultdict(list)
     plans = defaultdict(dict)
+    screens = {}
+    reasons = {'CSC_VOCAB_FOG_DEFERRED': 'incomplete', 'CSC_LITE_NO_BASE': 'no_base',
+               'CSC_TRIAL_NO_LAYOUT': 'rejected_penalty'}
     founders = {}
     kinds = {}
     with (path/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
         for line in lines:
+            if ('CSC_LITE_NO_BASE\t' in line or 'CSC_TRIAL_NO_LAYOUT\t' in line
+                    or 'CSC_VOCAB_FOG_DEFERRED\t' in line):
+                marker,turn,player,city,industry = line.rstrip().split('\t')
+                screens[int(player),int(city),industry,int(turn)] = reasons[marker.rsplit(': ',1)[-1]]
+                continue
             if 'CSC_FLOOR_REVIEW\t' in line or 'CSC_LIGHT_PLAN_SUPPLY\t' in line:
-                marker,turn,player,city,industry,site,*_ = line.rstrip().split('\t')
-                plans[int(player),int(city),industry][int(turn)] = (
-                    int(site) if marker.endswith('CSC_LIGHT_PLAN_SUPPLY') else None)
+                marker,turn,player,city,industry,site,*tail = line.rstrip().split('\t')
+                stamp = int(player),int(city),industry,int(turn)
+                published = marker.endswith('CSC_LIGHT_PLAN_SUPPLY')
+                if not published:
+                    # The survey can find a layout but later yield to a
+                    # competing plan. Keep the pre-arbitration category
+                    # separate from the final site suggestion below.
+                    good,floor,target = tail[:3]
+                    if site=='0':
+                        screens[stamp]='no_sites'
+                    elif int(target)>=0:
+                        screens[stamp]='target'
+                    elif stamp not in screens:
+                        screens[stamp] = ('ordinary_penalty' if floor=='true'
+                                          else 'rejected' if good=='0' else 'no_pattern')
+                plans[stamp[:3]][stamp[3]] = int(site) if published else None
                 continue
             if 'CSC_QUARTER_WATCH_' not in line:
                 continue
@@ -172,7 +193,8 @@ def district_starts(path):
                     founders[key[0],int(row['districtID'])] = dict(
                         city=key, founded=turn, plot=int(row['plot']), industry=row['quarterType'],
                         base=int(row['base']), supplied=int(row['base'])>0,
-                        earlier_review=previous, suggested=history.get(previous))
+                        earlier_review=previous, suggested=history.get(previous),
+                        screen=screens.get((*key,row['quarterType'],previous),'unobserved'))
     return starts,founders
 
 
