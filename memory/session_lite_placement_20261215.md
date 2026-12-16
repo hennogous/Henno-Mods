@@ -353,3 +353,11 @@ to finish, then uses the T75 pin to check the Aqueduct alternatives.
 17828 theater-load-pair.py waits for 9536 then gives both arms a fresh
 T200 review before the Theater request. AI-N203 pushed to civ6-ai.
 Next game check 15:57 UTC, next Neon review no earlier than 15:59 UTC.
+
+16:02 UTC. Compact1 at T102 at 15:57. Next game check 16:12:30.
+Neon 21 at 15:59, next no earlier than 17:00 UTC. Agreed on testing
+visible-only terrain for pure penalties. Keep all signed offers intact
+and isolate from repricing. 383 tests passed. visible-qualification.py
+PID 21928 waits on 17828 after the water and Theater checks, then tests
+visible1 on the same T1 opening as sea1 and compact1. It is an experiment
+on the old release. Main standalone Lua includes the repaid-sale rule.

@@ -9,6 +9,22 @@ from rhai5_delivery import LUA
 
 
 class CompactFloor(TestCase):
+    def test_partial_fog_never_removes_signed_counterweights(self):
+        from lite_terrain_coverage import solver as survey
+        check,vm=survey(['TERRAIN_A','TERRAIN_B','TERRAIN_C'],partial=True)
+        grid=[dict(terrain='TERRAIN_A',distance=3,neighbors=[],water=False),
+              dict(terrain='TERRAIN_B',distance=3,neighbors=[],water=False),
+              dict(terrain='TERRAIN_C',distance=4,neighbors=[1],water=False,hidden=True)]
+        # Include the rival on the frontier. Without that rival this mock
+        # selects the separate strong no-Base price on an empty city.
+        rings=vm.table_from([{'TERRAIN_A':5,'TERRAIN_B':1},
+                             {'TERRAIN_A':3,'TERRAIN_B':3}],recursive=True)
+        size,_=check(rings,vm.table_from(grid,recursive=True))
+        self.assertEqual(size,2)
+        grid[2]['hidden']=False
+        size,_=check(rings,vm.table_from(grid,recursive=True))
+        self.assertEqual(size,3)
+
     def test_returning_supplier_retires_deduction_across_reloads(self):
         # Feed the publisher the results of a complete survey, then one
         # with Base and an ordinary supplied-site signal. Reload the Lua

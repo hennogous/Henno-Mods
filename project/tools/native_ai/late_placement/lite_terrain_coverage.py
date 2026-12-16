@@ -15,11 +15,16 @@ from statistics import median
 from lupa.lua51 import LuaRuntime
 
 
-def solver(terrains):
+def solver(terrains, *, partial=False):
     source = Path(__file__).resolve().parents[4]/'Civ Supply Chains/Lua_UI/AI/CSC_AI_Lite.lua'
     script = source.read_text(encoding='utf-8-sig')
+    if partial:
+        from lite_compact_floor import visible_penalties
+        from rhai5_delivery import LUA
+        script = visible_penalties({LUA:script.encode()})[LUA].decode()
     lua = LuaRuntime(unpack_returned_tuples=True)
     lua.globals().terrains = lua.table_from(terrains)
+    lua.globals().checkPartial = partial
     return lua.execute("""
         local workshop=0
         local pairPolicy={}
@@ -88,16 +93,26 @@ def solver(terrains):
                     verify()
                 end
             end
+            if checkPartial and snapshot.visibleFloor then
+                -- A signed offer must use exactly the old full set, even
+                -- on an unseen frontier. Try the opposite order as well.
+                offer={floor=true,target=1,rules={'P_'..terrains[1]}}
+                assert(verify()==#terrains)
+                snapshot={}
+                assert(verify()==#terrains)
+                offer={floor=true}
+                assert(verify()==n)
+            end
             return n,checks
         end
     """),lua
 
 
-def coverage(arm):
+def coverage(arm, *, partial=False):
     with gzip.open(arm.parent/'opening-map.json.gz') as data:
         board=json.load(data)
     terrain=sorted(t['type'] for t in board['terrains'])
-    check,lua=solver(terrain)
+    check,lua=solver(terrain, partial=partial)
     plots={p['index']:p for p in board['plots']}
     centers,uses,city_types={},{},set()
     with (arm/'Lua.log').open(encoding='utf8',errors='replace') as lines:
@@ -115,6 +130,7 @@ def coverage(arm):
                     uses[pid,cid,quarter]=centers[pid,cid]
     sizes={}
     verified=offshore_checks=offshore_cities=hidden=0
+    partial_checks=partial_terms=partial_cities=0
     for center in sorted(set(uses.values())):
         sites={center}
         for _ in range(3):
@@ -129,6 +145,16 @@ def coverage(arm):
               for i in ids]
         sizes[center],checks=check(lua.table_from(rings,recursive=True),lua.table_from(grid,recursive=True))
         verified+=checks
+        if partial:
+            # Hide the fourth ring. Check every possible footprint whose
+            # six neighbors are known, including today's illegal sites.
+            inner=[ring for ring,p in zip(rings,sorted(sites))
+                   if all(j in sites or j==center for j in plots[p]['neighbors'])]
+            test=[dict(row,hidden=row['distance']==4) for row in grid]
+            size,checks=check(lua.table_from(inner,recursive=True),lua.table_from(test,recursive=True))
+            partial_checks+=checks
+            partial_terms+=size
+            partial_cities+=1
         # Conceal every fourth-ring hex that can touch only water sites.
         # Do not use the hidden plots' own water flags in this test.
         offshore=[p for p in nearby-sites-{center}
@@ -144,6 +170,7 @@ def coverage(arm):
             hidden+=len(offshore)
     counts=[sizes[c] for c in uses.values()]
     return dict(cities=len(sizes),city_quarter_pairs=len(counts),equivalent_scores=verified,
+                partial_cities=partial_cities,partial_checks=partial_checks,partial_terms=partial_terms,
                 full_terms=len(counts)*len(terrain),local_terms=sum(counts),
                 median_local=median(counts) if counts else None,
                 coastal_cities=offshore_cities,synthetic_hidden_cells=hidden,
@@ -152,5 +179,7 @@ def coverage(arm):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--partial',action='store_true',help='Test pure penalties with fourth-ring fog')
     parser.add_argument('arms',type=Path,nargs='+')
-    print(json.dumps({str(p):coverage(p) for p in parser.parse_args().arms},indent=2))
+    args=parser.parse_args()
+    print(json.dumps({str(p):coverage(p, partial=args.partial) for p in args.arms},indent=2))

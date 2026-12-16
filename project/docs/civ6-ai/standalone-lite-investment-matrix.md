@@ -511,6 +511,33 @@ inspected builds have no matching city method for removing a binding
 Measure bound rules over the whole game. A property change can withdraw
 the current yield without removing a rule from the census.
 
+### Can pure penalties use fewer permanent bindings under fog?
+
+On 131226137, compact1 had 1,377 bound Quarter rules at T100 versus
+1,459 on sea1. Through T102 both had 24 starts, two without Base and
+127 Service turns. Fewer terms on a fully explored map have little
+impact if a city has already attached all 17 terrain types early.
+On the four sea1 maps, 244 of 559 first uses of a terrain floor by a
+city and industry were ordinary deductions without a target, 215
+were strong deductions, 87 accompanied a positive target and 13 had
+no owned site.
+
+The [visible1 diagnostic](../../tools/native_ai/late_placement/lite_compact_floor.py)
+starts again from sea1. It leaves all prices intact and keeps the full
+fallback for signed offers. A pure deduction covers all revealed terrain
+within four tiles. A newly revealed type can be missing until the next
+survey. Border changes already mark the city due. The normal periodic
+review provides a fallback. Check weak outcomes on new land before
+adopting the change.
+
+Run [the terrain test](../../tools/native_ai/late_placement/lite_terrain_coverage.py)
+with `--partial` on the four sea1 output directories. With an artificial
+hidden fourth ring, 204 city locations needed 1,310 terrain terms for
+one ordinary penalty each, down from a full catalogue of 3,468. All
+143,154 checks on known footprints agreed, including both orders of the
+signed and unsigned surveys. These synthetic counts describe the first
+attachment opportunity. Use the T1 game to measure lifetime bindings.
+
 ## Three completed control maps, 16 December
 
 The **previous Lite** build sets the higher Service target. The `restore5`

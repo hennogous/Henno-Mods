@@ -11,6 +11,51 @@ import json
 from pathlib import Path
 
 
+def visible_penalties(payload):
+    """Isolate the cost of the fog fallback on the original release.
+
+    A pure deduction cannot accidentally award an unseen tile a positive
+    bonus. Retain the original X/F amounts and signed fallback so observed
+    choices and rule counts can be compared separately from compact1.
+    """
+    from driver import require
+    from rhai5_delivery import LUA
+    code = payload[LUA].decode().replace('\r\n', '\n')
+    start = code.index('local function floorTerrains(')
+    end = code.index('local allTerrains={}', start)
+    section = code[start:end]
+
+    def replace(old, new):
+        nonlocal section
+        require(section.count(old)==1, 'Unknown terrain selection near '+old)
+        section = section.replace(old, new)
+
+    replace('local offshore=0', 'local offshore,partial=0,false')
+    replace('''offshore=offshore+1
+                else return end''', '''offshore=offshore+1
+                else
+                    -- Keep scanning revealed plots. Never read hidden
+                    -- terrain, even when another industry needs all rules.
+                    partial=true
+                end''')
+    replace('if next(present) then snapshot.floorTerrains=present end',
+            '''if partial then
+        -- The normal return stays false for signed offers in this scan.
+        -- Keep a separate set so the review order cannot leak it to them.
+        if next(present) then snapshot.visibleFloor=present end
+    elseif next(present) then snapshot.floorTerrains=present end''')
+    key='local present=floorTerrains(city,player,snapshot)'
+    replace(key, key+'''
+        -- Trial only. Owned rings must already be known. No signed term
+        -- can lose its counterweight. A new frontier can temporarily have
+        -- a weaker deduction until the ownership or periodic review.
+        if not present and not cue.target and not cue.rules and snapshot and snapshot.visibleFloor then
+            present=snapshot.visibleFloor
+            if traceLite then print('CSC_TRIAL_VISIBLE_FLOOR',turn,player,city:GetID(),district) end
+        end''')
+    return {**payload, LUA: (code[:start]+section+code[end:]).encode()}
+
+
 def variant(payload, *, seat=None, rejected=False):
     """Generate a frozen test pin. Keep the original Madrid test reproducible."""
     from driver import require
