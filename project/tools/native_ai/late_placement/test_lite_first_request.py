@@ -7,6 +7,50 @@ from test_lite_service_unlock import LUA as SOURCE
 
 
 class FirstRequestTests(unittest.TestCase):
+    def test_isolated_opening_needs_a_complete_unique_count_and_a_single_price(self):
+        import sqlite3
+        from lite_first_request import isolated_site, ISOLATED_LUA, ISOLATED_SQL
+        from test_lite_service_unlock import SQL as source_sql
+        from rhai5_delivery import SQL
+        vm=LuaRuntime()
+        trial=isolated_site({LUA:SOURCE.encode(),SQL:source_sql.encode()},3,5,21,24)
+        vm.compile(trial[LUA].decode())
+        vm.execute("local pairPolicy={}\n"+ISOLATED_LUA+"""
+            local function tile(id,n)
+                return {geometry={index=id,known=true,clues={TERRAIN_HILLS=n,FEATURE_FOREST=1,RIVER=1}}}
+            end
+            local rows={tile(7,3),tile(9,2),frontierAll={tile(11,1)}}
+            local pick=pairPolicy.testIsolation
+            assert(pick(rows,7)=='ISOLATE_TERRAIN_HILLS_AT_3')
+            rows.frontierAll[1].geometry.known=false
+            assert(not pick(rows,7))
+            rows.frontierAll[1]=tile(11,3)
+            assert(not pick(rows,7))
+            rows.frontierAll[1].geometry.clues.FEATURE_FOREST=0
+            rows[2].geometry.clues.FEATURE_FOREST=0
+            assert(pick(rows,7)=='ISOLATE_FEATURE_FOREST_AT_1')
+            rows[1].protected=true
+            assert(not pick(rows,7))
+        """)
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE CSC_AI_LiteProfile(Workshop);
+                INSERT INTO CSC_AI_LiteProfile VALUES(0);
+                CREATE TABLE CSC_VocabRules(District,Kind,Argument,Clue,Amount);
+                INSERT INTO CSC_VocabRules VALUES('Q','FEATURE','FeatureType','FEATURE_FOREST',6),
+                    ('Q','FEATURE','FeatureType','FEATURE_FOREST',-6),('Q','RIVER',NULL,'RIVER',6);
+                CREATE TABLE Requirements(RequirementId PRIMARY KEY,RequirementType);
+                CREATE TABLE RequirementArguments(RequirementId,Name,Value);
+                CREATE TABLE RequirementSets(RequirementSetId PRIMARY KEY,RequirementSetType);
+                CREATE TABLE RequirementSetRequirements(RequirementSetId,RequirementId);
+                CREATE TABLE Modifiers(ModifierId PRIMARY KEY,ModifierType,SubjectRequirementSetId);
+                CREATE TABLE ModifierArguments(ModifierId,Name,Value);
+            """+ISOLATED_SQL)
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM Modifiers').fetchone(),(6,))
+            args=dict(db.execute("SELECT Name,Value FROM ModifierArguments WHERE ModifierId LIKE '%AT_2'"))
+            self.assertEqual((args['Amount'],args['TilesRequired'],args['YieldType']),
+                             (1,2,'YIELD_CSC_AI_SITE_PRIORITY'))
+
     def test_supply_screen_requires_post_arbitration_price_and_spare_slot(self):
         from lite_opening_window import supplied, windows
         self.assertFalse(supplied('layout',42,False))

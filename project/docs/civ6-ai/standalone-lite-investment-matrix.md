@@ -529,6 +529,24 @@ unlock tests and the existing city forecast slot. Keep other
 investments ahead of this offer. Confirm the physical winning plot
 because the forecast can help that Quarter anywhere in the city.
 
+**Result, 17 December.** `plot-first125-seller` issued the Water Mill
+forecast on T127. All 333 matched Quarter plot rows, including invalid
+sites, were identical to `plot-first125-normal`. The two independent
+producer rows on 2545 were both unavailable at −9,999. Both games
+submitted Tailors at 807 and founded it on 2545 on T128. Keep this
+separate from the positive Shrine and Market forecasts on vanilla hosts.
+
+The [next site trial](../../tools/native_ai/late_placement/lite_first_request.py)
+uses a spare threshold on the intended Quarter itself. On T127 only
+2545 among four owned and five frontier options had Woods next door.
+One whole unit at weight 18 tests whether the observed gap of 152.78
+can close through that exact site. The previous +12 raised Bakers by
+102.63. A proportional response would add 153.95, close enough to test
+directly. The screen uses the selected layout and working supply, rejects
+an unknown neighbor or matching rival, and leaves the original signs in
+place. Teotihuacan's recorded T112 field of 22 sites had no such unique
+terrain or feature threshold. No extra rule goes into the pinned series.
+
 Across the four `sea1` games, the [winning-request audit](../../tools/native_ai/late_placement/lite_supplier_contracts.py)
 found another Quarter's published supply plan in the same city for
 18 of 48 unsupplied starts. Six chose the very tile proposed for that other

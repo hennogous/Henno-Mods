@@ -9,7 +9,116 @@ within CityBuild::DoFoundCity. Compare the native submission with the
 preview and the later foundation. No district order or site is prescribed.
 """
 from driver import require
-from rhai5_delivery import LUA
+from rhai5_delivery import LUA, SQL
+
+
+# Short comparisons only. Use a separate ID and the existing 18-weight
+# yield. Amount stays at one so a partial threshold never receives a
+# fraction of the investment. No new yield and no change to the floor.
+ISOLATED_SQL = """
+CREATE TEMP TABLE CSC_TestIsolated AS
+WITH Steps(n) AS (VALUES (1),(2),(3),(4),(5),(6))
+SELECT 'CSC_AI_VOC_' || District || '__ISOLATE_' || Clue || '_AT_' || n AS Rule,
+       District, Kind, Argument, Clue, n
+FROM CSC_VocabRules CROSS JOIN Steps
+WHERE Kind IN ('TERRAIN','FEATURE') AND Amount=6
+    AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop=0);
+INSERT INTO Requirements (RequirementId,RequirementType)
+SELECT Rule,'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_TestIsolated;
+INSERT INTO RequirementArguments (RequirementId,Name,Value)
+SELECT Rule,'PropertyName',Rule FROM CSC_TestIsolated UNION ALL
+SELECT Rule,'PropertyMinimum',1 FROM CSC_TestIsolated;
+INSERT INTO RequirementSets (RequirementSetId,RequirementSetType)
+SELECT Rule,'REQUIREMENTSET_TEST_ALL' FROM CSC_TestIsolated;
+INSERT INTO RequirementSetRequirements (RequirementSetId,RequirementId)
+SELECT Rule,Rule FROM CSC_TestIsolated;
+INSERT INTO Modifiers (ModifierId,ModifierType,SubjectRequirementSetId)
+SELECT Rule,'MODIFIER_CSC_VOC_' || Kind,Rule FROM CSC_TestIsolated;
+INSERT INTO ModifierArguments (ModifierId,Name,Value)
+SELECT Rule,'DistrictType',District FROM CSC_TestIsolated UNION ALL
+SELECT Rule,'YieldType','YIELD_CSC_AI_SITE_PRIORITY' FROM CSC_TestIsolated UNION ALL
+SELECT Rule,'Description','LOC_CSC_AI_PLACEMENT_NAME' FROM CSC_TestIsolated UNION ALL
+SELECT Rule,'Amount',1 FROM CSC_TestIsolated UNION ALL
+SELECT Rule,'TilesRequired',n FROM CSC_TestIsolated UNION ALL
+SELECT Rule,Argument,Clue FROM CSC_TestIsolated;
+DROP TABLE CSC_TestIsolated;
+"""
+
+ISOLATED_LUA = """
+-- Replay only. Price the already chosen opening if one count isolates
+-- it from ALL other sites, even a supplied rival or an unowned plot.
+-- Compare exactly the surveyed count. No term pays multiple increments.
+function pairPolicy.testIsolation(sites,index)
+    if not sites or not sites.frontierAll then return end
+    local target
+    for _,s in ipairs(sites) do
+        if s.geometry.index==index and not s.protected then target=s.geometry end
+    end
+    if not target or not target.known then return end
+    local best
+    for clue,count in pairs(target.clues) do
+        if (clue:sub(1,8)=='TERRAIN_' or clue:sub(1,8)=='FEATURE_')
+                and count>0 and count<=6 then
+            local exact=true
+            for _,group in ipairs({sites,sites.frontierAll}) do
+                for _,other in ipairs(group) do
+                    local g=other.geometry
+                    if not g.known or (g~=target and (g.clues[clue] or 0)>=count) then exact=false;break end
+                end
+                if not exact then break end
+            end
+            -- Prefer stable terrain to a feature a Builder might clear.
+            if exact and (not best or clue>best) then best=clue end
+        end
+    end
+    if best then return 'ISOLATE_'..best..'_AT_'..target.clues[best] end
+end
+"""
+
+
+def isolated_site(payload, player, city, first, through):
+    """Test one additional site-local price, without an empire or building change."""
+    require(all(type(i) is int and i>=0 for i in (player,city,first,through))
+            and first<=through<=first+11,'Use one bounded opening')
+    code=payload[LUA].decode().replace('\r\n','\n')
+    sql=payload[SQL].decode()
+    drop='DROP TABLE CSC_VocabRules;'
+    choose='            cue = pairPolicy.choose(sites,chosen,id,profile,turn,snapshot)'
+    publish='        update(chosen,chosenCenter,id,profile,cue,turn)'
+    bind='    local nextRules=effectiveRules(cue)'
+    require(sql.count(drop)==1 and 'YIELD_CSC_AI_SITE_PRIORITY' in sql
+            and code.count(choose)==code.count(publish)==code.count(bind)==1,'Unknown price pin')
+    # Keep the existing memo immutable. Both cue and cue.rules can be
+    # shared by later cities, even after this city's investment is over.
+    code=code.replace(choose,choose+f"""
+            if workshop==0 and id=={player} and chosen:GetID()=={city}
+                    and turn>={first} and turn<={through} and cue and cue.target then
+                snapshot.testSites=snapshot.testSites or {{}}
+                snapshot.testSites[profile.district.Index]=sites
+            end""")
+    code=code.replace(publish,"""        if snapshot.testSites and cue and cue.target and cue.gain>=12 and cue.margin>=6 then
+            local plan=snapshot.chosenExchange
+            local cached=snapshot.supplierRings and snapshot.supplierRings[ix]
+            local ring=cached and cached[cue.target]
+            if plan and (plan.step=='quarter' or plan.step=='layout') and plan.quarter==ix
+                    and plan.seller==chosen:GetID() and plan.source==cue.target and ring and ring.baseWorking>0 then
+                local extra=pairPolicy.testIsolation(snapshot.testSites[ix],cue.target)
+                print('CSC_TEST_ISOLATED_OPENING',turn,id,chosen:GetID(),cue.target,extra or '-')
+                if extra then
+                    local copy={testExtra=extra}
+                    for k,v in pairs(cue) do copy[k]=v end
+                    cue=copy
+                end
+            end
+        end
+"""+publish)
+    code=code.replace('local function effectiveRules(cue)',ISOLATED_LUA+'\nlocal function effectiveRules(cue)')
+    code=code.replace(bind,bind+"""
+    if cue and cue.testExtra then
+        nextRules={unpack(nextRules)}
+        nextRules[#nextRules+1]=cue.testExtra
+    end""")
+    return {**payload,LUA:code.encode(),SQL:sql.replace(drop,ISOLATED_SQL+drop).encode()}
 
 
 def seller_preview(payload, player, city, first, *, through=None):
