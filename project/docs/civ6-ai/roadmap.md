@@ -2,6 +2,15 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**17 December — customer follow-through (1, 2 and 14).** Of 54
+[Quarter-first layouts](standalone-lite-investment-matrix.md#what-happened-to-the-54-quarter-first-layouts),
+16 gained the intended customer next door. In 28 cases there was
+no new local order. Compare actual orders, paired forecasts and
+operating links in links1. Keep the Meroë customer-first price test.
+The [failed search audit](standalone-lite-investment-matrix.md#how-often-would-another-spatial-clue-help)
+puts new clues behind this work. Record Appeal in replays before
+considering another live rule.
+
 **17 December — customer first (1, 2 and 14).** Among two-site
 plans that placed one of the proposed districts first, the four
 sea1 maps had [54 Quarter starts and just one customer start](standalone-lite-investment-matrix.md#which-half-of-the-proposed-pair-comes-first).

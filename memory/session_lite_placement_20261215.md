@@ -583,3 +583,15 @@ Wonder close succeeded with 33 turns remaining. Tea 1572 returned T150
 in the replay control, earlier than T197 in the full game. Compare the
 early arm with valencia125-retry. The controller checks passed 56 Python
 and 39 actual Lua fixtures. Next 15-minute game check 10:01 UTC.
+
+17 Dec, after Shadow reboot. The T175 Golf Course replay stopped
+during load. At 18:37 UTC recover-dumfries17.py verified the frozen
+files and restored the original CSC installation before reloading
+the same save with preference recovery. One worker now sequences
+the remaining short tests, pinned links1 and then Meroë. Check
+recover-dumfries17.log and its errors file. After the links1 pin,
+b556dbd2 adds preparation of the missing input. The T76 Dam
+reservation was verified and documented in AI-N215. Use
+lite_pair_followthrough.py and lite_customer_misses.py to compare
+the next four arms. The review by Gemini 4 Neon prioritized the
+working-input, weight-six opening over introducing Appeal rules.

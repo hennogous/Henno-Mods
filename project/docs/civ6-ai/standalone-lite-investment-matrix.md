@@ -393,6 +393,63 @@ rounding and frontier checks. Keep sales, production priorities and
 the established seller's top weight out of the treatment. This
 experiment is separate from the pinned links1 games.
 
+### What happened to the 54 Quarter-first layouts?
+
+The [follow-through audit](../../tools/native_ai/late_placement/lite_pair_followthrough.py)
+follows each physical Quarter after replanning. Count the intended
+district type on any adjacent plot of the founding empire, even across
+city borders. Otherwise check the original planning city's production
+log. A neighboring city can own a future footprint. A missing request
+in the planning city therefore warrants a look at ownership and capacity.
+
+| Outcome on four sea1 maps | Layouts |
+|---|---:|
+| Intended customer founded next door | 16 |
+| Planning city already had that district elsewhere | 2 |
+| Planning city built it elsewhere later | 5 |
+| Planning city requested it but never founded it | 2 |
+| No new local district request after Quarter foundation | 28 |
+| Ambiguous city name | 1 |
+
+Twelve of the 16 adjacent pairs operated for 882 Service turns. Of
+the 28 without a new local request, 13 Quarters started by T150 and
+19 had a working Base at some point. Eleven produced a Service with
+another buyer. Follow the intended buyer separately from the total
+return on that Quarter.
+
+Of these 28, 17 received a signed site cue next door. Eleven got one
+for an available host with working supply from the planned Quarter.
+Five passed the higher confidence test at least once. Each of those
+five also had the empire's native district preference active at the
+end of a qualifying turn. Only Iken had a matching future buyer forecast.
+Compare this group against links1 before adding more placement weight.
+The [Tenochtitlan example](#tenochtitlan-already-preferred-the-intended-hub-site)
+shows why the original district reservation matters as well.
+
+### How often would another spatial clue help?
+
+The [miss audit](../../tools/native_ai/late_placement/lite_customer_misses.py)
+counts one case per map, player, city and district type with at least
+one unsuccessful signed search. The two balanced1 maps logged 150
+misses on 62 different targets in 50 cases. Of these, 24 never founded
+the district and 18 received another site offer in the same or a later
+review before the winning request. Four last misses were over 12 turns
+old, one came too late, and one target lost to a naturally better site
+on a subsequent review. Two nearby decisions merit inspection.
+
+* Tenochtitlan on 131226137 missed an Entertainment Complex on 2058
+  on T102. It requested that district on T103 and used 2130.
+* Chalco on the same map missed an Encampment on 1466 on T147.
+  The request came on T157 and the city used 1540.
+
+This screen measures potentially missed placements. Another clue
+could also attract a request where none existed. The same screen
+leaves two of 79 cases on four sea1 maps and four of 49 on two
+lean1 maps for inspection. Keep the current search budget while
+testing customer-first pricing. Record Appeal in detailed short
+surveys only. It can change with nearby construction or clearing,
+making a signed pattern less reliable between reviews.
+
 ### Where the unsupplied starts came from
 
 The [contract audit](../../tools/native_ai/late_placement/lite_supplier_contracts.py)

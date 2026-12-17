@@ -5,7 +5,7 @@
 local district=assert(GameInfo.Districts[kind])
 local ui=assert(ExposedMembers.CSC_Adjacency)
 local ordinary={'YIELD_FOOD','YIELD_PRODUCTION','YIELD_GOLD','YIELD_SCIENCE','YIELD_CULTURE','YIELD_FAITH'}
-local last={}
+local last,lastAppeal={},{}
 -- Batch replays compare the cost of sparing a deposit across cities. Save
 -- the terrain and feature counts available to Lite's signed solver. Include
 -- revealed frontier competitors, whose private bonus may change on purchase.
@@ -59,7 +59,21 @@ local function survey()
                 row[#row+1]=tostring(y.YIELD_CSC_AI_PLACEMENT)
                 if y.YIELD_CSC_AI_SITE_TRIAL then row[#row+1]=tostring(y.YIELD_CSC_AI_SITE_TRIAL) end
                 if y.YIELD_CSC_AI_SITE_PRIORITY then row[#row+1]=tostring(y.YIELD_CSC_AI_SITE_PRIORITY) end
-                if detailed then row[#row+1]=describeSite(p) end
+                if detailed then
+                    row[#row+1]=describeSite(p)
+                    -- Replay only. Appeal can change when a neighboring
+                    -- improvement or district arrives. Keep its own change
+                    -- log so the existing geometry columns stay comparable.
+                    -- The native effect accepts nonnegative thresholds,
+                    -- but an actual negative observation still matters.
+                    if p.GetAppeal then
+                        local appeal=p:GetAppeal()
+                        if type(appeal)=='number' and lastAppeal[index]~=appeal then
+                            print('CSC_CUSTOMER_APPEAL',Game.GetCurrentGameTurn(),pid,cid,kind,index,appeal)
+                            lastAppeal[index]=appeal
+                        end
+                    end
+                end
                 now[index]=table.concat(row,'\t')
             end
         end
@@ -69,7 +83,10 @@ local function survey()
         if last[i]~=details then print('CSC_CUSTOMER_ALTERNATIVE',turn,pid,cid,kind,i,details) end
     end
     for i in pairs(last) do
-        if not now[i] then print('CSC_CUSTOMER_ALTERNATIVE_END',turn,pid,cid,kind,i) end
+        if not now[i] then
+            lastAppeal[i]=nil
+            print('CSC_CUSTOMER_ALTERNATIVE_END',turn,pid,cid,kind,i)
+        end
     end
     last=now
 end

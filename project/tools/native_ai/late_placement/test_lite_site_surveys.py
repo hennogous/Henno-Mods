@@ -38,17 +38,21 @@ class SiteSurvey(TestCase):
                         return {GetOwner=function()return x==0 and 1 or -1 end,GetDistrictType=none,
                             GetX=function()return x end,GetY=zero,IsImpassable=function()return false end,
                             GetIndex=function()return x end,CanHaveDistrict=yes,IsRiver=yes,
-                            GetImprovementType=none,GetResourceType=none}
+                            GetImprovementType=none,GetResourceType=none,GetAppeal=function()return x-1 end}
                     end
                 end}
-                local count=0
+                local count,appeals=0,0
                 local function print(id,turn,p,c,k,i,details)
                     if id=='CSC_ALTERNATIVES_FAULT' then error(p) end
+                    if id=='CSC_CUSTOMER_APPEAL' then
+                        assert(detailed and i~=2 and details==i-1)
+                        appeals=appeals+1
+                    end
                     if id=='CSC_CUSTOMER_ALTERNATIVE' then
                         assert(p==1 and c==42 and i~=2)
                         if detailed then assert(details:find('|true|',1,true)) end
                         count=count+1
                     end
                 end
-            """ + script + "\nreturn count")
-            self.assertEqual(result,expected)
+            """ + script + "\nreturn count,appeals")
+            self.assertEqual(result,(expected,2 if detailed=='true' else 0))

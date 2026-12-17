@@ -34,6 +34,35 @@ def evaluate(*events):
 
 
 class ExchangeResults(unittest.TestCase):
+    def test_follow_the_planned_host_even_after_changing_city_or_losing_the_source(self):
+        from lite_pair_followthrough import follow
+        prefix = [receipt('QUARTER_WATCH_DISTRICT_INDEX','index=4','districtType=TAILORS'),
+                  receipt('QUARTER_WATCH_DISTRICT_INDEX','index=8','districtType=HOLY_SITE'),
+                  receipt('VOCAB_SITE',10,2,11,'LOC_CITY', 'TAILORS',33,1),plan(10,'layout'),
+                  district(12,33,4),receipt('LITE_SITE_PRICE',13,2,11,'HOLY_SITE',44,1,18,'true'),
+                  receipt('LITE_CUSTOMER_INVESTMENT',13,2,11,'HOLY_SITE',
+                                            44,'available','working_supply'),
+                  receipt('LITE_FUTURE_BUYER',13,2,11,44,'TEMPLE'),plan(13,'customer')]
+        geo={33:{44,45}}
+
+        def result(*more,orders=None):
+            logs=prefix+list(more)
+            cases=analyse(logs,geo)['spells']
+            return next(follow(logs,cases,geo,orders or ({},{},{}),
+                               {(2,'HOLY_SITE'):[(13,'Following'),(14,'Stopped')]}))
+
+        row=result(district(14,44,8,city=12),*operate(15),*operate(16,unresolved=1),
+                   district(17,33,4,event='ownership-change',player=1),*operate(18))
+        self.assertEqual((row['result'],row['planned_sales']),('adjacent',1))
+        self.assertTrue(row['forecast'] and row['ready_offer'])
+        self.assertTrue(row['confident_ready'] and row['same_source'] and row['strategy_covered'])
+        self.assertEqual(result()['result'],'no_new_local_request')
+        orders=({(2,'LOC_CITY'):[(13,'HOLY_SITE','1','Build City District')]},
+                {(2,'LOC_CITY','HOLY_SITE','b'):{13}},{(2,'LOC_CITY','HOLY_SITE',16):{'b'}})
+        self.assertEqual(result(orders=orders)['result'],'unbuilt_request')
+        other=result(district(16,99,8),orders=orders)
+        self.assertEqual((other['result'],other['request'],other['site_reviews']),('elsewhere',13,0))
+
     def test_cooperation_links_only_the_same_player_and_pass_without_double_counting(self):
         from lite_cooperation_results import opportunities
         hint = receipt('EXCHANGE_ADJUSTMENT',137,1,77,'DISTRICT_HOLY_SITE',1536,1610,1536,3,6,6)
