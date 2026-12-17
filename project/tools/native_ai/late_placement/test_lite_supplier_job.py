@@ -10,6 +10,20 @@ from test_lite_lifecycle import LUA as SCRIPT, SQL as DATABASE
 
 
 class SupplierJobTests(unittest.TestCase):
+    def test_supply_requests_use_active_yields_and_report_native_overlap(self):
+        from lite_recovery_history import audit
+        a, b = 'CSC_AI_RECOVER_A', 'CSC_AI_RECOVER_B'
+        lines = [f'CSC_TEST_KEEP_INPUT\t{t}\t3\t28\t{a}\t{b}' for t in range(1,5)]
+        lines.append(f'CSC_RECOVERY_READY\t2\t3\t17\t19\t{b}\tservice\trepair')
+        log = [f'1, 3, {a}, Following', f'2, 3, {b}, Following',
+               f'3, 3, {a}, Stopped', f'3, 3, {b}, Stopped', f'4, 3, {b}, Following']
+        r = audit(lines, log, [3], {a:'farm', b:'farm'}, 4)
+        self.assertEqual(r['counts'], dict(recovery=1, recovery_covered=1,
+                                           preservation=3, preservation_covered=2))
+        self.assertEqual(r['simultaneous'], [dict(player=3,turn=2,signal='farm',strategies=2)])
+        self.assertEqual([x['turn'] for x in r['uncovered']], [3])
+        self.assertEqual(r['uncovered'][0]['turns_since_stop'], [0,0])
+
     def test_harvest_survives_stale_plotinfo_and_two_affected_producers(self):
         from lite_shared_supply_trial import input_receipts
         log=['CSC_TEST_INPUT_STATE\t199\t940\t1\tRESOURCE_MAIZE\t-\tfalse\t-1\t0',

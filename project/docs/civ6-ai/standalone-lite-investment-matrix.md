@@ -506,6 +506,24 @@ signals in the full candidate, retaining independent Farm activation
 on each mapped industry. On this gameplay build that preserves all 12
 industry–improvement relationships.
 
+**Recovery coverage.** The [activation audit](../../tools/native_ai/late_placement/lite_recovery_history.py)
+reconstructs the active set from Following and Stopped records. In
+the four `sea1` games an active strategy covered **408/441** requested
+player–industry–job turns. All 33 missed turns belonged to five Bakers
+Farm episodes 3–19 turns after that strategy stopped. Three were
+repairs. The pillaged inputs at 1172, 1786 and 947 returned after
+25, eight and five turns respectively. Existing priorities can get a
+Builder there during the cooldown. The two `balanced1` games covered
+142/142 and 48/48 requested turns. Those particular two maps also
+had perfect coverage in `sea1`.
+
+For `lean1`, count a signal once across all active request IDs sharing
+it. Report actual simultaneous activation separately because Lua
+limits requests while the engine controls the lifecycle. Compare
+ordinary restoration with anticipatory protection. One restoration
+request can already cover a shared working deposit. The earlier guard
+does not log the same request twice.
+
 **Narrow the actual preview.** The standalone solver reads six ordinary
 district yields. Its former UI call asked the engine for every registered
 yield, including all private research and recovery channels. The
