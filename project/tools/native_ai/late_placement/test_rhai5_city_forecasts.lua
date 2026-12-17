@@ -79,12 +79,19 @@ function inspectRing(q)
 end
 function noop()end
 print=noop
-servicePolicy={advanceChain=noop,clear=noop}
+Players={[1]=player}
+servicePolicy={advanceChain=noop,clear=noop,requestInvestments=noop}
 function servicePolicy.review(city,center,pid,turn,snapshot,plans)
     if city~=towns[1] then return end
     for i=1,2 do
         local index=reverse and 3-i or i
-        servicePolicy.advanceChain(city,player,turn,profiles[index],inspectRing(plots[index]),plots[index],snapshot)
+        if servicePolicy.offerLocalTrades then
+            -- Run the same dispatcher as a live city, including its
+            -- working-supply gate. The archived control wrapped advanceChain.
+            reviewIndustry(city,pid,turn,index,profiles[index],snapshot)
+        else
+            servicePolicy.advanceChain(city,player,turn,profiles[index],inspectRing(plots[index]),plots[index],snapshot)
+        end
     end
 end
 function exercise(mask,other,backwards,withGrade)

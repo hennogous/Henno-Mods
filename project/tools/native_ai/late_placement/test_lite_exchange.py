@@ -331,7 +331,7 @@ class Exchange(unittest.TestCase):
             function servicePolicy.reserveCustomerClue(_,_,kind)
                 assert(kind=='HUB');reserved=reserved+1
             end
-        """ + section('local patternIds={}', 'local previousClear=servicePolicy.clear') + """
+        """ + section('local patternIds={}', 'function servicePolicy.clear(city,center)') + """
             local risk={site={index=3017},geometry={known=true,clues={TERRAIN_TUNDRA=5,TERRAIN_GRASS_HILLS=1}}}
             local rival={geometry={known=true,clues={TERRAIN_TUNDRA=5}}}
             local guard={host={DistrictType='HUB',Index=6},target=risk,rows={risk,rival}}
@@ -365,7 +365,7 @@ class Exchange(unittest.TestCase):
                 AttachModifierByID=function(_,name)assert(name==id);bindings=bindings+1 end}
             local function print()end
         """ + section('local function solveCustomerPattern(', 'local function makeWeightedCustomerSolver(')
-            + section('local patternIds={}', 'local previousClear=servicePolicy.clear') + """
+            + section('local patternIds={}', 'function servicePolicy.clear(city,center)') + """
             local target={premium='HUB',geometry={clues={TERRAIN_GRASS=1},unknown=0}}
             local rival={frontier=true,geometry={clues={},unknown=0}}
             local function solve()return solveCustomerPattern({target,rival},target)end
@@ -399,7 +399,8 @@ class Exchange(unittest.TestCase):
             local key='single'
             local patternKey='signed'
             local function clearCustomer() stored.single=nil end
-            local function buildingOpportunities()end
+            function servicePolicy.requestInvestments()end
+            function servicePolicy.offerLocalTrades()end
             local function customerCue()error('second publisher competed with the plan')end
             function servicePolicy.readBuildingPlan()end
             function servicePolicy.selectBuildings()end
@@ -423,7 +424,7 @@ class Exchange(unittest.TestCase):
             section('local function reviewIndustry(',
                     '-- AI Lite gives a customer site') +
             section('local function solveCustomerPattern(', 'local function makeWeightedCustomerSolver(') +
-            section('local patternIds={}', 'local previousClear=servicePolicy.clear') +
+            section('local patternIds={}', 'function servicePolicy.clear(city,center)') +
             section('local function addCustomerSites(', '-- The city can only plan') +
             section('local function followsCursor(', 'servicePolicy.deferFirstReview=true') +
             MODEL + """

@@ -70,7 +70,7 @@ class UnderConstruction(unittest.TestCase):
 
     def test_shared_planner_borrows_a_slot_and_preserves_a_real_closing_offer(self):
         model = section('local function enable(city,center,name,closes)',
-                        '    local clear=servicePolicy.clear')
+                        '    function servicePolicy.clearBuildings(city,center)')
         LuaRuntime().execute(self.fixture+"""
             local function flag(x)return x==1 or x==true end
             local plotKey='plot'
@@ -97,7 +97,7 @@ class UnderConstruction(unittest.TestCase):
 
     def test_prepare_one_local_parent_for_a_waiting_service(self):
         model = section('local function enable(city,center,name,closes)',
-                        '    local clear=servicePolicy.clear')
+                        '    function servicePolicy.clearBuildings(city,center)')
         LuaRuntime().execute(self.fixture+"""
             local function flag(x)return x==1 or x==true end
             local plotKey='plot'

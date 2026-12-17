@@ -48,7 +48,7 @@ class SharedGuard(TestCase):
         code = (project/LUA).read_text(encoding='utf-8-sig')
         vm = LuaRuntime()
         vm.execute("assert(loadstring(...))", code)
-        publisher = code[code.index('local patternIds={}'):code.index('local previousClear=servicePolicy.clear')]
+        publisher = code[code.index('local patternIds={}'):code.index('function servicePolicy.clear(city,center)')]
         vm.execute("""
             local servicePolicy,DB,patternKey={},{MakeHash=function(k)return k end},'bundle'
             local props,ids={},{}

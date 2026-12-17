@@ -4,6 +4,12 @@
 -- When the Workshop planner is active it can place foundations directly.
 -- The database selects one profile for this map. AI Full runs separately.
 -- Keep all writes behind positive single-player and original AI seat checks.
+--
+-- Start at reviewPlayer for timing. reviewCity ranks Quarter sites and
+-- checks which layout fits. servicePolicy.review gathers investments
+-- before pricing a customer footprint. Both it and the cheaper building
+-- review use reviewIndustry below. Only the publisher sees the final
+-- building slots, after the existing exchanges have had first choice.
 local function enabled(name)
     local query=GameConfiguration and GameConfiguration[name]
     return type(query)=='function' and query()==true
@@ -1000,48 +1006,6 @@ for r in GameInfo.DistrictReplaces() do
     local d,parent=GameInfo.Districts[r.CivUniqueDistrictType],GameInfo.Districts[r.ReplacesDistrictType]
     if d and parent then replacements[d.Index]=parent.Index end
 end
-local function buildingOpportunities(city,player,turn,ix,ring,site,snapshot)
-    local buildings=city:GetBuildings()
-    local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
-    if not ui or not ui.CanProduceItem then return end
-    -- CanProduce exists on the gameplay queue but throws "Not Implemented".
-    -- Read it through the same stock UI bridge as CSC's advanced planner.
-    local available={}
-    local workerNeed=false
-    local readyStage={}
-    -- Alternative Mills share a stage; one functioning or available Mill
-    -- enables the partner request. Check all producers before all customers.
-    for _,r in ipairs(investments[ix] or {}) do
-        if r.role=='producer' then
-            available[r.building.Index]=canCityProduce(ui,snapshot,player:GetID(),city:GetID(),r.building.Hash)
-            if buildings:HasBuilding(r.building.Index) or available[r.building.Index] then readyStage[r.stage]=true end
-        end
-    end
-    for _,r in ipairs(investments[ix] or {}) do
-        local supplied=ring.base>0 and (r.stage<4 or ring.spec>0)
-        local working=ring.baseWorking>0 and (r.stage<4 or ring.specWorking>0)
-        if supplied then
-            if r.role=='producer' then
-                local exists=buildings:HasBuilding(r.building.Index)
-                local canBuild=available[r.building.Index]
-                if (exists or canBuild) and ((ring.baseWorking==0 and ring.baseJob)
-                    or (r.stage==4 and ring.specWorking==0 and ring.specJob)) then workerNeed=true end
-                if canBuild and working then request(player,city,turn,r.building.BuildingType) end
-            elseif working and readyStage[r.stage] then
-                for _,plot in ipairs(ring.hosts) do
-                    local host=plot:GetDistrictType()
-                    if host==r.host or replacements[host]==r.host then
-                        local buyer=Cities.GetPlotPurchaseCity(plot)
-                        if buyer and canCityProduce(ui,snapshot,player:GetID(),buyer:GetID(),r.building.Hash) then
-                            request(player,buyer,turn,r.building.BuildingType)
-                        end
-                    end
-                end
-            end
-        end
-    end
-    if workerNeed and not hasLocalWorker(player,site) then request(player,city,turn,builder) end
-end
 
 -- Keep one active customer switch per reviewed city. Reconstruct its identity
 -- from the native modifier's stable hash after a save/load or transfer.
@@ -1055,10 +1019,6 @@ local function clearCustomer(city,center)
     if id then center:SetProperty(id,0) end
     center:SetProperty(key,nil)
 end
--- Transfers and policy shutdown clear every adapter. Switching a customer
--- site during an ordinary review touches only that site's adjacency, so a
--- still-valid producer adjustment stays active throughout the native update.
-servicePolicy.clear=clearCustomer
 local function customerCue(city,pid,host,desired,snapshot)
     local good,bad,fog={}, {},false
     for group,list in ipairs({snapshot.candidates,snapshot.frontier,snapshot.coastalFrontier}) do
@@ -1095,9 +1055,14 @@ local function reviewIndustry(city,pid,turn,ix,profile,snapshot,proposed)
     local site=d and Map.GetPlot(d:GetX(),d:GetY()) or (proposed and Map.GetPlotByIndex(proposed))
     if not site then return end
     local ring=inspectRing(site,profile,pid,snapshot,d~=nil)
-    if d then buildingOpportunities(city,Players[pid],turn,ix,ring,site,snapshot) end
-    if servicePolicy.advanceChain then
-        servicePolicy.advanceChain(city,Players[pid],turn,profile,ring,d,snapshot)
+    -- One ring per industry and site for the duration of this review.
+    -- A proposal can earn player-wide interest. Only a physical Quarter
+    -- can request a Builder, prepare a local trade or renew a foundation.
+    local player=Players[pid]
+    servicePolicy.requestInvestments(city,player,turn,profile,ring,d,snapshot,site)
+    if d and ring.baseWorking>0 then
+        servicePolicy.offerLocalTrades(city,pid,profile,ring,d,snapshot)
+        if workshop==1 then servicePolicy.renewFoundation(city,player,turn,profile,ring,d,snapshot) end
     end
     return site,d,ring
 end
@@ -1414,19 +1379,51 @@ local function unlockProducer(player,city,turn,building)
     if civic and not player:GetCulture():HasCivic(civic.Index) then request(player,city,turn,civic.CivicType) end
 end
 
-function servicePolicy.advanceChain(city,player,turn,profile,ring,district,snapshot)
+-- These are player-wide preferences. The signed site price and up to
+-- two building forecasts are separate, city-local decisions. Never
+-- request a building from this pass for a Quarter that is still a plan.
+function servicePolicy.requestInvestments(city,player,turn,profile,ring,district,snapshot,site)
     if ring.base==0 then return end
+    -- Gameplay CanProduce throws "Not Implemented". The UI bridge asks
+    -- the real queue, cached by city and item for this one review.
     local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
     if not ui or not ui.CanProduceItem then return end
-    local ix=profile.district.Index
-    local pid=player:GetID()
+    local ix,pid=profile.district.Index,player:GetID()
+    local rows=investments[ix]
+    if not rows then return end
     local nearStage={}
-    -- Work from actual adjacent districts. Before foundation, only signal
-    -- the Quarter type when the stock UI confirms capacity and eligibility.
-    -- After foundation, the host can begin its customer building while a
-    -- Builder improves Base or the city researches the producer.
-    for _,r in ipairs(investments[ix] or {}) do
-        if r.role=='customer' and r.stage<=3 then
+    local workingBase=ring.baseWorking>0
+    local workingBoth=workingBase and ring.specWorking>0
+    local buildings=district and city:GetBuildings()
+    local builtStage,missing,available={},{},{}
+    local workerNeed,specialtySeller=false,false
+    if district then
+        -- Either Mill covers its stage, including when it needs repair.
+        -- Check each producer once before considering its customers.
+        for _,r in ipairs(rows) do
+            if r.role=='producer' and (r.stage<4 or ring.spec>0) then
+                local item=r.building
+                local exists=buildings:HasBuilding(item.Index)
+                missing[item.Index]=not exists
+                if exists then builtStage[r.stage]=true end
+                local canBuild=canCityProduce(ui,snapshot,pid,city:GetID(),item.Hash)
+                available[item.Index]=canBuild
+                if exists or canBuild then
+                    if r.stage==4 then specialtySeller=true end
+                    if (not workingBase and ring.baseJob)
+                            or (r.stage==4 and ring.specWorking==0 and ring.specJob) then
+                        workerNeed=true
+                    end
+                end
+            end
+        end
+    end
+
+    -- Stage 2 and 3 customers can prepare while the producer or its
+    -- supplier is still on the way. Stage 4 needs a producer and both
+    -- kinds of working supply. Always use the actual buyer city's queue.
+    for _,r in ipairs(rows) do
+        if r.role=='customer' and (r.stage<=3 or (r.stage==4 and workingBoth and specialtySeller)) then
             for _,plot in ipairs(ring.hosts) do
                 local kind=plot:GetDistrictType()
                 if kind==r.host or replacements[kind]==r.host then
@@ -1449,26 +1446,23 @@ function servicePolicy.advanceChain(city,player,turn,profile,ring,district,snaps
         end
         return
     end
-    if not nearStage[2] and not nearStage[3] then return end
-    local buildings=city:GetBuildings()
-    local builtStage={}
-    for _,r in ipairs(investments[ix] or {}) do
-        if r.role=='producer' and buildings:HasBuilding(r.building.Index) then builtStage[r.stage]=true end
-    end
-    for _,r in ipairs(investments[ix] or {}) do
-        if r.role=='producer' and (r.stage==2 or (r.stage==3 and nearStage[3])) then
-            if not buildings:HasBuilding(r.building.Index) then
-                -- Firaxis retains terrain/prerequisite and exclusive-Mill
-                -- checks for construction. Research demand for alternative
-                -- Mills is handled separately from this physical eligibility.
-                if canCityProduce(ui,snapshot,pid,city:GetID(),r.building.Hash) then
-                    request(player,city,turn,r.building.BuildingType)
-                elseif ring.baseWorking>0 and not builtStage[r.stage] then
-                    unlockProducer(player,city,turn,r.building)
-                end
+
+    for _,r in ipairs(rows) do
+        if r.role=='producer' and (r.stage<4 or ring.spec>0) then
+            local item=r.building
+            local working=workingBase and (r.stage<4 or ring.specWorking>0)
+            -- A nearby Stage 3 buyer can also justify the Stage 2
+            -- prerequisite before the first improvement is finished.
+            local prepare=missing[item.Index] and ((r.stage==2 and (nearStage[2] or nearStage[3]))
+                or (r.stage==3 and nearStage[3]))
+            if available[item.Index] and (working or prepare) then
+                request(player,city,turn,item.BuildingType)
+            elseif prepare and workingBase and not builtStage[r.stage] then
+                unlockProducer(player,city,turn,item)
             end
         end
     end
+    if workerNeed and not hasLocalWorker(player,site) then request(player,city,turn,builder) end
 end
 
 -- AI Lite can describe several supplied Quarter sites to the district AI.
@@ -2611,15 +2605,13 @@ do
             or canCityProduce(ui,snapshot,pid,city:GetID(),profile.district.Hash))
     end
 
-    local advance=servicePolicy.advanceChain
-    function servicePolicy.advanceChain(city,player,turn,profile,ring,district,snapshot)
-        advance(city,player,turn,profile,ring,district,snapshot)
-        if not district or ring.baseWorking==0 then return end
+    -- The caller verified a founded Quarter with a working Base. The site
+    -- can be unfinished, so test the actual queue before valuing a buyer.
+    function servicePolicy.offerLocalTrades(city,pid,profile,ring,district,snapshot)
         local kind=profile.district.Index
         local checkVenues=venues[kind] and district:IsComplete() and ring.specWorking>0
         if #ring.hosts==0 and not checkVenues then return end
         local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
-        local pid=player:GetID()
         if not ui or not ui.CanProduceItem or not sourceReady(ui,snapshot,pid,city,district,profile) then return end
         local q=Map.GetPlot(district:GetX(),district:GetY())
         if checkVenues then inspectVenues(city,pid,ui,snapshot,q,kind) end
@@ -2965,9 +2957,7 @@ do
             first and first.band==4,second and second.band==4)
     end
 
-    local clear=servicePolicy.clear
-    function servicePolicy.clear(city,center)
-        clear(city,center)
+    function servicePolicy.clearBuildings(city,center)
         clearConstruction(center)
         publish(city,center,nil,nil)
         remember(center,nil,nil)
@@ -3004,11 +2994,8 @@ end
 -- for new sites. Another city can act on it, so require a working supplier
 -- and a nearby customer before renewing.
 if workshop==1 then
-    local advance=servicePolicy.advanceChain
-    function servicePolicy.advanceChain(city,player,turn,profile,ring,district,snapshot)
-        advance(city,player,turn,profile,ring,district,snapshot)
-        if not district or district:IsComplete() or district:IsPillaged()
-                or ring.baseWorking==0 then return end
+    function servicePolicy.renewFoundation(city,player,turn,profile,ring,district,snapshot)
+        if district:IsComplete() or district:IsPillaged() then return end
         local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
         if not ui or not ui.CanProduceItem then return end
         local pid=player:GetID()
@@ -3691,10 +3678,13 @@ function servicePolicy.finishGuard(city,center,pid,turn,snapshot)
     end
     return publishCustomerPattern(city,center,pid)
 end
-local previousClear=servicePolicy.clear
 function servicePolicy.clear(city,center)
+    -- On transfer retire both types of customer cue and the building
+    -- forecasts together. Ordinary site changes clear just their own
+    -- cue so a valid producer forecast stays active through the update.
     publishCustomerPattern(city,center,city:GetOwner())
-    previousClear(city,center)
+    clearCustomer(city,center)
+    servicePolicy.clearBuildings(city,center)
 end
 
 local function addCustomerSites(workingSites,earlySites,ix,quarterSite,pid,snapshot,reserved)

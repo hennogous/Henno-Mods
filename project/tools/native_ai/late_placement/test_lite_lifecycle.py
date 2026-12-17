@@ -17,6 +17,55 @@ def section(start, stop):
 
 
 class LiteLifecycle(unittest.TestCase):
+    def test_investments_share_one_supplier_read_and_respect_stage_and_owner(self):
+        LuaRuntime().execute("""
+            local function value(x)return function()return x end end
+            local stock={HasBuilding=function(_,id)return id==1 end}
+            local home={GetID=value(3),GetBuildings=value(stock)}
+            local buyer={GetID=value(8)}
+            local player={GetID=value(2)}
+            local Cities={GetPlotPurchaseCity=value(buyer)}
+            local replacements={[14]=4}
+            local ExposedMembers={CSC_Adjacency={CanProduceItem=true}}
+            local profile={district={Hash=7,Index=7,DistrictType='Q'}}
+            local investments={[7]={}}
+            local builder='BUILDER'
+            local function hasLocalWorker()return false end
+            local function row(i,role,stage)
+                investments[7][i]={building={Index=i,Hash=i,BuildingType='I'..i},
+                                   role=role,stage=stage,host=stage}
+            end
+            row(1,'producer',2);row(2,'producer',3);row(3,'producer',4)
+            row(4,'customer',3);row(5,'customer',4)
+            local asked,queries
+            local function request(p,c,t,k)
+                assert(not asked[k])
+                asked[k]=c:GetID()
+            end
+            local servicePolicy={wantDistrict=request}
+            local function canCityProduce(_,s,p,c,k)
+                assert(not queries[k])
+                queries[k]=c
+                return k~=1
+            end
+            local function unlockProducer()error('producer already exists or is legal')end
+        """ + section('function servicePolicy.requestInvestments(', '-- AI Lite can describe several') + """
+            local ring={base=0,baseWorking=0,spec=0,specWorking=0,
+                        hosts={{GetDistrictType=value(3)},{GetDistrictType=value(14)}}}
+            local function run(d)
+                asked,queries={},{}
+                servicePolicy.requestInvestments(home,player,99,profile,ring,d,{}, {})
+            end
+            run(true);assert(not next(queries) and not next(asked))
+            ring.base=1;ring.baseJob=true
+            run(nil);assert(asked.Q==3 and not asked.I4 and not queries[1])
+            run(true);assert(asked.I4==8 and asked.I2==3 and asked.BUILDER==3 and not queries[3])
+            ring.baseWorking=1;ring.spec=1;ring.specJob=true
+            run(true);assert(asked.BUILDER==3 and not asked.I3 and not asked.I5)
+            ring.specWorking=1
+            run(true);assert(not asked.BUILDER and asked.I3==3 and asked.I5==8 and queries[5]==8)
+        """)
+
     def test_only_standalone_filters_new_coast_plans_on_lakes(self):
         trial=LuaRuntime().execute("""
             return function(workshop)
@@ -366,7 +415,7 @@ class LiteLifecycle(unittest.TestCase):
             local function inspectRing()return {baseWorking=1} end
             local canCityProduce=yes
             local prerequisites={}
-        """ + section('    local function operating(stock,item,plot)', '    local advance=servicePolicy.advanceChain')
+        """ + section('    local function operating(stock,item,plot)', '    function servicePolicy.offerLocalTrades(')
             + section('    local function neighboringSellers(', '    -- Saved attachments stay bound') + """
             local survey={}
             neighboringSellers(city,1,survey)

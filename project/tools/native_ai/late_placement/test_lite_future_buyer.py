@@ -117,7 +117,7 @@ class FutureBuyer(unittest.TestCase):
             local function operating()return up end
             local result
             local function publish(_,_,a,b,closeA,closeB)result={a,b,closeA,closeB} end
-        """ + section('    local function futureBuyer(', '    local clear=servicePolicy.clear') + """
+        """ + section('    local function futureBuyer(', '    function servicePolicy.clearBuildings(city,center)') + """
             local function run()servicePolicy.finishBuildings(city,3,101,snapshot);return result end
             assert(run()[1]=='CUSTOMER' and not result[3])
             up=false;assert(not run()[1])

@@ -123,8 +123,10 @@ class DeliveryTest(unittest.TestCase):
     def paired_fixture(self):
         fixture=(HERE/'test_rhai5_city_forecasts.lua').read_text(encoding='utf8')
         lua=self.overlay[delivery.LUA].decode()
-        return fixture,lua[lua.index('-- Local building forecasts for both Lite profiles.'):
-                           lua.index("-- RHAI5's own aged-foundation preference")]
+        dispatch=lua[lua.index('local function reviewIndustry('):lua.index('local function reviewCustomerSites(')]
+        offers=lua[lua.index('-- Local building forecasts for both Lite profiles.'):
+                   lua.index("-- RHAI5's own aged-foundation preference")]
+        return fixture,dispatch+'\n_G.reviewIndustry=reviewIndustry\n'+offers
 
     def test_mixed_stage_unique_producer_and_city_capture(self):
         fixture,body=self.paired_fixture()
@@ -147,7 +149,7 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(vm.eval('exercise(1024,false,false)'),'Mill/-')
         self.assertEqual(vm.eval('exercise(0,false,false)'),'Mill/Buyer')
         vm.execute("""
-            servicePolicy.clear(towns[1],plots[0])
+            servicePolicy.clearBuildings(towns[1],plots[0])
             assert(not plots[0].CSC_AI_LITE_READY_BUILDING)
             assert(not plots[0].CSC_AI_LITE_SECOND_READY_BUILDING)
             assert(plots[0].CSC_AI_READY_Mill==0 and plots[0].CSC_AI_READY_Buyer==0)

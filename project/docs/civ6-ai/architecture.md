@@ -2,11 +2,62 @@
 
 ## AI Lite — following a layout across turns
 
-The current benchmark candidate (`exchange15`) gives each city one preferred layout. It can
+Lite gives each city one preferred layout. It can
 start from either district. A city with a Quarter may support a customer
 in the next city. A city with a customer may seek its own supplier Quarter.
 The [development cases](roadmap.md#next-design-to-test--follow-an-exchange-across-decisions)
 explain where this matters.
+
+### How a city review reaches Civ
+
+The [Lite source](../../../Civ%20Supply%20Chains/Lua_UI/AI/CSC_AI_Lite.lua)
+has one industry pass for both ordinary and urgent work. Start at
+`reviewPlayer`. It checks construction and displaced plans before
+selecting a city for a full review. A building change can instead use
+the short path if no site decision is pending and the map survey is
+still fresh. That path leaves the survey deadline alone.
+
+```mermaid
+flowchart TD
+    P[Player turn] --> Q[Check queue and plan changes]
+    Q --> S[Due survey or map change]
+    Q --> B[Building change with fresh map]
+    S --> L[Rank Quarter sites and resolve competing layouts]
+    L --> I[Inspect the proposed or founded Quarter]
+    B --> I
+    I --> R[Request player preferences]
+    I --> T[Collect local trades with working Base]
+    T --> U[Select up to two building offers]
+    U --> C{Full review?}
+    C -->|Yes| A[Price customer sites]
+    A --> F[Consider a buyer in a free slot]
+    F --> W[Publish city building forecasts]
+    C -->|No| W
+    R --> N[Civ makes its choices]
+    A --> G[Protect suppliers during full reviews]
+    G --> N
+    W --> N
+```
+
+`reviewIndustry` shares a supplier survey across two decisions.
+`requestInvestments` uses each real queue to decide whether to request
+player-wide interest in the Quarter, trading buildings, an unlock or a
+Builder. `offerLocalTrades` checks the actual pair for the local building
+forecast. A proposal alone can ask for its district. A founded Quarter
+with working Base can prepare a trade across a city boundary. The
+Workshop profile additionally calls `renewFoundation` on an unfinished
+Quarter. Changing ownership clears customer cues and building forecasts
+together. The Service research and recovery callbacks share their own
+player snapshot for the turn.
+
+The 17 December consolidation combined two player preference passes.
+In an offline comparison with `483203de`, the requested city and item
+sets agreed in 65,536 simulated states. The fixture varied supply,
+improvement jobs, producer alternatives, city ownership of the buyer,
+nearby Builders, existing buildings and queue eligibility. Unique queue
+queries fell from 154,332 to 80,609 in the fixture. The effect on live
+turns depends on how often a city lacks Base or Specialty. Both
+`lean1` games use the earlier frozen code.
 
 ### What survives a review?
 
@@ -16,7 +67,7 @@ explain where this matters.
 | AI Full | `CSC_AI_PlanContinuity.LayoutRecord` stores a proposed pair per city and Quarter, with both cities, deposits, substitutes and purchase cost. A separate record follows native-confirmed Quarter decisions. `CSC_AI_EconomyAdapters` reads and rechecks both. |
 | New Lite | One preferred spatial pair per city. The first turn and the two typed plots can survive the transition from two empty sites to one missing district. A separate pair identifies the supplier Quarter and customer district for building decisions. |
 
-### What the current benchmark includes
+### Shared decisions
 
 | Decision | Shared behavior in both Lite profiles |
 |---|---|
