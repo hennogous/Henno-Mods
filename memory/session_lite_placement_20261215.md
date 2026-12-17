@@ -527,3 +527,13 @@ csc-lite-placement-20261215 is lean-resume60, lean-second-map,
 stock-plot-diagnostics, madrid-sale100. Each checks prior completion.
 The last pair isolates a spare buyer slot from T100 for Madrid.
 452 tests passed. Review 33 started 05:47 UTC, next by 06:47.
+
+06:39 UTC. Review 34 started 06:32 UTC. Next review by 07:32 UTC.
+After madrid-sale100, the two additional workers shared-farm-ceiling
+and madrid-absent use the recorded Farm and producer comparisons.
+The ceiling changes only the activation bias of the existing Farm
+strategy on a replay. See AI-N210. Run the plot reader on Madrid
+only after checking the stock trace. 455 offline tests passed.
+For timing sensitivity remove matching intervals in all arms during
+06:06–06:14 UTC of lean1 131226137 when offline PE analysis could
+have overlapped the game. Keep the original overall comparison.

@@ -11,6 +11,82 @@ import json
 from pathlib import Path
 
 
+def producer_floor_trial(payload, player, city, enabled):
+    """Matched diagnostic only. Replace the pure no-Base floor in one city.
+
+    Both arms retire the terrain rules under exactly the same conditions.
+    Remove up to two ordinary building boosts' worth of value from each
+    Stage 2 alternative in the treatment. Native aggregation admits only
+    positive building forecasts. Test how much of the district bid can
+    actually disappear before considering the cheaper representation.
+    """
+    from driver import require
+    from rhai5_delivery import LUA, SQL
+    require(type(enabled) is bool and all(type(i) is int and i>=0 for i in (player,city)),
+            'Invalid diagnostic scope')
+    start='function pairPolicy.update(city,center,player,profile,cue,turn,ownerKey)'
+    code=payload[LUA].decode()
+    require(code.count(start)==1,'Unknown Quarter publisher')
+    # Keep both gates. Any completed or damaged building has its own
+    # unqualified HasBuilding check so repairs never inherit the price.
+    rules=b"""
+CREATE TEMP TABLE CSC_TestProducerPrice AS
+SELECT DISTINCT DistrictType, BuildingType, 'CSC_TEST_ABSENT_' || BuildingType AS Rule
+FROM CSC_AI_LightInvestments WHERE Stage=2 AND Role='producer'
+    AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop=0);
+INSERT INTO Requirements (RequirementId, RequirementType, Inverse)
+SELECT Rule,'REQUIREMENT_PLOT_PROPERTY_MATCHES',0 FROM CSC_TestProducerPrice
+UNION ALL SELECT Rule||'_LAND','REQUIREMENT_CITY_HAS_DISTRICT',1 FROM CSC_TestProducerPrice
+UNION ALL SELECT Rule||'_BUILD','REQUIREMENT_CITY_HAS_BUILDING',1 FROM CSC_TestProducerPrice;
+INSERT INTO RequirementArguments (RequirementId, Name, Value)
+SELECT Rule,'PropertyName','CSC_TEST_ABSENT_'||DistrictType FROM CSC_TestProducerPrice
+UNION ALL SELECT Rule,'PropertyMinimum','1' FROM CSC_TestProducerPrice
+UNION ALL SELECT Rule||'_LAND','DistrictType',DistrictType FROM CSC_TestProducerPrice
+UNION ALL SELECT Rule||'_BUILD','BuildingType',BuildingType FROM CSC_TestProducerPrice;
+INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
+SELECT Rule,'REQUIREMENTSET_TEST_ALL' FROM CSC_TestProducerPrice;
+INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
+SELECT Rule,Rule FROM CSC_TestProducerPrice
+UNION ALL SELECT Rule,Rule||'_LAND' FROM CSC_TestProducerPrice
+UNION ALL SELECT Rule,Rule||'_BUILD' FROM CSC_TestProducerPrice
+UNION ALL SELECT Rule,'CSC_AI_READY_COMPUTER' FROM CSC_TestProducerPrice;
+INSERT INTO Modifiers (ModifierId, ModifierType, OwnerRequirementSetId)
+SELECT Rule,'MODIFIER_BUILDING_YIELD_CHANGE',Rule FROM CSC_TestProducerPrice;
+INSERT INTO ModifierArguments (ModifierId, Name, Value)
+SELECT Rule,'BuildingType',BuildingType FROM CSC_TestProducerPrice
+UNION ALL SELECT Rule,'YieldType','YIELD_CSC_AI_PLACEMENT' FROM CSC_TestProducerPrice
+UNION ALL SELECT Rule,'Amount','-96' FROM CSC_TestProducerPrice;
+DROP TABLE CSC_TestProducerPrice;
+"""
+    diagnostic=f"""
+    if workshop==0 and player=={player} and city:GetID()=={city} then
+        local kind=profile.district.DistrictType
+        local flag='CSC_TEST_ABSENT_'..kind
+        if cue and cue.floor and cue.noBase and not cue.target and not cue.rules then
+            -- Replay only. Keep the installation identical between arms.
+            -- Flip just the city-center property, never the chosen plot.
+            if not city:GetProperty(flag) then
+                local ids={{}}
+                for row in GameInfo.CSC_AI_LightInvestments() do
+                    if row.Stage==2 and row.Role=='producer' and row.DistrictType==kind then
+                        ids[#ids+1]='CSC_TEST_ABSENT_'..row.BuildingType
+                    end
+                end
+                table.sort(ids)
+                for _,id in ipairs(ids) do city:AttachModifierByID(id) end
+                city:SetProperty(flag,1)
+            end
+            center:SetProperty(flag,{int(enabled)})
+            print('CSC_TEST_ABSENT_PRICE',turn,player,city:GetID(),kind,{int(enabled)})
+            cue=nil
+        elseif center:GetProperty(flag)==1 then
+            center:SetProperty(flag,0)
+        end
+    end
+"""
+    return {**payload,LUA:code.replace(start,start+diagnostic).encode(),SQL:payload[SQL]+rules}
+
+
 def price_trial(payload, player, city, amount):
     """Measure a city's next nomination against a stronger private deduction.
 

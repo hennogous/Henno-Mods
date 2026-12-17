@@ -1435,6 +1435,34 @@ planned checks are the missed Tenochtitlan Hub on 131226137, Big Ben
 and Huexotla's first request on 131226127. Use untouched saved games
 and the original pins. Keep the logger off in the T250 series.
 
+### Can one producer forecast replace the no-Base penalty?
+
+On the four `sea1` maps, 376 of 559 city and Quarter combinations
+that used a terrain deduction received the strong no-Base price.
+Of those 376, 197 also received the ordinary deduction without a
+target during the same game. Count distinct seed, player, city and
+Quarter keys in `CSC_FLOOR_REVIEW` with the floor on. Separate positive
+targets first, then use `CSC_LITE_NO_BASE` on the same review to
+distinguish the two prices. A change in the price can leave both
+sets of bindings on the city.
+
+The [Madrid replay](../../tools/native_ai/late_placement/lite_compact_floor.py)
+uses the T150 save on 131226137. Remove the strong terrain terms
+only where no owned or accessible Base qualifies. Keep signed offers
+and frontier checks intact. Both arms install the same definitions.
+In one arm the property also deducts 96 private units from each
+eligible Stage 2 producer. The district and producer each have an
+inverse ownership requirement. Check the actual producer preview and
+the T154 district decision. Any use beyond diagnosis also needs a
+withdrawal check when the district starts and on an existing repair.
+
+The [native aggregation rule](https://github.com/hennogous/civ6-ai/blob/main/references/engine/district-score-anatomy.md)
+only admits positive future-building values. At most this trial
+can remove the contribution from those producers. Terrain penalties
+also affect the underlying site and can prevent the entire future
+subtotal from entering. Keep the existing rules unless actual choices
+justify replacing them.
+
 ### Smaller penalty catalogue, offline experiment
 
 The [terrain screen](../../tools/native_ai/late_placement/lite_compact_floor.py)

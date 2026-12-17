@@ -9,6 +9,64 @@ from rhai5_delivery import LUA
 
 
 class CompactFloor(TestCase):
+    def test_producer_experiment_preserves_signed_and_frontier_offers(self):
+        from lite_compact_floor import producer_floor_trial
+        from rhai5_delivery import SQL
+        import sqlite3
+        root=Path(__file__).resolve().parents[4]/'Civ Supply Chains'
+        payload={SQL:b'',LUA:(root/LUA).read_bytes()}
+        trial=producer_floor_trial(payload,2,7,True)
+        self.assertEqual(trial[SQL],producer_floor_trial(payload,2,7,False)[SQL])
+        code=trial[LUA].decode()
+        vm=LuaRuntime()
+        vm.compile(code)
+        vm.execute("""
+            local workshop,pairPolicy,GameInfo=0,{},{}
+            local bound={}
+            function GameInfo.CSC_AI_LightInvestments()
+                local list={{Stage=2,Role='producer',DistrictType='Q',BuildingType='M'},
+                            {Stage=2,Role='producer',DistrictType='Q',BuildingType='A'},
+                            {Stage=3,Role='producer',DistrictType='Q',BuildingType='B'}}
+                local i=0
+                return function() i=i+1;return list[i] end
+            end
+            local city={GetID=function()return 7 end,
+                AttachModifierByID=function(self,id)bound[#bound+1]=id end,
+                GetProperty=function(self,id)return self[id] end,
+                SetProperty=function(self,id,v)self[id]=v end}
+            local center={GetProperty=city.GetProperty,SetProperty=city.SetProperty}
+            local function print()end
+        """ + code[code.index('function pairPolicy.update('):code.index("    local key='CSC_AI_VOC_'..profile.district.DistrictType",
+                                                                      code.index('function pairPolicy.update('))] + """
+            return cue
+            end
+            local function test(q,p)return pairPolicy.update(city,center,p or 2,{district={DistrictType='Q'}},q)end
+            local noBase={floor=true,noBase=true}
+            assert(test(noBase,1) and test({floor=true}) and #bound==0)
+            assert(test({floor=true,target=42,rules={'P'}}))
+            assert(not test(noBase) and not test(noBase))
+            assert(#bound==2 and bound[1]=='CSC_TEST_ABSENT_A' and center.CSC_TEST_ABSENT_Q==1)
+            test(nil)
+            assert(center.CSC_TEST_ABSENT_Q==0)
+        """)
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE CSC_AI_LiteProfile(Workshop);
+                INSERT INTO CSC_AI_LiteProfile VALUES(0);
+                CREATE TABLE CSC_AI_LightInvestments(DistrictType,BuildingType,Stage,Role);
+                INSERT INTO CSC_AI_LightInvestments VALUES ('Q','P',2,'producer'),('Q','B',2,'customer'),
+                    ('Q','M',2,'producer'),('Q','T',3,'producer');
+                CREATE TABLE Requirements(RequirementId PRIMARY KEY,RequirementType,Inverse);
+                CREATE TABLE RequirementArguments(RequirementId,Name,Value);
+                CREATE TABLE RequirementSets(RequirementSetId,RequirementSetType);
+                CREATE TABLE RequirementSetRequirements(RequirementSetId,RequirementId);
+                CREATE TABLE Modifiers(ModifierId,ModifierType,OwnerRequirementSetId);
+                CREATE TABLE ModifierArguments(ModifierId,Name,Value);
+            """+trial[SQL].decode())
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM Modifiers").fetchone()[0],2)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM Requirements WHERE Inverse=1").fetchone()[0],4)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM RequirementSetRequirements").fetchone()[0],8)
+
     def test_map_price_distinguishes_barren_sites_from_rejected_layouts(self):
         from lite_compact_floor import price_trial
         from rhai5_delivery import SQL
