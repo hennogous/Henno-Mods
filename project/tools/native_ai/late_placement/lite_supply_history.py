@@ -273,7 +273,58 @@ def base_exposure(episodes, losses, end):
     return rows
 
 
+def base_bottlenecks(quarters, seats, foundations, losses, turn):
+    """Which otherwise equipped Quarters currently lack Base?
+
+    Start from physical buildings and their actual stage, including the
+    buyer in another city. Ignore the Base gate only. Keep the Specialty
+    gate for Stage 4. These counts describe the investment at risk,
+    irrespective of the state of research. Count each Quarter once.
+    """
+    from full_game_results import customer_coverage
+    owners = {(k[0], k[1]):k for k,q in foundations.items()
+              if q['turn'] <= turn < q.get('ended', turn+1)}
+    last = defaultdict(set)
+    for r in losses:
+        if r['material']=='base' and r['turn']<=turn:
+            last[r['key']].add((r['turn'],r['cause']))
+
+    def classify(q,working):
+        if 'BASE' in working:
+            return 'working'
+        if any(m[1]=='BASE' for m in q['materials']):
+            return 'deposit_needs_work'
+        key=owners.get((q['player'],q['plot']))
+        if key is None:
+            return 'unmatched_owner'
+        if not last[key]:
+            return 'unexplained' if foundations[key]['base'] else 'absent_at_start_and_now'
+        # A recovered deposit can disappear again. Attribute the current
+        # gap to the latest observation within this ownership period.
+        latest=max(t for t,_ in last[key])
+        reasons={cause if cause in ('harvest','DISTRICT_WONDER')
+                 else 'district' if cause.startswith('DISTRICT_') else 'other_loss'
+                 for t,cause in last[key] if t==latest}
+        return next(iter(reasons)) if len(reasons)==1 else 'multiple_causes'
+
+    counts=defaultdict(Counter)
+    for q in quarters:
+        if q['player'] not in seats or not q['ready']:
+            continue
+        working={m[1] for m in q['materials'] if m[3]=='true'}
+        stages={p[0] for p in q['producers'] if p[2]=='2'}
+        buyers={host for _,stage,host,ready,status in customer_coverage(q)['confirmed']
+                if ready=='true' and status=='2' and stage in stages
+                and (stage!='4' or 'SPEC' in working)}
+        group=counts[classify(q,working)]
+        group['quarters']+=1
+        group['equipped']+=bool(buyers)
+        group['equipped_outside_center']+=bool(buyers-{'DISTRICT_CITY_CENTER'})
+    return dict(counts)
+
+
 def summarize(arm):
+    from full_game_results import quarter_rows
     end = load(arm/'protocol.json')['turn']
     seats = set(load(arm/'source.json')['original_ai'])
     with (arm/'Lua.log').open(encoding='utf-8-sig', errors='replace') as lines:
@@ -284,6 +335,9 @@ def summarize(arm):
         by_industry=industry_outcomes(foundations, losses, episodes, end) if end==250 else {},
         first_owner_deposit_events=losses,
         base_exposure=base_exposure(episodes, losses, end),
+        base_bottlenecks={t:base_bottlenecks(quarter_rows(path),seats,foundations,losses,t)
+                          for t in (100,150,200,250) if t<=end and
+                          (path:=arm/f'full-census-{t}.json').is_file()},
         supply_service_gaps=service_gaps(episodes),
         working_interruptions=episodes)
 

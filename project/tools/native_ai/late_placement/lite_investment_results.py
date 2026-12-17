@@ -547,7 +547,8 @@ def compare_seed(root, seed, profiles):
                'economy','turn_seconds','timing_by_50_turns','quarters','planner_processing')}
         out.update(performance=measures(arm),endpoint=arm.get('endpoint_services'),
                    by_industry=series['by_industry'],
-                   retention=series['cohorts'],supply_gaps=series['supply_service_gaps'])
+                   retention=series['cohorts'],supply_gaps=series['supply_service_gaps'],
+                   base_bottlenecks=series['base_bottlenecks'])
         seats = set(load(path/'source.json')['original_ai'])
         starts,founders = district_starts(path)
         out['city_samples'] = city_samples(path,seats,data['common_service_turns'],starts,founders)

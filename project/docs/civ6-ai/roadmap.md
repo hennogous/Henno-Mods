@@ -2,6 +2,14 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**17 December — where the investment stalls.** [The T250 physical
+census](standalone-lite-investment-matrix.md#which-investment-is-missing-outside-the-city-center)
+counts 37 equipped pairs among 38 Quarters supplied for a completed
+non-City-Center customer. Another 24 Quarters had both buildings but
+lacked working Base. Prioritize protecting these investments and
+bringing customers forward, especially for supplied Quarters that
+never saw their city start any mapped district.
+
 **17 December — customer investment.** In two `balanced1` games
 11 of 26 early offers never reached foundation. Of the 15 that did,
 11 matched the intended site. Before increasing a placement price,

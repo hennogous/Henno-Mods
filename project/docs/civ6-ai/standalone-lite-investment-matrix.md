@@ -58,6 +58,46 @@ reviews skipped before choosing where to cut work. Test supplier
 protection against actual alternatives and check customer placements
 alongside losses.
 
+### Which investment is missing outside the City Center?
+
+Across the four complete maps, 37 of the 38 supplied Quarters with
+a suitable completed customer beyond the City Center had both buildings
+by T250. An additional 24 already had both buildings but lacked working
+Base. Eleven of those 24 lost their final deposit to a district, Wonder
+or harvest. Keeping an existing layout supplied can therefore preserve
+both sides of a substantial investment.
+
+| T250 census, operational Quarters | Previous Lite | sea1 | Full |
+|---|---:|---:|---:|
+| Operational | 187 | 188 | 168 |
+| Working Base | 86 | 94 | 90 |
+| Working Base and a completed mapped customer beyond City Center | 36 | 44 | 46 |
+| Also supplied for the customer's stage | 28 | 38 | 29 |
+| Also equipped with the paired buildings | 27 | 37 | 12 |
+
+This is a stock of completed buildings at one turn. At T150, only
+22 of 26 supplied opportunities in `sea1` had both buildings. Investing
+earlier can still add turns. The [Base census](../../tools/native_ai/late_placement/lite_supply_history.py)
+checks each functioning Quarter once. It requires the pair to match by
+stage, enforces Specialty for Stage 4 and ignores research. Keep these
+physical counts separate from the observed Service turns.
+
+| Where the Base is missing in sea1 at T250 | Quarters | Both buildings for a customer beyond the City Center |
+|---|---:|---:|
+| Absent at foundation and now, no recorded last-deposit loss | 42 | 8 |
+| Last deposit used for an ordinary district | 13 | 6 |
+| Last deposit used for a Wonder | 6 | 2 |
+| Last deposit harvested | 7 | 3 |
+| Deposit still present, no working supplier | 16 | 1 |
+| Other losses or no matching ownership history | 10 | 4 |
+
+Of the 94 with working Base, 21 had a mapped district founded elsewhere
+in the city after the Quarter, seven had one only earlier and 21 had
+no such local start. One had an unfinished or damaged neighbor. The
+remaining 44 had a suitable completed neighbor, including six that
+needed Specialty. Continue testing early customer investment and
+supplier protection before broadly increasing building prices.
+
 ### Where a second Base paid off
 
 Across all four maps, the 20 integrated Lite foundations with multiple

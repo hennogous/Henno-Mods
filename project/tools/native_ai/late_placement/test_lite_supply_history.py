@@ -28,6 +28,27 @@ def back(turn, plot=11, material='base'):
 
 
 class InputHistory(TestCase):
+    def test_equipment_at_risk_follows_the_latest_loss_and_actual_stage(self):
+        from lite_supply_history import base_bottlenecks
+        def q(i,**kw):
+            return dict(dict(player=1,plot=i,ready=True,producers=[['3','P','2']],sales=[],
+                             materials=[],customer_hosts=[],
+                             customers=[['10','3','DISTRICT_X','true','2']]),**kw)
+        rows=[q(1),q(2,materials=[['6','BASE','R','false']]),
+              q(3,producers=[['2','P2','2']]),q(4),q(5,ready=False),
+              q(6,producers=[['4','P4','2']],customers=[['12','4','DISTRICT_Y','true','2']])]
+        keys={(1,i,str(i)):dict(turn=10,base=int(i!=3)) for i in range(1,7)}
+        keys[1,4,'4']['ended']=99
+        lost=[dict(key=(1,1,'1'),turn=t,cause=c,material='base') for t,c in
+              [(22,'DISTRICT_HUB'),(74,'harvest'),(102,'DISTRICT_WONDER')]]
+        result=base_bottlenecks(rows,{1},keys,lost,100)
+        self.assertEqual(sum(r['quarters'] for r in result.values()),5)
+        self.assertEqual(result['harvest']['equipped_outside_center'],1)
+        self.assertEqual(result['unmatched_owner']['equipped'],1)
+        self.assertEqual(result['deposit_needs_work']['equipped'],1)
+        self.assertEqual(result['absent_at_start_and_now']['equipped'],0)
+        self.assertEqual(result['unexplained']['equipped'],0)
+
     def test_shared_supplier_has_one_action_and_separate_exchange_clocks(self):
         def interruption(plot,material='base',**clock):
             return dict(key=(1,plot,str(plot+100)),material=material,down=12,
