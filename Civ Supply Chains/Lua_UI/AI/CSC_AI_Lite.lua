@@ -2850,11 +2850,17 @@ do
     -- the value of the district type throughout this city. Only consider
     -- it after the signed site solver has protected stronger ordinary
     -- alternatives (including terrain Faith) and found a viable target.
-    local function futureBuyer(city,pid,snapshot)
+    local function futureBuyer(city,pid,snapshot,prepare)
         local site=snapshot.actualCustomer
         local choices=site and site.admitted and site.confident and snapshot.links[site.host]
         local plan=choices and choices[site.plot]
-        if not plan or plan.step~='customer' or not plan.working or not plan.ready then return end
+        if not plan or plan.step~='customer' or not plan.working then return end
+        -- Madrid's +48 Shrine forecast added about 272.5 points to each
+        -- Holy Site. Only the spare building slot can anticipate a producer.
+        -- The terrain comparison still needs an operating or queued seller
+        -- before it can count a sale against lost ordinary adjacency.
+        local preparing=prepare and workshop==0 and not plan.ready
+        if not (plan.ready or preparing) then return end
         local family=byHost[replacements[site.host] or site.host]
         local links=family and family[plan.quarter]
         if not links then return end
@@ -2862,6 +2868,18 @@ do
         local source=Cities.GetPlotPurchaseCity(q)
         if not source or source:GetOwner()~=pid then return end
         local stock=source:GetBuildings()
+        local ui
+        if preparing then
+            -- The supplying Quarter can be across the city boundary. Use
+            -- its owner's queue, and reject a stale or damaged placement.
+            -- The queue cache belongs to this review and expires with it.
+            if source:GetID()~=plan.seller then return end
+            local d=source:GetDistricts():GetDistrict(plan.quarter)
+            if not d or not d:IsComplete() or d:IsPillaged()
+                    or d:GetX()~=q:GetX() or d:GetY()~=q:GetY() then return end
+            ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+            if not ui or not ui.CanProduceItem then return end
+        end
         local best,priority,sale
         local function consider(item,rank,deal)
             if servicePolicy.nativeBuyer(pid,item) and producerUnlocked(Players[pid],city,q,item)
@@ -2872,19 +2890,22 @@ do
         for _,link in ipairs(links) do
             -- In Texcoco the Bakery was building one turn before the
             -- district comparison. Waiting for completion missed that
-            -- comparison. Use only this review's queue head. A changed
-            -- queue, lost input or different seller cancels the forecast.
+            -- comparison. Preserve that path at all stages. Only Stages
+            -- 2 and 3 may anticipate a buildable producer. Specialty
+            -- exchanges still require the stronger commitment.
             if link.paired and link.service and (link.stage<4 or plan.specialty)
                     and (operating(stock,link.seller,q) or
-                         plan.queuedSeller and plan.queuedSeller==link.seller.Index) then
+                         plan.queuedSeller and plan.queuedSeller==link.seller.Index or
+                         preparing and link.stage<=3 and not stock:HasBuilding(link.seller.Index)
+                            and canCityProduce(ui,snapshot,pid,plan.seller,link.seller.Hash)) then
                 -- A direct first building outranks preparation. With no
                 -- host, propose only an unlocked first step, e.g. a Shrine
                 -- for a later Temple. Never add both to the same district.
-                consider(link.buyer,2,link.sale)
+                consider(link.buyer,2,not preparing and link.sale or nil)
                 for _,parent in ipairs(link.parents or {}) do consider(parent,1) end
             end
         end
-        return best,sale
+        return best,sale,preparing
     end
 
     -- Roxburgh completed the +1 Hub and its Market, then ran an Innkeeper
@@ -2944,12 +2965,15 @@ do
         -- clears the previous forecast when a site, input or seller is lost,
         -- and hands it to ordinary building selection after foundation.
         if not second and not (first and center:GetProperty(constructionKey)) then
-            local name=futureBuyer(city,pid,snapshot)
+            local name,_,preparing=futureBuyer(city,pid,snapshot,true)
             if name and (not first or name~=first.name) then
                 local offer={name=name,band=1}
                 if first then second=offer else first=offer end
                 if traceLite then
                     print('CSC_LITE_FUTURE_BUYER',turn,pid,city:GetID(),snapshot.actualCustomer.plot,name)
+                    if preparing then
+                        print('CSC_LITE_BUYER_BEFORE_SELLER',turn,pid,city:GetID(),snapshot.actualCustomer.plot,name)
+                    end
                 end
             end
         end

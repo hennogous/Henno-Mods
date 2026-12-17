@@ -50,6 +50,18 @@ Quarter. Changing ownership clears customer cues and building forecasts
 together. The Service research and recovery callbacks share their own
 player snapshot for the turn.
 
+For an unbuilt customer district, the signed pattern prices **where**
+to place it. A forecast for its first building can raise the value of
+building that district anywhere in the city. In the [Madrid replay](standalone-lite-investment-matrix.md#madrid-and-the-earlier-shrine)
+each of 12 Holy Site options rose by the same amount. Standalone Lite
+can now use an idle forecast slot for a Stage 2 or 3 buyer when the
+supplier works and its missing producer can enter construction.
+Require an available district and a confident site. Check the actual
+producer city's queue, including across city boundaries. Keep the
+stricter operating or queued producer test for a sale that trades
+away natural adjacency. These checks reuse the current review and
+the existing private yield. They add no persistent plans or timers.
+
 The 17 December consolidation combined two player preference passes.
 In an offline comparison with `483203de`, the requested city and item
 sets agreed in 65,536 simulated states. The fixture varied supply,

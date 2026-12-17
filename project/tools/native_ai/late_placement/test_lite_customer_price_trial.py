@@ -13,15 +13,12 @@ from test_lite_lifecycle import section
 
 class PriceTrial(unittest.TestCase):
     def test_available_producer_only_primes_spare_buyer_slot(self):
-        from lite_customer_price_trial import available_seller_variant
         source=Path(__file__).resolve().parents[4]/'Civ Supply Chains'/LUA
-        pin=available_seller_variant({LUA:source.read_bytes()},5,7,125)
-        text=pin[LUA].decode('utf-8-sig')
+        text=source.read_text(encoding='utf-8-sig')
         vm=LuaRuntime()
         vm.compile(text)
         vm.execute("""
-            local workshop,turn,buildable,damaged,built=0,125,true,false,false
-            local Game={GetCurrentGameTurn=function()return turn end}
+            local workshop,buildable,damaged,built=0,true,false,false
             local servicePolicy={nativeBuyer=function()return true end}
             local link={paired=true,service=true,stage=3,seller={Index=17,Hash=101},
                 buyer={BuildingType='CUSTOMER'},parents={{BuildingType='PARENT'}}}
@@ -49,13 +46,20 @@ class PriceTrial(unittest.TestCase):
         """ + text[text.index('    local function futureBuyer('):text.index('    function servicePolicy.finishBuildings(')] + """
             local function test()return futureBuyer(city,5,s,true) end
             assert(test()=='PARENT' and not futureBuyer(city,5,s))
+            link.buyer.BuildingType='PARENT'
+            link.sale={id='EARLY'}
+            local name,deal,early=test()
+            assert(name=='PARENT' and not deal and early)
+            link.buyer.BuildingType='CUSTOMER'
             for _,pair in ipairs({{site,'admitted'},{site,'confident'},{plan,'working'}}) do
                 pair[1][pair[2]]=false;assert(not test());pair[1][pair[2]]=true
             end
             damaged=true;assert(not test());damaged=false
             built=true;assert(not test());built=false
             buildable=false;assert(not test());buildable=true
-            turn=124;assert(not test());turn=125
+            plan.seller=9;assert(not test());plan.seller=8
+            local ui=ExposedMembers.CSC_Adjacency
+            ExposedMembers.CSC_Adjacency=nil;assert(not test());ExposedMembers.CSC_Adjacency=ui
             workshop=1;assert(not test());workshop=0
             link.stage=4;plan.specialty=true;assert(not test())
             plan.queuedSeller=17;plan.ready=true;assert(test()=='PARENT')
@@ -96,7 +100,7 @@ class PriceTrial(unittest.TestCase):
             local site={host=1,admitted=true,confident=true,plot=11}
             local s={firstBuilding=lead,actualCustomer=site,links={[1]={[11]=plan}}}
         """ + text[text.index('    local function futureBuyer('):text.index('    function servicePolicy.finishBuildings(')] + """
-            local function test()return futureBuyer(city,5,s) end
+            local function test()return futureBuyer(city,5,s,true) end
             assert(test()=='CUSTOMER')
             for key,other in pairs({name='OTHER',source=14,target=11,band=3,side='buyer'}) do
                 local old=lead[key]; lead[key]=other; assert(not test()); lead[key]=old

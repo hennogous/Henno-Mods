@@ -1353,6 +1353,30 @@ the normal threshold for sacrificing natural adjacency. The change
 is confined to the replay. A missing forecast can also reflect a
 locked building or a competing investment.
 
+#### Madrid and the earlier Shrine
+
+The matched T100–111 replays used the same `balanced1` save on
+121226117. Lite offered a precise +18 Holy Site signal at 1425 on
+T102. On T104, the first available district review, the alternate
+policy used a spare building forecast for a Shrine while the Herbalist
+could enter production. The T104 native analysis already showed the
+change. The UI first reported the +48 on T105.
+
+| T104 native price | Existing rule | Earlier forecast |
+|---|---:|---:|
+| Shrine | 86.56 | 359.05 |
+| Holy Site on 1425 | 1,447.95 | 1,720.45 |
+| Holy Site on 1573 | 1,057.26 | 1,329.75 |
+| Existing Bakers on 1426 | 2,524.77 | 2,524.77 |
+
+Across each of T104–110 the Shrine and all twelve owned positive
+Holy Site rows rose by 272.49 or 272.50 points. No other prices
+changed among the 1,468 matched owned rows for the four captured
+types. Contract 1724 still won the district nomination. The next
+standalone candidate uses the spare slot for an eligible seller
+and records these offers as `CSC_LITE_BUYER_BEFORE_SELLER`. Measure
+their conversion over full games. The RHAI5 profile stays unchanged.
+
 **Madrid correction, 17 December.** In the balanced T100 control on
 121226117 the T104 Holy Site already led its type at 1,447.95 on
 1425 against 1,057.26 on 1573. The competing Bakers price of

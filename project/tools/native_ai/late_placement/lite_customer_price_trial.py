@@ -73,7 +73,7 @@ WHERE ModifierId GLOB 'CSC_AI_SERVICE_SITE_{host}__*_TRIAL' AND Name='YieldType'
 """
 
 def available_seller_variant(payload, player, city, first):
-    """Matched replay only. Test a future buyer one production step earlier.
+    """Historical balanced1 replay. Test a buyer one production step earlier.
 
     The ordinary site solver has already identified the host and working
     inputs. Restrict the earlier offer to a spare building slot. In
@@ -124,6 +124,13 @@ def closing_seller_variant(payload,player,city,first, *, include_parent=False):
     lua=payload[LUA].decode().replace('\r\n','\n')
     gate="if not plan or plan.step~='customer' or not plan.working or not plan.ready then return end"
     queued='plan.queuedSeller and plan.queuedSeller==link.seller.Index) then'
+    # Current standalone already previews producers that can start now.
+    # Isolate the prerequisite trial from that path. Archived balanced1
+    # keeps the original insertion points and checksums for reproduction.
+    integrated='local preparing=prepare and workshop==0 and not plan.ready' in lua
+    if integrated:
+        gate='if not (plan.ready or preparing) then return end'
+        queued='plan.queuedSeller and plan.queuedSeller==link.seller.Index or'
     require(lua.count(gate)==lua.count(queued)==1,'Unknown future buyer code')
     new=f"""if not plan or plan.step~='customer' or not plan.working then return end
         -- Replay only. This city's real closing producer keeps its first
@@ -152,6 +159,10 @@ def closing_seller_variant(payload,player,city,first, *, include_parent=False):
             return false
         end"""
         match=match.replace('link.seller.BuildingType) then','link.seller.BuildingType or followsLead(link)) then')
+    if integrated:
+        new=new.split('\n',1)[1].lstrip().replace('local prepared=pid==','local prepared=prepare and pid==')
+        new=new.replace('if not (plan.ready or prepared)','if not (plan.ready or preparing or prepared)')
+        match=match.removesuffix(') then')+' or'
     return {**payload,LUA:lua.replace(gate,new).replace(queued,match).encode()}
 
 
