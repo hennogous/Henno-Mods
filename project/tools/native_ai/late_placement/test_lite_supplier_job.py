@@ -63,6 +63,20 @@ class SupplierJobTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             farm_weight_trial({SQL:tables,LUA:b'ordinary'})
 
+    def test_replacement_scope_excludes_unrelated_reservations_and_counts_repeated_orders(self):
+        from lite_replacement_scope import reservations, summary
+        prefix='175, 5, City A, Build City Improvement, SUCCESS, '
+        job=prefix+'Decode Trigger, Improve: IMPROVEMENT_GOLF_COURSE; Value: 343'
+        site=prefix+'Reserve Plot, Reserving plot 17 10'
+        for bad in (site.replace('City A','City B'),site.replace('175','176'),
+                    site.replace('SUCCESS','READY'),site.replace('17','-1')):
+            self.assertEqual(list(reservations([job,bad,site],74)),[])
+        self.assertEqual(list(reservations([job,site],74)),[(175,5,'IMPROVEMENT_GOLF_COURSE',757,343)])
+        rows=[dict(job='golf',plot=757,near=True,active=True,shared_request=True)]
+        rows+=[dict(rows[0],active=False,plot=1),dict(rows[0],near=False,plot=2),rows[0]]
+        self.assertEqual(summary(rows)['golf'],dict(reservations=4,near=3,active=2,
+                                                     plots=[757],shared_requests=[757]))
+
     def test_supply_requests_use_active_yields_and_report_native_overlap(self):
         from lite_recovery_history import audit
         a, b = 'CSC_AI_RECOVER_A', 'CSC_AI_RECOVER_B'

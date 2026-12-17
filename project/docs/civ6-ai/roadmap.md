@@ -2,6 +2,14 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**17 December — supplier replacement (2.2, 3.2 and 13).**
+[Dumfries](standalone-lite-investment-matrix.md#dumfries-kept-its-farm)
+gained 19 Service turns over 14 matched readings by lowering the
+competing Golf Course bid. The same signal reaches ordinary Farms
+elsewhere. Test the Solar Farm case and separate protection of
+shared working inputs from demand to establish new suppliers before
+considering this price for general play.
+
 **17 December — customer follow-through (1, 2 and 14).** Of 54
 [Quarter-first layouts](standalone-lite-investment-matrix.md#what-happened-to-the-54-quarter-first-layouts),
 16 gained the intended customer next door. In 28 cases there was

@@ -1997,6 +1997,52 @@ sites beside other matching Quarters as long as that player follows
 the strategy. Check where the displaced job goes and look for repeated
 replacement before considering a general rule.
 
+#### Dumfries kept its Farm
+
+The matched control `dumfries175-normal` and trial `dumfries175-recovered`
+used save `086dabe43c1d` on 121226117. The first treatment stopped during
+loading when Shadow shut down. After restoring CSC and the original
+preferences, the replacement run used the same pin. Lua matched across
+the finished arms. The SQL trial added a −36 Golf Course adjacency on
+the existing Farm signal for Bakers and Tailors.
+
+| T176–189, all 14 complete readings in common | Control | Trial |
+|---|---:|---:|
+| Storekeeper from Bakers 682 | 5 | 14 |
+| Innkeepers from the same Quarter | 6 | 16 |
+| All other Service turns | 98 | 98 |
+| Total | 109 | 128 |
+
+The treated replay had one additional reading on T190. Comparing all
+raw rows would exaggerate the gain by ten turns. In the control the
+Golf Course competed for 757 on T175, 181, 182 and 183. The Farm went
+down twice and Maize disappeared on T183. In the trial the input stayed
+intact through T190. Scotland reserved Golf Courses elsewhere, including
+on 827, a resource-free Plains Farm next to Apothecaries 901 at reload.
+No other Scottish last-working-input loss appeared during this trial.
+
+**Scope of a shared price.** Run the [replacement screen](../../tools/native_ai/late_placement/lite_replacement_scope.py)
+with `--start 60` on the two lean1 controls. The 131226137 restart
+preserved the Builder competition log from T60. Compare the same
+period on both seeds. Count successful job decodes immediately followed
+by successful reservations, including repeat orders. Screen for Farm
+industries already founded and the player's end-of-turn Farm strategy.
+
+| Map and improvement | Reservations | Beside a mapped Quarter | Also active Farm price | Distinct plots exposed |
+|---|---:|---:|---:|---:|
+| 121226117 Golf Course | 50 | 16 | 3 | 1 |
+| 121226117 Solar Farm | 74 | 14 | 0 | 0 |
+| 131226137 Golf Course | 79 | 12 | 6 | 3 |
+| 131226137 Solar Farm | 126 | 40 | 21 | 8 |
+
+This screen excludes separate civic-boost orders. The strategy is
+player-wide. On the second map all six Golf Course reservations with
+an active price were on 1728, 1801 or 1802. All three were
+resource-free when their Quarter was founded. A general deduction
+could also steer jobs away from those plots. Keep the treatment
+experimental while checking the Solar Farm replay and a narrower
+activation rule. Preserve the existing preference for legal repairs.
+
 ### Reading native scores in short replays
 
 The [plot diagnostic](../../tools/native_ai/late_placement/lite_plot_log.py)
