@@ -165,6 +165,24 @@ Documentation outside the mod content tree is split by audience:
 - **Art collaboration**: Henno directs the base kit and reviews concepts; the assistant is authorised to develop contextual concept images and build the agreed 3D prop scenes in Blender. Recolouring may be done by the assistant or Henno using the existing GIMP path templates. In-game review remains a shared checkpoint; follow the current task's scope.
 - **AE placement authority (13 October 2026)**: AE owns final assembly, placements and duplicates. Blender delivers geometry/prop-kit/decal masters and optional review proposals; exports must preserve AE edits. Alternates retain standard props and add service props. Reuse shared base-building PIL decals; Henno manually attaches his reusable debris decal to selected props. Final 2D inputs reconstruct the saved AST through `project/tools/blender/render_ae_asset.py`. See `project/docs/art/ae-owned-assembly-workflow.md` and the overriding CSC skill reference.
 
+## 3D art direction and review
+
+For substantive CSC 3D work, load `visual-development` by default alongside
+`civ6-art` and `civ-supply-chains`. This includes new props, buildings and scenes,
+and substantial changes to composition, modelling or materials. Define what the
+player should recognise at gameplay zoom. Check it with neighbours at that scale
+before inspecting detail. Preserve approved concepts, Henno's edits and AE placements.
+
+- For new building scenes, develop one composition with matched standard and
+  expanded concept images. Explore competing designs only on request or when
+  review shows the composition needs rethinking. The pair does not require two models.
+- Reserve independent visual and technical reviews for consequential decisions.
+  For small fixes, compare matched before/after views and run the affected checks.
+  Clearly label self-checks when independent review is unavailable.
+- The skill's A/B sheet tool is optional. If the sandbox blocks hard links,
+  compare the original renders side by side. See the CSC skill's
+  `references/art-production-conventions.md` for the review workflow.
+
 ## Quarters Status
 
 | Quarter | Gameplay SQL | Art | Status |
@@ -267,18 +285,19 @@ Use the skills and docs according to audience:
 | Location | Belongs there |
 |---|---|
 | `civ6-gameplay` skill | Generic, reusable Civ VI gameplay knowledge: SQL schema, modifiers, Lua/UI logic, general `.modinfo` / `.civ6proj` structure, compatibility and engine gotchas. Keep this shareable; do not add CSC-specific notes. |
-| `civ6-art` skill | Generic visual workflows: concepts, models, materials, icons, strategic view, overlays, export, Asset Editor, ArtDefs, XLP/BLP and cooking. |
+| `visual-development` skill | 3D art direction, comparisons at gameplay scale, independent critique and visual checkpoints. |
+| `civ6-art` skill | Civ VI concepts, models, materials, icons, strategic view, overlays, export, Asset Editor, ArtDefs, XLP/BLP and cooking. |
 | `civ6-ai` skill | Reusable Civ VI AI engine knowledge, native decision traces, modding controls and the AI-N finding register. |
 | `civ-supply-chains` skill | Bill/Hermes operational context for CSC: local paths, workspace rules, what to read first, stable CSC gotchas, and pointers to canonical repo docs. |
 | `docs/` | Public-facing docs site for players/readers. |
 | `project/docs/` | Internal human-readable project documentation for collaborators and future maintainers; if it should survive beyond agent session context, put/promote it here. |
 | `memory/` | Agent-facing session carryover, working notes, feedback, local lessons, and historical context; not the final home for durable collaborator-facing truth. |
 
-Put reusable rules and Lua guidance in `civ6-gameplay`, visual workflows in `civ6-art`, and verified AI engine findings in `civ6-ai`. Put durable CSC decisions and evidence in the repo docs. Keep local operating guidance in `civ-supply-chains`.
+Put reusable rules and Lua guidance in `civ6-gameplay`, Civ VI art workflows in `civ6-art`, and verified AI engine findings in `civ6-ai`. Put durable CSC decisions and evidence in the repo docs. Keep local operating guidance in `civ-supply-chains`.
 
 ## Shared skill ownership
 
-Use `civ6-gameplay` for gameplay implementation, `civ6-art` for visual assets and integration, and `civ6-ai` when researching or interpreting AI decisions. On Shadow, their canonical Git checkouts and `civ-supply-chains` are siblings under `C:\Users\Shadow\.agents\skills`. Codex loads them through junctions under `C:\Users\Shadow\.codex\skills`.
+On Shadow, the canonical Git checkouts for `visual-development`, `civ6-art`, `civ6-gameplay`, `civ6-ai` and `civ-supply-chains` are siblings under `C:\Users\Shadow\.agents\skills`. Codex loads them through junctions under `C:\Users\Shadow\.codex\skills`.
 
 `civ-supply-chains` owns CSC-specific operating guidance, including art budgets, kit scale, palettes, tool recipes and host observations. Load its `references/art-production-conventions.md` for CSC art work. Project design decisions remain in the art plan.
 
