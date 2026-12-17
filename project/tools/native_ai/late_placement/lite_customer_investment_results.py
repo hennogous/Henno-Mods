@@ -108,6 +108,7 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
     kinds, founded, done = {}, {}, {}
     plans = defaultdict(list)
     forecasts = defaultdict(set)
+    anticipating = set()
     hosts = defaultdict(set)
     prices = {}
     sellers = defaultdict(set)
@@ -165,6 +166,9 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
             elif tag == 'CSC_LITE_FUTURE_BUYER':
                 t,p,c,plot,building = a
                 forecasts[int(t),int(p),int(c),int(plot)].add(building)
+            elif tag == 'CSC_LITE_BUYER_BEFORE_SELLER':
+                t,p,c,plot,building = a
+                anticipating.add((int(t),int(p),int(c),int(plot),building))
             elif tag == 'CSC_QUARTER_WATCH_OTHER_DISTRICT':
                 row = dict(x.split('=',1) for x in a)
                 key = int(row['player']),int(row['city']),kinds[int(row['district'])]
@@ -218,9 +222,15 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
         # contract number, rather than assuming the last offer was chosen.
         winner, nomination = winning_request(p,name,host,start,submitted,selected)
         guidance = sorted(set(events) | {(t,i) for t,i in prepared[key] if t<=(start or through)})
+        # A prepared site can attract investment, but only a buildable
+        # district gets a buyer. Flag the last working-supply suggestion
+        # before the winning request. A later one can change seller or
+        # target. This measures timing, not the lifetime of the modifier.
+        early = [(t,i,b) for t,i,b in buyers if (t,p,c,i,b) in anticipating]
         first_cue = guidance[0][0]
         prior = [(t,i) for t,i in guidance if nomination is not None and t<nomination]
         latest = prior[-1] if prior else None
+        early_prior = any((t,i)==latest for t,i,_ in early)
         # A target can survive even as the clues change underneath it.
         # Weight zero means no additional price pass was logged. An exact
         # solver term can still have the ordinary six-weight private yield.
@@ -258,6 +268,7 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
                    first_upgrade=upgrades[0][0] if upgrades else None,
                    upgraded_match=any(i==tile for _,i in upgrades),
                    first_service=working[0][0] if working else None,service_turns=len(working),
+                   buyer_before_seller=early,early_buyer_prior=early_prior,
                    future_buyers=buyers, submitted_from_offer=later[0][0] if later else None,
                    submitted=any(r[1]==host for r in trials) if name else None,
                    contracts=trials,foundation=start,plot=tile,
@@ -284,6 +295,10 @@ def totals(rows):
                 service_turns=sum(r['service_turns'] for r in rows),
                 service_turns_on_target=sum(r['service_turns'] for r in rows if r['exact']),
                 with_forecast=sum(bool(r['future_buyers']) for r in rows),
+                buyer_before_seller=sum(bool(r['buyer_before_seller']) for r in rows),
+                early_buyer_prior=sum(r['early_buyer_prior'] for r in rows),
+                early_buyer_matched=sum(r['early_buyer_prior'] and r['matching_prior'] for r in rows),
+                early_buyer_seller_turns=sum(r['planned_seller_turns'] for r in rows if r['early_buyer_prior']),
                 submitted_from_offer=sum(r['submitted_from_offer'] is not None for r in rows),
                 submitted=sum(r['submitted'] is True for r in rows),
                 founded=sum(bool(r['foundation']) for r in rows),

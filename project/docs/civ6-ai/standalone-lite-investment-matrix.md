@@ -1476,6 +1476,28 @@ build covered 190 of 190 restoration requests. Preserve independent
 Farm activation. Inspect the price of competing replacements and Wonder
 alternatives before promoting the new grouping or earlier protection.
 
+**What happened on the 13 uncovered restoration turns?** All came
+from two Bakers Farm requests near the end of 131226137. Both were
+within the native 20-turn cooldown. No different industry held the
+shared yield active. The earlier four-map build with separate prices
+also had Farm cooldowns.
+
+* Bakers 2379 began using Wheat 2304 on T237. Its Farm preference
+  stopped that turn. A district took the Wheat by T240. Lite requested
+  a Farm on Maize 2380 each turn from T240 to T249. Nidaros reserved
+  that exact job on T241 at 142 and sought a Builder. It located one
+  on T244 and T247, followed by another failed lookup on T249.
+* The other three turns were T247–249 at Bakers 1081. The preference
+  had stopped on T239. Nuri already held the Wheat tile 1080 for a
+  Solar Farm, first reserved at 990 on T245. The original improvement
+  had disappeared on T224.
+
+Prioritize keeping the productive tile and getting a Builder to it.
+Another strategy switch would add no new nomination in the first
+case and would arrive after the competing reservation in the second.
+Use the [activation audit](../../tools/native_ai/late_placement/lite_recovery_history.py)
+with the supplier events and the native Builder log from the same game.
+
 ### First lean map, 17 December
 
 The 18-yield build on 131226137 resumed at the start of T60 after
@@ -1709,10 +1731,28 @@ adds a player bonus capped at 9 to the default multiplier of 1.
 The cap applies to this component. The final job also reflects the
 value of the proposed replacement, remaining turns and other inputs.
 
-Compare T175–199 on 131226137 to `shared175-working`. Look for a new
-reservation, the actual harvest and the four affected exchanges.
-Check other Farms too. A strong Farm strategy can encourage building
-Farms elsewhere, including on plots with no matching material.
+**17 December, matched T175–199 on 131226137.** Raising the Farm
+preference to the ceiling gained **zero operating turns** for the
+target player. Both runs loaded the same T175 save (`b7b84e82af09`)
+and the same Lua. Only the SQL weight changed. The loaded recovery
+catalogue confirmed the 1,000 preference.
+
+| Target | Earlier preference at 125 | Same activation at 1,000 |
+|---|---:|---:|
+| Environmentalism Solar Farm at 866 on T177 | 663 | 450 |
+| Flax 866 harvested | T178 | T178 |
+| First city Solar Farm request at 940 | 1,660 on T195 | 364 on T196 |
+| Working Maize supply to 941 and 1013 lost | T198 | T198 |
+| Maize 940 harvested by endpoint | T198 | No |
+| All players' Service turns | 357 | 381 |
+
+Meroë still reserved a Solar Farm at 940 on T198 at 2,220 after
+the Farm disappeared. The surviving deposit could support a future
+rebuild. The two Storekeepers had already lost supply. All 24 net
+extra turns came from other players (+11 for player 2, +13 for
+player 3 and a net zero for player 4). Leave the broad increase out.
+Compare a deduction on the incoming Solar Farm on this same opening
+using the ordinary 125 preference and the same early activation.
 
 ### Testing the competing improvement
 

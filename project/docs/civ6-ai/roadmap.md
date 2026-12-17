@@ -2,6 +2,15 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**17 December — next integrated build.** [The Madrid replay](standalone-lite-investment-matrix.md#madrid-and-the-earlier-shrine)
+supports an earlier buyer forecast when the Quarter already has working
+supply and can build its seller. The new standalone rule uses a spare
+slot only after selecting a confident site. Track the first district
+decision and the actual exchange on all four maps. Keep the existing
+Farm weight. [The stronger preference](standalone-lite-investment-matrix.md#measuring-how-much-a-farm-preference-can-do)
+lowered Solar Farm scores but gained no Service turns for the affected
+player. Check the incoming improvement directly in Dumfries and Meroë.
+
 **17 December — match the investment window.** [The Tenochtitlan Hub](standalone-lite-investment-matrix.md#tenochtitlan-already-preferred-the-intended-hub-site)
 already led its district type for four turns. Its competing Dam price
 matched a much earlier analysis. In [Huexotla](standalone-lite-investment-matrix.md#where-the-unsupplied-starts-came-from)

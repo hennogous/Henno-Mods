@@ -9,6 +9,23 @@ from lite_investment_results import early_customers
 
 
 class CustomerOpportunity(unittest.TestCase):
+    def test_early_buyer_tracks_the_suggested_seller_before_the_winning_request(self):
+        order='88, 1, LOC_CITY, , , DISTRICT_HOST, Build City District, CONTRACT 44\n'
+        extra=['X: CSC_LITE_BUYER_BEFORE_SELLER\t76\t1\t2\t33\tCUSTOMER',
+               'X: CSC_LITE_EXCHANGE\t76\t1\t2\t60\t3\t37\t20\t2\t33\t19\t40\tcustomer',
+               'X: CSC_QUARTER_WATCH_SITE\tplayer=1\tcity=3\tdistrict=37\tplot=20\tdistrictID=42\tturn=61',
+               'X: CSC_MILESTONE_SERVICE_LINK\t91\t1\tQ\t3\tS\t42\t11',
+               'X: CSC_MILESTONE_SERVICE_LINK\t91\t1\tQ\t3\tS\t55\t11',
+               'X: CSC_MILESTONE_SERVICE_END\t91\t2\t0']
+        def result(events):
+            return totals(self.cases([(76,33)]+events,orders=order,extra=extra,forecasts=[(76,33)]))
+        counts=result([(80,33),(81,33)])
+        self.assertEqual((counts['buyer_before_seller'],counts['early_buyer_prior'],
+                          counts['early_buyer_matched'],counts['early_buyer_seller_turns']),(1,1,1,1))
+        self.assertEqual(result([(77,33),(80,33)])['early_buyer_prior'],0)
+        extra.append('X: CSC_LITE_CUSTOMER_INVESTMENT\t76\t1\t2\tOTHER\t33\tprepared\tworking_supply')
+        self.assertEqual(result([(80,33),(81,33)])['buyer_before_seller'],0)
+
     def test_only_a_confident_site_can_explain_earlier_investment(self):
         extra=['X: CSC_LITE_SITE_PRICE\t64\t1\t2\tHOST\t33\t2\t6\tfalse',
                'X: CSC_LITE_SITE_PRICE\t77\t1\t2\tHOST\t34\t1\t18\ttrue']
