@@ -2,6 +2,13 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**17 December — cost of registered yields.** [The T250 control](standalone-lite-investment-matrix.md#cost-of-registered-yields)
+added fifteen unused yields to stock. The same build queues and Service
+records took 0.85 s longer per turn and 1.51 s longer in the last
+50 turns. Keep research, placement and recovery weights independent.
+Look for consolidation within each group. Mines and Farms can both
+use empty land. Keep them separate from jobs that require a resource.
+
 **17 December — gate after two maps.** [The balanced comparison](standalone-lite-investment-matrix.md#balanced-candidate-first-two-maps)
 improved non-Storekeeper output by 144 turns over `sea1`. The two
 outstanding issues are working suppliers lost to harvests and +1.98 s

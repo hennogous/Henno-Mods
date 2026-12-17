@@ -470,6 +470,29 @@ Service links and production rows before interpreting the difference.
 This tests the cost of going from six to 21 columns, which the late
 replay starting at 30 could not answer.
 
+**17 December, full T250 result.** On 131226137 the fifteen inert
+types increased the average matched wait by 0.847 s, or 14.2%.
+All 15,866 AI production rows matched after removing only the added
+zero-valued cells. The city queue files matched byte for byte
+(`fbe6d7f19340`). The 109 Service link readings also matched.
+The benchmark restored the original connector and game settings.
+
+| Online turns | Matched intervals | Stock, 6 yields | Empty trial, 21 | Additional mean | Median paired change |
+|---|---:|---:|---:|---:|---:|
+| 1–50 | 39 | 2.134 | 2.390 | +0.256 | +0.233 |
+| 51–100 | 39 | 3.611 | 4.090 | +0.479 | +0.502 |
+| 101–150 | 38 | 5.183 | 5.867 | +0.684 | +0.669 |
+| 151–200 | 39 | 8.272 | 9.576 | +1.304 | +1.136 |
+| 201–250 | 39 | 10.682 | 12.190 | +1.508 | +1.432 |
+| All | 194 | 5.980 | 6.828 | +0.847 | +0.710 |
+
+Maximum shared wait rose from 18.16 to 22.10 seconds. This comparison
+uses the common turns of these two stock games. The six-profile series
+has a different set of popup exclusions. Retain the timing in seconds
+at the measured catalogue sizes. Test each real consolidation for
+useful savings and competing AI decisions. A single yield preference
+can affect every consumer of that yield across the empire.
+
 **Keep separate Farm activation in the next full game.** Across the
 four `sea1` games through T249, the trace contains 441 distinct
 player–industry–job turns requesting restoration. Grouping by player,
