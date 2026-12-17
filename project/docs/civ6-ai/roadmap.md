@@ -2,6 +2,14 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**17 December — supplier timing (3.2 and 14).** Among 45 Quarters
+waiting over ten turns for Base, [23 had no reservation on the
+original deposits](standalone-lite-investment-matrix.md#when-does-the-first-builder-job-arrive).
+Test earlier demand for a Builder in Valencia, where Madrid already
+wanted to repair the shared Tea. For Qasr Ibrim look at the value of
+the Farm itself. Keep both trials outside the release until the
+resulting jobs, supply and costs are understood.
+
 **17 December — where the investment stalls.** [The T250 physical
 census](standalone-lite-investment-matrix.md#which-investment-is-missing-outside-the-city-center)
 counts 37 equipped pairs among 38 Quarters supplied for a completed

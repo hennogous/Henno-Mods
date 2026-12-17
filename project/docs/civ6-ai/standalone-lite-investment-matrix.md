@@ -125,6 +125,44 @@ remaining 44 had a suitable completed neighbor, including six that
 needed Specialty. Continue testing early customer investment and
 supplier protection before broadly increasing building prices.
 
+### When does the first Builder job arrive?
+
+In the four `sea1` games, 127 Quarters founded by T200 with viable
+owned Base completed and remained with the founder through the tenth
+turn after completion. Of these, **56 already had working Base when
+they opened and 20 gained it within ten turns**. Six lost access and
+45 waited longer. Of the 45, 31 eventually gained supply, 14 had no
+observed return and 15 ultimately ran a Service for the founding owner.
+
+The [Builder audit](../../tools/native_ai/late_placement/lite_builder_delays.py)
+reads the four completed game directories as arguments. It follows
+original owned, mapped Base plots from foundation through that tenth
+turn. A reservation can be for a competing improvement on that tile.
+Count each delayed Quarter once even when several jobs ran there.
+
+| What the native Builder history shows on those plots | Delayed Quarters |
+|---|---:|
+| No reservation in the window | 23 |
+| Found a Builder on every recorded lookup | 7 |
+| Failed to find one on every recorded lookup | 7 |
+| Both successful and unsuccessful lookups | 8 |
+
+Ten of the 22 with reservations had one by completion. Lite had a
+review during construction for 40 of the 45 delayed Quarters. In 31
+of those the player never followed the Lite Builder preference during
+construction. The preference affects the entire player, so test its
+timing only on a real job where a worker is missing.
+
+On 121226117 Valencia founded Apothecaries 1571 on T139 beside
+pillaged Tea 1572. Madrid reserved that shared tile on T144, failed
+to find a Builder and requested one at 298. Valencia took the contract
+on T150, the same turn the Quarter completed. The supplier returned
+on T197. Compare the T125 opening with an earlier Builder request on
+the Valencia foundation. Separately, Qasr Ibrim on 131226127 finished
+Bakers 1690 on T82. The first Maize reservation at 1764 after
+foundation came on T118 and supply began on T125. That case needs an
+earlier job nomination.
+
 ### Where a second Base paid off
 
 Across all four maps, the 20 integrated Lite foundations with multiple
