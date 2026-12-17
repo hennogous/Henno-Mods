@@ -276,11 +276,30 @@ T201. It went to 2368 on T205. The Farm on Flax 2365 was still intact
 and owned on T208. The Dockmaster at Tailors 2440 and Harbor 2513
 operated on T201–205 in both arms. Protecting the Farm therefore saved
 a supplier and added zero Service turns in this replay. The Seaport
-finished on T205 in the new arm. Check the districts and their actual
-buildings before attributing the interruption to any particular cause.
+finished on T205 in the new arm.
 Both arms requested a one-time city survey on loading T200. In normal
 play the second and third hosts can share a fresh survey without any
 additional search or change to the review schedule.
+
+**Integrated replay, 17 December.** `theater-200-core` reproduced the
+Campus bid, placement and intact Farm. The partner census resolves the
+remaining question. At T205 both partners and buildings were healthy.
+At T206–208 the Tailors Quarter and its Textile Workshop both reported
+pillaged. The Harbor, Lighthouse and new Seaport remained intact.
+The hidden Service building was still present while the physical
+Dockmaster link was absent. The city put Production into the Campus
+on T206 and T207. Lite's `sourceReady` excludes a pillaged Quarter,
+so any building repair must follow the district repair.
+
+**Priority check.** Screen the ten 25-turn censuses per map for completed
+Quarters still with their founding player that had operated before the
+census. Among 337 such observations on the four `sea1` maps, 52 lacked
+a working Base. Only four had a pillaged Quarter, all four also lacking
+working Base. In 167 observations on the two `balanced1` maps, 32
+lacked working Base and one had a pillaged Quarter. The samples can
+miss short outages and count persistent losses repeatedly. Keep the
+Dockmaster case as a district-repair fixture. Prioritize input retention
+over additional district repair logic for now.
 
 ### A cheaper distinction than terrain alone
 
