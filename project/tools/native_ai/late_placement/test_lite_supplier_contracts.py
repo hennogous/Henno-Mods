@@ -3,10 +3,30 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from lite_supplier_contracts import district_losses, trace, unsupplied
+from lite_supplier_contracts import district_losses, prospective, trace, unsupplied
 
 
 class SupplierContracts(unittest.TestCase):
+    def test_follow_only_the_current_layout_with_one_deposit_before_foundation(self):
+        types=['CSC_QUARTER_WATCH_DISTRICT_INDEX\tdistrictType=Q\tindex=40',
+               'CSC_QUARTER_WATCH_DISTRICT_INDEX\tdistrictType=H\tindex=4']
+        supply='CSC_LIGHT_PLAN_SUPPLY\t12\t1\t2\tQ\t80\t81\t-1'
+        plan='CSC_LITE_EXCHANGE\t12\t1\t2\t11\t2\t40\t80\t4\t79\t81\t44\tlayout'
+        loss='CSC_QUARTER_WATCH_OTHER_DISTRICT\tturn=14\tplayer=1\tcity=3\tplot=81\tdistrict=4\tevent=foundation'
+        start='CSC_QUARTER_WATCH_SITE\tturn=16\tplayer=1\tcity=2\tplot=80\tdistrict=40\tevent=foundation'
+        def cases(*events):
+            return list(prospective(types+list(events),{1}))
+        row,=cases(supply,plan,loss,start)
+        self.assertEqual((row['cause'],row['later'],row['same_plot']),('H',(16,80),True))
+        harvest='CSC_QUARTER_WATCH_HARVEST\tturn=13\tplayer=1\tplot=81'
+        row,=cases(supply,plan,harvest,loss,start.replace('plot=80','plot=90'))
+        self.assertEqual((row['cause'],row['same_plot']),('harvest',False))
+        self.assertEqual(cases(supply,plan,start,loss),[])
+        self.assertEqual(cases(supply,plan,'CSC_LITE_EXCHANGE_END\t13\t1\t2',loss),[])
+        self.assertEqual(cases(supply,plan,plan.replace('layout','customer'),loss),[])
+        self.assertEqual(cases(supply.replace('81','-1'),plan,loss),[])
+        self.assertEqual(cases(supply,plan,loss.replace('turn=14','turn=25')),[])
+
     def test_limit_to_winning_request_and_keep_same_turn_separate(self):
         q='DISTRICT_CSC_A_QUARTER'
         lines=[

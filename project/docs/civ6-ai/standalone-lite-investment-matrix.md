@@ -183,6 +183,20 @@ on T150, the same turn the Quarter completed. The supplier returned
 on T197. Compare the T125 opening with an earlier Builder request on
 the Valencia foundation.
 
+**17 December, Valencia control and earlier Builder request.** Both
+T125–158 games loaded save `ee71a8fcf56a`. The control used
+`valencia125-retry` after the original attempt stalled before
+advancing a turn. In the trial, Spain followed the Builder strategy
+on T140 while Apothecaries 1571 was under construction. No Builder
+was close enough on T140. Both arms had one nearby on T141.
+Madrid reserved the Plantation on Tea 1572 at 297 and found a Builder
+on T145. The improvement supplied Valencia on T150 in both runs.
+
+The city production log and build queues were byte-identical across
+the two replays. Both had 122 Service turns in total. The original
+full-game delay to T197 did not recur in the control. Keep the existing
+Builder timing and investigate cases where labor stays unavailable.
+
 **Choose a case where moving the job could start a Service earlier.**
 Qasr Ibrim on 131226127 finished Bakers 1690 on T82. The first Maize
 reservation at 1764 after foundation came on T118 and supply began
@@ -465,6 +479,29 @@ exact site matches alone can be misleading.
 * Selkirk, 121226117. The T221 plan linked Bakers 2782 to plot 2856.
   The opening map had Flax on Plains there. The T222 foundation census
   reported empty Coast on 2856.
+
+#### Losing the sole Base before a Quarter exists
+
+The [supplier audit](../../tools/native_ai/late_placement/lite_supplier_contracts.py)
+with `--prospective` follows a current plan only when the same survey
+identified its *sole* Base. Stop at withdrawal, a new plan or any
+foundation on the Quarter site. Count same-player harvests or district
+placements on the input within 12 turns, including neighboring cities.
+After a loss, look for the proposed industry in the selling city.
+
+| Build | Maps | Plans losing sole Base | By T150 | Same industry later founded | On original plot |
+|---|---:|---:|---:|---:|---:|
+| sea1 | 4 | 28 | 9 | 2 | 1 |
+| balanced1 | 2 | 12 | 2 | 0 | 0 |
+| lean1 | 2 | 8 | 3 | 1 | 0 |
+
+Malinalco was the only case where the original Quarter followed
+through on the now unsupplied plot. The greater cost may be viable
+plans that never got another chance. Of the nine early sea1 losses,
+three went to Wonders, two to other Quarters, two to Hubs, one to a
+Campus and one to an Encampment. Prioritize a specific competitive
+alternative when a useful buyer can go beside its proposed supplier.
+Avoid tying up every provisional deposit as a standing reservation.
 
 ### Which district actually took the last Base?
 

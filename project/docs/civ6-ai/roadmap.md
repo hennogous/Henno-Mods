@@ -2,6 +2,16 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**17 December — customer first (1, 2 and 14).** Among two-site
+plans that placed one of the proposed districts first, the four
+sea1 maps had [54 Quarter starts and just one customer start](standalone-lite-investment-matrix.md#which-half-of-the-proposed-pair-comes-first).
+Test a weight of six for a precise customer location backed by a
+working input, preserving all natural yield comparisons. Keep the
+forecast and empire preference gates independent. Check the original
+seller and actual exchange after the second district goes down.
+Track [losses before foundation](standalone-lite-investment-matrix.md#losing-the-sole-base-before-a-quarter-exists)
+separately from destruction of an operating chain.
+
 **17 December — next integrated build.** [The Madrid replay](standalone-lite-investment-matrix.md#madrid-and-the-earlier-shrine)
 supports an earlier buyer forecast when the Quarter already has working
 supply and can build its seller. The new standalone rule uses a spare

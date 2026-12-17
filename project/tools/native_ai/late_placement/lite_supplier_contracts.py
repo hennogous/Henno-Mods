@@ -15,6 +15,60 @@ from lite_investment_results import district_starts
 from lite_supply_history import events
 
 
+def prospective(lines, seats):
+    """Find losses of the sole proposed Base before the Quarter exists.
+
+    An exchange names a preferred supplier even when it has backups.
+    Require the same review's single-deposit trace as well. A later plan
+    or an occupied Quarter site retires the earlier proposal immediately.
+    Count a neighbor's action too. Follow the selling city to see what it
+    actually built next. The 12-turn lifetime is an observation bound.
+    """
+    kinds, proposed, live = {}, {}, {}
+    losses, found = [], defaultdict(list)
+    for pos,line in enumerate(lines):
+        prefix,*a=line.strip().split('\t')
+        tag=prefix.rsplit(': ',1)[-1]
+        if tag=='CSC_QUARTER_WATCH_DISTRICT_INDEX':
+            info=dict(f.split('=',1) for f in a)
+            kinds[int(info['index'])]=info['districtType']
+        elif tag=='CSC_LIGHT_PLAN_SUPPLY':
+            t,p,c,kind,site,base,_=a
+            proposed[int(p),int(c),kind]=(int(t),int(site),int(base))
+        elif tag=='CSC_LITE_EXCHANGE_END':
+            live.pop((int(a[1]),int(a[2])),None)
+        elif tag=='CSC_LITE_EXCHANGE':
+            t,p,c,_,seller,q,site,_,_,base=map(int,a[:10])
+            live.pop((p,c),None)
+            if p not in seats or a[-1] not in ('quarter','layout') or base<0:
+                continue
+            kind=kinds[q]
+            if proposed.get((p,seller,kind))==(t,site,base):
+                live[p,c]=dict(player=p,city=seller,industry=kind,review=t,site=site,
+                               supplier=base,step=a[-1])
+        elif tag in ('CSC_QUARTER_WATCH_SITE','CSC_QUARTER_WATCH_OTHER_DISTRICT',
+                     'CSC_QUARTER_WATCH_HARVEST'):
+            r=dict(f.split('=',1) for f in a if '=' in f)
+            harvest=tag=='CSC_QUARTER_WATCH_HARVEST'
+            if not harvest and r['event']!='foundation':
+                continue
+            p,t,plot=(int(r[k]) for k in ('player','turn','plot'))
+            kind='harvest' if harvest else kinds[int(r['district'])]
+            if tag=='CSC_QUARTER_WATCH_SITE':
+                found[p,int(r['city']),kind].append((pos,t,plot))
+            for key,plan in list(live.items()):
+                if not harvest and plot==plan['site']:
+                    del live[key]
+                elif p==plan['player'] and plot==plan['supplier']:
+                    if 0<=t-plan['review']<=12:
+                        losses.append((pos,dict(plan,loss=t,cause=kind)))
+                    del live[key]
+    for pos,loss in losses:
+        starts=found[loss['player'],loss['city'],loss['industry']]
+        later=next(((t,i) for stamp,t,i in starts if stamp>pos),None)
+        yield dict(loss,later=later,same_plot=bool(later and later[1]==loss['site']))
+
+
 def district_losses(quarters, losses):
     """Same first-loss cohort as the retention report, even for shared plots."""
     first = {}
@@ -140,6 +194,14 @@ def trace(folder):
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
-    parser.add_argument('--unsupplied',action='store_true',help='Audit missing Base at foundation')
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument('--unsupplied',action='store_true',help='Audit missing Base at foundation')
+    group.add_argument('--prospective',action='store_true',help='Trace sole Base losses before foundation')
     options=parser.parse_args()
-    print(json.dumps(list((unsupplied if options.unsupplied else trace)(options.folder)), indent=2))
+    if options.prospective:
+        seats=set(load(options.folder/'source.json')['original_ai'])
+        with (options.folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
+            results=list(prospective(lines,seats))
+    else:
+        results=list((unsupplied if options.unsupplied else trace)(options.folder))
+    print(json.dumps(results, indent=2))
