@@ -10,6 +10,34 @@ from test_lite_lifecycle import LUA as SCRIPT, SQL as DATABASE
 
 
 class SupplierJobTests(unittest.TestCase):
+    def test_farm_ceiling_is_limited_to_the_active_farm_list(self):
+        from lite_shared_supply_trial import farm_weight_trial, verify_weights
+        tables=b"""
+        CREATE TABLE CSC_AI_RecoverJobs AS
+            SELECT 'A' Host, 'IMPROVEMENT_FARM' Job, 'F' Signal, 'X' Bias
+            UNION ALL SELECT 'B','IMPROVEMENT_FARM','F','Y'
+            UNION ALL SELECT 'A','IMPROVEMENT_MINE','M','Z';
+        CREATE TABLE AiFavoredItems(ListType,Item,Value);
+        INSERT INTO AiFavoredItems VALUES ('DefaultYieldBias','F',-100),
+            ('DefaultYieldBias','M',-100),('X','F',125),('Y','F',125),('Z','M',125),
+            ('Other','F',125),('X','M',125);
+        """
+        payload={SQL:tables,LUA:b'CSC_TEST_KEEP_INPUT'}
+        with sqlite3.connect(':memory:') as db:
+            db.executescript(farm_weight_trial(payload)[SQL].decode())
+            rows=db.execute("""SELECT Host,Job,Signal,Bias,4,d.Value,b.Value
+                FROM CSC_AI_RecoverJobs j
+                JOIN AiFavoredItems d ON d.ListType='DefaultYieldBias' AND d.Item=j.Signal
+                JOIN AiFavoredItems b ON b.ListType=j.Bias AND b.Item=j.Signal""").fetchall()
+            verify_weights(rows,3,True)
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM AiFavoredItems WHERE Value=1000').fetchone()[0],2)
+            with self.assertRaises(RuntimeError):
+                verify_weights(rows,3,False)
+            with self.assertRaises(RuntimeError):
+                verify_weights(rows+rows,6,True)
+        with self.assertRaises(RuntimeError):
+            farm_weight_trial({SQL:tables,LUA:b'ordinary'})
+
     def test_supply_requests_use_active_yields_and_report_native_overlap(self):
         from lite_recovery_history import audit
         a, b = 'CSC_AI_RECOVER_A', 'CSC_AI_RECOVER_B'

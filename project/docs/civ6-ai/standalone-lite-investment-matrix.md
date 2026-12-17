@@ -1352,6 +1352,29 @@ turns from T151 to T157. The +4 improvement preference left the
 outcome unchanged. Measure the separate building values at all
 three locations before considering a higher Farm price.
 
+### Measuring how much a Farm preference can do
+
+The [shared supplier replay](../../tools/native_ai/late_placement/lite_shared_supply_trial.py)
+keeps the existing four units of Farm adjacency and the same earlier
+activation check. For a sensitivity test only, increase the Farm
+strategy bias from 125 to 1,000. The default is −100. This asks for
+the largest positive player multiplier in the normalizer, assuming
+the native strategy transmits the requested percentage. Keep all
+other prices unchanged. Verify the values in the loaded database.
+
+In the Windows XP2 core `4de40abf`, the Wonder call at RVA `52a2e3`
+reaches the improvement evaluator at `530670`. Its adjacency path
+calls the yield reader at `5309ef` and the normalizer at `530a0b`.
+The latter function, `52b0f0`, scales by the yield definition, then
+adds a player bonus capped at 9 to the default multiplier of 1.
+The cap applies to this component. The final job also reflects the
+value of the proposed replacement, remaining turns and other inputs.
+
+Compare T175–199 on 131226137 to `shared175-working`. Look for a new
+reservation, the actual harvest and the four affected exchanges.
+Check other Farms too. A strong Farm strategy can encourage building
+Farms elsewhere, including on plots with no matching material.
+
 ### Reading native scores in short replays
 
 The [plot diagnostic](../../tools/native_ai/late_placement/lite_plot_log.py)

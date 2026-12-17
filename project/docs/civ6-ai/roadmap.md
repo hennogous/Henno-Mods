@@ -21,6 +21,10 @@ builder priorities spilling over to other industries. Compare total
 and non-Storekeeper output, expansion, economy and time with both
 previous candidates before widening the test.
 
+For 2.2, [test the upper bound on the Farm preference](standalone-lite-investment-matrix.md#measuring-how-much-a-farm-preference-can-do)
+separately on the two shared deposits. Check the Builder's next
+choice and the resulting exchanges before selecting a release price.
+
 **17 December — cost of registered yields.** [The T250 control](standalone-lite-investment-matrix.md#cost-of-registered-yields)
 added fifteen unused yields to stock. The same build queues and Service
 records took 0.85 s longer per turn and 1.51 s longer in the last

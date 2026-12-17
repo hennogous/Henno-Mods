@@ -48,10 +48,12 @@ def wonder_observer(player, supplier, watch_wonder):
 
 def replay(source, study, pin, start, end, player, label, customer=None, forecast=None, supplier=None,
            recover_from=None, surveys=(), timed=False, watch_buyer=None, other_inputs=(), watch_wonder=None,
-           plot_items=()):
+           plot_items=(), farm_trial=False):
     """The first launch freezes the restored package for subsequent matched arms."""
     pins=load(source.parent.parent/'study.json')['pins']
     protocol=load(source/'protocol.json')
+    require(not farm_trial or (supplier is not None and not timed),
+            'Use the Farm price trial only for an untimed supplier replay')
     seats=load(source/'source.json')['original_ai']
     watches=site_surveys(surveys,seats)
     wonder=wonder_observer(player,supplier,watch_wonder) if watch_wonder is not None else None
@@ -129,7 +131,9 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
             if timed=='yield-count':
                 from lite_review_clock import verify_extra_yields
                 write_json(out/'yield-count.json',verify_extra_yields(db))
-            if db.execute("SELECT 1 FROM sqlite_master WHERE name='CSC_AI_RecoverJobs'").fetchone():
+            has_jobs=db.execute("SELECT 1 FROM sqlite_master WHERE name='CSC_AI_RecoverJobs'").fetchone()
+            require(has_jobs or not farm_trial,'Farm trial requires recovery jobs')
+            if has_jobs:
                 # Experimental strategies can exist in the gameplay file
                 # even if a later statement failed. Verify both weights.
                 signals=db.execute("""SELECT j.Host,j.Job,j.Signal,j.Strategy,a.YieldChange,d.Value,b.Value
@@ -140,9 +144,9 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
                     JOIN Strategy_Priorities s ON s.StrategyType=j.Strategy AND s.ListType=j.Bias
                     ORDER BY j.Strategy,j.Host""").fetchall()
                 write_json(out/'repair-signals.json',signals)
-                require(signals and all(tuple(r[4:])==(4,-100,125) for r in signals)
-                        and len(signals)==db.execute("SELECT COUNT(*) FROM CSC_AI_RecoverJobs").fetchone()[0],
-                        'Incomplete repair signals')
+                from lite_shared_supply_trial import verify_weights
+                verify_weights(signals,db.execute("SELECT COUNT(*) FROM CSC_AI_RecoverJobs").fetchone()[0],
+                               farm_trial)
                 if timed=='pooled-jobs':
                     jobs={r[1] for r in signals}
                     types={r[2] for r in signals}

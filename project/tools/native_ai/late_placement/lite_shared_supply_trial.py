@@ -6,7 +6,42 @@ the Builder's actual reservations and completed exchanges before considering
 a release change. No new yield types, persistent flags or additional scans.
 """
 from driver import require
-from rhai5_delivery import LUA
+from rhai5_delivery import LUA, SQL
+
+
+def farm_weight_trial(payload):
+    """Diagnostic upper bound on the same improvement preference.
+
+    Standalone XP2 caps the player contribution to NormalizeYields at
+    +9 before adding the ordinary unit. Offset the existing -100 default
+    with +1000 while the Farm strategy is active. The observed reservation
+    can change by a different factor because the job has other terms.
+    This is deliberately a sensitivity test. It affects every matching
+    Farm for that player, including empty land and new Builder requests.
+    """
+    require(b'CSC_TEST_KEEP_INPUT' in payload[LUA] and
+            b'CREATE TABLE CSC_AI_RecoverJobs AS' in payload[SQL],
+            'Start from the earlier shared input replay')
+    return {**payload, SQL:payload[SQL]+b"""
+-- Replay only. Price the existing Farm signal, preserving all other jobs.
+UPDATE AiFavoredItems SET Value=1000
+WHERE Value=125 AND EXISTS (
+    SELECT 1 FROM CSC_AI_RecoverJobs j
+    WHERE j.Job='IMPROVEMENT_FARM' AND j.Bias=AiFavoredItems.ListType
+        AND j.Signal=AiFavoredItems.Item
+);
+"""}
+
+
+def verify_weights(rows, expected_edges, farm_trial):
+    """Verify all loaded edges, including any Farm shared by two industries."""
+    require(rows and len(rows)==expected_edges and
+            len({(r[0],r[1]) for r in rows})==expected_edges, 'Incomplete repair signals')
+    if farm_trial:
+        require(any(r[1]=='IMPROVEMENT_FARM' for r in rows),'No Farm signal in this build')
+    for row in rows:
+        bias=1000 if farm_trial and row[1]=='IMPROVEMENT_FARM' else 125
+        require(tuple(row[4:])==(4,-100,bias), 'Unexpected recovery weight for '+row[0]+' '+row[1])
 
 
 def input_receipts(log, player, plots):
