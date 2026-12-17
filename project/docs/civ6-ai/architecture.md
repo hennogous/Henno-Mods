@@ -62,6 +62,23 @@ stricter operating or queued producer test for a sale that trades
 away natural adjacency. These checks reuse the current review and
 the existing private yield. They add no persistent plans or timers.
 
+Standalone Lite can ask the native Builder evaluator to restore a
+missing link. The player-level strategy affects other eligible tiles,
+so a request requires a legal supplier job and an exchange whose
+other prerequisites already hold. Every Quarter keeps its gameplay
+mapping. Farm and Mine each get a private yield, and improvements
+that require a resource share a third. SQL checks the loaded placement
+rules, including modded hosts. A job that also allows bare terrain or
+features gets its own price instead of joining the resource group.
+
+The [three-Quarter tests](standalone-lite-investment-matrix.md#two-lean-maps-17-december)
+used 12 relationships, six strategies and three recovery yields.
+Farm requests keep separate industry cooldowns. Lua resolves simultaneous
+requests for one yield by stable strategy ID, so a player asks for each
+price only once that turn. Civ can still decline the selected strategy
+during its cooldown. No timer is simulated in Lua. The comparison
+records actual activation separately from reservations and repair.
+
 The 17 December consolidation combined two player preference passes.
 In an offline comparison with `483203de`, the requested city and item
 sets agreed in 65,536 simulated states. The fixture varied supply,

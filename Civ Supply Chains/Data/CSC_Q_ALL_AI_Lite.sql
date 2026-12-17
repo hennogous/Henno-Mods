@@ -779,29 +779,47 @@ WHERE Role = 'producer' AND Stage = 2
 
 -- Restore an exchange missing one improvement (standalone, 3.2 and 13.1).
 -- Use the same Quarter / improvement edges as normal Builder guidance,
--- including modded hosts. One signal serves all materials on that edge.
--- A Farm can also go on bare land. Lua therefore switches on the matching
--- player-wide priority only while one legal job could restore a Service.
+-- including modded hosts. Each extra yield widens Civ's native evaluation
+-- arrays even while idle. Keep a rule per edge but share the price.
+-- Farms made up 387 of 438 requested job turns in the first audit.
+-- Retain a separate strategy per industry for their 20-turn cooldown.
 CREATE TABLE CSC_AI_RecoverJobs AS
-SELECT DISTINCT a.ID AS Origin, a.AdjacentDistrict AS Host, i.ImprovementType AS Job,
-    'YIELD_CSC_AI_RECOVER_' || s.QuarterKey || '__' || i.ImprovementType AS Signal,
-    'CSC_AI_RECOVER_' || s.QuarterKey || '__' || i.ImprovementType AS Strategy,
-    'CSC_AI_RECOVER_BIAS_' || s.QuarterKey || '__' || i.ImprovementType AS Bias
-FROM CSC_AI_LightSupply s
-JOIN Improvement_Adjacencies i ON i.ImprovementType = s.ImprovementType
-JOIN Adjacency_YieldChanges a ON a.ID = i.YieldChangeId
-    AND a.AdjacentDistrict = 'DISTRICT_CSC_' || s.QuarterKey || '_QUARTER'
-WHERE a.ID GLOB 'CSC_AI_SUPPLY_JOB_*'
-    AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0);
+WITH Jobs AS (
+    SELECT DISTINCT a.ID AS Origin, a.AdjacentDistrict AS Host, i.ImprovementType AS Job,
+        CASE WHEN i.ImprovementType = 'IMPROVEMENT_FARM' THEN s.QuarterKey || '__' ELSE '' END
+            || i.ImprovementType AS RequestKey
+    FROM CSC_AI_LightSupply s
+    JOIN Improvement_Adjacencies i ON i.ImprovementType = s.ImprovementType
+    JOIN Adjacency_YieldChanges a ON a.ID = i.YieldChangeId
+        AND a.AdjacentDistrict = 'DISTRICT_CSC_' || s.QuarterKey || '_QUARTER'
+    WHERE a.ID GLOB 'CSC_AI_SUPPLY_JOB_*'
+        AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0)
+)
+SELECT Origin, Host, Job,
+    -- A job legal on bare terrain or features gets its own price. Raising
+    -- a Pasture should never raise every ordinary Farm or Mine as well.
+    -- Resource-only jobs can also help another eligible deposit while
+    -- active. Lua still requests the price for a real local exchange.
+    'YIELD_CSC_AI_RECOVER_' || CASE
+        WHEN EXISTS (SELECT 1 FROM Improvement_ValidResources r WHERE r.ImprovementType = Jobs.Job)
+            AND NOT EXISTS (SELECT 1 FROM Improvement_ValidTerrains t WHERE t.ImprovementType = Jobs.Job)
+            AND NOT EXISTS (SELECT 1 FROM Improvement_ValidFeatures f WHERE f.ImprovementType = Jobs.Job)
+        THEN 'RESOURCE_ONLY' ELSE Job END AS Signal,
+    'CSC_AI_RECOVER_' || RequestKey AS Strategy,
+    'CSC_AI_RECOVER_BIAS_' || RequestKey AS Bias
+FROM Jobs;
+
+CREATE TEMP TABLE CSC_RecoverySignals AS
+SELECT DISTINCT Signal, Strategy, Bias FROM CSC_AI_RecoverJobs ORDER BY Signal, Strategy;
 
 INSERT INTO Types
         (   Type,   Kind   )
-SELECT Signal, 'KIND_YIELD' FROM CSC_AI_RecoverJobs
-UNION ALL SELECT Strategy, 'KIND_VICTORY_STRATEGY' FROM CSC_AI_RecoverJobs;
+SELECT DISTINCT Signal, 'KIND_YIELD' FROM CSC_RecoverySignals
+UNION ALL SELECT Strategy, 'KIND_VICTORY_STRATEGY' FROM CSC_RecoverySignals;
 
 INSERT INTO Yields
         (   YieldType,   Name,   IconString,   OccupiedCityChange,   DefaultValue   )
-SELECT Signal, 'LOC_CSC_AI_PLACEMENT_NAME', '', 0, 1 FROM CSC_AI_RecoverJobs;
+SELECT DISTINCT Signal, 'LOC_CSC_AI_PLACEMENT_NAME', '', 0, 1 FROM CSC_RecoverySignals;
 
 -- Four extra private units moved Buhen's repair ahead of a Solar Farm.
 -- Lua checks the actual Service unlock. Keeping this yield distinct from
@@ -817,31 +835,33 @@ SELECT Job, 'CSC_EXTRA_' || Origin FROM CSC_AI_RecoverJobs ORDER BY Origin;
 
 INSERT INTO Strategies
         (   StrategyType,   NumConditionsNeeded   )
-SELECT Strategy, 1 FROM CSC_AI_RecoverJobs;
+SELECT Strategy, 1 FROM CSC_RecoverySignals;
 
 INSERT INTO StrategyConditions
         (   StrategyType,   ConditionFunction,   StringValue,   ThresholdValue,   Forbidden,   Exclusive   )
-SELECT Strategy, 'Call Lua Function', Strategy, 1, 0, 0 FROM CSC_AI_RecoverJobs
-UNION ALL SELECT Strategy, 'Call Lua Function', Strategy, 101, 1, 1 FROM CSC_AI_RecoverJobs;
+SELECT Strategy, 'Call Lua Function', Strategy, 1, 0, 0 FROM CSC_RecoverySignals
+UNION ALL SELECT Strategy, 'Call Lua Function', Strategy, 101, 1, 1 FROM CSC_RecoverySignals;
 
 INSERT INTO AiListTypes
         (   ListType   )
-SELECT Bias FROM CSC_AI_RecoverJobs;
+SELECT Bias FROM CSC_RecoverySignals;
 
 INSERT INTO AiLists
         (   ListType,   System   )
-SELECT Bias, 'Yields' FROM CSC_AI_RecoverJobs;
+SELECT Bias, 'Yields' FROM CSC_RecoverySignals;
 
 INSERT INTO Strategy_Priorities
         (   StrategyType,   ListType   )
-SELECT Strategy, Bias FROM CSC_AI_RecoverJobs;
+SELECT Strategy, Bias FROM CSC_RecoverySignals;
 
 -- Cancel the default, then restore the normal private placement weight
 -- (100 + 25) during recovery. The yield has no spendable counterpart.
 INSERT INTO AiFavoredItems
         (   ListType,   Item,   Favored,   Value   )
-SELECT 'DefaultYieldBias', Signal, 0, -100 FROM CSC_AI_RecoverJobs
-UNION ALL SELECT Bias, Signal, 0, 125 FROM CSC_AI_RecoverJobs;
+SELECT DISTINCT 'DefaultYieldBias', Signal, 0, -100 FROM CSC_RecoverySignals
+UNION ALL SELECT Bias, Signal, 0, 125 FROM CSC_RecoverySignals;
+
+DROP TABLE CSC_RecoverySignals;
 
 -- Service research (standalone Lite, Problems 6.1 / 9.1 / 12.1).
 -- Read the activation gates, including benefits without a scalar yield

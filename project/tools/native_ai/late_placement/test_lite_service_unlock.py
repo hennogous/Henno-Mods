@@ -30,6 +30,9 @@ class ServiceResearch(unittest.TestCase):
             CREATE TABLE Technologies(TechnologyType,Cost);
             CREATE TABLE CivicPrereqs(Civic,PrereqCivic);
             CREATE TABLE TechnologyPrereqs(Technology,PrereqTech);
+            CREATE TABLE Improvement_ValidResources(ImprovementType);
+            CREATE TABLE Improvement_ValidTerrains(ImprovementType);
+            CREATE TABLE Improvement_ValidFeatures(ImprovementType);
             CREATE TABLE Types(Type PRIMARY KEY,Kind);
             CREATE TABLE Yields(YieldType,Name,IconString,OccupiedCityChange,DefaultValue);
             CREATE TABLE ModifierArguments(ModifierId,Name,Value);
@@ -65,10 +68,7 @@ class ServiceResearch(unittest.TestCase):
         return db
 
     def test_farm_cooldowns_remain_independent_for_all_mapped_industries(self):
-        from lite_recovery_pool import pooled_jobs
         from lite_research_pool import channel_report
-        from rhai5_delivery import LUA as code, SQL as definitions
-        pin=pooled_jobs({code:LUA.encode(),definitions:SQL.encode()},separate_farms=True)
         db=self.database(0)
         db.executescript("""
             CREATE TABLE CSC_AI_LightSupply(QuarterKey,ImprovementType);
@@ -76,44 +76,28 @@ class ServiceResearch(unittest.TestCase):
             CREATE TABLE Adjacency_YieldChanges(ID PRIMARY KEY,Description,YieldType,YieldChange,
                                                 TilesRequired,AdjacentDistrict);
         """)
-        for industry in ('X','Y','Z'):
+        for industry in 'ABCDEFGH':
             for job in ('IMPROVEMENT_FARM','OTHER'):
                 key='CSC_AI_SUPPLY_JOB_'+industry+job
                 db.execute('INSERT INTO CSC_AI_LightSupply VALUES (?,?)',(industry,job))
                 db.execute('INSERT INTO Improvement_Adjacencies VALUES (?,?)',(job,key))
                 db.execute('INSERT INTO Adjacency_YieldChanges(ID,AdjacentDistrict) VALUES (?,?)',
                            (key,'DISTRICT_CSC_'+industry+'_QUARTER'))
-        # Shipping research also runs beside the original one-per-edge
-        # recovery rules. Check this combination before the trial grouping.
-        original=sqlite3.connect(':memory:')
-        self.addCleanup(original.close)
-        db.commit()
-        db.backup(original)
-        original.executescript(SQL[SQL.index('CREATE TABLE CSC_AI_RecoverJobs'):SQL.index('-- Service research (standalone')])
-        report=channel_report(original,per_edge=True)
-        self.assertEqual((report['total'],len(report['research']),len(report['recovery'])),(8,2,6))
-        sql=pin[definitions].decode()
-        db.executescript(sql[sql.index('CREATE TABLE CSC_AI_RecoverJobs'):sql.index('-- Service research (standalone')])
+        db.executescript(SQL[SQL.index('CREATE TABLE CSC_AI_RecoverJobs'):SQL.index('-- Service research (standalone')])
         self.assertEqual(db.execute("""SELECT Job,COUNT(*),COUNT(DISTINCT Signal),COUNT(DISTINCT Strategy)
             FROM CSC_AI_RecoverJobs GROUP BY Job ORDER BY Job""").fetchall(),
-            [('IMPROVEMENT_FARM',3,3,3),('OTHER',3,1,1)])
-        report=channel_report(db)
-        self.assertEqual((report['total'],len(report['research']),len(report['recovery'])),(6,2,6))
-        db.execute("DELETE FROM Adjacency_YieldChanges WHERE ID='CSC_EXTRA_CSC_AI_SUPPLY_JOB_XOTHER'")
+            [('IMPROVEMENT_FARM',8,1,8),('OTHER',8,1,1)])
+        report=channel_report(db,grouped=True)
+        self.assertEqual((report['total'],len(report['research']),len(report['recovery'])),(4,2,16))
+        db.execute("DELETE FROM Adjacency_YieldChanges WHERE ID='CSC_EXTRA_CSC_AI_SUPPLY_JOB_AOTHER'")
         with self.assertRaisesRegex(RuntimeError,'Incomplete repair'):
-            channel_report(db)
+            channel_report(db,grouped=True)
 
     def test_group_only_resource_jobs_and_keep_cooldown_keys(self):
-        from lite_recovery_pool import group_channels, pooled_jobs, ONE_PRICE
         from lite_research_pool import channel_report
-        from rhai5_delivery import LUA as code, SQL as definitions
-        pin=group_channels(pooled_jobs({code:LUA.encode(),definitions:SQL.encode()},separate_farms=True))
         db=self.database(0)
         db.executescript("""
             CREATE TABLE CSC_AI_LightSupply(QuarterKey,ImprovementType);
-            CREATE TABLE Improvement_ValidResources(ImprovementType);
-            CREATE TABLE Improvement_ValidTerrains(ImprovementType);
-            CREATE TABLE Improvement_ValidFeatures(ImprovementType);
             CREATE TABLE Improvement_Adjacencies(ImprovementType,YieldChangeId);
             CREATE TABLE Adjacency_YieldChanges(ID PRIMARY KEY,Description,YieldType,YieldChange,
                                                 TilesRequired,AdjacentDistrict);
@@ -128,8 +112,7 @@ class ServiceResearch(unittest.TestCase):
                 db.execute('INSERT INTO Improvement_Adjacencies VALUES (?,?)',(job,key))
                 db.execute('INSERT INTO Adjacency_YieldChanges(ID,AdjacentDistrict) VALUES (?,?)',
                            (key,'DISTRICT_CSC_'+industry+'_QUARTER'))
-        sql=pin[definitions].decode()
-        db.executescript(sql[sql.index('CREATE TABLE CSC_AI_RecoverJobs'):sql.index('-- Service research (standalone')])
+        db.executescript(SQL[SQL.index('CREATE TABLE CSC_AI_RecoverJobs'):SQL.index('-- Service research (standalone')])
         report=channel_report(db,grouped=True)
         self.assertEqual(len(report['recovery']),8)
         self.assertEqual(len({r[2] for r in report['recovery']}),3)
@@ -138,8 +121,9 @@ class ServiceResearch(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'Incorrect recovery group'):
             channel_report(db,grouped=True)
         vm=LuaRuntime()
-        vm.compile(pin[code])
-        vm.execute("local recoverySignals={x='farm',y='farm',z='pasture'}\n"+ONE_PRICE+"""
+        vm.compile(LUA)
+        gate=LUA[LUA.index('    local function limitSignals('):LUA.index('    local function restoreInput(')]
+        vm.execute("local recoverySignals={x='farm',y='farm',z='pasture'}\nlocal requests={'x','y','z'}\n"+gate+"""
             local state={y=1,x=1,z=1,topic=2}
             limitSignals(state)
             assert(state.x==1 and not state.y and state.z==1 and state.topic==2)
@@ -174,10 +158,7 @@ class ServiceResearch(unittest.TestCase):
             self.assertEqual(db.execute('SELECT * FROM '+table).fetchall(), [], table)
 
     def test_pooling_jobs_keeps_both_host_edges_and_a_single_listener(self):
-        from lite_recovery_pool import pooled_jobs
-        from rhai5_delivery import LUA as code, SQL as definitions
-        pin=pooled_jobs({code:LUA.encode(),definitions:SQL.encode()})
-        sql=pin[definitions].decode()
+        sql=SQL
         db=self.database(0)
         db.executescript("""
             CREATE TABLE CSC_AI_LightSupply(QuarterKey, ImprovementType);
@@ -200,15 +181,22 @@ class ServiceResearch(unittest.TestCase):
         self.assertEqual(db.execute("""SELECT COUNT(*) FROM CSC_AI_RecoverJobs j
             JOIN Adjacency_YieldChanges a ON a.ID='CSC_EXTRA_' || j.Origin AND a.YieldType=j.Signal
             AND a.AdjacentDistrict=j.Host AND a.YieldChange=4""").fetchone()[0],3)
-        lua=pin[code].decode()
-        body=lua[lua.index('    local listeners={}\n    for _,jobs in pairs(recovery)'):lua.index('-- On load, process any saved urgent')]
+        lua=LUA
+        setup=lua[lua.index('    local recovery={}'):lua.index('    local function limitSignals(')]
+        body=lua[lua.index('    for _,strategy in ipairs(requests) do register'):lua.index('-- On load, process any saved urgent')]
         vm=LuaRuntime()
         vm.compile(lua)
         vm.execute("""do
-            local recovery={{'F'},{'F','G'}}
+            local rows={{Host='B',Job='G',Strategy='G'},{Host='A',Job='F',Strategy='F'},
+                        {Host='B',Job='F',Strategy='F'}}
+            local GameInfo={Districts={A={Index=1},B={Index=2}},Improvements={F={Index=1},G={Index=2}},
+                CSC_AI_RecoverJobs=function()
+                    local i=0
+                    return function() i=i+1;return rows[i] end
+                end}
             local seen={}
             local function register(k,v)assert(not seen[k] and v==k);seen[k]=true end
-        """ + body.rstrip()[:-3] + 'assert(seen.F and seen.G) end')
+        """ + setup + body.rstrip()[:-3] + "assert(seen.F and seen.G and requests[1]=='F') end")
 
     def test_recovery_job_maps_are_private_and_deduplicated(self):
         for workshop in (0,1):

@@ -1,5 +1,19 @@
 # Current CSC AI status
 
+**17 December — next standalone candidate.** The main code now
+includes the [earlier buyer forecast](standalone-lite-investment-matrix.md#madrid-and-the-earlier-shrine)
+and the 18-yield layout. In an offline comparison with the tested
+lean build, all 12 job mappings, six activation strategies and three
+recovery yields matched. All 64 simultaneous demand combinations
+selected the same strategy set. The eight-industry SQL fixture
+kept 16 job mappings on two prices. The new combination still
+needs full games.
+Keep the existing terrain price and ordinary Farm weight. In the
+[Madrid comparison](standalone-lite-investment-matrix.md#can-one-producer-forecast-replace-the-no-base-penalty)
+the Wind Mill preview showed −96 but every captured native price
+stayed the same. The Farm ceiling bought no additional Service turns
+for the affected player.
+
 **17 December — both lean games complete.** [The two-map comparison](standalone-lite-investment-matrix.md#two-lean-maps-17-december)
 returned 3,326 Service turns, 1,712 outside Storekeeper, at 7.75 s
 per turn. That saves 0.20 s against the balanced candidate at a cost

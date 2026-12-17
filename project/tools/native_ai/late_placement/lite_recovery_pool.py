@@ -1,9 +1,8 @@
-"""Replay-only test of one private recovery signal per improvement type.
+"""Historical overlays for replays of the original per-industry job prices.
 
-The economic reader still checks an actual local exchange one improvement
-short of operating. The wider effect is explicit: when one exchange wants
-a Farm, all mapped Farm edges for that player can receive the increment.
-Test actual choices and uptime against the original per-industry signals.
+The main standalone SQL and Lua now implement the grouped prices directly.
+Use the unmodified package for new comparisons. Only pass an archived
+pre-grouping package to these helpers to reproduce earlier experiments.
 """
 from driver import require
 from rhai5_delivery import LUA, SQL
@@ -78,6 +77,8 @@ def pooled_jobs(payload, *, separate_farms=False):
     start=sql.index('CREATE TABLE CSC_AI_RecoverJobs AS')
     end=sql.index('-- Service research (standalone',start)
     rules=sql[start:end]
+    require('CREATE TEMP TABLE CSC_RecoverySignals' not in rules,
+            'Already grouped. Use the main Lite package directly.')
     fragment=" || s.QuarterKey || '__' || i.ImprovementType"
     require(rules.count(fragment)==3,'Review the recovery strategy keys')
     suffix=" || i.ImprovementType"

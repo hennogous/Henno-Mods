@@ -5226,12 +5226,38 @@ if workshop==0 and GameInfo.CSC_AI_ServiceResearch then
     -- T203, then disappeared T209. Also recognize an empty, still legal
     -- supply plot. Never ask for a different use of an occupied tile.
     local recovery={}
+    local recoverySignals,requests={},{}
     if GameInfo.CSC_AI_RecoverJobs then
         for row in GameInfo.CSC_AI_RecoverJobs() do
             local host,job=GameInfo.Districts[row.Host],GameInfo.Improvements[row.Job]
             if host and job then
                 recovery[host.Index]=recovery[host.Index] or {}
                 recovery[host.Index][job.Index]=row.Strategy
+                -- Several mapped Quarters may request the same job. The
+                -- strategy owns one callback even when its sites differ.
+                if not recoverySignals[row.Strategy] then
+                    requests[#requests+1]=row.Strategy
+                    recoverySignals[row.Strategy]=row.Signal or row.Strategy
+                end
+            end
+        end
+        table.sort(requests)
+    end
+    -- Multiple +125 preferences on one yield would stack. Let the first
+    -- requested strategy in stable ID order speak for that yield. The
+    -- engine controls readoption after a stop. A request can still miss
+    -- during cooldown. Recompute from live jobs on each player turn.
+    local function limitSignals(state)
+        local used
+        for _,strategy in ipairs(requests) do
+            if state[strategy] then
+                local signal=recoverySignals[strategy]
+                if used and used[signal] then
+                    state[strategy]=nil
+                else
+                    used=used or {}
+                    used[signal]=true
+                end
             end
         end
     end
@@ -5319,6 +5345,7 @@ if workshop==0 and GameInfo.CSC_AI_ServiceResearch then
                 if topics[topic] and count>0 then print('CSC_LITE_UNLOCK_READY',turn,pid,topic,count) end
             end
         end
+        limitSignals(state)
         return state
     end
 
@@ -5346,9 +5373,7 @@ if workshop==0 and GameInfo.CSC_AI_ServiceResearch then
         end)
     end
     for topic in pairs(topics) do register(topic,'CSC_LiteResearch_'..topic) end
-    for _,jobs in pairs(recovery) do
-        for _,strategy in pairs(jobs) do register(strategy,strategy) end
-    end
+    for _,strategy in ipairs(requests) do register(strategy,strategy) end
 end
 
 -- On load, process any saved urgent cities only after installing the same
