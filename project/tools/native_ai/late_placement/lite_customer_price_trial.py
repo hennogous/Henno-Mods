@@ -7,6 +7,60 @@ is still chosen by Lite's ordinary solver. No plot ID enters this treatment.
 from driver import require
 from rhai5_delivery import LUA, SQL
 
+
+# Only the original solver's exact +1 expression is eligible. A speculative
+# pair can lose the Quarter footprint to another project, so use the smaller
+# existing weight (6), never the established seller's top weight (18).
+# This does not raise an empire preference or forecast either building.
+OPENING_PRICE = """
+                    if pattern and pattern.gain==1 and not pattern.weight and workshop==0
+                            and target.priority==4 and focus and focus.step=='layout'
+                            and focus.host==host.Index and focus.target==target.site.index
+                            and pid==TEST_PLAYER and cid==TEST_CITY and host.DistrictType=='TEST_HOST' then
+                        local cache=snapshot.supplierRings and snapshot.supplierRings[focus.quarter]
+                        local ring=cache and cache[focus.source]
+                        local safe=ring and ring.baseWorking>0 and focus.seller==cid
+                        if safe then
+                            -- Require equivalent or better ordinary yields on every
+                            -- owned alternative, even for mixed-yield districts.
+                            -- The ordinary signed search checked frontier spill.
+                            for _,row in ipairs(rows) do
+                                if row~=target and row.owned then
+                                    local other=ordinaryAdjacency(row,ui,pid,cid,host.Index)
+                                    if not other or not noWorse(yields,other) or row.sharedPoint then
+                                        safe=false;break
+                                    end
+                                end
+                            end
+                        end
+                        if safe then
+                            servicePolicy.priceCustomerSite(pattern,host.DistrictType,true)
+                            print('CSC_TEST_OPENING_BUYER_PRICE',Game.GetCurrentGameTurn(),pid,cid,
+                                host.DistrictType,target.site.index,focus.source,pattern.weight or 0)
+                        end
+                    end
+"""
+
+
+def opening_price_trial(payload, player, city, host):
+    """Replay only. Reprice the planner's own customer before either district exists.
+
+    The logged city and host bound the experiment. No plot is prescribed.
+    Preserve the replay's threshold counts and the original confidence bit.
+    """
+    import re
+    require(re.fullmatch(r'DISTRICT_[A-Z0-9_]+',host)
+            and all(type(n) is int and n>=0 for n in (player,city)),'Invalid opening trial')
+    code=payload[LUA].decode().replace('\r\n','\n')
+    gate='                    if pattern and (not best or target.priority>best.rank or'
+    signature='function servicePolicy.priceCustomerSite(pattern,host)'
+    grade='    local single=pattern.gain==1'
+    require(all(code.count(s)==1 for s in (gate,signature,grade)),'Unknown opening price path')
+    trial=OPENING_PRICE.replace('TEST_PLAYER',str(player)).replace('TEST_CITY',str(city)).replace('TEST_HOST',host)
+    code=code.replace(signature,signature[:-1]+',opening)').replace(grade,grade+' and not opening')
+    return {**payload,LUA:code.replace(gate,trial+gate).encode()}
+
+
 RULES = """
 -- Reprice the signed clues as a unit. Keep old IDs for their saved flags.
 -- Positive and negative terms need identical scaling to preserve cancellation.

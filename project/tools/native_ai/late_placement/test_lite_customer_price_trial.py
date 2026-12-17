@@ -12,6 +12,56 @@ from test_lite_lifecycle import section
 
 
 class PriceTrial(unittest.TestCase):
+    def test_customer_first_uses_existing_six_weight_only_for_the_served_equal_site(self):
+        from lite_customer_price_trial import opening_price_trial
+        source=Path(__file__).resolve().parents[4]/'Civ Supply Chains'/LUA
+        pin=opening_price_trial({LUA:source.read_bytes(),SQL:b'fixed'},1,9,'DISTRICT_TEST')
+        self.assertEqual(pin[SQL],b'fixed')
+        text=pin[LUA].decode('utf-8-sig')
+        vm=LuaRuntime()
+        vm.compile(text)
+        price=text[text.index('function servicePolicy.priceCustomerSite('):text.index('-- Clear the previous bundle')]
+        opening=text[text.index('                    if pattern and pattern.gain==1 and not pattern.weight'):
+                     text.index('                    if pattern and (not best or target.priority>best.rank or')]
+        vm.execute("""
+            local servicePolicy,DB={}, {MakeHash=function(id)return id end}
+            local p='CSC_AI_SERVICE_SITE_WEIGHTED_DISTRICT_TEST__P_ANY_DISTRICT_AT_2'
+            local n='CSC_AI_SERVICE_SITE_WEIGHTED_DISTRICT_TEST__N_FEATURE_FOREST_AT_1'
+            local patternIds={[p]=p,[n]=n}
+            local Game={GetCurrentGameTurn=function()return 22 end}
+            local print=function()end
+            local workshop,pid,cid=0,1,9
+            local focus={step='layout',quarter=3,host=1,target=15,source=11,seller=9}
+            local ring={baseWorking=1}
+            local snapshot={supplierRings={[3]={[11]=ring}}}
+            local target={priority=4,site={index=15}}
+            local rival={owned=true,value=2}
+            local rows={target,rival}
+            local host={Index=1,DistrictType='DISTRICT_TEST'}
+            local yields=2
+            local function ordinaryAdjacency(row)return row.value end
+            local function noWorse(a,b)return a>=b end
+        """ + price + """
+            local function check()
+                local pattern={gain=1,terms={{clue='ANY_DISTRICT',tiles=2},
+                    {clue='FEATURE_FOREST',tiles=1,negative=true}}}
+        """ + opening + """
+                if pattern.weight then
+                    assert(pattern.terms[1].id==p and pattern.terms[2].id==n)
+                end
+                return pattern.weight
+            end
+            assert(check()==6)
+            for _,case in ipairs({{rival,'value',3},{rival,'value',false},
+                    {rival,'sharedPoint',true},{ring,'baseWorking',0},{focus,'seller',8},
+                    {focus,'target',14},{focus,'host',2},{target,'priority',6},{focus,'step','customer'}}) do
+                local old=case[1][case[2]]
+                case[1][case[2]]=case[3];assert(not check());case[1][case[2]]=old
+            end
+            workshop=1;assert(not check());workshop=0
+            patternIds[n]=nil;assert(not check())
+        """)
+
     def test_available_producer_only_primes_spare_buyer_slot(self):
         source=Path(__file__).resolve().parents[4]/'Civ Supply Chains'/LUA
         text=source.read_text(encoding='utf-8-sig')

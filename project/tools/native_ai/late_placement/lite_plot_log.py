@@ -155,10 +155,11 @@ def probe(source, study, pin, start, end, player, label, city, items, **options)
     from lite_service_unlock_replay import replay
     # Allow a review interval followed by the wait from nomination to
     # foundation. The second Teotihuacan order took six further turns.
-    # Wonder orders can already be in progress in the save immediately
-    # before submission. Allow the previous 25-turn checkpoint and five
-    # turns for selection. Keep the much larger plot log off in benchmarks.
-    limit = 30 if options.get('watch_wonder') else 20
+    # Wonder and customer orders can already be in progress in the save
+    # immediately before submission. Allow the previous 25-turn checkpoint
+    # and five turns for selection when observing placement alternatives.
+    # Keep the much larger plot log off in benchmarks.
+    limit = 30 if options.get('watch_wonder') or options.get('surveys') else 20
     require(0<end-start<=limit and not options.get('timed') and not native_inventory(),
             'Use an idle machine and an untimed short replay')
     require(not (study/label).exists() and not (study/'PAUSE').exists(), 'Check replay queue')

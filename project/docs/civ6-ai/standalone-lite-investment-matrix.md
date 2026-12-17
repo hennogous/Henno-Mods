@@ -299,6 +299,56 @@ Replay T100–120 with the same +12 site price in both arms. Let the
 earlier Textile Workshop forecast renew at the T112 review only if
 the city still meets the site and supply tests.
 
+### Which half of the proposed pair comes first?
+
+Across the four sea1 maps, 54 two-site plans got their Quarter on
+the proposed plot first. **Only one got the customer there first.**
+The [layout reader](../../tools/native_ai/late_placement/lite_exchange_results.py)
+follows each plan while its two footprints remain current. A revised
+plan starts a new observation. This is a narrower question than
+counting every adjacent district in a completed game.
+
+| What happened after those 54 Quarter starts | Plans |
+|---|---:|
+| Kept the same two footprints into the customer review | 35 |
+| Also issued a customer cue for that plan | 19 |
+| Both founded during that continuous plan | 6 |
+| Later operated a Service on that exact handoff | 5 |
+
+Following the original Quarter even after replanning, 16 received
+the intended district type next door. Ten used the originally proposed
+plot and six used alternatives. Twelve went on to operate an exchange
+for 882 Service turns. Allowing a customer to move to a good adjacent
+alternative matters.
+
+**The reverse order still has a weak signal.** All 347
+`CSC_LITE_CUSTOMER_INVESTMENT` records with basis `layout` used
+one raw point and no weight upgrade. These represent 86 different
+map, player, city and customer-type combinations. Of the 347 reviews,
+301 reported the host available and 46 anticipated an opening slot.
+The existing upgrade requires an established Quarter with working
+supply. A customer in a proposed layout cannot qualify under that rule.
+
+On six customer-first starts the last spatial review strictly before
+the winning request proposed that customer as part of a two-site plan
+within 12 turns. Only Ålesund's Encampment matched the proposal.
+In Meroë on 121226117 the AI received the same Holy Site cue at 1614
+on T39 and T43 alongside Tailors 1540. Contract submission came on T45.
+The AI founded the Holy Site at 1763 on T47. The same choice appeared
+in balanced1 and lean1. In Antananarivo on 141226147 the T146 plan
+was Tailors 1990 and Holy Site 2064. The T147 Holy Site request won
+2212. The AI then built the suggested Tailors on 1990 beside a working
+supplier. Check the T147 review and reservation before attributing
+this miss to price.
+
+The [Meroë diagnostic](../../tools/native_ai/late_placement/lite_customer_price_trial.py)
+compares T25–49. Reuse the solver's one-point expression at weight
+six only for an actual working input and the selected local layout
+with no better owned site on *any* ordinary yield. Preserve native
+rounding and frontier checks. Keep sales, production priorities and
+the established seller's top weight out of the treatment. This
+experiment is separate from the pinned links1 games.
+
 ### Where the unsupplied starts came from
 
 The [contract audit](../../tools/native_ai/late_placement/lite_supplier_contracts.py)
