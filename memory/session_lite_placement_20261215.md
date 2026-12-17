@@ -507,3 +507,16 @@ Require the exact pin hash before any desktop restoration. The new
 short replay observer records CSC_TEST_VOCAB_BINDINGS at startup.
 Review its pressure by sign and the stock timing curve before choosing
 further reductions. Keep research, placement and recovery independent.
+
+02:12 UTC 17 December. Review 32 started 01:37 UTC. Next review by
+02:37 UTC. New integrated comparison queued behind the T225 bridge
+timing test by worker 15576. It has already frozen release-lean1
+under matrix. Reuse this exact pin if interrupted. The launch script
+used a research overlay now integrated into main in 49bc3f1e. That
+overlay is retired. Source plus the recovery, backup Base and shared
+input experiments reproduces the pinned SQL tokens. No new settlement
+callback for release. Huexotla's first Tailors bid fell from 921 to
+807 under normal timing and stayed 807 with earlier review. The live
+three-signal job test needs an audit with lite_recovery_history.py.
+Record service, time and shared-supplier outcomes before extending
+to the other three seeds. Engine findings AI-N208–209 pushed.

@@ -1118,6 +1118,29 @@ The additional 1.98 s over stock remains above the 1.5 s budget.
 The second game had 15 Opera and Ballet strategy readings with no
 simultaneous quote for its partner.
 
+**Customer follow-through.** Count each seller opportunity by player,
+customer city and district type, including plans seen only once. The
+first offer must appear by T150. Use the last published location
+strictly before the winning request to check a match. Count Service
+turns from the planned seller to that customer through T250.
+
+| Same two openings | Early offers | Founded | Matched plot | Intended seller served | Turns |
+|---|---:|---:|---:|---:|---:|
+| Previous Lite | 21 | 15 | 8 | 8 | 690 |
+| restore5 | 26 | 15 | 5 | 5 | 601 |
+| sea1 | 27 | 15 | 10 | 10 | 802 |
+| balanced1 | 26 | 15 | 11 | 11 | 874 |
+
+All four profiles founded 15 of their early customer proposals. The
+improvement came from better connections. Of the four `balanced1`
+starts away from the latest prior plan, Teotihuacan had already
+requested the Encampment before its first offer. The two Holy Site
+requests in Meroë and Roxburgh came on the first offer turn. Only
+Meroë's Entertainment Complex had a suggestion on a strictly earlier
+turn and then chose another plot. The larger remaining opportunity
+is the eleven proposals that never reached foundation. Check the
+competing request and the seller's condition before raising a price.
+
 **What changed in the losses?** Ordinary district and Wonder losses
 combined stayed at 15 affected Quarters. Hubs fell from four to one.
 Dams, Aqueducts and Canals rose from three to seven. Harvest losses
