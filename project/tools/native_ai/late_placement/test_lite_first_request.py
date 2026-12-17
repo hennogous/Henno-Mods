@@ -1,12 +1,50 @@
 """Verify the settlement replay cannot replace the ordinary planning pass."""
 import unittest
 from lupa.lua51 import LuaRuntime
-from lite_first_request import variant
+from lite_first_request import seller_preview, variant
 from rhai5_delivery import LUA
 from test_lite_service_unlock import LUA as SOURCE
 
 
 class FirstRequestTests(unittest.TestCase):
+    def test_seller_forecast_needs_a_supplied_layout_and_spare_slot(self):
+        trial=seller_preview({LUA:SOURCE.encode()},3,327684,127)
+        code=trial[LUA].decode()
+        vm=LuaRuntime()
+        vm.compile(code)
+        gate=code[code.index('        -- Diagnostic. Use the actual post-conflict'):
+                  code.index('\n    end',code.index('        -- Diagnostic. Use the actual post-conflict'))]
+        offer=code[code.index('        local trial=snapshot.testSeller'):]
+        offer=offer[:offer.index('\n        publish(')]
+        vm.execute("""
+            local workshop,id,turn,pid,ix=0,3,127,3,37
+            local chosen={GetID=function()return 327684 end}
+            local center={GetProperty=function()end}
+            local city,Players=chosen,{}
+            local q={GetOwner=function()return 3 end,GetDistrictType=function()return -1 end}
+            local Map={GetPlotByIndex=function()return q end}
+            local function producerUnlocked(_,_,_,item)return item.BuildingType~='LOCKED' end
+            local function print()end
+            local investments={[37]={{role='producer',stage=2,building={BuildingType='LOCKED'}},
+                {role='producer',stage=2,building={BuildingType='MILL'}},
+                {role='customer',stage=2,building={BuildingType='BUYER'}}}}
+            local plan={quarter=37,source=2545,seller=327684,step='layout'}
+            local cue={target=2545,gain=12,margin=6}
+            local ring={baseWorking=1}
+            local function check(first,second)
+                local snapshot={chosenExchange=plan,supplierRings={[37]={[2545]=ring}}}
+            """ + gate + '\n' + offer + """
+                return (second or first or {}).name
+            end
+            assert(check()=='MILL' and check({name='OTHER'})=='MILL')
+            assert(check({name='OTHER'},{name='KEEP'})=='KEEP')
+            ring.baseWorking=0;assert(not check());ring.baseWorking=1
+            cue.margin=0;assert(not check());cue.margin=6
+            plan.step='customer';assert(not check());plan.step='quarter'
+            assert(check()=='MILL')
+            turn=128;assert(not check())
+        """)
+
     def test_founding_event_waits_for_available_ring_and_deduplicates(self):
         vm = LuaRuntime()
         code = variant({LUA: SOURCE.encode()}, 2, 45, 70, 'founding')[LUA].decode()

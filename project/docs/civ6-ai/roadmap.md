@@ -2,6 +2,15 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**17 December — match the investment window.** [The Tenochtitlan Hub](standalone-lite-investment-matrix.md#tenochtitlan-already-preferred-the-intended-hub-site)
+already led its district type for four turns. Its competing Dam price
+matched a much earlier analysis. In [Huexotla](standalone-lite-investment-matrix.md#where-the-unsupplied-starts-came-from)
+the supplied Quarter led one turn after the winning request. Test the
+first unlockable producer and a customer whose seller prerequisite
+is already the leading building offer. Reuse an idle forecast slot,
+retain the signed site tests and record the reservation as well as
+the submission. Leave the broad terrain price alone.
+
 **17 December — supplier timing (3.2 and 14).** Among 45 Quarters
 waiting over ten turns for Base, [23 had no reservation on the
 original deposits](standalone-lite-investment-matrix.md#when-does-the-first-builder-job-arrive).

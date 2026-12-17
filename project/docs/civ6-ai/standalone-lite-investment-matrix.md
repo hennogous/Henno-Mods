@@ -281,6 +281,32 @@ the diagnostic tool. The replay makes a stronger case for testing
 how competing industries price a good site than for running the same
 survey twice.
 
+**17 December, Huexotla plot prices.** With the ordinary review
+the city analysed the same site, 2545, on three consecutive turns.
+The [native plot log](#reading-native-scores-in-short-replays) shows
+the price gap directly.
+
+| Turn | Bakers | Tailors | Decision |
+|---|---:|---:|---|
+| 126 | 432.93 | 791.40 | City founded |
+| 127 | 654.50 | 807.28 | Contract 2461 for Tailors |
+| 128 | 1,095.20 | 891.96 | Tailors selected and founded |
+
+The city had a working Wheat Farm at 2619 and the Bakers pattern
+gave 2545 a six-point margin over its closest predicted alternative.
+The Tailors strategy was never active for that player. The Bakers
+strategy started on T127. Across all four maps, 18 of 48 unsupplied
+starts had a matching player preference active before their winning
+submission. Two of 48 had both the ordinary terrain deduction and
+a different supplied Quarter proposed on that exact site. Neither
+had the unsupported Quarter's preference active beforehand.
+
+Test a spare Stage 2 building forecast on the T127 proposal. Use
+the chosen layout's observed working input, the seller's normal
+unlock tests and the existing city forecast slot. Keep other
+investments ahead of this offer. Confirm the physical winning plot
+because the forecast can help that Quarter anywhere in the city.
+
 Across the four `sea1` games, the [winning-request audit](../../tools/native_ai/late_placement/lite_supplier_contracts.py)
 found another Quarter's published supply plan in the same city for
 18 of 48 unsupplied starts. Six chose the very tile proposed for that other
@@ -1571,6 +1597,14 @@ Quarter both last operated on T154. Both games counted 92 Service
 turns from T151 to T157. The +4 improvement preference left the
 outcome unchanged. Measure the separate building values at all
 three locations before considering a higher Farm price.
+
+**17 December, matched native plot scores.** On T152 the Farm
+preference reduced Big Ben's building score at 2248 from 7,092.22
+to 7,037.03. Both empty alternatives stayed at 7,280.29. The
+Wonder contract and actual founding plot matched in both replays.
+At T150 the three scores were an order of magnitude higher than a
+normal district bid, and the Farm site already trailed. Keep the
+decision clocks separate when investigating an earlier reservation.
 
 ### Measuring how much a Farm preference can do
 

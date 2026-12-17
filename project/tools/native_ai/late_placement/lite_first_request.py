@@ -12,6 +12,54 @@ from driver import require
 from rhai5_delivery import LUA
 
 
+def seller_preview(payload, player, city, first):
+    """Replay only. Reuse an idle building slot on a supplied opening.
+
+    The private building forecast applies to the whole city, including
+    weaker locations for this Quarter. Test only a clear winning pattern
+    with working Base. Check both the nomination and the physical tile.
+    """
+    require(all(type(v) is int and v>=0 for v in (player,city,first)), 'Invalid seller trial')
+    code = payload[LUA].decode().replace('\r\n','\n')
+    stage = '        update(chosen,chosenCenter,id,profile,cue,turn)'
+    publish = '\n        publish(city,center,first and first.name,second and second.name,'
+    require(code.count(stage)==code.count(publish)==1, 'Check opening and building handoff')
+    code=code.replace(stage, stage+f"""
+        -- Diagnostic. Use the actual post-conflict publication and the
+        -- ring already inspected for this layout. A rival, tied price,
+        -- inaccessible input or an unowned footprint cannot qualify.
+        if workshop==0 and id=={player} and chosen:GetID()=={city} and turn=={first} then
+            local plan=snapshot.chosenExchange
+            local cached=snapshot.supplierRings and snapshot.supplierRings[ix]
+            local ring=cached and cue and cached[cue.target]
+            if plan and (plan.step=='quarter' or plan.step=='layout') and plan.quarter==ix
+                    and plan.seller==chosen:GetID() and ring and ring.baseWorking>0
+                    and plan.source==cue.target and cue.gain>=12 and cue.margin>=6 then
+                snapshot.testSeller=plan
+            end
+        end""")
+    # The forecast is the existing normal grade. Clear via the normal
+    # publisher on the next review, including if another district won.
+    return {**payload, LUA:code.replace(publish,"""
+        local trial=snapshot.testSeller
+        if trial and not second and not center:GetProperty(constructionKey) then
+            local q=Map.GetPlotByIndex(trial.source)
+            local best
+            if q and q:GetOwner()==pid and q:GetDistrictType()<0 then
+                for _,row in ipairs(investments[trial.quarter] or {}) do
+                    local item=row.building
+                    if row.role=='producer' and row.stage==2 and producerUnlocked(Players[pid],city,q,item)
+                            and (not best or item.BuildingType<best) then best=item.BuildingType end
+                end
+            end
+            if best and (not first or first.name~=best) then
+                local offer={name=best,band=1}
+                if first then second=offer else first=offer end
+                print('CSC_TEST_FIRST_SELLER',turn,pid,city:GetID(),trial.source,best)
+            end
+        end"""+publish).encode()}
+
+
 def variant(payload, player, city, settlement, mode):
     require(all(type(v) is int and v >= 0 for v in (player, city, settlement)),
             'Invalid settlement trial seat')
