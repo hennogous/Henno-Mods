@@ -13,7 +13,8 @@ HANDOFF='print("CSC_SHARED_STATE",Game.GetCurrentGameTurn(),AutoplayManager.IsAc
 DISASTER_TEMPLATE=(RESOURCE_ROOT/'disaster_playback.lua').read_text(encoding='utf-8')
 GUARD=DISASTER_TEMPLATE.replace('__MAX_TURNS__','5')
 DIPLOMACY_GUARD=(RESOURCE_ROOT/'diplomacy_playback.lua').read_text(encoding='utf-8')
-WONDER_GUARD=(RESOURCE_ROOT/'wonder_playback.lua').read_text(encoding='utf-8')
+WONDER_TEMPLATE=(RESOURCE_ROOT/'wonder_playback.lua').read_text(encoding='utf-8')
+WONDER_GUARD=WONDER_TEMPLATE.replace('__MAX_TURNS__','5')
 
 def make_controller(base_class,*,diagnostics,boundary_decision,tuner_port,prepare_output=None,state_discovery=None):
  """Compose with validated capture/config/planner interfaces; no native work here.
@@ -182,13 +183,15 @@ class FullGameController:
    proof=self.state_read('playback-core-proof-'+context)
    if not proof['active'] or proof['remaining']<=0 or target-proof['turn']!=proof['remaining']:continue
    if proof['remaining']>5:
-    # A save can reopen a disaster presentation one UI turn behind Core.
-    # Only the owner of this exact uninterrupted replay may release it.
-    # Keep the normal five-turn boundary for every other caller and popup.
+    # A save can reopen a disaster or completed Wonder presentation.
+    # In Valencia the UI still showed seat zero at T125 while Core had
+    # already handed all 33 turns to the observer. Scope the larger
+    # budget to these cosmetic handlers in the current replay only.
     span=getattr(self,'_continuous_replay',None)
-    if (context!='NaturalDisasterPopup' or not span or span[1]!=target or
+    if (context not in ('NaturalDisasterPopup','WonderBuiltPopup') or not span or span[1]!=target or
         proof['turn']<span[0] or proof['local_player']!=-1 or proof['player0_human']):continue
-    template=DISASTER_TEMPLATE.replace('__MAX_TURNS__',str(span[1]-span[0]))
+    source=WONDER_TEMPLATE if context=='WonderBuiltPopup' else DISASTER_TEMPLATE
+    template=source.replace('__MAX_TURNS__',str(span[1]-span[0]))
    if context in ('DiplomacyActionView','WonderBuiltPopup')and(proof['local_player']!=-1 or proof['player0_human']):continue
    code=template
    for name,value in {'CORE_TURN':proof['turn'],'TARGET_TURN':target,'CORE_ACTIVE':proof['active'],'CORE_LOCAL':proof['local_player'],'CORE_HUMAN':proof['player0_human']}.items():code=code.replace('__'+name+'__',str(value).lower())

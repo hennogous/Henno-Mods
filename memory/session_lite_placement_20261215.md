@@ -558,3 +558,28 @@ Lite. First five plot diagnostics and Madrid T100 control completed,
 Madrid treatment in progress at 08:38 UTC. Check every 15 minutes.
 466 tests passed. Do not mix the unrelated adjacency UI work into
 these commits.
+
+09:32 UTC 17 December. Supersedes earlier queue notes. Main fe7d229e
+is frozen in matrix/release-links1 (18 yields, earlier buyers, 468
+tests). See STATUS.md, the investment matrix and the roadmap. AI-N213
+and AI-N214 pushed. Review 37 by Gemini 4 Neon started 09:14 UTC.
+Next due by 10:14 UTC. Keep six research signals after the 16-game
+overlap check. Use early_conversion with min_reviews=1 to compare
+benefits from same-city and neighboring sellers.
+
+The old workers exited after Valencia T125 stalled on WonderBuiltPopup.
+Confirmed settings restored and native exit 0. Only use valencia125-retry
+as control once it completes. Controller now admits that exact cosmetic
+handler in verified longer play_replay windows. No other popup changes.
+Resume-valencia.py (21024) owns the diagnostic queue, ending with
+ben125-decision. Links1-resume.py (19876) waits for its verified finish,
+registers the pin and runs four T250 seeds starting with 131226137.
+Scripts and matching logs under Desktop/Codex/csc-lite-placement-20261215.
+Check PIDs, logs and receipts every 15 minutes. Keep the 5-turn Wonder
+budget in ordinary benchmark play. No RHAI5, CE or desktop automation.
+
+09:46 UTC. Valencia control verified and restored after T158. The T125
+Wonder close succeeded with 33 turns remaining. Tea 1572 returned T150
+in the replay control, earlier than T197 in the full game. Compare the
+early arm with valencia125-retry. The controller checks passed 56 Python
+and 39 actual Lua fixtures. Next 15-minute game check 10:01 UTC.

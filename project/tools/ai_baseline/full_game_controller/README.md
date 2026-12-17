@@ -130,9 +130,9 @@ for Service-based planning, material retention and acquisition proposals.
   interval. Ordinary play uses at most five turns, with a ten-minute progress
   stall limit and a thirty-minute interval limit. Saved building comparisons
   can use `play_replay` for a single uninterrupted window of up to 50 turns.
-  For a longer remaining budget only the disaster guard accepts the exact
-  replay span. It requires fresh active observer proof and the same endpoint,
-  and discards the span on both success and failure.
+  The disaster and completed Wonder guards accept that exact replay span
+  with fresh active observer proof and the same endpoint. The controller
+  discards the span on both success and failure.
 - Independent handling of the known observer playback contexts. A visible
   `NaturalDisasterPopup` uses shipped `OnLocalPlayerTurnEnd()`. A visible
   `DiplomacyActionView` uses shipped cosmetic `Close()` only, after fresh Core
@@ -476,12 +476,16 @@ handlers acknowledge Natural Wonder discoveries and project-completion
 cinematics through their shipped `Close()` routines.
 
 A cold autosave can reopen a visible `WonderBuiltPopup` at its starting
-turn. For these replays, run an opening segment of four turns and wait
-for its normal inactive handoff before requesting the final endpoint.
-This places the initial popup within the existing five-turn Wonder
-guard. The Kőszeg turn-200 replay used `play(204)` followed by
-`play(224)` and recorded the shipped dismissal in
-`playback-recoveries.ndjson`.
+turn. In Valencia the UI still displayed seat zero while Core confirmed
+observer playback with 33 turns remaining. For continuous diagnostics
+`play_replay(target)` now gives the Wonder and disaster handlers the
+verified replay length, up to 50 turns. Ordinary intervals retain the
+five-turn limit. The Wonder handler uses the shipped cosmetic close
+function and records the result in `playback-recoveries.ndjson`.
+The 17 December Valencia control reopened the same save (`ee71a8fcf56a`).
+The receipt shows a visible T125 Wonder, a matching 33-turn Core budget
+and a successful PopupManager unlock. The game reached T158 and restored
+the original 144 installed entries and preferences.
 
 Each acknowledgement needs fresh Core proof of an active, finite observer
 operation, a matching UI clock and a visible exact popup context. Project-built

@@ -9,7 +9,9 @@ local uiTurn = Game.GetCurrentGameTurn();
 local uiLocal = Game.GetLocalPlayer();
 local hidden = ContextPtr:IsHidden();
 print('CSC_WONDER_PLAYBACK_GUARD',coreTurn,targetTurn,coreActive,coreLocal,coreHuman,uiTurn,uiLocal,hidden);
-if coreActive and coreLocal == -1 and not coreHuman and targetTurn > coreTurn and targetTurn-coreTurn <= 5 and (uiTurn == coreTurn or uiTurn == coreTurn-1) and (uiLocal == -1 or uiLocal == 0) and not hidden then
+-- Five turns during ordinary autoplay. A controller-owned continuous
+-- replay substitutes its verified length, including on the opening turn.
+if coreActive and coreLocal == -1 and not coreHuman and targetTurn > coreTurn and targetTurn-coreTurn <= __MAX_TURNS__ and (uiTurn == coreTurn or uiTurn == coreTurn-1) and (uiLocal == -1 or uiLocal == 0) and not hidden then
   assert(type(Close)=='function','Missing shipped wonder playback Close handler');
   Close();
   print('CSC_WONDER_PLAYBACK_RELEASE_REQUESTED',coreTurn,uiTurn,uiLocal,ContextPtr:IsHidden());

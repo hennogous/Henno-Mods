@@ -392,7 +392,7 @@ class OfflineTests(unittest.TestCase):
   self.f.state={'NaturalDisasterPopup':1,'DiplomacyActionView':7,'WonderBuiltPopup':8}
   self.f.state_read=lambda label:{'turn':240,'active':True,'remaining':4,'local_player':-1,'player0_human':False}
   self.f.cmd=unittest.mock.Mock();self.f.release_disaster(245);self.f.cmd.assert_not_called()
- def test_replay_disaster_requires_the_owned_span_and_fresh_observer_proof(self):
+ def test_replay_presentations_require_the_owned_span_and_fresh_observer_proof(self):
   self.f.state={'NaturalDisasterPopup':1,'DiplomacyActionView':7,'WonderBuiltPopup':8}
   proof=dict(turn=150,active=True,remaining=25,local_player=-1,player0_human=False)
   self.f.state_read=lambda label:proof
@@ -402,10 +402,11 @@ class OfflineTests(unittest.TestCase):
   self.f.release_disaster(175)
   self.f.cmd.assert_not_called()
   self.f.play_replay(175)
-  self.assertEqual(self.f.cmd.call_count,1)
-  code,context,_=self.f.cmd.call_args.args
-  self.assertEqual(context,'NaturalDisasterPopup')
-  self.assertIn('targetTurn - coreTurn <= 25',code)
+  self.assertEqual(self.f.cmd.call_count,2)
+  handlers={call.args[1]:call.args[0] for call in self.f.cmd.call_args_list}
+  self.assertIn('targetTurn - coreTurn <= 25',handlers['NaturalDisasterPopup'])
+  self.assertIn('targetTurn-coreTurn <= 25',handlers['WonderBuiltPopup'])
+  self.assertNotIn('DiplomacyActionView',handlers)
   self.assertIsNone(self.f._continuous_replay)
   self.f.cmd.reset_mock()
   proof.update(player0_human=True)
@@ -447,8 +448,15 @@ def lua_fixtures(lua51_path):
   lua=LuaRuntime();lua.execute('calls=0;Game={GetCurrentGameTurn=function()return '+str(ui)+' end,GetLocalPlayer=function()return '+str(local)+' end};ContextPtr={IsHidden=function()return '+str(hidden).lower()+' end};Close=function()calls=calls+1 end;OnClose=function()error("forbidden response")end;DiplomacyManager={AddResponse=function()error("forbidden")end,CloseSession=function()error("forbidden")end};print=function()end')
   lua.execute(code);assert lua.globals().calls==expected;count+=1
  wonder=[(True,-1,False,20,25,20,0,False,1),(True,-1,False,20,25,19,0,False,1),(True,-1,False,20,25,20,-1,False,1),(False,-1,False,20,25,20,0,False,0),(True,0,True,20,25,20,0,False,0),(True,-1,False,20,20,20,0,False,0),(True,-1,False,20,26,20,0,False,0),(True,-1,False,20,25,18,0,False,0),(True,-1,False,20,25,20,1,False,0),(True,-1,False,20,25,20,0,True,0)]
- for active,corelocal,human,core,target,ui,local,hidden,expected in wonder:
-  code=control.WONDER_GUARD
+ # Valencia's loaded save kept the UI at seat zero on the very turn
+ # that Core entered a 33-turn replay. Never raise the ordinary budget.
+ wonder_cases=[(control.WONDER_GUARD,row) for row in wonder]
+ replay=control.WONDER_TEMPLATE.replace('__MAX_TURNS__','33')
+ wonder_cases.extend([(replay,(True,-1,False,125,158,125,0,False,1)),
+                      (replay,(True,-1,False,125,159,125,0,False,0)),
+                      (replay,(True,-1,False,125,158,125,0,True,0)),
+                      (control.WONDER_GUARD,(True,-1,False,125,158,125,0,False,0))])
+ for code,(active,corelocal,human,core,target,ui,local,hidden,expected) in wonder_cases:
   for k,v in {'CORE_TURN':core,'TARGET_TURN':target,'CORE_ACTIVE':active,'CORE_LOCAL':corelocal,'CORE_HUMAN':human}.items():code=code.replace('__'+k+'__',str(v).lower())
   lua=LuaRuntime();lua.execute('calls=0;Game={GetCurrentGameTurn=function()return '+str(ui)+' end,GetLocalPlayer=function()return '+str(local)+' end};ContextPtr={IsHidden=function()return '+str(hidden).lower()+' end};Close=function()calls=calls+1 end;AutoplayManager={SetActive=function()error("forbidden")end,SetTurns=function()error("forbidden")end};print=function()end')
   lua.execute(code);assert lua.globals().calls==expected;count+=1
