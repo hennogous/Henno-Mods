@@ -159,6 +159,26 @@ both turns. At T127 the preview at 2545 read +15 private units for
 Bakers and −5 for Tailors. The normal customer, building and supply
 checks stayed in place.
 
+The third replay withheld only the T127 Quarter placement signals.
+The Bakers preview fell from +15 to +3. Tailors rose from −5 to +1
+and its submitted value rose **from 807 to 921**. The same city still
+founded Tailors on 2545. The ordinary pass had therefore already
+affected the first bid by 114. Leave the extra founding callback in
+the diagnostic tool. The replay makes a stronger case for testing
+how competing industries price a good site than for running the same
+survey twice.
+
+Across the four `sea1` games, the [winning-request audit](../../tools/native_ai/late_placement/lite_supplier_contracts.py)
+found another Quarter's published supply plan in the same city for
+18 of 48 unsupplied starts. Six chose the very tile proposed for that other
+industry. Tailors had the alternative plan in four cases, Bakers
+and Apothecaries in one each. In the two `balanced1` games seven of
+25 unsupplied starts had another proposal and two used its exact
+tile. Use the latest post-arbitration plan in the 12 turns ending at
+submission. A withdrawn plan does not count. Five of the six matches
+in `sea1` were on the submission turn, so only the replay above
+establishes how much one such signal changed a bid.
+
 **Where a first review could land.** REA identified the installed
 XP2 binary as `4de40abf`. Ghidra's reference `City::Placement::Set`
 (144c50) maps to installed 144c40. On the founding path it calls

@@ -66,9 +66,24 @@ def unsupplied(folder):
         prior=max((t for t in history if bid and t<bid),default=None)
         settled=min((t for t,plot,kind in districts[p,c] if kind=='DISTRICT_CITY_CENTER'),default=None)
         screen,target=history.get(review,('no_review' if bid else 'unknown',None))
+        # A location can win with the wrong industry. Look for actual
+        # supply plans in the winning request's window. A later review
+        # that withdrew a target supersedes any earlier suggestion.
+        other_plans=[]
+        if bid:
+            for (owner,city,other),timeline in sorted(surveys.items()):
+                if (owner,city)!=(p,c) or other==industry:
+                    continue
+                stamp=max((t for t in timeline if bid-12<t<=bid),default=None)
+                if stamp is None:
+                    continue
+                _,site=timeline[stamp]
+                if site is not None:
+                    other_plans.append(dict(industry=other,turn=stamp,plot=site,same_tile=site==record['plot']))
         yield dict(player=p,city=c,name=name,industry=industry,founded=turn,plot=record['plot'],settled=settled,
                    contract=contract,bid=bid,review=review,same_turn=bool(bid and bid==review),
-                   screen=screen,proposed=target,prior=prior,prior_screen=history.get(prior,(None,None))[0])
+                   screen=screen,proposed=target,prior=prior,prior_screen=history.get(prior,(None,None))[0],
+                   other_plans=other_plans)
 
 
 def trace(folder):

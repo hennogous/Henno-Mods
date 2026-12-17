@@ -13,6 +13,11 @@ class SupplierContracts(unittest.TestCase):
             f'CSC_QUARTER_WATCH_DISTRICT_INDEX\tdistrictType={q}\tindex=40',
             f'CSC_FLOOR_REVIEW\t15\t1\t2\t{q}\t4\t1\tfalse\t80\tP_RIVER',
             f'CSC_LIGHT_PLAN_SUPPLY\t15\t1\t2\t{q}\t80\t81\t-1',
+            'CSC_LIGHT_PLAN_SUPPLY\t15\t1\t2\tB\t80\t81\t-1',
+            'CSC_LIGHT_PLAN_SUPPLY\t15\t1\t2\tC\t80\t81\t-1',
+            'CSC_FLOOR_REVIEW\t16\t1\t2\tC\t4\t0\ttrue\t-1\t-',
+            'CSC_LIGHT_PLAN_SUPPLY\t5\t1\t2\tD\t80\t81\t-1',
+            'CSC_LIGHT_PLAN_SUPPLY\t18\t1\t2\tE\t80\t81\t-1',
             f'CSC_LITE_NO_BASE\t17\t1\t2\t{q}',
             f'CSC_FLOOR_REVIEW\t17\t1\t2\t{q}\t4\t0\ttrue\t-1\t-',
             f'CSC_FLOOR_REVIEW\t18\t1\t2\t{q}\t5\t1\tfalse\t82\tP_RIVER',
@@ -30,6 +35,7 @@ class SupplierContracts(unittest.TestCase):
             self.assertEqual((row['prior_screen'],row['screen'],row['bid']),('target','no_base',17))
             self.assertTrue(row['same_turn'])
             self.assertIsNone(row['proposed'])
+            self.assertEqual(row['other_plans'],[dict(industry='B',turn=15,plot=80,same_tile=True)])
 
     def test_keep_first_loss_including_simultaneous_decisions(self):
         quarter = {1: dict(base=1), 2: dict(base=0)}

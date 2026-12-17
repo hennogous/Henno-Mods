@@ -56,9 +56,11 @@ Production, expansion and matched turn times before the other two maps.
 **1.7–1.8 — the first district request.** On four maps, [16 of 48
 unsupplied starts](standalone-lite-investment-matrix.md#where-the-unsupplied-starts-came-from)
 came from a contract submitted the turn after settlement, with no
-earlier survey. In the Huexotla replay, compare the ordinary first
-review to the same guidance on the settlement turn. Look for a switch
-from unsupplied Tailors to Bakers beside existing Wheat.
+earlier survey. Huexotla's ordinary pass already lowered the first
+Tailors request from 921 to 807. The earlier review also delivered
+807. Keep the existing clock. Six of those 48 starts occupied the
+exact plot recommended for a different industry. Compare prices when
+a supplied layout competes with an unsupplied Quarter in that city.
 
 **Turn cost.** [The four-map curve](standalone-lite-investment-matrix.md#when-the-wait-grows)
 exceeds the 1.5 second budget in the middle 50 turns while AI city
