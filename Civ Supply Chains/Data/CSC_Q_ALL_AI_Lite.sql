@@ -3,7 +3,8 @@
 -- planner is present. SQL and Lua read the same single profile for this
 -- game. Keep its requests inactive when the user disabled that planner.
 CREATE TABLE CSC_AI_LiteProfile (Workshop INTEGER PRIMARY KEY);
-INSERT INTO CSC_AI_LiteProfile (Workshop)
+INSERT INTO CSC_AI_LiteProfile
+        (   Workshop   )
 SELECT 0 WHERE NOT EXISTS (SELECT 1 FROM GlobalParameters WHERE Name = 'CSC_AI_LITE_RHAI5')
 UNION ALL
 SELECT 1 WHERE EXISTS (SELECT 1 FROM GlobalParameters WHERE Name = 'CSC_AI_LITE_RHAI5')
@@ -17,9 +18,11 @@ CREATE TEMP TABLE CSC_VocabKinds(Kind TEXT PRIMARY KEY, Argument TEXT);
 INSERT INTO CSC_VocabKinds VALUES
     ('TERRAIN','TerrainType'),('FEATURE','FeatureType'),('IMPROVEMENT','ImprovementType'),
     ('DISTRICT',NULL),('RIVER',NULL);
-INSERT OR IGNORE INTO Types(Type,Kind)
+INSERT OR IGNORE INTO Types
+        (   Type,   Kind   )
 SELECT 'MODIFIER_CSC_VOC_' || Kind,'KIND_MODIFIER' FROM CSC_VocabKinds;
-INSERT INTO DynamicModifiers(ModifierType,CollectionType,EffectType)
+INSERT INTO DynamicModifiers
+        (   ModifierType,   CollectionType,   EffectType   )
 SELECT 'MODIFIER_CSC_VOC_' || Kind,'COLLECTION_OWNER','EFFECT_' || Kind || '_ADJACENCY'
 FROM CSC_VocabKinds;
 
@@ -49,18 +52,24 @@ SELECT 'CSC_AI_VOC_' || District || '__' || Sign || '_' || Clue AS Rule,
        District, Kind, Argument, Clue, Amount
 FROM Quarters CROSS JOIN Clues JOIN CSC_VocabKinds USING(Kind) CROSS JOIN Signs
 WHERE Sign IN ('P','N') OR Kind='TERRAIN';
-INSERT INTO Requirements(RequirementId,RequirementType)
+INSERT INTO Requirements
+        (   RequirementId,   RequirementType   )
 SELECT Rule,'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_VocabRules;
-INSERT INTO RequirementArguments(RequirementId,Name,Value)
+INSERT INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
 SELECT Rule,'PropertyName',Rule FROM CSC_VocabRules UNION ALL
 SELECT Rule,'PropertyMinimum',1 FROM CSC_VocabRules;
-INSERT INTO RequirementSets(RequirementSetId,RequirementSetType)
+INSERT INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
 SELECT Rule,'REQUIREMENTSET_TEST_ALL' FROM CSC_VocabRules;
-INSERT INTO RequirementSetRequirements(RequirementSetId,RequirementId)
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
 SELECT Rule,Rule FROM CSC_VocabRules;
-INSERT INTO Modifiers(ModifierId,ModifierType,SubjectRequirementSetId)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT Rule,'MODIFIER_CSC_VOC_' || Kind,Rule FROM CSC_VocabRules;
-INSERT INTO ModifierArguments(ModifierId,Name,Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT Rule,'DistrictType',District FROM CSC_VocabRules UNION ALL
 SELECT Rule,'YieldType','YIELD_CSC_AI_PLACEMENT' FROM CSC_VocabRules UNION ALL
 SELECT Rule,'Description','LOC_CSC_AI_PLACEMENT_NAME' FROM CSC_VocabRules UNION ALL
@@ -128,11 +137,13 @@ JOIN Improvement_ValidResources v ON v.ResourceType = tag.Type AND v.Improvement
 WHERE EXISTS (SELECT 1 FROM CSC_AI_LiteProfile);
 -- The tested Base rows already distinguish selective families. Add only
 -- missing families (including Specialty) at one private unit per Quarter.
-INSERT OR IGNORE INTO Adjacency_YieldChanges(ID, Description, YieldType, YieldChange, TilesRequired, AdjacentDistrict)
+INSERT OR IGNORE INTO Adjacency_YieldChanges
+        (   ID,   Description,   YieldType,   YieldChange,   TilesRequired,   AdjacentDistrict   )
 SELECT DISTINCT 'CSC_AI_SUPPLY_JOB_' || q.DistrictType || '__' || s.ImprovementType,
        'LOC_CSC_AI_PLACEMENT_NAME', 'YIELD_CSC_AI_PLACEMENT', 1, 1, q.DistrictType
 FROM CSC_AI_LightSupply s JOIN Districts q ON q.DistrictType = 'DISTRICT_CSC_' || s.QuarterKey || '_QUARTER';
-INSERT OR IGNORE INTO Improvement_Adjacencies(ImprovementType, YieldChangeId)
+INSERT OR IGNORE INTO Improvement_Adjacencies
+        (   ImprovementType,   YieldChangeId   )
 SELECT DISTINCT s.ImprovementType, 'CSC_AI_SUPPLY_JOB_' || q.DistrictType || '__' || s.ImprovementType
 FROM CSC_AI_LightSupply s JOIN Districts q ON q.DistrictType = 'DISTRICT_CSC_' || s.QuarterKey || '_QUARTER';
 
@@ -221,19 +232,26 @@ CREATE TEMP TABLE CSC_AI_LightRequests AS
 SELECT DISTINCT BuildingType AS Item, 'Buildings' AS System, 0 AS Weight
 FROM CSC_AI_LightInvestments
 UNION ALL SELECT 'UNIT_BUILDER', 'Units', 10 FROM CSC_AI_LiteProfile;
-INSERT INTO Types(Type, Kind)
+INSERT INTO Types
+        (   Type,   Kind   )
 SELECT 'CSC_AI_WANT_' || Item, 'KIND_VICTORY_STRATEGY' FROM CSC_AI_LightRequests;
-INSERT INTO Strategies(StrategyType, NumConditionsNeeded)
+INSERT INTO Strategies
+        (   StrategyType,   NumConditionsNeeded   )
 SELECT 'CSC_AI_WANT_' || Item, 1 FROM CSC_AI_LightRequests;
-INSERT INTO StrategyConditions(StrategyType, ConditionFunction, StringValue)
+INSERT INTO StrategyConditions
+        (   StrategyType,   ConditionFunction,   StringValue   )
 SELECT 'CSC_AI_WANT_' || Item, 'Call Lua Function', 'CSC_AI_WANT_' || Item FROM CSC_AI_LightRequests;
-INSERT INTO AiListTypes(ListType)
+INSERT INTO AiListTypes
+        (   ListType   )
 SELECT 'CSC_AI_WANT_' || Item FROM CSC_AI_LightRequests;
-INSERT INTO AiLists(ListType, System)
+INSERT INTO AiLists
+        (   ListType,   System   )
 SELECT 'CSC_AI_WANT_' || Item, System FROM CSC_AI_LightRequests;
-INSERT INTO Strategy_Priorities(StrategyType, ListType)
+INSERT INTO Strategy_Priorities
+        (   StrategyType,   ListType   )
 SELECT 'CSC_AI_WANT_' || Item, 'CSC_AI_WANT_' || Item FROM CSC_AI_LightRequests;
-INSERT INTO AiFavoredItems(ListType, Item, Favored, Value)
+INSERT INTO AiFavoredItems
+        (   ListType,   Item,   Favored,   Value   )
 SELECT 'CSC_AI_WANT_' || Item, Item, 1, Weight FROM CSC_AI_LightRequests;
 DROP TABLE CSC_AI_LightRequests;
 
@@ -252,18 +270,24 @@ WITH Partners(District) AS (
 )
 SELECT 'CSC_AI_CUSTOMER_HINT_' || District || '__' || Clue AS Rule, District, Kind, Clue, Argument
 FROM Partners CROSS JOIN Clues;
-INSERT INTO Requirements(RequirementId, RequirementType)
+INSERT INTO Requirements
+        (   RequirementId,   RequirementType   )
 SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_LightCustomerClues;
-INSERT INTO RequirementArguments(RequirementId, Name, Value)
+INSERT INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
 SELECT Rule, 'PropertyName', Rule FROM CSC_AI_LightCustomerClues
 UNION ALL SELECT Rule, 'PropertyMinimum', 1 FROM CSC_AI_LightCustomerClues;
-INSERT INTO RequirementSets(RequirementSetId, RequirementSetType)
+INSERT INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_LightCustomerClues;
-INSERT INTO RequirementSetRequirements(RequirementSetId, RequirementId)
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
 SELECT Rule, Rule FROM CSC_AI_LightCustomerClues;
-INSERT INTO Modifiers(ModifierId, ModifierType, SubjectRequirementSetId)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT Rule, 'MODIFIER_CSC_VOC_' || Kind, Rule FROM CSC_AI_LightCustomerClues;
-INSERT INTO ModifierArguments(ModifierId, Name, Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT Rule, 'DistrictType', District FROM CSC_AI_LightCustomerClues
 UNION ALL SELECT Rule, 'YieldType', 'YIELD_CSC_AI_PLACEMENT' FROM CSC_AI_LightCustomerClues
 UNION ALL SELECT Rule, 'Description', 'LOC_CSC_AI_PLACEMENT_NAME' FROM CSC_AI_LightCustomerClues
@@ -278,7 +302,8 @@ DROP TABLE CSC_AI_LightCustomerClues;
 CREATE TABLE CSC_AI_LiteInvestmentTypes (
     Item TEXT PRIMARY KEY, System TEXT NOT NULL
 );
-INSERT INTO CSC_AI_LiteInvestmentTypes (Item, System)
+INSERT INTO CSC_AI_LiteInvestmentTypes
+        (   Item,   System   )
 SELECT DistrictType, 'Districts' FROM CSC_AI_LightInvestments
 WHERE DistrictType NOT IN ('DISTRICT_CITY_CENTER', 'DISTRICT_WONDER')
 UNION
@@ -297,19 +322,26 @@ UNION
 SELECT b.PrereqCivic, 'Civics' FROM CSC_AI_LightInvestments i
 JOIN Buildings b USING (BuildingType) WHERE i.Role = 'producer' AND b.PrereqCivic IS NOT NULL;
 
-INSERT INTO Types (Type, Kind)
+INSERT INTO Types
+        (   Type,   Kind   )
 SELECT 'CSC_AI_WANT_' || Item, 'KIND_VICTORY_STRATEGY' FROM CSC_AI_LiteInvestmentTypes;
-INSERT INTO Strategies (StrategyType, NumConditionsNeeded)
+INSERT INTO Strategies
+        (   StrategyType,   NumConditionsNeeded   )
 SELECT 'CSC_AI_WANT_' || Item, 1 FROM CSC_AI_LiteInvestmentTypes;
-INSERT INTO StrategyConditions (StrategyType, ConditionFunction, StringValue)
+INSERT INTO StrategyConditions
+        (   StrategyType,   ConditionFunction,   StringValue   )
 SELECT 'CSC_AI_WANT_' || Item, 'Call Lua Function', 'CSC_AI_WANT_' || Item FROM CSC_AI_LiteInvestmentTypes;
-INSERT INTO AiListTypes (ListType)
+INSERT INTO AiListTypes
+        (   ListType   )
 SELECT 'CSC_AI_WANT_' || Item FROM CSC_AI_LiteInvestmentTypes;
-INSERT INTO AiLists (ListType, System)
+INSERT INTO AiLists
+        (   ListType,   System   )
 SELECT 'CSC_AI_WANT_' || Item, System FROM CSC_AI_LiteInvestmentTypes;
-INSERT INTO Strategy_Priorities (StrategyType, ListType)
+INSERT INTO Strategy_Priorities
+        (   StrategyType,   ListType   )
 SELECT 'CSC_AI_WANT_' || Item, 'CSC_AI_WANT_' || Item FROM CSC_AI_LiteInvestmentTypes;
-INSERT INTO AiFavoredItems (ListType, Item, Favored, Value)
+INSERT INTO AiFavoredItems
+        (   ListType,   Item,   Favored,   Value   )
 SELECT 'CSC_AI_WANT_' || Item, Item, 1, 0 FROM CSC_AI_LiteInvestmentTypes;
 
 -- AI Lite protects the last visible local input with a finite private site
@@ -330,18 +362,24 @@ AND DistrictType NOT IN ('DISTRICT_CITY_CENTER', 'DISTRICT_WONDER')
 AND DistrictType NOT IN (
     SELECT 'DISTRICT_CSC_' || QuarterKey || '_QUARTER' FROM CSC_QuarterMaterialAdjacencyConfig
 );
-INSERT INTO Requirements (RequirementId, RequirementType)
+INSERT INTO Requirements
+        (   RequirementId,   RequirementType   )
 SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_LiteGuardRules;
-INSERT INTO RequirementArguments (RequirementId, Name, Value)
+INSERT INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
 SELECT Rule, 'PropertyName', Rule FROM CSC_AI_LiteGuardRules
 UNION ALL SELECT Rule, 'PropertyMinimum', 1 FROM CSC_AI_LiteGuardRules;
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
+INSERT INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_LiteGuardRules;
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
 SELECT Rule, Rule FROM CSC_AI_LiteGuardRules;
-INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT Rule, 'MODIFIER_CSC_VOC_' || Kind, Rule FROM CSC_AI_LiteGuardRules;
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT Rule, 'DistrictType', DistrictType FROM CSC_AI_LiteGuardRules
 UNION ALL SELECT Rule, 'YieldType', 'YIELD_CSC_AI_PLACEMENT' FROM CSC_AI_LiteGuardRules
 UNION ALL SELECT Rule, 'Amount', -6 FROM CSC_AI_LiteGuardRules
@@ -365,7 +403,8 @@ CREATE TEMP TABLE CSC_AI_PairedInvestments
     Stage INTEGER NOT NULL,
     Role TEXT NOT NULL
     );
-INSERT INTO CSC_AI_PairedInvestments (BuildingType, DistrictType, Stage, Role)
+INSERT INTO CSC_AI_PairedInvestments
+        (   BuildingType,   DistrictType,   Stage,   Role   )
 SELECT BuildingType, DistrictType, Stage, Role FROM CSC_AI_LightInvestments
 WHERE Stage IN (2, 3) OR (Stage = 4 AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0));
 
@@ -401,11 +440,13 @@ FROM CSC_AI_PairedInvestments i
 UNION
 SELECT Parent, 'CSC_AI_READY_' || Parent, '48' FROM CSC_AI_LiteBuyerSteps;
 
-INSERT INTO Requirements(RequirementId, RequirementType, Inverse)
+INSERT INTO Requirements
+        (   RequirementId,   RequirementType,   Inverse   )
 SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES', 0 FROM CSC_AI_LiteProducerRules
 UNION ALL SELECT Rule || '_MISSING', 'REQUIREMENT_CITY_HAS_BUILDING', 1 FROM CSC_AI_LiteProducerRules
 UNION ALL SELECT 'CSC_AI_READY_COMPUTER', 'REQUIREMENT_PLAYER_IS_HUMAN', 1;
-INSERT INTO RequirementArguments(RequirementId, Name, Value)
+INSERT INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
 SELECT Rule, 'PropertyName', Rule FROM CSC_AI_LiteProducerRules
 UNION ALL SELECT Rule, 'PropertyMinimum', '1' FROM CSC_AI_LiteProducerRules
 UNION ALL SELECT Rule || '_MISSING', 'BuildingType', BuildingType FROM CSC_AI_LiteProducerRules
@@ -415,15 +456,19 @@ UNION ALL SELECT Rule || '_MISSING', 'BuildingType', BuildingType FROM CSC_AI_Li
 -- a Shrine keeps its ordinary missing-building test unless itself mapped.
 UNION ALL SELECT DISTINCT 'CSC_AI_READY_' || BuildingType || '_MISSING', 'MustBeFunctioning', '1'
 FROM CSC_AI_PairedInvestments WHERE Role IN ('producer', 'customer');
-INSERT INTO RequirementSets(RequirementSetId, RequirementSetType)
+INSERT INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_LiteProducerRules;
-INSERT INTO RequirementSetRequirements(RequirementSetId, RequirementId)
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
 SELECT Rule, Rule FROM CSC_AI_LiteProducerRules
 UNION ALL SELECT Rule, Rule || '_MISSING' FROM CSC_AI_LiteProducerRules
 UNION ALL SELECT Rule, 'CSC_AI_READY_COMPUTER' FROM CSC_AI_LiteProducerRules;
-INSERT INTO Modifiers(ModifierId, ModifierType, OwnerRequirementSetId)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   OwnerRequirementSetId   )
 SELECT Rule, 'MODIFIER_BUILDING_YIELD_CHANGE', Rule FROM CSC_AI_LiteProducerRules;
-INSERT INTO ModifierArguments(ModifierId, Name, Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT Rule, 'BuildingType', BuildingType FROM CSC_AI_LiteProducerRules
 UNION ALL SELECT Rule, 'YieldType', 'YIELD_CSC_AI_PLACEMENT' FROM CSC_AI_LiteProducerRules
 UNION ALL SELECT Rule, 'Amount', Amount FROM CSC_AI_LiteProducerRules;
@@ -445,20 +490,26 @@ JOIN Modifiers m ON m.ModifierId = 'CSC_AI_READY_' || i.BuildingType;
 -- The ordinary property uses 0 for off and 1 for a forecast. At 2 both
 -- rules apply. The original missing-building and AI gates end the bonus
 -- on completion or human takeover even between scheduled city reviews.
-INSERT INTO Requirements(RequirementId, RequirementType)
+INSERT INTO Requirements
+        (   RequirementId,   RequirementType   )
 SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_LiteClosingRules;
-INSERT INTO RequirementArguments(RequirementId, Name, Value)
+INSERT INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
 SELECT Rule, 'PropertyName', Existing FROM CSC_AI_LiteClosingRules
 UNION ALL SELECT Rule, 'PropertyMinimum', '2' FROM CSC_AI_LiteClosingRules;
-INSERT INTO RequirementSets(RequirementSetId, RequirementSetType)
+INSERT INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_LiteClosingRules;
-INSERT INTO RequirementSetRequirements(RequirementSetId, RequirementId)
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
 SELECT Rule, Rule FROM CSC_AI_LiteClosingRules
 UNION ALL SELECT Rule, Existing || '_MISSING' FROM CSC_AI_LiteClosingRules
 UNION ALL SELECT Rule, 'CSC_AI_READY_COMPUTER' FROM CSC_AI_LiteClosingRules;
-INSERT INTO Modifiers(ModifierId, ModifierType, OwnerRequirementSetId)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   OwnerRequirementSetId   )
 SELECT Rule, 'MODIFIER_BUILDING_YIELD_CHANGE', Rule FROM CSC_AI_LiteClosingRules;
-INSERT INTO ModifierArguments(ModifierId, Name, Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT Rule, 'BuildingType', BuildingType FROM CSC_AI_LiteClosingRules
 UNION ALL SELECT Rule, 'YieldType', 'YIELD_CSC_AI_PLACEMENT' FROM CSC_AI_LiteClosingRules
 UNION ALL SELECT Rule, 'Amount', '96' FROM CSC_AI_LiteClosingRules;
@@ -477,18 +528,24 @@ SELECT M.ModifierId AS BaseRule, M.ModifierId || '_PLUS_' || G.Amount AS Rule,
 FROM Modifiers M CROSS JOIN Grades G
 WHERE M.ModifierId GLOB 'CSC_AI_CUSTOMER_HINT_*';
 
-INSERT INTO Requirements (RequirementId, RequirementType)
+INSERT INTO Requirements
+        (   RequirementId,   RequirementType   )
 SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_GradedCustomerClues;
-INSERT INTO RequirementArguments (RequirementId, Name, Value)
+INSERT INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
 SELECT Rule, 'PropertyName', Rule FROM CSC_AI_GradedCustomerClues
 UNION ALL SELECT Rule, 'PropertyMinimum', 1 FROM CSC_AI_GradedCustomerClues;
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
+INSERT INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_GradedCustomerClues;
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
 SELECT Rule, Rule FROM CSC_AI_GradedCustomerClues;
-INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT Rule, ModifierType, Rule FROM CSC_AI_GradedCustomerClues;
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT G.Rule, A.Name, CASE WHEN A.Name = 'Amount' THEN G.Amount ELSE A.Value END
 FROM CSC_AI_GradedCustomerClues G JOIN ModifierArguments A ON A.ModifierId = G.BaseRule;
 DROP TABLE CSC_AI_GradedCustomerClues;
@@ -513,18 +570,24 @@ SELECT 'CSC_AI_GUARD_' || District || '__ANY_DISTRICT_AT_2',
        District, NULL, 2, 'MODIFIER_CSC_VOC_DISTRICT', 'YIELD_CSC_AI_CUSTOMER_SITE'
 FROM Hosts WHERE EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0);
 
-INSERT INTO Requirements (RequirementId, RequirementType)
+INSERT INTO Requirements
+        (   RequirementId,   RequirementType   )
 SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_LiteCustomerGuardThresholds;
-INSERT INTO RequirementArguments (RequirementId, Name, Value)
+INSERT INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
 SELECT Rule, 'PropertyName', Rule FROM CSC_AI_LiteCustomerGuardThresholds
 UNION ALL SELECT Rule, 'PropertyMinimum', 1 FROM CSC_AI_LiteCustomerGuardThresholds;
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
+INSERT INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_LiteCustomerGuardThresholds;
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
 SELECT Rule, Rule FROM CSC_AI_LiteCustomerGuardThresholds;
-INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT Rule, ModifierType, Rule FROM CSC_AI_LiteCustomerGuardThresholds;
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT Rule, 'DistrictType', District FROM CSC_AI_LiteCustomerGuardThresholds
 UNION ALL SELECT Rule, 'TerrainType', TerrainType FROM CSC_AI_LiteCustomerGuardThresholds WHERE TerrainType IS NOT NULL
 UNION ALL SELECT Rule, 'TilesRequired', TilesRequired FROM CSC_AI_LiteCustomerGuardThresholds
@@ -551,18 +614,24 @@ FROM Modifiers m CROSS JOIN Signs
 WHERE m.ModifierId GLOB 'CSC_AI_CUSTOMER_HINT_*' AND m.ModifierId NOT GLOB '*_PLUS_[23]'
     AND (Signs.TilesRequired = 1 OR m.ModifierType <> 'MODIFIER_CSC_VOC_RIVER');
 
-INSERT INTO Requirements (RequirementId, RequirementType)
+INSERT INTO Requirements
+        (   RequirementId,   RequirementType   )
 SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_LiteServiceSiteRules;
-INSERT INTO RequirementArguments (RequirementId, Name, Value)
+INSERT INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
 SELECT Rule, 'PropertyName', Rule FROM CSC_AI_LiteServiceSiteRules
 UNION ALL SELECT Rule, 'PropertyMinimum', 1 FROM CSC_AI_LiteServiceSiteRules;
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
+INSERT INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_LiteServiceSiteRules;
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
 SELECT Rule, Rule FROM CSC_AI_LiteServiceSiteRules;
-INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT Rule, ModifierType, Rule FROM CSC_AI_LiteServiceSiteRules;
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT s.Rule, a.Name, CASE WHEN a.Name = 'Amount' THEN s.Amount ELSE a.Value END
 FROM CSC_AI_LiteServiceSiteRules s JOIN ModifierArguments a ON a.ModifierId = s.Source
 UNION ALL SELECT Rule, 'TilesRequired', TilesRequired FROM CSC_AI_LiteServiceSiteRules WHERE TilesRequired > 1;
@@ -570,14 +639,17 @@ UNION ALL SELECT Rule, 'TilesRequired', TilesRequired FROM CSC_AI_LiteServiceSit
 -- Stock terrain and feature descriptors for the bounded exact site search.
 -- Their unit amounts keep native count rounding intact. A separate yield
 -- prices the signed result at the weight that moved Dumbarton's Holy Site.
-INSERT INTO Types (Type, Kind)
-VALUES ('YIELD_CSC_AI_CUSTOMER_SITE', 'KIND_YIELD');
+INSERT INTO Types
+        (   Type,                           Kind   )
+VALUES  (   'YIELD_CSC_AI_CUSTOMER_SITE',   'KIND_YIELD'   );
 
-INSERT INTO Yields (YieldType, Name, IconString, OccupiedCityChange, DefaultValue)
+INSERT INTO Yields
+        (   YieldType,   Name,   IconString,   OccupiedCityChange,   DefaultValue   )
 SELECT 'YIELD_CSC_AI_CUSTOMER_SITE', Name, IconString, OccupiedCityChange, 6
 FROM Yields WHERE YieldType = 'YIELD_CSC_AI_PLACEMENT';
 
-INSERT INTO AiFavoredItems (ListType, Item, Favored, Value)
+INSERT INTO AiFavoredItems
+        (   ListType,   Item,   Favored,   Value   )
 SELECT ListType, 'YIELD_CSC_AI_CUSTOMER_SITE', Favored, Value
 FROM AiFavoredItems WHERE ListType = 'DefaultYieldBias' AND Item = 'YIELD_CSC_AI_PLACEMENT';
 
@@ -586,15 +658,18 @@ FROM AiFavoredItems WHERE ListType = 'DefaultYieldBias' AND Item = 'YIELD_CSC_AI
 -- instead paid half the offer to *one* neighbor. Keep both signs at one
 -- and price the result after the game has counted whole pairs. Lite uses
 -- the existing six-point yield for patterns that already give 2–3 units.
-INSERT INTO Types (Type, Kind)
+INSERT INTO Types
+        (   Type,   Kind   )
 SELECT 'YIELD_CSC_AI_SITE_PRIORITY', 'KIND_YIELD' FROM CSC_AI_LiteProfile WHERE Workshop = 0;
 
-INSERT INTO Yields (YieldType, Name, IconString, OccupiedCityChange, DefaultValue)
+INSERT INTO Yields
+        (   YieldType,   Name,   IconString,   OccupiedCityChange,   DefaultValue   )
 SELECT 'YIELD_CSC_AI_SITE_PRIORITY', Name, IconString, OccupiedCityChange, 18
 FROM Yields WHERE YieldType = 'YIELD_CSC_AI_PLACEMENT'
     AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0);
 
-INSERT INTO AiFavoredItems (ListType, Item, Favored, Value)
+INSERT INTO AiFavoredItems
+        (   ListType,   Item,   Favored,   Value   )
 SELECT ListType, 'YIELD_CSC_AI_SITE_PRIORITY', Favored, Value
 FROM AiFavoredItems WHERE ListType = 'DefaultYieldBias' AND Item = 'YIELD_CSC_AI_PLACEMENT'
     AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0);
@@ -656,18 +731,24 @@ WHERE EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0)
     AND SUBSTR(s.Source, 22, INSTR(SUBSTR(s.Source, 22), '__') - 1) IN HostTypes;
 DROP TABLE CSC_AI_LiteServiceSiteRules;
 
-INSERT INTO Requirements (RequirementId, RequirementType)
+INSERT INTO Requirements
+        (   RequirementId,   RequirementType   )
 SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_WeightedServiceSiteRules;
-INSERT INTO RequirementArguments (RequirementId, Name, Value)
+INSERT INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
 SELECT Rule, 'PropertyName', Rule FROM CSC_AI_WeightedServiceSiteRules
 UNION ALL SELECT Rule, 'PropertyMinimum', 1 FROM CSC_AI_WeightedServiceSiteRules;
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
+INSERT INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_WeightedServiceSiteRules;
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
 SELECT Rule, Rule FROM CSC_AI_WeightedServiceSiteRules;
-INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT Rule, ModifierType, Rule FROM CSC_AI_WeightedServiceSiteRules;
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT s.Rule, a.Name, CASE a.Name
     WHEN 'Amount' THEN s.Amount
     WHEN 'YieldType' THEN s.SiteYield
@@ -686,7 +767,7 @@ INSERT INTO AiListTypes
 VALUES  (   'CSC_AI_RH_FIRST_PRODUCERS'   );
 
 INSERT INTO AiLists
-        (   ListType,   LeaderType,   System   )
+        (   ListType,                      LeaderType,                 System   )
 VALUES  (   'CSC_AI_RH_FIRST_PRODUCERS',   'TRAIT_LEADER_MAJOR_CIV',   'Buildings'   );
 
 INSERT INTO AiFavoredItems
@@ -713,44 +794,52 @@ JOIN Adjacency_YieldChanges a ON a.ID = i.YieldChangeId
 WHERE a.ID GLOB 'CSC_AI_SUPPLY_JOB_*'
     AND EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0);
 
-INSERT INTO Types (Type, Kind)
+INSERT INTO Types
+        (   Type,   Kind   )
 SELECT Signal, 'KIND_YIELD' FROM CSC_AI_RecoverJobs
 UNION ALL SELECT Strategy, 'KIND_VICTORY_STRATEGY' FROM CSC_AI_RecoverJobs;
 
-INSERT INTO Yields (YieldType, Name, IconString, OccupiedCityChange, DefaultValue)
+INSERT INTO Yields
+        (   YieldType,   Name,   IconString,   OccupiedCityChange,   DefaultValue   )
 SELECT Signal, 'LOC_CSC_AI_PLACEMENT_NAME', '', 0, 1 FROM CSC_AI_RecoverJobs;
 
 -- Four extra private units moved Buhen's repair ahead of a Solar Farm.
 -- Lua checks the actual Service unlock. Keeping this yield distinct from
 -- the standing retention edge lets the AI withdraw the extra weight alone.
 INSERT INTO Adjacency_YieldChanges
-        (   ID, Description, YieldType, YieldChange, TilesRequired, AdjacentDistrict   )
+        (   ID,   Description,   YieldType,   YieldChange,   TilesRequired,   AdjacentDistrict   )
 SELECT 'CSC_EXTRA_' || Origin, 'LOC_CSC_AI_PLACEMENT_NAME', Signal, 4, 1, Host
 FROM CSC_AI_RecoverJobs ORDER BY Origin;
 
-INSERT INTO Improvement_Adjacencies (ImprovementType, YieldChangeId)
+INSERT INTO Improvement_Adjacencies
+        (   ImprovementType,   YieldChangeId   )
 SELECT Job, 'CSC_EXTRA_' || Origin FROM CSC_AI_RecoverJobs ORDER BY Origin;
 
-INSERT INTO Strategies (StrategyType, NumConditionsNeeded)
+INSERT INTO Strategies
+        (   StrategyType,   NumConditionsNeeded   )
 SELECT Strategy, 1 FROM CSC_AI_RecoverJobs;
 
 INSERT INTO StrategyConditions
-        (   StrategyType, ConditionFunction, StringValue, ThresholdValue, Forbidden, Exclusive   )
+        (   StrategyType,   ConditionFunction,   StringValue,   ThresholdValue,   Forbidden,   Exclusive   )
 SELECT Strategy, 'Call Lua Function', Strategy, 1, 0, 0 FROM CSC_AI_RecoverJobs
 UNION ALL SELECT Strategy, 'Call Lua Function', Strategy, 101, 1, 1 FROM CSC_AI_RecoverJobs;
 
-INSERT INTO AiListTypes (ListType)
+INSERT INTO AiListTypes
+        (   ListType   )
 SELECT Bias FROM CSC_AI_RecoverJobs;
 
-INSERT INTO AiLists (ListType, System)
+INSERT INTO AiLists
+        (   ListType,   System   )
 SELECT Bias, 'Yields' FROM CSC_AI_RecoverJobs;
 
-INSERT INTO Strategy_Priorities (StrategyType, ListType)
+INSERT INTO Strategy_Priorities
+        (   StrategyType,   ListType   )
 SELECT Strategy, Bias FROM CSC_AI_RecoverJobs;
 
 -- Cancel the default, then restore the normal private placement weight
 -- (100 + 25) during recovery. The yield has no spendable counterpart.
-INSERT INTO AiFavoredItems (ListType, Item, Favored, Value)
+INSERT INTO AiFavoredItems
+        (   ListType,   Item,   Favored,   Value   )
 SELECT 'DefaultYieldBias', Signal, 0, -100 FROM CSC_AI_RecoverJobs
 UNION ALL SELECT Bias, Signal, 0, 125 FROM CSC_AI_RecoverJobs;
 
@@ -796,7 +885,7 @@ CREATE TABLE CSC_AI_ServiceResearch
     );
 
 INSERT INTO CSC_AI_ServiceResearch
-        (   Service, Producer, Topic, Customer, BaseCount, SpecCount   )
+        (   Service,   Producer,   Topic,   Customer,   BaseCount,   SpecCount   )
 SELECT DISTINCT a.AbilityIconTarget, b.BuildingType,
     MAX(COALESCE(c.CivicType, t.TechnologyType)) AS Topic,
     MAX(COALESCE(buyer.BuildingType, w.HostType)) AS Customer,
@@ -864,28 +953,34 @@ WHERE Topic IN (SELECT Later FROM CSC_ResearchPairs);
 DROP TABLE CSC_ResearchPairs;
 
 INSERT INTO Requirements
-        (   RequirementId,                  RequirementType,                 Inverse   )
+        (   RequirementId,   RequirementType,   Inverse   )
 SELECT  'REQ_CSC_AI_UNLOCK_HAS',            'REQUIREMENT_PLAYER_HAS_CIVIC',  0 WHERE EXISTS (SELECT 1 FROM CSC_UnlockTopics)
 UNION ALL SELECT 'REQ_CSC_AI_UNLOCK_LACKS', 'REQUIREMENT_PLAYER_HAS_CIVIC',  1 WHERE EXISTS (SELECT 1 FROM CSC_UnlockTopics);
 
-INSERT INTO RequirementArguments (RequirementId, Name, Value)
+INSERT INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
 SELECT RequirementId, 'CivicType', 'CIVIC_FUTURE_CIVIC'
 FROM Requirements WHERE RequirementId IN ('REQ_CSC_AI_UNLOCK_HAS', 'REQ_CSC_AI_UNLOCK_LACKS');
 
-INSERT INTO RequirementSets (RequirementSetId, RequirementSetType)
+INSERT INTO RequirementSets
+        (   RequirementSetId,   RequirementSetType   )
 SELECT 'REQSET_CSC_AI_UNLOCK_NEVER', 'REQUIREMENTSET_TEST_ALL' WHERE EXISTS (SELECT 1 FROM CSC_UnlockTopics);
 
-INSERT INTO RequirementSetRequirements (RequirementSetId, RequirementId)
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
 SELECT 'REQSET_CSC_AI_UNLOCK_NEVER', RequirementId
 FROM Requirements WHERE RequirementId IN ('REQ_CSC_AI_UNLOCK_HAS', 'REQ_CSC_AI_UNLOCK_LACKS');
 
-INSERT INTO Types (Type, Kind)
+INSERT INTO Types
+        (   Type,   Kind   )
 SELECT DISTINCT Signal, 'KIND_YIELD' FROM CSC_UnlockTopics;
 
-INSERT INTO Yields (YieldType, Name, IconString, OccupiedCityChange, DefaultValue)
+INSERT INTO Yields
+        (   YieldType,   Name,   IconString,   OccupiedCityChange,   DefaultValue   )
 SELECT DISTINCT Signal, 'LOC_CSC_AI_PLACEMENT_NAME', '', 0, 1 FROM CSC_UnlockTopics;
 
-INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT Forecast, 'MODIFIER_PLAYER_CAPITAL_CITY_ADJUST_CITY_YIELD_CHANGE', 'REQSET_CSC_AI_UNLOCK_NEVER'
 FROM CSC_UnlockTopics;
 
@@ -894,14 +989,17 @@ FROM CSC_UnlockTopics;
 -- expensive ones. In the two-theater replay 100 per link bought 3,858
 -- civic points together, short of the 11-13k post-government leaders.
 -- Civ applies its own priority and timing weights to the forecast.
-INSERT INTO ModifierArguments (ModifierId, Name, Value)
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
 SELECT Forecast, 'YieldType', Signal FROM CSC_UnlockTopics
 UNION ALL SELECT Forecast, 'Amount', Weight FROM CSC_UnlockTopics;
 
-INSERT INTO CivicModifiers (CivicType, ModifierId)
+INSERT INTO CivicModifiers
+        (   CivicType,   ModifierId   )
 SELECT Topic, Forecast FROM CSC_UnlockTopics JOIN Civics ON CivicType = Topic;
 
-INSERT INTO TechnologyModifiers (TechnologyType, ModifierId)
+INSERT INTO TechnologyModifiers
+        (   TechnologyType,   ModifierId   )
 SELECT Topic, Forecast FROM CSC_UnlockTopics JOIN Technologies ON TechnologyType = Topic;
 
 -- Cancel the default weight once per yield. Each topic's Lua callback
@@ -913,27 +1011,33 @@ SELECT Topic, Signal, Links, 'CSC_AI_UNLOCK_' || Topic || '_' || Links AS Strate
     'CSC_AI_UNLOCK_BIAS_' || Topic || '_' || Links AS Bias
 FROM CSC_UnlockTopics CROSS JOIN (SELECT 1 AS Links UNION ALL SELECT 2);
 
-INSERT INTO Types (Type, Kind)
+INSERT INTO Types
+        (   Type,   Kind   )
 SELECT Strategy, 'KIND_VICTORY_STRATEGY' FROM CSC_UnlockBands;
 
-INSERT INTO Strategies (StrategyType, NumConditionsNeeded)
+INSERT INTO Strategies
+        (   StrategyType,   NumConditionsNeeded   )
 SELECT Strategy, 1 FROM CSC_UnlockBands;
 
 INSERT INTO StrategyConditions
-        (   StrategyType, ConditionFunction, StringValue, ThresholdValue, Forbidden, Exclusive   )
+        (   StrategyType,   ConditionFunction,   StringValue,   ThresholdValue,   Forbidden,   Exclusive   )
 SELECT Strategy, 'Call Lua Function', 'CSC_LiteResearch_' || Topic, Links, 0, 0 FROM CSC_UnlockBands
 UNION ALL SELECT Strategy, 'Call Lua Function', 'CSC_LiteResearch_' || Topic, 100 + Links, 1, 1 FROM CSC_UnlockBands;
 
-INSERT INTO AiListTypes (ListType)
+INSERT INTO AiListTypes
+        (   ListType   )
 SELECT Bias FROM CSC_UnlockBands;
 
-INSERT INTO AiLists (ListType, System)
+INSERT INTO AiLists
+        (   ListType,   System   )
 SELECT Bias, 'Yields' FROM CSC_UnlockBands;
 
-INSERT INTO Strategy_Priorities (StrategyType, ListType)
+INSERT INTO Strategy_Priorities
+        (   StrategyType,   ListType   )
 SELECT Strategy, Bias FROM CSC_UnlockBands;
 
-INSERT INTO AiFavoredItems (ListType, Item, Favored, Value)
+INSERT INTO AiFavoredItems
+        (   ListType,   Item,   Favored,   Value   )
 SELECT DISTINCT 'DefaultYieldBias', Signal, 0, -100 FROM CSC_UnlockTopics
 UNION ALL SELECT Bias, Signal, 0, 100 FROM CSC_UnlockBands;
 

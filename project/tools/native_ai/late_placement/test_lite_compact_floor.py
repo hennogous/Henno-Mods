@@ -61,7 +61,8 @@ class CompactFloor(TestCase):
             INSERT INTO Features VALUES('FEATURE_A');
             CREATE TABLE Improvements(ImprovementType);
         """)
-        query=sql[sql.index('CREATE TEMP TABLE CSC_VocabRules'):sql.index('INSERT INTO Requirements(')]
+        start=sql.index('CREATE TEMP TABLE CSC_VocabRules')
+        query=sql[start:sql.index('INSERT INTO Requirements',start)]
         db.executescript(query)
         self.assertEqual(db.execute("SELECT Rule,Amount FROM CSC_VocabRules WHERE Rule LIKE '%__Z_%'").fetchall(),
                          [('CSC_AI_VOC_DISTRICT_CSC_TEST_QUARTER__Z_TERRAIN_A',-12)])
