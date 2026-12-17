@@ -158,10 +158,18 @@ pillaged Tea 1572. Madrid reserved that shared tile on T144, failed
 to find a Builder and requested one at 298. Valencia took the contract
 on T150, the same turn the Quarter completed. The supplier returned
 on T197. Compare the T125 opening with an earlier Builder request on
-the Valencia foundation. Separately, Qasr Ibrim on 131226127 finished
-Bakers 1690 on T82. The first Maize reservation at 1764 after
-foundation came on T118 and supply began on T125. That case needs an
-earlier job nomination.
+the Valencia foundation.
+
+**Choose a case where moving the job could start a Service earlier.**
+Qasr Ibrim on 131226127 finished Bakers 1690 on T82. The first Maize
+reservation at 1764 after foundation came on T118 and supply began
+on T125. The Mill only finished on T137. In Sarpsborg on 131226137
+the Water Mill request arrived on T105, the Mill finished on T113,
+the Plantation reservation followed on T117 and the first Storekeeper
+reading came on T119. [Test the job separately](../../tools/native_ai/late_placement/lite_builder_window.py)
+in Sarpsborg starting from T100. Compare the same native preference
+when the producer can enter production, provided the Service research
+and buyer are already in place. Keep the existing Builder weight.
 
 ### Where a second Base paid off
 

@@ -3,12 +3,57 @@ import unittest
 
 from lupa.lua51 import LuaRuntime
 from lite_builder_delays import first_window, reservations
-from lite_builder_window import variant
+from lite_builder_window import job_variant, variant
 from rhai5_delivery import LUA, SQL
 from test_lite_service_unlock import LUA as SOURCE
 
 
 class BuilderWindow(unittest.TestCase):
+    def test_job_needs_unlock_working_buyer_and_available_missing_seller(self):
+        for enabled in (False, True):
+            trial = job_variant({LUA: SOURCE.encode()}, 2, 1501, enabled)
+            code = trial[LUA].decode()
+            vm = LuaRuntime()
+            vm.compile(code)
+            start = code.index('                        -- Replay only. This snapshot')
+            body = code[start:code.index('\n                        end',start)+28]
+            actual = vm.execute("""
+                local function test(owned,buyer,available,existing,supplied,requiredSpec)
+                    local print=function()end
+                    local pid,ix,turn,state=2,12,101,{}
+                    if not owned then state.topic=0 end
+                    local recovery={[ix]={[8]='repair'}}
+                    local d={GetX=function()return 1 end,GetY=function()return 2 end}
+                    local city={GetID=function()return 45 end,GetBuildings=function()
+                        return {HasBuilding=function()return existing end} end}
+                    local Map={GetPlot=function()d.GetIndex=function()return 1501 end;return d end,
+                               GetAdjacentPlot=function()return d end}
+                    local profiles,snapshot={},{}
+                    local links={{base=1,spec=requiredSpec,producer={Index=27,Hash=333},topic='topic'}}
+                    local ExposedMembers={CSC_Adjacency={CanProduceItem=true}}
+                    local function canCityProduce(_,s,p,c,h)
+                        assert(s==snapshot and p==2 and c==45 and h==333)
+                        return available
+                    end
+                    local function inspectRing()
+                        return {baseWorking=supplied and 1 or 0,baseRecovery={job=8,plot=1502}}
+                    end
+                    local function recipient()return buyer end
+            """ + body + """
+                    assert((state.topic==nil)==owned)
+                    return state.repair or 0
+                end
+                local total=0
+                for i=0,63 do
+                    local function bit(n)return math.floor(i/2^n)%2==1 end
+                    local calls=test(bit(0),bit(1),bit(2),bit(3),bit(4),bit(5) and 1 or 0)
+                    if calls>0 then assert(i==7) end
+                    total=total+calls
+                end
+                return total
+            """)
+            self.assertEqual(actual, int(enabled))
+
     def test_match_only_the_first_lookup_in_the_same_job(self):
         prefix = '144, 4, Madrid, Build City Improvement, '
         start = prefix+'SUCCESS, Reserve Plot, Reserving plot 18 21'
