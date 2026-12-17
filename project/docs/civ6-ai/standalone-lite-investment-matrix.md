@@ -804,6 +804,33 @@ recorded comparisons during Feudalism guidance. Sharing those adjacent
 topics would be risky. None of the three proposed pairs overlapped
 across the 98 player-turns with an active first tier and next-turn
 research records (60 Feudalism, 31 Opera and Ballet, 7 Divine Right).
+
+#### Could the six research yields become three?
+
+On 17 December we checked all 16 completed Lite games in the four-map
+study (four each of previous Lite, restore5 and sea1, two each of
+balanced1 and lean1). The [quote reader](../../tools/native_ai/late_placement/lite_research_pool.py)
+recorded 310 active player-topic turns with a next-turn research
+comparison. Treat all nine topics as sharing a signal to list potential
+conflicts. For each grouping add one conflict per different topic in
+the same group on that player's next quote list. Count both directions.
+Only compare groupings that keep Science and Culture separate.
+
+| Private research yields | Minimum unrelated quotes exposed |
+|---|---:|
+| 2 | 735 |
+| 3 | 30 |
+| 4 | 1 |
+| 5 | 0 |
+| 6, current assignment | 0 |
+
+This is the best fit to past comparisons even with freedom to mix
+unrelated branches of the same tree. It measures exposure, not
+research choices. Only four of nine topics had observed demand here.
+Mysticism and Naval Tradition had none, making combinations with those
+topics look artificially safe. Keep the six signals selected by the
+loaded prerequisites for the next candidate. Preserve the 18-yield
+layout by grouping recovery jobs as in lean1.
 These are actual strategy windows, which can be shorter than the
 physical readiness counts above. No technology activated in that sample.
 
@@ -1835,6 +1862,30 @@ contract was 26,125 and the AI took the Farm on 2248. Plot 2320
 already matched a T151 Neighborhood request at 1,186.41. Check
 the Wonder task and other reservations before bidding harder.
 
+The Ghidra reference for Windows XP2, `CityBuild::CheckForWonder`
+at RVA `3e1930`, scans the per-plot building values for each Wonder.
+The installed `4de40abf` equivalent starts at `3e11f0`. Across 258
+instructions, 230 matched byte for byte. The remaining 28 changed
+only the relative address in 25 calls and three data references.
+REA confirmed the same installed scan and Q8 conversion
+(`ev_3fc019a78ee4f1fdfcfff5d8fb11105bec1c8ad7aec0d7f4ce8046da40801a99`).
+It skips rows that fail either of two flags, and skips a plot when
+its reservation resolves to an active controller. It passes the
+chosen coordinates and integer score (Q8 shifted right eight bits)
+to a new behavior tree. In the loaded gameplay database the
+`Seek Target Wonder` tree decodes Wonder Location and Wonder Present
+Value at node 7 and reserves the plot at node 11. The later
+production request can therefore reflect a choice already in the
+save. Check the reservation timestamps against the earlier save.
+
+For Big Ben on 2248, the first available analysis in the T150 replay
+already quoted 27,896.15. The T151 quote fell to 6,713.91, before
+the 26,125 request appeared. Neither of the other legal plots matched
+that request on T150–152. The T125 replay starts one checkpoint
+earlier and records all three sites alongside the city's district
+and Wonder trees through T155. A changed order on reloading needs
+to be evaluated against its own reservation history.
+
 ### Can one producer forecast replace the no-Base penalty?
 
 On the four `sea1` maps, 376 of 559 city and Quarter combinations
@@ -1862,6 +1913,27 @@ can remove the contribution from those producers. Terrain penalties
 also affect the underlying site and can prevent the entire future
 subtotal from entering. Keep the existing rules unless actual choices
 justify replacing them.
+
+**17 December, result.** Retain the terrain penalty. Both T150–159
+arms used save `52bd03813f85` and removed the strong terrain terms
+at the same review. The -96 Wind Mill preview appeared on T151,
+remained through T156 and cleared on T157. **All 1,332 owned rows
+matched** across both Quarters and both Mills. Madrid submitted
+Bakers for 3,884 on T154 in both arms. Tile 2935 received its
+foundation on T156 with no Base or Specialty. Both runs completed
+it on T157 and had the same build queue file and 139 Service turns.
+
+| T154 price | No deduction | Producer deduction |
+|---|---:|---:|
+| Wind Mill | 433.36 | 433.36 |
+| Water Mill | 452.18 | 452.18 |
+| Bakers at 2935 | 3,884.14 | 3,884.14 |
+| Tailors at 2935 | 2,450.54 | 2,450.54 |
+
+With the earlier terrain rule the T154 Bakers request was 2,526.
+Preserve the site-specific channel even though the T150 replay
+starting from this save still ended in a weak foundation. The
+positive Shrine test used a different building and city state.
 
 ### Smaller penalty catalogue, offline experiment
 
