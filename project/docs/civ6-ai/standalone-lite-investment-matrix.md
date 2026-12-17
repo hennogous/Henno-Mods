@@ -1630,9 +1630,51 @@ The second call can therefore include propagated building value.
 The logger prints two decimal places for each stored Q8 value in
 definition order. A building or district row can still be ineligible
 for selection, for instance through an existing reservation. The
-planned checks are the missed Tenochtitlan Hub on 131226137, Big Ben
-and Huexotla's first request on 131226127. Use untouched saved games
-and the original pins. Keep the logger off in the T250 series.
+first checks use the missed Tenochtitlan Hub on 131226137, Big Ben
+and Huexotla's first request on 131226127. Keep the logger off in the
+T250 series.
+
+### Tenochtitlan already preferred the intended Hub site
+
+The `balanced1` T75–86 replay on 131226137 logged 2,442 plot and item
+values. Lite offered +18 at 2058 on T81 beside Bakers 2133, with
+working supply on 2206. The city's Market forecast stayed at zero.
+Its construction forecast was already supporting the Wind Mill.
+
+| Turn | Hub 2058 | Best other owned Hub | Dam 2281 | Native district request |
+|---|---:|---:|---:|---|
+| 80 | 457.66 | 618.56 | 1,607.25 | — |
+| 81 | 740.61 | 561.20 | 1,671.83 | — |
+| 82 | 1,284.52 | 783.84 | 1,725.11 | Dam at 1,362 |
+| 83 | 1,492.22 | 975.62 | 1,899.54 | Dam selected and founded |
+| 85 | 859.66 | 870.52 | Completed | Apothecaries at 1,157 |
+
+Tile 2058 led the owned Hub sites from T81 through T84. On T85 the
+planner switched to lower confidence as the field changed. The best
+Apothecaries location, 2060, scored 1,157.89. The signed pattern
+helped identify a competitive site. For the next replay, test the
+spare buyer forecast when the preferred producer is a direct
+prerequisite of the intended seller. The Wind Mill can supply an
+existing Granary and is one of the Bakery prerequisites. A future
+Market can only trade with the Bakery. Keep the forecast separate
+from credit for an existing sale.
+
+**When was the request priced?** Among the city's Dam readings the
+only one matching contract 1326 after integer truncation was 1,362.43
+on T76 at 2281. Six turns later the AI submitted that amount. This
+raises a timing question even though fresh scores appeared every turn.
+Check the `Build City District` tree for its original reservation.
+Across the original AI seats in `plot-hub75b` and `plot-ben150`,
+32 of 37 district submissions matched a same-turn value, three had
+only earlier matches and two had no match. The [quote reader](../../tools/native_ai/late_placement/lite_plot_log.py)
+retains all plot candidates for each amount, including ties.
+
+**Big Ben, separate T150 replay on 131226127.** In `plot-ben150`
+the ordinary city analysis on T152 valued 2248 at 7,092.22 and
+the other two sites at 7,280.29. The separate `Seek Target Wonder`
+contract was 26,125 and the AI took the Farm on 2248. Plot 2320
+already matched a T151 Neighborhood request at 1,186.41. Check
+the Wonder task and other reservations before bidding harder.
 
 ### Can one producer forecast replace the no-Base penalty?
 

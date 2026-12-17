@@ -7,6 +7,7 @@ The benchmark never enables this option or uses these turns for timing.
 """
 import csv
 import re
+from collections import defaultdict
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -14,7 +15,8 @@ from driver import load, native_inventory, require, write_json
 
 
 SETTING = re.compile(rb'(?m)^([ \t]*AICityBuildPlotLog[ \t]+)(\d+)(?=[ \t]*\r?$)')
-TABLES = {'DISTRICTS':'Districts','BUILDINGS':'Buildings','IMPROVEMENTS':'Improvements'}
+TABLES = {'DISTRICTS':'Districts','BUILDINGS':'Buildings','IMPROVEMENTS':'Improvements',
+          'UNITS':'Units','PROJECTS':'Projects'}
 
 
 def set_level(data, level):
@@ -51,7 +53,7 @@ def restore(path, backup):
 def indices(controller, out, items):
     """Capture only the requested types. A missing type is a diagnostic failure."""
     names = sorted(set(items))
-    require(names and all(re.fullmatch(r'(DISTRICT|BUILDING|IMPROVEMENT)_[A-Z0-9_]+',n)
+    require(names and all(re.fullmatch(r'(DISTRICT|BUILDING|IMPROVEMENT|UNIT|PROJECT)_[A-Z0-9_]+',n)
                           for n in names), 'Invalid diagnostic type')
     script = []
     for name in names:
@@ -91,6 +93,63 @@ def extract(stream, width, seat, city, columns):
                     yield dict(**plot,item=name,value=float(row[4+index]))
 
 
+def quote_history(lines, width, players, columns):
+    """Find earlier plot analyses that could have supplied a district price.
+
+    An ordinary request typically truncates a positive two-decimal score
+    to an integer. Retain every same-city match already printed, including
+    ties. An amount alone cannot identify a reservation or its start turn.
+    """
+    quotes = defaultdict(list)
+    context = tile = None
+    for row in csv.reader(lines, skipinitialspace=True):
+        if len(row)<4:
+            continue
+        if row[3]=='PLOT ANALYSIS LOG':
+            context = (int(row[0]),int(row[1]),row[2])
+            tile = None
+        elif context and re.fullmatch(r'\d+ \d+',row[3]):
+            tile = None
+            if (int(row[0]),int(row[1]))==context[:2] and context[1] in players:
+                x,y = map(int,row[3].split())
+                tile = x+y*width
+        elif tile is not None and row[3]=='DISTRICTS':
+            turn,pid,city = context
+            for kind,index in columns.items():
+                value = float(row[4+index])
+                if value>=1:
+                    quotes[pid,city,kind,int(value)].append((turn,tile,value))
+        elif (len(row)>=11 and row[5]=='SUBMITTED' and row[10]=='Build City District'
+              and row[8] in columns and int(row[1]) in players):
+            pid,city,kind = int(row[1]),row[2],row[8]
+            value = float(row[9].removeprefix('VALUE '))
+            matches = quotes.get((pid,city,kind,value),()) if value>0 else ()
+            yield dict(turn=int(row[0]),player=pid,city=city,contract=row[4],item=kind,
+                       value=value,possible_quotes=list(matches))
+
+
+def nominations(folder, width, players):
+    """Use the session's actual district indices. Include every original AI."""
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as stream:
+        columns = {}
+        for line in stream:
+            if 'CSC_QUARTER_WATCH_DISTRICT_INDEX\t' in line:
+                fields=dict(v.split('=',1) for v in line.strip().split('\t')[1:] if '=' in v)
+                columns[fields['districtType']]=int(fields['index'])
+    require(columns, 'Missing the loaded district indices')
+    with (folder/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace',newline='') as stream:
+        return list(quote_history(stream,width,players,columns))
+
+
+def choice_tree(lines, player, city, start, end):
+    """Keep the original reservation steps even if production submits later."""
+    for row in csv.reader(lines,skipinitialspace=True):
+        if (len(row)>=7 and row[0].isdigit() and start<=int(row[0])<=end
+            and row[1]==str(player) and row[2]=='City '+city and row[3] in
+            ('Build City District','Build Trigger District','Seek Target Wonder')):
+            yield row
+
+
 def probe(source, study, pin, start, end, player, label, city, items, **options):
     """Stage a single short replay. Preserve the setting across controller errors."""
     from lite_service_unlock_replay import replay
@@ -111,6 +170,12 @@ def probe(source, study, pin, start, end, player, label, city, items, **options)
         require(not native_inventory(), 'Game still open. Restore plot option once closed')
         restore(path,backup)
     out=study/label
+    # This file rotates on the next launch. Retain just this city's
+    # district and Wonder tasks after settings have been restored.
+    raw=user/'Logs/AI_Behavior_Trees.csv'
+    if raw.is_file():
+        with raw.open(encoding='utf-8-sig',errors='replace',newline='') as stream:
+            write_json(out/'placement-tree.json',list(choice_tree(stream,player,city,start,end)))
     columns=load(out/'plot-indices.json')
     width=load(source/'source.json')['map_signature'][0]
     with (out/'AI_CityBuild.csv').open(encoding='utf-8-sig',errors='replace',newline='') as stream:

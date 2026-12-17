@@ -112,7 +112,7 @@ def available_seller_variant(payload, player, city, first):
     return {**payload,LUA:lua.encode()}
 
 
-def closing_seller_variant(payload,player,city,first):
+def closing_seller_variant(payload,player,city,first, *, include_parent=False):
     """Replay only. Open the spare buyer slot one production decision earlier.
 
     An exact site already has working supply. A producer which would
@@ -135,6 +135,23 @@ def closing_seller_variant(payload,player,city,first):
         if not (plan.ready or prepared) then return end"""
     match="""plan.queuedSeller and plan.queuedSeller==link.seller.Index or
                          prepared and prepared==link.seller.BuildingType) then"""
+    if include_parent:
+        # In Tenochtitlan the producer that can activate a different
+        # Service is also the prerequisite for the Market's actual seller.
+        # A future buyer must only use the spare forecast slot. Keep it
+        # out of saleCoversGap, which can accept inferior terrain.
+        new+="""
+        local function followsLead(link)
+            if not prepared or link.stage~=3 then return false end
+            for _,id in ipairs(prerequisites[link.seller.Index] or {}) do
+                local parent=GameInfo.Buildings[id]
+                if parent and parent.BuildingType==prepared and link.producers[id] then
+                    return true
+                end
+            end
+            return false
+        end"""
+        match=match.replace('link.seller.BuildingType) then','link.seller.BuildingType or followsLead(link)) then')
     return {**payload,LUA:lua.replace(gate,new).replace(queued,match).encode()}
 
 

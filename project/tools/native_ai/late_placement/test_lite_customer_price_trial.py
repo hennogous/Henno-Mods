@@ -62,9 +62,14 @@ class PriceTrial(unittest.TestCase):
         """)
 
     def test_real_trade_can_prime_only_its_own_sellers_other_buyer(self):
+        for with_parent in (False,True):
+            with self.subTest(with_parent=with_parent):
+                self.check_closing_seller(with_parent)
+
+    def check_closing_seller(self, with_parent):
         source=Path(__file__).resolve().parents[4]/'Civ Supply Chains'/LUA
         pinned={LUA:source.read_bytes(),SQL:b'unmodified'}
-        payload=closing_seller_variant(pinned,5,7,125)
+        payload=closing_seller_variant(pinned,5,7,125,include_parent=with_parent)
         self.assertEqual(payload[SQL],pinned[SQL])
         text=payload[LUA].decode('utf-8-sig')
         vm=LuaRuntime()
@@ -73,7 +78,9 @@ class PriceTrial(unittest.TestCase):
             local servicePolicy={nativeBuyer=function()return true end}
             local buyer={BuildingType='CUSTOMER'}
             local seller={Index=17,BuildingType='PRODUCER'}
-            local link={paired=true,service=true,stage=3,seller=seller,buyer=buyer}
+            local GameInfo={Buildings={[88]={BuildingType='EARLIER'}}}
+            local prerequisites={[17]={88}}
+            local link={paired=true,service=true,stage=3,seller=seller,buyer=buyer,producers={[88]=true}}
             local replacements,byHost={},{[1]={[38]={link}}}
             local city={GetID=function()return 7 end,GetOwner=function()return 5 end,
                         GetBuildings=function()return {} end}
@@ -97,6 +104,12 @@ class PriceTrial(unittest.TestCase):
             site.confident=false;assert(not test());site.confident=true
             plan.working=false;assert(not test());plan.working=true
             plan.seller=2;assert(not test());plan.seller=7
+            lead.name='EARLIER'
+            assert((test()=='CUSTOMER')==""" + str(with_parent).lower() + """)
+            link.stage=4;assert(not test());link.stage=3
+            link.producers[88]=nil;assert(not test());link.producers[88]=true
+            s.firstBuilding=nil;assert(not test());s.firstBuilding=lead
+            lead.name='PRODUCER'
             turn=124;assert(not test())
             plan.ready=true;plan.queuedSeller=17;assert(test()=='CUSTOMER')
         """)
