@@ -2,6 +2,27 @@
 -- research gates in the loaded Service definitions. Leave queue ownership
 -- and the choice of the next civic or technology entirely with the AI.
 include('CSC_AI_EconomyFacts')
+-- One read-only census while the save is still paused, before any
+-- timed turns. A city's signed vocabulary keeps old bindings after a
+-- property switches off. Count modifiers with a subject separately,
+-- since the owner's active flag alone can stay true for all of them.
+if GameEffects and GameEffects.GetModifierSubjectCount then
+    local totals,applied={},{}
+    for _,id in pairs(GameEffects.GetModifiers()) do
+        local definition=GameEffects.GetModifierDefinition(id)
+        local name=definition and definition.Id
+        local sign=type(name)=='string' and name:match('^CSC_AI_VOC_.-__([A-Z])_')
+        if sign then
+            totals[sign]=(totals[sign] or 0)+1
+            if GameEffects.GetModifierActive(id) and GameEffects.GetModifierSubjectCount(id)>0 then
+                applied[sign]=(applied[sign] or 0)+1
+            end
+        end
+    end
+    for _,sign in ipairs({'F','X','B','P','N','U','D'}) do
+        print('CSC_TEST_VOCAB_BINDINGS',Game.GetCurrentGameTurn(),sign,totals[sign] or 0,applied[sign] or 0)
+    end
+end
 local goals={}
 for _,service in pairs(CSC_AI_EconomyFacts.ServiceCatalogue().byService) do
     for _,effect in ipairs(service.effects) do

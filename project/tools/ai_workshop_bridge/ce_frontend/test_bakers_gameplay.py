@@ -92,7 +92,9 @@ turn = 1
 Game = {GetCurrentGameTurn=function() return turn end,GetProperty=function(_,k) return properties[k] end,
     SetProperty=function(_,k,v) properties[k]=v end}
 ExposedMembers = {}
-GameConfiguration = {}
+-- The native entry queries the advanced setting before it loads the CE
+-- publisher. A save from before that option existed returns nil here.
+GameConfiguration = {GetValue=function()return nil end}
 GameEvents = {OnGameTurnStarted={Add=function(callback) boundary=callback end}}
 Events = {}
 version, packet = 0, nil

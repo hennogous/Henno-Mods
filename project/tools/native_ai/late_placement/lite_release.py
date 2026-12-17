@@ -12,11 +12,17 @@ from pathlib import Path
 from driver import require
 from mature_guidance_replay import replace
 
+# A normal Lite pin adds three files to a pre-Lite CSC installation.
+# An explicitly measured preview optimization also exercises the existing
+# UI bridge. That file belongs to the underlying mod and must be restored.
+PREVIEW = 'Lua_UI/Adjacencies/CSC_AdjacencyUI.lua'
+
 
 def frozen_payload(directory, original, expected=None, *, measured_files=None):
     """Keep a single candidate for the series while the ModBuddy source moves on."""
     from rhai5_delivery import FILES, MANIFEST, package
-    names = (*FILES, MANIFEST)
+    with_preview = (directory/PREVIEW).is_file() or PREVIEW in (expected or {})
+    names = (*FILES, PREVIEW, MANIFEST) if with_preview else (*FILES, MANIFEST)
     if not directory.exists():
         # A holdout must replay the bytes that earned selection even when
         # the working tree already contains the next experiment.
@@ -65,7 +71,18 @@ class LiteRelease:
         require(manifest.name == MANIFEST and list(self.payload)[-1] == MANIFEST,
                 'Install the correct CSC manifest last')
         self.files = {manifest.parent / name: data for name, data in self.payload.items()
-                      if name != MANIFEST}
+                      if name not in (MANIFEST, PREVIEW)}
+        self.preview = manifest.parent/PREVIEW
+        self.original_preview = None
+        self.preview_installed = False
+        if PREVIEW in self.payload:
+            require(PREVIEW.encode() in self.original, 'Base manifest does not load the preview')
+            self.original_preview = self.preview.read_bytes()
+            # Keep the original with the session for recovery after a host
+            # interruption. Never overwrite an earlier recovery copy.
+            out.mkdir(parents=True,exist_ok=True)
+            with (out/'original-adjacency-ui.lua').open('xb') as backup:
+                backup.write(self.original_preview)
         self.identity = {name: sha256(data).hexdigest() for name, data in self.payload.items()}
         for name, data in self.payload.items():
             archive = out / 'lite-release' / name
@@ -80,6 +97,10 @@ class LiteRelease:
             with path.open('xb') as stream:
                 self.created[path] = data
                 stream.write(data)
+        if self.original_preview is not None:
+            require(self.preview.read_bytes()==self.original_preview, 'Preview changed before staging')
+            replace(self.preview,self.payload[PREVIEW])
+            self.preview_installed = True
         replace(self.manifest, self.payload[self.manifest.name])
 
     def restore(self):
@@ -91,6 +112,12 @@ class LiteRelease:
             require(path.read_bytes() == data, 'Preserve altered file for review: ' + str(path))
             path.unlink()
         self.created.clear()
+        if self.preview_installed:
+            current = self.preview.read_bytes()
+            if current!=self.original_preview:
+                require(current==self.payload[PREVIEW], 'Preserve changed UI preview for review')
+                replace(self.preview,self.original_preview)
+            self.preview_installed = False
 
     def verify(self, db, workshop, log):
         """Check selection and the actual native inputs before autoplay."""

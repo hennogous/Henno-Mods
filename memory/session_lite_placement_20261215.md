@@ -495,3 +495,15 @@ ben150-working. Tenochtitlan 2248, Wonder 69. Neon review 30 at
 two full games. Next by 00:53 UTC. Record findings from the T200
 partner census, performance tests, then shared-input and settlement
 trials. 406 tests passed. No policy change since previous checkpoint.
+
+00:44 UTC 17 December. Next game check 00:51. Review 31 Gemini 4
+Neon finished 00:39, next by 01:38. Worker 300 stock-empty-yields
+was at T153. Dockmaster and absent-feature tests complete, both
+documented. Then 20648 → 8552 → 21804 → 19388 ordinary-preview-trial.
+This last test includes the existing UI bridge in its frozen release.
+Its folder late-clock-ordinary has original-adjacency-ui.lua if a
+power loss interrupts staging. Original SHA-256 57ae93d554b3d88037c6ab3d939feb0d20fe498a5eb0d62b7fc3ebea769cc67b.
+Require the exact pin hash before any desktop restoration. The new
+short replay observer records CSC_TEST_VOCAB_BINDINGS at startup.
+Review its pressure by sign and the stock timing curve before choosing
+further reductions. Keep research, placement and recovery independent.

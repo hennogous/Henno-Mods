@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from lite_release import LiteRelease, frozen_payload
+from lite_release import LiteRelease, PREVIEW, frozen_payload
 import rhai5_delivery as delivery
 
 
@@ -45,6 +45,36 @@ class ReleaseTest(unittest.TestCase):
             </InGameActions><Files/></Mod>""".encode()
         self.manifest.write_bytes(self.original)
         self.release=LiteRelease(self.manifest,self.base/'observations')
+
+    def test_optional_ui_is_pinned_restored_and_never_deleted_as_a_new_file(self):
+        from hashlib import sha256
+        previous=self.install/PREVIEW
+        previous.parent.mkdir(parents=True,exist_ok=True)
+        previous.write_bytes(b'original')
+        original=self.original.replace(b'<Files/>',f'<Files><File>{PREVIEW}</File></Files>'.encode())
+        self.manifest.write_bytes(original)
+        measured=self.base/'observations/lite-release'
+        (measured/PREVIEW).parent.mkdir(parents=True,exist_ok=True)
+        (measured/PREVIEW).write_bytes(b'new')
+        identity={**self.release.identity,PREVIEW:sha256(b'new').hexdigest()}
+        pin=self.base/'with-preview'
+        frozen_payload(pin,original,identity,measured_files=measured)
+        for rebuild in (False,True):
+            folder=self.base/str(rebuild)
+            trial=LiteRelease(self.manifest,folder,pin)
+            self.assertEqual(trial.identity,identity)
+            trial.install()
+            self.assertEqual(previous.read_bytes(),b'new')
+            self.assertEqual((folder/'original-adjacency-ui.lua').read_bytes(),b'original')
+            if rebuild:
+                previous.write_bytes(b'user build')
+                with self.assertRaises(RuntimeError):
+                    trial.restore()
+                self.assertEqual(previous.read_bytes(),b'user build')
+            else:
+                trial.restore()
+                self.assertEqual(previous.read_bytes(),b'original')
+            self.assertEqual(self.manifest.read_bytes(),original)
 
     def test_partial_database_action_aborts_before_autoplay(self):
         # A Lua startup receipt can survive failure halfway through gameplay

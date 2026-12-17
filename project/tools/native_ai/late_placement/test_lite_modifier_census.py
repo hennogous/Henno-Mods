@@ -9,6 +9,27 @@ from lite_investment_results import review_counts
 
 
 class ModifierCensus(unittest.TestCase):
+    def test_saved_quarter_signs_count_subjects_separately_from_live_owners(self):
+        source=Path(__file__).with_name('lite_service_unlock_watch.lua').read_text(encoding='utf8')
+        rows=[]
+        vm=LuaRuntime()
+        vm.globals().record=lambda *row:rows.append(row)
+        vm.execute("""
+            local print=record
+            local Game={GetCurrentGameTurn=function()return 175 end}
+            local names={'CSC_AI_VOC_DISTRICT_CSC_Q_QUARTER__X_TERRAIN_GRASS',
+                'CSC_AI_VOC_DISTRICT_CSC_Q_QUARTER__X_TERRAIN_COAST',
+                'CSC_AI_VOC_DISTRICT_CSC_Q_QUARTER__U_TERRAIN_GRASS',42,
+                'CSC_AI_GUARD_Q__N_TERRAIN_COAST'}
+            local GameEffects={
+                GetModifiers=function()return {1,2,3,4,5}end,
+                GetModifierDefinition=function(i)return {Id=names[i]}end,
+                GetModifierActive=function(i)return i~=3 end,
+                GetModifierSubjectCount=function(i)return i==2 and 0 or 1 end}
+        """ + source[source.index('if GameEffects and'):source.index('local goals=')])
+        counts={sign:(n,active) for _,_,sign,n,active in rows}
+        self.assertEqual((counts['X'],counts['U'],counts['N']),((2,1),(1,0),(0,0)))
+
     def test_coastal_work_and_locked_site_leaders_are_separate(self):
         lines=[
             'CSC_LITE_OFFSHORE\t34\t3\t65536\t4',

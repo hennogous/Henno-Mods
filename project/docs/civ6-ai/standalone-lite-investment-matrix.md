@@ -483,6 +483,18 @@ signals in the full candidate, retaining independent Farm activation
 on each mapped industry. On this gameplay build that preserves all 12
 industry–improvement relationships.
 
+**Narrow the actual preview.** The standalone solver reads six ordinary
+district yields. Its former UI call asked the engine for every registered
+yield, including all private research and recovery channels. The
+[optional reader](../../../Civ%20Supply%20Chains/Lua_UI/Adjacencies/CSC_AdjacencyUI.lua)
+now requests just those six values for Lite and caches their indices
+for this UI context. Other readers get the complete preview. This saves
+15 native queries per fresh preview at 21 yields. Measure the effect
+separately from registering fewer types. Use the same T225 save and
+the quiet control, verify real production and the original UI after
+the game. The controller archives the exact bridge and the original
+file in the trial folder. Older release pins use the installed UI.
+
 Keep technology and civic forecasts independent in this trial. Across
 the four `sea1` games there were 78 player-turns ready for Feudalism,
 31 for Opera and Ballet and seven for Divine Right. The next comparison
