@@ -47,7 +47,8 @@ def wonder_observer(player, supplier, watch_wonder):
 
 
 def replay(source, study, pin, start, end, player, label, customer=None, forecast=None, supplier=None,
-           recover_from=None, surveys=(), timed=False, watch_buyer=None, other_inputs=(), watch_wonder=None):
+           recover_from=None, surveys=(), timed=False, watch_buyer=None, other_inputs=(), watch_wonder=None,
+           plot_items=()):
     """The first launch freezes the restored package for subsequent matched arms."""
     pins=load(source.parent.parent/'study.json')['pins']
     protocol=load(source/'protocol.json')
@@ -164,6 +165,9 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
                 FROM AiFavoredItems a JOIN AiLists l USING(ListType)
                 WHERE l.System IN ('Civics','Technologies') ORDER BY a.ListType,a.Item""").fetchall())
         observers(c,seats)
+        if plot_items:
+            from lite_plot_log import indices
+            indices(c,out,plot_items)
         raw=c.cmd('local observedPlayer='+str(player)+'\n'+read(HERE/'lite_service_unlock_watch.lua'),
                   'PlotInfo','watch-service-research')
         require('CSC_UNLOCK_WATCH_READY' in raw,'Research observer unavailable')

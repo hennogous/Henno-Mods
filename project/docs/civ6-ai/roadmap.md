@@ -2,6 +2,16 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**17 December — customer investment.** In two `balanced1` games
+11 of 26 early offers never reached foundation. Of the 15 that did,
+11 matched the intended site. Before increasing a placement price,
+[read the native plot scores](standalone-lite-investment-matrix.md#reading-native-scores-in-short-replays)
+on the missed Hub and compare the district winner with the best
+Hub and the proposed Hub. If the proposed tile already leads its
+district type, test a city-specific forecast for its missing buyer.
+Require a working supplier and an available or imminent slot. Reuse
+existing private yields and leave genuinely better sites competitive.
+
 **17 December — supplier protection and turn cost.** [The T175 comparison](standalone-lite-investment-matrix.md#keeping-a-shared-farm-while-it-still-works)
 kept two Storekeepers running for five extra turns each. The Flax
 and Maize were ultimately harvested in both games. Test the earlier

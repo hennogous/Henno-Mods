@@ -572,6 +572,16 @@ the quiet control, verify real production and the original UI after
 the game. The controller archives the exact bridge and the original
 file in the trial folder. Older release pins use the installed UI.
 
+**T225–240 preview result, 17 December.** The observer saw six
+ordinary yields. Across 12 clean intervals the narrower reader averaged
+14.289 s against 14.076 s on the repeat control. The mean planner
+pass took 0.292 versus 0.282 s. The queue files matched byte for byte
+and all 210 Service readings matched. Of 1,497 AI production records,
+only Stirling's already completed Neighborhood value differed. The
+earlier control matched every row. Keep the smaller query set for its
+bounded work as the number of registered yields grows. Credit no
+turn-time saving to it in this comparison.
+
 Keep technology and civic forecasts independent in this trial. Across
 the four `sea1` games there were 78 player-turns ready for Feudalism,
 31 for Opera and Ballet and seven for Divine Right. The next comparison
@@ -1315,10 +1325,37 @@ In Nidaros, only Wheat 2019 met the river condition beside Hub 2020
 without an earlier district. Contract 2239 arrived T114 and took that
 site T115. In Tenochtitlan, Hub 2247 had two other river neighbors,
 2320 and 2321, free of districts when contract 3185 arrived T152.
-The map gives the river and earlier foundations. Use the T150 replay
-(`d94b38544605`) to verify actual Wonder legality before testing the
-same shared-input strategy on Maize 2248. Confirm the selected site,
-the submitted bid and both Storekeeper and Innkeeper independently.
+**Tenochtitlan, matched T150–157 replay.** On the same opening
+(`d94b38544605`), Civ reported three legal, city-owned sites on T152.
+The Maize Farm on 2248 supplied Bakers 2173. Tiles 2320 and 2321
+were empty. With earlier protection the native strategy log shows
+the Bakers Farm preference from T150 until T155. In both runs
+Tenochtitlan submitted Big Ben at 26,125 on T152, selected it on
+T154 and covered 2248. The Storekeeper and Innkeeper from that
+Quarter both last operated on T154. Both games counted 92 Service
+turns from T151 to T157. The +4 improvement preference left the
+outcome unchanged. Measure the separate building values at all
+three locations before considering a higher Farm price.
+
+### Reading native scores in short replays
+
+The [plot diagnostic](../../tools/native_ai/late_placement/lite_plot_log.py)
+temporarily enables `AICityBuildPlotLog` in UserOptions for a short
+untimed replay. It saves the previous option and restores that entry
+after Civ exits. The game controller captures type indices directly
+from the loaded GameInfo. Keep the city, turn, plot and analysis pass
+together when comparing values to accepted requests. Check the same
+contract on a normal replay before drawing a conclusion.
+
+The Ghidra XP2 reference calls LogAnalyzedPlots (3e75e0) both at
+founding and after CalculateDistrictValues in the activation path.
+The second call can therefore include propagated building value.
+The logger prints two decimal places for each stored Q8 value in
+definition order. A building or district row can still be ineligible
+for selection, for instance through an existing reservation. The
+planned checks are the missed Tenochtitlan Hub on 131226137, Big Ben
+and Huexotla's first request on 131226127. Use untouched saved games
+and the original pins. Keep the logger off in the T250 series.
 
 ### Smaller penalty catalogue, offline experiment
 
