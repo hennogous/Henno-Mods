@@ -445,6 +445,21 @@ only those absent features from the three clue generators. Verify the
 loaded rule totals, then check production and Service readings for
 divergence. No map-specific filter belongs in the shipped planner.
 
+**17 December, unused features.** Both arms restored the same T225
+save and settings. The smaller database had 34,456 Lite modifiers
+versus 45,856. All 210 Service link readings matched and the production
+queue files were byte identical (SHA-256 prefix `8af93bcfb271ed5d`).
+Of 1,497 AI production records, only the completed value of Stirling's
+Neighborhood on T226 differed, 5,229.4 versus 6,265.4. The earlier
+full-catalogue control also gave 5,229.4.
+
+On the twelve common clean intervals the smaller catalogue averaged
+14.347 s versus 14.076 s. The median paired change was +0.067 s.
+Excluding the last, unusually long, interval gave 13.253 versus
+13.328 s. None of these comparisons supports a substantial saving
+from pruning unused definitions. Keep natural wonders available as
+clues and separate unbound definitions from city-bound costs.
+
 The separate `stock-empty-yields` diagnostic starts from the same
 stock opening on 131226137. Its temporary connector registers 15 empty
 yield types, matching the width of `balanced1`. No placement rules,

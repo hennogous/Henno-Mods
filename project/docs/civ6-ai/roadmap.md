@@ -7,6 +7,11 @@ improved non-Storekeeper output by 144 turns over `sea1`. The two
 outstanding issues are working suppliers lost to harvests and +1.98 s
 over stock. Run the short placement and protection trials and the
 controlled cost comparisons before choosing the four-map build.
+The [unused-feature timing pair](standalone-lite-investment-matrix.md#cost-of-registered-yields)
+gave no material improvement after removing 11,400 definitions.
+Keep the full vocabulary. The [Dockmaster replay](standalone-lite-investment-matrix.md#three-hubs-and-a-theater-16-december)
+protected the Farm. Damage to both the Quarter and its Workshop
+interrupted trade independently.
 
 **2.2 and 13.1 — shared inputs.** [The four-map interruption study](standalone-lite-investment-matrix.md#which-supplier-interruptions-put-the-most-trade-at-risk)
 found nine shared deposits behind just over half of previously active
