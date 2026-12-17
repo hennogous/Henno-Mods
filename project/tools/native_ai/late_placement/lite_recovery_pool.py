@@ -9,6 +9,64 @@ from driver import require
 from rhai5_delivery import LUA, SQL
 
 
+# A short-lived request can restore a job or deter clearing the current
+# supplier. Independent strategies preserve each job's native cooldown.
+# An active yield preference reaches every adjacency with that yield.
+# Group jobs with a natural resource gate, never a farm and a mine.
+GROUPED_JOBS = """
+UPDATE CSC_AI_RecoverJobs
+SET Signal = 'YIELD_CSC_AI_RECOVER_' || CASE
+    WHEN EXISTS (SELECT 1 FROM Improvement_ValidResources r WHERE r.ImprovementType = Job)
+        AND NOT EXISTS (SELECT 1 FROM Improvement_ValidTerrains t WHERE t.ImprovementType = Job)
+        AND NOT EXISTS (SELECT 1 FROM Improvement_ValidFeatures f WHERE f.ImprovementType = Job)
+    THEN 'RESOURCE_ONLY' ELSE Job END;
+
+"""
+
+ONE_PRICE = """
+    -- Different strategies can ask for the same private yield. Choose
+    -- a single requester in stable ID order before the native callbacks
+    -- read the snapshot. Their +125 biases would otherwise stack. Separate
+    -- request IDs still let one industry follow another during cooldown.
+    local function limitSignals(state)
+        local selected={}
+        for strategy,signal in pairs(recoverySignals) do
+            if state[strategy] then
+                local previous=selected[signal]
+                if not previous or strategy<previous then
+                    if previous then state[previous]=nil end
+                    selected[signal]=strategy
+                else
+                    state[strategy]=nil
+                end
+            end
+        end
+    end
+"""
+
+
+def group_channels(payload):
+    """Standalone replay overlay. Apply to the independent-Farm pin only."""
+    data=payload[SQL].decode()
+    start=data.index('CREATE TEMP TABLE CSC_RecoverySignals AS')
+    stop=data.index('DROP TABLE CSC_RecoverySignals;',start)
+    rules=data[start:stop]
+    for expr in ("Signal, 'KIND_YIELD'", "Signal, 'LOC_CSC_AI_PLACEMENT_NAME'",
+                 "'DefaultYieldBias', Signal, 0, -100"):
+        require(rules.count('SELECT '+expr)==1,'Review recovery declaration '+expr)
+        rules=rules.replace('SELECT '+expr,'SELECT DISTINCT '+expr)
+    data=data[:start]+GROUPED_JOBS+rules+data[stop:]
+    lua=payload[LUA].decode()
+    point='    local recovery={}'
+    reader='                recovery[host.Index][job.Index]=row.Strategy'
+    end='        return state\n    end\n\n    local function register(topic,event)'
+    require(all(lua.count(k)==1 for k in (point,reader,end)),'Unknown recovery activation')
+    lua=lua.replace(point,point+'\n    local recoverySignals={}\n'+ONE_PRICE)
+    lua=lua.replace(reader,reader+'\n                recoverySignals[row.Strategy]=row.Signal')
+    lua=lua.replace(end,'        limitSignals(state)\n'+end)
+    return {**payload,SQL:data.encode(),LUA:lua.encode()}
+
+
 def pooled_jobs(payload, *, separate_farms=False):
     """Keep distinct Farm strategies if switching industries costs a cooldown.
 

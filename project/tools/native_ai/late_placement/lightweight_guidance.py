@@ -1622,7 +1622,8 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                 from rhai5_delivery import SQL as lite_rules
                 if b'CREATE TEMP TABLE CSC_ResearchPairs' in release.payload[lite_rules]:
                     from lite_research_pool import channel_report
-                    write_json(out/'signal-catalogue.json',channel_report(db))
+                    grouped=b"THEN 'RESOURCE_ONLY' ELSE Job END" in release.payload[lite_rules]
+                    write_json(out/'signal-catalogue.json',channel_report(db,grouped=grouped))
             # Keep the actual loaded material tags for retrospective placement
             # audits, including optional and multiply mapped resources.
             if (root/'study.json').is_file() and db.execute(

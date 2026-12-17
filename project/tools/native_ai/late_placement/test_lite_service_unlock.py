@@ -92,6 +92,51 @@ class ServiceResearch(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'Incomplete repair'):
             channel_report(db)
 
+    def test_group_only_resource_jobs_and_keep_cooldown_keys(self):
+        from lite_recovery_pool import group_channels, pooled_jobs, ONE_PRICE
+        from lite_research_pool import channel_report
+        from rhai5_delivery import LUA as code, SQL as definitions
+        pin=group_channels(pooled_jobs({code:LUA.encode(),definitions:SQL.encode()},separate_farms=True))
+        db=self.database(0)
+        db.executescript("""
+            CREATE TABLE CSC_AI_LightSupply(QuarterKey,ImprovementType);
+            CREATE TABLE Improvement_ValidResources(ImprovementType);
+            CREATE TABLE Improvement_ValidTerrains(ImprovementType);
+            CREATE TABLE Improvement_ValidFeatures(ImprovementType);
+            CREATE TABLE Improvement_Adjacencies(ImprovementType,YieldChangeId);
+            CREATE TABLE Adjacency_YieldChanges(ID PRIMARY KEY,Description,YieldType,YieldChange,
+                                                TilesRequired,AdjacentDistrict);
+            INSERT INTO Improvement_ValidTerrains VALUES ('IMPROVEMENT_FARM');
+            INSERT INTO Improvement_ValidFeatures VALUES ('MINE');
+        """)
+        for job in ['IMPROVEMENT_FARM','MINE','CAMP','PASTURE']:
+            db.execute('INSERT INTO Improvement_ValidResources VALUES (?)',(job,))
+            for industry in ('X','Y'):
+                key='CSC_AI_SUPPLY_JOB_'+industry+job
+                db.execute('INSERT INTO CSC_AI_LightSupply VALUES (?,?)',(industry,job))
+                db.execute('INSERT INTO Improvement_Adjacencies VALUES (?,?)',(job,key))
+                db.execute('INSERT INTO Adjacency_YieldChanges(ID,AdjacentDistrict) VALUES (?,?)',
+                           (key,'DISTRICT_CSC_'+industry+'_QUARTER'))
+        sql=pin[definitions].decode()
+        db.executescript(sql[sql.index('CREATE TABLE CSC_AI_RecoverJobs'):sql.index('-- Service research (standalone')])
+        report=channel_report(db,grouped=True)
+        self.assertEqual(len(report['recovery']),8)
+        self.assertEqual(len({r[2] for r in report['recovery']}),3)
+        self.assertEqual(len({r[3] for r in report['recovery']}),5)
+        db.execute("INSERT INTO Improvement_ValidTerrains VALUES ('CAMP')")
+        with self.assertRaisesRegex(RuntimeError,'Incorrect recovery group'):
+            channel_report(db,grouped=True)
+        vm=LuaRuntime()
+        vm.compile(pin[code])
+        vm.execute("local recoverySignals={x='farm',y='farm',z='pasture'}\n"+ONE_PRICE+"""
+            local state={y=1,x=1,z=1,topic=2}
+            limitSignals(state)
+            assert(state.x==1 and not state.y and state.z==1 and state.topic==2)
+            state={y=1}
+            limitSignals(state)
+            assert(state.y==1)
+        """)
+
     def test_authored_topics_counts_and_impossible_payout(self):
         db = self.database(0)
         self.assertEqual(db.execute('SELECT Topic,Customer,BaseCount,SpecCount FROM CSC_AI_ServiceResearch ORDER BY 1').fetchall(),

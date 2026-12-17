@@ -1,5 +1,11 @@
 # Current CSC AI status
 
+**17 December — protecting shared Farms.** [Earlier intervention](standalone-lite-investment-matrix.md#keeping-a-shared-farm-while-it-still-works)
+delayed one harvest by five turns and earned ten extra Service turns.
+The other harvest proceeded on schedule. The next comparison tests
+this preference and reducing the number of registered yields from
+21 to 18 on the same opening as the first balanced game.
+
 **17 December — standalone Lite.** [The two-map test](standalone-lite-investment-matrix.md#balanced-candidate-first-two-maps)
 found 3,366 Service turns, 1,777 outside Storekeeper. Compared with
 `sea1`, that is +39 total and +144 outside, with 0.12 s saved per turn.

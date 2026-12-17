@@ -2,6 +2,15 @@
 
 ## Immediate focus — standalone Lite placement and turn time
 
+**17 December — supplier protection and turn cost.** [The T175 comparison](standalone-lite-investment-matrix.md#keeping-a-shared-farm-while-it-still-works)
+kept two Storekeepers running for five extra turns each. The Flax
+and Maize were ultimately harvested in both games. Test the earlier
+preference in `lean1` on 131226137 alongside three recovery signals
+and the narrower terrain preview. Check for additional losses from
+builder priorities spilling over to other industries. Compare total
+and non-Storekeeper output, expansion, economy and time with both
+previous candidates before widening the test.
+
 **17 December — cost of registered yields.** [The T250 control](standalone-lite-investment-matrix.md#cost-of-registered-yields)
 added fifteen unused yields to stock. The same build queues and Service
 records took 0.85 s longer per turn and 1.51 s longer in the last

@@ -1135,10 +1135,51 @@ buildings and customers in place. Count a second customer or a second
 Quarter, but never a second effect on the same link. The test only
 changes when Lua raises a request. The native preference still reaches
 other improvements of that type around the same Quarter industry in
-the empire. Compare the same two sites, Builder choices and Services.
-Stop if the control keeps both resources.
+the empire.
 
-**The second map repeated this pattern.** In Meroë Flax 1612 supported
+### Keeping a shared Farm while it still works
+
+The matched T175–199 replays on 131226137 bought **ten additional
+Storekeeper turns**. The two suppliers were ultimately harvested in
+both games. Each arm used the same `balanced1` save and collected all
+24 Service readings from T176. The player, plot and Builder matched
+on each harvest.
+
+| Player 1 | Ordinary recovery | Earlier preference |
+|---|---:|---:|
+| Tailors Farm strategy starts | T178 | T175 |
+| Environmentalism Solar Farm job at 866, T177 | 693 | 663 |
+| Flax 866 harvested | T178 | T178 |
+| Maize 940 harvested | T193 | T198 |
+| Active turns for each affected Storekeeper | 17 | 22 |
+| Service turns across all players | 347 | 357 |
+
+The first request still won. At the second site the control's
+Environmentalism job quoted 1,450 on T191. In the earlier preference
+replay Meroë requested the Solar Farm at 1,660 on T195 and 2,176 on
+T198. The same Builder, 7995420, harvested both times. The request
+can switch from a boost to an ordinary city job. Targeting only the
+boost would leave the other path open.
+
+**Observation correction.** The original `shared175-working` summary
+missed the second harvest. Its UI sample still named Maize on T199.
+Gameplay recorded the harvest on T198 and the loss of the last
+deposit for both 941 and 1013 on T199. Use `input_receipts` on both
+replay logs to keep the action, the economic loss and the UI update
+separate. New supplier replays save all three in `input-events.json`.
+
+The next experimental build, `lean1`, tests earlier protection together
+with [three recovery signals](../../tools/native_ai/late_placement/lite_recovery_pool.py)
+and a six-yield terrain preview. Farms and Mines each keep a signal.
+Only improvements that require a resource and have no valid terrain
+or feature entry share the third. Keep the two Farm request identities
+so one industry's cooldown cannot block another from asking. When
+requests coincide, choose one per signal by stable strategy ID. Verify
+the 12 supplier relationships and 9 research topics against the loaded
+database, and check both supplier outcomes and turn times on 131226137.
+
+**The second original `balanced1` map also lost a shared input.**
+In Meroë Flax 1612 supported
 Bakers 1613 and Tailors 1611. Storekeeper, Innkeeper and Sacristan
 were all active T218. The Environmentalism branch had reserved (58,21)
 from T216 and cleared with Builder 9961485 at 2,101 on T218. On T219

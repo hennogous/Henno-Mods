@@ -80,7 +80,7 @@ def channels(db):
     return dict(rows)
 
 
-def channel_report(db):
+def channel_report(db, *, grouped=False):
     """Audit the combined pin before the first native decisions."""
     research=channels(db)
     jobs=db.execute("""SELECT j.Host,j.Job,j.Signal,j.Strategy
@@ -94,8 +94,18 @@ def channel_report(db):
     require(len(jobs)==db.execute('SELECT COUNT(*) FROM CSC_AI_RecoverJobs').fetchone()[0],
             'Incomplete repair signal catalogue')
     expected={(kind,host if kind=='IMPROVEMENT_FARM' else None) for host,kind,_,_ in jobs}
-    require(len(expected)==len({r[2] for r in jobs})==len({r[3] for r in jobs}),
-            'Unexpected number of recovery strategies')
+    require(len(expected)==len({r[3] for r in jobs}), 'Unexpected number of recovery strategies')
+    if grouped:
+        # A mod adding a bare terrain or feature invalidates resource-only
+        # pooling for this job. Audit the loaded definitions independently.
+        def kinds(table):
+            return {r[0] for r in db.execute('SELECT DISTINCT ImprovementType FROM '+table)}
+        narrow=kinds('Improvement_ValidResources') - kinds('Improvement_ValidTerrains') - kinds('Improvement_ValidFeatures')
+        for _,kind,signal,_ in jobs:
+            suffix='RESOURCE_ONLY' if kind in narrow else kind
+            require(signal=='YIELD_CSC_AI_RECOVER_'+suffix,'Incorrect recovery group for '+kind)
+    else:
+        require(len(expected)==len({r[2] for r in jobs}), 'Unexpected number of recovery signals')
     return dict(total=db.execute('SELECT COUNT(*) FROM Yields').fetchone()[0],
                 research=research,recovery=jobs)
 
