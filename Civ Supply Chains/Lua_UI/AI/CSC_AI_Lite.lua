@@ -1860,7 +1860,9 @@ local function ordinaryAdjacency(row,ui,pid,cid,district)
         row.ordinaryAdjacency=site.exchangeYields[district]
     end
     if row.ordinaryAdjacency==nil then
-        local read=ui.GetDistrictAdjacency(pid,cid,row.geometry.index,district)
+        -- Request the six comparison values directly. An older UI ignores
+        -- the optional argument and returns the complete preview instead.
+        local read=ui.GetDistrictAdjacency(pid,cid,row.geometry.index,district,workshop==0)
         row.ordinaryAdjacency=false
         if read and read.available and read.plotDistrict and read.plotDistrict<0 and read.yields then
             local projected=read.yields

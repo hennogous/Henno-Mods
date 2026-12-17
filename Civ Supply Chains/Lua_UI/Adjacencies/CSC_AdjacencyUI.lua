@@ -232,12 +232,39 @@ end;
 -- may trail Core at a foundation event, so return its clock and footprint for
 -- the observer to qualify rather than silently calling this an exact-time read.
 -- Keep private AI yields separate from ordinary yields in downstream reports.
-ExposedMembers.CSC_Adjacency.GetDistrictAdjacency = function(playerID, cityID, plotIndex, districtIndex)
+--
+-- Standalone Lite compares the six ordinary components for each rival
+-- footprint. Skip the native query for every private signal in that path.
+-- Cache only the database indices for this UI context. The game must
+-- still price the actual plot for the current player on every survey.
+local ordinaryAdjacencyTypes = {
+    'YIELD_FOOD', 'YIELD_PRODUCTION', 'YIELD_GOLD', 'YIELD_SCIENCE', 'YIELD_CULTURE', 'YIELD_FAITH'
+};
+local ordinaryAdjacencyIndices;
+ExposedMembers.CSC_Adjacency.GetDistrictAdjacency = function(playerID, cityID, plotIndex, districtIndex, ordinaryOnly)
     local plot = Map.GetPlotByIndex(plotIndex);
     local city = CityManager.GetCity(playerID, cityID);
     if not plot or not city then return {available=false}; end
     local result = {available=true, turn=Game.GetCurrentGameTurn(),
         plotDistrict=plot:GetDistrictType(), yields={}};
+    if ordinaryOnly == true then
+        if not ordinaryAdjacencyIndices then
+            local indices = {};
+            for i, name in ipairs(ordinaryAdjacencyTypes) do
+                local row = GameInfo.Yields[name];
+                if not row then return {available=false}; end
+                indices[i] = row.Index;
+            end
+            ordinaryAdjacencyIndices = indices;
+        end
+        for i, index in ipairs(ordinaryAdjacencyIndices) do
+            local value = economyNumber(plot, 'GetAdjacencyYield', playerID, cityID, districtIndex, index);
+            if value == nil then return {available=false}; end
+            result.yields[ordinaryAdjacencyTypes[i]] = value;
+        end
+        return result;
+    end
+    -- Full, Workshop and diagnostics can inspect every registered yield.
     for yield in GameInfo.Yields() do
         local ok, value = pcall(function()
             return plot:GetAdjacencyYield(playerID, cityID, districtIndex, yield.Index);
