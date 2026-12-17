@@ -258,6 +258,9 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
                                          {(player,plot) for plot in (supplier,*other_inputs)},width,
                                          competition=(out/'builder-competition.csv.gz',{player}))
     log=read(out/'Lua.log')
+    if supplier is not None:
+        from lite_shared_supply_trial import input_receipts
+        write_json(out/'input-events.json',input_receipts(log,player,[supplier,*other_inputs]))
     if wonder:
         from lite_supplier_retention import decisions
         import re

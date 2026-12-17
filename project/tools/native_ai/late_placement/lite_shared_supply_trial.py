@@ -9,6 +9,37 @@ from driver import require
 from rhai5_delivery import LUA
 
 
+def input_receipts(log, player, plots):
+    """Keep the gameplay action and its consequences on separate clocks.
+
+    The PlotInfo sample can still name the resource on the first turn
+    after the harvest. Report the UI observation for diagnosis only.
+    A shared deposit may have several affected Quarters on one turn.
+    """
+    rows={i:dict(harvest=[],working_lost=[],deposit_lost=[],ui_absent=[]) for i in plots}
+    for line in log.splitlines():
+        if 'CSC_TEST_INPUT_STATE\t' in line:
+            t,i,owner,resource,*_=line.split('CSC_TEST_INPUT_STATE\t',1)[1].split()
+            if int(i) in rows and int(owner)==player and resource=='-':
+                rows[int(i)]['ui_absent'].append(int(t))
+        if 'CSC_QUARTER_WATCH_' not in line:
+            continue
+        kind,_,data=line.split('CSC_QUARTER_WATCH_',1)[1].partition('\t')
+        if kind not in ('HARVEST','SUPPLIER_LOSS'):
+            continue
+        r=dict(f.split('=',1) for f in data.split('\t') if '=' in f)
+        i=int(r['plot'] if kind=='HARVEST' else r['supplier'])
+        if i not in rows or int(r['player'])!=player:
+            continue
+        if kind=='HARVEST':
+            rows[i]['harvest'].append(int(r['turn']))
+        else:
+            for flag,field in [('lastWorking','working_lost'),('lastDeposit','deposit_lost')]:
+                if r[flag]=='true':
+                    rows[i][field].append((int(r['turn']),int(r['quarter'])))
+    return rows
+
+
 KEEP = """
     -- Test whether the same improvement preference that restores a lost
     -- job also protects a working one. Require two complete exchanges

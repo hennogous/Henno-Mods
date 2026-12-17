@@ -10,6 +10,17 @@ from test_lite_lifecycle import LUA as SCRIPT, SQL as DATABASE
 
 
 class SupplierJobTests(unittest.TestCase):
+    def test_harvest_survives_stale_plotinfo_and_two_affected_producers(self):
+        from lite_shared_supply_trial import input_receipts
+        log=['CSC_TEST_INPUT_STATE\t199\t940\t1\tRESOURCE_MAIZE\t-\tfalse\t-1\t0',
+             'CSC_QUARTER_WATCH_HARVEST\tturn=198\tplayer=1\tplot=940']
+        for q in (941,1013):
+            log.append('CSC_QUARTER_WATCH_SUPPLIER_LOSS\tplayer=1\tsupplier=940\tturn=199'
+                       f'\tquarter={q}\tlastWorking=false\tlastDeposit=true')
+        r=input_receipts('\n'.join(log),1,[940])[940]
+        self.assertEqual(r,dict(harvest=[198],working_lost=[],ui_absent=[],
+                                deposit_lost=[(199,941),(199,1013)]))
+
     def test_wonder_replay_uses_ordinary_placement_query_on_named_city(self):
         from lite_service_unlock_replay import wonder_observer
         setup=('LOC_CITY_NAME_TENOCHTITLAN','BUILDING_BIG_BEN')
