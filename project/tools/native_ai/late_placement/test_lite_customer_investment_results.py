@@ -9,6 +9,12 @@ from lite_investment_results import early_customers
 
 
 class CustomerOpportunity(unittest.TestCase):
+    def test_only_a_confident_site_can_explain_earlier_investment(self):
+        extra=['X: CSC_LITE_SITE_PRICE\t64\t1\t2\tHOST\t33\t2\t6\tfalse',
+               'X: CSC_LITE_SITE_PRICE\t77\t1\t2\tHOST\t34\t1\t18\ttrue']
+        row, = self.cases([(64,33),(77,34)],extra=extra)
+        self.assertEqual((row['first_upgrade'],row['first_confident']),(64,77))
+
     def test_early_denominator_includes_unbuilt_sites_and_excludes_late_first_offers(self):
         sold=dict(first=150,foundation=171,matching_prior=True,planned_seller='63',
                   planned_seller_turns=60,planned_seller_first=191)

@@ -207,6 +207,10 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
         # even when the first offer succeeds. Keep the date of the first
         # signed upgrade and its target independently of subsequent retries.
         upgrades = [(t,i) for t,i in events if prices.get((p,c,host,t,i),(0,False))[0]>0]
+        # A shared site can receive a price without authorizing an
+        # investment forecast. Keep the actual eligibility bit alongside
+        # the independently observed future buyer, even for an unbuilt host.
+        confident = [t for t,i in events if prices.get((p,c,host,t,i),(0,False))[1]]
         working = sorted((t,source,service) for t,source,service in links.get((p,district),())
                          if start is not None and t>=start and t in readings)
         # A T93 foundation can use a contract submitted on T91. A T92
@@ -250,6 +254,7 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
                    planned_seller=seller,planned_seller_turns=len(seller_turns),
                    planned_seller_first=min(seller_turns,default=None),
                    last_prior_strategy=prior_state,
+                   first_confident=confident[0] if confident else None,
                    first_upgrade=upgrades[0][0] if upgrades else None,
                    upgraded_match=any(i==tile for _,i in upgrades),
                    first_service=working[0][0] if working else None,service_turns=len(working),

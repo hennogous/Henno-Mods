@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**17 December — customer investment.** Of eleven [early customer
+proposals](standalone-lite-investment-matrix.md#balanced-candidate-first-two-maps)
+that never reached construction on the balanced maps, seven had a
+confident location by T150. None received a buyer forecast by then.
+Test Madrid with the seller eligible to start production, keeping
+the earlier offer separate from the two full-game timing tests.
+
 **17 December — protecting shared Farms.** [Earlier intervention](standalone-lite-investment-matrix.md#keeping-a-shared-farm-while-it-still-works)
 delayed one harvest by five turns and earned ten extra Service turns.
 The other harvest proceeded on schedule. The next comparison tests

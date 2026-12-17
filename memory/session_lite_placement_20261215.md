@@ -520,3 +520,10 @@ callback for release. Huexotla's first Tailors bid fell from 921 to
 three-signal job test needs an audit with lite_recovery_history.py.
 Record service, time and shared-supplier outcomes before extending
 to the other three seeds. Engine findings AI-N208–209 pushed.
+
+06:02 UTC 17 December. Resumed lean1 on 131226137 at T60 after
+Shadow restarted. Reached T105. Chain of desktop workers under
+csc-lite-placement-20261215 is lean-resume60, lean-second-map,
+stock-plot-diagnostics, madrid-sale100. Each checks prior completion.
+The last pair isolates a spare buyer slot from T100 for Madrid.
+452 tests passed. Review 33 started 05:47 UTC, next by 06:47.

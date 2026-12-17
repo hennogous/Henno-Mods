@@ -1151,6 +1151,21 @@ turn and then chose another plot. The larger remaining opportunity
 is the eleven proposals that never reached foundation. Check the
 competing request and the seller's condition before raising a price.
 
+**When did the buyer enter the forecast?** On the two balanced maps,
+seven of the eleven unfounded customer proposals had a confident
+placement by T150. None of the eleven had a corresponding buyer
+forecast by then. Four eventually received one. Across all four
+`sea1` games, 13 of 17 unfounded proposals had a confident location
+and three had a buyer forecast by T150. Use `first_confident` for the
+site test. A higher price alone can cover two comparable sites.
+
+The Madrid replay tests an earlier buyer forecast when the seller
+can enter production. Keep the existing working supply, healthy
+Quarter and site checks. Use only a spare forecast slot, and keep
+the normal threshold for sacrificing natural adjacency. The change
+is confined to the replay. A missing forecast can also reflect a
+locked building or a competing investment.
+
 **What changed in the losses?** Ordinary district and Wonder losses
 combined stayed at 15 affected Quarters. Hubs fell from four to one.
 Dams, Aqueducts and Canals rose from three to seven. Harvest losses

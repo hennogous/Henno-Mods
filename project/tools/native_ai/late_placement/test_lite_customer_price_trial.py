@@ -12,6 +12,55 @@ from test_lite_lifecycle import section
 
 
 class PriceTrial(unittest.TestCase):
+    def test_available_producer_only_primes_spare_buyer_slot(self):
+        from lite_customer_price_trial import available_seller_variant
+        source=Path(__file__).resolve().parents[4]/'Civ Supply Chains'/LUA
+        pin=available_seller_variant({LUA:source.read_bytes()},5,7,125)
+        text=pin[LUA].decode('utf-8-sig')
+        vm=LuaRuntime()
+        vm.compile(text)
+        vm.execute("""
+            local workshop,turn,buildable,damaged,built=0,125,true,false,false
+            local Game={GetCurrentGameTurn=function()return turn end}
+            local servicePolicy={nativeBuyer=function()return true end}
+            local link={paired=true,service=true,stage=3,seller={Index=17,Hash=101},
+                buyer={BuildingType='CUSTOMER'},parents={{BuildingType='PARENT'}}}
+            local replacements,byHost={},{[1]={[38]={link}}}
+            local city={GetID=function()return 7 end}
+            local stock={HasBuilding=function()return built end}
+            local district={GetX=function()return 1 end,GetY=function()return 2 end,
+                IsComplete=function()return true end,IsPillaged=function()return damaged end}
+            local source={GetID=function()return 8 end,GetOwner=function()return 5 end,
+                GetBuildings=function()return stock end,
+                GetDistricts=function()return {GetDistrict=function()return district end} end}
+            local Cities={GetPlotPurchaseCity=function()return source end}
+            local Map={GetPlotByIndex=function()return district end}
+            local Players={[5]={}}
+            local ExposedMembers={CSC_Adjacency={CanProduceItem=true}}
+            local function canCityProduce(ui,snapshot,pid,cid,hash)
+                assert(pid==5 and cid==8 and hash==101)
+                return buildable
+            end
+            local function producerUnlocked(_,_,_,item)return item.BuildingType=='PARENT' end
+            local function operating()return false end
+            local plan={quarter=38,source=10,seller=8,step='customer',working=true}
+            local site={host=1,admitted=true,confident=true,plot=11}
+            local s={actualCustomer=site,links={[1]={[11]=plan}}}
+        """ + text[text.index('    local function futureBuyer('):text.index('    function servicePolicy.finishBuildings(')] + """
+            local function test()return futureBuyer(city,5,s,true) end
+            assert(test()=='PARENT' and not futureBuyer(city,5,s))
+            for _,pair in ipairs({{site,'admitted'},{site,'confident'},{plan,'working'}}) do
+                pair[1][pair[2]]=false;assert(not test());pair[1][pair[2]]=true
+            end
+            damaged=true;assert(not test());damaged=false
+            built=true;assert(not test());built=false
+            buildable=false;assert(not test());buildable=true
+            turn=124;assert(not test());turn=125
+            workshop=1;assert(not test());workshop=0
+            link.stage=4;plan.specialty=true;assert(not test())
+            plan.queuedSeller=17;plan.ready=true;assert(test()=='PARENT')
+        """)
+
     def test_real_trade_can_prime_only_its_own_sellers_other_buyer(self):
         source=Path(__file__).resolve().parents[4]/'Civ Supply Chains'/LUA
         pinned={LUA:source.read_bytes(),SQL:b'unmodified'}

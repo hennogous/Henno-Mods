@@ -72,6 +72,46 @@ UPDATE ModifierArguments SET Value='YIELD_CSC_AI_SITE_TRIAL'
 WHERE ModifierId GLOB 'CSC_AI_SERVICE_SITE_{host}__*_TRIAL' AND Name='YieldType';
 """
 
+def available_seller_variant(payload, player, city, first):
+    """Matched replay only. Test a future buyer one production step earlier.
+
+    The ordinary site solver has already identified the host and working
+    inputs. Restrict the earlier offer to a spare building slot. In
+    particular the speculative trade cannot pay for lost ordinary yield
+    in saleCoversGap. No district type, input or plot is prescribed here.
+    """
+    require(all(type(n) is int and n>=0 for n in (player,city,first)), 'Invalid seller window')
+    lua=payload[LUA].decode().replace('\r\n','\n')
+    gate="if not plan or plan.step~='customer' or not plan.working or not plan.ready then return end"
+    queued='plan.queuedSeller and plan.queuedSeller==link.seller.Index) then'
+    call='local name=futureBuyer(city,pid,snapshot)'
+    function='local function futureBuyer(city,pid,snapshot)'
+    loop='        local best,priority,sale\n        local function consider(item,rank,deal)'
+    require(all(lua.count(k)==1 for k in (gate,queued,call,function,loop)), 'Check buyer forecast gates')
+    lua=lua.replace(function,function[:-1]+',prepare)').replace(call,call[:-1]+',true)')
+    lua=lua.replace(gate,f"""if not plan or plan.step~='customer' or not plan.working then return end
+        -- Diagnostic scope. The valuation comparison still requires the
+        -- same isolated, admitted site as in the control. Leave ordinary
+        -- sales, queued buildings and other cities' proposals unchanged.
+        local earlier=prepare and not plan.ready and workshop==0 and pid=={player}
+            and city:GetID()=={city} and Game.GetCurrentGameTurn()>={first}
+        if not (plan.ready or earlier) then return end""")
+    lua=lua.replace(loop,"""        local function available(link)
+            if not earlier or link.stage>3 or source:GetID()~=plan.seller then return false end
+            local d=source:GetDistricts():GetDistrict(plan.quarter)
+            if not d or not d:IsComplete() or d:IsPillaged() or d:GetX()~=q:GetX()
+                    or d:GetY()~=q:GetY() or stock:HasBuilding(link.seller.Index) then return false end
+            -- A neighbor may own the producer. Query that city's real queue
+            -- eligibility, keeping the result within this review's cache.
+            local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+            return ui and ui.CanProduceItem
+                and canCityProduce(ui,snapshot,pid,plan.seller,link.seller.Hash)
+        end
+""" +loop)
+    lua=lua.replace(queued,queued[:-6]+' or available(link)) then')
+    return {**payload,LUA:lua.encode()}
+
+
 def closing_seller_variant(payload,player,city,first):
     """Replay only. Open the spare buyer slot one production decision earlier.
 
