@@ -18,7 +18,7 @@ from lite_customer_investment_results import strategy_lines
 def audit(lines, victories, players, signals, end):
     """Reconstruct end-of-review state from a fresh start through the last turn.
 
-    Both Lua messages describe requests before the shared-weight limit.
+    Lua messages describe requests before the shared-weight limit.
     A repair can cover a second working input without producing another
     log line. The category split therefore counts observed requests only.
     """
@@ -27,6 +27,9 @@ def audit(lines, victories, players, signals, end):
         if 'CSC_RECOVERY_READY\t' in line:
             t, p, _, _, strategy, _, _ = line.split('CSC_RECOVERY_READY\t')[1].split()
             keys, kind = (strategy,), 'recovery'
+        elif 'CSC_PREPARE_INPUT\t' in line:
+            t, p, _, _, strategy, _, _ = line.split('CSC_PREPARE_INPUT\t')[1].split()
+            keys, kind = (strategy,), 'preparation'
         elif 'CSC_TEST_KEEP_INPUT\t' in line:
             t, p, _, *keys = line.split('CSC_TEST_KEEP_INPUT\t')[1].split()
             kind = 'preservation'
@@ -57,7 +60,8 @@ def audit(lines, victories, players, signals, end):
             for key in demand[t, p]:
                 requested[signals[key] if signals else key].add(key)
             for signal, keys in sorted(requested.items()):
-                category = 'recovery' if any('recovery' in demand[t, p][k] for k in keys) else 'preservation'
+                reasons = set().union(*(demand[t, p][k] for k in keys))
+                category = next(kind for kind in ('recovery','preservation','preparation') if kind in reasons)
                 totals[category] += 1
                 if live[signal]:
                     totals[category + '_covered'] += 1

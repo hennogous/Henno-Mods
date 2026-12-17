@@ -77,6 +77,16 @@ class SupplierJobTests(unittest.TestCase):
         self.assertEqual([x['turn'] for x in r['uncovered']], [3])
         self.assertEqual(r['uncovered'][0]['turns_since_stop'], [0,0])
 
+    def test_repair_supersedes_preparation_of_the_same_signal_in_either_order(self):
+        from lite_recovery_history import audit
+        a, b = 'CSC_AI_RECOVER_A', 'CSC_AI_RECOVER_B'
+        lines = [f'CSC_PREPARE_INPUT\t{t}\t3\t28\t30\t{a}\tservice\tbuild' for t in (1,2)]
+        lines.append(f'CSC_RECOVERY_READY\t2\t3\t17\t19\t{b}\tservice\trepair')
+        for records in (lines,lines[::-1]):
+            result = audit(records,[f'2, 3, {b}, Following'],[3],{a:'farm',b:'farm'},2)
+            self.assertEqual(result['counts'],dict(preparation=1,recovery=1,recovery_covered=1))
+            self.assertEqual(result['uncovered'][0]['category'],'preparation')
+
     def test_harvest_survives_stale_plotinfo_and_two_affected_producers(self):
         from lite_shared_supply_trial import input_receipts
         log=['CSC_TEST_INPUT_STATE\t199\t940\t1\tRESOURCE_MAIZE\t-\tfalse\t-1\t0',

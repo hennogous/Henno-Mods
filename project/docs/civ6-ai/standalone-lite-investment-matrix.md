@@ -208,6 +208,36 @@ in Sarpsborg starting from T100. Compare the same native preference
 when the producer can enter production, provided the Service research
 and buyer are already in place. Keep the existing Builder weight.
 
+### Sarpsborg prepared the Plantation while the Mill was pending
+
+On 17 December, `sarps100-normal` and `sarps100-prepare` reloaded
+the same T100 save `15bad0cd55d8` on 131226137 and ran to T122.
+The trial advanced the existing improvement preference for Bakers
+1501 while a Mill could be built and a working Granary was next door.
+Norway adopted it on T100 and stopped on T117.
+
+| Observed event | Control | Earlier job |
+|---|---:|---:|
+| First Plantation reservation on Bananas 1502 | T117, value 192 | T107, value 332 |
+| Builder found on first reservation | No | Yes |
+| Water Mill request | T112, value 498 | T112, value 492 |
+| Mill complete and Plantation supplying Bakers | Pending at T122 | T117 |
+| Storekeeper turns from this pair through T122 | 0 | 5 |
+| All Service turns through the replay | 151 | 156 |
+
+The trial found a Builder again on T109 and T112. The pair operated
+on T118–122 and accounts for the entire difference. The original
+continuous game had its first reading on T119. The five-turn gain is
+relative to the reloaded control. The Mill itself also finished earlier
+in the trial, so the exact contribution of Builder timing remains open.
+
+The follow-up to `links1` extends this to authored single-Base exchanges
+with known Service research, a complete healthy Quarter, a working buyer,
+a missing producer the city can build now and a legal job. Working pairs
+get first choice of a shared improvement signal. Track preparation
+separately in [the strategy history](../../tools/native_ai/late_placement/lite_recovery_history.py)
+and check subsequent cooldowns, repairs and actual supply in full games.
+
 ### Where a second Base paid off
 
 Across all four maps, the 20 integrated Lite foundations with multiple
@@ -1958,12 +1988,28 @@ from credit for an existing sale.
 **When was the request priced?** Among the city's Dam readings the
 only one matching contract 1326 after integer truncation was 1,362.43
 on T76 at 2281. Six turns later the AI submitted that amount. This
-raises a timing question even though fresh scores appeared every turn.
-Check the `Build City District` tree for its original reservation.
+raised a timing question even though fresh scores appeared every turn.
 Across the original AI seats in `plot-hub75b` and `plot-ben150`,
 32 of 37 district submissions matched a same-turn value, three had
 only earlier matches and two had no match. The [quote reader](../../tools/native_ai/late_placement/lite_plot_log.py)
 retains all plot candidates for each amount, including ties.
+
+**17 December, waiting for Buttress.** The matched `plot-hub75-parent`
+trial used the same T75 opening `3eb52cb9af01`. The district tree already
+reserved 2281 on T75 with an earlier trigger of 1,246. On T76 it decoded
+the Dam at 1,362, reserved (61,30) and submitted a technology goal.
+`AI_Research.csv` lists Buttress contract 1173 at 1,362 on T77–81.
+The tree continued to reserve the plot. Buttress became owned on T82,
+when the tree submitted production contract 1326 at 1,362. The Dam
+completed on T84. Compare candidate prices at the successful trigger
+decode and reservation, including any earlier research goal.
+
+The trial allowed the Market forecast while the first Mill led the
+building offers. Hub 2058 rose from 740.61 to 1,013.09 on T81 and
+from 1,284.52 to 1,557.00 on T82. Both games submitted the same Dam
+and then Apothecaries on T85. The T82 Hub exceeded the stored Dam
+amount but the current Dam value was already 1,725.11. At the T76
+decision the gap was 864.57. Keep the existing producer condition.
 
 **Big Ben, separate T150 replay on 131226127.** In `plot-ben150`
 the ordinary city analysis on T152 valued 2248 at 7,092.22 and

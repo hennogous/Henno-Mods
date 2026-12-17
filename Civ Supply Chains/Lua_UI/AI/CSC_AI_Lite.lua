@@ -5243,11 +5243,11 @@ if workshop==0 and GameInfo.CSC_AI_ServiceResearch then
         end
         table.sort(requests)
     end
-    -- Multiple +125 preferences on one yield would stack. Let the first
-    -- requested strategy in stable ID order speak for that yield. The
-    -- engine controls readoption after a stop. A request can still miss
-    -- during cooldown. Recompute from live jobs on each player turn.
-    local function limitSignals(state)
+    -- Multiple +125 preferences on one yield would stack. Give exchanges
+    -- with both buildings first choice of the shared signal. Break ties
+    -- in stable strategy order, independent of the order cities were read.
+    -- The engine still controls readoption after a stop (and cooldown).
+    local function limitSignals(state,preparing)
         local used
         for _,strategy in ipairs(requests) do
             if state[strategy] then
@@ -5260,8 +5260,18 @@ if workshop==0 and GameInfo.CSC_AI_ServiceResearch then
                 end
             end
         end
+        if preparing then
+            used=used or {}
+            for _,strategy in ipairs(requests) do
+                local signal=recoverySignals[strategy]
+                if preparing[strategy] and not used[signal] then
+                    state[strategy]=1
+                    used[signal]=true
+                end
+            end
+        end
     end
-    local function restoreInput(q,pid,ix,link,ring,state,snapshot)
+    local function restoreInput(q,pid,ix,link,ring,state,snapshot,pendingCity)
         local class
         if ring.baseWorking+1==link.base and ring.specWorking>=link.spec then class='base'
         elseif ring.specWorking+1==link.spec and ring.baseWorking>=link.base then class='spec'
@@ -5269,14 +5279,27 @@ if workshop==0 and GameInfo.CSC_AI_ServiceResearch then
         if ring[class]==0 then return end
         for dir=0,5 do
             if recipient(Map.GetAdjacentPlot(q:GetX(),q:GetY(),dir),pid,link.customer) then
-                -- Defer improvement legality checks until both ends work.
-                -- The job-aware ring is reused for every other recipient.
+                -- Only check job legality beside a working buyer. Reuse
+                -- the job-aware ring across all recipients of this Quarter.
                 local job=inspectRing(q,profiles[ix],pid,snapshot,true)[class..'Recovery']
                 local strategy=job and recovery[ix][job.job]
                 if strategy and not state[strategy] then
-                    state[strategy]=1
+                    -- In Sarpsborg the Plantation reservation moved from
+                    -- T117 to T107 when the Mill could enter production.
+                    -- Query the seller's real queue only for a legal job.
+                    -- If unavailable, keep ordinary recovery independent.
+                    if pendingCity then
+                        if snapshot.preparing and snapshot.preparing[strategy] then return end
+                        local ui=ExposedMembers and ExposedMembers.CSC_Adjacency
+                        if not (ui and ui.CanProduceItem and link.producer.Hash
+                                and canCityProduce(ui,snapshot,pid,pendingCity:GetID(),link.producer.Hash)) then return end
+                        snapshot.preparing=snapshot.preparing or {}
+                        snapshot.preparing[strategy]=1
+                    else
+                        state[strategy]=1
+                    end
                     if traceLite then
-                        print('CSC_RECOVERY_READY',Game.GetCurrentGameTurn(),pid,q:GetIndex(),
+                        print(pendingCity and 'CSC_PREPARE_INPUT' or 'CSC_RECOVERY_READY',Game.GetCurrentGameTurn(),pid,q:GetIndex(),
                             job.plot,strategy,link.service,job.repair and 'repair' or 'build')
                     end
                 end
@@ -5290,16 +5313,21 @@ if workshop==0 and GameInfo.CSC_AI_ServiceResearch then
         local ring
         for _,link in ipairs(links) do
             local count=state[link.topic]
-            -- A known topic has no research count. Only an owned unlock
-            -- can produce a recovery request. An unowned one still needs
-            -- a fully working chain to justify research.
+            -- A known topic has no research count. Prepare one missing
+            -- Base only for an unlocked, Base-only exchange. A pillaged
+            -- producer still exists and follows the ordinary repair path.
+            -- Never count a possible future sale towards research.
             if ((count and count<2) or (not count and recovery[ix]))
-                    and (not link.lastEra or Players[pid]:GetEra()<=link.lastEra)
-                    and working(city,q,link.producer) then
-                ring=ring or inspectRing(q,profiles[ix],pid,snapshot,false)
-                if not count then
+                    and (not link.lastEra or Players[pid]:GetEra()<=link.lastEra) then
+                local seller=working(city,q,link.producer)
+                local prepare=not seller and not count and link.base==1 and link.spec==0
+                    and not city:GetBuildings():HasBuilding(link.producer.Index)
+                if seller or prepare then ring=ring or inspectRing(q,profiles[ix],pid,snapshot,false) end
+                if prepare then
+                    restoreInput(q,pid,ix,link,ring,state,snapshot,city)
+                elseif seller and not count then
                     restoreInput(q,pid,ix,link,ring,state,snapshot)
-                elseif ring.baseWorking>=link.base and ring.specWorking>=link.spec then
+                elseif seller and ring.baseWorking>=link.base and ring.specWorking>=link.spec then
                     for direction=0,5 do
                         local p=Map.GetAdjacentPlot(q:GetX(),q:GetY(),direction)
                         if recipient(p,pid,link.customer) then
@@ -5339,13 +5367,13 @@ if workshop==0 and GameInfo.CSC_AI_ServiceResearch then
                     end
                 end
             end
+            limitSignals(state,snapshot.preparing)
         end
         if traceLite then
             for topic,count in pairs(state) do
                 if topics[topic] and count>0 then print('CSC_LITE_UNLOCK_READY',turn,pid,topic,count) end
             end
         end
-        limitSignals(state)
         return state
     end
 

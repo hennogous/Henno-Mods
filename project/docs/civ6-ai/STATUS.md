@@ -1,5 +1,13 @@
 # Current CSC AI status
 
+**17 December — after the links1 pin.** An earlier supplier job
+now uses the existing improvement strategy when a buyer is ready
+and its producer can be started. [Sarpsborg](standalone-lite-investment-matrix.md#sarpsborg-prepared-the-plantation-while-the-mill-was-pending)
+supports testing this across maps. The four pinned links1 games
+exclude the change. In [Tenochtitlan](standalone-lite-investment-matrix.md#tenochtitlan-already-preferred-the-intended-hub-site)
+the Dam retained its price through six turns waiting for Buttress.
+The earlier Market forecast left the decision unchanged.
+
 **17 December — next standalone candidate.** The main code now
 includes the [earlier buyer forecast](standalone-lite-investment-matrix.md#madrid-and-the-earlier-shrine)
 and the 18-yield layout. In an offline comparison with the tested

@@ -130,6 +130,14 @@ class ServiceResearch(unittest.TestCase):
             state={y=1}
             limitSignals(state)
             assert(state.y==1)
+            -- Preparation may have the lower ID. The operating pair still
+            -- gets the Farm, and the independent Pasture can proceed.
+            state={y=1}
+            limitSignals(state,{x=1,y=1,z=1})
+            assert(not state.x and state.y==1 and state.z==1)
+            state={}
+            limitSignals(state,{y=1,x=1})
+            assert(state.x==1 and not state.y)
         """)
 
     def test_authored_topics_counts_and_impossible_payout(self):
@@ -319,6 +327,38 @@ class ServiceResearch(unittest.TestCase):
             turn=7;spec=1;assert(not f(3,1))
             turn=8;damaged=false;empty=true;base=0;civic=true;assert(f(3,1))
             turn=9;empty=false;assert(not f(3,1))
+        """)
+
+    def test_prepare_base_before_seller_uses_local_queue_without_counting_a_sale(self):
+        vm=self.runtime(repair=True)
+        vm.execute(LUA[LUA.index('local function canCityProduce('):
+                       LUA.index('for row in GameInfo.CSC_QuarterCustomerBuildings()')]
+                   + ' _G.canCityProduce=canCityProduce')
+        vm.execute("""
+            local f=calls.CSC_AI_RECOVER_JOB
+            local c=calls.CSC_LiteResearch_C
+            local working=q.city.GetBuildings
+            local queries=0
+            q.city.GetBuildings=function()return {HasBuilding=function()return false end}end
+            q.city.GetID=function()return 45 end
+            GameInfo.Buildings.P.Hash=333
+            local ui={CanProduceItem=function(pid,cid,h)
+                assert(pid==3 and cid==45 and h==333)
+                queries=queries+1
+                return available
+            end}
+            assert(not f(3,1)) -- no local queue bridge
+            ExposedMembers={CSC_Adjacency=ui}
+            turn=2;available=false;assert(not f(3,1) and queries==1)
+            turn=3;available=true;neighbors={[0]=b} -- neighboring city's unique buyer
+            assert(f(3,1) and not f(3,101) and not c(3,1) and queries==2)
+            turn=4;civic=false;assert(not f(3,1) and not c(3,1)) -- no Stage 4 fallback
+            turn=5;civic=true;base=1;assert(not f(3,1))
+            turn=6;base=0;damaged=false;assert(not f(3,1)) -- no job
+            turn=7;empty=true;b.broken=true;assert(not f(3,1) and queries==2)
+            turn=8;b.broken=false;assert(f(3,1) and queries==3)
+            turn=9;q.city.GetBuildings=working;q.broken=true;assert(not f(3,1))
+            turn=10;q.broken=false;assert(f(3,1) and queries==3)
         """)
 
     def test_independent_links_and_loss(self):

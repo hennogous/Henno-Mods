@@ -45,6 +45,7 @@ def job_variant(payload, player, quarter, enabled):
             and type(enabled) is bool, 'Select one player and Quarter plot')
     source = payload[LUA].decode()
     anchor = '                        countLinks(city,pid,ix,d,links,state,snapshot)'
+    require('CSC_PREPARE_INPUT' not in source, 'Use the pre-preparation pin for an untreated control')
     require(source.count(anchor) == 1, 'Check the research snapshot')
     probe = f"""
                         -- Replay only. This snapshot already requires a

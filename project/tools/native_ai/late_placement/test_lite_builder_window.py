@@ -10,8 +10,13 @@ from test_lite_service_unlock import LUA as SOURCE
 
 class BuilderWindow(unittest.TestCase):
     def test_job_needs_unlock_working_buyer_and_available_missing_seller(self):
+        # A current build would prepare the job in both arms. Exercise the
+        # old overlay at its original insertion point and reject that mix.
+        with self.assertRaisesRegex(RuntimeError,'untreated control'):
+            job_variant({LUA: SOURCE.encode()}, 2, 1501, False)
+        anchor=b'                        countLinks(city,pid,ix,d,links,state,snapshot)'
         for enabled in (False, True):
-            trial = job_variant({LUA: SOURCE.encode()}, 2, 1501, enabled)
+            trial = job_variant({LUA: anchor}, 2, 1501, enabled)
             code = trial[LUA].decode()
             vm = LuaRuntime()
             vm.compile(code)
