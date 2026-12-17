@@ -7,6 +7,17 @@ from test_lite_service_unlock import LUA as SOURCE
 
 
 class FirstRequestTests(unittest.TestCase):
+    def test_seller_ceiling_only_changes_the_test_offer(self):
+        from test_lite_service_unlock import SQL as source_sql
+        from rhai5_delivery import SQL
+        base={LUA:SOURCE.encode(),SQL:source_sql.encode()}
+        prior=seller_preview(base,3,196610,102,through=112)
+        high=seller_preview(base,3,196610,102,through=112,ceiling=True)
+        LuaRuntime().compile(high[LUA])
+        self.assertEqual(high[SQL],base[SQL])
+        self.assertEqual(prior[LUA],high[LUA].replace(b'CSC_TEST_SELLER_CEILING',b'CSC_TEST_FIRST_SELLER')
+                         .replace(b'local offer={name=best,band=4}',b'local offer={name=best,band=1}'))
+
     def test_isolated_opening_needs_a_complete_unique_count_and_a_single_price(self):
         import sqlite3
         from lite_first_request import isolated_site, ISOLATED_LUA, ISOLATED_SQL

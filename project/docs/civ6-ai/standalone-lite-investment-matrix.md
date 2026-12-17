@@ -343,6 +343,31 @@ Replay T100–120 with the same +12 site price in both arms. Let the
 earlier Textile Workshop forecast renew at the T112 review only if
 the city still meets the site and supply tests.
 
+**17 December, Textile Workshop result.** `teoti100-normal` and
+`teoti100-seller` loaded save `7026d0c902c5`. The test passed the
+working-input and site checks on T102 and T112. The ordinary +48
+forecast altered 352 Tailors rows and 16 Workshop rows out of 3,700
+matched readings. Every other captured value agreed. The change
+reached all 22 Tailors sites on each turn from T102 through T117.
+
+| T112 decision | Normal | Earlier Workshop |
+|---|---:|---:|
+| Tailors on Cotton-adjacent 1917 | 680.32 | 988.73 |
+| Next owned Tailors site, 1991 | 551.20 | 859.61 |
+| Apothecaries on 1917 | 1,293.02 | 1,293.02 |
+
+Both trees decoded Apothecaries and reserved 1917 at T112. Both
+submitted contract 1828 at 1,293. The city completed Mont St. Michel
+on T118 and selected a Builder for the district task. Neither replay
+recorded a new Quarter foundation through the T120 endpoint. The T118
+Apothecaries placement above belongs to the continuous game.
+
+Test the existing +144 grade in this replay only. The T112 price
+gap after the first offer was 304.29. The stronger seller forecast
+also benefits other sites. Check the winning type, actual plot and
+whether production moves beyond requesting a Builder before using
+this approach in a candidate.
+
 ### Which half of the proposed pair comes first?
 
 Across the four sea1 maps, 54 two-site plans got their Quarter on

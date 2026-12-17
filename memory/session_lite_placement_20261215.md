@@ -595,3 +595,14 @@ reservation was verified and documented in AI-N215. Use
 lite_pair_followthrough.py and lite_customer_misses.py to compare
 the next four arms. The review by Gemini 4 Neon prioritized the
 working-input, weight-six opening over introducing Appeal rules.
+
+19:25 UTC. The recovered Dumfries treatment preserved 19 link-turns
+on the 14 common readings. Huexotla's Mill forecast changed zero
+of 333 Quarter rows. Teotihuacan's first Workshop forecast changed
+all 22 Tailors sites but lost the T112 comparison. See the matrix.
+After recover-dumfries17 (21180) closes cleanly, isolate-opening17
+(16304) and teoti-ceiling17 (18768) run one short case apiece.
+The guards check preceding completion text and game ownership.
+All three logs live in the 15 December study directory. Check
+results only every 15 minutes. Keep isolated prices and competing
+improvement deductions outside the four pinned links1 games.

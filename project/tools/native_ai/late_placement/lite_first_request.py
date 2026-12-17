@@ -121,14 +121,14 @@ def isolated_site(payload, player, city, first, through):
     return {**payload,LUA:code.encode(),SQL:sql.replace(drop,ISOLATED_SQL+drop).encode()}
 
 
-def seller_preview(payload, player, city, first, *, through=None):
+def seller_preview(payload, player, city, first, *, through=None, ceiling=False):
     """Replay only. Reuse an idle building slot on a supplied opening.
 
     The private building forecast applies to the whole city, including
     weaker locations for this Quarter. Test only a clear winning pattern
     with working Base. Check both the nomination and the physical tile.
     """
-    require(all(type(v) is int and v>=0 for v in (player,city,first)), 'Invalid seller trial')
+    require(type(ceiling) is bool and all(type(v) is int and v>=0 for v in (player,city,first)), 'Invalid seller trial')
     through = first if through is None else through
     require(type(through) is int and first<=through<=first+11, 'Use one normal review interval')
     code = payload[LUA].decode().replace('\r\n','\n')
@@ -149,9 +149,14 @@ def seller_preview(payload, player, city, first, *, through=None):
                 snapshot.testSeller=plan
             end
         end""")
-    # The forecast is the existing normal grade. Clear via the normal
-    # publisher on the next review, including if another district won.
-    return {**payload, LUA:code.replace(publish,"""
+    # The ordinary grade adds 48. A separate diagnostic borrows the
+    # closing grade (48 + 96) to measure whether a seller forecast can
+    # change the district request. A possible future sale does not qualify
+    # for the closing grade in the shipping policy. Clear at the next review.
+    if ceiling:
+        require("first and first.band==4,second and second.band==4" in code
+                and b'CSC_AI_LiteClosingRules' in payload[SQL], 'Check the higher forecast grade')
+    offer="""
         local trial=snapshot.testSeller
         if trial and not second and not center:GetProperty(constructionKey) then
             local q=Map.GetPlotByIndex(trial.source)
@@ -168,7 +173,10 @@ def seller_preview(payload, player, city, first, *, through=None):
                 if first then second=offer else first=offer end
                 print('CSC_TEST_FIRST_SELLER',turn,pid,city:GetID(),trial.source,best)
             end
-        end"""+publish).encode()}
+        end"""
+    if ceiling:
+        offer=offer.replace('band=1','band=4').replace('CSC_TEST_FIRST_SELLER','CSC_TEST_SELLER_CEILING')
+    return {**payload, LUA:code.replace(publish,offer+publish).encode()}
 
 
 def variant(payload, player, city, settlement, mode):
