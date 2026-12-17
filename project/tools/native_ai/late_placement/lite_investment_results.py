@@ -14,7 +14,7 @@ from driver import load, require, sha
 from full_game_results import census, customer_coverage, quarter_rows
 from later_stage_results import service_durations
 from large_guidance_benchmark import benchmark_results
-from lite_customer_investment_results import opportunities, totals
+from lite_customer_investment_results import early_conversion, opportunities, totals
 from lite_full_comparison import verify_session
 from lite_supply_comparison import verify_game
 from lite_supply_history import summarize, events
@@ -593,6 +593,7 @@ def compare_seed(root, seed, profiles):
             all_cases = list(opportunities(path,min_reviews=1,shared_turns=set(data['common_service_turns'])))
             cases = [r for r in all_cases if r['repeat']]
             out['including_single_offers'] = totals(all_cases)
+            out['early_buyer_conversion'] = early_conversion(all_cases)
             out['early_customers'] = early_customers(all_cases)
             out['opportunities'] = totals(cases)
             out['by_host'] = {h:totals([r for r in cases if r['host']==h])

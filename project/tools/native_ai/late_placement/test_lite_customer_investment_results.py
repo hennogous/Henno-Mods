@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from lite_customer_investment_results import opportunities, totals
+from lite_customer_investment_results import early_conversion, opportunities, totals
 from lite_investment_results import early_customers
 
 
@@ -23,6 +23,15 @@ class CustomerOpportunity(unittest.TestCase):
         self.assertEqual((counts['buyer_before_seller'],counts['early_buyer_prior'],
                           counts['early_buyer_matched'],counts['early_buyer_seller_turns']),(1,1,1,1))
         self.assertEqual(result([(77,33),(80,33)])['early_buyer_prior'],0)
+        # The next proposal moved to a different site. Still credit only
+        # the original producer and its actual delivery at the first site.
+        records=self.cases([(76,33),(77,22)],orders=order,extra=extra,forecasts=[(76,33)])
+        self.assertEqual(early_conversion(records)['cross_city'],dict(opportunities=1,
+            identified=1,before_request=1,founded=1,first_tile=1,served=1,turns=1))
+        self.assertEqual(early_conversion(records)['same_city']['opportunities'],0)
+        records=self.cases([(76,33),(77,22)],extra=extra[:1],forecasts=[(76,33)])
+        self.assertEqual(early_conversion(records)['unknown']['opportunities'],1)
+        self.assertEqual(early_conversion(records)['unknown']['turns'],0)
         extra.append('X: CSC_LITE_CUSTOMER_INVESTMENT\t76\t1\t2\tOTHER\t33\tprepared\tworking_supply')
         self.assertEqual(result([(80,33),(81,33)])['buyer_before_seller'],0)
 

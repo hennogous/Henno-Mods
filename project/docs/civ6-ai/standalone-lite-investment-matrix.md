@@ -10,6 +10,29 @@ and verified matching geography and starts for the CE-enabled Full arm.
 Use `lite_investment_results.py` with the 15 December study's matrix
 folder and `--arms stock current restore5 sea1 full`.
 
+### Next integrated comparison, 17 December
+
+The [links1 pin](https://github.com/hennogous/Henno-Mods/commit/fe7d229e)
+combines earlier buyer forecasts, the consolidated player demand reader
+and lean1's grouped recovery prices. SQL and Lua are in the main mod.
+Keep the T250 controls, opening saves and the six-yield UI preview.
+Compare 131226137 first, then 121226117, 131226127 and 141226147.
+Only the first two have both intermediate controls. Report the same
+matched timing sample within each comparison.
+
+The [customer reader](../../tools/native_ai/late_placement/lite_customer_investment_results.py)
+groups the first buyer-before-seller forecast by the producer's city.
+Use one opportunity per buyer city and district type, including missed
+orders. The main comparison includes single offers. Count a Service
+only when the original proposed seller supplied the actual customer.
+Separately check the last available suggestion before the winning bid.
+An early offer can be superseded, or arrive after the AI committed.
+
+Keep the standard Farm preference and the ordinary single-site price
+schedule. The earlier shared-input trial, the extra +18 preference for
+redundant materials and the deduction on competing improvements are
+separate experiments. No RHAI5, CE or plot analysis logging in links1.
+
 ### Four-map result, 16 December
 
 All 20 games reached T250 on Small Continents at Online speed. The new

@@ -248,6 +248,22 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
             if len(ids)==1:
                 seller, = ids
         seller_turns = [t for t,source,_ in working if source==seller]
+        # Include cities that never submitted a contract. Group by the
+        # first early forecast, so a change of plans cannot move a failed
+        # cross-city proposal into the local denominator. Only count turns
+        # delivered by this physical seller to the actual recipient.
+        early_origin, early_source, early_turns = None, None, 0
+        if early:
+            t,i,_ = early[0]
+            sources = sellers.get((p,c,host,t,i),())
+            early_origin = 'unknown'
+            if len(sources)==1:
+                site, = sources
+                early_origin = 'same_city' if site[1]==c else 'cross_city'
+                ids = {identity for when,identity in districts[site] if when<=t}
+                if len(ids)==1:
+                    early_source, = ids
+                    early_turns = sum(source==early_source for _,source,_ in working)
         # The player-wide strategy can be renewed by another city. Report
         # the last state before nomination to avoid ordering events across
         # different logs within a single turn.
@@ -269,10 +285,30 @@ def opportunities(folder, through=250, followup=30, *, min_reviews=2, shared_tur
                    upgraded_match=any(i==tile for _,i in upgrades),
                    first_service=working[0][0] if working else None,service_turns=len(working),
                    buyer_before_seller=early,early_buyer_prior=early_prior,
+                   early_origin=early_origin,early_source=early_source,early_turns=early_turns,
                    future_buyers=buyers, submitted_from_offer=later[0][0] if later else None,
                    submitted=any(r[1]==host for r in trials) if name else None,
                    contracts=trials,foundation=start,plot=tile,
                    exact=any(tile==i for _,i in events),completion=done.get((key,district)))
+
+
+def early_conversion(rows):
+    """Split the first buyer-before-seller forecast by the producer's city.
+
+    The final recipient can work with an entirely different Quarter.
+    Preserve the original pairing even when the urban plan changes.
+    """
+    result = {}
+    for origin in ('same_city','cross_city','unknown'):
+        cases = [r for r in rows if r['early_origin']==origin]
+        result[origin] = dict(
+            opportunities=len(cases), identified=sum(r['early_source'] is not None for r in cases),
+            before_request=sum(r['winning_request'] is not None and
+                               r['buyer_before_seller'][0][0]<r['winning_request'] for r in cases),
+            founded=sum(r['foundation'] is not None for r in cases),
+            first_tile=sum(r['plot']==r['buyer_before_seller'][0][1] for r in cases),
+            served=sum(r['early_turns']>0 for r in cases), turns=sum(r['early_turns'] for r in cases))
+    return result
 
 
 def totals(rows):
@@ -312,7 +348,7 @@ if __name__=='__main__':
     parser.add_argument('--details',action='store_true')
     args=parser.parse_args()
     records=[dict(folder=str(folder),**r) for folder in args.folders for r in opportunities(folder)]
-    result={'total':totals(records)}
+    result={'total':totals(records),'early_conversion':early_conversion(records)}
     for host in sorted({r['host'] for r in records}):
         result[host]=totals([r for r in records if r['host']==host])
     if args.details:
