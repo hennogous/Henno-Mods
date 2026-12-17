@@ -351,6 +351,21 @@ def city_samples(folder, seats, shared, starts, founders):
                     ('BUILDING_CSC_BAKERS_','BUILDING_CSC_TAILORS_'))))
 
 
+def handoff_timing(clean, common):
+    """Keep the original sample, separating intervals ending at a handoff.
+
+    The five-turn benchmark already excludes t=5n because it includes
+    polling and restarting. The interval beginning one turn earlier
+    still includes Civ returning control. Use this split only on these
+    full games. A continuous replay has a different stopping schedule.
+    """
+    groups=defaultdict(list)
+    for t in common:
+        require(t%5!=0, 'Unexpected controller interval')
+        groups['return' if t%5==4 else 'interior'].append(clean[t])
+    return {k:dict(samples=len(v),mean=sum(v)/len(v),maximum=max(v)) for k,v in groups.items()}
+
+
 def pool(games):
     """Add Service counts. Weight wall time by shared popup-free turns."""
     result = {}
@@ -366,12 +381,14 @@ def pool(games):
         counts['mean_seconds'] = sum(a['performance']['mean_seconds']*g['samples']
                                       for a,g in zip(arms,games))/samples
         result[profile] = dict(counts)
-        if all('timing_by_50_turns' in arm for arm in arms):
+        for field in ('timing_by_50_turns','handoff_timing'):
+            if not all(field in arm for arm in arms):
+                continue
             # Use each band's own clean sample count. A map with many
             # popup exclusions in the late game contributes less there.
             bands=defaultdict(list)
             for arm in arms:
-                for label,row in arm['timing_by_50_turns'].items():
+                for label,row in arm[field].items():
                     if row['samples']:
                         bands[label].append(row)
             times={}
@@ -380,8 +397,9 @@ def pool(games):
                 times[label]=dict(samples=n,mean=sum(r['mean']*r['samples'] for r in rows)/n,
                                   maximum=max(r['maximum'] for r in rows))
             require(sum(r['samples'] for r in times.values())==samples,'Timing bands differ from game coverage')
-            result[profile]['timing_by_50_turns']=times
-            result[profile]['maximum_seconds']=max(r['maximum'] for r in times.values())
+            result[profile][field]=times
+            if field=='timing_by_50_turns':
+                result[profile]['maximum_seconds']=max(r['maximum'] for r in times.values())
         if all('early_customers' in arm for arm in arms):
             early=Counter()
             for arm in arms:
@@ -535,6 +553,10 @@ def compare_seed(root, seed, profiles):
     # gameplay catalogue only within this seed and check every available copy.
     tags = base_catalogue(paths.values())
     mapping = customer_map(paths.values())
+    clocks = {k:{int(t):s for t,s in load(path/'measured.json')['clean'].items()}
+              for k,path in paths.items()}
+    shared = sorted(set.intersection(*(set(c) for c in clocks.values())))
+    require(len(shared)==data['common_popup_free_turns'], 'Timing scope mismatch')
     results = {}
     for profile,path in paths.items():
         arm = data['arms'][path.name]
@@ -548,7 +570,9 @@ def compare_seed(root, seed, profiles):
         out.update(performance=measures(arm),endpoint=arm.get('endpoint_services'),
                    by_industry=series['by_industry'],
                    retention=series['cohorts'],supply_gaps=series['supply_service_gaps'],
-                   base_bottlenecks=series['base_bottlenecks'])
+                   base_bottlenecks=series['base_bottlenecks'],
+                   additional_clears=series['additional_clears'],
+                   handoff_timing=handoff_timing(clocks[profile],shared))
         seats = set(load(path/'source.json')['original_ai'])
         starts,founders = district_starts(path)
         out['city_samples'] = city_samples(path,seats,data['common_service_turns'],starts,founders)

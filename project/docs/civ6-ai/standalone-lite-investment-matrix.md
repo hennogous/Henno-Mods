@@ -58,6 +58,33 @@ reviews skipped before choosing where to cut work. Test supplier
 protection against actual alternatives and check customer placements
 alongside losses.
 
+### How much time passes between autoplay handoffs?
+
+The original popup-free comparison keeps every interval except visible
+interruptions, recovery boundaries and the interval beginning at each
+five-turn controller stop. The interval **ending** at the stop can also
+be slow. All ten longest intervals of the four-map `sea1` comparison
+ended at a stop. The same was true for stock, previous Lite and Full.
+Keep the original mean and peak. The additional `handoff_timing` field
+in the [comparison](../../tools/native_ai/late_placement/lite_investment_results.py)
+shows both portions of that same sample.
+
+| Seconds across four maps | Stock | Previous Lite | restore5 | sea1 | Full |
+|---|---:|---:|---:|---:|---:|
+| Original 743 intervals | 5.65 | 7.59 | 8.20 | 7.86 | 7.86 |
+| 563 interior intervals | 4.86 | 6.66 | 7.26 | 6.89 | 6.96 |
+| 180 ending at a stop | 8.14 | 10.48 | 11.11 | 10.87 | 10.68 |
+| Maximum interior | 16.42 | 21.03 | 27.01 | 20.22 | 18.53 |
+
+On 131226137 the original `sea1` game took 22.53, 23.87 and 23.16
+seconds for the intervals ending at T230, T235 and T240. In the
+continuous T225–240 replay from its own save (`late-clock-trace`),
+the corresponding intervals took 12.23, 13.67 and 22.51 seconds.
+Only the last one ended at a stop. Some production rows differed after
+the reload. Use the pooled split to judge ordinary play rather than
+subtracting a fixed amount per stop. The gap over stock still exceeds
+the initial 1.5-second budget in both portions.
+
 ### Which investment is missing outside the City Center?
 
 Across the four complete maps, 37 of the 38 supplied Quarters with
@@ -1237,6 +1264,59 @@ usable Base already gives 24 local ranking points. The extra +18
 is a different decision, the signed yield sent to Civ. Keep the
 restriction on spill to weak sites. A yield's DefaultValue alone
 cannot establish the exact effect on a competing Wonder or Builder.
+
+### First lean map, 17 December
+
+The 18-yield build on 131226137 resumed at the start of T60 after
+Shadow shut down. The controller verified the same opening, the package
+and 249 Service readings. It restored the mod and preferences. Compare
+the seven profiles on 179 matched popup-free intervals.
+
+| Through T250 | Previous Lite | sea1 | balanced1 | lean1 | Full |
+|---|---:|---:|---:|---:|---:|
+| Service turns | 2,342 | 2,152 | 2,201 | 2,108 | 1,491 |
+| Outside Storekeeper | 1,288 | 1,039 | 1,023 | 1,028 | 231 |
+| Owned Base / starts | 36/55 | 42/56 | 42/58 | 43/60 | 32/48 |
+| Early customer plans served / offered | 7/10 | 6/21 | 5/17 | 6/15 | — |
+| Mean seconds | 7.68 | 8.81 | 8.32 | 8.47 | 8.42 |
+| Interior mean seconds | 6.70 | 7.68 | 7.27 | 7.32 | 7.53 |
+| T201–250 mean seconds | 13.82 | 16.01 | 14.98 | 15.59 | 14.47 |
+| Maximum seconds | 26.48 | 24.67 | 25.28 | 33.33 | 21.14 |
+| T250 cities / population | 54/561 | 54/678 | 53/656 | 57/658 | 55/581 |
+| Production / net Gold | 1,978/284 | 2,360/1,116 | 2,239/866 | 2,251/1,207 | 2,220/497 |
+
+Stock averaged 5.87 s overall and 5.09 s in the interior. In `lean1`
+the peak ended at the T235 handoff. The longest of its 135 interior
+intervals was 17.60 s. Offline binary analysis may have overlapped
+26 intervals on T127–162 (06:06–06:14 UTC). Omitting the same turns
+in both arms reduced the gap between `lean1` and `balanced1` from
++0.15 to +0.07 s. No speed gain there.
+
+Tailors Stage 3 rose from 374 to 582 turns. Bakers Stage 4 added
+55. Lower output elsewhere, including 273 Apothecaries turns against
+509, cost more. Of 52 Quarters founded by T200, 45 finished within
+ten turns and 50 finished by T250. Seven of the eight multi-Base
+starts operated. None of the 17 lacking owned Base operated.
+
+The research preferences had 19 quote windows and no shared topic
+overlap. The three recovery signals covered 91/104 requested turns for
+restoration and 153/163 for preservation. No two strategies charged the
+same signal together. All 23 gaps fell within 20 turns of a Bakers
+Farm stop. The two unused windows for restoring a Farm began on T240
+and T247. The 10 uncovered preservation turns began on T211.
+
+**Correction to supplier accounting.** The original direct event
+count fell from 15 to 10 last-Base losses. The [Builder ledger](../../tools/native_ai/late_placement/ai_lite_harvest_records.py)
+adds a separate check when a resource disappears without the harvest
+callback naming a unit. Require an unambiguous successful reservation
+and clear at that plot by that player immediately before the loss.
+There was one extra match in `balanced1` and four in `lean1`. Including
+them gives 16 versus 14 and **seven previously operating Quarters
+affected in each game**. The supply ledger found 583 turns of exposure
+on active links versus 520 previously. On T186 Builder 8323099 cleared
+866 for Environmentalism. Three links from 865 and 941 stopped on
+T186 even though 941 still had another unimproved deposit. Keep the
+secondary evidence separate for older arms lacking the Builder log.
 
 ### Protecting a supplier shared by operating exchanges
 

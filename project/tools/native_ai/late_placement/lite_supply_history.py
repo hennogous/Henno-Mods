@@ -324,9 +324,11 @@ def base_bottlenecks(quarters, seats, foundations, losses, turn):
 
 
 def summarize(arm):
+    from ai_lite_harvest_records import additional_clears
     from full_game_results import quarter_rows
     end = load(arm/'protocol.json')['turn']
-    seats = set(load(arm/'source.json')['original_ai'])
+    source = load(arm/'source.json')
+    seats = set(source['original_ai'])
     with (arm/'Lua.log').open(encoding='utf-8-sig', errors='replace') as lines:
         foundations, losses, episodes = events(lines, seats)
     return dict(
@@ -334,6 +336,8 @@ def summarize(arm):
                      for d in (100, None)} for m in ('base', 'specialty')},
         by_industry=industry_outcomes(foundations, losses, episodes, end) if end==250 else {},
         first_owner_deposit_events=losses,
+        additional_clears=additional_clears(arm/'builder-competition.csv.gz',source['map_signature'][0],losses)
+                          if source.get('map_signature') else None,
         base_exposure=base_exposure(episodes, losses, end),
         base_bottlenecks={t:base_bottlenecks(quarter_rows(path),seats,foundations,losses,t)
                           for t in (100,150,200,250) if t<=end and

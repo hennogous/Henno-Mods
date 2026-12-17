@@ -8,6 +8,19 @@ from service_proxy_results import STOREKEEPER
 
 
 class FullCoverage(unittest.TestCase):
+    def test_return_intervals_are_separate_and_still_in_the_overall_mean(self):
+        from lite_investment_results import handoff_timing
+        def game(clock):
+            return dict(samples=len(clock),profiles={'lite':dict(
+                performance=dict(total=1,mean_seconds=sum(clock.values())/len(clock)),
+                handoff_timing=handoff_timing(clock,sorted(clock)))})
+        report=pool([game({2:3,3:6,4:15}),game({8:9,9:12})])['lite']
+        self.assertEqual(report['mean_seconds'],9)
+        self.assertEqual(report['handoff_timing']['interior'],dict(samples=3,mean=6,maximum=9))
+        self.assertEqual(report['handoff_timing']['return'],dict(samples=2,mean=13.5,maximum=15))
+        with self.assertRaises(RuntimeError):
+            handoff_timing({5:20},[5])
+
     def test_source_uses_founding_center_and_only_shared_turns_for_original_owner(self):
         starts = {(1,10): [(8,444,'DISTRICT_CITY_CENTER')], (2,10): [(15,555,'DISTRICT_CITY_CENTER')]}
         founders = {(1,42): dict(city=(1,10),founded=20,supplied=True,industry='Q'),

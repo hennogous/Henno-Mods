@@ -6,6 +6,62 @@ from collections import Counter, defaultdict, deque
 from contextlib import ExitStack
 
 
+def clear_orders(lines, width):
+    """Successful Builder clearing orders keyed by turn, owner and plot.
+
+    The competition extract drops repeated READY decodes. Use the
+    reservation for the coordinates and allow only movement, checking
+    and assignment steps of that same tree until the successful clear.
+    A clear can remove an improvement alone. Match the subsequent loss
+    of the resource separately before attributing a supply interruption.
+    """
+    pending = None
+    orders = defaultdict(set)
+    for row in csv.reader(lines, skipinitialspace=True):
+        if (len(row)!=7 or row[3]!='Build City Improvement'
+                or not row[0].isdigit() or not row[1].isdigit()):
+            pending = None
+            continue
+        if row[4:6]==['SUCCESS','Reserve Plot']:
+            site = re.fullmatch(r'Reserving plot (\d+) (\d+)', row[6])
+            pending = None
+            if site and int(site[1])<width:
+                pending = row[:4], int(site[2])*width+int(site[1])
+        elif pending and row[:4]==pending[0] and row[5] in ('Check Plot','Find Available Unit','Move Unit'):
+            continue
+        else:
+            if pending and row[:4]==pending[0] and row[4:6]==['SUCCESS','Clear Plot']:
+                worker = re.fullmatch(r'Clearing with (\d+)', row[6])
+                if worker:
+                    orders[int(row[0]),int(row[1]),pending[1]].add((row[2],int(worker[1])))
+            pending = None
+    return {key:next(iter(rows)) for key,rows in orders.items() if len(rows)==1}
+
+
+def additional_clears(path, width, losses):
+    """Supplement missing harvest callbacks without relabeling historical totals.
+
+    The benchmark's harvest event needs a live unit object. After a
+    last-charge job it can be unavailable. Require a clear on the exact
+    plot one turn before an otherwise unexplained resource disappearance.
+    Older games without the archive have unknown coverage.
+    """
+    if not path.is_file():
+        return None
+    with gzip.open(path,'rt',encoding='utf-8-sig',errors='replace') as lines:
+        orders=clear_orders(lines,width)
+    out=[]
+    for loss in losses:
+        if loss['cause']!='resource_changed_or_removed':
+            continue
+        turn,player,plot=loss['turn']-1,loss['key'][0],loss['supplier']
+        exact=orders.get((turn,player,plot))
+        if exact:
+            out.append(dict(turn=turn,player=player,plot=plot,system=exact[0],worker=exact[1],
+                            quarter=loss['key'][1],material=loss['material'],operated=loss['operated']))
+    return out
+
+
 def supplier_harvests(folder, ai_seats):
     """Join exact harvests to the final-deposit observation on this or the next turn."""
     harvests = {}

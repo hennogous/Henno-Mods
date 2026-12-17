@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**17 December — first lean map.** [The T250 comparison](standalone-lite-investment-matrix.md#first-lean-map-17-december)
+found 2,108 Service turns, 1,028 outside Storekeeper and 8.47 seconds
+per turn. Seven previously operating Quarters lost Base to confirmed
+decisions or matching Builder clears in each of the last two builds.
+Hold the new recovery grouping for the second map. The original turn
+times now have an [autoplay breakdown](standalone-lite-investment-matrix.md#how-much-time-passes-between-autoplay-handoffs).
+
 **17 December — customer investment.** Of eleven [early customer
 proposals](standalone-lite-investment-matrix.md#balanced-candidate-first-two-maps)
 that never reached construction on the balanced maps, seven had a
