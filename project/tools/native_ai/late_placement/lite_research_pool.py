@@ -1,64 +1,13 @@
-"""Experiment with sharing the yield column, never the research strategy.
+"""Audit the standalone research and recovery signals loaded by Civ.
 
-The tree is the loaded game's. Nearby descendants can be priced before
-their prerequisite is finished. Reject those pairs and audit the observed
-lookahead in both trees before including a pin in a long comparison.
+The game's SQL owns the pair selection. Check what it actually registered
+and whether the AI quoted a second topic during a shared signal's lifetime.
 """
 import csv
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from driver import require
-from rhai5_delivery import SQL
-
-
-PAIR_SQL = """
--- The native lists often quote Medieval Faires while Feudalism is
--- pending. Try only remote ancestors. Saturating distance at four
--- bounds the closure even if another mod introduces a cycle.
-CREATE TEMP TABLE CSC_ResearchPairs AS
-WITH RECURSIVE
-Edges(Child, Parent) AS (
-    SELECT Civic, PrereqCivic FROM CivicPrereqs
-    UNION SELECT Technology, PrereqTech FROM TechnologyPrereqs
-),
-Reach(Later, Earlier, Steps) AS (
-    SELECT Topic, Parent, 1 FROM CSC_UnlockTopics JOIN Edges ON Child = Topic
-    UNION
-    SELECT Later, Parent, MIN(4, Steps + 1) FROM Reach JOIN Edges ON Child = Earlier
-),
-Distant AS (
-    SELECT Later, Earlier FROM Reach JOIN CSC_UnlockTopics ON Topic = Earlier
-    GROUP BY Later, Earlier HAVING MIN(Steps) = 4
-),
--- Only pair endpoints. No sibling branches or three-way sharing.
--- Prefer a stable identifier when several paths could use one signal.
-Choices AS (
-    SELECT Earlier, MIN(Later) AS Later FROM Distant d
-    WHERE NOT EXISTS (SELECT 1 FROM Distant x WHERE x.Later = d.Earlier OR x.Earlier = d.Later)
-    GROUP BY Earlier
-)
-SELECT MIN(Earlier) AS Earlier, Later FROM Choices GROUP BY Later;
-
-UPDATE CSC_UnlockTopics
-SET Signal = 'YIELD_CSC_AI_UNLOCK_' || (SELECT Earlier FROM CSC_ResearchPairs WHERE Later = Topic)
-WHERE Topic IN (SELECT Later FROM CSC_ResearchPairs);
-DROP TABLE CSC_ResearchPairs;
-"""
-
-
-def pooled_research(payload):
-    """Keep cost scaling, separate strategy lifetimes and all Service rows."""
-    sql=payload[SQL].decode().replace('\r\n','\n')
-    marker='INSERT INTO Requirements\n'
-    begin=sql.index('CREATE TEMP TABLE CSC_UnlockTopics AS')
-    point=sql.index(marker,begin)
-    tail=sql[point:]
-    for expr in ("Signal, 'KIND_YIELD'", "Signal, 'LOC_CSC_AI_PLACEMENT_NAME'",
-                 "'DefaultYieldBias', Signal, 0, -100"):
-        require(tail.count('SELECT '+expr)==1,'Review unlock declaration '+expr)
-        tail=tail.replace('SELECT '+expr,'SELECT DISTINCT '+expr)
-    return {**payload,SQL:(sql[:point]+PAIR_SQL+'\n'+tail).encode()}
 
 
 def channels(db):
@@ -80,7 +29,7 @@ def channels(db):
     return dict(rows)
 
 
-def channel_report(db, *, grouped=False):
+def channel_report(db, *, grouped=False, per_edge=False):
     """Audit the combined pin before the first native decisions."""
     research=channels(db)
     jobs=db.execute("""SELECT j.Host,j.Job,j.Signal,j.Strategy
@@ -93,7 +42,10 @@ def channel_report(db, *, grouped=False):
         ORDER BY j.Job,j.Host""").fetchall()
     require(len(jobs)==db.execute('SELECT COUNT(*) FROM CSC_AI_RecoverJobs').fetchone()[0],
             'Incomplete repair signal catalogue')
-    expected={(kind,host if kind=='IMPROVEMENT_FARM' else None) for host,kind,_,_ in jobs}
+    # Research pooling is independent of the experimental recovery pins.
+    # The original recovery path has a strategy for each industry and job.
+    require(not (grouped and per_edge), 'Contradictory recovery pin')
+    expected={(kind,host if per_edge or kind=='IMPROVEMENT_FARM' else None) for host,kind,_,_ in jobs}
     require(len(expected)==len({r[3] for r in jobs}), 'Unexpected number of recovery strategies')
     if grouped:
         # A mod adding a bare terrain or feature invalidates resource-only

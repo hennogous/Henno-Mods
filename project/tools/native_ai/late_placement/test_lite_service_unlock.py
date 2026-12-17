@@ -28,6 +28,8 @@ class ServiceResearch(unittest.TestCase):
             CREATE TABLE RequirementArguments(RequirementId,Name,Value);
             CREATE TABLE Civics(CivicType,Cost);
             CREATE TABLE Technologies(TechnologyType,Cost);
+            CREATE TABLE CivicPrereqs(Civic,PrereqCivic);
+            CREATE TABLE TechnologyPrereqs(Technology,PrereqTech);
             CREATE TABLE Types(Type PRIMARY KEY,Kind);
             CREATE TABLE Yields(YieldType,Name,IconString,OccupiedCityChange,DefaultValue);
             CREATE TABLE ModifierArguments(ModifierId,Name,Value);
@@ -81,6 +83,15 @@ class ServiceResearch(unittest.TestCase):
                 db.execute('INSERT INTO Improvement_Adjacencies VALUES (?,?)',(job,key))
                 db.execute('INSERT INTO Adjacency_YieldChanges(ID,AdjacentDistrict) VALUES (?,?)',
                            (key,'DISTRICT_CSC_'+industry+'_QUARTER'))
+        # Shipping research also runs beside the original one-per-edge
+        # recovery rules. Check this combination before the trial grouping.
+        original=sqlite3.connect(':memory:')
+        self.addCleanup(original.close)
+        db.commit()
+        db.backup(original)
+        original.executescript(SQL[SQL.index('CREATE TABLE CSC_AI_RecoverJobs'):SQL.index('-- Service research (standalone')])
+        report=channel_report(original,per_edge=True)
+        self.assertEqual((report['total'],len(report['research']),len(report['recovery'])),(8,2,6))
         sql=pin[definitions].decode()
         db.executescript(sql[sql.index('CREATE TABLE CSC_AI_RecoverJobs'):sql.index('-- Service research (standalone')])
         self.assertEqual(db.execute("""SELECT Job,COUNT(*),COUNT(DISTINCT Signal),COUNT(DISTINCT Strategy)

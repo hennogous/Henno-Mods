@@ -56,7 +56,15 @@ supply and unique building replacements. Stage 2 and 3 need Base.
 Stage 4 also needs Specialty. Wonder hosts must be complete. Naval
 production support expires after its last relevant unit era.
 
-A private yield isolates each topic. An impossible requirement set
+Each topic retains its own strategies and price. As of 17 December,
+[the Lite SQL](../../../Civ%20Supply%20Chains/Data/CSC_Q_ALL_AI_Lite.sql)
+can use one private yield for two unlocks at least four steps apart
+on the same prerequisite path. It reads the loaded trees. The current
+nine topics use six private yields. The [matched Opera and Ballet replay](standalone-lite-investment-matrix.md#sharing-research-signals-between-distant-prerequisites)
+kept the same research quotes, production and Services. The main risk
+is a future AI looking far enough ahead to value both topics at once.
+
+An impossible requirement set
 requires both possession and absence of the same civic, keeping the
 forecast from ever paying out. Default weight is cancelled. One ready
 link restores a weight of 100%, two or more bring it to 200%.
@@ -121,7 +129,7 @@ lost supply, pillage and research completion. Allow for the
 [20-turn strategy cooldown](topics/csc/research-and-strategies.md#timing-for-repeat-demand)
 when a lost link returns before research finishes. Keep the two activation
 strategies per topic independent in the
-[shared-yield experiment](standalone-lite-investment-matrix.md#sharing-research-signals-between-distant-prerequisites).
+[shared-yield implementation](standalone-lite-investment-matrix.md#sharing-research-signals-between-distant-prerequisites).
 
 ## Reproducing the comparison
 

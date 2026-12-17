@@ -815,9 +815,9 @@ HAVING COUNT(DISTINCT COALESCE(c.CivicType, t.TechnologyType)) = 1
     AND COUNT(DISTINCT COALESCE(buyer.BuildingType, w.HostType)) = 1 AND BaseCount > 0;
 DROP TABLE CSC_UnlockArgs;
 
--- Civ evaluates a topic's attached yield when comparing research. A
--- private yield per topic lets a strategy value just that unlock. The
+-- Civ reads a topic's attached yield when comparing research. The
 -- economic gate requires a civic AND its inverse, so it can never pay out.
+-- Keep a separate forecast and two readiness strategies for each topic.
 CREATE TEMP TABLE CSC_UnlockTopics AS
 SELECT DISTINCT Topic, 'YIELD_CSC_AI_UNLOCK_' || Topic AS Signal, 'MOD_CSC_AI_UNLOCK_' || Topic AS Forecast,
     MIN(400, MAX(64, CAST(COALESCE(c.Cost, t.Cost) / 2 AS INTEGER))) AS Weight
@@ -825,6 +825,43 @@ FROM CSC_AI_ServiceResearch
 LEFT JOIN Civics c ON c.CivicType = Topic
 LEFT JOIN Technologies t ON t.TechnologyType = Topic
 ORDER BY Topic;
+
+-- A registered yield adds work to ordinary turns, even at zero weight.
+-- Let two distant unlocks share that column. Keep their strategy IDs
+-- independent so a recent stop on one never delays the other. The AI
+-- looks ahead, often quoting Medieval Faires while Feudalism is pending.
+-- Require at least four steps on the SHORTEST path in the loaded tree.
+-- This left six columns for nine topics in the three-Quarter tests.
+-- Keep the two trees separate. Both can receive quotes on the same turn.
+CREATE TEMP TABLE CSC_ResearchPairs AS
+WITH RECURSIVE
+Edges(Child, Parent) AS (
+    SELECT Civic, PrereqCivic FROM CivicPrereqs
+    UNION SELECT Technology, PrereqTech FROM TechnologyPrereqs
+),
+Reach(Later, Earlier, Steps) AS (
+    SELECT Topic, Parent, 1 FROM CSC_UnlockTopics JOIN Edges ON Child = Topic
+    UNION
+    -- Saturate at four. UNION then terminates even on a modded cycle.
+    SELECT Later, Parent, MIN(4, Steps + 1) FROM Reach JOIN Edges ON Child = Earlier
+),
+Distant AS (
+    SELECT Later, Earlier FROM Reach JOIN CSC_UnlockTopics ON Topic = Earlier
+    GROUP BY Later, Earlier HAVING MIN(Steps) = 4
+),
+-- Pair endpoints only. Reject three-way chains and choose by stable
+-- topic name when multiple endpoints could share a column.
+Choices AS (
+    SELECT Earlier, MIN(Later) AS Later FROM Distant d
+    WHERE NOT EXISTS (SELECT 1 FROM Distant x WHERE x.Later = d.Earlier OR x.Earlier = d.Later)
+    GROUP BY Earlier
+)
+SELECT MIN(Earlier) AS Earlier, Later FROM Choices GROUP BY Later;
+
+UPDATE CSC_UnlockTopics
+SET Signal = 'YIELD_CSC_AI_UNLOCK_' || (SELECT Earlier FROM CSC_ResearchPairs WHERE Later = Topic)
+WHERE Topic IN (SELECT Later FROM CSC_ResearchPairs);
+DROP TABLE CSC_ResearchPairs;
 
 INSERT INTO Requirements
         (   RequirementId,                  RequirementType,                 Inverse   )
@@ -843,10 +880,10 @@ SELECT 'REQSET_CSC_AI_UNLOCK_NEVER', RequirementId
 FROM Requirements WHERE RequirementId IN ('REQ_CSC_AI_UNLOCK_HAS', 'REQ_CSC_AI_UNLOCK_LACKS');
 
 INSERT INTO Types (Type, Kind)
-SELECT Signal, 'KIND_YIELD' FROM CSC_UnlockTopics;
+SELECT DISTINCT Signal, 'KIND_YIELD' FROM CSC_UnlockTopics;
 
 INSERT INTO Yields (YieldType, Name, IconString, OccupiedCityChange, DefaultValue)
-SELECT Signal, 'LOC_CSC_AI_PLACEMENT_NAME', '', 0, 1 FROM CSC_UnlockTopics;
+SELECT DISTINCT Signal, 'LOC_CSC_AI_PLACEMENT_NAME', '', 0, 1 FROM CSC_UnlockTopics;
 
 INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
 SELECT Forecast, 'MODIFIER_PLAYER_CAPITAL_CITY_ADJUST_CITY_YIELD_CHANGE', 'REQSET_CSC_AI_UNLOCK_NEVER'
@@ -867,9 +904,10 @@ SELECT Topic, Forecast FROM CSC_UnlockTopics JOIN Civics ON CivicType = Topic;
 INSERT INTO TechnologyModifiers (TechnologyType, ModifierId)
 SELECT Topic, Forecast FROM CSC_UnlockTopics JOIN Technologies ON TechnologyType = Topic;
 
--- Cancel the default weight until the Lua callback confirms a ready
--- exchange. One more tier rewards multiple links without letting a large
--- empire pile on unbounded bonuses. 101/102 ask for the inverse condition.
+-- Cancel the default weight once per yield. Each topic's Lua callback
+-- restores 100% for a ready exchange and another 100% for multiple links.
+-- 101/102 ask for the inverse condition. If the AI ever quotes both ends
+-- of a pair together, the same weight can influence both forecasts.
 CREATE TEMP TABLE CSC_UnlockBands AS
 SELECT Topic, Signal, Links, 'CSC_AI_UNLOCK_' || Topic || '_' || Links AS Strategy,
     'CSC_AI_UNLOCK_BIAS_' || Topic || '_' || Links AS Bias
@@ -896,7 +934,7 @@ INSERT INTO Strategy_Priorities (StrategyType, ListType)
 SELECT Strategy, Bias FROM CSC_UnlockBands;
 
 INSERT INTO AiFavoredItems (ListType, Item, Favored, Value)
-SELECT 'DefaultYieldBias', Signal, 0, -100 FROM CSC_UnlockTopics
+SELECT DISTINCT 'DefaultYieldBias', Signal, 0, -100 FROM CSC_UnlockTopics
 UNION ALL SELECT Bias, Signal, 0, 100 FROM CSC_UnlockBands;
 
 DROP TABLE CSC_UnlockBands;

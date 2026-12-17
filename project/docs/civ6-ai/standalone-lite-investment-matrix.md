@@ -562,7 +562,7 @@ Science toward an unrelated unlock.
 
 ### Sharing research signals between distant prerequisites
 
-The [experimental SQL](../../tools/native_ai/late_placement/lite_research_pool.py)
+The [standalone SQL](../../../Civ%20Supply%20Chains/Data/CSC_Q_ALL_AI_Lite.sql)
 reads the active prerequisite tables. It matches two topics only if
 every path from the descendant to the ancestor has at least four steps.
 Each topic retains its own strategy, two tiers, cost and withdrawal test.
@@ -597,6 +597,17 @@ The civic and technology logs matched in full, as did all 216 Service
 readings and all 948 production rows after dropping only zero-valued
 private research and recovery columns. Feudalism received no competing
 quote in that window. Both sessions closed and restored preferences.
+
+**17 December decision.** Use this research mapping in standalone Lite.
+The [native quote check](../../tools/native_ai/late_placement/lite_research_pool.py)
+found no competing paired topic in either `balanced1` game. Across
+the four `sea1` controls and those two games, the AI quoted Medieval
+Faires in 68 of the 72 quote windows with Feudalism
+priority active. Keep those signals distinct. Gunpowder appeared in
+all 46 windows with Opera and Ballet priority active. Keep the two
+trees independent. The research SQL matches the measured two-game
+build token for token after removing comments and whitespace. The
+separate recovery experiments still require their own comparisons.
 
 This is a cooldown. On 131226137
 player 1 followed the same Bakers Farm recovery strategy on T118,
