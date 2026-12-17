@@ -3,7 +3,9 @@
 Use the same pinned opening in all arms. The normal arm observes the player's
 turn end and leaves Lite unchanged. The early arm publishes only the Quarter
 portion of an ordinary review then. The omitted arm suppresses just those
-signals in the following review. Compare the native submission with the
+signals in the following review. The founding arm tries the first event
+with a complete starting ring, since the engine can start City Analysis
+within CityBuild::DoFoundCity. Compare the native submission with the
 preview and the later foundation. No district order or site is prescribed.
 """
 from driver import require
@@ -13,7 +15,7 @@ from rhai5_delivery import LUA
 def variant(payload, player, city, settlement, mode):
     require(all(type(v) is int and v >= 0 for v in (player, city, settlement)),
             'Invalid settlement trial seat')
-    require(mode in ('normal', 'early', 'omit'), 'Unknown settlement trial')
+    require(mode in ('normal', 'early', 'omit', 'founding'), 'Unknown settlement trial')
     code = payload[LUA].decode().replace('\r\n', '\n')
 
     def replace(needle, text):
@@ -41,6 +43,45 @@ def variant(payload, player, city, settlement, mode):
     end
 """ + follow)
     insertion = 'local function wakeCity(city,reason)'
+    if mode == 'founding':
+        # The city object can exist before its owner gets the adjacent land.
+        # Record what is readable at each event, then publish once at most.
+        replace(insertion, f"""-- Diagnostic for one newly founded AI city. Wait for a complete ring.
+do
+    local seen=false
+    local function tryFirst(pid,cid,event)
+        if pid~={player} or cid~={city} or not eligibleSeat(pid) then return end
+        local turn=Game.GetCurrentGameTurn()
+        if turn~={settlement} then return end
+        local c=CityManager.GetCity(pid,cid)
+        if not c or c:GetProperty(lastReview)~=nil then return end
+        local x,y=c:GetX(),c:GetY()
+        local center=Map.GetPlot(x,y)
+        if not center or center:GetOwner()~=pid then return end
+        local count=0
+        for dir=0,5 do
+            local p=Map.GetAdjacentPlot(x,y,dir)
+            if p and p:GetOwner()==pid then count=count+1 end
+        end
+        print('CSC_TEST_FOUNDING_EVENT',turn,event,pid,cid,count,c:GetPopulation(),seen)
+        if seen or count~=6 or c:GetPopulation()<1 or center:GetDistrictType()<0 then return end
+        seen=true
+        print('CSC_TEST_FIRST_BOUNDARY',turn,pid,cid,center:GetIndex(),event)
+        local ok,err=pcall(reviewCity,c,center,pid,turn,true)
+        if not ok then print('CSC_TEST_FIRST_FAULT',turn,tostring(err)) end
+    end
+    if Events.DistrictAddedToMap then
+        Events.DistrictAddedToMap.Add(function(p,d,c) tryFirst(p,c,'DistrictAddedToMap') end)
+    end
+    local function observe(name)
+        if Events[name] then Events[name].Add(function(p,c) tryFirst(p,c,name) end) end
+    end
+    observe('CityAddedToMap')
+    observe('CityPopulationChanged')
+    observe('CityTileOwnershipChanged')
+end
+""" + insertion)
+        return {**payload, LUA: code.encode()}
     replace(insertion, f"""-- Diagnostic for one newly founded AI city. Wait for the owner's
 -- settlement turn to end so the center and starting ring are present.
 do

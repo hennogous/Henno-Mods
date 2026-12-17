@@ -7,6 +7,46 @@ from test_lite_service_unlock import LUA as SOURCE
 
 
 class FirstRequestTests(unittest.TestCase):
+    def test_founding_event_waits_for_available_ring_and_deduplicates(self):
+        vm = LuaRuntime()
+        code = variant({LUA: SOURCE.encode()}, 2, 45, 70, 'founding')[LUA].decode()
+        vm.compile(code)
+        event = code[code.index('-- Diagnostic for one newly founded'):code.index('local function wakeCity(')]
+        result = vm.execute("""
+            local print=function()end
+            local calls,n,pop=0,5,0
+            local function eligibleSeat()return true end
+            local c={GetProperty=function()end,GetX=function()return 1 end,GetY=function()return 7 end,
+                     GetPopulation=function()return pop end}
+            local center={GetOwner=function()return 2 end, GetDistrictType=function()return 0 end,
+                          GetIndex=function()return 101 end}
+            local Map={GetPlot=function()return center end,
+                       GetAdjacentPlot=function(x,y,k) if k<n then return center end end}
+            local Game={GetCurrentGameTurn=function()return 70 end}
+            local CityManager={GetCity=function()return c end}
+            local function reviewCity(city,q,p,t,first)
+                assert(city==c and q==center and first and p==2 and t==70)
+                calls=calls+1
+            end
+            local district,land,people
+            local Events={DistrictAddedToMap={Add=function(f)district=f end},
+                CityTileOwnershipChanged={Add=function(f)land=f end},
+                CityPopulationChanged={Add=function(f)people=f end}}
+        """ + event + """
+            district(2,11,45)
+            n=6
+            land(2,45)
+            pop=1
+            district(1,11,45)
+            people(2,44)
+            local before=calls
+            people(2,45)
+            land(2,45)
+            district(2,11,45)
+            return before,calls
+        """)
+        self.assertEqual(result,(0,1))
+
     def test_only_the_named_city_gets_an_early_survey(self):
         for mode, counts in [('normal', (0, 1)), ('early', (1, 2)), ('omit', (0, 0))]:
             with self.subTest(mode=mode):

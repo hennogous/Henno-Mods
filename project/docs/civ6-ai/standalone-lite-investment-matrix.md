@@ -152,11 +152,27 @@ Farm at 2619. The city submitted contract 2461 for Tailors at 807 and
 founded it on 2545 on T128. That Quarter had no Base or Specialty.
 The [timing trial](../../tools/native_ai/late_placement/lite_first_request.py)
 uses the same T125 save (`d1ed6ae2522c`) and surveys both districts.
-Compare normal timing with an extra publication at the end of the
-settlement turn. If that still fails, omit only the T127 Quarter
-signals and compare the submitted price. Both trials leave the normal
-customer, building and supply checks in place. Stop on a changed bid
-that delivers Bakers on the Wheat site.
+The normal replay and a second with an extra publication at the end
+of T126 both produced the same Tailors request at 807 and the same
+foundation. The early replay logged the requested Bakers pattern on
+both turns. At T127 the preview at 2545 read +15 private units for
+Bakers and −5 for Tailors. The normal customer, building and supply
+checks stayed in place.
+
+**Where a first review could land.** REA identified the installed
+XP2 binary as `4de40abf`. Ghidra's reference `City::Placement::Set`
+(144c50) maps to installed 144c40. On the founding path it calls
+SetDistrictType, ChangePopulation, Culture and Citizens setup, then
+CityBuild::DoFoundCity (call at 145097) before StartingBuildings
+(1450bc). The AI function (reference 3e2030, installed 3e18f0)
+calls DoOffTurn, WaitForJobs and AnalyzeTerrain in sequence at
+3e1ca8, 3e1cbb and 3e1cc3. DoOffTurn (3e1e50) can submit City
+Analysis at 3e1f6e after its readiness checks. All numbers are RVAs.
+The installed calls occur in the same order as in the reference.
+This identifies an earlier opportunity for plot analysis. The game
+can deliver Lua events later. Check the first callback that actually
+sees a usable City Center, population and starting ring before
+considering another scheduled review.
 
 Eight of the ten solver targets had an associated supply plan.
 Six of those eight went to other sites, including Zaragoza on 131226137
