@@ -10,6 +10,31 @@ from test_lite_lifecycle import LUA as SCRIPT, SQL as DATABASE
 
 
 class SupplierJobTests(unittest.TestCase):
+    def test_only_a_non_supplier_uses_the_matching_farm_gate(self):
+        from lite_shared_supply_trial import replacement_trial, replacement_rows
+        golf='IMPROVEMENT_GOLF_COURSE'
+        tables=b"""
+        CREATE TABLE Improvements(ImprovementType);
+        INSERT INTO Improvements VALUES('IMPROVEMENT_GOLF_COURSE');
+        CREATE TABLE Improvement_Adjacencies(ImprovementType,YieldChangeId);
+        CREATE TABLE Adjacency_YieldChanges(ID PRIMARY KEY, Description, YieldType,
+                                            YieldChange, TilesRequired, AdjacentDistrict);
+        CREATE TABLE CSC_AI_RecoverJobs(Host,Job,Signal,Bias);
+        INSERT INTO CSC_AI_RecoverJobs VALUES ('A','IMPROVEMENT_FARM','F','X'),
+            ('B','IMPROVEMENT_FARM','F','Y'), ('B','IMPROVEMENT_GOLF_COURSE','G','Z'),
+            ('C','IMPROVEMENT_CAMP','G','Z');
+        CREATE TABLE AiFavoredItems(ListType,Item,Value);
+        INSERT INTO AiFavoredItems VALUES ('DefaultYieldBias','F',-100),('X','F',125),('Y','F',125);
+        """
+        payload={SQL:tables,LUA:b'CSC_TEST_KEEP_INPUT'}
+        with sqlite3.connect(':memory:') as db:
+            db.executescript(replacement_trial(payload,golf)[SQL].decode())
+            self.assertEqual(replacement_rows(db),[('A',golf,'F',-36)])
+            db.execute("DELETE FROM AiFavoredItems WHERE ListType='X'")
+            self.assertEqual(replacement_rows(db),[])
+        with self.assertRaises(RuntimeError):
+            replacement_trial(payload,'IMPROVEMENT_FARM')
+
     def test_farm_ceiling_is_limited_to_the_active_farm_list(self):
         from lite_shared_supply_trial import farm_weight_trial, verify_weights
         tables=b"""

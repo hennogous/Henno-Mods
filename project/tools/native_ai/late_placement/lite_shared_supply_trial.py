@@ -9,6 +9,51 @@ from driver import require
 from rhai5_delivery import LUA, SQL
 
 
+def replacement_trial(payload, replacement):
+    """Diagnostic only. Price one competing job on an existing Farm signal.
+
+    Unlike a larger Farm bonus, this can still matter once the improvement
+    has been cleared but the material is intact. The same rule also reaches
+    empty plots and existing replacements by every matching Quarter of
+    this player. Watch for repeated rebuilds and jobs merely moving between
+    suppliers. The normal strategy stop and readoption rules still apply.
+    """
+    require(replacement in ('IMPROVEMENT_GOLF_COURSE', 'IMPROVEMENT_SOLAR_FARM')
+            and b'CSC_TEST_KEEP_INPUT' in payload[LUA],
+            'Choose a recorded replacement on a shared-input replay')
+    # Six private units cut a Golf Course job by 151 on T225 in the older
+    # fixture. Scale to about 900 points to bracket the 814 reservation
+    # in Dumfries. The new comparison measures actual job values and whether
+    # the planner retains the Farm. This is not a proposed general weight.
+    return {**payload, SQL:payload[SQL]+f"""
+CREATE TEMP TABLE CSC_TestReplacement AS
+SELECT DISTINCT 'CSC_TEST_DISPLACE_' || j.Host AS Rule, j.Host, j.Signal, i.ImprovementType
+FROM CSC_AI_RecoverJobs j JOIN Improvements i ON i.ImprovementType='{replacement}'
+WHERE j.Job='IMPROVEMENT_FARM'
+    AND NOT EXISTS (SELECT 1 FROM CSC_AI_RecoverJobs a
+                    WHERE a.Host=j.Host AND a.Job=i.ImprovementType);
+INSERT INTO Adjacency_YieldChanges
+        (   ID,   Description,   YieldType,   YieldChange,   TilesRequired,   AdjacentDistrict   )
+SELECT Rule,'LOC_CSC_AI_PLACEMENT_NAME',Signal,-36,1,Host
+FROM CSC_TestReplacement ORDER BY Rule;
+INSERT INTO Improvement_Adjacencies (ImprovementType,YieldChangeId)
+SELECT ImprovementType,Rule FROM CSC_TestReplacement ORDER BY Rule;
+DROP TABLE CSC_TestReplacement;
+""".encode()}
+
+
+def replacement_rows(db):
+    """Confirm both attachments and their player-gated price in the live database."""
+    return db.execute("""SELECT a.AdjacentDistrict,i.ImprovementType,a.YieldType,a.YieldChange
+        FROM Adjacency_YieldChanges a JOIN Improvement_Adjacencies i ON i.YieldChangeId=a.ID
+        JOIN CSC_AI_RecoverJobs j ON j.Host=a.AdjacentDistrict AND j.Signal=a.YieldType
+            AND j.Job='IMPROVEMENT_FARM'
+        JOIN AiFavoredItems b ON b.ListType=j.Bias AND b.Item=j.Signal AND b.Value=125
+        JOIN AiFavoredItems d ON d.ListType='DefaultYieldBias' AND d.Item=j.Signal AND d.Value=-100
+        WHERE a.ID GLOB 'CSC_TEST_DISPLACE_*' AND a.TilesRequired=1 AND a.YieldChange=-36
+        ORDER BY a.AdjacentDistrict""").fetchall()
+
+
 def farm_weight_trial(payload):
     """Diagnostic upper bound on the same improvement preference.
 

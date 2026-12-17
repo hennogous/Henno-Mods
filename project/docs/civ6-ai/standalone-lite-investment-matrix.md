@@ -1595,6 +1595,25 @@ reservation, the actual harvest and the four affected exchanges.
 Check other Farms too. A strong Farm strategy can encourage building
 Farms elsewhere, including on plots with no matching material.
 
+### Testing the competing improvement
+
+The [Dumfries diagnostic](../../tools/native_ai/late_placement/lite_shared_supply_trial.py)
+targets the incoming Golf Course rather than increasing the value of
+building Farms on unworked land. The stock job evaluator scores the
+proposed improvement even after a working one has been stripped. In
+the Ghidra XP2 reference, NetValue at RVA 52a8c0 subtracts the old
+improvement only while intact (call at 52ab6e). It evaluates the new
+job at 52aeba. [AI-N184](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n184)
+identifies both calls in the installed build checked again with REA.
+
+Use the T175 save from 121226117 in `lean1`. Reuse the Farm preference
+that activated on T174. Six ordinary private points shifted an earlier
+Golf Course bid by 151. A diagnostic deduction of 36 points tests the
+range of the 814 reservation on T182. The signal reaches competing
+sites beside other matching Quarters as long as that player follows
+the strategy. Check where the displaced job goes and look for repeated
+replacement before considering a general rule.
+
 ### Reading native scores in short replays
 
 The [plot diagnostic](../../tools/native_ai/late_placement/lite_plot_log.py)

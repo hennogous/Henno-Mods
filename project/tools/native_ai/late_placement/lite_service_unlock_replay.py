@@ -148,6 +148,13 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
                 from lite_shared_supply_trial import verify_weights
                 verify_weights(signals,db.execute("SELECT COUNT(*) FROM CSC_AI_RecoverJobs").fetchone()[0],
                                farm_trial)
+                if b'CSC_TEST_DISPLACE_' in release.payload[SQL]:
+                    from lite_shared_supply_trial import replacement_rows
+                    penalties=replacement_rows(db)
+                    require(penalties and len({r[1] for r in penalties})==1
+                            and {r[0] for r in penalties}=={r[0] for r in signals if r[1]=='IMPROVEMENT_FARM'},
+                            'Check the replay-only competing job prices')
+                    write_json(out/'replacement-weights.json',penalties)
                 if timed=='pooled-jobs':
                     jobs={r[1] for r in signals}
                     types={r[2] for r in signals}
