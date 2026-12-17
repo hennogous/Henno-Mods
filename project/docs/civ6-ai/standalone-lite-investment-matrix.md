@@ -292,6 +292,14 @@ the price gap directly.
 | 127 | 654.50 | 807.28 | Contract 2461 for Tailors |
 | 128 | 1,095.20 | 891.96 | Tailors selected and founded |
 
+In the matched replay with only the T127 placement signals omitted,
+the T126 values matched. On T127 Bakers scored 551.87 and Tailors
+921.23. The normal publication raised Bakers by 102.63 and lowered
+Tailors by 113.95. That closed **216.58 of 369.36 points (59%)**
+on the first decision. On T128 without the publication, Tailors still
+led 1,015.96 to 924.38. The difference between turns in the normal
+game includes changes unrelated to the publication.
+
 The city had a working Wheat Farm at 2619 and the Bakers pattern
 gave 2545 a six-point margin over its closest predicted alternative.
 The Tailors strategy was never active for that player. The Bakers
@@ -1304,6 +1312,19 @@ Quarter and site checks. Use only a spare forecast slot, and keep
 the normal threshold for sacrificing natural adjacency. The change
 is confined to the replay. A missing forecast can also reflect a
 locked building or a competing investment.
+
+**Madrid correction, 17 December.** In the balanced T100 control on
+121226117 the T104 Holy Site already led its type at 1,447.95 on
+1425 against 1,057.26 on 1573. The competing Bakers price of
+2,524.77 at 1426 belongs to an existing Quarter. In the full game
+contract 1049 founded that Quarter on T79 and completed it on T80.
+The T100 census shows it working with no adjacent Base. Contract
+1724 was a repeat request consistent with a repair. Production
+went back to it on T112. Keep this out of new Quarter starts.
+Of the eleven unfounded customer proposals on these two maps only
+Madrid faced a request for a previously completed Quarter during
+the observation window. Nine faced another district type and
+three received a request for the intended host.
 
 **What changed in the losses?** Ordinary district and Wonder losses
 combined stayed at 15 affected Quarters. Hubs fell from four to one.

@@ -537,3 +537,24 @@ only after checking the stock trace. 455 offline tests passed.
 For timing sensitivity remove matching intervals in all arms during
 06:06–06:14 UTC of lean1 131226137 when offline PE analysis could
 have overlapped the game. Keep the original overall comparison.
+
+08:39 UTC 17 December. Both lean1 maps closed and restored. See
+standalone-lite-investment-matrix.md for the two-map comparison on
+359 intervals, the Builder timing split and the new native plot
+scores. AI-N212 pushed. Review 36 started around 08:24 UTC. Next
+by 09:24 UTC. Neon recommended earlier supply and seller forecasts.
+Checked strategy history. No player preference for Tailors in
+Huexotla. Only Bakers adopted on T127. Retain separate research
+prices where the AI quotes competing topics.
+
+Desktop study csc-lite-placement-20261215 uses placement-queue2.py
+(PID 13464), hub-farm-replays.py (19064), huexotla-seller-first.py
+(14016). The first worker recovered an import mismatch in the stopped
+older chain. plot-hub75b is the completed T75 control. The worker
+logs a completion line before its successor can proceed. Check original
+UserOptions AICityBuildPlotLog 0, mod and session restore receipts after
+the last game. The replay-only overlays are independent of shipping
+Lite. First five plot diagnostics and Madrid T100 control completed,
+Madrid treatment in progress at 08:38 UTC. Check every 15 minutes.
+466 tests passed. Do not mix the unrelated adjacency UI work into
+these commits.
