@@ -1311,6 +1311,60 @@ is a different decision, the signed yield sent to Civ. Keep the
 restriction on spill to weak sites. A yield's DefaultValue alone
 cannot establish the exact effect on a competing Wonder or Builder.
 
+### Two lean maps, 17 December
+
+The second game on 121226117 finished with 1,218 Service turns, 684
+outside Storekeeper, at 7.03 seconds per turn. Both games reached
+T250 with 249 readings each. Compare the same 359 popup-free intervals
+in all seven profiles. The narrower timing sample changes the previous
+means slightly. The separate [first map](#first-lean-map-17-december)
+resumed from T60.
+
+| Both maps | Total | Outside Storekeeper | Mean s | Interior s | T201–250 s | Max s |
+|---|---:|---:|---:|---:|---:|---:|
+| Stock | 109 | 2 | 5.98 | 5.17 | 11.25 | 22.80 |
+| Previous Lite | 3,412 | 1,491 | 7.49 | 6.56 | 14.06 | 26.48 |
+| restore5 | 3,318 | 1,201 | 8.62 | 7.64 | 17.32 | 27.87 |
+| sea1 | 3,327 | 1,633 | 8.05 | 7.08 | 15.50 | 24.67 |
+| balanced1 | 3,366 | 1,777 | 7.95 | 6.96 | 15.45 | 26.02 |
+| lean1 | 3,326 | 1,712 | 7.75 | 6.70 | 14.99 | 33.33 |
+| Full | 2,982 | 379 | 7.98 | 7.11 | 14.65 | 26.89 |
+
+Over stock the mean increase was 1.77 s (29.5%). For the 274 intervals
+between controller handoffs the increase was 1.53 s. The peak interior
+wait was 19.39 s. The lean build saved 0.55 s per turn on 121226117
+but cost 0.15 s on 131226137 relative to the balanced build. The two
+changes in output outside Storekeeper were −70 and +5. Keep the 18-yield
+build as a comparison point. Neither map improved both measures together.
+
+| T250 or cumulative across both games | sea1 | balanced1 | lean1 |
+|---|---:|---:|---:|
+| Cities / population | 104 / 1,269 | 101 / 1,234 | 103 / 1,249 |
+| Production / net Gold per turn | 4,188 / 2,165 | 3,989 / 2,165 | 4,035 / 2,497 |
+| Owned viable Base at foundation / starts | 76/104 | 82/107 | 76/109 |
+| Early customer plans founded / matched / served | 15 / 10 / 10 | 15 / 11 / 11 | 17 / 9 / 12 |
+| Service turns for those sellers | 802 | 874 | 846 |
+| Final Base lost to named decisions + additional Builder clears | 22 + 2 | 28 + 5 | 19 + 5 |
+| Of those, Quarters with a previously active Service | 9 | 12 | 11 |
+| Previously active links' turns without working Base | 713 | 735 | 1,097 |
+
+**Losing fewer deposits can still cost more trade.** On 121226117
+Meroë submitted Broadway at 722 on T166, picked it on T174 and built
+over Flax 1612. Bakers 1613 and Tailors 1611 lost their last Base on
+T175. In Dumfries the Builder tree reserved Maize 757 for a Golf Course
+at 343 on T175. A Farm was proposed again on T177. The Golf Course
+returned at 814 on T182, the resource disappeared on T183 and the job
+rose to 902. These two locations account for 228 and 207 turns of
+exposure respectively. Exposure measures time without the input after
+the interruption. Other links may also have failed during that time.
+
+The grouped recovery preference covered 174 of 187 restoration requests
+and 314 of 349 prevention requests, measured per player, signal and
+turn. No two active strategies stacked the same price. The balanced
+build covered 190 of 190 restoration requests. Preserve independent
+Farm activation. Inspect the price of competing replacements and Wonder
+alternatives before promoting the new grouping or earlier protection.
+
 ### First lean map, 17 December
 
 The 18-yield build on 131226137 resumed at the start of T60 after

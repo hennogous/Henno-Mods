@@ -11,6 +11,7 @@ from driver import (HERE, HeldProcess, launch, load, lua, make_probe_controller,
 from economy_factorial import development_package_files, native_profile, rhai5_stack_options, select_stack
 from lightweight_guidance import observers, verify_modules
 from lite_release import LiteRelease
+from lite_research_pool import channels
 from lite_supplier_choice import check_policy
 from rhai5_delivery import MANIFEST, SQL
 from rhai5_saved_building_replay import ReplaySession
@@ -163,7 +164,10 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
                     WHERE StrategyType GLOB 'CSC_AI_UNLOCK_*'""").fetchone()[0]==2*len({r[3] for r in links}),
                     'Incomplete research priorities')
                 if b'CREATE TEMP TABLE CSC_ResearchPairs' in release.payload[SQL]:
-                    from lite_research_pool import channels
+                    # The reader is imported alongside the replay controller.
+                    # A queued process can outlive an edit to the underlying
+                    # strategy log format. Resolve that dependency before
+                    # starting Civ, while both readers are on the same revision.
                     write_json(out/'research-signals.json',channels(db))
             write_json(out/'research-lists.json',db.execute("""SELECT a.ListType,l.System,l.LeaderType,a.Item,a.Favored,a.Value
                 FROM AiFavoredItems a JOIN AiLists l USING(ListType)

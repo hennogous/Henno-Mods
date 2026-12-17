@@ -1,5 +1,14 @@
 # Current CSC AI status
 
+**17 December — both lean games complete.** [The two-map comparison](standalone-lite-investment-matrix.md#two-lean-maps-17-december)
+returned 3,326 Service turns, 1,712 outside Storekeeper, at 7.75 s
+per turn. That saves 0.20 s against the balanced candidate at a cost
+of 65 non-Storekeeper turns. The gap over stock is 1.77 s overall
+and 1.53 s between controller handoffs. Three critical locations
+accounted for 630 turns without Base on previously operating links.
+Keep testing the value of the replacement and the available
+alternatives before choosing the integrated build.
+
 **17 December — first lean map.** [The T250 comparison](standalone-lite-investment-matrix.md#first-lean-map-17-december)
 found 2,108 Service turns, 1,028 outside Storekeeper and 8.47 seconds
 per turn. Seven previously operating Quarters lost Base to confirmed
