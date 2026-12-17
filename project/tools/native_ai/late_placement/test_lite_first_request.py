@@ -7,8 +7,24 @@ from test_lite_service_unlock import LUA as SOURCE
 
 
 class FirstRequestTests(unittest.TestCase):
+    def test_supply_screen_requires_post_arbitration_price_and_spare_slot(self):
+        from lite_opening_window import supplied, windows
+        self.assertFalse(supplied('layout',42,False))
+        self.assertFalse(supplied('quarter',46,True))
+        self.assertTrue(supplied('quarter',56,False))
+        price='CSC_VOCAB_SITE\t102\t3\t99\tTEST\tQ\t123\t12\t6'
+        plan='CSC_LITE_EXCHANGE\t102\t3\t99\t102\t99\t37\t123\t6\t124\t122\t40\tlayout'
+        final='CSC_LIGHT_PLAN_SUPPLY\t102\t3\t99\tQ\t123\t122\t-1'
+        def result(*lines):
+            return list(windows([price,plan,*lines],{3},{37:'Q',6:'H'}))
+        self.assertEqual(result(),[])
+        self.assertEqual(result(final)[0]['plot'],123)
+        self.assertEqual(result(final,'CSC_LITE_FUTURE_BUYER\t102\t3\t99\t124\tBUYER'),[])
+
     def test_seller_forecast_needs_a_supplied_layout_and_spare_slot(self):
-        trial=seller_preview({LUA:SOURCE.encode()},3,327684,127)
+        with self.assertRaises(RuntimeError):
+            seller_preview({LUA:SOURCE.encode()},3,327684,127,through=139)
+        trial=seller_preview({LUA:SOURCE.encode()},3,327684,127,through=137)
         code=trial[LUA].decode()
         vm=LuaRuntime()
         vm.compile(code)
@@ -42,7 +58,8 @@ class FirstRequestTests(unittest.TestCase):
             cue.margin=0;assert(not check());cue.margin=6
             plan.step='customer';assert(not check());plan.step='quarter'
             assert(check()=='MILL')
-            turn=128;assert(not check())
+            turn=137;assert(check()=='MILL')
+            turn=138;assert(not check())
         """)
 
     def test_founding_event_waits_for_available_ring_and_deduplicates(self):

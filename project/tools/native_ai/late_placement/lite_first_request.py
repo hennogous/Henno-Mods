@@ -12,7 +12,7 @@ from driver import require
 from rhai5_delivery import LUA
 
 
-def seller_preview(payload, player, city, first):
+def seller_preview(payload, player, city, first, *, through=None):
     """Replay only. Reuse an idle building slot on a supplied opening.
 
     The private building forecast applies to the whole city, including
@@ -20,6 +20,8 @@ def seller_preview(payload, player, city, first):
     with working Base. Check both the nomination and the physical tile.
     """
     require(all(type(v) is int and v>=0 for v in (player,city,first)), 'Invalid seller trial')
+    through = first if through is None else through
+    require(type(through) is int and first<=through<=first+11, 'Use one normal review interval')
     code = payload[LUA].decode().replace('\r\n','\n')
     stage = '        update(chosen,chosenCenter,id,profile,cue,turn)'
     publish = '\n        publish(city,center,first and first.name,second and second.name,'
@@ -28,7 +30,7 @@ def seller_preview(payload, player, city, first):
         -- Diagnostic. Use the actual post-conflict publication and the
         -- ring already inspected for this layout. A rival, tied price,
         -- inaccessible input or an unowned footprint cannot qualify.
-        if workshop==0 and id=={player} and chosen:GetID()=={city} and turn=={first} then
+        if workshop==0 and id=={player} and chosen:GetID()=={city} and turn>={first} and turn<={through} then
             local plan=snapshot.chosenExchange
             local cached=snapshot.supplierRings and snapshot.supplierRings[ix]
             local ring=cached and cue and cached[cue.target]

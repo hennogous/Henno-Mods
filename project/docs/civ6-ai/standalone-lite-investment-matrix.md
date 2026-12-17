@@ -236,6 +236,46 @@ so keep stock play fixed when testing the cost of 15 additional yield
 columns. Compare decision records before using that result to choose
 a smaller signalling scheme.
 
+### How often can an earlier producer forecast help?
+
+Across all four `sea1` games, Lite found **59 supplied openings by
+T150** with a strong site signal and no recorded second building
+offer. In 31 cases that city never founded the proposed industry.
+Nineteen of those cities submitted a different district type within
+the next twelve turns. Tailors accounts for 18 of the 31 misses.
+
+| Industry | Early openings | Founded in that city | On the first site | Operated any Service | Operated on first site |
+|---|---:|---:|---:|---:|---:|
+| Bakers | 19 | 10 | 7 | 9 | 7 |
+| Tailors | 27 | 9 | 7 | 4 | 3 |
+| Apothecaries | 13 | 9 | 6 | 3 | 2 |
+| Total | 59 | 28 | 20 | 16 | 12 |
+
+The [opening screen](../../tools/native_ai/late_placement/lite_opening_window.py)
+counts the first qualifying review per owner, city and Quarter type.
+Require a post-arbitration offer of at least +12, a margin of six
+or more and a chosen layout or existing customer. The recorded plan
+score must exceed the maximum attainable without working supply.
+These are candidates for the local queue check. Some producers can
+still be locked. Service counts include any of that Quarter's buyers
+for the original owner through T250.
+
+For a separate Tailors check, use `audit` through T175, limiting
+the industry to `DISTRICT_CSC_TAILORS_QUARTER` and the technology
+to `TECH_CONSTRUCTION`, the Textile Workshop's prerequisite in the
+pinned gameplay definition. The first qualifying review after the
+player owned Construction yielded 22 opportunities. Six cities
+started Tailors, four on the proposed site, and two ran a Service.
+Only one operated on the initially proposed site.
+
+**Test in Teotihuacan.** On 121226117 the AI proposed Tailors at
+1917 on T102 and T112 beside the Cotton Plantation at 1843. It had
+already requested Apothecaries on T100. A new Apothecaries contract
+arrived on T112 and won that tile on T118 with neither material.
+Replay T100–120 with the same +12 site price in both arms. Let the
+earlier Textile Workshop forecast renew at the T112 review only if
+the city still meets the site and supply tests.
+
 ### Where the unsupplied starts came from
 
 The [contract audit](../../tools/native_ai/late_placement/lite_supplier_contracts.py)

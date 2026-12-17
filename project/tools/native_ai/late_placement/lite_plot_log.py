@@ -153,7 +153,9 @@ def choice_tree(lines, player, city, start, end):
 def probe(source, study, pin, start, end, player, label, city, items, **options):
     """Stage a single short replay. Preserve the setting across controller errors."""
     from lite_service_unlock_replay import replay
-    require(0<end-start<=12 and not options.get('timed') and not native_inventory(),
+    # Allow a review interval followed by the wait from nomination to
+    # foundation. The second Teotihuacan order took six further turns.
+    require(0<end-start<=20 and not options.get('timed') and not native_inventory(),
             'Use an idle machine and an untimed short replay')
     require(not (study/label).exists() and not (study/'PAUSE').exists(), 'Check replay queue')
     user=Path(load(source.parent.parent/'study.json')['pins']['userdata'])
