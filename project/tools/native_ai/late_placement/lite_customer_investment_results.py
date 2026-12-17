@@ -28,6 +28,24 @@ def contract_segments(folder):
         yield folder, 0, None
 
 
+def strategy_lines(folder, filename):
+    """Keep strategy and research rows on the same clock as the contracts.
+
+    An autosave begins before the AI decisions for that turn. A later
+    shutdown can leave several extra turns of old decisions in the archive.
+    Preserve the earlier activation state but take the saved turn itself
+    from the new game. These three native logs have a numeric first field
+    and no multiline records. Fail on missing segments rather than silently
+    classifying earlier requests as ignored.
+    """
+    for path,start,stop in contract_segments(Path(folder)):
+        with (path/filename).open(encoding='utf-8-sig',errors='replace') as stream:
+            for line in stream:
+                field=line.partition(',')[0].strip()
+                if field.isdigit() and start<=int(field) and (stop is None or int(field)<stop):
+                    yield line
+
+
 def district_strategy_history(folder):
     """Keep actual native strategy changes distinct from Lua demand events."""
     history = defaultdict(list)

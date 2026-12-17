@@ -11,7 +11,8 @@ from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from driver import load, require
+from driver import load
+from lite_customer_investment_results import strategy_lines
 
 
 def audit(lines, victories, players, signals, end):
@@ -71,13 +72,11 @@ def audit(lines, victories, players, signals, end):
 
 
 def summarize(folder):
-    # A resumed game's native log can omit the earlier adoption event.
-    require(not (folder/'resumed.json').exists(), 'Use a complete native strategy history')
     catalogue = folder/'signal-catalogue.json'
     signals = {r[3]: r[2] for r in load(catalogue)['recovery']} if catalogue.exists() else {}
     players = load(folder/'source.json')['original_ai']
-    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines, \
-            (folder/'AI_Victories.csv').open(encoding='utf-8-sig',newline='') as victories:
+    victories = strategy_lines(folder,'AI_Victories.csv')
+    with (folder/'Lua.log').open(encoding='utf-8-sig',errors='replace') as lines:
         return audit(lines, victories, players, signals, load(folder/'protocol.json')['turn'])
 
 

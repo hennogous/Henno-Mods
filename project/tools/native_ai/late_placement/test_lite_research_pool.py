@@ -9,6 +9,27 @@ import test_lite_service_unlock as fixture
 
 
 class ResearchPairing(unittest.TestCase):
+    def test_resume_keeps_live_strategy_but_discards_abandoned_decisions(self):
+        from lite_recovery_history import summarize
+        with tempfile.TemporaryDirectory() as tmp:
+            old=Path(tmp)/'old'
+            new=Path(tmp)/'new'
+            for folder in (old,new):
+                folder.mkdir()
+                (folder/'AI_Research.csv').write_text('header\n')
+            (new/'resumed.json').write_text('{"turn":60,"prior":"old"}')
+            (old/'AI_Victories.csv').write_text('59, 1, CSC_AI_UNLOCK_A_1, Following\n'
+                '59, 1, CSC_AI_RECOVER_JOB, Following\n60, 1, CSC_AI_RECOVER_JOB, Stopped\n'
+                '60, 1, CSC_AI_UNLOCK_A_1, Stopped\n')
+            (new/'AI_Victories.csv').write_text('61, 1, CSC_AI_UNLOCK_A_1, Stopped\n')
+            (old/'AI_GovtPolicies.csv').write_text('60, 1, Civic, B\n')
+            (new/'AI_GovtPolicies.csv').write_text('60, 1, Civic, A\n61, 1, Civic, A\n')
+            self.assertEqual(exposure(new,{'A':'X','B':'X'}),({'A':2},{}))
+            (new/'protocol.json').write_text('{"turn":61}')
+            (new/'source.json').write_text('{"original_ai":[1]}')
+            (new/'Lua.log').write_text('CSC_RECOVERY_READY\t61\t1\t17\t19\tCSC_AI_RECOVER_JOB\tservice\trepair\n')
+            self.assertEqual(summarize(new)['counts'],dict(recovery=1,recovery_covered=1))
+
     def test_isolated_pairs_only(self):
         # Reuse the release schema, but supply a separate set of research
         # links including a shortcut, two siblings and an independent tree.

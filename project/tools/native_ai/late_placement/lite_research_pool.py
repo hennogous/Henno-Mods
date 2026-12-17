@@ -5,9 +5,8 @@ and whether the AI quoted a second topic during a shared signal's lifetime.
 """
 import csv
 from collections import Counter, defaultdict
-from pathlib import Path
-
 from driver import require
+from lite_customer_investment_results import strategy_lines
 
 
 def channels(db):
@@ -69,12 +68,9 @@ def exposure(folder, signals):
     the endpoint. AI log rows are quotes, not orders to start researching.
     """
     def rows(name):
-        with (Path(folder)/name).open(encoding='utf-8-sig',errors='replace') as f:
-            data=csv.reader(f,skipinitialspace=True)
-            next(data)
-            for row in data:
-                if len(row)>=4 and row[0].isdigit() and row[1].isdigit():
-                    yield int(row[0]),int(row[1]),row[2],row[3]
+        for row in csv.reader(strategy_lines(folder,name),skipinitialspace=True):
+            if len(row)>=4 and row[1].isdigit():
+                yield int(row[0]),int(row[1]),row[2],row[3]
     quoted=defaultdict(set)
     for name in ('AI_GovtPolicies.csv','AI_Research.csv'):
         for turn,player,action,item in rows(name):
