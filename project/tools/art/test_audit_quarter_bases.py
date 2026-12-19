@@ -12,6 +12,29 @@ MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
 
 
 class QuarterAuditTests(unittest.TestCase):
+    def test_donor_tint_and_construction_debris(self):
+        read = bases.xml
+
+        def changed(path):
+            root = read(path)
+            if path.name == "CSC_Landmarks.artdef":
+                for d in root.findall("m_RootCollections/Element/Element"):
+                    if bases.text(d) == "DISTRICT_CSC_APOTHECARIES_QUARTER":
+                        tint = bases.field(d.find("m_Fields"), "TintColor")
+                        for k, v in zip("rgb", ("165", "73", "161")):
+                            tint.find("m_" + k).text = v
+            elif path.name == "CSC_ALL_PLNT_ANC_Bld_B.ast":
+                for model in bases.models(root):
+                    for group in model.findall("m_GroupStates/Element"):
+                        if bases.text(group, "m_StateName") == "Construction":
+                            bases.field(group, "Visible").find("m_bValue").text = "true"
+            return root
+
+        with patch.object(bases, "xml", changed):
+            _, issues = bases.audit(MOD, bases.APOTH, ancient_only=True)
+        self.assertTrue(any("TintColor" in issue for issue in issues))
+        self.assertEqual(sum("visible during construction" in i for i in issues), 2)
+
     def test_well_tree_and_rural_walls(self):
         for suffix in ("01", "02"):
             ast = bases.xml(

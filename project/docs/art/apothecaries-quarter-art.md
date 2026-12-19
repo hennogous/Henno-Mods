@@ -1,6 +1,6 @@
 # Apothecaries’ Quarter art review
 
-19 December 2026 · Ancient 01 and 02 implemented on main · Windows cook verified
+19 December 2026 · Ancient 01 and 02 implemented on main · Windows cook and daytime game previews checked
 
 Use **main** for the merged gameplay and art. The two Ancient rows now select Apothecaries’ own bases. Later default rows still borrow Tailors’ Classical 01 and 02. Preserve the Herbalist and its approved drying loft. The old branch and desktop inspection scenes are historical inputs.
 
@@ -30,12 +30,18 @@ For these Ancient yards, pair the well with a tree and use chunky rural stone. C
 |---|---:|---:|---:|---:|
 | Campus, Holy Site, Encampment 01 | 69–76 | 13.16–16.55% | 2.28–7.92% | 36–51 |
 | Bakers’ and Tailors’ 01 | 79–81 | 15.74–15.90% | 9.06–9.50% | 28 |
-| Apothecaries’ 01 | 81 | 15.63% | 8.31% | 53.1 |
+| Apothecaries’ 01 | 81 | 15.09% | 8.70% | 53.1 |
 | Campus, Holy Site, Encampment 02 | 60–73 | 12.15–12.88% | 2.28–7.59% | 36–51 |
 | Bakers’ mill openings 02 and 03 | 72–82 | 12.88–14.19% | 7.55–8.43% | 32–52 |
-| Apothecaries’ 02 | 72 | 13.35% | 6.57% | 53.1 |
+| Apothecaries’ 02 | 72 | 12.81% | 6.96% | 53.1 |
 
 These are flat bind-pose measurements. One visible AST instance can have many mesh groups. The tool projects the union of non-decal triangles reaching above ground on a one-unit grid. It includes transparent foliage envelopes. The tall-mass check uses triangles reaching above 30 units. The building measure uses selected roof-bearing asset names and includes their whole projected shape. It is approximate. Base instances include nested visible stock. Hero ASTs are counted separately from the district base.
+
+### Give the whole district an identity
+
+At vanilla maximum zoom, first name the shared place and then trace how each yard belongs to it. The Ancient Campus faces a common court. Planting and stone frame the Holy Site clearing. The Encampment repeats ordered groups of tents. City Lights’ Farming Town groups shelter, stock and hay into small farmyards. Its Mining Colony places the mine high against rock and steps the settlement down below it. Compare the same plots in the game as well as in Blender. In particular, the game adds houses around the edge. Counting those as hand-placed base pieces would overstate the density target.
+
+For Apothecaries the well is a shaded gathering place. Repeat the pink spice flowers beside the well, the drying yard, the beds and the store. Pair a high, narrow crown with a lower, broader one to shelter the beds. Keep the lanes through the centre open and check the garden still reads when the Herbalist replaces the nursery. In future Quarters, choose a different shared activity and a small set of repeated shapes or colours that express it.
 
 ### What was built
 
@@ -43,7 +49,17 @@ Ancient 01 has a nursery in front, a west drying yard, an eastern herb plot and 
 
 The initial 1024² Quarter B/N/M/G/AO set uses the storage quadrant and previews the Herbalist patches in the first quadrant. The two new props reserve the upper-left 320² on UV2. Repack and rebake them alongside the building when migrating the pilot. Keep the two reserved quadrants free. The cooker reports a nearly uniform metalness sheet and a high vertex-to-triangle ratio on the herb bed, with zero identical duplicate vertices. Review mipmaps and repeated material seams when filling the sheet.
 
-In the matched previews the hard white native trim takes a muted blue tint through the red tint-mask channel. The actual game supplies the player colour. The Campus pole references `FX_Flag_Campus` on its timeline. Static Blender previews cannot show this cloth, terrain deformation or live attachment culling. The two small custom props passed the scene validator’s mechanical checks. Review renders were checked overhead and at gameplay size for blocked paths, roof hierarchy and soil wear. In-game verification is still outstanding.
+### Tint and construction
+
+The matched Blender studies apply a common blue through the red tint-mask channel. This masked an inherited Tailors’ purple in the first in-game pass. The district **TintColor** in `CSC_Landmarks.artdef` controls the filler roofs and well. Apothecaries uses a mid-blue from the Quarter icon, RGB **15, 97, 178**. The store and Herbalist have their own painted surfaces. Check both kinds of colour together. The Campus pole references `FX_Flag_Campus` on its timeline. Static Blender previews cannot show this cloth, terrain deformation or live attachment culling.
+
+The native `IMP_PLNT_ANC_Bld_B` and `C` cottages display damaged shells and black debris in Construction. The two shared `CSC_ALL_PLNT_ANC_Bld_*` TileBase entries turn off all their construction groups. They retain the Pantry meshes, materials, other state bindings and smoke timeline. The eastern construction yard uses scaffolding and timber. Both bases keep the same construction equipment. This costs two more ASTs and XLP entries with no new geometry or texture sheets.
+
+### In-game review
+
+The Windows cook resolved 144 TileBase entries. FireTuner staged Ancient Construction, Worked and Worked with the standard Herbalist through Civ VI AssetPreview on a disposable Continents map. At vanilla maximum zoom, the completed well and fillers share a blue tint and the open construction yards show timber and scaffolding. Compare inland (56, 8) and the bend (52, 28). Some outer planting disappears by the water. Keep normal culling. Both beds, the storage yard and the Herbalist stay clear of this bend. From the default angle the Herbalist roof partly hides the foot of the well.
+
+These six views cover the rendered daytime states. A city progressing naturally through the build queue, later art eras, night, pillage and repair still need separate checks.
 
 ## What selects each base
 
@@ -122,7 +138,7 @@ The full Apothecaries check expects all eight rows, including Ancient 02. Use `-
 
 | Check | Existing coverage | What still needs review |
 |---|---|---|
-| Base selection | [Quarter audit](../../tools/art/audit_quarter_bases.py) checks expected building sets by era, priority, three-way rule and intervals, roads, storage and delivery references, selected XLP/AST resolution, empty-base CON models and flag presence | Actual art-era selection, flag colour, equipment, layout, damage, props left in openings and in-game transitions |
+| Base selection | [Quarter audit](../../tools/art/audit_quarter_bases.py) checks expected building sets by era, priority, three-way rule and intervals, roads, storage and delivery references, selected XLP/AST resolution, empty-base CON models and flag presence, Apothecaries tint and B/C cottage visibility | Actual art-era selection, flag colour, equipment, layout, damage, props left in openings and in-game transitions |
 | Hero variants and states | Same audit checks Apothecaries’ variant counts, active rule names and interval presence, prints direct group visibility, checks known Herbalist prop sources and culling | Classify bundled groups and all other attachments, nested overrides, terrain follow and observed state. The checker cannot infer prop roles from one merged group |
 | Model, roads and budgets | `blender/csc_model/validate.py` checks recipe geometry, UV layers, intersections and sampled road masks. `blender/scene_export/asset_contract.py` checks declared states | Verify saved AST after export. Some recipes assert 110 locally and the attachment helper can start OPTIONAL. Inspect effective alpha, yard readability, lane clearance and actual exported counts |
 | Reuse, maps and cook | The Quarter audit lists local Worked hero material slots and source DDS sizes. `blender/verify_prop_library.py`, `art/audit_art_orphans.py` and `art/audit_legacy_emissive.py` cover specific inventories. `quarter_contracts/validate_quarter.py` covers naming and data conventions | Check atlas ownership, final channel binding, UV2 bake, UV3 glow, dependency closure, cook log and installed package. A terrain preview or AST render cannot establish night or live culling |

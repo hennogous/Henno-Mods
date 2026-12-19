@@ -68,6 +68,16 @@ def visible(model):
     return result
 
 
+def cottage_issues(ast):
+    """The native plantation cottages use their ruined meshes during construction."""
+    states = set().union(*(visible(m) for m in models(ast)))
+    if "Construction" in states:
+        yield "plantation cottage visible during construction"
+    for state in ("Worked", "Pillaged"):
+        if state not in states:
+            yield f"plantation cottage missing {state}"
+
+
 def texture_info(mod, texture):
     if not texture:
         return "unbound"
@@ -277,6 +287,20 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
         if actual != wanted:
             issues.append(f"{label} found {actual!r}, expected {wanted!r}")
 
+    if quarter == APOTH:
+        # A copied Landmark retains the donor's tint even if the hero and
+        # storage use the correct textures. Check the district field itself.
+        tint = field(dist.find("m_Fields"), "TintColor")
+        try:
+            rgb = (
+                tuple(float(tint.findtext("m_" + c)) for c in "rgb")
+                if tint is not None
+                else None
+            )
+        except (ValueError, TypeError):
+            rgb = None
+        check("Apothecaries TintColor", rgb, (15, 97, 178))
+
     expected = dict(expected_rows(quarter))
     seen = Counter()
     ancient = {}
@@ -339,7 +363,14 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
                         text(field(p, "Cull Mode"), "m_Value"),
                         "OPTIONAL",
                     )
-                if child.startswith("CSC_"):
+                if child.endswith(("PLNT_ANC_Bld_B", "PLNT_ANC_Bld_C")):
+                    cottage = asset(child)
+                    if cottage is not None:
+                        issues.extend(
+                            f"{name} {child} {issue}"
+                            for issue in cottage_issues(cottage)
+                        )
+                elif child.startswith("CSC_"):
                     asset(child)
                 elif pantry and not (pantry / "Assets" / (child + ".ast")).is_file():
                     issues.append(f"{name} unresolved native child {child}")

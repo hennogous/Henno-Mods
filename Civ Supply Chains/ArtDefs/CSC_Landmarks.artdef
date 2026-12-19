@@ -2970,9 +2970,9 @@
 							<m_ParamName text="DistrictGenerator"/>
 						</Element>
 						<Element class="AssetObjects..RGBValue">
-							<m_r>165.000000</m_r>
-							<m_g>73.000000</m_g>
-							<m_b>161.000000</m_b>
+							<m_r>15.000000</m_r>
+							<m_g>97.000000</m_g>
+							<m_b>178.000000</m_b>
 							<m_ParamName text="TintColor"/>
 						</Element>
 						<Element class="AssetObjects..BoolValue">

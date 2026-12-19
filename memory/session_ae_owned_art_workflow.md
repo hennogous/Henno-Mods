@@ -1,5 +1,28 @@
 # AE-owned 3D assembly workflow — 12 October 2026
 
+## 19 December 2026 · A district should be a little world
+
+Henno wants each Quarter to have a distinct atmosphere across its yards.
+Start with a shared outdoor place, repeat an occupational cue at several scales
+and check that the place survives the first hero. For the Ancient Apothecaries
+the pink flowering plants lead from shaded well to drying yard, beds and store.
+See the [comparison notes](../project/docs/art/apothecaries-quarter-art.md#give-the-whole-district-an-identity).
+
+Local studies in `Desktop/Codex/CSC-Ancient-River` compare the saved attachments
+of City Lights (Workshop 2190389813) with native Civ VI renders. In its English
+text, RURALCOMMUNITYA is Farming Town and RURALCOMMUNITYB is Mining Colony.
+The Workshop build includes ASTs. Resolve populated attachment entries in the
+Pantry and check the owner and bone before using an identity anchor for these
+two scenes. Missing source ground geometry and procedural fringe housing make
+the Blender scenes partial. Use the in-game views to judge actual composition.
+
+Open `Desktop/Codex/CSC-Ancient-River/review.html` for the six final game
+views in `garden2` and the references. The earlier `garden1` showed the
+copied Tailors tint and damaged cottages in Construction. Check the district
+Landmark tint separately from Blender preview blue. Henno accepts some
+riverside culling. Keep base props OPTIONAL. This was an isolated game
+preview with the standard Herbalist. The installed CSC package is unchanged.
+
 ## 19 December 2026 · A yard should feel like a place
 
 Henno found the first Ancient pair sparse even though the coverage checks passed.

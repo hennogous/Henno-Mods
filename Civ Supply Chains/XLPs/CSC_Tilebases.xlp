@@ -577,6 +577,14 @@
       <m_EntryID text="CSC_ALL_Pot_Orange_Worked" />
       <m_ObjectName text="CSC_ALL_Pot_Orange_Worked" />
     </Element>
+    <Element>
+      <m_EntryID text="CSC_ALL_PLNT_ANC_Bld_B" />
+      <m_ObjectName text="CSC_ALL_PLNT_ANC_Bld_B" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_ALL_PLNT_ANC_Bld_C" />
+      <m_ObjectName text="CSC_ALL_PLNT_ANC_Bld_C" />
+    </Element>
   </m_Entries>
   <m_AllowedPlatforms>
     <Element>WINDOWS</Element>
