@@ -32,6 +32,18 @@ local m_CityArtProperties:table = {
 		Source = "CSC_TAILORS_STAGE_4_EFFECT_TOURISM",
 		Art = "CSC_TAILORS_STAGE_4_EFFECT_TOURISM_ART",
 	},
+	{
+		Source = "CSC_APOTHECARIES_STAGE_2_EFFECT_FAITH",
+		Art = "CSC_APOTHECARIES_STAGE_2_EFFECT_FAITH_ART",
+	},
+	{
+		Source = "CSC_APOTHECARIES_STAGE_3_EFFECT_HEALING",
+		Art = "CSC_APOTHECARIES_STAGE_3_EFFECT_HEALING_ART",
+	},
+	{
+		Source = "CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE",
+		Art = "CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE_ART",
+	},
 };
 
 -- Mirror modifier-adjusted gameplay properties into direct city properties for GamePropertyRanges/CITYPROP.

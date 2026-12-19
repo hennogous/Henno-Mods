@@ -65,7 +65,7 @@ if GameInfo.CSC_QuarterMaterialAdjacencyConfig ~= nil then
                 or config.SourceTag:match("_SPEC$") and quarter.specSet
             if target then
                 for row in GameInfo.TypeTags() do
-                    if row.Tag == config.SourceTag and GameInfo.Resources[row.Type]
+                    if row.Tag == config.SourceTag and (GameInfo.Resources[row.Type] or (GameInfo.Features and GameInfo.Features[row.Type]))
                         and MatchesFilter(row.Type, config.SourceFilter) then
                         target[row.Type] = true
                     end
@@ -300,6 +300,15 @@ function S.GetPlotEntries(key, includeIgnored, background)
             if CSC_Adjacency.ResourceVisible(playerID, plot:GetResourceType()) then
                 resourceType = GameInfo.Resources[plot:GetResourceType()].ResourceType
             end
+            -- A feature can supply a material even on a plot with another
+            -- resource. Keep the matching definition for its legend and icon.
+            local feature = GameInfo.Features and plot.GetFeatureType and GameInfo.Features[plot:GetFeatureType()]
+            local material = resourceType and GameInfo.Resources[resourceType]
+            if feature and (quarter.baseSet[feature.FeatureType] or
+                (quarter.specSet[feature.FeatureType] and not quarter.baseSet[resourceType])) then
+                material = feature
+                resourceType = feature.FeatureType
+            end
             -- Specificity wins: Quarter/customer sites take precedence over a
             -- resource on the same plot, and Base wins a shared Base/Spec match.
             local category = nil
@@ -329,7 +338,7 @@ function S.GetPlotEntries(key, includeIgnored, background)
             end
             if color ~= nil then
                 local definition = (category == "QUARTER" or category == "SALE" or category == "GOODS")
-                    and (wonder or district) or (resourceType and GameInfo.Resources[resourceType])
+                    and (wonder or district) or material
                 table.insert(result, {
                     index = index, quarterKey = key, category = category or "IGNORE", color = color,
                     readyStyle = readyStyle,
@@ -339,7 +348,7 @@ function S.GetPlotEntries(key, includeIgnored, background)
                         or category:match("^SPEC_") and "SPEC" or category == "SALE" and "SALE"
                         or category == "QUARTER" and "QUARTER" or category == "GOODS" and "GOODS"),
                     ready = isReady,
-                    icon = definition and "ICON_" .. (definition.BuildingType or definition.DistrictType or definition.ResourceType),
+                    icon = definition and "ICON_" .. (definition.BuildingType or definition.DistrictType or definition.ResourceType or definition.FeatureType),
                     name = definition and definition.Name,
                     wonder = wonder,
                     pillaged = plot:IsImprovementPillaged(),
@@ -399,6 +408,17 @@ WorkingBuildings = function(plot, playerID)
     return present
 end
 
+-- Revealed terrain can remain on the planning map under fog. Only draw
+-- live foreign activity when the viewer currently sees the relevant plot.
+local function VisibleOwner(plot, viewer)
+    local owner = plot:GetOwner()
+    if owner == viewer then return owner end
+    local visibility = PlayersVisibility[viewer]
+    if owner >= 0 and visibility and visibility.IsVisible and visibility:IsVisible(plot:GetX(), plot:GetY()) then
+        return owner
+    end
+end
+
 function S.GetFlowLinks(key, entries)
     local quarter = S.Quarters[key]
     local playerID = Game.GetLocalPlayer()
@@ -406,9 +426,9 @@ function S.GetFlowLinks(key, entries)
     entries = entries or S.GetPlotEntries(key, false)
     local byPlot, links, seen, buildingCache = {}, {}, {}, {}
     for _, entry in ipairs(entries) do byPlot[entry.index] = entry end
-    local function buildings(plot)
+    local function buildings(plot, owner)
         local index = plot:GetIndex()
-        if buildingCache[index] == nil then buildingCache[index] = WorkingBuildings(plot, playerID) or false end
+        if buildingCache[index] == nil then buildingCache[index] = WorkingBuildings(plot, owner) or false end
         return buildingCache[index] or nil
     end
     local function add(source, target, kind, yieldType, stage)
@@ -428,15 +448,14 @@ function S.GetFlowLinks(key, entries)
     for _, entry in ipairs(entries) do
         if entry.category == "QUARTER" then
             local plot = Map.GetPlotByIndex(entry.index)
-            local producerBuildings = buildings(plot)
+            local owner = VisibleOwner(plot, playerID)
+            local producerBuildings = owner and buildings(plot, owner)
             if producerBuildings then
                 for _, adjacent in ipairs(Map.GetAdjacentPlots(plot:GetX(), plot:GetY())) do
                     local neighbor = byPlot[adjacent:GetIndex()]
-                    -- Entries already enforce revelation/discovery. Both ends
-                    -- must be owned by this player, within the actual adjacency
-                    -- ring. Goods Providers grant adjacency only, so they
-                    -- appear in the overlay without a transaction link.
-                    if neighbor and adjacent:GetOwner() == playerID then
+                    -- Cross-city exchanges are legal within one civilization.
+                    -- Goods Providers grant adjacency only, without an arrow.
+                    if neighbor and VisibleOwner(adjacent, playerID) == owner then
                         if neighbor.readyStyle == "BASE" and HasAny(quarter.flowStages[2], producerBuildings) then
                             add(neighbor.index, entry.index, "BASE", quarter.materialYield)
                         elseif neighbor.readyStyle == "SPEC" and HasAny(quarter.flowStages[4], producerBuildings) then
@@ -447,12 +466,12 @@ function S.GetFlowLinks(key, entries)
                                 -- A Wonder's plot is authoritative. Native Wonder
                                 -- tiles need not expose a normal district/building list.
                                 local stage = quarter.wonderProducerStages[wonder.BuildingType]
-                                if stage and WorkingWonder(adjacent, playerID, wonder)
+                                if stage and WorkingWonder(adjacent, owner, wonder)
                                     and HasAny(quarter.flowStages[stage], producerBuildings) then
                                     add(entry.index, neighbor.index, "SALE", quarter.wonderYields[wonder.BuildingType], stage)
                                 end
                             else
-                                local customerBuildings = buildings(adjacent)
+                                local customerBuildings = buildings(adjacent, owner)
                                 local district = GameInfo.Districts[adjacent:GetDistrictType()]
                                 for _, mapping in ipairs(quarter.flowCustomers) do
                                     if customerBuildings and district and mapping.districtType == district.DistrictType
@@ -491,10 +510,11 @@ function S.GetServiceMarkers(key, entries, collect)
     for _, entry in ipairs(entries or S.GetPlotEntries(key, false)) do
         if entry.category == "SALE" and entry.readyStyle == "SALE" then
             local plot = Map.GetPlotByIndex(entry.index)
-            local city = plot and Cities.GetPlotPurchaseCity(plot)
-            if city and plot:GetOwner() == playerID and (not entry.wonder or WorkingWonder(plot, playerID, entry.wonder)) then
-                current = current or (collect or Presentation.Collect)(playerID)
-                local effects = current[city:GetID()] or {}
+            local owner = plot and VisibleOwner(plot, playerID)
+            local city = owner and Cities.GetPlotPurchaseCity(plot)
+            if city and city:GetOwner() == owner and (not entry.wonder or WorkingWonder(plot, owner, entry.wonder)) then
+                current = current or (collect or S.CollectServiceEffects)()
+                local effects = (current[owner] or {})[city:GetID()] or {}
                 local groups = {}
                 local buildings, buildingsAtPlot
                 for effectID, effect in pairs(effects) do
@@ -522,7 +542,7 @@ function S.GetServiceMarkers(key, entries, collect)
                     end
                     table.sort(ids)
                     for _, effectID in ipairs(ids) do
-                        local data = Presentation.Format(effectID, effects[effectID].count, playerID)
+                        local data = Presentation.Format(effectID, effects[effectID].count, owner)
                         if data then
                             icon = data.icon
                             table.insert(tooltip, data.tooltip)
@@ -591,7 +611,7 @@ local function ServiceFocus(selection, markers, entries, links, quarter, cached)
             producers[link.source], plots[link.source] = true, true
             for _, adjacent in ipairs(Map.GetAdjacentPlots(producer:GetX(), producer:GetY())) do
                 local feeder = byPlot[adjacent:GetIndex()]
-                if feeder and adjacent:GetOwner() == playerID
+                if feeder and VisibleOwner(adjacent, playerID) == producer:GetOwner()
                     and (feeder.readyStyle == "BASE" or (marker.stage == 4 and feeder.readyStyle == "SPEC")) then
                     plots[feeder.index] = true
                     -- Later Services also require Base. The ordinary map only
@@ -803,8 +823,8 @@ local function DrawBackgroundShade(data, dimPatterns)
     return count
 end
 
-function S.CollectServiceEffects(playerID)
-    return Presentation.Collect(playerID)
+function S.CollectServiceEffects()
+    return Presentation.CollectByOwner()
 end
 
 function S.PublishPreparedServicePins(data)

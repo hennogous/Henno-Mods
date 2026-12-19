@@ -259,7 +259,8 @@
       "type": "object",
       "required": ["registry_table", "registry_output", "ui_output", "entries"],
       "properties": {
-        "registry_table": {"const": "CSC_TradeRouteYieldPresentation"},
+        "channel_id": {"type": "string", "minLength": 1},
+            "registry_table": {"const": "CSC_TradeRouteYieldPresentation"},
         "registry_output": {"type": "string", "minLength": 1},
         "ui_output": {"type": "string", "minLength": 1},
         "entries": {
@@ -269,7 +270,7 @@
             "type": "object",
             "required": ["entry_id", "quarter_key", "modifier_id", "property_name", "property_scope", "yield_type", "amount", "display_bucket"],
             "properties": {
-              "entry_id": {"type": "string", "pattern": "^CSC_[A-Z][A-Z0-9_]*_IMPORT_(CONSUMER|SPECIALTY)_[A-Z][A-Z0-9_]*$"},
+              "entry_id": {"type": "string", "pattern": "^CSC_ROUTE_[A-Z][A-Z0-9_]*_IMPORT_YIELD_BIT_1$"},
               "quarter_key": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]+$"},
               "modifier_id": {"type": "string", "pattern": "^MOD_CSC_[A-Z0-9_]+$"},
               "property_name": {"type": "string", "pattern": "^CSC_[A-Z0-9_]+$"},

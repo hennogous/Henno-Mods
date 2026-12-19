@@ -253,6 +253,8 @@ patterns:
     parameters: [logical_ability, mechanical_attach_modifiers, presentation_anchor, primary_amount, service_icon, service_icon_target, notification_string_family]
     invariant:
       - "A mechanically split service exposes exactly one logical MCUIS city ability, icon, and notification stream."
+      - "The manual lens draws directional flows between adjacent functioning endpoints of the same owner across city boundaries. Show foreign links only when the viewer currently sees both endpoints. Respect resource discovery, completion and pillage checks."
+      - "Locate active Service pins by recipient owner, city and exact district. A visible foreign recipient can show a pin. A grant alone cannot. Keep effect totals separate per owner and city, and use the same ownership and visibility rules when focusing a pin."
       - "Exactly one mechanically real attach/effect pair is designated as the presentation anchor and inserted into CSC_AbilityAttachModifiers."
       - "Every unregistered mechanical sibling shares activation-equivalent owner and subject gates with the presentation anchor."
       - "Only the presentation anchor's child effect receives the aggregate Preview ModifierString and NEW, INCREASED, DECREASED, and REMOVED localization family."
@@ -293,7 +295,7 @@ patterns:
     parameters: [registry_output, entry_id, quarter_key, modifier_id, property_name, property_scope, yield_type, amount, display_bucket]
     invariant:
       - "Every post-route city-yield modifier that should appear as a trade-route source has one explicit CSC_TradeRouteYieldPresentation allowlist row; presentation code never infers eligibility from modifier-name shape."
-      - "EntryId identifies the economic transaction tier rather than its concrete building: CSC_<QUARTER>_IMPORT_CONSUMER_<YIELD> for Stage 3 and CSC_<QUARTER>_IMPORT_SPECIALTY_<YIELD> for Stage 4."
+      - "ModSupport_SUIA.sql projects each origin yield from CSC_TradeRoutePayouts. EntryId is CSC_ROUTE_<ChannelId>_<LegKey>_BIT_<Bit>, including BIT_1. Amenities stay separate."
       - "ModifierId is traceability metadata. Runtime detection reads the same city-center plot property consumed by the modifier's REQUIREMENT_PLOT_PROPERTY_MATCHES gate."
       - "The declared YieldType and Amount exactly match the modifier arguments, and the contract's entries aggregate to the designed origin_yields."
       - "The Sukritact city-yield override reads the shared registry and reclassifies only active CITY_CENTER_PLOT entries assigned to OUTGOING_TRADE_ROUTES."

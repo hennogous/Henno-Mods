@@ -1,0 +1,1418 @@
+schema_version: 1
+quarter: apothecaries
+status: implementing
+design_contract: project/specs/apothecaries/design.yaml
+gameplay_catalog: project/specs/reference/bakers-gameplay-patterns.yaml
+localization_catalog: project/specs/reference/bakers-localization-patterns.yaml
+sql_style_catalog: project/specs/reference/bakers-sql-style.yaml
+shared_sql_contract: project/specs/reference/csc-shared-sql.yaml
+icon_atlas_layout:
+  source: gameplay_catalog
+  overrides: {}
+authority_order:
+- The current Apothecaries design defines intent.
+- The design contract supplies stable references. Use the shared SQL contract and production Tailors structure for implementation.
+mechanism_bindings:
+  material_producer_returns:
+    implementation: shared_material_transactions
+    catalogue: CSC_MaterialTransactions
+    participants:
+    - BUILDING_CSC_APOTHECARIES_HERBALIST
+    - BUILDING_CSC_APOTHECARIES_ALCHEMIST
+    tier_totals:
+    - 1
+    - 2
+    - 3
+    yields:
+    - YIELD_PRODUCTION
+    - YIELD_GOLD
+  customer_population_sales:
+    implementation: shared_building_transactions
+    catalogue: CSC_BuildingTransactions
+    registry_role: generated_compatibility_projection
+    registry: CSC_Stage3CustomerTransactions
+    gameplay_output: customer_population_gameplay
+    participants:
+    - CSC_APOTHECARIES_APOTHECARY_MARKET
+    - CSC_APOTHECARIES_APOTHECARY_ARMORY
+    customer_delivery: customer_owned_property_bits
+  ownership_refresh:
+    implementation: shared_adjacency_gameplay
+    native_event: CityTileOwnershipChanged
+  policy_return_adjacencies:
+    implementation: policy_owned_shared_adjacency_rules
+    registry: CSC_QuarterPolicyAdjacencyConfig
+    validation: project/tools/adjacencies/test_policy_returns.py
+    scope:
+    - DISTRICT_HOLY_SITE
+    - DISTRICT_COMMERCIAL_HUB
+    - DISTRICT_CAMPUS
+    replacement_binding: explicit_direct_one_level
+  service_notifications:
+    implementation: shared_notifications_handler
+    cache_keys: live_strings_or_serialized_hashes
+  surgeon:
+    property: CSC_APOTHECARIES_SURGEON_HEALING
+    units: HP per owner turn, summed by the receiving city
+    scope: Owner units on plots purchased by that city. Resolve ownership at turn activation and cap at damage.
+planned_outputs:
+  shared_economy_schema: Civ Supply Chains/Data/CSC_Q_ALL_Schema.sql
+  customer_population_gameplay: Civ Supply Chains/Lua_UI/CustomerPopulationReturns/CSC_CustomerPopulationReturns.lua
+  core: Civ Supply Chains/Data/CSC_Q_APOTHECARIES.sql
+  gold: Civ Supply Chains/Data/CSC_Q_APOTHECARIES_GOLD.sql
+  monopolies: Civ Supply Chains/Data/CSC_Q_APOTHECARIES_MC_MODE.sql
+  monopolies_gold: Civ Supply Chains/Data/CSC_Q_APOTHECARIES_MC_MODE_GOLD.sql
+  localization_source: project/localization/CSC_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/Text/CSC_APOTHECARIES_TEXT.sql
+  monopolies_localization_generated: Civ Supply Chains/Text/CSC_APOTHECARIES_MC_MODE_TEXT.sql
+  city_lights_gameplay: Civ Supply Chains/ModSupport/ModSupport_CL.sql
+  city_lights_localization_source: project/localization/ModSupport_CL_TEXT.md
+  city_lights_localization_generated: Civ Supply Chains/ModSupport/ModSupport_CL_TEXT.sql
+  icons: Civ Supply Chains/Icons/CSC_APOTHECARIES_ICONS.sql
+  trade_route_yield_presentation_suk: Civ Supply Chains/ModSupport/ModSupport_SUIA.sql
+  trade_route_yield_tooltip_suk: Civ Supply Chains/UI/Common/Additions/Suk_YieldTT.lua
+  trade_route_state_ui: Civ Supply Chains/Lua_UI/TradeRoutes/CSC_TradeRouteInteractions.lua
+  trade_route_state_context: Civ Supply Chains/Lua_UI/TradeRoutes/CSC_TradeRouteInteractions.xml
+  trade_route_state_gameplay: Civ Supply Chains/Lua_UI/TradeRoutes/CSC_TradeRouteInteractions_Gameplay.lua
+  trade_route_preview_bts: Civ Supply Chains/Lua_UI/TradeRoutes/CSC_BTS_TradeRoutePreviewSupport.lua
+  trade_route_preview_unit_panel: Civ Supply Chains/Lua_UI/TradeRoutes/UnitPanel.lua
+  monopolies_localization_source: project/localization/CSC_APOTHECARIES_MC_MODE_TEXT.md
+  a_localization_source: project/localization/ModSupport_A_APOTHECARIES_TEXT.md
+  a_localization_generated: Civ Supply Chains/ModSupport/ModSupport_A_APOTHECARIES_TEXT.sql
+  ch_localization_source: project/localization/ModSupport_CH_APOTHECARIES_TEXT.md
+  ch_localization_generated: Civ Supply Chains/ModSupport/ModSupport_CH_APOTHECARIES_TEXT.sql
+  lar_localization_source: project/localization/ModSupport_LAR_APOTHECARIES_TEXT.md
+  lar_localization_generated: Civ Supply Chains/ModSupport/ModSupport_LAR_APOTHECARIES_TEXT.sql
+  r2_localization_source: project/localization/ModSupport_R2_APOTHECARIES_TEXT.md
+  r2_localization_generated: Civ Supply Chains/ModSupport/ModSupport_R2_APOTHECARIES_TEXT.sql
+  r2_a_localization_source: project/localization/ModSupport_R2_A_APOTHECARIES_TEXT.md
+  r2_a_localization_generated: Civ Supply Chains/ModSupport/ModSupport_R2_A_APOTHECARIES_TEXT.sql
+  so_localization_source: project/localization/ModSupport_SO_APOTHECARIES_TEXT.md
+  so_localization_generated: Civ Supply Chains/ModSupport/ModSupport_SO_APOTHECARIES_TEXT.sql
+  so_a_localization_source: project/localization/ModSupport_SO_A_APOTHECARIES_TEXT.md
+  so_a_localization_generated: Civ Supply Chains/ModSupport/ModSupport_SO_A_APOTHECARIES_TEXT.sql
+  r2_sr_localization_source: project/localization/ModSupport_R2_SR_TEXT.md
+  r2_sr_localization_generated: Civ Supply Chains/ModSupport/ModSupport_R2_SR_TEXT.sql
+  sr_localization_source: project/localization/ModSupport_SR_APOTHECARIES_TEXT.md
+  sr_localization_generated: Civ Supply Chains/ModSupport/ModSupport_SR_APOTHECARIES_TEXT.sql
+  surgeon: Civ Supply Chains/Lua_UI/Surgeon/CSC_Surgeon.lua
+  adjacency_rules: Civ Supply Chains/Lua_UI/Adjacencies/CSC_AdjacencyProcessor.sql
+  art_mirror: Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua
+  so_gameplay: Civ Supply Chains/ModSupport/ModSupport_SO_APOTHECARIES.sql
+  lens_palette: Civ Supply Chains/Lua_UI/Lenses/CSC_Lens_Colors.sql
+  lens_descriptions: Civ Supply Chains/Lua_UI/Lenses/CSC_Lens_Text.sql
+  lens_support: Civ Supply Chains/Lua_UI/Lenses/CSC_QuarterLensSupport.lua
+  service_presentation: Civ Supply Chains/Lua_UI/Notifications_Suk_MCUIS/CSC_ServicePresentation.lua
+  lens_panel: Civ Supply Chains/Lua_UI/Lenses/CSC_SupplyChainsLensPanel.lua
+  service_pins: Civ Supply Chains/Lua_UI/Lenses/CSC_QuarterServicePins.lua
+  quarter_tooltip: Civ Supply Chains/Lua_UI/Lenses/CSC_QuarterTooltip.lua
+  icon_package: Civ Supply Chains/XLPs/CSC_Icons.xlp
+build_wiring:
+  action_manifest: project/modbuddy/CivSupplyChains.actions.json
+  source_project: Civ Supply Chains/Civ Supply Chains.civ6proj
+  content_only:
+    icons: Icons/CSC_APOTHECARIES_ICONS.sql
+    trade_route_state_ui: Lua_UI/TradeRoutes/CSC_TradeRouteInteractions.lua
+    trade_route_preview_bts: Lua_UI/TradeRoutes/CSC_BTS_TradeRoutePreviewSupport.lua
+    adjacency_rules: Lua_UI/Adjacencies/CSC_AdjacencyProcessor.sql
+    art_mirror: Lua_UI/ArtProperties/CSC_ArtProperties.lua
+    lens_palette: Lua_UI/Lenses/CSC_Lens_Colors.sql
+    lens_descriptions: Lua_UI/Lenses/CSC_Lens_Text.sql
+    lens_support: Lua_UI/Lenses/CSC_QuarterLensSupport.lua
+    service_presentation: Lua_UI/Notifications_Suk_MCUIS/CSC_ServicePresentation.lua
+    lens_panel: Lua_UI/Lenses/CSC_SupplyChainsLensPanel.lua
+    service_pins: Lua_UI/Lenses/CSC_QuarterServicePins.lua
+    quarter_tooltip: Lua_UI/Lenses/CSC_QuarterTooltip.lua
+    icon_package: XLPs/CSC_Icons.xlp
+  criteria_contracts: {}
+  actions:
+    shared_economy_schema:
+      id: CSC_Q_ALL
+      type: UpdateDatabase
+      file: Data/CSC_Q_ALL_Schema.sql
+      load_order: 94
+      criteria: []
+    customer_population_gameplay:
+      id: CSC_CustomerPopulationReturns
+      type: AddGameplayScripts
+      file: Lua_UI/CustomerPopulationReturns/CSC_CustomerPopulationReturns.lua
+      load_order: 502
+      criteria: []
+    core:
+      id: CSC_Q_ALL_Definitions
+      type: UpdateDatabase
+      file: Data/CSC_Q_APOTHECARIES.sql
+      load_order: 100
+      criteria: []
+    gold:
+      id: CSC_CoreContent
+      type: UpdateDatabase
+      file: Data/CSC_Q_APOTHECARIES_GOLD.sql
+      load_order: 101
+      criteria: []
+    monopolies:
+      id: CSC_Q_ALL_Monopolies
+      type: UpdateDatabase
+      file: Data/CSC_Q_APOTHECARIES_MC_MODE.sql
+      load_order: 100
+      criteria:
+      - Monopolies_Mode
+    monopolies_gold:
+      id: CSC_Q_ALL_Monopolies_Gold
+      type: UpdateDatabase
+      file: Data/CSC_Q_APOTHECARIES_MC_MODE_GOLD.sql
+      load_order: 101
+      criteria:
+      - Monopolies_Mode
+    localization_generated:
+      id: CSC_APOTHECARIES_TEXT
+      type: UpdateText
+      file: Text/CSC_APOTHECARIES_TEXT.sql
+      load_order: 102
+      criteria: []
+    monopolies_localization_generated:
+      id: CSC_APOTHECARIES_MC_MODE_TEXT
+      type: UpdateText
+      file: Text/CSC_APOTHECARIES_MC_MODE_TEXT.sql
+      load_order: 103
+      criteria:
+      - Monopolies_Mode
+    city_lights_gameplay:
+      id: ModSupport_CL
+      type: UpdateDatabase
+      file: ModSupport/ModSupport_CL.sql
+      load_order: 101
+      criteria:
+      - ModSupport_CL
+    city_lights_localization_generated:
+      id: ModSupport_CL_TEXT
+      type: UpdateText
+      file: ModSupport/ModSupport_CL_TEXT.sql
+      load_order: 1000
+      criteria:
+      - ModSupport_CL
+    trade_route_yield_presentation_suk:
+      id: CSC_SUIA_YieldPresentationDatabase
+      type: UpdateDatabase
+      file: ModSupport/ModSupport_SUIA.sql
+      load_order: 9999001
+      criteria:
+      - SimpleUIAdjustmentsMod
+    trade_route_yield_tooltip_suk:
+      id: CSC_SUIA_YieldTooltipSupport
+      type: ReplaceUIScript
+      file: UI/Common/Additions/Suk_YieldTT.lua
+      lua_context: Suk_YieldTT
+      load_order: 60001
+      criteria:
+      - SimpleUIAdjustmentsMod
+    trade_route_state_context:
+      id: CSC_TradeRouteInteractions
+      type: AddUserInterfaces
+      file: Lua_UI/TradeRoutes/CSC_TradeRouteInteractions.xml
+      load_order: 502
+      criteria: []
+    trade_route_state_gameplay:
+      id: CSC_TradeRouteInteractions_Gameplay
+      type: AddGameplayScripts
+      file: Lua_UI/TradeRoutes/CSC_TradeRouteInteractions_Gameplay.lua
+      load_order: 503
+      criteria: []
+    trade_route_preview_unit_panel:
+      id: CSC_UnitPanelTradeRouteSupport
+      type: ImportFiles
+      file: Lua_UI/TradeRoutes/UnitPanel.lua
+      load_order: 50001
+      criteria: []
+    a_localization_generated:
+      id: ModSupport_A_APOTHECARIES_TEXT
+      type: UpdateText
+      file: ModSupport/ModSupport_A_APOTHECARIES_TEXT.sql
+      load_order: 105
+      criteria: &id001
+      - CSC_A_RESOURCES
+    ch_localization_generated:
+      id: ModSupport_CH_APOTHECARIES_TEXT
+      type: UpdateText
+      file: ModSupport/ModSupport_CH_APOTHECARIES_TEXT.sql
+      load_order: 105
+      criteria: &id002
+      - ModSupport_CH
+    lar_localization_generated:
+      id: ModSupport_LAR_APOTHECARIES_TEXT
+      type: UpdateText
+      file: ModSupport/ModSupport_LAR_APOTHECARIES_TEXT.sql
+      load_order: 105
+      criteria: &id003
+      - ModSupport_LAR
+    r2_localization_generated:
+      id: ModSupport_R2_APOTHECARIES_TEXT
+      type: UpdateText
+      file: ModSupport/ModSupport_R2_APOTHECARIES_TEXT.sql
+      load_order: 105
+      criteria: &id004
+      - ModSupport_R2
+    r2_a_localization_generated:
+      id: ModSupport_R2_A_APOTHECARIES_TEXT
+      type: UpdateText
+      file: ModSupport/ModSupport_R2_A_APOTHECARIES_TEXT.sql
+      load_order: 105
+      criteria: &id005
+      - CSC_A_RESOURCES
+      - ModSupport_R2
+    so_localization_generated:
+      id: ModSupport_SO_APOTHECARIES_TEXT
+      type: UpdateText
+      file: ModSupport/ModSupport_SO_APOTHECARIES_TEXT.sql
+      load_order: 105
+      criteria: &id006
+      - ModSupport_SO
+    so_a_localization_generated:
+      id: ModSupport_SO_A_APOTHECARIES_TEXT
+      type: UpdateText
+      file: ModSupport/ModSupport_SO_A_APOTHECARIES_TEXT.sql
+      load_order: 105
+      criteria: &id007
+      - CSC_A_RESOURCES
+      - ModSupport_SO
+    r2_sr_localization_generated:
+      id: ModSupport_R2_SR_Text
+      type: UpdateText
+      file: ModSupport/ModSupport_R2_SR_TEXT.sql
+      load_order: 106
+      criteria:
+      - ModSupport_R2
+      - ModSupport_SR
+    sr_localization_generated:
+      id: ModSupport_SR_APOTHECARIES_TEXT
+      type: UpdateText
+      file: ModSupport/ModSupport_SR_APOTHECARIES_TEXT.sql
+      load_order: 105
+      criteria: &id008
+      - ModSupport_SR
+    surgeon:
+      id: CSC_Surgeon
+      type: AddGameplayScripts
+      file: Lua_UI/Surgeon/CSC_Surgeon.lua
+      load_order: 502
+      criteria: []
+    so_gameplay:
+      id: ModSupport_SO_APOTHECARIES
+      type: UpdateDatabase
+      file: ModSupport/ModSupport_SO_APOTHECARIES.sql
+      load_order: 2501
+      criteria:
+      - ModSupport_SO
+phase_validation:
+  foundation:
+    required_outputs:
+    - core
+    - gold
+    - localization_source
+    - localization_generated
+    - adjacency_rules
+    required_suites:
+    - contract
+    - output_completeness
+    - sql_style
+    - sql_statement_boundaries
+    - semantic_rows
+    - replacement_coverage
+    - localization_generation
+    - localization_patterns
+    - modbuddy_wiring
+    assertion_module: project/tools/quarter_contracts/quarter_checks/apothecaries_assertions.py
+  materials_and_stage2:
+    required_outputs:
+    - core
+    - gold
+    - monopolies
+    - monopolies_gold
+    - localization_source
+    - localization_generated
+    - monopolies_localization_generated
+    - art_mirror
+    required_suites:
+    - contract
+    - output_completeness
+    - sql_style
+    - sql_statement_boundaries
+    - semantic_rows
+    - modifier_graph
+    - replacement_coverage
+    - localization_generation
+    - localization_patterns
+    - modbuddy_wiring
+    - conditional_load_boundaries
+    - lua_contract
+    assertion_module: project/tools/quarter_contracts/quarter_checks/apothecaries_assertions.py
+  stage3:
+    required_outputs:
+    - shared_economy_schema
+    - customer_population_gameplay
+    - core
+    - gold
+    - monopolies
+    - monopolies_gold
+    - localization_source
+    - localization_generated
+    - icons
+    - trade_route_yield_presentation_suk
+    - trade_route_yield_tooltip_suk
+    - surgeon
+    - art_mirror
+    required_suites:
+    - contract
+    - output_completeness
+    - sql_style
+    - sql_statement_boundaries
+    - semantic_rows
+    - modifier_graph
+    - replacement_coverage
+    - localization_generation
+    - localization_patterns
+    - modbuddy_wiring
+    - lua_contract
+    assertion_module: project/tools/quarter_contracts/quarter_checks/apothecaries_assertions.py
+  stage4:
+    required_outputs:
+    - shared_economy_schema
+    - customer_population_gameplay
+    - core
+    - gold
+    - monopolies
+    - monopolies_gold
+    - localization_source
+    - localization_generated
+    - icons
+    - trade_route_yield_presentation_suk
+    - trade_route_yield_tooltip_suk
+    - trade_route_state_ui
+    - trade_route_state_context
+    - trade_route_state_gameplay
+    - trade_route_preview_bts
+    - trade_route_preview_unit_panel
+    - monopolies_localization_source
+    - monopolies_localization_generated
+    - surgeon
+    - art_mirror
+    required_suites:
+    - contract
+    - output_completeness
+    - sql_style
+    - sql_statement_boundaries
+    - semantic_rows
+    - modifier_graph
+    - replacement_coverage
+    - localization_generation
+    - localization_patterns
+    - modbuddy_wiring
+    - lua_contract
+    assertion_module: project/tools/quarter_contracts/quarter_checks/apothecaries_assertions.py
+  compatibility:
+    required_outputs:
+    - shared_economy_schema
+    - customer_population_gameplay
+    - core
+    - gold
+    - monopolies
+    - monopolies_gold
+    - localization_source
+    - localization_generated
+    - monopolies_localization_generated
+    - city_lights_gameplay
+    - city_lights_localization_source
+    - city_lights_localization_generated
+    - icons
+    - trade_route_yield_presentation_suk
+    - trade_route_yield_tooltip_suk
+    - trade_route_state_ui
+    - trade_route_state_context
+    - trade_route_state_gameplay
+    - trade_route_preview_bts
+    - trade_route_preview_unit_panel
+    - monopolies_localization_source
+    - a_localization_source
+    - a_localization_generated
+    - ch_localization_source
+    - ch_localization_generated
+    - lar_localization_source
+    - lar_localization_generated
+    - r2_localization_source
+    - r2_localization_generated
+    - r2_a_localization_source
+    - r2_a_localization_generated
+    - so_localization_source
+    - so_localization_generated
+    - so_a_localization_source
+    - so_a_localization_generated
+    - sr_localization_source
+    - sr_localization_generated
+    - r2_sr_localization_source
+    - r2_sr_localization_generated
+    - surgeon
+    - adjacency_rules
+    - art_mirror
+    - so_gameplay
+    required_suites:
+    - contract
+    - output_completeness
+    - sql_style
+    - sql_statement_boundaries
+    - semantic_rows
+    - modifier_graph
+    - replacement_coverage
+    - localization_generation
+    - localization_patterns
+    - modbuddy_wiring
+    - conditional_load_boundaries
+    - lua_contract
+    assertion_module: project/tools/quarter_contracts/quarter_checks/apothecaries_assertions.py
+  localization_and_integration:
+    required_outputs:
+    - shared_economy_schema
+    - customer_population_gameplay
+    - core
+    - gold
+    - monopolies
+    - monopolies_gold
+    - localization_source
+    - localization_generated
+    - monopolies_localization_generated
+    - city_lights_gameplay
+    - city_lights_localization_source
+    - city_lights_localization_generated
+    - icons
+    - trade_route_yield_presentation_suk
+    - trade_route_yield_tooltip_suk
+    - trade_route_state_ui
+    - trade_route_state_context
+    - trade_route_state_gameplay
+    - trade_route_preview_bts
+    - trade_route_preview_unit_panel
+    - monopolies_localization_source
+    - a_localization_source
+    - a_localization_generated
+    - ch_localization_source
+    - ch_localization_generated
+    - lar_localization_source
+    - lar_localization_generated
+    - r2_localization_source
+    - r2_localization_generated
+    - r2_a_localization_source
+    - r2_a_localization_generated
+    - so_localization_source
+    - so_localization_generated
+    - so_a_localization_source
+    - so_a_localization_generated
+    - sr_localization_source
+    - sr_localization_generated
+    - r2_sr_localization_source
+    - r2_sr_localization_generated
+    - surgeon
+    - adjacency_rules
+    - art_mirror
+    - so_gameplay
+    - lens_palette
+    - lens_descriptions
+    - lens_support
+    - service_presentation
+    - lens_panel
+    - service_pins
+    - quarter_tooltip
+    - icon_package
+    required_suites:
+    - contract
+    - output_completeness
+    - sql_style
+    - sql_statement_boundaries
+    - semantic_rows
+    - modifier_graph
+    - replacement_coverage
+    - localization_generation
+    - localization_patterns
+    - modbuddy_wiring
+    - conditional_load_boundaries
+    - lua_contract
+    assertion_module: project/tools/quarter_contracts/quarter_checks/apothecaries_assertions.py
+validation_ownership:
+  automated:
+    owner: implementation_agent
+    required_before_handoff: true
+    scope:
+    - schema
+    - contract
+    - generated_output
+    - SQL_style
+    - localization_patterns
+    - smoke_tests
+  in_game:
+    owner: user
+    required_before_handoff: false
+    required_for_final_acceptance: true
+    scenarios_field: runtime_scenarios
+sql_style_profiles:
+  core: core
+  gold: gold
+  monopolies: monopolies
+  monopolies_gold: monopolies_gold
+implementation_rules:
+- GP.FILE.SECTION_ORDER
+- GP.ECONOMY.SHARED_COMPILER
+- Declare channels and directional payout bindings. The final route reader validates the native consumers. Shared Lua and
+  Simple UI Adjustments read the resulting channel facts and payouts.
+- Author ordinary terms in core section 5 and native bindings in section 6; generated registries are outputs, not a second
+  partner list.
+- Reuse shared Schema/Common, transaction compiler, bundled adjacency processor, material-host reconciliation and final route
+  reader through shared_sql_contract.
+- GP.REPLACEMENT.DIRECT_ONE_LEVEL
+- GP.GOLD.COMPANION_SPLIT
+- 'Every referenced LP.* pattern''s authorship_mode is binding: strict_template wording is substituted, deterministic_composition
+  is generated from implementation data, structured_original_prose preserves architecture but must be freshly written, and
+  curated_integrated_prose requires editorial integration across all participating Quarters.'
+- Never treat a Bakers source_anchor as prose to reskin when its authorship_mode requires original or curated writing.
+- No Bakers-only pattern may be used.
+- LP.BUILDING.ENGINE_RENDERED_STATS_OMITTED applies to every production-building description independently, including M&C,
+  compatibility and combined overrides, suffixed tags, raw literal patches and examples. Never repeat the owning building's
+  CitizenSlots, Building_CitizenYieldChanges or intrinsic local/regional Amenities in authored text. Keep service destination-slot
+  effects, notifications, Civilopedia explanations and cross-city transaction effects explicit. The shared localization generator/check
+  and pattern validator enforce this across all Quarter sources, not only the base Apothecaries descriptions.
+- Adjacent-building transactions are not gated by adjacent material supply; only Stage 2 material-supplier transactions use
+  material availability as part of the transaction itself.
+- Art bridge properties share the complete owner requirement set of the related Service, including unlock, material supply,
+  and at least one eligible adjacent Service customer.
+- runtime_scenarios are user-owned later acceptance tests; the implementation agent records them but is not required to launch
+  Civ VI or execute them before handoff.
+- Keep Honey in the shared animal action. Preserve all eleven unconditional mappings. Reuse shared readers and register this
+  Quarter once in each applicable action.
+- Use the remastered Quarter, FOW and gray icons at 0–2 and the three Service pictograms at 8–10. Reserve 4–6 for building
+  renders. Use native building aliases until the renders arrive.
+- Friendly units for Surgeon healing are units of the Encampment owner on plots purchased by that city. Resolve once per owner
+  turn, capped at current damage.
+replacement_policy:
+  scope: direct_one_level
+  engine_inherited:
+    building_presence_requirements: REQUIREMENT_CITY_HAS_BUILDING
+    district_type_requirements: REQUIREMENT_PLOT_DISTRICT_TYPE_MATCHES
+    building_yield_effects: MODIFIER_BUILDING_YIELD_CHANGE
+  explicit_direct_expansion:
+  - BuildingModifiers
+  - building_and_district_description_appends
+  - CSC_TypeTags_and_generated_return_adjacencies
+  - Lua_building_and_district_type_lookups
+  never_expand:
+  - named_wonders
+  - CSC_owned_buildings_and_districts
+  invariants:
+  - Do not duplicate an engine-inherited effect for a unique replacement.
+  - Do not recursively chase replacements of replacements.
+  - Every replacement-sensitive requirement states which surface is inherited and which is explicitly expanded.
+preserved_inputs:
+- id: MS.A.RESOURCE_HONEY
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/Data/CSC_A_RESOURCES.sql
+  resource: RESOURCE_HONEY
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id001
+  localization_source: project/localization/ModSupport_A_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_A_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_A_APOTHECARIES_TEXT
+- id: MS.CH.RESOURCE_AOM_CANNABIS
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_CH.sql
+  resource: RESOURCE_AOM_CANNABIS
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id002
+  localization_source: project/localization/ModSupport_CH_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_CH_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_CH_APOTHECARIES_TEXT
+- id: MS.CH.RESOURCE_AOM_HEMP
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_CH.sql
+  resource: RESOURCE_AOM_HEMP
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id002
+  localization_source: project/localization/ModSupport_CH_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_CH_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_CH_APOTHECARIES_TEXT
+- id: MS.LAR.RESOURCE_LEU_P0K_COCA
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_LAR.sql
+  resource: RESOURCE_LEU_P0K_COCA
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id003
+  localization_source: project/localization/ModSupport_LAR_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_LAR_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_LAR_APOTHECARIES_TEXT
+- id: MS.LAR.RESOURCE_LEU_P0K_YERBAMATE
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_LAR.sql
+  resource: RESOURCE_LEU_P0K_YERBAMATE
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id003
+  localization_source: project/localization/ModSupport_LAR_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_LAR_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_LAR_APOTHECARIES_TEXT
+- id: MS.R2.RESOURCE_ALGAE
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_R2.sql
+  resource: RESOURCE_ALGAE
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id004
+  localization_source: project/localization/ModSupport_R2_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_R2_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_R2_APOTHECARIES_TEXT
+- id: MS.R2.RESOURCE_ALOE
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_R2.sql
+  resource: RESOURCE_ALOE
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id004
+  localization_source: project/localization/ModSupport_R2_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_R2_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_R2_APOTHECARIES_TEXT
+- id: MS.R2.RESOURCE_MEDIHERBS
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_R2.sql
+  resource: RESOURCE_MEDIHERBS
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id004
+  localization_source: project/localization/ModSupport_R2_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_R2_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_R2_APOTHECARIES_TEXT
+- id: MS.R2.RESOURCE_MUSHROOMS
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_R2.sql
+  resource: RESOURCE_MUSHROOMS
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id004
+  localization_source: project/localization/ModSupport_R2_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_R2_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_R2_APOTHECARIES_TEXT
+- id: MS.R2.RESOURCE_POPPIES
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_R2.sql
+  resource: RESOURCE_POPPIES
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id004
+  localization_source: project/localization/ModSupport_R2_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_R2_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_R2_APOTHECARIES_TEXT
+- id: MS.R2.RESOURCE_SANDALWOOD
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_R2.sql
+  resource: RESOURCE_SANDALWOOD
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id004
+  localization_source: project/localization/ModSupport_R2_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_R2_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_R2_APOTHECARIES_TEXT
+- id: MS.R2.RESOURCE_SEASHELLS
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_R2.sql
+  resource: RESOURCE_SEASHELLS
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id004
+  localization_source: project/localization/ModSupport_R2_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_R2_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_R2_APOTHECARIES_TEXT
+- id: MS.R2.RESOURCE_GOLD2
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_R2.sql
+  resource: RESOURCE_GOLD2
+  class: CLASS_CSC_APOTHECARIES_SPEC
+  criteria: *id004
+  localization_source: project/localization/ModSupport_R2_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_R2_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_R2_APOTHECARIES_TEXT
+- id: MS.R2_A.RESOURCE_CORAL
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_R2_A.sql
+  resource: RESOURCE_CORAL
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id005
+  localization_source: project/localization/ModSupport_R2_A_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_R2_A_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_R2_A_APOTHECARIES_TEXT
+- id: MS.R2_A.RESOURCE_SPONGE
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_R2_A.sql
+  resource: RESOURCE_SPONGE
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id005
+  localization_source: project/localization/ModSupport_R2_A_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_R2_A_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_R2_A_APOTHECARIES_TEXT
+- id: MS.SO.FEATURE_SUK_KELP
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_SO.sql
+  resource: FEATURE_SUK_KELP
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id006
+  localization_source: project/localization/ModSupport_SO_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_SO_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_SO_APOTHECARIES_TEXT
+- id: MS.SO_A.RESOURCE_SUK_CORAL
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_SO_A.sql
+  resource: RESOURCE_SUK_CORAL
+  class: CLASS_CSC_APOTHECARIES_BASE
+  criteria: *id007
+  localization_source: project/localization/ModSupport_SO_A_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_SO_A_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_SO_A_APOTHECARIES_TEXT
+- id: MS.SR.RESOURCE_GOLD
+  pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+  file: Civ Supply Chains/ModSupport/ModSupport_SR.sql
+  resource: RESOURCE_GOLD
+  class: CLASS_CSC_APOTHECARIES_SPEC
+  criteria: *id008
+  localization_source: project/localization/ModSupport_SR_APOTHECARIES_TEXT.md
+  localization_generated: Civ Supply Chains/ModSupport/ModSupport_SR_APOTHECARIES_TEXT.sql
+  localization_action: ModSupport_SR_APOTHECARIES_TEXT
+phases:
+- id: foundation
+  purpose: Foundation
+  requirements:
+  - id: I.IDENTITY_AND_TYPES
+    design_refs:
+    - identity
+    - district.type
+    - buildings
+    gameplay_patterns:
+    - GP.TYPE.QUARTER_OBJECTS
+    localization_patterns:
+    - LP.NAMES.COMPLETE
+    outputs:
+    - core
+    - localization_source
+    static_assertions:
+    - Register one district, three producers, three persistent Services and four Quarter notification types.
+    runtime_scenarios:
+    - Inspect the district and all six building names.
+  - id: I.MATERIAL_CLASSES
+    design_refs:
+    - materials
+    gameplay_patterns:
+    - GP.TAG.MATERIAL_CLASSES
+    - GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+    localization_patterns:
+    - LP.PEDIA.DISTRICT_CHAPTERS
+    outputs:
+    - core
+    - localization_source
+    static_assertions:
+    - Keep the seven original Base and four Specialty mappings. Honey follows the animal action.
+    runtime_scenarios:
+    - Toggle animal resources and compare the Honey chapter and adjacency.
+  - id: I.DISTRICT_DEFINITION
+    design_refs:
+    - district
+    gameplay_patterns:
+    - GP.DISTRICT.DEFINITION
+    localization_patterns:
+    - LP.DISTRICT.SUMMARY
+    - LP.PEDIA.DISTRICT_CHAPTERS
+    outputs:
+    - core
+    - localization_source
+    static_assertions:
+    - Craftsmanship, 60 Production, 1 Gold maintenance and standard specialty capacity.
+    runtime_scenarios:
+    - Check capacity and unlock in a new city.
+  - id: I.DISTRICT_MATERIAL_ADJACENCY
+    design_refs:
+    - district.effects.D.DISTRICT.MATERIAL_INPUTS
+    gameplay_patterns:
+    - GP.DISTRICT.MATERIAL_ADJACENCY
+    localization_patterns:
+    - LP.DISTRICT.ADJACENCY_BULLET
+    outputs:
+    - core
+    - localization_source
+    static_assertions:
+    - Both material classes grant one Production per adjacent resource.
+    runtime_scenarios:
+    - Place next to one of each class and verify +2.
+  - id: I.DISTRICT_CUSTOMER_ADJACENCIES
+    design_refs:
+    - district.effects.D.DISTRICT.INTERMEDIARY_GOODS_CUSTOMERS
+    - district.effects.D.DISTRICT.GOODS_SALES_CUSTOMERS
+    gameplay_patterns:
+    - GP.DISTRICT.BILATERAL_ADJACENCY
+    - GP.REPLACEMENT.DIRECT_ONE_LEVEL
+    localization_patterns:
+    - LP.DISTRICT.BILATERAL_BULLET
+    outputs:
+    - core
+    - gold
+    - localization_source
+    static_assertions:
+    - Each Holy Site gives Gold and receives Faith. Campus, Encampment and Commercial Hub receive Science. Expand direct replacements
+      once.
+    runtime_scenarios:
+    - Compare district previews in both directions, including unique districts and adjacency policies.
+  - id: I.DISTRICT_RIVER
+    design_refs:
+    - district.effects.D.DISTRICT.LOGISTICS
+    gameplay_patterns:
+    - GP.DISTRICT.RIVER_EDGES
+    localization_patterns:
+    - LP.DISTRICT.ADJACENCY_BULLET
+    outputs:
+    - core
+    - localization_source
+    - adjacency_rules
+    static_assertions:
+    - Half a Production per river crossing, rounded down over all edges.
+    runtime_scenarios:
+    - Compare one, two and four crossings.
+- id: materials_and_stage2
+  purpose: Materials and stage2
+  requirements:
+  - id: I.MATERIAL_IMPROVEMENT_EXCHANGES
+    design_refs:
+    - material_improvements.D.MATERIAL.BASE
+    gameplay_patterns:
+    - GP.MATERIAL.IMPROVEMENT_FROM_BUILDING
+    - GP.MC.MATERIAL_TOTALS
+    localization_patterns:
+    - LP.MATERIAL.BULLET
+    - LP.MC.SUB_BULLET
+    outputs:
+    - core
+    - gold
+    - monopolies
+    - monopolies_gold
+    - localization_source
+    - monopolies_localization_generated
+    static_assertions:
+    - Herbalist purchases from improved Base. Producer and improvement gains total 1/2/3 for ordinary, Industry and Corporation
+      respectively.
+    runtime_scenarios:
+    - Compare both directions on each host with Gold enabled and disabled.
+  - id: I.STAGE2_DEFINITION
+    design_refs:
+    - buildings.D.STAGE2
+    gameplay_patterns:
+    - GP.BUILDING.DEFINITION
+    localization_patterns:
+    - LP.BUILDING.ENGINE_RENDERED_STATS_OMITTED
+    - LP.PEDIA.BUILDING_CHAPTERS
+    outputs:
+    - core
+    - localization_source
+    static_assertions:
+    - Irrigation, 80 Production and 2 maintenance.
+    runtime_scenarios:
+    - Check unlock, maintenance and zero intrinsic specialist slots.
+  - id: I.STAGE2_BASE_INPUT
+    design_refs:
+    - buildings.D.STAGE2.effects.D.STAGE2.BASE_INPUT
+    gameplay_patterns:
+    - GP.MATERIAL.BUILDING_FROM_IMPROVEMENT
+    - GP.MC.MATERIAL_TOTALS
+    localization_patterns:
+    - LP.MATERIAL.BULLET
+    - LP.MC.SUB_BULLET
+    outputs:
+    - core
+    - monopolies
+    - localization_source
+    - monopolies_localization_generated
+    static_assertions:
+    - One Science per ordinary adjacent Base improvement. Mode companions add tier deltas.
+    runtime_scenarios:
+    - Pillage and repair one of two suppliers.
+  - id: I.STAGE2_CUSTOMER_AND_LOCAL
+    design_refs:
+    - buildings.D.STAGE2.effects.D.STAGE2.INTERMEDIARY_GOODS_CUSTOMER
+    - buildings.D.STAGE2.effects.D.STAGE2.LOCAL_CUSTOMERS
+    gameplay_patterns:
+    - GP.BUILDING.CUSTOMER_TRANSACTION
+    - GP.BUILDING.LOCAL_EXCHANGE
+    - GP.REPLACEMENT.DIRECT_ONE_LEVEL
+    localization_patterns:
+    - LP.CUSTOMER.BILATERAL_BULLET
+    - LP.STAGE2.CUSTOMER.NO_CITY_SUFFIX
+    - LP.LOCAL.DOWNSTREAM_EXCHANGE_BULLET
+    - LP.PEDIA.CUSTOMER_APPEND
+    outputs:
+    - core
+    - gold
+    - localization_source
+    static_assertions:
+    - Fixed Shrine exchange pays Faith to each Shrine. Both local customers get Science. All three return Production and Gold
+      independently of supply.
+    runtime_scenarios:
+    - Remove the Shrine and check both local exchanges persist.
+    implementation_binding:
+      stacking_unit: each_adjacent_shrine_and_each_local_producer
+  - id: I.INCENSE_BEARER
+    design_refs:
+    - buildings.D.STAGE2.effects.D.STAGE2.SERVICE
+    - art.properties.D.ART.STAGE2.SHRINE
+    gameplay_patterns:
+    - GP.SERVICE.HIDDEN_BUILDING
+    - GP.SERVICE.EFFECTS
+    - GP.SERVICE.PRESENTATION_ANCHOR
+    - GP.REPLACEMENT.DIRECT_ONE_LEVEL
+    - GP.ART.PROPERTY_BRIDGE
+    localization_patterns:
+    - LP.SERVICE.INTRO
+    - LP.SERVICE.EFFECT
+    - LP.SERVICE.STACKING_CIVIC
+    - LP.PEDIA.SERVICE_CHAPTERS
+    - LP.CIVIC.APPEND
+    - LP.NOTIFICATION.SERVICE_STATE
+    outputs:
+    - core
+    - localization_source
+    - art_mirror
+    static_assertions:
+    - Mysticism and improved Base gate the Shrine Service. Each supplier adds 10% Faith and one Prophet point.
+    runtime_scenarios:
+    - Remove supply after establishment and verify the Holy Site slot persists.
+- id: stage3
+  purpose: Stage3
+  requirements:
+  - id: I.STAGE3_DEFINITION_LOCAL_SPECIALISTS
+    design_refs:
+    - buildings.D.STAGE3
+    - buildings.D.STAGE3.effects.D.STAGE3.LOCAL
+    - buildings.D.STAGE3.effects.D.STAGE3.SPECIALISTS
+    - buildings.D.STAGE3.effects.D.STAGE3.AMENITY
+    gameplay_patterns:
+    - GP.BUILDING.DEFINITION
+    - GP.BUILDING.LOCAL_EXCHANGE
+    - GP.BUILDING.CITIZEN_YIELDS
+    - GP.BUILDING.CITY_AMENITY
+    localization_patterns:
+    - LP.BUILDING.ENGINE_RENDERED_STATS_OMITTED
+    - LP.LOCAL.EXCHANGE_BULLET
+    - LP.PEDIA.BUILDING_CHAPTERS
+    outputs:
+    - core
+    - gold
+    - localization_source
+    - icons
+    static_assertions:
+    - Guilds and Herbalist required. Cost 160, maintenance 2, one slot, two Science and one Gold per specialist and one local
+      Amenity.
+    runtime_scenarios:
+    - Check the local exchange and specialist yields.
+  - id: I.STAGE3_POP_CUSTOMERS
+    design_refs:
+    - buildings.D.STAGE3.effects.D.STAGE3.POP_CUSTOMERS
+    gameplay_patterns:
+    - GP.BUILDING.CUSTOMER_TRANSACTION
+    - GP.SCALING.PER_POPULATION_DECIMAL
+    - GP.REPLACEMENT.DIRECT_ONE_LEVEL
+    localization_patterns:
+    - LP.CUSTOMER.BILATERAL_BULLET
+    - LP.PEDIA.CUSTOMER_APPEND
+    outputs:
+    - shared_economy_schema
+    - customer_population_gameplay
+    - core
+    - gold
+    - localization_source
+    static_assertions:
+    - Separate Armory and Market transactions pay Science to the customer and Production and Gold to the seller at 0.1 per
+      customer citizen. Use Q8 and 0.101.
+    runtime_scenarios:
+    - Place both sites in one city, change its population and remove one site.
+    implementation_binding:
+      stacking_unit: eligible_adjacent_customer_building_family
+      transaction_registry: CSC_Stage3CustomerTransactions
+      transaction_ids:
+      - CSC_APOTHECARIES_APOTHECARY_MARKET
+      - CSC_APOTHECARIES_APOTHECARY_ARMORY
+  - id: I.SURGEON
+    design_refs:
+    - buildings.D.STAGE3.effects.D.STAGE3.SERVICE
+    - art.properties.D.ART.STAGE3.CUSTOMERS
+    gameplay_patterns:
+    - GP.SERVICE.HIDDEN_BUILDING
+    - GP.SERVICE.EFFECTS
+    - GP.SERVICE.PRESENTATION_ANCHOR
+    - GP.REPLACEMENT.DIRECT_ONE_LEVEL
+    - GP.ART.PROPERTY_BRIDGE
+    localization_patterns:
+    - LP.SERVICE.INTRO
+    - LP.SERVICE.EFFECT
+    - LP.PEDIA.SERVICE_CHAPTERS
+    - LP.PEDIA.CUSTOMER_APPEND
+    - LP.CIVIC.APPEND
+    - LP.NOTIFICATION.SERVICE_STATE
+    outputs:
+    - core
+    - localization_source
+    - icons
+    - surgeon
+    - art_mirror
+    static_assertions:
+    - Gunpowder, Base and Armory gate +10 healing and one General point per supplier. The city owns the healing sum.
+    runtime_scenarios:
+    - Test two suppliers, crossing a city border, a foreign unit, loss of supply and a same-turn reload.
+  - id: I.STAGE3_TRADE
+    design_refs:
+    - buildings.D.STAGE3.effects.D.STAGE3.TRADE
+    gameplay_patterns:
+    - GP.TRADE.SUPPLIED_ROUTE
+    - GP.TRADE.CITY_YIELD_PRESENTATION
+    localization_patterns:
+    - LP.TRADE.DOMESTIC_DEMAND_FIRST_BULLET
+    outputs:
+    - core
+    - gold
+    - localization_source
+    - trade_route_yield_presentation_suk
+    - trade_route_yield_tooltip_suk
+    static_assertions:
+    - Each supplied Apothecary channel delivers Science and one Amenity at origin, Production and Gold at destination. Exclude
+      origins with this Quarter.
+    trade_route_yield_presentation:
+      channel_id: APOTHECARIES_APOTHECARY
+      registry_table: CSC_TradeRouteYieldPresentation
+      registry_output: trade_route_yield_presentation_suk
+      ui_output: trade_route_yield_tooltip_suk
+      entries:
+      - entry_id: CSC_ROUTE_APOTHECARIES_APOTHECARY_IMPORT_YIELD_BIT_1
+        quarter_key: APOTHECARIES
+        modifier_id: MOD_CSC_APOTHECARIES_IMPORT_APOTHECARY_SCIENCE
+        property_name: CSC_APOTHECARIES_IMPORT_APOTHECARY_ROUTE_BIT_1
+        property_scope: CITY_CENTER_PLOT
+        yield_type: YIELD_SCIENCE
+        amount: 1
+        display_bucket: OUTGOING_TRADE_ROUTES
+    runtime_scenarios:
+    - Compare domestic and international previews to payouts and remove Base supply.
+- id: stage4
+  purpose: Stage4
+  requirements:
+  - id: I.STAGE4_DEFINITION_LOCAL_SPECIALISTS
+    design_refs:
+    - buildings.D.STAGE4
+    - buildings.D.STAGE4.effects.D.STAGE4.LOCAL
+    - buildings.D.STAGE4.effects.D.STAGE4.SPECIALISTS
+    - buildings.D.STAGE4.effects.D.STAGE4.REGIONAL_AMENITY
+    gameplay_patterns:
+    - GP.BUILDING.DEFINITION
+    - GP.BUILDING.LOCAL_EXCHANGE
+    - GP.BUILDING.CITIZEN_YIELDS
+    - GP.BUILDING.REGIONAL_AMENITY
+    localization_patterns:
+    - LP.BUILDING.ENGINE_RENDERED_STATS_OMITTED
+    - LP.LOCAL.EXCHANGE_BULLET
+    - LP.PEDIA.BUILDING_CHAPTERS
+    outputs:
+    - core
+    - gold
+    - localization_source
+    - icons
+    static_assertions:
+    - The Enlightenment and Herbalist required. Cost 250, maintenance 3, one slot, one Science and two Gold per specialist
+      and one Amenity within six tiles.
+    runtime_scenarios:
+    - Check radius six and seven and the local Herbalist exchange.
+  - id: I.STAGE4_SPEC_INPUT
+    design_refs:
+    - material_improvements.D.MATERIAL.SPECIALTY
+    - buildings.D.STAGE4.effects.D.STAGE4.SPEC_INPUT
+    gameplay_patterns:
+    - GP.MATERIAL.BUILDING_FROM_IMPROVEMENT
+    - GP.MC.MATERIAL_TOTALS
+    localization_patterns:
+    - LP.MATERIAL.BULLET
+    - LP.MC.SUB_BULLET
+    outputs:
+    - core
+    - monopolies
+    - localization_source
+    - monopolies_localization_source
+    - monopolies_localization_generated
+    static_assertions:
+    - Alchemist buys Specialty at the same three tiers. Science goes to the Alchemist, Production and Gold to the improvement.
+    runtime_scenarios:
+    - Pillage the Specialty supplier and compare local exchanges.
+  - id: I.STAGE4_POP_CUSTOMERS
+    design_refs:
+    - buildings.D.STAGE4.effects.D.STAGE4.POP_CUSTOMERS
+    gameplay_patterns:
+    - GP.BUILDING.CUSTOMER_TRANSACTION
+    - GP.SCALING.PER_N_POPULATION_INTEGER
+    - GP.REPLACEMENT.DIRECT_ONE_LEVEL
+    localization_patterns:
+    - LP.CUSTOMER.BILATERAL_BULLET
+    - LP.PEDIA.CUSTOMER_APPEND
+    outputs:
+    - customer_population_gameplay
+    - core
+    - gold
+    - localization_source
+    static_assertions:
+    - Each University receives one Science per five customer citizens and returns one Production and one Gold per whole step.
+    implementation_binding:
+      canonical_reference: bakers_cafe_stage4
+      method: gameplay_lua_property_bits
+      population_source: customer_city
+      population_interval: 5
+      rounding: floor_per_customer_site
+      gameplay_output: customer_population_gameplay
+      sql_effect: MODIFIER_BUILDING_YIELD_CHANGE
+      property_scope: city_and_city_center_plot
+      stacking_unit: eligible_adjacent_customer_site_and_branch
+      deduplication_key:
+      - seller_city
+      - customer_city
+      - customer_plot
+      - customer_branch
+    runtime_scenarios:
+    - Check customer populations 4, 5, 9 and 10 and swap producer population.
+  - id: I.PHARMACOLOGIST
+    design_refs:
+    - buildings.D.STAGE4.effects.D.STAGE4.SERVICE
+    - art.properties.D.ART.STAGE4.CUSTOMERS
+    gameplay_patterns:
+    - GP.SERVICE.HIDDEN_BUILDING
+    - GP.SERVICE.EFFECTS
+    - GP.SERVICE.PRESENTATION_ANCHOR
+    - GP.REPLACEMENT.DIRECT_ONE_LEVEL
+    - GP.ART.PROPERTY_BRIDGE
+    localization_patterns:
+    - LP.SERVICE.INTRO
+    - LP.SERVICE.EFFECT
+    - LP.PEDIA.SERVICE_CHAPTERS
+    - LP.PEDIA.CUSTOMER_APPEND
+    - LP.CIVIC.APPEND
+    - LP.NOTIFICATION.SERVICE_STATE
+    outputs:
+    - core
+    - localization_source
+    - icons
+    - art_mirror
+    static_assertions:
+    - Chemistry, both materials and University gate +10% Science and one Scientist point per supplier.
+    runtime_scenarios:
+    - Remove each material in turn. Verify Campus slot persistence and notification transitions.
+  - id: I.STAGE4_TRADE
+    design_refs:
+    - buildings.D.STAGE4.effects.D.STAGE4.TRADE
+    gameplay_patterns:
+    - GP.TRADE.SUPPLIED_ROUTE
+    - GP.TRADE.CITY_YIELD_PRESENTATION
+    localization_patterns:
+    - LP.TRADE.DOMESTIC_BULLET
+    outputs:
+    - core
+    - gold
+    - localization_source
+    - trade_route_yield_presentation_suk
+    - trade_route_yield_tooltip_suk
+    - trade_route_state_ui
+    - trade_route_state_context
+    - trade_route_state_gameplay
+    - trade_route_preview_bts
+    - trade_route_preview_unit_panel
+    static_assertions:
+    - The Alchemist channel requires both materials. Origin and destination amounts match the Apothecary channel and stack
+      separately.
+    trade_route_yield_presentation:
+      channel_id: APOTHECARIES_ALCHEMIST
+      registry_table: CSC_TradeRouteYieldPresentation
+      registry_output: trade_route_yield_presentation_suk
+      ui_output: trade_route_yield_tooltip_suk
+      entries:
+      - entry_id: CSC_ROUTE_APOTHECARIES_ALCHEMIST_IMPORT_YIELD_BIT_1
+        quarter_key: APOTHECARIES
+        modifier_id: MOD_CSC_APOTHECARIES_IMPORT_ALCHEMIST_SCIENCE
+        property_name: CSC_APOTHECARIES_IMPORT_ALCHEMIST_ROUTE_BIT_1
+        property_scope: CITY_CENTER_PLOT
+        yield_type: YIELD_SCIENCE
+        amount: 1
+        display_bucket: OUTGOING_TRADE_ROUTES
+    runtime_scenarios:
+    - Run both stages and lose only Specialty. Check that the Apothecary payout continues.
+- id: compatibility
+  purpose: Compatibility
+  requirements:
+  - id: I.CITY_LIGHTS
+    design_refs:
+    - district.effects.D.DISTRICT.CL_RURAL_WORKFORCE
+    - district.effects.D.DISTRICT.CL_URBAN_GOODS_SALES
+    gameplay_patterns:
+    - GP.DISTRICT.BILATERAL_ADJACENCY
+    localization_patterns:
+    - LP.DISTRICT.BILATERAL_BULLET
+    - LP.PEDIA.DISTRICT_CHAPTERS
+    - LP.PEDIA.SALES_DISTRICT_APPEND
+    outputs:
+    - city_lights_gameplay
+    - city_lights_localization_source
+    - city_lights_localization_generated
+    static_assertions:
+    - Rural Communities give Production, Urban Boroughs give Gold. Each receives Science.
+    runtime_scenarios:
+    - Enable City Lights and verify both directions and chapter lists.
+  - id: I.PRESERVED_RESOURCE_MODSUPPORT
+    design_refs:
+    - materials.base.optional
+    - materials.specialty.optional
+    gameplay_patterns:
+    - GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+    localization_patterns:
+    - LP.PEDIA.RESOURCE_REVERSE_APPEND
+    outputs:
+    - a_localization_source
+    - a_localization_generated
+    - ch_localization_source
+    - ch_localization_generated
+    - lar_localization_source
+    - lar_localization_generated
+    - r2_localization_source
+    - r2_localization_generated
+    - r2_a_localization_source
+    - r2_a_localization_generated
+    - so_localization_source
+    - so_localization_generated
+    - so_a_localization_source
+    - so_a_localization_generated
+    - sr_localization_source
+    - sr_localization_generated
+    - r2_sr_localization_source
+    - r2_sr_localization_generated
+    - so_gameplay
+    preserved_input_refs:
+    - MS.A.RESOURCE_HONEY
+    - MS.CH.RESOURCE_AOM_CANNABIS
+    - MS.CH.RESOURCE_AOM_HEMP
+    - MS.LAR.RESOURCE_LEU_P0K_COCA
+    - MS.LAR.RESOURCE_LEU_P0K_YERBAMATE
+    - MS.R2.RESOURCE_ALGAE
+    - MS.R2.RESOURCE_ALOE
+    - MS.R2.RESOURCE_MEDIHERBS
+    - MS.R2.RESOURCE_MUSHROOMS
+    - MS.R2.RESOURCE_POPPIES
+    - MS.R2.RESOURCE_SANDALWOOD
+    - MS.R2.RESOURCE_SEASHELLS
+    - MS.R2.RESOURCE_GOLD2
+    - MS.R2_A.RESOURCE_CORAL
+    - MS.R2_A.RESOURCE_SPONGE
+    - MS.SO.FEATURE_SUK_KELP
+    - MS.SO_A.RESOURCE_SUK_CORAL
+    - MS.SR.RESOURCE_GOLD
+    static_assertions:
+    - Optional mappings and reciprocal Civilopedia chapters share action criteria.
+    - When both resource packs are enabled, the shared Gold cleanup follows both text additions. Only Sukritact's RESOURCE_GOLD appears in Specialty Materials. Each pack alone retains its own Gold icon exactly once.
+    - Oceans Kelp is a feature. Count it for adjacency and share the Base Material test across the ordinary input, returns
+      and supply checks.
+    runtime_scenarios:
+    - Check each resource pack and the animal option.
+- id: localization_and_integration
+  purpose: Localization and integration
+  requirements:
+  - id: I.LOCALIZATION_COMPLETE
+    design_refs:
+    - identity
+    - district
+    - material_improvements
+    - buildings
+    gameplay_patterns:
+    - GP.REPLACEMENT.DIRECT_ONE_LEVEL
+    localization_patterns:
+    - LP.NAMES.COMPLETE
+    - LP.BUILDING.ENGINE_RENDERED_STATS_OMITTED
+    - LP.DISTRICT.SUMMARY
+    - LP.PEDIA.DISTRICT_CHAPTERS
+    - LP.PEDIA.BUILDING_CHAPTERS
+    - LP.PEDIA.CUSTOMER_APPEND
+    - LP.PEDIA.SERVICE_CHAPTERS
+    - LP.PEDIA.RESOURCE_REVERSE_APPEND
+    - LP.PEDIA.SALES_DISTRICT_APPEND
+    - LP.CIVIC.APPEND
+    outputs:
+    - localization_source
+    - localization_generated
+    - r2_localization_source
+    - r2_localization_generated
+    - city_lights_localization_source
+    - city_lights_localization_generated
+    static_assertions:
+    - Generate localization from Markdown. Verify every native preview, notification family and Civilopedia title.
+    - Enforce historical_context from the localization catalog on the generated English text. Require two paragraphs each for the Quarter, Herbalist and Apothecary, three for the Alchemist and one for each of the three Services.
+    - The Quarter connects local and imported supplies to ceremony, public care and scholarship. The Herbalist covers identification and trade. The Apothecary covers the shop and institutional orders. The Alchemist covers workshop practice, materials and university teaching.
+    - Each Service history illustrates the occupation at work in a distinct historical setting and explains its use of supplies.
+    - "Check the generated Base and Specialty lists for exactly one [ICON_BULLET] before every material icon, including the first item, Honey and optional packs."
+    runtime_scenarios:
+    - Inspect names, chapters, tooltips and notification transitions.
+    - Compare the alignment of all seven Base and four Specialty rows with Honey when enabled.
+  - id: I.MODBUDDY_WIRING
+    design_refs: []
+    gameplay_patterns:
+    - GP.FILE.SECTION_ORDER
+    localization_patterns: []
+    outputs:
+    - shared_economy_schema
+    - customer_population_gameplay
+    - core
+    - gold
+    - monopolies
+    - monopolies_gold
+    - localization_source
+    - localization_generated
+    - monopolies_localization_generated
+    - city_lights_gameplay
+    - city_lights_localization_source
+    - city_lights_localization_generated
+    - icons
+    - trade_route_yield_presentation_suk
+    - trade_route_yield_tooltip_suk
+    - trade_route_state_ui
+    - trade_route_state_context
+    - trade_route_state_gameplay
+    - trade_route_preview_bts
+    - trade_route_preview_unit_panel
+    - monopolies_localization_source
+    - a_localization_source
+    - a_localization_generated
+    - ch_localization_source
+    - ch_localization_generated
+    - lar_localization_source
+    - lar_localization_generated
+    - r2_localization_source
+    - r2_localization_generated
+    - r2_a_localization_source
+    - r2_a_localization_generated
+    - so_localization_source
+    - so_localization_generated
+    - so_a_localization_source
+    - so_a_localization_generated
+    - sr_localization_source
+    - sr_localization_generated
+    - r2_sr_localization_source
+    - r2_sr_localization_generated
+    - surgeon
+    - adjacency_rules
+    - art_mirror
+    - so_gameplay
+    - lens_palette
+    - lens_descriptions
+    - lens_support
+    - service_presentation
+    - lens_panel
+    - service_pins
+    - quarter_tooltip
+    - icon_package
+    static_assertions:
+    - Register all files exactly once with the approved criteria and order.
+    - Exercise Science waves from improved Honey to the Herbalist and from the Apothecary to both adjacent Armories of the same owner, including a different city. Verify the directions in the native wave calls.
+    - Verify active Surgeon icons at both visible foreign recipients and the Honey feeder when focused. Reject cross-border links, foreign activity in fog, inactive grants and collisions between different owners with equal city and district IDs.
+    - Validate eight atlas sizes, texture registration, Service and district slots, the Science flow palette and Q+3 panel
+      shortcut.
+    runtime_scenarios:
+    - Verify the active actions with mode and optional packs enabled and disabled.
+    - Inspect Quarter, material and customer highlights, focused Service pins, placement overlay, tooltips and flow directions.
+    - With Q+3 compare an owned Quarter with a visible foreign Quarter. Trace Honey to the Quarter and each served Encampment. Check both Surgeon pins before and after the viewer loses sight.
+resolved_engine_decisions: []
+open_engine_decisions: []

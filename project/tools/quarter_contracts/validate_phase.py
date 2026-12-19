@@ -267,6 +267,72 @@ def run_assertion_module(
         result.error(f"phase assertion: {failure}")
 
 
+def validate_history(implementation: dict[str, Any], phase_id: str) -> list[str]:
+    """Check the English paragraphs Civ will read, including separate Wonder pages."""
+    design = CONTRACTS.load_yaml(ROOT / implementation["design_contract"])
+    catalog = CONTRACTS.load_yaml(ROOT / implementation["localization_catalog"])
+    scope = catalog["historical_context"]
+    phases = [phase["id"] for phase in implementation["phases"]]
+    active = set(phases[:phases.index(phase_id) + 1])
+    pages = {design["district"]["type"]: "district"}
+    for building in design["buildings"]:
+        stage = building["stage"]
+        if ("materials_and_stage2" if stage == 2 else f"stage{stage}") not in active:
+            continue
+        pages[building["type"]] = f"stage{stage}"
+        for effect in building["effects"]:
+            if effect.get("service"):
+                pages[effect["service"]] = "service"
+    for phase in implementation["phases"]:
+        if phase["id"] in active:
+            for requirement in phase["requirements"]:
+                binding = requirement.get("wonder_service_binding", {})
+                for variant in binding.get("wonder_variants", []):
+                    pages[variant["service_building_type"]] = "service"
+
+    source = ROOT / implementation["planned_outputs"]["localization_generated"]
+    with sqlite3.connect(":memory:") as db:
+        db.execute("""CREATE TABLE LocalizedText(Language TEXT, Tag TEXT, Text TEXT,
+                      PRIMARY KEY(Language, Tag))""")
+        db.executescript(source.read_text(encoding="utf-8-sig"))
+        rows = dict(db.execute("SELECT Tag, Text FROM LocalizedText WHERE Language='en_US'"))
+    return check_history_rows(rows, pages, scope)
+
+
+def check_history_rows(rows, pages, scope):
+    failures = []
+    seen = {}
+    for page, role in pages.items():
+        group = "DISTRICTS" if role == "district" else "BUILDINGS"
+        prefix = f"LOC_PEDIA_{group}_PAGE_{page}_CHAPTER_HISTORY_"
+        if rows.get(prefix + "TITLE") != "Historical Context":
+            failures.append(f"{page}: expected the plain Historical Context title")
+        rule = scope[role]
+        expected = [prefix + f"PARA_{i + 1}" for i in range(rule["paragraphs"])]
+        actual = {key for key in rows if key.startswith(prefix + "PARA_")}
+        if actual != set(expected):
+            failures.append(f"{page}: expected Historical Context paragraphs 1 through {len(expected)}, "
+                            f"missing {sorted(set(expected) - actual)}, extra {sorted(actual - set(expected))}")
+        total = 0
+        for key in expected:
+            if key not in rows:
+                continue
+            text = (rows[key] or "").strip()
+            if re.search(r"\[(?:ICON_|NEWLINE\])|\{LOC_|[\r\n]", text):
+                failures.append(f"{key}: use one paragraph of plain historical prose")
+            words = re.findall(r"[^\W_]+(?:[-'’][^\W_]+)*", text.casefold())
+            total += len(words)
+            if len(words) < rule["min_paragraph_words"]:
+                failures.append(f"{key}: {len(words)} words, expected at least {rule['min_paragraph_words']}")
+            normalized = " ".join(words)
+            if normalized in seen:
+                failures.append(f"{key}: duplicates {seen[normalized]}")
+            seen[normalized] = key
+        if total < rule["min_total_words"]:
+            failures.append(f"{page}: Historical Context has {total} words, expected at least {rule['min_total_words']}")
+    return failures
+
+
 def validate_phase(
     quarter: str,
     phase_id: str,
@@ -323,6 +389,13 @@ def validate_phase(
                 result.error(f"{output_key} SQL style: {failure}")
             for failure in validate_statement_boundaries(path):
                 result.error(f"{output_key} SQL syntax: {failure}")
+
+    if "localization_generated" in required_outputs:
+        try:
+            for failure in validate_history(implementation, phase_id):
+                result.error(f"Historical Context: {failure}")
+        except (OSError, KeyError, TypeError, ValueError, sqlite3.Error, yaml.YAMLError) as failure:
+            result.error(f"Historical Context: {failure}")
 
     assertion_module = ROOT / str(phase_validation.get("assertion_module", ""))
     run_assertion_module(

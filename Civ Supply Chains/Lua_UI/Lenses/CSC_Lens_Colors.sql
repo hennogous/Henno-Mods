@@ -53,12 +53,12 @@ MaterialYieldType TEXT NOT NULL DEFAULT 'YIELD_PRODUCTION'
 INSERT OR REPLACE INTO CSC_LensQuarterColors
         (   QuarterKey,   ColorType,                           MaterialYieldType   )
 VALUES  (   'BAKERS',     'COLOR_CSC_LENS_BAKERS_QUARTER',     'YIELD_FOOD'         ),
-        (   'TAILORS',    'COLOR_CSC_LENS_TAILORS_QUARTER',    'YIELD_CULTURE'      );
+        (   'TAILORS',    'COLOR_CSC_LENS_TAILORS_QUARTER',    'YIELD_CULTURE'      ),
+        (   'APOTHECARIES',   'COLOR_CSC_LENS_APOTHECARIES_QUARTER',   'YIELD_SCIENCE'   );
 
 INSERT OR REPLACE INTO CSC_LensQuarterColors
         (   QuarterKey,       ColorType   )
-VALUES  (   'APOTHECARIES',   'COLOR_CSC_LENS_APOTHECARIES_QUARTER'   ),
-        (   'CARPENTERS',     'COLOR_CSC_LENS_CARPENTERS_QUARTER'   ),
+VALUES  (   'CARPENTERS',     'COLOR_CSC_LENS_CARPENTERS_QUARTER'   ),
         (   'STONEMASONS',    'COLOR_CSC_LENS_STONEMASONS_QUARTER'   ),
         (   'BLACKSMITHS',    'COLOR_CSC_LENS_BLACKSMITHS_QUARTER'   ),
         (   'BREWERS',        'COLOR_CSC_LENS_BREWERS_QUARTER'   ),

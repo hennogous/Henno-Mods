@@ -1,0 +1,406 @@
+schema_version: 1
+quarter: apothecaries
+status: transcribed
+canonical_source: docs/content/quarters/apothecaries.md
+canonical_source_sha256: c32073acbf06bf6eb04c32b984b2098ecd97bf7abea6571c1ec32297380cea64
+transcription_rule: 'This file is a machine-readable transcription only. It must not resolve engine questions, select Bakers
+  patterns, add replacement support, or reinterpret prose.
+
+  '
+transaction_gating:
+  adjacent_building_transactions: not_material_supply_gated
+  exception: Stage 2 transactions whose counterparty is the adjacent improved material supplier remain material-gated.
+  services: gated_by_unlock_material_supply_and_eligible_adjacent_customer
+  alternate_art: uses_the_same_activation_gate_as_the_related_service
+identity:
+  name: Apothecaries' Quarter
+  abbreviation: APOTHECARIES
+  main_yield: YIELD_SCIENCE
+materials:
+  base:
+    standard:
+    - resource: RESOURCE_COCOA
+      source_label: Cocoa
+    - resource: RESOURCE_COFFEE
+      source_label: Coffee
+    - resource: RESOURCE_INCENSE
+      source_label: Incense
+    - resource: RESOURCE_OLIVES
+      source_label: Olives
+    - resource: RESOURCE_SPICES
+      source_label: Spices
+    - resource: RESOURCE_TEA
+      source_label: Tea
+    - resource: RESOURCE_TOBACCO
+      source_label: Tobacco
+    - resource: RESOURCE_HONEY
+      source_label: Honey
+      animal_resource: true
+      separate_input: true
+    optional:
+    - resource: RESOURCE_AOM_CANNABIS
+      source_label: Cannabis
+      mod: CH
+      animal_resource: false
+    - resource: RESOURCE_AOM_HEMP
+      source_label: Hemp
+      mod: CH
+      animal_resource: false
+    - resource: RESOURCE_LEU_P0K_COCA
+      source_label: Coca
+      mod: LAR
+      animal_resource: false
+    - resource: RESOURCE_LEU_P0K_YERBAMATE
+      source_label: Yerba Mate
+      mod: LAR
+      animal_resource: false
+    - resource: RESOURCE_ALGAE
+      source_label: Algae
+      mod: R2
+      animal_resource: false
+    - resource: RESOURCE_ALOE
+      source_label: Aloe
+      mod: R2
+      animal_resource: false
+    - resource: RESOURCE_MEDIHERBS
+      source_label: Medicinal Herbs
+      mod: R2
+      animal_resource: false
+    - resource: RESOURCE_MUSHROOMS
+      source_label: Mushrooms
+      mod: R2
+      animal_resource: false
+    - resource: RESOURCE_POPPIES
+      source_label: Poppies
+      mod: R2
+      animal_resource: false
+    - resource: RESOURCE_SANDALWOOD
+      source_label: Sandalwood
+      mod: R2
+      animal_resource: false
+    - resource: RESOURCE_SEASHELLS
+      source_label: Seashells
+      mod: R2
+      animal_resource: false
+    - resource: RESOURCE_CORAL
+      source_label: Coral
+      mod: R2
+      animal_resource: true
+    - resource: RESOURCE_SPONGE
+      source_label: Sponge
+      mod: R2
+      animal_resource: true
+    - resource: FEATURE_SUK_KELP
+      source_label: Kelp
+      mod: SO
+      animal_resource: false
+    - resource: RESOURCE_SUK_CORAL
+      source_label: Coral
+      mod: SO
+      animal_resource: true
+  specialty:
+    standard:
+    - resource: RESOURCE_COPPER
+      source_label: Copper
+    - resource: RESOURCE_IRON
+      source_label: Iron
+    - resource: RESOURCE_MERCURY
+      source_label: Mercury
+    - resource: RESOURCE_SILVER
+      source_label: Silver
+    optional:
+    - resource: RESOURCE_GOLD2
+      source_label: Gold
+      mod: R2
+      animal_resource: false
+    - resource: RESOURCE_GOLD
+      source_label: Gold
+      mod: SR
+      animal_resource: false
+district:
+  id: D.DISTRICT
+  type: DISTRICT_CSC_APOTHECARIES_QUARTER
+  prerequisite: CIVIC_CRAFTSMANSHIP
+  cost: 60
+  maintenance_gold: 1
+  effects:
+  - id: D.DISTRICT.LOGISTICS
+    statement: +1 Production from every 2 adjacent river edges.
+    inputs:
+    - RIVER_EDGE
+    input_count: 2
+    quarter_yields:
+      YIELD_PRODUCTION: 1
+  - id: D.DISTRICT.MATERIAL_INPUTS
+    statement: +1 Production from each adjacent Base or Specialty Material resource.
+    inputs:
+    - base_material_resource
+    - specialty_material_resource
+    quarter_yields:
+      YIELD_PRODUCTION: 1
+  - id: D.DISTRICT.CL_RURAL_WORKFORCE
+    condition: City Lights
+    statement: +1 Production from each adjacent Rural Community, and +1 Science in return.
+    workforce_provider_label: Rural Community
+    provider_yields:
+      YIELD_SCIENCE: 1
+    quarter_yields:
+      YIELD_PRODUCTION: 1
+  - id: D.DISTRICT.INTERMEDIARY_GOODS_CUSTOMERS
+    statement: +1 Gold from each adjacent Holy Site and +1 Faith in return.
+    customer_districts:
+    - DISTRICT_HOLY_SITE
+    customer_yields:
+      YIELD_FAITH: 1
+    quarter_yields:
+      YIELD_GOLD: 1
+  - id: D.DISTRICT.GOODS_SALES_CUSTOMERS
+    statement: +1 Gold from each adjacent Commercial Hub, Encampment and Campus, and +1 Science in return.
+    customer_districts:
+    - DISTRICT_COMMERCIAL_HUB
+    - DISTRICT_ENCAMPMENT
+    - DISTRICT_CAMPUS
+    customer_yields:
+      YIELD_SCIENCE: 1
+    quarter_yields:
+      YIELD_GOLD: 1
+  - id: D.DISTRICT.CL_URBAN_GOODS_SALES
+    condition: City Lights
+    statement: +1 Gold from each adjacent Urban Borough, and +1 Science in return.
+    customer_district_label: Urban Borough
+    customer_yields:
+      YIELD_SCIENCE: 1
+    quarter_yields:
+      YIELD_GOLD: 1
+material_improvements:
+- id: D.MATERIAL.BASE
+  stage: 1
+  class: CLASS_CSC_APOTHECARIES_BASE
+  adjacent_building: BUILDING_CSC_APOTHECARIES_HERBALIST
+  standard:
+    YIELD_PRODUCTION: 1
+    YIELD_GOLD: 1
+  industry_total:
+    YIELD_PRODUCTION: 2
+    YIELD_GOLD: 2
+  corporation_total:
+    YIELD_PRODUCTION: 3
+    YIELD_GOLD: 3
+- id: D.MATERIAL.SPECIALTY
+  class: CLASS_CSC_APOTHECARIES_SPEC
+  adjacent_building: BUILDING_CSC_APOTHECARIES_ALCHEMIST
+  standard:
+    YIELD_PRODUCTION: 1
+    YIELD_GOLD: 1
+  industry_total:
+    YIELD_PRODUCTION: 2
+    YIELD_GOLD: 2
+  corporation_total:
+    YIELD_PRODUCTION: 3
+    YIELD_GOLD: 3
+buildings:
+- id: D.STAGE2
+  stage: 2
+  type: BUILDING_CSC_APOTHECARIES_HERBALIST
+  name: Herbalist
+  prerequisite: TECH_IRRIGATION
+  cost: 80
+  maintenance_gold: 2
+  effects:
+  - id: D.STAGE2.BASE_INPUT
+    statement: +1 Science from each adjacent Base Materials improvement; Industry total 2, Corporation total 3.
+    material_class: CLASS_CSC_APOTHECARIES_BASE
+    standard:
+      YIELD_SCIENCE: 1
+    industry_total:
+      YIELD_SCIENCE: 2
+    corporation_total:
+      YIELD_SCIENCE: 3
+  - id: D.STAGE2.INTERMEDIARY_GOODS_CUSTOMER
+    statement: Each adjacent Shrine gets +1 Faith and returns +1 Production and +1 Gold.
+    customers:
+    - BUILDING_SHRINE
+    customer_yields:
+      YIELD_FAITH: 1
+    building_yields:
+      YIELD_PRODUCTION: 1
+      YIELD_GOLD: 1
+  - id: D.STAGE2.LOCAL_CUSTOMERS
+    statement: +1 Production and +1 Gold from the local Apothecary and Alchemist, providing +1 Science to each in return.
+    local_customers:
+    - BUILDING_CSC_APOTHECARIES_APOTHECARY
+    - BUILDING_CSC_APOTHECARIES_ALCHEMIST
+    local_customer_yields:
+      YIELD_SCIENCE: 1
+    building_yields:
+      YIELD_PRODUCTION: 1
+      YIELD_GOLD: 1
+  - id: D.STAGE2.SERVICE
+    unlock: CIVIC_MYSTICISM
+    supplied_by:
+    - CLASS_CSC_APOTHECARIES_BASE
+    service: BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE
+    service_name: Incense Bearer
+    destination_district: DISTRICT_HOLY_SITE
+    required_customer: BUILDING_SHRINE
+    effects:
+      city_faith_percent: 10
+      citizen_slots: 1
+      great_person_points:
+        GREAT_PERSON_CLASS_PROPHET: 1
+    stacking: Each supplied adjacent producer adds its effect and point. One persistent slot per host.
+- id: D.STAGE3
+  stage: 3
+  type: BUILDING_CSC_APOTHECARIES_APOTHECARY
+  name: Apothecary
+  prerequisite: CIVIC_GUILDS
+  prerequisite_building: BUILDING_CSC_APOTHECARIES_HERBALIST
+  cost: 160
+  maintenance_gold: 2
+  effects:
+  - id: D.STAGE3.LOCAL
+    local_supplier:
+    - BUILDING_CSC_APOTHECARIES_HERBALIST
+    local_supplier_yields:
+      YIELD_PRODUCTION: 1
+      YIELD_GOLD: 1
+    building_yields:
+      YIELD_SCIENCE: 1
+  - id: D.STAGE3.SPECIALISTS
+    citizen_slots: 1
+    citizen_yields:
+      YIELD_SCIENCE: 2
+      YIELD_GOLD: 1
+  - id: D.STAGE3.AMENITY
+    city_amenities: 1
+  - id: D.STAGE3.POP_CUSTOMERS
+    customers:
+    - BUILDING_ARMORY
+    - BUILDING_MARKET
+    per_citizen_customer_yields:
+      YIELD_SCIENCE: 0.1
+    per_citizen_building_yields:
+      YIELD_PRODUCTION: 0.1
+      YIELD_GOLD: 0.1
+    stacking: Each adjacent Armory and Market contributes separately, including when both belong to one customer city.
+    seller_and_customer_may_share_city: true
+  - id: D.STAGE3.SERVICE
+    unlock: TECH_GUNPOWDER
+    supplied_by:
+    - CLASS_CSC_APOTHECARIES_BASE
+    service: BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE
+    service_name: Surgeon
+    destination_district: DISTRICT_ENCAMPMENT
+    required_customer: BUILDING_ARMORY
+    effects:
+      friendly_unit_healing_per_turn_in_customer_city_territory: 10
+      citizen_slots: 1
+      great_person_points:
+        GREAT_PERSON_CLASS_GENERAL: 1
+    stacking: Each supplied adjacent producer adds its effect and point. One persistent slot per host.
+  - id: D.STAGE3.TRADE
+    origin_yields:
+      YIELD_SCIENCE: 1
+    destination_quarter_yields:
+      YIELD_PRODUCTION: 1
+      YIELD_GOLD: 1
+    origin_requires_no_district: DISTRICT_CSC_APOTHECARIES_QUARTER
+    origin_amenities: 1
+    supplied_by:
+    - CLASS_CSC_APOTHECARIES_BASE
+- id: D.STAGE4
+  stage: 4
+  type: BUILDING_CSC_APOTHECARIES_ALCHEMIST
+  name: Alchemist
+  prerequisite: CIVIC_THE_ENLIGHTENMENT
+  prerequisite_building: BUILDING_CSC_APOTHECARIES_HERBALIST
+  cost: 250
+  maintenance_gold: 3
+  effects:
+  - id: D.STAGE4.LOCAL
+    local_supplier:
+    - BUILDING_CSC_APOTHECARIES_HERBALIST
+    local_supplier_yields:
+      YIELD_PRODUCTION: 1
+      YIELD_GOLD: 1
+    building_yields:
+      YIELD_SCIENCE: 1
+  - id: D.STAGE4.SPEC_INPUT
+    material_class: CLASS_CSC_APOTHECARIES_SPEC
+    standard:
+      YIELD_SCIENCE: 1
+    industry_total:
+      YIELD_SCIENCE: 2
+    corporation_total:
+      YIELD_SCIENCE: 3
+  - id: D.STAGE4.SPECIALISTS
+    citizen_slots: 1
+    citizen_yields:
+      YIELD_SCIENCE: 1
+      YIELD_GOLD: 2
+  - id: D.STAGE4.REGIONAL_AMENITY
+    amenities: 1
+    radius: 6
+  - id: D.STAGE4.POP_CUSTOMERS
+    population_interval: 5
+    customers:
+    - BUILDING_UNIVERSITY
+    customer_yields:
+      YIELD_SCIENCE: 1
+    building_yields:
+      YIELD_PRODUCTION: 1
+      YIELD_GOLD: 1
+  - id: D.STAGE4.SERVICE
+    unlock: TECH_CHEMISTRY
+    supplied_by:
+    - CLASS_CSC_APOTHECARIES_BASE
+    - CLASS_CSC_APOTHECARIES_SPEC
+    service: BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE
+    service_name: Pharmacologist
+    effects:
+      city_science_percent: 10
+      citizen_slots: 1
+      great_person_points:
+        GREAT_PERSON_CLASS_SCIENTIST: 1
+    stacking: Each supplied adjacent producer adds its effect and point. One persistent slot per host.
+    destination_district: DISTRICT_CAMPUS
+    required_customer: BUILDING_UNIVERSITY
+  - id: D.STAGE4.TRADE
+    origin_yields:
+      YIELD_SCIENCE: 1
+    destination_quarter_yields:
+      YIELD_PRODUCTION: 1
+      YIELD_GOLD: 1
+    origin_requires_no_district: DISTRICT_CSC_APOTHECARIES_QUARTER
+    origin_amenities: 1
+    supplied_by:
+    - CLASS_CSC_APOTHECARIES_BASE
+    - CLASS_CSC_APOTHECARIES_SPEC
+art:
+  status: gameplay_state_bridge_defined
+  rule: The SQL/Lua bridge exposes an active adjacent Service relationship as a binary city property. Physical 3D assets,
+    GamePropertyRanges, Landmarks, ASTs, materials, and XLP registration are integrated together after each final blend arrives
+    and are not implementation-contract outputs.
+  properties:
+  - id: D.ART.STAGE2.SHRINE
+    source_property: CSC_APOTHECARIES_STAGE_2_EFFECT_FAITH
+    effect_content: FAITH
+    art_property: CSC_APOTHECARIES_STAGE_2_EFFECT_FAITH_ART
+    interval_property: CSC_APOTHECARIES_STAGE_2_EFFECT_FAITH_ACTIVE
+    active_when: Mysticism, improved Base and a Shrine in a Holy Site adjacent to the producer and owned by the same player.
+    service_activation_requirement_set: REQSET_CSC_APOTHECARIES_STAGE_2_EFFECT_PREREQ
+  - id: D.ART.STAGE3.CUSTOMERS
+    source_property: CSC_APOTHECARIES_STAGE_3_EFFECT_HEALING
+    effect_content: HEALING
+    art_property: CSC_APOTHECARIES_STAGE_3_EFFECT_HEALING_ART
+    interval_property: CSC_APOTHECARIES_STAGE_3_EFFECT_HEALING_ACTIVE
+    active_when: Gunpowder, improved Base and an Armory in an Encampment adjacent to the producer and owned by the same player.
+    service_activation_requirement_set: REQSET_CSC_APOTHECARIES_STAGE_3_EFFECT_PREREQ
+  - id: D.ART.STAGE4.CUSTOMERS
+    source_property: CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE
+    effect_content: SCIENCE
+    art_property: CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE_ART
+    interval_property: CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE_ACTIVE
+    active_when: Chemistry, improved Base and Specialty and a University in a Campus adjacent to the producer and owned by
+      the same player.
+    service_activation_requirement_set: REQSET_CSC_APOTHECARIES_STAGE_4_EFFECT_PREREQ

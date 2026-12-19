@@ -6,7 +6,7 @@ title: Apothecaries' Quarter
 
 The Herbalist prepares ingredients from nearby materials. The Apothecary turns them into medicines for the city and its soldiers, while the Alchemist combines them with specialty materials for research.
 
-![Tailors' Quarter](../images/Civ%20Modding%20Projects%20-%20Apothecaries'%20Quarter.jpg)
+![Apothecaries' Quarter](../images/Civ%20Modding%20Projects%20-%20Apothecaries'%20Quarter.jpg)
 
 | | Standard game | Mods |
 |---|---|---|
@@ -57,11 +57,9 @@ The Herbalist prepares ingredients from nearby materials. The Apothecary turns t
 * +1 {{production}} Production and +1 {{gold}} Gold to the local Herbalist, in return for +1 {{science}} Science.
 * +1 {{citizen}} Citizen slot, and +2 {{science}} Science and +1 {{gold}} Gold to {{citizen}} Citizens in the Quarter.
 * +1 {{amenity}} Amenity in the city.
-* +0.1 {{science}} Science per {{citizen}} Citizen to the city of each adjacent Market or Armory, and +0.1 {{production}} Production and +0.1 {{gold}} Gold per {{citizen}} Citizen to the Apothecary's city in return. Each transaction uses the customer city's population.
-* At Gunpowder, an Apothecary adjacent to an improved {{base}} Base Materials resource unlocks:
-   * A Surgeon is established in an adjacent Encampment if it has an Armory.
-   * The Surgeon provides +1 {{citizen}} Citizen slot in the Encampment. Each adjacent supplied Apothecary gives friendly units in the city territory +10 HP healing per turn and the city +1 {{general}} Great General point per turn.
-* +1 {{science}} Science bonus to trade routes to the city, and +1 {{production}} Production and +1 {{gold}} Gold to the Quarter in return, if the Quarter has an adjacent improved {{base}} Base Materials resource and the origin city does not have an Apothecaries' Quarter. +1 {{amenity}} Amenity to the origin city.
+* +0.1 {{science}} Science per {{citizen}} Citizen to the city of each adjacent Armory or Market, and +0.1 {{production}} Production and +0.1 {{gold}} Gold per {{citizen}} Citizen to the Apothecary's city in return.
+* At Gunpowder, an Armory adjacent to a supplied Apothecary establishes a Surgeon service in the Encampment: Friendly units in the city territory gain +10 HP healing per turn and +1 {{general}} Great General point to the city from each supplied Apothecary adjacent to the Surgeon, and +1 {{citizen}} Citizen slot in the Encampment.
+* +1 {{science}} Science and +1 {{amenity}} Amenity bonus to trade routes to the city, and +1 {{production}} Production and +1 {{gold}} Gold to the Quarter in return, if the Apothecary is locally supplied and the origin city does not have an Apothecaries' Quarter.
 
 ## 4. Alchemist
 
@@ -75,8 +73,6 @@ The Herbalist prepares ingredients from nearby materials. The Apothecary turns t
    * +2 {{science}} Science from an Industry, and +3 {{science}} Science from a Corporation.
 * +1 {{citizen}} Citizen slot, and +1 {{science}} Science and +2 {{gold}} Gold to {{citizen}} Citizens in the Quarter.
 * +1 {{amenity}} Amenity in all cities within 6 tiles.
-* +1 {{science}} Science for every 5 {{citizen}} Citizens in the city to each adjacent University, and +1 {{production}} Production and +1 {{gold}} Gold for every 5 {{citizen}} Citizens in the University's city to the Alchemist's city in return.
-* At Chemistry, an Alchemist adjacent to improved {{base}} Base and {{spec}} Specialty Materials resources unlocks:
-   * A Pharmacologist is established in an adjacent Campus if it has a University.
-   * The Pharmacologist provides +1 {{citizen}} Citizen slot in the Campus. Each adjacent supplied Alchemist gives the city +10% {{science}} Science and +1 {{scientist}} Great Scientist point per turn.
-* +1 {{science}} Science bonus to trade routes to the city, and +1 {{production}} Production and +1 {{gold}} Gold to the Quarter in return, if the Quarter has adjacent improved {{base}} Base and {{spec}} Specialty Materials resources and the origin city does not have an Apothecaries' Quarter. +1 {{amenity}} Amenity to the origin city.
+* +1 {{science}} Science for every 5 {{citizen}} Citizens in the city to each adjacent University, and +1 {{production}} Production and +1 {{gold}} Gold to the Alchemist's city in return.
+* At Chemistry, a University adjacent to a supplied Alchemist establishes a Pharmacologist service in the Campus: +10% {{science}} Science and +1 {{scientist}} Great Scientist point from each adjacent supplied Alchemist, +1 {{citizen}} Citizen slot in the Campus.
+* +1 {{science}} Science and +1 {{amenity}} Amenity bonus to trade routes to the city, and +1 {{production}} Production and +1 {{gold}} Gold to the Quarter in return, if the Alchemist is locally supplied and the origin city does not have an Apothecaries' Quarter.

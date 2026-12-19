@@ -32,7 +32,7 @@ class MappedResourcePediaTests(unittest.TestCase):
         self.text = """INSERT INTO LocalizedText VALUES
             ('en_US','LOC_PEDIA_RESOURCES_PAGE_RESOURCE_NOVEL_CHAPTER_CSCQUAR_TITLE','Supply Chains'),
             ('en_US','LOC_PEDIA_RESOURCES_PAGE_RESOURCE_NOVEL_CHAPTER_CSCQUAR_PARA_1','[ICON_CSC_SPEC] Specialty Materials:[NEWLINE][NEWLINE][ICON_BULLET] [ICON_TEST] Test Quarter'),
-            ('en_US','LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CSC_TEST_QUARTER_CHAPTER_CSCSPEC_PARA_1','[ICON_RESOURCE_NOVEL] Novel');"""
+            ('en_US','LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CSC_TEST_QUARTER_CHAPTER_CSCSPEC_PARA_1','[ICON_BULLET] [ICON_RESOURCE_NOVEL] Novel');"""
         (self.mod / "text.sql").write_text(self.text)
         import yaml
         folder = self.root / "project/specs/test"
@@ -46,6 +46,43 @@ class MappedResourcePediaTests(unittest.TestCase):
             "resource": "RESOURCE_NOVEL", "class": "CLASS_CSC_TEST_SPEC",
             "file": "Civ Supply Chains/mapping.sql", "criteria": ["NovelMod"],
         }]}))
+
+    def test_gold_lists_match_surviving_gameplay_resource(self) -> None:
+        """Replay the actual conflict action and text actions in manifest order."""
+        import json
+        import sqlite3
+
+        mod = ROOT / "Civ Supply Chains"
+        manifest = json.loads((ROOT / "project/modbuddy/CivSupplyChains.actions.json").read_text(encoding="utf-8"))
+        actions = sorted(manifest["blocks"]["inGameActions"],
+                         key=lambda item: int(item.get("properties", {}).get("LoadOrder", 0)))
+        packs = {"ModSupport_R2": "RESOURCE_GOLD2", "ModSupport_SR": "RESOURCE_GOLD"}
+        for enabled in (set(), {"ModSupport_R2"}, {"ModSupport_SR"}, set(packs)):
+            with self.subTest(enabled=enabled), sqlite3.connect(":memory:") as db:
+                db.executescript("""
+                    CREATE TABLE Resources(ResourceType TEXT PRIMARY KEY);
+                    CREATE TABLE LocalizedText(Language TEXT,Tag TEXT,Text TEXT,PRIMARY KEY(Language,Tag));
+                """)
+                db.executemany("INSERT INTO Resources VALUES (?)", [(packs[key],) for key in enabled])
+                for action in actions:
+                    if not set(action.get("criteria", [])).issubset(enabled):
+                        continue
+                    if action["type"] != "UpdateText" and action["id"] != "ModSupport_R2_SR":
+                        continue
+                    for name in action.get("files", []):
+                        if not name.endswith(".sql"):
+                            continue
+                        sql = (mod / name).read_text(encoding="utf-8-sig")
+                        if action["id"] == "ModSupport_R2_SR" or "CHAPTER_CSCSPEC" in sql:
+                            db.executescript(sql)
+                remaining = {row[0] for row in db.execute("SELECT ResourceType FROM Resources")}
+                expected = {"RESOURCE_GOLD"} if "ModSupport_SR" in enabled else {packs[key] for key in enabled}
+                self.assertEqual(remaining, expected)
+                for quarter in ("TAILORS", "APOTHECARIES"):
+                    tag = f"LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CSC_{quarter}_QUARTER_CHAPTER_CSCSPEC_PARA_1"
+                    body = db.execute("SELECT Text FROM LocalizedText WHERE Language='en_US' AND Tag=?", (tag,)).fetchone()[0]
+                    for resource in packs.values():
+                        self.assertEqual(body.count(f"[ICON_{resource}]"), int(resource in remaining), tag)
 
     def test_unlisted_resource_and_quarter_are_discovered(self) -> None:
         self.assertEqual(ASSERTIONS._validate_mapped_resource_pedia(self.root), [])
@@ -88,6 +125,14 @@ class MappedResourcePediaTests(unittest.TestCase):
     def test_wrong_role_is_rejected(self) -> None:
         (self.mod / "text.sql").write_text(self.text.replace('[ICON_CSC_SPEC] Specialty Materials:', '[ICON_CSC_BASE] Base Materials:'))
         self.assertTrue(any('wrong material role' in failure for failure in ASSERTIONS._validate_mapped_resource_pedia(self.root)))
+
+    def test_material_icon_requires_one_bullet_on_its_line(self) -> None:
+        for prefix in ("", "[ICON_BULLET] [ICON_BULLET] ", "[ICON_BULLET][NEWLINE]"):
+            with self.subTest(prefix=prefix):
+                text = self.text.replace("[ICON_BULLET] [ICON_RESOURCE_NOVEL]", prefix + "[ICON_RESOURCE_NOVEL]")
+                (self.mod / "text.sql").write_text(text)
+                failures = ASSERTIONS._validate_mapped_resource_pedia(self.root)
+                self.assertTrue(any("RESOURCE_NOVEL" in f and "Civilopedia bullet" in f for f in failures))
 
     def test_missing_quarter_entry_is_rejected(self) -> None:
         (self.mod / "text.sql").write_text(self.text.replace('[ICON_RESOURCE_NOVEL]', '[ICON_RESOURCE_OTHER]'))

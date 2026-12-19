@@ -401,7 +401,7 @@ the arrows over both. A full ArtDef rebuild is required for this ordering change
 
 Arrow colours describe the delivered yield, independently of the tile colours.
 Base and Specialty inputs use the Quarter's material flow yield from
-`CSC_LensQuarterColors`: Food for Bakers and Culture for Tailors. Outgoing
+`CSC_LensQuarterColors`: Food for Bakers, Culture for Tailors and Science for Apothecaries. Outgoing
 district links read `CLASS_CSC_<QUARTER>_SALES_<YIELD>` tags, the same return-yield tags used by
 the adjacency processor, including propagated unique districts. Bakers' Granary/
 Market flows use Food; Zoo/Ferris Wheel/Garden use Culture. Tailors' Lighthouse
@@ -416,8 +416,9 @@ existing gameplay modifiers. They use the same Quarter-to-customer direction,
 producer/readiness checks and purple arrows in both views. The mapping changes
 UI metadata only; it does not create new economic effects.
 
-Both ends must belong
-to the local player; cross-city connections are allowed. Building locations,
+The manual lens follows the Quarter owner across city boundaries. Both
+endpoints must have that same owner. For foreign chains, both endpoints must
+also be in current sight. Revealed terrain alone does not expose live flows. Building locations,
 district completion, building/district pillage and resource discovery are checked
 through native UI APIs. No UI hover/placement candidate is invented as an active
 producer or buyer. Placement includes selected-city sites too, so existing
@@ -545,7 +546,11 @@ Routine marker initialization and attachment logs are silent as of 4 November. H
 notification-circle placement and visual proportions still require in-game review.
 
 `CSC_ServicePresentation.lua` is the shared reader and formatter for MCUIS and
-pins. It reads the existing `CSC_AbilityAttachModifiers` registry and active
+pins. The lens indexes one scan by recipient owner, then city and district.
+This prevents identical city or district IDs in different civilizations from
+sharing a stack. Visible foreign recipients qualify, and losing sight removes
+their pins. Focused feeders follow the same visibility and ownership checks.
+It reads the existing `CSC_AbilityAttachModifiers` registry and active
 `GameEffects` district subjects, including Wonder Service anchors. SQL owns all
 civic/material/producer requirements. Neither persistent Service grants nor
 city-wide art flags prove that an exact owner/city/district currently receives

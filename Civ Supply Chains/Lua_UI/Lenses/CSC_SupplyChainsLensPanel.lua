@@ -28,7 +28,7 @@ local displayParent = nil
 local originalMenuHeight, attachedMenuHeight = nil, nil
 local appealLayer = UILens.CreateLensLayerHash("Hex_Coloring_Appeal_Level")
 -- Fixed Quarter identities: adding/sorting menu entries must not move shortcuts.
-local hotkeyQuarters = {[tonumber(Keys["1"])] = "BAKERS", [tonumber(Keys["2"])] = "TAILORS"}
+local hotkeyQuarters = {[tonumber(Keys["1"])] = "BAKERS", [tonumber(Keys["2"])] = "TAILORS", [tonumber(Keys["3"])] = "APOTHECARIES"}
 local qHeld, qUsed = false, false
 local keysDown, capturedKeys = {}, {}
 -- Opt in when investigating the native input dispatcher.
@@ -194,8 +194,8 @@ local function SetLegend()
     Controls.LegendStack:ReprocessAnchoring()
 end
 
-local function SharedServiceEffects(playerID)
-    if serviceEffects == nil then serviceEffects = S.CollectServiceEffects(playerID) end
+local function SharedServiceEffects()
+    if serviceEffects == nil then serviceEffects = S.CollectServiceEffects() end
     return serviceEffects
 end
 
@@ -520,7 +520,7 @@ local function OnInput(input)
             local quarter = hotkeyQuarters[key]
             if quarter and S.Quarters[quarter] and not wasDown then
                 capturedKeys[key] = true
-                HotkeyDebug("shortcut Q+%s -> %s", quarter == "BAKERS" and "1" or "2", quarter)
+                HotkeyDebug("shortcut Q+%s -> %s", tostring(key - tonumber(Keys["1"]) + 1), quarter)
                 Open(quarter)
                 if DEBUG_HOTKEYS then
                     HotkeyDebug("shortcut result quarter=%s active=%s mode=%s", quarter, tostring(active), tostring(UI.GetInterfaceMode()))
@@ -679,7 +679,7 @@ ContextPtr:SetShutdown(OnShutdown)
 ContextPtr:SetInputHandler(OnContextInput, true)
 ContextPtr:SetRefreshHandler(OnInputRefresh)
 InstallShortcutObserver("startup")
-HotkeyDebug("loaded; quarters=%s; global shortcut observer installed; Q+1=BAKERS Q+2=TAILORS", tostring(#quarters))
+HotkeyDebug("loaded; quarters=%s; global shortcut observer installed; Q+1=BAKERS Q+2=TAILORS Q+3=APOTHECARIES", tostring(#quarters))
 ContextPtr:SetAppLostFocusHandler(function() CancelHotkeys("app lost focus") end)
 ContextPtr:SetAppRegainedFocusHandler(OnAppRegainedFocus)
 LuaEvents.CSC_SupplyChainsLens_OpenPanel.Add(Open)

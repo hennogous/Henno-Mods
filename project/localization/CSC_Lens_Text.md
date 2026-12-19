@@ -70,3 +70,12 @@ Customer Building / Wonder
 
 ## LOC_TOOLTIP_CSC_LENS_GOODS
 Goods Provider
+
+## LOC_HUD_CSC_APOTHECARIES_LENS
+Apothecaries' Quarter
+
+## LOC_HUD_CSC_APOTHECARIES_LENS_TOOLTIP
+Shows Apothecaries' Quarters in blue, [ICON_CSC_BASE] Base Materials in brown, [ICON_CSC_SPEC] Specialty Materials in orange and [ICON_CSC_SALES] customers in yellow. City Lights [ICON_CSC_GOODS] Goods Providers appear in light grey when available. Hold Q and press 3 to open this lens.
+
+## LOC_TOOLTIP_CSC_LENS_APOTHECARIES_QUARTER
+Apothecaries' Quarter

@@ -6,7 +6,17 @@ purpose: >
   structurally constrained but original, or curated with editorial judgment.
 reference_file: project/localization/CSC_BAKERS_TEXT.md
 
+# English prose floors follow the shorter Bakers and Tailors examples in
+# each role. Review the historical substance separately from the word count.
+historical_context:
+  district: {paragraphs: 2, min_paragraph_words: 60, min_total_words: 150}
+  stage2: {paragraphs: 2, min_paragraph_words: 45, min_total_words: 140}
+  stage3: {paragraphs: 2, min_paragraph_words: 40, min_total_words: 85}
+  stage4: {paragraphs: 3, min_paragraph_words: 55, min_total_words: 180}
+  service: {paragraphs: 1, min_paragraph_words: 38, min_total_words: 38}
+
 global_rules:
+  - "Apply historical_context to every district, producer and Service, including each distinct venue variant. Use consecutively numbered, original prose paragraphs with plain titles. Review the historical setting, concrete working practices and connection to the institution on each page."
   - "Markdown is the editable source; generated SQL is never edited by hand."
   - "Descriptions state only implemented behavior."
   - "Gameplay bullets follow design order."
@@ -243,6 +253,7 @@ patterns:
     invariant:
       - "Supply-chain chapters describe the implemented stage roles."
       - "Use the exact unadorned title text Base Materials, Specialty Materials, Goods Providers, Sales Districts, and Historical Context; never put icon tokens in pedia section headers."
+      - "Every Base or Specialty Materials entry in the final LocalizedText starts with exactly one [ICON_BULLET] followed by the mapped resource or feature icon and its label. Include the first entry and conditional additions. Separate entries with one [NEWLINE]. Markdown list markers alone are stripped during generation."
 
   - id: LP.PEDIA.RESOURCE_REVERSE_APPEND
     classification: exact_bakers_structure

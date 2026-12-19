@@ -137,10 +137,13 @@ Before implementation handoff, set the phase gate to `ready_for_review` and run:
 py -3 project/tools/quarter_contracts/validate_phase.py tailors foundation --handoff
 ```
 
-The Tailors assertion module deliberately starts each phase with a red sentinel.
-Replace only the approved phase's sentinel with executable checks for all of its
-static assertions before writing the gameplay implementation. Earlier phase
-checks remain active as later phases extend the cumulative SQL and text files.
+Production Tailors has executable assertions for all six phases. Unimplemented
+phases must still fail closed. Phase readiness and acceptance are tracked separately.
+For Apothecaries, use the same commands with `apothecaries`. Its independent SQL
+replay checks all four Gold and Monopolies combinations, native route projections,
+material mappings, Service gates, healing, the starter atlas and lens wiring.
+Install Pillow and Lupa for the atlas and gameplay checks. See the
+[FireTuner review](../../docs/quarters/apothecaries-review.md) for coverage.
 
 Validate the localization pattern catalog directly with:
 

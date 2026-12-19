@@ -1,0 +1,1 @@
+Branch codex/apothecaries-quarter. See project/docs/quarters/apothecaries-review.md for contracts, art scope and QA evidence. Windows Mods contains the tested gameplay package and icon BLP. Original package backup and three native log sets are under Desktop/Codex/csc-apothecaries-offline. Gameplay acceptance and final building art remain open. No AI files changed.
