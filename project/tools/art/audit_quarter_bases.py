@@ -21,6 +21,7 @@ HEROES = {
 ANCIENT = "ARTERA_ANCIENT"
 DEFAULT = "DEFAULT"
 APOTH = "APOTHECARIES"
+SHADE_TREE = "CSC_APOTHECARIES_ShadeTree"
 EFFECTS = {
     "HERBALIST": "2_EFFECT_FAITH",
     "APOTHECARY": "3_EFFECT_HEALING",
@@ -195,6 +196,8 @@ def ancient_yard_issues(ast):
     need matched plan and gameplay views.
     """
     placed = points(ast)
+    if sum(entry(p) == SHADE_TREE for p in placed) != 2:
+        yield "expected the shared shade tree at the well and west yard"
     if any(entry(p).startswith("CSC_ALL_Garden_Wall_Curve") for p in placed):
         yield "refined limestone wall in an Ancient rural yard"
     well = next((p for p in placed if entry(p) == "CSC_ALL_is_Well"), None)
@@ -205,7 +208,7 @@ def ancient_yard_issues(ast):
         return tuple(float(p.findtext("m_position/" + axis)) for axis in "xy")
 
     if not any(
-        entry(p).startswith("Tree_")
+        entry(p) == SHADE_TREE
         and text(p, "m_BoneName") == text(well, "m_BoneName")
         and math.dist(xy(p), xy(well)) <= 5
         for p in placed
@@ -414,6 +417,7 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
             prefix + "Storage_S",
             prefix + "HerbBed",
             prefix + "DryingShade",
+            SHADE_TREE,
         ):
             obj = asset(variant)
             if obj is None:

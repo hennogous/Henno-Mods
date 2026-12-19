@@ -585,6 +585,10 @@
       <m_EntryID text="CSC_ALL_PLNT_ANC_Bld_C" />
       <m_ObjectName text="CSC_ALL_PLNT_ANC_Bld_C" />
     </Element>
+    <Element>
+      <m_EntryID text="CSC_APOTHECARIES_ShadeTree" />
+      <m_ObjectName text="CSC_APOTHECARIES_ShadeTree" />
+    </Element>
   </m_Entries>
   <m_AllowedPlatforms>
     <Element>WINDOWS</Element>

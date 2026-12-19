@@ -2097,6 +2097,110 @@
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="PROP_Scaffold_A" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="" />
+                  <m_CollectionIsLocked>false</m_CollectionIsLocked>
+                  <m_TemplateName text="" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="OPTIONAL" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>13.100000</x>
+              <y>9.000000</y>
+              <z>0.000000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>0.31415927</z>
+            </m_orientation>
+            <m_Name text="EastScaffold" />
+            <m_BoneName text="CSC_ALL_District_Base_CON+PIL" />
+            <m_ModelInstanceName text="CSC_ALL_District_Base_CON+PIL" />
+            <m_scale>0.940000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="PROP_Lumber_B" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="" />
+                  <m_CollectionIsLocked>false</m_CollectionIsLocked>
+                  <m_TemplateName text="" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="OPTIONAL" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>17.300000</x>
+              <y>10.300000</y>
+              <z>0.000000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>0.31415927</z>
+            </m_orientation>
+            <m_Name text="EastTimber" />
+            <m_BoneName text="CSC_ALL_District_Base_CON+PIL" />
+            <m_ModelInstanceName text="CSC_ALL_District_Base_CON+PIL" />
+            <m_scale>0.880000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
                   <m_EntryName text="CSC_ALL_Organic_Patch_L" />
                   <m_XLPClass text="TileBase" />
                   <m_XLPPath text="csc_tilebases.xlp" />
@@ -2143,7 +2247,7 @@
             <m_Name text="Well_00" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.550000</m_scale>
+            <m_scale>0.540000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -2183,8 +2287,8 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-2.600000</x>
-              <y>-0.600000</y>
+              <x>0.800000</x>
+              <y>0.200000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -2195,16 +2299,16 @@
             <m_Name text="Well_01" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.050000</m_scale>
+            <m_scale>1.140000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="Tree_B_Lg_Dirt" />
+                  <m_EntryName text="CSC_APOTHECARIES_ShadeTree" />
                   <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="tilebases.xlp" />
-                  <m_BLPPackage text="landmarks/tilebases" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
                   <m_LibraryName text="TileBase" />
                   <m_ParamName text="Asset" />
                 </Element>
@@ -2235,19 +2339,19 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>0.400000</x>
-              <y>1.900000</y>
+              <x>0.300000</x>
+              <y>1.600000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>-0.17453293</z>
+              <z>-0.10471976</z>
             </m_orientation>
             <m_Name text="Well_02" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.260000</m_scale>
+            <m_scale>1.065000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -2287,19 +2391,19 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>2.300000</x>
-              <y>-0.200000</y>
+              <x>2.600000</x>
+              <y>-1.200000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>-1.01229097</z>
+              <z>-0.34906585</z>
             </m_orientation>
             <m_Name text="Well_03" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.920000</m_scale>
+            <m_scale>1.120000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -2339,25 +2443,25 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-3.600000</x>
-              <y>0.900000</y>
+              <x>-3.400000</x>
+              <y>0.500000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>-0.48869219</z>
+              <z>-0.38397244</z>
             </m_orientation>
             <m_Name text="Well_04" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.480000</m_scale>
+            <m_scale>0.500000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="Tree_C_Lg_Dirt" />
+                  <m_EntryName text="Shrub_Round_Sm_Flowered_White" />
                   <m_XLPClass text="TileBase" />
                   <m_XLPPath text="tilebases.xlp" />
                   <m_BLPPackage text="landmarks/tilebases" />
@@ -2391,19 +2495,19 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-2.100000</x>
-              <y>2.300000</y>
-              <z>0.000000</z>
+              <x>3.200000</x>
+              <y>0.900000</y>
+              <z>-0.090000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>0.52359878</z>
+              <z>0.41887902</z>
             </m_orientation>
             <m_Name text="Well_05" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.970000</m_scale>
+            <m_scale>0.660000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -2547,8 +2651,8 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-18.000000</x>
-              <y>15.500000</y>
+              <x>-14.500000</x>
+              <y>16.600000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -2559,7 +2663,7 @@
             <m_Name text="Store_02" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.490000</m_scale>
+            <m_scale>0.440000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -2617,7 +2721,7 @@
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="IMP_PLNT_ANC_Wall_Rock_Corner" />
+                  <m_EntryName text="Shrub_Round_Sm_Flowered_White" />
                   <m_XLPClass text="TileBase" />
                   <m_XLPPath text="tilebases.xlp" />
                   <m_BLPPackage text="landmarks/tilebases" />
@@ -2651,19 +2755,19 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-12.800000</x>
-              <y>18.600000</y>
-              <z>0.000000</z>
+              <x>-9.300000</x>
+              <y>22.400000</y>
+              <z>-0.080000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>0.20943951</z>
+              <z>-0.19198622</z>
             </m_orientation>
             <m_Name text="Store_04" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.860000</m_scale>
+            <m_scale>0.830000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -2703,8 +2807,8 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-10.500000</x>
-              <y>16.300000</y>
+              <x>-10.900000</x>
+              <y>17.700000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -2715,13 +2819,13 @@
             <m_Name text="Store_05" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.260000</m_scale>
+            <m_scale>1.400000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="Tree_B_Lg_Dirt" />
+                  <m_EntryName text="Tree_C_Lg_Dirt" />
                   <m_XLPClass text="TileBase" />
                   <m_XLPPath text="tilebases.xlp" />
                   <m_BLPPackage text="landmarks/tilebases" />
@@ -2755,8 +2859,60 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>3.100000</x>
-              <y>17.900000</y>
+              <x>-9.100000</x>
+              <y>19.900000</y>
+              <z>0.000000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>0.22689280</z>
+            </m_orientation>
+            <m_Name text="Store_06" />
+            <m_BoneName text="CSC_ALL_District_Base" />
+            <m_ModelInstanceName text="CSC_ALL_District_Base" />
+            <m_scale>1.680000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="Tree_C_Lg_Dirt" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="OPTIONAL" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>2.400000</x>
+              <y>19.000000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -2764,10 +2920,10 @@
               <y>0.000000</y>
               <z>-0.00000000</z>
             </m_orientation>
-            <m_Name text="Store_06" />
+            <m_Name text="Store_07" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.980000</m_scale>
+            <m_scale>1.400000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -2808,7 +2964,7 @@
             </m_CookParams>
             <m_position>
               <x>-5.100000</x>
-              <y>22.400000</y>
+              <y>22.800000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -2816,10 +2972,10 @@
               <y>0.000000</y>
               <z>0.19198622</z>
             </m_orientation>
-            <m_Name text="Store_07" />
+            <m_Name text="Store_08" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.500000</m_scale>
+            <m_scale>0.530000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -2859,8 +3015,8 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-0.800000</x>
-              <y>22.900000</y>
+              <x>-1.300000</x>
+              <y>22.800000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -2868,7 +3024,7 @@
               <y>0.000000</y>
               <z>-0.38397244</z>
             </m_orientation>
-            <m_Name text="Store_08" />
+            <m_Name text="Store_09" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
             <m_scale>0.640000</m_scale>
@@ -2877,7 +3033,7 @@
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="IMP_QuarryREDO_Cart" />
+                  <m_EntryName text="Shrub_semi-circle_C_Flowered_White" />
                   <m_XLPClass text="TileBase" />
                   <m_XLPPath text="tilebases.xlp" />
                   <m_BLPPackage text="landmarks/tilebases" />
@@ -2911,19 +3067,71 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-12.200000</x>
-              <y>13.700000</y>
+              <x>-13.100000</x>
+              <y>15.000000</y>
+              <z>-0.080000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>-0.27925268</z>
+            </m_orientation>
+            <m_Name text="Store_10" />
+            <m_BoneName text="CSC_ALL_District_Base" />
+            <m_ModelInstanceName text="CSC_ALL_District_Base" />
+            <m_scale>0.910000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="RES_Spices_Bld_A" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="OPTIONAL" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>-13.200000</x>
+              <y>18.600000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>0.59341195</z>
+              <z>-0.17453293</z>
             </m_orientation>
-            <m_Name text="Store_09" />
+            <m_Name text="Store_11" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.900000</m_scale>
+            <m_scale>0.530000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -2975,7 +3183,7 @@
             <m_Name text="West_00" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.150000</m_scale>
+            <m_scale>1.080000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -3015,7 +3223,7 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-16.500000</x>
+              <x>-16.200000</x>
               <y>-2.000000</y>
               <z>0.000000</z>
             </m_position>
@@ -3171,7 +3379,7 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-19.400000</x>
+              <x>-19.200000</x>
               <y>-4.400000</y>
               <z>0.000000</z>
             </m_position>
@@ -3223,19 +3431,19 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-21.400000</x>
-              <y>4.700000</y>
+              <x>-20.800000</x>
+              <y>4.300000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>-0.33161256</z>
+              <z>-0.15707963</z>
             </m_orientation>
             <m_Name text="West_05" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.860000</m_scale>
+            <m_scale>0.880000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -3275,19 +3483,19 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-12.900000</x>
-              <y>1.200000</y>
+              <x>-13.000000</x>
+              <y>1.500000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>0.66322512</z>
+              <z>0.73303829</z>
             </m_orientation>
             <m_Name text="West_06" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.000000</m_scale>
+            <m_scale>0.880000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -3327,71 +3535,19 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-23.000000</x>
-              <y>-2.500000</y>
+              <x>-19.700000</x>
+              <y>-0.800000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>-0.47123890</z>
+              <z>-0.20943951</z>
             </m_orientation>
             <m_Name text="West_07" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.840000</m_scale>
-          </Element>
-          <Element>
-            <m_CookParams>
-              <m_Values>
-                <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="CSC_APOTHECARIES_Herbalist_Basket" />
-                  <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="csc_tilebases.xlp" />
-                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
-                  <m_LibraryName text="TileBase" />
-                  <m_ParamName text="Asset" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="NONE" />
-                  <m_ParamName text="ConnectionType" />
-                </Element>
-                <Element class="AssetObjects..ArtDefReferenceValue">
-                  <m_ElementName text="DON'T CARE" />
-                  <m_RootCollectionName text="ResourceTags" />
-                  <m_ArtDefPath text="Landmarks.artdef" />
-                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
-                  <m_TemplateName text="Landmarks" />
-                  <m_ParamName text="ResourceType" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="Pivot Height" />
-                  <m_ParamName text="TerrainFollowMode" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="OPTIONAL" />
-                  <m_ParamName text="Cull Mode" />
-                </Element>
-                <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
-                  <m_ParamName text="RandomizeAnims" />
-                </Element>
-              </m_Values>
-            </m_CookParams>
-            <m_position>
-              <x>-20.400000</x>
-              <y>-4.600000</y>
-              <z>0.000000</z>
-            </m_position>
-            <m_orientation>
-              <x>0.000000</x>
-              <y>0.000000</y>
-              <z>0.27925268</z>
-            </m_orientation>
-            <m_Name text="West_08" />
-            <m_BoneName text="CSC_ALL_District_Base" />
-            <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.870000</m_scale>
+            <m_scale>0.720000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -3431,8 +3587,8 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-19.000000</x>
-              <y>-1.700000</y>
+              <x>-16.400000</x>
+              <y>-1.900000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -3440,16 +3596,16 @@
               <y>0.000000</y>
               <z>-0.00000000</z>
             </m_orientation>
-            <m_Name text="West_09" />
+            <m_Name text="West_08" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.060000</m_scale>
+            <m_scale>1.200000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="Tree_B_Lg_Dirt" />
+                  <m_EntryName text="RES_Tea_Bld_B" />
                   <m_XLPClass text="TileBase" />
                   <m_XLPPath text="tilebases.xlp" />
                   <m_BLPPackage text="landmarks/tilebases" />
@@ -3483,19 +3639,71 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-23.800000</x>
-              <y>-6.600000</y>
+              <x>-23.200000</x>
+              <y>-5.200000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>-0.00000000</z>
+              <z>-0.13962634</z>
+            </m_orientation>
+            <m_Name text="West_09" />
+            <m_BoneName text="CSC_ALL_District_Base" />
+            <m_ModelInstanceName text="CSC_ALL_District_Base" />
+            <m_scale>0.360000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_APOTHECARIES_ShadeTree" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="OPTIONAL" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>-24.400000</x>
+              <y>-1.100000</y>
+              <z>0.000000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>-0.43633231</z>
             </m_orientation>
             <m_Name text="West_10" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.120000</m_scale>
+            <m_scale>0.710000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -3535,8 +3743,8 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-25.500000</x>
-              <y>0.700000</y>
+              <x>-15.800000</x>
+              <y>5.100000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -3547,59 +3755,7 @@
             <m_Name text="West_11" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.040000</m_scale>
-          </Element>
-          <Element>
-            <m_CookParams>
-              <m_Values>
-                <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="Tree_C_Lg_Dirt" />
-                  <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="tilebases.xlp" />
-                  <m_BLPPackage text="landmarks/tilebases" />
-                  <m_LibraryName text="TileBase" />
-                  <m_ParamName text="Asset" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="NONE" />
-                  <m_ParamName text="ConnectionType" />
-                </Element>
-                <Element class="AssetObjects..ArtDefReferenceValue">
-                  <m_ElementName text="DON'T CARE" />
-                  <m_RootCollectionName text="ResourceTags" />
-                  <m_ArtDefPath text="Landmarks.artdef" />
-                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
-                  <m_TemplateName text="Landmarks" />
-                  <m_ParamName text="ResourceType" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="Pivot Height" />
-                  <m_ParamName text="TerrainFollowMode" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="OPTIONAL" />
-                  <m_ParamName text="Cull Mode" />
-                </Element>
-                <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
-                  <m_ParamName text="RandomizeAnims" />
-                </Element>
-              </m_Values>
-            </m_CookParams>
-            <m_position>
-              <x>-15.700000</x>
-              <y>4.500000</y>
-              <z>0.000000</z>
-            </m_position>
-            <m_orientation>
-              <x>0.000000</x>
-              <y>0.000000</y>
-              <z>-0.00000000</z>
-            </m_orientation>
-            <m_Name text="West_12" />
-            <m_BoneName text="CSC_ALL_District_Base" />
-            <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.390000</m_scale>
+            <m_scale>1.160000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -3648,7 +3804,7 @@
               <y>0.000000</y>
               <z>0.95993109</z>
             </m_orientation>
-            <m_Name text="West_13" />
+            <m_Name text="West_12" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
             <m_scale>0.810000</m_scale>
@@ -3700,7 +3856,7 @@
               <y>0.000000</y>
               <z>-1.81514242</z>
             </m_orientation>
-            <m_Name text="West_14" />
+            <m_Name text="West_13" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
             <m_scale>0.820000</m_scale>
@@ -3709,7 +3865,7 @@
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="RES_Incense_Bld_A" />
+                  <m_EntryName text="Shrub_semi-circle_C_Flowered_White" />
                   <m_XLPClass text="TileBase" />
                   <m_XLPPath text="tilebases.xlp" />
                   <m_BLPPackage text="landmarks/tilebases" />
@@ -3743,19 +3899,19 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-16.800000</x>
-              <y>-5.000000</y>
-              <z>0.000000</z>
+              <x>-18.100000</x>
+              <y>-5.200000</y>
+              <z>-0.070000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>-0.13962634</z>
+              <z>0.20943951</z>
             </m_orientation>
-            <m_Name text="West_15" />
+            <m_Name text="West_14" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.440000</m_scale>
+            <m_scale>0.820000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -3795,8 +3951,8 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-19.300000</x>
-              <y>-6.700000</y>
+              <x>-21.100000</x>
+              <y>-7.500000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -3804,10 +3960,10 @@
               <y>0.000000</y>
               <z>0.13962634</z>
             </m_orientation>
-            <m_Name text="West_16" />
+            <m_Name text="West_15" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.610000</m_scale>
+            <m_scale>0.560000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -3859,7 +4015,7 @@
             <m_Name text="East_00" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.950000</m_scale>
+            <m_scale>0.930000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -3911,7 +4067,7 @@
             <m_Name text="East_01" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.950000</m_scale>
+            <m_scale>0.900000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -4160,7 +4316,7 @@
             </m_CookParams>
             <m_position>
               <x>12.500000</x>
-              <y>10.000000</y>
+              <y>11.000000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -4171,7 +4327,7 @@
             <m_Name text="East_06" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.150000</m_scale>
+            <m_scale>1.110000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -4263,175 +4419,19 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>18.900000</x>
-              <y>7.800000</y>
+              <x>17.600000</x>
+              <y>6.200000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>0.24434610</z>
+              <z>0.27925268</z>
             </m_orientation>
             <m_Name text="East_08" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.850000</m_scale>
-          </Element>
-          <Element>
-            <m_CookParams>
-              <m_Values>
-                <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="CSC_APOTHECARIES_HerbBed" />
-                  <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="csc_tilebases.xlp" />
-                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
-                  <m_LibraryName text="TileBase" />
-                  <m_ParamName text="Asset" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="NONE" />
-                  <m_ParamName text="ConnectionType" />
-                </Element>
-                <Element class="AssetObjects..ArtDefReferenceValue">
-                  <m_ElementName text="DON'T CARE" />
-                  <m_RootCollectionName text="ResourceTags" />
-                  <m_ArtDefPath text="Landmarks.artdef" />
-                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
-                  <m_TemplateName text="Landmarks" />
-                  <m_ParamName text="ResourceType" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="Pivot Height" />
-                  <m_ParamName text="TerrainFollowMode" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="OPTIONAL" />
-                  <m_ParamName text="Cull Mode" />
-                </Element>
-                <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
-                  <m_ParamName text="RandomizeAnims" />
-                </Element>
-              </m_Values>
-            </m_CookParams>
-            <m_position>
-              <x>18.400000</x>
-              <y>5.500000</y>
-              <z>0.000000</z>
-            </m_position>
-            <m_orientation>
-              <x>0.000000</x>
-              <y>0.000000</y>
-              <z>0.24434610</z>
-            </m_orientation>
-            <m_Name text="East_09" />
-            <m_BoneName text="CSC_ALL_District_Base" />
-            <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.850000</m_scale>
-          </Element>
-          <Element>
-            <m_CookParams>
-              <m_Values>
-                <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="Shrub_90_Curve_End" />
-                  <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="tilebases.xlp" />
-                  <m_BLPPackage text="landmarks/tilebases" />
-                  <m_LibraryName text="TileBase" />
-                  <m_ParamName text="Asset" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="NONE" />
-                  <m_ParamName text="ConnectionType" />
-                </Element>
-                <Element class="AssetObjects..ArtDefReferenceValue">
-                  <m_ElementName text="DON'T CARE" />
-                  <m_RootCollectionName text="ResourceTags" />
-                  <m_ArtDefPath text="Landmarks.artdef" />
-                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
-                  <m_TemplateName text="Landmarks" />
-                  <m_ParamName text="ResourceType" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="Pivot Height" />
-                  <m_ParamName text="TerrainFollowMode" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="OPTIONAL" />
-                  <m_ParamName text="Cull Mode" />
-                </Element>
-                <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
-                  <m_ParamName text="RandomizeAnims" />
-                </Element>
-              </m_Values>
-            </m_CookParams>
-            <m_position>
-              <x>20.700000</x>
-              <y>2.400000</y>
-              <z>0.000000</z>
-            </m_position>
-            <m_orientation>
-              <x>0.000000</x>
-              <y>0.000000</y>
-              <z>-3.12413936</z>
-            </m_orientation>
-            <m_Name text="East_10" />
-            <m_BoneName text="CSC_ALL_District_Base" />
-            <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.750000</m_scale>
-          </Element>
-          <Element>
-            <m_CookParams>
-              <m_Values>
-                <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="Tree_C_Lg_Dirt" />
-                  <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="tilebases.xlp" />
-                  <m_BLPPackage text="landmarks/tilebases" />
-                  <m_LibraryName text="TileBase" />
-                  <m_ParamName text="Asset" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="NONE" />
-                  <m_ParamName text="ConnectionType" />
-                </Element>
-                <Element class="AssetObjects..ArtDefReferenceValue">
-                  <m_ElementName text="DON'T CARE" />
-                  <m_RootCollectionName text="ResourceTags" />
-                  <m_ArtDefPath text="Landmarks.artdef" />
-                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
-                  <m_TemplateName text="Landmarks" />
-                  <m_ParamName text="ResourceType" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="Pivot Height" />
-                  <m_ParamName text="TerrainFollowMode" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="OPTIONAL" />
-                  <m_ParamName text="Cull Mode" />
-                </Element>
-                <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
-                  <m_ParamName text="RandomizeAnims" />
-                </Element>
-              </m_Values>
-            </m_CookParams>
-            <m_position>
-              <x>21.800000</x>
-              <y>4.900000</y>
-              <z>0.000000</z>
-            </m_position>
-            <m_orientation>
-              <x>0.000000</x>
-              <y>0.000000</y>
-              <z>-0.17453293</z>
-            </m_orientation>
-            <m_Name text="East_11" />
-            <m_BoneName text="CSC_ALL_District_Base" />
-            <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.890000</m_scale>
+            <m_scale>0.900000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -4471,19 +4471,175 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>22.600000</x>
-              <y>7.900000</y>
+              <x>21.300000</x>
+              <y>5.000000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>-0.26179939</z>
+              <z>0.13962634</z>
+            </m_orientation>
+            <m_Name text="East_09" />
+            <m_BoneName text="CSC_ALL_District_Base" />
+            <m_ModelInstanceName text="CSC_ALL_District_Base" />
+            <m_scale>0.530000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="RES_Tea_Bld_B" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="OPTIONAL" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>13.100000</x>
+              <y>5.500000</y>
+              <z>0.000000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>-0.29670597</z>
+            </m_orientation>
+            <m_Name text="East_10" />
+            <m_BoneName text="CSC_ALL_District_Base" />
+            <m_ModelInstanceName text="CSC_ALL_District_Base" />
+            <m_scale>0.390000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="IMP_PLNT_ANC_Wall_Rock_Decline" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="OPTIONAL" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>14.500000</x>
+              <y>2.700000</y>
+              <z>0.000000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>1.88495559</z>
+            </m_orientation>
+            <m_Name text="East_11" />
+            <m_BoneName text="CSC_ALL_District_Base" />
+            <m_ModelInstanceName text="CSC_ALL_District_Base" />
+            <m_scale>0.800000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="IMP_PLNT_ANC_Wall_Rock_A" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="OPTIONAL" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>17.900000</x>
+              <y>2.200000</y>
+              <z>0.000000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>-1.62315620</z>
             </m_orientation>
             <m_Name text="East_12" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.670000</m_scale>
+            <m_scale>0.740000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -4523,8 +4679,8 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>15.200000</x>
-              <y>6.600000</y>
+              <x>15.400000</x>
+              <y>9.500000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -4535,59 +4691,7 @@
             <m_Name text="East_13" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.020000</m_scale>
-          </Element>
-          <Element>
-            <m_CookParams>
-              <m_Values>
-                <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="Tree_C_Lg_Dirt" />
-                  <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="tilebases.xlp" />
-                  <m_BLPPackage text="landmarks/tilebases" />
-                  <m_LibraryName text="TileBase" />
-                  <m_ParamName text="Asset" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="NONE" />
-                  <m_ParamName text="ConnectionType" />
-                </Element>
-                <Element class="AssetObjects..ArtDefReferenceValue">
-                  <m_ElementName text="DON'T CARE" />
-                  <m_RootCollectionName text="ResourceTags" />
-                  <m_ArtDefPath text="Landmarks.artdef" />
-                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
-                  <m_TemplateName text="Landmarks" />
-                  <m_ParamName text="ResourceType" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="Pivot Height" />
-                  <m_ParamName text="TerrainFollowMode" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="OPTIONAL" />
-                  <m_ParamName text="Cull Mode" />
-                </Element>
-                <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
-                  <m_ParamName text="RandomizeAnims" />
-                </Element>
-              </m_Values>
-            </m_CookParams>
-            <m_position>
-              <x>23.200000</x>
-              <y>12.400000</y>
-              <z>0.000000</z>
-            </m_position>
-            <m_orientation>
-              <x>0.000000</x>
-              <y>0.000000</y>
-              <z>-0.17453293</z>
-            </m_orientation>
-            <m_Name text="East_14" />
-            <m_BoneName text="CSC_ALL_District_Base" />
-            <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.160000</m_scale>
+            <m_scale>1.030000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -4627,8 +4731,60 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>9.400000</x>
-              <y>5.200000</y>
+              <x>23.900000</x>
+              <y>12.000000</y>
+              <z>0.000000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>-0.17453293</z>
+            </m_orientation>
+            <m_Name text="East_14" />
+            <m_BoneName text="CSC_ALL_District_Base" />
+            <m_ModelInstanceName text="CSC_ALL_District_Base" />
+            <m_scale>1.080000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="Tree_C_Lg_Dirt" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="OPTIONAL" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>9.100000</x>
+              <y>6.700000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -4639,13 +4795,13 @@
             <m_Name text="East_15" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.880000</m_scale>
+            <m_scale>1.170000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="RES_Spices_Bld_A" />
+                  <m_EntryName text="Shrub_semi-circle_C_Flowered_White" />
                   <m_XLPClass text="TileBase" />
                   <m_XLPPath text="tilebases.xlp" />
                   <m_BLPPackage text="landmarks/tilebases" />
@@ -4679,123 +4835,19 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>13.900000</x>
-              <y>4.900000</y>
-              <z>0.000000</z>
+              <x>23.700000</x>
+              <y>7.900000</y>
+              <z>-0.080000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>-0.19198622</z>
+              <z>-1.15191731</z>
             </m_orientation>
             <m_Name text="East_16" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.440000</m_scale>
-          </Element>
-          <Element>
-            <m_CookParams>
-              <m_Values>
-                <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="DIS_Roped_Flags" />
-                  <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="tilebases.xlp" />
-                  <m_BLPPackage text="landmarks/tilebases" />
-                  <m_LibraryName text="TileBase" />
-                  <m_ParamName text="Asset" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="NONE" />
-                  <m_ParamName text="ConnectionType" />
-                </Element>
-                <Element class="AssetObjects..ArtDefReferenceValue">
-                  <m_ElementName text="DON'T CARE" />
-                  <m_RootCollectionName text="ResourceTags" />
-                  <m_ArtDefPath text="Landmarks.artdef" />
-                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
-                  <m_TemplateName text="Landmarks" />
-                  <m_ParamName text="ResourceType" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="Pivot Height" />
-                  <m_ParamName text="TerrainFollowMode" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="OPTIONAL" />
-                  <m_ParamName text="Cull Mode" />
-                </Element>
-                <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
-                  <m_ParamName text="RandomizeAnims" />
-                </Element>
-              </m_Values>
-            </m_CookParams>
-            <m_position>
-              <x>16.800000</x>
-              <y>2.600000</y>
-              <z>0.000000</z>
-            </m_position>
-            <m_orientation>
-              <x>0.000000</x>
-              <y>0.000000</y>
-              <z>-1.29154365</z>
-            </m_orientation>
-            <m_Name text="East_17" />
-            <m_BoneName text="CSC_ALL_District_Base" />
-            <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.810000</m_scale>
-          </Element>
-          <Element>
-            <m_CookParams>
-              <m_Values>
-                <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="CSC_ALL_Workbench_Narrow" />
-                  <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="csc_tilebases.xlp" />
-                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
-                  <m_LibraryName text="TileBase" />
-                  <m_ParamName text="Asset" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="NONE" />
-                  <m_ParamName text="ConnectionType" />
-                </Element>
-                <Element class="AssetObjects..ArtDefReferenceValue">
-                  <m_ElementName text="DON'T CARE" />
-                  <m_RootCollectionName text="ResourceTags" />
-                  <m_ArtDefPath text="Landmarks.artdef" />
-                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
-                  <m_TemplateName text="Landmarks" />
-                  <m_ParamName text="ResourceType" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="Pivot Height" />
-                  <m_ParamName text="TerrainFollowMode" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="OPTIONAL" />
-                  <m_ParamName text="Cull Mode" />
-                </Element>
-                <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
-                  <m_ParamName text="RandomizeAnims" />
-                </Element>
-              </m_Values>
-            </m_CookParams>
-            <m_position>
-              <x>11.900000</x>
-              <y>4.200000</y>
-              <z>0.000000</z>
-            </m_position>
-            <m_orientation>
-              <x>0.000000</x>
-              <y>0.000000</y>
-              <z>0.40142573</z>
-            </m_orientation>
-            <m_Name text="East_18" />
-            <m_BoneName text="CSC_ALL_District_Base" />
-            <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.930000</m_scale>
+            <m_scale>0.880000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -5095,80 +5147,28 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-21.000000</x>
-              <y>-16.000000</y>
+              <x>-20.500000</x>
+              <y>-15.800000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>-0.85521133</z>
+              <z>-0.73303829</z>
             </m_orientation>
             <m_Name text="Garden_05" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.850000</m_scale>
+            <m_scale>0.930000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="CSC_APOTHECARIES_HerbBed" />
+                  <m_EntryName text="RES_Tea_Bld_C" />
                   <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="csc_tilebases.xlp" />
-                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
-                  <m_LibraryName text="TileBase" />
-                  <m_ParamName text="Asset" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="NONE" />
-                  <m_ParamName text="ConnectionType" />
-                </Element>
-                <Element class="AssetObjects..ArtDefReferenceValue">
-                  <m_ElementName text="DON'T CARE" />
-                  <m_RootCollectionName text="ResourceTags" />
-                  <m_ArtDefPath text="Landmarks.artdef" />
-                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
-                  <m_TemplateName text="Landmarks" />
-                  <m_ParamName text="ResourceType" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="Pivot Height" />
-                  <m_ParamName text="TerrainFollowMode" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="OPTIONAL" />
-                  <m_ParamName text="Cull Mode" />
-                </Element>
-                <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
-                  <m_ParamName text="RandomizeAnims" />
-                </Element>
-              </m_Values>
-            </m_CookParams>
-            <m_position>
-              <x>-15.100000</x>
-              <y>-16.000000</y>
-              <z>0.000000</z>
-            </m_position>
-            <m_orientation>
-              <x>0.000000</x>
-              <y>0.000000</y>
-              <z>0.24434610</z>
-            </m_orientation>
-            <m_Name text="Garden_06" />
-            <m_BoneName text="CSC_ALL_District_Base" />
-            <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.800000</m_scale>
-          </Element>
-          <Element>
-            <m_CookParams>
-              <m_Values>
-                <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="CSC_APOTHECARIES_HerbBed" />
-                  <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="csc_tilebases.xlp" />
-                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
                   <m_LibraryName text="TileBase" />
                   <m_ParamName text="Asset" />
                 </Element>
@@ -5200,27 +5200,27 @@
             </m_CookParams>
             <m_position>
               <x>-15.700000</x>
-              <y>-18.300000</y>
+              <y>-16.300000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>0.24434610</z>
+              <z>-0.13962634</z>
             </m_orientation>
-            <m_Name text="Garden_07" />
+            <m_Name text="Garden_06" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.800000</m_scale>
+            <m_scale>0.390000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="CSC_APOTHECARIES_Herbalist_Basket" />
+                  <m_EntryName text="RES_Spices_Bld_A" />
                   <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="csc_tilebases.xlp" />
-                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
                   <m_LibraryName text="TileBase" />
                   <m_ParamName text="Asset" />
                 </Element>
@@ -5251,19 +5251,123 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-19.100000</x>
-              <y>-18.800000</y>
+              <x>-12.700000</x>
+              <y>-17.700000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>0.12217305</z>
+              <z>-0.26179939</z>
+            </m_orientation>
+            <m_Name text="Garden_07" />
+            <m_BoneName text="CSC_ALL_District_Base" />
+            <m_ModelInstanceName text="CSC_ALL_District_Base" />
+            <m_scale>0.540000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="IMP_PLNT_IND_Wood_Fence_A" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="OPTIONAL" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>-14.100000</x>
+              <y>-19.600000</y>
+              <z>0.000000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>-0.05235988</z>
             </m_orientation>
             <m_Name text="Garden_08" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
             <m_scale>0.780000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="IMP_PLNT_IND_Wood_Fence_A" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="OPTIONAL" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>-12.500000</x>
+              <y>-19.300000</y>
+              <z>0.000000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>-0.17453293</z>
+            </m_orientation>
+            <m_Name text="Garden_09" />
+            <m_BoneName text="CSC_ALL_District_Base" />
+            <m_ModelInstanceName text="CSC_ALL_District_Base" />
+            <m_scale>0.430000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -5304,7 +5408,7 @@
             </m_CookParams>
             <m_position>
               <x>-10.600000</x>
-              <y>-19.800000</y>
+              <y>-20.200000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -5312,10 +5416,10 @@
               <y>0.000000</y>
               <z>0.17453293</z>
             </m_orientation>
-            <m_Name text="Garden_09" />
+            <m_Name text="Garden_10" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.070000</m_scale>
+            <m_scale>0.970000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -5355,8 +5459,8 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>-24.100000</x>
-              <y>-15.100000</y>
+              <x>-24.000000</x>
+              <y>-15.000000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -5364,62 +5468,10 @@
               <y>0.000000</y>
               <z>-0.26179939</z>
             </m_orientation>
-            <m_Name text="Garden_10" />
-            <m_BoneName text="CSC_ALL_District_Base" />
-            <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.560000</m_scale>
-          </Element>
-          <Element>
-            <m_CookParams>
-              <m_Values>
-                <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="Tree_C_Lg_Dirt" />
-                  <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="tilebases.xlp" />
-                  <m_BLPPackage text="landmarks/tilebases" />
-                  <m_LibraryName text="TileBase" />
-                  <m_ParamName text="Asset" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="NONE" />
-                  <m_ParamName text="ConnectionType" />
-                </Element>
-                <Element class="AssetObjects..ArtDefReferenceValue">
-                  <m_ElementName text="DON'T CARE" />
-                  <m_RootCollectionName text="ResourceTags" />
-                  <m_ArtDefPath text="Landmarks.artdef" />
-                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
-                  <m_TemplateName text="Landmarks" />
-                  <m_ParamName text="ResourceType" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="Pivot Height" />
-                  <m_ParamName text="TerrainFollowMode" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="OPTIONAL" />
-                  <m_ParamName text="Cull Mode" />
-                </Element>
-                <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
-                  <m_ParamName text="RandomizeAnims" />
-                </Element>
-              </m_Values>
-            </m_CookParams>
-            <m_position>
-              <x>-11.500000</x>
-              <y>-16.600000</y>
-              <z>0.000000</z>
-            </m_position>
-            <m_orientation>
-              <x>0.000000</x>
-              <y>0.000000</y>
-              <z>0.92502450</z>
-            </m_orientation>
             <m_Name text="Garden_11" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.940000</m_scale>
+            <m_scale>0.550000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -5471,7 +5523,7 @@
             <m_Name text="Garden_12" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.100000</m_scale>
+            <m_scale>1.020000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -5627,7 +5679,7 @@
             <m_Name text="Garden_15" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.388000</m_scale>
+            <m_scale>0.370000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -5667,8 +5719,8 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>17.600000</x>
-              <y>-8.700000</y>
+              <x>17.700000</x>
+              <y>-9.200000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -5679,7 +5731,59 @@
             <m_Name text="Garden_16" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.060000</m_scale>
+            <m_scale>1.230000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="Shrub_Round_Sm_Flowered_White" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="OPTIONAL" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>20.800000</x>
+              <y>-10.400000</y>
+              <z>-0.080000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000</x>
+              <y>0.000000</y>
+              <z>0.19198622</z>
+            </m_orientation>
+            <m_Name text="Garden_17" />
+            <m_BoneName text="CSC_ALL_District_Base" />
+            <m_ModelInstanceName text="CSC_ALL_District_Base" />
+            <m_scale>1.020000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -5719,8 +5823,8 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>14.700000</x>
-              <y>-8.700000</y>
+              <x>15.300000</x>
+              <y>-9.900000</y>
               <z>0.000000</z>
             </m_position>
             <m_orientation>
@@ -5728,10 +5832,10 @@
               <y>0.000000</y>
               <z>-0.00000000</z>
             </m_orientation>
-            <m_Name text="Garden_17" />
+            <m_Name text="Garden_18" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>1.130000</m_scale>
+            <m_scale>1.040000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -5780,7 +5884,7 @@
               <y>0.000000</y>
               <z>0.73303829</z>
             </m_orientation>
-            <m_Name text="Garden_18" />
+            <m_Name text="Garden_19" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
             <m_scale>0.840000</m_scale>
@@ -5832,10 +5936,10 @@
               <y>0.000000</y>
               <z>-0.00000000</z>
             </m_orientation>
-            <m_Name text="Garden_19" />
+            <m_Name text="Garden_20" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.630000</m_scale>
+            <m_scale>0.600000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -5884,7 +5988,7 @@
               <y>0.000000</y>
               <z>-2.35619449</z>
             </m_orientation>
-            <m_Name text="Garden_20" />
+            <m_Name text="Garden_21" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
             <m_scale>0.680000</m_scale>
@@ -5893,7 +5997,7 @@
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="RES_Spices_Bld_A" />
+                  <m_EntryName text="Shrub_semi-circle_C_Flowered_White" />
                   <m_XLPClass text="TileBase" />
                   <m_XLPPath text="tilebases.xlp" />
                   <m_BLPPackage text="landmarks/tilebases" />
@@ -5927,19 +6031,19 @@
               </m_Values>
             </m_CookParams>
             <m_position>
-              <x>16.400000</x>
-              <y>-17.000000</y>
-              <z>0.000000</z>
+              <x>15.800000</x>
+              <y>-17.600000</y>
+              <z>-0.090000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
               <y>0.000000</y>
-              <z>-0.41887902</z>
+              <z>-0.15707963</z>
             </m_orientation>
-            <m_Name text="Garden_21" />
+            <m_Name text="Garden_22" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.460000</m_scale>
+            <m_scale>0.730000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -5988,114 +6092,10 @@
               <y>0.000000</y>
               <z>-0.69813170</z>
             </m_orientation>
-            <m_Name text="Garden_22" />
+            <m_Name text="Garden_23" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
             <m_scale>0.440000</m_scale>
-          </Element>
-          <Element>
-            <m_CookParams>
-              <m_Values>
-                <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="PROP_Scaffold_A" />
-                  <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="tilebases.xlp" />
-                  <m_BLPPackage text="landmarks/tilebases" />
-                  <m_LibraryName text="TileBase" />
-                  <m_ParamName text="Asset" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="NONE" />
-                  <m_ParamName text="ConnectionType" />
-                </Element>
-                <Element class="AssetObjects..ArtDefReferenceValue">
-                  <m_ElementName text="DON'T CARE" />
-                  <m_RootCollectionName text="ResourceTags" />
-                  <m_ArtDefPath text="" />
-                  <m_CollectionIsLocked>false</m_CollectionIsLocked>
-                  <m_TemplateName text="" />
-                  <m_ParamName text="ResourceType" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="Pivot Height" />
-                  <m_ParamName text="TerrainFollowMode" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="OPTIONAL" />
-                  <m_ParamName text="Cull Mode" />
-                </Element>
-                <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
-                  <m_ParamName text="RandomizeAnims" />
-                </Element>
-              </m_Values>
-            </m_CookParams>
-            <m_position>
-              <x>13.100000</x>
-              <y>9.000000</y>
-              <z>0.000000</z>
-            </m_position>
-            <m_orientation>
-              <x>0.000000</x>
-              <y>0.000000</y>
-              <z>0.31415927</z>
-            </m_orientation>
-            <m_Name text="EastScaffold" />
-            <m_BoneName text="CSC_ALL_District_Base_CON+PIL" />
-            <m_ModelInstanceName text="CSC_ALL_District_Base_CON+PIL" />
-            <m_scale>0.940000</m_scale>
-          </Element>
-          <Element>
-            <m_CookParams>
-              <m_Values>
-                <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="PROP_Lumber_B" />
-                  <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="tilebases.xlp" />
-                  <m_BLPPackage text="landmarks/tilebases" />
-                  <m_LibraryName text="TileBase" />
-                  <m_ParamName text="Asset" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="NONE" />
-                  <m_ParamName text="ConnectionType" />
-                </Element>
-                <Element class="AssetObjects..ArtDefReferenceValue">
-                  <m_ElementName text="DON'T CARE" />
-                  <m_RootCollectionName text="ResourceTags" />
-                  <m_ArtDefPath text="" />
-                  <m_CollectionIsLocked>false</m_CollectionIsLocked>
-                  <m_TemplateName text="" />
-                  <m_ParamName text="ResourceType" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="Pivot Height" />
-                  <m_ParamName text="TerrainFollowMode" />
-                </Element>
-                <Element class="AssetObjects..StringValue">
-                  <m_Value text="OPTIONAL" />
-                  <m_ParamName text="Cull Mode" />
-                </Element>
-                <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
-                  <m_ParamName text="RandomizeAnims" />
-                </Element>
-              </m_Values>
-            </m_CookParams>
-            <m_position>
-              <x>17.300000</x>
-              <y>10.300000</y>
-              <z>0.000000</z>
-            </m_position>
-            <m_orientation>
-              <x>0.000000</x>
-              <y>0.000000</y>
-              <z>0.31415927</z>
-            </m_orientation>
-            <m_Name text="EastTimber" />
-            <m_BoneName text="CSC_ALL_District_Base_CON+PIL" />
-            <m_ModelInstanceName text="CSC_ALL_District_Base_CON+PIL" />
-            <m_scale>0.880000</m_scale>
           </Element>
         </m_Points>
       </m_attachmentPoints>

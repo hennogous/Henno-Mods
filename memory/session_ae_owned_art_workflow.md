@@ -1,6 +1,6 @@
 # AE-owned 3D assembly workflow — 12 October 2026
 
-## 19 December 2026 · Medicinal garden Blender study
+## 19 December 2026 · Medicinal garden in the game
 
 Henno wants the bases to set the scene and hint at the trade. Save the
 recognisable process, specialist tools, shop counter and production scale
@@ -8,21 +8,27 @@ for the hero. Use the generated concept for composition, shade and shelter.
 The shared roads, stocked store, central well and approved hero stay fixed.
 
 The two scenes in `Desktop/Codex/CSC-Ancient-River/village/Apothecaries village.blend`
-are review proposals. The earlier game captures still show the previous
-assembly. The trial drops from five beds and two shades to one of each,
+record the design. Compare against the earlier game captures using
+`Desktop/Codex/CSC-Ancient-River/production/comparison/compare.html`.
+The update drops from five beds and two shades to one of each,
 with a fenced kitchen garden, a domestic front court and a broad shade tree.
 The [Blender recipe](../project/tools/blender/csc_model/recipes/courtyard.py)
-uses existing paint and is the proposed third custom base prop. Two trees
+uses existing paint and is the third custom base prop. Two trees
 share the design at different scales. Worked snapshots measure 81 and 72
 instances, 15.50% and 13.44% projected coverage, minimum clearance 53.61.
 Both hero variants clear the surviving gardens in plan.
 
-Use the packed scenes for review. The local `village.py` and `place.py`
-scripts insert the proposed trees into the Blender inspection data in place
-of temporary citrus stand-ins. Never promote the staging ASTs directly.
-If approved, finish UV2, bake and validate the trees, bind their states,
-register them, check the tree identity in the yard audit and compare a
-fresh cook in the game. Keep changes outside the game assets until then.
+Use the main ASTs as placement authority. The old Blender study scripts
+use temporary citrus stand-ins. The production tree has an independent
+UV2 bake and an editable master in the local `production` folder. See the
+[atlas allocations](../project/docs/art/apothecaries-quarter-art.md#what-was-built).
+
+Henno pointed out the Asset Editor Hot Load button. On Shadow the installed
+`Firaxis.ATF.dll` exposes `IHotLoadService.RequestHotLoad` for documents or
+consumers and `IHotLoadData` for package and ArtDef paths. A future controlled
+test should compare the same Worked view before and after a small recook
+and check whether the tile needs restaging. No live reload verified in this
+pass. Use the documented APIs only and avoid competing for the tuner socket.
 
 ## 19 December 2026 · A district should be a little world
 

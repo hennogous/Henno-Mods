@@ -30,10 +30,10 @@ For these Ancient yards, pair the well with a tree and use chunky rural stone. C
 |---|---:|---:|---:|---:|
 | Campus, Holy Site, Encampment 01 | 69–76 | 13.16–16.55% | 2.28–7.92% | 36–51 |
 | Bakers’ and Tailors’ 01 | 79–81 | 15.74–15.90% | 9.06–9.50% | 28 |
-| Apothecaries’ 01 | 81 | 15.09% | 8.70% | 53.1 |
+| Apothecaries’ 01 | 81 | 15.50% | 8.75% | 53.6 |
 | Campus, Holy Site, Encampment 02 | 60–73 | 12.15–12.88% | 2.28–7.59% | 36–51 |
 | Bakers’ mill openings 02 and 03 | 72–82 | 12.88–14.19% | 7.55–8.43% | 32–52 |
-| Apothecaries’ 02 | 72 | 12.81% | 6.96% | 53.1 |
+| Apothecaries’ 02 | 72 | 13.44% | 7.27% | 53.6 |
 
 These are flat bind-pose measurements. One visible AST instance can have many mesh groups. The tool projects the union of non-decal triangles reaching above ground on a one-unit grid. It includes transparent foliage envelopes. The tall-mass check uses triangles reaching above 30 units. The building measure uses selected roof-bearing asset names and includes their whole projected shape. It is approximate. Base instances include nested visible stock. Hero ASTs are counted separately from the district base.
 
@@ -45,9 +45,17 @@ For Apothecaries the well is a shaded gathering place. Repeat the pink spice flo
 
 ### What was built
 
-Ancient 01 has a nursery in front, a west drying yard, an eastern herb plot and the blue-roofed storage yard. Ancient 02 removes only the nursery. Tea, spices and incense come from native TileBase assets. Two new models use the Herbalist surface library. The herb bed has 213 exported vertices and 132 triangles. The drying shade has 396 vertices and 322 triangles. The third small addition is a state-only terracotta pot AST sharing native geometry and materials. Storage and prop states are independent of their culling.
+Ancient 01 suggests a garden village with a fenced kitchen garden, a pair of houses facing a shared front yard, one western drying shade and one eastern herb bed. Tea and spices come from native TileBase assets. Ancient 02 removes only the front group (the `Nursery_` points). Leave the conspicuous mortar, worktable and specialist shopfront to the Herbalist. The central well and western yard use the same spreading shade tree at different scales.
 
-The initial 1024² Quarter B/N/M/G/AO set uses the storage quadrant and previews the Herbalist patches in the first quadrant. The two new props reserve the upper-left 320² on UV2. Repack and rebake them alongside the building when migrating the pilot. Keep the two reserved quadrants free. The cooker reports a nearly uniform metalness sheet and a high vertex-to-triangle ratio on the herb bed, with zero identical duplicate vertices. Review mipmaps and repeated material seams when filling the sheet.
+The three custom garden models share one material and reuse Herbalist paint on the Quarter’s 1024² B/N/M/G/AO set. The terracotta pot is a separate state-only wrapper. The lower-right quadrant supplies storage. Keep the two unused quadrants free. Read these UV2 bake rectangles from the top left, with the upper bounds excluded.
+
+| Model | Exported vertices | Triangles | AO allocation |
+|---|---:|---:|---|
+| Drying shade | 396 | 322 | Joint 320 × 320 bake with bed at (0, 0), shade first |
+| Herb bed | 213 | 132 | Same joint bake, bed second |
+| Shade tree | 525 | 552 | Independent 192 × 192 bake at (320, 0) |
+
+Bake the [tree](../../tools/blender/csc_model/recipes/courtyard.py) alone with the toolkit’s local occlusion pass, then apply `tree_quarter_uvs` once. Preserve all other AO pixels and rebuild the mip chain. Repack and rebake the props alongside the hero when migrating its pilot material. The tree uses the same Worked visibility and OPTIONAL culling as the bed and shade.
 
 ### Tint and construction
 
@@ -57,9 +65,11 @@ The native `IMP_PLNT_ANC_Bld_B` and `C` cottages display damaged shells and blac
 
 ### In-game review
 
-The Windows cook resolved 144 TileBase entries. FireTuner staged Ancient Construction, Worked and Worked with the standard Herbalist through Civ VI AssetPreview on a disposable Continents map. At vanilla maximum zoom, the completed well and fillers share a blue tint and the open construction yards show timber and scaffolding. Compare inland (56, 8) and the bend (52, 28). Some outer planting disappears by the water. Keep normal culling. Both beds, the storage yard and the Herbalist stay clear of this bend. From the default angle the Herbalist roof partly hides the foot of the well.
+The garden village Windows cook resolved 145 TileBase entries. FireTuner staged a row centred at (17, 29) and a triangle with Apothecaries in front at (55, 7). The 4K screenshots use vanilla maximum zoom. Toggle the standard Herbalist and Wind Mill independently, leaving the Tailors base fixed. The shade tree appears lighter green than the nearby native trees. The Herbalist roof partly hides the foot of the well.
 
-These six views cover the rendered daytime states. A city progressing naturally through the build queue, later art eras, night, pillage and repair still need separate checks.
+Also compare Construction, Worked and the standard Herbalist inland at (55, 7) and on the bend at (52, 28). The completed well and fillers share a blue tint. Open construction yards show timber and scaffolding. Some outer planting disappears by the water. Keep normal culling. The eastern bed, store, well tree and Herbalist remain visible on this bend.
+
+These are daytime AssetPreview placements on a disposable Continents map. A city progressing naturally through the build queue, later art eras, night, pillage and repair still need separate checks.
 
 ## What selects each base
 

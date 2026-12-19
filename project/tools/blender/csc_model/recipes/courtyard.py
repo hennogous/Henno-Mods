@@ -1,12 +1,25 @@
-"""Broad courtyard shade for the Apothecaries Blender study.
+"""Broad courtyard shade for the Apothecaries' well and western yard.
 
 Return local panel geometry using the existing Herbalist paint swatches.
-The caller owns atlas placement, baking and attachment transforms.
+Run the local AO bake on the tree alone before applying tree_quarter_uvs.
+The base ASTs own the two placements.
 """
 
 from math import cos, pi, sin
 
 from .herbalist import H, T, Part, swatch
+
+
+def tree_quarter_uvs(mesh):
+    """Keep the original 320px bed and shade bake intact on the 1024px atlas."""
+    if mesh.get("garden_quadrant"):
+        raise ValueError("Already in Quarter atlas space")
+    for uv in mesh.uv_layers["UV1"].data:
+        uv.uv = (0.5 * uv.uv.x, 0.5 + 0.5 * uv.uv.y)
+    # The tree occupies [320,512) × [0,192) from the top left on disk.
+    for uv in mesh.uv_layers["UV2"].data:
+        uv.uv = ((320 + 192 * uv.uv.x) / 1024, (832 + 192 * uv.uv.y) / 1024)
+    mesh["garden_quadrant"] = True
 
 
 def _bough(part, sections):

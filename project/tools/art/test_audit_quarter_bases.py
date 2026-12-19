@@ -42,13 +42,24 @@ class QuarterAuditTests(unittest.TestCase):
             )
             self.assertEqual(list(bases.ancient_yard_issues(ast)), [])
             for point in bases.points(ast):
-                if bases.entry(point).startswith("Tree_"):
+                if bases.entry(point) == bases.SHADE_TREE:
                     point.find("m_position/x").text = "20"
                 if bases.entry(point).startswith("IMP_PLNT_ANC_Wall_Rock"):
                     bases.field(point, "Asset").find("m_EntryName").set(
                         "text", "CSC_ALL_Garden_Wall_Curve"
                     )
             self.assertEqual(len(list(bases.ancient_yard_issues(ast))), 2)
+
+    def test_preview_citrus_cannot_replace_the_shade_trees(self):
+        ast = bases.xml(MOD / "Assets/CSC_APOTHECARIES_Ancient_Base_01.ast")
+        for point in bases.points(ast):
+            if bases.entry(point) == bases.SHADE_TREE:
+                bases.field(point, "Asset").find("m_EntryName").set(
+                    "text", "RES_Citrus_Tree_Bld_A"
+                )
+        problems = list(bases.ancient_yard_issues(ast))
+        self.assertTrue(any("shared shade tree" in message for message in problems))
+        self.assertTrue(any("well court" in message for message in problems))
 
     def test_texture_header_dimensions_and_empty_slot(self):
         with TemporaryDirectory() as directory:
