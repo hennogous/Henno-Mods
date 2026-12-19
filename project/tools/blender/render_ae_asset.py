@@ -158,6 +158,17 @@ class Resolver:
         return self.resolve(ident, ".ast", near)
 
 
+def preview_state(root, model, requested):
+    # Native Clutter instances such as tea and jungle plants only define
+    # Default, even when attached to a Worked TileBase. Never substitute
+    # Default for an explicit state or for other asset classes.
+    if requested == "Worked" and txt(root, "m_ClassName") == "Clutter":
+        states = {txt(row, "m_StateName") for row in model.findall("m_GroupStates/Element")}
+        if states == {"Default"}:
+            return "Default"
+    return requested
+
+
 class Assembly:
     def __init__(self, resolver, state="Worked"):
         self.r, self.state = resolver, state
@@ -198,8 +209,9 @@ class Assembly:
             ident, geo_id = txt(model, "m_Name"), txt(model, "m_GeoName")
             model_names.add(ident)
             state_rows = {}
+            selected = preview_state(root, model, self.state)
             for row in model.findall("m_GroupStates/Element"):
-                if txt(row, "m_StateName") == self.state:
+                if txt(row, "m_StateName") == selected:
                     pair = (txt(row, "m_MeshName"), txt(row, "m_GroupName"))
                     if pair in state_rows:
                         raise ValueError(f"Duplicate {self.state} state row: {path}, {pair}")

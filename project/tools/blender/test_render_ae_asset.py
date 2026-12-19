@@ -143,6 +143,36 @@ class AssemblyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing attachment owner"):
             Assembly(self.resolver()).asset(path)
 
+    def test_default_only_clutter_in_worked_assembly(self):
+        path = self.asset("Tea")
+        tree = ET.parse(path)
+        root = tree.getroot()
+        kind = root.find("m_ClassName")
+        if kind is None:
+            kind = ET.SubElement(root, "m_ClassName")
+        kind.set("text", "Clutter")
+        states = root.find(".//m_GroupStates")
+        states.remove(states[1])
+        states[0].find("m_StateName").set("text", "Default")
+        tree.write(path)
+
+        def groups(state="Worked"):
+            assembly = Assembly(self.resolver(), state)
+            return assembly.assets[assembly.asset(path)]["models"][0]["groups"]
+
+        self.assertEqual(len(groups()), 1)
+        self.assertFalse(groups("Pillaged"))
+        kind.set("text", "TileBase")
+        tree.write(path)
+        self.assertFalse(groups())
+        kind.set("text", "Clutter")
+        explicit = ET.fromstring(ET.tostring(states[0]))
+        explicit.find("m_StateName").set("text", "Worked")
+        explicit.find(".//m_bValue").set("text", "false")
+        states.append(explicit)
+        tree.write(path)
+        self.assertFalse(groups())
+
     def test_missing_visible_geo_group_fails(self):
         path = self.asset("Building")
         geo = self.mod / "Geometries/Building.geo"

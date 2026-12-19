@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSC · Workshop studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#172620;color:#f6edd7;font:16px/1.45 system-ui,sans-serif}
+main{width:min(97%,1510px);min-height:100vh;margin:auto;display:grid;grid-template-columns:320px 1fr;gap:3vw;padding:26px 1.8vw;align-items:center}
+h1{font:normal 45px/1 Georgia,serif;margin:14px 0 23px}
+small{font-size:12px;letter-spacing:1.75px;text-transform:uppercase;color:#e5b775}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}
+button{color:inherit;background:#253c32;font:inherit;cursor:pointer;border:1px solid #546958;border-radius:4px;padding:6px 11px}
+button[aria-pressed=true]{color:#212a23;background:#efc480;border-color:#efc480}
+button:hover{border-color:white}a{color:#f8cc85;text-underline-offset:4px}
+p{color:#d5dfd6}
+figure{margin:0;background:#101c17;display:grid;place-items:center;min-height:min(65vw,89vh)}
+img{display:block;width:100%;max-height:91vh;object-fit:contain}
+img.small{width:auto;max-width:100%}footer{font-size:14px;color:#b9c9bf}
+#counts{padding:10px 0;border-top:1px solid #486052;border-bottom:1px solid #486052}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:12px}figure{grid-row:1}h1{font-size:36px;margin:5px 0 14px}nav{margin:5px 0 12px}}
+</style>
+<main>
+<aside>
+<small>Civ Supply Chains · Model review</small>
+<h1 id="title"></h1>
+<nav id="models"></nav>
+<small>Composition</small>
+<nav id="views"></nav>
+<div id="ground"><small>Ground wear</small><nav id="patches"></nav></div>
+<small>Material checks</small>
+<nav id="maps"></nav>
+<div id="counts"></div>
+<p id="info" aria-live="polite"></p>
+<p><a id="open">Full-size PNG</a> · <a id="blend" download>Blender scene</a> · <a id="data">Checks</a></p>
+<p><a id="references" hidden>Compare with Firaxis</a></p>
+<footer>Use ← and → to switch buildings. The scale view uses borrowed Tailors’ neighbours. These are Blender studies awaiting game review.</footer>
+</aside>
+<figure><img id="image" alt="Workshop review"></figure></main>
+<script>
+const builds=/*BUILD_DATA*/
+const options=[
+ ['Scale','scale'],['Standard','standard'],['Expanded','expanded'],['Expanded scale','expanded-scale'],
+ ['Quarter','quarter'],['Reverse','back'],['Plan • expanded','plan'],['Clay','clay'],
+ ['Colour','base-only'],['West −','west-off'],['West +','west-on'],['East −','east-off'],['East +','east-on'],
+ ['Albedo atlas','_B'],['Normal atlas','_N'],['Relief source','_H'],['Occlusion','_A'],
+ ['Bare at scale','scale-bare'],['Bare plan','yard-bare'],['Worn plan','yard']]
+const $=id=>document.getElementById(id)
+let model=0,view=0
+function menu(id,labels,start,select){
+ labels.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{select(i+start);show()};$(id).append(b)})
+}
+menu('models',builds.map(b=>b.label),0,i=>model=i)
+menu('views',options.slice(0,8).map(x=>x[0]),0,i=>view=i)
+menu('maps',options.slice(8,17).map(x=>x[0]),8,i=>view=i)
+menu('patches',options.slice(17).map(x=>x[0]),17,i=>view=i)
+function show(){
+ $('ground').hidden=!builds[model].shared
+ if(view>=17&&!builds[model].shared)view=0
+ const b=builds[model], [title,file]=options[view], extra=[2,3,6].includes(view)
+ const url=b.folder+(file.startsWith('_')?b.stem:'')+file+'.png'
+ $('image').src=url;$('open').href=url;$('image').alt=b.label+' · '+title
+ $('image').className=[0,3,17].includes(view)?'small':''
+ $('title').textContent=b.label
+ $('blend').href=b.folder+b.stem+(extra?'-Expanded':'')+'.blend'
+ $('data').href=b.folder+'validation.json'
+ const peer=extra?b.expanded_peer:b.peer
+ $('references').hidden=!b.references
+ if(b.references){
+  $('references').href=b.references+(peer?'#peer='+encodeURIComponent(peer):'')
+  $('references').textContent=peer?'Compare with Firaxis':'Browse Firaxis references'
+ }
+ const stats=b.metrics[extra?'expanded':'standard']
+ $('counts').textContent=stats.vertices.toLocaleString('en')+' vertices · '+stats.triangles.toLocaleString('en')+' triangles · '+b.height+' units high'
+ $('info').textContent=(view===0?'Look at the building at the bottom. ':'')+(b.tested?b.changed+' changed pixels across '+b.tested+' reference comparisons. ':b.project?'The herb trays use relief projected from a detailed surface. ':'')+(view>=9&&view<=12?'Minus disables normals. Plus enables them.':'')
+ if(b.shared){
+   $('counts').textContent+=' · Shared ground adds '+b.shared.vertices+' vertices and '+b.shared.triangles+' triangles'
+   if(view>=17||view===0)$('info').textContent=b.patches.map(p=>p.reason).join(' ')+' Press G to compare wear.'
+ }
+ for(const [id,index] of [['models',model],['views',view],['maps',view-8],['patches',view-17]]){
+  Array.from($(id).children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)))
+ }
+}
+document.addEventListener('keydown',e=>{
+ if(e.key.toLowerCase()==='g'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&builds[model].shared){
+  view=({0:17,17:0,18:19,19:18})[view]??0
+  show()
+ }
+})
+document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){model=(model+(e.key==='ArrowRight'?1:-1)+builds.length)%builds.length;show()}})
+show()
+</script>
+</html>

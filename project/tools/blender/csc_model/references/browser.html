@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firaxis reference browser · CSC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#282f29;background:#f4f1e9;font:15px/1.45 'Segoe UI',sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button,select,input{border:1px solid #c5c6b9;border-radius:6px;padding:8px 11px;background:#fffdf8;max-width:100%}
+button:hover,select:hover{border-color:#98632f}button[aria-pressed=true]{background:#263f37;color:#fff4d8;border-color:#263f37}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #d5984f}
+header,nav,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{background:#18352e;color:#f9f4e3;padding:16px 3vw;border-bottom:3px solid #c6995d}
+h1,h2,h3{font:normal 29px Georgia,serif;margin:0}h2{font-size:clamp(20px,1.9vw,30px)}h3{font-size:21px}
+small,.eyebrow{font:bold 11px/1.4 'Segoe UI',sans-serif;letter-spacing:1.55px;text-transform:uppercase;color:#786041}
+header small{color:#ebc591}header a{color:inherit}main{display:grid;grid-template-columns:clamp(284px,23vw,370px) minmax(0,1fr);max-width:1900px;margin:auto}
+aside{background:#e8e7dd;border-right:1px solid #cccaba;padding:20px 14px;position:sticky;top:0;align-self:start;display:flex;flex-direction:column;height:calc(100vh - 90px)}
+#search{width:100%;margin:12px 0 7px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.filters select{width:100%;font-size:14px;padding:7px}.bar{margin:12px 1px;font-size:13px;color:#545f56}
+input[type=checkbox]{accent-color:#263f37}#list{overflow:auto;min-height:180px;padding:2px 6px 6px 1px}
+.result{display:flex;gap:11px;width:100%;align-items:center;background:transparent;border-color:transparent;border-bottom:1px solid #d2d3c8;text-align:left;padding:8px 6px;overflow-wrap:anywhere}
+.result:hover{background:#fffaf0}.result[aria-current=true]{border:1px solid #ab7838;background:#fffbef;box-shadow:inset 4px 0 #af733a}
+.result img,.tile{height:55px;width:55px;flex:none;border-radius:3px;object-fit:cover}.tile{background:#d6d7cd;display:grid;place-items:center;font:17px Georgia;color:#546960}
+.result b{display:block;font-weight:600;font-size:14px}.result em{font-size:12px;display:block;color:#546157;font-style:normal}
+#more{width:100%;margin-top:8px}article{min-width:0;padding:21px clamp(14px,2.4vw,48px)}
+nav{margin-bottom:20px}.buttons{display:flex;gap:5px;flex-wrap:wrap}.buttons button{font-size:14px}
+#peer{min-width:195px;max-width:min(100%,310px)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+section{min-width:0}h2{overflow-wrap:anywhere;margin:3px 0 5px}
+.title{display:flex;flex-direction:column;justify-content:flex-end;min-height:72px;margin-bottom:9px}
+.sub{font-size:13px;color:#526357;overflow-wrap:anywhere}
+.scene{display:block;background:#79857d;aspect-ratio:1;position:relative;overflow:hidden;border-radius:6px}
+.scene img{display:block;position:absolute}.caption{position:absolute;left:11px;bottom:10px;font-size:12px;background:#162b25d9;color:#fff8df;border-radius:4px;padding:4px 9px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 8px;gap:6px}
+.metrics div{border-left:2px solid #bd975d;padding-left:9px}.metrics b{font:normal clamp(17px,1.65vw,26px) Georgia,serif;display:block}
+.metrics span{font-size:12px;color:#566257}a{color:#235648;text-underline-offset:3px}
+details{margin:10px 0;border-top:1px solid #cdcec3;padding:9px 0;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}td{padding:5px 3px;border-bottom:1px solid #e0dfd5}td:last-child{text-align:right}
+.note{font-size:13px;color:#566257}.warn{color:#884122;background:#f6e5ca;padding:9px;border-radius:5px}
+#basis{border-left:3px solid #9a773c;padding-left:10px;margin:12px 0 0}.empty{padding:18px;background:#fffaf1;border:1px solid #d9d4c7;border-radius:7px}
+textarea{width:100%;resize:vertical;font:12px/1.5 Consolas,monospace;background:#eff0e8;padding:8px;margin:8px 0}
+@media(max-width:900px){main{grid-template-columns:1fr}aside{height:auto;position:static}#list{max-height:210px;min-height:0}article{padding:16px}header{padding:12px 15px}}
+@media(max-width:620px){.pair{grid-template-columns:1fr}.scene{max-width:96vw}h1{font-size:24px}}
+</style></head>
+<body><header><div><small>Civ Supply Chains &nbsp; / &nbsp; Visual development</small><h1>Firaxis reference browser</h1></div>
+<div><small id="totals"></small><div id="back"></div></div></header>
+<main><aside><div class="row"><h3>Collection</h3><button id="reset">Reset</button></div>
+<input id="search" type="search" aria-label="Search the whole catalogue" placeholder="Workshop, Quarry, DIS_PRD…">
+<div class="filters"><select id="group" aria-label="Type"></select><select id="era" aria-label="Art era"></select></div>
+<div class="bar"><span id="count" aria-live="polite"></span><label><input id="ready" type="checkbox" checked> Previewed only</label></div>
+<div id="list"></div></aside>
+<article><nav><div class="buttons" id="modes"><button data-mode="paint">Paint</button><button data-mode="clay">Clay</button><button data-mode="plan">Ground plan</button></div>
+<div class="buttons"><button id="scale" aria-pressed="true">Same scale</button><button id="fit" aria-pressed="false">Fit each</button></div></nav>
+<div class="row"><small>Selected asset</small><label>Compare with &nbsp;<select id="peer"></select></label></div>
+<div class="pair"><section id="left"></section><section id="right"></section></div>
+<p class="note" id="basis"></p>
+<details><summary>How to read these studies</summary>
+<p>Same scale shows the same number of Blender units per pixel and aligns the ground at the centre of each footprint. Fit each frames the individual silhouette. Click a view for its full PNG. Paint and clay hide projected decals. Ground plan includes them on a flat inspection floor.</p>
+<p>The counts include buried foundations and exclude projected cards. Native counts sum referenced vertices per visible group and instance. CSC counts split on UV seams. Shared vertices across different material groups can therefore count more than once. Height is the highest point above the Z = 0 plane. Width and depth follow the scene axes.</p>
+<p>These local Blender reconstructions use a static pose and authored attachment points. Terrain, game culling, effects and dynamic landmark selection can change the result. Era and culture are explicit source tags. Default is a fallback. The catalogue covers base-game Pantry assets only. Only selected map models have been rendered. Keep inspection files separate from mod exports.</p></details>
+<details><summary id="missingTitle"></summary><p id="missing" class="note"></p></details></article></main>
+<script>
+const data=/*DATA*/
+const $=id=>document.getElementById(id)
+const clean=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const human=s=>s.replace(/^(BUILDING|RESOURCE|IMPROVEMENT|FEATURE|TERRAIN|DISTRICT|ARTERA)_/,'').toLowerCase().split('_').map(t=>t.charAt(0).toUpperCase()+t.slice(1)).join(' ')
+const fmt=n=>n.toLocaleString('en',{maximumFractionDigits:1})
+const tag=r=>r.links.find(l=>l.group==='BUILDING')||r.links[0]
+const title=r=>r.kind==='CSC'?r.name:tag(r)?human(tag(r).id):r.name.replace(/_/g,' ')
+const eras=r=>[...new Set(r.links.map(l=>l.era).filter(Boolean))]
+const rows=data.assets
+const ready=rows.filter(r=>r.preview).sort((a,b)=>(b.kind==='CSC')-(a.kind==='CSC')||title(a).localeCompare(title(b)))
+let current=rows.find(r=>r.name==='DIS_PRD_Workshop'&&r.preview)||ready[0]||rows[0]
+const requested=new URLSearchParams(location.hash.slice(1)).get('peer')
+const linked=ready.find(r=>r.kind==='CSC'&&(r.sha===requested||r.name===requested))
+let peer=linked||ready.find(r=>r.name==='Stonecutter')||ready.find(r=>r!==current)||ready[0]
+let mode='paint',equal=true,limit=75
+const normalize=q=>q.toLowerCase().replace(/[_-]/g,' ')
+for(const [i,r] of rows.entries()){
+ r.key=i
+ r.search=normalize([r.name,r.kind,...r.links.flatMap(l=>[l.id,l.name,l.entry,l.culture,l.era,l.package])].join(' '))
+}
+function option(id,key,text){const o=document.createElement('option');o.value=key;o.textContent=text;$(id).append(o)}
+option('group','','All types')
+for(const k of ['CSC','BUILDING','IMPROVEMENT','DISTRICT','RESOURCE','FEATURE','TERRAIN'])option('group',k,k==='CSC'?'CSC studies':human(k))
+for(const k of [...new Set(rows.map(r=>r.kind))].sort())if(k!=='CSC')option('group','@'+k,k)
+option('era','','All eras')
+for(const k of [...new Set(rows.flatMap(eras))].sort())option('era',k,human(k))
+for(const r of ready)option('peer',r.key,r.kind==='CSC'?r.name:r.name+' · '+r.preview.state)
+$('totals').textContent=fmt(rows.filter(r=>r.kind!=='CSC').length)+' Pantry assets  /  '+ready.length+' previews'
+$('missingTitle').textContent=data.missing.length+' unresolved map bindings'
+$('missing').textContent=data.missing.map(r=>[r.id,r.entry||r.error].filter(Boolean).join(' / ')).join(' · ')
+if(data.review)$('back').innerHTML='<a href="'+clean(data.review)+'">Return to workshop review</a>'
+if(requested&&!linked)$('back').innerHTML+='<p class="warn">The requested build is absent. Showing the default comparison.</p>'
+function list(){
+ const words=normalize($('search').value.trim()).split(/\s+/),kind=$('group').value,era=$('era').value
+ const matches=rows.filter(r=>(!$('ready').checked||r.preview)&&words.every(w=>r.search.includes(w))&&
+   (!kind||kind==='CSC'&&r.kind==='CSC'||kind==='@'+r.kind||r.links.some(l=>l.group===kind&&(!era||l.era===era)))&&
+   (!era||eras(r).includes(era))).sort((a,b)=>Number(!!b.preview)-Number(!!a.preview)||title(a).localeCompare(title(b)))
+ $('count').textContent=fmt(matches.length)+' matches'
+ $('list').innerHTML=matches.slice(0,limit).map(r=>'<button class="result" data-id="'+r.key+'" aria-current="'+(r===current)+'">'+
+ (r.preview?'<img loading="lazy" src="'+clean(r.preview.folder)+'paint.png" alt="">':'<span class="tile">'+clean(r.kind.slice(0,2))+'</span>')+
+ '<span><b>'+clean(title(r))+'</b><em>'+clean(r.kind==='CSC'?'CSC · '+r.preview?.state:r.name)+'</em><em>'+clean(eras(r).map(human).join(' / '))+'</em></span></button>').join('')+
+ (matches.length>limit?'<button id="more">Show more</button>':matches.length?'':'<p>Try a shorter search or clear the filters.</p>')
+}
+function table(items){return '<table>'+items.map(([a,b])=>'<tr><td>'+clean(a)+'</td><td>'+clean(b)+'</td></tr>').join('')+'</table>'}
+function details(label,body){return '<details><summary>'+clean(label)+'</summary>'+body+'</details>'}
+function command(r){
+ const q=x=>"'"+String(x).replaceAll("'","''")+"'"
+ if(!data.command)return 'Use the command-line renderer with --stage and --blender.'
+ return 'python -B '+q(data.script)+' --extend --output '+q(data.output)+' --pantry '+q(data.pantry)+' --blender '+q(data.command.blender)+' --stage '+q(data.command.stage)+' --select '+q(r.name)
+}
+function panel(r,span,top){
+ if(!r)return '<p>Select assets to render with the CLI first.</p>'
+ const p=r.preview,angles=p?.[mode==='plan'?'plan':'angle']
+ let html='<div class="title"><h2>'+clean(title(r))+'</h2><div class="sub">'+clean(r.kind==='CSC'?'CSC · Procedural study':r.name+' · '+r.kind)+'</div></div>'
+ if(r.issue)html+='<p class="warn">'+clean(r.issue)+(p?' · Previous preview retained.':'')+'</p>'
+ if(p){
+  const w=equal?100*angles.span/span:100, x=(100-w)/2, y=equal?100*(top-angles.offset-angles.span/2)/span:0
+  const path=clean(p.folder),src=path+mode+'.png'
+  html+='<a class="scene" href="'+src+'"><img alt="'+clean(r.name)+'" style="width:'+w+'%;left:'+x+'%;top:'+y+'%" src="'+src+'"><span class="caption">'+clean(p.state)+(p.resource?' · '+clean(human(p.resource)):'')+'</span></a>'
+  html+='<div class="metrics">'+[[p.top,'Height'],[p.vertices,'Vertices'],[p.triangles,'Triangles']].map(([n,k])=>'<div><b>'+fmt(n)+'</b><span>'+k+'</span></div>').join('')+'</div>'
+  html+='<p class="sub">Footprint '+p.size.slice(0,2).map(fmt).join(' × ')+' · Lowest Z '+fmt(p.bottom)+' · '+p.decals+' decal triangles</p>'
+  html+='<div class="row"><a href="'+path+'inspection.blend">Blender study</a><a href="'+path+'report.json">Measurements</a></div>'
+  if(p.warnings.length)html+=details('Preview limits ('+p.warnings.length+')','<p class="note">'+p.warnings.map(clean).join('<br>')+'</p>')
+  html+=details('Mesh groups ('+p.parts.length+')',table(p.parts.map(o=>[o.name+' / '+o.material,fmt(o.triangles)+' tris · '+o.uv+' UV'])))
+  html+=details('Textures ('+Object.keys(p.textures).length+')',table(Object.entries(p.textures).map(([k,v])=>[k,v.join(' × ')])))
+ }else{
+  html+='<div class="empty"><h3>Catalogue entry</h3><p>This asset has no rendered preview. The static renderer targets map geometry. Units, effects and leaders may require specialised tools.</p>'
+  if(r.kind!=='CSC')html+='<p>PowerShell · render and refresh this file</p><textarea readonly rows="6" aria-label="Render command">'+clean(command(r))+'</textarea>'
+  html+='</div>'
+ }
+ if(r.links.length)html+=details('ArtDef variants ('+r.links.length+')',r.links.map(l=>'<p><b>'+clean(l.id)+'</b><br>'+clean([l.name,l.era,l.culture,l.herobuilding].filter(Boolean).join(' · '))+'<br>'+clean(l.xlp)+' → '+clean(l.entry)+'</p>').join(''))
+ html+='<div class="note">'+clean(r.path||r.blend)+'<br>'+clean(r.states.join(' · '))+(r.attachments?' · '+r.attachments+' attachment points':'')+'</div>'
+ return html
+}
+function show(){
+ const fs=[current,peer].filter(r=>r?.preview).map(r=>r.preview[mode==='plan'?'plan':'angle'])
+ const top=Math.max(0,...fs.map(f=>f.span/2+f.offset)),span=top+Math.max(0,...fs.map(f=>f.span/2-f.offset))
+ $('left').innerHTML=panel(current,span,top);$('right').innerHTML=panel(peer,span,top)
+ if(peer)$('peer').value=peer.key
+ for(const el of $('modes').children)el.setAttribute('aria-pressed',el.dataset.mode===mode)
+ $('scale').setAttribute('aria-pressed',equal);$('fit').setAttribute('aria-pressed',!equal)
+ $('basis').textContent=(equal&&span?'Shared span '+fmt(span)+' units · Z = 0 aligned. ':'Individual framing. ')+(mode==='plan'?'Ground cards included where present.':'Projected ground cards hidden. ')+ ' Static Blender studies, base SDK.'
+}
+function filter(){limit=75;$('list').scrollTop=0;list()}
+$('list').onclick=e=>{if(e.target.id==='more'){limit+=75;list();return}const el=e.target.closest('[data-id]');if(el){current=rows[Number(el.dataset.id)];list();show()}}
+$('search').oninput=()=>{$('ready').checked=!$('search').value&&!!ready.length;filter()}
+$('group').onchange=$('era').onchange=$('ready').onchange=filter
+$('reset').onclick=()=>{$('search').value=$('group').value=$('era').value='';$('ready').checked=!!ready.length;filter()}
+$('peer').onchange=()=>{peer=rows[Number($('peer').value)];show()}
+$('modes').onclick=e=>{if(e.target.dataset.mode){mode=e.target.dataset.mode;show()}}
+$('fit').onclick=()=>{equal=false;show()};$('scale').onclick=()=>{equal=true;show()}
+$('ready').checked=!!ready.length;list();show()
+</script></body></html>
