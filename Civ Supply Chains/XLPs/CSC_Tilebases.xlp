@@ -533,6 +533,50 @@
       <m_EntryID text="CSC_Level_2_Modern_Workshop" />
       <m_ObjectName text="CSC_Level_2_Modern_Workshop" />
     </Element>
+    <Element>
+      <m_EntryID text="CSC_APOTHECARIES_Herbalist" />
+      <m_ObjectName text="CSC_APOTHECARIES_Herbalist" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_APOTHECARIES_Herbalist_Mortar" />
+      <m_ObjectName text="CSC_APOTHECARIES_Herbalist_Mortar" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_APOTHECARIES_Herbalist_Basket" />
+      <m_ObjectName text="CSC_APOTHECARIES_Herbalist_Basket" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_APOTHECARIES_Herbalist_Cart" />
+      <m_ObjectName text="CSC_APOTHECARIES_Herbalist_Cart" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_APOTHECARIES_Herbalist_2" />
+      <m_ObjectName text="CSC_APOTHECARIES_Herbalist_2" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_APOTHECARIES_Ancient_Base_01" />
+      <m_ObjectName text="CSC_APOTHECARIES_Ancient_Base_01" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_APOTHECARIES_Ancient_Base_02" />
+      <m_ObjectName text="CSC_APOTHECARIES_Ancient_Base_02" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_APOTHECARIES_Storage_S" />
+      <m_ObjectName text="CSC_APOTHECARIES_Storage_S" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_APOTHECARIES_HerbBed" />
+      <m_ObjectName text="CSC_APOTHECARIES_HerbBed" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_APOTHECARIES_DryingShade" />
+      <m_ObjectName text="CSC_APOTHECARIES_DryingShade" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_ALL_Pot_Orange_Worked" />
+      <m_ObjectName text="CSC_ALL_Pot_Orange_Worked" />
+    </Element>
   </m_Entries>
   <m_AllowedPlatforms>
     <Element>WINDOWS</Element>
