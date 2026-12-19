@@ -15,6 +15,20 @@ SPEC.loader.exec_module(VALIDATOR)
 
 
 class DesignReferenceTests(unittest.TestCase):
+    def test_source_locks_across_git_checkouts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "reference.md"
+            path.write_bytes(b"one\r\ntwo\r\n")
+            locked = VALIDATOR.sha256(path)
+            path.write_bytes(b"one\ntwo\n")
+            self.assertTrue(VALIDATOR.matches_source_hash(path, locked))
+            for changed in (b"one\r\ntwo\n", b"one \ntwo\n", b"one\ntwo", b"one\n2\n"):
+                path.write_bytes(changed)
+                self.assertFalse(VALIDATOR.matches_source_hash(path, locked))
+            binary = path.with_suffix(".dds")
+            binary.write_bytes(b"one\ntwo\n")
+            self.assertFalse(VALIDATOR.matches_source_hash(binary, locked))
+
     def test_resolves_ids_containing_periods(self) -> None:
         design = {
             "buildings": [

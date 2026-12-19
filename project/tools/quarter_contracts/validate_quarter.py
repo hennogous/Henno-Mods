@@ -78,6 +78,23 @@ def load_yaml(path: Path) -> dict[str, Any]:
     return value
 
 
+def matches_source_hash(path: Path, expected: str) -> bool:
+    """Keep content locks portable across Git's LF and CRLF text checkouts."""
+    if sha256(path) == expected:
+        return True
+    if path.suffix.lower() not in {".md", ".sql"}:
+        return False
+    data = path.read_bytes()
+    lf = data.replace(b"\r\n", b"\n")
+    # Accept only the other uniform checkout representation. Preserve BOM,
+    # whitespace, final newline and the published approval hash exactly.
+    crlf = lf.replace(b"\n", b"\r\n")
+    if b"\r" in lf or data not in (lf, crlf):
+        return False
+    other = crlf if data == lf else lf
+    return hashlib.sha256(other).hexdigest() == expected
+
+
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -744,8 +761,7 @@ def validate_quarter(quarter: str, check_clean_start: bool) -> Validation:
 
     canonical_path = ROOT / str(design.get("canonical_source", ""))
     if canonical_path.is_file():
-        actual = sha256(canonical_path)
-        if actual != design.get("canonical_source_sha256"):
+        if not matches_source_hash(canonical_path, design.get("canonical_source_sha256", "")):
             result.error("design canonical source hash is stale")
     else:
         result.error(f"missing canonical design source: {canonical_path}")
@@ -755,8 +771,7 @@ def validate_quarter(quarter: str, check_clean_start: bool) -> Validation:
         if not source_path.is_file():
             result.error(f"missing locked source: {locked.get('path')}")
             continue
-        actual = sha256(source_path)
-        if actual != locked.get("sha256"):
+        if not matches_source_hash(source_path, locked.get("sha256", "")):
             result.error(f"locked source changed: {locked.get('path')}")
 
     gameplay_patterns = {
