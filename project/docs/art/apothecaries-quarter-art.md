@@ -22,14 +22,18 @@ Use normal `OPTIONAL` culling for base props, planting, equipment and stock. Kee
 
 Compare the same art era, hero occupancy and Worked state. A little fuller than vanilla is fine. Use the existing CSC examples as the upper reference. Check the tile with its hero and alternate after measuring the base alone.
 
+**Judge each yard as a place to spend time.** At the same scale as Bakers’, follow the entrance from the lane, find the place to sit or work and identify what gives it shelter. Check that the house faces its yard, a harvest has somewhere to go and the busiest ground connects those activities. Use shade, a hedge or a low boundary to frame a quiet corner. Leave room to walk. Projected coverage cannot distinguish a detached shrub from a cottage with a working garden.
+
+For these Ancient yards, pair the well with a tree and use chunky rural stone. Combine short runs, corners and tapered pieces with their ends touching. Reserve pale curved limestone for formal settings such as the Stage 4 ring. Where a path ends abruptly, cover the join at the threshold or use a softer organic wear patch. Check the footprint **and both ends** in plan and from the player’s angle. The polished pair keeps the shared roads and uses no extra curved path cards.
+
 | Ancient base | Visible instances | Projected area | Area above 30 units | Tightest edge |
 |---|---:|---:|---:|---:|
 | Campus, Holy Site, Encampment 01 | 69–76 | 13.16–16.55% | 2.28–7.92% | 36–51 |
 | Bakers’ and Tailors’ 01 | 79–81 | 15.74–15.90% | 9.06–9.50% | 28 |
-| Apothecaries’ 01 | 81 | 14.69% | 6.73% | 50.5 |
+| Apothecaries’ 01 | 81 | 15.63% | 8.31% | 53.1 |
 | Campus, Holy Site, Encampment 02 | 60–73 | 12.15–12.88% | 2.28–7.59% | 36–51 |
 | Bakers’ mill openings 02 and 03 | 72–82 | 12.88–14.19% | 7.55–8.43% | 32–52 |
-| Apothecaries’ 02 | 72 | 12.57% | 5.23% | 50.5 |
+| Apothecaries’ 02 | 72 | 13.35% | 6.57% | 53.1 |
 
 These are flat bind-pose measurements. One visible AST instance can have many mesh groups. The tool projects the union of non-decal triangles reaching above ground on a one-unit grid. It includes transparent foliage envelopes. The tall-mass check uses triangles reaching above 30 units. The building measure uses selected roof-bearing asset names and includes their whole projected shape. It is approximate. Base instances include nested visible stock. Hero ASTs are counted separately from the district base.
 
@@ -39,7 +43,7 @@ Ancient 01 has a nursery in front, a west drying yard, an eastern herb plot and 
 
 The initial 1024² Quarter B/N/M/G/AO set uses the storage quadrant and previews the Herbalist patches in the first quadrant. The two new props reserve the upper-left 320² on UV2. Repack and rebake them alongside the building when migrating the pilot. Keep the two reserved quadrants free. The cooker reports a nearly uniform metalness sheet and a high vertex-to-triangle ratio on the herb bed, with zero identical duplicate vertices. Review mipmaps and repeated material seams when filling the sheet.
 
-In the matched previews the hard white native trim now takes a muted blue tint through the red tint-mask channel. The actual game supplies the player colour. The Campus pole references `FX_Flag_Campus` on its timeline. Static Blender previews cannot show this cloth, terrain deformation or live attachment culling. The two small custom props passed the scene validator’s mechanical checks. Review renders were checked overhead and at gameplay size for blocked paths, roof hierarchy, soil wear and state changes. In-game verification is still outstanding.
+In the matched previews the hard white native trim takes a muted blue tint through the red tint-mask channel. The actual game supplies the player colour. The Campus pole references `FX_Flag_Campus` on its timeline. Static Blender previews cannot show this cloth, terrain deformation or live attachment culling. The two small custom props passed the scene validator’s mechanical checks. Review renders were checked overhead and at gameplay size for blocked paths, roof hierarchy and soil wear. In-game verification is still outstanding.
 
 ## What selects each base
 

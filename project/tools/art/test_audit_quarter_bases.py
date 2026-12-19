@@ -12,6 +12,21 @@ MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
 
 
 class QuarterAuditTests(unittest.TestCase):
+    def test_well_tree_and_rural_walls(self):
+        for suffix in ("01", "02"):
+            ast = bases.xml(
+                MOD / "Assets" / f"CSC_APOTHECARIES_Ancient_Base_{suffix}.ast"
+            )
+            self.assertEqual(list(bases.ancient_yard_issues(ast)), [])
+            for point in bases.points(ast):
+                if bases.entry(point).startswith("Tree_"):
+                    point.find("m_position/x").text = "20"
+                if bases.entry(point).startswith("IMP_PLNT_ANC_Wall_Rock"):
+                    bases.field(point, "Asset").find("m_EntryName").set(
+                        "text", "CSC_ALL_Garden_Wall_Curve"
+                    )
+            self.assertEqual(len(list(bases.ancient_yard_issues(ast))), 2)
+
     def test_texture_header_dimensions_and_empty_slot(self):
         with TemporaryDirectory() as directory:
             mod = Path(directory)

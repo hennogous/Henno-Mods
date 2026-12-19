@@ -5,6 +5,7 @@ when reviewing a worktree. Only --strict treats unfinished coverage as failure.
 """
 
 import argparse
+import math
 import re
 import struct
 import xml.etree.ElementTree as ET
@@ -176,6 +177,32 @@ def centre_issues(name, ast, road):
     return []
 
 
+def ancient_yard_issues(ast):
+    """Check the rural vocabulary and the tree by the well in this pair.
+
+    The centre uses the same base bone in both variants. Compare pivots in
+    AE units (5 units = 50 Blender units). Crown clearance and paths still
+    need matched plan and gameplay views.
+    """
+    placed = points(ast)
+    if any(entry(p).startswith("CSC_ALL_Garden_Wall_Curve") for p in placed):
+        yield "refined limestone wall in an Ancient rural yard"
+    well = next((p for p in placed if entry(p) == "CSC_ALL_is_Well"), None)
+    if well is None:
+        return  # centre_issues already reports the missing well
+
+    def xy(p):
+        return tuple(float(p.findtext("m_position/" + axis)) for axis in "xy")
+
+    if not any(
+        entry(p).startswith("Tree_")
+        and text(p, "m_BoneName") == text(well, "m_BoneName")
+        and math.dist(xy(p), xy(well)) <= 5
+        for p in placed
+    ):
+        yield "no tree within the well court"
+
+
 def audit(mod, quarter, pantry=None, ancient_only=False):
     issues, lines = [], []
     prefix = "CSC_" + quarter + "_"
@@ -301,6 +328,7 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
         if quarter == APOTH and name.startswith(prefix):
             if era == ANCIENT:
                 ancient[bool(key[1])] = ast
+                issues.extend(f"{name} {issue}" for issue in ancient_yard_issues(ast))
             for p in points(ast):
                 child = entry(p)
                 if not child:

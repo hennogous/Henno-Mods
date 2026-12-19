@@ -1,5 +1,17 @@
 # AE-owned 3D assembly workflow — 12 October 2026
 
+## 19 December 2026 · A yard should feel like a place
+
+Henno found the first Ancient pair sparse even though the coverage checks passed.
+Compare matched Bakers’ pictures first. Judge shelter, connected activities,
+foreground and background, the walk from the lane and enough space to stop and
+sit. A well needs a tree. Use chunky rural stone walls in these yards and join
+corners, short runs and taper pieces. Pale limestone belongs in formal scenes
+such as the Stage 4 ring. Avoid exposed sharp ends on path cards. Use the
+projected area check to catch crowding, never as proof of a welcoming place.
+The [yard review](../project/docs/art/apothecaries-quarter-art.md#base-review)
+records the revised pair. See `Desktop/Codex/CSC-Ancient-Polish` for comparisons.
+
 ## 19 December 2026 · Ancient bases on main
 
 The Apothecaries gameplay branch merged into main at 8aaad663. Its previously
