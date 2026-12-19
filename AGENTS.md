@@ -176,6 +176,17 @@ before inspecting detail. Preserve approved concepts, Henno's edits and AE place
 - For new building scenes, develop one composition with matched standard and
   expanded concept images. Explore competing designs only on request or when
   review shows the composition needs rethinking. The pair does not require two models.
+- Plan ground wear with every occupational scene. Trace the walk from the
+  district road to the door and the movement of tools, goods and workers.
+  Inspect existing baked and attached decals first. Reuse the shared organic
+  patches or curved path where they clarify that activity. Compare the same
+  view with and without wear at play scale and overhead. Keep deliberate
+  grass and clear roads. Check the cooked result at vanilla maximum zoom.
+  See [ground wear in the modelling toolkit](project/tools/blender/csc_model/README.md#ground-wear).
+- For every Quarter base use the Pantry Hex as a review-only guide. Keep it
+  out of exports. Reuse shared roads, preserve the well through road 03, and
+  switch to the fountain with Stage 4. Check all six river clearances, normal
+  prop culling and [matched density controls](project/docs/art/apothecaries-quarter-art.md#base-review).
 - Reserve independent visual and technical reviews for consequential decisions.
   For small fixes, compare matched before/after views and run the affected checks.
   Clearly label self-checks when independent review is unavailable.

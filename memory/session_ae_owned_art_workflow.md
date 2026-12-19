@@ -1,5 +1,164 @@
 # AE-owned 3D assembly workflow — 12 October 2026
 
+## 19 December 2026 · Ancient bases on main
+
+The Apothecaries gameplay branch merged into main at 8aaad663. Its previously
+uncommitted art, including the Herbalist and both Ancient rows, followed in
+d478e5d8. Work from main going forward. Earlier notes about a stub on main or
+an active branch-only pilot are superseded. No need to reapply the art overlay.
+
+Always use Pantry Hex.fgx as a separate review guide, never export it. Keep the
+shared road models and exact central well, switching to the fountain for Stage 4
+including the route without Stage 3. Use normal OPTIONAL culling for base props.
+Keep river edges clear on all sides. Compare density against vanilla and Henno's
+matched occupancy. Aim for at most three custom props per base family. New decals
+are allowed. Use blue tint-mask previews. Two new models serve both Ancient bases.
+
+See [the checked baselines](../project/docs/art/apothecaries-quarter-art.md#base-review).
+The local source masters, state previews, checks and Windows cook receipt live at
+`Desktop/Codex/CSC-Apothecaries-Ancient`. The blank sky around the tile and
+hex border are review only. Still test on a river bend, in-game flag FX and night.
+
+## 19 December 2026 · Quarter bases before modelling
+
+Henno confirmed [the Apothecaries’ plan](../project/docs/art/apothecaries-quarter-art.md).
+Always check when Stage 2 unlocks to decide Ancient 02. Irrigation means
+Apothecaries needs Ancient empty and Herbalist, then six Tailors-style rows.
+Support Alchemist before Apothecary. Bakers’ Water Mill is a special branch.
+Start with a fully dressed medicinal garden, small herb beds, shaded drying and
+terracotta stock. Preserve streets, remove groups by occupied zone, grow storage,
+test the Campus construction flag and check the same tile in damage and at night.
+
+Keep the approved Herbalist loft. Stage 2 needs a real donkey doorway and space
+to hide the whole load. Check the full animation against the Service cart.
+The donkey starts with large storage. Test the existing path first.
+
+One 1024² set per Quarter including N/M/G/AO, one quadrant per hero and the
+fourth for S/M/L. Integrated details share their building quadrant. Reusable
+CSC props use the shared atlas. Check existing art first, then ImageGen or
+procedural artwork with visual approval at gameplay scale. Keep native props
+and known-good references. Worked-only applies to hero and storage props.
+Fillers inherit native states. Do not spend an asset on Unworked alone.
+District selection of that state is unverified.
+
+Run `project/tools/art/audit_quarter_bases.py` from main against the playable
+worktree's mod path. The 19 December reports in `Desktop/Codex/CSC-Quarter-Audit-20261219`
+cover 14 Bakers and 7 Tailors selections and 19 pilot findings. No district
+modelling or game changes during this review.
+
+## 19 December 2026 · Playable Herbalist hookup
+
+The installed Windows CSC matched the Apothecaries gameplay worktree
+`Desktop/Codex/csc-apothecaries`, branch `codex/apothecaries-quarter`.
+That worktree now has the uncommitted `CSC_APOTHECARIES_Herbalist` and
+`_2` assets, three props and ArtDef/XLP wiring. The live mod uses its
+original identity and the merged `Landmarks/CSC_Tilebases` package.
+Rebuilding from the main checkout with the old Quarter stub would lose
+the hookup. No changes were made to gameplay or to Tailors' own entries.
+The installed base borrows Tailors' Ancient 01 and Classical 01/02.
+
+The installation receipt, previous files and checks are under
+`Desktop/Codex/CSC-Herbalist-Playable-20261219`. The installed files and
+cook passed offline verification. Henno chose to play personally and keep
+FireTuner open. No launch or new saves for this installation. The captures
+below show the matching earlier isolated trial.
+
+## 19 December 2026 · Apothecaries and adjacent Service art
+
+Henno likes the Herbalist drying loft. Keep it and focus on the Apothecaries'
+Quarter. Park the Stonecutter. Its upper level felt added to reach a height.
+Design levels together around a real use, connected structure and useful
+clearance. The benchmark of 110 units belongs to comparable two-storey forms.
+Hero buildings must read above filler at vanilla maximum zoom. A larger
+footprint, a strong silhouette and an integrated working yard can do this for
+a single-storey Stage 2 / Level 1 building. Give the yard a unifying job.
+
+An alternate communicates a Service reaching an adjacent tile. Keep normal
+activity, add an outward delivery such as a cart carrying relevant goods and
+use part of the actual road. Stationary works and storage still stay clear.
+Sample the Quarter icon for both roof states. Standard uses a muted dark roof
+with muted light accents. Active uses brighter colours with a light roof and
+dark accents. Compare the Bakers' and Tailors' base and _2 atlases. Inspect
+the delivery in plan and the pair together in game. The Herbalist dispatches
+incense to a Shrine. See the CSC skill's art production conventions.
+
+Henno wants only terracotta for the three extra Herbalist pots. Omit
+them if suitable clay pieces are unavailable. The earlier green and
+purple pots introduced competing colours. Use the Pantry when the local
+library lacks a good match. The saved assemblies in
+`Desktop/Codex/CSC-Herbalist-Terracotta-20261219/pantry` use a pot left
+of the door and two beside the drying rack in both states. Check the
+door pot is visible past the cart in game. The Blender build alone omits
+these native attachments.
+
+Open `Desktop/Codex/CSC-Herbalist-Terracotta-20261219/index.html` for the
+matched vanilla-zoom pair. A Shrine on the adjacent Holy Site switched
+the Service source and art mirror together from 0 to 1 in the same city.
+No forced property or direct ArtDef selection was needed. The trial uses
+the installed CSC build's gameplay and a temporary identity. See the
+[Herbalist pilot](../project/docs/art/herbalist-assembly-pilot.md).
+
+## 19 December 2026 · Loft comparisons
+
+Start at `Desktop/Codex/CSC-Loft-Study-20261219/index.html`. The current
+candidate is in `revised`. The opt-in `--loft-study` flag preserves both
+110-unit silhouettes and the original vertex counts. The painted Herbalist
+drying bay and quieter canopy read more clearly together. Stonecutter's
+side vent clears the lower roof and the open arch echoes the portal.
+Compare the Workshop, production Watermill, Water Mill, Classical Granary
+and FillerShopA on the Firaxis shelf. These are Blender comparisons only.
+Keep the earlier in-game results tied to their original versions.
+
+## 19 December 2026 · Firaxis reference browser
+
+Open `Desktop/Codex/CSC-Reference-Browser-20261219/shelf/index.html` or
+`Desktop/Codex/CSC-Workshop-Review-20261219/with-references.html`.
+See `project/tools/blender/csc_model/references/README.md` for extension
+and rebuild commands. Keep the ZIP and packed studies local. Use the
+Civ Asset Tool resolver for discovery and CSC's FGX reader for geometry.
+Quarry requires resource filtering even for a single worked state.
+Static comparisons support the in-game check at vanilla maximum zoom.
+
+## 19 December 2026 · Working routes and upper floors
+
+Current workshop reviews live in `Desktop/Codex/CSC-Workshop-Review-20261219`.
+Keep ground wear part of every occupation review. Compare cards off/on
+at play scale and in plan, then check the game. Use the existing shared
+model or organic and curved attachments as appropriate. Henno's Stonecutter
+feedback concerned visual clutter upstairs. The Herbalist needed more
+exposed wall height. See the [pilot notes](../project/docs/art/herbalist-assembly-pilot.md).
+
+## 19 December 2026 · Procedural Herbalist
+
+The new procedural trial is separate from the earlier kit pilot. Start at
+`Desktop/Codex/CSC-Herbalist-Yard-20261219/review.html` for the fuller
+drying bunches and shared Level 1 dirt. Retain the sibling
+`CSC-Herbalist-Phase5-20261219` folder for the original frames. Use the
+[phase 5 notes](../project/docs/art/herbalist-assembly-pilot.md) for the
+source, saved trial assemblies and verification scope. Both intact variants
+were visible at vanilla maximum zoom in real cities. The expanded run used
+direct ArtDef selection. Keep the existing kit and placements intact.
+No production approval or CSC commit.
+
+## 18 December 2026 · Camera for building review
+
+Henno sets final acceptance at **vanilla maximum zoom**. Use Enhanced Camera
+for closer diagnostic feedback only. FireTuner works with both profiles via
+`PlotInfo` and native screenshot files without any desktop capture. See the
+[Herbalist pilot](../project/docs/art/herbalist-assembly-pilot.md) for the
+tested control and real-city Herbalist. The isolated Windows cook is visible
+with a loaned Tailors’ site. It has not been installed in production or
+approved. Use `Desktop/Codex/CSC-assembly-pilot-20261218/phase2/master`
+for the corrected timber and `phase2/pantry` for the latest saved assembly.
+Keep manual AE placements intact. Use the saved assembly for recooking.
+
+For landmark previews set both the era and a valid set of hero buildings.
+Recreate the district on era changes. An isolated Bakers' Bakery without a
+mill has no matching tilebase and can overlap filler in preview. Check the
+era, hero set and selection rules before diagnosing placement defects.
+
+## October assembly agreement
+
 Henno is changing the working method. **Asset Editor owns final placement and assembly.** Blender remains the geometry/UV/material authoring workspace and an optional concept/progress-review area. Blender compositions must not overwrite AE placements on later geometry exports. This supersedes the Blender-master composition guidance for the new workflow; tooling has not yet been adapted.
 
 ## User-directed deliverables

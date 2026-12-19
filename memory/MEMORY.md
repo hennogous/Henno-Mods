@@ -8,6 +8,10 @@ supplies CSC-specific context. Codex discovers all four through junctions
 under `C:\Users\Shadow\.codex\skills`. Start CSC AI work from the AI index
 and numbered roadmap, with reusable engine findings in `civ6-ai`.
 
+For CSC Quarter art, start with the [19 December decisions](session_ae_owned_art_workflow.md)
+and [Apothecaries’ base matrix and checks](../project/docs/art/apothecaries-quarter-art.md).
+The older ImageGen-only prop texture rule has been superseded.
+
 Use `cru121/civ6-dev-ce` on Shadow at `Desktop/Codex/civ6-dev-ce`. Start CE
 changes on feature branches from the latest `origin/dev`. The old `hennogous`
 `csc-dev` branch is historical. Use the [Dev CE setup](../project/docs/civ6-ai/topics/native/workshop-delivery.md)

@@ -1,0 +1,92 @@
+"""Exercise the actual reference Landmarks without writing to the mod."""
+
+import struct
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import audit_quarter_bases as bases
+
+MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
+
+
+class QuarterAuditTests(unittest.TestCase):
+    def test_texture_header_dimensions_and_empty_slot(self):
+        with TemporaryDirectory() as directory:
+            mod = Path(directory)
+            (mod / "Textures").mkdir()
+            path = mod / "Textures/roof.dds"
+            path.write_bytes(struct.pack("<4sIIII", b"DDS ", 124, 0, 256, 512))
+            self.assertEqual(bases.texture_info(mod, "roof"), "roof (512x256)")
+            self.assertEqual(bases.texture_info(mod, ""), "unbound")
+            path.write_bytes(b"DDS ")
+            self.assertIn("invalid", bases.texture_info(mod, "roof"))
+
+    def test_reference_selections(self):
+        for quarter, count in (("BAKERS", 14), ("TAILORS", 7)):
+            with self.subTest(quarter=quarter):
+                rows, issues = bases.audit(MOD, quarter)
+                self.assertEqual(issues, [])
+                self.assertEqual(len(rows), count)
+
+    def test_well_and_fountain_follow_the_fourth_stage(self):
+        for road, base in (("03", "03"), ("04", "04"), ("05", "06")):
+            name = "CSC_TAILORS_Classical_Base_" + base
+            ast = bases.xml(MOD / "Assets" / (name + ".ast"))
+            self.assertFalse(bases.centre_issues(name, ast, road))
+            self.assertTrue(
+                bases.centre_issues(name, ast, "01" if road != "03" else "04")
+            )
+
+    def test_guide_may_not_be_packaged(self):
+        read = bases.xml
+
+        def changed(path):
+            root = read(path)
+            if path.name == "CSC_Tilebases.xlp":
+                root.find("m_Entries/Element/m_ObjectName").set("text", "Hex")
+            return root
+
+        with patch.object(bases, "xml", changed):
+            _, issues = bases.audit(MOD, "TAILORS", ancient_only=True)
+        self.assertIn("Reference hex in exported XLP", issues)
+
+    def test_misplaced_road_and_incomplete_service_rule(self):
+        read = bases.xml
+
+        def changed(path):
+            root = read(path)
+            if path.name == "CSC_TAILORS_Classical_Base_04.ast":
+                for geo in root.iter("m_GeoName"):
+                    if geo.get("text", "").endswith("_Road_Decals"):
+                        geo.set("text", "CSC_ALL_Classical_Base_03_Road_Decals")
+            elif path.name == "CSC_Landmarks.artdef":
+                for value in root.iter("m_Value"):
+                    rule = value.get("text", "")
+                    if "TAILORS_STAGE_4" in rule and " and " in rule:
+                        value.set("text", rule.replace(" and ", " or ", 1))
+            return root
+
+        with patch.object(bases, "xml", changed):
+            _, issues = bases.audit(MOD, "TAILORS")
+        self.assertEqual(len(issues), 2)
+        self.assertTrue(any("04 roads" in issue for issue in issues))
+        self.assertTrue(any("06 check all three" in issue for issue in issues))
+
+    def test_two_independent_upper_buildings(self):
+        rows = dict(bases.expected_rows(bases.APOTH))
+        self.assertEqual(len(rows), 8)
+        self.assertEqual(
+            rows[bases.DEFAULT, ("ALCHEMIST", "HERBALIST"), False], ("04", "L", True)
+        )
+        self.assertEqual(
+            rows[bases.DEFAULT, ("APOTHECARY", "HERBALIST"), False], ("03", "L", True)
+        )
+        self.assertEqual(
+            rows[bases.ANCIENT, ("HERBALIST",), False], ("Ancient", "S", False)
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

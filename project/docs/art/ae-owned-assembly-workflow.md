@@ -15,12 +15,12 @@ composition, replacement-prop alternates and layout-wide prop-pillage guidance.
   A combined scene may be supplied for review, but is optional and never replaces
   the individual export masters. This supersedes the combined prop-kit blend
   requirement. Preserve the separate custom-decal masters below.
-  Continue using/extending the canonical shared prop material/atlas; native
-  pantry props retain their identities, source geometry and materials.
-- **New texture artwork (17 October 2026):** use ImageGen for new custom prop
-  texture artwork, then pack the approved patches into verified empty slots of
-  the canonical shared prop atlas. Reuse existing textures when suitable; the
-  new shared cobbles decal reuses the existing cobble texture/material. Preserve
+  Preserve native geometry and materials on Pantry attachments.
+- **New texture artwork (19 December 2026)** — reuse existing patches first.
+  Henno accepts ImageGen or procedural artwork after gameplay-scale review.
+  Use the shared sheet for reusable CSC props. Pack bespoke integrated details
+  with their building in the [Quarter atlas](apothecaries-quarter-art.md#materials-and-reuse).
+  Verify free space in the current allocation manifest before packing. Preserve
   occupied atlas regions and existing UVs. Companion-map derivation, geometric
   AO baking, packing and validation remain deterministic technical operations.
   Publish accepted patches, maps and allocation/hash manifests together through
@@ -30,16 +30,19 @@ composition, replacement-prop alternates and layout-wide prop-pillage guidance.
   elsewhere may be part of its main geometry. In that case the AST references
   bespoke building GEO/FGX containing the starter building plus those props,
   rather than the generic starter geometry alone. Keep the props editable in
-  Blender and retain shared prop material bindings in identifiable mesh/groups.
+  Blender and retain identifiable groups for state control.
   Their internal positions belong to the geometry master; AE still owns the
   assembly and placement of that geometry and separate attachments. Reusable
   props and props needing independent terrain/placement remain attachments;
-  pantry props always remain native attachments. Bundled bespoke props count
+  use native props directly where possible. If visibility requires a CSC
+  variant, reuse the native geometry and materials. Bundled bespoke props count
   toward the building's existing advisory geometry budget.
-- Each standalone custom prop exports independently as an AE asset/XLP entry. Custom props
-  are hidden in Construction and Pillaged; attachment Cull Mode is PERMANENT.
-  Visibility and culling are separate controls. Bundled props also disappear in
-  Construction/Pillaged through the intact main geometry/group state rules.
+- Each standalone custom prop exports independently as an AE asset/XLP entry.
+  Author ordinary hero and storage props for Worked only, bundled and attached.
+  Check Construction, Pillaged and Unbuilt. Unworked is informational until its
+  use by districts is established. Fillers inherit native states. Keep hero
+  attachments PERMANENT. Use normal OPTIONAL culling for district dressing
+  and storage stock. Check visibility independently.
 - Each new custom decal has its own editable blend and AE export.
 - **Initial AE setup** supplies generic or bespoke main building geometry, its CON+PIL geometry,
   shared base-building PIL decal, custom decals, and one copy of each required

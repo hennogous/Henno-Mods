@@ -17,7 +17,9 @@ def shade():
     g.beam((-30, -7, 31), (30, -7, 31), 3.7, 3.7, T.OAK)
     g.beam((-29, 4, 37.5), (29, 4, 37.5), 3, 3, T.OAK)
     for i, (length, hue) in enumerate([(14, 0), (17, 1), (13, 2), (16, 0), (15, 1)]):
-        drying_bunch(g, -19.8 + i * 9.9, -7, 31, length, 4.6, hue, 1.3 if i % 2 else -1.3)
+        drying_bunch(
+            g, -19.8 + i * 9.9, -7, 31, length, 4.6, hue, 1.3 if i % 2 else -1.3
+        )
     # A scalloped, tensioned linen roof with a turned front hem.
     rows = []
     for y, z in [(-14, 31), (-14, 35), (-4, 36.3), (11, 44.4)]:

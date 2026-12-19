@@ -1,0 +1,128 @@
+# Apothecaries’ Quarter art review
+
+19 December 2026 · Ancient 01 and 02 implemented on main · Windows cook verified
+
+Use **main** for the merged gameplay and art. The two Ancient rows now select Apothecaries’ own bases. Later default rows still borrow Tailors’ Classical 01 and 02. Preserve the Herbalist and its approved drying loft. The old branch and desktop inspection scenes are historical inputs.
+
+## Start with the occupied tile
+
+Build the **empty-of-heroes, fully dressed Quarter** first. Lay out four zones on the shared street network. Reserve the complete footprints of the Herbalist, Apothecary, Alchemist and growing storage yard, including their projections, occupied yards, alternate carts and moving delivery. Then replace only the groups displaced in each variant. Keep surviving neighbours recognisable. Check the two upper buildings independently. In `Data/CSC_Q_APOTHECARIES.sql` both require the Herbalist, so the Alchemist can stand without an Apothecary.
+
+Make a new scene from familiar filler buildings. Bakers’ wheat plots and silo, and Tailors’ cotton buildings, dye building and flax patches, show how small resource cues carry a theme. Henno chose a **medicinal garden** for Apothecaries, with small herb beds, shaded drying and terracotta stock. Choose one or two legible references from the actual resource list (tea, spices, incense, olives, coffee, cocoa or tobacco). Avoid a tiny second Herbalist in the next yard. Review the real painted alpha of a scaled or rotated plot on the tile, especially where it meets roads or slopes. The art implies local production without promising an extra yield.
+
+## Base review
+
+Always load the actual Pantry `Geometries/Hex.fgx` for the six-sided boundary. Keep it outside asset and package graphs. It is an inspection guide only. Preserve the authored road model and transform. Give rivers room to cut into the tile. Check the closest solid geometry to every edge, including foliage and nested attachments. Review visible decal outlines separately. For the Ancient pair the project uses 50 Blender units as a conservative review threshold. This does not predict every in-game river. Check a river bend and a slope after cooking.
+
+Use the central `CSC_ALL_is_Well` through road 03. On roads 04 and 05 use `Fountain_Round_Lg`, including Stage 4 before Stage 3 and the full active variant. Preserve the reference pivot, heading and scale. Additional farm wells have a separate purpose.
+
+Use normal `OPTIONAL` culling for base props, planting, equipment and stock. Keep structural storage and its extension on their established permanent attachments. Hero attachments stay permanent. Author up to about three new prop models across a Quarter’s base family when they improve the story. Custom ground decals are also an option. Prefer reuse and count new meshes, state-only wrappers and placed copies separately.
+
+### Density at the same opening
+
+Compare the same art era, hero occupancy and Worked state. A little fuller than vanilla is fine. Use the existing CSC examples as the upper reference. Check the tile with its hero and alternate after measuring the base alone.
+
+| Ancient base | Visible instances | Projected area | Area above 30 units | Tightest edge |
+|---|---:|---:|---:|---:|
+| Campus, Holy Site, Encampment 01 | 69–76 | 13.16–16.55% | 2.28–7.92% | 36–51 |
+| Bakers’ and Tailors’ 01 | 79–81 | 15.74–15.90% | 9.06–9.50% | 28 |
+| Apothecaries’ 01 | 81 | 14.69% | 6.73% | 50.5 |
+| Campus, Holy Site, Encampment 02 | 60–73 | 12.15–12.88% | 2.28–7.59% | 36–51 |
+| Bakers’ mill openings 02 and 03 | 72–82 | 12.88–14.19% | 7.55–8.43% | 32–52 |
+| Apothecaries’ 02 | 72 | 12.57% | 5.23% | 50.5 |
+
+These are flat bind-pose measurements. One visible AST instance can have many mesh groups. The tool projects the union of non-decal triangles reaching above ground on a one-unit grid. It includes transparent foliage envelopes. The tall-mass check uses triangles reaching above 30 units. The building measure uses selected roof-bearing asset names and includes their whole projected shape. It is approximate. Base instances include nested visible stock. Hero ASTs are counted separately from the district base.
+
+### What was built
+
+Ancient 01 has a nursery in front, a west drying yard, an eastern herb plot and the blue-roofed storage yard. Ancient 02 removes only the nursery. Tea, spices and incense come from native TileBase assets. Two new models use the Herbalist surface library. The herb bed has 213 exported vertices and 132 triangles. The drying shade has 396 vertices and 322 triangles. The third small addition is a state-only terracotta pot AST sharing native geometry and materials. Storage and prop states are independent of their culling.
+
+The initial 1024² Quarter B/N/M/G/AO set uses the storage quadrant and previews the Herbalist patches in the first quadrant. The two new props reserve the upper-left 320² on UV2. Repack and rebake them alongside the building when migrating the pilot. Keep the two reserved quadrants free. The cooker reports a nearly uniform metalness sheet and a high vertex-to-triangle ratio on the herb bed, with zero identical duplicate vertices. Review mipmaps and repeated material seams when filling the sheet.
+
+In the matched previews the hard white native trim now takes a muted blue tint through the red tint-mask channel. The actual game supplies the player colour. The Campus pole references `FX_Flag_Campus` on its timeline. Static Blender previews cannot show this cloth, terrain deformation or live attachment culling. The two small custom props passed the scene validator’s mechanical checks. Review renders were checked overhead and at gameplay size for blocked paths, roof hierarchy, soil wear and state changes. In-game verification is still outstanding.
+
+## What selects each base
+
+Read `ArtDefs/CSC_Landmarks.artdef` → `BuildingSets`, `BaseVariants`, art era, Service rule and priority → `XLPs/CSC_Tilebases.xlp` → saved ASTs. File numbers are local conventions. Roads are model instances. Storage and animated delivery are separate attachments to the base.
+
+| Occupants | Apothecaries’ base | Road | Storage | Moving delivery |
+|---|---|---|---|---|
+| Ancient empty | Ancient 01 | Ancient | S | None |
+| Ancient Herbalist | Ancient 02 | Ancient | S | None |
+| Default empty | Classical 01 | 01 | M | None |
+| Stage 2 alone | Classical 02 | 02 | M | None |
+| 2 + 3 | Classical 03 | 03 | L | Yes |
+| 2 + 4 | Classical 04 | 04 | L | Yes |
+| 2 + 3 + 4, fallback | Classical 05 | 05 | L | Yes |
+| Same occupants, all three Services active | Classical 06 | **05** | L_2 | Yes |
+
+- `ARTERA_ANCIENT` and `DEFAULT` are actual selection tags. Always check the first hero’s unlock. Add Ancient 02 when that hero can arrive while the city still uses Ancient art. Irrigation puts the Herbalist in that category. Use `CSC_ALL_Ancient_Base_Road_Decals` and S storage on both Ancient bases, then follow the six Tailors’ defaults. Check the first turn it can be built, art-era change and reload. A Classical filename alone tells us nothing about the live selection.
+- Bakers’ Ancient 01/02/03 support empty, Wind Mill and Water Mill respectively. The wind branch follows Classical 01–05 and 10 for full active. Water uses 09 (road **01**, M), 06 (03), 07 (04), 08 (05) and 11 (05 active). The large water branch uses `L_No_Delivery` or `L_No_Delivery_2`. Preserve the deliberate exception. Count only bound rows when scoping future eras.
+- The full normal row stays selectable at priority 0. Priority 1 requires the conjunction of three distinct active city intervals, one per Service. Each hero’s own alternate responds independently. Check all eight on/off combinations, loss of a Service, repair, reload and art-era transition. Follow [expanded building art](expanded-building-art.md) from SQL source through Lua mirror to `_ART` classifier and `_ACTIVE` interval. The pilot has Faith only. Healing and Science have SQL keys and still need art bindings.
+- Preserve the road shape and the authored mixture of dirt and paving. Use the actual stage decal, including 05 on the active full base. Leave ordinary work and stock off the carriageway. Review the intentionally road-using Service cart and moving donkey **together**.
+
+## Storage, construction and damage
+
+Use the S/M/L storage family, corresponding CON+PIL models, PIL decals and shared `CSC_ALL_Storage_*_Ext` as the starting point. Dress each size for its Quarter. Bakers’ closed flour sacks go from 3 to 8 to 10 plus three open ones at L. Tailors’ rugs gain textile stock and multiple bales. Show more productive capacity as space grows. L and L_2 already have equal direct attachment counts in each reference (26 Bakers, 22 Tailors). Compare the colour flip and stock visually. More attachments alone do not indicate success.
+
+For every placeable era’s empty base supply construction equipment, materials, ground treatment and an icon-coloured flag. Check `CSC_ALL_District_Base_CON_Decals`, `CSC_ALL_District_Base_CON+PIL` and the separate flag. The Campus candidate `DIS_Ancient_flag_CMP` is a native TileBase with Construction-only visible groups. Verify its colour in context. Tailors keep the construction setup on all seven bases. Bakers use it on Ancient 01/03 and Classical 01/09. Check the reachable construction state before duplicating assets.
+
+Ordinary hero and storage props, including attached and bundled pieces, are Worked-only. Hide them in Construction, Pillaged and Unbuilt. Let district fillers inherit native states and inspect them in context. Record Unworked as informational. The AST vocabulary alone does not establish that the game selects Unworked for districts. Keep the intact shell available and avoid spending an asset solely on that distinction. A unique building needs a convincing construction and ruin silhouette, matched ground damage and repair. Start with inherited damage for district fillers and verify what actually survives. Check night separately across states and Service variants. Use [the existing emissive workflow](quarter-emissive-atlases.md) for UV3 and window light. Check against neighbouring buildings and inspect dark scaffolds and ruins. Keep permanent attachment culling separate from visibility. A native child can advertise extra states even when the parent suppresses them.
+
+## Route cost and design consequence
+
+The alternate hero’s parked delivery signals a Service reaching another tile. The **animated** donkey belongs to large-storage bases, even with no Services active. [Current delivery assets](delivery-assets.md) and [the ground-pivot trial](storage-ground-pivot-trial.md) split the crane and travelling path from the locally animated donkey and sled. The parent supplies `DonkeyPath`, the shared child supplies the gait. Cargo attaches to `Cargo` or `Cargo_TipUpright`.
+
+| Per new Quarter with distinct cargo binding | New TileBase identities | Additional animation resources |
+|---|---|---|
+| Existing route, existing cargo asset | One parent AST and XLP entry | None |
+| Different path, compatible skeleton and timing | Same one parent | Estimate one parent clip, ANM + animation FGX |
+| Newly modelled independent cargo | Add one if needed | None for rigid cargo on an existing bone |
+| Changed gait, timing or skeleton | Reassess child and rig | May require a child clip and asset or new geometry |
+
+Six remaining Quarters with six distinct routes would therefore provisionally add six parents and six clips (12 animation files), assuming existing cargo and the two current Quarters keep sharing. Giving all eight separate paths would need seven more clips relative to the single current path. A new clip against the existing rig still needs a cook and in-game proof. A shared cargo and route can reuse a whole compatible parent.
+
+Before changing a hero, overlay the whole 68-second cycle on the saved base. Check separate storage and delivery origins (Tailors’ 03 has a small offset), crane alignment, cargo pickup, clearances through turns, concealment at both ends, hoof contact on slopes and hidden reset. Keep `Standard_LandmarkNoRandomOffset`, no random phase and synchronized child timing. Translating the parent also moves the crane. Test the actual swept envelope of donkey, sled and load against the Herbalist and cart. Its painted door alone does not establish a traversable opening. Henno wants a real Stage 2 doorway for the donkey to appear and disappear inside. Reserve a deep enough interior and a clear threshold for both directions. Keep the Herbalist loft. First fit the doorway to the existing sweep, then retarget the parent clip if required.
+
+## Materials and reuse
+
+Use a **1024² Quarter set**, one 512² quadrant per hero. Standard and active base colours use matching UVs and the icon palette, with a subdued dark roof and light accents flipping to a brighter light roof and dark accents. Give the Quarter its own normal, metalness, gloss and AO. Reuse repeating material patches within UV1, pack non-overlapping AO islands on UV2 and lay out real emissives on UV3. Follow [shared AO packing](shared-atlas-ao.md) for gutters, variant reuse and separate storage islands. Inspect mip bleed and compare the result in matched game views.
+
+The playable Herbalist has private 2048² B/B_2/N and 1024² AO. Its material leaves metalness, gloss and emissive unbound. The procedural UV3 is a placeholder. One 512² quadrant gives **1/16 of the current colour sheet area and 1/4 of the AO area**. Repack repeated surfaces and bake again before comparing. Keep this pilot as the control.
+
+Use the Firaxis browser as the broad search index. Keep a small proven list with identity, package/library, era/DLC, extents, pivot, material dependencies, state behaviour, screenshot and known pitfalls. Keep editable CSC masters, custom variants and their atlas allocation history. A catalogue hit alone does not establish suitability for a TileBase. Reuse the native dependency directly when it works. If visibility fails, prefer a suitable substitute, then a state-only CSC AST referencing native geometry and materials. Count the extra entry. Never change the Pantry.
+
+Bundle a bespoke nearby detail only if it can share the support height and retain separate state control. Give distant or reusable pieces independent attachments with useful pivots and test terrain follow. Choose culling by role as described above. A unique mesh may sample an existing atlas. Track visible triangles, exported vertices, material groups, placed copies and new asset identities separately. Keep the existing 1,800–2,200 exported-vertex target advisory for bespoke hero work. Review the full tile as well.
+
+### Allocation agreed on 19 December
+
+Pack Herbalist top left, Apothecary top right, Alchemist bottom left and storage S/M/L together bottom right. Pack bespoke integrated details with their building. Use the existing shared atlas for reusable CSC props. Check existing patches first. Either ImageGen or procedural artwork is acceptable for new prop textures, subject to visual approval at gameplay scale.
+
+## Repeatable checks
+
+From the repository root, point the audit at the **source project** under review. Supply the SDK directory containing `Assets` for native visibility checks.
+
+```powershell
+$mod = "Civ Supply Chains"
+$pantry = "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization VI SDK Assets\Civ6\pantry"
+python -B project/tools/art/audit_quarter_bases.py --mod $mod --quarter APOTHECARIES --pantry $pantry
+python -B project/tools/art/audit_quarter_bases.py --mod $mod --pantry $pantry --ancient-only --strict
+python -B project/tools/art/test_audit_quarter_bases.py
+$out = "$HOME\Desktop\Codex\Quarter-base-review"
+python -B project/tools/art/prepare_ancient_bases.py --mod $mod --out $out
+python -B project/tools/art/quarter_density.py --hex "$out\hex.json" "$out\bases.json" --check-ancient
+& 'C:\Program Files\Blender Foundation\Blender 5.1\blender.exe' -b --factory-startup --python-exit-code 1 --python project/tools/blender/review_quarter_base.py -- $out CSC_APOTHECARIES_Ancient_Base_02 --hero CSC_APOTHECARIES_Herbalist --plan
+```
+
+The full Apothecaries check expects all eight rows, including Ancient 02. Use `--quarter BAKERS` or `TAILORS` for controls and `--strict` to fail on findings. Add `--blp <path-to-CSC_Tilebases.blp>` to check cooked entry names and scan for guide references. The byte scan supplements the XLP and AST checks. A clean result covers only the specific fields below.
+
+| Check | Existing coverage | What still needs review |
+|---|---|---|
+| Base selection | [Quarter audit](../../tools/art/audit_quarter_bases.py) checks expected building sets by era, priority, three-way rule and intervals, roads, storage and delivery references, selected XLP/AST resolution, empty-base CON models and flag presence | Actual art-era selection, flag colour, equipment, layout, damage, props left in openings and in-game transitions |
+| Hero variants and states | Same audit checks Apothecaries’ variant counts, active rule names and interval presence, prints direct group visibility, checks known Herbalist prop sources and culling | Classify bundled groups and all other attachments, nested overrides, terrain follow and observed state. The checker cannot infer prop roles from one merged group |
+| Model, roads and budgets | `blender/csc_model/validate.py` checks recipe geometry, UV layers, intersections and sampled road masks. `blender/scene_export/asset_contract.py` checks declared states | Verify saved AST after export. Some recipes assert 110 locally and the attachment helper can start OPTIONAL. Inspect effective alpha, yard readability, lane clearance and actual exported counts |
+| Reuse, maps and cook | The Quarter audit lists local Worked hero material slots and source DDS sizes. `blender/verify_prop_library.py`, `art/audit_art_orphans.py` and `art/audit_legacy_emissive.py` cover specific inventories. `quarter_contracts/validate_quarter.py` covers naming and data conventions | Check atlas ownership, final channel binding, UV2 bake, UV3 glow, dependency closure, cook log and installed package. A terrain preview or AST render cannot establish night or live culling |
+| Animation | `tools/art/check_delivery_road_alignment.py`, `validate_delivery_door.py`, `validate_delivery_deck.py` and `check_delivery_hidden_reset.py` cover specific previous trials | Retarget measurements to the new assembly. Inspect the entire loop on level and sloping terrain with both hero variants |
+| Final approval | Reconstruct the saved assembly and compare matched views | Inspect with neighbours first at **vanilla maximum zoom**, day and night. Also check a slope, several angles, both build orders, all Service masks and the construction → worked → pillaged → repaired sequence. Extra zoom is diagnostic |
+
+The pilot’s mortar, basket and cart allow Unworked. Both main models show the integrated detail and shell together in Worked and Unworked. `DIS_Pot_Orange` also permits Pillaged and Unbuilt. `IMP_Camp_AN_Pot` additionally permits Construction. Inspect actual parent filtering before adding state variants. Retain terracotta or omit the pots. Neither hero AST currently supplies its own construction or ruin shell.

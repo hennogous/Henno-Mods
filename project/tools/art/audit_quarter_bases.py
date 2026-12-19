@@ -1,0 +1,505 @@
+"""Read CSC Landmark selections and check the B/T and Apothecaries base patterns.
+
+Run from any directory. Point --mod at the actual ModBuddy project, especially
+when reviewing a worktree. Only --strict treats unfinished coverage as failure.
+"""
+
+import argparse
+import re
+import struct
+import xml.etree.ElementTree as ET
+from collections import Counter
+from functools import lru_cache
+from pathlib import Path
+
+HEROES = {
+    "BAKERS": ("WIND_MILL", "BAKERY", "CAFE"),
+    "TAILORS": ("TEXTILE_WORKSHOP", "TAILOR", "FASHION_HOUSE"),
+    "APOTHECARIES": ("HERBALIST", "APOTHECARY", "ALCHEMIST"),
+}
+ANCIENT = "ARTERA_ANCIENT"
+DEFAULT = "DEFAULT"
+APOTH = "APOTHECARIES"
+EFFECTS = {
+    "HERBALIST": "2_EFFECT_FAITH",
+    "APOTHECARY": "3_EFFECT_HEALING",
+    "ALCHEMIST": "4_EFFECT_SCIENCE",
+}
+
+
+def xml(path):
+    return ET.fromstring(
+        path.read_bytes().replace(b"AssetObjects::", b"AssetObjects..")
+    )
+
+
+def text(node, key="m_Name"):
+    elem = node.find(key) if node is not None else None
+    return elem.get("text", "") if elem is not None else ""
+
+
+def field(node, key):
+    return next(
+        (e for e in node.iter("Element") if text(e, "m_ParamName") == key), None
+    )
+
+
+def entry(node):
+    return text(field(node, "Asset"), "m_EntryName")
+
+
+def models(ast):
+    return ast.findall("m_GeometrySet/m_ModelInstances/Element")
+
+
+def points(ast):
+    return ast.findall(
+        "m_BehaviorData/m_behaviorDataSets/m_attachmentPoints/m_Points/Element"
+    )
+
+
+def visible(model):
+    result = set()
+    for group in model.findall("m_GroupStates/Element"):
+        switch = field(group, "Visible")
+        if switch is not None and switch.findtext("m_bValue") == "true":
+            result.add(text(group, "m_StateName"))
+    return result
+
+
+def texture_info(mod, texture):
+    if not texture:
+        return "unbound"
+    path = mod / "Textures" / (texture + ".dds")
+    if not path.is_file():
+        return f"{texture} (no local DDS)"
+    with path.open("rb") as source:
+        header = source.read(20)
+    if len(header) != 20 or header[:4] != b"DDS ":
+        return f"{texture} (invalid DDS header)"
+    height, width = struct.unpack_from("<II", header, 12)
+    return f"{texture} ({width}x{height})"
+
+
+def describe_materials(mod, ast):
+    # Inspect bindings on intact local geometry. A separate light mesh can
+    # supply night windows, so individual empty slots are informational.
+    materials = set()
+    for model in models(ast):
+        for group in model.findall("m_GroupStates/Element"):
+            switch = field(group, "Visible")
+            if (
+                text(group, "m_StateName") == "Worked"
+                and switch is not None
+                and switch.findtext("m_bValue") == "true"
+            ):
+                materials.add(text(field(group, "Material"), "m_ObjectName"))
+    for name in sorted(materials):
+        path = mod / "Materials" / (name + ".mtl")
+        if not path.is_file():
+            continue
+        mat = xml(path)
+        bindings = []
+        for slot in ("BaseColor", "Normal", "AO", "Metalness", "Gloss", "Emissive"):
+            texture = text(field(mat, slot), "m_ObjectName")
+            bindings.append(f"{slot}={texture_info(mod, texture)}")
+        yield name + " | " + " | ".join(bindings)
+
+
+def expected_rows(quarter):
+    # Keys describe occupants, independent of author-assigned Base_NN names.
+    first, third, fourth = HEROES[quarter]
+    yield (ANCIENT, (), False), ("Ancient", "S", False)
+    yield (DEFAULT, (), False), ("01", "M", False)
+    for hero in [first, "WATER_MILL"] if quarter == "BAKERS" else [first]:
+        water = hero == "WATER_MILL"
+        # Check the first building's unlock when adding a Quarter. Irrigation
+        # permits a Herbalist while the city still uses Ancient art.
+        if quarter in {"BAKERS", APOTH}:
+            yield (ANCIENT, (hero,), False), ("Ancient", "S", False)
+        yield (DEFAULT, (hero,), False), ("01" if water else "02", "M", False)
+        large = "L_No_Delivery" if water else "L"
+        for occupants, road in [
+            ((third,), "03"),
+            ((fourth,), "04"),
+            ((third, fourth), "05"),
+        ]:
+            key = tuple(sorted((hero, *occupants)))
+            yield (DEFAULT, key, False), (road, large, not water)
+            if road == "05":
+                yield (DEFAULT, key, True), (road, large + "_2", not water)
+
+
+def service_rule_ok(rule, quarter, classifiers):
+    # A missing stage, OR or duplicated classifier must never activate storage.
+    parts = re.split(r"\s+and\s+", rule)
+    matches = [
+        re.fullmatch(
+            r"\[CITYPROP:(CSC_" + quarter + r"_STAGE_([234])_EFFECT_\w+_ACTIVE)\]", p
+        )
+        for p in parts
+    ]
+    return (
+        len(parts) == 3
+        and all(m and m[1] in classifiers for m in matches)
+        and {m[2] for m in matches} == set("234")
+    )
+
+
+GUIDES = {"hex", "hex_ob", "hexmodelgeo", "dis_simplehexob"}
+
+
+def centre_issues(name, ast, road):
+    """The public well changes with Stage 4. A farm well never fills this role."""
+    water = [
+        p
+        for p in points(ast)
+        if entry(p) in {"CSC_ALL_is_Well", "CSC_BAKERS_Well", "Fountain_Round_Lg"}
+    ]
+    late = road in ("04", "05")
+    expected = "Fountain_Round_Lg" if late else "CSC_ALL_is_Well"
+    if name == "CSC_BAKERS_Classical_Base_09":
+        expected = "CSC_BAKERS_Well"
+    if [entry(p) for p in water] != [expected]:
+        return [f"{name} expected exactly one central {expected}"]
+    # Saved AE coordinates (1/10 Blender scale), including the asset pivot offset.
+    target = (
+        (-0.281662, 0.671530, -0.537039) if late else (-1.227905, -1.975082, -1.290532)
+    )
+    if any(
+        abs(float(water[0].findtext(path)) - want) > 0.0001
+        for path, want in zip(
+            ("m_position/x", "m_position/y", "m_orientation/z", "m_scale"), (*target, 1)
+        )
+    ):
+        return [f"{name} displaced central {expected}"]
+    return []
+
+
+def audit(mod, quarter, pantry=None, ancient_only=False):
+    issues, lines = [], []
+    prefix = "CSC_" + quarter + "_"
+    districts = xml(mod / "ArtDefs/CSC_Landmarks.artdef").findall(
+        "m_RootCollections/Element/Element"
+    )
+    dist = next(
+        (d for d in districts if text(d) == "DISTRICT_" + prefix + "QUARTER"), None
+    )
+    if dist is None:
+        return [], [f"No district Landmark for {quarter} in {mod}"]
+    collections = {
+        text(c, "m_CollectionName"): c.findall("Element")
+        for c in dist.find("m_ChildCollections")
+    }
+    sets = {
+        text(s): tuple(
+            sorted(
+                e.get("text").removeprefix("BUILDING_" + prefix)
+                for e in s.iter("m_ElementName")
+                if e.get("text")
+            )
+        )
+        for s in collections["BuildingSets"]
+    }
+    ranges = xml(mod / "ArtDefs/CSC_GamePropertyRanges.artdef")
+    classifiers = set()
+    for row in ranges.findall("m_RootCollections/Element/Element"):
+        prop = text(field(row, "Property Name"), "m_Value")
+        if text(
+            field(row, "Property Source"), "m_Value"
+        ) != "CITY" or not prop.endswith("_ART"):
+            continue
+        for interval in row.findall("m_ChildCollections/Element/Element"):
+            bounds = field(interval, "Range")
+            if (
+                text(interval) == prop.removesuffix("_ART") + "_ACTIVE"
+                and bounds is not None
+                and float(bounds.findtext("m_x")) == 1
+                and float(bounds.findtext("m_y")) >= 1
+            ):
+                classifiers.add(text(interval))
+    xlp = xml(mod / "XLPs/CSC_Tilebases.xlp")
+    for row in xlp.findall("m_Entries/Element"):
+        for key in ("m_EntryID", "m_ObjectName"):
+            if text(row, key).lower() in GUIDES:
+                issues.append("Reference hex in exported XLP")
+    names = {
+        text(e, "m_EntryID"): text(e, "m_ObjectName")
+        for e in xlp.findall("m_Entries/Element")
+    }
+
+    @lru_cache(None)
+    def asset(name):
+        owned = name.startswith("CSC_")
+        if owned and name not in names:
+            issues.append(f"{name} missing from CSC_Tilebases.xlp")
+        if not owned and not pantry:
+            issues.append(f"{name} native states unchecked (provide --pantry)")
+            return None
+        root = mod if owned else pantry
+        path = root / "Assets" / (names.get(name, name) + ".ast")
+        if not path.is_file():
+            issues.append(f"Unresolved AST {path}")
+            return None
+        root = xml(path)
+        if any(text(m, "m_GeoName").lower() in GUIDES for m in models(root)):
+            issues.append(f"{name} includes a reference hex")
+        return root
+
+    def check(label, actual, wanted):
+        if actual != wanted:
+            issues.append(f"{label} found {actual!r}, expected {wanted!r}")
+
+    expected = dict(expected_rows(quarter))
+    seen = Counter()
+    ancient = {}
+    for b in collections["BaseVariants"]:
+        name = entry(b)
+        era = text(field(b, "Tag_Era"), "m_ElementName")
+        if ancient_only and era != ANCIENT:
+            continue
+        group = text(field(b, "Set_HeroBuildings"), "m_ElementName")
+        rule = text(field(b, "SelectionRule"), "m_Value").strip()
+        key = era, sets.get(group), bool(rule)
+        seen[key] += 1
+        if key not in expected:
+            issues.append(f"{name} unrecognised selection {key}")
+            continue
+        road, size, delivery = expected[key]
+        if rule and not service_rule_ok(rule, quarter, classifiers):
+            issues.append(
+                f"{name} check all three active Service classifiers in {rule}"
+            )
+        priority = field(b, "Priority")
+        check(
+            name + " priority",
+            priority.findtext("m_nValue") if priority is not None else None,
+            str(int(bool(rule))),
+        )
+        if not name.startswith(prefix):
+            issues.append(f"{name} borrowed from another Quarter")
+        ast = asset(name)
+        if ast is None:
+            continue
+        geo = [text(m, "m_GeoName") for m in models(ast)]
+        refs = [entry(p) for p in points(ast)]
+        stores = [s for s in refs if "_Storage_" in s]
+        routes = [s for s in refs if s.endswith("_Delivery") and s not in stores]
+        flags = [s for s in refs if s.startswith("DIS_Ancient_flag_")]
+        roads = [g for g in geo if g.endswith("_Road_Decals")]
+        lines.append(
+            f"{era} / {group} / {'3 active' if rule else 'fallback'} -> {name} | "
+            f"{roads} | {stores} | {routes} | {flags}"
+        )
+        road_id = "Ancient_Base" if road == "Ancient" else "Classical_Base_" + road
+        check(name + " roads", roads, ["CSC_ALL_" + road_id + "_Road_Decals"])
+        issues.extend(centre_issues(name, ast, road))
+        check(name + " storage", stores, [prefix + "Storage_" + size])
+        check(name + " delivery", routes, [prefix + "Delivery"] if delivery else [])
+        for child in stores + routes:
+            asset(child)
+        if quarter == APOTH and name.startswith(prefix):
+            if era == ANCIENT:
+                ancient[bool(key[1])] = ast
+            for p in points(ast):
+                child = entry(p)
+                if not child:
+                    continue
+                if child not in stores + routes:
+                    check(
+                        name + " " + text(p) + " culling",
+                        text(field(p, "Cull Mode"), "m_Value"),
+                        "OPTIONAL",
+                    )
+                if child.startswith("CSC_"):
+                    asset(child)
+                elif pantry and not (pantry / "Assets" / (child + ".ast")).is_file():
+                    issues.append(f"{name} unresolved native child {child}")
+            if not key[1]:
+                check(name + " icon flag", flags, ["DIS_Ancient_flag_CMP"])
+                if not any(n.startswith("PROP_Scaffold") for n in refs) or not any(
+                    n.startswith("PROP_Lumber") for n in refs
+                ):
+                    issues.append(f"{name} missing construction equipment or timber")
+        if not key[1]:
+            for part in (
+                "CSC_ALL_District_Base_CON_Decals",
+                "CSC_ALL_District_Base_CON+PIL",
+            ):
+                check(name + " " + part, geo.count(part), 1)
+            check(name + " construction flags", len(flags), 1)
+    for key in expected:
+        if ancient_only and key[0] != ANCIENT:
+            continue
+        check(f"{key} base variants", seen[key], 1)
+
+    if len(ancient) == 2:
+        before, after = ancient[False], ancient[True]
+
+        def signatures(root):
+            return Counter(ET.tostring(p).strip() for p in points(root) if entry(p))
+
+        keep = signatures(before)
+        opened = signatures(after)
+        if opened - keep or not keep - opened:
+            issues.append(
+                "Ancient 02 must open the Herbalist yard and preserve surviving placements"
+            )
+        if any(
+            not text(ET.fromstring(p)).startswith("Nursery_") for p in keep - opened
+        ):
+            issues.append(
+                "Ancient 02 removed a placement outside the Herbalist opening"
+            )
+        for variant in (
+            prefix + "Storage_S",
+            prefix + "HerbBed",
+            prefix + "DryingShade",
+        ):
+            obj = asset(variant)
+            if obj is None:
+                continue
+            if variant.endswith("Storage_S"):
+                for p in points(obj):
+                    if text(p).startswith("Stock_"):
+                        check(
+                            entry(p) + " storage cull",
+                            text(field(p, "Cull Mode"), "m_Value"),
+                            "OPTIONAL",
+                        )
+                        child = asset(entry(p))
+                        if child is not None:
+                            check(
+                                entry(p) + " storage states",
+                                sorted(
+                                    set().union(*(visible(m) for m in models(child)))
+                                    - {"Unworked"}
+                                ),
+                                ["Worked"],
+                            )
+            else:
+                check(
+                    variant + " visibility",
+                    sorted(set().union(*(visible(m) for m in models(obj)))),
+                    ["Worked"],
+                )
+    if quarter == APOTH and not ancient_only:
+        # Only the pilot has an explicit prop inventory. A union of visible
+        # states is a warning about the source, not a runtime visibility test.
+        variants = Counter()
+        checked_props = set()
+        for effect in EFFECTS.values():
+            classifier = prefix + "STAGE_" + effect + "_ACTIVE"
+            if classifier not in classifiers:
+                issues.append(f"Missing or mismatched city interval {classifier}")
+        for row in collections["BuildingVariants"]:
+            name = entry(row)
+            hero = text(field(row, "Tag_HeroBuilding"), "m_ElementName").removeprefix(
+                "BUILDING_" + prefix
+            )
+            rule = text(field(row, "SelectionRule"), "m_Value").strip()
+            if rule and hero in EFFECTS:
+                check(
+                    name + " rule",
+                    rule,
+                    f"[CITYPROP:{prefix}STAGE_{EFFECTS[hero]}_ACTIVE]",
+                )
+            variants[hero, bool(rule)] += 1
+            ast = asset(name)
+            if ast is None:
+                continue
+            states = [
+                f"{text(m, 'm_GeoName')}={sorted(visible(m))}" for m in models(ast)
+            ]
+            lines.append(f"{name} direct visibility | " + " | ".join(states))
+            lines.extend(describe_materials(mod, ast))
+            if hero != "HERBALIST":
+                continue
+            for point in points(ast):
+                prop = entry(point)
+                if prop not in {
+                    "DIS_Pot_Orange",
+                    "IMP_Camp_AN_Pot",
+                } and not prop.endswith(("_Cart", "_Basket", "_Mortar")):
+                    continue
+                check(
+                    name + " " + prop + " cull",
+                    text(field(point, "Cull Mode"), "m_Value"),
+                    "PERMANENT",
+                )
+                if prop in checked_props:
+                    continue
+                checked_props.add(prop)
+                child = asset(prop)
+                if child is not None:
+                    allowed = set().union(*(visible(m) for m in models(child)))
+                    # The editor exposes Unworked. Whether the engine selects
+                    # it for a district has not been demonstrated.
+                    if "Unworked" in allowed:
+                        lines.append(f"{prop} also allows Unworked (informational)")
+                    check(
+                        prop + " source states excluding Unworked",
+                        sorted(allowed - {"Unworked"}),
+                        ["Worked"],
+                    )
+        for hero in HEROES[quarter]:
+            for active in (False, True):
+                check(
+                    f"{hero} active={active} hero variants", variants[hero, active], 1
+                )
+    return lines, list(dict.fromkeys(issues))
+
+
+def package_issues(mod, blp):
+    """Cross-check cooked strings alongside the source checks, without loading the game."""
+    data = blp.read_bytes()
+    rows = xml(mod / "XLPs/CSC_Tilebases.xlp").findall("m_Entries/Element")
+    for row in rows:
+        ident = text(row, "m_EntryID")
+        if ident.encode() not in data:
+            yield f"Missing cooked entry {ident}"
+    if any(
+        token in data
+        for token in (
+            b"\x00Hex\x00",
+            b"Hex.fgx",
+            b"Hex_OB",
+            b"DIS_SimpleHexOB",
+            b"HexModelGeo",
+        )
+    ):
+        yield "Reference hex name detected in cooked package"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--mod",
+        type=Path,
+        default=Path(__file__).resolve().parents[3] / "Civ Supply Chains",
+    )
+    parser.add_argument("--quarter", choices=HEROES, default=APOTH)
+    parser.add_argument("--pantry", type=Path, help="SDK pantry containing Assets/")
+    parser.add_argument("--blp", type=Path, help="Also check cooked CSC_Tilebases.blp")
+    parser.add_argument(
+        "--ancient-only",
+        action="store_true",
+        help="Check Ancient base assembly independently of later bases and separate hero rows",
+    )
+    parser.add_argument(
+        "--strict", action="store_true", help="Fail on any reported finding"
+    )
+    args = parser.parse_args()
+    lines, issues = audit(args.mod, args.quarter, args.pantry, args.ancient_only)
+    if args.blp:
+        issues.extend(package_issues(args.mod, args.blp))
+    print(f"{args.quarter} | {args.mod}")
+    print(*lines, sep="\n")
+    print(f"{len(issues)} findings")
+    for issue in issues:
+        print("-", issue)
+    return int(args.strict and bool(issues))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

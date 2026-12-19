@@ -1,5 +1,10 @@
 # Quarter building art plan
 
+**19 December 2026** · For the unique Apothecaries’ buildings and new Quarter bases,
+use the [current design and validation checklist](apothecaries-quarter-art.md).
+It supersedes the earlier kit-only scope and shared building-map assumptions
+for that work. Preserve the existing Bakers’ and Tailors’ assemblies.
+
 **Workflow override, 13 October 2026:** [AE owns assembly and placement](ae-owned-assembly-workflow.md).
 Alternates retain standard props and add service props. Shared base-building PIL
 decals and Henno's manually attached reusable debris replace layout-wide prop PIL
