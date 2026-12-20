@@ -176,6 +176,29 @@ class Guide:
         )
 
 
+def herbalist_clearance(guide, job):
+    """Compare projected solids for both heroes, including the delivery cart."""
+    roots = job["roots"]
+    base = "CSC_APOTHECARIES_Ancient_Base_02"
+    hero = "CSC_APOTHECARIES_Herbalist"
+    if job["state"] != "Worked" or not {base, hero, hero + "_2"} <= roots.keys():
+        raise ValueError("Expected Worked Ancient 02 with both Herbalist variants")
+    masks = {}
+    for name in (hero, hero + "_2"):
+        mask = guide.blank()
+        for _, _, tris in instances(job, roots[name], np.eye(4), name):
+            mask |= guide.shape(tris)
+        if not mask.any():
+            raise ValueError(f"No projected geometry for {name}")
+        masks[name] = mask
+    for path, asset, tris in instances(job, roots[base], np.eye(4), base):
+        footprint = guide.shape(tris)
+        for name, mask in masks.items():
+            overlap = int((mask & footprint).sum())
+            if overlap:
+                yield f"{path} ({asset}) overlaps {name} in plan by {overlap} grid cells"
+
+
 def review(rows):
     """Review triggers calibrated on comparable Ancient rows. No engine limits."""
     indexed = {row["asset"]: row for row in rows}
@@ -206,6 +229,10 @@ def main():
     )
     checks = parser.add_mutually_exclusive_group()
     checks.add_argument(
+        "--check-herbalist", action="store_true",
+        help="Inspect Ancient 02 against the standard and active Herbalist on flat ground",
+    )
+    checks.add_argument(
         "--check-hex", action="store_true",
         help="Check all solid placements in the selected state, including construction equipment",
     )
@@ -217,6 +244,12 @@ def main():
     parser.add_argument("jobs", nargs="+", type=Path)
     args = parser.parse_args()
     guide = Guide(args.hex)
+    if args.check_herbalist:
+        issues = [issue for f in args.jobs for issue in herbalist_clearance(guide, read(f))]
+        if issues:
+            raise SystemExit("\n".join(issues))
+        print("Ancient 02 clears both Herbalist footprints in plan")
+        return
     rows = []
     for f in args.jobs:
         job = read(f)

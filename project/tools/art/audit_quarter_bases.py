@@ -239,6 +239,49 @@ def ancient_yard_issues(ast):
         yield "no tree within the well court"
 
 
+def herbalist_opening_issues(before, after):
+    """Compare the two saved AE assemblies, including empty road control points."""
+    construction = {"CSC_ALL_District_Base_CON+PIL", "CSC_ALL_District_Base_CON_Decals"}
+    # These points belong to the former cottage yard regardless of their AE
+    # names. The southern pine clears the delivery cart only when removed.
+    yard = {
+        "East_08": "CSC_APOTHECARIES_HerbBed",
+        "Garden_18": "CSC_ALL_Forest_Decid_03",
+        "Garden_21": "IMP_PLNT_ANC_Wall_Rock_Corner",
+        "Garden_Fork_Pine_6": "CSC_ALL_Forest_Pine_03",
+        "DIS_Ancient_flag0010_5": "IMP_Farm_AN_Well",
+        "newAttachmentPoint_2": "CSC_ALL_Curved_Path",
+        "newAttachmentPoint_7": "CSC_APOTHECARIES_Herbalist_Basket",
+        "newAttachmentPoint_33": "DIS_Roped_Flags",
+    }
+
+    def signature(p):
+        # The fire moved from under the shop into the sheltered side yard.
+        # Compare its binding, scale, height and other settings as usual.
+        data = ET.fromstring(ET.tostring(p))
+        if entry(p) == "VIL_Tribal_Thatch_Campfire_A_Lit":
+            for axis in "xy":
+                data.find("m_position/" + axis).text = ""
+        return ET.canonicalize(ET.tostring(data), strip_text=True)
+
+    expected = Counter()
+    for p in points(before):
+        if text(p, "m_ModelInstanceName") in construction:
+            continue
+        if text(p).startswith("Nursery_") or yard.get(text(p)) == entry(p):
+            continue
+        expected[signature(p)] += 1
+    actual = Counter(signature(p) for p in points(after))
+    for label, difference in (("missing or changed", expected - actual),
+                              ("unexpected or changed", actual - expected)):
+        for node in difference:
+            yield f"Ancient 02 {label} placement {text(ET.fromstring(node))}"
+    if any(text(m, "m_GeoName") in construction for m in models(after)):
+        yield "Ancient 02 retains district construction geometry"
+    if any(text(p, "m_ModelInstanceName") in construction for p in points(after)):
+        yield "Ancient 02 retains district construction attachments"
+
+
 def audit(mod, quarter, pantry=None, ancient_only=False):
     issues, lines = [], []
     prefix = "CSC_" + quarter + "_"
@@ -445,21 +488,7 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
                         "Trees_" + kind,
                     )
 
-        def signatures(root):
-            return Counter(ET.tostring(p).strip() for p in points(root) if entry(p))
-
-        keep = signatures(before)
-        opened = signatures(after)
-        if opened - keep or not keep - opened:
-            issues.append(
-                "Ancient 02 must open the Herbalist yard and preserve surviving placements"
-            )
-        if any(
-            not text(ET.fromstring(p)).startswith("Nursery_") for p in keep - opened
-        ):
-            issues.append(
-                "Ancient 02 removed a placement outside the Herbalist opening"
-            )
+        issues.extend(herbalist_opening_issues(before, after))
         for variant in (
             prefix + "Storage_S",
             prefix + "HerbBed",

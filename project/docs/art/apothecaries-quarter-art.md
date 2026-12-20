@@ -34,7 +34,8 @@ For these Ancient yards, pair the well with a tree and use chunky rural stone. C
 | Henno’s 01, 20 December AE study with three strings of flags | 97 | 18.23% | 11.40% | 45.9 |
 | Campus, Holy Site, Encampment 02 | 60–73 | 12.15–12.88% | 2.28–7.59% | 36–51 |
 | Bakers’ mill openings 02 and 03 | 72–82 | 12.88–14.19% | 7.55–8.43% | 32–52 |
-| Apothecaries’ 02 | 72 | 13.68% | 7.38% | 53.8 |
+| Apothecaries’ 02, first forest pass | 72 | 13.68% | 7.38% | 53.8 |
+| Apothecaries’ 02, opened from Henno’s revised 01 | 80 | 15.22% | 9.49% | 45.9 |
 
 These are flat bind-pose measurements. One visible AST instance can have many mesh groups. The tool projects the union of non-decal triangles reaching above ground on a one-unit grid. It includes transparent foliage envelopes. The tall-mass check uses triangles reaching above 30 units. The building measure uses selected roof-bearing asset names and includes their whole projected shape. It is approximate. Base instances include nested visible stock. Hero ASTs are counted separately from the district base.
 
@@ -54,6 +55,14 @@ The 20 December AE edit is the new composition reference. The density warning ab
 - Leave an approach for stock. A cart stands by the store, a pot sits on a crate and stock can be glimpsed inside the open door. Review the occupied bay from the default camera.
 - Use one or two lit campfires across the district. Inspect the moving pool of warm light at night. The example uses `VIL_Tribal_Thatch_Campfire_A_Lit`. Check inherited states separately, including the farm well and construction timber. Static renders omit the flame and flag animation.
 - Recheck actual locations when opening the yard. The foreground now includes a farm well, fire, basket and a bed named `East_08`. Removing only `Nursery_` points would leave objects in the Herbalist footprint. Preserve saved AE placements and review both hero variants.
+
+### Herbalist opening in Ancient 02
+
+Start from the revised 01 and retain its shared roads, six road control points, central well, Storage S and surrounding yards. Follow the Bakers’ Ancient mill opening for the construction setup. Only 01 needs the district construction decals and construction model. Remove the latter’s 28 attached assets and six redundant road control points on 02. Storage and the Herbalist keep their own states.
+
+The Herbalist occupies the foreground. Remove the two nursery houses, their props, path and wear, the farm well and the flags across that entrance. The rear cottage clears the shop on the ground but its roof merges with the striped awning from the default camera. The deciduous tree and corner wall crowd the rack and pots. The southernmost pine blocks the delivery cart. Keep the layered pine in the southwest fork. Move the lit campfire to the sheltered side of the remaining short wall, clear of the drying rack. All other retained placements match 01.
+
+Run the Ancient source audit to compare the surviving AE placements and the construction split. Run the Herbalist footprint check below for both variants. A projected overlap prompts inspection, including any elevated pieces and foliage. Inspect path edges, painted ground, the entrance and the cart at gameplay zoom as well.
 
 ### What was built
 
@@ -89,9 +98,11 @@ Measurements are Blender units, ten per AE unit. The pines begin above their piv
 
 The matched Blender studies apply a common blue through the red tint-mask channel. This masked an inherited Tailors’ purple in the first in-game pass. The district **TintColor** in `CSC_Landmarks.artdef` controls the filler roofs and well. Apothecaries uses a mid-blue from the Quarter icon, RGB **15, 97, 178**. The store and Herbalist have their own painted surfaces. Check both kinds of colour together. The Campus pole references `FX_Flag_Campus` on its timeline. Static Blender previews cannot show this cloth, terrain deformation or live attachment culling.
 
-The native `IMP_PLNT_ANC_Bld_B` and `C` cottages display damaged shells and black debris in Construction. The two shared `CSC_ALL_PLNT_ANC_Bld_*` TileBase entries turn off all their construction groups. They retain the Pantry meshes, materials, other state bindings and smoke timeline. The eastern construction yard uses scaffolding and timber. Both bases keep the same construction equipment. This costs two more ASTs and XLP entries with no new geometry or texture sheets.
+The native `IMP_PLNT_ANC_Bld_B` and `C` cottages display damaged shells and black debris in Construction. The two shared `CSC_ALL_PLNT_ANC_Bld_*` TileBase entries turn off all their construction groups. They retain the Pantry meshes, materials, other state bindings and smoke timeline. The 01 construction yard uses scaffolding and timber. The cottage wrappers cost two more ASTs and XLP entries with no new geometry or texture sheets.
 
 ### In-game review
+
+The replacement 02 and Henno’s revised 01 were checked in a temporary 150-entry Windows cook on 20 December. FireTuner staged both states at vanilla maximum zoom on the row at (17, 29) and at the river bend at (52, 28). The standard Herbalist, fire and stock were visible. Some outer planting culled at the river. Both openings exceed the matched coverage controls and the closest pine reaches 45.9 units from an edge. The active delivery was reviewed in Blender and checked in plan. Natural city progression and night lighting remain separate checks.
 
 The garden village Windows cook resolved 150 TileBase entries. FireTuner staged a row centred at (17, 29) and a triangle with Apothecaries in front at (55, 7). The 4K screenshots use vanilla maximum zoom. Toggle the standard Herbalist and Wind Mill independently, leaving the Tailors base fixed. The Herbalist roof partly hides the foot of the well.
 
@@ -169,6 +180,7 @@ python -B project/tools/art/test_audit_quarter_bases.py
 python -B project/tools/art/test_quarter_density.py
 $out = "$HOME\Desktop\Codex\Quarter-base-review"
 python -B project/tools/art/prepare_ancient_bases.py --mod $mod --out $out
+python -B project/tools/art/quarter_density.py --hex "$out\hex.json" "$out\bases.json" --check-herbalist
 python -B project/tools/art/quarter_density.py --hex "$out\hex.json" "$out\bases.json" --check-ancient
 $con = "$out\construction"
 python -B project/tools/art/prepare_ancient_bases.py --mod $mod --out $con --state Construction

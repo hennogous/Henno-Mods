@@ -12,6 +12,24 @@ MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
 
 
 class QuarterAuditTests(unittest.TestCase):
+    def test_herbalist_opening_preserves_the_other_yards(self):
+        before, after = [
+            bases.xml(MOD / "Assets" / f"CSC_APOTHECARIES_Ancient_Base_{suffix}.ast")
+            for suffix in ("01", "02")
+        ]
+        self.assertEqual(list(bases.herbalist_opening_issues(before, after)), [])
+        placements = after.find("m_BehaviorData/m_behaviorDataSets/m_attachmentPoints/m_Points")
+        for name in ("East_08", "Garden_Fork_Pine_6", "Construction_Campus"):
+            placements.append(next(p for p in bases.points(before) if bases.text(p) == name))
+        next(p for p in placements if bases.text(p) == "West_07").find("m_scale").text = "0.01"
+        after.find("m_GeometrySet/m_ModelInstances").append(
+            next(m for m in bases.models(before) if bases.text(m).endswith("_CON_Decals"))
+        )
+        issues = list(bases.herbalist_opening_issues(before, after))
+        for expected in ("East_08", "Garden_Fork_Pine_6", "West_07",
+                         "construction attachments", "construction geometry"):
+            self.assertTrue(any(expected in issue for issue in issues), issues)
+
     def test_donor_tint_and_construction_debris(self):
         read = bases.xml
 

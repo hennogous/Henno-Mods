@@ -1,5 +1,16 @@
 # AE-owned 3D assembly workflow — 12 October 2026
 
+## 20 December 2026 · Herbalist opening rebuilt from Henno’s save
+
+The new Ancient 02 removes district construction attachments, their anchors
+and decals, opens the foreground and keeps the fire beside the garden wall.
+See the [opening checklist](../project/docs/art/apothecaries-quarter-art.md#herbalist-opening-in-ancient-02).
+Check both hero footprints with `quarter_density.py --check-herbalist`.
+The shared roads, storage and public well stay fixed. For the standard
+Herbalist see `Desktop/Codex/CSC-Ancient-River/reopen/review` on Shadow.
+The parent folder holds both Blender variants. The game used a temporary
+preview package. Existing installed CSC content was left alone.
+
 ## 20 December 2026 · Henno’s AE landscaping pass
 
 Use the [revised Ancient 01 example](../project/docs/art/apothecaries-quarter-art.md#landscaping-reference-from-hennos-ancient-01)
