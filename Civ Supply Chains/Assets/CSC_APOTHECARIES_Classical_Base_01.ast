@@ -69,7 +69,7 @@
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="CSC_APOTHECARIES_Storage_S"/>
+									<m_EntryName text="CSC_APOTHECARIES_Storage_M"/>
 									<m_XLPClass text="TileBase"/>
 									<m_XLPPath text="csc_tilebases.xlp"/>
 									<m_BLPPackage text="Landmarks/CSC_Tilebases"/>
@@ -110,7 +110,7 @@
 						<m_orientation>
 							<x>0.000000</x>
 							<y>0.000000</y>
-							<z>1.279632</z>
+							<z>-1.861961</z>
 						</m_orientation>
 						<m_Name text="Apothecaries_Storage"/>
 						<m_BoneName text="CSC_ALL_District_Base"/>

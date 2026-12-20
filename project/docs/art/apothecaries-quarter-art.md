@@ -2,7 +2,9 @@
 
 20 December 2026 · Ancient 01 and 02 implemented on main · Windows cook and daytime game previews checked
 
-Use **main** for the merged gameplay and art. Apothecaries now has its own Ancient and default Classical bases. In both eras 01 is the empty Quarter and 02 opens the Herbalist yard. Both Classical layouts currently use Storage S. The progression table still calls for Storage M once that model is available. Preserve the Herbalist and its approved drying loft. The old branch and desktop inspection scenes are historical inputs.
+Use **main** for the merged gameplay and art. Apothecaries has its own Ancient and default Classical bases. In both eras 01 is the empty Quarter and 02 opens the Herbalist yard. Both Ancient bases use Storage S and both Classical bases use Storage M. Preserve the Herbalist and its approved drying loft. The old branch and desktop inspection scenes are historical inputs.
+
+The medium store keeps the small store’s anchor and turns half a turn because its loading deck is on the opposite side in model space. Check the arched door from the default camera. A terracotta jar should peek through it, and the raised basket should lead the eye from the other herbs to the waiting cart. The shared M mesh retains its native `CSC_TAILORS_NE` group name and binds the Apothecaries material. The deck stays permanent. Mark goods with `Stock_` and use normal culling. The base audit compares 10 placements on S with 13 on M by counting the stock separately from the deck, fence and patches. It checks for growth, allowing later edits to the exact counts.
 
 ## Start with the occupied tile
 

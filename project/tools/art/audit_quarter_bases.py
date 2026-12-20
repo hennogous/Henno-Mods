@@ -503,33 +503,49 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
                     )
 
         issues.extend(herbalist_opening_issues(before, after))
-        for variant in (
-            prefix + "Storage_S",
-            prefix + "HerbBed",
-            prefix + "DryingShade",
-        ):
+        # Compare actual stock placements. The larger loading deck brings
+        # additional boards and fencing even when the goods haven't changed.
+        stock_counts = {}
+        for size in (("S",) if ancient_only else ("S", "M")):
+            variant = prefix + "Storage_" + size
             obj = asset(variant)
             if obj is None:
                 continue
-            if variant.endswith("Storage_S"):
-                for p in points(obj):
-                    if text(p).startswith("Stock_"):
-                        check(
-                            entry(p) + " storage cull",
-                            text(field(p, "Cull Mode"), "m_Value"),
-                            "OPTIONAL",
-                        )
-                        child = asset(entry(p))
-                        if child is not None:
-                            check(
-                                entry(p) + " storage states",
-                                sorted(
-                                    set().union(*(visible(m) for m in models(child)))
-                                    - {"Unworked"}
-                                ),
-                                ["Worked"],
-                            )
-            else:
+            model = "CSC_Storage_" + size
+            check(
+                variant + " geometry",
+                sorted(text(m, "m_GeoName") for m in models(obj)),
+                [model, model + "_CON+PIL", model + "_PIL_Decals"],
+            )
+            deck = "CSC_ALL_Storage_" + size + "_Ext"
+            check(
+                variant + " loading deck",
+                [text(field(p, "Cull Mode"), "m_Value") for p in points(obj)
+                 if entry(p) == deck],
+                ["PERMANENT"],
+            )
+            stock = [p for p in points(obj) if text(p).startswith("Stock_") and entry(p)]
+            stock_counts[size] = len(stock)
+            if not stock:
+                issues.append(variant + " missing Stock_ placements")
+            for p in stock:
+                label = variant + " " + text(p)
+                check(label + " anchor", text(p, "m_ModelInstanceName"), model)
+                check(label + " cull", text(field(p, "Cull Mode"), "m_Value"), "OPTIONAL")
+            for name in sorted({entry(p) for p in stock}):
+                child = asset(name)
+                if child is not None:
+                    check(
+                        name + " storage states",
+                        sorted(set().union(*(visible(m) for m in models(child))) - {"Unworked"}),
+                        ["Worked"],
+                    )
+        if stock_counts.keys() == {"S", "M"} and stock_counts["M"] <= stock_counts["S"]:
+            issues.append(f"Storage_M needs more stock than Storage_S, found {stock_counts}")
+
+        for variant in (prefix + "HerbBed", prefix + "DryingShade"):
+            obj = asset(variant)
+            if obj is not None:
                 check(
                     variant + " visibility",
                     sorted(set().union(*(visible(m) for m in models(obj)))),

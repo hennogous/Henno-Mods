@@ -12,6 +12,27 @@ MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
 
 
 class QuarterAuditTests(unittest.TestCase):
+    def test_medium_store_needs_more_goods_on_the_correct_model(self):
+        read = bases.xml
+
+        def changed(path):
+            root = read(path)
+            if path.name == "CSC_APOTHECARIES_Storage_M.ast":
+                stock = [p for p in bases.points(root) if bases.text(p).startswith("Stock_")]
+                stock[0].find("m_Name").set("text", "Stock_Test")
+                stock[0].find("m_ModelInstanceName").set("text", "CSC_Storage_S")
+                bases.field(stock[0], "Cull Mode").find("m_Value").set("text", "PERMANENT")
+                for p in stock[1:]:
+                    p.find("m_Name").set("text", "Unclassified")
+            return root
+
+        _, baseline = bases.audit(MOD, bases.APOTH)
+        self.assertFalse(any("Storage_M" in issue for issue in baseline), baseline)
+        with patch.object(bases, "xml", changed):
+            _, issues = bases.audit(MOD, bases.APOTH)
+        for expected in ("needs more stock", "Stock_Test anchor", "Stock_Test cull"):
+            self.assertTrue(any(expected in issue for issue in issues), issues)
+
     def test_herbalist_opening_preserves_the_other_yards(self):
         before, after = [
             bases.xml(MOD / "Assets" / f"CSC_APOTHECARIES_Ancient_Base_{suffix}.ast")

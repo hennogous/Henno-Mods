@@ -566,6 +566,10 @@
 			<m_ObjectName text="CSC_APOTHECARIES_Storage_S"/>
 		</Element>
 		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Storage_M"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Storage_M"/>
+		</Element>
+		<Element>
 			<m_EntryID text="CSC_APOTHECARIES_HerbBed"/>
 			<m_ObjectName text="CSC_APOTHECARIES_HerbBed"/>
 		</Element>
