@@ -46,11 +46,12 @@ def loft_panel(recipe, x, v, noise, wash, grain):
     if herbalist:
         d = np.maximum(abs(u) - np.where(front, 13.5, 5.5), abs(z - 12.6) - 6.0)
         wall *= (1 - 0.27 * sat((5 - d) / 3.5))[..., None]
-        lay(inside(d - 2.1), tone("784321", 0.93 + 0.08 * grain), 0.68)
+        jamb = abs(u) - np.where(front, 13.5, 5.5) > abs(z - 12.6) - 6.0
+        lay(inside(d - 2.1), tone("784321", 0.93 + 0.08 * np.where(jamb, grain.T, grain)), 0.68)
         lay(inside(d), rgb("492c21"), 0.38)
         lay(inside(d + 1.1), tone("29252a", 0.68 + 0.62 * sat((14 - z) / 7)), 0.15)
         lay(box(u, 5.7 - z, np.where(front, 17, 9), 1.35), tone("b8763b", 0.94 + 0.1 * grain), 0.84)
-        lay(box(u, z - 13, 0.84, 6.9) * (~front), rgb("916137"), 0.64)
+        lay(box(u, z - 13, 0.84, 6.9) * (~front), tone("916137", 1 + 0.07 * grain.T), 0.64)
         # Hang two unequal sheaves from a shared pole. Keep leaves and ties
         # on the relief map so this small opening costs no additional mesh.
         lay(box(u, z - 17.8, 14.8, 0.89) * front, rgb("b47a3f"), 0.71)

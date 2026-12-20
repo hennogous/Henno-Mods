@@ -4,7 +4,9 @@
 
 Both Classical layouts use the [medium store](../project/docs/art/apothecaries-quarter-art.md) with a fuller deck. Include the default rows in the base audit when moving between eras. The Ancient-only check cannot catch a carried-over S store.
 
-Discuss the architecture with Henno at concept stage. Explain what happens in the yard and on each floor, how the structure carries the roof, which historical precedents apply and which choices serve gameplay. Show a corner view alongside the standard game angle before painting. Henno likes the Herbalist’s inward taper but flagged the abrupt step below the loft. The wider ground floor in `Desktop/Codex/CSC-Ancient-River/medium/pair.png` is a study only. The approved hero assets are unchanged.
+Discuss the architecture with Henno at concept stage. The six-part brief now lives in the skills. Show a corner view alongside the standard game angle before painting. Henno chose the wider ground floor with an inward taper on both Herbalist models. Check all wood grain along the timber, especially the upright corner posts.
+
+See [Herbalist architecture and state review](../project/docs/art/apothecaries-quarter-art.md#herbalist-architecture-and-state-review) for the shared window atlas, loft as living space and shell with separately scaled debris. The workbench carries its own debris. On Shadow, `Desktop/Codex/CSC-Herbalist-States/review.html` compares the Classical 02 game frames. The editable blends are in `final/` and the saved AE placements remain authoritative. Tests used a temporary package, leaving the installed CSC mod untouched.
 
 ## 20 December 2026 · Herbalist opening rebuilt from Henno’s save
 

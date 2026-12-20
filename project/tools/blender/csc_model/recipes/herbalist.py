@@ -1,5 +1,6 @@
 """Drying house, herb court and an optional incense station. No kit dependency."""
 
+from collections import Counter
 from math import cos, pi, sin
 
 from mathutils import Vector
@@ -116,18 +117,37 @@ def jar(g, x, y, z, r, service_art=False):
     lid(g, x, y, z + 1.86 * r, 0.62 * r, T.IRON, rect=rect)
 
 
+def align_timber(g):
+    """Run the oak and strapped timber along the length of each four-corner board."""
+    uses = Counter(i for face in g.faces for i in face)
+    for face in g.faces:
+        # Skip grids (e.g. wheels, roof courses) with shared panel vertices.
+        if max(face) - min(face) != 3 or any(uses[i] > 1 for i in face):
+            continue
+        i = min(face)
+        uv = g.uvs[i:i + 4]
+        u, v = uv[0]
+        if int(u * 4) + (3 - int(v * 4)) * 4 not in (T.OAK, T.BOUND):
+            continue
+        a, b, c, d = map(Vector, g.vertices[i:i + 4])
+        if (c - a).length + (d - b).length > (b - a).length + (d - c).length + 0.1:
+            # A quarter turn preserves handedness for the normal map.
+            g.uvs[i:i + 4] = [uv[1], uv[3], uv[0], uv[2]]
+    return g
+
+
 def house(g, loft_study=False):
-    # The smaller upper floor stands on a projecting timber sill.
+    # Carry the loft corners down through the sill to a slightly broader plinth.
     def loop(w, d, c, z):
         return octagon(0, 0, w, d, c, z)
 
-    tier(g, [loop(33, 30, 8, -5), loop(32, 29, 8, 11)], T.COURSES)
+    tier(g, [loop(35, 32, 8, -5), loop(34, 31, 8, 11)], T.COURSES)
     tier(
         g,
-        [loop(32, 29, 8, 11), loop(31, 28, 8, 45)],
+        [loop(34, 31, 8, 11), loop(33, 30, 8, 45)],
         [H.PLASTER, T.OAK, T.ARCHES, H.PLASTER, T.ARCHES, H.PLASTER, T.ARCHES, T.OAK],
     )
-    tier(g, [loop(31, 28, 8, 45), loop(34, 31, 9, 46), loop(33, 30, 8, 48)], T.OAK)
+    tier(g, [loop(33, 30, 8, 45), loop(34, 31, 9, 46), loop(33, 30, 8, 48)], T.OAK)
     tier(
         g,
         [loop(33, 30, 8, 48), loop(30, 27, 7, 76)],
@@ -154,24 +174,24 @@ def house(g, loft_study=False):
     for x in (-10, 10):
         g.post(x, 0, 103.9, 2, 6.6, 6.1, H.PORCELAIN)
     # A single framed timber door and square drying-room window.
-    g.post(-13, -29, 0, 17, 2, 34, T.DOOR)
+    g.post(-13, -31, 0, 17, 2, 34, T.DOOR)
     for x in (-22, -4):
-        g.beam((x, -30, 0), (x, -30, 37), 3.7, 4, T.OAK, False)
-    g.beam((-25, -30, 35), (0, -30, 35), 6, 5, T.OAK)
-    g.post(-13, -33, 0, 23, 8, 2, T.COURSES)
-    g.post(12, -28.61, 14, 24, 1.8, 29, [H.SQUARE, T.OAK, T.OAK, T.OAK], T.OAK, cap=False)
+        g.beam((x, -32, 0), (x, -32, 37), 3.7, 4, T.OAK, False)
+    g.beam((-25, -32, 35), (0, -32, 35), 6, 5, T.OAK)
+    g.post(-13, -35, 0, 23, 8, 2, T.COURSES)
+    g.post(12, -30.61, 14, 24, 1.8, 29, [H.SQUARE, T.OAK, T.OAK, T.OAK], T.OAK, cap=False)
     # Raised planter below the left window.
-    g.post(-34, 0, 8, 7, 28, 5, T.OAK, H.LEAVES, bottom=True)
+    g.post(-36, 0, 8, 7, 28, 5, T.OAK, H.LEAVES, bottom=True)
     for y in (-10, 0, 10):
-        sprig(g, (-36, y, 12), 11, 7)
+        sprig(g, (-38, y, 12), 11, 7)
     # Two shallow wall trays keep the window unobstructed.
     for z in (10, 18):
-        g.post(11, -32, z, 24, 8, 3, T.OAK, H.LEAVES)
+        g.post(11, -34, z, 24, 8, 3, T.OAK, H.LEAVES)
     for x in (0, 22):
-        g.beam((x, -32, 7), (x, -32, 21), 2.1, 2, T.OAK, False)
-    g.beam((0, -32, 42), (25, -32, 42), 8.6, 3, T.OAK)
-    drying_bunch(g, 2, -35.6, 42, 16, 5.2, 0, -0.7)
-    drying_bunch(g, 19, -35.6, 42, 15, 5.1, 1, -0.5)
+        g.beam((x, -34, 7), (x, -34, 21), 2.1, 2, T.OAK, False)
+    g.beam((0, -34, 42), (25, -34, 42), 8.6, 3, T.OAK)
+    drying_bunch(g, 2, -37.6, 42, 16, 5.2, 0, -0.7)
+    drying_bunch(g, 19, -37.6, 42, 15, 5.1, 1, -0.5)
 
 
 def shelter(g, service_art=False):
@@ -277,15 +297,15 @@ def build(scene, loft_study=False, service_art=False):
     g = Part()
     house(g, loft_study)
     shelter(g, service_art)
-    scene.place(g, "01 • Blue drying house", (18, -162), 16)
-    scene.place(grinding(service_art), "02 • Mortar bench", (72, -218), -8)
+    scene.place(align_timber(g), "01 • Blue drying house", (18, -162), 16)
+    scene.place(align_timber(grinding(service_art)), "02 • Mortar bench", (72, -218), -8)
     g = Part()
     basket(g, 0, 0, 0, 10.6)
     scene.place(g, "03 • Fresh herbs", (107, -215), -10)
     if service_art:
         # A little farther round the road than the doorway so the clay
         # threshold pot stays visible at the game's oblique camera angle.
-        cart = scene.place(incense_cart(), "04 • Incense cart", (18, -254), -12, expanded=True)
+        cart = scene.place(align_timber(incense_cart()), "04 • Incense cart", (18, -254), -12, expanded=True)
         cart["road_delivery"] = True
     else:
         scene.place(incense(), "04 • Incense service", (133, -199), -15, expanded=True)

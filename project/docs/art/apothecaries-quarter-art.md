@@ -161,7 +161,7 @@ Before changing a hero, overlay the whole 68-second cycle on the saved base. Che
 
 Use a **1024² Quarter set**, one 512² quadrant per hero. Standard and active base colours use matching UVs and the icon palette, with a subdued dark roof and light accents flipping to a brighter light roof and dark accents. Give the Quarter its own normal, metalness, gloss and AO. Reuse repeating material patches within UV1, pack non-overlapping AO islands on UV2 and lay out real emissives on UV3. Follow [shared AO packing](shared-atlas-ao.md) for gutters, variant reuse and separate storage islands. Inspect mip bleed and compare the result in matched game views.
 
-The playable Herbalist has private 2048² B/B_2/N and 1024² AO. Its material leaves metalness, gloss and emissive unbound. The procedural UV3 is a placeholder. One 512² quadrant gives **1/16 of the current colour sheet area and 1/4 of the AO area**. Repack repeated surfaces and bake again before comparing. Keep this pilot as the control.
+The playable Herbalist has private 2048² B/B_2/N and 1024² AO. Metalness and gloss remain unbound. Both variants use the independent 512² `CSC_Quarter_Windows_E` on UV3. One 512² quadrant gives **1/16 of the current colour sheet area and 1/4 of the AO area**. Repack repeated surfaces and bake again before comparing. Keep this pilot as the control.
 
 Use the Firaxis browser as the broad search index. Keep a small proven list with identity, package/library, era/DLC, extents, pivot, material dependencies, state behaviour, screenshot and known pitfalls. Keep editable CSC masters, custom variants and their atlas allocation history. A catalogue hit alone does not establish suitability for a TileBase. Reuse the native dependency directly when it works. If visibility fails, prefer a suitable substitute, then a state-only CSC AST referencing native geometry and materials. Count the extra entry. Never change the Pantry.
 
@@ -205,4 +205,18 @@ The full Apothecaries check expects all eight rows, including Ancient 02. Use `-
 | Animation | `tools/art/check_delivery_road_alignment.py`, `validate_delivery_door.py`, `validate_delivery_deck.py` and `check_delivery_hidden_reset.py` cover specific previous trials | Retarget measurements to the new assembly. Inspect the entire loop on level and sloping terrain with both hero variants |
 | Final approval | Reconstruct the saved assembly and compare matched views | Inspect with neighbours first at **vanilla maximum zoom**, day and night. Also check a slope, several angles, both build orders, all Service masks and the construction → worked → pillaged → repaired sequence. Extra zoom is diagnostic |
 
-The pilot’s mortar, basket and cart allow Unworked. Both main models show the integrated detail and shell together in Worked and Unworked. `DIS_Pot_Orange` also permits Pillaged and Unbuilt. `IMP_Camp_AN_Pot` additionally permits Construction. Inspect actual parent filtering before adding state variants. Retain terracotta or omit the pots. Neither hero AST currently supplies its own construction or ruin shell.
+## Herbalist architecture and state review
+
+The lane leads to a working house with an open preparation yard. Raw herbs move from baskets to the shade and drying racks, then to the mortar, jars and Shrine delivery cart. The loft is also the herbalist’s home. A single warm light behind the suspended herbs and smaller side windows signals occupancy. The broad stone foot, continuous timber corners and taper support a projecting roof. This is a fictional early workshop. The oversized mortar and blue roof carry the occupation and Quarter identity at gameplay scale.
+
+Both intact variants share geometry. The mortar, basket and cart also allow Unworked. The pots use `CSC_ALL_Pot_Orange_Worked` and `CSC_ALL_Camp_Pot_Worked` to retain the native appearance without their inherited construction or damage states. See the [procedural recipe notes](../../tools/blender/csc_model/README.md#herbalist-and-incense-bearer).
+
+| State | What to check in the saved assembly and in game |
+|---|---|
+| Construction | Exposed floorboards, partial rear roof and two scaffolds. No stall cloth, plants, stock, smoke or debris on the hero. |
+| Worked | Check the loft over the widened ground floor. The door pot clears the threshold. In the Service variant the cart reaches the road. |
+| Night | Compare the upstairs amber windows with nearby fillers. Herbs and mullions should remain dark. Keep the workshop and detached equipment unlit. |
+| Pillaged | The shared shell loses the scaffolds. Smoke issues from the broken loft. Four independently scaled `CSC_ALL_Single_PIL_Decal` attachments follow the missing roof edges, awning and rack. The fifth belongs to the mortar table’s own pivot. |
+| Repair | Smoke and debris clear, and current Service conditions select the roof colour and cart again. |
+
+Use the full Quarter audit for both Herbalist variants. It checks group visibility, the shared emissive binding, props and debris pivots. Visual review still determines scale, alignment, light spill and whether the transition reads clearly.

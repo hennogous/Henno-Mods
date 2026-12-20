@@ -48,7 +48,8 @@ def paint_herbs(save, x, v, noise, coarse, grain, *, loft_study=False):
         (0, "242027", 0.13),
     ]:
         m = sat((edge - d) * 170)
-        c = over(c, m, flat(col) + grain[..., None] * 4)
+        frame_grain = np.where(u - 0.245 > y - 0.218, grain.T, grain)
+        c = over(c, m, flat(col) + (frame_grain if edge else grain)[..., None] * 4)
         h = h + (z - h) * m
     sill = band(v - 0.327, 0.04) * band(u, 0.367)
     c = over(c, sill, flat("cf8c45"))

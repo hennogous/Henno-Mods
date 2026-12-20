@@ -12,6 +12,27 @@ MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
 
 
 class QuarterAuditTests(unittest.TestCase):
+    def test_herbalist_states_follow_the_hero_and_its_table(self):
+        def asset(name):
+            return bases.xml(MOD / "Assets" / (name + ".ast"))
+
+        for suffix in ("", "_2"):
+            hero = asset("CSC_APOTHECARIES_Herbalist" + suffix)
+            self.assertEqual(list(bases.herbalist_state_issues(MOD, hero, asset)), [])
+            for model in bases.models(hero):
+                for group in model.findall("m_GroupStates/Element"):
+                    if bases.text(group, "m_StateName") == "Pillaged":
+                        if bases.text(group, "m_MeshName") == "Scaffolding":
+                            bases.field(group, "Visible").find("m_bValue").text = "true"
+                        elif bases.text(group, "m_MeshName").endswith("_Shell"):
+                            bases.field(group, "EmissiveEnabled").find("m_bValue").text = "true"
+            for p in bases.points(hero):
+                if bases.text(p) == "Debris_Awning":
+                    p.find("m_scale").text = "0"
+            issues = list(bases.herbalist_state_issues(MOD, hero, asset))
+            for label in ("Scaffolding", "emission setting", "Debris_Awning"):
+                self.assertTrue(any(label in issue for issue in issues), issues)
+
     def test_medium_store_needs_more_goods_on_the_correct_model(self):
         read = bases.xml
 

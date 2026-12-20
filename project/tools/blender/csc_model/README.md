@@ -111,11 +111,31 @@ and incense along the Classical 02 road. Only the Service cart is flagged
 `road_delivery`. Check the road contact, remaining route and all stationary
 props in plan in addition to the reported alpha coverage.
 
-The three terracotta pots are native TileBase attachments in the saved
-assembly, outside the procedural meshes. Preserve those placements in both
-states. See the [pilot notes](../../../docs/art/herbalist-assembly-pilot.md).
+The three terracotta pots use native meshes with CSC visibility tables in the
+saved assembly, outside the procedural meshes. Preserve those placements in
+both variants. See the [pilot notes](../../../docs/art/herbalist-assembly-pilot.md).
 The individual Blender builds omit the attachment layer. Use the saved
 assembly or in-game captures to review the whole scene.
+
+The loft meets the lower wall at 66 × 60 units on either side of the
+timber sill. `align_timber` turns UV1 on standalone oak and strapped
+boards whose long axis runs up the panel. Beams already run along U.
+Check the posts, window jambs, rack, table and cart with `check_model.py`
+and a close corner view. The window frames and wheel spokes are painted.
+
+`window_light.py` builds the shared 512² `CSC_Quarter_Windows_E` from
+the loft openings and maps the four loft walls onto its top-left 128² cell.
+The upper strip holds the wide drying bay and the lower strip the divided
+side window. Preserve the silhouettes of the bundles. Reserve the bottom-left
+corner for dark UV3 islands. Add future cells to the same generator so
+rebuilding this house preserves the other quarters' lights.
+
+The separate `recipes/herbalist_shell.py` recipe returns the open frame.
+Place it at (18, −162) with 16° rotation, like the intact house. In the
+CON+PIL model, retain the separate Scaffolding mesh from CSC_Level_1_S_CON+PIL
+in its existing tile coordinates. The shell uses the corresponding hero paint
+with neutral UV2 and dark UV3. Recheck the neutral AO sample after repacking.
+The saved ASTs control smoke, scaffold visibility and separately sized debris.
 
 ## Authoring
 

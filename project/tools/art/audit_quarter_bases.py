@@ -123,6 +123,61 @@ def describe_materials(mod, ast):
         yield name + " | " + " | ".join(bindings)
 
 
+def herbalist_state_issues(mod, ast, asset):
+    """Follow both the hero and the independent workbench pivot to the debris."""
+    base = "CSC_APOTHECARIES_Herbalist"
+    shell = base + "_CON+PIL"
+    debris = "CSC_ALL_Single_PIL_Decal"
+    name = text(ast)
+    expected = {
+        base + "_Mesh": {"Worked", "Unworked"},
+        base + "_Shell": {"Construction", "Pillaged"},
+        "Scaffolding": {"Construction"},
+    }
+    found = {key: set() for key in expected}
+    for model in models(ast):
+        for group in model.findall("m_GroupStates/Element"):
+            mesh = text(group, "m_MeshName")
+            if mesh not in found or field(group, "Visible").findtext("m_bValue") != "true":
+                continue
+            state = text(group, "m_StateName")
+            found[mesh].add(state)
+            switch = field(group, "EmissiveEnabled")
+            lit = switch is not None and switch.findtext("m_bValue") == "true"
+            if lit != (mesh == base + "_Mesh" and state == "Worked"):
+                yield f"{name} unexpected emission setting on {mesh} in {state}"
+            if mesh == base + "_Mesh" and state == "Worked":
+                material = text(field(group, "Material"), "m_ObjectName")
+                path = mod / "Materials" / (material + ".mtl")
+                light = text(field(xml(path), "Emissive"), "m_ObjectName") if path.is_file() else ""
+                if texture_info(mod, light) != "CSC_Quarter_Windows_E (512x512)":
+                    yield f"{name} missing shared loft light"
+    for mesh, states in expected.items():
+        if found[mesh] != states:
+            yield f"{name} {mesh} visible in {sorted(found[mesh])}, expected {sorted(states)}"
+
+    mortar = base + "_Mortar"
+    if sum(entry(p) == mortar for p in points(ast)) != 1:
+        yield f"{name} needs one workbench"
+    for parent, owner, labels in (
+        (ast, shell, {"FrontRoof", "EastRoof", "Awning", "DryingRack"}),
+        (asset(mortar), mortar, {"Workbench"}),
+    ):
+        if parent is None:
+            continue
+        cards = [p for p in points(parent) if entry(p) == debris]
+        if {text(p) for p in cards} != {"Debris_" + label for label in labels}:
+            yield f"{name} check debris placements on {owner}"
+        for p in cards:
+            if (text(p, "m_ModelInstanceName") != owner
+                    or text(p, "m_BoneName") != owner
+                    or float(p.findtext("m_scale", "0")) <= 0):
+                yield f"{name} check {text(p)} scale and pivot"
+    card = asset(debris)
+    if card is not None and set().union(*(visible(m) for m in models(card))) != {"Pillaged"}:
+        yield f"{name} debris must be Pillaged-only"
+
+
 def expected_rows(quarter):
     # Keys describe occupants, independent of author-assigned Base_NN names.
     first, third, fourth = HEROES[quarter]
@@ -583,11 +638,14 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
             lines.extend(describe_materials(mod, ast))
             if hero != "HERBALIST":
                 continue
+            issues.extend(herbalist_state_issues(mod, ast, asset))
             for point in points(ast):
                 prop = entry(point)
                 if prop not in {
                     "DIS_Pot_Orange",
                     "IMP_Camp_AN_Pot",
+                    "CSC_ALL_Pot_Orange_Worked",
+                    "CSC_ALL_Camp_Pot_Worked",
                 } and not prop.endswith(("_Cart", "_Basket", "_Mortar")):
                     continue
                 check(

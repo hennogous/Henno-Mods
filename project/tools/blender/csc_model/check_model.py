@@ -16,7 +16,9 @@ from csc_model.ground import Patch
 from csc_model.occlusion import unwrap
 from csc_model.pottery import lid, turn
 from csc_model.recipes import herbalist, stonecutter
+from csc_model.recipes.herbalist_shell import shell
 from csc_model.validate import check_uv
+from csc_model.window_light import map_loft
 from scene_export.decode_blend import mesh_signature
 
 
@@ -26,6 +28,38 @@ def reject(f, kind=ValueError):
     except kind:
         return
     raise AssertionError("Invalid input accepted")
+
+
+def herbalist_check(tmp):
+    class Capture:
+        def place(self, part, name, xy, angle, expanded=False):
+            parts.append(part)
+            return {}
+
+    parts = []
+    herbalist.build(Capture(), loft_study=True, service_art=True)
+    parts.append(shell())
+    for part in parts:
+        for face in part.faces:
+            uv = np.array([part.uvs[i] for i in face])
+            u, v = uv.mean(axis=0)
+            if int(u * 4) + (3 - int(v * 4)) * 4 not in (Tile.OAK, Tile.BOUND):
+                continue
+            # The primary grain is U. Test long boards and chamfered corner
+            # posts independently of the face winding and the building angle.
+            xyz = np.array([part.vertices[i] for i in face])
+            lengths = np.linalg.norm(np.roll(xyz, 1, axis=0) - xyz, axis=1)
+            along = np.abs(np.roll(uv, 1, axis=0) - uv).argmax(axis=1) == 0
+            assert lengths[along].mean() * 1.3 >= lengths[~along].mean(), xyz
+    house = parts[0].mesh("Herbalist timber and windows")
+    obj = bpy.data.objects.new("Herbalist test", house)
+    unwrap([obj], tmp)
+    map_loft(house)
+    lit = [loop.uv for loop in house.uv_layers["UV3"].data if loop.uv.y > 0.75]
+    assert len(lit) == 16 and all(0 < uv.x < 0.25 for uv in lit)
+    # Sill faces meet both storeys on the same perimeter.
+    for z in (45, 48):
+        assert all(point in parts[0].vertices for point in octagon(0, 0, 33, 30, 8, z))
 
 
 def panel_check(tmp):
@@ -117,6 +151,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as work:
         out = Path(work)
         panel_check(out)
+        herbalist_check(out)
         ground_check()
         for recipe in [stonecutter, herbalist]:
             a = capture(recipe, out)

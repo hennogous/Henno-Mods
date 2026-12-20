@@ -275,7 +275,16 @@ def paint_atlas(out, recipe, *, legacy=False, loft_study=False, service_art=Fals
     spoke = grad((0.12 - abs(np.sin(4 * t)) * 0.6 * rad) * 30)
     frame = grad((rad - 0.71) * 60)
     h1 = np.maximum.reduce([spoke, frame, grad((0.27 - rad) * 55)])
-    c = mix(solid("39251e"), wood("b77435"), h1)
+    wheel_wood = wood("b77435")
+    if service_art:
+        # The eight spokes are painted on one disc. Sample along each spoke
+        # and bend the grain around the outer rim, keeping the hub as end grain.
+        spoke_angle = (t + np.pi / 8) % (np.pi / 4) - np.pi / 8
+        along = np.where(rad > 0.71, (t / (2 * np.pi) + 0.5) % 1, rad)
+        across = np.where(rad > 0.71, (rad - 0.71) / 0.29, 0.5 + rad * np.sin(spoke_angle) * 3)
+        sample = wheel_wood[(grad(across) * (N - 1)).astype(int), (grad(along) * (N - 1)).astype(int)]
+        wheel_wood = mix(wheel_wood, sample, grad((rad - 0.24) * 30))
+    c = mix(solid("39251e"), wheel_wood, h1)
     c = mix(c, metal, band(rad - 0.83, 0.045, 0.009) + grad((0.21 - rad) * 35))
     rivets = band(np.sin(4 * t), 0.15, 0.06) * band(rad - 0.83, 0.035, 0.01)
     c = mix(c, solid("e7a458"), rivets)
@@ -369,6 +378,10 @@ def paint_atlas(out, recipe, *, legacy=False, loft_study=False, service_art=Fals
         paint_herbs(save, x, v, noise, coarse, grain, loft_study=loft_study)
     for channel, data in [("B", A), ("N", B), ("H", H)]:
         Image.fromarray(data).save(out / (NAMES[recipe] + "_" + channel + ".png"))
+    if recipe == "herbalist" and loft_study:
+        from .window_light import make_sheet
+
+        make_sheet(out)
     if service_art:
         # Only the two building swatches change. Normal, height and AO are shared.
         save(Tile.ROOF, active_roof, roof_h, 0.75)

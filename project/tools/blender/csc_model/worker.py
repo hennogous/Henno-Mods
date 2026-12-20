@@ -33,6 +33,10 @@ def generate(recipe, out, stage, neighbours, fast, ground, loft_study=False, ser
     else:
         design.build(assembly, loft_study=loft_study)
     bake(sc, assembly.objects(), assembly.mat, out, name)
+    if recipe == "herbalist" and (loft_study or service_art):
+        from csc_model.window_light import map_loft
+
+        map_loft(assembly.main.objects[0].data)
     main, delivery = assembly.main, assembly.extra
     if service_art:
         base = next(
