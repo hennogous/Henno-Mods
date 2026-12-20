@@ -1,5 +1,23 @@
 # AE-owned 3D assembly workflow — 12 October 2026
 
+## 20 December 2026 · Shared forest trees replace the custom canopy
+
+The pointed lime foliage at the well read as a palm. Henno chose Firaxis
+trees after seeing the darker custom pass. Both versions of the custom tree
+are retired. The top-left AO quadrant again contains just the bed and shade.
+Use the [six reusable forest TileBases](../project/docs/art/apothecaries-quarter-art.md#shared-forest-trees)
+in future Quarters. The well uses Decid_02, the western cottage Decid_01,
+three gardens Decid_03. Two Pine_02 placements include the small triangle
+between the roads just above the fenced garden. Keep the rear cypresses.
+
+On Shadow open `Desktop/Codex/CSC-Ancient-River/grove/comparison/compare.html`
+for the final in-game views and `grove/Forest-TileBases.png` for the six
+silhouettes. The reference render seats each tree on the ground. Check
+the native pivot offsets in the table before placing a pine. Only the four
+placed variants have a live district check. All six are registered in the
+CSC XLP and local AssetCloud cache. The older journal entries below describe
+the preceding studies.
+
 ## 19 December 2026 · Medicinal garden in the game
 
 Henno wants the bases to set the scene and hint at the trade. Save the

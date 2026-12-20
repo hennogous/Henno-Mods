@@ -586,8 +586,28 @@
       <m_ObjectName text="CSC_ALL_PLNT_ANC_Bld_C" />
     </Element>
     <Element>
-      <m_EntryID text="CSC_APOTHECARIES_ShadeTree" />
-      <m_ObjectName text="CSC_APOTHECARIES_ShadeTree" />
+      <m_EntryID text="CSC_ALL_Forest_Decid_03" />
+      <m_ObjectName text="CSC_ALL_Forest_Decid_03" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_ALL_Forest_Decid_01" />
+      <m_ObjectName text="CSC_ALL_Forest_Decid_01" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_ALL_Forest_Decid_02" />
+      <m_ObjectName text="CSC_ALL_Forest_Decid_02" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_ALL_Forest_Pine_01" />
+      <m_ObjectName text="CSC_ALL_Forest_Pine_01" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_ALL_Forest_Pine_02" />
+      <m_ObjectName text="CSC_ALL_Forest_Pine_02" />
+    </Element>
+    <Element>
+      <m_EntryID text="CSC_ALL_Forest_Pine_03" />
+      <m_ObjectName text="CSC_ALL_Forest_Pine_03" />
     </Element>
   </m_Entries>
   <m_AllowedPlatforms>

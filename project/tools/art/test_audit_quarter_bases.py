@@ -58,8 +58,35 @@ class QuarterAuditTests(unittest.TestCase):
                     "text", "RES_Citrus_Tree_Bld_A"
                 )
         problems = list(bases.ancient_yard_issues(ast))
-        self.assertTrue(any("shared shade tree" in message for message in problems))
         self.assertTrue(any("well court" in message for message in problems))
+
+    def test_unused_tree_material_is_still_checked(self):
+        read = bases.xml
+
+        def changed(path):
+            root = read(path)
+            if path.name == "CSC_ALL_Forest_Pine_01.ast":
+                bases.field(root, "Material").find("m_ObjectName").set("text", "Trees_Decid")
+            return root
+
+        with patch.object(bases, "xml", changed):
+            _, issues = bases.audit(MOD, bases.APOTH, ancient_only=True)
+        self.assertTrue(any("Forest_Pine_01 material" in issue for issue in issues))
+
+    def test_forest_tree_placements_and_tilebase_binding(self):
+        ast = bases.xml(MOD / "Assets/CSC_APOTHECARIES_Ancient_Base_01.ast")
+        trees = [p for p in bases.points(ast) if bases.entry(p) == "CSC_ALL_Forest_Decid_03"]
+        pines = [p for p in bases.points(ast) if bases.entry(p) == "CSC_ALL_Forest_Pine_02"]
+        self.assertEqual(len(trees), 3)
+        self.assertEqual(len(pines), 2)
+        self.assertIn("Garden_Fork_Pine", [bases.text(p) for p in pines])
+        bases.field(trees[0], "Asset").find("m_EntryName").set("text", "Tree_Decid_03")
+        bases.field(pines[1], "Asset").find("m_BLPPackage").set(
+            "text", "environment/clutter"
+        )
+        issues = list(bases.ancient_yard_issues(ast))
+        self.assertTrue(any("raw Clutter" in issue for issue in issues))
+        self.assertTrue(any("outside the CSC TileBase" in issue for issue in issues))
 
     def test_texture_header_dimensions_and_empty_slot(self):
         with TemporaryDirectory() as directory:

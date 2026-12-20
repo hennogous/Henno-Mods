@@ -21,7 +21,12 @@ HEROES = {
 ANCIENT = "ARTERA_ANCIENT"
 DEFAULT = "DEFAULT"
 APOTH = "APOTHECARIES"
-SHADE_TREE = "CSC_APOTHECARIES_ShadeTree"
+SHADE_TREE = "CSC_ALL_Forest_Decid_02"
+FOREST_TREES = {
+    f"Tree_{kind}_0{i}": f"CSC_ALL_Forest_{kind}_0{i}"
+    for kind in ("Decid", "Pine")
+    for i in range(1, 4)
+}
 EFFECTS = {
     "HERBALIST": "2_EFFECT_FAITH",
     "APOTHECARY": "3_EFFECT_HEALING",
@@ -196,8 +201,26 @@ def ancient_yard_issues(ast):
     need matched plan and gameplay views.
     """
     placed = points(ast)
-    if sum(entry(p) == SHADE_TREE for p in placed) != 2:
-        yield "expected the shared shade tree at the well and west yard"
+    if not any(
+        entry(p) == "CSC_ALL_Forest_Decid_01" and text(p).startswith("West_")
+        for p in placed
+    ):
+        yield "missing forked deciduous tree in the west yard"
+    # A Clutter entry resolves in the Pantry but may disappear when loaded
+    # as a district attachment. Check the actual library and package as well.
+    for point in placed:
+        tree = entry(point)
+        if tree in FOREST_TREES.values():
+            binding = field(point, "Asset")
+            if (
+                text(binding, "m_LibraryName") != "TileBase"
+                or text(binding, "m_XLPClass") != "TileBase"
+                or text(binding, "m_XLPPath").lower() != "csc_tilebases.xlp"
+                or text(binding, "m_BLPPackage").lower() != "landmarks/csc_tilebases"
+            ):
+                yield f"{text(point)} forest tree outside the CSC TileBase package"
+        elif tree in FOREST_TREES:
+            yield f"{text(point)} uses raw Clutter instead of {FOREST_TREES[tree]}"
     if any(entry(p).startswith("CSC_ALL_Garden_Wall_Curve") for p in placed):
         yield "refined limestone wall in an Ancient rural yard"
     well = next((p for p in placed if entry(p) == "CSC_ALL_is_Well"), None)
@@ -397,6 +420,30 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
 
     if len(ancient) == 2:
         before, after = ancient[False], ancient[True]
+        # Check the whole reusable set, including variants without a placement.
+        for raw, name in FOREST_TREES.items():
+            tree = asset(name)
+            if tree is None:
+                continue
+            kind = raw.split("_")[1]
+            check(name + " class", text(tree, "m_ClassName"), "TileBase")
+            check(
+                name + " native geometry",
+                [text(m, "m_GeoName") for m in models(tree)],
+                ["Trees_" + raw.removeprefix("Tree_")],
+            )
+            for model in models(tree):
+                check(
+                    name + " visibility",
+                    visible(model),
+                    {"Worked", "Unworked", "Construction"},
+                )
+                for group in model.findall("m_GroupStates/Element"):
+                    check(
+                        name + " material",
+                        text(field(group, "Material"), "m_ObjectName"),
+                        "Trees_" + kind,
+                    )
 
         def signatures(root):
             return Counter(ET.tostring(p).strip() for p in points(root) if entry(p))
@@ -417,7 +464,6 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
             prefix + "Storage_S",
             prefix + "HerbBed",
             prefix + "DryingShade",
-            SHADE_TREE,
         ):
             obj = asset(variant)
             if obj is None:

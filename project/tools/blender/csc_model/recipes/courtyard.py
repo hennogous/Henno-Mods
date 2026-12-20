@@ -1,13 +1,13 @@
-"""Broad courtyard shade for the Apothecaries' well and western yard.
+"""Archived custom shade study. Live yards use CSC_ALL_Forest TileBases.
 
 Return local panel geometry using the existing Herbalist paint swatches.
 Run the local AO bake on the tree alone before applying tree_quarter_uvs.
-The base ASTs own the two placements.
+The old 192px AO region is free again in the live Quarter atlas.
 """
 
 from math import cos, pi, sin
 
-from .herbalist import H, T, Part, swatch
+from .herbalist import H, T, Part
 
 
 def tree_quarter_uvs(mesh):
@@ -37,45 +37,26 @@ def _crown(part, centre, radius, depth, rise, phase):
     """Undulate the leaf masses so the rim breaks up against pale ground."""
     x, y, z = centre
     rows = []
-    for height, spread in ((-0.58, 0.13), (-0.29, 1), (0.57, 0.79), (1, 0.16)):
+    for height, spread in ((-0.71, 0.20), (-0.14, 1), (0.64, 0.83), (1, 0.31)):
         ring = []
         for i in range(8):
             a = i * pi / 4 + phase
-            r = spread * (1 + 0.10 * cos(3 * a) + 0.07 * sin(5 * a))
-            h = height + 0.19 * spread * sin(3 * a + phase)
+            r = spread * (1 + 0.14 * cos(3 * a) + 0.06 * sin(5 * a))
+            h = height + 0.13 * spread * sin(3 * a + phase)
             ring.append((x + radius * r * cos(a), y + depth * r * sin(a), z + rise * h))
         rows.append(ring + ring[:1])
-    # Keep the painted flowers on the low beds. A quieter green under the
-    # folded edge leaves makes the tree readable next to the blue well.
-    part.patch(rows, H.FOLIAGE, rect=swatch(0 if z < 44 else 1))
+    # Sample the dark green ramp within the first foliage swatch. Leave
+    # its light end for the higher lobes that catch the sun.
+    top = 0.39 if z > 44 else 0.30
+    part.patch(rows, H.FOLIAGE, rect=(0.025, 0.026, 0.17, top))
     # Close the top and underside so the canopy also reads from above.
     for ring, flip in ((rows[-1], False), (rows[0], True)):
         part.patch(
             [ring[0:3], [ring[7], (x, y, ring[1][2]), ring[3]], ring[6:3:-1]],
             H.FOLIAGE,
-            rect=swatch(0 if flip else 1),
+            rect=(0.025, 0.03, 0.17, 0.10) if flip else (0.025, top - 0.06, 0.17, top),
             flip=flip,
         )
-    # A few overhanging leaves carry the bright edge at game distance.
-    for i in range(5):
-        a = phase + 2 * pi * i / 5
-        blade = []
-        for span, width, h in (
-            (0.42, 0.05, 0.86),
-            (0.84, 0.23, 0.61),
-            (1.17, 0.025, -0.02),
-        ):
-            blade.append(
-                [
-                    (
-                        x + radius * (span * cos(a) - side * width * sin(a)),
-                        y + depth * (span * sin(a) + side * width * cos(a)),
-                        z + rise * h,
-                    )
-                    for side in (-1, 1)
-                ]
-            )
-        part.patch(blade, H.FOLIAGE, rect=swatch(1 + int(z > 44 and i % 2)), flip=True)
 
 
 def shade_tree():
@@ -88,9 +69,11 @@ def shade_tree():
     _bough(part, [(3, 0, 17, 3), (10, 0, 27, 2.5), (22, -2, 35, 2), (24, -2, 40, 1.5)])
     _bough(part, [(2, 1, 24, 3), (-11, -1, 30, 2.3), (-16, -2, 42, 1.4)])
     _bough(part, [(2, 2, 27, 2.6), (-3, 14, 33, 2), (-4, 17, 42, 1.2)])
-    _crown(part, (22, -1, 39), 15, 14, 13, 0.6)
-    _crown(part, (-14, -2, 41), 17, 16, 14, 0.2)
-    _crown(part, (-2, 15, 43), 18, 14, 15, 0.4)
-    _crown(part, (5, -9, 47), 17, 14, 14, 0.8)
-    _crown(part, (5, 3, 54), 17, 14, 14, 0.1)
+    # Stagger the fork heights and lobes. The dark notches between them
+    # survive reduction to gameplay size without radiating leaf cards.
+    _crown(part, (23, -2, 39), 14, 13, 12, 0.6)
+    _crown(part, (-16, -2, 45), 16, 16, 15, 0.2)
+    _crown(part, (-4, 15, 43), 17, 14, 14, 0.4)
+    _crown(part, (6, -11, 45), 13, 13, 12, 0.8)
+    _crown(part, (1, 4, 53), 17, 14, 16, 0.1)
     return part

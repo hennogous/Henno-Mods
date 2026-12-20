@@ -23,14 +23,14 @@
   <m_GeometrySet>
     <m_ModelInstances>
       <Element>
-        <m_Name text="CSC_APOTHECARIES_ShadeTree" />
-        <m_GeoName text="CSC_APOTHECARIES_ShadeTree" />
+        <m_Name text="Trees_Decid_01" />
+        <m_GeoName text="Trees_Decid_01" />
         <m_GroupStates>
           <Element>
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Garden" />
+                  <m_ObjectName text="Trees_Decid" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -63,20 +63,20 @@
                 </Element>
               </m_Values>
             </m_Values>
-            <m_GroupName text="CSC_APOTHECARIES_NE" />
-            <m_MeshName text="CSC_APOTHECARIES_ShadeTree_Mesh" />
+            <m_GroupName text="20 - Default" />
+            <m_MeshName text="Decid_01" />
             <m_StateName text="Worked" />
           </Element>
           <Element>
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Garden" />
+                  <m_ObjectName text="Trees_Decid" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
                 <Element class="AssetObjects..BoolValue">
-                  <m_bValue>false</m_bValue>
+                  <m_bValue>true</m_bValue>
                   <m_ParamName text="Visible" />
                 </Element>
                 <Element class="AssetObjects..ObjectValue">
@@ -104,15 +104,15 @@
                 </Element>
               </m_Values>
             </m_Values>
-            <m_GroupName text="CSC_APOTHECARIES_NE" />
-            <m_MeshName text="CSC_APOTHECARIES_ShadeTree_Mesh" />
+            <m_GroupName text="20 - Default" />
+            <m_MeshName text="Decid_01" />
             <m_StateName text="Unworked" />
           </Element>
           <Element>
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Garden" />
+                  <m_ObjectName text="Trees_Decid" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -126,7 +126,7 @@
                   <m_ParamName text="FOWMaterial" />
                 </Element>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="" />
+                  <m_ObjectName text="DefaultBurnMaterial" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="BurnMaterial" />
                 </Element>
@@ -145,20 +145,20 @@
                 </Element>
               </m_Values>
             </m_Values>
-            <m_GroupName text="CSC_APOTHECARIES_NE" />
-            <m_MeshName text="CSC_APOTHECARIES_ShadeTree_Mesh" />
+            <m_GroupName text="20 - Default" />
+            <m_MeshName text="Decid_01" />
             <m_StateName text="Pillaged" />
           </Element>
           <Element>
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Garden" />
+                  <m_ObjectName text="Trees_Decid" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
                 <Element class="AssetObjects..BoolValue">
-                  <m_bValue>false</m_bValue>
+                  <m_bValue>true</m_bValue>
                   <m_ParamName text="Visible" />
                 </Element>
                 <Element class="AssetObjects..ObjectValue">
@@ -186,15 +186,15 @@
                 </Element>
               </m_Values>
             </m_Values>
-            <m_GroupName text="CSC_APOTHECARIES_NE" />
-            <m_MeshName text="CSC_APOTHECARIES_ShadeTree_Mesh" />
+            <m_GroupName text="20 - Default" />
+            <m_MeshName text="Decid_01" />
             <m_StateName text="Construction" />
           </Element>
           <Element>
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Garden" />
+                  <m_ObjectName text="Trees_Decid" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -227,17 +227,14 @@
                 </Element>
               </m_Values>
             </m_Values>
-            <m_GroupName text="CSC_APOTHECARIES_NE" />
-            <m_MeshName text="CSC_APOTHECARIES_ShadeTree_Mesh" />
+            <m_GroupName text="20 - Default" />
+            <m_MeshName text="Decid_01" />
             <m_StateName text="Unbuilt" />
           </Element>
         </m_GroupStates>
       </Element>
     </m_ModelInstances>
   </m_GeometrySet>
-  <m_SplineSet>
-    <m_Splines />
-  </m_SplineSet>
   <m_CookParams>
     <m_Values>
       <Element class="AssetObjects..ObjectValue">
@@ -263,7 +260,7 @@
         <m_ParamName text="BurnEdgeBlend" />
       </Element>
       <Element class="AssetObjects..BoolValue">
-        <m_bValue>true</m_bValue>
+        <m_bValue>false</m_bValue>
         <m_ParamName text="Obstruction Profile AutoGenerate" />
       </Element>
       <Element class="AssetObjects..BoolValue">
@@ -302,34 +299,20 @@
         <m_ParamName text="SnowGloss" />
       </Element>
       <Element class="AssetObjects..StringValue">
-        <m_Value text="AREA" />
+        <m_Value text="PIVOT" />
         <m_ParamName text="CullingMode" />
       </Element>
       <Element class="AssetObjects..BoolValue">
         <m_bValue>false</m_bValue>
         <m_ParamName text="OB Autogen Includes Decals" />
       </Element>
-      <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="" />
-        <m_eObjectType>TEXTURE</m_eObjectType>
-        <m_ParamName text="LightMap" />
-      </Element>
-      <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="" />
-        <m_eObjectType>TEXTURE</m_eObjectType>
-        <m_ParamName text="EmissionMap" />
-      </Element>
-      <Element class="AssetObjects..FloatValue">
-        <m_fValue>0.000000</m_fValue>
-        <m_ParamName text="Minimum Cull Radius" />
-      </Element>
     </m_Values>
   </m_CookParams>
   <m_Version>
-    <major>1</major>
+    <major>4</major>
     <minor>0</minor>
-    <build>0</build>
-    <revision>0</revision>
+    <build>245</build>
+    <revision>187</revision>
   </m_Version>
   <m_ParticleEffects />
   <m_Geometries />
@@ -337,7 +320,10 @@
   <m_Materials />
   <m_ClassName text="TileBase" />
   <m_DataFiles />
-  <m_Name text="CSC_APOTHECARIES_ShadeTree" />
+  <m_Name text="CSC_ALL_Forest_Decid_01" />
   <m_Description text="" />
-  <m_Tags />
+  <m_Tags>
+    <Element text="TileBase" />
+  </m_Tags>
+  <m_Groups />
 </AssetObjects..AssetInstance>
