@@ -22,6 +22,8 @@ def main():
     parser.add_argument("--mod", type=Path, required=True)
     parser.add_argument("--sdk", type=Path, default=ae.DEFAULT_SDK)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--state", choices=("Worked", "Construction"), default="Worked",
+                        help="Use a separate output directory for each state")
     args = parser.parse_args()
     out = args.out.resolve()
     if any(out.is_relative_to(root.resolve()) for root in (args.mod, args.sdk)):
@@ -30,7 +32,7 @@ def main():
     ae.read_xml = lru_cache(None)(ae.read_xml)
     ae.digest = lru_cache(None)(ae.digest)
     resolver = ae.Resolver(args.mod, args.sdk)
-    assembly = ReferenceAssembly(resolver, "Worked")
+    assembly = ReferenceAssembly(resolver, args.state)
     ids = [
         "DIS_" + q + "_Ancient_Base_0" + i for q in ("CMP", "REL", "ENC") for i in "12"
     ]
@@ -39,7 +41,11 @@ def main():
         for q, stages in (("BAKERS", "123"), ("TAILORS", "1"), ("APOTHECARIES", "12"))
         for i in stages
     ]
-    ids.extend(["CSC_APOTHECARIES_Herbalist", "CSC_APOTHECARIES_Herbalist_2"])
+    if args.state == "Construction":
+        # Inspect the placeable, empty base separately from later hero openings.
+        ids = ["CSC_APOTHECARIES_Ancient_Base_01"]
+    else:
+        ids.extend(["CSC_APOTHECARIES_Herbalist", "CSC_APOTHECARIES_Herbalist_2"])
     roots = {n: assembly.asset(resolver.resolve(n, ".ast")) for n in ids}
     assembly.filter_attachments(None)
     assembly.anchors()
@@ -53,7 +59,7 @@ def main():
     )
     payload = dict(
         roots=roots,
-        state="Worked",
+        state=args.state,
         assets=assembly.assets,
         geometries=assembly.geometries,
         materials=assembly.materials,

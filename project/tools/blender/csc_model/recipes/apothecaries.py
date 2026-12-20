@@ -10,12 +10,16 @@ from .herbalist import Part, drying_bunch, sprig, H, T
 
 def shade():
     g = Part()
+    # The linen sags between supports. Leave clearance at the -4 fold and
+    # across the middle of the rear rail. Keep the hanging rail at Z 31.
+    drop = 1.6
     for s in (-1, 1):
-        g.post(s * 26, 4, -4, 4, 5, 43, T.OAK, taper=0.77, shift=(s * 1.1, 0))
+        g.post(s * 26, 4, -4, 4, 5, 43 - drop, T.OAK, taper=0.77, shift=(s * 1.1, 0))
         g.post(s * 26, -7, -4, 3.8, 4, 37, T.OAK, taper=0.84)
-        g.beam((s * 26, -13, 32.4), (s * 26, 10, 40.5), 2.6, 2.7, T.OAK, axis=(1, 0, 0))
+        g.beam((s * 26, -13, 32.4 - drop), (s * 26, 10, 40.5 - drop),
+               2.6, 2.7, T.OAK, axis=(1, 0, 0))
     g.beam((-30, -7, 31), (30, -7, 31), 3.7, 3.7, T.OAK)
-    g.beam((-29, 4, 37.5), (29, 4, 37.5), 3, 3, T.OAK)
+    g.beam((-29, 4, 37.5 - drop), (29, 4, 37.5 - drop), 3, 3, T.OAK)
     for i, (length, hue) in enumerate([(14, 0), (17, 1), (13, 2), (16, 0), (15, 1)]):
         drying_bunch(
             g, -19.8 + i * 9.9, -7, 31, length, 4.6, hue, 1.3 if i % 2 else -1.3

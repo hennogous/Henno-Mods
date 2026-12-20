@@ -1,5 +1,19 @@
 # AE-owned 3D assembly workflow — 12 October 2026
 
+## 20 December 2026 · Henno’s AE landscaping pass
+
+Use the [revised Ancient 01 example](../project/docs/art/apothecaries-quarter-art.md#landscaping-reference-from-hennos-ancient-01)
+before dressing another base. The saved AE edits supersede the forest pass
+below. Compare the routes, tight cottage joins, framing trees and clear
+ground at play size. Keep the hero opening clear by actual location.
+The [fence entries](../project/docs/art/reusable-prop-library.md#rural-timber-fences)
+are searchable in the local prop gallery and Firaxis browser by native ID.
+DryingShade’s lowered frame and AO were checked on the exported FGX.
+The Blender and Construction studies are in
+`Desktop/Codex/CSC-Ancient-River/shade-fix`. Check the live save before
+acting on them. Henno moved the outlying construction stones. The revised
+Construction assembly passed the six-sided hex check.
+
 ## 20 December 2026 · Shared forest trees replace the custom canopy
 
 The pointed lime foliage at the well read as a palm. Henno chose Firaxis

@@ -24,13 +24,14 @@ Compare the same art era, hero occupancy and Worked state. A little fuller than 
 
 **Judge each yard as a place to spend time.** At the same scale as Bakers’, follow the entrance from the lane, find the place to sit or work and identify what gives it shelter. Check that the house faces its yard, a harvest has somewhere to go and the busiest ground connects those activities. Use shade, a hedge or a low boundary to frame a quiet corner. Leave room to walk. Projected coverage cannot distinguish a detached shrub from a cottage with a working garden.
 
-For these Ancient yards, pair the well with a tree and use chunky rural stone. Combine short runs, corners and tapered pieces with their ends touching. Reserve pale curved limestone for formal settings such as the Stage 4 ring. Where a path ends abruptly, cover the join at the threshold or use a softer organic wear patch. Check the footprint **and both ends** in plan and from the player’s angle. The polished pair keeps the shared roads and uses no extra curved path cards.
+For these Ancient yards, pair the well with a tree and use chunky rural stone. Combine short runs, corners and tapered pieces with their ends touching. Reserve pale curved limestone for formal settings such as the Stage 4 ring. Use curved paths between shared roads and real destinations. Check the footprint **and both ends** in plan and from the player’s angle. Tuck sharp joins into a threshold or planting. Use organic patches sparingly where people work, gather or move stock. Keep dirt patches off farm decals.
 
 | Ancient base | Visible instances | Projected area | Area above 30 units | Tightest edge |
 |---|---:|---:|---:|---:|
 | Campus, Holy Site, Encampment 01 | 69–76 | 13.16–16.55% | 2.28–7.92% | 36–51 |
 | Bakers’ and Tailors’ 01 | 79–81 | 15.74–15.90% | 9.06–9.50% | 28 |
-| Apothecaries’ 01 | 81 | 15.74% | 8.86% | 53.8 |
+| Apothecaries’ 01, first forest pass | 81 | 15.74% | 8.86% | 53.8 |
+| Henno’s 01, 20 December AE study with three strings of flags | 97 | 18.23% | 11.40% | 45.9 |
 | Campus, Holy Site, Encampment 02 | 60–73 | 12.15–12.88% | 2.28–7.59% | 36–51 |
 | Bakers’ mill openings 02 and 03 | 72–82 | 12.88–14.19% | 7.55–8.43% | 32–52 |
 | Apothecaries’ 02 | 72 | 13.68% | 7.38% | 53.8 |
@@ -41,11 +42,22 @@ These are flat bind-pose measurements. One visible AST instance can have many me
 
 At vanilla maximum zoom, first name the shared place and then trace how each yard belongs to it. The Ancient Campus faces a common court. Planting and stone frame the Holy Site clearing. The Encampment repeats ordered groups of tents. City Lights’ Farming Town groups shelter, stock and hay into small farmyards. Its Mining Colony places the mine high against rock and steps the settlement down below it. Compare the same plots in the game as well as in Blender. In particular, the game adds houses around the edge. Counting those as hand-placed base pieces would overstate the density target.
 
-For Apothecaries the well is a shaded gathering place. Repeat the pink spice flowers beside the well, the drying yard, the beds and the store. Pair a high, narrow crown with a lower, broader one to shelter the beds. Keep the lanes through the centre open and check the garden still reads when the Herbalist replaces the nursery. In future Quarters, choose a different shared activity and a small set of repeated shapes or colours that express it.
+For Apothecaries keep the shaded public well open. Pair a high, narrow crown with a lower, broader one to shelter the beds. Check the garden still reads when the Herbalist replaces the nursery. In future Quarters, choose a different shared activity and a small set of repeated shapes or colours that express it.
+
+### Landscaping reference from Henno’s Ancient 01
+
+The 20 December AE edit is the new composition reference. The density warning above remains useful for comparing scale. The extra height is largely planting. Match the relationships below before adding more items.
+
+- Start with a route into each yard. In this example three curved paths lead off the roads. Organic wear dropped from 24 to nine placements. Look for uninterrupted grass and a reason for each worn spot.
+- Treat a filler as part of the working scene. The western striped shade lines up with a small house. Two half-scale herb beds wrap the neighbouring cottage at sill height. A basket marks its entrance. Another pot is tucked into the foreground porch. Check close contact from the default rotation and on sloping terrain. Projected overlaps alone cannot tell an intentional join from a collision.
+- Give each boundary a job. A two-post [D fence](reusable-prop-library.md#rural-timber-fences) joins A at a turn. Low walls frame the planted ground. Taller pines mark forks and outer corners. The roped flags repeat the blue at three different heights on screen. Check visibility behind roofs. Keep the central court quiet.
+- Leave an approach for stock. A cart stands by the store, a pot sits on a crate and stock can be glimpsed inside the open door. Review the occupied bay from the default camera.
+- Use one or two lit campfires across the district. Inspect the moving pool of warm light at night. The example uses `VIL_Tribal_Thatch_Campfire_A_Lit`. Check inherited states separately, including the farm well and construction timber. Static renders omit the flame and flag animation.
+- Recheck actual locations when opening the yard. The foreground now includes a farm well, fire, basket and a bed named `East_08`. Removing only `Nursery_` points would leave objects in the Herbalist footprint. Preserve saved AE placements and review both hero variants.
 
 ### What was built
 
-Ancient 01 suggests a garden village with a fenced kitchen garden, a pair of houses facing a shared front yard, one western drying shade and one eastern herb bed. Tea and spices come from native TileBase assets. Ancient 02 removes only the front group (the `Nursery_` points). Leave the conspicuous mortar, worktable and specialist shopfront to the Herbalist. Both variants use the [shared forest trees](#shared-forest-trees) around the well and gardens.
+The first forest pass used one western drying shade and one eastern herb bed. Its Ancient 02 removed the front group (the `Nursery_` points). The tree placement table and in-game comparison below describe that earlier pair. Henno’s revised 01 uses four beds, six pines and a separate farm well in the front yard. Leave the conspicuous mortar, worktable and specialist shopfront to the Herbalist.
 
 The two custom garden models share one material and reuse Herbalist paint on the Quarter’s 1024² B/N/M/G/AO set. The terracotta pot is a separate state-only wrapper. The lower-right quadrant supplies storage. Keep the two unused quadrants free. Read these UV2 bake rectangles from the top left, with the upper bounds excluded.
 
@@ -53,6 +65,8 @@ The two custom garden models share one material and reuse Herbalist paint on the
 |---|---:|---:|---|
 | Drying shade | 396 | 322 | Joint 320 × 320 bake with bed at (0, 0), shade first |
 | Herb bed | 213 | 132 | Same joint bake, bed second |
+
+DryingShade’s rear posts, rear rail and rafters sit 1.6 Blender units lower after the 20 December correction. Preserve the hanging rail, bunches, hem and ground pivots. Check the sag at the middle of the canvas and both sides of the fold. The exported frame went from 30 intersecting triangle pairs to zero. The refreshed bake preserves the shipped UVs on both props.
 
 The former 192 × 192 tree region at (320, 0) is free. The first custom tree had bright pointed leaves that read as a palm. A darker, rounded test preceded the decision to use native forest crowns. Both custom shapes are retired.
 
@@ -152,11 +166,17 @@ $pantry = "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilizatio
 python -B project/tools/art/audit_quarter_bases.py --mod $mod --quarter APOTHECARIES --pantry $pantry
 python -B project/tools/art/audit_quarter_bases.py --mod $mod --pantry $pantry --ancient-only --strict
 python -B project/tools/art/test_audit_quarter_bases.py
+python -B project/tools/art/test_quarter_density.py
 $out = "$HOME\Desktop\Codex\Quarter-base-review"
 python -B project/tools/art/prepare_ancient_bases.py --mod $mod --out $out
 python -B project/tools/art/quarter_density.py --hex "$out\hex.json" "$out\bases.json" --check-ancient
+$con = "$out\construction"
+python -B project/tools/art/prepare_ancient_bases.py --mod $mod --out $con --state Construction
+python -B project/tools/art/quarter_density.py --hex "$con\hex.json" "$con\bases.json" --check-hex
 & 'C:\Program Files\Blender Foundation\Blender 5.1\blender.exe' -b --factory-startup --python-exit-code 1 --python project/tools/blender/review_quarter_base.py -- $out CSC_APOTHECARIES_Ancient_Base_02 --hero CSC_APOTHECARIES_Herbalist --plan
 ```
+
+The Construction command isolates Apothecaries Ancient 01. Use the same Blender command with `$con CSC_APOTHECARIES_Ancient_Base_01 --plan` after the double dash. The hex check reports above-ground solid triangles crossing the actual guide, including temporary supplies. It excludes decals. Review the 50-unit river margin separately and allow normal culling.
 
 The full Apothecaries check expects all eight rows, including Ancient 02. Use `--quarter BAKERS` or `TAILORS` for controls and `--strict` to fail on findings. Add `--blp <path-to-CSC_Tilebases.blp>` to check cooked entry names and scan for guide references. The byte scan supplements the XLP and AST checks. A clean result covers only the specific fields below.
 

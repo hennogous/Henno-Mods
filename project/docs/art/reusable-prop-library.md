@@ -1,6 +1,21 @@
 # Reusable prop library
 
-**Current inventory, 1 October 2026:** 200 individual blends and catalogue entries. The [material and storage intake](pantry-material-intake.md) added 111 native assets; the [plant intake](pantry-plant-intake.md) added 47 more after Henno's visual selection. Earlier counts below document intermediate stages, not the live inventory.
+## Rural timber fences
+
+Search **Fences** in the local prop gallery or `IMP_PLNT_IND_Wood_Fence_` in the Firaxis browser. The four gallery cards link to Worked studies and plans. These are native references, separate from the editable master catalogue. Place by exact entry ID in Asset Editor. Use the base game’s `tilebases.xlp`, `landmarks/tilebases`, TileBase class and library, and OPTIONAL culling. Keep the original `IMP_Plantation` material. All four show the intact fence during Worked, Unworked, Construction and Unbuilt, with a separate Pillaged model.
+
+| Entry | X extent at scale 1 in Blender units | Posts |
+|---|---:|---|
+| `IMP_PLNT_IND_Wood_Fence_D` | −43.48 to +2.71 | Both ends |
+| `IMP_PLNT_IND_Wood_Fence_A` | −40.74 to +2.71 | At the pivot |
+| `IMP_PLNT_IND_Wood_Fence_B` | −39.13 to +2.71 | At the pivot |
+| `IMP_PLNT_IND_Wood_Fence_C` | −40.53 to +2.71 | At the pivot |
+
+Depth is 5.92 and height 24, with the foot at Z 0. Start with D. Rails extend toward negative local X. Turn A so its bare end meets a post on D and its own post finishes the run. Check the join from above and the lane at gameplay zoom. Henno used D and A together twice in Apothecaries Ancient 01. B and C have reference previews only.
+
+## Intake history
+
+**Inventory, 1 October 2026:** 200 individual blends and catalogue entries. The [material and storage intake](pantry-material-intake.md) added 111 native assets; the [plant intake](pantry-plant-intake.md) added 47 more after Henno's visual selection. Earlier counts below document intermediate stages, not the live inventory.
 
 Initial export completed 13 September 2026 at
 `C:\Users\Shadow\Desktop\Working Files\3D Art\Props\CSC_Prop_Library`.

@@ -111,24 +111,29 @@ class Guide:
             axis=1
         )
 
-    def measure(self, job, key):
-        if job["state"] != "Worked":
+    def measure(self, job, key, *, bounds_only=False):
+        if not bounds_only and job["state"] != "Worked":
             raise ValueError("Compare only like-for-like Worked rows")
         solid, high, roofs = self.blank(), self.blank(), self.blank()
         count = 0
         outside = []
         gaps = []
         for path, name, tris in instances(job, key, np.eye(4), "base"):
-            mask = self.shape(tris)
-            if not mask.any():
+            # A solid can sit entirely outside the raster, as can temporary
+            # construction stock. Check the original triangles before clipping.
+            above = tris[tris[:, :, 2].max(axis=1) > 0]
+            if not len(above):
                 continue
-            count += 1
-            distances = self.clearance(
-                tris[tris[:, :, 2].max(axis=1) > 0, :, :2].reshape(-1, 2)
-            )
+            distances = self.clearance(above[:, :, :2].reshape(-1, 2))
             gaps.append((distances, path, name))
             if min(distances) < 0:
                 outside.append(path)
+            if bounds_only:
+                continue
+            mask = self.shape(above)
+            if not mask.any():
+                continue
+            count += 1
             solid |= mask
             high |= self.shape(tris, 30)
             # Classify roof-bearing buildings separately from plants, carts,
@@ -154,15 +159,20 @@ class Guide:
                 roofs |= mask
         if not gaps:
             raise ValueError(f"No visible geometry on {key}")
-        return dict(
+        bounds = dict(
             asset=job["assets"][key]["id"],
-            instances=count,
-            solid_pct=self.coverage(solid),
             gaps=np.min([d for d, _, _ in gaps], axis=0).round(2).tolist(),
             nearest=sorted((round(float(min(d)), 2), p, n) for d, p, n in gaps)[:12],
+            outside=outside,
+        )
+        if bounds_only:
+            return dict(bounds, state=job["state"])
+        return dict(
+            bounds,
+            instances=count,
+            solid_pct=self.coverage(solid),
             above_30_pct=self.coverage(high),
             building_pct=self.coverage(roofs),
-            outside=outside,
         )
 
 
@@ -194,7 +204,12 @@ def main():
     parser.add_argument(
         "--hex", type=Path, required=True, help="Extracted Pantry Hex.fgx JSON"
     )
-    parser.add_argument(
+    checks = parser.add_mutually_exclusive_group()
+    checks.add_argument(
+        "--check-hex", action="store_true",
+        help="Check all solid placements in the selected state, including construction equipment",
+    )
+    checks.add_argument(
         "--check-ancient",
         action="store_true",
         help="Require both Apothecaries rows, CSC and vanilla controls",
@@ -207,8 +222,17 @@ def main():
         job = read(f)
         for key in job.get("roots", {"single": job.get("root")}).values():
             if "_Base_" in job["assets"][key]["id"]:
-                rows.append(guide.measure(job, key))
+                rows.append(guide.measure(job, key, bounds_only=args.check_hex))
     print(json.dumps(rows, indent=2))
+    if args.check_hex:
+        if not rows:
+            parser.error("No base assemblies to check")
+        issues = [
+            f"{r['asset']} {r['state']} outside Pantry Hex: {path}"
+            for r in rows for path in r["outside"]
+        ]
+        if issues:
+            raise SystemExit("\n".join(issues))
     if args.check_ancient:
         issues = list(review(rows))
         if issues:
