@@ -63,7 +63,7 @@
             <m_Name text="Debris_Workbench" />
             <m_BoneName text="CSC_APOTHECARIES_Herbalist_Mortar" />
             <m_ModelInstanceName text="CSC_APOTHECARIES_Herbalist_Mortar" />
-            <m_scale>0.540000</m_scale>
+            <m_scale>0.620000</m_scale>
           </Element>
         </m_Points>
       </m_attachmentPoints>

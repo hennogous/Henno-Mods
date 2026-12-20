@@ -159,20 +159,26 @@ def herbalist_state_issues(mod, ast, asset):
     mortar = base + "_Mortar"
     if sum(entry(p) == mortar for p in points(ast)) != 1:
         yield f"{name} needs one workbench"
+    # The Wind Mill and Textile Workshop roof cards are 135–150 units wide.
+    # The reusable decal is 100.4 units across at scale 1. Keep the smaller
+    # rack and table spills local to their props.
     for parent, owner, labels in (
-        (ast, shell, {"FrontRoof", "EastRoof", "Awning", "DryingRack"}),
+        (ast, shell, {"FrontRoof", "EastRoof", "WestRoof", "Awning", "DryingRack"}),
         (asset(mortar), mortar, {"Workbench"}),
     ):
         if parent is None:
             continue
         cards = [p for p in points(parent) if entry(p) == debris]
-        if {text(p) for p in cards} != {"Debris_" + label for label in labels}:
+        if sorted(text(p) for p in cards) != sorted("Debris_" + label for label in labels):
             yield f"{name} check debris placements on {owner}"
         for p in cards:
+            scale = float(p.findtext("m_scale", "0"))
             if (text(p, "m_ModelInstanceName") != owner
                     or text(p, "m_BoneName") != owner
-                    or float(p.findtext("m_scale", "0")) <= 0):
+                    or not math.isfinite(scale) or scale <= 0):
                 yield f"{name} check {text(p)} scale and pivot"
+            elif text(p).endswith("Roof") and not 1.3 <= scale <= 1.55:
+                yield f"{name} {text(p)} scale {scale} outside the reference roof range"
     card = asset(debris)
     if card is not None and set().union(*(visible(m) for m in models(card))) != {"Pillaged"}:
         yield f"{name} debris must be Pillaged-only"

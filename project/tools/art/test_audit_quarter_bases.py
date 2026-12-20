@@ -29,8 +29,10 @@ class QuarterAuditTests(unittest.TestCase):
             for p in bases.points(hero):
                 if bases.text(p) == "Debris_Awning":
                     p.find("m_scale").text = "0"
+                if bases.text(p) == "Debris_FrontRoof":
+                    p.find("m_scale").text = "0.91"
             issues = list(bases.herbalist_state_issues(MOD, hero, asset))
-            for label in ("Scaffolding", "emission setting", "Debris_Awning"):
+            for label in ("Scaffolding", "emission setting", "Debris_Awning", "reference roof range"):
                 self.assertTrue(any(label in issue for issue in issues), issues)
 
     def test_medium_store_needs_more_goods_on_the_correct_model(self):

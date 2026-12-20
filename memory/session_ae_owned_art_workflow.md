@@ -8,6 +8,8 @@ Discuss the architecture with Henno at concept stage. The six-part brief now liv
 
 See [Herbalist architecture and state review](../project/docs/art/apothecaries-quarter-art.md#herbalist-architecture-and-state-review) for the shared window atlas, loft as living space and shell with separately scaled debris. The workbench carries its own debris. On Shadow, `Desktop/Codex/CSC-Herbalist-States/review.html` compares the Classical 02 game frames. The editable blends are in `final/` and the saved AE placements remain authoritative. Tests used a temporary package, leaving the installed CSC mod untouched.
 
+The revised construction and pillage shell is in `Desktop/Codex/CSC-Herbalist-States/roof/Herbalist-Shell.blend`. Open `roof/review.html` for the newer game frames and the Wind Mill and Textile Workshop comparisons. Check the smoke through several frames at the default rotation. The raised corner masks the source while the broken yard wall exposes the floorboards. Measure the actual decal planes before matching debris scale across buildings.
+
 ## 20 December 2026 · Herbalist opening rebuilt from Henno’s save
 
 The new Ancient 02 removes district construction attachments, their anchors
