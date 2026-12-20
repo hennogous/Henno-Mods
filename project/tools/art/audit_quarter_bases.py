@@ -246,19 +246,33 @@ def herbalist_opening_issues(before, after):
     # names. The southern pine clears the delivery cart only when removed.
     yard = {
         "East_08": "CSC_APOTHECARIES_HerbBed",
+        "Garden_15": "RES_Tea_Bld_B",
         "Garden_18": "CSC_ALL_Forest_Decid_03",
         "Garden_21": "IMP_PLNT_ANC_Wall_Rock_Corner",
         "Garden_Fork_Pine_6": "CSC_ALL_Forest_Pine_03",
         "DIS_Ancient_flag0010_5": "IMP_Farm_AN_Well",
         "newAttachmentPoint_2": "CSC_ALL_Curved_Path",
         "newAttachmentPoint_7": "CSC_APOTHECARIES_Herbalist_Basket",
-        "newAttachmentPoint_33": "DIS_Roped_Flags",
     }
 
-    def signature(p):
+    def signature(p, *, opening=False):
+        data = ET.fromstring(ET.tostring(p))
+        # Compare 02 with the approved changes to 01 in AE units. The pine
+        # takes the tea plant's place. AE renumbered the unchanged west flags
+        # when the foreground string moved to the lane behind the Herbalist.
+        if opening and text(p) == "Garden_Fork_Pine" and entry(p) == "CSC_ALL_Forest_Pine_01":
+            data.find("m_position/x").text = "6.502252"
+            data.find("m_position/y").text = "-7.650272"
+        if opening and entry(p) == "DIS_Roped_Flags":
+            if text(p) == "newAttachmentPoint_33":
+                data.find("m_Name").set("text", "newAttachmentPoint_34")
+                data.find("m_position/x").text = "9.997147"
+                data.find("m_position/y").text = "-4.156694"
+                data.find("m_orientation/z").text = "-1.331271"
+            elif text(p) == "newAttachmentPoint_34":
+                data.find("m_Name").set("text", "newAttachmentPoint_36")
         # The fire moved from under the shop into the sheltered side yard.
         # Compare its binding, scale, height and other settings as usual.
-        data = ET.fromstring(ET.tostring(p))
         if entry(p) == "VIL_Tribal_Thatch_Campfire_A_Lit":
             for axis in "xy":
                 data.find("m_position/" + axis).text = ""
@@ -270,7 +284,7 @@ def herbalist_opening_issues(before, after):
             continue
         if text(p).startswith("Nursery_") or yard.get(text(p)) == entry(p):
             continue
-        expected[signature(p)] += 1
+        expected[signature(p, opening=True)] += 1
     actual = Counter(signature(p) for p in points(after))
     for label, difference in (("missing or changed", expected - actual),
                               ("unexpected or changed", actual - expected)):

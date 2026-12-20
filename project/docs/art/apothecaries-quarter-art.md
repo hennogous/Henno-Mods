@@ -2,7 +2,7 @@
 
 20 December 2026 · Ancient 01 and 02 implemented on main · Windows cook and daytime game previews checked
 
-Use **main** for the merged gameplay and art. The two Ancient rows now select Apothecaries’ own bases. Later default rows still borrow Tailors’ Classical 01 and 02. Preserve the Herbalist and its approved drying loft. The old branch and desktop inspection scenes are historical inputs.
+Use **main** for the merged gameplay and art. Apothecaries now has its own Ancient and default Classical bases. In both eras 01 is the empty Quarter and 02 opens the Herbalist yard. Both Classical layouts currently use Storage S. The progression table still calls for Storage M once that model is available. Preserve the Herbalist and its approved drying loft. The old branch and desktop inspection scenes are historical inputs.
 
 ## Start with the occupied tile
 
@@ -31,11 +31,11 @@ For these Ancient yards, pair the well with a tree and use chunky rural stone. C
 | Campus, Holy Site, Encampment 01 | 69–76 | 13.16–16.55% | 2.28–7.92% | 36–51 |
 | Bakers’ and Tailors’ 01 | 79–81 | 15.74–15.90% | 9.06–9.50% | 28 |
 | Apothecaries’ 01, first forest pass | 81 | 15.74% | 8.86% | 53.8 |
-| Henno’s 01, 20 December AE study with three strings of flags | 97 | 18.23% | 11.40% | 45.9 |
+| Apothecaries’ 01, revised cottage and fire placement | 97 | 18.26% | 11.41% | 45.9 |
 | Campus, Holy Site, Encampment 02 | 60–73 | 12.15–12.88% | 2.28–7.59% | 36–51 |
 | Bakers’ mill openings 02 and 03 | 72–82 | 12.88–14.19% | 7.55–8.43% | 32–52 |
 | Apothecaries’ 02, first forest pass | 72 | 13.68% | 7.38% | 53.8 |
-| Apothecaries’ 02, opened from Henno’s revised 01 | 80 | 15.22% | 9.49% | 45.9 |
+| Apothecaries’ 02, revised pine and flags | 80 | 15.05% | 9.50% | 45.9 |
 
 These are flat bind-pose measurements. One visible AST instance can have many mesh groups. The tool projects the union of non-decal triangles reaching above ground on a one-unit grid. It includes transparent foliage envelopes. The tall-mass check uses triangles reaching above 30 units. The building measure uses selected roof-bearing asset names and includes their whole projected shape. It is approximate. Base instances include nested visible stock. Hero ASTs are counted separately from the district base.
 
@@ -60,7 +60,9 @@ The 20 December AE edit is the new composition reference. The density warning ab
 
 Start from the revised 01 and retain its shared roads, six road control points, central well, Storage S and surrounding yards. Follow the Bakers’ Ancient mill opening for the construction setup. Only 01 needs the district construction decals and construction model. Remove the latter’s 28 attached assets and six redundant road control points on 02. Storage and the Herbalist keep their own states.
 
-The Herbalist occupies the foreground. Remove the two nursery houses, their props, path and wear, the farm well and the flags across that entrance. The rear cottage clears the shop on the ground but its roof merges with the striped awning from the default camera. The deciduous tree and corner wall crowd the rack and pots. The southernmost pine blocks the delivery cart. Keep the layered pine in the southwest fork. Move the lit campfire to the sheltered side of the remaining short wall, clear of the drying rack. All other retained placements match 01.
+The Herbalist occupies the foreground. Remove the two nursery houses, their props, path and wear, and the farm well. The rear cottage clears the shop on the ground but its roof merges with the striped awning from the default camera. The deciduous tree and corner wall crowd the rack and pots. The southernmost pine blocks the delivery cart. Keep the layered pine in the southwest fork. Move the lit campfire to the sheltered side of the remaining short wall, clear of the drying rack.
+
+In the latest AE revision the pine moves into the former tea planting behind the shop. The foreground flags move to the lane, and the western string stays in place under a new attachment name. Both Classical layouts use their numbered Classical roads. The 02 openings in both eras clear the standard and active Herbalist in plan.
 
 Run the Ancient source audit to compare the surviving AE placements and the construction split. Run the Herbalist footprint check below for both variants. A projected overlap prompts inspection, including any elevated pieces and foliage. Inspect path edges, painted ground, the entrance and the cart at gameplay zoom as well.
 
