@@ -5,6 +5,7 @@ when reviewing a worktree. Only --strict treats unfinished coverage as failure.
 """
 
 import argparse
+import json
 import math
 import re
 import struct
@@ -123,27 +124,100 @@ def describe_materials(mod, ast):
         yield name + " | " + " | ".join(bindings)
 
 
-def herbalist_state_issues(mod, ast, asset):
-    """Follow both the hero and the independent workbench pivot to the debris."""
-    base = "CSC_APOTHECARIES_Herbalist"
-    shell = base + "_CON+PIL"
-    debris = "CSC_ALL_Single_PIL_Decal"
+PROFILES = Path(__file__).with_name("heroes")
+DEBRIS = "CSC_ALL_Single_PIL_Decal"
+# Only the existing kit scenes predate the custom-hero contract. New work
+# in these same Quarters must still register a reviewed pair.
+LEGACY_HEROES = {
+    "CSC_BAKERS_" + name for name in (
+        "Wind_Mill", "Water_Mill", "Bakery", "Cafe", "Wind_Mill_Modern",
+        "Water_Mill_Modern", "Bakery_Modern",
+    )
+} | {"CSC_TAILORS_Textile_Workshop", "CSC_TAILORS_Tailor", "CSC_TAILORS_Fashion_House"}
+
+
+def profiles():
+    return {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in PROFILES.glob("*.json")}
+
+
+def position(point):
+    """AST positions are in AE units. FGX vertices and review notes use ten times that."""
+    return tuple(10 * float(point.findtext("m_position/" + a, "nan")) for a in "xyz")
+
+
+def smoke_points(ast, fx):
+    data = ast.find("m_BehaviorData/m_behaviorDataSets")
+    bindings = data.findall("m_timelineBindings/m_Bindings/Element")
+    timelines = data.findall("m_timelines/m_Timelines/Element")
+    for binding in bindings:
+        for timeline in timelines:
+            if text(binding, "m_TimelineName") != text(timeline):
+                continue
+            for trigger in timeline.findall("m_Triggers/Element"):
+                if text(trigger, "m_FXName") == fx:
+                    yield text(binding, "m_SlotName"), text(trigger, "m_AttachmentPointName")
+
+
+def debris_issues(parent, owner, placements):
+    cards = [p for p in points(parent) if entry(p) == DEBRIS]
+    if Counter(map(text, cards)) != Counter("Debris_" + label for label in placements):
+        yield f"check debris placements on {owner}"
+    for p in cards:
+        label = text(p)
+        target = placements.get(label.removeprefix("Debris_"))
+        if not target:
+            continue
+        x, y, size, angle = target
+        scale = float(p.findtext("m_scale", "nan"))
+        yaw = -math.degrees(float(p.findtext("m_orientation/z", "nan")))
+        if (text(p, "m_ModelInstanceName") != owner or text(p, "m_BoneName") != owner
+                or not math.isfinite(scale) or scale <= 0):
+            yield f"check {label} scale and pivot"
+        # Wind Mill and Textile Workshop roof cards span 135–150 model units.
+        # The shared card is 100.4 wide. Smaller spills follow their own props.
+        elif label.endswith("Roof") and not 1.3 <= scale <= 1.55:
+            yield f"{label} scale {scale} outside the reference roof range"
+        elif not math.isclose(size, scale, rel_tol=0.1):
+            yield f"{label} scale {scale} differs from {size}"
+        if not (math.dist(position(p), (x, y, 0)) <= 5 and abs((yaw-angle+180) % 360-180) <= 10):
+            yield f"check {label} placement on {owner}"
+
+
+def hero_state_issues(mod, ast, asset, base, spec):
+    """Validate a saved custom hero against its reviewed architecture and scene."""
     name = text(ast)
+    suffix = name.removeprefix(base)
+    if suffix not in ("", "_2"):
+        yield f"unexpected variant {name}"
+    paint = spec["paint"] + suffix
+    shell = base + "_CON+PIL"
     expected = {
-        base + "_Mesh": {"Worked", "Unworked"},
-        base + "_Shell": {"Construction", "Pillaged"},
-        "Scaffolding": {"Construction"},
+        base + "_Mesh": (base, {"Worked", "Unworked"}),
+        base + "_Shell": (shell, {"Construction", "Pillaged"}),
+        "Scaffolding": (shell, {"Construction"}),
     }
-    found = {key: set() for key in expected}
+    found = {key: [] for key in expected}
+    wear = set()
     for model in models(ast):
+        geo = text(model, "m_GeoName")
+        if geo == spec["wear"]:
+            wear.update(visible(model))
         for group in model.findall("m_GroupStates/Element"):
             mesh = text(group, "m_MeshName")
-            if mesh not in found or field(group, "Visible").findtext("m_bValue") != "true":
+            switch = field(group, "Visible")
+            if switch is None or switch.findtext("m_bValue") != "true":
                 continue
             state = text(group, "m_StateName")
-            found[mesh].add(state)
-            # The shared shell is also visible while building. Assigning the
-            # burn overlay to both rows darkens the unfinished loft in game.
+            if mesh not in found:
+                if geo != spec["wear"]:
+                    yield f"{name} unclassified visible group {mesh} on {geo}"
+                continue
+            if geo != expected[mesh][0] or text(model) != geo:
+                yield f"{name} wrong geometry or pivot on {mesh}"
+            found[mesh].append(state)
+            material = text(field(group, "Material"), "m_ObjectName")
+            if material != ("Pillage_Construction_01" if mesh == "Scaffolding" else paint):
+                yield f"{name} unexpected material on {mesh} in {state}"
             burn = text(field(group, "BurnMaterial"), "m_ObjectName")
             damaged = mesh == base + "_Shell" and state == "Pillaged"
             if burn != ("DefaultBurnMaterial" if damaged else ""):
@@ -152,42 +226,86 @@ def herbalist_state_issues(mod, ast, asset):
             lit = switch is not None and switch.findtext("m_bValue") == "true"
             if lit != (mesh == base + "_Mesh" and state == "Worked"):
                 yield f"{name} unexpected emission setting on {mesh} in {state}"
-            if mesh == base + "_Mesh" and state == "Worked":
-                material = text(field(group, "Material"), "m_ObjectName")
-                path = mod / "Materials" / (material + ".mtl")
-                light = text(field(xml(path), "Emissive"), "m_ObjectName") if path.is_file() else ""
-                if texture_info(mod, light) != "CSC_Quarter_Windows_E (512x512)":
-                    yield f"{name} missing shared loft light"
-    for mesh, states in expected.items():
-        if found[mesh] != states:
-            yield f"{name} {mesh} visible in {sorted(found[mesh])}, expected {sorted(states)}"
+    for mesh, states in found.items():
+        if sorted(states) != sorted(expected[mesh][1]):
+            yield f"{name} {mesh} visible in {sorted(states)}, expected {sorted(expected[mesh][1])}"
+    if wear - {"Unworked"} != {"Worked"}:
+        yield f"{name} check occupational wear visibility"
+    path = mod / "Materials" / (paint + ".mtl")
+    if not path.is_file():
+        yield f"{name} missing material {paint}"
+    else:
+        mat = xml(path)
+        light = text(field(mat, "Emissive"), "m_ObjectName")
+        if texture_info(mod, light) != spec["light"] + " (512x512)":
+            yield f"{name} missing shared loft light"
+        for slot in ("BaseColor", "Normal", "AO"):
+            tex = text(field(mat, slot), "m_ObjectName")
+            if not tex or not all((mod / "Textures" / (tex + ext)).is_file() for ext in (".dds", ".tex")):
+                yield f"{name} missing {slot} texture {tex}"
 
-    mortar = base + "_Mortar"
-    if sum(entry(p) == mortar for p in points(ast)) != 1:
-        yield f"{name} needs one workbench"
-    # The Wind Mill and Textile Workshop roof cards are 135–150 units wide.
-    # The reusable decal is 100.4 units across at scale 1. Keep the smaller
-    # rack and table spills local to their props.
-    for parent, owner, labels in (
-        (ast, shell, {"FrontRoof", "EastRoof", "WestRoof", "Awning", "DryingRack"}),
-        (asset(mortar), mortar, {"Workbench"}),
-    ):
-        if parent is None:
+    smoke = list(smoke_points(ast, spec["smoke"]))
+    sources = [p for p in points(ast) if ("PILLAGED_A", text(p)) in smoke]
+    if (len(smoke) != 1 or len(sources) != 1 or entry(sources[0])
+            or text(sources[0], "m_ModelInstanceName") != shell
+            or text(sources[0], "m_BoneName") != shell
+            or not all(map(math.isfinite, position(sources[0])))):
+        yield f"{name} needs one pillage smoke trigger on the shell"
+
+    props = Counter(spec["props"])
+    if suffix:
+        props[spec["delivery"]] += 1
+    placed = [p for p in points(ast) if entry(p) and entry(p) != DEBRIS]
+    if Counter(map(entry, placed)) != props:
+        yield f"{name} check occupation props and Service delivery"
+    for p in placed:
+        if (text(field(p, "Cull Mode"), "m_Value") != "PERMANENT"
+                or text(p, "m_ModelInstanceName") != base or text(p, "m_BoneName") != base):
+            yield f"{name} {text(p)} check independent prop pivot and culling"
+        if entry(p) == spec["delivery"] and not math.dist(position(p), spec["road_position"]) <= 5:
+            yield f"{name} delivery moved off its reviewed road position"
+    for prop in props:
+        child = asset(prop)
+        if child is None:
+            yield f"{name} missing prop {prop}"
             continue
-        cards = [p for p in points(parent) if entry(p) == debris]
-        if sorted(text(p) for p in cards) != sorted("Debris_" + label for label in labels):
-            yield f"{name} check debris placements on {owner}"
-        for p in cards:
-            scale = float(p.findtext("m_scale", "0"))
-            if (text(p, "m_ModelInstanceName") != owner
-                    or text(p, "m_BoneName") != owner
-                    or not math.isfinite(scale) or scale <= 0):
-                yield f"{name} check {text(p)} scale and pivot"
-            elif text(p).endswith("Roof") and not 1.3 <= scale <= 1.55:
-                yield f"{name} {text(p)} scale {scale} outside the reference roof range"
-    card = asset(debris)
-    if card is not None and set().union(*(visible(m) for m in models(card))) != {"Pillaged"}:
+        states = set().union(*(visible(m) for m in models(child)))
+        if states - {"Unworked"} != {"Worked"}:
+            yield f"{name} {prop} check prop visibility {sorted(states)}"
+        for issue in debris_issues(child, prop, spec["prop_debris"].get(prop, {})):
+            yield f"{name} {issue}"
+    for issue in debris_issues(ast, shell, spec["debris"]):
+        yield f"{name} {issue}"
+    card = asset(DEBRIS)
+    if card is None or set().union(*(visible(m) for m in models(card))) != {"Pillaged"}:
         yield f"{name} debris must be Pillaged-only"
+
+
+def hero_pair_issues(mod, base, spec, asset, rows):
+    """Landmark selection and preserved AE placements across the Service switch."""
+    variants = [(entry(r), text(field(r, "SelectionRule"), "m_Value").strip())
+                for r in rows if text(field(r, "Tag_HeroBuilding"), "m_ElementName") == spec["building"]]
+    if sorted(variants) != [(base, ""), (base + "_2", f"[CITYPROP:{spec['service']}]")]:
+        yield f"{base} expected exactly the standard and Service Landmark variants"
+    signatures = []
+    textures = []
+    for name in (base, base + "_2"):
+        ast = asset(name)
+        if ast is None or text(ast) != name:
+            yield f"{name} missing or mismatched hero AST"
+            continue
+        yield from hero_state_issues(mod, ast, asset, base, spec)
+        signatures.append(Counter((text(p), entry(p), position(p), p.findtext("m_scale"),
+                                   tuple(p.findtext("m_orientation/" + a) for a in "xyz"))
+                                  for p in points(ast) if entry(p) != spec["delivery"]))
+        path = mod / "Materials" / (spec["paint"] + name.removeprefix(base) + ".mtl")
+        if path.is_file():
+            textures.append([text(field(xml(path), k), "m_ObjectName")
+                             for k in ("BaseColor", "Normal", "AO", "Metalness", "Gloss", "Emissive")])
+    if len(signatures) == 2 and signatures[0] != signatures[1]:
+        yield f"{base} Service changes a standard placement"
+    if len(textures) == 2 and (textures[0][0] == textures[1][0] or textures[0][1:] != textures[1][1:]):
+        yield f"{base} expected distinct Service paint and shared surface maps"
 
 
 def expected_rows(quarter):
@@ -304,6 +422,37 @@ def ancient_yard_issues(ast):
         for p in placed
     ):
         yield "no tree within the well court"
+
+
+def platform_issues(ast):
+    """Seat the two west boxes in the local L-shaped deck, independent of AE names."""
+    west = [p for p in points(ast) if entry(p) == "DIS_Ancient_Lg_Filler" and position(p)[0] < -150]
+    beds = [p for p in points(ast) if entry(p) == "CSC_APOTHECARIES_HerbBed" and position(p)[0] < -200]
+    if len(west) != 1 or len(beds) != 2:
+        yield "expected west platform and two herb boxes"
+        return
+    deck = west[0]
+    x, y, z = position(deck)
+    scale = float(deck.findtext("m_scale"))
+    angle = float(deck.findtext("m_orientation/z"))
+    # Measured Pantry DIS_Ancient_Lg_Filler top and CSC HerbBed feet in
+    # FGX units. Seat the box pivot at plank height, embedding its -4 skirt.
+    for bed in beds:
+        bx, by, bz = position(bed)
+        if not abs(bz - z - 13.11 * scale) < .25:
+            yield f"{text(bed)} check platform contact"
+        yaw = float(bed.findtext("m_orientation/z"))
+        size = float(bed.findtext("m_scale"))
+        for dx in (-27, 27):
+            for dy in (-11.7, 11.7):
+                u = bx - x + size * (dx * math.cos(yaw) + dy * math.sin(yaw))
+                v = by - y + size * (dy * math.cos(yaw) - dx * math.sin(yaw))
+                px = (u * math.cos(angle) - v * math.sin(angle)) / scale
+                py = (u * math.sin(angle) + v * math.cos(angle)) / scale
+                if not (-47.37 <= px <= -15.4 and -13.81 <= py <= 29.1
+                        and (px <= -30.1 or py >= 15.57)):
+                    yield f"{text(bed)} overhangs platform"
+                    break
 
 
 def herbalist_opening_issues(before, after):
@@ -500,6 +649,8 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
         for child in stores + routes:
             asset(child)
         if quarter == APOTH and name.startswith(prefix):
+            if name.endswith(("_Ancient_Base_01", "_Ancient_Base_02", "_Classical_Base_01", "_Classical_Base_02")):
+                issues.extend(f"{name} {issue}" for issue in platform_issues(ast))
             if era == ANCIENT:
                 ancient[bool(key[1])] = ast
                 issues.extend(f"{name} {issue}" for issue in ancient_yard_issues(ast))
@@ -619,10 +770,7 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
                     ["Worked"],
                 )
     if quarter == APOTH and not ancient_only:
-        # Only the pilot has an explicit prop inventory. A union of visible
-        # states is a warning about the source, not a runtime visibility test.
         variants = Counter()
-        checked_props = set()
         for effect in EFFECTS.values():
             classifier = prefix + "STAGE_" + effect + "_ACTIVE"
             if classifier not in classifiers:
@@ -648,43 +796,22 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
             ]
             lines.append(f"{name} direct visibility | " + " | ".join(states))
             lines.extend(describe_materials(mod, ast))
-            if hero != "HERBALIST":
-                continue
-            issues.extend(herbalist_state_issues(mod, ast, asset))
-            for point in points(ast):
-                prop = entry(point)
-                if prop not in {
-                    "DIS_Pot_Orange",
-                    "IMP_Camp_AN_Pot",
-                    "CSC_ALL_Pot_Orange_Worked",
-                    "CSC_ALL_Camp_Pot_Worked",
-                } and not prop.endswith(("_Cart", "_Basket", "_Mortar")):
-                    continue
-                check(
-                    name + " " + prop + " cull",
-                    text(field(point, "Cull Mode"), "m_Value"),
-                    "PERMANENT",
-                )
-                if prop in checked_props:
-                    continue
-                checked_props.add(prop)
-                child = asset(prop)
-                if child is not None:
-                    allowed = set().union(*(visible(m) for m in models(child)))
-                    # The editor exposes Unworked. Whether the engine selects
-                    # it for a district has not been demonstrated.
-                    if "Unworked" in allowed:
-                        lines.append(f"{prop} also allows Unworked (informational)")
-                    check(
-                        prop + " source states excluding Unworked",
-                        sorted(allowed - {"Unworked"}),
-                        ["Worked"],
-                    )
         for hero in HEROES[quarter]:
             for active in (False, True):
                 check(
                     f"{hero} active={active} hero variants", variants[hero, active], 1
                 )
+    if not ancient_only:
+        rows = collections.get("BuildingVariants", [])
+        contracts = profiles()
+        for base, spec in contracts.items():
+            if spec["quarter"] == quarter:
+                issues.extend(hero_pair_issues(mod, base, spec, asset, rows))
+        for row in rows:
+            name = entry(row)
+            base = name.removesuffix("_2")
+            if base not in LEGACY_HEROES and contracts.get(base, {}).get("quarter") != quarter:
+                issues.append(f"{name} missing hero review profile")
     return lines, list(dict.fromkeys(issues))
 
 

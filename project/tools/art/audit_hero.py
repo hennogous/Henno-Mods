@@ -1,0 +1,284 @@
+"""Audit one reviewed custom hero pair, including native FGX surfaces and UVs.
+
+Run with --out outside the repo. Requires the same Windows extractor as
+render_ae_asset.py. A passing result still needs matched in-game review.
+"""
+import argparse
+import json
+import math
+import sys
+from collections import Counter
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+from PIL import Image
+
+import audit_quarter_bases as bases
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "project/tools/blender"))
+import render_ae_asset as renderer
+
+
+def inside(uv, rect):
+    return np.all((uv >= rect[:2]) & (uv <= rect[2:]), axis=-1)
+
+
+class Surface:
+    """Triangle queries in house-local coordinates, independent of vertex order."""
+
+    def __init__(self, mesh, spec):
+        a = math.radians(spec["yaw"])
+        c, s = math.cos(a), math.sin(a)
+        self.rotation = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+        self.origin = np.array(spec["origin"])
+        verts = mesh["vertices"]
+        self.xyz = (np.array([v["position"] for v in verts]) - self.origin) @ self.rotation
+        self.indices = np.array(mesh["triangles"])[:, :3]
+        self.tri = self.xyz[self.indices]
+        # Express UVs within the building's region so repacking the entire
+        # sheet requires only an atlas_rect change, not new window probes.
+        rect = np.array(spec["atlas_rect"])
+        self.uv = (np.array([v["uv"] for v in verts]) - rect[:2]) / (rect[2:] - rect[:2])
+        self.uv3 = np.array([v["uv3"] for v in verts])
+        self.normal = np.cross(self.tri[:, 1] - self.tri[:, 0], self.tri[:, 2] - self.tri[:, 0])
+        self.area = np.linalg.norm(self.normal, axis=1)
+        self.normal /= np.maximum(self.area[:, None], 1e-10)
+
+    def hits(self, point, direction=None):
+        # Orthogonal projection for a surface probe, ray-plane intersection
+        # for a sightline. Then reject points outside the triangle.
+        delta = self.tri[:, 0] - point
+        dot = lambda a, b: (a * b).sum(axis=1)
+        dist = dot(delta, self.normal)
+        if direction is not None:
+            denom = self.normal @ direction
+            dist = np.divide(dist, denom, out=np.zeros_like(dist), where=abs(denom) > 1e-8)
+            valid = (dist > 0) & (abs(denom) > 1e-8)
+        else:
+            direction = self.normal
+            valid = self.area > 1e-8
+        offset = dist[:, None] * direction - delta
+        ab = self.tri[:, 1] - self.tri[:, 0]
+        ac = self.tri[:, 2] - self.tri[:, 0]
+        v = dot(np.cross(offset, ac), self.normal) / np.maximum(self.area, 1e-10)
+        w = dot(np.cross(ab, offset), self.normal) / np.maximum(self.area, 1e-10)
+        weights = np.stack([1 - v - w, v, w], axis=1)
+        valid &= weights.min(axis=1) >= -1e-4
+        uv = (weights[:, :, None] * self.uv[self.indices]).sum(axis=1)
+        return abs(dist[valid]), uv[valid]
+
+    def near(self, point, tolerance):
+        dist, uv = self.hits(point)
+        return uv[dist <= tolerance]
+
+
+def architecture_issues(worked, shell, spec):
+    if not spec["surfaces"] or not any(len(p) > 1 for p in spec["surfaces"].values()):
+        yield "missing retained architecture and UV probes"
+    if not spec["frames"] or not spec["openings"]:
+        yield "missing window frame or aperture checks"
+    # Oak runs along U. Compare two points on a board, independent of how
+    # long that board remains after the roof and yard are stripped back.
+    for label, (a, b) in spec.get("grain", {}).items():
+        for state, model in (("Worked", worked), ("CON+PIL", shell)):
+            if not any(abs(u - x) > max(.001, 4 * abs(v - y))
+                       for u, v in model.near(a, .5) for x, y in model.near(b, .5)):
+                yield f"{state} check grain along {label}"
+    for label, probe in spec["surfaces"].items():
+        for state, model in (("Worked", worked), ("CON+PIL", shell)):
+            uv = model.near(probe[0], .5)
+            if not len(uv):
+                yield f"{state} missing surface at {label}"
+            elif len(probe) > 1 and not np.any(abs(uv - probe[1]).max(axis=1) < .006):
+                yield f"{state} UV mismatch at {label}"
+    # A missing pane is not enough. Check the surviving framing against the
+    # intact painted jambs, then check daylight through the former wall.
+    for label, (point, expected) in spec["frames"].items():
+        uv = worked.near(point, .5)
+        if not np.any(abs(uv - expected).max(axis=1) < .006):
+            yield f"Worked window mismatch at {label}"
+        if not inside(shell.near(point, 2.3), spec["timber_rect"]).any():
+            yield f"missing timber frame at {label}"
+    for label, (point, axis) in spec["openings"].items():
+        axis = np.array(axis, dtype=float)
+        axis /= np.linalg.norm(axis)
+        start = point - axis * 3
+        if not (worked.hits(start, axis)[0] < 8).any():
+            yield f"missing intact panel at {label}"
+        if (shell.hits(start, axis)[0] < 8).any():
+            yield f"blocked shell opening at {label}"
+
+
+def smoke_issues(shell, origin):
+    # Tile coordinates already include the baked placement. Camera direction
+    # matches the CSC gameplay review rig, not every possible player rotation.
+    camera = np.array([0, -980, 850]) @ shell.rotation
+    source = (origin - shell.origin) @ shell.rotation
+    def screened(height):
+        return bool(len(shell.hits(source + [0, 0, height], camera)[0]))
+    if not all(screened(h) for h in (1, 3)):
+        yield "smoke source exposed to gameplay camera"
+    # A rafter may cross the centreline again above the opening. Require
+    # a visible stretch just above the source, not a single lucky ray.
+    if not any(all(not screened(z) for z in range(h, h + 5)) for h in range(5, 26)):
+        yield "smoke has no clear exit above the source"
+
+
+def geometry_issues(native, spec, base, ast):
+    worked = Surface(native[base][base + "_Mesh"], spec)
+    shell = Surface(native[base + "_CON+PIL"][base + "_Shell"], spec)
+    yield from architecture_issues(worked, shell, spec)
+    for slot, target in bases.smoke_points(ast, spec["smoke"]):
+        for p in bases.points(ast):
+            if bases.text(p) == target:
+                yield from smoke_issues(shell, bases.position(p))
+    lit = inside(worked.uv3, spec["light_rect"])
+    low, high = spec["window_heights"]
+    if not lit.any() or not np.all((worked.xyz[lit, 2] >= low) & (worked.xyz[lit, 2] <= high)):
+        yield "window UV3 missing or outside the occupied floor"
+    if np.any(np.ptp(lit[worked.indices].astype(int), axis=1)):
+        yield "UV3 triangles cross the window allocation"
+    for name in native:
+        if name.startswith(base + "_") and not name.endswith("_CON+PIL"):
+            for mesh in native[name].values():
+                if inside(np.array([v["uv3"] for v in mesh["vertices"]]), spec["light_rect"]).any():
+                    yield f"{name} prop UV3 overlaps the window allocation"
+    mesh = next(iter(native[bases.DEBRIS].values()))
+    xyz = np.array([v["position"] for v in mesh["vertices"]])
+    # The card is slightly rotated even before AE placement. Measure its
+    # short and long edges, excluding the diagonal, not an axis-aligned box.
+    spans = sorted(np.linalg.norm(xyz - xyz[0], axis=1))[1:3]
+    if len(xyz) != 4 or not np.allclose(spans, [50.21, 100.42], atol=.5):
+        yield f"recalibrate debris plane dimensions {spans}"
+
+
+def palette_issues(mod, spec):
+    """Compare the approved paint regions, excluding atlas gutters."""
+    origin = np.array(spec["atlas_rect"][:2])
+    span = np.array(spec["atlas_rect"][2:]) - origin
+    tones = []
+    for suffix in ("", "_2"):
+        mat = bases.xml(mod / "Materials" / (spec["paint"] + suffix + ".mtl"))
+        name = bases.text(bases.field(mat, "BaseColor"), "m_ObjectName")
+        with Image.open(mod / "Textures" / (name + ".dds")) as sheet:
+            row = []
+            for key in ("roof_rect", "trim_rect"):
+                rect = np.array(spec[key]).reshape(2, 2)
+                area = np.rint((origin + span * rect) * sheet.size).astype(int).flatten()
+                row.append(np.asarray(sheet.crop(tuple(area)).convert("L")).mean())
+            tones.append(row)
+    (roof, trim), (bright, dark) = tones
+    if not (roof < trim and bright > dark and bright > roof and dark < trim):
+        yield "expected dark roof/light trim and the reverse on Service paint"
+
+
+def audit(mod, base, spec, out, pantry, blp):
+    mod = mod.resolve()
+    rows = bases.xml(mod / "ArtDefs/CSC_Landmarks.artdef").findall("m_RootCollections/Element/Element")
+    district = "DISTRICT_CSC_" + spec["quarter"] + "_QUARTER"
+    variants = [r for d in rows if bases.text(d) == district
+                for c in d.findall("m_ChildCollections/Element")
+                if bases.text(c, "m_CollectionName") == "BuildingVariants" for r in c.findall("Element")]
+    xlp = bases.xml(mod / "XLPs/CSC_Tilebases.xlp")
+    names = {bases.text(r, "m_EntryID"): bases.text(r, "m_ObjectName") for r in xlp.findall("m_Entries/Element")}
+    issues, assets = [], {}
+    brief = ROOT / spec["brief"].split("#")[0]
+    if not brief.is_file():
+        issues.append(f"{base} missing architecture brief {brief}")
+
+    def asset(name):
+        if name not in assets:
+            if name.startswith("CSC_") and name not in names:
+                issues.append(f"{name} missing from tilebase XLP")
+            folder = mod if name.startswith("CSC_") else pantry
+            path = folder / "Assets" / (names.get(name, name) + ".ast")
+            assets[name] = bases.xml(path) if path.is_file() else None
+        return assets[name]
+
+    issues.extend(bases.hero_pair_issues(mod, base, spec, asset, variants))
+    if blp:
+        issues.extend(bases.package_issues(mod, blp))
+    if issues:
+        return issues
+    issues.extend(palette_issues(mod, spec))
+    # Extract the current production files, never a hand-selected JSON snapshot.
+    files = {}
+    for ast in assets.values():
+        for model in bases.models(ast):
+            name = bases.text(model, "m_GeoName")
+            path = mod / "Geometries" / (name + ".fgx")
+            if not path.exists():
+                path = pantry / "Geometries" / path.name
+            if not path.is_file() or not path.with_suffix(".geo").is_file():
+                issues.append(f"missing geometry {name}")
+            files[str(path)] = {}
+    if issues:
+        return issues
+    renderer.prepare_geometry(SimpleNamespace(geometries=files), out / "cache", out)
+    native = {}
+    for key, record in files.items():
+        path = Path(key)
+        meshes = json.loads(Path(record["extracted"]).read_text(encoding="utf-8-sig"))["meshes"]
+        native[path.stem] = {m["name"]: m for m in meshes}
+        geo = renderer.read_xml(path.with_suffix(".geo"))
+        expected = [(bases.text(m), int(m.findtext("m_nVertexCount")), int(m.findtext("m_nPrimitiveCount")))
+                    for m in geo.findall("m_Meshes/Element")]
+        if expected != [(m["name"], len(m["vertices"]), len(m["triangles"])) for m in meshes]:
+            issues.append(f"{path.stem} FGX and GEO disagree")
+    issues.extend(geometry_issues(native, spec, base, asset(base)))
+    with Image.open(mod / "Textures" / (spec["light"] + ".dds")) as sheet:
+        box = tuple(round(v * 512) for v in spec["light_rect"])
+        rgb = np.asarray(sheet.crop(box).convert("RGB"))
+        if not np.any((rgb[:, :, 0] > rgb[:, :, 2]) & (rgb[:, :, 1] > rgb[:, :, 2])):
+            issues.append("no warm light in allocated window region")
+    for suffix in ("", "_2"):
+        hero = asset(base + suffix)
+        for state in ("Worked", "Construction", "Pillaged"):
+            total = Counter()
+            def count(ast):
+                for model in bases.models(ast):
+                    geo = bases.text(model, "m_GeoName")
+                    active = {bases.text(g, "m_MeshName") for g in model.findall("m_GroupStates/Element")
+                              if bases.text(g, "m_StateName") == state
+                              and bases.field(g, "Visible").findtext("m_bValue") == "true"}
+                    for mesh in active:
+                        if mesh not in native[geo]:
+                            issues.append(f"{geo} missing mesh {mesh}")
+                            continue
+                        category = "direct" if geo in (base, base + "_CON+PIL") else (
+                            "bespoke" if geo.startswith(base + "_") else "shared")
+                        total[category] += len(native[geo][mesh]["vertices"])
+            count(hero)
+            for p in bases.points(hero):
+                if bases.entry(p):
+                    child = asset(bases.entry(p))
+                    count(child)
+                    for q in bases.points(child):
+                        if bases.entry(q) == bases.DEBRIS:
+                            count(asset(bases.DEBRIS))
+            budget = total["direct"] + total["bespoke"]
+            print(base + suffix, state, dict(total), "scene", sum(total.values()),
+                  "budget", budget, "(review >2200)" if budget > 2200 else "")
+    return issues
+
+
+def main():
+    contracts = bases.profiles()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("hero", choices=contracts)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--mod", type=Path, default=ROOT / "Civ Supply Chains")
+    parser.add_argument("--pantry", type=Path, default=renderer.DEFAULT_SDK / "Civ6/pantry")
+    parser.add_argument("--blp", type=Path)
+    args = parser.parse_args()
+    issues = audit(args.mod, args.hero, contracts[args.hero], args.out.resolve(), args.pantry.resolve(), args.blp)
+    for issue in issues:
+        print("-", issue)
+    print(f"{len(issues)} hero findings. Review matched game captures separately.")
+    return int(bool(issues))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

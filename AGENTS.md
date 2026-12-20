@@ -176,6 +176,12 @@ before inspecting detail. Preserve approved concepts, Henno's edits and AE place
 - For new building scenes, develop one composition with matched standard and
   expanded concept images. Explore competing designs only on request or when
   review shows the composition needs rethinking. The pair does not require two models.
+- For each custom hero, agree the architectural brief, maintain its
+  [review profile](project/tools/art/heroes/README.md) and run both the
+  Quarter and native hero audits. Compare Worked, Construction and Pillaged
+  from the same camera. Preserve doors, windows, storeys, supports and roof
+  lines wherever structure survives. Leave open frames at broken windows.
+  Check raised props against the actual platform and verify in game.
 - Plan ground wear with every occupational scene. Trace the walk from the
   district road to the door and the movement of tools, goods and workers.
   Inspect existing baked and attached decals first. Reuse the shared organic

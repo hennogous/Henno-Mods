@@ -11,6 +11,9 @@ import audit_quarter_bases as bases
 MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
 
 
+BASE = 'CSC_APOTHECARIES_Herbalist'
+
+
 class QuarterAuditTests(unittest.TestCase):
     def test_only_the_pillaged_herbalist_shell_burns(self):
         def asset(name):
@@ -28,7 +31,7 @@ class QuarterAuditTests(unittest.TestCase):
                             burn.set("text", "DefaultBurnMaterial")
                         elif state == "Pillaged":
                             burn.set("text", "")
-            issues = list(bases.herbalist_state_issues(MOD, hero, asset))
+            issues = list(bases.hero_state_issues(MOD, hero, asset, BASE, bases.profiles()[BASE]))
             self.assertEqual(len(issues), 3, issues)
             for label in ("_Shell in Construction", "Scaffolding in Construction", "_Shell in Pillaged"):
                 self.assertTrue(any("BurnMaterial" in i and label in i for i in issues), issues)
@@ -39,7 +42,7 @@ class QuarterAuditTests(unittest.TestCase):
 
         for suffix in ("", "_2"):
             hero = asset("CSC_APOTHECARIES_Herbalist" + suffix)
-            self.assertEqual(list(bases.herbalist_state_issues(MOD, hero, asset)), [])
+            self.assertEqual(list(bases.hero_state_issues(MOD, hero, asset, BASE, bases.profiles()[BASE])), [])
             for model in bases.models(hero):
                 for group in model.findall("m_GroupStates/Element"):
                     if bases.text(group, "m_StateName") == "Pillaged":
@@ -52,7 +55,7 @@ class QuarterAuditTests(unittest.TestCase):
                     p.find("m_scale").text = "0"
                 if bases.text(p) == "Debris_FrontRoof":
                     p.find("m_scale").text = "0.91"
-            issues = list(bases.herbalist_state_issues(MOD, hero, asset))
+            issues = list(bases.hero_state_issues(MOD, hero, asset, BASE, bases.profiles()[BASE]))
             for label in ("Scaffolding", "emission setting", "Debris_Awning", "reference roof range"):
                 self.assertTrue(any(label in issue for issue in issues), issues)
 

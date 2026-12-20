@@ -136,11 +136,12 @@ def align_timber(g):
     return g
 
 
-def house(g, loft_study=False):
-    # Carry the loft corners down through the sill to a slightly broader plinth.
-    def loop(w, d, c, z):
-        return octagon(0, 0, w, d, c, z)
+def loop(w, d, c, z):
+    return octagon(0, 0, w, d, c, z)
 
+
+def ground_storey(g):
+    # Carry the loft corners down through the sill to a slightly broader plinth.
     tier(g, [loop(35, 32, 8, -5), loop(34, 31, 8, 11)], T.COURSES)
     tier(
         g,
@@ -148,6 +149,20 @@ def house(g, loft_study=False):
         [H.PLASTER, T.OAK, T.ARCHES, H.PLASTER, T.ARCHES, H.PLASTER, T.ARCHES, T.OAK],
     )
     tier(g, [loop(33, 30, 8, 45), loop(34, 31, 9, 46), loop(33, 30, 8, 48)], T.OAK)
+
+
+def openings(g):
+    # A single framed timber door and square drying-room window.
+    g.post(-13, -31, 0, 17, 2, 34, T.DOOR)
+    for x in (-22, -4):
+        g.beam((x, -32, 0), (x, -32, 37), 3.7, 4, T.OAK, False)
+    g.beam((-25, -32, 35), (0, -32, 35), 6, 5, T.OAK)
+    g.post(-13, -35, 0, 23, 8, 2, T.COURSES)
+    g.post(12, -30.61, 14, 24, 1.8, 29, [H.SQUARE, T.OAK, T.OAK, T.OAK], T.OAK, cap=False)
+
+
+def house(g, loft_study=False):
+    ground_storey(g)
     tier(
         g,
         [loop(33, 30, 8, 48), loop(30, 27, 7, 76)],
@@ -173,13 +188,7 @@ def house(g, loft_study=False):
     g.beam((-13, 0, 106.3), (13, 0, 106.3), 6, 6, T.CAP)
     for x in (-10, 10):
         g.post(x, 0, 103.9, 2, 6.6, 6.1, H.PORCELAIN)
-    # A single framed timber door and square drying-room window.
-    g.post(-13, -31, 0, 17, 2, 34, T.DOOR)
-    for x in (-22, -4):
-        g.beam((x, -32, 0), (x, -32, 37), 3.7, 4, T.OAK, False)
-    g.beam((-25, -32, 35), (0, -32, 35), 6, 5, T.OAK)
-    g.post(-13, -35, 0, 23, 8, 2, T.COURSES)
-    g.post(12, -30.61, 14, 24, 1.8, 29, [H.SQUARE, T.OAK, T.OAK, T.OAK], T.OAK, cap=False)
+    openings(g)
     # Raised planter below the left window.
     g.post(-36, 0, 8, 7, 28, 5, T.OAK, H.LEAVES, bottom=True)
     for y in (-10, 0, 10):
