@@ -142,6 +142,12 @@ def herbalist_state_issues(mod, ast, asset):
                 continue
             state = text(group, "m_StateName")
             found[mesh].add(state)
+            # The shared shell is also visible while building. Assigning the
+            # burn overlay to both rows darkens the unfinished loft in game.
+            burn = text(field(group, "BurnMaterial"), "m_ObjectName")
+            damaged = mesh == base + "_Shell" and state == "Pillaged"
+            if burn != ("DefaultBurnMaterial" if damaged else ""):
+                yield f"{name} unexpected BurnMaterial {burn!r} on {mesh} in {state}"
             switch = field(group, "EmissiveEnabled")
             lit = switch is not None and switch.findtext("m_bValue") == "true"
             if lit != (mesh == base + "_Mesh" and state == "Worked"):

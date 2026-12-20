@@ -12,6 +12,27 @@ MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
 
 
 class QuarterAuditTests(unittest.TestCase):
+    def test_only_the_pillaged_herbalist_shell_burns(self):
+        def asset(name):
+            return bases.xml(MOD / "Assets" / (name + ".ast"))
+
+        for suffix in ("", "_2"):
+            hero = asset("CSC_APOTHECARIES_Herbalist" + suffix)
+            for model in bases.models(hero):
+                for group in model.findall("m_GroupStates/Element"):
+                    mesh = bases.text(group, "m_MeshName")
+                    state = bases.text(group, "m_StateName")
+                    if mesh.endswith("_Shell") or mesh == "Scaffolding":
+                        burn = bases.field(group, "BurnMaterial").find("m_ObjectName")
+                        if state == "Construction":
+                            burn.set("text", "DefaultBurnMaterial")
+                        elif state == "Pillaged":
+                            burn.set("text", "")
+            issues = list(bases.herbalist_state_issues(MOD, hero, asset))
+            self.assertEqual(len(issues), 3, issues)
+            for label in ("_Shell in Construction", "Scaffolding in Construction", "_Shell in Pillaged"):
+                self.assertTrue(any("BurnMaterial" in i and label in i for i in issues), issues)
+
     def test_herbalist_states_follow_the_hero_and_its_table(self):
         def asset(name):
             return bases.xml(MOD / "Assets" / (name + ".ast"))

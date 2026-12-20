@@ -213,13 +213,15 @@ Both intact variants share geometry. The mortar, basket and cart also allow Unwo
 
 | State | What to check in the saved assembly and in game |
 |---|---|
-| Construction | Exposed floorboards, partial rear roof and two scaffolds. No stall cloth, plants, stock, smoke or debris on the hero. |
+| Construction | Exposed floorboards, partial rear roof and two scaffolds. Check for clean plaster and uncharred timber. No stall cloth, plants, stock, smoke or debris on the hero. |
 | Worked | Check the loft over the widened ground floor. The door pot clears the threshold. In the Service variant the cart reaches the road. |
 | Night | Compare the upstairs amber windows with nearby fillers. Herbs and mullions should remain dark. Keep the workshop and detached equipment unlit. |
 | Pillaged | The shared shell loses the scaffolds. Smoke rises behind the surviving front-left loft wall. Five `CSC_ALL_Single_PIL_Decal` attachments cover the roof losses, awning and rack. The sixth follows the mortar table’s own pivot. |
 | Repair | Smoke and debris clear, and current Service conditions select the roof colour and cart again. |
 
-Use the full Quarter audit for both Herbalist variants. It checks group visibility, the shared emissive binding, props and debris pivots. Visual review still determines scale, alignment, light spill and whether the transition reads clearly.
+The Wind Mill and Textile Workshop share geometry across Construction and Pillaged but bind materials separately by state. Follow their example on both Herbalist variants. Leave `BurnMaterial` empty on the construction shell and scaffolding. Bind `DefaultBurnMaterial` only on the visible Pillaged shell. Compare the upper plaster, rafters and scaffold at the same camera angle. A clean site without smoke or debris can still have a scorched building.
+
+Use the full Quarter audit for both Herbalist variants. It checks group visibility, burn and emissive bindings, props and debris pivots. Visual review still determines scale, alignment, light spill and whether the transition reads clearly.
 
 For pillage calibration, measure the decal planes in the exported FGX. The Wind Mill’s five large planes and the Textile Workshop’s four `PIL_Base` planes span 135–150 × 77–85 model units. Both overlap at the building perimeter. The Workshop adds smaller, individually fitted patches for lost equipment. The reusable card spans about 100 × 50 before scaling. The Herbalist uses scales 1.34, 1.40 and 1.44 at the west, front and east roof edges, 1.29 under the awning, 0.76 at the rack and 0.62 on the table. Check the combined visible rubble against the road and surviving buildings.
 
