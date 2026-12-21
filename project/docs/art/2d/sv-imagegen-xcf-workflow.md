@@ -1,8 +1,8 @@
 # Painted SV XCF from a building blend
 
-**Status:** Codex-run art workflow, calibrated on the Tailor on 22 September
-2026. This produces an editable SV study for Henno's review. It does not
-replace the ComfyUI SV frontend or game-state asset production.
+**Historical Tailor study, 22 September 2026.** For production use the
+[saved AE asset and 1600 px workflow](strategic-view-sprites.md). The camera,
+composed blend, canvas size and grading below belong to this trial.
 
 ## User input and output
 

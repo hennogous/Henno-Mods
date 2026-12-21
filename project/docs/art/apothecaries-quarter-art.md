@@ -1,10 +1,20 @@
 # Apothecaries’ Quarter art review
 
-20 December 2026 · Ancient 01 and 02 implemented on main · Windows cook and daytime game previews checked
+21 December 2026 · Ancient and Classical 01/02 in production · Classical 03 tested as a delivery preview
 
-Use **main** for the merged gameplay and art. Apothecaries has its own Ancient and default Classical bases. In both eras 01 is the empty Quarter and 02 opens the Herbalist yard. Both Ancient bases use Storage S and both Classical bases use Storage M. Preserve the Herbalist and its approved drying loft. The old branch and desktop inspection scenes are historical inputs.
+Use **main** for the merged gameplay and art. In both eras 01 is the empty Quarter and 02 opens the Herbalist yard. Ancient 01/02 use Storage S and Classical 01/02 use M. Preserve the plaster Herbalist and its approved drying loft. The old branch and desktop inspection scenes are historical inputs.
 
 The medium store keeps the small store’s anchor and turns half a turn because its loading deck is on the opposite side in model space. Check the arched door from the default camera. A terracotta jar should peek through it, and the raised basket should lead the eye from the other herbs to the waiting cart. The shared M mesh retains its native `CSC_TAILORS_NE` group name and binds the Apothecaries material. The deck stays permanent. Mark goods with `Stock_` and use normal culling. The base audit compares 10 placements on S with 13 on M by counting the stock separately from the deck, fence and patches. It checks for growth, allowing later edits to the exact counts.
+
+## Before modelling the Apothecary
+
+Agree the [architectural brief](quarter-building-art-plan.md) first. Guilds unlocks a place where people can buy prepared remedies. What shape tells the player that from the default camera, even with no Service active? Show how ingredients arrive, where remedies are prepared and where a customer approaches. Compare that silhouette at vanilla maximum zoom with the Herbalist drying raw herbs. Leave room for the Alchemist to read as the specialist. The materials, roof form and number of storeys are open choices.
+
+1. **Test the western yard on Classical 03.** Frame both heroes, the well and the large store together. Check the Apothecary's busiest frontage and both parked Service deliveries against the [full 68-second delivery cycle](../../tools/art/apothecaries_delivery/README.md). The moving donkey runs even with both Services off. Keep the turn at the well and the receiving lane clear.
+2. **Separate occupancy from Service.** In the installed December preview, the Herbalist alone selects 03. In source it selects 02. Keep 02 with fixed closed doors for the Herbalist alone and select 03 with animated doors for the pair. Check both after a reload and test package unload. The [base table](#what-selects-each-base) includes planned combinations.
+3. **Test the Surgeon separately.** [Quarter SQL](../../../Civ%20Supply%20Chains/Data/CSC_Q_APOTHECARIES.sql) and the Lua mirror already supply the Stage 3 healing property. Wire its active interval in `CSC_GamePropertyRanges.artdef` and both Apothecary variants in `CSC_Landmarks.artdef`. Verify the light roof and parked delivery appear with Gunpowder, an adjacent improved base resource and an adjacent Encampment with an Armory. Compare the same pair without the Armory. The Apothecary should revert while 03 and its donkey stay. Ordinary Market sales alone should never turn the Service on.
+4. **Protect existing work.** Use the [top-right quadrant](#allocation-agreed-on-19-december) for Stage 3. The Herbalist repacker writes top left at every mip. Give the Apothecary its own destination and AO bake. Compare untouched cells through the 2×2 mip and regenerate the shared 1×1 average. Keep the final blue tint pass until the full set is together.
+5. **Check both 2D views.** Replace the Library icon fallback in `CSC_APOTHECARIES_ICONS.sql`. The Herbalist's six [building sprites](2d/strategic-view-sprites.md) are wired and cooked. The Quarter's own Strategic View collection in `CSC_Districts.artdef` is still empty. Verify the district ground and both buildings together in game before signing off on placement.
 
 ## Start with the occupied tile
 

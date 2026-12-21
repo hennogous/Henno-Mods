@@ -12,8 +12,8 @@ Icons, strategic-view sprites, ComfyUI and LoRA training. Status notices in each
 - [Icon Pipeline Implementation Notes](icon-pipeline-implementation-notes.md) — **Needs refresh**.
 - [Icons Pipeline Reference](icons-pipeline.md) — **Needs refresh**.
 - [LoRA Training Reference](lora-training.md) — **Needs refresh**.
-- [Strategic View Sprites Reference](strategic-view-sprites.md) — **Needs refresh**.
+- [Building Strategic View sprites](strategic-view-sprites.md) — current painting, packaging and ArtDef checks. The older ComfyUI experiments follow separately.
 - [Image-guided icon boundary prototype](icon-edge-snap-prototype.md) — Tailor edge snapping trial and editable unstroked GIMP paths.
 - [Editable building icon XCF](editable-building-icon-xcf.md) — historical blend-based template workflow.
 - [Tailor SV camera trial](sv-camera-trial.md) — 30°/35°/40° orthographic comparisons with a 10° apparent clockwise turn.
-- [Painted SV XCF from a blend](sv-imagegen-xcf-workflow.md) — current Codex-run 35° render, bold-outline imagegen, and 800 px editable XCF workflow.
+- [Painted SV XCF from a blend](sv-imagegen-xcf-workflow.md) — historical Tailor study and GIMP packaging notes.

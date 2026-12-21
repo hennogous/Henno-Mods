@@ -1,7 +1,39 @@
 # Strategic View Sprites Reference
 
-> **Documentation audit — 2026-09-12: Needs refresh.** render_to_sv_img2img.py/add_sv_shadow.py no longer exist in project/tools/blender. Current sv_pipeline supports rembg/retained alpha, SAM outlines, shadow plates and revealed/state variants. Brightness defaults off; old threshold/brightness/default-size guidance is obsolete.
-> Classification: 2D tooling. See the [full audit](../../DOCUMENT-AUDIT.md).
+## Building production
+
+Start from the final saved standard AST with the [orthographic SV preset](ae-asset-renderer.md).
+Use the alternate light roof and dark trim with the ordinary props. Icon camera
+adjustments such as the Wind Mill's final 3° tilt stay with that icon.
+
+Follow the [painting and export recipe](../../../commands-cheatsheet.md#building-sv-sprites).
+Compare the painted silhouette, strong interior contours and restrained colour
+with the Tailor at 256 px. Use a 1600 px editable master, an 8 px black silhouette
+stroke and one live brightness +5, contrast 0 adjustment. Curve the navy form
+shadow across broad surfaces. Check both ground shadow plates on a light ground,
+especially through open gaps and left of detached tables. Keep the master,
+full-canvas PNG and state exports in the [Quarter folders](building-icons.md).
+
+### Trace one state all the way to its textures
+
+Use the Herbalist or Wind Mill in the CSC source as a working example.
+Repeat for `Completed`, `Pillaged` and `UnderConstruction`.
+
+1. In `CSC_Buildings.artdef`, find the gameplay building's `StrategicView` child.
+   Each `State` pairs with an `XrefName` in the **Buildings** collection of
+   `CSC_StrategicView.artdef`.
+2. Check that row's Quarter building chain, position set and placement rule.
+   Its child `Entries` points via `ArtDefEntry` to **BuildingEntries** in the
+   same file. Check the placement with the other occupants before copying it.
+3. Follow `Visible_XLPEntry` and `Revealed_XLPEntry` to the six distinct
+   `CSC_StrategicView.xlp` entries and their textures. Check the cooked package,
+   then inspect all three states in both visibility modes. Verify the district's
+   own Strategic View separately in `CSC_Districts.artdef`.
+
+## Historical ComfyUI experiments
+
+The steps below predate the current building workflow. The old Blender scripts
+`render_to_sv_img2img.py` and `add_sv_shadow.py` are retired.
 
 The pipeline for generating 256×256 strategic view sprites from source/reference images using AI-assisted stylisation via ComfyUI. Blender renders are still fine as inputs, but no longer required.
 
