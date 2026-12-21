@@ -1559,8 +1559,8 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>6.502252</x>
-							<y>-7.650272</y>
+							<x>9.731444</x>
+							<y>-6.727714</y>
 							<z>0.494756</z>
 						</m_position>
 						<m_orientation>
@@ -3275,7 +3275,7 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-23.719068</x>
+							<x>-23.719069</x>
 							<y>2.329057</y>
 							<z>1.153680</z>
 						</m_position>
@@ -3433,7 +3433,7 @@
 						<m_position>
 							<x>-24.206394</x>
 							<y>4.270634</y>
-							<z>1.153680</z>
+							<z>1.325464</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
@@ -3847,14 +3847,14 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>9.997147</x>
-							<y>-4.156694</y>
+							<x>5.367260</x>
+							<y>-6.192121</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
 							<y>0.000000</y>
-							<z>-1.331271</z>
+							<z>-1.996372</z>
 						</m_orientation>
 						<m_Name text="newAttachmentPoint_34"/>
 						<m_BoneName text="CSC_ALL_District_Base"/>
@@ -3899,8 +3899,8 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>16.000000</x>
-							<y>-15.300000</y>
+							<x>6.719269</x>
+							<y>-10.799013</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
