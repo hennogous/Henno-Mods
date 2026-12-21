@@ -57,6 +57,13 @@ for key in ["Cargo","Cargo_TipUpright"]:
     c[1771:1831,:3,3] -= 11.1*direction
     c[1831:,:3,3] = c[1830,:3,3]+smooth((t[1831:]-62)/3)[:,None]*(c[0,:3,3]-c[1830,:3,3])
     c[-1] = c[0]
+    # The flat underside sits on the sled deck below the shared Cargo
+    # pivot. Raise it together with the hook and shorten the hidden slide
+    # so the wider corners clear the inside face of the rear wall.
+    c[:,2,3]-=1.5*smooth(t)*(1-smooth((t-28)/4))
+    c[:,1,3]+=3*smooth((t-43)/2)*(1-smooth((t-47)/2))
+for key in ["Hoist","Load"]:
+    tracks[key][:,2,3]-=1.5*smooth((t-24)/3)*(1-smooth((t-28)/4))
 
 
 def rotation(angle):
@@ -68,10 +75,22 @@ def rotation(angle):
 # attachment uses Bakers 03's storage transform, not Tailors' offset storage.
 axes = rotation(math.radians(16)-.386455)
 offset = rotation(-.386455) @ np.array([18+31.39355,-162-167.99297,0])
+# A lateral shift alone would put the back runner through the far wall.
+# Straighten the approach around the house centre. Transform the carrier and
+# cargo together and blend into the original path outside the threshold.
+blend = 1-smooth((t-5.15)/2.55)+smooth((t-51)/3.2)
+for i,amount in enumerate(blend):
+    turn=rotation(math.radians(-16)*amount)
+    delta=offset-turn@offset+axes@np.array([-1.8,.3,0])*amount
+    for key in ("DonkeyPath","Cargo","Cargo_TipUpright"):
+        pose=tracks[key][i]
+        pose[:3]=turn@pose[:3]
+        pose[:3,3]+=delta
+
 openness = (smooth((t-1.08)/.88)-smooth((t-5.65)/.9)
             + smooth((t-52.6)/.9)-smooth((t-57.36)/.75))
 for key, side in [("SouthGate",1),("NorthGate",-1)]:
-    hinge = axes @ [-36,-10-side*13.4,0] + offset
+    hinge = axes @ [-36,-side*13.4,0] + offset
     gate = np.repeat(np.eye(4)[None,:,:],len(t),axis=0)
     gate[:,:3,:3] = [rotation(math.radians(side*145)*v) for v in openness]
     gate[:,:3,3] = hinge-gate[:,:3,:3]@hinge

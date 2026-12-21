@@ -7,7 +7,7 @@ import shutil
 import sys
 import xml.etree.ElementTree as ET
 
-from models import Q, D, H, src, tools, ex, gate_name, paint, rig
+from models import Q, D, H, src, tools, ex, gate_name, paint, rig, shared_crane, local_crane, box
 
 sys.path.insert(0,str(tools/"art"))
 from audit_quarter_bases import centre_issues, entry, field, models, points, position, text, xml
@@ -81,20 +81,28 @@ def large_store():
     return ast
 
 
+def cargo_asset():
+    ast=asset(basket)
+    replace(ast,{basket:box,basket+"_Mesh":box+"_Mesh"})
+    return ast
+
+
 def delivery():
     ast=asset("CSC_TAILORS_Delivery")
     replace(ast,{"CSC_TAILORS_Delivery":D,"CSC_ALL_Delivery":D,"CSC_ALL_Delivery_Rig":rig,
-                 "CSC_TAILORS_NE":Q+"NE","CSC_ALL_Textile_Bale":basket})
+                 "CSC_TAILORS_NE":Q+"NE","CSC_ALL_Textile_Bale":box})
     cargo,donkey=points(ast)
-    assert entry(cargo)==basket and text(cargo,"m_BoneName")=="Cargo"
+    assert entry(cargo)==box and text(cargo,"m_BoneName")=="Cargo"
     assert entry(donkey)=="CSC_ALL_Delivery_Donkey" and text(donkey,"m_BoneName")=="DonkeyPath"
     assert ast.find(".//m_dsgName").get("text")=="Standard_LandmarkNoRandomOffset"
-    cargo.find("m_scale").text="0.420000"
+    cargo.find("m_scale").text="0.660000"
     model,=models(ast)
     groups=model.find("m_GroupStates")
     for g in list(groups):
         if text(g,"m_MeshName")=="CSC_ALL_Delivery_Donkey":
             groups.remove(g)
+        else:
+            ex.set_text(g,"m_MeshName",text(g,"m_MeshName").replace(shared_crane,local_crane))
     assert len(groups)==45
     for template in list(groups)[:5]:
         g=deepcopy(template)
@@ -154,7 +162,7 @@ def build(out, regenerate):
         (stage/folder).mkdir(exist_ok=True,parents=True)
     # Saved AE edits are authoritative. Rebuilding the initial proposal from
     # 02 is an explicit operation, and only writes to the inspection pantry.
-    for n,recipe in [(D,delivery),(L,large_store),(base,district)]:
+    for n,recipe in [(box,cargo_asset),(D,delivery),(L,large_store),(base,district)]:
         obj=recipe() if regenerate else asset(n)
         assert text(obj)==n
         labels=[text(p) for p in points(obj)]
@@ -166,6 +174,11 @@ def build(out, regenerate):
             shutil.copyfile(src/"Assets"/dest.name,dest)
         print(n,len(labels))
     ast=xml(stage/"Assets"/(base+".ast"))
+    route=xml(stage/"Assets"/(D+".ast"))
+    meshes={text(g,"m_MeshName") for g in models(route)[0].find("m_GroupStates")}
+    shared={text(g) for g in xml(src/"Geometries/CSC_ALL_Delivery.geo").find("m_Meshes")}
+    assert not meshes & shared, f"Delivery mesh names overlap the shared rig: {meshes & shared}"
+    assert len(meshes)==10 and gate_name in meshes
     assert not list(centre_issues(base,ast,"03"))
     assert [text(v,"m_GeoName") for v in models(ast) if text(v,"m_GeoName").endswith("_Road_Decals")]==[
         "CSC_ALL_Classical_Base_03_Road_Decals"]
@@ -177,12 +190,21 @@ def build(out, regenerate):
     xlp=Path("XLPs/CSC_Tilebases.xlp")
     lib=xml(src/xlp)
     entries=lib.find("m_Entries")
-    for n in (D,L,base):
+    for n in (box,D,L,base):
         if not any(text(p,"m_EntryID")==n for p in entries):
             row=deepcopy(next(p for p in entries if text(p,"m_EntryID")==prior))
             replace(row,{prior:n})
             entries.append(row)
     ex.write_xml(stage/xlp,lib)
+    # The preview replaces only Classical 02. An earlier Herbalist must
+    # still have a closed entrance when there is no moving delivery.
+    early=Q+"Ancient_Base_02"
+    ancient=asset(early)
+    panel=deepcopy(models(asset(H))[0])
+    closed=H+"_ClosedDoors"
+    replace(panel,{H:closed,H+"_Mesh":closed+"_Mesh"})
+    ancient.find("m_GeometrySet/m_ModelInstances").append(panel)
+    ex.write_xml(stage/"Assets"/(early+".ast"),ancient)
     # This preview has no Stage 3 hero yet. Never install this selector into
     # production, where the normal Herbalist must continue to resolve to 02.
     ad=Path("ArtDefs/CSC_Landmarks.artdef")

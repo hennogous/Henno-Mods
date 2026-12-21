@@ -146,10 +146,13 @@ Ordinary hero and storage props, including attached and bundled pieces, are Work
 
 The [Classical 03 delivery prototype](../../tools/art/apothecaries_delivery/README.md)
 uses the saved Classical 02 layout, a large store with an open receiving lane,
-the shared donkey and the existing herb basket. A Quarter-specific parent
-model and clip add timed double doors. Its three ASTs are saved in the usual
-asset folders. XLP registration, the preview selector and the cut Herbalist
-wall remain isolated pending in-game verification.
+the shared donkey and the wicker herb box from the Service cart. A Quarter-specific
+parent model and clip add centered double doors between the timber corners.
+The Classical 03 playtest uses a temporary Herbalist-only selector, a cut
+wall and matching closed leaves on Ancient 02. Keep these changes together
+in the preview pantry until the Stage 3 occupant is ready. Verified in Civ VI
+at vanilla maximum zoom. Check the crane and door materials inside the saved
+FGX before cooking. A mismatched export stalled Civ VI on package unload.
 
 The alternate hero’s parked delivery signals a Service reaching another tile. The **animated** donkey belongs to large-storage bases, even with no Services active. [Current delivery assets](delivery-assets.md) and [the ground-pivot trial](storage-ground-pivot-trial.md) split the crane and travelling path from the locally animated donkey and sled. The parent supplies `DonkeyPath`, the shared child supplies the gait. Cargo attaches to `Cargo` or `Cargo_TipUpright`.
 

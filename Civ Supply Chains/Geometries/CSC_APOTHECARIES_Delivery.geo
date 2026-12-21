@@ -11,7 +11,7 @@
   </m_Version>
   <m_Meshes>
     <Element>
-      <m_Name text="CSC_Fixed_Crane_Mount_Hardware_Delivery" />
+      <m_Name text="CSC_APOTH_Crane_Mount_Hardware_Delivery" />
       <m_Groups>
         <Element>
           <m_Name text="CSC_APOTHECARIES_NE" />
@@ -24,7 +24,7 @@
       <m_nVertexCount>48</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="CSC_Fixed_Crane_Swivel_Shaft_Delivery" />
+      <m_Name text="CSC_APOTH_Crane_Swivel_Shaft_Delivery" />
       <m_Groups>
         <Element>
           <m_Name text="CSC_APOTHECARIES_NE" />
@@ -37,7 +37,7 @@
       <m_nVertexCount>24</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="CSC_Fixed_Crane_Boom_Delivery" />
+      <m_Name text="CSC_APOTH_Crane_Boom_Delivery" />
       <m_Groups>
         <Element>
           <m_Name text="CSC_APOTHECARIES_NE" />
@@ -50,7 +50,7 @@
       <m_nVertexCount>24</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="CSC_Fixed_Crane_Brace_Delivery" />
+      <m_Name text="CSC_APOTH_Crane_Brace_Delivery" />
       <m_Groups>
         <Element>
           <m_Name text="CSC_APOTHECARIES_NE" />
@@ -63,7 +63,7 @@
       <m_nVertexCount>24</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="CSC_Fixed_Crane_Rope_Collar_Delivery" />
+      <m_Name text="CSC_APOTH_Crane_Rope_Collar_Delivery" />
       <m_Groups>
         <Element>
           <m_Name text="CSC_APOTHECARIES_NE" />
@@ -76,7 +76,7 @@
       <m_nVertexCount>32</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="CSC_Fixed_Crane_Rope_Delivery" />
+      <m_Name text="CSC_APOTH_Crane_Rope_Delivery" />
       <m_Groups>
         <Element>
           <m_Name text="CSC_APOTHECARIES_NE" />
@@ -89,7 +89,7 @@
       <m_nVertexCount>16</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="CSC_Fixed_Crane_Pulley_Delivery" />
+      <m_Name text="CSC_APOTH_Crane_Pulley_Delivery" />
       <m_Groups>
         <Element>
           <m_Name text="CSC_APOTHECARIES_NE" />
@@ -102,7 +102,7 @@
       <m_nVertexCount>36</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="CSC_Fixed_Crane_Hook_Delivery" />
+      <m_Name text="CSC_APOTH_Crane_Hook_Delivery" />
       <m_Groups>
         <Element>
           <m_Name text="CSC_APOTHECARIES_NE" />
@@ -115,7 +115,7 @@
       <m_nVertexCount>51</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="CSC_Fixed_Crane_Load_Sling_Delivery" />
+      <m_Name text="CSC_APOTH_Crane_Load_Sling_Delivery" />
       <m_Groups>
         <Element>
           <m_Name text="CSC_APOTHECARIES_NE" />

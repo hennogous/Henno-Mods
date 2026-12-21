@@ -22,7 +22,12 @@ Q = "CSC_APOTHECARIES_"
 D,H = Q+"Delivery", Q+"Herbalist"
 rig = D+"_Rig"
 paint = H+"_Paint"
+box = H+"_HerbBox"
 gate_name = "Herbalist_Service_Doors"
+# Both crane models are present in CSC_Tilebases. Keep their nine mesh
+# identities distinct through CN6, GEO and the AST state bindings.
+shared_crane = "CSC_Fixed_Crane_"
+local_crane = "CSC_APOTH_Crane_"
 origin = np.array([18,-162,0])
 pivot = np.array([-31.39355,167.99297,0])
 
@@ -54,7 +59,7 @@ def quad(mesh, corners, tile, *, parent=False, crop=(0,0,1,1)):
         mesh["triangles"].append([*(start+i for i in tri),0])
 
 
-def timber(mesh, center, dims, leaf=None):
+def timber(mesh, center, dims, leaf=None, *, fixed=False):
     for i in range(3):
         for sign in (-1,1):
             # For narrow rails align grain to the longest dimension.
@@ -67,7 +72,7 @@ def timber(mesh, center, dims, leaf=None):
             v = np.cross(n,u)
             pts = [np.array(center)+(n+du*u+dv*v)*dims*.5 for du,dv in [(-1,-1),(1,-1),(1,1),(-1,1)]]
             crop = (leaf/2,0,(leaf+1)/2,1) if face else (0,0,1,1)
-            quad(mesh,pts,5 if face else 2,parent=leaf is not None,crop=crop)
+            quad(mesh,pts,5 if face else 2,parent=leaf is not None and not fixed,crop=crop)
 
 
 def convert(cn, dest, skinned=False):
@@ -75,6 +80,24 @@ def convert(cn, dest, skinned=False):
     with cn.with_suffix(".log").open("wb") as stream:
         subprocess.run([exe,cn,dest,"2",*(["--skinned"] if skinned else [])],
                        cwd=exe.parent,check=True,stdout=stream,stderr=subprocess.STDOUT,timeout=100)
+
+
+def check_delivery_materials(path, out):
+    """Verify the saved native material names, independently of AST overrides."""
+    files={str(path):{}}
+    renderer.prepare_geometry(SimpleNamespace(geometries=files),out/"cache",out)
+    raw=json.loads(Path(files[str(path)]["extracted"]).read_text(encoding="utf-8-sig"))
+    meshes=raw["meshes"]
+    cranes=[m for m in meshes if m["name"].startswith(local_crane)]
+    if len(cranes)!=9 or len(meshes)!=10 or sum(m["name"]==gate_name for m in meshes)!=1:
+        raise ValueError(f"Unexpected delivery mesh set in {path}")
+    wrong=[]
+    for m in meshes:
+        expected=paint if m["name"]==gate_name else Q+"NE"
+        if m["materialName"]!=expected:
+            wrong.append(f'{m["name"]}: {m["materialName"]} instead of {expected}')
+    if wrong:
+        raise ValueError(f"Invalid FGX material bindings in {path}: "+", ".join(wrong))
 
 
 def entrance(out):
@@ -98,23 +121,75 @@ def entrance(out):
     vertices = [sum((old["vertices"][i][k] for k in ("position","normal","tangent","binormal","uv","uv2","uv3")),[])
                 for i in indices]
     mesh = dict(name=H+"_Mesh",materials=[dict(name=paint)],vertices=vertices,triangles=keep.tolist())
-    # House west face spans y -23..+23 at the first floor. Open it down to
-    # grade. Both jambs mask the cut edges at the tapered corner.
+    # Carry the front chamfer's upright oak grain onto the rear chamfer.
+    # Each chamfer has its own four UV vertices, in the same winding order.
+    for dest,ref in zip(tr[26:28,:3].flat,tr[30:32,:3].flat):
+        j=int(np.searchsorted(indices,dest))
+        assert indices[j]==dest and xyz[dest,0]<-24 and xyz[dest,1]>21
+        vertices[j][12:14]=old["vertices"][ref]["uv"]
+
+    # Symmetric cheeks leave both chamfered corner posts visible. Crop
+    # each side from its own end of the original stone and plaster fields.
     def edge(z):
         return 34+(11-z)/(16 if z<=11 else 34)
-    for bot,top,start,tile in [(-5,11,3,3),(11,28,3,0),(28,45,-23,0)]:
-        def line(z):
-            width=edge(z)
-            return [(-width,width-11,z),(-width,max(start,11-width),z)]
-        quad(mesh,[*line(bot),*line(top)[::-1]],tile,crop=(.1,.08,.82,.59))
-    for y in (-24.5,4.5):
+    for bot,top,tile in [(-5,11,3),(11,28,0),(28,45,0)]:
+        for side in ([0] if bot==28 else [1,-1]):
+            def line(z):
+                w=edge(z)
+                return [(-w,-13 if side==-1 else w-11,z),(-w,13 if side==1 else 11-w,z)]
+            u,v={1:(0,.215),-1:(.785,1),0:(0,1)}[side]
+            quad(mesh,[*line(bot),*line(top)[::-1]],tile,
+                 crop=(u,.5 if bot==11 else 0,v,.5 if bot==28 else 1))
+    for y in (-14.5,14.5):
         timber(mesh,[-34,y,13],[4,3,34])
-    timber(mesh,[-34,-10,30.5],[5,34,5])
+    timber(mesh,[-34,0,30.5],[5,34,5])
     model = dict(asset_id=H,kind="building",meshes=[mesh])
     cn = out/(H+".cn6")
     ex.write_cn6(cn,model)
     convert(cn,folder/(H+".fgx"))
     ex.write_xml(folder/(H+".geo"),ex.geometry(model,ex.read_xml(src/"Geometries"/(H+".geo"))))
+
+    # Ancient 02 shares the Worked wall but has no delivery rig. Put the
+    # matching closed leaves on the early base in the preview pantry only.
+    closed=H+"_ClosedDoors"
+    fixed=dict(name=closed+"_Mesh",materials=[dict(name=paint)],vertices=[],triangles=[])
+    for i in range(2):
+        timber(fixed,[-36,-6.7+i*13.4,13],[1.7,13.55,32],1-i,fixed=True)
+    model=dict(asset_id=closed,kind="building",meshes=[fixed])
+    cn=out/(closed+".cn6")
+    ex.write_cn6(cn,model)
+    convert(cn,folder/(closed+".fgx"))
+    ex.write_xml(folder/(closed+".geo"),ex.geometry(model,ex.read_xml(src/"Geometries"/(H+".geo"))))
+
+
+def herb_box(out):
+    """Lift the actual wicker pannier and leaf top from the parked Service cart."""
+    files={str(src/"Geometries"/(H+"_Cart.fgx")):{}}
+    renderer.prepare_geometry(SimpleNamespace(geometries=files),out/"cache",out)
+    raw=json.loads(Path(next(iter(files.values()))["extracted"]).read_text(encoding="utf-8-sig"))
+    cart,=raw["meshes"]
+    faces=np.array(cart["triangles"])[90:100]
+    ids,remap=np.unique(faces[:,:3].flatten(),return_inverse=True)
+    original=[cart["vertices"][i] for i in ids]
+    xyz=np.array([v["position"] for v in original])
+    assert len(ids)==20 and np.allclose([xyz.min(0),xyz.max(0)],
+        [[-15.475,-9.605,17],[1.475,9.605,27]],atol=.02)
+    # Run the long side along the sled. At 0.66 scale the leaf surface
+    # is 6.6 above Cargo, where the crane sling touches it.
+    turn=rot(math.pi/2)
+    vertices=[]
+    for v in original:
+        p=turn@(np.array(v["position"])-[-7,0,17])
+        vertices.append([*p,*(turn@v["normal"]),*(turn@v["tangent"]),
+                         *(turn@v["binormal"]),*v["uv"],*v["uv2"],*v["uv3"]])
+    faces[:,:3]=remap.reshape(-1,3)
+    mesh=dict(name=box+"_Mesh",materials=[dict(name=paint)],vertices=vertices,triangles=faces.tolist())
+    model=dict(asset_id=box,kind="building",meshes=[mesh])
+    cn=out/(box+".cn6")
+    ex.write_cn6(cn,model)
+    folder=out/"stage/Geometries"
+    convert(cn,folder/(box+".fgx"))
+    ex.write_xml(folder/(box+".geo"),ex.geometry(model,ex.read_xml(src/"Geometries"/(H+"_Basket.geo"))))
 
 
 def delivery(out):
@@ -136,7 +211,7 @@ def delivery(out):
     for i,name in enumerate(("SouthGate","NorthGate")):
         names.append(name)
         bones.append(f'{len(bones)} "{name}" 0 0 0 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1')
-        timber(gate,[-36,-16.7+i*13.4,13],[1.7,13.55,32],1-i)
+        timber(gate,[-36,-6.7+i*13.4,13],[1.7,13.55,32],1-i)
     lines = data[:2]+bones
     vertices = False
     for line in data[data.index("meshes:10"):data.index('mesh:"CSC_ALL_Delivery_Donkey"')]:
@@ -150,7 +225,7 @@ def delivery(out):
             line=" ".join(parts)
         if line=="vertices":
             vertices=True
-        lines.append(line.replace("CSC_TAILORS_NE",Q+"NE"))
+        lines.append(line.replace("CSC_TAILORS_NE",Q+"NE").replace(shared_crane,local_crane))
     lines += [f'mesh:"{gate_name}"',"materials",f'"{paint}"',"vertices"]
     for i,v in enumerate(gate["vertices"]):
         bone = names.index("SouthGate" if i<24 else "NorthGate")
@@ -159,11 +234,29 @@ def delivery(out):
     lines.extend(" ".join(map(str,t)) for t in gate["triangles"])
     cn = out/(D+".cn6")
     cn.write_text("\n".join(lines+["end"])+"\n")
-    convert(cn,folder/(D+".fgx"),True)
+    # Identical CN6 exports have produced different native material tables.
+    # A successful geometry/skin report alone cannot detect this. Publish
+    # only a checked candidate, preserving any previous good staged model.
+    for attempt in range(1,5):
+        trial=out/"conversion"/str(attempt)
+        trial.mkdir(parents=True,exist_ok=True)
+        candidate=trial/(D+".fgx")
+        convert(cn,candidate,True)
+        try:
+            check_delivery_materials(candidate,out)
+        except ValueError as error:
+            if attempt==4:
+                raise
+            print(error)
+            continue
+        for suffix in (".fgx",".fgx.validation.json"):
+            shutil.copyfile(candidate.with_suffix(suffix),folder/(D+suffix))
+        break
     geo = ex.read_xml(src/"Geometries/CSC_ALL_Delivery.geo")
     for e in geo.iter():
         if e.get("text"):
-            e.set("text",e.get("text").replace("CSC_ALL_Delivery",D).replace("CSC_TAILORS_NE",Q+"NE"))
+            e.set("text",e.get("text").replace("CSC_ALL_Delivery",D)
+                  .replace("CSC_TAILORS_NE",Q+"NE").replace(shared_crane,local_crane))
     bind=geo.find("m_Bones")
     bind.clear()
     for name in names:
@@ -184,11 +277,15 @@ if __name__=="__main__":
     args = parser.parse_args()
     out=args.out.resolve()
     if args.saved:
+        check_delivery_materials(src/"Geometries"/(D+".fgx"),out)
         for folder,extensions in [("Geometries",(".geo",".fgx")),("Animations",(".anm",".fgx"))]:
             target=out/"stage"/folder
             target.mkdir(parents=True,exist_ok=True)
             for ext in extensions:
                 shutil.copyfile(src/folder/(D+ext),target/(D+ext))
+        for ext in (".geo",".fgx"):
+            shutil.copyfile(src/"Geometries"/(box+ext),out/"stage/Geometries"/(box+ext))
     else:
         delivery(out)
+        herb_box(out)
     entrance(out)

@@ -3,13 +3,14 @@ import json
 from pathlib import Path
 import sys
 from assemble import base
-from models import H, src, renderer, tools
+from models import D, H, src, renderer, tools, check_delivery_materials
 from types import SimpleNamespace
 sys.path.insert(0,str(tools/"blender/csc_model/references"))
 from native import ReferenceAssembly
 
 out = Path(sys.argv[1]).resolve()
 stage=out/"stage"
+check_delivery_materials(stage/"Geometries"/(D+".fgx"),out)
 r=renderer.Resolver(src,renderer.DEFAULT_SDK)
 for f in stage.glob("*/*"):
     if f.suffix in (".geo",".ast",".xlp",".fgx"):

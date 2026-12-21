@@ -55,6 +55,8 @@ def place(key,mat,label):
         moving["cargo"]=(pts*cargo["scale"],tris)
         return
     for mesh,pts,tris in meshes(key):
+        if mesh=="CSC_APOTHECARIES_Herbalist_Mesh":
+            moving["frame_start"]=len(tris)-36
         xyz=pts@mat[:3,:3].T+mat[:3,3]
         fixed.append((label+"/"+mesh,BVHTree.FromPolygons(xyz.tolist(),tris.tolist(),all_triangles=True)))
     for p in ast["attachments"]:
@@ -102,7 +104,7 @@ for i in range(2041):
         if label.endswith("/CSC_APOTHECARIES_Herbalist_Mesh"):
             # The last 36 triangles are the two jambs and header added in
             # entrance(). Only those pieces may touch the hinged leaves.
-            crossings=[pair for pair in crossings if pair[1]<958-36]
+            crossings=[pair for pair in crossings if pair[1]<moving["frame_start"]]
         if crossings:
             hits.setdefault("door vs "+label,[]).append(i)
     ct=origin@tracks["Cargo"][i]

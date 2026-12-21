@@ -63,7 +63,7 @@ for bone in ("DonkeyPath","Cargo"):
             p.keyframe_insert(channel,frame=i+1)
     if bone=="Cargo":
         basket.parent=p
-        basket.matrix_basis=Matrix.Scale(.42,4)
+        basket.matrix_basis=Matrix.Scale(.66,4)
     else:
         native(source,donkey,p)
 

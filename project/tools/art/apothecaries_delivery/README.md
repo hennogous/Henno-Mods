@@ -1,14 +1,21 @@
 # Apothecaries Classical 03 delivery prototype
 
-Start with the three saved ASTs under `Civ Supply Chains/Assets`. The prototype
+Start with the four saved ASTs under `Civ Supply Chains/Assets`. The prototype
 has the same sibling arrangement as Bakers and Tailors. The base owns
 `CSC_APOTHECARIES_Storage_L` and `CSC_APOTHECARIES_Delivery`. Both use the
-Bakers receiving position and orientation. The delivery owns a basket on
+Bakers receiving position and orientation. The delivery owns a herb box on
 `Cargo` and the existing `CSC_ALL_Delivery_Donkey` on `DonkeyPath`. The
 68-second parent keeps the working crane timing, adjusts the straight section
 near the Herbalist and animates the two leaves on the same clock. Only this
 Quarter uses the new parent geometry and clip. Preserve the no-random-offset
 behavior, shared child and independent parked Service cart.
+
+The doors are centered on the west wall under the loft window. Both oak
+corner posts survive. The approach straightens by 16 degrees near the door
+so the back runner stays within the footprint. The moving box reuses the
+Service cart's wicker sides, leafy top and material at 66% scale. Its bottom
+sits on the deck. The hook lowers with the box at pickup and the hidden
+slide ends short of the storage wall.
 
 The empty western yard is reserved for the Apothecary. The 03 road and well
 stay, with the turn beside the well left clear. Stock frames the receiving
@@ -17,19 +24,37 @@ props retain normal culling.
 
 ## Review boundary
 
-The prototype has no live XLP or ArtDef registration. Keep the 02 Herbalist
-intact. The inspection pantry replaces its planter with a real opening and
-substitutes 03 on the Herbalist-only selector for testing. Never publish that
-selector or ship the open wall without its doors. Before enabling 03, resolve
-the runtime load failure and plan the early closed doorway, later matching
-Worked building, construction and pillage states. Test both roof variants,
-slopes, river culling, the future Stage 3 occupant and the gameplay selector.
+The inspection pantry registers the four entries, replaces the side planter
+with a real opening and substitutes 03 on the Herbalist-only Classical selector
+for playtesting. Ancient 02 gets fixed closed doors. The production selector
+still uses Classical 02. Do not publish the temporary selector or ship the
+open wall without its doors. Before enabling permanent Stage 3 selection,
+add matching closed leaves to regular Classical 02 and check construction,
+pillage, both roof variants, slopes, river culling and the future occupant.
 
-The Windows cooker succeeded. Two isolated game launches stalled at
-`CONFIGURE_CONTENT` and a menu-only session acknowledged quit but failed to
-exit. No map render was verified. The cause is unknown. Use a known-good
-control and isolate the new resources before a further gameplay trial.
-The original mod preferences and autosave set were verified after testing.
+## Load and unload regression
+
+On Shadow, the Windows cooker accepted a skinned model with incorrect native
+material bindings. Civ VI repeatedly stopped at `CONFIGURE_CONTENT` or hung
+after acknowledging quit. The suspect model with the shared clip still
+hung. The shared model with the new clip exited cleanly. Renaming the crane
+meshes and converting again initially succeeded, but the same names later
+failed. The names alone did not explain the difference.
+
+Two conversions of byte-identical centered-door CN6 produced different FGX
+files. Their decoded mesh data and skeletons matched except for the material
+names. The failing export used `CSC_APOTHECARIES_Herbalist_Paint` on all ten
+meshes. The working export used `CSC_APOTHECARIES_NE` on the nine crane meshes
+and Herbalist paint only on the double doors. Swapping just the model back,
+keeping the new herb box and clip and recooking, cleared content configuration.
+The exact internal engine failure is unknown. A separate earlier pause in
+localization did not recur on the same package.
+
+Keep the accepted native file for animation-only changes. The model builder
+checks the actual saved FGX and retries a rejected conversion in a fresh
+process before staging it. The resolver also rejects an incorrect binding.
+The normal skin report and a correct Blender render using AST overrides both
+miss this failure. Verify map load, the moving assembly and clean unload.
 
 ## Reproduce the review
 
@@ -58,13 +83,13 @@ draped decals belong to this inspection scene only. Blue tint and level ground
 are approximations. The loop test reads the exported FGXs back, samples 2,041
 poses at 30 fps and checks the moving load, donkey, sled and gates against
 the assembled scene. It allows deck contact, door frame contact and the
-basket's hidden descent through the store floor. It also checks enclosure
+box's hidden descent through the store floor. It also checks enclosure
 during spawn and reset. Crane movement and the lift are visual checks.
 
 To regenerate the parent instead, run these two commands in place of
 `models.py --saved`. Use `assemble.py --regenerate` only to replay the original
 proposal from Henno's 02 at b8073c9f. That option ignores subsequent AE edits
-to the three new ASTs. All outputs stay in the inspection directory.
+to the four new ASTs. All outputs stay in the inspection directory.
 
 ```powershell
 & $blender -b --factory-startup --python-exit-code 1 -P "$tool/motion.py" -- "$dir" "$nexus"
