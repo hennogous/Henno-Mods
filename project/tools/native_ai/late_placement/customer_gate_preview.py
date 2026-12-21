@@ -58,8 +58,10 @@ def inspect_shared(controller,out,turn,script):
     predicates. Keep the individual rule and real Gold alongside the native
     private-yield preview. Only inspect cities with a live saved slot.
     """
+    # Stop before the next top-level do block, including on CRLF pins.
+    script = script.replace('\r\n','\n')
     start = script.index('local siteGates = {}')
-    writer = script[start:script.index('-- The map supplies sites.',start)]
+    writer = script[start:script.index('\ndo\n-- The map supplies sites.',start)]
     raw = controller.cmd("""
 local hints={}
 for row in GameInfo.CSC_AI_LiteGateCodes() do

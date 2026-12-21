@@ -135,15 +135,21 @@ def catalogue(user, out, mode):
 def play(controller,out,endpoint,seats,saves):
     """Same read-only observations and popup recovery as the standalone series."""
     from lightweight_guidance import observers, keep_endpoint_autosave
-    from full_game_controller.checkpoint import SaveFileUnavailable, SavePermissionUnavailable
+    from full_game_controller.checkpoint import (SaveFileUnavailable, SavePermissionUnavailable,
+                                                 archive_autosave_window)
     controller.study_endpoint = endpoint
     controller.observer_warning_senders = seats
     controller.autoplay_interval_seconds = 2700
     controller.allow_observer_warning_dismissal = controller.allow_observer_first_meet_dismissal = True
     controller.allow_observer_congress_review = controller.allow_one_more_turn = True
     observers(controller,seats)
+    launched = int(load(out/'launch-bootstrap.json')['time']*1e9)
     for turn in range(5,endpoint+1,5):
         controller.play(turn)
+        if turn-5 in (50,100,150,175,200,225):
+            folder = out/'replays'
+            saved, = archive_autosave_window(saves,folder,turn-5,turn-5,launched)
+            write_json(folder/f'receipt-{turn-5}.json',saved)
         if turn%25==0:
             print('Observed',out.name,turn,flush=True)
     try:
@@ -190,8 +196,20 @@ def run(root, stack, mode, kind, label, *, endpoint=1):
 
     print('Starting',out.name,flush=True)
     try:
-        for name in overlay:
+        # Both gameplay arms enable the same built-in publication log. The
+        # load-only pairs use the shipped quiet mode. No scoring edits here.
+        trace = Path(LUA)
+        paths = [Path(name) for name in overlay]
+        if endpoint>1 and trace not in paths:
+            paths.append(trace)
+        for name in paths:
             original, staged = (root/'original'/name).read_bytes(), (root/mode/name).read_bytes()
+            if endpoint>1 and name==trace:
+                marker = b'local traceLite = false'
+                require(staged.count(marker)==1,'Unknown diagnostic switch')
+                staged = staged.replace(marker,b'local traceLite = true')
+                (out/'traced.lua').write_bytes(staged)
+                write_json(out/'trace.json',dict(source=sha(root/mode/name),active=sha(out/'traced.lua')))
             path = mod/name
             require(path.read_bytes()==original and not native_inventory(), 'Game or package changed')
             replace(path,staged)
@@ -230,6 +248,11 @@ def run(root, stack, mode, kind, label, *, endpoint=1):
                           restore_package=restore, menu_timeout=360)
         elif not native_inventory():
             restore()
+        if endpoint>1 and session.closed:
+            shutil.copyfile(user/'Logs/Lua.log',out/'Lua.log')
+            for name in ('AI_CityBuild.csv','City_BuildQueue.csv','AI_Research.csv'):
+                if (user/'Logs'/name).is_file():
+                    shutil.copyfile(user/'Logs'/name,out/name)
     require(session.closed and load(out/'preferences-restored.json')['verified'], 'Check normal closure')
     print('Restored',out.name,flush=True)
     if endpoint>1:
@@ -237,7 +260,6 @@ def run(root, stack, mode, kind, label, *, endpoint=1):
         from lightweight_guidance import summarize_finished
         from later_stage_results import service_durations
         from service_proxy_results import base_loss_cohort
-        shutil.copyfile(user/'Logs/Lua.log',out/'Lua.log')
         archive(out,user/'Logs',load(out/'source.json')['original_ai'])
         summarize_finished(out,endpoint,False,False,True)
         write_json(out/'services.json',service_durations(read(out/'Lua.log'),2,endpoint))
