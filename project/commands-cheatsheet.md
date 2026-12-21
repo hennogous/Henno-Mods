@@ -38,14 +38,31 @@ node project/tools/blender/csc_generate_pbr_maps.mjs `
 
 ### Building icon
 
-py -3 "C:\Users\Shadow\Documents\Firaxis ModBuddy\Civilization VI\Henno Mods\project\tools\blender\render_ae_asset.py" ` "C:\Users\Shadow\Desktop\Working Files\2D Art\Quarters\Bakers\CSC_BAKERS_Wind_Mill_2D.ast" --L1
+Run from the repo root. [Full building icon workflow](docs/art/2d/building-icons.md).
+Keep the saved AE camera and prop transforms. Use L1/L2/L3 for stages 2/3/4.
+Only remove distracting extras in an icon-only AST copy.
 
-mean curvature blur 20 steps
-sharpen amount 1.5
-brightness -20
+```powershell
+$q = "$HOME/Desktop/Working Files/2D Art/Quarters"
+$src = "$q/Apothecaries/Herbalist/Revision 3"
+$work = "$HOME/Desktop/Codex/Herbalist-icon-review"
+$id = "CSC_APOTHECARIES_Herbalist_2D"
+python project/tools/blender/render_ae_asset.py "$src/$id.ast" --mode icon --L1 --output "$work/render" --image-output-dir "$work"
+python project/tools/gimp/build_ae_icon.py "$work/${id}_Icon_Input.png" "$src/paths.json" "$q/CSC_L1_Icon.xcf" "$work/Herbalist" --shift -88 65
+```
 
-grow selection 8px, exterior stroke 22px
-interior stroke 7px
+The XCF supplies filters only. For L3 use the L3 camera with the L1 filter
+source until the L3 template has the standard stack.
+Draw named SVG paths on the unshifted render. Use a fresh output stem.
+The shift above is specific to the Herbalist. Outline major volumes and
+significant props. Add short strokes where objects merge, such as a pot rim
+against a rack. Leave ordinary doors, windows and surface detail to shading.
+
+GIMP settings at 1024 px
+
+- Mean curvature blur 20, sharpen radius 3 and amount 1.5, brightness −20.
+- Grow alpha 8 px, stroke exterior 22 px and interior 7 px.
+- Fit 220 px on 256 px. Review exported 256/80/50/32 px cells beside Firaxis.
 
 ### Building SV sprites
 

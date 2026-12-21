@@ -1,5 +1,7 @@
 # Editable building icon XCF from a blend
 
+> Historical workflow. Use [building icons from saved AE assets](building-icons.md) for new CSC icons.
+
 Use `project/tools/gimp/create_building_icon_xcf.py` to create an editable GIMP
 file from a composed building `.blend` and a required stage (2, 3 or 4).
 The stage selects `project/tools/gimp/icon_template_stage_<stage>.xcf` so each

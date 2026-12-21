@@ -1,5 +1,7 @@
 # AE-matched building icon input
 
+> Historical experiment. Use [building icons from saved AE assets](building-icons.md) for new CSC icons.
+
 The Tailor icon input now has a repeatable Blender → AE color match → ComfyUI
 flow. It uses the current building `.blend` for geometry and the supplied Asset
 Editor screenshot for camera/color reference. The AE screenshot's sky and grass

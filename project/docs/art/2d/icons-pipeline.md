@@ -1,5 +1,7 @@
 # Icons Pipeline Reference
 
+> For production building icons follow [the saved-AST and GIMP workflow](building-icons.md).
+
 > **Documentation audit — 2026-09-12: Needs refresh.** Historical tuning differs from current icon_img2img.py, which uses denoise 0.4, CFG 9, 40 steps and ControlNet 0.95. Background removal is rembg/retained input alpha; SAM adds outlines. Current outline default is 15px, not the stated 28px. Old csc paths are obsolete.
 > Classification: 2D tooling. See the [full audit](../../DOCUMENT-AUDIT.md).
 
