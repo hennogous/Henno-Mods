@@ -109,10 +109,16 @@ class HeroTests(unittest.TestCase):
                 self.assertEqual(list(bases.platform_issues(ast)), [])
                 bed = next(p for p in bases.points(ast)
                            if bases.entry(p).endswith("_HerbBed") and bases.position(p)[0] < -200)
-                bed.find("m_position/z").text = "1.328134"
+                # Test vertical contact independently from the footprint.
+                for z in ("1.350000", "1.140000"):
+                    bed.find("m_position/z").text = z
+                    errors = " ".join(bases.platform_issues(ast))
+                    self.assertIn("contact", errors)
+                    self.assertNotIn("overhang", errors)
+                bed.find("m_position/z").text = "1.153680"
                 bed.find("m_scale").text = "0.60"
                 errors = " ".join(bases.platform_issues(ast))
-                self.assertIn("contact", errors)
+                self.assertNotIn("contact", errors)
                 self.assertIn("overhang", errors)
 
     def test_service_delivery_smoke_and_debris(self):

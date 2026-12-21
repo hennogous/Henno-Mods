@@ -261,4 +261,11 @@ The Herbalist smoke starts at (6.8, −179.8, 47.5) in tile model units, behind 
 
 Run the [custom hero checks](../../tools/art/heroes/README.md) on both variants. The full audit includes the separate native geometry command. Compare actual window positions, paint and frame openings against Worked before approval. The previous shell with a clipped dark panel failed the opening check even though its state bindings were correct.
 
-The two herb boxes on the western large filler share the same placement in Ancient and Classical 01 and 02. Match by asset and location because AE renamed some points. The wooden deck is at 13.11 local units with a parent scale of 0.88. Each box now sits at Z 1.15368 in AE at scale 0.47. Its bottom skirt extends into the deck and the feet fit inside the L-shaped planks. Preserve normal culling. Inspect contact again on uneven terrain.
+The western filler carries two herb boxes in Ancient and Classical 01 and 02.
+Match by asset and location because AE renamed some points. The wooden deck
+is at 13.11 local units with a parent scale of 0.88. The box feet extend four
+local units below the pivot, or 1.88 scene units at scale 0.47. The deck may
+meet the skirt anywhere from the feet to the pivot. Check vertical contact
+and the L-shaped footprint independently within 0.05 scene units. Preserve
+Henno’s separate heights for East_18 and the revised Ancient 02 flag string.
+Keep normal culling and inspect contact again on uneven terrain.

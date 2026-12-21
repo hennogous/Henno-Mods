@@ -108,6 +108,12 @@ class QuarterAuditTests(unittest.TestCase):
             for suffix in ("01", "02")
         ]
         self.assertEqual(list(bases.herbalist_opening_issues(before, after)), [])
+        for label, field in (("East_18", "m_position/z"), ("newAttachmentPoint_34", "m_orientation/z")):
+            value = next(p for p in bases.points(after) if bases.text(p) == label).find(field)
+            saved = value.text
+            value.text = "0.000000"
+            self.assertTrue(any(label in issue for issue in bases.herbalist_opening_issues(before, after)))
+            value.text = saved
         placements = after.find("m_BehaviorData/m_behaviorDataSets/m_attachmentPoints/m_Points")
         for name in ("East_08", "Garden_Fork_Pine_6", "Construction_Campus"):
             placements.append(next(p for p in bases.points(before) if bases.text(p) == name))

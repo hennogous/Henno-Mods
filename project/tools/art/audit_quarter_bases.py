@@ -443,21 +443,28 @@ def platform_issues(ast):
     scale = float(deck.findtext("m_scale"))
     angle = float(deck.findtext("m_orientation/z"))
     # Measured Pantry DIS_Ancient_Lg_Filler top and CSC HerbBed feet in
-    # FGX units. Seat the box pivot at plank height, embedding its -4 skirt.
+    # FGX units. The skirt runs from -4 to the pivot. Henno's AE placements
+    # range from fully embedded skirts to feet sitting on the planks.
+    # Allow 0.05 scene units for placement precision (0.005 in AE).
+    tolerance = .05
+    top = z + 13.11 * scale
+    margin = tolerance / scale
     for bed in beds:
         bx, by, bz = position(bed)
-        if not abs(bz - z - 13.11 * scale) < .25:
-            yield f"{text(bed)} check platform contact"
         yaw = float(bed.findtext("m_orientation/z"))
         size = float(bed.findtext("m_scale"))
+        bottom = bz - 4 * size
+        if bottom > top + tolerance or bz < top - tolerance:
+            yield f"{text(bed)} check platform contact (feet {bottom:.3f}, pivot {bz:.3f}, deck {top:.3f})"
         for dx in (-27, 27):
             for dy in (-11.7, 11.7):
                 u = bx - x + size * (dx * math.cos(yaw) + dy * math.sin(yaw))
                 v = by - y + size * (dy * math.cos(yaw) - dx * math.sin(yaw))
                 px = (u * math.cos(angle) - v * math.sin(angle)) / scale
                 py = (u * math.sin(angle) + v * math.cos(angle)) / scale
-                if not (-47.37 <= px <= -15.4 and -13.81 <= py <= 29.1
-                        and (px <= -30.1 or py >= 15.57)):
+                if not (-47.37 - margin <= px <= -15.4 + margin
+                        and -13.81 - margin <= py <= 29.1 + margin
+                        and (px <= -30.1 + margin or py >= 15.57 - margin)):
                     yield f"{text(bed)} overhangs platform"
                     break
 
@@ -486,12 +493,17 @@ def herbalist_opening_issues(before, after):
         if opening and text(p) == "Garden_Fork_Pine" and entry(p) == "Tree_B_Lg":
             data.find("m_position/x").text = "9.731444"
             data.find("m_position/y").text = "-6.727714"
+        # The west planter is seated separately on each base. Account only
+        # for the saved Z change. platform_issues checks both physical seats.
+        if (opening and text(p) == "East_18" and entry(p) == "CSC_APOTHECARIES_HerbBed"
+                and data.findtext("m_position/z") == "1.296478"):
+            data.find("m_position/z").text = "1.325464"
         if opening and entry(p) == "DIS_Roped_Flags":
             if text(p) == "newAttachmentPoint_33":
                 data.find("m_Name").set("text", "newAttachmentPoint_34")
-                data.find("m_position/x").text = "9.997147"
-                data.find("m_position/y").text = "-4.156694"
-                data.find("m_orientation/z").text = "-1.331271"
+                data.find("m_position/x").text = "5.367260"
+                data.find("m_position/y").text = "-6.192121"
+                data.find("m_orientation/z").text = "-1.996372"
             elif text(p) == "newAttachmentPoint_34":
                 data.find("m_Name").set("text", "newAttachmentPoint_36")
         # The fire moved from under the shop into the sheltered side yard.
