@@ -17,9 +17,41 @@ include( "MapEnums" );
 -- are added AFTER this percentage, since their evaluator already doubles them.
 local m_AdjacencyPolicyBonuses = {};
 do
+    -- Adjacency support loads in several UI contexts. Read only the
+    -- arguments and subject tests reachable from policy cards. In a large
+    -- mod collection most rows belong to unrelated effects, including
+    -- hundreds of thousands of private AI placement links. IN preserves
+    -- the original row count when several cards share the same gate.
+    local policySets = [[
+        SELECT m.SubjectRequirementSetId
+        FROM PolicyModifiers p JOIN Modifiers m ON m.ModifierId = p.ModifierId
+        WHERE m.SubjectRequirementSetId IS NOT NULL
+    ]];
+    local policyQueries = {
+        ModifierArguments = [[
+            SELECT ModifierId, Name, Value FROM ModifierArguments
+            WHERE ModifierId IN (SELECT ModifierId FROM PolicyModifiers)
+        ]],
+        RequirementSetRequirements = [[
+            SELECT RequirementSetId, RequirementId FROM RequirementSetRequirements
+            WHERE RequirementSetId IN (]] .. policySets .. ')',
+        RequirementArguments = [[
+            SELECT RequirementId, Name, Value FROM RequirementArguments
+            WHERE RequirementId IN (SELECT RequirementId FROM RequirementSetRequirements
+                                    WHERE RequirementSetId IN (]] .. policySets .. '))'
+    };
+    local function PolicyRows(tableName)
+        local rows = DB and DB.Query and DB.Query(policyQueries[tableName]);
+        if not rows then return GameInfo[tableName](); end
+        local i = 0;
+        return function()
+            i = i + 1;
+            return rows[i];
+        end
+    end
     local function Arguments(tableName, idColumn)
         local result = {};
-        for row in GameInfo[tableName]() do
+        for row in PolicyRows(tableName) do
             local id = row[idColumn];
             result[id] = result[id] or {};
             result[id][row.Name] = row.Value;
@@ -33,13 +65,12 @@ do
         local arguments = Arguments('ModifierArguments', 'ModifierId');
         local requirementArguments = Arguments('RequirementArguments', 'RequirementId');
         local districtGates, members = {}, {};
-        for member in GameInfo.RequirementSetRequirements() do
+        for member in PolicyRows('RequirementSetRequirements') do
             local list = members[member.RequirementSetId] or {};
             list[#list + 1] = member.RequirementId;
             members[member.RequirementSetId] = list;
         end
-        for set in GameInfo.RequirementSets() do
-            local list = members[set.RequirementSetId] or {};
+        for setId, list in pairs(members) do
             local count, districtType = #list, nil;
             if count == 1 then
                 local requirement = GameInfo.Requirements[list[1]];
@@ -51,7 +82,7 @@ do
             end
             -- A single type test has identical ALL/ANY semantics. Multi-test
             -- sets may include population, buildings or other unsupported gates.
-            if count == 1 then districtGates[set.RequirementSetId] = districtType; end
+            if count == 1 then districtGates[setId] = districtType; end
         end
         local seen = {};
         for link in GameInfo.PolicyModifiers() do
