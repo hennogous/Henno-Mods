@@ -16,6 +16,12 @@ def section(start, stop):
     return LUA[a:LUA.index(stop, a + 1)]
 
 
+# Isolated publishers have no game database. Run their real property
+# writer in legacy mode. test_lite_site_gates supplies generated SQL codes.
+SITE_GATES = 'local GameInfo=GameInfo or {}\n' + section(
+    'local siteGates = {}', '\ndo\n-- The map supplies sites.')
+
+
 class LiteLifecycle(unittest.TestCase):
     def test_investments_share_one_supplier_read_and_respect_stage_and_owner(self):
         LuaRuntime().execute("""
@@ -1002,7 +1008,7 @@ class LiteLifecycle(unittest.TestCase):
             local c={GetProperty=function(_,k)return stored[k]end,
                 SetProperty=function(_,k,v)stored[k]=v;if k==id then calls[#calls+1]=v end end,
                 AttachModifierByID=function()end,GetOwner=function()return 1 end}
-        """ + section("local slot='CSC_AI_LITE_GUARD_SLOT_", '-- A deposit is at risk') + """
+        """ + SITE_GATES + section("local slot='CSC_AI_LITE_GUARD_SLOT_", '-- A deposit is at risk') + """
             local snapshot={}
             setGuards(c,c,{id})
             servicePolicy.reserveCustomerClue(c,snapshot,'HUB','TERRAIN_PLAINS')
@@ -1043,7 +1049,7 @@ class LiteLifecycle(unittest.TestCase):
             function servicePolicy.canPlanDistrict()return true end
             function servicePolicy.prepareDistrictSite()return early end
             function servicePolicy.guardWithAlternative()error('expensive fallback during hold')end
-        """ + section("local slot='CSC_AI_LITE_GUARD_SLOT_", '-- A deposit is at risk')
+        """ + SITE_GATES + section("local slot='CSC_AI_LITE_GUARD_SLOT_", '-- A deposit is at risk')
             + section('local function guardClue(', '-- Startup receipt') + """
             local function check(expected)
                 servicePolicy.guardSupply(city,center,1,63,snapshot)

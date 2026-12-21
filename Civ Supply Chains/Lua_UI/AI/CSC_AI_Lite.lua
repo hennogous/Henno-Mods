@@ -37,6 +37,74 @@ local function print(event, ...)
     if traceLite or event == 'CSC_LOCAL_CUE_FAULT' then logLite(event, ...) end
 end
 
+-- Customer and guard modifiers stay attached when a city changes plans.
+-- Preserve the planner's named flags and saved slot hashes. Civ reads the
+-- much smaller shared property dictionary generated in CSC_Q_ALL_AI_Lite.
+-- The two paths meet here so an old save can still identify every clue.
+local siteGates = {}
+do
+    local codes = {}
+    if GameInfo.CSC_AI_LiteGateCodes then
+        for row in GameInfo.CSC_AI_LiteGateCodes() do codes[row.Rule] = row.Code end
+    end
+
+    local function changeGates(center,code,delta)
+        if code < 0 then
+            -- One guard per district. A district owns its blocks of 1,000
+            -- clues. All three digits have to agree, including leading zeroes.
+            local n = -1-code
+            local prefix = 'CSC_AL_G'..math.floor(n/1000)..'_'
+            for position=0,2 do
+                center:SetProperty(prefix..position..'_'..(n%10),delta>0 and 1 or 0)
+                n = math.floor(n/10)
+            end
+        else
+            -- Each line has eight points, any two share at most one. Even
+            -- seven simultaneous clues cannot turn on an eighth by accident.
+            -- Count users of a point so withdrawing a term never disables
+            -- another term that shares that point. All eight checks in each
+            -- native set test PropertyMinimum=1.
+            local prefix = 'CSC_AL_C'..math.floor(code/94249)..'_'
+            local intercept,slope = code%307, math.floor(code/307)%307
+            for x=0,7 do
+                local point = prefix..x..'_'..((intercept+slope*x)%307)
+                local users = (center:GetProperty(point) or 0)+delta
+                center:SetProperty(point,math.max(0,users))
+            end
+        end
+    end
+
+    -- The saved code lets us undo a previous catalogue's coordinates even
+    -- when a mod update removes a clue or changes its position in SQL order.
+    -- The caller withdraws losing terms before publishing replacements.
+    function siteGates.set(center,id,value)
+        local code = codes[id]
+        if code and center:GetProperty(id)~=value then
+            local key = 'CSC_AL_CODE_'..DB.MakeHash(id)
+            changeGates(center,code,value==1 and 1 or -1)
+            center:SetProperty(key,value==1 and code or nil)
+        end
+        center:SetProperty(id,value)
+    end
+
+    function siteGates.restore(center,saved)
+        -- Visit only the saved hint, pattern and guard slots once at load.
+        -- Retire every changed code first. A normal reload writes nothing.
+        local pending = {}
+        for _,entry in ipairs(saved) do
+            local key = 'CSC_AL_CODE_'..entry.hash
+            local old = center:GetProperty(key)
+            local current = entry.id and center:GetProperty(entry.id)==1 and codes[entry.id] or nil
+            if old~=current then
+                if old then changeGates(center,old,-1) end
+                center:SetProperty(key,current)
+                if current then pending[#pending+1]=current end
+            end
+        end
+        for _,code in ipairs(pending) do changeGates(center,code,1) end
+    end
+end
+
 do
 -- The map supplies sites. The loaded material tags include mapped
 -- resources contributed by other mods as well as CSC's own deposits.
@@ -1016,7 +1084,7 @@ end
 local key='CSC_AI_LIGHT_CUSTOMER_HASH'
 local function clearCustomer(city,center)
     local id=ids[center:GetProperty(key)]
-    if id then center:SetProperty(id,0) end
+    if id then siteGates.set(center,id,0) end
     center:SetProperty(key,nil)
 end
 local function customerCue(city,pid,host,desired,snapshot)
@@ -1134,7 +1202,7 @@ local function reviewCustomerSites(city,center,pid,turn,snapshot,plans)
         clearCustomer(city,center)
         if id then
             if not city:GetProperty(id..'_BOUND') then city:AttachModifierByID(id);city:SetProperty(id..'_BOUND',1) end
-            center:SetProperty(id,1);center:SetProperty(key,hash)
+            siteGates.set(center,id,1);center:SetProperty(key,hash)
             center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',pid)
         end
     end
@@ -1568,11 +1636,21 @@ end
 local slot='CSC_AI_LITE_GUARD_SLOT_'
 local function setGuards(city,center,wanted)
     local count=center:GetProperty(slot..'COUNT') or 0
-    local keep={}
-    for _,rule in ipairs(wanted) do keep[rule]=true end
+    local keep,hosts={},{}
+    for _,rule in ipairs(wanted) do
+        -- The publisher relies on one digit combination per host. Never
+        -- combine two if a future planner emits competing deductions.
+        local host=rule:match('^CSC_AI_GUARD_(.-)__')
+        if not host or hosts[host] then
+            print('CSC_LOCAL_CUE_FAULT','Invalid supplier guard group',rule)
+            return setGuards(city,center,{})
+        end
+        hosts[host]=true
+        keep[rule]=true
+    end
     for i=1,count do
         local old=guardIds[center:GetProperty(slot..i)]
-        if old and not keep[old] and center:GetProperty(old)==1 then center:SetProperty(old,0) end
+        if old and not keep[old] and center:GetProperty(old)==1 then siteGates.set(center,old,0) end
         if i>#wanted then center:SetProperty(slot..i,nil) end
     end
     for i,rule in ipairs(wanted) do
@@ -1580,7 +1658,7 @@ local function setGuards(city,center,wanted)
             city:AttachModifierByID(rule)
             city:SetProperty(rule..'_BOUND',1)
         end
-        if center:GetProperty(rule)~=1 then center:SetProperty(rule,1) end
+        if center:GetProperty(rule)~=1 then siteGates.set(center,rule,1) end
         local hash=DB.MakeHash(rule)
         if center:GetProperty(slot..i)~=hash then center:SetProperty(slot..i,hash) end
     end
@@ -1600,7 +1678,7 @@ function servicePolicy.reserveCustomerClue(center,snapshot,host,clue)
     for i=1,center:GetProperty(slot..'COUNT') or 0 do
         local id=guardIds[center:GetProperty(slot..i)]
         if id and id:gsub('_AT_%d+$','')==prefix and center:GetProperty(id)==1 then
-            center:SetProperty(id,0)
+            siteGates.set(center,id,0)
         end
     end
 end
@@ -3495,6 +3573,12 @@ end
 local function publishCustomerPattern(city,center,pid,host,pattern,target,turn)
     local wanted,hashes,keep={}, {},{}
     if pattern then
+        -- Six exact guard terms plus the single customer slot are the
+        -- maximum permitted by the eight shared checks per modifier.
+        if #pattern.terms>6 then
+            print('CSC_LOCAL_CUE_FAULT','Too many simultaneous customer terms')
+            return publishCustomerPattern(city,center,pid)
+        end
         for _,term in ipairs(pattern.terms) do
             local sign=term.negative and 'N_' or 'P_'
             local id=term.id or ('CSC_AI_SERVICE_SITE_'..host.DistrictType..'__'..sign..term.clue
@@ -3512,7 +3596,7 @@ local function publishCustomerPattern(city,center,pid,host,pattern,target,turn)
         local hash=center:GetProperty(patternKey..i)
         if hash~=hashes[i] then same=false end
         local old=patternIds[hash]
-        if old and not keep[old] then center:SetProperty(old,0) end
+        if old and not keep[old] then siteGates.set(center,old,0) end
         if i>#wanted then center:SetProperty(patternKey..i,nil) end
     end
     if same then return #wanted>0 end
@@ -3521,7 +3605,7 @@ local function publishCustomerPattern(city,center,pid,host,pattern,target,turn)
             city:AttachModifierByID(id)
             city:SetProperty(id..'_BOUND',1)
         end
-        center:SetProperty(id,1)
+        siteGates.set(center,id,1)
         center:SetProperty(patternKey..i,hashes[i])
     end
     center:SetProperty(patternKey..'COUNT',#wanted>0 and #wanted or nil)
@@ -4130,6 +4214,25 @@ end
 print('CSC_LITE_SERVICE_CUSTOMER_PATTERN_READY')
 
 servicePolicy.deferFirstReview=true
+-- Preserve the existing save format. The three publishers already keep
+-- the active native IDs by hash. No search of every possible clue is needed.
+function servicePolicy.restoreSiteGates(center)
+    local saved,seen={},{}
+    local function remember(hash,catalogue)
+        if hash and not seen[hash] then
+            seen[hash]=true
+            saved[#saved+1]={hash=hash,id=catalogue[hash]}
+        end
+    end
+    remember(center:GetProperty(key),ids)
+    for i=1,center:GetProperty(patternKey..'COUNT') or 0 do
+        remember(center:GetProperty(patternKey..i),patternIds)
+    end
+    for i=1,center:GetProperty(slot..'COUNT') or 0 do
+        remember(center:GetProperty(slot..i),guardIds)
+    end
+    siteGates.restore(center,saved)
+end
 -- Exchange planning. Store one spatial intention per city. The city owns
 -- the missing district and may trade with a Quarter across its boundary.
 -- Reconstruct economics from today's map before spending a cue. No saved
@@ -4797,12 +4900,26 @@ local function reviewPlayer(player, turn)
 end
 
 local disabled = false
+local restoreSites = true
 local function advance()
     if disabled or not singlePlayer() then return end
     local turn = Game.GetCurrentGameTurn()
     local clock = os and os.clock
     local started = clock and clock()
     local ok, message = pcall(function()
+        -- A save can resume after this turn's regular review. Rebind its
+        -- active signals before the once-per-turn guard skips that player.
+        if restoreSites then
+            for _,player in ipairs(PlayerManager.GetAliveMajors()) do
+                for _,city in player:GetCities():Members() do
+                    local center=Map.GetPlot(city:GetX(),city:GetY())
+                    if center:GetProperty(ownerKey)==player:GetID() and not player:IsHuman() then
+                        servicePolicy.restoreSiteGates(center)
+                    end
+                end
+            end
+            restoreSites=false
+        end
         for _, player in ipairs(PlayerManager.GetAliveMajors()) do reviewPlayer(player,turn) end
     end)
     if started then print('CSC_LOCAL_CUE_LUA_MICROS',turn,math.floor((clock()-started)*1000000+0.5)) end

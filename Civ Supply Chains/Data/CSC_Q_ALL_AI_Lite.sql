@@ -270,19 +270,9 @@ WITH Partners(District) AS (
 )
 SELECT 'CSC_AI_CUSTOMER_HINT_' || District || '__' || Clue AS Rule, District, Kind, Clue, Argument
 FROM Partners CROSS JOIN Clues;
-INSERT INTO Requirements
-        (   RequirementId,   RequirementType   )
-SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_LightCustomerClues;
-INSERT INTO RequirementArguments
-        (   RequirementId,   Name,   Value   )
-SELECT Rule, 'PropertyName', Rule FROM CSC_AI_LightCustomerClues
-UNION ALL SELECT Rule, 'PropertyMinimum', 1 FROM CSC_AI_LightCustomerClues;
 INSERT INTO RequirementSets
         (   RequirementSetId,   RequirementSetType   )
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_LightCustomerClues;
-INSERT INTO RequirementSetRequirements
-        (   RequirementSetId,   RequirementId   )
-SELECT Rule, Rule FROM CSC_AI_LightCustomerClues;
 INSERT INTO Modifiers
         (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT Rule, 'MODIFIER_CSC_VOC_' || Kind, Rule FROM CSC_AI_LightCustomerClues;
@@ -362,19 +352,9 @@ AND DistrictType NOT IN ('DISTRICT_CITY_CENTER', 'DISTRICT_WONDER')
 AND DistrictType NOT IN (
     SELECT 'DISTRICT_CSC_' || QuarterKey || '_QUARTER' FROM CSC_QuarterMaterialAdjacencyConfig
 );
-INSERT INTO Requirements
-        (   RequirementId,   RequirementType   )
-SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_LiteGuardRules;
-INSERT INTO RequirementArguments
-        (   RequirementId,   Name,   Value   )
-SELECT Rule, 'PropertyName', Rule FROM CSC_AI_LiteGuardRules
-UNION ALL SELECT Rule, 'PropertyMinimum', 1 FROM CSC_AI_LiteGuardRules;
 INSERT INTO RequirementSets
         (   RequirementSetId,   RequirementSetType   )
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_LiteGuardRules;
-INSERT INTO RequirementSetRequirements
-        (   RequirementSetId,   RequirementId   )
-SELECT Rule, Rule FROM CSC_AI_LiteGuardRules;
 INSERT INTO Modifiers
         (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT Rule, 'MODIFIER_CSC_VOC_' || Kind, Rule FROM CSC_AI_LiteGuardRules;
@@ -528,19 +508,9 @@ SELECT M.ModifierId AS BaseRule, M.ModifierId || '_PLUS_' || G.Amount AS Rule,
 FROM Modifiers M CROSS JOIN Grades G
 WHERE M.ModifierId GLOB 'CSC_AI_CUSTOMER_HINT_*';
 
-INSERT INTO Requirements
-        (   RequirementId,   RequirementType   )
-SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_GradedCustomerClues;
-INSERT INTO RequirementArguments
-        (   RequirementId,   Name,   Value   )
-SELECT Rule, 'PropertyName', Rule FROM CSC_AI_GradedCustomerClues
-UNION ALL SELECT Rule, 'PropertyMinimum', 1 FROM CSC_AI_GradedCustomerClues;
 INSERT INTO RequirementSets
         (   RequirementSetId,   RequirementSetType   )
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_GradedCustomerClues;
-INSERT INTO RequirementSetRequirements
-        (   RequirementSetId,   RequirementId   )
-SELECT Rule, Rule FROM CSC_AI_GradedCustomerClues;
 INSERT INTO Modifiers
         (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT Rule, ModifierType, Rule FROM CSC_AI_GradedCustomerClues;
@@ -570,19 +540,9 @@ SELECT 'CSC_AI_GUARD_' || District || '__ANY_DISTRICT_AT_2',
        District, NULL, 2, 'MODIFIER_CSC_VOC_DISTRICT', 'YIELD_CSC_AI_CUSTOMER_SITE'
 FROM Hosts WHERE EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0);
 
-INSERT INTO Requirements
-        (   RequirementId,   RequirementType   )
-SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_LiteCustomerGuardThresholds;
-INSERT INTO RequirementArguments
-        (   RequirementId,   Name,   Value   )
-SELECT Rule, 'PropertyName', Rule FROM CSC_AI_LiteCustomerGuardThresholds
-UNION ALL SELECT Rule, 'PropertyMinimum', 1 FROM CSC_AI_LiteCustomerGuardThresholds;
 INSERT INTO RequirementSets
         (   RequirementSetId,   RequirementSetType   )
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_LiteCustomerGuardThresholds;
-INSERT INTO RequirementSetRequirements
-        (   RequirementSetId,   RequirementId   )
-SELECT Rule, Rule FROM CSC_AI_LiteCustomerGuardThresholds;
 INSERT INTO Modifiers
         (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT Rule, ModifierType, Rule FROM CSC_AI_LiteCustomerGuardThresholds;
@@ -614,19 +574,9 @@ FROM Modifiers m CROSS JOIN Signs
 WHERE m.ModifierId GLOB 'CSC_AI_CUSTOMER_HINT_*' AND m.ModifierId NOT GLOB '*_PLUS_[23]'
     AND (Signs.TilesRequired = 1 OR m.ModifierType <> 'MODIFIER_CSC_VOC_RIVER');
 
-INSERT INTO Requirements
-        (   RequirementId,   RequirementType   )
-SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_LiteServiceSiteRules;
-INSERT INTO RequirementArguments
-        (   RequirementId,   Name,   Value   )
-SELECT Rule, 'PropertyName', Rule FROM CSC_AI_LiteServiceSiteRules
-UNION ALL SELECT Rule, 'PropertyMinimum', 1 FROM CSC_AI_LiteServiceSiteRules;
 INSERT INTO RequirementSets
         (   RequirementSetId,   RequirementSetType   )
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_LiteServiceSiteRules;
-INSERT INTO RequirementSetRequirements
-        (   RequirementSetId,   RequirementId   )
-SELECT Rule, Rule FROM CSC_AI_LiteServiceSiteRules;
 INSERT INTO Modifiers
         (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT Rule, ModifierType, Rule FROM CSC_AI_LiteServiceSiteRules;
@@ -731,19 +681,9 @@ WHERE EXISTS (SELECT 1 FROM CSC_AI_LiteProfile WHERE Workshop = 0)
     AND SUBSTR(s.Source, 22, INSTR(SUBSTR(s.Source, 22), '__') - 1) IN HostTypes;
 DROP TABLE CSC_AI_LiteServiceSiteRules;
 
-INSERT INTO Requirements
-        (   RequirementId,   RequirementType   )
-SELECT Rule, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_AI_WeightedServiceSiteRules;
-INSERT INTO RequirementArguments
-        (   RequirementId,   Name,   Value   )
-SELECT Rule, 'PropertyName', Rule FROM CSC_AI_WeightedServiceSiteRules
-UNION ALL SELECT Rule, 'PropertyMinimum', 1 FROM CSC_AI_WeightedServiceSiteRules;
 INSERT INTO RequirementSets
         (   RequirementSetId,   RequirementSetType   )
 SELECT Rule, 'REQUIREMENTSET_TEST_ALL' FROM CSC_AI_WeightedServiceSiteRules;
-INSERT INTO RequirementSetRequirements
-        (   RequirementSetId,   RequirementId   )
-SELECT Rule, Rule FROM CSC_AI_WeightedServiceSiteRules;
 INSERT INTO Modifiers
         (   ModifierId,   ModifierType,   SubjectRequirementSetId   )
 SELECT Rule, ModifierType, Rule FROM CSC_AI_WeightedServiceSiteRules;
@@ -758,6 +698,102 @@ UNION ALL SELECT Rule, 'TilesRequired', TilesRequired
 FROM CSC_AI_WeightedServiceSiteRules WHERE TilesRequired > 1;
 
 DROP TABLE CSC_AI_WeightedServiceSiteRules;
+
+-- Shared switches for customer advice and supplier protection.
+-- Civ loads every Requirement before the first turn, even for modifiers
+-- that Lua never attaches. One unique check per district / feature / price
+-- took minutes on a modded map. Keep each modifier, its arguments and its
+-- TEST_ALL set intact. Share the plot-property checks within those sets.
+-- The Lua publisher reads the assigned codes, so it never has to reproduce
+-- SQLite's row order. Negative codes identify guards. Others start at zero.
+CREATE TABLE CSC_AI_LiteGateCodes (
+    Rule TEXT PRIMARY KEY,
+    Code INTEGER NOT NULL
+);
+
+CREATE TEMP TABLE CSC_LiteGateOrder (
+    Ordinal INTEGER PRIMARY KEY,
+    Rule TEXT NOT NULL,
+    Host TEXT
+);
+INSERT INTO CSC_LiteGateOrder
+        (   Rule   )
+SELECT ModifierId FROM Modifiers
+WHERE ModifierId GLOB 'CSC_AI_CUSTOMER_HINT_*' OR ModifierId GLOB 'CSC_AI_SERVICE_SITE_*'
+ORDER BY ModifierId COLLATE BINARY;
+
+INSERT INTO CSC_AI_LiteGateCodes
+        (   Rule,   Code   )
+SELECT Rule, Ordinal - 1 FROM CSC_LiteGateOrder;
+DELETE FROM CSC_LiteGateOrder;
+
+-- One guard per district in a city. Three decimal digits select a clue
+-- within a block of 1,000. Use independent blocks for each host and any
+-- overflow. A new Workshop district cannot borrow another district's clue.
+INSERT INTO CSC_LiteGateOrder
+        (   Rule,   Host   )
+SELECT ModifierId, Value FROM ModifierArguments
+WHERE ModifierId GLOB 'CSC_AI_GUARD_*' AND Name = 'DistrictType'
+ORDER BY Value COLLATE BINARY, ModifierId COLLATE BINARY;
+
+CREATE TEMP TABLE CSC_LiteGuardHosts (
+    HostNumber INTEGER PRIMARY KEY,
+    Host TEXT NOT NULL UNIQUE,
+    FirstOrdinal INTEGER NOT NULL
+);
+INSERT INTO CSC_LiteGuardHosts
+        (   Host,   FirstOrdinal   )
+SELECT Host, MIN(Ordinal) FROM CSC_LiteGateOrder GROUP BY Host ORDER BY Host COLLATE BINARY;
+
+INSERT INTO CSC_AI_LiteGateCodes
+        (   Rule,   Code   )
+SELECT Rule, -1 - (HostNumber - 1) * 1000 - (Ordinal - FirstOrdinal) % 1000
+                - ((Ordinal - FirstOrdinal) / 1000) * 1000 * (SELECT COUNT(*) FROM CSC_LiteGuardHosts)
+FROM CSC_LiteGateOrder JOIN CSC_LiteGuardHosts USING (Host);
+DROP TABLE CSC_LiteGuardHosts;
+DROP TABLE CSC_LiteGateOrder;
+
+-- Generate the small shared dictionary first so that all foreign keys
+-- already exist when we connect the sets. One block covers 94,249 rules.
+CREATE TEMP TABLE CSC_LiteGateNames (Gate TEXT PRIMARY KEY);
+INSERT INTO CSC_LiteGateNames
+        (   Gate   )
+WITH RECURSIVE N(I) AS (VALUES (0) UNION ALL SELECT I + 1 FROM N WHERE I < 306),
+     Customers(Page) AS (SELECT DISTINCT Code / 94249 FROM CSC_AI_LiteGateCodes WHERE Code >= 0),
+     Guards(Page) AS (SELECT DISTINCT (-1 - Code) / 1000 FROM CSC_AI_LiteGateCodes WHERE Code < 0)
+SELECT 'CSC_AL_C' || Page || '_' || X.I || '_' || Y.I
+FROM Customers CROSS JOIN N X CROSS JOIN N Y WHERE X.I < 8
+UNION ALL
+SELECT 'CSC_AL_G' || Page || '_' || X.I || '_' || Y.I
+FROM Guards CROSS JOIN N X CROSS JOIN N Y WHERE X.I < 3 AND Y.I < 10;
+
+INSERT INTO Requirements
+        (   RequirementId,   RequirementType   )
+SELECT Gate, 'REQUIREMENT_PLOT_PROPERTY_MATCHES' FROM CSC_LiteGateNames;
+INSERT INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
+SELECT Gate, 'PropertyName', Gate FROM CSC_LiteGateNames
+UNION ALL SELECT Gate, 'PropertyMinimum', 1 FROM CSC_LiteGateNames;
+DROP TABLE CSC_LiteGateNames;
+
+-- Within each block of 307² customer rules, the code gives a line
+-- y = intercept + slope * x modulo 307. The prime modulus means two
+-- different lines meet at most once. Six pattern terms plus one ordinary
+-- hint can therefore cover at most seven of an inactive rule's eight
+-- points. Only the exact requested rules pass all eight checks. Larger
+-- catalogues get additional independent blocks, without dropping clues.
+-- Keep these coordinates in sync with changeGates in CSC_AI_Lite.lua.
+INSERT INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
+WITH Positions(X) AS (VALUES (0), (1), (2), (3), (4), (5), (6), (7)),
+     Digits(Position, Divisor) AS (VALUES (0, 1), (1, 10), (2, 100))
+SELECT Rule, 'CSC_AL_C' || (Code / 94249) || '_' || X || '_' ||
+             ((Code % 307 + (Code / 307 % 307) * X) % 307)
+FROM CSC_AI_LiteGateCodes CROSS JOIN Positions WHERE Code >= 0
+UNION ALL
+SELECT Rule, 'CSC_AL_G' || ((-1 - Code) / 1000) || '_' || Position || '_' ||
+             (((-1 - Code) / Divisor) % 10)
+FROM CSC_AI_LiteGateCodes CROSS JOIN Digits WHERE Code < 0;
 
 -- Offset the Workshop leader preferences for competing early buildings. The
 -- native Buildings selector reads the sign of Favored. All cities can

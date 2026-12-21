@@ -6,6 +6,7 @@ from lupa.lua51 import LuaRuntime
 
 from lite_shared_guard import review_on_load
 from rhai5_delivery import LUA
+from test_lite_lifecycle import SITE_GATES
 
 
 class SharedGuard(TestCase):
@@ -17,7 +18,7 @@ class SharedGuard(TestCase):
         vm.compile(code)
         vm.execute("""
             local turn,ordinary,extra,eligible,checked,owner,workshop=199,0,0,true,0,3,0
-            local player={}
+            local player={GetCities=function()return {Members=function()return ipairs({}) end} end}
             local Players={[3]=player}
             local city={GetOwner=function()return owner end,GetX=function()return 3 end,
                 GetY=function()return 6 end, GetProperty=function()return checked end}
@@ -77,7 +78,7 @@ class SharedGuard(TestCase):
                 end
             end
             function servicePolicy.reserveCustomerClue()end
-        """ + publisher + """
+        """ + SITE_GATES + publisher + """
             local function row(i,d,p)
                 return {site={index=i},geometry={known=true,clues={TERRAIN_DESERT=d,TERRAIN_PLAINS=p}}}
             end
