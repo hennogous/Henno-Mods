@@ -117,7 +117,11 @@ class SessionTests(unittest.TestCase):
                              '[18.20] [Turn: 1] Loaded 46 Requirement definitions.\n'
                              '[18.40] [Turn: 1] Loaded 43 RequirementSet definitions.\n')
             (logs / 'LoadGameViewState.log').write_bytes(
-                b'CONFIGURE_CONTENT took 2.123 seconds\n\x00,InitializeNewGame took 16.030 seconds')
+                b'CONFIGURE_CONTENT took 2.123 seconds\n\x00,InitializeNewGame took 16.030 seconds\n'
+                b'GAMECORE_INITIALIZATION_DONE took 0.020 seconds')
+            (logs / 'Modding.log').write_bytes(
+                b'[0.69] UpdateDatabase - Loading Data/CSC_Q_ALL_AI_Lite.sql\r\n'
+                b'[2.10] Applying Component - Next\r\n')
         self.r.cmd.side_effect = finish
         self.r.ready.side_effect = lambda *args: self.sleep(3)
         self.s.issue_once('host-economy-benchmark', 'start', 'MainMenu')
@@ -126,7 +130,8 @@ class SessionTests(unittest.TestCase):
         self.assertEqual((row['kind'], row['seconds']), ('fresh', 24))
         self.assertEqual(row['phases'], dict(modifier_count=58, requirement_count=46,
                          requirementset_count=43, requirement_seconds=15.2,
-                         requirementset_seconds=0.2, content_seconds=2.123, new_game_seconds=16.03))
+                         requirementset_seconds=0.2, content_seconds=2.123, new_game_seconds=16.03,
+                         initialize_seconds=0.02, lite_sql_interval_seconds=1.41))
 
     def test_archived_duration_requires_a_verified_stable_handoff(self):
         write_json(self.out/'session-operations/load.json', dict(key='load', reserved_unix=30))
