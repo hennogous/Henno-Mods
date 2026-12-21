@@ -138,6 +138,35 @@ def octagon(x, y, w, d, clip, z):
     ]
 
 
+def roof_strip(g, rows, tile, span):
+    """Unfold parallel horizontal courses, preserving distances on each slope.
+
+    The house origin sets the phase across the roof. A surviving fragment
+    uses the same eave and course heights, so it crops the intact tile field.
+    """
+    across = (Vector(rows[0][1]) - Vector(rows[0][0])).normalized()
+    if span <= 0 or abs(across.z) > 1e-5 or across.length < .99:
+        raise ValueError("Expected a horizontal eave and positive swatch span")
+    start = len(g.vertices)
+    g.patch(rows, tile)
+    left, bottom = g.uvs[start]
+    width = g.uvs[start + 1][0] - left
+    height = g.uvs[-1][1] - bottom
+    rise = 0
+    for j, (a, b) in enumerate(rows):
+        direction = Vector(b) - Vector(a)
+        if direction.normalized().dot(across) < .999999:
+            raise ValueError("Roof courses must run parallel")
+        if j:
+            step = Vector(a) - Vector(rows[j - 1][0])
+            rise += step.cross(across).length
+        for i, p in enumerate((a, b)):
+            u, v = .5 + Vector(p).dot(across) / span, rise / span
+            if not (0 <= u <= 1 and 0 <= v <= 1):
+                raise ValueError("Roof exceeds allocated UV swatch")
+            g.uvs[start + 2 * j + i] = left + u * width, bottom + v * height
+
+
 def tier(g, levels, tile, *, courses=None, planar=False, face_rects=None):
     """Fit roof courses explicitly or project straight wall details at constant width."""
     if planar and courses:

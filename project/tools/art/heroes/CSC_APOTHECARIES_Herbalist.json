@@ -31,6 +31,8 @@
   "yaw": 16,
   "atlas_rect": [0, 0, 1, 1],
   "roof_rect": [0.27, 0.02, 0.48, 0.23],
+  "roof_uv": {"rect": [0.25, 0, 0.5, 0.25], "span": 257.07, "triangles": [48, 6]},
+  "texture_profile": "herbalist",
   "trim_rect": [0.27, 0.77, 0.48, 0.98],
   "openings": {
     "drying bay": [[0, -29, 61], [0, 1, 0]],

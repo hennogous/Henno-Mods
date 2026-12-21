@@ -5,6 +5,31 @@ import numpy as np
 from .atlas import Herb
 
 
+def roof_pans(x, v, noise, wash):
+    """Value and relief for a 60-unit square of interlocking blue clay pans."""
+    # Storage M reads as roughly ten pans across 46 units and six rows
+    # over 35 units of slope. Offset the laps slightly, preserving long rolls.
+    u = 13 * x + .012 * noise
+    row = 10 * v + .036 * np.sin(7.7 * np.floor(u)) + .008 * noise
+    s, t = u % 1, row % 1
+    index = np.floor(u) * 7.92 + np.floor(row) * 14.4
+    roll = .5 - .5 * np.cos(2 * np.pi * s)
+    joint = np.exp(-((np.minimum(s, 1 - s) / .084) ** 2))
+    shadow = np.clip((t - .69) / .31, 0, 1) ** 1.45
+    lip = np.exp(-(((t - .103) / .073) ** 2))
+    # A chamfer on one lower corner interrupts the horizontal highlight.
+    nick = np.clip((.19 - s - t) * 9, 0, 1)
+    value = (.98 + .105 * np.sin(index) + .052 * np.cos(11.9 * np.floor(u))
+             + .025 * noise + .022 * wash + .09 * roll + .084 * np.sin(2 * np.pi * s)
+             - .32 * joint - .34 * shadow + .17 * lip - .29 * nick)
+    # The eave catches light, while the ridge cap occludes the high courses.
+    wear = np.clip(.52 + .6 * noise, 0, 1)
+    value += .13 * wear * np.exp(-(((s - .22) / .115) ** 2)) + .065 * wear * lip
+    value *= .915 - .16 * np.clip((v - .45) / .14, 0, 1)
+    height = .40 + .17 * roll - .135 * joint + .28 * (1 - t) + .085 * lip - .08 * nick
+    return value, height
+
+
 def paint_herbs(save, x, v, noise, coarse, grain, *, loft_study=False):
     def flat(hexcode):
         return np.array(list(bytes.fromhex(hexcode)), dtype=float)
@@ -30,17 +55,22 @@ def paint_herbs(save, x, v, noise, coarse, grain, *, loft_study=False):
     # Plaster, darker at grade and under eaves, with a ceramic dado.
     plaster = rgb("efd9a8") + (noise * 6 + coarse * 4)[..., None]
     plaster = tint(plaster, 0.80 + 0.2 * sat(v * 4) - 0.25 * sat((v - 0.76) * 4))
+    # Thin washes at the corners and wear along the base of the lime render.
+    plaster = tint(plaster, 1 - .16 * sat(1 - 10 * np.minimum(x, 1 - x)))
+    scuff = sat((.34 - v + .08 * coarse) * 9) * sat((noise - .3) * 2)
+    plaster = over(plaster, scuff * .56, flat("b69165"))
     trim = band(v - 0.135, 0.074)
     plaster = over(plaster, trim, flat("326481"))
     motif = band(abs((x * 9) % 1 - 0.5) + abs(v - 0.135) * 5 - 0.23, 0.052) * trim
     plaster = over(plaster, motif, flat("ffcf65"))
-    save(Herb.PLASTER, plaster, 0.46 + 0.11 * trim + 0.01 * noise)
+    render = .46 + .12 * trim + .049 * noise - .08 * scuff
+    save(Herb.PLASTER, plaster, render)
     # Central open square window, timber reveals and shadowed inner shelf.
     u = abs(x - 0.5)
     y = abs(v - 0.59)
     d = np.maximum(u - 0.245, y - 0.218)
     c = tint(plaster, 1 - 0.34 * sat((0.14 - d) * 8))
-    h = 0.49 + 0.09 * trim
+    h = render.copy()
     for edge, col, z in [
         (0.084, "653618", 0.63),
         (0.061, "bb7234", 0.8),
@@ -50,7 +80,8 @@ def paint_herbs(save, x, v, noise, coarse, grain, *, loft_study=False):
         m = sat((edge - d) * 170)
         frame_grain = np.where(u - 0.245 > y - 0.218, grain.T, grain)
         c = over(c, m, flat(col) + (frame_grain if edge else grain)[..., None] * 4)
-        h = h + (z - h) * m
+        h = h + (z + (.044 * frame_grain if edge else 0) - h) * m
+    c = tint(c, 1 - .39 * sat((v - .20) * 11) * band(v - .265, .06) * band(u, .352))
     sill = band(v - 0.327, 0.04) * band(u, 0.367)
     c = over(c, sill, flat("cf8c45"))
     save(Herb.SQUARE, c, h * (1 - sill) + 0.9 * sill)
@@ -62,7 +93,8 @@ def paint_herbs(save, x, v, noise, coarse, grain, *, loft_study=False):
     pattern = band(v - 0.72 - 0.046 * np.sin(16 * np.pi * x), 0.024) * m
     p = over(p, pattern, flat("76ccd2"))
     p = over(p, ring(0.55) + ring(0.86), flat("c69745"))
-    save(Herb.PORCELAIN, p, 0.48 + 0.17 * band(v - 0.9, 0.078) + 0.05 * pattern)
+    save(Herb.PORCELAIN, p, .48 + .17 * band(v - .9, .078) + .05 * pattern
+         + .08 * (ring(.55) + ring(.86)))
     # Wide weave, with alternating wraps and two bound edges.
     a, b = x * 20, v * 7
     weave = np.cos(np.pi * a) * np.cos(np.pi * b)
@@ -115,11 +147,12 @@ def paint_herbs(save, x, v, noise, coarse, grain, *, loft_study=False):
         c = over(rgb("437b86"), stripe, flat("d6bf89"))
     c = tint(c, 1 - 0.15 * np.cos(x * (cycles * 2) * np.pi) - 0.13 * sat((v - 0.68) * 4))
     c = over(c, band(v - 0.079, 0.036), flat("e5ab4d"))
-    save(Herb.AWNING, c + noise[..., None] * 4, 0.54 - 0.13 * band(t - 0.5, 0.032), 0.54)
+    canvas = .54 - .085 * np.cos(x * cycles * 2 * np.pi) - .13 * band(t - .5, .032)
+    save(Herb.AWNING, c + noise[..., None] * 4, canvas + .08 * band(v - .079, .036), .54)
     p = rgb("ad502d") + (noise * 6 + np.sin(v * 100) * 3)[..., None]
     p = over(p, band(v - 0.72, 0.095), flat("743320"))
     p = over(p, ring(0.66), flat("f6c462"))
-    save(Herb.POTTERY, p, 0.5 + 0.125 * band(v - 0.72, 0.12))
+    save(Herb.POTTERY, p, .5 + .125 * band(v - .72, .12) + .08 * ring(.66))
     # Narrow swatches for the few leaves and blooms that break silhouette.
     c = rgb("709239")
     for i, colour in enumerate(("427746", "87ab43", "bbd657", "a46baa", "edb943")):

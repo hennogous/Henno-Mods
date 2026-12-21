@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent))
 from csc_model.atlas import NAMES
 from csc_model.paint import paint_atlas
+from csc_model import texture_check
 
 
 def digest(p):
@@ -70,7 +71,9 @@ def main():
         p.error("Threads must be positive")
     if a.reference and not (a.reference / (NAMES[a.recipe] + ".blend")).is_file():
         p.error("Missing reference scene")
+    profile = texture_check.profile_for(a.recipe)
     code = {str(f.relative_to(ROOT)): digest(f) for f in sorted(ROOT.rglob("*.py"))}
+    code["textures/" + a.recipe + ".json"] = digest(ROOT / "textures" / (a.recipe + ".json"))
     out.mkdir(parents=True, exist_ok=False)
 
     def blender(script, *args):
@@ -116,6 +119,14 @@ def main():
             original = np.array(im.convert("RGB"))
         blender("project_detail", out)
         verify_projection(out, NAMES[a.recipe], original)
+    # Inspect the final pixels after any selected-to-active bake. Keep the two
+    # historical Stonecutter studies reproducible, with findings in their report.
+    maps = ["B", "N"] + (["B_2"] if a.herbalist_service else [])
+    texture_check.check(
+        [(out / f"{NAMES[a.recipe]}_{k}.png", k[0], profile) for k in maps],
+        out / "texture-review.json",
+        preview=a.draft or a.recipe == "stonecutter",
+    )
     blender(
         "worker",
         a.recipe,

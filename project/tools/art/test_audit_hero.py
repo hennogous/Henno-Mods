@@ -1,9 +1,14 @@
 """Exercise native probe math without requiring Blender, Civ VI or the SDK."""
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+from PIL import Image
 
 import audit_hero as hero
 import audit_quarter_bases as bases
+import audit_texture_changes as changes
 
 MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
 BASE = "CSC_APOTHECARIES_Herbalist"
@@ -25,7 +30,59 @@ def panel(x, u):
     }, {"origin": [10, 20, 0], "yaw": 90, "atlas_rect": [.25, 0, .75, .5]})
 
 
+class TextureTests(unittest.TestCase):
+    def test_change_scan_includes_unbound_service_map_and_custom_slot_name(self):
+        with TemporaryDirectory() as root:
+            path = Path(root)
+            (path / "Prop.mtl").write_text(
+                '<Material><m_CookParams><m_Values><Element><m_ParamName text="Normal"/>'
+                '<m_ObjectName text="PropRelief"/></Element></m_Values></m_CookParams></Material>')
+            files = [path / (stem + ".dds") for stem in ("PropRelief", "Roof_B_2", "Roof_AO")]
+            entries = list(changes.surfaces(files, {}, path, {}))
+            self.assertEqual([(p.stem, slot) for p, slot, *_ in entries],
+                             [("PropRelief", "N"), ("Roof_B_2", "B")])
+
+    def test_constant_tilt_gradient_and_noise_are_not_structure(self):
+        check = hero.texture_check.measure
+        self.assertIn("flat or weak normals", check(Image.new("RGB", (240, 240), (180, 90, 225)),
+                                                    "N", "quiet")[1])
+        ramp = Image.fromarray(np.tile(np.arange(240, dtype=np.uint8), (240, 1)))
+        self.assertIn("weak painted detail", check(ramp, "B", "standard")[1])
+        noise = Image.fromarray(np.random.default_rng(42).integers(256, size=(480, 480, 3), dtype=np.uint8))
+        for slot in ("B", "N"):
+            self.assertIn("detail lost under filtering", check(noise, slot, "standard")[1])
+
+    def test_busy_neighbour_cannot_rescue_missing_cell(self):
+        c = hero.texture_check
+        profile = {"grid": [2, 1], "cells": [["left", "standard"], ["right", "standard"]]}
+        with TemporaryDirectory() as root:
+            path = Path(root) / "atlas.png"
+            bars = np.tile(np.arange(240) // 24 % 2 * 120 + 80, (240, 1))
+            Image.fromarray(np.hstack((bars, bars * 0)).astype("uint8")).save(path)
+            for slot in ("B", "N"):
+                result = c.audit(path, slot, profile)
+                self.assertEqual(len(result["findings"]), 2)
+                self.assertTrue(all("right" in message for message in result["findings"]))
+            with self.assertRaises(ValueError):
+                list(c.regions(dict(profile, grid=[3, 1])))
+
+
 class HeroTests(unittest.TestCase):
+    def test_roof_scale_on_each_axis_and_state(self):
+        spec = {"roof_uv": {"rect": [0, 0, .5, .5], "span": 20, "triangles": [2, 2]}}
+        worked, shell = panel(0, .25), panel(0, .25)
+        self.assertEqual(list(hero.roof_issues(worked, shell, spec)), [])
+        shell.uv[:, 0] *= .5
+        self.assertIn("CON+PIL roof UV stretch", next(hero.roof_issues(worked, shell, spec)))
+        shell.uv[:, 0] = 0
+        self.assertIn("collapsed", next(hero.roof_issues(worked, shell, spec)))
+        worked.uv[0, 0] = .6
+        self.assertIn("Worked roof has", next(hero.roof_issues(worked, shell, spec)))
+
+    def test_hero_requires_texture_profile(self):
+        spec = bases.profiles()[BASE]
+        self.assertIn("missing B and N", next(hero.palette_issues(MOD, dict(spec, texture_profile=None))))
+
     def test_surface_position_uv_and_cutout_are_independent(self):
         spec = {"surfaces": {"jamb": [[5, 0, 5], [.25, .25]]},
                 "frames": {"jamb": [[5, 0, 5], [.25, .25]]},

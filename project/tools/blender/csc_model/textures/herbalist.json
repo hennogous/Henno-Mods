@@ -1,0 +1,10 @@
+{
+  "grid": [4, 4],
+  "inset": 0.03125,
+  "cells": [
+    ["plaster", "quiet"], ["roof", "roof"], ["oak", "timber"], ["stone", "masonry"],
+    ["window", "joinery"], ["door", "joinery"], ["porcelain", "quiet"], ["wicker", "standard"],
+    ["wheel", "joinery"], ["strapped beam", "timber"], ["leaves", "standard"], ["loft", "joinery"],
+    ["awning", "quiet"], ["trim", "quiet"], ["stalks", "quiet"], ["terracotta", "quiet"]
+  ]
+}

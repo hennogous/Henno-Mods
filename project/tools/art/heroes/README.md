@@ -48,6 +48,12 @@ scenes keep their existing checks.
   units and degrees. Sample points are house-local. UVs are relative to
   `atlas_rect` in the extracted FGX convention, V increasing downwards.
   Tolerances are 0.5 model units and 0.006 of the allocated sheet.
+- **Paint and relief.** Set `texture_profile` for every custom hero. Follow
+  the [generated texture checks](../../blender/csc_model/README.md#generated-texture-checks)
+  for all maps, including attached props. For tiled slopes set `roof_uv.rect`
+  to the whole swatch, `span` to model units per unit UV within the allocation,
+  and `triangles` to the intact and CON+PIL counts. Both principal scales
+  must stay within one percent of that span on each exported triangle.
 - **Broken openings.** Record the intact painted frame with `frames` probes.
   Require actual surviving wood within 2.3 units in `timber_rect` and an
   unobstructed ray through each broken `openings` entry (point, inward normal).

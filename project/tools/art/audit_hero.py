@@ -19,6 +19,7 @@ import audit_quarter_bases as bases
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "project/tools/blender"))
 import render_ae_asset as renderer
+from csc_model import texture_check
 
 
 def inside(uv, rect):
@@ -126,10 +127,34 @@ def smoke_issues(shell, origin):
         yield "smoke has no clear exit above the source"
 
 
+def roof_issues(worked, shell, spec):
+    """Measure model units per UV in both principal directions of every roof face."""
+    roof = spec.get("roof_uv")
+    if not roof:
+        return
+    for label, model, count in zip(("Worked", "CON+PIL"), (worked, shell), roof["triangles"], strict=True):
+        mask = inside(model.uv, roof["rect"])[model.indices].all(axis=1)
+        if mask.sum() != count:
+            yield f"{label} roof has {mask.sum()} triangles in its swatch, expected {count}"
+            continue
+        uv = model.uv[model.indices[mask]]
+        xyz = model.tri[mask]
+        edges = uv[:, 1:] - uv[:, :1]
+        if np.any(abs(np.linalg.det(edges)) < 1e-12):
+            yield f"{label} collapsed roof UVs"
+            continue
+        # Area alone misses a tile squashed in one direction and elongated
+        # in the other. Singular values also catch shear on the hip faces.
+        scales = np.linalg.svd(np.linalg.solve(edges, xyz[:, 1:] - xyz[:, :1]), compute_uv=False)
+        if not np.allclose(scales, roof["span"], rtol=.01):
+            yield f"{label} roof UV stretch or density change ({scales.min():.2f}–{scales.max():.2f} units/UV)"
+
+
 def geometry_issues(native, spec, base, ast):
     worked = Surface(native[base][base + "_Mesh"], spec)
     shell = Surface(native[base + "_CON+PIL"][base + "_Shell"], spec)
     yield from architecture_issues(worked, shell, spec)
+    yield from roof_issues(worked, shell, spec)
     for slot, target in bases.smoke_points(ast, spec["smoke"]):
         for p in bases.points(ast):
             if bases.text(p) == target:
@@ -158,17 +183,31 @@ def palette_issues(mod, spec):
     """Compare the approved paint regions, excluding atlas gutters."""
     origin = np.array(spec["atlas_rect"][:2])
     span = np.array(spec["atlas_rect"][2:]) - origin
+
+    def region(sheet, rect):
+        rect = np.array(rect).reshape(2, 2)
+        area = np.rint((origin + span * rect) * sheet.size).astype(int).flatten()
+        return sheet.crop(tuple(area))
+
     tones = []
+    if not spec.get("texture_profile"):
+        yield "missing B and N material review profile"
+        return
+    profile = texture_check.profile_for(spec["texture_profile"])
+    checked = set()
     for suffix in ("", "_2"):
         mat = bases.xml(mod / "Materials" / (spec["paint"] + suffix + ".mtl"))
         name = bases.text(bases.field(mat, "BaseColor"), "m_ObjectName")
         with Image.open(mod / "Textures" / (name + ".dds")) as sheet:
-            row = []
-            for key in ("roof_rect", "trim_rect"):
-                rect = np.array(spec[key]).reshape(2, 2)
-                area = np.rint((origin + span * rect) * sheet.size).astype(int).flatten()
-                row.append(np.asarray(sheet.crop(tuple(area)).convert("L")).mean())
-            tones.append(row)
+            tones.append([np.asarray(region(sheet, spec[key]).convert("L")).mean()
+                          for key in ("roof_rect", "trim_rect")])
+        normal = bases.text(bases.field(mat, "Normal"), "m_ObjectName")
+        for slot, ident in (("B", name), ("N", normal)):
+            if (slot, ident) in checked:
+                continue
+            checked.add((slot, ident))
+            yield from texture_check.audit(mod / "Textures" / (ident + ".dds"), slot,
+                                           profile, spec["atlas_rect"])["findings"]
     (roof, trim), (bright, dark) = tones
     if not (roof < trim and bright > dark and bright > roof and dark < trim):
         yield "expected dark roof/light trim and the reverse on Service paint"

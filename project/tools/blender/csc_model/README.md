@@ -8,6 +8,56 @@ Use the [Firaxis reference browser](references/README.md) to compare a full
 build with Pantry models at shared scale, inspect meshes and check ground
 patches. Pass `--references` to `review.py` to link both building states.
 
+## Generated texture checks
+
+Check every generated building, storage, prop and district surface, including
+shared atlas edits, alternate paint and outsourced or hand-generated maps.
+Run the check after the last bake and again on converted files. From the repo
+root, before committing, include staged, unstaged and untracked DDS changes.
+
+```powershell
+python project/tools/art/audit_texture_changes.py --out "$HOME/Desktop/Codex/changed-textures.json"
+```
+
+Use `--since <commit>` for a wider comparison. Check the printed names
+against the delivery. The scanner follows material BaseColor and Normal
+bindings and recognises unbound `_B`, `_B_2` and `_N` suffixes. For other
+names or standalone sources, run the checker explicitly.
+
+```powershell
+$kit = 'project/tools/blender/csc_model'
+python "$kit/texture_check.py" --base "$run/Herbalist_B.png" --base "$run/Herbalist_B_2.png" --normal "$run/Herbalist_N.png" --profile "$kit/textures/herbalist.json" --out "$run/texture-review.json"
+```
+
+- Full recipe builds check final PNGs after projection. Drafts and historical
+  Stonecutter studies still render for comparison and report any defects.
+  Scene export checks newly converted B and N DDS files before marking a
+  conversion ready. The hero audit checks the actual bound maps. Use host
+  Python with Pillow and NumPy. AO, gloss, emissive and masks have other roles.
+- Assign one profile per atlas layout. See [the 16 Herbalist cells](textures/herbalist.json).
+  Give every occupied material its own sample clear of padding. For irregular
+  sheets use e.g. `{"regions":{"oak":["timber",[0.01,0.02,0.48,0.24]]}}`.
+  Coordinates are fractions from top left within the allocation. A missing
+  profile on a standalone map checks the whole image as one standard surface.
+  Always give atlases a profile so busy adjacent cells cannot hide a flat one.
+  Use the profile stem in `texture_profile` on heroes. For other maps, supply
+  a JSON object mapping DDS stems to profile stems as `--profiles` on the
+  change scan or `texture_profiles` in the scene export job.
+- The report records hashes and material measurements. The B test measures
+  luminance range and second differences at 30 pixels across the sample.
+  A solid fill or linear gradient fails. The N test measures tangent XY
+  variation at 60 pixels, including both axes for tiles. Both check loss
+  under filtering to catch high-frequency noise. These sizes provide
+  comparable measurements across source resolutions. Inspect real mips too.
+  Choose roof, timber, masonry, joinery, standard or quiet according to
+  material. Revisit unexpected results against an actual Firaxis B/N pair.
+- A pass cannot judge whether a shadow belongs under a sill, grain runs with
+  the board, relief is inverted, or deliberate wear tells the right story.
+  Inspect unlit B, paired neutral normals off/on under two oblique lights,
+  aligned B/N crops and the combined result on actual consumers at game zoom.
+  Repeat affected views after B, N or UV changes. Keep this evidence with
+  the generated report outside Git.
+
 ## Rebuild on Shadow
 
 Use the repo root, host Python with NumPy and Pillow, and background Blender 5.1.

@@ -5,11 +5,22 @@ The seed and order of calls preserve the reference paint and grain patterns.
 import numpy as np
 from PIL import Image, ImageFilter
 
-from .atlas import BORDER, GRID, INNER, NAMES, TILE, Tile
+from .atlas import BORDER, GRID, INNER, NAMES, TILE, Herb, Tile
 
 PALETTES = {
     "stonecutter": dict(tile="af4e23", trim="616269"),
     "herbalist": dict(tile="3985b9", trim="223e60"),
+}
+
+# Height-to-slope gains at the 480 px painting resolution. Set by material
+# against the Pantry Water Mill, Library and Market and checked again at mip 3.
+# Keep the flat centres of glazed pots and painted bands much calmer than
+# masonry. Herb.LEAVES gets its own selected-to-active bake in project_detail.
+HERBALIST_RELIEF = {
+    Herb.PLASTER: 19, Tile.ROOF: 16.5, Tile.OAK: 24, Tile.COURSES: 25,
+    Herb.SQUARE: 25, Tile.DOOR: 16, Herb.PORCELAIN: 12, Herb.WICKER: 14,
+    Tile.IRON: 16, Tile.BOUND: 22, Tile.LOFT: 25, Herb.AWNING: 17,
+    Tile.CAP: 17, Herb.FOLIAGE: 8, Herb.POTTERY: 13,
 }
 
 
@@ -49,17 +60,31 @@ def paint_atlas(out, recipe, *, legacy=False, loft_study=False, service_art=Fals
     H = A.copy()
 
     def save(k, c, h, r=1.0):
+        pans = recipe == "herbalist" and k == Tile.ROOF
         h = np.asarray(h) + 0.009 * noise
         soft = (
             np.asarray(
-                Image.fromarray(np.uint8(grad(h) * 255)).filter(ImageFilter.GaussianBlur(2.45))
+                Image.fromarray(np.uint8(grad(h) * 255)).filter(
+                    ImageFilter.GaussianBlur(1.45 if pans else 2.45)
+                )
             )
             / 255
         )
         dy, dx = np.gradient(soft)
         face = np.clip(1 + (dx + dy) * 2 * r, 0.69, 1.28)
         c = np.clip((c + noise[..., None] * 1.3) * face[..., None], 0, 255)
-        n = np.stack((-dx * 3.65 * r, dy * 3.65 * r, np.ones_like(h)), axis=2)
+        # A steep, rounded leading edge must survive the small gameplay mips.
+        # Change the slope independently of the painted highlight above.
+        strength = 3.65 * r
+        if recipe == "herbalist":
+            strength = HERBALIST_RELIEF.get(k, strength)
+            if not pans and k != Herb.LEAVES:
+                # Broaden the bevel across several texels. A one-pixel
+                # highlight vanishes before a board reaches gameplay size.
+                padded = np.pad(soft, 4, mode="edge")
+                dx = (padded[4:-4, 8:] - padded[4:-4, :-8]) / 8
+                dy = (padded[8:, 4:-4] - padded[:-8, 4:-4]) / 8
+        n = np.stack((-dx * strength, dy * strength, np.ones_like(h)), axis=2)
         n /= np.linalg.norm(n, axis=2, keepdims=True)
         u = (k % GRID) * TILE
         w = (k // GRID) * TILE
@@ -171,11 +196,16 @@ def paint_atlas(out, recipe, *, legacy=False, loft_study=False, service_art=Fals
         # Keep the Quarter hue but group the rolls into a quieter mass.
         undercoat = solid("367da5" if recipe == "herbalist" else "97472d")
         clay = 0.72 * clay + tint(undercoat, 0.26 + 0.025 * wash - 0.06 * (1 - v))
+    roof_h = 0.46 + 0.26 * rim - 0.07 * seam + 0.08 * lip - 0.11 * edge
+    if recipe == "herbalist":
+        from .botanical import roof_pans
+
+        value, roof_h = roof_pans(x, v, noise, wash)
+        clay = tint(solid(palette["tile"]), value)
     if service_art:
         light = (clay @ [0.213, 0.715, 0.072]) / 111
         clay = tint(dark, light)
         active_roof = tint(bright, 0.94 * light)
-    roof_h = 0.46 + 0.26 * rim - 0.07 * seam + 0.08 * lip - 0.11 * edge
     save(Tile.ROOF, clay, roof_h, 0.75)
     bevel = grad(np.minimum(v, 1 - v) * 14)
     flow = v + 0.025 * clouds(3, 8) + 0.006 * fine
@@ -195,7 +225,15 @@ def paint_atlas(out, recipe, *, legacy=False, loft_study=False, service_art=Fals
         return c
 
     timber = wood("9d5a28")
+    if recipe == "herbalist":
+        # Broad strokes survive on narrow posts where the hairline grain disappears.
+        timber += glow(band(flow - 0.81, .058, .042), "211b11")
+        timber -= glow(band(flow - 0.14, .063, .04), "301d12")
     wh = 0.46 * bevel + 0.135 + 0.021 * grain
+    if recipe == "herbalist":
+        # Groove the same long fibres painted on the oak. The edge bevels
+        # remain continuous across the corner posts and the bound rails.
+        wh += .049 * grain + .055 * band(flow - .81, .058, .042)
     save(Tile.OAK, timber, wh)
     slate, sh = blocks(3.2, 2, "8b7b68", "433e39")
     save(Tile.COURSES, slate, sh, 0.7)
@@ -247,6 +285,20 @@ def paint_atlas(out, recipe, *, legacy=False, loft_study=False, service_art=Fals
         mask = band(y - z, 0.051, 0.01)
         oak = mix(oak, timber * 0.82, mask)
         j = np.where(mask > 0.1, 1, j * 0.88)
+    if recipe == "herbalist":
+        # The lintel casts a shadow. Pegs and a single forged latch make the
+        # entrance legible between the planter and mortar at gameplay scale.
+        oak = tint(oak, .99 - .42 * grad(1 - y * 4) + .065 * np.sin(17 * np.floor(x * 8)))
+        for z in (.18, .64):
+            oak -= glow(band(y - z - .063, .034, .024), "402517")
+            oak += glow(band(y - z + .035, .013, .008), "462e17")
+            peg = band(np.hypot(abs(x - .5) - .34, (y - z) * 2), .044)
+            oak = mix(oak, solid("452922"), peg)
+        latch = band(x - .777, .088) * band(y - .55, .082)
+        oak = mix(oak, solid("302a27"), latch)
+        oak += glow(band(np.hypot(x - .777, (y - .55) * 2) - .05, .025), "bf8949")
+        j = np.maximum(j, latch)
+        j += .07 * grain.T * (1 - latch)
     save(Tile.DOOR, oak * (0.72 + 0.28 * j)[..., None], 0.7 * j)
     # Split faces have broad sediment layers, small chisel scars and a pale arris.
     vein = v + 0.035 * coarse + 0.056 * wash + 0.013 * pock + 0.009 * fine
@@ -363,10 +415,13 @@ def paint_atlas(out, recipe, *, legacy=False, loft_study=False, service_art=Fals
     if service_art:
         cap += pale - solid(palette["trim"])
     cap_tone = 0.71 + 0.29 * edge - 0.12 * band((x * 6) % 1 - 0.04, 0.035, 0.02)
+    cap_height = edge * .56
+    if recipe == "herbalist":
+        cap_height += .095 * band(v - .84, .068, .04) - .16 * band((x * 6) % 1 - .04, .035, .02)
     save(
         Tile.CAP,
         tint(cap, cap_tone),
-        edge * 0.56,
+        cap_height,
     )
     save(Tile.ROPE, wood("cf9854"), bevel * 0.6)
     trim = solid("d4bb93") + (noise * 6)[..., None]
@@ -385,5 +440,5 @@ def paint_atlas(out, recipe, *, legacy=False, loft_study=False, service_art=Fals
     if service_art:
         # Only the two building swatches change. Normal, height and AO are shared.
         save(Tile.ROOF, active_roof, roof_h, 0.75)
-        save(Tile.CAP, tint(cap - pale + deep, cap_tone), edge * 0.56)
+        save(Tile.CAP, tint(cap - pale + deep, cap_tone), cap_height)
         Image.fromarray(A).save(out / (NAMES[recipe] + "_B_2.png"))

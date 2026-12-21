@@ -1,9 +1,9 @@
 """Shared unfinished/damaged Herbalist. The open corner faces the work yard."""
 
-from ..architecture import Part
+from ..architecture import Part, roof_strip
 from ..atlas import Herb as H
 from ..atlas import Tile as T
-from .herbalist import align_timber, ground_storey, loop, openings
+from .herbalist import ROOF_SPAN, align_timber, ground_storey, loop, openings
 
 
 def loft_remnant(g):
@@ -83,8 +83,9 @@ def shell():
     for x, y in [(-12, -22), (1, -8)]:
         g.beam((x, 1, 101), (x * 1.65, y, 101 + y), 4, 4, T.OAK, axis=(1, 0, 0))
     g.beam((-29, 28, 76), (20, 28, 76), 5, 4, T.OAK)
-    g.patch([[(19, 35, 80), (-28, 35, 80)], [(15, 29, 82), (-23, 29, 82)],
-             [(8, 12, 99), (-12, 12, 99)], [(7, 9, 102), (-10, 9, 102)]], T.ROOF)
+    roof_strip(g, [[(19, 35, 80), (-28, 35, 80)], [(15, 29, 82), (-23, 29, 82)],
+                   [(8, 12, 99), (-12, 12, 99)], [(7, 9, 102), (-10, 9, 102)]],
+               T.ROOF, ROOF_SPAN)
     # The awning and drying rack lose the cloth, trays, plants and jars.
     # Keep only their structural timbers and leave the delivery lane clear.
     for x, y, h in [(36, -26, 36), (36, 10, 50), (77, 10, 42),

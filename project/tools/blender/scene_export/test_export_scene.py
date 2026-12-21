@@ -6,6 +6,19 @@ import xml.etree.ElementTree as ET
 from export_scene import attachment_transform, merge_xlp, model_instance, geometry, validate_support, txt
 
 class ContractTests(unittest.TestCase):
+    def test_conversion_stops_on_flat_generated_materials(self):
+        from export_scene import check_converted_textures
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            (out/'Textures').mkdir()
+            textures = {'plain': {'slot': 'B'}, 'tilted': {'slot': 'N'}, 'mask': {'slot': 'AO'}}
+            for ident in ('plain', 'tilted'):
+                Image.new('RGB', (64, 64), (128, 128, 255)).save(out/'Textures'/(ident+'.dds'))
+            with self.assertRaisesRegex(ValueError, 'weak painted detail'):
+                check_converted_textures({}, textures, out, out)
+            self.assertIn('flat or weak normals', (out/'texture-review.json').read_text())
+
     def test_reuse_existing_materials_never_generates_unbound_names(self):
         from export_scene import existing_material
         with tempfile.TemporaryDirectory() as directory:

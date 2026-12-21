@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Decode CSC Blender scenes and stage Civ VI assets. Standard Python, no third-party deps.
+"""Decode CSC Blender scenes and stage Civ VI assets. B/N review uses NumPy and Pillow.
 
 Commands: decode JOB --blender EXE; build JOB; convert JOB --converter EXE --texconv EXE;
 install JOB; uninstall JOB [--dry-run] [--purge].
@@ -740,6 +740,25 @@ def normalize_ao_dds(path, texture, template_path):
     Path(path).write_bytes(header+payload)
 
 
+def check_converted_textures(job, textures, stage, out):
+    surfaces = [(name, tex['slot']) for name, tex in textures.items() if tex['slot'] in ('B', 'N')]
+    if not surfaces:
+        return
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from csc_model import texture_check
+    profiles = job.get('texture_profiles', {})
+    unknown = set(profiles) - {name for name, _ in surfaces}
+    if unknown:
+        raise ValueError(f'No generated B/N for texture profiles {sorted(unknown)}')
+    files = []
+    for name, slot in surfaces:
+        profile = profiles.get(name, texture_check.SINGLE)
+        if isinstance(profile, str):
+            profile = texture_check.profile_for(profile)
+        files.append((stage/'Textures'/(name+'.dds'), slot, profile))
+    texture_check.check(files, out/'texture-review.json')
+
+
 def convert(job,converter,texconv):
     out=Path(job['output']); stage=out/'stage'; report=json.loads((out/'report.json').read_text()); manifest=json.loads((out/'manifest.json').read_text())
     if report['blockers']: raise ValueError('Resolve report.json blockers and rebuild before Windows conversion')
@@ -765,6 +784,7 @@ def convert(job,converter,texconv):
         if tex['slot']=='AO':
             normalize_ao_dds(dest,tex,Path(job['mod_root'])/'Textures'/'CSC_Props_Shared_01_AO.dds')
         validate_dds(dest,tex)
+    check_converted_textures(job, manifest['textures'], stage, out)
     manifest['converted_files']={str(p.relative_to(stage)):sha(p) for p in stage.rglob('*') if p.is_file()}
     (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     report['status']='converted_pending_asset_editor_and_game_review'

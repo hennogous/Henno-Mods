@@ -5,7 +5,7 @@ from math import cos, pi, sin
 
 from mathutils import Vector
 
-from ..architecture import Part, octagon, tier
+from ..architecture import Part, octagon, roof_strip, tier
 from ..atlas import Herb as H
 from ..atlas import Tile as T
 from ..ground import Patch
@@ -161,6 +161,9 @@ def openings(g):
     g.post(12, -30.61, 14, 24, 1.8, 29, [H.SQUARE, T.OAK, T.OAK, T.OAK], T.OAK, cap=False)
 
 
+ROOF_SPAN = 60
+
+
 def house(g, loft_study=False):
     ground_storey(g)
     tier(
@@ -176,12 +179,10 @@ def house(g, loft_study=False):
     # Deep flared blue roof, short ridge, heavy eaves and a bound cap.
     tier(g, [loop(30, 27, 7, 76), loop(38, 35, 10, 76.8)], T.OAK)
     tier(g, [loop(38, 35, 10, 76.8), loop(38, 35, 10, 80)], T.CAP)
-    tier(
-        g,
-        [loop(38, 35, 10, 80), loop(32, 29, 9, 82), loop(16, 12, 4, 99), loop(13, 9, 3, 102)],
-        T.ROOF,
-        courses=[(1, 0), (0.88, 0.18), (0.55, 0.88), (0.42, 1)],
-    )
+    roof = [loop(38, 35, 10, 80), loop(32, 29, 9, 82), loop(16, 12, 4, 99), loop(13, 9, 3, 102)]
+    for side in range(8):
+        rows = [(r[side], r[(side + 1) % 8]) for r in roof]
+        roof_strip(g, rows, T.ROOF, ROOF_SPAN)
     tier(g, [loop(13, 9, 3, 102), loop(13, 9, 3, 105)], T.CAP)
     p = loop(13, 9, 3, 105)
     g.patch([[p[0], p[1], p[2]], [p[7], (0, 0, 106), p[3]], [p[6], p[5], p[4]]], T.CAP)

@@ -1,0 +1,10 @@
+{
+  "grid": [4, 4],
+  "inset": 0.03125,
+  "cells": [
+    ["wall", "masonry"], ["roof", "roof"], ["oak", "timber"], ["stone", "masonry"],
+    ["arches", "masonry"], ["door", "joinery"], ["cut stone", "masonry"], ["rough stone", "masonry"],
+    ["iron", "standard"], ["strapped beam", "timber"], ["wheel", "joinery"], ["loft", "joinery"],
+    ["leather", "quiet"], ["trim", "quiet"], ["rope", "standard"], ["band", "quiet"]
+  ]
+}
