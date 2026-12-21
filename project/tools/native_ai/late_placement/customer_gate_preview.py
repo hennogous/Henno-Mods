@@ -28,7 +28,7 @@ def inspect(controller, arm, out, turn):
     measure(controller,out,turn,hints,'CSC_AI_CUSTOMER_HINT_','customer',require_site=True)
 
 
-def inspect_supply(controller,out,turn):
+def inspect_supply(controller,out,turn,*,writer=None):
     """Read up to three persisted supply rules after saving the game."""
     raw=controller.cmd("""
 local ids={}
@@ -47,10 +47,38 @@ end end
     samples=[((int(p),int(c)),(None,h,None,k)) for p,c,h,k in matches[:3]]
     # Supply sampling runs only after the timed game and its save are complete.
     # Record a failed preview beside that result and stop touching the map.
-    measure(controller,out,turn,samples,'CSC_AI_GUARD_','supply',require_site=False,after_save=True)
+    measure(controller,out,turn,samples,'CSC_AI_GUARD_','supply',require_site=False,
+            after_save=True,writer=writer)
 
 
-def measure(controller,out,turn,hints,prefix,kind,require_site,after_save=False):
+def inspect_shared(controller,out,turn,script):
+    """After the endpoint save only, exercise the exact pinned Lua writer.
+
+    Ordinary customer hints and supplier deductions use different shared
+    predicates. Keep the individual rule and real Gold alongside the native
+    private-yield preview. Only inspect cities with a live saved slot.
+    """
+    start = script.index('local siteGates = {}')
+    writer = script[start:script.index('-- The map supplies sites.',start)]
+    raw = controller.cmd("""
+local hints={}
+for row in GameInfo.CSC_AI_LiteGateCodes() do
+    if row.Rule:sub(1,21)=='CSC_AI_CUSTOMER_HINT_' then hints[DB.MakeHash(row.Rule)]=row.Rule end
+end
+for _,p in ipairs(PlayerManager.GetAliveMajors()) do for _,c in p:GetCities():Members() do
+    local center=Map.GetPlot(c:GetX(),c:GetY())
+    local id=hints[center:GetProperty('CSC_AI_LIGHT_CUSTOMER_HASH')]
+    if id and center:GetProperty(id)==1 then print('ACTIVE_CUSTOMER_HINT',p:GetID(),c:GetID(),id) end
+end end
+""",'CSC_AI_BakersGameplay','list-active-customer-hints')
+    matches = re.findall(r'ACTIVE_CUSTOMER_HINT\s+(\d+)\s+(\d+)\s+CSC_AI_CUSTOMER_HINT_(DISTRICT_\w+?)__(\w+)',raw)
+    samples = [((int(p),int(c)),(None,h,None,k)) for p,c,h,k in sorted(matches)[:5]]
+    measure(controller,out,turn,samples,'CSC_AI_CUSTOMER_HINT_','customers',
+            require_site=False,after_save=True,writer=writer)
+    inspect_supply(controller,out,turn,writer=writer)
+
+
+def measure(controller,out,turn,hints,prefix,kind,require_site,after_save=False,writer=None):
     cases = []
     for (pid, cid), (review, host, target, clue) in hints:
         require(re.fullmatch(r'DISTRICT_\w+', host) and re.fullmatch(r'\w+', clue), 'Unexpected hint identifier')
@@ -98,12 +126,19 @@ print('CUSTOMER_SCAN_DONE',count)
             require(count and len(sites) == int(count[1]), 'Incomplete native customer-site readback')
             return sites
 
+        def change(value,action):
+            # Old builds used the named flag directly. A shared switch must
+            # adjust its point counts as well, exactly as the planner does.
+            command = (writer+f'\nsiteGates.set(center,rule,{value})' if writer
+                       else f'center:SetProperty(rule,{value})')
+            controller.cmd(setup+command,'CSC_AI_BakersGameplay',label+'-'+action)
+
         before = values('active')
         try:
-            controller.cmd(setup+"center:SetProperty(rule,0)", 'CSC_AI_BakersGameplay', label+'-withdraw')
+            change(0,'withdraw')
             off = values('neutral')
         finally:
-            controller.cmd(setup+"center:SetProperty(rule,1)", 'CSC_AI_BakersGameplay', label+'-restore')
+            change(1,'restore')
         restored = values('restored')
         failure = None
         if before != restored or before.keys() != off.keys():

@@ -26,7 +26,7 @@ def log_boundaries(controller):
     if not isinstance(user, Path):
         return {}
     boundaries = {}
-    for name in ('LoadGameViewState.log', 'GameEffects.log'):
+    for name in ('LoadGameViewState.log', 'GameEffects.log', 'Modding.log'):
         try:
             boundaries[name] = capture_log_baseline(user / 'Logs' / name)
         except OSError:
@@ -47,10 +47,21 @@ def phase_metrics(boundaries):
             for label, field in (('CONFIGURE_CONTENT', 'content_seconds'),
                                  ('InitializeNewGame', 'new_game_seconds'),
                                  ('InitializeLoadGame', 'load_game_seconds'),
+                                 ('GAMECORE_UNSERIALIZE_GAMESTATE', 'unserialize_seconds'),
+                                 ('GAMECORE_INITIALIZATION_DONE', 'initialize_seconds'),
                                  ('GameViewState::StartupGame', 'startup_seconds')):
                 matches = re.findall(re.escape(label) + r' took (\d+\.\d+) seconds', text)
                 if len(matches) == 1:
                     metrics[field] = float(matches[0])
+        elif name == 'Modding.log':
+            # Time to the next log entry includes the database action. This
+            # interval sits inside content configuration. Never add it again.
+            times = re.findall(r'(?m)^\[(\d+\.\d+)\] UpdateDatabase - Loading '
+                               r'Data[/\\]CSC_Q_ALL_AI_Lite\.sql\s*\n\[(\d+\.\d+)\]', text)
+            if len(times) == 1:
+                start, end = map(float,times[0])
+                if end >= start:
+                    metrics['lite_sql_interval_seconds'] = round(end-start,3)
         elif name == 'GameEffects.log':
             # Only difference timestamps on this log's own clock. Each
             # interval includes all work between the two native markers.
