@@ -1,5 +1,7 @@
 """Cross-check the actual AI Lite SQL predicates against their gameplay Lua writer."""
 import sqlite3
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from lupa.lua51 import LuaRuntime
@@ -134,3 +136,26 @@ class SharedClues(unittest.TestCase):
         self.check_active([])
         for x in range(8):
             self.assertEqual(self.city.props['CSC_AL_C1_%d_0' % x],1)
+
+    def test_post_save_diagnostic_compiles_the_pinned_writer(self):
+        from customer_gate_preview import inspect_shared
+        from test_lite_lifecycle import LUA
+        calls = []
+
+        class FakeController:
+            def cmd(_,script,context,label):
+                self.vm.compile(script)
+                if label=='list-active-customer-hints':
+                    return 'ACTIVE_CUSTOMER_HINT 3 2 CSC_AI_CUSTOMER_HINT_DISTRICT_CAMPUS__RIVER'
+                if label=='list-saved-supply-guards':
+                    return 'ACTIVE_SUPPLY_GUARD 3 2 CSC_AI_GUARD_DISTRICT_CAMPUS__TERRAIN_PLAINS'
+                if label.endswith('-saved'):
+                    return 'CUSTOMER_GATE 1'
+                if context=='PlotInfo':
+                    return 'CUSTOMER_SCAN_DONE 0'
+                self.assertIn('local siteGates = {}',script)
+                calls.append(label.split('-')[-1])
+
+        with TemporaryDirectory() as folder:
+            inspect_shared(FakeController(),Path(folder),250,LUA.replace('\n','\r\n'))
+        self.assertEqual(calls,['withdraw','restore']*2)
