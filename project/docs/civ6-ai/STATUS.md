@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**22 December — [turn-250 gameplay parity](performance.md#gameplay-parity-through-turn-250).**
+The original and revised Lite builds matched all 17,612 logged planner
+events, 54 AI Quarter foundations, 1,893 Service turns and ten physical
+and economic snapshots on seed 131226137. Mean popup-free turns took
+9.95 and 8.79 seconds respectively. Next check a mature cross-version
+reload and repeat the expanded load pairs on a clean Workshop stack.
+
 **21 December — [Lite loading](performance.md#matched-load-pairs-on-21-december).**
 Shared placement requirements brought the Bakery requirement phase from
 487 seconds to 1.3. All 607 distinct recorded clue combinations replayed

@@ -187,15 +187,59 @@ through the revised Lua writer and the actual Bakery SQL sets using
 740 samples with 607 distinct combinations and 872 distinct clues.
 All combinations activated precisely their intended rules and cleared
 fully on withdrawal. These logs record publications, so each sample
-starts empty. The next check is a matched gameplay run from the same
-opening with the original and revised Lite, including a mature save
-reload, native adjacency readback, popup-free turn times, lost suppliers
-and realized Service turns. The 17 launches stopped at turn one.
+starts empty. The 17 load-study launches stopped at turn one. The
+separate gameplay comparison follows below.
 
 Local receipts live in `Desktop/Codex/csc-lite-load-20261221`. The
 controller verified all 17 package restorations, preference restorations
 and normal exits. Opening save SHA-256 prefixes were `6cbe074fce2a`
 (CSC), `c03ce2b4c82e` (Bakery) and `444679b9af2a` (expanded).
+
+### Gameplay parity through turn 250
+
+On 21–22 December the controller replayed the same CSC-only turn-one
+save (`6cbe074fce2a`) through turn 250, revised Lite first, installed
+Lite second. Both used the installed UI and the same built-in diagnostic
+logging. The only tuning changes were the shared checks and their writer.
+Use `lite_load_parity.py` with `csc-play-original-save` followed by
+`csc-play-lite-save` under the study root.
+
+**Every recorded decision and outcome compared here matched.** All
+17,612 logged planner events were identical in sequence after excluding
+timers. The 54 AI Quarter foundations matched by turn, owner, type and
+plot. The ten physical and economic snapshots at 25-turn intervals had
+identical rows, including 26 completed Bakers, 15 Tailors and 13
+Apothecaries at turn 250. The five AI empires ended with 57 cities,
+649 population, 2,387.1 Production and 474.3 net Gold per turn.
+
+The full supplier records matched, including 40 supplied foundations
+and 16 first losses of the last Base. Seven of those losses affected a
+previously operating producer. Supply retention remains a tuning issue.
+The same 22 Service links operated on exactly the same turns across
+248 common observations (turns 2–249). Both accumulated 1,893 active
+link turns, including 1,109 Storekeeper, 457 Sacristan, 185 Surgeon and
+142 Innkeeper turns.
+
+| Seconds | Original Lite | Revised Lite |
+|---|---:|---:|
+| Opening save to playable seat | 310.375 | 215.453 |
+| Native requirement interval | 208.781 | 1.016 |
+| Mean across 195 matched popup-free turns | 9.950 | 8.794 |
+| Opening mean, 39 samples through turn 50 | 3.269 | 3.077 |
+| Late mean, 39 samples from turn 200 | 17.727 | 16.205 |
+| Maximum, turn 234 in both games | 28.271 | 24.779 |
+
+This pair showed no displaced turn-time cost. Machine load varied between
+launches. In particular the revised opening spent 85.94 s in game state
+restoration and 46.58 s in startup, unusually high against the quiet load
+pairs. Keep the trace-enabled games separate from the load-only medians.
+
+The endpoint probe restored all three sampled supplier switches but
+found no affected legal preview sites and no active single customer hint.
+The strongest evidence here is the full game trajectory. A mature
+cross-version reload with active clues remains to be checked. Retained
+intermediate saves include turns 150, 175, 200 and 225. Both endpoint
+saves and the two verified restoration receipts are available locally.
 
 ### Actually skipping Quarter forecasts, 27 November
 
