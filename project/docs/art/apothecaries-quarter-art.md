@@ -144,6 +144,13 @@ Ordinary hero and storage props, including attached and bundled pieces, are Work
 
 ## Route cost and design consequence
 
+The [Classical 03 delivery prototype](../../tools/art/apothecaries_delivery/README.md)
+uses the saved Classical 02 layout, a large store with an open receiving lane,
+the shared donkey and the existing herb basket. A Quarter-specific parent
+model and clip add timed double doors. Its three ASTs are saved in the usual
+asset folders. XLP registration, the preview selector and the cut Herbalist
+wall remain isolated pending in-game verification.
+
 The alternate hero’s parked delivery signals a Service reaching another tile. The **animated** donkey belongs to large-storage bases, even with no Services active. [Current delivery assets](delivery-assets.md) and [the ground-pivot trial](storage-ground-pivot-trial.md) split the crane and travelling path from the locally animated donkey and sled. The parent supplies `DonkeyPath`, the shared child supplies the gait. Cargo attaches to `Cargo` or `Cargo_TipUpright`.
 
 | Per new Quarter with distinct cargo binding | New TileBase identities | Additional animation resources |
