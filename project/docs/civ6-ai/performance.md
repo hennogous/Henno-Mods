@@ -118,6 +118,85 @@ For a gameplay comparison, run the original and revised Lite save cases
 with distinct labels and `--through 250`. Only the revised case performs
 a reversible live property check after its endpoint save.
 
+### Matched load pairs on 21 December
+
+The controller completed 17 launches on Shadow. Each used a fresh Civ VI
+process, Steam DX11 build 26595377, Small Continents, Prince, Online, map
+seed 131226137 and game seed 131226138. Each stack shared a verified
+opening save across arms. The off arm withheld the AI scripts and connectors.
+The Lite arm used the installed ModBuddy package with the revised SQL and
+Lua from 1de9dfa8. Both arms used the installed adjacency UI.
+
+Times in seconds from host or load request to a stable, playable seat.
+The CSC rows use two paired medians. The two expanded stacks have one pair
+each. The additional Bakery Lite fresh start (119.5 s) had no matching
+control before the cutoff and is excluded.
+
+| Stack | Operation | Off | Lite | Paired differences | Added |
+|---|---|---:|---:|---:|---:|
+| CSC alone | Fresh | 118.3 | 138.4 | +28.8, +11.3 | 16.9% |
+| CSC alone | Reload | 105.1 | 126.1 | +42.2, −0.2 | 20.0% |
+| Bakery, 17 mods | Fresh | 99.5 | 130.9 | +31.4 | 31.6% |
+| Bakery, 17 mods | Reload | 89.0 | 110.3 | +21.2 | 23.8% |
+| Expanded, 45 mods | Fresh | 125.8 | 165.9 | +40.1 | 31.9% |
+| Expanded, 45 mods | Reload | 108.1 | 141.9 | +33.8 | 31.2% |
+
+The first CSC-only reload had an unusually long startup phase, 56.5 s
+against 30.8 s with guidance off. Startup took 29.3 and 28.9 s in the
+reverse-order pair. Keep both pairs. The first Lite fresh start also
+spent 50.8 s configuring content versus 23.3 s on repeat. Background
+offline tests and collection hashing overlapped the first series. Avoid
+other heavy work when repeating these measurements.
+
+The Bakery set included City Lights, Taxes And Politics, MCUIS,
+Extended Policy Cards, Simple UI, Oceans, resources and interface mods.
+The larger collection added 28 packages including Garden District,
+Water Districts, bridges, Watchtower, extra civilizations, vegetation,
+natural and world wonders. It reached 59 districts, 63 features, 88
+improvements and 83,862 placement rules. Both expanded arms reported
+the same Argentina configuration XML and database errors, including
+missing Players and CityStates tables. Treat the 45-mod results as load
+stress measurements. Remove the Argentina mod and verify the smaller
+collection's logs before gameplay testing. No Lite-only database errors
+or Lua runtime failures appeared in the paired launches.
+
+#### Where the remaining cost sits
+
+On the 45-mod fresh start content took 32.4 s with Lite and 13.6 s
+with guidance off. Within it, Lite SQL took 3.7 s, the debug database
+copy 3.2 s and the interval from post-configuration to icon reload 11.4 s.
+The corresponding off intervals for the copy and post-configuration were
+0.1 and 0.5 s. GameCore initialization took 15.3 versus 5.0 s.
+The old requirement bottleneck fell to 1.5 s even at this size.
+Prioritize reducing the generated database and its readers. The 45-mod
+Lite case still produced 614,358 membership rows versus 4,215 with
+guidance off. Measure changes against matched controls before reducing
+the clue vocabulary. The debug database copy is specific to the test setup.
+
+#### Guidance checks
+
+Compared the two actual Bakery gameplay databases in both directions.
+All 68,594 modifiers, 364,642 modifier arguments and 68,594 TEST_ALL
+sets for the changed families matched. The revised database contained all
+3,956 expected positive, minimum-one plot checks. The membership rows
+implement the new sharing scheme.
+
+Replayed 1,151 logged publications from the four links1 games listed above
+through the revised Lua writer and the actual Bakery SQL sets using
+`lite_load_replay_signals.py`. Grouping by player, city and turn gave
+740 samples with 607 distinct combinations and 872 distinct clues.
+All combinations activated precisely their intended rules and cleared
+fully on withdrawal. These logs record publications, so each sample
+starts empty. The next check is a matched gameplay run from the same
+opening with the original and revised Lite, including a mature save
+reload, native adjacency readback, popup-free turn times, lost suppliers
+and realized Service turns. The 17 launches stopped at turn one.
+
+Local receipts live in `Desktop/Codex/csc-lite-load-20261221`. The
+controller verified all 17 package restorations, preference restorations
+and normal exits. Opening save SHA-256 prefixes were `6cbe074fce2a`
+(CSC), `c03ce2b4c82e` (Bakery) and `444679b9af2a` (expanded).
+
 ### Actually skipping Quarter forecasts, 27 November
 
 The experimental candidate refreshes every eligible Quarter site after a city has no positive bid for that Quarter. It also reprices the previous leading Quarter site's proposed customer footprints as possible Quarter sites. It retains the prior top two, changed or new sites, confirmed plans, a rotating spare and the eight-turn refresh. A skip occurs immediately before the expensive economic forecast. The ordinary full planner remains the default.

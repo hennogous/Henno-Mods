@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**21 December — [Lite loading](performance.md#matched-load-pairs-on-21-december).**
+Shared placement requirements brought the Bakery requirement phase from
+487 seconds to 1.3. All 607 distinct recorded clue combinations replayed
+correctly offline. The 17 controller launches show roughly 17–20% added
+time for CSC alone and 24–32% for larger stacks. Repeat the larger pairs,
+check a mature save and measure actual AI outcomes before release.
+
 **17 December — after the links1 pin.** An earlier supplier job
 now uses the existing improvement strategy when a buyer is ready
 and its producer can be started. [Sarpsborg](standalone-lite-investment-matrix.md#sarpsborg-prepared-the-plantation-while-the-mill-was-pending)
