@@ -12,6 +12,14 @@ Bakers likely retains Henno's kit. Revisit bespoke Tailors later if requested.
 
 ## Apothecaries · Classical stores and Herbalist review
 
+The current shared Herbalist Construction and Pillaged shell is
+`Desktop/Codex/CSC-Herbalist-States/joints/Herbalist-Shell.blend`.
+Use the tracked `herbalist_shell.py` recipe and the saved CON+PIL FGX as
+the production reference. The earlier relief shell has a short hip rafter
+and unsupported roof tiles. Keep the rafter seated on the corner post,
+the surviving roof supported and the unfinished window frames open.
+See `joints/compare.png` and the native renders in `joints/seated/`.
+
 Both Classical layouts use the [medium store](../project/docs/art/apothecaries-quarter-art.md) with a fuller deck. Include the default rows in the base audit when moving between eras. The Ancient-only check cannot catch a carried-over S store.
 
 Discuss the architecture with Henno at concept stage. The six-part brief now lives in the skills. Show a corner view alongside the standard game angle before painting. Henno chose the wider ground floor with an inward taper on both Herbalist models. Check all wood grain along the timber, especially the upright corner posts.

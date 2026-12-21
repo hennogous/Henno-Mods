@@ -50,6 +50,13 @@
     "rear loft sill": [[0, 29.46, 53], [0.875, 0.722]]
   },
   "timber_rect": [0.5, 0, 0.75, 0.25],
+  "shell_timber_contacts": {
+    "front hip at corner post": [-25.38, -21.62, 71.5],
+    "front hip at ridge": [-12, 8, 99],
+    "west rafter under rear tiles": [-16.275, 20.5, 90.5],
+    "middle rafter under rear tiles": [-3.875, 20.5, 90.5],
+    "east rafter under rear tiles": [8.525, 20.5, 90.5]
+  },
   "grain": {
     "door post": [[-22, -34, 18], [-22, -34, 26]],
     "awning post": [[77, 7.8, 24], [77, 7.8, 32]],

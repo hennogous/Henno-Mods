@@ -102,6 +102,12 @@ def architecture_issues(worked, shell, spec):
             yield f"Worked window mismatch at {label}"
         if not inside(shell.near(point, 2.3), spec["timber_rect"]).any():
             yield f"missing timber frame at {label}"
+    # A window can survive intact while a rafter stops in mid-air. Probe
+    # the cut ends inside their seats and the underside of retained tiles.
+    # Keep the tolerance much smaller than a post or the window probe.
+    for label, point in spec.get("shell_timber_contacts", {}).items():
+        if not inside(shell.near(point, .2), spec["timber_rect"]).any():
+            yield f"missing CON+PIL timber at {label}"
     for label, (point, axis) in spec["openings"].items():
         axis = np.array(axis, dtype=float)
         axis /= np.linalg.norm(axis)

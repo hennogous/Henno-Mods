@@ -8,6 +8,13 @@ and circulation support the occupation at gameplay scale. Pick Firaxis
 comparisons. Record the approved composition and default and Service palettes.
 A second storey needs a purpose. Height alone is not a requirement.
 
+Check the unfinished frame from a low corner view as well as gameplay zoom.
+Follow the retained tiles down through rafters and plates to the posts. Leave
+unfinished bays open and give the surviving timber a plausible bearing. For
+vulnerable joints, add `shell_timber_contacts` in house-local units at a cut
+end or beneath a roof face. The native audit checks for timber within 0.2 units
+of each point. Inspect both sides of the joint visually as well.
+
 ## Run on Shadow
 
 From the repository root, using host Python with NumPy and Pillow, the

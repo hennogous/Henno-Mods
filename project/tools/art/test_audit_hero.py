@@ -91,6 +91,10 @@ class HeroTests(unittest.TestCase):
         worked = panel(0, .25)
         self.assertEqual(list(hero.architecture_issues(worked, worked, spec)),
                          ["blocked shell opening at bay"])
+        spec["shell_timber_contacts"] = {"corner": [5, 0, 5], "gap": [5, 1, 5]}
+        self.assertEqual(list(hero.architecture_issues(worked, worked, spec)),
+                         ["missing CON+PIL timber at gap", "blocked shell opening at bay"])
+        del spec["shell_timber_contacts"]
         wrong = list(hero.architecture_issues(worked, panel(0, .35), spec))
         self.assertIn("CON+PIL UV mismatch at jamb", wrong)
         shifted = list(hero.architecture_issues(worked, panel(12, .25), spec))

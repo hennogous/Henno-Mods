@@ -59,6 +59,29 @@ def loft_remnant(g):
             g.beam(point(side, u, z), point(side, v, z), 4, 3, T.OAK, axis=axis)
 
 
+def roof_frame(g, corner):
+    """Seat the surviving hip and rear slope. Leave the work yard open."""
+    # The rear course runs from y=29, z=82 to y=9, z=102. Its underside
+    # sits on the sloped faces of the rafters, not on their centrelines.
+    g.beam((-29, 27, 75.5), (20, 27, 75.5), 6, 6, T.OAK)
+    # The upper edge meets the 45-degree tile plane three units above
+    # the centreline. Taper away beneath it to avoid coplanar faces.
+    head_scale = 3 * 2**0.5 / 4
+    for x in (-21, -5, 11):
+        g.beam((x, 29, 79), (x * 0.55, 9, 99), 4, 4, T.OAK,
+               scale=head_scale, axis=(1, 0, 0))
+    # A short ridge under the last row of tiles. The hip runs to the
+    # head of the surviving corner post, clear of the drying-bay lintel.
+    ridge = (-12, 8, 99)
+    g.beam((-13, 8, 99), (10, 8, 99), 4, 4, T.OAK)
+    # Sink the cut end into the post so the high edge also has a seat.
+    g.beam(ridge, (corner[0], corner[1], corner[2] - 1.5), 4, 4, T.OAK, axis=(1, 0, 0))
+    g.beam((-27, 32, 78.5), (18, 32, 78.5), 6, 3, T.OAK)
+    roof_strip(g, [[(19, 35, 80), (-28, 35, 80)], [(15, 29, 82), (-23, 29, 82)],
+                   [(8, 12, 99), (-12, 12, 99)], [(7, 9, 102), (-10, 9, 102)]],
+               T.ROOF, ROOF_SPAN)
+
+
 def shell():
     g = Part()
     ground_storey(g)
@@ -69,23 +92,19 @@ def shell():
         end = -21 if abs(x) == 30 else (-28, -29, -26)[i % 3]
         g.beam((x, end, 47), (x, 22 if abs(x) == 30 else 29, 47),
                6.05, 2, T.OAK, axis=(1, 0, 0))
-    for x, y, height in [(-27, -23, 73), (-27, 22, 76), (25, 22, 74),
-                         (26, -23, 52), (-5, 23, 75)]:
-        g.beam((x, y, 46), (x * 0.94, y * 0.94, height), 4, 4, T.OAK)
+
+    def post(x, y, height):
+        head = (x * 0.94, y * 0.94, height)
+        g.beam((x, y, 46), head, 4, 4, T.OAK)
+        return head
+
+    corner = post(-27, -23, 73)
+    for x, y, height in [(-27, 22, 76), (25, 22, 74), (26, -23, 52), (-5, 23, 75)]:
+        post(x, y, height)
     g.beam((-29, 21, 74), (28, 21, 74), 5, 5, T.BOUND)
     g.beam((-27, -23, 71), (-26, 22, 74), 4, 4, T.OAK, axis=(1, 0, 0))
     g.beam((25, 22, 71), (3, 22, 47), 3, 3, T.OAK)
-    # Rear roof course on its surviving rafters. The ridge ends short of
-    # the missing right slope. Front rafters stop at different lengths.
-    for x in (-21, -5, 11):
-        g.beam((x, 27, 74), (x * 0.55, 1, 101), 4, 4, T.OAK, axis=(1, 0, 0))
-    g.beam((-13, 1, 101), (10, 1, 101), 4, 5, T.OAK)
-    for x, y in [(-12, -22), (1, -8)]:
-        g.beam((x, 1, 101), (x * 1.65, y, 101 + y), 4, 4, T.OAK, axis=(1, 0, 0))
-    g.beam((-29, 28, 76), (20, 28, 76), 5, 4, T.OAK)
-    roof_strip(g, [[(19, 35, 80), (-28, 35, 80)], [(15, 29, 82), (-23, 29, 82)],
-                   [(8, 12, 99), (-12, 12, 99)], [(7, 9, 102), (-10, 9, 102)]],
-               T.ROOF, ROOF_SPAN)
+    roof_frame(g, corner)
     # The awning and drying rack lose the cloth, trays, plants and jars.
     # Keep only their structural timbers and leave the delivery lane clear.
     for x, y, h in [(36, -26, 36), (36, 10, 50), (77, 10, 42),
