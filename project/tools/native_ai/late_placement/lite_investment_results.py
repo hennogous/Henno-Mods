@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 from driver import load, require, sha
+from full_game_controller.load_timing import summarize_loads
 from full_game_results import census, customer_coverage, quarter_rows
 from later_stage_results import service_durations
 from large_guidance_benchmark import benchmark_results
@@ -381,6 +382,7 @@ def pool(games):
         counts['mean_seconds'] = sum(a['performance']['mean_seconds']*g['samples']
                                       for a,g in zip(arms,games))/samples
         result[profile] = dict(counts)
+        result[profile]['loading'] = summarize_loads(a.get('loading') for a in arms)
         for field in ('timing_by_50_turns','handoff_timing'):
             if not all(field in arm for arm in arms):
                 continue
@@ -567,7 +569,7 @@ def compare_seed(root, seed, profiles):
         out = {k:arm[k] for k in ('services','placement_by_quarter','foundation_completion',
                'chain_funnel','customer_placement_orders','service_interruptions','service_resumptions',
                'economy','turn_seconds','timing_by_50_turns','quarters','planner_processing')}
-        out.update(performance=measures(arm),endpoint=arm.get('endpoint_services'),
+        out.update(performance=measures(arm),endpoint=arm.get('endpoint_services'),loading=arm.get('loading'),
                    by_industry=series['by_industry'],
                    retention=series['cohorts'],supply_gaps=series['supply_service_gaps'],
                    base_bottlenecks=series['base_bottlenecks'],

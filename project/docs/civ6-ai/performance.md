@@ -1,4 +1,46 @@
-# AI guidance processing time
+# AI loading and turn time
+
+## Benchmark standard, 21 December 2026
+
+Compare guidance on and off with the same CSC build, content, map settings
+and seeds. Report **fresh starts, opening saves and later reloads separately**
+alongside mean, worst and late-game popup-free turn times. Keep outcomes
+such as active Service turns and retained suppliers alongside performance.
+Test CSC alone, the Bakery setup including City Lights and a heavier
+compatible Workshop collection. The working load budget is the guidance-off
+median plus the greater of 15 seconds or 20% of that median. Compare paired
+differences and the slowest loads too.
+
+The game controller times a host or load request through three stable
+human-seat readings before benchmark setup. Each verified
+`session-source-ready.json` includes the elapsed time and available native
+phase markers from that operation. Missing logs leave phase fields absent.
+The benchmark can recover older durations from the operation reservation
+and final handoff timestamps. These use wall time and include the small
+reservation cost. Count each load once, regardless of how long the game ran.
+
+### Starting measurements
+
+The four matched CSC-only opening saves on 121226117, 131226127, 131226137
+and 141226147 gave these historical request-to-ready times.
+
+| Guidance | Median seconds | Slowest seconds |
+|---|---:|---:|
+| Off | 89.5 | 98.4 |
+| Lite sea1 | 263.6 | 290.0 |
+| Lite links1 | 258.1 | 278.9 |
+| Full, separate CE opening | 79.5 | 89.8 |
+
+The modded Bakery fresh start took 797 seconds from content configuration
+to PostLoadTime. GameEffects logged 634.457 seconds between the modifier
+and requirement markers and 0.269 seconds to the requirement-set marker.
+A second fresh start with the same definition counts spent 486.950 seconds
+between the first two markers. The gameplay database contained 69,839
+CSC AI requirements, including 41,956 Service site rules, 16,092 customer
+hints and 10,546 supplier guards. These rules multiply the district list by
+the available clues and their variants. Most are inactive in any one city.
+The Bakery timing uses a different endpoint from the controller timings.
+It needs a matched guidance-off fresh start for attribution.
 
 The [Large Standard turn-350 performance review](../research/mods/csc-guidance-performance-review-20261126.md) compares guidance on and off with City Lights. It traces mature-turn growth to the district-planning pass and ranks changes to economic forecasting, site discovery and Dev CE delivery.
 

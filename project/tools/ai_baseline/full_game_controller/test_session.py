@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from .session import NativeSession, SessionError
+from .load_timing import load_sample, summarize_loads
 from .transport import MissingAcknowledgment, NativeLuaFailure
 from .probe import make_probe_controller, write_json
 
@@ -100,6 +101,46 @@ class SessionTests(unittest.TestCase):
         self.assertTrue(self.s.eligible)
         self.assertEqual(self.r.last_interval_turn,110)
         self.r.ready.assert_called_once_with(110,'session-source-ready')
+        self.assertEqual(load_sample(self.out)['kind'], 'save')
+
+    def test_host_time_includes_ready_and_excludes_observer_setup_and_old_logs(self):
+        self.start()
+        self.r.diagnostics.USER = self.out
+        logs = self.out / 'Logs'
+        logs.mkdir()
+        effects = logs / 'GameEffects.log'
+        effects.write_text('[1.00] Loaded 100 modifier definitions.\n')
+        def finish(*args, **kwargs):
+            self.sleep(21)
+            with effects.open('a') as stream:
+                stream.write('[3.00] [Turn: 1] Loaded 58 modifier definitions.\n'
+                             '[18.20] [Turn: 1] Loaded 46 Requirement definitions.\n'
+                             '[18.40] [Turn: 1] Loaded 43 RequirementSet definitions.\n')
+            (logs / 'LoadGameViewState.log').write_bytes(
+                b'CONFIGURE_CONTENT took 2.123 seconds\n\x00,InitializeNewGame took 16.030 seconds')
+        self.r.cmd.side_effect = finish
+        self.r.ready.side_effect = lambda *args: self.sleep(3)
+        self.s.issue_once('host-economy-benchmark', 'start', 'MainMenu')
+        self.s.ready_after_issue(1, ('MainMenu',), eligibility=lambda: self.sleep(8) is None)
+        row = load_sample(self.out)
+        self.assertEqual((row['kind'], row['seconds']), ('fresh', 24))
+        self.assertEqual(row['phases'], dict(modifier_count=58, requirement_count=46,
+                         requirementset_count=43, requirement_seconds=15.2,
+                         requirementset_seconds=0.2, content_seconds=2.123, new_game_seconds=16.03))
+
+    def test_archived_duration_requires_a_verified_stable_handoff(self):
+        write_json(self.out/'session-operations/load.json', dict(key='load', reserved_unix=30))
+        write_json(self.out/'session-source-ready.json', dict(verified=True, turn=1))
+        self.assertIsNone(load_sample(self.out))
+        samples = [dict(turn=1, active=False, player0_human=True, local_player=0, time=t)
+                   for t in (108, 109, 110)]
+        write_json(self.out/'handoff-readbacks/session-source-ready.json', dict(samples=samples))
+        row = load_sample(self.out)
+        self.assertEqual(row, dict(kind='save', turn=1, seconds=80, clock='archived_wall'))
+        summary = summarize_loads([None, row, dict(row, seconds=100), dict(row, turn=235),
+                                   dict(row, kind='fresh')])
+        self.assertEqual(set(summary), {'save_t1', 'save_t235', 'fresh_t1'})
+        self.assertEqual(summary['save_t1']['median'], 90)
 
     def test_input_hash_fails_before_load(self):
         self.start();source,_ = self.save()
