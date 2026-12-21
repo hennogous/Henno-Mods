@@ -102,8 +102,8 @@ PNG and fits the subject to 220 px on a transparent 256 px `_Output.png`.
 
 Use a staging copy of the current Quarter XCF with
 [the atlas updater](../../../tools/gimp/update_civ6_icon_atlas.py). Resolve the
-actual cell from SQL and XCF offsets. The Herbalist reserves cell 4 at (0, 256)
-while the live SQL uses the Granary fallback. Check the installed GIMP exporter
+actual cell from SQL and XCF offsets. The Herbalist uses cell 4 at (0, 256)
+in `CSC_APOTHECARIES_Icons.xcf` and `ICON_ATLAS_CSC_APOTHECARIES`. Check the installed GIMP exporter
 produced 256, 128, 80, 70, 50, 38, 32 and 22 px cells. Inspect alpha, padding
 and every cell outside the target at every size. If rounding affects neighbours
 in a single-cell update, preserve original neighbouring pixels after verifying
@@ -114,8 +114,21 @@ accepted CSC icons on the same dark background. Check the smallest sizes too.
 Look for joined silhouettes, lost tools, stray strokes and lines crossing
 foreground objects. Revise the paths, then rebuild and check again.
 
-Keep the editable XCF, input PNG, icon-only AST if used, paths, shift, master
-PNG, 256 px output and comparison in
+Keep paths, shift, input snapshot and comparison in
 `Desktop/Working Files/2D Art/Quarters/<Quarter>/<Building>/<Revision>`.
-Treat Desktop/Codex as disposable. Distinguish a staged preview from a live
-atlas update, SQL registration, cook and in-game UI verification.
+On approval move the editable master and exports directly into the Quarter
+folder beside its district atlas. For example, in `Quarters/Apothecaries`
+the stem `CSC_APOTHECARIES_Herbalist_2D` has these files.
+
+| Suffix | Purpose |
+|---|---|
+| `.ast` and `_Icon_Input.png` | Icon-only assembly and unshifted render |
+| `_Icon.xcf` | Editable master at 1024 px |
+| `_Icon.png` | Full-size transparent export |
+| `_Icon_Output.png` | Transparent 256 px input for the district atlas |
+
+Promote the checked Quarter XCF and all eight DDS files together. The 256 px
+atlas has mipmaps. The other seven have a single level. Match Working Files
+and mod texture hashes, register the cell in the Quarter icon SQL, and cook
+`XLPs/CSC_Icons.xlp`. Treat Desktop/Codex as disposable. Distinguish a staged
+preview from a live atlas update, SQL registration, cook and in-game UI verification.

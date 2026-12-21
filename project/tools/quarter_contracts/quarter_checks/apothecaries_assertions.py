@@ -331,6 +331,7 @@ def check_presentation(root, expect):
         definitions = dict(ui.execute('SELECT Name,"Index" FROM IconDefinitions WHERE Atlas=?', (atlas,)))
         for i, suffix in enumerate(("", "_FOW", "_GRAY")):
             expect("district icon " + suffix, definitions.get("ICON_" + QUARTER + suffix), i)
+        expect("Herbalist building icon", definitions.get("ICON_" + PREFIX + "HERBALIST"), 4)
         for stage in range(2, 5):
             expect(f"service icon {stage}", definitions.get(f"ICON_{PREFIX}STAGE_{stage}_SERVICE"), stage + 6)
         package = ET.parse(mod / "XLPs/CSC_Icons.xlp")
@@ -342,7 +343,7 @@ def check_presentation(root, expect):
             expect("texture " + name, texture.find("m_Name").get("text"), name)
             with Image.open(mod / "Textures" / (name + ".dds")) as image:
                 expect(name, image.size, (4 * size, 4 * size))
-                for i in (0, 1, 2, 8, 9, 10):
+                for i in (0, 1, 2, 4, 8, 9, 10):
                     x, y = size * (i % 4), size * (i // 4)
                     cell = image.crop((x, y, x + size, y + size))
                     expect(f"{name} cell {i}", cell.getchannel("A").getbbox() is not None, True)

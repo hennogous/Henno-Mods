@@ -1,4 +1,4 @@
--- Apothecaries Quarter and Service icons.
+-- Apothecaries Quarter, building and Service icons.
 INSERT OR IGNORE INTO IconTextureAtlases
         (   Name,                       IconSize,   IconsPerRow,   IconsPerColumn,   Filename   )
 VALUES  (   'ICON_ATLAS_CSC_APOTHECARIES',   256,        4,             4,                'CSC_APOTHECARIES_256'   ),
@@ -24,18 +24,17 @@ VALUES  (   'ICON_DISTRICT_CSC_APOTHECARIES_QUARTER',                    'ICON_A
         (   'APOTHECARIES',                                              'ICON_ATLAS_CSC_APOTHECARIES',   0   ),
         (   'ICON_DISTRICT_CSC_APOTHECARIES_QUARTER_FOW',                'ICON_ATLAS_CSC_APOTHECARIES',   1   ),
         (   'ICON_DISTRICT_CSC_APOTHECARIES_QUARTER_GRAY',               'ICON_ATLAS_CSC_APOTHECARIES',   2   ),
+        (   'ICON_BUILDING_CSC_APOTHECARIES_HERBALIST',                  'ICON_ATLAS_CSC_APOTHECARIES',   4   ),
         (   'ICON_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE',            'ICON_ATLAS_CSC_APOTHECARIES',   8   ),
         (   'ICON_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE',            'ICON_ATLAS_CSC_APOTHECARIES',   9   ),
         (   'ICON_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE',            'ICON_ATLAS_CSC_APOTHECARIES',   10   );
 
--- Reserve 4, 5 and 6 for the final building renders. Until then use native art.
+-- Reserve 5 and 6 for the Apothecary and Alchemist. Until then use native art.
 INSERT OR IGNORE INTO IconDefinitions
         (   Name, Atlas, "Index"   )
 SELECT  A.Name, D.Atlas, D."Index"
 FROM (
-    SELECT 'ICON_BUILDING_CSC_APOTHECARIES_HERBALIST' AS Name, 'ICON_BUILDING_GRANARY' AS Source
-    UNION ALL
-    SELECT 'ICON_BUILDING_CSC_APOTHECARIES_APOTHECARY', 'ICON_BUILDING_LIBRARY'
+    SELECT 'ICON_BUILDING_CSC_APOTHECARIES_APOTHECARY' AS Name, 'ICON_BUILDING_LIBRARY' AS Source
     UNION ALL
     SELECT 'ICON_BUILDING_CSC_APOTHECARIES_ALCHEMIST', 'ICON_BUILDING_RESEARCH_LAB'
 ) A JOIN IconDefinitions D ON D.Name = A.Source;
