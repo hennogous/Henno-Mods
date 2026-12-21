@@ -44,7 +44,7 @@ Only remove distracting extras in an icon-only AST copy.
 
 ```powershell
 $q = "$HOME/Desktop/Working Files/2D Art/Quarters"
-$src = "$q/Apothecaries/Herbalist/Revision 3"
+$src = "$q/Archive/Building art/Apothecaries/Herbalist/Revision 3"
 $work = "$HOME/Desktop/Codex/Herbalist-icon-review"
 $id = "CSC_APOTHECARIES_Herbalist_2D"
 python project/tools/blender/render_ae_asset.py "$src/$id.ast" --mode icon --L1 --output "$work/render" --image-output-dir "$work"
@@ -64,6 +64,8 @@ GIMP settings at 1024 px
 - Grow alpha 8 px, stroke exterior 22 px and interior 7 px.
 - For open frames such as windmill sails use `--exterior-only` on
   `build_ae_icon.py` and outline the enclosed openings by hand.
+  Follow [the approved Wind Mill](docs/art/2d/building-icons.md) for connected
+  strokes at overlaps. Its atlas export alone gets a 3° clockwise turn.
 - Fit 220 px on 256 px. Review exported 256/80/50/32 px cells beside Firaxis.
 
 ### Building SV sprites

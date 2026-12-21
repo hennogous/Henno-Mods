@@ -57,9 +57,25 @@ Use the same thin line for these interior decisions.
   stroke can fill small openings between windmill spars. Use
   `build_ae_icon.py --exterior-only` for these cases. It fills holes in
   the outline selection only, keeping the original image transparent.
-  Trace the openings with the 7 px paths. Follow each blade to the hub,
-  stop at the silhouette and let the painted crossbars divide the canvas.
+  Trace only the openings that would disappear without a 7 px path.
+  Let painted crossbars divide the canvas.
   Check again at 256, 80, 50 and 32 px.
+
+The approved Wind Mill is the reference for overlaps. Look at Henno's
+`Wind Mill outlines` layer in the Bakers icon master. A continuous stroke
+runs beneath the left sail, turns down the edge of the lower sail in front
+of the timber tower and wraps around its tip. Shorter strokes separate the
+upper sail from the roof and keep the open spars clear. Leave the hub,
+individual canvas seams and most boundaries inside the sack pile to the
+render. Follow the visible edge across an overlap even when it belongs to
+more than one object. Avoid a separate loop around every part.
+
+For this icon only, the 3D assembly turns 15° about its vertical axis.
+Henno's saved XCF and the full PNG retain those coordinates. For the atlas,
+rotate the **finished composite** 3° clockwise on a padded canvas, then crop
+to alpha and fit to 220 px. The matching `_Icon_Output.png` includes this
+final rotation. Leave the SV view unrotated. Earlier automated paths are
+historical studies. The signed-off XCF is the authoritative drawing.
 
 Write named SVG path data in `paths.json` using pixels from the unshifted
 render, with the origin at top left. One entry produces one editable path
@@ -89,7 +105,7 @@ camera and draw new paths. Do not copy the Cafe colour adjustment.
 
 ```powershell
 $q = "$HOME/Desktop/Working Files/2D Art/Quarters"
-$src = "$q/Apothecaries/Herbalist/Revision 3"
+$src = "$q/Archive/Building art/Apothecaries/Herbalist/Revision 3"
 $work = "$HOME/Desktop/Codex/Herbalist-icon-review"
 $id = "CSC_APOTHECARIES_Herbalist_2D"
 python project/tools/blender/render_ae_asset.py "$src/$id.ast" --mode icon --L1 --output "$work/render" --image-output-dir "$work"
@@ -121,10 +137,11 @@ accepted CSC icons on the same dark background. Check the smallest sizes too.
 Look for joined silhouettes, lost tools, stray strokes and lines crossing
 foreground objects. Revise the paths, then rebuild and check again.
 
-Keep paths, shift, input snapshot and comparison in
-`Desktop/Working Files/2D Art/Quarters/<Quarter>/<Building>/<Revision>`.
-On approval move the editable master and exports directly into the Quarter
-folder beside its district atlas. For example, in `Quarters/Apothecaries`
+Use `Desktop/Codex` for temporary trials. Keep review history, path files,
+camera records and superseded masters under
+`Desktop/Working Files/2D Art/Quarters/Archive/Building art/<Quarter>/<Building>`.
+Keep one current set directly in the Quarter folder beside its district atlas.
+For example, in `Quarters/Apothecaries`
 the stem `CSC_APOTHECARIES_Herbalist_2D` has these files.
 
 | Suffix | Purpose |
@@ -133,6 +150,12 @@ the stem `CSC_APOTHECARIES_Herbalist_2D` has these files.
 | `_Icon.xcf` | Editable master at 1024 px |
 | `_Icon.png` | Full-size transparent export |
 | `_Icon_Output.png` | Transparent 256 px input for the district atlas |
+| `_SV_Input.png` | Orthographic light-roof reference |
+
+Keep the painted SV master, unsuffixed full-canvas PNG and six 256 px
+state PNGs in the Quarter's existing `StrategicView` subfolder. The texture
+wrappers point there. Keep the Quarter's `_Icons.xcf` and eight DDS exports
+at the Quarter root. Archive earlier versions before replacing them.
 
 Promote the checked Quarter XCF and all eight DDS files together. The 256 px
 atlas has mipmaps. The other seven have a single level. Match Working Files

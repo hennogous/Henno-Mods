@@ -225,6 +225,30 @@
 			<m_EntryID text="CSC_BAKERS_SV_Water_Mill_Visible_UnderConstruction"/>
 			<m_ObjectName text="CSC_BAKERS_SV_Water_Mill_Visible_UnderConstruction"/>
 		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_SV_Herbalist_Revealed"/>
+			<m_ObjectName text="CSC_APOTHECARIES_SV_Herbalist_Revealed"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_SV_Herbalist_Revealed_Pillaged"/>
+			<m_ObjectName text="CSC_APOTHECARIES_SV_Herbalist_Revealed_Pillaged"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_SV_Herbalist_Revealed_UnderConstruction"/>
+			<m_ObjectName text="CSC_APOTHECARIES_SV_Herbalist_Revealed_UnderConstruction"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_SV_Herbalist_Visible"/>
+			<m_ObjectName text="CSC_APOTHECARIES_SV_Herbalist_Visible"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_SV_Herbalist_Visible_Pillaged"/>
+			<m_ObjectName text="CSC_APOTHECARIES_SV_Herbalist_Visible_Pillaged"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_SV_Herbalist_Visible_UnderConstruction"/>
+			<m_ObjectName text="CSC_APOTHECARIES_SV_Herbalist_Visible_UnderConstruction"/>
+		</Element>
 	</m_Entries>
 	<m_AllowedPlatforms>
 		<Element>WINDOWS</Element>
