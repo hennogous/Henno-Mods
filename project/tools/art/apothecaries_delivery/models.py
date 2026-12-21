@@ -42,8 +42,8 @@ storage = rot(.386455)
 
 
 def quad(mesh, corners, tile, *, parent=False, crop=(0,0,1,1)):
-    # UV1 is in the existing Herbalist paint, UV2 samples a clean plaster
-    # patch. Keep the new faces out of the emissive allocation on UV3.
+    # UV1 shares the Herbalist's top-left quadrant. UV2 uses the neutral
+    # 16 px border beside the joint 496 px bake. Keep UV3 outside the light.
     a,b,c,d = np.asarray(corners) @ house.T + origin
     if parent:
         a,b,c,d = (np.array([a,b,c,d])-pivot) @ storage
@@ -53,8 +53,8 @@ def quad(mesh, corners, tile, *, parent=False, crop=(0,0,1,1)):
     start = len(mesh["vertices"])
     x,y,x1,y1 = crop
     for p,u,v in [(a,x,y1),(b,x1,y1),(c,x1,y),(d,x,y)]:
-        uv = ((tile%4+(17+478*u)/512)/4, (tile//4+(17+478*v)/512)/4)
-        mesh["vertices"].append([*p,*normal,*tangent,*up,*uv,.18+u*.02,.80+.02*v,.01,.99])
+        uv = ((tile%4+(17+478*u)/512)/8, (tile//4+(17+478*v)/512)/8)
+        mesh["vertices"].append([*p,*normal,*tangent,*up,*uv,(502+4*u)/1024,(502+4*v)/1024,.01,.99])
     for tri in ((0,1,2),(0,2,3)):
         mesh["triangles"].append([*(start+i for i in tri),0])
 

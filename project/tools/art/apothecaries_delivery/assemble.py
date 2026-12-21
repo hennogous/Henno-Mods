@@ -49,6 +49,11 @@ def large_store():
     # lean-to. Leave the receiving lane near local x=-57 unobstructed.
     ast=asset("CSC_BAKERS_Storage_L")
     replace(ast,{"CSC_BAKERS_Storage_L":L,"CSC_BAKERS_NE":Q+"NE"})
+    # The donor's damaged shell has Tailors mesh group names. Preserve
+    # those lookup keys, but bind the same Quarter material in every state.
+    for obj in ast.iter("m_ObjectName"):
+        if obj.get("text") == "CSC_TAILORS_NE":
+            obj.set("text", Q+"NE")
     for p in points(ast):
         if entry(p).startswith("CSC_BAKERS_Flour") or entry(p)=="DIS_Pot":
             ast.find(".//m_Points").remove(p)

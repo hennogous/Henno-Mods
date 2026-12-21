@@ -1,6 +1,7 @@
 {
   "building": "BUILDING_CSC_APOTHECARIES_HERBALIST",
   "quarter": "APOTHECARIES",
+  "quarter_atlas": true,
   "service": "CSC_APOTHECARIES_STAGE_2_EFFECT_FAITH_ACTIVE",
   "brief": "project/docs/art/apothecaries-quarter-art.md#herbalist-architecture-and-state-review",
   "paint": "CSC_APOTHECARIES_Herbalist_Paint",
@@ -29,7 +30,7 @@
   },
   "origin": [18, -162, 0],
   "yaw": 16,
-  "atlas_rect": [0, 0, 1, 1],
+  "atlas_rect": [0, 0, 0.5, 0.5],
   "roof_rect": [0.27, 0.02, 0.48, 0.23],
   "roof_uv": {"rect": [0.25, 0, 0.5, 0.25], "span": 257.07, "triangles": [48, 6]},
   "texture_profile": "herbalist",

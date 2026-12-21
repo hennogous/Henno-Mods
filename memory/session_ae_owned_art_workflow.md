@@ -1,5 +1,17 @@
 # AE-owned 3D assembly workflow — 12 October 2026
 
+## Finished masters on Shadow
+
+Desktop/Codex is disposable. Finish each 3D asset with the
+[Working Files and atlas checklist](../project/tools/blender/csc_model/README.md#finish-a-3d-asset-on-shadow).
+Earlier Codex paths below are historical. The approved plaster Herbalist,
+expanded study and repaired shell now live in
+`Desktop/Working Files/3D Art/APOTHECARIES/Herbalist`. Start at HANDOFF.md.
+Edit the two high-resolution B PNGs there for tint changes. The sibling Atlas
+folder holds the joint AO and production sheets. The top-left cell is in use
+by the Herbalist and garden, with storage at bottom right. The installed
+Classical 03 delivery preview remains separate from the source selector.
+
 ## Quarter architecture and the approved Herbalist
 
 Use the [architectural progression](../project/docs/art/quarter-building-art-plan.md#architectural-progression-for-new-quarter-buildings)
@@ -13,7 +25,7 @@ Bakers likely retains Henno's kit. Revisit bespoke Tailors later if requested.
 ## Apothecaries · Classical stores and Herbalist review
 
 The current shared Herbalist Construction and Pillaged shell is
-`Desktop/Codex/CSC-Herbalist-States/joints/Herbalist-Shell.blend`.
+`Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Herbalist-Shell.blend`.
 Use the tracked `herbalist_shell.py` recipe and the saved CON+PIL FGX as
 the production reference. The earlier relief shell has a short hip rafter
 and unsupported roof tiles. Keep the rafter seated on the corner post,
@@ -26,7 +38,7 @@ Discuss the architecture with Henno at concept stage. The six-part brief now liv
 
 See [Herbalist architecture and state review](../project/docs/art/apothecaries-quarter-art.md#herbalist-architecture-and-state-review) for the shared window atlas, loft as living space and shell with separately scaled debris. The workbench carries its own debris. On Shadow, `Desktop/Codex/CSC-Herbalist-States/review.html` compares the Classical 02 game frames. The editable blends are in `final/` and the saved AE placements remain authoritative. Tests used a temporary package, leaving the installed CSC mod untouched.
 
-Use `Desktop/Codex/CSC-Herbalist-States/relief/final/` for the standard, expanded and shell blends and `relief/review.html` for the game, Blender and Pantry material comparisons. The earlier `frame/review.html` shows the open frames and seated planter pair and `roof/review.html` has the Wind Mill and Textile Workshop references. Henno wants the [custom hero checks](../project/tools/art/heroes/README.md) every time. Match Worked openings on the CON+PIL shell. Broken windows retain timber frames with real openings. Never leave part of a painted dark window behind. Verify the emitter stays hidden as the plume moves, and measure debris planes and raised prop supports from actual geometry.
+Henno wants the [custom hero checks](../project/tools/art/heroes/README.md) every time. Match Worked openings on the CON+PIL shell. Broken windows retain timber frames with real openings. Never leave part of a painted dark window behind. Verify the emitter stays hidden as the plume moves, and measure debris planes and raised prop supports from actual geometry.
 
 Run the [texture checks](../project/tools/blender/csc_model/README.md#generated-texture-checks) on all future generated B and N maps. Inspect each material separately. Match painted shadows and edges in Firaxis B as well as the N relief. Storage M sets the local roof scale. The Herbalist uses constant density along the actual slope on both meshes. Its 13 × 10 tile field spans 60 × 60 model units before cropping. Keep glaze and plaster quieter than overlapping tile, wood and stone.
 

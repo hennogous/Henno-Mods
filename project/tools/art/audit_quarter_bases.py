@@ -239,10 +239,17 @@ def hero_state_issues(mod, ast, asset, base, spec):
         light = text(field(mat, "Emissive"), "m_ObjectName")
         if texture_info(mod, light) != spec["light"] + " (512x512)":
             yield f"{name} missing shared loft light"
-        for slot in ("BaseColor", "Normal", "AO"):
+        slots = {"BaseColor": "B", "Normal": "N", "AO": "AO"}
+        if spec.get("quarter_atlas"):
+            slots.update(Metalness="M", Gloss="G")
+        for slot, code in slots.items():
             tex = text(field(mat, slot), "m_ObjectName")
             if not tex or not all((mod / "Textures" / (tex + ext)).is_file() for ext in (".dds", ".tex")):
                 yield f"{name} missing {slot} texture {tex}"
+            elif spec.get("quarter_atlas"):
+                expected = f"CSC_Atlas_{code}_{spec['quarter']}" + (suffix if code == "B" else "")
+                if texture_info(mod, tex) != f"{expected} (1024x1024)":
+                    yield f"{name} {slot} requires {expected} (1024x1024), got {texture_info(mod, tex)}"
 
     smoke = list(smoke_points(ast, spec["smoke"]))
     sources = [p for p in points(ast) if ("PILLAGED_A", text(p)) in smoke]

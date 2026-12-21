@@ -76,12 +76,12 @@ The two custom garden models share one material and reuse Herbalist paint on the
 
 | Model | Exported vertices | Triangles | AO allocation |
 |---|---:|---:|---|
-| Drying shade | 396 | 322 | Joint 320 × 320 bake with bed at (0, 0), shade first |
-| Herb bed | 213 | 132 | Same joint bake, bed second |
+| Drying shade | 396 | 322 | Joint 496 × 496 Herbalist bake at (0, 0) |
+| Herb bed | 213 | 132 | Same bake, independent islands |
 
 DryingShade’s rear posts, rear rail and rafters sit 1.6 Blender units lower after the 20 December correction. Preserve the hanging rail, bunches, hem and ground pivots. Check the sag at the middle of the canvas and both sides of the fold. The exported frame went from 30 intersecting triangle pairs to zero. The refreshed bake preserves the shipped UVs on both props.
 
-The former 192 × 192 tree region at (320, 0) is free. The first custom tree had bright pointed leaves that read as a palm. A darker, rounded test preceded the decision to use native forest crowns. Both custom shapes are retired.
+The joint bake now occupies the former tree allocation. The first custom tree had bright pointed leaves that read as a palm. A darker, rounded test preceded the decision to use native forest crowns. Both custom shapes are retired.
 
 ### Trees across biomes
 
@@ -177,7 +177,23 @@ Before changing a hero, overlay the whole 68-second cycle on the saved base. Che
 
 Use a **1024² Quarter set**, one 512² quadrant per hero. Standard and active base colours use matching UVs and the icon palette, with a subdued dark roof and light accents flipping to a brighter light roof and dark accents. Give the Quarter its own normal, metalness, gloss and AO. Reuse repeating material patches within UV1, pack non-overlapping AO islands on UV2 and lay out real emissives on UV3. Follow [shared AO packing](shared-atlas-ao.md) for gutters, variant reuse and separate storage islands. Inspect mip bleed and compare the result in matched game views.
 
-The playable Herbalist has private 2048² B/B_2/N and 1024² AO. Metalness and gloss remain unbound. Both variants use the independent 512² `CSC_Quarter_Windows_E` on UV3. One 512² quadrant gives **1/16 of the current colour sheet area and 1/4 of the AO area**. Repack repeated surfaces and bake again before comparing. Keep this pilot as the control.
+The Herbalist uses the top-left cell on both B sheets and the Quarter N/M/G/AO.
+UV2 uses a joint 496² bake for the house, bench, basket, cart, shade and bed.
+The shell and moving doors sample the white margin. UV3 retains the independent
+512² `CSC_Quarter_Windows_E`. Storage S/M/L uses the bottom-right cell,
+including the damaged Large shell. Keep donor mesh group names intact.
+
+Follow the [3D completion checklist](../../tools/blender/csc_model/README.md#finish-a-3d-asset-on-shadow).
+The permanent source is `Desktop/Working Files/3D Art/APOTHECARIES/Herbalist`.
+Edit the high-resolution `Herbalist_B.png` and `Herbalist_B_2.png` there.
+For tint-only changes run the following from the repository root, then check
+the staged DDS files, promote the affected maps and recook. Use the existing
+UV2 bake for colour edits. A new unwrap requires matching geometry exports.
+
+```powershell
+$q = "$HOME/Desktop/Working Files/3D Art/APOTHECARIES"
+python project/tools/art/pack_herbalist_atlas.py "$q/Herbalist" "$q/Atlas/Quarter_A.png" "$HOME/Desktop/Codex/Herbalist-repack"
+```
 
 Use the Firaxis browser as the broad search index. Keep a small proven list with identity, package/library, era/DLC, extents, pivot, material dependencies, state behaviour, screenshot and known pitfalls. Keep editable CSC masters, custom variants and their atlas allocation history. A catalogue hit alone does not establish suitability for a TileBase. Reuse the native dependency directly when it works. If visibility fails, prefer a suitable substitute, then a state-only CSC AST referencing native geometry and materials. Count the extra entry. Never change the Pantry.
 

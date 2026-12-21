@@ -55,6 +55,10 @@ scenes keep their existing checks.
   units and degrees. Sample points are house-local. UVs are relative to
   `atlas_rect` in the extracted FGX convention, V increasing downwards.
   Tolerances are 0.5 model units and 0.006 of the allocated sheet.
+- **Production atlas.** Finish the [Working Files handoff](../../blender/csc_model/README.md#finish-a-3d-asset-on-shadow).
+  Set `quarter_atlas` to true for finished custom buildings. Use the actual
+  512² cell for `atlas_rect`. The Quarter audit checks both paint bindings,
+  the shared N/M/G/AO maps, 1024² DDS dimensions and matching TEX files.
 - **Paint and relief.** Set `texture_profile` for every custom hero. Follow
   the [generated texture checks](../../blender/csc_model/README.md#generated-texture-checks)
   for all maps, including attached props. For tiled slopes set `roof_uv.rect`

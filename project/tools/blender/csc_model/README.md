@@ -8,6 +8,29 @@ Use the [Firaxis reference browser](references/README.md) to compare a full
 build with Pantry models at shared scale, inspect meshes and check ground
 patches. Pass `--references` to `review.py` to link both building states.
 
+## Finish a 3D asset on Shadow
+
+1. Use `Desktop/Codex` for trials, intermediate exports and logs. Move the
+   approved editable masters, texture sources, final export files and review
+   evidence to `Desktop/Working Files/3D Art/<QUARTER>/<Asset>`. Keep shared
+   Quarter sheets in the sibling `Atlas` directory. Put reusable art in its
+   library. Preserve existing user edits. Keep recipes and validators in Git.
+2. Pack finished art into its production atlas. For new Quarter buildings,
+   use matching 1024² B, B_2, N, M, G and AO sheets. Stages 2–4 occupy the
+   top left, top right and bottom left 512² cells. Storage shares bottom right.
+   Keep bespoke details with the building, reusable props on the prop sheet
+   and native materials intact. Keep the independent emissive layout on UV3.
+3. Check both paint variants and every state, including attachments that
+   sample the same pixels. Verify UV1, isolated UV2 islands, mip gutters and
+   unchanged neighbouring cells. Update the material slots and hero profile.
+   Retire pilot textures only after checking all consumers. Reopen from the
+   permanent directory with relative or packed dependencies. Verify that a
+   rebuild and future edits need no files from Codex.
+4. Preserve AE placements, run the [hero and Quarter checks](../../art/heroes/README.md),
+   cook, and inspect the actual package at vanilla maximum zoom. Record the
+   editable entry points, atlas allocation, validation and remaining limitations
+   in `HANDOFF.md`. A study or partial handoff stays labelled as such.
+
 ## Generated texture checks
 
 Check every generated building, storage, prop and district surface, including

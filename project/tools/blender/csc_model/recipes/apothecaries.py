@@ -1,8 +1,7 @@
 """Local prop masters for the Apothecaries garden.
 
-Keep the Herbalist patch UVs while authoring. After the joint AO unwrap
-(shade first, bed second), map the two masters into the current Quarter
-atlas once. Existing ASTs own repeated placements and the state bindings.
+Keep the Herbalist patch UVs while authoring. Bake together with the house,
+workbench, basket and cart. Existing ASTs own placements and state bindings.
 """
 
 from .herbalist import Part, drying_bunch, sprig, H, T
@@ -61,11 +60,11 @@ def bed():
 
 
 def quarter_uvs(mesh):
-    """Apply once to fresh panel UVs before CN6 export. Reserve the top-left AO block."""
+    """Map the 512 px paint quadrant and its joint 496 px AO bake, once."""
     if mesh.get("garden_quadrant"):
         raise ValueError("Already in Quarter atlas space")
     for uv in mesh.uv_layers["UV1"].data:
         uv.uv = (0.5 * uv.uv.x, 0.5 + 0.5 * uv.uv.y)
     for uv in mesh.uv_layers["UV2"].data:
-        uv.uv = (uv.uv.x * 0.3125, 1 - 0.3125 + uv.uv.y * 0.3125)
+        uv.uv = (uv.uv.x * 496 / 1024, 1 - (1 - uv.uv.y) * 496 / 1024)
     mesh["garden_quadrant"] = True

@@ -15,6 +15,28 @@ BASE = 'CSC_APOTHECARIES_Herbalist'
 
 
 class QuarterAuditTests(unittest.TestCase):
+    def test_finished_hero_rejects_wrong_paint_and_wrong_size(self):
+        def asset(name):
+            return bases.xml(MOD / "Assets" / (name + ".ast"))
+
+        spec = bases.profiles()[BASE]
+        self.assertTrue(spec["quarter_atlas"])
+        self.assertEqual(spec["atlas_rect"], [0, 0, 0.5, 0.5])
+        info = bases.texture_info
+
+        def swapped(mod, tex):
+            if tex == "CSC_Atlas_B_APOTHECARIES_2":
+                return "CSC_Atlas_B_APOTHECARIES (1024x1024)"
+            if tex == "CSC_Atlas_G_APOTHECARIES":
+                return tex + " (512x512)"
+            return info(mod, tex)
+
+        with patch.object(bases, "texture_info", swapped):
+            issues = list(bases.hero_state_issues(MOD, asset(BASE + "_2"), asset, BASE, spec))
+        self.assertEqual(len(issues), 2, issues)
+        self.assertTrue(any("BaseColor requires CSC_Atlas_B_APOTHECARIES_2" in i for i in issues))
+        self.assertTrue(any("Gloss requires CSC_Atlas_G_APOTHECARIES" in i for i in issues))
+
     def test_only_the_pillaged_herbalist_shell_burns(self):
         def asset(name):
             return bases.xml(MOD / "Assets" / (name + ".ast"))
