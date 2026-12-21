@@ -141,7 +141,7 @@ class LiteReviewClock(TestCase):
             self.assertEqual((timed['manifest'],payload[LUA]),(b'base',original))
             code=timed[LUA].decode().replace('\r\n','\n')
             trace=code[code.index('local traceLite ='):code.index('\ndo\n-- The map supplies sites.')]
-            calculate=code[code.index('local disabled = false\nlocal function advance()'):
+            calculate=code[code.index('local disabled = false'):
                            code.index('GameEvents.OnGameTurnStarted.Add(advance)')]
             runtime=LuaRuntime()
             runtime.globals().omitted=skip is not None
@@ -150,7 +150,9 @@ class LiteReviewClock(TestCase):
                 local function print(key,...) received[key]={...} end
                 local singlePlayer=function() return true end
                 local ExposedMembers={}
-                local PlayerManager={GetAliveMajors=function() return {3,4} end}
+                local GameInfo={}
+                local player={GetCities=function()return {Members=function()return ipairs({}) end} end}
+                local PlayerManager={GetAliveMajors=function() return {player,player} end}
                 local Game={GetCurrentGameTurn=function() return 226 end}
                 local reviewPlayer=function(p) calls=calls+1 end
             """ + trace + calculate + """

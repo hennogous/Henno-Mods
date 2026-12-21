@@ -42,6 +42,50 @@ the available clues and their variants. Most are inactive in any one city.
 The Bakery timing uses a different endpoint from the controller timings.
 It needs a matched guidance-off fresh start for attribution.
 
+### Sharing the checks behind Lite placement clues
+
+The candidate keeps each district modifier and its score. It changes how
+the game knows which modifiers are active in a city. Previously every
+possible clue had its own native check. A city uses one ordinary customer
+hint, up to six terms in a placement pattern and one supplier guard per
+district type. Those limits let the same checks serve many different clues.
+
+* Each hint or pattern term requires eight points on a line. Two different
+  lines share at most one point. Even seven active lines together cannot
+  complete an eighth. Lua counts users of shared points so removing one
+  term leaves the others intact.
+* Each supplier guard uses three digits in its own district's block.
+  Blocks hold 1,000 guards or 94,249 customer rules. SQL creates further
+  blocks as needed. The game still evaluates a native AND for each rule.
+* The city retains the original named flags and slot hashes. At the first
+  turn callback after load, Lua checks the saved codes, removes stale
+  coordinates and fills missing ones. The per-turn planner still uses its
+  existing schedule. Multiplayer and the Full publisher remain separate.
+
+Run `project/tools/native_ai/late_placement/lite_load_scaling.py` against
+a read-only copy of the pre-change Bakery gameplay database. At zero
+expansion it compares all modifier, argument and requirement-set columns
+in both directions. Larger fixtures add districts, replacements, terrain,
+features, improvements and Quarter registrations to the actual SQL inputs.
+These numbers cover the three placement families only.
+
+| Quarters | Districts | Replacements | Signals | Native checks | Set memberships |
+|---:|---:|---:|---:|---:|---:|
+| 3 | 55 | 25 | 68,594 | 3,956 | 496,022 |
+| 8 | 80 | 35 | 123,484 | 7,012 | 894,442 |
+| 18 | 130 | 55 | 281,264 | 10,668 | 2,040,782 |
+
+All 68,594 definitions matched. Extra memberships and retained modifiers
+still cost database space and time. Measure that cost in the game. The
+offline fixture tests growth of the placement vocabulary only.
+
+Neon's review supported sharing checks and migrating existing flags. Use
+eight points because a customer hint can coexist with the six-term pattern.
+The review initially allowed for six terms only. Gemini 4 Neon
+(`gemini-4-neon`) reported 210.34 seconds, 44.36997 credits, 317,285 input
+tokens (262,158 cached, zero cache writes) and 15,933 output tokens
+(12,681 reasoning).
+
 The [Large Standard turn-350 performance review](../research/mods/csc-guidance-performance-review-20261126.md) compares guidance on and off with City Lights. It traces mature-turn growth to the district-planning pass and ranks changes to economic forecasting, site discovery and Dev CE delivery.
 
 ### Actually skipping Quarter forecasts, 27 November
