@@ -134,7 +134,8 @@ class QuarterAuditTests(unittest.TestCase):
                     bases.field(point, "Asset").find("m_EntryName").set(
                         "text", "CSC_ALL_Garden_Wall_Curve"
                     )
-            self.assertEqual(len(list(bases.ancient_yard_issues(ast))), 2)
+            self.assertEqual(len(list(bases.ancient_yard_issues(ast))), 1)
+            self.assertEqual(len(list(bases.apothecaries_tree_issues(ast))), 1)
 
     def test_preview_citrus_cannot_replace_the_shade_trees(self):
         ast = bases.xml(MOD / "Assets/CSC_APOTHECARIES_Ancient_Base_01.ast")
@@ -143,7 +144,7 @@ class QuarterAuditTests(unittest.TestCase):
                 bases.field(point, "Asset").find("m_EntryName").set(
                     "text", "RES_Citrus_Tree_Bld_A"
                 )
-        problems = list(bases.ancient_yard_issues(ast))
+        problems = list(bases.apothecaries_tree_issues(ast))
         self.assertTrue(any("well court" in message for message in problems))
 
     def test_unused_tree_material_is_still_checked(self):
@@ -159,26 +160,28 @@ class QuarterAuditTests(unittest.TestCase):
             _, issues = bases.audit(MOD, bases.APOTH, ancient_only=True)
         self.assertTrue(any("Forest_Pine_01 material" in issue for issue in issues))
 
-    def test_forest_tree_placements_and_tilebase_binding(self):
+    def test_district_trees_across_saved_bases_including_preview(self):
+        for path in (MOD / "Assets").glob("CSC_APOTHECARIES_*_Base_*.ast"):
+            with self.subTest(base=path.stem):
+                ast = bases.xml(path)
+                self.assertEqual(list(bases.apothecaries_tree_issues(ast)), [])
         ast = bases.xml(MOD / "Assets/CSC_APOTHECARIES_Ancient_Base_01.ast")
-        trees = [p for p in bases.points(ast) if bases.entry(p) == "CSC_ALL_Forest_Decid_03"]
-        pines = [p for p in bases.points(ast) if bases.entry(p) == "CSC_ALL_Forest_Pine_02"]
-        # Extra plantings and AE-generated point suffixes are legitimate.
-        # Check the layered pine at the southwest fork by its actual position.
-        self.assertGreaterEqual(len(trees), 3)
-        self.assertGreaterEqual(len(pines), 2)
+        trees = [p for p in bases.points(ast) if bases.entry(p) == "Tree_B_Lg"]
         self.assertTrue(any(
             abs(float(p.findtext("m_position/x")) + 8.5) < 2
             and abs(float(p.findtext("m_position/y")) + 11.1) < 2
-            for p in pines
+            for p in trees
         ))
-        bases.field(trees[0], "Asset").find("m_EntryName").set("text", "Tree_Decid_03")
-        bases.field(pines[1], "Asset").find("m_BLPPackage").set(
-            "text", "environment/clutter"
+        for bad in ("Tree_Decid_03", "CSC_ALL_Forest_Pine_02", bases.SHADE_TREE):
+            with self.subTest(replacement=bad):
+                bases.field(trees[0], "Asset").find("m_EntryName").set("text", bad)
+                self.assertTrue(list(bases.apothecaries_tree_issues(ast)))
+        bases.field(trees[0], "Asset").find("m_EntryName").set("text", "Tree_B_Lg")
+        bases.field(trees[1], "Asset").find("m_BLPPackage").set(
+            "text", "landmarks/csc_tilebases"
         )
-        issues = list(bases.ancient_yard_issues(ast))
-        self.assertTrue(any("raw Clutter" in issue for issue in issues))
-        self.assertTrue(any("outside the CSC TileBase" in issue for issue in issues))
+        issues = list(bases.apothecaries_tree_issues(ast))
+        self.assertTrue(any("landmarks/tilebases" in issue for issue in issues))
 
     def test_texture_header_dimensions_and_empty_slot(self):
         with TemporaryDirectory() as directory:

@@ -953,10 +953,10 @@
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="CSC_ALL_Forest_Decid_03" />
+                  <m_EntryName text="Tree_B_Lg" />
                   <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="csc_tilebases.xlp" />
-                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
                   <m_LibraryName text="TileBase" />
                   <m_ParamName text="Asset" />
                 </Element>
@@ -989,7 +989,7 @@
             <m_position>
               <x>24.412645</x>
               <y>10.586869</y>
-              <z>-0.844402</z>
+              <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
@@ -999,16 +999,16 @@
             <m_Name text="East_14" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.700000</m_scale>
+            <m_scale>1.550000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="CSC_ALL_Forest_Pine_02" />
+                  <m_EntryName text="Tree_C_Lg" />
                   <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="csc_tilebases.xlp" />
-                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
                   <m_LibraryName text="TileBase" />
                   <m_ParamName text="Asset" />
                 </Element>
@@ -1041,7 +1041,7 @@
             <m_position>
               <x>7.896309</x>
               <y>6.139439</y>
-              <z>-0.030774</z>
+              <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
@@ -1051,7 +1051,7 @@
             <m_Name text="East_15" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.480000</m_scale>
+            <m_scale>0.950000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -1837,10 +1837,10 @@
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="CSC_ALL_Forest_Pine_03" />
+                  <m_EntryName text="Tree_C_Lg" />
                   <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="csc_tilebases.xlp" />
-                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
                   <m_LibraryName text="TileBase" />
                   <m_ParamName text="Asset" />
                 </Element>
@@ -1873,7 +1873,7 @@
             <m_position>
               <x>25.229023</x>
               <y>-4.513397</y>
-              <z>0.080850</z>
+              <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
@@ -1883,7 +1883,7 @@
             <m_Name text="Garden_Fork_Pine_2" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.600000</m_scale>
+            <m_scale>1.000000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -2149,10 +2149,10 @@
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="CSC_ALL_Forest_Pine_01" />
+                  <m_EntryName text="Tree_B_Lg" />
                   <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="csc_tilebases.xlp" />
-                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
                   <m_LibraryName text="TileBase" />
                   <m_ParamName text="Asset" />
                 </Element>
@@ -2185,7 +2185,7 @@
             <m_position>
               <x>9.731444</x>
               <y>-6.727714</y>
-              <z>0.494756</z>
+              <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
@@ -2195,7 +2195,7 @@
             <m_Name text="Garden_Fork_Pine_3" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.495000</m_scale>
+            <m_scale>1.040000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
@@ -2773,10 +2773,10 @@
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="CSC_ALL_Forest_Pine_02" />
+                  <m_EntryName text="Tree_B_Lg" />
                   <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="csc_tilebases.xlp" />
-                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
                   <m_LibraryName text="TileBase" />
                   <m_ParamName text="Asset" />
                 </Element>
@@ -2809,7 +2809,7 @@
             <m_position>
               <x>-21.9000000</x>
               <y>12.4000000</y>
-              <z>0.0000000</z>
+              <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
@@ -2819,16 +2819,16 @@
             <m_Name text="WestPine" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.630000</m_scale>
+            <m_scale>1.300000</m_scale>
           </Element>
           <Element>
             <m_CookParams>
               <m_Values>
                 <Element class="AssetObjects..BLPEntryValue">
-                  <m_EntryName text="CSC_ALL_Forest_Pine_02" />
+                  <m_EntryName text="Tree_C_Lg" />
                   <m_XLPClass text="TileBase" />
-                  <m_XLPPath text="csc_tilebases.xlp" />
-                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_XLPPath text="tilebases.xlp" />
+                  <m_BLPPackage text="landmarks/tilebases" />
                   <m_LibraryName text="TileBase" />
                   <m_ParamName text="Asset" />
                 </Element>
@@ -2861,7 +2861,7 @@
             <m_position>
               <x>-10.7000000</x>
               <y>-22.2000000</y>
-              <z>0.0000000</z>
+              <z>0.000000</z>
             </m_position>
             <m_orientation>
               <x>0.000000</x>
@@ -2871,7 +2871,7 @@
             <m_Name text="TurnPine" />
             <m_BoneName text="CSC_ALL_District_Base" />
             <m_ModelInstanceName text="CSC_ALL_District_Base" />
-            <m_scale>0.470000</m_scale>
+            <m_scale>0.910000</m_scale>
           </Element>
         </m_Points>
       </m_attachmentPoints>

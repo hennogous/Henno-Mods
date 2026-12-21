@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 from models import Q, D, H, src, tools, ex, gate_name, paint, rig, shared_crane, local_crane, box
 
 sys.path.insert(0,str(tools/"art"))
-from audit_quarter_bases import centre_issues, entry, field, models, points, position, text, xml
+from audit_quarter_bases import apothecaries_tree_issues, centre_issues, entry, field, models, points, position, text, xml
 
 L = Q+"Storage_L"
 base = Q+"Classical_Base_03"
@@ -151,8 +151,8 @@ def district():
     prop("CSC_ALL_Organic_Patch_L","Store_Cart_Patch",-158,150,20,.43)
     prop(basket,"Store_Arrivals",-139,169,12,.76)
     prop("DIS_Roped_Flags","Store_Pennants",39,147,32,1)
-    prop("CSC_ALL_Forest_Pine_02","WestPine",-219,124,-32,.63)
-    prop("CSC_ALL_Forest_Pine_02","TurnPine",-107,-222,16,.47)
+    prop("Tree_B_Lg","WestPine",-219,124,-32,1.30)
+    prop("Tree_C_Lg","TurnPine",-107,-222,16,.91)
     return ast
 
 
@@ -180,6 +180,8 @@ def build(out, regenerate):
     assert not meshes & shared, f"Delivery mesh names overlap the shared rig: {meshes & shared}"
     assert len(meshes)==10 and gate_name in meshes
     assert not list(centre_issues(base,ast,"03"))
+    tree_issues = list(apothecaries_tree_issues(ast))
+    assert not tree_issues, tree_issues
     assert [text(v,"m_GeoName") for v in models(ast) if text(v,"m_GeoName").endswith("_Road_Decals")]==[
         "CSC_ALL_Classical_Base_03_Road_Decals"]
     for target in (L,D):

@@ -53,7 +53,7 @@ The 20 December AE edit is the new composition reference. The density warning ab
 
 - Start with a route into each yard. In this example three curved paths lead off the roads. Organic wear dropped from 24 to nine placements. Look for uninterrupted grass and a reason for each worn spot.
 - Treat a filler as part of the working scene. The western striped shade lines up with a small house. Two half-scale herb beds wrap the neighbouring cottage at sill height. A basket marks its entrance. Another pot is tucked into the foreground porch. Check close contact from the default rotation and on sloping terrain. Projected overlaps alone cannot tell an intentional join from a collision.
-- Give each boundary a job. A two-post [D fence](reusable-prop-library.md#rural-timber-fences) joins A at a turn. Low walls frame the planted ground. Taller pines mark forks and outer corners. The roped flags repeat the blue at three different heights on screen. Check visibility behind roofs. Keep the central court quiet.
+- Give each boundary a job. A two-post [D fence](reusable-prop-library.md#rural-timber-fences) joins A at a turn. Low walls frame the planted ground. Trees mark forks and outer corners. The roped flags repeat the blue at three different heights on screen. Check visibility behind roofs. Keep the central court quiet.
 - Leave an approach for stock. A cart stands by the store, a pot sits on a crate and stock can be glimpsed inside the open door. Review the occupied bay from the default camera.
 - Use one or two lit campfires across the district. Inspect the moving pool of warm light at night. The example uses `VIL_Tribal_Thatch_Campfire_A_Lit`. Check inherited states separately, including the farm well and construction timber. Static renders omit the flame and flag animation.
 - Recheck actual locations when opening the yard. The foreground now includes a farm well, fire, basket and a bed named `East_08`. Removing only `Nursery_` points would leave objects in the Herbalist footprint. Preserve saved AE placements and review both hero variants.
@@ -62,15 +62,15 @@ The 20 December AE edit is the new composition reference. The density warning ab
 
 Start from the revised 01 and retain its shared roads, six road control points, central well, Storage S and surrounding yards. Follow the Bakers’ Ancient mill opening for the construction setup. Only 01 needs the district construction decals and construction model. Remove the latter’s 28 attached assets and six redundant road control points on 02. Storage and the Herbalist keep their own states.
 
-The Herbalist occupies the foreground. Remove the two nursery houses, their props, path and wear, and the farm well. The rear cottage clears the shop on the ground but its roof merges with the striped awning from the default camera. The deciduous tree and corner wall crowd the rack and pots. The southernmost pine blocks the delivery cart. Keep the layered pine in the southwest fork. Move the lit campfire to the sheltered side of the remaining short wall, clear of the drying rack.
+The Herbalist occupies the foreground. Remove the two nursery houses, their props, path and wear, and the farm well. The rear cottage clears the shop on the ground but its roof merges with the striped awning from the default camera. The garden tree and corner wall crowd the rack and pots. The southernmost tree blocks the delivery cart. Keep the B tree in the southwest fork. Move the lit campfire to the sheltered side of the remaining short wall, clear of the drying rack.
 
-In the latest AE revision the pine moves into the former tea planting behind the shop. The foreground flags move to the lane, and the western string stays in place under a new attachment name. Both Classical layouts use their numbered Classical roads. The 02 openings in both eras clear the standard and active Herbalist in plan.
+In the latest AE revision the tree moves into the former tea planting behind the shop. The foreground flags move to the lane, and the western string stays in place under a new attachment name. Both Classical layouts use their numbered Classical roads. The 02 openings in both eras clear the standard and active Herbalist in plan.
 
 Run the Ancient source audit to compare the surviving AE placements and the construction split. Run the Herbalist footprint check below for both variants. A projected overlap prompts inspection, including any elevated pieces and foliage. Inspect path edges, painted ground, the entrance and the cart at gameplay zoom as well.
 
 ### What was built
 
-The first forest pass used one western drying shade and one eastern herb bed. Its Ancient 02 removed the front group (the `Nursery_` points). The tree placement table and in-game comparison below describe that earlier pair. Henno’s revised 01 uses four beds, six pines and a separate farm well in the front yard. Leave the conspicuous mortar, worktable and specialist shopfront to the Herbalist.
+The first forest pass used one western drying shade and one eastern herb bed. Its Ancient 02 removed the front group (the `Nursery_` points). The tree placement table and in-game comparison below describe that earlier pair. Henno’s revised 01 uses four beds and a separate farm well in the front yard. Leave the conspicuous mortar, worktable and specialist shopfront to the Herbalist.
 
 The two custom garden models share one material and reuse Herbalist paint on the Quarter’s 1024² B/N/M/G/AO set. The terracotta pot is a separate state-only wrapper. The lower-right quadrant supplies storage. Keep the two unused quadrants free. Read these UV2 bake rectangles from the top left, with the upper bounds excluded.
 
@@ -83,11 +83,17 @@ DryingShade’s rear posts, rear rail and rafters sit 1.6 Blender units lower af
 
 The former 192 × 192 tree region at (320, 0) is free. The first custom tree had bright pointed leaves that read as a palm. A darker, rounded test preceded the decision to use native forest crowns. Both custom shapes are retired.
 
+### Trees across biomes
+
+Keep the single broad `CSC_ALL_Forest_Decid_02` beside the public well on Ancient 01 and 02 and Classical 01 through 03. Use Firaxis district trees elsewhere. Broad `Tree_B_Lg` frames the yards and narrow `Tree_C_Lg` fits beside the eastern cottage and at the delivery turn. The original ground patches stay in place. Use the plain variants for replacements to avoid extra dirt cards. Bind both through TileBase, `tilebases.xlp`, `landmarks/tilebases` with OPTIONAL culling. Some AE point names still contain `Pine` for continuity. Check the bound asset.
+
+The bases can appear beside rainforest, desert or tundra. Of 2,589 direct tree attachments in the reviewed Firaxis district base ASTs, 2,331 use B or C variants. The attachment data showed no automatic biome selection. The new Ancient 01 and 02 layouts retain 97 and 80 visible instances with 17.14% and 14.03% projected coverage. The older forest measurements above are historical.
+
 ### Shared forest trees
 
 The six `CSC_ALL_Forest_` entries in `CSC_Tilebases.xlp` are available across Quarters. Each AST binds the original Pantry geometry and material. Use the ordinary TileBase library with `Landmarks/CSC_Tilebases`, pivot height and OPTIONAL culling. Direct Clutter references can resolve in a static preview and disappear in a live district. The wrappers omit the forest’s separate dirt card so the base retains its own ground wear.
 
-| Suffix | Width × depth × height at scale 1 | Lowest Z | Ancient placement and scale |
+| Suffix | Width × depth × height at scale 1 | Lowest Z | Original study placement and scale |
 |---|---:|---:|---|
 | Decid_01 | 94 × 74 × 142 | −5.5 | West cottage by the striped shade, 0.431 |
 | Decid_02 | 102 × 92 × 126 | −2.1 | Broad crown at the well, 0.565 |
@@ -96,7 +102,7 @@ The six `CSC_ALL_Forest_` entries in `CSC_Tilebases.xlp` are available across Qu
 | Pine_02 | 74 × 67 × 122 | +6.0 | Southwest road fork, 0.495, and eastern cottage, 0.48 |
 | Pine_03 | 67 × 65 × 108 | +6.2 | Available |
 
-Measurements are Blender units, ten per AE unit. The pines begin above their pivot. Both Pine_02 placements use an AE Z offset of −0.425 to seat the lower branches. Inspect terrain contact at each new scale. These are landscape assets visible in Worked, Unworked and Construction. They hide in Pillaged and Unbuilt. The Quarter audit checks all six, including the two unplaced variants. Only the four placed variants have an in-game district check.
+Measurements are Blender units, ten per AE unit. The pines begin above their pivot. Inspect terrain contact at each new scale. These landscape assets are visible in Worked, Unworked and Construction. They hide in Pillaged and Unbuilt. The Quarter audit checks all six wrappers, including the five now unused on these bases.
 
 ### Tint and construction
 

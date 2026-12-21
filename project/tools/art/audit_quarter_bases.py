@@ -378,50 +378,50 @@ def centre_issues(name, ast, road):
     return []
 
 
-def ancient_yard_issues(ast):
-    """Check the rural vocabulary and the tree by the well in this pair.
-
-    The centre uses the same base bone in both variants. Compare pivots in
-    AE units (5 units = 50 Blender units). Crown clearance and paths still
-    need matched plan and gameplay views.
-    """
+def apothecaries_tree_issues(ast):
+    """The well gets one broad forest crown. Other trees use native district foliage."""
     placed = points(ast)
-    if not any(
-        entry(p) == "CSC_ALL_Forest_Decid_01" and text(p).startswith("West_")
-        for p in placed
-    ):
-        yield "missing forked deciduous tree in the west yard"
-    # A Clutter entry resolves in the Pantry but may disappear when loaded
-    # as a district attachment. Check the actual library and package as well.
-    for point in placed:
-        tree = entry(point)
-        if tree in FOREST_TREES.values():
-            binding = field(point, "Asset")
-            if (
-                text(binding, "m_LibraryName") != "TileBase"
-                or text(binding, "m_XLPClass") != "TileBase"
-                or text(binding, "m_XLPPath").lower() != "csc_tilebases.xlp"
-                or text(binding, "m_BLPPackage").lower() != "landmarks/csc_tilebases"
-            ):
-                yield f"{text(point)} forest tree outside the CSC TileBase package"
-        elif tree in FOREST_TREES:
-            yield f"{text(point)} uses raw Clutter instead of {FOREST_TREES[tree]}"
-    if any(entry(p).startswith("CSC_ALL_Garden_Wall_Curve") for p in placed):
-        yield "refined limestone wall in an Ancient rural yard"
     well = next((p for p in placed if entry(p) == "CSC_ALL_is_Well"), None)
-    if well is None:
-        return  # centre_issues already reports the missing well
-
-    def xy(p):
-        return tuple(float(p.findtext("m_position/" + axis)) for axis in "xy")
-
-    if not any(
-        entry(p) == SHADE_TREE
-        and text(p, "m_BoneName") == text(well, "m_BoneName")
-        and math.dist(xy(p), xy(well)) <= 5
-        for p in placed
+    shade = [p for p in placed if entry(p) == SHADE_TREE]
+    if len(shade) != int(well is not None):
+        yield "expected one forest shade tree only in the well court"
+    elif well is not None and (
+        text(shade[0], "m_BoneName") != text(well, "m_BoneName")
+        or math.dist(position(shade[0])[:2], position(well)[:2]) > 50
     ):
         yield "no tree within the well court"
+
+    for point in placed:
+        tree = entry(point)
+        if tree == SHADE_TREE:
+            package = "csc_tilebases"
+        elif tree.startswith(("Tree_", "CSC_ALL_Forest_")):
+            if not re.fullmatch(r"Tree_[BC]_(Lg|Sm)(_Dirt)?", tree):
+                yield f"{text(point)} use a native B or C district tree instead of {tree}"
+                continue
+            package = "tilebases"
+        else:
+            continue
+        binding = field(point, "Asset")
+        if (
+            text(binding, "m_LibraryName") != "TileBase"
+            or text(binding, "m_XLPClass") != "TileBase"
+            or text(binding, "m_XLPPath").lower() != package + ".xlp"
+            or text(binding, "m_BLPPackage").lower() != "landmarks/" + package
+        ):
+            yield f"{text(point)} {tree} expected TileBase binding to landmarks/{package}"
+
+
+def ancient_yard_issues(ast):
+    """Keep the west planting and rural wall vocabulary in both openings."""
+    placed = points(ast)
+    if not any(
+        entry(p).startswith(("Tree_B_", "Tree_C_")) and text(p).startswith("West_")
+        for p in placed
+    ):
+        yield "missing district tree in the west yard"
+    if any(entry(p).startswith("CSC_ALL_Garden_Wall_Curve") for p in placed):
+        yield "refined limestone wall in an Ancient rural yard"
 
 
 def platform_issues(ast):
@@ -459,13 +459,13 @@ def herbalist_opening_issues(before, after):
     """Compare the two saved AE assemblies, including empty road control points."""
     construction = {"CSC_ALL_District_Base_CON+PIL", "CSC_ALL_District_Base_CON_Decals"}
     # These points belong to the former cottage yard regardless of their AE
-    # names. The southern pine clears the delivery cart only when removed.
+    # names. The southern tree clears the delivery cart only when removed.
     yard = {
         "East_08": "CSC_APOTHECARIES_HerbBed",
         "Garden_15": "RES_Tea_Bld_B",
-        "Garden_18": "CSC_ALL_Forest_Decid_03",
+        "Garden_18": "Tree_B_Lg",
         "Garden_21": "IMP_PLNT_ANC_Wall_Rock_Corner",
-        "Garden_Fork_Pine_6": "CSC_ALL_Forest_Pine_03",
+        "Garden_Fork_Pine_6": "Tree_B_Lg",
         "DIS_Ancient_flag0010_5": "IMP_Farm_AN_Well",
         "newAttachmentPoint_2": "CSC_ALL_Curved_Path",
         "newAttachmentPoint_7": "CSC_APOTHECARIES_Herbalist_Basket",
@@ -473,12 +473,12 @@ def herbalist_opening_issues(before, after):
 
     def signature(p, *, opening=False):
         data = ET.fromstring(ET.tostring(p))
-        # Compare 02 with the approved changes to 01 in AE units. The pine
+        # Compare 02 with the approved changes to 01 in AE units. The tree
         # takes the tea plant's place. AE renumbered the unchanged west flags
         # when the foreground string moved to the lane behind the Herbalist.
-        if opening and text(p) == "Garden_Fork_Pine" and entry(p) == "CSC_ALL_Forest_Pine_01":
-            data.find("m_position/x").text = "6.502252"
-            data.find("m_position/y").text = "-7.650272"
+        if opening and text(p) == "Garden_Fork_Pine" and entry(p) == "Tree_B_Lg":
+            data.find("m_position/x").text = "9.731444"
+            data.find("m_position/y").text = "-6.727714"
         if opening and entry(p) == "DIS_Roped_Flags":
             if text(p) == "newAttachmentPoint_33":
                 data.find("m_Name").set("text", "newAttachmentPoint_34")
@@ -649,6 +649,7 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
         for child in stores + routes:
             asset(child)
         if quarter == APOTH and name.startswith(prefix):
+            issues.extend(f"{name} {issue}" for issue in apothecaries_tree_issues(ast))
             if name.endswith(("_Ancient_Base_01", "_Ancient_Base_02", "_Classical_Base_01", "_Classical_Base_02")):
                 issues.extend(f"{name} {issue}" for issue in platform_issues(ast))
             if era == ANCIENT:
