@@ -36,12 +36,20 @@ def log_boundaries(controller):
 
 
 def phase_metrics(boundaries):
-    metrics = {}
+    logs = {}
     for name, previous in boundaries.items():
         try:
             _, data = read_log_delta(previous.path, previous)
         except (OSError, ValueError):
             continue
+        logs[name] = data
+    return parse_phases(logs)
+
+
+def parse_phases(logs):
+    """Extract native phase intervals from one controller request's log bytes."""
+    metrics = {}
+    for name, data in logs.items():
         text = data.replace(b'\x00', b'').decode('utf-8', errors='replace')
         if name == 'LoadGameViewState.log':
             for label, field in (('CONFIGURE_CONTENT', 'content_seconds'),
@@ -56,12 +64,16 @@ def phase_metrics(boundaries):
         elif name == 'Modding.log':
             # Time to the next log entry includes the database action. This
             # interval sits inside content configuration. Never add it again.
-            times = re.findall(r'(?m)^\[(\d+\.\d+)\] UpdateDatabase - Loading '
-                               r'Data[/\\]CSC_Q_ALL_AI_Lite\.sql\s*\n\[(\d+\.\d+)\]', text)
-            if len(times) == 1:
-                start, end = map(float,times[0])
-                if end >= start:
-                    metrics['lite_sql_interval_seconds'] = round(end-start,3)
+            for label, field in (
+                (r'UpdateDatabase - Loading Data[/\\]CSC_Q_ALL_AI_Lite\.sql','lite_sql_interval_seconds'),
+                (r'Saving a debug version of the gameplay database\.','debug_copy_interval_seconds'),
+                (r'Performing post configure processing\.','post_config_interval_seconds'),
+            ):
+                times = re.findall(r'(?m)^\[(\d+\.\d+)\] '+label+r'\s*\n\[(\d+\.\d+)\]',text)
+                if len(times) == 1:
+                    start, end = map(float,times[0])
+                    if end >= start:
+                        metrics[field] = round(end-start,3)
         elif name == 'GameEffects.log':
             # Only difference timestamps on this log's own clock. Each
             # interval includes all work between the two native markers.

@@ -88,6 +88,36 @@ tokens (262,158 cached, zero cache writes) and 15,933 output tokens
 
 The [Large Standard turn-350 performance review](../research/mods/csc-guidance-performance-review-20261126.md) compares guidance on and off with City Lights. It traces mature-turn growth to the district-planning pass and ranks changes to economic forecasting, site discovery and Dev CE delivery.
 
+### First live measurement of shared requirements
+
+The 17-mod Bakery roster loaded 75,843 native modifiers and 72,681
+requirement sets before and after the change. The archived fresh launch
+reported 72,756 native requirements and 486.950 seconds between the
+modifier and requirement log entries. The controller's revised fresh
+launch reported 8,118 and 1.319 seconds. Reloading the identical turn-one
+save with Lite took 1.441 seconds in that phase. These are native phase
+readings. The controller also measures full wall time including content
+configuration, gameplay, UI startup and handoff.
+
+On the same archived database the adjacency policy reader produced
+12 identical bonuses while reading 2,536 rows instead of 673,496 via the
+offline UI fixture. That separate reader change is on the load-time branch.
+The initial game pairs use the installed UI in both arms. Their timings
+include only the placement change on top of that UI.
+
+Use `lite_load_study.py` with a pinned CSC install and collection from
+`pin` and `pin_collection`. Run each stack's off fresh case first to
+establish the shared opening. For example, pass `csc:off:fresh:a`,
+`csc:lite:fresh:a`, `csc:lite:save:a` and `csc:off:save:a` after the study
+root. Reverse the order on the next repetition. Each case restores the
+installed files and mod preferences. Use `lite_load_results.py` with the
+study root and `--details` to see individual clocks. Exclude incomplete
+pairs and keep the skipped folders visible. SQL, debug-copy and
+post-configuration intervals are already included in content time.
+For a gameplay comparison, run the original and revised Lite save cases
+with distinct labels and `--through 250`. Only the revised case performs
+a reversible live property check after its endpoint save.
+
 ### Actually skipping Quarter forecasts, 27 November
 
 The experimental candidate refreshes every eligible Quarter site after a city has no positive bid for that Quarter. It also reprices the previous leading Quarter site's proposed customer footprints as possible Quarter sites. It retains the prior top two, changed or new sites, confirmed plans, a rotating spare and the eight-turn refresh. A skip occurs immediately before the expensive economic forecast. The ordinary full planner remains the default.

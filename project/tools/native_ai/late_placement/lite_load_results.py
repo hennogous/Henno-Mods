@@ -38,6 +38,8 @@ def summarize(rows):
 
 
 def collect(root):
+    import driver  # Registers the project game controller for standalone CLI use.
+    from full_game_controller.load_timing import parse_phases
     rows, skipped = [], []
     for protocol in sorted(root.glob('*/protocol.json')):
         folder = protocol.parent
@@ -59,6 +61,18 @@ def collect(root):
         timing = load(folder/'session-source-ready.json')['loading']
         if case['kind']!=timing['kind'] or timing['turn']!=1:
             raise ValueError('Wrong handoff in '+folder.name)
+        # A load-study process owns exactly one launch. Ignore earlier
+        # menu-configuration actions before replaying archived phase logs.
+        logs = {}
+        for name in ('Modding.log','LoadGameViewState.log'):
+            if (folder/name).is_file():
+                data = (folder/name).read_bytes()
+                if name=='Modding.log':
+                    _,separator,data = data.rpartition(b'] Stage: Configure Content')
+                    if not separator:
+                        continue
+                logs[name] = data
+        timing['phases'] = {**parse_phases(logs),**timing.get('phases',{})}
         rows.append(dict(stack=case['stack'],mode=case['mode'],label=folder.name.split('-')[1],
                          mods=len(case['enabled']),catalogue=load(folder/'catalogue.json'),**timing))
     return dict(summary=summarize(rows),skipped=skipped,samples=rows)
