@@ -60,9 +60,9 @@ composition, replacement-prop alternates and layout-wide prop-pillage guidance.
   debris sheets or decide those attachments for him.
 - Reconstruct the **saved AE AST** in Blender for finalized icon/SV inputs, with
   actual materials and attachment transforms. The blend is a disposable render
-  snapshot, never a new placement master. Icon rendering uses the Quarter's
-  light-roof `_2` image texture independently of the selected runtime assembly;
-  SV retains runtime textures by default.
+  snapshot, never a new placement master. Both icon and Strategic View rendering
+  use the Quarter's light-roof `_2` image texture and dark accents. Keep the
+  standard assembly and its props.
 - Icon/SV render materials omit emissive image textures and use zero emission
   for buildings and props (Henno, 13 October 2026). Runtime AE materials retain
   their authored emission.

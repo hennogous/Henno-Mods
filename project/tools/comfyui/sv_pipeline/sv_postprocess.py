@@ -795,6 +795,27 @@ def quarter_layer_adjustment(config: PostProcessConfig, state: str, tag: str) ->
     return 1.0, 0, 0
 
 
+def composite_ground_shadow(
+    plate: Image.Image, sprite: Image.Image, *, quarter: bool, offset: tuple[int, int] = (0, 0)
+) -> Image.Image:
+    """Keep the building's rightward cast shadow out of open foreground gaps."""
+    if not quarter:
+        # Inspect the final placement before adding hammers or flames. For each
+        # row only allow the plate beyond the last solid painted pixel. This
+        # protects gaps between props (e.g. left of the Herbalist table) even
+        # when the overall bounding box is wide. Ignore faint resize fringes.
+        alpha = Image.new("L", plate.size)
+        alpha.paste(sprite.getchannel("A"), offset)
+        solid = np.asarray(alpha) >= 128
+        occupied = solid.any(axis=1)
+        right = plate.width - solid[:, ::-1].argmax(axis=1)
+        behind = occupied[:, None] & (np.arange(plate.width) >= right[:, None])
+        plate = plate.copy()
+        plate.putalpha(Image.fromarray(np.where(behind, np.asarray(plate.getchannel("A")), 0)))
+    plate.alpha_composite(sprite, dest=offset)
+    return plate
+
+
 def underlay_shadow_canvas(img: Image.Image, config: PostProcessConfig) -> Image.Image:
     """Composite a full-canvas pre-shadow sprite over the Visible shadow plate."""
     img = img.convert("RGBA")
@@ -814,8 +835,7 @@ def underlay_shadow_canvas(img: Image.Image, config: PostProcessConfig) -> Image
             offset_x=offset_x,
             offset_y=offset_y,
         )
-        canvas.alpha_composite(img)
-        return canvas
+        return composite_ground_shadow(canvas, img, quarter=config.quarter_mode)
     return img.copy()
 
 
@@ -838,8 +858,7 @@ def underlay_revealed_shadow_canvas(img: Image.Image, config: PostProcessConfig,
             offset_x=offset_x,
             offset_y=offset_y,
         )
-        canvas.alpha_composite(img)
-        return canvas
+        return composite_ground_shadow(canvas, img, quarter=config.quarter_mode)
     return img.copy()
 
 
@@ -861,8 +880,7 @@ def resize_to_canvas(img: Image.Image, config: PostProcessConfig) -> Image.Image
         )
         # Shadow is already the right canvas size. Overlay the sprite centred.
         offset = config.resolved_offset()
-        canvas.alpha_composite(img, dest=offset)
-        return canvas
+        return composite_ground_shadow(canvas, img, quarter=config.quarter_mode, offset=offset)
     else:
         canvas = Image.new("RGBA", (config.canvas_size, config.canvas_size), (0, 0, 0, 0))
         offset = config.resolved_offset()
@@ -945,8 +963,7 @@ def process_revealed(
                 offset_x=offset_x,
                 offset_y=offset_y,
             )
-            canvas.alpha_composite(img)
-            img = canvas
+            img = composite_ground_shadow(canvas, img, quarter=config.quarter_mode)
 
     src_dir   = Path(input_path).parent
     base_path = Path(output_path) if output_path else default_revealed_output_path(input_path)
@@ -970,8 +987,7 @@ def process_revealed(
                 offset_y=offset_y,
             )
             offset = config.resolved_offset()
-            canvas.alpha_composite(img, dest=offset)
-            img = canvas
+            img = composite_ground_shadow(canvas, img, quarter=config.quarter_mode, offset=offset)
         else:
             canvas = Image.new("RGBA", (config.canvas_size, config.canvas_size), (0, 0, 0, 0))
             offset = config.resolved_offset()

@@ -67,6 +67,11 @@ def build(job):
     Gimp.context_set_line_dash_pattern([])
     outside = layer("Silhouette | grow 8, stroke 22 px")
     image.select_item(Gimp.ChannelOps.REPLACE, base)
+    # A heavy silhouette inside a narrow opening can fill it completely
+    # (e.g. open spars on the Wind Mill). Flood the selection only. The
+    # render keeps its alpha and the artist outlines the holes separately.
+    if job.get("exterior_only") and not Gimp.Selection.flood(image):
+        raise RuntimeError("Cannot isolate exterior silhouette")
     if not Gimp.Selection.grow(image, 8):
         raise RuntimeError("Cannot grow silhouette")
     run_procedure("plug-in-sel2path", image)
@@ -148,6 +153,8 @@ def main():
     for key in ("render", "paths", "template", "output"):
         parser.add_argument(key, type=Path)
     parser.add_argument("--shift", type=int, nargs=2, default=[0, 0], metavar=("X", "Y"))
+    parser.add_argument("--exterior-only", action="store_true",
+                        help="Reserve enclosed openings for the hand-drawn interior paths")
     parser.add_argument("--gimp", type=Path, default=Path.home() /
                         "AppData/Local/Programs/GIMP 3/bin/gimp-console-3.exe")
     args = parser.parse_args()
@@ -159,7 +166,7 @@ def main():
     if any(p.exists() for p in outputs):
         parser.error("Choose a fresh output stem to preserve existing artwork")
     stem.parent.mkdir(parents=True, exist_ok=True)
-    job.update(output=str(stem), shift=args.shift)
+    job.update(output=str(stem), shift=args.shift, exterior_only=args.exterior_only)
     gimp = args.gimp.resolve(strict=True)
     batch = f"exec(open({str(Path(__file__).resolve())!r}, encoding='utf-8').read())"
     subprocess.run([gimp, "--new-instance", "--no-interface", "--no-splash",

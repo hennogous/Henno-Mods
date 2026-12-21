@@ -53,6 +53,13 @@ Use the same thin line for these interior decisions.
   Herbalist, outline the exposed edge of the large doorway pot and only the
   top of the tabletop pot against the drying rack. Avoid a second ring around
   the painted lip. Stop when the objects read separately.
+- Check enclosed gaps on a light background. The normal 22 px exterior
+  stroke can fill small openings between windmill spars. Use
+  `build_ae_icon.py --exterior-only` for these cases. It fills holes in
+  the outline selection only, keeping the original image transparent.
+  Trace the openings with the 7 px paths. Follow each blade to the hub,
+  stop at the silhouette and let the painted crossbars divide the canvas.
+  Check again at 256, 80, 50 and 32 px.
 
 Write named SVG path data in `paths.json` using pixels from the unshifted
 render, with the origin at top left. One entry produces one editable path

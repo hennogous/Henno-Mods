@@ -359,7 +359,9 @@ def main():
     p.add_argument("--blender", type=Path, default=DEFAULT_BLENDER)
     p.add_argument("--resolution", type=int, default=1024)
     p.add_argument("--samples", type=int, default=32)
-    p.add_argument("--icon-texture", choices=("light", "runtime"), default="light")
+    p.add_argument("--building-texture", "--icon-texture", dest="icon_texture",
+                   choices=("light", "runtime"), default="light",
+                   help="Base colour for both 2D views. Use runtime only for reference renders.")
     p.add_argument("--force", action="store_true", help="Render again even if the exact outputs are cached")
     p.add_argument("--prepare-only", action="store_true", help="Resolve/extract/validate inputs without rendering")
     args = p.parse_args()
@@ -376,7 +378,9 @@ def main():
     assembly = Assembly(resolver)
     root = assembly.asset(asset)
     modes = ["icon", "sv"] if args.mode == "both" else [args.mode]
-    if "icon" in modes and args.icon_texture == "light":
+    # Both building views use the light roof. Keep the saved Worked assembly
+    # and its props intact. SV also accepts non-building assets with no atlas.
+    if args.icon_texture == "light":
         switched = False
         for material in assembly.materials.values():
             base = material["textures"].get("BaseColor")
@@ -388,8 +392,8 @@ def main():
                 base["icon_override"] = str(resolver.track(source) if source.is_file() else resolver.resolve(filename, ".dds", tex))
                 base["icon_override_id"] = alternate
                 switched = True
-        if not switched:
-            raise ValueError("No CSC Quarter building atlas to switch; use --icon-texture runtime explicitly")
+        if not switched and "icon" in modes:
+            raise ValueError("No CSC Quarter building atlas to switch; use --building-texture runtime explicitly")
     blender_version = subprocess.run([str(args.blender), "--version"], capture_output=True, text=True, check=True).stdout.splitlines()[0]
     # Code, dependencies, render settings and all consumed sources invalidate reuse.
     scripts = [Path(__file__), TOOLS / "blender/ae_asset_render_blender.py", TOOLS / "blender/ExtractPropFgx.cs", CAMERA_PRESETS]

@@ -41,7 +41,7 @@ and repo Firaxis libraries. No open Blender, screenshot, ComfyUI or model call
 is needed. Python uses only the standard library; the Blender worker targets
 the installed Blender 5.1 API.
 
-Options: `--mode icon|sv|both`, `--icon-texture light|runtime`, `--resolution 256`,
+Options: `--mode icon|sv|both`, `--building-texture light|runtime`, `--resolution 256`,
 `--samples 8`, `--force` (repeat), `--prepare-only` (resolve/extract without render).
 `--image-output-dir` overrides the final PNG folder. `--output` overrides the
 render package/cache root; that supporting package is kept outside the source
@@ -97,7 +97,11 @@ used only by `--auto-frame` or as historical calibration provenance.
 | Sun energy / angular size | 3 / 8° | 3 / 8° |
 | World RGB / strength | `(1,1,0.9)` / 0.8 | `(0.7,0.8,1)` / 0.65 |
 | Transform / exposure / gamma | Standard / 0 / 1 | AgX / +0.35 / 1 |
-| Building texture | Matching light-roof `_2` atlas | Saved runtime atlas |
+| Building texture | Matching light-roof `_2` atlas | Matching light-roof `_2` atlas |
+
+Use the light roof and dark accents for every finished building icon and SV
+sprite. The legacy `--icon-texture` alias also applies to both views. Reserve
+`runtime` for comparisons. The saved AST still determines the prop assembly.
 
 These follow the skill's icon AE-reference preset and production SV preset,
 rather than exploratory SV camera trials. Both exclude ground/decal context and
@@ -136,7 +140,7 @@ Each `icon/` and `sv/` folder contains:
 The root retains resolved `job.json`, source/output hashes in `manifest.json`,
 `render-report.json`, Blender log, extracted JSON and texture PNGs. Masks must
 match their mode and fingerprint. An AE placement edit invalidates old image-space
-outlines. Assembly selection is the input AST; the icon roof swap does not select
+outlines. Assembly selection is the input AST. The roof swap does not select
 alternate props.
 
 The runner refuses missing/ambiguous sources, cycles, missing owners/bones,

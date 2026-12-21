@@ -62,19 +62,33 @@ GIMP settings at 1024 px
 
 - Mean curvature blur 20, sharpen radius 3 and amount 1.5, brightness −20.
 - Grow alpha 8 px, stroke exterior 22 px and interior 7 px.
+- For open frames such as windmill sails use `--exterior-only` on
+  `build_ae_icon.py` and outline the enclosed openings by hand.
 - Fit 220 px on 256 px. Review exported 256/80/50/32 px cells beside Firaxis.
 
 ### Building SV sprites
 
-give codex the blend and output location
-stroke 8px
+Use the alternate light roof and dark trim for **both icons and SV**.
+Keep the standard prop assembly. Give Codex the saved 2D AST and output
+location. Use the SV camera (`render_ae_asset.py --mode sv`) and the
+Tailor painting for style.
 
--- manual edit shadows
+- Use a 1600 px XCF, an 8 px black silhouette stroke and a live
+  **Brightness +5, Contrast 0** adjustment.
+- Draw form shadows with editable paths. Start with the Textile Workshop's
+  navy GIMP Colorize filter at 30.8% opacity (H 227.2°, S 100%, L −0.7655).
+  Let the light sweep across the roof in a shallow curve. Keep it grounded
+  at the ridge and eaves. Check the effect at 256 px beside the Wind Mill.
+- Export the whole canvas as the matching unsuffixed PNG. The script adds
+  the ground shadow and all six states. Check both plates on a light ground.
+  Keep the cast shadow behind the building, clear of gaps beside props
+  and under tables. Keep `--quarter` for district bases.
 
-brightness +3
-contrast -3
-
-py "C:\Users\Shadow\Documents\Firaxis ModBuddy\Civilization VI\Henno Mods\project\tools\comfyui\sv_pipeline\sv_postprocess.py" "C:\Users\Shadow\Desktop\Working Files\2D Art\Quarters\Bakers\StrategicView\CSC_BAKERS_SV_Water_Mill_Test_Visible_PreShadow.png"
+```powershell
+$sv = "$HOME/Desktop/Working Files/2D Art/Quarters/Apothecaries/StrategicView"
+$id = "CSC_APOTHECARIES_SV_Herbalist"
+python project/tools/comfyui/sv_pipeline/sv_postprocess.py "$sv/$id.png" "$sv/${id}_Visible.png"
+```
 
 ### Quarter SV sprites
 

@@ -42,7 +42,8 @@ class Builder:
         return self.raw[key]
 
     def image(self, texture, channel):
-        source = texture.get("icon_override", texture["source"]) if self.mode == "icon" else texture["source"]
+        # The existing manifest key now supplies both icon and SV building art.
+        source = texture.get("icon_override", texture["source"])
         color = "sRGB" if channel in ("BaseColor", "Emissive") else "Non-Color"
         key = (source, color)
         if key not in self.images:
