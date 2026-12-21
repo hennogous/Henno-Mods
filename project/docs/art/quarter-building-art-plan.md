@@ -1,5 +1,65 @@
 # Quarter building art plan
 
+## Architectural progression for new Quarter buildings
+
+**Function comes first at gameplay zoom.** Within the range of historically
+plausible materials and construction, choose the shape a player is most likely
+to recognise. In the brief, name the first read and the large forms that
+produce it. Firaxis's Library uses a columned entrance, symmetrical wings and
+a central dome to suggest a civic institution at a glance. Borrow that use of
+familiar shapes. Choose forms that suit the particular trade and its era.
+
+At blockout, look at the unlabelled building among its neighbours at play
+size. What would a player guess from the roofline, openings, yard and largest
+piece of equipment? Let smaller cues confirm the precise trade. The Herbalist's
+open drying bay and covered work area suggest processing. The hanging bunches
+and oversized mortar tell us what is being processed. If only colour or tiny
+props explain the occupation, revisit the large forms before adding detail.
+
+Design the three heroes as related places with different work and customers.
+Refinement should be visible in how people handle the goods, how the building
+is put together and how it receives visitors. A well-built drying house can
+be as carefully finished as a specialist workshop. A specialist may still need
+a heavy furnace, strong walls and an open loading yard.
+
+| Stage | What the player should recognise | Possible architectural cues |
+|---|---|---|
+| 2 · Processing | Raw materials become inputs. Even drying herbs counts. | A shaded working yard, space to unload, drying bays or racks, durable work surfaces and a sheltered store. |
+| 3 · Consumer goods | Finished goods are made and available to ordinary customers. | Visible benches, repeated stock, an open frontage or a counter facing a well-used approach. |
+| 4 · Specialty goods | A specialist makes or presents something for a narrower clientele. | A controlled workroom, a more deliberate threshold, precise joinery or a few carefully presented pieces. |
+
+These are separate buildings. Stage 4 can appear beside Stage 2 without Stage 3.
+Check both pairings and the complete Quarter from the game camera. Explain the
+difference in a view where individual goods and fine ornament are hard to see.
+Height, expense, delicacy and prop count are unreliable measures of refinement.
+
+Check each building's actual unlock and research plausible structures for the
+work. The original stone and timber, exposed framing and stucco sequence is
+one solution. Materials can recur across stages and vary across Quarters.
+Use period-appropriate ways of spanning, joining, enclosing and finishing
+the spaces to convey change. Keep the shared Quarter palette and Service cues.
+
+Aim for **culturally ambiguous default buildings** that could sit comfortably
+in many civilizations. Look beyond European precedents for how craftspeople
+solve the same practical problems. Choose a coherent construction system and
+let the craft give the place character. Reserve unmistakably regional symbols
+and signature forms for intentional cultural variants.
+
+### Current model decisions
+
+- **Apothecaries** keeps the [plastered Herbalist](apothecaries-quarter-art.md#herbalist-architecture-and-state-review).
+  Its stone foot, timber corners and inhabited drying loft suit an early
+  workshop. The Bakers’ blockwork and boarded loft were a comparison only.
+- **Bakers** is likely to keep Henno's kit models. Preserve those assemblies.
+- **Tailors** is a candidate for a bespoke pass later. Preserve its current
+  models and placements until that work is commissioned.
+
+This direction supersedes the older assumption that all new historical heroes
+start from the same kit. Keep the following production notes for existing
+assemblies, the modern kit and their technical constraints.
+
+## Earlier kit and assembly decisions
+
 **19 December 2026** · For the unique Apothecaries’ buildings and new Quarter bases,
 use the [current design and validation checklist](apothecaries-quarter-art.md).
 It supersedes the earlier kit-only scope and shared building-map assumptions

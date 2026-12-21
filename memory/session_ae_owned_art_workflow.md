@@ -1,5 +1,15 @@
 # AE-owned 3D assembly workflow — 12 October 2026
 
+## Quarter architecture and the approved Herbalist
+
+Use the [architectural progression](../project/docs/art/quarter-building-art-plan.md#architectural-progression-for-new-quarter-buildings)
+in every hero brief. Within historically plausible choices, prioritise recognition
+of the function by shape at game zoom. Show how the craft, customer and construction change across
+the three stages. Keep the shared designs culturally ambiguous. The plaster
+Herbalist stands. The stone and timber comparison lives under
+`Desktop/Codex/CSC-Apothecaries-03/Herbalist-materials/` and is a study only.
+Bakers likely retains Henno's kit. Revisit bespoke Tailors later if requested.
+
 ## Apothecaries · Classical stores and Herbalist review
 
 Both Classical layouts use the [medium store](../project/docs/art/apothecaries-quarter-art.md) with a fuller deck. Include the default rows in the base audit when moving between eras. The Ancient-only check cannot catch a carried-over S store.
