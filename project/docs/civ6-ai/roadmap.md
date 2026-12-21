@@ -1,6 +1,14 @@
 # CSC AI roadmap
 
-## Immediate focus — standalone Lite placement and turn time
+## Immediate focus — standalone Lite loading, placement and turn time
+
+**21 December — [fresh starts and reloads](performance.md#matched-load-pairs-on-21-december).**
+Record paired startup and popup-free turn performance for each candidate.
+The first shared checks preserve the placement catalogue. Next compare
+the installed and revised planners in play, including Services and supplier
+retention, and reduce the remaining content and initialization costs on
+larger collections. The working load budget is 20% above the same stack
+with guidance off, with 15 seconds of headroom for short loads.
 
 **17 December — supplier replacement (2.2, 3.2 and 13).**
 [Dumfries](standalone-lite-investment-matrix.md#dumfries-kept-its-farm)
