@@ -1,6 +1,245 @@
-# AI guidance processing time
+# AI loading and turn time
+
+## Benchmark standard, 21 December 2026
+
+Compare guidance on and off with the same CSC build, content, map settings
+and seeds. Report **fresh starts, opening saves and later reloads separately**
+alongside mean, worst and late-game popup-free turn times. Keep outcomes
+such as active Service turns and retained suppliers alongside performance.
+Test CSC alone, the Bakery setup including City Lights and a heavier
+compatible Workshop collection. The working load budget is the guidance-off
+median plus the greater of 15 seconds or 20% of that median. Compare paired
+differences and the slowest loads too.
+
+The game controller times a host or load request through three stable
+human-seat readings before benchmark setup. Each verified
+`session-source-ready.json` includes the elapsed time and available native
+phase markers from that operation. Missing logs leave phase fields absent.
+The benchmark can recover older durations from the operation reservation
+and final handoff timestamps. These use wall time and include the small
+reservation cost. Count each load once, regardless of how long the game ran.
+
+### Starting measurements
+
+The four matched CSC-only opening saves on 121226117, 131226127, 131226137
+and 141226147 gave these historical request-to-ready times.
+
+| Guidance | Median seconds | Slowest seconds |
+|---|---:|---:|
+| Off | 89.5 | 98.4 |
+| Lite sea1 | 263.6 | 290.0 |
+| Lite links1 | 258.1 | 278.9 |
+| Full, separate CE opening | 79.5 | 89.8 |
+
+The modded Bakery fresh start took 797 seconds from content configuration
+to PostLoadTime. GameEffects logged 634.457 seconds between the modifier
+and requirement markers and 0.269 seconds to the requirement-set marker.
+A second fresh start with the same definition counts spent 486.950 seconds
+between the first two markers. The gameplay database contained 69,839
+CSC AI requirements, including 41,956 Service site rules, 16,092 customer
+hints and 10,546 supplier guards. These rules multiply the district list by
+the available clues and their variants. Most are inactive in any one city.
+The Bakery timing uses a different endpoint from the controller timings.
+It needs a matched guidance-off fresh start for attribution.
+
+### Sharing the checks behind Lite placement clues
+
+The candidate keeps each district modifier and its score. It changes how
+the game knows which modifiers are active in a city. Previously every
+possible clue had its own native check. A city uses one ordinary customer
+hint, up to six terms in a placement pattern and one supplier guard per
+district type. Those limits let the same checks serve many different clues.
+
+* Each hint or pattern term requires eight points on a line. Two different
+  lines share at most one point. Even seven active lines together cannot
+  complete an eighth. Lua counts users of shared points so removing one
+  term leaves the others intact.
+* Each supplier guard uses three digits in its own district's block.
+  Blocks hold 1,000 guards or 94,249 customer rules. SQL creates further
+  blocks as needed. The game still evaluates a native AND for each rule.
+* The city retains the original named flags and slot hashes. At the first
+  turn callback after load, Lua checks the saved codes, removes stale
+  coordinates and fills missing ones. The per-turn planner still uses its
+  existing schedule. Multiplayer and the Full publisher remain separate.
+
+Run `project/tools/native_ai/late_placement/lite_load_scaling.py` against
+a read-only copy of the pre-change Bakery gameplay database. At zero
+expansion it compares all modifier, argument and requirement-set columns
+in both directions. Larger fixtures add districts, replacements, terrain,
+features, improvements and Quarter registrations to the actual SQL inputs.
+These numbers cover the three placement families only.
+
+| Quarters | Districts | Replacements | Signals | Native checks | Set memberships |
+|---:|---:|---:|---:|---:|---:|
+| 3 | 55 | 25 | 68,594 | 3,956 | 496,022 |
+| 8 | 80 | 35 | 123,484 | 7,012 | 894,442 |
+| 18 | 130 | 55 | 281,264 | 10,668 | 2,040,782 |
+
+All 68,594 definitions matched. Extra memberships and retained modifiers
+still cost database space and time. Measure that cost in the game. The
+offline fixture tests growth of the placement vocabulary only.
+
+Neon's review supported sharing checks and migrating existing flags. Use
+eight points because a customer hint can coexist with the six-term pattern.
+The review initially allowed for six terms only. Gemini 4 Neon
+(`gemini-4-neon`) reported 210.34 seconds, 44.36997 credits, 317,285 input
+tokens (262,158 cached, zero cache writes) and 15,933 output tokens
+(12,681 reasoning).
 
 The [Large Standard turn-350 performance review](../research/mods/csc-guidance-performance-review-20261126.md) compares guidance on and off with City Lights. It traces mature-turn growth to the district-planning pass and ranks changes to economic forecasting, site discovery and Dev CE delivery.
+
+### First live measurement of shared requirements
+
+The 17-mod Bakery roster loaded 75,843 native modifiers and 72,681
+requirement sets before and after the change. The archived fresh launch
+reported 72,756 native requirements and 486.950 seconds between the
+modifier and requirement log entries. The controller's revised fresh
+launch reported 8,118 and 1.319 seconds. Reloading the identical turn-one
+save with Lite took 1.441 seconds in that phase. These are native phase
+readings. The controller also measures full wall time including content
+configuration, gameplay, UI startup and handoff.
+
+On the same archived database the adjacency policy reader produced
+12 identical bonuses while reading 2,536 rows instead of 673,496 via the
+offline UI fixture. That separate reader change is on the load-time branch.
+The initial game pairs use the installed UI in both arms. Their timings
+include only the placement change on top of that UI.
+
+Use `lite_load_study.py` with a pinned CSC install and collection from
+`pin` and `pin_collection`. Run each stack's off fresh case first to
+establish the shared opening. For example, pass `csc:off:fresh:a`,
+`csc:lite:fresh:a`, `csc:lite:save:a` and `csc:off:save:a` after the study
+root. Reverse the order on the next repetition. Each case restores the
+installed files and mod preferences. Use `lite_load_results.py` with the
+study root and `--details` to see individual clocks. Exclude incomplete
+pairs and keep the skipped folders visible. SQL, debug-copy and
+post-configuration intervals are already included in content time.
+For a gameplay comparison, run the original and revised Lite save cases
+with distinct labels and `--through 250`. Only the revised case performs
+a reversible live property check after its endpoint save.
+
+### Matched load pairs on 21 December
+
+The controller completed 17 launches on Shadow. Each used a fresh Civ VI
+process, Steam DX11 build 26595377, Small Continents, Prince, Online, map
+seed 131226137 and game seed 131226138. Each stack shared a verified
+opening save across arms. The off arm withheld the AI scripts and connectors.
+The Lite arm used the installed ModBuddy package with the revised SQL and
+Lua from 1de9dfa8. Both arms used the installed adjacency UI.
+
+Times in seconds from host or load request to a stable, playable seat.
+The CSC rows use two paired medians. The two expanded stacks have one pair
+each. The additional Bakery Lite fresh start (119.5 s) had no matching
+control before the cutoff and is excluded.
+
+| Stack | Operation | Off | Lite | Paired differences | Added |
+|---|---|---:|---:|---:|---:|
+| CSC alone | Fresh | 118.3 | 138.4 | +28.8, +11.3 | 16.9% |
+| CSC alone | Reload | 105.1 | 126.1 | +42.2, −0.2 | 20.0% |
+| Bakery, 17 mods | Fresh | 99.5 | 130.9 | +31.4 | 31.6% |
+| Bakery, 17 mods | Reload | 89.0 | 110.3 | +21.2 | 23.8% |
+| Expanded, 45 mods | Fresh | 125.8 | 165.9 | +40.1 | 31.9% |
+| Expanded, 45 mods | Reload | 108.1 | 141.9 | +33.8 | 31.2% |
+
+The first CSC-only reload had an unusually long startup phase, 56.5 s
+against 30.8 s with guidance off. Startup took 29.3 and 28.9 s in the
+reverse-order pair. Keep both pairs. The first Lite fresh start also
+spent 50.8 s configuring content versus 23.3 s on repeat. Background
+offline tests and collection hashing overlapped the first series. Avoid
+other heavy work when repeating these measurements.
+
+The Bakery set included City Lights, Taxes And Politics, MCUIS,
+Extended Policy Cards, Simple UI, Oceans, resources and interface mods.
+The larger collection added 28 packages including Garden District,
+Water Districts, bridges, Watchtower, extra civilizations, vegetation,
+natural and world wonders. It reached 59 districts, 63 features, 88
+improvements and 83,862 placement rules. Both expanded arms reported
+the same Argentina configuration XML and database errors, including
+missing Players and CityStates tables. Treat the 45-mod results as load
+stress measurements. Remove the Argentina mod and verify the smaller
+collection's logs before gameplay testing. No Lite-only database errors
+or Lua runtime failures appeared in the paired launches.
+
+#### Where the remaining cost sits
+
+On the 45-mod fresh start content took 32.4 s with Lite and 13.6 s
+with guidance off. Within it, Lite SQL took 3.7 s, the debug database
+copy 3.2 s and the interval from post-configuration to icon reload 11.4 s.
+The corresponding off intervals for the copy and post-configuration were
+0.1 and 0.5 s. GameCore initialization took 15.3 versus 5.0 s.
+The old requirement bottleneck fell to 1.5 s even at this size.
+Prioritize reducing the generated database and its readers. The 45-mod
+Lite case still produced 614,358 membership rows versus 4,215 with
+guidance off. Measure changes against matched controls before reducing
+the clue vocabulary. The debug database copy is specific to the test setup.
+
+#### Guidance checks
+
+Compared the two actual Bakery gameplay databases in both directions.
+All 68,594 modifiers, 364,642 modifier arguments and 68,594 TEST_ALL
+sets for the changed families matched. The revised database contained all
+3,956 expected positive, minimum-one plot checks. The membership rows
+implement the new sharing scheme.
+
+Replayed 1,151 logged publications from the four links1 games listed above
+through the revised Lua writer and the actual Bakery SQL sets using
+`lite_load_replay_signals.py`. Grouping by player, city and turn gave
+740 samples with 607 distinct combinations and 872 distinct clues.
+All combinations activated precisely their intended rules and cleared
+fully on withdrawal. These logs record publications, so each sample
+starts empty. The 17 load-study launches stopped at turn one. The
+separate gameplay comparison follows below.
+
+Local receipts live in `Desktop/Codex/csc-lite-load-20261221`. The
+controller verified all 17 package restorations, preference restorations
+and normal exits. Opening save SHA-256 prefixes were `6cbe074fce2a`
+(CSC), `c03ce2b4c82e` (Bakery) and `444679b9af2a` (expanded).
+
+### Gameplay parity through turn 250
+
+On 21–22 December the controller replayed the same CSC-only turn-one
+save (`6cbe074fce2a`) through turn 250, revised Lite first, installed
+Lite second. Both used the installed UI and the same built-in diagnostic
+logging. The only tuning changes were the shared checks and their writer.
+Use `lite_load_parity.py` with `csc-play-original-save` followed by
+`csc-play-lite-save` under the study root.
+
+**Every recorded decision and outcome compared here matched.** All
+17,612 logged planner events were identical in sequence after excluding
+timers. The 54 AI Quarter foundations matched by turn, owner, type and
+plot. The ten physical and economic snapshots at 25-turn intervals had
+identical rows, including 26 completed Bakers, 15 Tailors and 13
+Apothecaries at turn 250. The five AI empires ended with 57 cities,
+649 population, 2,387.1 Production and 474.3 net Gold per turn.
+
+The full supplier records matched, including 40 supplied foundations
+and 16 first losses of the last Base. Seven of those losses affected a
+previously operating producer. Supply retention remains a tuning issue.
+The same 22 Service links operated on exactly the same turns across
+248 common observations (turns 2–249). Both accumulated 1,893 active
+link turns, including 1,109 Storekeeper, 457 Sacristan, 185 Surgeon and
+142 Innkeeper turns.
+
+| Seconds | Original Lite | Revised Lite |
+|---|---:|---:|
+| Opening save to playable seat | 310.375 | 215.453 |
+| Native requirement interval | 208.781 | 1.016 |
+| Mean across 195 matched popup-free turns | 9.950 | 8.794 |
+| Opening mean, 39 samples through turn 50 | 3.269 | 3.077 |
+| Late mean, 39 samples from turn 200 | 17.727 | 16.205 |
+| Maximum, turn 234 in both games | 28.271 | 24.779 |
+
+This pair showed no displaced turn-time cost. Machine load varied between
+launches. In particular the revised opening spent 85.94 s in game state
+restoration and 46.58 s in startup, unusually high against the quiet load
+pairs. Keep the trace-enabled games separate from the load-only medians.
+
+The endpoint probe restored all three sampled supplier switches but
+found no affected legal preview sites and no active single customer hint.
+The strongest evidence here is the full game trajectory. A mature
+cross-version reload with active clues remains to be checked. Retained
+intermediate saves include turns 150, 175, 200 and 225. Both endpoint
+saves and the two verified restoration receipts are available locally.
 
 ### Actually skipping Quarter forecasts, 27 November
 

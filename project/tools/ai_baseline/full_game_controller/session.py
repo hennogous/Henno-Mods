@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 from .discovery import discover_contexts
+from .load_timing import load_kind, log_boundaries, phase_metrics
 from .transport import MissingAcknowledgment
 
 
@@ -34,6 +35,7 @@ class NativeSession:
         self.owner = None
         self.eligible = False
         self.closed = False
+        self.pending_load = None
 
     def issue_once(self, key, code, context, *, label=None):
         if self.closed or self.owner is None or self.owner.poll() is not None:
@@ -51,6 +53,10 @@ class NativeSession:
             json.dump(record, stream, indent=2)
             stream.flush()
             os.fsync(stream.fileno())
+        kind = load_kind(key)
+        if kind:
+            boundaries = log_boundaries(self.controller)
+            self.pending_load = kind, boundaries, self.clock()
         try:
             return self.controller.cmd(code, context, label or key, check=True)
         except (MissingAcknowledgment, OSError, EOFError) as error:
@@ -119,6 +125,13 @@ class NativeSession:
                 raise TimeoutError('Load/host readiness budget exhausted')
             self.wait_context(context, remaining)
         self.controller.ready(turn, 'session-source-ready')
+        timing = {}
+        if self.pending_load:
+            kind, boundaries, start = self.pending_load
+            elapsed = self.clock() - start
+            self.pending_load = None
+            timing['loading'] = dict(kind=kind, turn=turn, clock='monotonic',
+                                     seconds=round(elapsed, 3), phases=phase_metrics(boundaries))
         # Caller owns complete parity/scientific eligibility. No field masking,
         # movement normalization, implicit rebase or gameplay restoration here.
         proof = eligibility()
@@ -128,7 +141,7 @@ class NativeSession:
         self.controller.last_interval_turn = turn
         self.write(self.output / 'session-source-ready.json',
                    dict(verified=True, turn=turn, contexts=list(contexts),
-                        caller_eligibility_verified=True, load_ack_is_readiness=False))
+                        caller_eligibility_verified=True, load_ack_is_readiness=False, **timing))
 
     def issue_load_once(self, source, *, sha256, native_directory, turn):
         source = Path(source).resolve()

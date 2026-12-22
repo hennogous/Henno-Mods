@@ -1,5 +1,19 @@
 # Current CSC AI status
 
+**22 December — [turn-250 gameplay parity](performance.md#gameplay-parity-through-turn-250).**
+The original and revised Lite builds matched all 17,612 logged planner
+events, 54 AI Quarter foundations, 1,893 Service turns and ten physical
+and economic snapshots on seed 131226137. Mean popup-free turns took
+9.95 and 8.79 seconds respectively. Next check a mature cross-version
+reload and repeat the expanded load pairs on a clean Workshop stack.
+
+**21 December — [Lite loading](performance.md#matched-load-pairs-on-21-december).**
+Shared placement requirements brought the Bakery requirement phase from
+487 seconds to 1.3. All 607 distinct recorded clue combinations replayed
+correctly offline. The 17 controller launches show roughly 17–20% added
+time for CSC alone and 24–32% for larger stacks. Repeat the larger pairs,
+check a mature save and measure actual AI outcomes before release.
+
 **17 December — after the links1 pin.** An earlier supplier job
 now uses the existing improvement strategy when a buyer is ready
 and its producer can be started. [Sarpsborg](standalone-lite-investment-matrix.md#sarpsborg-prepared-the-plantation-while-the-mill-was-pending)

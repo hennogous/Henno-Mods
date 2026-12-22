@@ -9,6 +9,7 @@ from pathlib import Path
 from driver import load, require, sha, write_json
 from economy_factorial import development_package_files, native_profile, package_identity
 from full_game_controller.controller import ObserverEliminated
+from full_game_controller.load_timing import load_sample
 from full_game_results import census
 from later_stage_results import stage_census
 from lightweight_guidance import replay, service_customer_source
@@ -40,6 +41,7 @@ def benchmark_results(folders, *, through=None, standalone_lite_reference=None):
     require(len(common) == result['common_popup_free_turns'], 'Inconsistent matched timing scope')
     for folder in folders:
         arm = result['arms'][folder.name]
+        arm['loading'] = load_sample(folder)
         # A City Center is already present before its Bakers. Report the
         # Services that need other customer placements as their own cohort.
         storekeeper = arm['services'].get(STOREKEEPER,{}).get('active_chain_turns',0)
