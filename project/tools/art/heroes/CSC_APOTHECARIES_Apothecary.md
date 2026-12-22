@@ -13,18 +13,24 @@ distilling equipment. The earlier octagonal study is a possible starting
 point for that later brief. A tower would need a reason in the work.
 
 On Classical 03, face the shop towards the road and put the raised work
-terrace in front and to screen left. Steps rise to the weighing table and
-the staff door. A short lean-to shelters the medicine drawers. The low
-outer wall keeps the balance and porcelain pot visible over the terrace edge.
-Reuse the revision 11 drawer front, blue and white ceramics, table and scales.
+terrace in front and to screen left. Steps rise to the workbench and the
+staff door. The lean-to over the medicine drawers slopes towards the back.
+Seat its sloping ledger against the masonry below the window sill and
+carry the outer edge on braced posts. Let the rear eave clear the parapet.
+Reuse the revision 11 drawer front, blue and white ceramics and scales.
+The third study uses `CSC_ALL_Workbench_Wide` at 1.24 scale. Its feet sit at
+Z 13 on the terrace and its boards support the weighing set at Z 30.36.
 
-From the road, the deep stone arch should read first. Leave one side free
-for customers to enter beside the counter. Show two ranks of porcelain jars
+From the road, the deep stone arch should read first. Run the counter and
+shelves into the far (screen-right) pier. Leave the near side by the steps
+open for customers. Show two ranks of porcelain jars
 inside, with a packet and a tincture ready to collect. The masonry piers
 support a timber-framed dwelling with shuttered windows above the shop.
 A little gable shelters a louvred attic opening above the shop arch.
-The broad opening and the large vessels are
-game-scale exaggerations. Check that the eaves still reveal the shelves.
+The broad opening and large vessels are game-scale exaggerations. Check
+that the eaves still reveal the shelves. Try a pair of receiving doors and
+a small stockroom window on the rear wall. These are flat colour studies
+for painted openings. The animated delivery still runs to storage.
 The Surgeon version keeps that arrangement and adds a loaded handcart at
 the road with the light roof and dark trim.
 
@@ -65,10 +71,10 @@ reproduces the earlier gabled study. Review the dispensing hall separately
 on the saved Apothecaries Classical 03 base with the standard Herbalist.
 Keep the shared road, well, Herbalist doors and animated delivery.
 
-The second roof study clips both gable ends and flares the eaves. Its ridge
-reaches 124.1 against the Herbalist's 110. In the Classical 03 study frame,
-the hall and terrace turn 10° counterclockwise from 16° to 26° around Z.
-The hall origin moves six units west to (-157, -3, 0) for delivery clearance.
+The third study keeps the clipped gables and flared eaves of the second.
+Its ridge reaches 124.1 against the Herbalist's 110. In the Classical 03
+study frame, the hall and terrace turn another 10° counterclockwise from
+26° to 36° around Z. The hall origin stays at (-157, -3, 0).
 Keep the cart with its dressings and tinctures aligned to the road. Adjust
 the cobbles and wear to connect the rotated steps and shop to that road.
 These are Blender review coordinates. Confirm placement in AE.
