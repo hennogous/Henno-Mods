@@ -1,11 +1,11 @@
-# Apothecary · Stage 3 blockout
+# Apothecary · Stage 3 material study
 
 Review proposal for `BUILDING_CSC_APOTHECARIES_APOTHECARY`. The hero has
 no production AST yet. Use this brief when creating its native review
-profile. The Blender study has temporary swatches and deliberately separate
-parts for repositioning. Keep it out of export and cooking.
+profile. The hall composition is approved with the bench adjustment below.
+The painted hall is for Blender review. Keep it out of export and cooking.
 
-## Dispensing hall study · awaiting review
+## Dispensing hall
 
 The Herbalist dries raw herbs. The Apothecary measures doses and dispenses
 prepared remedies to the public. Give the Alchemist first claim on copper
@@ -18,8 +18,10 @@ staff door. The lean-to over the medicine drawers slopes towards the back.
 Seat its sloping ledger against the masonry below the window sill and
 carry the outer edge on braced posts. Let the rear eave clear the parapet.
 Reuse the revision 11 drawer front, blue and white ceramics and scales.
-The third study uses `CSC_ALL_Workbench_Wide` at 1.24 scale. Its feet sit at
-Z 13 on the terrace and its boards support the weighing set at Z 30.36.
+Use `CSC_ALL_Workbench_Wide` at 1.24 scale. The painted study turns the bench
+90° clockwise along the outer wall. In the hall's local frame its centre
+is (-84, -31), yaw -98°. The feet sit at Z 13 and the work surface at Z 30.36.
+Keep the jar at the cabinet end and the scale beam visible across the bench.
 
 From the road, the deep stone arch should read first. Run the counter and
 shelves into the far (screen-right) pier. Leave the near side by the steps
@@ -28,11 +30,54 @@ inside, with a packet and a tincture ready to collect. The masonry piers
 support a timber-framed dwelling with shuttered windows above the shop.
 A little gable shelters a louvred attic opening above the shop arch.
 The broad opening and large vessels are game-scale exaggerations. Check
-that the eaves still reveal the shelves. Try a pair of receiving doors and
-a small stockroom window on the rear wall. These are flat colour studies
-for painted openings. The animated delivery still runs to storage.
+that the eaves still reveal the shelves. A pair of receiving doors and a
+small stockroom window are painted on the rear wall. The animated delivery
+still runs to storage.
 The Surgeon version keeps that arrangement and adds a loaded handcart at
 the road with the light roof and dark trim.
+
+## Painted hall · awaiting review
+
+Plan the wall panels first, from the dimensions of each elevation and how
+often it faces the player. Paint the timber frame, shutters, glazing, flush
+doors, stone courses and louvres on those panels. Include recess shadows,
+contact darkening and edge light directly in B. Check B alone with an unlit
+shader before judging the aligned relief under light from both directions.
+Retain the real dispensing recess, projecting stone arch with its soffit and
+keystone, sill, canopy, steps and changing roof pitch. Paint the radial
+joints on the arch. Use continuous slopes for the slate courses.
+
+The two versions share a 512² layout. The upper front and back use a 280×92
+panel, the upper returns use 232×92, the arcade and receiving wall each
+use 256×144 and the staff entry uses 192×140. These sizes include gutters.
+Each tincture uses 20×36. The drawer bank, jar niche and porcelain wrap have
+their own regions on this sheet. Preserve three pixels of edge padding
+per region at 512². Remap every solid prop, including reused geometry,
+to the hall's one material per variant. Check the actual sampled images
+after reopening the file.
+
+Bundle the standard props into one Worked mesh at the building pivot.
+This includes the wide workbench, weighing equipment, chest, jars, counter,
+shelves, packets and medicine drawers. Keep the standing shell separate
+for state visibility. The Surgeon handcart and cargo share a separate
+terrain pivot. Keep the ground decals independent.
+
+Use the [Apothecary regions](../../blender/csc_model/textures/apothecary.json)
+with `texture_check.py` on both colours and the shared normal sheet at 2048²
+and 512². Keep the Market's masonry shadows and Library's painted edges as
+references. Compare the scale of the slate courses with the Herbalist.
+Turn the grain along posts and braces. Preserve the blue and gold counter
+inlay in both variants. Only the slate and glazed ridge cells change colour.
+The Blender review uses 512² maps, a local colour wash and shader occlusion.
+Preserve the visible shading when baking for the game. Check independent AO
+and emissive UVs before packing the Stage 3 quadrant.
+
+The Blender study measures 1,013 architecture and 891 Worked prop vertices
+after UV1 splits. Add 45 for bespoke ground wear and 504 for the Surgeon
+cart with its load. The reusable cobble decal adds four to the visible
+total only. The resulting 1,949 and 2,453 budget counts are provisional.
+The Surgeon version exceeds the 2,200 planning band. Review the cart,
+balance and hidden faces before final AO and recount all exported UV splits.
 
 ## Earlier gabled study
 
@@ -81,8 +126,7 @@ These are Blender review coordinates. Confirm placement in AE.
 
 On level ground, the donkey and cargo cleared both versions of the hall
 in all 2,041 poses of the 68-second delivery. The closest approach in plan
-was beside the eave. The blockout uses separate masonry and roof courses.
-Simplify these and move repeated detail into the atlas before production.
+was beside the eave. Repeat this check with the final terrain-following cart.
 Repeat the sweep after changing the footprint or attachments. Compare ground
 wear on and off, confirm final placements in AE, and check river edges,
 slopes, night lighting, construction and damage in the production review.
