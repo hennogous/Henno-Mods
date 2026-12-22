@@ -3,7 +3,8 @@
 Review proposal for `BUILDING_CSC_APOTHECARIES_APOTHECARY`. The hero has
 no production AST yet. Use this brief when creating its native review
 profile. The hall composition is approved with the bench adjustment below.
-The painted hall is for Blender review. Keep it out of export and cooking.
+The painted hall has a disposable Worked preview for in-game review.
+Keep that preview separate from the production package.
 
 ## Dispensing hall
 
@@ -90,6 +91,22 @@ road opacity. Elsewhere the stones clear that contour by over one unit.
 Recheck the road after final placement and terrain projection. Keep the
 preview at ground level and prepare a separate raised projection for the
 game with normal paving visibility.
+
+Use the Stage 3 rectangular decal's BaseColor and Heightmap bindings.
+For the Apothecary only, keep the faces at 99 and raise the joints from
+86 to 90. Smooth the source height channel with a 0.72 texel Gaussian
+at 2048 × 1024, then scale its depth below 99 by 9/13 and round once.
+Keep the original alpha on both maps. Check the relief range again after
+cooking. The Blender normal map is for review only. The native decal uses
+the height map and a projection plane at local Z 24.15.
+
+The 22 December 2026 DX11 preview showed continuous paving across the
+stairs and counter at vanilla maximum zoom on level ground. Both variants
+used copies of Classical 03 with the hall attached for preview. The Surgeon
+cart sat on the road shoulder. The small foreground house hid the extreme
+left edge of the steps. Verify that corner again on a slope. This trial
+omitted the rear wear patches and used preview shading. Check the Service
+switch separately once the real building is wired.
 
 The Blender study measures 1,013 architecture and 891 Worked prop vertices
 after UV1 splits. Add 18 for rear wear, 12 for the custom forecourt and 504
