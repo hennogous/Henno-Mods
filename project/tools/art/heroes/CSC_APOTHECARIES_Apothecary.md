@@ -72,10 +72,29 @@ The Blender review uses 512² maps, a local colour wash and shader occlusion.
 Preserve the visible shading when baking for the game. Check independent AO
 and emissive UVs before packing the Stage 3 quadrant.
 
+### Apothecary forecourt
+
+Both variants use the same bespoke paving on Classical 03. Preserve the
+shared Stage 3 master for other buildings. Align the running bond with the
+hall's 36° frontage. Use the existing rectangular stone finish, square
+end stones at the curve and a narrow transition into the dirt road.
+Continue the outer course across the full width of the stairs. In the
+hall frame this course runs from X −80.10 to 8.85 at outer Y −78.52.
+Keep the three extra stones on the terrace side of the steps. Retain the
+two rear wear patches and omit the three front patches over the paving.
+
+Check matched B/H alpha and the full stair, threshold and counter contact
+in plan. The stair end touches the road fade by design. In the study, 0.18%
+of the paved area overlaps the road's 35% opacity contour, all below 49%
+road opacity. Elsewhere the stones clear that contour by over one unit.
+Recheck the road after final placement and terrain projection. Keep the
+preview at ground level and prepare a separate raised projection for the
+game with normal paving visibility.
+
 The Blender study measures 1,013 architecture and 891 Worked prop vertices
-after UV1 splits. Add 45 for bespoke ground wear and 504 for the Surgeon
-cart with its load. The reusable cobble decal adds four to the visible
-total only. The resulting 1,949 and 2,453 budget counts are provisional.
+after UV1 splits. Add 18 for rear wear, 12 for the custom forecourt and 504
+for the Surgeon cart with its load. The resulting 1,934 and 2,438 budget
+counts are provisional.
 The Surgeon version exceeds the 2,200 planning band. Review the cart,
 balance and hidden faces before final AO and recount all exported UV splits.
 
