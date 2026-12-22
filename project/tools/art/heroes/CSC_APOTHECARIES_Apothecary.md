@@ -22,7 +22,8 @@ From the road, the deep stone arch should read first. Leave one side free
 for customers to enter beside the counter. Show two ranks of porcelain jars
 inside, with a packet and a tincture ready to collect. The masonry piers
 support a timber-framed dwelling with shuttered windows above the shop.
-A low louvre vents the attic. The broad opening and the large vessels are
+A little gable shelters a louvred attic opening above the shop arch.
+The broad opening and the large vessels are
 game-scale exaggerations. Check that the eaves still reveal the shelves.
 The Surgeon version keeps that arrangement and adds a loaded handcart at
 the road with the light roof and dark trim.
@@ -62,10 +63,15 @@ silhouette. Compare the shop at the same camera before accepting a reduction.
 The [Blender recipe](../../blender/csc_model/recipes/apothecary_study.py)
 reproduces the earlier gabled study. Review the dispensing hall separately
 on the saved Apothecaries Classical 03 base with the standard Herbalist.
-Keep the shared road, well, Herbalist doors and animated delivery. In the
-hall study the ridge reaches 120 against the Herbalist's 110. Stage 3
-cobbles meet the road, with local wear at the steps and shop entrance.
-The cart carries rolled dressings and tinctures.
+Keep the shared road, well, Herbalist doors and animated delivery.
+
+The second roof study clips both gable ends and flares the eaves. Its ridge
+reaches 124.1 against the Herbalist's 110. In the Classical 03 study frame,
+the hall and terrace turn 10° counterclockwise from 16° to 26° around Z.
+The hall origin moves six units west to (-157, -3, 0) for delivery clearance.
+Keep the cart with its dressings and tinctures aligned to the road. Adjust
+the cobbles and wear to connect the rotated steps and shop to that road.
+These are Blender review coordinates. Confirm placement in AE.
 
 On level ground, the donkey and cargo cleared both versions of the hall
 in all 2,041 poses of the 68-second delivery. The closest approach in plan
