@@ -101,7 +101,7 @@ configuration, gameplay, UI startup and handoff.
 
 On the same archived database the adjacency policy reader produced
 12 identical bonuses while reading 2,536 rows instead of 673,496 via the
-offline UI fixture. That separate reader change is on the load-time branch.
+offline UI fixture. The 22 December benchmark below includes this reader.
 The initial game pairs use the installed UI in both arms. Their timings
 include only the placement change on top of that UI.
 
@@ -240,6 +240,29 @@ The strongest evidence here is the full game trajectory. A mature
 cross-version reload with active clues remains to be checked. Retained
 intermediate saves include turns 150, 175, 200 and 225. Both endpoint
 saves and the two verified restoration receipts are available locally.
+
+### Local main with the adjacency UI cache, 22 December 2026
+
+The 17-mod Bakery setup reached a playable turn in **1m 59s** on a fresh
+start and **1m 41s** from its turn-one save (medians). The SDK built local
+`main` at `34045885` with Apothecaries, the shared Lite checks and the
+filtered policy reader. The controller used the complete package, quiet
+standalone Lite, the same pinned collection and seeds as on 21 December,
+and a separate Civ process for each measurement. Each fresh start matched
+the recorded opening world. All three reloads used the same save.
+
+| Menu request to playable seat | A | B | C | Median |
+|---|---:|---:|---:|---:|
+| Fresh, seconds | 119.7 | 119.3 | 110.5 | 119.3 |
+| Reload, seconds | 141.3 | 99.5 | 101.0 | 101.0 |
+
+Compared with reload B, A spent 9.8 s longer configuring content, 14.9 s
+longer reading the save and 16.2 s longer in startup. The native requirement
+phase took 1.22–1.97 s across all six loads. Each loaded 68,594 Lite codes
+and passed the runtime and restoration checks. All six logs repeated the
+same 62 localization key collisions as the previous guidance-off control.
+These timings cover the whole build. An isolated UI speedup would need
+a matched run changing only the reader.
 
 ### Actually skipping Quarter forecasts, 27 November
 
