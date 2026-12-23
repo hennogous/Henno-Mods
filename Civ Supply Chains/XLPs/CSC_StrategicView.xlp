@@ -273,6 +273,30 @@
 			<m_EntryID text="CSC_APOTHECARIES_SV_Quarter_Visible_UnderConstruction"/>
 			<m_ObjectName text="CSC_APOTHECARIES_SV_Quarter_Visible_UnderConstruction"/>
 		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_SV_Apothecary_Revealed"/>
+			<m_ObjectName text="CSC_APOTHECARIES_SV_Apothecary_Revealed"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_SV_Apothecary_Revealed_Pillaged"/>
+			<m_ObjectName text="CSC_APOTHECARIES_SV_Apothecary_Revealed_Pillaged"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_SV_Apothecary_Revealed_UnderConstruction"/>
+			<m_ObjectName text="CSC_APOTHECARIES_SV_Apothecary_Revealed_UnderConstruction"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_SV_Apothecary_Visible"/>
+			<m_ObjectName text="CSC_APOTHECARIES_SV_Apothecary_Visible"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_SV_Apothecary_Visible_Pillaged"/>
+			<m_ObjectName text="CSC_APOTHECARIES_SV_Apothecary_Visible_Pillaged"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_SV_Apothecary_Visible_UnderConstruction"/>
+			<m_ObjectName text="CSC_APOTHECARIES_SV_Apothecary_Visible_UnderConstruction"/>
+		</Element>
 	</m_Entries>
 	<m_AllowedPlatforms>
 		<Element>WINDOWS</Element>
