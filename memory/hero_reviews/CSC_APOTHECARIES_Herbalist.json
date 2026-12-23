@@ -197,13 +197,18 @@
     },
     "audits": {
       "state": "partial",
-      "note": "37 art tests and strict Ancient passed. Six Stage 4 gaps and the two Apothecary profile findings. See native Herbalist paint flags.",
+      "note": "Audited isolated main 2a95ccfa. Native geometry, lining, states, UV2, roof, named N/G and both paint bindings passed. Standard roof span 28, edge 10.52 and Service trim edge 1.31 flagged. Road/Inland and Placement/Service at vanilla zoom show distinct courses and reversed trim. Keep both paints pending final game review. Worked 2189/2409 bespoke, Construction 2536, Pillaged 1948. Quarter findings concern the Apothecary barrel and Stage 4.",
       "rule": "35d24b0e5200972461ed4ec155e544dff1b494e75208b4913b34d09a03c6fd9d",
-      "date": "2026-12-23T17:00:46+00:00",
+      "date": "2026-12-23T21:48:27+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/quarter.log": "129c23df80831fb27b41fb1938c39a01eccae43280fc000befdc244ad316f0fd",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/tests.log": "1bbe0348ed49456d79d93a6b51a03c4c6fc0908012f74a39579ddafd36f74307",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/native.log": "30eb1c48e6f654b9268d0e62d3cf80eb98afbee95fe2f09b2539e402ce582b11"
+        "project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json": "b7682ee125714cdf999a3e299ef1001a87d67a49cb87a8500cc80a6fadad5666",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.fgx": "f5dcfc00c956f904a5090eabd6ff27990b96432b3832308db390c07f4d496bd0",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist_CON+PIL.fgx": "7f6aa34d8973da8a605cd4283dc3fb0b4f66c0844117137cf24a3ef1ecfd709a",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "312dad4a10e594161c8bbeab33ab00fd98ebe603765fb494d678c9600ea1bd2f",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "3bfdb1c1062e8851ae6d15bc327d30f63a369322bdf8ed153230b20aeff6d810",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "7309899d9dca3abd43cde53f15f259efc8ba508f234b99342937efe4e0ca0e52",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "c6de6b6db34e9b6a69dee8e7f0fc2ceb435963d872ab395be21e89ed11dafde6",
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "8ee92ad09287751c058616edd4820a5ca328ca728b5e6e0a0ad43b388e23d14e"
       }
     },
     "cook": {
@@ -254,5 +259,5 @@
       "date": "2026-12-23T17:00:46+00:00"
     }
   },
-  "next": "Preserve AE changes and retint. Check lined bay and full-size delivery on slopes and in all states. Recheck paint warnings at vanilla maximum zoom. No commit."
+  "next": "Check donkey and head dip on slopes with Shrine and Incense Bearer. Retain approved retint and vertex exception. 3D d819fca2, icons 605000fb and approved SV 2a95ccfa. Alchemist WIP. Defer the joint vanilla-zoom pass until Stage 4 is ready. Test live Service off/on/off, slopes, river, damage, repair, night, icon UI and SV before final signoff."
 }

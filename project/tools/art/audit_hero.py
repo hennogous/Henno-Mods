@@ -78,8 +78,8 @@ class Surface:
 
 
 def portal_issues(surface, spec, state):
-    """Test the house alone. The leaves belong to its base or moving rig."""
-    portal = spec.get("service_portal")
+    """Test a delivery bay or open shop without its separate attachments."""
+    portal = spec.get("service_portal") or spec.get("shop_opening")
     if not portal:
         return
     axis = np.asarray(portal["outward"], float)
@@ -88,11 +88,11 @@ def portal_issues(surface, spec, state):
     for label, (point, direction, expected) in portal.get("lining", {}).items():
         dist, _ = surface.hits(np.asarray(point), np.asarray(direction), cull_backfaces=True)
         if not len(dist) or abs(dist.min() - expected) > .15:
-            yield f"{state} missing inward-facing delivery lining at {label}"
+            yield f"{state} missing inward-facing lining at {label}"
     for point in portal["clear"]:
         if (surface.hits(np.asarray(point), axis)[0] < portal["depth"]).any():
-            yield f"{state} delivery opening obstructed at {point}"
-    for label, point in portal["posts"].items():
+            yield f"{state} opening obstructed at {point}"
+    for label, point in portal.get("posts", {}).items():
         if not inside(surface.near(point, .25), spec["timber_rect"]).any():
             yield f"{state} missing delivery timber at {label}"
 
@@ -196,8 +196,9 @@ def state_ao_issues(meshes, sheet, rect):
             continue
         triangles = uv[indices] * sheet.shape[::-1]
         area = abs(np.linalg.det(triangles[:, 1:] - triangles[:, :1])) / 2
-        if area.min() < .5:
-            yield f"{label} UV2 triangle covers less than half an AO texel"
+        undersized = np.count_nonzero(area < .5)
+        if undersized:
+            yield f"{label} {undersized}/{len(area)} UV2 triangles cover less than half an AO texel"
         centers = triangles.mean(axis=1)
         keys = set(map(tuple, np.round(centers, 3)))
         if occupied.intersection(keys):
@@ -213,7 +214,7 @@ def state_ao_issues(meshes, sheet, rect):
 
 
 def geometry_issues(native, spec, base, ast):
-    worked = Surface(native[base][base + "_Mesh"], spec)
+    worked = Surface(native[base][spec.get("standing_mesh", base + "_Mesh")], spec)
     shell = Surface(native[base + "_CON+PIL"][base + "_Shell"], spec)
     yield from architecture_issues(worked, shell, spec)
     yield from roof_issues(worked, shell, spec)
@@ -227,8 +228,16 @@ def geometry_issues(native, spec, base, ast):
         yield "window UV3 missing or outside the occupied floor"
     if np.any(np.ptp(lit[worked.indices].astype(int), axis=1)):
         yield "UV3 triangles cross the window allocation"
+    for geo, groups in ((base, spec.get("furnishings", [])),
+                        (base + "_CON+PIL", spec.get("breakage", []))):
+        for group in groups:
+            if group not in native[geo]:
+                yield f"{geo} missing {group}"
+            elif inside(np.array([v["uv3"] for v in native[geo][group]["vertices"]]), spec["light_rect"]).any():
+                yield f"{group} overlaps the window allocation"
     for name in native:
-        if name.startswith(base + "_") and not name.endswith("_CON+PIL"):
+        # A projected wear decal has no window texture or emissive shader.
+        if name != spec.get("wear") and name.startswith(base + "_") and not name.endswith("_CON+PIL"):
             for mesh in native[name].values():
                 if inside(np.array([v["uv3"] for v in mesh["vertices"]]), spec["light_rect"]).any():
                     yield f"{name} prop UV3 overlaps the window allocation"
@@ -305,9 +314,12 @@ def audit(mod, base, spec, out, pantry, blp):
     issues.extend(bases.hero_pair_issues(mod, base, spec, asset, variants))
     if blp:
         issues.extend(bases.package_issues(mod, blp))
-    if issues:
+    if issues and (any(v is None for v in assets.values())
+                   or not all(n in assets for n in (base, base + "_2", bases.DEBRIS))):
         return issues
-    issues.extend(palette_issues(mod, spec))
+    # Keep texture findings independent of native checks. A low-contrast
+    # swatch must never hide a missing wall, bad AO or a vertex overrun.
+    missing = False
     # Extract the current production files, never a hand-selected JSON snapshot.
     files = {}
     for ast in assets.values():
@@ -318,9 +330,14 @@ def audit(mod, base, spec, out, pantry, blp):
                 path = pantry / "Geometries" / path.name
             if not path.is_file() or not path.with_suffix(".geo").is_file():
                 issues.append(f"missing geometry {name}")
+                missing = True
             files[str(path)] = {}
-    if issues:
+    if missing:
         return issues
+    try:
+        issues.extend(palette_issues(mod, spec))
+    except FileNotFoundError as error:
+        return issues + [f"missing palette input {error.filename}"]
     renderer.prepare_geometry(SimpleNamespace(geometries=files), out / "cache", out)
     native = {}
     for key, record in files.items():
@@ -332,9 +349,16 @@ def audit(mod, base, spec, out, pantry, blp):
                     for m in geo.findall("m_Meshes/Element")]
         if expected != [(m["name"], len(m["vertices"]), len(m["triangles"])) for m in meshes]:
             issues.append(f"{path.stem} FGX and GEO disagree")
+    standing = spec.get("standing_mesh", base + "_Mesh")
+    if (standing not in native.get(base, {}) or base + "_Shell" not in native.get(base + "_CON+PIL", {})
+            or not native.get(bases.DEBRIS)):
+        return issues + [f"{base} missing structural mesh"]
     issues.extend(geometry_issues(native, spec, base, asset(base)))
+    for key in ("state_ao", "light"):
+        if spec.get(key) and not (mod / "Textures" / (spec[key] + ".dds")).is_file():
+            return issues + [f"missing {key} sheet {spec[key]}"]
     if spec.get("state_ao"):
-        meshes = {"Worked": native[base][base + "_Mesh"],
+        meshes = {"Worked": native[base][standing],
                   "CON+PIL": native[base + "_CON+PIL"][base + "_Shell"]}
         with Image.open(mod / "Textures" / (spec["state_ao"] + ".dds")) as sheet:
             issues.extend(state_ao_issues(meshes, np.asarray(sheet.getchannel("R")), spec["atlas_rect"]))
@@ -354,7 +378,7 @@ def audit(mod, base, spec, out, pantry, blp):
                               if bases.text(g, "m_StateName") == state
                               and bases.field(g, "Visible").findtext("m_bValue") == "true"}
                     for mesh in active:
-                        if mesh not in native[geo]:
+                        if mesh not in native.get(geo, {}):
                             issues.append(f"{geo} missing mesh {mesh}")
                             continue
                         category = "direct" if geo in (base, base + "_CON+PIL") else (
@@ -364,6 +388,9 @@ def audit(mod, base, spec, out, pantry, blp):
             for p in bases.points(hero):
                 if bases.entry(p):
                     child = asset(bases.entry(p))
+                    if child is None:
+                        issues.append(f"missing attachment {bases.entry(p)}")
+                        continue
                     count(child)
                     for q in bases.points(child):
                         if bases.entry(q) == bases.DEBRIS:

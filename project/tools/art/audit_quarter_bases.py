@@ -192,11 +192,16 @@ def hero_state_issues(mod, ast, asset, base, spec):
         yield f"unexpected variant {name}"
     paint = spec["paint"] + suffix
     shell = base + "_CON+PIL"
+    standing = spec.get("standing_mesh", base + "_Mesh")
     expected = {
-        base + "_Mesh": (base, {"Worked", "Unworked"}),
+        standing: (base, {"Worked", "Unworked"}),
         base + "_Shell": (shell, {"Construction", "Pillaged"}),
         "Scaffolding": (shell, {"Construction"}),
     }
+    for mesh in spec.get("furnishings", []):
+        expected[mesh] = (base, {"Worked", "Unworked"})
+    for mesh in spec.get("breakage", []):
+        expected[mesh] = (shell, {"Pillaged"})
     found = {key: [] for key in expected}
     wear = set()
     for model in models(ast):
@@ -220,12 +225,12 @@ def hero_state_issues(mod, ast, asset, base, spec):
             if material != ("Pillage_Construction_01" if mesh == "Scaffolding" else paint):
                 yield f"{name} unexpected material on {mesh} in {state}"
             burn = text(field(group, "BurnMaterial"), "m_ObjectName")
-            damaged = mesh == base + "_Shell" and state == "Pillaged"
+            damaged = geo == shell and state == "Pillaged"
             if burn != ("DefaultBurnMaterial" if damaged else ""):
                 yield f"{name} unexpected BurnMaterial {burn!r} on {mesh} in {state}"
             switch = field(group, "EmissiveEnabled")
             lit = switch is not None and switch.findtext("m_bValue") == "true"
-            if lit != (mesh == base + "_Mesh" and state == "Worked"):
+            if lit != (geo == base and state == "Worked"):
                 yield f"{name} unexpected emission setting on {mesh} in {state}"
     for mesh, states in found.items():
         if sorted(states) != sorted(expected[mesh][1]):
@@ -262,7 +267,10 @@ def hero_state_issues(mod, ast, asset, base, spec):
             or not all(map(math.isfinite, position(sources[0])))):
         yield f"{name} needs one pillage smoke trigger on the shell"
 
-    props = Counter(spec["props"])
+    # A separately pivoted workbench may need its own alternate painted AST.
+    # Match the actual child first, then verify its geometry and material.
+    painted = {p + suffix: p for p in spec.get("painted_props", [])}
+    props = Counter({p + suffix if p + suffix in painted else p: count for p, count in spec["props"].items()})
     if suffix:
         props[spec["delivery"]] += 1
     placed = [p for p in points(ast) if entry(p) and entry(p) != DEBRIS]
@@ -282,7 +290,16 @@ def hero_state_issues(mod, ast, asset, base, spec):
         states = set().union(*(visible(m) for m in models(child)))
         if states - {"Unworked"} != {"Worked"}:
             yield f"{name} {prop} check prop visibility {sorted(states)}"
-        for issue in debris_issues(child, prop, spec["prop_debris"].get(prop, {})):
+        owner = painted.get(prop, prop)
+        if prop in painted:
+            if [text(m, "m_GeoName") for m in models(child)] != [owner]:
+                yield f"{prop} expected shared geometry {owner}"
+            for model in models(child):
+                for group in model.findall("m_GroupStates/Element"):
+                    if (text(group, "m_StateName") in ("Worked", "Unworked")
+                            and text(field(group, "Material"), "m_ObjectName") != paint):
+                        yield f"{prop} expected {paint}"
+        for issue in debris_issues(child, owner, spec["prop_debris"].get(owner, {})):
             yield f"{name} {issue}"
     for issue in debris_issues(ast, shell, spec["debris"], spec.get("roof_debris_scale", 1)):
         yield f"{name} {issue}"
@@ -305,9 +322,22 @@ def hero_pair_issues(mod, base, spec, asset, rows):
             yield f"{name} missing or mismatched hero AST"
             continue
         yield from hero_state_issues(mod, ast, asset, base, spec)
-        signatures.append(Counter((text(p), entry(p), position(p), p.findtext("m_scale"),
-                                   tuple(p.findtext("m_orientation/" + a) for a in "xyz"))
-                                  for p in points(ast) if entry(p) != spec["delivery"]))
+        painted_variants = {n + "_2" for n in spec.get("painted_props", [])}
+        triggers = {t.get("text") for t in ast.iter("m_AttachmentPointName")}
+
+        def placement(p):
+            label, prop = text(p), entry(p)
+            if name == base + "_2" and prop in painted_variants:
+                prop = prop.removesuffix("_2")
+                label = label.removesuffix("_2")
+            # AE saves the same model position at different decimal precision.
+            return (label, prop, tuple(round(v, 3) for v in position(p)), float(p.findtext("m_scale", "1")),
+                    tuple(float(p.findtext("m_orientation/" + a, "0")) for a in "xyz"))
+        # Ignore only unused AE placeholders. Keep FX anchors even though
+        # their asset field is empty.
+        signatures.append(Counter(placement(p) for p in points(ast)
+                                  if entry(p) != spec["delivery"] and
+                                  (entry(p) or text(p) in triggers or not text(p).startswith("newAttachmentPoint_"))))
         path = mod / "Materials" / (spec["paint"] + name.removeprefix(base) + ".mtl")
         if path.is_file():
             textures.append([text(field(xml(path), k), "m_ObjectName")

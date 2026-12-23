@@ -1,10 +1,48 @@
-# Apothecary · Stage 3 material study
+# Apothecary · Stage 3 dispensing hall
 
-Review proposal for `BUILDING_CSC_APOTHECARIES_APOTHECARY`. The hero has
-no production AST yet. Use this brief when creating its native review
-profile. The hall composition is approved with the bench adjustment below.
-The painted hall has a disposable Worked preview for in-game review.
-Keep that preview separate from the production package.
+## Production and native checks
+
+Use the [native profile](CSC_APOTHECARIES_Apothecary.json) for both
+appearances of `BUILDING_CSC_APOTHECARIES_APOTHECARY`. The two saved ASTs
+in `Civ Supply Chains/Assets` own placements. The production hall in
+`d819fca2` uses 75% of the study scale, rotates 36° and sits at
+(−148.93011, −18.28431). The floor break is 38.25, the wall head 62.25.
+Keep the terrace and hall footings at −30. The apron has its own baked
+(−19, +6) setback and the right return extends 17.8 units beyond the shop.
+Treat the dimensions and coordinates in the earlier studies below as history.
+
+The FGX separates Standing and Furnishings. Both are present in Worked.
+TerraceBreakage appears only in Pillaged. The lower bench uses a separate
+terrain pivot and switches to its second paint with the Surgeon. Both bench
+ASTs use the same geometry and debris. The terrace barrel is a Pantry
+attachment. Check its inherited Unbuilt visibility in a real city.
+
+The profile checks the recess from the inside with backface culling, the
+surviving window frame and the missing pane, the arch and terrace, shelter
+timbers, deep footings, the upper-right atlas cell and the second 128 px
+window cell. The 132 model units per cell UV used for slate come from the
+lean-to, whose principal spans are 132.1 and 131.4. Compare the hall roof
+against that reference in both structural states.
+
+### Findings on main at `2a95ccfa`
+
+- Slate is visibly stretched on parts of the main roof. The worst triangle
+  has a 2.36 ratio between principal scales. About 13% of the intact main
+  roof area and 19% of the surviving roof area exceed 1.5. Preserve the
+  lean-to and the approved colour reversal when reworking the UVs.
+- In the damaged shell, 468 of 947 triangles sample less than half an AO
+  texel each, all near (711, 199) on the 1K sheet. They cover about 23%
+  of shell surface area. The other warning concerns 475 sample centres
+  shared with the intact model on matching faces. Bake the damaged shell
+  independently and verify the upper-right cell and surrounding gutters.
+- The [named texture checks](../../blender/csc_model/textures/apothecary.json)
+  flag standard slate, alternate ridge and both drawer fronts. The drawers
+  retain strong edges (17.8 against 10) and narrowly miss the luminance
+  span (53.1 against 55). In the saved vanilla-zoom views, the slate courses
+  remain readable and the dark ridge separates from the Service roof.
+  Preserve the retint and reassess after the UV work. Use the Road/Inland
+  and Placement/Service captures in Working Files. The latter predates the
+  final paving and used forced appearances.
 
 ## Dispensing hall
 
@@ -37,7 +75,7 @@ still runs to storage.
 The Surgeon version keeps that arrangement and adds a loaded handcart at
 the road with the light roof and dark trim.
 
-## Painted hall · awaiting review
+## Painted hall study
 
 Plan the wall panels first, from the dimensions of each elevation and how
 often it faces the player. Paint the timber frame, shutters, glazing, flush

@@ -102,15 +102,18 @@
     },
     "audits": {
       "state": "partial",
-      "note": "37 art tests and strict Ancient passed. Six Stage 4 gaps and the two Apothecary profile findings. See native Herbalist paint flags.",
+      "note": "Audited isolated main 2a95ccfa. One profile covers both variants. Arch lining and clearance, west window, retained surfaces, foundations, smoke, debris, bench placement, named N/G and paint reversal passed. Open findings in heroes/CSC_APOTHECARIES_Apothecary.md include 4 paint flags, 2 barrel Unbuilt warnings, roof stretch in both states and 2 shell AO findings. Worked 2193/2649 bespoke. Six Quarter gaps belong to Stage 4.",
       "rule": "35d24b0e5200972461ed4ec155e544dff1b494e75208b4913b34d09a03c6fd9d",
-      "date": "2026-12-23T18:40:04+00:00",
+      "date": "2026-12-23T21:48:27+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/quarter.log": "129c23df80831fb27b41fb1938c39a01eccae43280fc000befdc244ad316f0fd",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/tests.log": "1bbe0348ed49456d79d93a6b51a03c4c6fc0908012f74a39579ddafd36f74307",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/native.log": "30eb1c48e6f654b9268d0e62d3cf80eb98afbee95fe2f09b2539e402ce582b11",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/tests.log": "32f2f397ea37d1327be94a2ea2c0761d78d21f1f90e920f03dbc549cb4d9ab89",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/verified.log": "11c8824f97a9bd150c09cb0c3f3bc6628df73f196c69e784119bdefd05c33d24"
+        "project/tools/art/heroes/CSC_APOTHECARIES_Apothecary.json": "edd5cc43ab9d699ced4b96cad6c3f94d8e7c6cf17dc4c6976ff65adeef5767a8",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "c449dc135be9c699e3a60c34237140773a4f09ccb1579d9f84edea9128a042ab",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_CON+PIL.fgx": "41bccca48badcdad872f6dc1e0a9d28daa923d3baa1748041d4f8f5925bc9944",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary.ast": "c031016f58335647ce58cc4f8867b88774d3964f6e8d0477b633a72c526848a3",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "8796998551a1b445ef3bc789b9447e01efb4708983154bfceb5cc5adf59b5da7",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "7309899d9dca3abd43cde53f15f259efc8ba508f234b99342937efe4e0ca0e52",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "c6de6b6db34e9b6a69dee8e7f0fc2ceb435963d872ab395be21e89ed11dafde6",
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "8ee92ad09287751c058616edd4820a5ca328ca728b5e6e0a0ad43b388e23d14e"
       }
     },
     "preview": {
@@ -262,5 +265,5 @@
       "date": "2026-12-23T18:40:03+00:00"
     }
   },
-  "next": "Review the short apron on Classical 03. Preserve AE placements and the retint. Complete the individual native profile, check slopes, damaged states and Surgeon trigger before signoff. No commit."
+  "next": "Resolve main roof mapping and damaged shell AO first. Recheck drawers and slate at vanilla zoom. Check Unbuilt barrel, short apron and Armory/Surgeon in game. Retain approved retint and vertex exception. 3D d819fca2, icons 605000fb and approved SV 2a95ccfa. Alchemist WIP. Defer the joint vanilla-zoom pass until Stage 4 is ready. Test live Service off/on/off, slopes, river, damage, repair, night, icon UI and SV before final signoff."
 }
