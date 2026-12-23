@@ -56,6 +56,29 @@ class ExportedCanvasTests(unittest.TestCase):
         self.assertEqual(out.getpixel((15, 11))[3], 0)  # below sprite
         self.assertEqual(out.getpixel((12, 4)), sprite.getpixel((12, 4)))
 
+    def test_herbalist_keeps_ground_shadow_behind_table_only(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plate.png"
+            Image.new("RGBA", (256, 256), (0, 0, 0, 80)).save(path)
+            sprite = Image.new("RGBA", (256, 256))
+            for x in (100, 134, 168):
+                sprite.paste((90, 90, 90, 255), (x, 130, x + 12, 175))
+            config = PostProcessConfig(shadow_path=str(path))
+            for name, expected in (("CSC_APOTHECARIES_SV_Herbalist", 80),
+                                   ("CSC_TEST_SV_House", 0)):
+                source = path.with_name(name + ".png")
+                sprite.save(source)
+                process_from_preshadow(
+                    str(source), base_config=config, preplaced_canvas=True,
+                    revealed_config=RevealedPostProcessConfig(shadow_path=str(path)),
+                )
+                for state in ("Visible", "Revealed"):
+                    with Image.open(path.with_name(f"{name}_{state}.png")) as out:
+                        self.assertEqual(out.getpixel((160, 150))[3], expected)
+                        self.assertEqual(out.getpixel((129, 163))[3], 0)
+                        self.assertEqual(out.getpixel((160, 171))[3], 0)
+                        self.assertEqual(out.getpixel((190, 164))[3], 80)
+
     def test_both_plates_follow_the_placed_silhouette(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "plate.png"
