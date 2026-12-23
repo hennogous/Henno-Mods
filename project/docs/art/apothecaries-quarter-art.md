@@ -1,20 +1,45 @@
 # Apothecaries’ Quarter art review
 
-21 December 2026 · Ancient and Classical 01/02 in production · Classical 03 tested as a delivery preview
+23 December 2026 · Ancient and Classical 01/02 · Classical 03 with both heroes
 
 Use **main** for the merged gameplay and art. In both eras 01 is the empty Quarter and 02 opens the Herbalist yard. Ancient 01/02 use Storage S and Classical 01/02 use M. Preserve the plaster Herbalist and its approved drying loft. The old branch and desktop inspection scenes are historical inputs.
 
 The medium store keeps the small store’s anchor and turns half a turn because its loading deck is on the opposite side in model space. Check the arched door from the default camera. A terracotta jar should peek through it, and the raised basket should lead the eye from the other herbs to the waiting cart. The shared M mesh retains its native `CSC_TAILORS_NE` group name and binds the Apothecaries material. The deck stays permanent. Mark goods with `Stock_` and use normal culling. The base audit compares 10 placements on S with 13 on M by counting the stock separately from the deck, fence and patches. It checks for growth, allowing later edits to the exact counts.
 
-## Before modelling the Apothecary
+## Classical 03 placement
+
+The 23 December AE layout fixes the Herbalist at (18, −179.96036) and the
+Apothecary at (−148.93011, −18.28431) in model units. These translations are
+already in the standing and damaged geometry, the 02 doors, 03 delivery
+and the cobble apron. Offset the apron an additional (−19, +6) in tile
+model units to meet the full terrace corner and clear the road. This is
+already baked into its mesh. At the bend, extend stone courses toward the
+road fade and shorten the right return alongside the building. In the 2048 ×
+1024 cobble maps the right wall projects to U pixel 1524. The last full
+course ends at 1752, an overhang of about 17.8 tile model units. Keep the
+same edge in paint and height, including coverage at the stair foot. Use
+the saved CN6 and matching Blender file under Apothecary/_FINAL. Check
+paving from overhead with and without the decal after future moves. Keep
+the two parked Service carts on the road.
+Attach neither hero to the base. Both rooms use the same positions across
+appearances and the shop shows its cobbles in Worked.
+
+Under the Herbalist canvas the herb basket sits on `DIS_COM_Crate` and the
+rear jar on `CSC_ALL_Barrel_Classical_Worked`. The latter reuses Pantry
+geometry and suppresses Unbuilt. Keep the smaller pot at ground level.
+The mortar and pestle retain 80% of their previous dimensions on the same
+bench. On both Apothecary paints, blend the lower roof timbers into the
+surrounding tile colour. Preserve the diagonal accents.
+
+## Apothecary review
 
 Agree the [architectural brief](quarter-building-art-plan.md) first. Guilds unlocks a place where people can buy prepared remedies. What shape tells the player that from the default camera, even with no Service active? Show how ingredients arrive, where remedies are prepared and where a customer approaches. Compare that silhouette at vanilla maximum zoom with the Herbalist drying raw herbs. Leave room for the Alchemist to read as the specialist. The materials, roof form and number of storeys are open choices.
 
 1. **Test the western yard on Classical 03.** Frame both heroes, the well and the large store together. Check the Apothecary's busiest frontage and both parked Service deliveries against the [full 68-second delivery cycle](../../tools/art/apothecaries_delivery/README.md). The moving donkey runs even with both Services off. Keep the turn at the well and the receiving lane clear.
-2. **Separate occupancy from Service.** In the installed December preview, the Herbalist alone selects 03. In source it selects 02. Keep 02 with fixed closed doors for the Herbalist alone and select 03 with animated doors for the pair. Check both after a reload and test package unload. The [base table](#what-selects-each-base) includes planned combinations.
-3. **Test the Surgeon separately.** [Quarter SQL](../../../Civ%20Supply%20Chains/Data/CSC_Q_APOTHECARIES.sql) and the Lua mirror already supply the Stage 3 healing property. Wire its active interval in `CSC_GamePropertyRanges.artdef` and both Apothecary variants in `CSC_Landmarks.artdef`. Verify the light roof and parked delivery appear with Gunpowder, an adjacent improved base resource and an adjacent Encampment with an Armory. Compare the same pair without the Armory. The Apothecary should revert while 03 and its donkey stay. Ordinary Market sales alone should never turn the Service on.
-4. **Protect existing work.** Use the [top-right quadrant](#allocation-agreed-on-19-december) for Stage 3. The Herbalist repacker writes top left at every mip. Give the Apothecary its own destination and AO bake. Compare untouched cells through the 2×2 mip and regenerate the shared 1×1 average. Keep the final blue tint pass until the full set is together.
-5. **Check both 2D views.** Replace the Library icon fallback in `CSC_APOTHECARIES_ICONS.sql`. The Herbalist's six [building sprites](2d/strategic-view-sprites.md) are wired and cooked. The Quarter's own Strategic View collection in `CSC_Districts.artdef` is still empty. Verify the district ground and both buildings together in game before signing off on placement.
+2. **Separate occupancy from Service.** Keep 02 with fixed closed doors for the Herbalist alone and select 03 with animated doors for the pair. Check both after a reload and test package unload. The [base table](#what-selects-each-base) includes planned combinations.
+3. **Test the Surgeon separately.** [Quarter SQL](../../../Civ%20Supply%20Chains/Data/CSC_Q_APOTHECARIES.sql) and the Lua mirror already supply the Stage 3 healing property. Check its active interval in `CSC_GamePropertyRanges.artdef` and both Apothecary variants in `CSC_Landmarks.artdef`. Verify the light roof and parked delivery appear with Gunpowder, an adjacent improved base resource and an adjacent Encampment with an Armory. Compare the same pair without the Armory. The Apothecary should revert while 03 and its donkey stay. Ordinary Market sales alone should never turn the Service on.
+4. **Protect existing work.** Use the [top-right quadrant](#allocation-agreed-on-19-december) for Stage 3. Use the current two-building Working Files atlas and AO2. Compare untouched cells through the 2×2 mip and regenerate the shared 1×1 average. Preserve the editable retint filters and paths.
+5. **Check both 2D views.** Replace the Library icon fallback in `CSC_APOTHECARIES_ICONS.sql`. The Herbalist's six [building sprites](2d/strategic-view-sprites.md) are wired and cooked. The Quarter has visible and revealed sprites for the intact, pillaged and construction states. The Apothecary still needs its own building sprites. Verify the district ground and both buildings together in game before signing off on placement.
 
 ## Start with the occupied tile
 
@@ -116,7 +141,7 @@ Measurements are Blender units, ten per AE unit. The pines begin above their piv
 
 ### Tint and construction
 
-The matched Blender studies apply a common blue through the red tint-mask channel. This masked an inherited Tailors’ purple in the first in-game pass. The district **TintColor** in `CSC_Landmarks.artdef` controls the filler roofs and well. Apothecaries uses a mid-blue from the Quarter icon, RGB **15, 97, 178**. The store and Herbalist have their own painted surfaces. Check both kinds of colour together. The Campus pole references `FX_Flag_Campus` on its timeline. Static Blender previews cannot show this cloth, terrain deformation or live attachment culling.
+The Blender base reviewer reads the registered Quarter’s TintColor from the source Landmark and applies the RGB multipliers through the red tint-mask channel. For matched composition studies, `--comparison-blue` restores the previous common blue. That override masked an inherited Tailors’ purple in the first in-game pass. Confirm the colour in Civ VI, where the shader and lighting differ. The district **TintColor** in `CSC_Landmarks.artdef` controls the filler roofs and well. Apothecaries uses a mid-blue from the Quarter icon, RGB **15, 97, 178**. The store and Herbalist have their own painted surfaces. Check both kinds of colour together. The Campus pole references `FX_Flag_Campus` on its timeline. Static Blender previews cannot show this cloth, terrain deformation or live attachment culling.
 
 The native `IMP_PLNT_ANC_Bld_B` and `C` cottages display damaged shells and black debris in Construction. The two shared `CSC_ALL_PLNT_ANC_Bld_*` TileBase entries turn off all their construction groups. They retain the Pantry meshes, materials, other state bindings and smoke timeline. The 01 construction yard uses scaffolding and timber. The cottage wrappers cost two more ASTs and XLP entries with no new geometry or texture sheets.
 
@@ -164,10 +189,22 @@ The [Classical 03 delivery prototype](../../tools/art/apothecaries_delivery/READ
 uses the saved Classical 02 layout, a large store with an open receiving lane,
 the shared donkey and the wicker herb box from the Service cart. A Quarter-specific
 parent model and clip add centered double doors between the timber corners.
-The Classical 03 playtest uses a temporary Herbalist-only selector, a cut
-wall and matching closed leaves on Ancient 02. Keep these changes together
-in the preview pantry until the Stage 3 occupant is ready. Verified in Civ VI
-at vanilla maximum zoom. Check the crane and door materials inside the saved
+The Herbalist and damage shell have a framed opening at 11° about (18, −179.96036).
+The leaves pivot at local X = −45. The 26-unit passage widens to 34 inside
+the house to clear the angled sled. Both states have inward-facing sides,
+ceiling and a blind end at X = 24. Inspect every visible interior with
+backface culling on. Preserve the shared donkey's size and animated head dip.
+Ancient and Classical 02 each supply one set of fixed closed leaves. The 03
+base owns the animated pair through the delivery. Keep both heroes independent
+of the base in AE. The real 03 and both heroes are registered in the TileBase
+XLP. The temporary playtest selector and attached hero stay out of main.
+
+The revised 68-second clip keeps the storage end fixed and turns at the door.
+The harness reaches 35.8 units beyond the threshold on departure and 26 on
+return. The exported 2,041 frames passed against the level-ground assembly
+including both Service carts. Earlier game captures predate these turns.
+Recheck slopes, river edges and the two heroes in game after retinting.
+Check the crane and door materials inside the saved
 FGX before cooking. A mismatched export stalled Civ VI on package unload.
 
 The alternate hero’s parked delivery signals a Service reaching another tile. The **animated** donkey belongs to large-storage bases, even with no Services active. [Current delivery assets](delivery-assets.md) and [the ground-pivot trial](storage-ground-pivot-trial.md) split the crane and travelling path from the locally animated donkey and sled. The parent supplies `DonkeyPath`, the shared child supplies the gait. Cargo attaches to `Cargo` or `Cargo_TipUpright`.
@@ -187,23 +224,28 @@ Before changing a hero, overlay the whole 68-second cycle on the saved base. Che
 
 Use a **1024² Quarter set**, one 512² quadrant per hero. Standard and active base colours use matching UVs and the icon palette, with a subdued dark roof and light accents flipping to a brighter light roof and dark accents. Give the Quarter its own normal, metalness, gloss and AO. Reuse repeating material patches within UV1, pack non-overlapping AO islands on UV2 and lay out real emissives on UV3. Follow [shared AO packing](shared-atlas-ao.md) for gutters, variant reuse and separate storage islands. Inspect mip bleed and compare the result in matched game views.
 
-The Herbalist uses the top-left cell on both B sheets and the Quarter N/M/G/AO.
-UV2 uses a joint 496² bake for the house, bench, basket, cart, shade and bed.
-The shell and moving doors sample the white margin. UV3 retains the independent
-512² `CSC_Quarter_Windows_E`. Storage S/M/L uses the bottom-right cell,
-including the damaged Large shell. Keep donor mesh group names intact.
+The Herbalist uses the top-left cell on both B sheets and the Quarter N/M/G.
+Both building materials bind `CSC_Atlas_AO2_APOTHECARIES`. Its top-left
+512² cell contains 832 separate UV2 islands for the intact house and the
+shared Construction and Pillaged shell, including both foundations and the
+lined bay. The Apothecary uses the upper right for both paints, N/M/G and
+AO2, including bench and Surgeon. The cobbles and scaffolding retain separate
+materials. Reserve the lower left for Alchemist and lower right for storage.
+The bench, basket, cart, herb box and delivery retain the first AO atlas
+through `CSC_APOTHECARIES_Herbalist_Prop_Paint`. The garden, storage and
+moving doors keep their original UVs. UV3 retains the independent 512²
+`CSC_Quarter_Windows_E`. Keep donor mesh group names intact.
+See [Herbalist state AO](../../tools/blender/csc_model/README.md#herbalist-state-ao).
 
 Follow the [3D completion checklist](../../tools/blender/csc_model/README.md#finish-a-3d-asset-on-shadow).
-The permanent source is `Desktop/Working Files/3D Art/APOTHECARIES/Herbalist`.
-Edit the high-resolution `Herbalist_B.png` and `Herbalist_B_2.png` there.
-For tint-only changes run the following from the repository root, then check
-the staged DDS files, promote the affected maps and recook. Use the existing
-UV2 bake for colour edits. A new unwrap requires matching geometry exports.
-
-```powershell
-$q = "$HOME/Desktop/Working Files/3D Art/APOTHECARIES"
-python project/tools/art/pack_herbalist_atlas.py "$q/Herbalist" "$q/Atlas/Quarter_A.png" "$HOME/Desktop/Codex/Herbalist-repack"
-```
+Under `Desktop/Working Files/3D Art`, use the two building folders in
+`APOTHECARIES` and retint from `APOTHECARIES/Atlas/CSC_Atlas_B_APOTHECARIES_2k.xcf`.
+Keep the 2K XCF editable. Reduce the complete colour sheets in sRGB to
+1024² with mips. Use the original filenames in `Textures` for all seven
+runtime DDS sources, including `CSC_Atlas_B_APOTHECARIES.dds` and
+`CSC_Atlas_B_APOTHECARIES_2.dds`. Full-size test exports are temporary.
+The old Herbalist-only repack predates the Apothecary.
+Preserve existing UV2 for tint changes. Re-export both meshes after a new bake.
 
 Use the Firaxis browser as the broad search index. Keep a small proven list with identity, package/library, era/DLC, extents, pivot, material dependencies, state behaviour, screenshot and known pitfalls. Keep editable CSC masters, custom variants and their atlas allocation history. A catalogue hit alone does not establish suitability for a TileBase. Reuse the native dependency directly when it works. If visibility fails, prefer a suitable substitute, then a state-only CSC AST referencing native geometry and materials. Count the extra entry. Never change the Pantry.
 
@@ -242,7 +284,7 @@ The full Apothecaries check expects all eight rows, including Ancient 02. Use `-
 |---|---|---|
 | Base selection | [Quarter audit](../../tools/art/audit_quarter_bases.py) checks expected building sets by era, priority, three-way rule and intervals, roads, storage and delivery references, selected XLP/AST resolution, empty-base CON models and flag presence, Apothecaries tint and B/C cottage visibility | Actual art-era selection, flag colour, equipment, layout, damage, props left in openings and in-game transitions |
 | Hero variants and states | Same audit checks Apothecaries’ variant counts, active rule names and interval presence, prints direct group visibility, checks known Herbalist prop sources and culling | Classify bundled groups and all other attachments, nested overrides, terrain follow and observed state. The checker cannot infer prop roles from one merged group |
-| Model, roads and budgets | `blender/csc_model/validate.py` checks recipe geometry, UV layers, intersections and sampled road masks. `blender/scene_export/asset_contract.py` checks declared states | Verify saved AST after export. Some recipes assert 110 locally and the attachment helper can start OPTIONAL. Inspect effective alpha, yard readability, lane clearance and actual exported counts |
+| Model, roads and budgets | `blender/csc_model/validate.py` checks recipe geometry, UV layers, intersections and sampled road masks. `blender/scene_export/asset_contract.py` checks declared states | Verify saved AST after export. Check storey heights independently of the roof. The attachment helper can start OPTIONAL. Inspect effective alpha, yard readability, lane clearance and actual exported counts |
 | Reuse, maps and cook | The Quarter audit lists local Worked hero material slots and source DDS sizes. `blender/verify_prop_library.py`, `art/audit_art_orphans.py` and `art/audit_legacy_emissive.py` cover specific inventories. `quarter_contracts/validate_quarter.py` covers naming and data conventions | Check atlas ownership, final channel binding, UV2 bake, UV3 glow, dependency closure, cook log and installed package. A terrain preview or AST render cannot establish night or live culling |
 | Animation | `tools/art/check_delivery_road_alignment.py`, `validate_delivery_door.py`, `validate_delivery_deck.py` and `check_delivery_hidden_reset.py` cover specific previous trials | Retarget measurements to the new assembly. Inspect the entire loop on level and sloping terrain with both hero variants |
 | Final approval | Reconstruct the saved assembly and compare matched views | Inspect with neighbours first at **vanilla maximum zoom**, day and night. Also check a slope, several angles, both build orders, all Service masks and the construction → worked → pillaged → repaired sequence. Extra zoom is diagnostic |
@@ -252,6 +294,25 @@ The full Apothecaries check expects all eight rows, including Ancient 02. Use `-
 The lane leads to a working house with an open preparation yard. Raw herbs move from baskets to the shade and drying racks, then to the mortar, jars and Shrine delivery cart. The loft is also the herbalist’s home. A single warm light behind the suspended herbs and smaller side windows signals occupancy. The broad stone foot, continuous timber corners and taper support a projecting roof. This is a fictional early workshop. The oversized mortar and blue roof carry the occupation and Quarter identity at gameplay scale.
 
 Both intact variants share geometry. The mortar, basket and cart also allow Unworked. The pots use `CSC_ALL_Pot_Orange_Worked` and `CSC_ALL_Camp_Pot_Worked` to retain the native appearance without their inherited construction or damage states. See the [procedural recipe notes](../../tools/blender/csc_model/README.md#herbalist-and-incense-bearer).
+
+The Herbalist foundation was revised on 22 December 2026. The original stone
+plinth ended at Z = −5. The shared [footings](../../tools/blender/csc_model/recipes/herbalist.py)
+continue all eight sides to −30, the doorstep to −16 and the five awning
+and rack supports to −18. The threshold stays at zero. Compare floor breaks
+and wall heads against the Wind Mill house (37.5 and 60) and Bakery (35 and
+65). Uniform scaling preserves the arch, taper and windows. At 78% the
+Herbalist reaches 37.44 and 59.28, with the roof at 85.8. The 75% Apothecary
+reaches 38.25 and 62.25. Keep buried support depth and road access.
+The stone repeats in two bands beneath the old edge. All 78 new triangles
+in each state have baked UV2 and dark UV3. The AO pass preserves UV1 and UV3.
+
+The Pantry Library (`DIS_CMP_Base_Library2`, mesh `Library031`) has a broad
+lower ring at −31.92. The Herbalist follows the local [Wind Mill](windmill-tower.md)
+depth of −30. The Workshop and Market have multiple levels of support with
+minima of −21.23 and −21.96. These are local FGX measurements. Check the
+buried [surface probes](../../tools/art/heroes/CSC_APOTHECARIES_Herbalist.json)
+in both states and inspect the doorstep and post feet on a river bend and
+slope in game. The earlier game captures predate this change.
 
 | State | What to check in the saved assembly and in game |
 |---|---|
@@ -265,9 +326,9 @@ The Wind Mill and Textile Workshop share geometry across Construction and Pillag
 
 Use the full Quarter audit for both Herbalist variants. It checks group visibility, burn and emissive bindings, props and debris pivots. Visual review still determines scale, alignment, light spill and whether the transition reads clearly.
 
-For pillage calibration, measure the decal planes in the exported FGX. The Wind Mill’s five large planes and the Textile Workshop’s four `PIL_Base` planes span 135–150 × 77–85 model units. Both overlap at the building perimeter. The Workshop adds smaller, individually fitted patches for lost equipment. The reusable card spans about 100 × 50 before scaling. The Herbalist uses scales 1.34, 1.40 and 1.44 at the west, front and east roof edges, 1.29 under the awning, 0.76 at the rack and 0.62 on the table. Check the combined visible rubble against the road and surviving buildings.
+For pillage calibration, measure the decal planes in the exported FGX. The Wind Mill’s five large planes and the Textile Workshop’s four `PIL_Base` planes span 135–150 × 77–85 model units. Both overlap at the building perimeter. The Workshop adds smaller, individually fitted patches for lost equipment. The reusable card spans about 100 × 50 before scaling. The Herbalist scales the original roof references by 0.78. Its west, front and east spills use 1.0452, 1.092 and 1.1232. Use 1.0062 under the awning, 0.5928 at the rack and 0.62 on the independently scaled table. Check the combined visible rubble against the road and surviving buildings.
 
-The Herbalist smoke starts at (6.8, −179.8, 47.5) in tile model units, behind the west pier. The front sill, jambs and lintel now frame an open bay. Keep the floorboards visible through it. The side and rear vents have open frames too. The door, threshold, square ground-floor window, plaster, band and supporting walls come from the same recipe functions as Worked. Inspect the plume in motion alongside the shared construction shell.
+The Herbalist smoke starts at (8.09, −193.03, 37.05) in tile model units, behind the west pier. The front sill, jambs and lintel now frame an open bay. Keep the floorboards visible through it. The side and rear vents have open frames too. The door, threshold, square ground-floor window, plaster, band and supporting walls come from the same recipe functions as Worked. Inspect the plume in motion alongside the shared construction shell.
 
 Run the [custom hero checks](../../tools/art/heroes/README.md) on both variants. The full audit includes the separate native geometry command. Compare actual window positions, paint and frame openings against Worked before approval. The previous shell with a clipped dark panel failed the opening check even though its state bindings were correct.
 

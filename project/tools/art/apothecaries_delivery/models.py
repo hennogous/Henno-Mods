@@ -16,6 +16,7 @@ tools = root/"project/tools"
 sys.path[:0] = [str(tools/"blender"), str(tools/"blender/scene_export")]
 import export_scene as ex
 import render_ae_asset as renderer
+from csc_model.herbalist_site import ORIGIN, STORAGE, YAW, GATE_X
 
 src = root/"Civ Supply Chains"
 Q = "CSC_APOTHECARIES_"
@@ -28,8 +29,8 @@ gate_name = "Herbalist_Service_Doors"
 # identities distinct through CN6, GEO and the AST state bindings.
 shared_crane = "CSC_Fixed_Crane_"
 local_crane = "CSC_APOTH_Crane_"
-origin = np.array([18,-162,0])
-pivot = np.array([-31.39355,167.99297,0])
+origin = np.array([*ORIGIN,0])
+pivot = np.array([*STORAGE, 0])
 
 
 def rot(angle):
@@ -37,7 +38,7 @@ def rot(angle):
     return np.array([[c,-s,0],[s,c,0],[0,0,1]])
 
 
-house = rot(math.radians(16))
+house = rot(math.radians(YAW))
 storage = rot(.386455)
 
 
@@ -101,60 +102,33 @@ def check_delivery_materials(path, out):
 
 
 def entrance(out):
+    """Use the master opening and generate only its matching stationary doors.
+
+    The portal, UV2 bake and timber are authored together in both house meshes.
+    Reject a solid wall or a missing jamb regardless of native vertex order.
+    """
     folder = out/"stage/Geometries"
-    files = {str(src/"Geometries"/(H+".fgx")):{}}
-    renderer.prepare_geometry(SimpleNamespace(geometries=files),out/"cache",out)
-    native = json.loads(Path(next(iter(files.values()))["extracted"]).read_text(encoding="utf-8-sig"))
-    old, = native["meshes"]
-    xyz = (np.array([v["position"] for v in old["vertices"]])-origin)@house
-    tr = np.array(old["triangles"])
-    # Match the saved 1492-vertex export. Guard the planter and the two west
-    # wall quads so a later topology change cannot silently cut the wrong wall.
-    assert len(xyz)==1492
-    for i,j,low,high in [(12,14,[-35,-24,-5],[-34,24,11]),(28,30,[-34,-23,11],[-33,23,45]),
-                         (272,368,[-46.28,-15.57,8],[-29.5,19.61,19.62])]:
-        v = xyz[tr[i:j,:3].flatten()]
-        assert np.allclose([v.min(0),v.max(0)],[low,high],atol=.03), (v.min(0),v.max(0))
-    keep = np.delete(tr,np.r_[12:14,28:30,272:368],axis=0)
-    indices, remap = np.unique(keep[:,:3].flatten(),return_inverse=True)
-    keep[:,:3] = remap.reshape(-1,3)
-    vertices = [sum((old["vertices"][i][k] for k in ("position","normal","tangent","binormal","uv","uv2","uv3")),[])
-                for i in indices]
-    mesh = dict(name=H+"_Mesh",materials=[dict(name=paint)],vertices=vertices,triangles=keep.tolist())
-    # Carry the front chamfer's upright oak grain onto the rear chamfer.
-    # Each chamfer has its own four UV vertices, in the same winding order.
-    for dest,ref in zip(tr[26:28,:3].flat,tr[30:32,:3].flat):
-        j=int(np.searchsorted(indices,dest))
-        assert indices[j]==dest and xyz[dest,0]<-24 and xyz[dest,1]>21
-        vertices[j][12:14]=old["vertices"][ref]["uv"]
-
-    # Symmetric cheeks leave both chamfered corner posts visible. Crop
-    # each side from its own end of the original stone and plaster fields.
-    def edge(z):
-        return 34+(11-z)/(16 if z<=11 else 34)
-    for bot,top,tile in [(-5,11,3),(11,28,0),(28,45,0)]:
-        for side in ([0] if bot==28 else [1,-1]):
-            def line(z):
-                w=edge(z)
-                return [(-w,-13 if side==-1 else w-11,z),(-w,13 if side==1 else 11-w,z)]
-            u,v={1:(0,.215),-1:(.785,1),0:(0,1)}[side]
-            quad(mesh,[*line(bot),*line(top)[::-1]],tile,
-                 crop=(u,.5 if bot==11 else 0,v,.5 if bot==28 else 1))
-    for y in (-14.5,14.5):
-        timber(mesh,[-34,y,13],[4,3,34])
-    timber(mesh,[-34,0,30.5],[5,34,5])
-    model = dict(asset_id=H,kind="building",meshes=[mesh])
-    cn = out/(H+".cn6")
-    ex.write_cn6(cn,model)
-    convert(cn,folder/(H+".fgx"))
-    ex.write_xml(folder/(H+".geo"),ex.geometry(model,ex.read_xml(src/"Geometries"/(H+".geo"))))
-
-    # Ancient 02 shares the Worked wall but has no delivery rig. Put the
-    # matching closed leaves on the early base in the preview pantry only.
+    folder.mkdir(parents=True, exist_ok=True)
+    sys.path.insert(0, str(tools/"art"))
+    import audit_hero
+    spec = audit_hero.bases.profiles()[H]
+    for suffix in ("", "_CON+PIL"):
+        name = H + suffix
+        fgx = folder/(name+".fgx")
+        if not fgx.exists():
+            for ext in (".geo", ".fgx"):
+                shutil.copyfile(src/"Geometries"/(name+ext), folder/(name+ext))
+        files = {str(fgx): {}}
+        renderer.prepare_geometry(SimpleNamespace(geometries=files), out/"cache", out)
+        native = json.loads(Path(files[str(fgx)]["extracted"]).read_text(encoding="utf-8-sig"))
+        surface = audit_hero.Surface(native["meshes"][0], spec)
+        errors = list(audit_hero.portal_issues(surface, spec, name))
+        if errors:
+            raise ValueError(errors)
     closed=H+"_ClosedDoors"
     fixed=dict(name=closed+"_Mesh",materials=[dict(name=paint)],vertices=[],triangles=[])
     for i in range(2):
-        timber(fixed,[-36,-6.7+i*13.4,13],[1.7,13.55,32],1-i,fixed=True)
+        timber(fixed,[GATE_X,-6.7+i*13.4,13],[1.7,13.55,32],1-i,fixed=True)
     model=dict(asset_id=closed,kind="building",meshes=[fixed])
     cn=out/(closed+".cn6")
     ex.write_cn6(cn,model)
@@ -211,7 +185,7 @@ def delivery(out):
     for i,name in enumerate(("SouthGate","NorthGate")):
         names.append(name)
         bones.append(f'{len(bones)} "{name}" 0 0 0 0 0 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1')
-        timber(gate,[-36,-6.7+i*13.4,13],[1.7,13.55,32],1-i)
+        timber(gate,[GATE_X,-6.7+i*13.4,13],[1.7,13.55,32],1-i)
     lines = data[:2]+bones
     vertices = False
     for line in data[data.index("meshes:10"):data.index('mesh:"CSC_ALL_Delivery_Donkey"')]:

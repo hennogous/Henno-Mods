@@ -9,12 +9,38 @@ import bpy
 import sys
 import json
 import math
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from mathutils import Matrix, Vector
 
 from runpy import run_path
 
 sys.dont_write_bytecode = True
+
+
+def district_tint(base_name, comparison_blue):
+    """Use the game field for registered Quarters, including worktree previews."""
+    quarter = base_name.split("_", 2)[1] if base_name.startswith("CSC_") else ""
+    district = f"DISTRICT_CSC_{quarter}_QUARTER"
+    fallback = (0.105, 0.435, 0.80, 1)
+    if comparison_blue:
+        return "Shared comparison blue", fallback
+    path = Path(__file__).resolve().parents[3] / "Civ Supply Chains/ArtDefs/CSC_Landmarks.artdef"
+    rows = ET.parse(path).findall("./m_RootCollections/Element/Element")
+    for row in rows:
+        if row.find(f"m_Name[@text='{district}']") is None:
+            continue
+        field = row.find("./m_Fields/m_Values/Element/m_ParamName[@text='TintColor']/..")
+        if field is None:
+            raise ValueError(f"{district} has no TintColor in {path}")
+        rgb = tuple(float(field.findtext("m_" + c)) for c in "rgb")
+        if not all(0 <= value <= 255 for value in rgb):
+            raise ValueError(f"Invalid {district} TintColor {rgb}")
+        # Approximate the game mask multiplier. The game owns lighting and tonemapping.
+        return f"{district} TintColor {rgb}", (*[value / 255 for value in rgb], 1)
+    return f"No registered {district}, using comparison blue", fallback
+
+
 Inspector = run_path(str(Path(__file__).parent / "csc_model/references/render.py"))[
     "Inspector"
 ]
@@ -25,12 +51,14 @@ parser.add_argument(
     "--hero", help="Optional independently selected building AST identity"
 )
 parser.add_argument("--plan", action="store_true")
+parser.add_argument("--comparison-blue", action="store_true", help="Use a common blue across Quarters for composition comparisons")
+parser.add_argument("--neighbour", help="Second hero to review alongside the first")
 parser.add_argument("--save", action="store_true")
 opt = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 W = opt.directory.resolve()
 job = json.loads((W / "bases.json").read_text(encoding="utf-8"))
 job["output"] = str(W)
-names = [opt.base] + ([opt.hero] if opt.hero else [])
+names = [n for n in (opt.base, opt.hero, opt.neighbour) if n]
 if not all(n in job["roots"] and Path(n).name == n for n in names):
     parser.error("Choose prepared AST identities")
 title = "-".join(names)
@@ -47,7 +75,9 @@ for i, o in enumerate(b.objects):
             p.z = 0.055 + i * 0.0006
             v.co = o.matrix_world.inverted() @ p
         o.visible_shadow = False
-sc["preview_tint"] = "Blue field approximated through red TintMask channel"
+label, tint = district_tint(opt.base, opt.comparison_blue)
+sc["preview_tint"] = label
+print("Preview tint", label, flush=True)
 for mat in bpy.data.materials:
     if mat.use_nodes and mat.node_tree.nodes.get("TintMask"):
         nt = mat.node_tree
@@ -60,8 +90,8 @@ for mat in bpy.data.materials:
         base = target.links[0].from_socket
         mix = nodes.new("ShaderNodeMixRGB")
         mix.blend_type = "MULTIPLY"
-        mix.label = "Preview blue • mask R"
-        mix.inputs[2].default_value = (0.105, 0.435, 0.80, 1)
+        mix.label = "District tint • mask R"
+        mix.inputs[2].default_value = tint
         nt.links.new(red.outputs["Red"], mix.inputs[0])
         nt.links.new(base, mix.inputs[1])
         nt.links.new(mix.outputs[0], target)

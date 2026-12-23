@@ -46,6 +46,11 @@ def unwrap(objects, out, size=1024, pad=5):
                 pts = np.column_stack((pts[:, 1], 1 - pts[:, 0]))
                 w, h = h, w
             patches.append((float(w), float(h), o, indices, pts))
+    pack_patches(patches, objects, out, size, pad)
+
+
+def pack_patches(patches, objects, out, size=1024, pad=5):
+    """Pack measured (width, height, object, loops, unit UVs) charts, including non-quads."""
     # Keep authored insertion order for equal extents. Changing this would
     # reshuffle the Stonecutter reference even if no coordinates changed.
     patches.sort(key=lambda t: (-t[1], -t[0]))
@@ -84,7 +89,7 @@ def unwrap(objects, out, size=1024, pad=5):
     print("UV2", len(patches), "patches", texels, "pixels/unit", flush=True)
 
 
-def bake(sc, objects, mat, out, name):
+def bake(sc, objects, mat, out, name, *, white_gutters=False):
     unwrap(objects, out)
     nt = mat.node_tree
 
@@ -121,9 +126,14 @@ def bake(sc, objects, mat, out, name):
     tex.location = (-600, 520)
     im = bpy.data.images.new(name + " • local occlusion", 1024, 1024, alpha=False)
     im.colorspace_settings.name = "Non-Color"
+    # A packed state atlas is reduced to half size before mip generation.
+    # Uncovered texels should contribute neutral AO when distant mips mix islands.
+    if white_gutters:
+        im.generated_color = (1, 1, 1, 1)
     tex.image = im
     nt.nodes.active = tex
-    bpy.ops.object.bake(type="EMIT", margin=4, margin_type="EXTEND", use_clear=True, uv_layer="UV2")
+    bpy.ops.object.bake(type="EMIT", margin=4, margin_type="EXTEND",
+                        use_clear=not white_gutters, uv_layer="UV2")
     im.filepath_raw = str(out / (name + "_A.png"))
     im.file_format = "PNG"
     im.save()

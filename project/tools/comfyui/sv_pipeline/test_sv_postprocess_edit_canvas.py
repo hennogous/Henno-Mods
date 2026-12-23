@@ -12,12 +12,37 @@ from sv_postprocess import (
     PostProcessConfig,
     RevealedPostProcessConfig,
     composite_ground_shadow,
+    composite_overlay,
     is_canonical_sv_edit_source,
     process_from_preshadow,
 )
 
 
 class ExportedCanvasTests(unittest.TestCase):
+    def test_quarter_pillage_wraps_around_emblem(self):
+        for state, dy in (("visible", 8), ("revealed", 3)):
+            with self.subTest(state=state):
+                path = Path(__file__).parent / "images" / f"sv_{state}_pillaged.png"
+                with Image.open(path) as plate:
+                    expected = plate.convert("RGBA").crop((64, 64 - dy, 192, 192 - dy))
+                clear = Image.new("RGBA", (128, 128))
+                options = dict(preserve_native_scale=True, offset_y=dy)
+                flames = composite_overlay(clear, path, **options)
+                self.assertEqual(flames.tobytes(), expected.tobytes())
+                ink = (25, 115, 215, 255)
+                emblem = Image.new("RGBA", clear.size, ink)
+                result = composite_overlay(emblem, path, **options)
+                front = Image.alpha_composite(emblem, flames)
+                for point in ((72, 32), (35, 68), (92, 91)):
+                    self.assertNotEqual(front.getpixel(point), ink)
+                    self.assertEqual(result.getpixel(point),
+                                     ink if point == (72, 32) else front.getpixel(point))
+                # Buildings still draw the entire plate in front.
+                building = Image.new("RGBA", (256, 256), ink)
+                with Image.open(path) as plate:
+                    self.assertEqual(composite_overlay(building, path).tobytes(),
+                                     Image.alpha_composite(building, plate.convert("RGBA")).tobytes())
+
     def test_building_shadow_cannot_leak_in_front_of_work_table(self):
         sprite = Image.new("RGBA", (18, 12))
         sprite.paste((80, 90, 100, 255), (1, 1, 6, 8))

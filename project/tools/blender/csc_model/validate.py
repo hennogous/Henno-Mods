@@ -161,6 +161,22 @@ def load(path, expanded):
     return sc, parts, signatures
 
 
+def check_herbalist_storeys(mesh):
+    """Measure the actual sill perimeter and wall head, excluding the loading bay."""
+    heights = np.array([v.co.z for v in mesh.vertices])
+    # Identify both eight-sided rings independently of the pitched roof.
+    from csc_model.herbalist_site import SCALE
+    from csc_model.architecture import octagon
+    xyz = np.array([v.co[:] for v in mesh.vertices])
+    bands = []
+    for w, d, cut, z in [(33, 30, 8, 48), (30, 27, 7, 76)]:
+        ring = np.array(octagon(0, 0, w, d, cut, z))*SCALE
+        indices = np.linalg.norm(xyz[None,:,:]-ring[:,None,:],axis=2).argmin(axis=1)
+        assert np.allclose(xyz[indices], ring, atol=.01), "Missing storey ring"
+        bands.append(heights[indices].mean())
+    assert 35 <= bands[0] <= 39 and 20 <= bands[1]-bands[0] <= 30, bands
+
+
 def verify(D, recipe, neighbours, reference):
     name = NAMES[recipe]
     _, _, other = load(D / (name + "-Expanded.blend"), True)
@@ -195,7 +211,7 @@ def verify(D, recipe, neighbours, reference):
                 assert len(hit) >= 3 and abs(hit[1] - (110 / 0.91 - 1.9 - 26 + 4.1)) < 0.01
         assert abs(results[hall.name]["top"] - 110) < 0.01
     if recipe == "herbalist":
-        assert abs(results[hall.name]["top"] - 110) < 0.01
+        check_herbalist_storeys(hall.data)
     roads = road_check(sc, objs)
     deliveries = [o.name for o in objs if o.get("road_delivery")]
     assert all(sig[key]["addition"] for key in deliveries)

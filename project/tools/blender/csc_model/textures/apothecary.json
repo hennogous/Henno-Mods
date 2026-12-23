@@ -1,4 +1,5 @@
 {
+  "gloss_pairs": [["porcelain wrap", "dressed stone", 35], ["blue slate", "paving", 18], ["glazed ridge", "oiled oak", 15], ["aqua", "linen", 35]],
   "regions": {
     "dressed stone": ["masonry",[0.005859375,0.740234375,0.244140625,0.908203125]],
     "blue slate": ["roof",[0.380859375,0.466796875,0.994140625,0.728515625]],

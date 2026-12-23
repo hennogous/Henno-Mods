@@ -163,9 +163,17 @@ Documentation outside the mod content tree is split by audience:
 - **M&C integration file**: `Data/CSC_Q_BAKERS_MC_MODE.sql` — separate file, loaded only when M&C mode is active.
 - **Specialty Products boundary**: Product substrate/shims, Aristocrat hidden building/slots/grant scripts, Product GreatWorks UI handlers, Product icons/text, Specialty Product project rows, and the option that removes vanilla M&C Product projects are parked in the sibling `TaxesPolitics/` project. CSC keeps only Industry/Corporation improvement interactions plus the M&C remove-city-bonuses option.
 - **Art collaboration**: Henno directs the base kit and reviews concepts; the assistant is authorised to develop contextual concept images and build the agreed 3D prop scenes in Blender. Recolouring may be done by the assistant or Henno using the existing GIMP path templates. In-game review remains a shared checkpoint; follow the current task's scope.
-- **AE placement authority (13 October 2026)**: AE owns final assembly, placements and duplicates. Blender delivers geometry/prop-kit/decal masters and optional review proposals; exports must preserve AE edits. Alternates retain standard props and add service props. Reuse shared base-building PIL decals; Henno manually attaches his reusable debris decal to selected props. Final 2D inputs reconstruct the saved AST through `project/tools/blender/render_ae_asset.py`. See `project/docs/art/ae-owned-assembly-workflow.md` and the overriding CSC skill reference.
+- **AE placement authority (13 October 2026)**. AE owns final assembly, placements and duplicates. Preserve AE edits on export. Alternates retain standard props and add Service props. Preserve existing kit debris placements. For custom heroes the agent fits and verifies debris against the actual damage. Final 2D inputs reconstruct the saved AST through `project/tools/blender/render_ae_asset.py`. See `project/docs/art/ae-owned-assembly-workflow.md` and the overriding CSC skill reference.
 
 ## 3D art direction and review
+
+For **every custom Quarter hero**, including partial fixes, start with the
+[hero checklist](project/tools/art/heroes/workflow.md) and run
+`python project/tools/art/hero_progress.py <standard-AST-stem> --details`.
+The agent maintains the building's record across sessions, captures approvals,
+reopens affected checks and records the next action before switching tasks.
+Respect holds and partial scope. Require current evidence and `--ready`
+before declaring the whole asset complete.
 
 For substantive CSC 3D work, load `visual-development` by default alongside
 `civ6-art` and `civ-supply-chains`. This includes new props, buildings and scenes,
@@ -182,6 +190,9 @@ before inspecting detail. Preserve approved concepts, Henno's edits and AE place
   from the same camera. Preserve doors, windows, storeys, supports and roof
   lines wherever structure survives. Leave open frames at broken windows.
   Check raised props against the actual platform and verify in game.
+- Whenever a building interior is visible, model inward-facing surfaces.
+  Inspect exported meshes with backface culling on through open doors, arches,
+  exposed bays and roof breaks. Check all visible states and moving poses.
 - Plan ground wear with every occupational scene. Trace the walk from the
   district road to the door and the movement of tools, goods and workers.
   Inspect existing baked and attached decals first. Reuse the shared organic

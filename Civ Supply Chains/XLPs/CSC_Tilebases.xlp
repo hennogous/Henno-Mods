@@ -586,6 +586,10 @@
 			<m_ObjectName text="CSC_ALL_Camp_Pot_Worked"/>
 		</Element>
 		<Element>
+			<m_EntryID text="CSC_ALL_Barrel_Classical_Worked"/>
+			<m_ObjectName text="CSC_ALL_Barrel_Classical_Worked"/>
+		</Element>
+		<Element>
 			<m_EntryID text="CSC_ALL_PLNT_ANC_Bld_B"/>
 			<m_ObjectName text="CSC_ALL_PLNT_ANC_Bld_B"/>
 		</Element>
@@ -624,6 +628,42 @@
 		<Element>
 			<m_EntryID text="CSC_APOTHECARIES_Classical_Base_02"/>
 			<m_ObjectName text="CSC_APOTHECARIES_Classical_Base_02"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Herbalist_HerbBox"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Herbalist_HerbBox"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Delivery"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Delivery"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Storage_L"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Storage_L"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Classical_Base_03"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Classical_Base_03"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Apothecary"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Apothecary"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Apothecary_2"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Apothecary_2"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Apothecary_Bench"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Apothecary_Bench"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Apothecary_Bench_2"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Apothecary_Bench_2"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Apothecary_Surgeon"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Apothecary_Surgeon"/>
 		</Element>
 	</m_Entries>
 	<m_AllowedPlatforms>

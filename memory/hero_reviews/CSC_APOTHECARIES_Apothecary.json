@@ -1,0 +1,266 @@
+{
+  "hero": "CSC_APOTHECARIES_Apothecary",
+  "checks": {
+    "brief": {
+      "state": "checked",
+      "note": "Henno accepted the Stage 3 dispensing hall brief. Measure and sell prepared medicines, preserve the Herbalist's drying role and reserve distillation for the Alchemist. See project/tools/art/heroes/CSC_APOTHECARIES_Apothecary.md and the later blockout decision.",
+      "rule": "cdc907d7ef64abf62a269baf7d6a771a85c4440ae828d8e85a640fcdff2240c7",
+      "date": "2026-12-23T11:12:10+00:00"
+    },
+    "references": {
+      "state": "checked",
+      "note": "Brief, Worked comparisons. Shop B canopy, Market walls, Workshop recess and Armory wing. Compare painted edges with the Library and scale with the Herbalist.",
+      "rule": "554f9192008db49a34c95c0e32421d322ebe1d32940cf12e192c96e04c0fef20",
+      "date": "2026-12-23T11:12:10+00:00"
+    },
+    "concept": {
+      "state": "checked",
+      "note": "Reviewed paired images and independent studies. Henno chose a rectangular indoor dispensary with a real stone arch, raised work area, cabinet and porcelain. Surgeon delivery for Service. Images guide the composition only.",
+      "rule": "10a96ad209bb997124c9d62526f6ab951644fde12a86025e7ddd59d6ad764264",
+      "date": "2026-12-23T11:12:11+00:00"
+    },
+    "blockout": {
+      "state": "checked",
+      "note": "75% about (-148.93011,-18.28431). Floor break 38.25, wall head 62.25. Independent road apron. Compared Wind Mill house and Bakery.",
+      "rule": "ff89c6f499ab93f687677a5cbfa095fb119b86954715cce4ee9d121dfc78e5f3",
+      "date": "2026-12-23T17:00:47+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Standard.png": "ee0ac14f6fd1e03f094b434303eb9ee2dd9acf6519a181d3233ed7bc7afada09",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Service.png": "9af0de6d27c204b1686717d15f77c22cdf54ebe635c00eea641be35ca248804e"
+      }
+    },
+    "site": {
+      "state": "partial",
+      "note": "Baked the two translations from AE into all structures. Fixed 02 doors, 03 delivery on the saved store pivot. Two temporary attachments removed. Check steep terrain.",
+      "rule": "5b36afc119befc8cc76200d356bb6a51883f4bedf13e56035499e752ac72defc",
+      "date": "2026-12-23T17:00:47+00:00",
+      "files": {
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Ancient_Base_02.ast": "4f64afd23a1252a9dc85eb0bc3ba61837883a50d82c7f0fee56233e0decae661",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_02.ast": "2cc517817fd261c849ab713a984fa9b13e3ccd21b79fe8a0633e056c2f6c8ac9",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast": "781e6a76ba1aefdf5e65037b8bf0005aa7edeff07e3861b53e4ebd705538361c",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Standard.png": "ee0ac14f6fd1e03f094b434303eb9ee2dd9acf6519a181d3233ed7bc7afada09",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/River.png": "1ab3042c18cb214997da3ba18257e63289edbda533b66bc08f0391e23eb3b502",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/integrity.log": "b7ef36db4cb837d21daa13bd3fe5ee2e5cb687f568aedbd3f3139a13e75aa524",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Paving.png": "da378f5de9489b62a400f19fdd547c23cd45aefe4778752814600b4f9bde96cc"
+      }
+    },
+    "allocation": {
+      "state": "checked",
+      "note": "Top right 512 cell of the 1K runtime atlas. Keep lighting separate.",
+      "rule": "35bd58e2650df573183d029236c90af751a46d3bd3addaf4866d45fcb888ab3d",
+      "date": "2026-12-23T17:00:47+00:00",
+      "files": {
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo": "22829a6c87193cf4a079506f7be9ec14ce2e62d304dedee7d3c50fe53e62bebd"
+      }
+    },
+    "service": {
+      "state": "partial",
+      "note": "Both parked carts and native donkey checked on edited 03 over 2041 frames. Original gait and head dip. Check visibility and slopes in game.",
+      "rule": "b7fa2b0576917255e036cd2bf5e7979306dd6bc0994239b05e0803c44eccf9ee",
+      "date": "2026-12-23T18:39:59+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/clear.log": "bb387062427c702df89611bd97f2126ac7f13141acb9ad7c629cbbdb5d82e8c4",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Delivery.fgx": "8fa81410b502fd01db42281d791a79c28ce875445647790d08403f88be14ba3e",
+        "Civ Supply Chains/Animations/CSC_APOTHECARIES_Delivery.fgx": "6c038c294a1601addb99153d10d54c17b343c0bdec1ff3eb30070adc281db2cb",
+        "Civ Supply Chains/Geometries/CSC_ALL_Delivery_Donkey.fgx": "98ad76611e97cd80587f2bbd87553c178a1cb1fc61a5db59d46ecea81b51ee29"
+      }
+    },
+    "paint": {
+      "state": "partial",
+      "note": "Retained diagonal accents, matched remaining fascia to each roof in the 2K XCF and both DDS exports.",
+      "rule": "8cf22116eea827f30d052de0984069cb5eebac6b44273cf7563f24589e682d71",
+      "date": "2026-12-23T17:00:47+00:00",
+      "files": {
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "7309899d9dca3abd43cde53f15f259efc8ba508f234b99342937efe4e0ca0e52",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "c6de6b6db34e9b6a69dee8e7f0fc2ceb435963d872ab395be21e89ed11dafde6",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/paint.log": "2e38c65f689b90b0ad525a21195cb637e81800185945cb2987064b1eb92793f5",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Standard.png": "ee0ac14f6fd1e03f094b434303eb9ee2dd9acf6519a181d3233ed7bc7afada09",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Service.png": "9af0de6d27c204b1686717d15f77c22cdf54ebe635c00eea641be35ca248804e"
+      }
+    },
+    "shell": {
+      "state": "partial",
+      "note": "Matched scaled states. Confirm surviving faces and supports in the new profile.",
+      "rule": "bf46dd38b5a96ff4a017c282d5fa4ab67a43dc823db09ce8d9d89def8aae8b51",
+      "date": "2026-12-23T18:40:00+00:00",
+      "files": {
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_CON+PIL.fgx": "41bccca48badcdad872f6dc1e0a9d28daa923d3baa1748041d4f8f5925bc9944",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_CON+PIL_FINAL.blend": "0dd49fa35b4c30845773d2b318373ceb95820e1d656bff426659f4f05bb31c76"
+      }
+    },
+    "assembly": {
+      "state": "partial",
+      "note": "Both appearances in main. Checked saved links, masters and source cook. Check native profile and all states before signoff.",
+      "rule": "ced326bd19352cda490b0df1333fcc8ab04045e729117107f8589641072bdbcf",
+      "date": "2026-12-23T18:40:00+00:00",
+      "files": {
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary.ast": "c031016f58335647ce58cc4f8867b88774d3964f6e8d0477b633a72c526848a3",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "8796998551a1b445ef3bc789b9447e01efb4708983154bfceb5cc5adf59b5da7",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "c449dc135be9c699e3a60c34237140773a4f09ccb1579d9f84edea9128a042ab",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6": "c4aee035e94914b0e88eddcea56bf5cac6baceabe3956987f68e64766d55c231"
+      }
+    },
+    "audits": {
+      "state": "partial",
+      "note": "37 art tests and strict Ancient passed. Six Stage 4 gaps and the two Apothecary profile findings. See native Herbalist paint flags.",
+      "rule": "35d24b0e5200972461ed4ec155e544dff1b494e75208b4913b34d09a03c6fd9d",
+      "date": "2026-12-23T18:40:04+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/quarter.log": "129c23df80831fb27b41fb1938c39a01eccae43280fc000befdc244ad316f0fd",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/tests.log": "1bbe0348ed49456d79d93a6b51a03c4c6fc0908012f74a39579ddafd36f74307",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/native.log": "30eb1c48e6f654b9268d0e62d3cf80eb98afbee95fe2f09b2539e402ce582b11",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/tests.log": "32f2f397ea37d1327be94a2ea2c0761d78d21f1f90e920f03dbc549cb4d9ab89",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/verified.log": "11c8824f97a9bd150c09cb0c3f3bc6628df73f196c69e784119bdefd05c33d24"
+      }
+    },
+    "preview": {
+      "state": "partial",
+      "note": "Shortened return and matched the road bend. Earlier Service shot predates shared paving. Recheck damaged states.",
+      "rule": "7e251fa6ca3ea411599e661584b86948a40cb55fd3c5f484cf5f736137fb400f",
+      "date": "2026-12-23T18:40:04+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Above.png": "fcbb9043bcf0719b6062b9bffbe89e22dc24ee877fcd787cd43b5f16719049cc",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Angle.png": "0e2222a9d86ffc23fd1e6fe32ae4bf738c0691612b5760fa5e7c8b2a8fdb5a80"
+      }
+    },
+    "relief": {
+      "state": "partial",
+      "note": "Named N and G regions passed on 1K. Recheck relief at game zoom.",
+      "rule": "ae17c08343dcea9b31d240ccf5293fef966254a2b71ac891f541e86efa69d851",
+      "date": "2026-12-23T17:00:47+00:00",
+      "files": {
+        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "dd72d0ed775d6fcad894ba27d811f9d4684c50c4b529723d1aabadaffbc57e65",
+        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "1c204b6b2e44c6be39c70d699d2791bf4f90dedb0bc1aaac3f629c1541e6607b",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Storeys/packed.json": "9ebab77be47c5f3c4f23ecd2fa2e0d2a56c06bf64a2b1803e0e9ad121fdc4fa5"
+      }
+    },
+    "wiring": {
+      "state": "partial",
+      "note": "Normal 02 for Herbalist, 03 for pair. Real Stage 3 property range and both hero variants. Check actual Service triggers.",
+      "rule": "f2abb12295558149022caa56b39f58ead08e43142bda09eb0ec0528defefc2f4",
+      "date": "2026-12-23T18:40:01+00:00",
+      "files": {
+        "Civ Supply Chains/XLPs/CSC_Tilebases.xlp": "588a4d9be48ca4371f875dda58c960f284bb4f0a0d8e3d3ea8b16fcaa5601da3",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/quarter.log": "129c23df80831fb27b41fb1938c39a01eccae43280fc000befdc244ad316f0fd",
+        "Civ Supply Chains/ArtDefs/CSC_Landmarks.artdef": "59538b18add291caefdeb6521393d4425312ece37023b10debdd04f091114e01",
+        "Civ Supply Chains/ArtDefs/CSC_Buildings.artdef": "2b300ebac2fd2b70188c9df71cfab382a11b994512536e1c70c23a860347b58a",
+        "Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef": "9b9bb25f22a54c9fb0f95d0d5a474c9ef26553fbb1fe451d513cc30fd21cb64e"
+      }
+    },
+    "cook": {
+      "state": "checked",
+      "note": "Recooked main TileBase, new relief and diffuse textures. Verified installed hashes and AO2.",
+      "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
+      "date": "2026-12-23T18:40:04+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/installed.json": "302dc9ed64eab0bce01cc7d4c7ded95d9107f94b6d110dc1e60da493d6f43d55",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/cooker.log": "e99f3d816fbac15653579a13a49e61f090c87d2f5eb3101173cb4ed3d71c12b5",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/verified.log": "11c8824f97a9bd150c09cb0c3f3bc6628df73f196c69e784119bdefd05c33d24"
+      }
+    },
+    "structure": {
+      "state": "partial",
+      "note": "Scaled standing and damaged geometry, unchanged proportions. Review recessed dispensary with interior culling and complete the native profile.",
+      "rule": "521b423ec922acfbb28de29ac669890e2ca0a1ae709f5cee5efedebacab56da2",
+      "date": "2026-12-23T17:00:47+00:00",
+      "files": {
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "c449dc135be9c699e3a60c34237140773a4f09ccb1579d9f84edea9128a042ab",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_CON+PIL.fgx": "41bccca48badcdad872f6dc1e0a9d28daa923d3baa1748041d4f8f5925bc9944",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend": "5c8003982ce5040d1636f424a29b2b235bcc6da1915c187ffabff584a224eded"
+      }
+    },
+    "yard": {
+      "state": "partial",
+      "note": "Kept the (-19,+6) setback at the stairs. Matched B/H courses to the road curve. Right apron overhang reduced to 17.8 model units. Recheck steep slopes.",
+      "rule": "d919f0efb3d86b415cda95f8a6b77ac881e6138f2dbc93d1e8aa33397acaabf5",
+      "date": "2026-12-23T18:40:04+00:00",
+      "files": {
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary.ast": "c031016f58335647ce58cc4f8867b88774d3964f6e8d0477b633a72c526848a3",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "8796998551a1b445ef3bc789b9447e01efb4708983154bfceb5cc5adf59b5da7",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_Apothecary_Cobbles_B.dds": "7c6a7808dcc6f35496bb198d64dd82ec143fd099722f0a1adf4f932ee3f87431",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_Apothecary_Cobbles_H.dds": "1e2b4282d8ac49889ca2db24a072e3996efd37ce9817f16844b3427bf4fcb3c5",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Cobbles.fgx": "1d2596c817e2b3126121aedcc6fbc933d6e806a34d02de4c449a05cc078a8ce4",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Above.png": "fcbb9043bcf0719b6062b9bffbe89e22dc24ee877fcd787cd43b5f16719049cc",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Inland.png": "76fb8f7464e1c9346701bea4c8af4565eea8bfe80347e0f7d867521c78c56f05",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/verified.log": "11c8824f97a9bd150c09cb0c3f3bc6628df73f196c69e784119bdefd05c33d24"
+      }
+    },
+    "effects": {
+      "state": "partial",
+      "note": "Rescaled debris and smoke positions. Check the cooked states and repair in motion.",
+      "rule": "1a27a09f205dcc028e4819404701c0a61139f9140097ffade8b6accfd3dd086b",
+      "date": "2026-12-23T18:40:01+00:00",
+      "files": {
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary.ast": "c031016f58335647ce58cc4f8867b88774d3964f6e8d0477b633a72c526848a3",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "8796998551a1b445ef3bc789b9447e01efb4708983154bfceb5cc5adf59b5da7"
+      }
+    },
+    "lighting": {
+      "state": "partial",
+      "note": "Shared E and UV3 preserved. Both Worked paints checked at midnight on 03. Recheck shell.",
+      "rule": "86915301c727b045274ab35277b1a6acb3f9c2a54f0543461c1aa2ad0fc43ba1",
+      "date": "2026-12-23T18:40:01+00:00",
+      "files": {
+        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "0e3a258b54e04acf247fc5cb6313343c276eca7739370e6e94ee0ea944393019"
+      }
+    },
+    "ao": {
+      "state": "partial",
+      "note": "Existing bake remapped into AO2 upper right, check the native shell profile.",
+      "rule": "49c8bd7f2e92a52f19e55be6a39aebd8209bf9705181029edb9cd149b59bf1b2",
+      "date": "2026-12-23T18:40:02+00:00",
+      "files": {
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "8ee92ad09287751c058616edd4820a5ca328ca728b5e6e0a0ad43b388e23d14e",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6": "c4aee035e94914b0e88eddcea56bf5cac6baceabe3956987f68e64766d55c231"
+      }
+    },
+    "atlas": {
+      "state": "checked",
+      "note": "Both material variants use 1K sheets. Original filenames reserved for 1K runtime sources in 3D Art/Textures. Retain the 2K XCF. Separate E and donor materials.",
+      "rule": "4864f883d3e49dfc5e5b8417d5150b5d431acb80c3f1a3840a808edcf57347b7",
+      "date": "2026-12-23T18:40:03+00:00",
+      "files": {
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_Apothecary_Paint.mtl": "3fc8badfb52456a91520be1fd0852f4eea9437d2c03d5fcd7bfe5a128330c391",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_Apothecary_Paint_2.mtl": "4ecab3408f2b6f2f25f9e65c68782dc4a459e130144fe04117f170bbafa5b22c",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "7309899d9dca3abd43cde53f15f259efc8ba508f234b99342937efe4e0ca0e52",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "c6de6b6db34e9b6a69dee8e7f0fc2ceb435963d872ab395be21e89ed11dafde6",
+        "Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds": "5636b6b0ac0469ca6cf575e7ef731b0061f59456f444802cd7b8e6ad77aa62db",
+        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "dd72d0ed775d6fcad894ba27d811f9d4684c50c4b529723d1aabadaffbc57e65",
+        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "1c204b6b2e44c6be39c70d699d2791bf4f90dedb0bc1aaac3f629c1541e6607b",
+        "Civ Supply Chains/Textures/CSC_Atlas_AO_APOTHECARIES.dds": "3a109aa09cef77ef7267db931d0ffdbadbc74dc80d5d842cbef794b3cc8ffa00",
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "8ee92ad09287751c058616edd4820a5ca328ca728b5e6e0a0ad43b388e23d14e"
+      }
+    },
+    "game": {
+      "state": "partial",
+      "note": "Standard Classical 03 with both heroes at vanilla max zoom. Normal mod list, two sites, native AssetPreview. Service and night shots predate the final apron. Validate triggers and damaged states separately.",
+      "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
+      "date": "2026-12-23T18:40:05+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Inland.png": "76fb8f7464e1c9346701bea4c8af4565eea8bfe80347e0f7d867521c78c56f05",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/River.png": "8918ae731ce8bdf5c10f3a0e42d1d4895db03b62a9a77885a1d6a159e9e25a25",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/preview.log": "8f860fdb828e4d6c6daaed3a5a24efb88848f9426edee7f1cb5112f762cdbe1d"
+      }
+    },
+    "handoff": {
+      "state": "partial",
+      "note": "Saved native CN6 and Blender with revised painted and height maps. Former preview folder predates this apron. Final signoff pending.",
+      "rule": "29ac1dba5789c33c7a4751f00e8703a686a14395d5d070ffc5d854216d7bd0f3",
+      "date": "2026-12-23T18:40:05+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/HANDOFF.md": "c86eb330bbd42fc5fba8c47705bc6e0096de13a4e13caffb62b0273e5f59a266",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend": "5c8003982ce5040d1636f424a29b2b235bcc6da1915c187ffabff584a224eded",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_Cobbles_FINAL.blend": "69cec40fa2eda267a1bd4a31186a2f82c550b9aafb32ee2a47eb24045bb6312e",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary_Cobbles.cn6": "561e5366257d624f3ed5b5e8fea04689584bf617ad1e90a0485c58feff24fa12",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Inland.png": "76fb8f7464e1c9346701bea4c8af4565eea8bfe80347e0f7d867521c78c56f05"
+      }
+    },
+    "acceptance": {
+      "state": "waiting",
+      "note": "Keep retint. No final in-game approval for this revision.",
+      "rule": "1343f0594b6f14ab2cafe481d9115479ef5e302998c72e9e26d640ab6e0c6cd4",
+      "date": "2026-12-23T18:40:03+00:00"
+    }
+  },
+  "next": "Review the short apron on Classical 03. Preserve AE placements and the retint. Complete the individual native profile, check slopes, damaged states and Surgeon trigger before signoff. No commit."
+}

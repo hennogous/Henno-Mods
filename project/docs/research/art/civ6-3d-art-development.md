@@ -42,7 +42,9 @@ storey and roof heights. The full mesh dimensions below include the foundation;
 
 Measured directly from `CSC_Level_2_Bldg` in Blender 5.1.2 after inspecting the door
 geometry: **109.4165 Blender units from the front-door bottom to the highest roof
-point**. Use **109.42 units** as the practical above-ground height benchmark.
+point**. This describes the Bakery roof. For new CSC buildings compare the
+first floor break (35–39 above threshold) and upper wall (another 20–30)
+with the Wind Mill house and Bakery. Let roof pitch and equipment vary.
 The door panel's bottom edge is vertices 342 and 344 (zero-based indices, face 382),
 at world Z = -0.3746624 and -0.3695676. Its midpoint gives the ground datum
 Z = -0.3721150; the highest roof vertex is Z = 109.0444260. Height is the difference.

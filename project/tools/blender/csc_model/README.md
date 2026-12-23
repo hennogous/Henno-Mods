@@ -54,9 +54,17 @@ python "$kit/texture_check.py" --base "$run/Herbalist_B.png" --base "$run/Herbal
 
 - Full recipe builds check final PNGs after projection. Drafts and historical
   Stonecutter studies still render for comparison and report any defects.
-  Scene export checks newly converted B and N DDS files before marking a
+  Scene export checks newly converted B, N and G DDS files before marking a
   conversion ready. The hero audit checks the actual bound maps. Use host
-  Python with Pillow and NumPy. AO, gloss, emissive and masks have other roles.
+  Python with Pillow and NumPy. AO, emissive and masks have separate checks.
+- Add `--gloss path/to/G.png` for the linear scalar map. The filtered red
+  medians across the occupied swatches must span at least 12 levels out
+  of 255. A single unnamed surface uses its 10th to 90th percentile range.
+  Define `"gloss_pairs": [["porcelain", "plaster", 35]]` in the profile to
+  require that much separation in the intended direction. A uniform matte
+  wall is fine. Check the bound quadrant independently of adjacent materials.
+  For the Apothecaries run `python project/tools/art/apothecaries_gloss.py OUT`
+  with `--shop PATH_TO_STANDALONE_TEXTURES` for a staged dispensary.
 - Assign one profile per atlas layout. See [the 16 Herbalist cells](textures/herbalist.json).
   Give every occupied material its own sample clear of padding. For irregular
   sheets use e.g. `{"regions":{"oak":["timber",[0.01,0.02,0.48,0.24]]}}`.
@@ -203,12 +211,52 @@ side window. Preserve the silhouettes of the bundles. Reserve the bottom-left
 corner for dark UV3 islands. Add future cells to the same generator so
 rebuilding this house preserves the other quarters' lights.
 
+The next cell across holds the Apothecary's upper windows. Map the two
+double-window walls and two single-window returns with `map_dispensary`
+after UV2 packing and before remapping UV1 into the quarter atlas. Keep
+the recessed shop, stock room, workbenches and Surgeon cart on the dark
+reserve. Verify the Herbalist cell pixel for pixel when regenerating E.
+
 The separate `recipes/herbalist_shell.py` recipe returns the open frame.
 Place it at (18, −162) with 16° rotation, like the intact house. In the
 CON+PIL model, retain the separate Scaffolding mesh from CSC_Level_1_S_CON+PIL
 in its existing tile coordinates. The shell uses the corresponding hero paint
-with neutral UV2 and dark UV3. Recheck the neutral AO sample after repacking.
+with baked UV2 and dark UV3. Keep the native scaffolding material separate.
 The saved ASTs control smoke, scaffold visibility and separately sized debris.
+
+### Herbalist state AO
+
+The Herbalist occupies the top-left 512² quadrant of the 1024² Quarter
+`CSC_Atlas_AO2_APOTHECARIES`. The intact house and shared Construction and
+Pillaged shell use independent islands in that cell. Both paint variants
+use this layout. Include all buried geometry. Keep props on the original
+Quarter AO via `CSC_APOTHECARIES_Herbalist_Prop_Paint`. The first atlas bake
+and its `Quarter_A.png` remain inputs for props, garden and delivery.
+
+Run from the repository root. Start with matching quad studies and CN6
+geometry in Working Files. A topology change requires a fresh matching
+export first. These commands stage files outside the source folders.
+
+```powershell
+$q = "$HOME/Desktop/Working Files/3D Art/APOTHECARIES"
+$o = "$HOME/Desktop/Codex/Herbalist-state-rebake"
+$b = 'C:/Program Files/Blender Foundation/Blender 5.1/blender.exe'
+$tools = 'project/tools/blender/csc_model'
+& $b -b --factory-startup --python-exit-code 1 -P "$tools/herbalist_state_bake.py" -- "$q/Herbalist" "$o/bake"
+python -B project/tools/art/pack_quarter_ao2.py "$o/bake/Herbalist_States_A.png" "$o/atlas" --quarter APOTHECARIES --cell 0
+& $b -b --factory-startup --python-exit-code 1 -P "$tools/herbalist_state_masters.py" -- "$q/Herbalist" "$o/bake" "$o/atlas/CSC_Atlas_AO2_APOTHECARIES.png" "$o/masters"
+```
+
+Cycles uses local AO with a 20-unit distance, 5 px padding and 4 px
+extension in the 1024² bake. The cell is reduced 2× in linear space.
+Keep `Herbalist_States_A.png`, its `islands.json` renamed to
+`Herbalist_States_islands.json`, and the AO2 preview PNG in the sibling
+`Atlas` folder. Reopen the five staged blends from their permanent paths.
+Transfer the matching CN6 pair to `_FINAL/CN6`, convert both using static
+three-UV format 2, and verify against the existing GEO. Confirm the only
+changed vertex field is UV2. Keep the scaffold unchanged. Check the
+staged AO2 DDS/TEX, active material references and cache before cooking.
+Run both [hero checks](../../art/heroes/README.md) with the cooked package.
 
 ## Authoring
 
@@ -216,8 +264,11 @@ The saved ASTs control smoke, scaffold visibility and separately sized debris.
   placement and service additions. Make a `Part` per assembly. Call
   `scene.place(part, name, xy, angle, expanded=True)` only for additions.
   Prefix the main building name with 01 for the height check. Use a distinct
-  recipe for each occupation. The current two-storey studies rise 110 units
-  above review ground. Test actual heights against adjacent roofs.
+  recipe for each occupation. Compare storeys with the Wind Mill house
+  and Bakery. Aim for 35–39 units from threshold to floor break and another
+  20–30 to the wall head. Check the footprint beside neighbours. Roof pitch,
+  towers, chimneys and sails vary independently. Use uniform scale first
+  and check separate entrances against native-size moving equipment.
 - `architecture.py` supplies posts, beams, roof surfaces and octagonal tiers.
   Use `tier(..., planar=True)` on tapered walls with painted vertical posts.
   Projecting onto a common axis stops the lines bending across the two

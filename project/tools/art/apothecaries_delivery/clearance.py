@@ -9,6 +9,8 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0,bpy.utils.user_resource("SCRIPTS",path="addons"))
 from civ6_animation import backend,core
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]/"blender"))
+from csc_model.herbalist_site import ORIGIN, YAW, SCALE, GATE_X
 
 out=Path(sys.argv[sys.argv.index("--")+1])
 nexus=sys.argv[-1]
@@ -137,9 +139,33 @@ for i in [*range(32),*range(1746,2041)]:
     ct=origin@tracks["Cargo"][i]
     goods=bag@ct[:3,:3].T+ct[:3,3]
     check=np.vstack([walk[i],goods[goods[:,2]>0]])
-    local=(check-[18,-162,0])@np.array(Euler((0,0,np.radians(16))).to_matrix())
+    local=(check-[*ORIGIN,0])@np.array(Euler((0,0,np.radians(YAW))).to_matrix())
     x,y,z=local.T
-    w=34+(11-z)/np.where(z<=11,16,34)
-    assert max(z)<45 and np.all(abs(x)<w) and np.all(abs(y)<w-3),i
-    assert np.all(abs(x)+abs(y)<2*w-11),i
+    w=34*SCALE+(11*SCALE-z)/np.where(z<=11*SCALE,16,34)
+    house=(abs(x)<w)&(abs(y)<w-3*SCALE)&(abs(x)+abs(y)<2*w-11*SCALE)&(z<45*SCALE)
+    bay=(x>GATE_X+1)&(x<-25)&(abs(y)<13)&(z<28)
+    assert np.all(house|bay),(i,local[~(house|bay)][:3])
 print("Closed-door spawn and reset enclosed")
+
+# The 02 leaves live in tile coordinates. Compare both ends of the round-
+# tripped 03 animation to their matching export, including hinge placement.
+rows=(out/"CSC_APOTHECARIES_Herbalist_ClosedDoors.cn6").read_text().splitlines()
+closed=np.array([row.split()[:3] for row in rows[rows.index("vertices")+1:rows.index("triangles")]], float)
+error=np.abs(closed-np.array([hinges[0],hinges[-1]])).max()
+assert error < .15, error
+print("Fixed and moving leaves agree within", round(error,4))
+
+# Preserve the tight bend even when a wider swing would miss every prop.
+# Measure the harness centre in the house frame rather than the offset rig
+# origin. Allow two units above the measured 35.8 and 26 for clip sampling.
+local_axes=np.array(Euler((0,0,np.radians(YAW))).to_matrix())
+poses=origin @ tracks["DonkeyPath"]
+forward=poses[:,:3,0]
+forward=forward/np.linalg.norm(forward,axis=1)[:,None]
+centres=poses[:,:3,3]+5*np.cross(forward,[0,0,1])
+path=(centres-[*ORIGIN,0])@local_axes
+for label,start,end,limit in [("Departure",90,300,38), ("Return",1410,1650,28)]:
+    section=path[start:end+1,:2]
+    reach=GATE_X-section[:,0].min()
+    print(label,"reach beyond portal",round(reach,2))
+    assert 0 < reach <= limit and section[:,1].min() >= -3, label

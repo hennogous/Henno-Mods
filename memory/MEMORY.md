@@ -8,9 +8,17 @@ supplies CSC-specific context. Codex discovers all four through junctions
 under `C:\Users\Shadow\.codex\skills`. Start CSC AI work from the AI index
 and numbered roadmap, with reusable engine findings in `civ6-ai`.
 
-For CSC Quarter art, start with the [19 December decisions](session_ae_owned_art_workflow.md)
+For custom Quarter hero work, resume the [hero checklist](../project/tools/art/heroes/workflow.md)
+and the building's record in `memory/hero_reviews` first. Preserve holds and approvals.
+For wider Quarter art, see the [19 December decisions](session_ae_owned_art_workflow.md)
 and [Apothecaries’ base matrix and checks](../project/docs/art/apothecaries-quarter-art.md).
 The older ImageGen-only prop texture rule has been superseded.
+
+For in-game CSC checks on Shadow, use a build of current `main` as the
+baseline (Henno, 22 December 2026). Verify the build revision or rebuild
+from `main` before testing. For temporary art previews, layer the candidate
+assets onto that build so the game also gets the latest load-time fixes.
+Do not reuse an older installed or archived package as the baseline.
 
 Use `cru121/civ6-dev-ce` on Shadow at `Desktop/Codex/civ6-dev-ce`. Start CE
 changes on feature branches from the latest `origin/dev`. The old `hennogous`

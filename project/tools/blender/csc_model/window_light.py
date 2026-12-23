@@ -19,6 +19,62 @@ def map_loft(mesh):
         raise ValueError(f"Expected four loft walls, got {windows}")
 
 
+def dispensary_windows(sheet):
+    """Cell 1. Two panes across the long walls, one on the returns.
+
+    The rectangles are UV3 bounds for whole walls, in sheet pixels from
+    the top left. The painted shutters and rails remain in silhouette.
+    """
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    for left, top, width, span, centres in DISPENSARY_WALLS:
+        scale = 8
+        h = 44
+        y, x = np.mgrid[:h * scale, :width * scale] + 0.5
+        x = span * (x / (width * scale) - 0.5)
+        z = 32 * (0.5 - y / (h * scale))
+        dx = np.minimum.reduce([abs(x - c) for c in centres])
+        glass = (dx < 6) & (dx > 0.65) & (abs(z) < 7) & (abs(z - 1) > 0.725)
+        core = Image.fromarray(glass.astype("uint8") * 255)
+        # Bakers and DIS_COM_Base use amber panes with a diffuse fringe
+        # outside the opening. Only the core follows the glass silhouette.
+        def blur(radius):
+            return np.asarray(core.filter(ImageFilter.GaussianBlur(radius * scale))) / 255
+
+        falloff = np.clip(1 - 0.005 * dx**2 - 0.004 * (z + 1.5)**2, 0, 1)
+        panes = (0.49 * glass + 0.20 * blur(0.65)) * falloff
+        glow = 0.23 * blur(2.6) + 0.37 * blur(5.2)
+        strength = panes + glow * np.clip((15 - abs(z)) / 3, 0, 1)
+        rgb = np.clip(strength[..., None] * [181, 119, 32], 0, 255)
+        cell = Image.fromarray(rgb.astype("uint8")).resize((width, h), Image.Resampling.LANCZOS)
+        sheet.paste(cell, (left, top))
+
+
+DISPENSARY_WALLS = ((132, 10, 120, 90, (-16, 16)), (147, 74, 90, 66, (0,)))
+
+
+def map_dispensary(mesh):
+    """Register UV3 to the two painted upper wall panels on the 512² source."""
+    paint, _, light = mesh.uv_layers
+    found = [0, 0]
+    for face in mesh.polygons:
+        coords = [(512 * paint.data[i].uv.x, 512 * (1 - paint.data[i].uv.y))
+                  for i in face.loop_indices]
+        x, y = zip(*coords)
+        bounds = tuple(round(v, 3) for v in (min(x), min(y), max(x), max(y)))
+        for k, (a, b) in enumerate(((3, 277), (283, 509))):
+            if bounds != (a, 3, b, 89):
+                continue
+            left, top, width, _, _ = DISPENSARY_WALLS[k]
+            for i, (u, v) in zip(face.loop_indices, coords):
+                light.data[i].uv = ((left + width * (u - a) / (b - a)) / 512,
+                                    1 - (top + 44 * (v - 3) / 86) / 512)
+            found[k] += 1
+    if found != [2, 2]:
+        raise ValueError(f"Expected two long and two short dispensary walls, got {found}")
+
+
 def make_sheet(folder):
     """Keep the leaves, sill, mullion and hanging rail silhouetted against the light."""
     import numpy as np
@@ -44,4 +100,5 @@ def make_sheet(folder):
     intensity = (0.53 * mask + 0.25 * soft + 0.48 * halo) * warmth
     rgb = np.clip(intensity[..., None] * [191, 139, 66], 0, 255)
     sheet.paste(Image.fromarray(rgb.astype("uint8")).resize((128, 128), Image.Resampling.LANCZOS))
+    dispensary_windows(sheet)
     sheet.save(folder / "CSC_Quarter_Windows_E.png")

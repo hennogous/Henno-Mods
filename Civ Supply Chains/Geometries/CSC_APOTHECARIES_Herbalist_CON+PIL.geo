@@ -16,12 +16,12 @@
         <Element>
           <m_Name text="CSC_APOTHECARIES_Herbalist_Paint" />
           <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>798</m_nPrims>
+          <m_nPrims>984</m_nPrims>
         </Element>
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>798</m_nPrimitiveCount>
-      <m_nVertexCount>1576</m_nVertexCount>
+      <m_nPrimitiveCount>984</m_nPrimitiveCount>
+      <m_nVertexCount>1948</m_nVertexCount>
     </Element>
     <Element>
       <m_Name text="Scaffolding" />

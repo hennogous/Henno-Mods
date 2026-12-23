@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import audit_quarter_bases as bases
+from hero_test_assets import asset
 
 MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
 
@@ -16,9 +17,6 @@ BASE = 'CSC_APOTHECARIES_Herbalist'
 
 class QuarterAuditTests(unittest.TestCase):
     def test_finished_hero_rejects_wrong_paint_and_wrong_size(self):
-        def asset(name):
-            return bases.xml(MOD / "Assets" / (name + ".ast"))
-
         spec = bases.profiles()[BASE]
         self.assertTrue(spec["quarter_atlas"])
         self.assertEqual(spec["atlas_rect"], [0, 0, 0.5, 0.5])
@@ -38,9 +36,6 @@ class QuarterAuditTests(unittest.TestCase):
         self.assertTrue(any("Gloss requires CSC_Atlas_G_APOTHECARIES" in i for i in issues))
 
     def test_only_the_pillaged_herbalist_shell_burns(self):
-        def asset(name):
-            return bases.xml(MOD / "Assets" / (name + ".ast"))
-
         for suffix in ("", "_2"):
             hero = asset("CSC_APOTHECARIES_Herbalist" + suffix)
             for model in bases.models(hero):
@@ -59,9 +54,6 @@ class QuarterAuditTests(unittest.TestCase):
                 self.assertTrue(any("BurnMaterial" in i and label in i for i in issues), issues)
 
     def test_herbalist_states_follow_the_hero_and_its_table(self):
-        def asset(name):
-            return bases.xml(MOD / "Assets" / (name + ".ast"))
-
         for suffix in ("", "_2"):
             hero = asset("CSC_APOTHECARIES_Herbalist" + suffix)
             self.assertEqual(list(bases.hero_state_issues(MOD, hero, asset, BASE, bases.profiles()[BASE])), [])

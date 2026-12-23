@@ -1,5 +1,13 @@
 # Quarter hero review
 
+Whenever a player can see inside a building, model the visible inner surfaces.
+Inspect openings and damaged states with backface culling enabled. For a service
+bay, add `service_portal.lining` probes to the profile. Each named probe gives
+an interior point, a unit sightline in building-local coordinates and the
+expected distance to the first inward-facing triangle. Test the side walls,
+underside and back stop on both native exports. The clearance test separately
+checks the animated approach and the door swing.
+
 Use this check for each new custom hero, including revisions to a shared
 Construction and Pillaged (CON+PIL) model. Start with a short architectural
 brief. Agree what the building does, why its rooms and yard are arranged
@@ -55,10 +63,19 @@ scenes keep their existing checks.
   units and degrees. Sample points are house-local. UVs are relative to
   `atlas_rect` in the extracted FGX convention, V increasing downwards.
   Tolerances are 0.5 model units and 0.006 of the allocated sheet.
+- **Foundations.** Compare the building mesh with nearby Firaxis examples.
+  Add `surfaces` probes along the buried perimeter, at changes of course,
+  under the doorstep and on the feet of retained supports. Inspect both
+  states with the ground hidden. A low scaffold can mask a shallow wall
+  in the overall bounds. Check terrain contact on a slope and a riverbank.
 - **Production atlas.** Finish the [Working Files handoff](../../blender/csc_model/README.md#finish-a-3d-asset-on-shadow).
   Set `quarter_atlas` to true for finished custom buildings. Use the actual
   512² cell for `atlas_rect`. The Quarter audit checks both paint bindings,
   the shared N/M/G/AO maps, 1024² DDS dimensions and matching TEX files.
+  For a separate Quarter state atlas, set `state_ao` to its texture stem.
+  The native audit checks the red channel at UV2 triangle centres in the
+  allocated cell for the building and footings in both states. Compare the
+  bake's island layout and gutter widths separately before publishing.
 - **Paint and relief.** Set `texture_profile` for every custom hero. Follow
   the [generated texture checks](../../blender/csc_model/README.md#generated-texture-checks)
   for all maps, including attached props. For tiled slopes set `roof_uv.rect`

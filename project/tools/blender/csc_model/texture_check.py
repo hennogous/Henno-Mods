@@ -1,4 +1,4 @@
-"""Audit generated Civ VI B and N pixels before review, including individual atlas cells."""
+"""Audit generated Civ VI paint, normal and gloss maps within their UV allocations."""
 
 import argparse
 import hashlib
@@ -72,9 +72,34 @@ def measure(patch, slot, role):
     return {k: round(float(v), 3) for k, v in score.items()}, issues
 
 
+def gloss_scores(patch):
+    # G is linear red. Filter before comparing materials so single bright
+    # pixels and uncorrelated grain cannot stand in for a glazed surface.
+    red = patch.convert("RGB").getchannel("R")
+    small = red.resize(tuple(min(d, 24) for d in red.size), Image.Resampling.BOX)
+    lo, mid, hi = np.percentile(np.asarray(small), [10, 50, 90])
+    return dict(p10=float(lo), median=float(mid), p90=float(hi))
+
+
+def gloss_issues(scores, profile):
+    # A quiet, uniformly matte swatch is fine. Check the spread across
+    # the whole allocation and the ordering of known material pairs.
+    if len(scores) == 1:
+        region = next(iter(scores.values()))
+        span = region["p90"] - region["p10"]
+    else:
+        span = np.ptp([r["median"] for r in scores.values()])
+    if span < 12:
+        yield "flat or indistinguishable gloss across the allocation"
+    for shiny, matte, minimum in profile.get("gloss_pairs", []):
+        gap = scores[shiny]["median"] - scores[matte]["median"]
+        if gap < minimum:
+            yield f"gloss {shiny} vs {matte} differs by {gap:g}, expected at least {minimum}"
+
+
 def audit(path, slot, profile, atlas=(0, 0, 1, 1)):
-    if slot not in ("B", "N"):
-        raise ValueError("Expected B or N")
+    if slot not in ("B", "N", "G"):
+        raise ValueError("Expected B, N or G")
     report = dict(file=path.name, slot=slot, sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                   regions={}, findings=[])
     with Image.open(path) as sheet:
@@ -90,9 +115,14 @@ def audit(path, slot, profile, atlas=(0, 0, 1, 1)):
             if np.any(area[1] - area[0] < 4):
                 raise ValueError(f"{name} needs at least four texels on each axis")
             patch = sheet.crop(tuple(area.flatten()))
+            if slot == "G":
+                report["regions"][name] = dict(role=role, rect=rect, **gloss_scores(patch))
+                continue
             scores, issues = measure(patch, slot, role)
             report["regions"][name] = dict(role=role, rect=rect, **scores)
             report["findings"].extend(f"{path.name} / {name} ({role}) / {msg}" for msg in issues)
+    if slot == "G":
+        report["findings"].extend(f"{path.name} / {msg}" for msg in gloss_issues(report["regions"], profile))
     return report
 
 
@@ -118,11 +148,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", type=Path, action="append", default=[])
     parser.add_argument("--normal", type=Path, action="append", default=[])
+    parser.add_argument("--gloss", type=Path, action="append", default=[])
     parser.add_argument("--profile", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    if not (args.base or args.normal):
-        parser.error("Supply at least one --base or --normal")
+    if not (args.base or args.normal or args.gloss):
+        parser.error("Supply --base, --normal or --gloss")
     profile = json.loads(args.profile.read_text()) if args.profile else SINGLE
-    check([(path, slot, profile) for slot, paths in (("B", args.base), ("N", args.normal))
+    check([(path, slot, profile) for slot, paths in (("B", args.base), ("N", args.normal), ("G", args.gloss))
            for path in paths], args.out)

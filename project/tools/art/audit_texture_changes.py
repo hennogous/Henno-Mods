@@ -33,13 +33,18 @@ def surfaces(paths, specs, materials, profiles):
     if not pending:
         return
     hero = {spec["paint"] + suffix: spec for spec in specs.values() for suffix in ("", "_2")}
+    # The dispensary uses the upper-right atlas cell even while its full
+    # architecture profile is pending. Never sample the other three cells.
+    for suffix in ("", "_2"):
+        hero.setdefault("CSC_APOTHECARIES_Apothecary_Paint" + suffix,
+                        {"atlas_rect": (.5, 0, 1, .5), "texture_profile": "apothecary"})
     seen = set()
     # A shared paint slot may also have an unprofiled consumer. Prefer the
     # named swatches over a single statistic across the same atlas rectangle.
     for mat in sorted(materials.glob("*.mtl"), key=lambda p: (p.stem not in hero, p.name)):
         root = bases.xml(mat)
         for value in root.findall("m_CookParams/m_Values/Element"):
-            slot = {"BaseColor": "B", "Normal": "N"}.get(bases.text(value, "m_ParamName"))
+            slot = {"BaseColor": "B", "Normal": "N", "Gloss": "G"}.get(bases.text(value, "m_ParamName"))
             path = pending.get((bases.text(value, "m_ObjectName") or "").casefold())
             if not path or not slot:
                 continue
@@ -52,7 +57,7 @@ def surfaces(paths, specs, materials, profiles):
                 seen.add(key)
     bound = {key[0] for key in seen}
     for path in paths:
-        match = re.search(r"_(B|N)(?:_\d+)?$", path.stem, re.I)
+        match = re.search(r"_(B|N|G)(?:_\d+)?$", path.stem, re.I)
         if path not in bound and match:
             name = profiles.get(path.stem)
             yield path, match[1].upper(), texture_check.profile_for(name) if name else texture_check.SINGLE
@@ -65,11 +70,13 @@ def main():
     parser.add_argument("--profiles", type=Path, help="JSON mapping DDS stems to texture profile names")
     args = parser.parse_args()
     profiles = json.loads(args.profiles.read_text()) if args.profiles else {}
+    # The standalone dispensary pilot predates the Quarter atlas migration.
+    profiles.setdefault("CSC_APOTHECARIES_Apothecary_G", "apothecary")
     files = list(surfaces(changes(args.since), bases.profiles(), ROOT / "Civ Supply Chains/Materials", profiles))
     for path, slot, profile, *_ in files:
         print(slot, path.name, len(list(texture_check.regions(profile))), "region(s)")
     texture_check.check(files, args.out)
-    print(f"Checked {len(files)} B/N allocations. Compare this list with the generated maps.")
+    print(f"Checked {len(files)} B/N/G allocations. Compare this list with the generated maps.")
 
 
 if __name__ == "__main__":

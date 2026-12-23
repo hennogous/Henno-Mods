@@ -741,7 +741,7 @@ def normalize_ao_dds(path, texture, template_path):
 
 
 def check_converted_textures(job, textures, stage, out):
-    surfaces = [(name, tex['slot']) for name, tex in textures.items() if tex['slot'] in ('B', 'N')]
+    surfaces = [(name, tex['slot']) for name, tex in textures.items() if tex['slot'] in ('B', 'N', 'G')]
     if not surfaces:
         return
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -749,7 +749,7 @@ def check_converted_textures(job, textures, stage, out):
     profiles = job.get('texture_profiles', {})
     unknown = set(profiles) - {name for name, _ in surfaces}
     if unknown:
-        raise ValueError(f'No generated B/N for texture profiles {sorted(unknown)}')
+        raise ValueError(f'No generated B/N/G for texture profiles {sorted(unknown)}')
     files = []
     for name, slot in surfaces:
         profile = profiles.get(name, texture_check.SINGLE)

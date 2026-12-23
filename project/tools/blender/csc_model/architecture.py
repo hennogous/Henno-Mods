@@ -167,7 +167,7 @@ def roof_strip(g, rows, tile, span):
             g.uvs[start + 2 * j + i] = left + u * width, bottom + v * height
 
 
-def tier(g, levels, tile, *, courses=None, planar=False, face_rects=None):
+def tier(g, levels, tile, *, courses=None, planar=False, face_rects=None, omit=()):
     """Fit roof courses explicitly or project straight wall details at constant width."""
     if planar and courses:
         raise ValueError("Choose planar walls or roof courses")
@@ -178,6 +178,8 @@ def tier(g, levels, tile, *, courses=None, planar=False, face_rects=None):
     ):
         raise ValueError("Invalid course mapping")
     for i in range(8):
+        if i in omit:
+            continue
         k = tile[i] if isinstance(tile, list) else tile
         rect = (0, 0, 0.26 if i % 2 else 0.73, 1) if courses else (0, 0, 1, 1)
         if face_rects:

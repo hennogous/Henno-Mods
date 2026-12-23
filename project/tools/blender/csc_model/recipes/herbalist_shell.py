@@ -3,7 +3,7 @@
 from ..architecture import Part, roof_strip
 from ..atlas import Herb as H
 from ..atlas import Tile as T
-from .herbalist import ROOF_SPAN, align_timber, ground_storey, loop, openings
+from .herbalist import ROOF_SPAN, align_timber, footings, ground_storey, loop, openings, service_opening
 
 
 def loft_remnant(g):
@@ -113,4 +113,6 @@ def shell():
     g.beam((30, 10, 49), (81, 10, 41), 4, 4, T.OAK)
     g.beam((36, 10, 47), (36, -26, 34), 4, 4, T.OAK, axis=(1, 0, 0))
     g.beam((76, -26, 12), (104, -26, 5), 4, 4, T.OAK)
+    footings(g, damaged=True)
+    service_opening(g)
     return align_timber(g)

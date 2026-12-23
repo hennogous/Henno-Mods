@@ -47,7 +47,7 @@ class Surface:
         self.area = np.linalg.norm(self.normal, axis=1)
         self.normal /= np.maximum(self.area[:, None], 1e-10)
 
-    def hits(self, point, direction=None):
+    def hits(self, point, direction=None, *, cull_backfaces=False):
         # Orthogonal projection for a surface probe, ray-plane intersection
         # for a sightline. Then reject points outside the triangle.
         delta = self.tri[:, 0] - point
@@ -57,6 +57,8 @@ class Surface:
             denom = self.normal @ direction
             dist = np.divide(dist, denom, out=np.zeros_like(dist), where=abs(denom) > 1e-8)
             valid = (dist > 0) & (abs(denom) > 1e-8)
+            if cull_backfaces:
+                valid &= denom < 0
         else:
             direction = self.normal
             valid = self.area > 1e-8
@@ -75,7 +77,29 @@ class Surface:
         return uv[dist <= tolerance]
 
 
+def portal_issues(surface, spec, state):
+    """Test the house alone. The leaves belong to its base or moving rig."""
+    portal = spec.get("service_portal")
+    if not portal:
+        return
+    axis = np.asarray(portal["outward"], float)
+    # A two-sided viewport can hide an unlined wall. Check the first
+    # front-facing hit from inside the passage on each surviving surface.
+    for label, (point, direction, expected) in portal.get("lining", {}).items():
+        dist, _ = surface.hits(np.asarray(point), np.asarray(direction), cull_backfaces=True)
+        if not len(dist) or abs(dist.min() - expected) > .15:
+            yield f"{state} missing inward-facing delivery lining at {label}"
+    for point in portal["clear"]:
+        if (surface.hits(np.asarray(point), axis)[0] < portal["depth"]).any():
+            yield f"{state} delivery opening obstructed at {point}"
+    for label, point in portal["posts"].items():
+        if not inside(surface.near(point, .25), spec["timber_rect"]).any():
+            yield f"{state} missing delivery timber at {label}"
+
+
 def architecture_issues(worked, shell, spec):
+    yield from portal_issues(worked, spec, "Worked")
+    yield from portal_issues(shell, spec, "CON+PIL")
     if not spec["surfaces"] or not any(len(p) > 1 for p in spec["surfaces"].values()):
         yield "missing retained architecture and UV probes"
     if not spec["frames"] or not spec["openings"]:
@@ -156,6 +180,38 @@ def roof_issues(worked, shell, spec):
             yield f"{label} roof UV stretch or density change ({scales.min():.2f}–{scales.max():.2f} units/UV)"
 
 
+def state_ao_issues(meshes, sheet, rect):
+    """Check native UV2 against the red channel, including faces below ground.
+
+    Sample whole groups, since an exposed face can legitimately bake white.
+    This supplements the full island and padding checks at bake time.
+    """
+    occupied = set()
+    for label, mesh in meshes.items():
+        indices = np.asarray(mesh["triangles"])[:, :3]
+        verts = mesh["vertices"]
+        uv = np.array([v["uv2"] for v in verts])
+        if not inside(uv, rect).all() or np.any(uv >= 1):
+            yield f"{label} AO outside allocated cell"
+            continue
+        triangles = uv[indices] * sheet.shape[::-1]
+        area = abs(np.linalg.det(triangles[:, 1:] - triangles[:, :1])) / 2
+        if area.min() < .5:
+            yield f"{label} UV2 triangle covers less than half an AO texel"
+        centers = triangles.mean(axis=1)
+        keys = set(map(tuple, np.round(centers, 3)))
+        if occupied.intersection(keys):
+            yield f"{label} reuses intact AO sample positions"
+        occupied.update(keys)
+        x, y = centers.astype(int).T
+        values = sheet[y, x]
+        z = np.array([v["position"][2] for v in verts])[indices]
+        below = (z.max(axis=1) <= 0) & (z.min(axis=1) < 0)
+        for region, samples in (("building", values[~below]), ("footings", values[below])):
+            if not len(samples) or np.ptp(samples) < 8:
+                yield f"{label} flat or missing {region} AO"
+
+
 def geometry_issues(native, spec, base, ast):
     worked = Surface(native[base][base + "_Mesh"], spec)
     shell = Surface(native[base + "_CON+PIL"][base + "_Shell"], spec)
@@ -197,7 +253,7 @@ def palette_issues(mod, spec):
 
     tones = []
     if not spec.get("texture_profile"):
-        yield "missing B and N material review profile"
+        yield "missing B, N and G material review profile"
         return
     profile = texture_check.profile_for(spec["texture_profile"])
     checked = set()
@@ -208,8 +264,12 @@ def palette_issues(mod, spec):
             tones.append([np.asarray(region(sheet, spec[key]).convert("L")).mean()
                           for key in ("roof_rect", "trim_rect")])
         normal = bases.text(bases.field(mat, "Normal"), "m_ObjectName")
-        for slot, ident in (("B", name), ("N", normal)):
+        gloss = bases.text(bases.field(mat, "Gloss"), "m_ObjectName")
+        for slot, ident in (("B", name), ("N", normal), ("G", gloss)):
             if (slot, ident) in checked:
+                continue
+            if not ident or not (mod / "Textures" / (ident + ".dds")).is_file():
+                yield f"missing {slot} map for {spec['paint']}{suffix}"
                 continue
             checked.add((slot, ident))
             yield from texture_check.audit(mod / "Textures" / (ident + ".dds"), slot,
@@ -273,6 +333,11 @@ def audit(mod, base, spec, out, pantry, blp):
         if expected != [(m["name"], len(m["vertices"]), len(m["triangles"])) for m in meshes]:
             issues.append(f"{path.stem} FGX and GEO disagree")
     issues.extend(geometry_issues(native, spec, base, asset(base)))
+    if spec.get("state_ao"):
+        meshes = {"Worked": native[base][base + "_Mesh"],
+                  "CON+PIL": native[base + "_CON+PIL"][base + "_Shell"]}
+        with Image.open(mod / "Textures" / (spec["state_ao"] + ".dds")) as sheet:
+            issues.extend(state_ao_issues(meshes, np.asarray(sheet.getchannel("R")), spec["atlas_rect"]))
     with Image.open(mod / "Textures" / (spec["light"] + ".dds")) as sheet:
         box = tuple(round(v * 512) for v in spec["light_rect"])
         rgb = np.asarray(sheet.crop(box).convert("RGB"))

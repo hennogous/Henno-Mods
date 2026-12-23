@@ -7,7 +7,7 @@ import shutil
 import sys
 import xml.etree.ElementTree as ET
 
-from models import Q, D, H, src, tools, ex, gate_name, paint, rig, shared_crane, local_crane, box
+from models import Q, D, H, src, tools, ex, gate_name, paint, rig, shared_crane, local_crane, box, pivot
 
 sys.path.insert(0,str(tools/"art"))
 from audit_quarter_bases import apothecaries_tree_issues, centre_issues, entry, field, models, points, position, text, xml
@@ -191,7 +191,7 @@ def build(out, regenerate):
         "CSC_ALL_Classical_Base_03_Road_Decals"]
     for target in (L,D):
         attachment,=[p for p in points(ast) if entry(p)==target]
-        assert math.dist(position(attachment),(-31.39355,167.99297,0))<.001
+        assert math.dist(position(attachment),pivot)<.001
         assert abs(float(attachment.findtext("m_orientation/z"))+.386455)<.00001
         assert float(attachment.findtext("m_scale"))==1
     xlp=Path("XLPs/CSC_Tilebases.xlp")
@@ -203,15 +203,25 @@ def build(out, regenerate):
             replace(row,{prior:n})
             entries.append(row)
     ex.write_xml(stage/xlp,lib)
-    # The preview replaces only Classical 02. An earlier Herbalist must
-    # still have a closed entrance when there is no moving delivery.
-    early=Q+"Ancient_Base_02"
-    ancient=asset(early)
-    panel=deepcopy(models(asset(H))[0])
+    # Both pre-delivery bases need the same stationary leaves. Never add
+    # these to 03, whose parent clip already carries the moving pair.
     closed=H+"_ClosedDoors"
-    replace(panel,{H:closed,H+"_Mesh":closed+"_Mesh"})
-    ancient.find("m_GeometrySet/m_ModelInstances").append(panel)
-    ex.write_xml(stage/"Assets"/(early+".ast"),ancient)
+    for early in (Q+"Ancient_Base_02", prior):
+        before=asset(early)
+        leaves=[m for m in models(before) if text(m,"m_GeoName")==closed]
+        target=stage/"Assets"/(early+".ast")
+        if leaves:
+            if len(leaves)!=1:
+                raise ValueError(f"Duplicate closed doors on {early}")
+            shutil.copyfile(src/"Assets"/target.name,target)
+            continue
+        panel=deepcopy(models(asset(H))[0])
+        replace(panel,{H:closed,H+"_Mesh":closed+"_Mesh"})
+        for obj in panel.iter("m_ObjectName"):
+            if obj.get("text")==paint:
+                obj.set("text", H+"_Prop_Paint")
+        before.find("m_GeometrySet/m_ModelInstances").append(panel)
+        ex.write_xml(target,before)
     # This preview has no Stage 3 hero yet. Never install this selector into
     # production, where the normal Herbalist must continue to resolve to 02.
     ad=Path("ArtDefs/CSC_Landmarks.artdef")

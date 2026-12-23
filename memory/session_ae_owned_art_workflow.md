@@ -1,5 +1,24 @@
 # AE-owned 3D assembly workflow — 12 October 2026
 
+## 22 December 2026 · Herbalist state AO
+
+Henno wants the new AO atlas to follow Quarter allocations. The Herbalist
+uses only the upper-left cell of CSC_Atlas_AO2_APOTHECARIES for both states
+and foundations. Props stay on the original sheet. Rebuild with the
+[state bake tools](../project/tools/blender/csc_model/README.md#herbalist-state-ao).
+Review/AO-20261222 under the Herbalist masters has the matched comparison.
+Source cook and native checks passed. The installed preview is unchanged.
+
+## 22 December 2026 · Herbalist foundations
+
+The Herbalist and shared shell now extend to −30 under all eight plinth
+faces, −16 under the step and −18 under five yard supports. See the
+[measurements](../project/docs/art/apothecaries-quarter-art.md#herbalist-architecture-and-state-review)
+and Working Files Herbalist/Review/Foundation-20261222. Blender studies,
+production masters, CN6 and mod geometry match. The source cook, hero audit
+and strict Ancient checks passed. The installed preview is unchanged.
+Check slope and river contact when next reviewing the hero in game.
+
 ## Finished masters on Shadow
 
 Desktop/Codex is disposable. Finish each 3D asset with the

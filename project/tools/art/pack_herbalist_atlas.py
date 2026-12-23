@@ -60,7 +60,7 @@ def pack(master, ao, out):
         data = bytearray(original.read_bytes())
         tile = patch(ao if slot == "AO" else master / ("Herbalist_" + slot + ".png"), slot, work)
         if slot == "AO":
-            # 16 px white reserve on two edges for the unlit shell and moving gates.
+            # Moving gates use this white reserve. The building states use AO2.
             padded = np.full((512, 512, 1), 255, np.uint8)
             padded[:496, :496] = tile[:, :, :1]
             tile = padded

@@ -723,6 +723,14 @@ def fit_layer_to_canvas(
     return target
 
 
+# Bounds of the top flame on the two bundled 256px plates, including sparks.
+# Split before scaling so fractional placement cannot leave a front-facing seam.
+_QUARTER_REAR_FLAMES = {
+    "sv_visible_pillaged.png": (115, 55, 165, 116),
+    "sv_revealed_pillaged.png": (115, 61, 154, 119),
+}
+
+
 def composite_overlay(
     img: Image.Image,
     overlay_path: str | Path,
@@ -732,18 +740,27 @@ def composite_overlay(
     offset_x: int = 0,
     offset_y: int = 0,
 ) -> Image.Image:
-    """Alpha-composite a state overlay on top of the visible sprite."""
+    """Keep the upper district flame behind the emblem and both side fires in front."""
     overlay = Image.open(overlay_path).convert("RGBA")
-    overlay = fit_layer_to_canvas(
-        overlay,
-        img.size[0],
-        preserve_native_scale=preserve_native_scale,
-        layer_scale=layer_scale,
-        offset_x=offset_x,
-        offset_y=offset_y,
-    )
-    result = img.copy()
-    result.alpha_composite(overlay)
+
+    def place(layer: Image.Image) -> Image.Image:
+        return fit_layer_to_canvas(
+            layer, img.width, preserve_native_scale=preserve_native_scale,
+            layer_scale=layer_scale, offset_x=offset_x, offset_y=offset_y,
+        )
+
+    # Only Quarter mode keeps plates at native scale. Buildings use all three
+    # flames in front. Leave custom plates and construction hammers alone.
+    path = Path(overlay_path).resolve()
+    rear_box = _QUARTER_REAR_FLAMES.get(path.name)
+    if preserve_native_scale and rear_box and path.parent == Path(__file__).resolve().parent / "images":
+        rear = Image.new("RGBA", overlay.size)
+        rear.paste(overlay.crop(rear_box), rear_box)
+        overlay.paste((0, 0, 0, 0), rear_box)
+        result = Image.alpha_composite(place(rear), img)
+    else:
+        result = img.copy()
+    result.alpha_composite(place(overlay))
     return result
 
 
@@ -913,7 +930,8 @@ def process_revealed(
     first applies the same brightness/outline/resize treatment used by the
     Visible export, then applies the Revealed effect stack and revealed shadow.
 
-    State overlays are always composited last. Returns the files written:
+    State variants are built last, with the upper Quarter flame behind the emblem.
+    Returns the files written:
     ``[<base>, ...<state variants>]``.
     """
     config = base_config or PostProcessConfig.from_env()

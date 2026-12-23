@@ -9,6 +9,7 @@ from ..architecture import Part, octagon, roof_strip, tier
 from ..atlas import Herb as H
 from ..atlas import Tile as T
 from ..ground import Patch
+from ..herbalist_site import GATE_X, ORIGIN, SCALE, YAW, yard
 from ..pottery import lid, turn
 from ..props import wheel
 
@@ -140,13 +141,79 @@ def loop(w, d, c, z):
     return octagon(0, 0, w, d, c, z)
 
 
+def footings(g, *, damaged):
+    """Continue the house and yard below uneven terrain without moving the sill."""
+    # Library031 reaches -31.92. Repeat the stone swatch in two bands below
+    # the original plinth so the exposed courses keep their painted height.
+    for bottom, top in [(-30, -21), (-21, -5)]:
+        tier(g, [loop(35, 32, 8, bottom), loop(35, 32, 8, top)], T.COURSES,
+             face_rects={i: (0, 1 - (top - bottom) / 16, 1, 1) for i in range(8)})
+    # Only the three outside faces of the doorstep can be seen.
+    edge = [(-24.5, -31), (-24.5, -39), (-1.5, -39), (-1.5, -31)]
+    for (x, y), (u, v) in zip(edge, edge[1:]):
+        g.quad((x, y, -16), (u, v, -16), (u, v, 0), (x, y, 0), T.COURSES)
+
+    # The surviving rack stump is wider than the intact post. Meet each
+    # post at its own lower edge, keeping all visible grain and bands intact.
+    for x, y in [(36, -26), (36, 10), (77, -26), (77, 10), (100, -26)]:
+        w, t = (3.5, 3.6) if x == 100 and not damaged else (4.4, 4.4)
+        g.beam((x, y, -18), (x, y, -4 if damaged else 0), w, t, T.OAK, False)
+
+
+def scaled(g):
+    """Keep buried supports deep. Preserve all visible proportions and UVs."""
+    g.vertices[:] = [(x*SCALE, y*SCALE, z*SCALE if z >= 0 else z) for x,y,z in g.vertices]
+    return g
+
+
+def service_opening(g):
+    """Finish the scaled house with a full-width bay for the shared donkey."""
+    scaled(g)
+    for z0, z1, tile in [(-5, 11*SCALE, T.COURSES), (11*SCALE, 28, H.PLASTER), (28, 45*SCALE, H.PLASTER)]:
+        def row(z, side):
+            w = 35*SCALE if z < 0 else 34*SCALE + (11*SCALE-z)/34
+            return [(-w, -13 if side == -1 else w-11*SCALE, z),
+                    (-w, 13 if side == 1 else 11*SCALE-w, z)]
+        for side in ([0] if z0 == 28 else [1, -1]):
+            u, end = {1: (0, .215), -1: (.785, 1), 0: (0, 1)}[side]
+            g.patch([row(z0, side), row(z1, side)], tile,
+                    rect=(u, .5 if z0 == 28 else 0, end, .5 if z0 == 11*SCALE else 1))
+    # The 65-unit rig needs more depth than the house. Seat the roof just
+    # below the loft sill. The hinged leaves and crane remain at native size.
+    x = GATE_X + 2
+    for side in (-1, 1):
+        y = 14.5*side
+        left, right = ((x, 32), (-25, 35.6)) if side < 0 else ((-25, 35.6), (x, 32))
+        for bottom, top, tile in [(-16, 8, T.COURSES), (8, None, H.PLASTER)]:
+            g.quad((left[0], y, bottom), (right[0], y, bottom),
+                   (right[0], y, top or right[1]), (left[0], y, top or left[1]), tile)
+        g.beam((x, y, 31.7), (-25, y, 35.2), 3, 3, T.OAK, axis=(0, 1, 0))
+    # Civ culls backfaces. Line the passage through to a blind end inside
+    # the house so an open leaf never gives a view through the opposite wall.
+    # Leave the full 26-unit throat and head clearance for the vanilla rig.
+    # Flare inside the house to clear the tail of the angled sled.
+    for front, back, w0, w1 in [(x, -25, 13, 13), (-25, 0, 13, 17), (0, 24, 17, 17)]:
+        for side in (-1, 1):
+            g.quad((front, side*w0, -5), (back, side*w1, -5),
+                   (back, side*w1, 30), (front, side*w0, 30), H.PLASTER, flip=side < 0)
+        g.quad((front, w0, 30), (back, w1, 30), (back, -w1, 30), (front, -w0, 30), T.OAK)
+    g.quad((24, 17, -5), (24, -17, -5), (24, -17, 30), (24, 17, 30), H.PLASTER)
+    roof_strip(g, [[(GATE_X-2, 17, 33), (GATE_X-2, -17, 33)],
+                   [(-25, 17, 37), (-25, -17, 37)]], T.ROOF, ROOF_SPAN*SCALE)
+    g.beam((GATE_X-2, -17, 32), (GATE_X-2, 17, 32), 2, 2, T.CAP, axis=(1, 0, 0))
+    for y in (-14.5, 14.5):
+        g.beam((x, y, -16), (x, y, 30), 3, 4, T.OAK)
+    g.beam((x, -17, 30.5), (x, 17, 30.5), 5, 5, T.OAK, axis=(1, 0, 0))
+
+
 def ground_storey(g):
     # Carry the loft corners down through the sill to a slightly broader plinth.
-    tier(g, [loop(35, 32, 8, -5), loop(34, 31, 8, 11)], T.COURSES)
+    tier(g, [loop(35, 32, 8, -5), loop(34, 31, 8, 11)], T.COURSES, omit=(6,))
     tier(
         g,
         [loop(34, 31, 8, 11), loop(33, 30, 8, 45)],
-        [H.PLASTER, T.OAK, T.ARCHES, H.PLASTER, T.ARCHES, H.PLASTER, T.ARCHES, T.OAK],
+        [H.PLASTER, T.OAK, T.ARCHES, H.PLASTER, T.ARCHES, T.OAK, H.PLASTER, T.OAK],
+        omit=(6,),
     )
     tier(g, [loop(33, 30, 8, 45), loop(34, 31, 9, 46), loop(33, 30, 8, 48)], T.OAK)
 
@@ -190,10 +257,6 @@ def house(g, loft_study=False):
     for x in (-10, 10):
         g.post(x, 0, 103.9, 2, 6.6, 6.1, H.PORCELAIN)
     openings(g)
-    # Raised planter below the left window.
-    g.post(-36, 0, 8, 7, 28, 5, T.OAK, H.LEAVES, bottom=True)
-    for y in (-10, 0, 10):
-        sprig(g, (-38, y, 12), 11, 7)
     # Two shallow wall trays keep the window unobstructed.
     for z in (10, 18):
         g.post(11, -34, z, 24, 8, 3, T.OAK, H.LEAVES)
@@ -231,8 +294,10 @@ def shelter(g, service_art=False):
     for x, length, colour, lean in [(84, 16, 2, -1), (95, 20, 0, 0), (106, 17, 1, 1)]:
         g.beam((x, -26, 41), (x, -38, 41), 2, 2, T.OAK, axis=(1, 0, 0))
         drying_bunch(g, x, -37, 41, length, 5.5, colour, lean)
-    basket(g, 46, -7, 0, 9, buds=False)
-    jar(g, 62, 0, 0, 6, service_art)
+    # Seat the stock on the DIS_COM_Crate and PROP_Barrel_Classical lids.
+    # Their tops are measured in tile units, before scaling this recipe.
+    basket(g, 46, -7, 11.84 / SCALE, 9, buds=False)
+    jar(g, 62, 0, 11.45 / SCALE, 6, service_art)
     jar(g, 63, -13, 0, 5, service_art)
 
 
@@ -245,6 +310,7 @@ def grinding(service_art=False):
     g.beam((-17, -7.5, 6), (17, -7.5, 6), 3, 3, T.OAK, False)
     # A heavy hollow mortar. The pale rim and diagonal pestle must survive reduction.
     x = -6
+    vessel = len(g.vertices)
     turn(
         g,
         x,
@@ -270,6 +336,9 @@ def grinding(service_art=False):
     rotation = Vector((0, 0, 1)).rotation_difference(Vector((-14, 2, 21)))
     for i in range(first, len(g.vertices)):
         g.vertices[i] = start + rotation @ Vector(g.vertices[i])
+    seat = Vector((x, 0, 17.2))
+    for i in range(vessel, len(g.vertices)):
+        g.vertices[i] = seat + .8 * (Vector(g.vertices[i]) - seat)
     jar(g, 13, 4, 17.2, 5.4, service_art)
     g.post(12, -5, 17.2, 14, 7, 0.6, T.OAK, H.LEAVES)
     return g
@@ -307,15 +376,17 @@ def build(scene, loft_study=False, service_art=False):
     g = Part()
     house(g, loft_study)
     shelter(g, service_art)
-    scene.place(align_timber(g), "01 • Blue drying house", (18, -162), 16)
-    scene.place(align_timber(grinding(service_art)), "02 • Mortar bench", (72, -218), -8)
+    footings(g, damaged=False)
+    service_opening(g)
+    scene.place(align_timber(g), "01 • Blue drying house", ORIGIN, YAW)
+    scene.place(scaled(align_timber(grinding(service_art))), "02 • Mortar bench", *yard(72, -218, -8))
     g = Part()
     basket(g, 0, 0, 0, 10.6)
-    scene.place(g, "03 • Fresh herbs", (107, -215), -10)
+    scene.place(scaled(g), "03 • Fresh herbs", *yard(107, -215, -10))
     if service_art:
         # A little farther round the road than the doorway so the clay
         # threshold pot stays visible at the game's oblique camera angle.
-        cart = scene.place(align_timber(incense_cart()), "04 • Incense cart", (18, -254), -12, expanded=True)
+        cart = scene.place(scaled(align_timber(incense_cart())), "04 • Incense cart", *yard(18, -254, -12), expanded=True)
         cart["road_delivery"] = True
     else:
-        scene.place(incense(), "04 • Incense service", (133, -199), -15, expanded=True)
+        scene.place(scaled(incense()), "04 • Incense service", *yard(133, -199, -15), expanded=True)

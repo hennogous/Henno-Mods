@@ -1,0 +1,61 @@
+{
+  "hero": "CSC_APOTHECARIES_Alchemist",
+  "checks": {
+    "brief": {
+      "state": "partial",
+      "note": "Henno requested a blockout directly from the research, prioritising fit in game and identifiability over internal coherence. Test an octagonal vented hall, furnace with a connected receiver and contrasting glass samples. No design approval.",
+      "rule": "cdc907d7ef64abf62a269baf7d6a771a85c4440ae828d8e85a640fcdff2240c7",
+      "date": "2026-12-23T16:56:51+00:00"
+    },
+    "references": {
+      "state": "partial",
+      "note": "Inspected Worked paint views and heights for DIS_PRD_Workshop, DIS_PRD_FillerShopC and DIS_CMP_Library. Checked the Alchemist icon, Quarter DDS blue samples and existing neighbours. Return to shared-scale clay, B/N and props before detailing.",
+      "rule": "554f9192008db49a34c95c0e32421d322ebe1d32940cf12e192c96e04c0fef20",
+      "date": "2026-12-23T13:18:14+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Codex/Alchemist/Icon-20261223/Alchemist-256.png": "baeb1d1564661ec13695aeaed6a7dc7e809c586b1aa3688f98ca7cf803251f77"
+      },
+      "stale": {
+        "brief": "Henno requested a blockout directly from the research. Prioritise fit in game and recognition over exact internal activity. No approval of a form."
+      }
+    },
+    "site": {
+      "state": "partial",
+      "note": "Shared roads 04 and 05, plaza and temporary filler. Current Herbalist and Apothecary geometry. Inspection only, pending production bases, cart, moving delivery and river checks.",
+      "rule": "5b36afc119befc8cc76200d356bb6a51883f4bedf13e56035499e752ac72defc",
+      "date": "2026-12-23T16:56:51+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Codex/Alchemist/Blockout-01/Road04-scale.png": "3f0c9c1b8a67a7868050adf1ff03f3bc65bc6a54a91dd008dc1cd0d699ad018e",
+        "C:/Users/Shadow/Desktop/Codex/Alchemist/Blockout-01/Road05-plan.png": "865c61c1a8c5d4a5cf970de817274f954956fc3aad9faebcb01eb5ae9246135a"
+      }
+    },
+    "concept": {
+      "state": "waiting",
+      "note": "Concept-01 mirrors the icon for front-right activity. Independent visual review read distillation from the still at reduced scale. Keep that pair, test larger bottles for road contrast. No model or placements approved.",
+      "rule": "10a96ad209bb997124c9d62526f6ab951644fde12a86025e7ddd59d6ad764264",
+      "date": "2026-12-23T13:18:14+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Codex/Alchemist/Concept-01/Standard.png": "287781bd4283ae472a1b1b0c02788bfb8600d0b390c48d6b9bef6af4707d5131",
+        "C:/Users/Shadow/Desktop/Codex/Alchemist/Concept-01/Pharmacologist.png": "0b1b485859002e1bfb14ed7bda30ed46c8498da58b694864e716bdbf96d5e1ee"
+      },
+      "stale": {
+        "brief": "Henno requested a blockout directly from the research. Prioritise fit in game and recognition over exact internal activity. No approval of a form."
+      }
+    },
+    "blockout": {
+      "state": "partial",
+      "note": "Desktop/Codex/Alchemist/Library-01. csc_model hall matches Blockout-02-Long at (139,80), yaw -9, scale 0.70. Front/back 55.67, other faces 27.84, threshold 4.2 to head 42.7, finial 99.4. Independent saved-file check verified zero vertex displacement on all 270 parts and centred west stack. All 176 rib pairs clear. Court uses gabled two-storey study, gallery, brick furnace and large paired glassware. Blind review preferred court for instant recognition at game size, hall for a clearer link between heat and still. Both clear of neighbours in Road05 Blender study. Standard only.",
+      "rule": "ff89c6f499ab93f687677a5cbfa095fb119b86954715cce4ee9d121dfc78e5f3",
+      "date": "2026-12-23T18:43:24+00:00",
+      "files": {
+        "project/tools/blender/csc_model/recipes/alchemist.py": "c9b897aeee0118f528c2c48ab2ab400318d4f0c86ad2d2d1c5e0ffd2d9ff4c43",
+        "project/tools/blender/csc_model/recipes/alchemist_court.py": "dc825ab687a92c03c4ece083c4cce2953944515c701f6199a77140b4925fbcf0",
+        "project/tools/blender/csc_model/alchemist_study.py": "5dde20299a108af4052e5f699ae7f0bf0e6348e3e4b59bb636425d07a8c977ba",
+        "C:/Users/Shadow/Desktop/Codex/Alchemist/Library-01/hall/comparison.json": "1d5ea45629516a94c890e1ffa8459a6688787ecf21b255916e64dabeacc9de7e",
+        "C:/Users/Shadow/Desktop/Codex/Alchemist/Library-01/hall/Alchemist.blend": "c881fe8d39fcb7f2b080e07a2e6b491cc7cc12fa2bd9380b8c2948c06cbe768c",
+        "C:/Users/Shadow/Desktop/Codex/Alchemist/Library-01/court/Alchemist.blend": "56a1222c4e35d331f862fdd57aee985638b3ccad96729acf0558868030b5dba3"
+      }
+    }
+  },
+  "next": "Henno to compare Library-01/hall and court from Road05. Preserve the exact elongated design. No approval or export yet. Check road 04, tree sightlines, delivery and Service after selection."
+}

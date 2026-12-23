@@ -1,7 +1,8 @@
-"""Bake UV2 for the Herbalist and garden in one cell.
+"""Original joint UV2 layout for props and the garden.
 
-The JSON supplies UV1 and UV2 for matching geometry only. The baker generates
-placeholder UV3 coordinates. Keep the approved light UVs on the production mesh.
+Keep the approved Quarter_A.png for existing props. Repacking requires all
+consumers of this cell to move together. Use herbalist_state_bake.py for the
+current house and shell. Never transfer this script's placeholder UV3.
 """
 import json
 from pathlib import Path
@@ -42,7 +43,7 @@ def main(master, out):
         ob.hide_render = False
     bpy.context.view_layer.update()
     # Local-only rays keep independent AE placements from baking into one another.
-    # Supersample the 496 px AO region. Leave a neutral band for the shell and doors.
+    # Supersample the 496 px AO region. Keep the moving doors' white strip.
     bake(scene, objects, mat, out, "Quarter")
     check_uv(out, objects)
     names = ("Herbalist", "Herbalist_Mortar", "Herbalist_Basket", "Herbalist_Cart",

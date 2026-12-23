@@ -3,16 +3,23 @@
 Start with the four saved ASTs under `Civ Supply Chains/Assets`. The prototype
 has the same sibling arrangement as Bakers and Tailors. The base owns
 `CSC_APOTHECARIES_Storage_L` and `CSC_APOTHECARIES_Delivery`. Both use the
-Bakers receiving position and orientation. The delivery owns a herb box on
+saved large store pivot (−32.07260, 166.31338) and orientation. The delivery owns a herb box on
 `Cargo` and the existing `CSC_ALL_Delivery_Donkey` on `DonkeyPath`. The
 68-second parent keeps the working crane timing, adjusts the straight section
 near the Herbalist and animates the two leaves on the same clock. Only this
 Quarter uses the new parent geometry and clip. Preserve the no-random-offset
 behavior, shared child and independent parked Service cart.
 
+Keep the shared donkey, its head dip, the sled and the hinges at native size.
+The 78% Herbalist has its own lined bay with the hinges at local X = −45.
+The opening is 26 wide and flares to 34 inside to clear the angled sled.
+Check the full native sweep after any change to the bay or route, then inspect
+the inside with backface culling enabled. The hero audit probes both exports.
+
 The doors are centered on the west wall under the loft window. Both oak
-corner posts survive. The approach straightens by 16 degrees near the door
-so the back runner stays within the footprint. The moving box reuses the
+corner posts survive. The Herbalist faces 11° about (18, −179.96036). The short
+turns use the harness centre in that local frame. Keep the rear runner clear
+on departure and open the leaves before the muzzle arrives. The moving box reuses the
 Service cart's wicker sides, leafy top and material at 66% scale. Its bottom
 sits on the deck. The hook lowers with the box at pickup and the hidden
 slide ends short of the storage wall.
@@ -24,12 +31,11 @@ props retain normal culling.
 
 ## Review boundary
 
-The inspection pantry registers the four entries, replaces the side planter
-with a real opening and substitutes 03 on the Herbalist-only Classical selector
-for playtesting. Ancient 02 gets fixed closed doors. The production selector
-still uses Classical 02. Do not publish the temporary selector or ship the
-open wall without its doors. Before enabling permanent Stage 3 selection,
-add matching closed leaves to regular Classical 02 and check construction,
+The inspection pantry registers the four entries and substitutes 03 on the
+Herbalist-only Classical selector for playtesting. The production selector
+still uses Classical 02. Both 02 bases carry the matching closed leaves.
+Only the delivery supplies leaves on 03. Keep the temporary selector out
+of production. Before enabling permanent Stage 3 selection check construction,
 pillage, both roof variants, slopes, river culling and the future occupant.
 
 ## Load and unload regression
@@ -61,8 +67,11 @@ miss this failure. Verify map load, the moving assembly and clean unload.
 Use a fresh scratch directory outside the mod, Blender 5.1 with the local
 Civ VI animation and CN6 add-ons, CivNexus6, and the project's CN6ToFGX.
 Run from the solution root in PowerShell. Stop on any nonzero exit.
-The first block uses the saved clip and model. The cut is guarded against
-changes to the 1,492-vertex Worked mesh.
+The first block uses the saved clip and model. The Worked and damaged masters
+share a real framed opening. Run the hero probes after geometry changes.
+For a placement change update `herbalist_site.py`, placements and hero profile,
+regenerate the fixed and moving geometry together and rerun `motion.py`.
+Use `resolve.py --neighbour PATH_TO_STAGE` to include the adjacent hero and cart.
 
 ```powershell
 $dir = "$HOME/Desktop/Codex/CSC-03-review"

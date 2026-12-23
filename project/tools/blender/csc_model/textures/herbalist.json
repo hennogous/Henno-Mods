@@ -1,5 +1,6 @@
 {
   "grid": [4, 4],
+  "gloss_pairs": [["porcelain", "terracotta", 35], ["roof", "plaster", 18], ["oak", "awning", 10]],
   "inset": 0.03125,
   "cells": [
     ["plaster", "quiet"], ["roof", "roof"], ["oak", "timber"], ["stone", "masonry"],

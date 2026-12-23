@@ -9,13 +9,10 @@ from PIL import Image
 import audit_hero as hero
 import audit_quarter_bases as bases
 import audit_texture_changes as changes
+from hero_test_assets import asset
 
 MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
 BASE = "CSC_APOTHECARIES_Herbalist"
-
-
-def asset(name):
-    return bases.xml(MOD / "Assets" / (name + ".ast"))
 
 
 def panel(x, u):
@@ -31,6 +28,38 @@ def panel(x, u):
 
 
 class TextureTests(unittest.TestCase):
+    def test_gloss_is_local_and_ordered(self):
+        profile = {"grid": [2, 1], "cells": [["glaze", "standard"], ["wall", "standard"]],
+                   "gloss_pairs": [["glaze", "wall", 24]]}
+        with TemporaryDirectory() as root:
+            path = Path(root) / "gloss.png"
+            def audit(glaze, wall):
+                sheet = Image.new("L", (128, 64), 230)
+                sheet.paste(glaze, (0, 0, 32, 64))
+                sheet.paste(wall, (32, 0, 64, 64))
+                sheet.save(path)
+                return hero.texture_check.audit(path, "G", profile, (0, 0, .5, 1))["findings"]
+            self.assertIn("flat", audit(38, 38)[0])
+            self.assertIn("glaze vs wall", audit(32, 96)[0])
+            self.assertEqual(audit(96, 32), [])
+
+    def test_state_ao_checks_lower_faces_and_shared_samples(self):
+        sheet = np.tile(np.arange(32, dtype=np.uint8) * 7, (32, 1))
+        def wall(offset):
+            return {
+                "vertices": [{"position": [x, 0, z], "uv2": [(offset + x)/32, (10 + z)/32]}
+                             for z in (-8, 0, 8) for x in (0, 6)],
+                "triangles": [[0, 1, 2], [1, 3, 2], [2, 3, 4], [3, 5, 4]],
+            }
+        meshes = {"Worked": wall(2), "CON+PIL": wall(11)}
+        def findings():
+            return list(hero.state_ao_issues(meshes, sheet, [0, 0, 1, 1]))
+        self.assertEqual(findings(), [])
+        sheet[:10, 11:] = 255
+        self.assertEqual(findings(), ["CON+PIL flat or missing footings AO"])
+        meshes["CON+PIL"] = wall(2)
+        self.assertIn("CON+PIL reuses intact AO sample positions", findings())
+
     def test_change_scan_includes_unbound_service_map_and_custom_slot_name(self):
         with TemporaryDirectory() as root:
             path = Path(root)
@@ -68,6 +97,23 @@ class TextureTests(unittest.TestCase):
 
 
 class HeroTests(unittest.TestCase):
+    def test_interior_rejects_reversed_face(self):
+        lining = {"wall": [[3, -1, 7], [0, 1, 0], 1]}
+        spec = {"service_portal": {"outward": [-1, 0, 0], "clear": [], "posts": {}, "lining": lining}}
+        wall = panel(0, .25)
+        self.assertFalse(list(hero.portal_issues(wall, spec, "Worked")))
+        lining["wall"] = [[3, 1, 7], [0, -1, 0], 1]
+        self.assertIn("inward-facing", next(hero.portal_issues(wall, spec, "Worked")))
+
+    def test_doorway_clearance_and_surviving_posts(self):
+        door = {"outward": [0, 1, 0], "depth": 2, "clear": [[5, -1, 5]],
+                "posts": {"jamb": [5, 0, 5], "corner": [25, 0, 5]}}
+        spec = {"service_portal": door, "timber_rect": [0, 0, .5, .5]}
+        issues = list(hero.portal_issues(panel(0, .25), spec, "Worked"))
+        self.assertEqual(len(issues), 2)
+        self.assertIn("obstructed", issues[0])
+        self.assertIn("corner", issues[1])
+
     def test_roof_scale_on_each_axis_and_state(self):
         spec = {"roof_uv": {"rect": [0, 0, .5, .5], "span": 20, "triangles": [2, 2]}}
         worked, shell = panel(0, .25), panel(0, .25)
@@ -81,7 +127,7 @@ class HeroTests(unittest.TestCase):
 
     def test_hero_requires_texture_profile(self):
         spec = bases.profiles()[BASE]
-        self.assertIn("missing B and N", next(hero.palette_issues(MOD, dict(spec, texture_profile=None))))
+        self.assertIn("missing B, N and G", next(hero.palette_issues(MOD, dict(spec, texture_profile=None))))
 
     def test_surface_position_uv_and_cutout_are_independent(self):
         spec = {"surfaces": {"jamb": [[5, 0, 5], [.25, .25]]},

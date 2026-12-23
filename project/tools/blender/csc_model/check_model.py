@@ -39,6 +39,12 @@ def herbalist_check(tmp):
     parts = []
     herbalist.build(Capture(), loft_study=True, service_art=True)
     parts.append(shell())
+    # Check the whole stone perimeter in both states. A deep scaffold or
+    # one surviving post can make an overall bounding box look sufficient.
+    for building in (parts[0], parts[-1]):
+        for z in (-30, -21, -5):
+            assert all((x*herbalist.SCALE, y*herbalist.SCALE, z) in building.vertices
+                       for x,y,_ in octagon(0, 0, 35, 32, 8, z))
     for part in parts:
         for face in part.faces:
             uv = np.array([part.uvs[i] for i in face])
@@ -59,7 +65,8 @@ def herbalist_check(tmp):
     assert len(lit) == 16 and all(0 < uv.x < 0.25 for uv in lit)
     # Sill faces meet both storeys on the same perimeter.
     for z in (45, 48):
-        assert all(point in parts[0].vertices for point in octagon(0, 0, 33, 30, 8, z))
+        assert all(tuple(c*herbalist.SCALE for c in point) in parts[0].vertices
+                   for point in octagon(0, 0, 33, 30, 8, z))
 
 
 def panel_check(tmp):
@@ -132,7 +139,9 @@ def capture(recipe, tmp):
     obs = [o for o, _ in c.parts]
     unwrap(obs, tmp)
     check_uv(tmp, obs)
-    assert abs(max(v.co.z for v in obs[0].data.vertices) - 110) < 0.01
+    if recipe == herbalist:
+        from csc_model.validate import check_herbalist_storeys
+        check_herbalist_storeys(obs[0].data)
     return [
         (
             mesh_signature(o.data),

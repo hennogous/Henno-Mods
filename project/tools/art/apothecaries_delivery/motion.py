@@ -10,6 +10,8 @@ from mathutils import Vector
 
 sys.path.insert(0, bpy.utils.user_resource("SCRIPTS", path="addons"))
 from civ6_animation import backend, core
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]/"blender"))
+from csc_model.herbalist_site import DESIGN_ORIGIN, DESIGN_STORAGE, ORIGIN, STORAGE, YAW, GATE_X, DOOR_SHIFT
 
 out, nexus = sys.argv[sys.argv.index("--") + 1:]
 out = Path(out)
@@ -71,26 +73,95 @@ def rotation(angle):
     return np.array([[c,-s,0],[s,c,0],[0,0,1]])
 
 
-# House-local coordinates to the unrotated delivery pivot. The delivery
-# attachment uses Bakers 03's storage transform, not Tailors' offset storage.
-axes = rotation(math.radians(16)-.386455)
-offset = rotation(-.386455) @ np.array([18+31.39355,-162-167.99297,0])
+# The original clip is relative to the Bakers receiving position. Keep its
+# approach controls in that frame until applying both placement deltas.
+axes = rotation(math.radians(YAW)-.386455)
+def relative_origin(house, store):
+    return rotation(-.386455) @ np.array([house[0]-store[0], house[1]-store[1], 0])
+
+
+offset = relative_origin(DESIGN_ORIGIN, DESIGN_STORAGE)
 # A lateral shift alone would put the back runner through the far wall.
 # Straighten the approach around the house centre. Transform the carrier and
 # cargo together and blend into the original path outside the threshold.
-blend = 1-smooth((t-5.15)/2.55)+smooth((t-51)/3.2)
+blend = (t < 6).astype(float) + (t > 52).astype(float)
 for i,amount in enumerate(blend):
-    turn=rotation(math.radians(-16)*amount)
+    # Align the concealed stop inside the building. The two discontinuities
+    # are inside the approaches replaced by the smooth curves below.
+    turn=rotation(math.radians(YAW-32)*amount)
     delta=offset-turn@offset+axes@np.array([-1.8,.3,0])*amount
     for key in ("DonkeyPath","Cargo","Cargo_TipUpright"):
         pose=tracks[key][i]
         pose[:3]=turn@pose[:3]
         pose[:3,3]+=delta
 
-openness = (smooth((t-1.08)/.88)-smooth((t-5.65)/.9)
-            + smooth((t-52.6)/.9)-smooth((t-57.36)/.75))
+
+def approach(start, end, controls):
+    """Interpolate the harness centre and the short unwrapped heading in house space."""
+    # The animation pivot sits five units off the centreline. Turning about
+    # it swings the sled sideways. Use the same rigid delta for the box.
+    axis = path[:, :3, 0] @ axes
+    angle = np.degrees(np.arctan2(axis[:, 1], axis[:, 0]))
+    if start > 1000:
+        angle %= 360
+    centre = (path[:, :3, 3] - offset) @ axes
+    centre[:, 0] += 5*np.sin(np.radians(angle))
+    centre[:, 1] -= 5*np.cos(np.radians(angle))
+    pose = np.column_stack((centre[:, :2], angle))
+
+    def endpoint(i):
+        return i, pose[i], (pose[i+1]-pose[i-1])*15
+
+    knots = [endpoint(start), *controls, endpoint(end)]
+    for (a, pa, va), (b, pb, vb) in zip(knots, knots[1:]):
+        for i in range(a, b):
+            s = (i-a)/(b-a)
+            weight = s*s*(3-2*s)
+            goal = ((1-weight)*np.asarray(pa) + weight*np.asarray(pb)
+                    + s*(1-s)*(b-a)/30*((1-s)*np.asarray(va)-s*np.asarray(vb)))
+            turn = rotation(math.radians(goal[2]-angle[i]))
+            pivot = offset + axes @ centre[i]
+            target = offset + axes @ [*goal[:2], centre[i, 2]]
+            for key in ("DonkeyPath", "Cargo", "Cargo_TipUpright"):
+                mat = tracks[key][i]
+                mat[:3, 3] = target + turn @ (mat[:3, 3]-pivot)
+                mat[:3, :3] = turn @ mat[:3, :3]
+
+
+# Frame, local (x, y, yaw degrees), tangent per second. Turn as the back
+# runner clears the jamb. On return align the muzzle before the threshold.
+# Keep the storage end, the local gait and the gate clock unchanged.
+approach(90, 300, [
+    (145, (-65, 0, 0), (-17, 0, -3)),
+    (164, (-71.5, 1, -16), (-1, 3, -58)),
+    (188, (-71.8, 6, -78), (0, 9, -74)),
+    (212, (-68, 14, -114), (4, 9, -9)),
+])
+approach(1410, 1650, [
+    (1494, (-61.5, 16, 75), (-1, -9, 8)),
+    (1536, (-62, 5, 101), (0, -6, 53)),
+    (1572, (-61.5, 1, 170), (1, -1, 31)),
+    (1602, (-57, 0, 180), (6, 0, 0)),
+])
+
+# The Wind Mill child already dips its head. Translate the whole approach
+# into the short covered bay, keeping its gait, size and gate clock intact.
+# Centre the runners in the narrower back corners only while parked.
+near = 1-smooth((t-7)/5)+smooth((t-45)/4)
+park = 1-smooth((t-2)/2)+smooth((t-55)/2.5)
+# Translate the approach and both hinges together. Fade back to the
+# original lane before the well, keeping the receiving crane fixed.
+move = relative_origin(ORIGIN, STORAGE) - offset
+offset += move
+adjust = np.column_stack((DOOR_SHIFT*near, -4.5*park, np.zeros_like(t))) @ axes.T + near[:, None]*move
+for key in ("DonkeyPath", "Cargo", "Cargo_TipUpright"):
+    # Leave the box on its original storage track until fully underground.
+    weight = 1 if key == "DonkeyPath" else (1-smooth((t-15)/2)+smooth((t-49)/3))[:,None]
+    tracks[key][:,:3,3] += adjust*weight
+openness = (smooth((t-1.08)/.88)-smooth((t-6.45)/.9)
+            + smooth((t-50.2)/.9)-smooth((t-57.36)/.75))
 for key, side in [("SouthGate",1),("NorthGate",-1)]:
-    hinge = axes @ [-36,-side*13.4,0] + offset
+    hinge = axes @ [GATE_X,-side*13.4,0] + offset
     gate = np.repeat(np.eye(4)[None,:,:],len(t),axis=0)
     gate[:,:3,:3] = [rotation(math.radians(side*145)*v) for v in openness]
     gate[:,:3,3] = hinge-gate[:,:3,:3]@hinge

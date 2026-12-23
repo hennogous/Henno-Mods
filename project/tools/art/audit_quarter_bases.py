@@ -158,7 +158,7 @@ def smoke_points(ast, fx):
                     yield text(binding, "m_SlotName"), text(trigger, "m_AttachmentPointName")
 
 
-def debris_issues(parent, owner, placements):
+def debris_issues(parent, owner, placements, roof_scale=1):
     cards = [p for p in points(parent) if entry(p) == DEBRIS]
     if Counter(map(text, cards)) != Counter("Debris_" + label for label in placements):
         yield f"check debris placements on {owner}"
@@ -175,7 +175,8 @@ def debris_issues(parent, owner, placements):
             yield f"check {label} scale and pivot"
         # Wind Mill and Textile Workshop roof cards span 135–150 model units.
         # The shared card is 100.4 wide. Smaller spills follow their own props.
-        elif label.endswith("Roof") and not 1.3 <= scale <= 1.55:
+        # A uniformly resized roof carries its calibrated spill with it.
+        elif label.endswith("Roof") and not 1.3 * roof_scale <= scale <= 1.55 * roof_scale:
             yield f"{label} scale {scale} outside the reference roof range"
         elif not math.isclose(size, scale, rel_tol=0.1):
             yield f"{label} scale {scale} differs from {size}"
@@ -248,6 +249,8 @@ def hero_state_issues(mod, ast, asset, base, spec):
                 yield f"{name} missing {slot} texture {tex}"
             elif spec.get("quarter_atlas"):
                 expected = f"CSC_Atlas_{code}_{spec['quarter']}" + (suffix if code == "B" else "")
+                if slot == "AO":
+                    expected = spec.get("state_ao", expected)
                 if texture_info(mod, tex) != f"{expected} (1024x1024)":
                     yield f"{name} {slot} requires {expected} (1024x1024), got {texture_info(mod, tex)}"
 
@@ -281,7 +284,7 @@ def hero_state_issues(mod, ast, asset, base, spec):
             yield f"{name} {prop} check prop visibility {sorted(states)}"
         for issue in debris_issues(child, prop, spec["prop_debris"].get(prop, {})):
             yield f"{name} {issue}"
-    for issue in debris_issues(ast, shell, spec["debris"]):
+    for issue in debris_issues(ast, shell, spec["debris"], spec.get("roof_debris_scale", 1)):
         yield f"{name} {issue}"
     card = asset(DEBRIS)
     if card is None or set().union(*(visible(m) for m in models(card))) != {"Pillaged"}:
@@ -668,6 +671,11 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
         for child in stores + routes:
             asset(child)
         if quarter == APOTH and name.startswith(prefix):
+            fixed = prefix + "Herbalist_ClosedDoors"
+            check(name + " fixed entrance count", geo.count(fixed), int(name.endswith("_Base_02")))
+            for model in models(ast):
+                if text(model, "m_GeoName") == fixed:
+                    check(name + " door states", visible(model), {"Worked", "Unworked"})
             issues.extend(f"{name} {issue}" for issue in apothecaries_tree_issues(ast))
             if name.endswith(("_Ancient_Base_01", "_Ancient_Base_02", "_Classical_Base_01", "_Classical_Base_02")):
                 issues.extend(f"{name} {issue}" for issue in platform_issues(ast))
