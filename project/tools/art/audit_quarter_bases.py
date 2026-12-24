@@ -322,8 +322,24 @@ def hero_state_issues(mod, ast, asset, base, spec):
         yield f"{name} debris must be Pillaged-only"
 
 
+def shell_group_issues(base, spec):
+    """A missing declaration used to silently skip the visibility and burn checks."""
+    used = {base + "_Shell", "Scaffolding", spec.get("standing_mesh", base + "_Mesh"),
+            *spec.get("furnishings", [])}
+    for key in ("construction_supplies", "breakage"):
+        groups = spec.get(key)
+        if not groups:
+            yield f"{base} missing custom shell groups for {key}"
+            continue
+        for mesh in groups:
+            if not mesh.strip() or mesh in used:
+                yield f"{base} requires a distinct mesh for {key}, got {mesh!r}"
+            used.add(mesh)
+
+
 def hero_pair_issues(mod, base, spec, asset, rows):
     """Landmark selection and preserved AE placements across the Service switch."""
+    yield from shell_group_issues(base, spec)
     variants = [(entry(r), text(field(r, "SelectionRule"), "m_Value").strip())
                 for r in rows if text(field(r, "Tag_HeroBuilding"), "m_ElementName") == spec["building"]]
     if sorted(variants) != [(base, ""), (base + "_2", f"[CITYPROP:{spec['service']}]")]:

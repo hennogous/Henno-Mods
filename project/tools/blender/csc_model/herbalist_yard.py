@@ -86,9 +86,9 @@ def make_object(name, material):
     return ob
 
 
-def reserve(objects, out, original):
+def reserve(objects, out, original, *, occupied=None):
     """Fit the extra faces in the empty ends of existing AO rows, with full padding."""
-    grid = np.zeros((1024, 1024), np.uint8)
+    grid = np.zeros((1024, 1024), np.uint8) if occupied is None else occupied.copy()
     pad = original["pad"]
     for x, y, w, h in original["rects"]:
         grid[y-pad:y+h+pad, x-pad:x+w+pad] = 1
@@ -124,16 +124,17 @@ def reserve(objects, out, original):
             mesh.uv_layers["UV2"].data[idx].uv = ((x+w*u)/1024, (y+h*v)/1024)
             mesh.uv_layers["UV3"].data[idx].uv = (.01+.002*u, .01+.002*v)
     (out / "islands.json").write_text(json.dumps(dict(rects=rects, dimension=1024, pad=pad)))
-    combined = dict(original, rects=original["rects"] + rects, yard_faces=len(rects))
-    (out / "Herbalist_States_islands.json").write_text(json.dumps(combined))
+    if occupied is None:
+        combined = dict(original, rects=original["rects"] + rects, yard_faces=len(rects))
+        (out / "Herbalist_States_islands.json").write_text(json.dumps(combined))
 
 
-def export(ob):
+def export(ob, *, material=HERO + "_Paint", cell=(0, 0)):
     mesh = ob.data
     mesh.calc_tangents(uvmap="UV1")
     yield f'mesh:"{ob.name}"'
     yield "materials"
-    yield f'"{HERO}_Paint"'
+    yield f'"{material}"'
     yield "vertices"
     for loop in mesh.loops:
         if loop.vertex_index != loop.index:
@@ -142,7 +143,10 @@ def export(ob):
         for i, layer in enumerate(mesh.uv_layers):
             u, v = layer.data[loop.index].uv
             scale = .5 if i == 1 else 1
-            values.extend((u * scale, (1-v) * scale))
+            if i == 1:
+                values.extend(((cell[0]+u)*scale, (cell[1]+1-v)*scale))
+            else:
+                values.extend((u, 1-v))
         yield " ".join(f"{n:.9f}" for n in values) + " 1 1 1 1 1 1 1 1 255 0 0 0 0 0 0 0"
     yield "triangles"
     mesh.calc_loop_triangles()

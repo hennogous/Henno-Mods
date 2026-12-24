@@ -7,6 +7,8 @@
   "service": "CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE_ACTIVE",
   "brief": "project/tools/art/heroes/CSC_APOTHECARIES_Alchemist.md",
   "paint": "CSC_APOTHECARIES_Alchemist_Paint",
+  "construction_supplies": ["HearthStock"],
+  "breakage": ["StillBreakage"],
   "light": "CSC_Quarter_Windows_E",
   "light_rect": [
     0.5,

@@ -34,7 +34,7 @@
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
       <m_nPrimitiveCount>272</m_nPrimitiveCount>
-      <m_nVertexCount>588</m_nVertexCount>
+      <m_nVertexCount>440</m_nVertexCount>
     </Element>
     <Element>
       <m_Name text="TerraceBreakage" />
@@ -48,6 +48,19 @@
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
       <m_nPrimitiveCount>144</m_nPrimitiveCount>
       <m_nVertexCount>274</m_nVertexCount>
+    </Element>
+    <Element>
+      <m_Name text="TerraceStock" />
+      <m_Groups>
+        <Element>
+          <m_Name text="CSC_APOTHECARIES_Apothecary_Paint" />
+          <m_nFirstPrim>0</m_nFirstPrim>
+          <m_nPrims>54</m_nPrims>
+        </Element>
+      </m_Groups>
+      <m_nBoundBoneCount>1</m_nBoundBoneCount>
+      <m_nPrimitiveCount>54</m_nPrimitiveCount>
+      <m_nVertexCount>108</m_nVertexCount>
     </Element>
   </m_Meshes>
   <m_Bones>

@@ -305,6 +305,28 @@ Blender masters and reopen them from Working Files. Preserve painted UV1,
 emissive UV3, AST placements and sibling cells in each destination. Check
 the cooked AO at the footings and repeat both native audits.
 
+### Raised construction stock and pillage debris
+
+After the shop and distillery base exports, stage both production shells with
+`blender -b --factory-startup --python-exit-code 1 -P project/tools/blender/csc_model/platform_stock.py -- "<APOTHECARIES folder>" "<scratch folder>"`.
+The generator keeps existing groups, replaces its own groups on repeated runs
+and reuses the approved painted sheets. It welds scaffold corners that differ
+only in unused UV channels. Check that the Pantry material still has no AO
+or emission and that every triangle retains its positions, frame and UV1.
+
+Merge only the new padded islands from each bake into the original 1024²
+state map. The rectangles in `islands.json` start at the bottom left.
+Include four pixels of baked margin. Preserve the rest of each atlas mip
+and both untouched cells. Use the shop's box filter and the distillery's
+Lanczos filter. Reopen the weighted masters and compare all three UV sets
+against the converted FGX. Check the GEO counts and both saved ASTs.
+
+Construction shows the shell, scaffold and `TerraceStock` or `HearthStock`
+without burn. Pillaged shows the shell and `TerraceBreakage` or
+`StillBreakage` with `DefaultBurnMaterial` on both. Check the shop steps
+and doorway, and the two hearth heights, from above and from the game
+camera. Keep the ground debris attachments in place.
+
 ## Authoring
 
 - `recipes/` controls the silhouette, colours by tile, height, work stations,

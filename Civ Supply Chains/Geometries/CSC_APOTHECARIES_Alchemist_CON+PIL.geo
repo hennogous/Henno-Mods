@@ -34,7 +34,33 @@
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
       <m_nPrimitiveCount>272</m_nPrimitiveCount>
-      <m_nVertexCount>588</m_nVertexCount>
+      <m_nVertexCount>440</m_nVertexCount>
+    </Element>
+    <Element>
+      <m_Name text="HearthStock" />
+      <m_Groups>
+        <Element>
+          <m_Name text="Surface" />
+          <m_nFirstPrim>0</m_nFirstPrim>
+          <m_nPrims>64</m_nPrims>
+        </Element>
+      </m_Groups>
+      <m_nBoundBoneCount>1</m_nBoundBoneCount>
+      <m_nPrimitiveCount>64</m_nPrimitiveCount>
+      <m_nVertexCount>128</m_nVertexCount>
+    </Element>
+    <Element>
+      <m_Name text="StillBreakage" />
+      <m_Groups>
+        <Element>
+          <m_Name text="Surface" />
+          <m_nFirstPrim>0</m_nFirstPrim>
+          <m_nPrims>108</m_nPrims>
+        </Element>
+      </m_Groups>
+      <m_nBoundBoneCount>1</m_nBoundBoneCount>
+      <m_nPrimitiveCount>108</m_nPrimitiveCount>
+      <m_nVertexCount>216</m_nVertexCount>
     </Element>
   </m_Meshes>
   <m_Bones>
