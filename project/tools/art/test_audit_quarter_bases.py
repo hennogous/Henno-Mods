@@ -246,7 +246,8 @@ class QuarterAuditTests(unittest.TestCase):
             )
 
     def test_quarter_fountain_and_paving_match(self):
-        for name, stem in bases.COURTS.items():
+        for quarter, stem in bases.COURTS.items():
+            name = f"CSC_{quarter}_Classical_Base_05"
             with self.subTest(name=name):
                 ast = bases.xml(MOD / "Assets" / (name + ".ast"))
                 self.assertFalse(bases.centre_issues(name, ast, "05"))
@@ -258,6 +259,30 @@ class QuarterAuditTests(unittest.TestCase):
                 court = next(m for m in bases.models(ast) if bases.text(m) == stem + "_Court")
                 bases.field(court, "Material").find("m_ObjectName").set("text", "old")
                 self.assertIn("shared CSC_ALL_Court", bases.centre_issues(name, ast, "05")[0])
+
+    def test_centre_follows_occupants_across_mills_and_storage_variants(self):
+        for quarter, incomplete, complete in (
+            ("BAKERS", (4, 7), (5, 8, 10, 11)),
+            ("TAILORS", (4,), (5, 6)),
+            ("APOTHECARIES", (4,), (5,)),
+        ):
+            stem = bases.COURTS[quarter]
+            for number in incomplete + complete:
+                name = f"CSC_{quarter}_Classical_Base_{number:02}"
+                with self.subTest(name=name):
+                    ast = bases.xml(MOD / "Assets" / (name + ".ast"))
+                    road = "05" if number in complete else "04"
+                    self.assertEqual([], bases.centre_issues(name, ast, road))
+                    other = "04" if road == "05" else "05"
+                    self.assertTrue(bases.centre_issues(name, ast, other))
+                    fountain = next(bases.entry(p) for p in bases.points(ast)
+                                    if bases.entry(p).endswith("_Fountain"))
+                    water = bases.xml(MOD / "Assets" / (fountain + ".ast"))
+                    expected = ["CSC_ALL_Fountain"]
+                    if number in complete:
+                        expected.append(stem + "_Statue")
+                    self.assertCountEqual(expected, [bases.text(g, "m_GeoName")
+                                                     for g in bases.models(water)])
 
     def test_guide_may_not_be_packaged(self):
         read = bases.xml

@@ -158,6 +158,10 @@
 			<m_ObjectName text="CSC_BAKERS_Classical_Base_05"/>
 		</Element>
 		<Element>
+			<m_EntryID text="CSC_ALL_Fountain"/>
+			<m_ObjectName text="CSC_ALL_Fountain"/>
+		</Element>
+		<Element>
 			<m_EntryID text="CSC_BAKERS_Mill_Fountain"/>
 			<m_ObjectName text="CSC_BAKERS_Mill_Fountain"/>
 		</Element>

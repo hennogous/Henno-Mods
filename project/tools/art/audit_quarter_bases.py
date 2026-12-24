@@ -404,12 +404,12 @@ def service_rule_ok(rule, quarter, classifiers):
 
 GUIDES = {"hex", "hex_ob", "hexmodelgeo", "dis_simplehexob"}
 
-# These exact base assets have themed 05 courts. Other late layouts still
-# use the Pantry fountain, including layouts that share the same road mesh.
+# expected_rows derives the road from the selected building set. The AST
+# suffix varies with the mill and with the three-Service storage upgrade.
 COURTS = {
-    "CSC_BAKERS_Classical_Base_05": "CSC_BAKERS_Mill",
-    "CSC_TAILORS_Classical_Base_05": "CSC_TAILORS_Needle",
-    "CSC_APOTHECARIES_Classical_Base_05": "CSC_APOTHECARIES_Caduceus",
+    "BAKERS": "CSC_BAKERS_Mill",
+    "TAILORS": "CSC_TAILORS_Needle",
+    "APOTHECARIES": "CSC_APOTHECARIES_Caduceus",
 }
 
 
@@ -422,11 +422,17 @@ def centre_issues(name, ast, road):
         or entry(p).endswith("_Fountain")
     ]
     late = road in ("04", "05")
-    expected = "Fountain_Round_Lg" if late else "CSC_ALL_is_Well"
-    if name in COURTS and road == "05":
-        stem = COURTS[name]
-        expected = stem + "_Fountain"
-        courts = [m for m in models(ast) if text(m, "m_GeoName").endswith("_Court")]
+    expected = "CSC_ALL_is_Well"
+    courts = [m for m in models(ast) if text(m, "m_GeoName").endswith("_Court")]
+    if any(entry(p).startswith("CSC_ALL_Plaza_") for p in points(ast)):
+        return [f"{name} remove legacy plaza pieces"]
+    if courts and not late:
+        return [f"{name} paving requires the Stage 4 building"]
+    if late:
+        stem = COURTS.get(name.split("_")[1])
+        if not stem:
+            return [f"{name} missing Quarter court definition"]
+        expected = stem + "_Fountain" if road == "05" else "CSC_ALL_Fountain"
         if len(courts) != 1 or text(courts[0], "m_GeoName") != stem + "_Court":
             return [f"{name} expected exactly one matching {stem}_Court"]
         groups = courts[0].findall("m_GroupStates/Element")
@@ -437,6 +443,11 @@ def centre_issues(name, ast, road):
         expected = "CSC_BAKERS_Well"
     if [entry(p) for p in water] != [expected]:
         return [f"{name} expected exactly one central {expected}"]
+    if late:
+        binding = field(water[0], "Asset")
+        if (text(binding, "m_XLPPath").lower() != "csc_tilebases.xlp"
+                or text(binding, "m_BLPPackage").lower() != "landmarks/csc_tilebases"):
+            return [f"{name} fountain must bind to CSC_Tilebases"]
     # Saved AE coordinates (1/10 Blender scale), including the asset pivot offset.
     target = (
         (-0.281662, 0.671530, -0.537039) if late else (-1.227905, -1.975082, -1.290532)

@@ -51,7 +51,15 @@ Make a new scene from familiar filler buildings. Bakers’ wheat plots and silo,
 
 Always load the actual Pantry `Geometries/Hex.fgx` for the six-sided boundary. Keep it outside asset and package graphs. It is an inspection guide only. Preserve the authored road model and transform. Give rivers room to cut into the tile. Check the closest solid geometry to every edge, including foliage and nested attachments. Review visible decal outlines separately. For the Ancient pair the project uses 50 Blender units as a conservative review threshold. This does not predict every in-game river. Check a river bend and a slope after cooking.
 
-Use the central `CSC_ALL_is_Well` through road 03. On roads 04 and 05 use `Fountain_Round_Lg`, including Stage 4 before Stage 3 and the full active variant. Preserve the reference pivot, heading and scale. Additional farm wells have a separate purpose.
+Select the centre by the buildings present. Preserve the reference pivot, heading and scale. Additional farm wells have a separate purpose.
+
+| Buildings present | Road | Centre |
+|---|---|---|
+| Before Stage 4 | Through 03 | Keep the central well. |
+| Stages 2 and 4 | 04 | Use the Quarter’s single `_Court` decal and the plain `CSC_ALL_Fountain` basin. |
+| Stages 2, 3 and 4 | 05 | Keep the paving and use the Quarter’s sculpted fountain. The sculpture stays when Services or storage change. |
+
+Use the corresponding Quarter artwork on both Bakers’ mill routes and on Tailors’ layouts. Bakers’ bases 04 and 07 have the plain basin, while 05, 08, 10 and 11 have the mill sculpture. Tailors’ 04 has the plain basin and 05 and 06 have the needle. Apothecaries’ 04 has the plain basin and 05 has the caduceus. Remove the old inner and outer plaza pieces. All courts use the `CSC_ALL_Court` atlas and all fountains share the same basin geometry and stone material.
 
 Use normal `OPTIONAL` culling for base props, planting, equipment and stock. Keep structural storage and its extension on their established permanent attachments. Hero attachments stay permanent. Author up to about three new prop models across a Quarter’s base family when they improve the story. Custom ground decals are also an option. Prefer reuse and count new meshes, state-only wrappers and placed copies separately.
 

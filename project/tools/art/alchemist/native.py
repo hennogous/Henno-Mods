@@ -185,6 +185,11 @@ def assembly(models):
 def bases():
     stem = "CSC_APOTHECARIES_Classical_Base_0"
     third = read(stem + "3").find(ex.POINTS)
+    # Keep the approved Quarter paving when reseeding either late layout.
+    # The complete building set adds the caduceus even without active Services.
+    full = read(stem + "5")
+    court = next(e for e in full.find(ex.MODELS)
+                 if ex.txt(e, "m_GeoName") == "CSC_APOTHECARIES_Caduceus_Court")
     for n in (4, 5):
         root = read(stem + str(n - 2))
         donor = read("CSC_BAKERS_Classical_Base_0" + str(n))
@@ -197,6 +202,7 @@ def bases():
                 if ex.txt(e, "m_GeoName") == f"CSC_ALL_Classical_Base_0{n}_Road_Decals"
             ),
         ]
+        models.append(deepcopy(court))
         pts = root.find(ex.POINTS)
         drop = (
             {
@@ -230,11 +236,12 @@ def bases():
             if n == 4
             else {7, 11, 12, 13, 14, 15, 16, 17, 19, 34, 36, 37, 38, 58}
         )
+        water = "CSC_ALL_Fountain" if n == 4 else "CSC_APOTHECARIES_Caduceus_Fountain"
         pts[0] = next(
             e
-            for e in donor.find(ex.POINTS)
+            for e in (donor if n == 4 else full).find(ex.POINTS)
             if any(
-                "Fountain_Round_Lg" in t.get("text", "") for t in e.iter("m_EntryName")
+                water == t.get("text") for t in e.iter("m_EntryName")
             )
         )
         # Avoid collisions with donor point names. The old well bench cuts the basin.
