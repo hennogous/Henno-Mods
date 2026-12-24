@@ -114,6 +114,9 @@
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "8796998551a1b445ef3bc789b9447e01efb4708983154bfceb5cc5adf59b5da7",
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "04194261b2d8d1895a63d7247490326db1a237f4009ecd6030d8972a424d692b",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6": "c4e5a3f578ff964c6307a7de3e14474e904c4e9dd21bdd4b084d4ab319a56c4c"
+      },
+      "stale": {
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "audits": {
@@ -132,6 +135,9 @@
         "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "455bca16e040fe8f53fcda14c00aa825083a2adbf04d193d74983237d0181be7",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/native.log": "aba297cd2b6c0e936b223674ea59f62ddbe3b6bbea5553824673f14d97ca76a3",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/bases.log": "f0a10e33fb1ca456319023658e6670b0af9d92e637276f76119130cd5be114f8"
+      },
+      "stale": {
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "preview": {
@@ -145,6 +151,9 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/Shop.png": "47dc5a211d2af65fca903e45311bc0135e5d0c92e5a2dc0615af455b2474e4b8",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/Service.png": "f454350c75339d106b8312975561a9ffdbe6a96351fea896c943ade6e9a556fc",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/Shell.png": "4cd58df25e5d3538ba1ec1e59879f65d0c6ad6851ecfe9db4a51be7c4e8e88d8"
+      },
+      "stale": {
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "relief": {
@@ -181,7 +190,8 @@
         "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend",
         "ao": "Rebaked all shop surfaces and local props.",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
-        "relief": "Corrected slate density in both structural states."
+        "relief": "Corrected slate density in both structural states.",
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "cook": {
@@ -194,6 +204,9 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/cooker.log": "e99f3d816fbac15653579a13a49e61f090c87d2f5eb3101173cb4ed3d71c12b5",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/verified.log": "11c8824f97a9bd150c09cb0c3f3bc6628df73f196c69e784119bdefd05c33d24",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/output.log": "5173783acb469875d743c832676f1a9873ea4d549b2c721e4bfd62f39581001a"
+      },
+      "stale": {
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "structure": {
@@ -246,17 +259,11 @@
     },
     "lighting": {
       "state": "partial",
-      "note": "Shared E and UV3 preserved. Both Worked paints checked at midnight on 03. Recheck shell.",
-      "rule": "86915301c727b045274ab35277b1a6acb3f9c2a54f0543461c1aa2ad0fc43ba1",
-      "date": "2026-12-23T18:40:01+00:00",
+      "note": "Dispensary, gain 0.82. Filtered Y95 0.207 to 0.135. Upper panes retain dark bars. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Codex/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change. Earlier evidence follows. Shared E and UV3 preserved. Both Worked paints checked at midnight on 03. Recheck shell.",
+      "rule": "0775ac6926cba51f04e228e81420216cf5610b177b4cc4224f9ed2c2501df024",
+      "date": "2026-12-24T14:42:42+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "0e3a258b54e04acf247fc5cb6313343c276eca7739370e6e94ee0ea944393019"
-      },
-      "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo",
-        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_CON+PIL_FINAL.blend",
-        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
+        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "24893b549fb5e4595d7b2cb8ba2157937da431b03da64e9e55d89bc7e9ae5b8a"
       }
     },
     "ao": {
@@ -290,6 +297,9 @@
         "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "1c204b6b2e44c6be39c70d699d2791bf4f90dedb0bc1aaac3f629c1541e6607b",
         "Civ Supply Chains/Textures/CSC_Atlas_AO_APOTHECARIES.dds": "3a109aa09cef77ef7267db931d0ffdbadbc74dc80d5d842cbef794b3cc8ffa00",
         "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "455bca16e040fe8f53fcda14c00aa825083a2adbf04d193d74983237d0181be7"
+      },
+      "stale": {
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "game": {
@@ -312,7 +322,8 @@
         "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend",
         "ao": "Rebaked all shop surfaces and local props.",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
-        "relief": "Corrected slate density in both structural states."
+        "relief": "Corrected slate density in both structural states.",
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "handoff": {
@@ -326,6 +337,9 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_Cobbles_FINAL.blend": "69cec40fa2eda267a1bd4a31186a2f82c550b9aafb32ee2a47eb24045bb6312e",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary_Cobbles.cn6": "561e5366257d624f3ed5b5e8fea04689584bf617ad1e90a0485c58feff24fa12",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Inland.png": "76fb8f7464e1c9346701bea4c8af4565eea8bfe80347e0f7d867521c78c56f05"
+      },
+      "stale": {
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "acceptance": {
@@ -344,7 +358,8 @@
         "ao": "Rebaked all shop surfaces and local props.",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
         "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend",
-        "relief": "Corrected slate density in both structural states."
+        "relief": "Corrected slate density in both structural states.",
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     }
   },

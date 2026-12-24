@@ -173,18 +173,11 @@
     },
     "lighting": {
       "state": "partial",
-      "note": "Shared E and UV3 preserved. Both Worked paints checked at midnight on 03. Recheck shell.",
-      "rule": "86915301c727b045274ab35277b1a6acb3f9c2a54f0543461c1aa2ad0fc43ba1",
-      "date": "2026-12-23T17:00:45+00:00",
+      "note": "Broad loft, gain 0.75. Filtered Y95 0.277 to 0.149. Foreground leaves remain dark. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Codex/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change. Earlier evidence follows. Shared E and UV3 preserved. Both Worked paints checked at midnight on 03. Recheck shell.",
+      "rule": "0775ac6926cba51f04e228e81420216cf5610b177b4cc4224f9ed2c2501df024",
+      "date": "2026-12-24T14:42:42+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "0e3a258b54e04acf247fc5cb6313343c276eca7739370e6e94ee0ea944393019"
-      },
-      "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo",
-        "structure": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
-        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_CON+PIL_FINAL.blend"
+        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "24893b549fb5e4595d7b2cb8ba2157937da431b03da64e9e55d89bc7e9ae5b8a"
       }
     },
     "ao": {
@@ -215,6 +208,9 @@
         "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "1c204b6b2e44c6be39c70d699d2791bf4f90dedb0bc1aaac3f629c1541e6607b",
         "Civ Supply Chains/Textures/CSC_Atlas_AO_APOTHECARIES.dds": "3a109aa09cef77ef7267db931d0ffdbadbc74dc80d5d842cbef794b3cc8ffa00",
         "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "d169b1c31e24a69e608a1128186e4e3a40e617a93be09924a002ae29f5bc2c32"
+      },
+      "stale": {
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "assembly": {
@@ -227,6 +223,9 @@
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "a607f1d88e18553555a70a7a8228073a91c10879c6b0d7da6edfe179b182d48f",
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.fgx": "f5dcfc00c956f904a5090eabd6ff27990b96432b3832308db390c07f4d496bd0",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist.cn6": "60c4d44e81666d5a5eba83e7042b45884f5188be1f9d76042c82fd8d8c2327d0"
+      },
+      "stale": {
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "wiring": {
@@ -251,7 +250,8 @@
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
-        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef"
+        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef",
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "audits": {
@@ -270,6 +270,9 @@
         "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "d169b1c31e24a69e608a1128186e4e3a40e617a93be09924a002ae29f5bc2c32",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/native.log": "bdfaccde801ef7c60e6bcd31dbd1e61cea721ba72510b2a71cdc682e1b9bb03b",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/bases.log": "3597a08cc104667cad031398e7d2ab9512c4f1a64b7a126df071f894778560df"
+      },
+      "stale": {
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "cook": {
@@ -281,6 +284,9 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/cooker.log": "235915fc7514a885899ab06ca0b3dc9964cdc17acb1c3476fcaae576e99fa6a5",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/installed.json": "7aaff7858deee480954bae820fc4d44f214f3c255ee784d2a8143e0273fe8b23",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/output.log": "14053da4483de222ef297baa5c4d307316080902820190e5bb9abfeb3bcf18ec"
+      },
+      "stale": {
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "preview": {
@@ -293,6 +299,9 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Service.png": "9af0de6d27c204b1686717d15f77c22cdf54ebe635c00eea641be35ca248804e",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/Construction.png": "3bc9ab3c667a347d17761a893fa54f39a5ded93a0c1023e662f6321f76c49df8",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/Pillaged.png": "911a4a2bc9d7d8fd907dcb369ee3beaa7dd752c8e470b91ea25df54fe7fd542e"
+      },
+      "stale": {
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "game": {
@@ -316,7 +325,8 @@
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef",
-        "audits": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds"
+        "audits": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "handoff": {
@@ -329,6 +339,9 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_FINAL.blend": "8b4e44a5ada6fa34e85a609587e5c402a4a8d999093f9f08e357f53deefeb3b1",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_CON+PIL_FINAL.blend": "29e290ecb20273388b7cff53a20cc01771880f766e806981647abbc0bcc60506",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6": "da980314084afd42a22a165d3b2415348cbcdad4dde09ac3e1b9eb767d2c80b0"
+      },
+      "stale": {
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     },
     "acceptance": {
@@ -348,7 +361,8 @@
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef",
         "audits": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
-        "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/HANDOFF.md"
+        "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/HANDOFF.md",
+        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
       }
     }
   },

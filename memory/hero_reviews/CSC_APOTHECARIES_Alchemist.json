@@ -55,6 +55,15 @@
         "C:/Users/Shadow/Desktop/Codex/Alchemist/Library-01/hall/Alchemist.blend": "c881fe8d39fcb7f2b080e07a2e6b491cc7cc12fa2bd9380b8c2948c06cbe768c",
         "C:/Users/Shadow/Desktop/Codex/Alchemist/Library-01/court/Alchemist.blend": "56a1222c4e35d331f862fdd57aee985638b3ccad96729acf0558868030b5dba3"
       }
+    },
+    "lighting": {
+      "state": "partial",
+      "note": "Still house, gain 0.86. Filtered Y95 0.144 to 0.106 on the gable and side, 0.174 to 0.128 on the tower. Gable spill 113/31/3 and tower 125/18/5. Unchanged firebox. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Codex/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change.",
+      "rule": "0775ac6926cba51f04e228e81420216cf5610b177b4cc4224f9ed2c2501df024",
+      "date": "2026-12-24T14:42:43+00:00",
+      "files": {
+        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "24893b549fb5e4595d7b2cb8ba2157937da431b03da64e9e55d89bc7e9ae5b8a"
+      }
     }
   },
   "next": "Henno to compare Library-01/hall and court from Road05. Preserve the exact elongated design. No approval or export yet. Check road 04, tree sightlines, delivery and Service after selection."

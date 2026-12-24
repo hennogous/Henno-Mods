@@ -1016,4 +1016,110 @@
       <SubType>Content</SubType>
     </Content>
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="Assets\CSC_APOTHECARIES_Classical_Base_05.ast">
+      <SubType>Content</SubType>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Assets\CSC_BAKERS_Mill_Fountain.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Mill_Court.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Mill_Court.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Mill_Statue.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Mill_Statue.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Materials\CSC_ALL_Court.mtl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_ALL_Court_B.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_ALL_Court_B.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_ALL_Court_H.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_ALL_Court_H.tex">
+      <SubType>Content</SubType>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Assets\CSC_APOTHECARIES_Caduceus_Fountain.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Needle_Fountain.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_APOTHECARIES_Caduceus_Court.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_APOTHECARIES_Caduceus_Court.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_APOTHECARIES_Caduceus_Statue.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_APOTHECARIES_Caduceus_Statue.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Needle_Court.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Needle_Court.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Needle_Statue.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Needle_Statue.geo">
+      <SubType>Content</SubType>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Geometries\CSC_ALL_Fountain.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_ALL_Fountain.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Materials\CSC_ALL_Fountain.mtl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_ALL_Fountain_B.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_ALL_Fountain_B.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_ALL_Fountain_G.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_ALL_Fountain_G.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_ALL_Fountain_N.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_ALL_Fountain_N.tex">
+      <SubType>Content</SubType>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Textures\CSC_Quarter_Windows_E.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_Quarter_Windows_E.tex">
+      <SubType>Content</SubType>
+    </Content>
+  </ItemGroup>
 </Project>

@@ -3,6 +3,23 @@
 from .atlas import GRID, Tile
 
 
+def window_exposure(mask, room):
+    """Adjust a freshly painted RGB window mask once, before atlas packing."""
+    import numpy as np
+    from PIL import Image
+
+    # Ordinary DIS_COM_Base_E shop panes retain less energy than the tall
+    # arched opening. The broad Herbalist panes also survive filtering better
+    # than the Alchemist's narrow lights. Compare after filtering in linear
+    # light, but apply the gain to the authored sRGB channels together.
+    gain = {"loft": 0.75, "dispensary": 0.82, "still_house": 0.86}[room]
+    rgb = np.asarray(mask, dtype=np.float32)
+    # Keep the faint fringe on the reveal. Never run this on a firebox.
+    weight = np.clip((rgb[..., 0] - 48) / 80, 0, 1)
+    scaled = rgb * (1 - (1 - gain) * weight[..., None])
+    return Image.fromarray(np.rint(scaled).astype("uint8"))
+
+
 def map_loft(mesh):
     """Map the loft paint to slot 0. Leave every other loop on the dark reserve."""
     paint, _, light = mesh.uv_layers
@@ -48,7 +65,7 @@ def dispensary_windows(sheet):
         strength = panes + glow * np.clip((15 - abs(z)) / 3, 0, 1)
         rgb = np.clip(strength[..., None] * [181, 119, 32], 0, 255)
         cell = Image.fromarray(rgb.astype("uint8")).resize((width, h), Image.Resampling.LANCZOS)
-        sheet.paste(cell, (left, top))
+        sheet.paste(window_exposure(cell, "dispensary"), (left, top))
 
 
 DISPENSARY_WALLS = ((132, 10, 120, 90, (-16, 16)), (147, 74, 90, 66, (0,)))
@@ -77,6 +94,8 @@ def map_dispensary(mesh):
 
 def make_sheet(folder):
     """Keep the leaves, sill, mullion and hanging rail silhouetted against the light."""
+    from pathlib import Path
+
     import numpy as np
     from PIL import Image, ImageFilter
 
@@ -84,7 +103,17 @@ def make_sheet(folder):
 
     # Top left 128² cell. The lower left corner of the sheet remains black
     # for the neutral UV3 islands of every prop sharing the building material.
-    sheet = Image.new("RGB", (512, 512))
+    # This recipe owns only the first two cells. Keep the Alchemist window
+    # and furnace masks and later allocations when regenerating the loft.
+    shared = Path(__file__).resolve().parents[4] / "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds"
+    if shared.exists():
+        with Image.open(shared) as previous:
+            if previous.size != (512, 512):
+                raise ValueError("Check the shared window atlas dimensions before rebuilding")
+            sheet = previous.convert("RGB")
+        sheet.paste((0, 0, 0), (0, 0, 256, 128))
+    else:
+        sheet = Image.new("RGB", (512, 512))
     with Image.open(folder / "Herbalist_B.png") as paint:
         x, y = 3 * TILE, 2 * TILE
         pixels = np.asarray(paint.convert("RGB").crop((x, y, x + TILE, y + TILE)))
@@ -99,6 +128,7 @@ def make_sheet(folder):
     warmth = np.clip(1 - 2.8 * (xx - 0.46) ** 2 - 0.85 * ((yy * 2) % 1 - 0.64) ** 2, 0, 1)
     intensity = (0.53 * mask + 0.25 * soft + 0.48 * halo) * warmth
     rgb = np.clip(intensity[..., None] * [191, 139, 66], 0, 255)
-    sheet.paste(Image.fromarray(rgb.astype("uint8")).resize((128, 128), Image.Resampling.LANCZOS))
+    loft = Image.fromarray(rgb.astype("uint8")).resize((128, 128), Image.Resampling.LANCZOS)
+    sheet.paste(window_exposure(loft, "loft"))
     dispensary_windows(sheet)
     sheet.save(folder / "CSC_Quarter_Windows_E.png")
