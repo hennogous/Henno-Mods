@@ -27,6 +27,9 @@
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Standard.png": "ee0ac14f6fd1e03f094b434303eb9ee2dd9acf6519a181d3233ed7bc7afada09",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Service.png": "9af0de6d27c204b1686717d15f77c22cdf54ebe635c00eea641be35ca248804e"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast"
       }
     },
     "site": {
@@ -42,15 +45,18 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/River.png": "1ab3042c18cb214997da3ba18257e63289edbda533b66bc08f0391e23eb3b502",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/integrity.log": "b7ef36db4cb837d21daa13bd3fe5ee2e5cb687f568aedbd3f3139a13e75aa524",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Paving.png": "da378f5de9489b62a400f19fdd547c23cd45aefe4778752814600b4f9bde96cc"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast"
       }
     },
     "allocation": {
       "state": "checked",
-      "note": "Top right 512 cell of the 1K runtime atlas. Keep lighting separate.",
+      "note": "Upper-right 512 cell. Splitting slate at the bends adds 26 Standing and 13 Shell vertices, no triangles. Worked 2219/2675 bespoke, Construction 2210 and Pillaged 1896. Vertex overrun approved.",
       "rule": "35bd58e2650df573183d029236c90af751a46d3bd3addaf4866d45fcb888ab3d",
-      "date": "2026-12-23T17:00:47+00:00",
+      "date": "2026-12-24T10:29:48+00:00",
       "files": {
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo": "22829a6c87193cf4a079506f7be9ec14ce2e62d304dedee7d3c50fe53e62bebd"
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo": "c2417fead215f231b6eaf92480abd96cbf00e6e930957962370c4a78c122f1df"
       }
     },
     "service": {
@@ -63,6 +69,11 @@
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Delivery.fgx": "8fa81410b502fd01db42281d791a79c28ce875445647790d08403f88be14ba3e",
         "Civ Supply Chains/Animations/CSC_APOTHECARIES_Delivery.fgx": "6c038c294a1601addb99153d10d54c17b343c0bdec1ff3eb30070adc281db2cb",
         "Civ Supply Chains/Geometries/CSC_ALL_Delivery_Donkey.fgx": "98ad76611e97cd80587f2bbd87553c178a1cb1fc61a5db59d46ecea81b51ee29"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "paint": {
@@ -76,65 +87,77 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/paint.log": "2e38c65f689b90b0ad525a21195cb637e81800185945cb2987064b1eb92793f5",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Standard.png": "ee0ac14f6fd1e03f094b434303eb9ee2dd9acf6519a181d3233ed7bc7afada09",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Service.png": "9af0de6d27c204b1686717d15f77c22cdf54ebe635c00eea641be35ca248804e"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo"
       }
     },
     "shell": {
       "state": "partial",
-      "note": "Matched scaled states. Confirm surviving faces and supports in the new profile.",
+      "note": "Retained features, open frame, footing and debris checks passed. Matched slate across states. Shell comparison omits scaffold. Confirm effects in game.",
       "rule": "bf46dd38b5a96ff4a017c282d5fa4ab67a43dc823db09ce8d9d89def8aae8b51",
-      "date": "2026-12-23T18:40:00+00:00",
+      "date": "2026-12-24T10:29:48+00:00",
       "files": {
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_CON+PIL.fgx": "41bccca48badcdad872f6dc1e0a9d28daa923d3baa1748041d4f8f5925bc9944",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_CON+PIL_FINAL.blend": "0dd49fa35b4c30845773d2b318373ceb95820e1d656bff426659f4f05bb31c76"
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_CON+PIL.fgx": "1dabc5aea62b3d2e2f9e959194da21cf7951fbe20be3e81876c6c7a47ba70091",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_CON+PIL_FINAL.blend": "2ea6af970b4741fd1bc768180f61b63c38ae7ec2b41b18196ca250c3595d3f76",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/Shell.png": "4cd58df25e5d3538ba1ec1e59879f65d0c6ad6851ecfe9db4a51be7c4e8e88d8"
       }
     },
     "assembly": {
       "state": "partial",
-      "note": "Both appearances in main. Checked saved links, masters and source cook. Check native profile and all states before signoff.",
+      "note": "Unchanged ASTs, prop pivots, scaffold and apron. Both variants use the revised UVs. Check inherited Unbuilt barrel visibility in game.",
       "rule": "ced326bd19352cda490b0df1333fcc8ab04045e729117107f8589641072bdbcf",
-      "date": "2026-12-23T18:40:00+00:00",
+      "date": "2026-12-24T10:29:49+00:00",
       "files": {
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary.ast": "c031016f58335647ce58cc4f8867b88774d3964f6e8d0477b633a72c526848a3",
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "8796998551a1b445ef3bc789b9447e01efb4708983154bfceb5cc5adf59b5da7",
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "c449dc135be9c699e3a60c34237140773a4f09ccb1579d9f84edea9128a042ab",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6": "c4aee035e94914b0e88eddcea56bf5cac6baceabe3956987f68e64766d55c231"
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "04194261b2d8d1895a63d7247490326db1a237f4009ecd6030d8972a424d692b",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6": "c4e5a3f578ff964c6307a7de3e14474e904c4e9dd21bdd4b084d4ab319a56c4c"
       }
     },
     "audits": {
       "state": "partial",
-      "note": "Audited isolated main 2a95ccfa. One profile covers both variants. Arch lining and clearance, west window, retained surfaces, foundations, smoke, debris, bench placement, named N/G and paint reversal passed. Open findings in heroes/CSC_APOTHECARIES_Apothecary.md include 4 paint flags, 2 barrel Unbuilt warnings, roof stretch in both states and 2 shell AO findings. Worked 2193/2649 bespoke. Six Quarter gaps belong to Stage 4.",
+      "note": "Isolated c9ffc44b plus shop revisions. Roof and AO findings cleared. Remaining findings are four paint and two Unbuilt barrel flags. Quarter audit also reports six Stage 4 gaps. Alchemist in progress.",
       "rule": "35d24b0e5200972461ed4ec155e544dff1b494e75208b4913b34d09a03c6fd9d",
-      "date": "2026-12-23T21:48:27+00:00",
+      "date": "2026-12-24T10:29:49+00:00",
       "files": {
         "project/tools/art/heroes/CSC_APOTHECARIES_Apothecary.json": "edd5cc43ab9d699ced4b96cad6c3f94d8e7c6cf17dc4c6976ff65adeef5767a8",
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "c449dc135be9c699e3a60c34237140773a4f09ccb1579d9f84edea9128a042ab",
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_CON+PIL.fgx": "41bccca48badcdad872f6dc1e0a9d28daa923d3baa1748041d4f8f5925bc9944",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "04194261b2d8d1895a63d7247490326db1a237f4009ecd6030d8972a424d692b",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_CON+PIL.fgx": "1dabc5aea62b3d2e2f9e959194da21cf7951fbe20be3e81876c6c7a47ba70091",
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary.ast": "c031016f58335647ce58cc4f8867b88774d3964f6e8d0477b633a72c526848a3",
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "8796998551a1b445ef3bc789b9447e01efb4708983154bfceb5cc5adf59b5da7",
         "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "7309899d9dca3abd43cde53f15f259efc8ba508f234b99342937efe4e0ca0e52",
         "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "c6de6b6db34e9b6a69dee8e7f0fc2ceb435963d872ab395be21e89ed11dafde6",
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "8ee92ad09287751c058616edd4820a5ca328ca728b5e6e0a0ad43b388e23d14e"
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "455bca16e040fe8f53fcda14c00aa825083a2adbf04d193d74983237d0181be7",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/native.log": "aba297cd2b6c0e936b223674ea59f62ddbe3b6bbea5553824673f14d97ca76a3",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/bases.log": "f0a10e33fb1ca456319023658e6670b0af9d92e637276f76119130cd5be114f8"
       }
     },
     "preview": {
       "state": "partial",
-      "note": "Shortened return and matched the road bend. Earlier Service shot predates shared paving. Recheck damaged states.",
+      "note": "Review/Roof-AO compares previous and current isolated Blender meshes. No separate attachments, effects or district in these views. Earlier Road captures predate UV fixes.",
       "rule": "7e251fa6ca3ea411599e661584b86948a40cb55fd3c5f484cf5f736137fb400f",
-      "date": "2026-12-23T18:40:04+00:00",
+      "date": "2026-12-24T10:29:49+00:00",
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Above.png": "fcbb9043bcf0719b6062b9bffbe89e22dc24ee877fcd787cd43b5f16719049cc",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Angle.png": "0e2222a9d86ffc23fd1e6fe32ae4bf738c0691612b5760fa5e7c8b2a8fdb5a80"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Angle.png": "0e2222a9d86ffc23fd1e6fe32ae4bf738c0691612b5760fa5e7c8b2a8fdb5a80",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/Shop.png": "47dc5a211d2af65fca903e45311bc0135e5d0c92e5a2dc0615af455b2474e4b8",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/Service.png": "f454350c75339d106b8312975561a9ffdbe6a96351fea896c943ade6e9a556fc",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/Shell.png": "4cd58df25e5d3538ba1ec1e59879f65d0c6ad6851ecfe9db4a51be7c4e8e88d8"
       }
     },
     "relief": {
       "state": "partial",
-      "note": "Named N and G regions passed on 1K. Recheck relief at game zoom.",
+      "note": "Both paints checked in Blender with normal maps on and off under opposing lights. 163 native slate triangles span 131.43 to 132.33 against 132. N/G pass, retain approved retint. Recheck slate, ridge and drawers at game zoom.",
       "rule": "ae17c08343dcea9b31d240ccf5293fef966254a2b71ac891f541e86efa69d851",
-      "date": "2026-12-23T17:00:47+00:00",
+      "date": "2026-12-24T10:29:49+00:00",
       "files": {
         "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "dd72d0ed775d6fcad894ba27d811f9d4684c50c4b529723d1aabadaffbc57e65",
         "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "1c204b6b2e44c6be39c70d699d2791bf4f90dedb0bc1aaac3f629c1541e6607b",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Storeys/packed.json": "9ebab77be47c5f3c4f23ecd2fa2e0d2a56c06bf64a2b1803e0e9ad121fdc4fa5"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Storeys/packed.json": "9ebab77be47c5f3c4f23ecd2fa2e0d2a56c06bf64a2b1803e0e9ad121fdc4fa5",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/Shop-flat.png": "94f1f73fd90134d719090aa540af1401a93217eb1e5717717ea4187c9b1a5e15",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/Service-flat.png": "12e48c4ed3ae21e9f24440c673f4c0052e6558d6c0645d58381479b35bc1fa48"
       }
     },
     "wiring": {
@@ -148,28 +171,40 @@
         "Civ Supply Chains/ArtDefs/CSC_Landmarks.artdef": "59538b18add291caefdeb6521393d4425312ece37023b10debdd04f091114e01",
         "Civ Supply Chains/ArtDefs/CSC_Buildings.artdef": "2b300ebac2fd2b70188c9df71cfab382a11b994512536e1c70c23a860347b58a",
         "Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef": "9b9bb25f22a54c9fb0f95d0d5a474c9ef26553fbb1fe451d513cc30fd21cb64e"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo",
+        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_CON+PIL_FINAL.blend",
+        "assembly": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6",
+        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend",
+        "ao": "Rebaked all shop surfaces and local props.",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "relief": "Corrected slate density in both structural states."
       }
     },
     "cook": {
-      "state": "checked",
-      "note": "Recooked main TileBase, new relief and diffuse textures. Verified installed hashes and AO2.",
+      "state": "partial",
+      "note": "Isolated Tilebases cook succeeded. BLP SHA256 52e1e21cde2e2a3ffd3bb2a0cdb2c0ea32d0c4c3b0010cdfbe7f68e23f368dec. Package checks passed. Road installation logs predate this change. Live install deferred.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-23T18:40:04+00:00",
+      "date": "2026-12-24T10:29:49+00:00",
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/installed.json": "302dc9ed64eab0bce01cc7d4c7ded95d9107f94b6d110dc1e60da493d6f43d55",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/cooker.log": "e99f3d816fbac15653579a13a49e61f090c87d2f5eb3101173cb4ed3d71c12b5",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/verified.log": "11c8824f97a9bd150c09cb0c3f3bc6628df73f196c69e784119bdefd05c33d24"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/verified.log": "11c8824f97a9bd150c09cb0c3f3bc6628df73f196c69e784119bdefd05c33d24",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/output.log": "5173783acb469875d743c832676f1a9873ea4d549b2c721e4bfd62f39581001a"
       }
     },
     "structure": {
       "state": "partial",
-      "note": "Scaled standing and damaged geometry, unchanged proportions. Review recessed dispensary with interior culling and complete the native profile.",
+      "note": "Native recess lining and clearances passed. Triangle corners, normals, UV3 and weights preserved. Review exposed interiors again in game.",
       "rule": "521b423ec922acfbb28de29ac669890e2ca0a1ae709f5cee5efedebacab56da2",
-      "date": "2026-12-23T17:00:47+00:00",
+      "date": "2026-12-24T10:29:48+00:00",
       "files": {
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "c449dc135be9c699e3a60c34237140773a4f09ccb1579d9f84edea9128a042ab",
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_CON+PIL.fgx": "41bccca48badcdad872f6dc1e0a9d28daa923d3baa1748041d4f8f5925bc9944",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend": "5c8003982ce5040d1636f424a29b2b235bcc6da1915c187ffabff584a224eded"
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "04194261b2d8d1895a63d7247490326db1a237f4009ecd6030d8972a424d692b",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_CON+PIL.fgx": "1dabc5aea62b3d2e2f9e959194da21cf7951fbe20be3e81876c6c7a47ba70091",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend": "d967e6cdcbe1b73c448da1317ea0ed85cd493bfe992b8fa8fba6d9f24fbbb881"
       }
     },
     "yard": {
@@ -186,6 +221,11 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Above.png": "fcbb9043bcf0719b6062b9bffbe89e22dc24ee877fcd787cd43b5f16719049cc",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Inland.png": "76fb8f7464e1c9346701bea4c8af4565eea8bfe80347e0f7d867521c78c56f05",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/verified.log": "11c8824f97a9bd150c09cb0c3f3bc6628df73f196c69e784119bdefd05c33d24"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "effects": {
@@ -196,6 +236,12 @@
       "files": {
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary.ast": "c031016f58335647ce58cc4f8867b88774d3964f6e8d0477b633a72c526848a3",
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "8796998551a1b445ef3bc789b9447e01efb4708983154bfceb5cc5adf59b5da7"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo",
+        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_CON+PIL_FINAL.blend",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "lighting": {
@@ -205,23 +251,35 @@
       "date": "2026-12-23T18:40:01+00:00",
       "files": {
         "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "0e3a258b54e04acf247fc5cb6313343c276eca7739370e6e94ee0ea944393019"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo",
+        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_CON+PIL_FINAL.blend",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "ao": {
-      "state": "partial",
-      "note": "Existing bake remapped into AO2 upper right, check the native shell profile.",
+      "state": "checked",
+      "note": "763 padded islands, 3192 distinct native centres across all six painted meshes including footings. Minimum 0.533 texels. Repeat bake from final CN6 byte-identical. Decoded cooked BC4 mean absolute error 1.67/255 in cell 1.",
       "rule": "49c8bd7f2e92a52f19e55be6a39aebd8209bf9705181029edb9cd149b59bf1b2",
-      "date": "2026-12-23T18:40:02+00:00",
+      "date": "2026-12-24T10:29:49+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "8ee92ad09287751c058616edd4820a5ca328ca728b5e6e0a0ad43b388e23d14e",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6": "c4aee035e94914b0e88eddcea56bf5cac6baceabe3956987f68e64766d55c231"
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "455bca16e040fe8f53fcda14c00aa825083a2adbf04d193d74983237d0181be7",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6": "c4e5a3f578ff964c6307a7de3e14474e904c4e9dd21bdd4b084d4ab319a56c4c",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/verify.log": "82aeffca04596873e1d19bf894ffd7602323c818db9555bf0804c42a106f7706",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Apothecary_States_A.png": "0f43860140339573757df466551838eea5edbd10c6f64270806b3767611a66c9",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "04194261b2d8d1895a63d7247490326db1a237f4009ecd6030d8972a424d692b",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_CON+PIL.fgx": "1dabc5aea62b3d2e2f9e959194da21cf7951fbe20be3e81876c6c7a47ba70091",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Bench.fgx": "660d4a76aec813308e8c2e8a396b11f7c71e9f1570e21a0821b6233f5a3c64ff",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Surgeon.fgx": "ce609150c9e7d3bdcafff85e431700c74e73ff34f58057964aada0501db1ca1c"
       }
     },
     "atlas": {
       "state": "checked",
-      "note": "Both material variants use 1K sheets. Original filenames reserved for 1K runtime sources in 3D Art/Textures. Retain the 2K XCF. Separate E and donor materials.",
+      "note": "Both material variants use 1K sheets. Original filenames reserved for 1K runtime sources in 3D Art/Textures. Retain the 2K XCF. Separate E and donor materials. Upper-right AO2 replaced independently for main and local work, other cells preserved through 2x2.",
       "rule": "4864f883d3e49dfc5e5b8417d5150b5d431acb80c3f1a3840a808edcf57347b7",
-      "date": "2026-12-23T18:40:03+00:00",
+      "date": "2026-12-24T10:29:49+00:00",
       "files": {
         "Civ Supply Chains/Materials/CSC_APOTHECARIES_Apothecary_Paint.mtl": "3fc8badfb52456a91520be1fd0852f4eea9437d2c03d5fcd7bfe5a128330c391",
         "Civ Supply Chains/Materials/CSC_APOTHECARIES_Apothecary_Paint_2.mtl": "4ecab3408f2b6f2f25f9e65c68782dc4a459e130144fe04117f170bbafa5b22c",
@@ -231,7 +289,7 @@
         "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "dd72d0ed775d6fcad894ba27d811f9d4684c50c4b529723d1aabadaffbc57e65",
         "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "1c204b6b2e44c6be39c70d699d2791bf4f90dedb0bc1aaac3f629c1541e6607b",
         "Civ Supply Chains/Textures/CSC_Atlas_AO_APOTHECARIES.dds": "3a109aa09cef77ef7267db931d0ffdbadbc74dc80d5d842cbef794b3cc8ffa00",
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "8ee92ad09287751c058616edd4820a5ca328ca728b5e6e0a0ad43b388e23d14e"
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "455bca16e040fe8f53fcda14c00aa825083a2adbf04d193d74983237d0181be7"
       }
     },
     "game": {
@@ -243,16 +301,28 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Inland.png": "76fb8f7464e1c9346701bea4c8af4565eea8bfe80347e0f7d867521c78c56f05",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/River.png": "8918ae731ce8bdf5c10f3a0e42d1d4895db03b62a9a77885a1d6a159e9e25a25",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/preview.log": "8f860fdb828e4d6c6daaed3a5a24efb88848f9426edee7f1cb5112f762cdbe1d"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo",
+        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_CON+PIL_FINAL.blend",
+        "assembly": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6",
+        "audits": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend",
+        "ao": "Rebaked all shop surfaces and local props.",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "relief": "Corrected slate density in both structural states."
       }
     },
     "handoff": {
       "state": "partial",
-      "note": "Saved native CN6 and Blender with revised painted and height maps. Former preview folder predates this apron. Final signoff pending.",
+      "note": "Reopened all four updated Working Files masters. Compared vertex positions, triangles and all UV layers against CN6. Roof-AO holds the new self-checks. Final game review pending.",
       "rule": "29ac1dba5789c33c7a4751f00e8703a686a14395d5d070ffc5d854216d7bd0f3",
-      "date": "2026-12-23T18:40:05+00:00",
+      "date": "2026-12-24T10:29:49+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/HANDOFF.md": "c86eb330bbd42fc5fba8c47705bc6e0096de13a4e13caffb62b0273e5f59a266",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend": "5c8003982ce5040d1636f424a29b2b235bcc6da1915c187ffabff584a224eded",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/HANDOFF.md": "ccdb2576d783b7ffeb7bbc17976a477ca5b989e30a690e83d595641cf90388c5",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend": "d967e6cdcbe1b73c448da1317ea0ed85cd493bfe992b8fa8fba6d9f24fbbb881",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_Cobbles_FINAL.blend": "69cec40fa2eda267a1bd4a31186a2f82c550b9aafb32ee2a47eb24045bb6312e",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary_Cobbles.cn6": "561e5366257d624f3ed5b5e8fea04689584bf617ad1e90a0485c58feff24fa12",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Inland.png": "76fb8f7464e1c9346701bea4c8af4565eea8bfe80347e0f7d867521c78c56f05"
@@ -262,8 +332,21 @@
       "state": "waiting",
       "note": "Keep retint. No final in-game approval for this revision.",
       "rule": "1343f0594b6f14ab2cafe481d9115479ef5e302998c72e9e26d640ab6e0c6cd4",
-      "date": "2026-12-23T18:40:03+00:00"
+      "date": "2026-12-23T18:40:03+00:00",
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo",
+        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_CON+PIL_FINAL.blend",
+        "assembly": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6",
+        "audits": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend",
+        "ao": "Rebaked all shop surfaces and local props.",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend",
+        "relief": "Corrected slate density in both structural states."
+      }
     }
   },
-  "next": "Resolve main roof mapping and damaged shell AO first. Recheck drawers and slate at vanilla zoom. Check Unbuilt barrel, short apron and Armory/Surgeon in game. Retain approved retint and vertex exception. 3D d819fca2, icons 605000fb and approved SV 2a95ccfa. Alchemist WIP. Defer the joint vanilla-zoom pass until Stage 4 is ready. Test live Service off/on/off, slopes, river, damage, repair, night, icon UI and SV before final signoff."
+  "next": "Roof and AO complete on Stage 3. Keep the approved vertex exception and retint. Alchemist WIP. After Stage 4 is ready, build and install current main, check barrel Unbuilt, paint, apron, live Armory/Surgeon off/on/off, slopes, river, damage, repair, night, icon UI and SV with the Herbalist at vanilla zoom. Confirm final signoff."
 }

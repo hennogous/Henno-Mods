@@ -24,7 +24,25 @@ window cell. The 132 model units per cell UV used for slate come from the
 lean-to, whose principal spans are 132.1 and 131.4. Compare the hall roof
 against that reference in both structural states.
 
-### Findings on main at `2a95ccfa`
+### Slate and state AO follow-up
+
+The intact and damaged roofs now use matching seams along the change of
+pitch and at the bent verges. The main slope repeats four slate courses
+across the seam. The lean-to and both paints are unchanged. Native principal
+spans across 116 Worked and 47 damaged roof triangles are 131.43–132.33
+against the 132 target. Splits added 26 vertices to Standing and 13 to the
+shell with the same triangles, window coordinates and placement. Worked
+now counts 2,219 bespoke vertices or 2,675 with the Surgeon. Construction
+counts 2,210 and Pillaged 1,896. Retain the approved budget exception.
+
+The [independent state bake](../../blender/csc_model/README.md#apothecary-state-ao)
+replaces the shared samples and placeholder patch described below. The
+smallest painted triangle covers 0.533 AO texels. The isolated cook retained
+shading on both buried foundations. See `Apothecary/Review/Roof-AO` in
+Working Files for geometry comparisons and audit logs. Recheck the four
+paint flags and inherited barrel visibility in the joint game session.
+
+### Earlier findings on main at `2a95ccfa`
 
 - Slate is visibly stretched on parts of the main roof. The worst triangle
   has a 2.36 ratio between principal scales. About 13% of the intact main

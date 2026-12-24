@@ -40,13 +40,25 @@ def pack(source, out, quarter, cell):
     y, x = divmod(cell, 2)
     atlas[y*512:(y+1)*512, x*512:(x+1)*512] = tile
     Image.fromarray(atlas).save(out / (name + ".png"))
-    data = bytearray(header)
-    for _ in range(11):
-        data.extend(atlas.tobytes())
-        if len(atlas) > 1:
-            atlas = half(atlas)
-    if len(data) != template.stat().st_size:
+    # Neighbouring cells can have authored lower mips. Replace this quadrant
+    # at each resolution and average only the shared final 1x1 texel.
+    size = template.stat().st_size
+    data = bytearray(original.read_bytes() if original.exists()
+                     else header + b"\xff" * (size - len(header)))
+    offset = len(header)
+    if len(data) != size:
         raise ValueError("Incomplete AO mip chain")
+    for level in range(10):
+        side = 1024 >> level
+        edge = side // 2
+        pixels = np.frombuffer(data, np.uint8, side * side, offset).reshape(side, side)
+        pixels[y*edge:(y+1)*edge, x*edge:(x+1)*edge] = tile
+        offset += pixels.size
+        if edge > 1:
+            tile = half(tile)
+    if offset != size - 1:
+        raise ValueError("Unexpected AO mip chain length")
+    data[offset] = round(float(pixels.mean()))
     (out / (name + ".dds")).write_bytes(data)
     descriptor = template.with_suffix(".tex").read_bytes()
     (out / (name + ".tex")).write_bytes(descriptor.replace(template.stem.encode(), name.encode()))

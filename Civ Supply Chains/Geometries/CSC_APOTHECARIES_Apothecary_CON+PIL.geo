@@ -21,7 +21,7 @@
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
       <m_nPrimitiveCount>947</m_nPrimitiveCount>
-      <m_nVertexCount>1609</m_nVertexCount>
+      <m_nVertexCount>1622</m_nVertexCount>
     </Element>
     <Element>
       <m_Name text="Scaffolding" />

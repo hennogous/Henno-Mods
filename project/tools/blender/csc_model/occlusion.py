@@ -50,7 +50,7 @@ def unwrap(objects, out, size=1024, pad=5):
 
 
 def pack_patches(patches, objects, out, size=1024, pad=5):
-    """Pack measured (width, height, object, loops, unit UVs) charts, including non-quads."""
+    """Pack (width, height, object, loops, unit UVs[, minimum side in pixels])."""
     # Keep authored insertion order for equal extents. Changing this would
     # reshuffle the Stonecutter reference even if no coordinates changed.
     patches.sort(key=lambda t: (-t[1], -t[0]))
@@ -58,8 +58,9 @@ def pack_patches(patches, objects, out, size=1024, pad=5):
     def pack(scale):
         x = y = row = 0
         result = []
-        for w, h, o, idx, pts in patches:
-            w, h = [max(5, math.ceil(t * scale)) for t in (w, h)]
+        for w, h, o, idx, pts, *limits in patches:
+            minimum = max(5, limits[0]) if limits else 5
+            w, h = [max(minimum, math.ceil(t * scale)) for t in (w, h)]
             if x + w + 2 * pad > size:
                 y += row
                 row = x = 0
@@ -78,7 +79,7 @@ def pack_patches(patches, objects, out, size=1024, pad=5):
         m = o.data
         m.uv_layers.new(name="UV2", do_init=False)
         m.uv_layers.new(name="UV3", do_init=False)
-    for (x, y, w, h), (_, _, o, idx, pts) in zip(rects, patches):
+    for (x, y, w, h), (_, _, o, idx, pts, *_) in zip(rects, patches):
         for i, (u, v) in zip(idx, pts):
             o.data.uv_layers["UV2"].data[i].uv = ((x + u * w) / size, (y + v * h) / size)
             # No emissive contribution is proposed for this study.
@@ -89,8 +90,8 @@ def pack_patches(patches, objects, out, size=1024, pad=5):
     print("UV2", len(patches), "patches", texels, "pixels/unit", flush=True)
 
 
-def bake(sc, objects, mat, out, name, *, white_gutters=False):
-    unwrap(objects, out)
+def bake(sc, objects, mat, out, name, *, white_gutters=False, layout=unwrap):
+    layout(objects, out)
     nt = mat.node_tree
 
     def uv(label, x, y):

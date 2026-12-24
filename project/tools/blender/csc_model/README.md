@@ -258,6 +258,31 @@ changed vertex field is UV2. Keep the scaffold unchanged. Check the
 staged AO2 DDS/TEX, active material references and cache before cooking.
 Run both [hero checks](../../art/heroes/README.md) with the cooked package.
 
+### Apothecary state AO
+
+The shop uses cell 1 (upper right). Use its current production CN6 files
+with the corrected slate seams. The earlier study has different topology.
+Keep the four exports together since Standing, Furnishings, Shell,
+TerraceBreakage, the ground bench and Surgeon handcart share this cell.
+The scaffold, barrel and cobbled apron use separate materials.
+
+```powershell
+$q = "$HOME/Desktop/Working Files/3D Art/APOTHECARIES"
+$o = "$HOME/Desktop/Codex/Apothecary-state-rebake"
+$b = 'C:/Program Files/Blender Foundation/Blender 5.1/blender.exe'
+& $b -b --factory-startup --python-exit-code 1 -P project/tools/blender/csc_model/apothecary_state_bake.py -- "$q/Apothecary/_FINAL/CN6" "$o/bake"
+python -B project/tools/art/pack_quarter_ao2.py "$o/bake/Apothecary_States_A.png" "$o/atlas" --quarter APOTHECARIES --cell 1
+```
+
+The baker uses UV1 panel seams for UV2 and unfolds the broken timber ends
+where opposite faces share paint. Confirm 763 padded islands and 3,192
+distinct triangle centres on the current meshes. Retain the bake and
+`Apothecary_States_islands.json` in the Quarter Atlas directory. Convert
+all four CN6 with static format 2, check GEO counts, update the matching
+Blender masters and reopen them from Working Files. Preserve painted UV1,
+emissive UV3, AST placements and sibling cells in each destination. Check
+the cooked AO at the footings and repeat both native audits.
+
 ## Authoring
 
 - `recipes/` controls the silhouette, colours by tile, height, work stations,

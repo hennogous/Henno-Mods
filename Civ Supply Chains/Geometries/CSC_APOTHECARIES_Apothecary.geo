@@ -21,7 +21,7 @@
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
       <m_nPrimitiveCount>817</m_nPrimitiveCount>
-      <m_nVertexCount>1169</m_nVertexCount>
+      <m_nVertexCount>1195</m_nVertexCount>
     </Element>
     <Element>
       <m_Name text="Furnishings" />
