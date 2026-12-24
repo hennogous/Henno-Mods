@@ -1,12 +1,19 @@
 # Quarter hero review
 
-Whenever a player can see inside a building, model the visible inner surfaces.
-Inspect openings and damaged states with backface culling enabled. For a service
+Use the [checklist camera range](workflow.md#what-to-verify) for every hero.
+Orbit at roughly building height and above with backface culling enabled.
+Model the inner surfaces visible through openings and damage. For a service
 bay, add `service_portal.lining` probes to the profile. Each named probe gives
 an interior point, a unit sightline in building-local coordinates and the
-expected distance to the first inward-facing triangle. Test the side walls,
-underside and back stop on both native exports. The clearance test separately
+expected distance to the first inward-facing triangle. Test visible side walls,
+returns and back stops on both native exports. The clearance test separately
 checks the animated approach and the door swing.
+
+For a wall or soffit exposed in only one state, put the same point, unit
+direction and first-hit distance in `sightlines` under `Worked` or `CON+PIL`.
+Aim from the viewer's side. Only require surfaces visible within the camera
+range. The Alchemist profile checks the rear wing, broken deck, tower belt
+and open boiler. Keep underside-only probes for optional troubleshooting.
 
 Use this check for each new custom hero, including revisions to a shared
 Construction and Pillaged (CON+PIL) model. Start with a short architectural
@@ -50,7 +57,11 @@ standard AST stem plus `.json`. Set the building ID, Quarter, Service
 interval and real brief. Use that hero's own dimensions and reviewed
 placements. The current convention uses one shared intact FGX, a second
 `_CON+PIL` FGX with `_Shell` and `Scaffolding`, and `_2` for the Service AST
-and paint. Extend the checks for new group layouts, extra eras or genuinely
+and paint. For a hero using additional Firaxis scaffold attachments,
+list their AST names and counts in `native_scaffolds`.
+The audit checks the child assets for Construction-only visibility and
+counts their vertices as shared. See the Alchemist profile for an example.
+Extend the checks for new group layouts, extra eras or genuinely
 different structures before adopting them. Legacy Bakers and Tailors
 scenes keep their existing checks.
 
@@ -92,7 +103,9 @@ scenes keep their existing checks.
   representative board with the grain along U. Inspect every other beam,
   post, door, upright, plank, shelf and prop by eye.
 - **Ground and props.** Declare the wear model and exact counts of regular
-  attachments in `props`. Keep bespoke nearby details with the house where
+  attachments in `props`. For permanent paving, list the exact visible states
+  in `wear_states`. Ordinary wear defaults to Worked with optional Unworked.
+  Keep bespoke nearby details with the house where
   they can follow its terrain. Verify separate props have independent pivots,
   permanent culling and safe state inheritance. Inspect embedded props too.
   Verify landings and shelf contact from the side. Check on slopes, since
@@ -119,20 +132,6 @@ scenes keep their existing checks.
   independently. The report assumes prefixed bespoke props and shared
   library assets. Confirm those reuse decisions. It counts direct meshes,
   immediate placements and their debris, excluding base scenery and FX.
-
-## Visual acceptance
-
-Save matched views from the actual game at vanilla maximum zoom, default
-rotation, same ArtEra, neighbours, time of day and plot. Compare Worked
-against Construction and Pillaged directly. Inspect the other sides as
-well. Check floors and supports through openings, unobstructed roads,
-terrain contact, contribution of ground wear, debris spread, multiple
-moments of smoke and clean scaffolds. Check standard and Service, day and
-night, construction, pillage and actual repair. The upstairs glow should
-be warm and soft with dark mullions, merchandise and equipment. Test the
-Service transition and restoration after repair in a real city. Record
-what was actually tested, outstanding checks and the evidence path.
-The numeric tests cannot approve these visual decisions.
 
 ## Emissive style
 
@@ -199,3 +198,17 @@ the result under **lighting** in the hero record.
   by day and night with neighbours at vanilla maximum zoom. Check the light
   stays local after filtering and damage extinguishes it. Keep pillage FX
   separate. Verify all other consumers retain their cells and dark UVs.
+
+## Visual acceptance
+
+Save matched views from the actual game at vanilla maximum zoom, default
+rotation, same ArtEra, neighbours, time of day and plot. Compare Worked
+against Construction and Pillaged directly. Inspect the other sides as
+well. Check floors and supports through openings, unobstructed roads,
+terrain contact, contribution of ground wear, debris spread, multiple
+moments of smoke and clean scaffolds. Check standard and Service, day and
+night, construction, pillage and actual repair. The upstairs glow should
+be warm and soft with dark mullions, merchandise and equipment. Test the
+Service transition and restoration after repair in a real city. Record
+what was actually tested, outstanding checks and the evidence path.
+The numeric tests cannot approve these visual decisions.

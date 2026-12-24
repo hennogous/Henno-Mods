@@ -658,6 +658,26 @@
 			<m_ObjectName text="CSC_APOTHECARIES_Apothecary"/>
 		</Element>
 		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Alchemist"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Alchemist"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Alchemist_2"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Alchemist_2"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Alchemist_Bench"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Alchemist_Bench"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Alchemist_Pharmacologist"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Alchemist_Pharmacologist"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Classical_Base_04"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Classical_Base_04"/>
+		</Element>
+		<Element>
 			<m_EntryID text="CSC_APOTHECARIES_Classical_Base_05"/>
 			<m_ObjectName text="CSC_APOTHECARIES_Classical_Base_05"/>
 		</Element>

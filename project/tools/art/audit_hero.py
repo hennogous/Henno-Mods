@@ -78,6 +78,14 @@ class Surface:
         return uv[dist <= tolerance]
 
 
+def sightline_issues(surface, probes, state, description="front-facing surface"):
+    """Test the nearest visible triangle along a unit ray in the hero's local frame."""
+    for label, (point, direction, expected) in probes.items():
+        dist, _ = surface.hits(np.asarray(point), np.asarray(direction), cull_backfaces=True)
+        if not len(dist) or abs(dist.min() - expected) > .15:
+            yield f"{state} missing {description} at {label}"
+
+
 def portal_issues(surface, spec, state):
     """Test a delivery bay or open shop without its separate attachments."""
     portal = spec.get("service_portal") or spec.get("shop_opening")
@@ -86,10 +94,7 @@ def portal_issues(surface, spec, state):
     axis = np.asarray(portal["outward"], float)
     # A two-sided viewport can hide an unlined wall. Check the first
     # front-facing hit from inside the passage on each surviving surface.
-    for label, (point, direction, expected) in portal.get("lining", {}).items():
-        dist, _ = surface.hits(np.asarray(point), np.asarray(direction), cull_backfaces=True)
-        if not len(dist) or abs(dist.min() - expected) > .15:
-            yield f"{state} missing inward-facing lining at {label}"
+    yield from sightline_issues(surface, portal.get("lining", {}), state, "inward-facing lining")
     for point in portal["clear"]:
         if (surface.hits(np.asarray(point), axis)[0] < portal["depth"]).any():
             yield f"{state} opening obstructed at {point}"
@@ -101,6 +106,9 @@ def portal_issues(surface, spec, state):
 def architecture_issues(worked, shell, spec):
     yield from portal_issues(worked, spec, "Worked")
     yield from portal_issues(shell, spec, "CON+PIL")
+    # A missing window can expose the underside of an otherwise hidden ceiling.
+    for state, model in (("Worked", worked), ("CON+PIL", shell)):
+        yield from sightline_issues(model, spec.get("sightlines", {}).get(state, {}), state)
     if not spec["surfaces"] or not any(len(p) > 1 for p in spec["surfaces"].values()):
         yield "missing retained architecture and UV probes"
     if not spec["frames"] or not spec["openings"]:
@@ -214,6 +222,37 @@ def state_ao_issues(meshes, sheet, rect):
                 yield f"{label} flat or missing {region} AO"
 
 
+def spill_issues(worked, probes, walls):
+    """A painted halo is ineffective if UV3 stops at the frame."""
+    tri = worked.uv3[worked.indices[walls[worked.indices].all(axis=1)]] * 512
+    edges = np.roll(tri, -1, axis=1) - tri
+    for name, (_, near, far) in probes.items():
+        for sample in (near, far):
+            # Signed edge tests accept either winding and exclude collapsed UVs.
+            delta = np.asarray(sample) - tri
+            cross = edges[..., 0] * delta[..., 1] - edges[..., 1] * delta[..., 0]
+            covered = (np.min(cross, axis=1) >= -1e-5) | (np.max(cross, axis=1) <= 1e-5)
+            if not np.any(covered & (abs(cross.sum(axis=1)) > 1e-4)):
+                yield f"{name} light spill at {sample} has no receiving frame or wall"
+
+
+def falloff_issues(rgb, probes):
+    """Sample pane, receiving frame and outer wall before and after filtering."""
+    for name, samples in probes.items():
+        if any(not (2 <= x < rgb.shape[1] - 2 and 2 <= y < rgb.shape[0] - 2) for x, y in samples):
+            yield f"{name} light probe too close to the sheet boundary"
+            continue
+        for radius in (0, 2):
+            core, near, far = [
+                rgb[y-radius:y+radius+1, x-radius:x+radius+1, 0].mean()
+                for x, y in samples
+            ]
+            # The near sample must remain visibly above the dark wall even
+            # after averaging. Ignore a few code values of resampling noise.
+            if not (core > near > far and near >= 12 and near - far >= 6):
+                yield f"{name} lacks soft window falloff at filter radius {radius}"
+
+
 def geometry_issues(native, spec, base, ast):
     worked = Surface(native[base][spec.get("standing_mesh", base + "_Mesh")], spec)
     shell = Surface(native[base + "_CON+PIL"][base + "_Shell"], spec)
@@ -224,6 +263,27 @@ def geometry_issues(native, spec, base, ast):
             if bases.text(p) == target:
                 yield from smoke_issues(shell, bases.position(p))
     lit = inside(worked.uv3, spec["light_rect"])
+    # A lit furnace can share the window cell. Check the dedicated subregion
+    # separately so the floor bounds on window panes stay strict.
+    if "equipment_light_rect" in spec:
+        equipment = inside(worked.uv3, spec["equipment_light_rect"])
+        low, high = spec["equipment_heights"]
+        if (not equipment.any() or not lit[equipment].all()
+                or not np.all((worked.xyz[equipment, 2] >= low) & (worked.xyz[equipment, 2] <= high))):
+            yield "equipment UV3 missing or outside the equipment height range"
+        if np.any(np.ptp(equipment[worked.indices].astype(int), axis=1)):
+            yield "UV3 triangles cross the equipment allocation"
+        if inside(shell.uv3, spec["equipment_light_rect"]).any():
+            yield "damaged shell still uses equipment emission"
+        lit &= ~equipment
+    if spec.get("spill_probes"):
+        glass = np.logical_or.reduce([inside(worked.uv, r) for r in spec["window_paint_rects"]])
+        walls = lit & ~glass
+        low, high = spec["spill_heights"]
+        if not np.all((worked.xyz[walls, 2] >= low) & (worked.xyz[walls, 2] <= high)):
+            yield "window spill outside the occupied wall"
+        yield from spill_issues(worked, spec["spill_probes"], walls)
+        lit &= glass
     low, high = spec["window_heights"]
     if not lit.any() or not np.all((worked.xyz[lit, 2] >= low) & (worked.xyz[lit, 2] <= high)):
         yield "window UV3 missing or outside the occupied floor"
@@ -366,8 +426,16 @@ def audit(mod, base, spec, out, pantry, blp):
             issues.extend(state_ao_issues(meshes, np.asarray(sheet.getchannel("R")), spec["atlas_rect"]))
     with Image.open(mod / "Textures" / (spec["light"] + ".dds")) as sheet:
         box = tuple(round(v * 512) for v in spec["light_rect"])
-        rgb = np.asarray(sheet.crop(box).convert("RGB"))
-        if not np.any((rgb[:, :, 0] > rgb[:, :, 2]) & (rgb[:, :, 1] > rgb[:, :, 2])):
+        rgb = np.asarray(sheet.convert("RGB"))
+        issues.extend(falloff_issues(rgb, spec.get("spill_probes", {})))
+        warm = (rgb[:, :, 0] > rgb[:, :, 2]) & (rgb[:, :, 1] > rgb[:, :, 2])
+        if "equipment_light_rect" in spec:
+            x, y, right, bottom = (round(v * 512) for v in spec["equipment_light_rect"])
+            if not warm[y:bottom, x:right].any():
+                issues.append("no warm light in allocated equipment region")
+            warm[y:bottom, x:right] = False
+        x, y, right, bottom = box
+        if not warm[y:bottom, x:right].any():
             issues.append("no warm light in allocated window region")
     for suffix in ("", "_2"):
         hero = asset(base + suffix)
@@ -398,8 +466,9 @@ def audit(mod, base, spec, out, pantry, blp):
                         if bases.entry(q) == bases.DEBRIS:
                             count(asset(bases.DEBRIS))
             budget = total["direct"] + total["bespoke"]
+            limit = spec.get("vertex_budget", 2200)
             print(base + suffix, state, dict(total), "scene", sum(total.values()),
-                  "budget", budget, "(review >2200)" if budget > 2200 else "")
+                  "budget", budget, f"(review >{limit})" if budget > limit else "")
     return issues
 
 

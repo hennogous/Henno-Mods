@@ -198,6 +198,8 @@ def hero_state_issues(mod, ast, asset, base, spec):
         base + "_Shell": (shell, {"Construction", "Pillaged"}),
         "Scaffolding": (shell, {"Construction"}),
     }
+    # Extra stock frames own their material and state groups independently.
+    scaffolds = spec.get("native_scaffolds", {})
     for mesh in spec.get("furnishings", []):
         expected[mesh] = (base, {"Worked", "Unworked"})
     for mesh in spec.get("breakage", []):
@@ -237,7 +239,12 @@ def hero_state_issues(mod, ast, asset, base, spec):
     for mesh, states in found.items():
         if sorted(states) != sorted(expected[mesh][1]):
             yield f"{name} {mesh} visible in {sorted(states)}, expected {sorted(expected[mesh][1])}"
-    if wear - {"Unworked"} != {"Worked"}:
+    # Permanent paving can outlast the building. Other occupational marks
+    # keep the default Worked rule with optional Unworked visibility.
+    if "wear_states" in spec:
+        if wear != set(spec["wear_states"]):
+            yield f"{name} {spec['wear']} visible in {sorted(wear)}, expected {sorted(spec['wear_states'])}"
+    elif wear - {"Unworked"} != {"Worked"}:
         yield f"{name} check occupational wear visibility"
     path = mod / "Materials" / (paint + ".mtl")
     if not path.is_file():
@@ -273,6 +280,7 @@ def hero_state_issues(mod, ast, asset, base, spec):
     # Match the actual child first, then verify its geometry and material.
     painted = {p + suffix: p for p in spec.get("painted_props", [])}
     props = Counter({p + suffix if p + suffix in painted else p: count for p, count in spec["props"].items()})
+    props.update(scaffolds)
     if suffix:
         props[spec["delivery"]] += 1
     placed = [p for p in points(ast) if entry(p) and entry(p) != DEBRIS]
@@ -290,6 +298,10 @@ def hero_state_issues(mod, ast, asset, base, spec):
             yield f"{name} missing prop {prop}"
             continue
         states = set().union(*(visible(m) for m in models(child)))
+        if prop in scaffolds:
+            if not prop.startswith("PROP_Scaffold_") or states != {"Construction"}:
+                yield f"{name} {prop} check Construction-only scaffold {sorted(states)}"
+            continue
         if states - {"Unworked"} != {"Worked"}:
             yield f"{name} {prop} check prop visibility {sorted(states)}"
         owner = painted.get(prop, prop)

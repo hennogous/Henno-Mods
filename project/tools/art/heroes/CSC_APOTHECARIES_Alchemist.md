@@ -1,14 +1,9 @@
-# Alchemist · Stage 4 design questions
+# Alchemist · Stage 4 distillation house
 
-Start from the [Apothecaries’ Quarter design](../../../../docs/content/quarters/apothecaries.md#4-alchemist) alone.
-No architecture, equipment, placement or delivery has been chosen.
+The [Apothecaries’ Quarter design](../../../../docs/content/quarters/apothecaries.md#4-alchemist) unlocks the Alchemist at The Enlightenment. It needs the Herbalist and can precede the Apothecary. At gameplay zoom the player should recognise distillation first. Two raised receivers and the tall copper still exaggerate bench apparatus to keep it distinct from the Herbalist’s drying racks and the Apothecary’s dispensary. The coloured samples and mortar stand for trials of herbal preparations with mineral ingredients. The arrangement favours recognition at game scale.
 
-The Herbalist prepares ingredients. The Apothecary makes medicines for the
-city and its soldiers. The Alchemist combines the Herbalist’s ingredients
-with specialty materials for research. The Alchemist requires the Herbalist
-and can be built without the Apothecary.
+Henno chose the compact elbow with a taller, steeply roofed tower and a footprint close to the Café. Leave out the lean-to and enclosing wall. The stone plinth carries the plastered timber wing and octagonal stair entrance. The upper laboratory sits over the work floor. The occupied upper windows glow at night. A smaller orange glow marks the firebox under the still. The firebox opens on the broad diagonal of a brick terrace that connects both receivers to the still. The amber vessel sits one step higher on the short chamfered end. Leather bellows rest on a braced shelf against the right wall. A round brick chimney rises behind the still in the elbow of the building. Dark smoke marks the outlet. A continuous copper arm feeds both receivers above the gable window. The bench carries a tray of leaves and mineral samples alongside the mortar and flask. Henno approved 2,500 vertices for the assembled Alchemist, including the Service cart. Short roof returns tie the tower to the main ridge. In the shared damaged state the terrace, shortened chimney, supports, window surrounds and steps remain. The open copper boiler and its brass band remain on the hearth in Construction and Pillaged. The upper head, pipes, receivers, glazing and part of the roof are absent. Construction adds working platforms clear of the boiler. Pillage adds burn, smoke and local debris.
 
-What experiment should a player recognise at a glance when the Alchemist
-unlocks at The Enlightenment? How does the work show both kinds of input?
-What changes when a supplied Alchemist establishes a Pharmacologist service
-with an adjacent University at Chemistry?
+Keep the door and steps on the tower’s diagonal face. The workbench turns around the next face to leave the entrance clear. Carry the cobbles past the tower steps and through the grass verge up to the dirt track on both bases 04 and 05. Wrap the paving a short way around the far terrace corner under the amber receiver. Follow the Apothecary’s staggered whole stones and square end stones. Keep the bevels intact and the mesh edges in transparent padding. Leave the paving visible in all five states of both assemblies, including Unbuilt. An adjacent improved herbal material and specialty mine supply the Alchemist. Chemistry and an adjacent Campus with a University activate the Pharmacologist. Reverse the roof and trim values and park a cart of sample flasks along the road. Keep the standard bench. The moving storage delivery is a separate base attachment.
+
+The [native profile](CSC_APOTHECARIES_Alchemist.json) uses the articulated building’s local axes, scaled to game units. The [source recipe](../alchemist/) preserves the compact blockout transform. The saved ASTs own final placements. See the [review record](../../../../memory/hero_reviews/CSC_APOTHECARIES_Alchemist.json) for the current checks and open decisions.

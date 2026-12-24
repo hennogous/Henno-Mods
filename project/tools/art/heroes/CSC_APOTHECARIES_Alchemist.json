@@ -1,0 +1,393 @@
+{
+  "building": "BUILDING_CSC_APOTHECARIES_ALCHEMIST",
+  "quarter": "APOTHECARIES",
+  "vertex_budget": 2500,
+  "quarter_atlas": true,
+  "state_ao": "CSC_Atlas_AO2_APOTHECARIES",
+  "service": "CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE_ACTIVE",
+  "brief": "project/tools/art/heroes/CSC_APOTHECARIES_Alchemist.md",
+  "paint": "CSC_APOTHECARIES_Alchemist_Paint",
+  "light": "CSC_Quarter_Windows_E",
+  "light_rect": [
+    0.5,
+    0,
+    0.75,
+    0.25
+  ],
+  "window_heights": [
+    44,
+    67
+  ],
+  "equipment_light_rect": [
+    0.515625,
+    0.140625,
+    0.609375,
+    0.234375
+  ],
+  "equipment_heights": [
+    -0.71,
+    13.31
+  ],
+  "window_paint_rects": [
+    [
+      0.75,
+      0.25,
+      0.875,
+      0.375
+    ],
+    [
+      0.875,
+      0.25,
+      1,
+      0.421875
+    ]
+  ],
+  "spill_heights": [
+    41.29,
+    72.11
+  ],
+  "spill_probes": {
+    "gable": [
+      [
+        307,
+        22
+      ],
+      [
+        315,
+        22
+      ],
+      [
+        326,
+        22
+      ]
+    ],
+    "tower": [
+      [
+        358,
+        30
+      ],
+      [
+        358,
+        15
+      ],
+      [
+        358,
+        9
+      ]
+    ]
+  },
+  "wear": "CSC_APOTHECARIES_Alchemist_Apron",
+  "wear_states": ["Worked", "Unworked", "Pillaged", "Construction", "Unbuilt"],
+  "native_scaffolds": {
+    "PROP_Scaffold_A": 2
+  },
+  "props": {
+    "CSC_APOTHECARIES_Alchemist_Bench": 1
+  },
+  "delivery": "CSC_APOTHECARIES_Alchemist_Pharmacologist",
+  "road_position": [
+    159,
+    -14,
+    0
+  ],
+  "smoke": "FireFX_PIL_Smoke_Sml_01",
+  "roof_debris_scale": 0.7,
+  "debris": {
+    "FrontRoof": [
+      92.94474,
+      43.74416,
+      1.01,
+      154
+    ],
+    "TowerRoof": [
+      174.74336,
+      36.81914,
+      0.98,
+      -50
+    ],
+    "Still": [
+      128.4543,
+      24.06089,
+      0.66,
+      9
+    ]
+  },
+  "prop_debris": {
+    "CSC_APOTHECARIES_Alchemist_Bench": {
+      "Bench": [
+        0,
+        0,
+        0.42,
+        0
+      ]
+    }
+  },
+  "origin": [
+    147.844103,
+    82.14286,
+    0
+  ],
+  "yaw": -29,
+  "atlas_rect": [
+    0,
+    0.5,
+    0.5,
+    1
+  ],
+  "roof_rect": [
+    0.01,
+    0.01,
+    0.49,
+    0.24
+  ],
+  "trim_rect": [
+    0.26,
+    0.26,
+    0.49,
+    0.49
+  ],
+  "roof_uv": {
+    "rect": [
+      0,
+      0,
+      0.5,
+      0.25
+    ],
+    "span": 256,
+    "triangles": [
+      64,
+      40
+    ]
+  },
+  "texture_profile": "alchemist",
+  "timber_rect": [
+    0,
+    0.25,
+    0.25,
+    0.5
+  ],
+  "sightlines": {
+    "Worked": {
+      "rear wing wall": [[4.2, 36.4, 51.8], [0, -1, 0], 8.68],
+      "rear pier return": [[-42, 28.7, 21], [-1, 0, 0], 1.75]
+    },
+    "CON+PIL": {
+      "rear wing exterior": [[4.2, 36.4, 51.8], [0, -1, 0], 8.68],
+      "rear wing lining": [[4.2, 20.3, 51.8], [0, 1, 0], 7.42],
+      "rear pier return": [[-42, 28.7, 21], [-1, 0, 0], 1.75],
+      "broken deck": [[-25.9, 3.5, 70], [0, 0, -1], 6.188],
+      "tower belt shoulder": [[40.6, -10.15, 79.8], [0, 0, -1], 4.9],
+      "boiler floor": [[11.2, -35, 45.5], [0, 0, -1], 23.8]
+    }
+  },
+  "openings": {
+    "tower ceiling": [
+      [40.6, 9.1, 84.7],
+      [0, 0, 1]
+    ],
+    "gable front": [
+      [
+        -26.25,
+        -29.75,
+        50
+      ],
+      [
+        0,
+        1,
+        0
+      ]
+    ],
+    "gable rear": [
+      [
+        -26.25,
+        28.35,
+        50
+      ],
+      [
+        0,
+        -1,
+        0
+      ]
+    ],
+    "tower south": [
+      [
+        40.6,
+        -9.24,
+        54
+      ],
+      [
+        0,
+        1,
+        0
+      ]
+    ],
+    "tower east": [
+      [
+        59.08,
+        9.1,
+        54
+      ],
+      [
+        -1,
+        0,
+        0
+      ]
+    ],
+    "west room": [
+      [
+        -47.25,
+        12.95,
+        50
+      ],
+      [
+        1,
+        0,
+        0
+      ]
+    ]
+  },
+  "frames": {
+    "gable sill": [
+      [
+        -26.25,
+        -32.55,
+        43.75
+      ],
+      [
+        0.125,
+        0.2871094
+      ]
+    ],
+    "gable lintel": [
+      [
+        -26.25,
+        -32.2,
+        57.75
+      ],
+      [
+        0.125,
+        0.2897727
+      ]
+    ],
+    "gable west jamb": [
+      [
+        -33.95,
+        -32.2,
+        51.1
+      ],
+      [
+        0.125,
+          0.375
+      ]
+    ]
+  },
+  "surfaces": {
+    "tower entrance": [
+      [
+        55.49874,
+        -5.79874,
+        18.55
+      ],
+      [
+        0.8125,
+        0.4375
+      ]
+    ],
+    "doorstep": [
+      [
+        61.38894,
+        -11.68894,
+        1.4
+      ]
+    ],
+    "wing footing": [
+      [
+        -26.25,
+        -31.15,
+        -29
+      ]
+    ],
+    "tower footing": [
+      [
+        40.6,
+        -11.9,
+        -29
+      ]
+    ],
+    "left receiver footing": [
+      [
+        -38.85,
+        -56,
+        -15
+      ]
+    ],
+    "wing beam": [
+      [
+        -26.25,
+        -31.15,
+        39.55
+      ]
+    ],
+    "round chimney shaft": [
+      [
+        9.1,
+        -18.48,
+        56
+      ]
+    ],
+    "lower copper boiler": [
+      [
+        16.50653,
+        -47.5014,
+        29.4
+      ]
+    ],
+    "hearth reveal": [
+      [
+        15.87,
+        -44.57,
+        6.3
+      ]
+    ]
+  },
+  "grain": {
+    "west jamb": [
+      [
+        -33.95,
+        -32.2,
+        46
+      ],
+      [
+        -33.95,
+        -32.2,
+        52
+      ]
+    ],
+    "sill": [
+      [
+        -30,
+        -32.55,
+        43.75
+      ],
+      [
+        -24,
+        -32.55,
+        43.75
+      ]
+    ]
+  },
+  "shell_timber_contacts": {
+    "ridge post": [
+      -26.25,
+      -26.95,
+      74
+    ],
+    "wing ridge": [
+      [
+        -26.25,
+        -18,
+        91
+      ]
+    ]
+  }
+}

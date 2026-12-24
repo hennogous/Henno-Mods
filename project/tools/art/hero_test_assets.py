@@ -9,7 +9,7 @@ MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
 
 
 def asset(name):
-    if name == "DIS_COM_Crate":
+    if name in ("DIS_COM_Crate", "PROP_Scaffold_A"):
         # Only the visible states are consumed by the unit tests. The full
         # Quarter audit resolves the actual Pantry asset and checks its states.
         root = ElementTree.fromstring(
@@ -17,7 +17,8 @@ def asset(name):
             "</Element></m_ModelInstances></m_GeometrySet></Asset>"
         )
         groups = root.find(".//m_GroupStates")
-        for state in ("Worked", "Unworked"):
+        states = ("Construction",) if name == "PROP_Scaffold_A" else ("Worked", "Unworked")
+        for state in states:
             groups.append(ElementTree.fromstring(
                 f'<Element><m_StateName text="{state}"/><Element>'
                 '<m_ParamName text="Visible"/><m_bValue>true</m_bValue></Element></Element>'

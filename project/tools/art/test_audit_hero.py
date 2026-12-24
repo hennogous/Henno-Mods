@@ -28,6 +28,26 @@ def panel(x, u):
 
 
 class TextureTests(unittest.TestCase):
+    def test_glow_needs_receiving_wall_geometry(self):
+        wall = panel(0, 0)
+        probes = {"window": [(5, 6), (8, 6), (12, 6)]}
+        walls = np.ones(4, dtype=bool)
+        # UV3 collapsed to the dark reserve, then a continuous wall projection.
+        self.assertTrue(list(hero.spill_issues(wall, probes, walls)))
+        wall.uv3 = np.array([[7, 1], [16, 1], [16, 11], [7, 11]]) / 512
+        self.assertFalse(list(hero.spill_issues(wall, probes, walls)))
+        self.assertTrue(list(hero.spill_issues(wall, probes, ~walls)))
+
+    def test_glow_survives_filtering(self):
+        rgb = np.zeros((16, 32, 3), dtype=np.uint8)
+        probes = {"window": [(5, 8), (14, 8), (25, 8)]}
+        rgb[:, :10] = [180, 118, 38]
+        self.assertTrue(list(hero.falloff_issues(rgb, probes)))
+        rgb[8, 14] = [42, 28, 8]
+        self.assertEqual(len(list(hero.falloff_issues(rgb, probes))), 1)
+        rgb[:, 10:20] = [42, 28, 8]
+        self.assertFalse(list(hero.falloff_issues(rgb, probes)))
+
     def test_gloss_is_local_and_ordered(self):
         profile = {"grid": [2, 1], "cells": [["glaze", "standard"], ["wall", "standard"]],
                    "gloss_pairs": [["glaze", "wall", 24]]}
@@ -166,6 +186,40 @@ class HeroTests(unittest.TestCase):
                 errors = " ".join(bases.platform_issues(ast))
                 self.assertNotIn("contact", errors)
                 self.assertIn("overhang", errors)
+
+    def test_alchemist_apron_survives_every_state(self):
+        base = "CSC_APOTHECARIES_Alchemist"
+        spec = bases.profiles()[base]
+        for suffix in ("", "_2"):
+            ast = asset(base + suffix)
+            apron, = [m for m in bases.models(ast) if bases.text(m, "m_GeoName") == spec["wear"]]
+            self.assertEqual(bases.visible(apron), {"Worked", "Unworked", "Construction", "Pillaged", "Unbuilt"})
+            for group in apron.findall("m_GroupStates/Element"):
+                with self.subTest(variant=suffix, state=bases.text(group, "m_StateName")):
+                    flag = bases.field(group, "Visible").find("m_bValue")
+                    flag.text = "false"
+                    errors = " ".join(bases.hero_state_issues(MOD, ast, asset, base, spec))
+                    self.assertIn(spec["wear"], errors)
+                    flag.text = "true"
+
+    def test_native_scaffolds_alongside_embedded_group(self):
+        base = "CSC_APOTHECARIES_Alchemist"
+        spec = bases.profiles()[base]
+        ast = asset(base)
+        self.assertFalse(list(bases.hero_state_issues(MOD, ast, asset, base, spec)))
+
+        def leaking(name):
+            child = asset(name)
+            if name == "PROP_Scaffold_A":
+                child.find(".//m_StateName").set("text", "Pillaged")
+            return child
+
+        errors = " ".join(bases.hero_state_issues(MOD, ast, leaking, base, spec))
+        self.assertIn("Construction-only scaffold", errors)
+        point = next(p for p in bases.points(ast) if bases.entry(p) == "PROP_Scaffold_A")
+        point.find(".//m_EntryName").set("text", "")
+        errors = " ".join(bases.hero_state_issues(MOD, ast, asset, base, spec))
+        self.assertIn("check occupation props", errors)
 
     def test_service_delivery_smoke_and_debris(self):
         ast = asset(BASE + "_2")

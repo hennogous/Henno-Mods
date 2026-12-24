@@ -1017,7 +1017,79 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Textures\CSC_Atlas_O_APOTHECARIES.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_Atlas_O_APOTHECARIES.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Alchemist.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Alchemist_2.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Alchemist_Bench.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Alchemist_Pharmacologist.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Classical_Base_04.ast">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="Assets\CSC_APOTHECARIES_Classical_Base_05.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_APOTHECARIES_Alchemist.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_APOTHECARIES_Alchemist.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_APOTHECARIES_Alchemist_Apron.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_APOTHECARIES_Alchemist_Apron.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_APOTHECARIES_Alchemist_Bench.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_APOTHECARIES_Alchemist_Bench.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_APOTHECARIES_Alchemist_CON+PIL.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_APOTHECARIES_Alchemist_CON+PIL.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_APOTHECARIES_Alchemist_Pharmacologist.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_APOTHECARIES_Alchemist_Pharmacologist.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Materials\CSC_APOTHECARIES_Alchemist_Cobbles.mtl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_APOTHECARIES_Alchemist_Cobbles_B.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_APOTHECARIES_Alchemist_Cobbles_B.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_APOTHECARIES_Alchemist_Cobbles_H.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_APOTHECARIES_Alchemist_Cobbles_H.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Materials\CSC_APOTHECARIES_Alchemist_Paint.mtl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Materials\CSC_APOTHECARIES_Alchemist_Paint_2.mtl">
       <SubType>Content</SubType>
     </Content>
   </ItemGroup>

@@ -17,6 +17,10 @@ For example, log a roof retint with `--change paint --note "Henno retinted the r
 
 ## What to verify
 
+**Camera range for structure and shell.** Start with the camera roughly level with the top of the building. Orbit a full 360° and repeat at higher viewpoints through gameplay angles to overhead. Include rear elevations, corners and oblique views into openings. Check the exported geometry with backface culling on in both appearances, all visible states and moving poses.
+
+Fix gaps, reversed faces and missing interior surfaces visible in that range. Views from underneath are optional diagnostics. Skip geometry visible only from below, and keep the foundations needed on slopes and riverbanks.
+
 | Check | Recheck after | Evidence needed |
 |---|---|---|
 | brief | - | Occupation, unlock and historical plausibility, inputs, work, customers, delivery, construction and load paths, upper room and light, gameplay exaggeration and progression. Agree what the player should recognise. Record approvals, constraints and open decisions. |

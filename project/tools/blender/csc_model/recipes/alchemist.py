@@ -1,4 +1,4 @@
-"""Alchemist colour studies. Call build('hall') or build('court') in Blender.
+"""Alchemist colour studies. Call build('hall'), build('court') or build('elbow') in Blender.
 
 All measurements are in the original modelling frame. The parent applies the
 Quarter conversion once, after architectural details and bevels are built.
@@ -16,6 +16,7 @@ from ..pottery import turn
 from ..scene import group
 
 COLLECTION = "01   ALCHEMIST   /   volume study"
+DESIGNS = ("hall", "court", "elbow")
 HALF = 48 * tan(pi / 8)  # translate each intact end by half a wall bay
 COLOURS = {
     "sand": "c59866",
@@ -378,7 +379,7 @@ def bench(s):
     s.frame = yaw(0)
 
 
-def paving(s, rows):
+def paving(s, rows, frame=None):
     def flag(coords, i):
         s.rings(
             "Court stone",
@@ -387,7 +388,7 @@ def paving(s, rows):
             0.22,
         )
 
-    s.frame = yaw(0)
+    s.frame = yaw(0) if frame is None else frame
     for i, (y, x0, x1) in enumerate(rows):
         x = x0
         j = 0
@@ -428,15 +429,19 @@ def long_hall(s):
 
 
 def build(design="hall"):
-    if design not in ("hall", "court"):
+    if design not in DESIGNS:
         raise ValueError(design)
     study = Study()
     study.root["design"] = design
     if design == "hall":
         long_hall(study)
-    else:
+    elif design == "court":
         from .alchemist_court import court
 
         court(study)
+    else:
+        from .alchemist_elbow import elbow
+
+        elbow(study)
     bpy.context.view_layer.update()
     return study.collection

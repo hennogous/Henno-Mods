@@ -73,7 +73,8 @@
       "stale": {
         "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo",
-        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend",
+        "yard": "Enlarge selected porcelain on the counter, raised table and detached bench in both paints. Preserve attachment transforms. Hold in-game review."
       }
     },
     "paint": {
@@ -90,7 +91,8 @@
       },
       "stale": {
         "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo"
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds"
       }
     },
     "shell": {
@@ -102,6 +104,10 @@
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_CON+PIL.fgx": "1dabc5aea62b3d2e2f9e959194da21cf7951fbe20be3e81876c6c7a47ba70091",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_CON+PIL_FINAL.blend": "2ea6af970b4741fd1bc768180f61b63c38ae7ec2b41b18196ca250c3595d3f76",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/Shell.png": "4cd58df25e5d3538ba1ec1e59879f65d0c6ad6851ecfe9db4a51be7c4e8e88d8"
+      },
+      "stale": {
+        "yard": "Enlarge selected porcelain on the counter, raised table and detached bench in both paints. Preserve attachment transforms. Hold in-game review.",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "assembly": {
@@ -116,7 +122,14 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6": "c4e5a3f578ff964c6307a7de3e14474e904c4e9dd21bdd4b084d4ab319a56c4c"
       },
       "stale": {
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds",
+        "lighting": "checklist requirement changed",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "yard": "Enlarge selected porcelain on the counter, raised table and detached bench in both paints. Preserve attachment transforms. Hold in-game review.",
+        "assembly": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "audits": {
@@ -137,7 +150,15 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/bases.log": "f0a10e33fb1ca456319023658e6670b0af9d92e637276f76119130cd5be114f8"
       },
       "stale": {
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds",
+        "audits": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds",
+        "lighting": "checklist requirement changed",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "yard": "Enlarge selected porcelain on the counter, raised table and detached bench in both paints. Preserve attachment transforms. Hold in-game review.",
+        "assembly": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "preview": {
@@ -153,7 +174,12 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/Shell.png": "4cd58df25e5d3538ba1ec1e59879f65d0c6ad6851ecfe9db4a51be7c4e8e88d8"
       },
       "stale": {
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds",
+        "lighting": "checklist requirement changed",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "yard": "Enlarge selected porcelain on the counter, raised table and detached bench in both paints. Preserve attachment transforms. Hold in-game review.",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "relief": {
@@ -167,6 +193,11 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Storeys/packed.json": "9ebab77be47c5f3c4f23ecd2fa2e0d2a56c06bf64a2b1803e0e9ad121fdc4fa5",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/Shop-flat.png": "94f1f73fd90134d719090aa540af1401a93217eb1e5717717ea4187c9b1a5e15",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/Service-flat.png": "12e48c4ed3ae21e9f24440c673f4c0052e6558d6c0645d58381479b35bc1fa48"
+      },
+      "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "wiring": {
@@ -188,10 +219,12 @@
         "assembly": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6",
         "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef",
         "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend",
-        "ao": "Rebaked all shop surfaces and local props.",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
-        "relief": "Corrected slate density in both structural states.",
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds",
+        "lighting": "checklist requirement changed",
+        "yard": "Enlarge selected porcelain on the counter, raised table and detached bench in both paints. Preserve attachment transforms. Hold in-game review."
       }
     },
     "cook": {
@@ -206,7 +239,15 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Roof-AO/output.log": "5173783acb469875d743c832676f1a9873ea4d549b2c721e4bfd62f39581001a"
       },
       "stale": {
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds",
+        "audits": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds",
+        "lighting": "checklist requirement changed",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "yard": "Enlarge selected porcelain on the counter, raised table and detached bench in both paints. Preserve attachment transforms. Hold in-game review.",
+        "assembly": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "structure": {
@@ -218,27 +259,21 @@
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "04194261b2d8d1895a63d7247490326db1a237f4009ecd6030d8972a424d692b",
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_CON+PIL.fgx": "1dabc5aea62b3d2e2f9e959194da21cf7951fbe20be3e81876c6c7a47ba70091",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend": "d967e6cdcbe1b73c448da1317ea0ed85cd493bfe992b8fa8fba6d9f24fbbb881"
+      },
+      "stale": {
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "yard": {
       "state": "partial",
-      "note": "Kept the (-19,+6) setback at the stairs. Matched B/H courses to the road curve. Right apron overhang reduced to 17.8 model units. Recheck steep slopes.",
+      "note": "Six shared porcelain jars enlarged. Counter +25/32%, side +30%, terrace +23%, bench +18/24%. Blender and CN6 match. All 36 base points supported, clear of other props. No new vertices. Reused UV2 layout and rebaked AO2 cell 1. Scratch SDK cook passed, BC4 mean error 1.68/255. No additional native findings. Before/after in Working Files 3D Art/APOTHECARIES/Apothecary/Review/Porcelain. Preserve prior apron placement and check slopes.",
       "rule": "d919f0efb3d86b415cda95f8a6b77ac881e6138f2dbc93d1e8aa33397acaabf5",
-      "date": "2026-12-23T18:40:04+00:00",
+      "date": "2026-12-24T15:25:54+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary.ast": "c031016f58335647ce58cc4f8867b88774d3964f6e8d0477b633a72c526848a3",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "8796998551a1b445ef3bc789b9447e01efb4708983154bfceb5cc5adf59b5da7",
-        "Civ Supply Chains/Textures/CSC_APOTHECARIES_Apothecary_Cobbles_B.dds": "7c6a7808dcc6f35496bb198d64dd82ec143fd099722f0a1adf4f932ee3f87431",
-        "Civ Supply Chains/Textures/CSC_APOTHECARIES_Apothecary_Cobbles_H.dds": "1e2b4282d8ac49889ca2db24a072e3996efd37ce9817f16844b3427bf4fcb3c5",
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Cobbles.fgx": "1d2596c817e2b3126121aedcc6fbc933d6e806a34d02de4c449a05cc078a8ce4",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Above.png": "fcbb9043bcf0719b6062b9bffbe89e22dc24ee877fcd787cd43b5f16719049cc",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Inland.png": "76fb8f7464e1c9346701bea4c8af4565eea8bfe80347e0f7d867521c78c56f05",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/verified.log": "11c8824f97a9bd150c09cb0c3f3bc6628df73f196c69e784119bdefd05c33d24"
-      },
-      "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo",
-        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "64c2f7ca9a3bbd41e8031d229e1549673ce70334431a5de710efd6a9e6a0a2f7",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Bench.fgx": "e914ba871343095a9c567ee86fea9dc86a656e1da4ae10c95cfb5abeeded01f6",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Porcelain/Standard.png": "6cb9b7e1901527825ebe351798f7eb26922ee68ab632b878f68684989d1865e3",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Porcelain/Service.png": "75ce53edbecffaa3e8dd1bd0c77770bababe8446929974737e77881f7148949d"
       }
     },
     "effects": {
@@ -254,7 +289,8 @@
         "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.geo",
         "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_CON+PIL_FINAL.blend",
-        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend",
+        "yard": "Enlarge selected porcelain on the counter, raised table and detached bench in both paints. Preserve attachment transforms. Hold in-game review."
       }
     },
     "lighting": {
@@ -264,6 +300,11 @@
       "date": "2026-12-24T14:42:42+00:00",
       "files": {
         "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "24893b549fb5e4595d7b2cb8ba2157937da431b03da64e9e55d89bc7e9ae5b8a"
+      },
+      "stale": {
+        "lighting": "checklist requirement changed",
+        "yard": "Enlarge selected porcelain on the counter, raised table and detached bench in both paints. Preserve attachment transforms. Hold in-game review.",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "ao": {
@@ -280,6 +321,11 @@
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_CON+PIL.fgx": "1dabc5aea62b3d2e2f9e959194da21cf7951fbe20be3e81876c6c7a47ba70091",
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Bench.fgx": "660d4a76aec813308e8c2e8a396b11f7c71e9f1570e21a0821b6233f5a3c64ff",
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Surgeon.fgx": "ce609150c9e7d3bdcafff85e431700c74e73ff34f58057964aada0501db1ca1c"
+      },
+      "stale": {
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "yard": "Enlarge selected porcelain on the counter, raised table and detached bench in both paints. Preserve attachment transforms. Hold in-game review.",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "atlas": {
@@ -299,7 +345,13 @@
         "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "455bca16e040fe8f53fcda14c00aa825083a2adbf04d193d74983237d0181be7"
       },
       "stale": {
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds",
+        "lighting": "checklist requirement changed",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "yard": "Enlarge selected porcelain on the counter, raised table and detached bench in both paints. Preserve attachment transforms. Hold in-game review.",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "game": {
@@ -320,10 +372,12 @@
         "audits": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
         "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef",
         "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend",
-        "ao": "Rebaked all shop surfaces and local props.",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
-        "relief": "Corrected slate density in both structural states.",
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds",
+        "lighting": "checklist requirement changed",
+        "yard": "Enlarge selected porcelain on the counter, raised table and detached bench in both paints. Preserve attachment transforms. Hold in-game review."
       }
     },
     "handoff": {
@@ -339,7 +393,16 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/Review/Road/Inland.png": "76fb8f7464e1c9346701bea4c8af4565eea8bfe80347e0f7d867521c78c56f05"
       },
       "stale": {
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds",
+        "audits": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds",
+        "lighting": "checklist requirement changed",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "yard": "Enlarge selected porcelain on the counter, raised table and detached bench in both paints. Preserve attachment transforms. Hold in-game review.",
+        "assembly": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CN6/CSC_APOTHECARIES_Apothecary.cn6",
+        "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend",
+        "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend"
       }
     },
     "acceptance": {
@@ -355,13 +418,15 @@
         "audits": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
         "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef",
         "structure": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend",
-        "ao": "Rebaked all shop surfaces and local props.",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
         "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Apothecary/_FINAL/CSC_APOTHECARIES_Apothecary_FINAL.blend",
-        "relief": "Corrected slate density in both structural states.",
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds",
+        "lighting": "checklist requirement changed",
+        "yard": "Enlarge selected porcelain on the counter, raised table and detached bench in both paints. Preserve attachment transforms. Hold in-game review."
       }
     }
   },
-  "next": "Roof and AO complete on Stage 3. Keep the approved vertex exception and retint. Alchemist WIP. After Stage 4 is ready, build and install current main, check barrel Unbuilt, paint, apron, live Armory/Surgeon off/on/off, slopes, river, damage, repair, night, icon UI and SV with the Herbalist at vanilla zoom. Confirm final signoff."
+  "next": "Hold game checks per Henno. Porcelain update in _FINAL and mod source, scratch cook only. Rebuild and install tilebases and current AO2 before combined review. Keep retint, approved vertex exception, apron and AE placements. Check jar readability, barrel Unbuilt, paint, live Armory/Surgeon off/on/off, slopes, river, damage, repair, night, icon UI and SV. Confirm signoff."
 }

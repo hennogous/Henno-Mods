@@ -68,7 +68,7 @@ def compare(old, new):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("design", choices=["hall", "court"])
+    parser.add_argument("design", choices=alchemist.DESIGNS)
     parser.add_argument("output", type=Path)
     parser.add_argument("--views", nargs="+", choices=VIEWS, default=list(VIEWS))
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
