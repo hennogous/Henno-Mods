@@ -245,6 +245,20 @@ class QuarterAuditTests(unittest.TestCase):
                 bases.centre_issues(name, ast, "01" if road != "03" else "04")
             )
 
+    def test_quarter_fountain_and_paving_match(self):
+        for name, stem in bases.COURTS.items():
+            with self.subTest(name=name):
+                ast = bases.xml(MOD / "Assets" / (name + ".ast"))
+                self.assertFalse(bases.centre_issues(name, ast, "05"))
+                point = next(p for p in bases.points(ast) if bases.entry(p) == stem + "_Fountain")
+                asset = bases.field(point, "Asset").find("m_EntryName")
+                asset.set("text", "Fountain_Round_Lg")
+                self.assertTrue(bases.centre_issues(name, ast, "05"))
+                asset.set("text", stem + "_Fountain")
+                court = next(m for m in bases.models(ast) if bases.text(m) == stem + "_Court")
+                bases.field(court, "Material").find("m_ObjectName").set("text", "old")
+                self.assertIn("shared CSC_ALL_Court", bases.centre_issues(name, ast, "05")[0])
+
     def test_guide_may_not_be_packaged(self):
         read = bases.xml
 

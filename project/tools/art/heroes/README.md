@@ -133,3 +133,69 @@ be warm and soft with dark mullions, merchandise and equipment. Test the
 Service transition and restoration after repair in a real city. Record
 what was actually tested, outstanding checks and the evidence path.
 The numeric tests cannot approve these visual decisions.
+
+## Emissive style
+
+Run the window calibration for each hero, including after a shared atlas
+repack. From the repository root on Shadow use
+
+```powershell
+python project/tools/art/audit_texture_changes.py --emissive-only --out "$HOME/Desktop/Codex/window-check/lighting.json"
+```
+
+The hero and full Quarter audits use the same comparison. The normal changed
+texture audit checks every profiled consumer of a modified E sheet. Supply
+`--pantry` when the SDK is installed elsewhere. Inspect each
+`*-window-calibration.json` beside the output. Missing reference data is a
+finding. Check the actual profile list, especially when adding a new hero.
+
+Use the 512² sheet's normalized top-left `light_rect` and exclude any
+`equipment_light_rect` before filtering. The validator reads four ordinary
+shop rows from the Pantry's `DIS_COM_Base_E` and two Bakers controls. It
+measures linear sRGB luminance in the brightest tenth of amber pixels by
+red channel and the 95th percentile over amber pixels after a 1.5 texel
+Gaussian blur. Dark frames contribute to the blur. Compare both measures.
+
+The shop medians on Shadow were 0.205 and 0.149 respectively. Flag cores
+outside 60–115% of the measured median and filtered values outside 60–130%.
+These are CSC review bands. They allow for different pane widths and flag
+the overly bright earlier loft and dispensary. Avoid copying a fixed gain
+between buildings. If a deliberately unusual opening falls outside the
+bands, document a comparable Firaxis opening and obtain visual approval.
+Preserve the faint light on the wall as you lower the bright glass.
+
+Always inspect each kind of opening in the cooked building at vanilla
+maximum zoom with the same neighbours at 13:00 and midnight. The old
+Alchemist passed the numerical check but still looked too bright. Keep
+the matching captures, calibration report and visual decision under
+`lighting`. Repeat for Service paint and check the damaged states.
+
+Compare the effective Bakers `CSC_Atlas_E_BAKERS` and Firaxis
+`DIS_COM_Base_E` maps with the new mask at native size and filtered to play
+scale. Select an opening of similar size and use. Record the references and
+the result under **lighting** in the hero record.
+
+- Shape a warm amber core to the visible glass. Vary its brightness across
+  the room and let a softer fringe fade into darkness. Keep mullions, frames,
+  shutters and foreground objects legible. Reject solid yellow rectangles,
+  white clipping and a bright outline around the whole window panel.
+- **Check beyond the frame.** Trace UV3 from glass across the reveal onto
+  neighbouring plaster, stone or timber. Leave room in the atlas for the glow
+  to fade. A blurred glass panel fails if the adjoining wall samples black.
+  Sample a bright pane, a dimmer point just outside the opening and a still
+  darker point farther out. Check that the falloff survives filtering and
+  remains visible in the cooked night view without lighting the entire wall.
+  For separate pane meshes, record `spill_probes` as three pixel coordinates
+  per opening type in the 512² sheet, measured from the top left. Set
+  `window_paint_rects` in cell-local UV1 and `spill_heights` in model units.
+  The native audit checks the two outer samples land on actual frame or wall
+  geometry. Keep the visual comparison even when the numeric test passes.
+- For a firebox, break up the coal bed with small red-orange fissures and a
+  few hotter accents. Keep solid fuel and surrounding brick dark. Check the
+  UV3 mask against the painted opening. Give equipment inside the light cell
+  its own `equipment_light_rect` and `equipment_heights` in the profile so
+  the occupied floor check remains independent.
+- Inspect the cooked standard and Service appearances from the same camera
+  by day and night with neighbours at vanilla maximum zoom. Check the light
+  stays local after filtering and damage extinguishes it. Keep pillage FX
+  separate. Verify all other consumers retain their cells and dark UVs.

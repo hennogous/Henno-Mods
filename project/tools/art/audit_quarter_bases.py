@@ -392,6 +392,14 @@ def service_rule_ok(rule, quarter, classifiers):
 
 GUIDES = {"hex", "hex_ob", "hexmodelgeo", "dis_simplehexob"}
 
+# These exact base assets have themed 05 courts. Other late layouts still
+# use the Pantry fountain, including layouts that share the same road mesh.
+COURTS = {
+    "CSC_BAKERS_Classical_Base_05": "CSC_BAKERS_Mill",
+    "CSC_TAILORS_Classical_Base_05": "CSC_TAILORS_Needle",
+    "CSC_APOTHECARIES_Classical_Base_05": "CSC_APOTHECARIES_Caduceus",
+}
+
 
 def centre_issues(name, ast, road):
     """The public well changes with Stage 4. A farm well never fills this role."""
@@ -399,9 +407,20 @@ def centre_issues(name, ast, road):
         p
         for p in points(ast)
         if entry(p) in {"CSC_ALL_is_Well", "CSC_BAKERS_Well", "Fountain_Round_Lg"}
+        or entry(p).endswith("_Fountain")
     ]
     late = road in ("04", "05")
     expected = "Fountain_Round_Lg" if late else "CSC_ALL_is_Well"
+    if name in COURTS and road == "05":
+        stem = COURTS[name]
+        expected = stem + "_Fountain"
+        courts = [m for m in models(ast) if text(m, "m_GeoName").endswith("_Court")]
+        if len(courts) != 1 or text(courts[0], "m_GeoName") != stem + "_Court":
+            return [f"{name} expected exactly one matching {stem}_Court"]
+        groups = courts[0].findall("m_GroupStates/Element")
+        if not groups or any(text(field(g, "Material"), "m_ObjectName") != "CSC_ALL_Court"
+                             for g in groups):
+            return [f"{name} paving must use the shared CSC_ALL_Court atlas"]
     if name == "CSC_BAKERS_Classical_Base_09":
         expected = "CSC_BAKERS_Well"
     if [entry(p) for p in water] != [expected]:
@@ -862,10 +881,13 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
                     f"{hero} active={active} hero variants", variants[hero, active], 1
                 )
     if not ancient_only:
+        import window_calibration
+
         rows = collections.get("BuildingVariants", [])
         contracts = profiles()
         for base, spec in contracts.items():
             if spec["quarter"] == quarter:
+                issues.extend(window_calibration.audit(mod, pantry, base, spec))
                 issues.extend(hero_pair_issues(mod, base, spec, asset, rows))
         for row in rows:
             name = entry(row)

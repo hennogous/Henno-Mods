@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 import audit_quarter_bases as bases
+import window_calibration
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "project/tools/blender"))
@@ -67,17 +68,41 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--since", default="HEAD")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--pantry", type=Path, default=window_calibration.DEFAULT_PANTRY)
+    parser.add_argument("--emissive-only", action="store_true",
+                        help="Check all profiled hero windows, regardless of Git changes")
     parser.add_argument("--profiles", type=Path, help="JSON mapping DDS stems to texture profile names")
     args = parser.parse_args()
     profiles = json.loads(args.profiles.read_text()) if args.profiles else {}
     # The standalone dispensary pilot predates the Quarter atlas migration.
     profiles.setdefault("CSC_APOTHECARIES_Apothecary_G", "apothecary")
-    files = list(surfaces(changes(args.since), bases.profiles(), ROOT / "Civ Supply Chains/Materials", profiles))
+    paths = [] if args.emissive_only else changes(args.since)
+    specs = bases.profiles()
+    mod = ROOT / "Civ Supply Chains"
+    files = list(surfaces(paths, specs, mod / "Materials", profiles))
+    # One shared DDS can change several buildings. Audit every allocated cell,
+    # including neighbours that the author did not intend to repaint.
+    changed = {path.stem.casefold() for path in paths}
+    light_errors = []
+    for hero, spec in specs.items():
+        if args.emissive_only or spec["light"].casefold() in changed:
+            print("E", spec["light"], hero)
+            light_errors.extend(window_calibration.audit(mod, args.pantry, hero, spec, args.out.parent))
+    for error in light_errors:
+        print(error, file=sys.stderr)
+    if args.emissive_only:
+        if not specs:
+            parser.error("No hero profiles to calibrate")
+        args.out.write_text(json.dumps({"heroes": sorted(specs), "findings": light_errors},
+                                       indent=2) + "\n", encoding="utf-8")
+        return int(bool(light_errors))
     for path, slot, profile, *_ in files:
         print(slot, path.name, len(list(texture_check.regions(profile))), "region(s)")
     texture_check.check(files, args.out)
+    if light_errors:
+        raise SystemExit(1)
     print(f"Checked {len(files)} B/N/G allocations. Compare this list with the generated maps.")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

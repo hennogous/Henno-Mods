@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image
 
 import audit_quarter_bases as bases
+import window_calibration
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "project/tools/blender"))
@@ -311,6 +312,7 @@ def audit(mod, base, spec, out, pantry, blp):
             assets[name] = bases.xml(path) if path.is_file() else None
         return assets[name]
 
+    issues.extend(window_calibration.audit(mod, pantry, base, spec, out))
     issues.extend(bases.hero_pair_issues(mod, base, spec, asset, variants))
     if blp:
         issues.extend(bases.package_issues(mod, blp))

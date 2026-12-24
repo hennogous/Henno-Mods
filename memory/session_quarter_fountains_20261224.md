@@ -16,6 +16,10 @@ generator lifts the upper-left 128 px sculpture swatches by up to 48 RGB
 levels, tapering the adjustment in dark incisions. Keep the basin, normals
 and gloss unchanged when adjusting that finish.
 
+Keep the caduceus upright and centred on the plinth. The old mesh had a
+21-degree backward tilt and an offset at the foot. The current shaft rings
+share the vertical axis through the plinth. Preserve the AE facing.
+
 All three court planes use CSC_ALL_Court and one matching 1024 px B and H
 atlas pair. The 3 by 3 grid starts at 12, 352 and 692 px along each axis.
 Use 320 px of artwork per slot. The top row holds Bakers, Apothecaries and
