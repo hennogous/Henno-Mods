@@ -59,7 +59,9 @@ Select the centre by the buildings present. Preserve the reference pivot, headin
 | Stages 2 and 4 | 04 | Use the Quarter’s single `_Court` decal and the plain `CSC_ALL_Fountain` basin. |
 | Stages 2, 3 and 4 | 05 | Keep the paving and use the Quarter’s sculpted fountain. The sculpture stays when Services or storage change. |
 
-Use the corresponding Quarter artwork on both Bakers’ mill routes and on Tailors’ layouts. Bakers’ bases 04 and 07 have the plain basin, while 05, 08, 10 and 11 have the mill sculpture. Tailors’ 04 has the plain basin and 05 and 06 have the needle. Apothecaries’ 04 has the plain basin and 05 has the caduceus. Remove the old inner and outer plaza pieces. All courts use the `CSC_ALL_Court` atlas and all fountains share the same basin geometry and stone material.
+Use the corresponding Quarter artwork on both Bakers’ mill routes and on Tailors’ layouts. Bakers’ bases 04 and 07 have the plain basin, while 05, 08, 10 and 11 have the mill sculpture. Tailors’ 04 has the plain basin and 05 and 06 have the needle. Apothecaries’ 04 has the plain basin and both 05 and 06 have the caduceus. Remove the old inner and outer plaza pieces. All courts use the `CSC_ALL_Court` atlas and all fountains share the same basin geometry and stone material.
+
+With all three heroes present, use Classical 05 by default. Classical 06 takes priority 1 only while Incense Bearer, Surgeon and Pharmacologist are all active. Its large store uses `CSC_APOTHECARIES_Storage_L_2` and `CSC_APOTHECARIES_2_NE` for the bright roof. The shell, props, delivery, roads and court retain the standard placements. Drop any Service to return to 05.
 
 Use normal `OPTIONAL` culling for base props, planting, equipment and stock. Keep structural storage and its extension on their established permanent attachments. Hero attachments stay permanent. Author up to about three new prop models across a Quarter’s base family when they improve the story. Custom ground decals are also an option. Prefer reuse and count new meshes, state-only wrappers and placed copies separately.
 

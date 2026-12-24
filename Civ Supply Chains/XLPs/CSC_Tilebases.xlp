@@ -654,6 +654,10 @@
 			<m_ObjectName text="CSC_APOTHECARIES_Storage_L"/>
 		</Element>
 		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Storage_L_2"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Storage_L_2"/>
+		</Element>
+		<Element>
 			<m_EntryID text="CSC_APOTHECARIES_Classical_Base_03"/>
 			<m_ObjectName text="CSC_APOTHECARIES_Classical_Base_03"/>
 		</Element>
@@ -684,6 +688,10 @@
 		<Element>
 			<m_EntryID text="CSC_APOTHECARIES_Classical_Base_05"/>
 			<m_ObjectName text="CSC_APOTHECARIES_Classical_Base_05"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_APOTHECARIES_Classical_Base_06"/>
+			<m_ObjectName text="CSC_APOTHECARIES_Classical_Base_06"/>
 		</Element>
 		<Element>
 			<m_EntryID text="CSC_APOTHECARIES_Caduceus_Fountain"/>

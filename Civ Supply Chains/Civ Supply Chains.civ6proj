@@ -1041,6 +1041,12 @@
     <Content Include="Assets\CSC_APOTHECARIES_Classical_Base_05.ast">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Classical_Base_06.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Storage_L_2.ast">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="Geometries\CSC_APOTHECARIES_Alchemist.fgx">
       <SubType>Content</SubType>
     </Content>
@@ -1090,6 +1096,9 @@
       <SubType>Content</SubType>
     </Content>
     <Content Include="Materials\CSC_APOTHECARIES_Alchemist_Paint_2.mtl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Materials\CSC_APOTHECARIES_2_NE.mtl">
       <SubType>Content</SubType>
     </Content>
   </ItemGroup>

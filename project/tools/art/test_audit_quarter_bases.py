@@ -264,7 +264,7 @@ class QuarterAuditTests(unittest.TestCase):
         for quarter, incomplete, complete in (
             ("BAKERS", (4, 7), (5, 8, 10, 11)),
             ("TAILORS", (4,), (5, 6)),
-            ("APOTHECARIES", (4,), (5,)),
+            ("APOTHECARIES", (4,), (5, 6)),
         ):
             stem = bases.COURTS[quarter]
             for number in incomplete + complete:
@@ -283,6 +283,35 @@ class QuarterAuditTests(unittest.TestCase):
                         expected.append(stem + "_Statue")
                     self.assertCountEqual(expected, [bases.text(g, "m_GeoName")
                                                      for g in bases.models(water)])
+
+    def test_apothecaries_six_preserves_the_full_base_and_flips_only_the_store(self):
+        prefix = "CSC_APOTHECARIES_"
+        def load(stem):
+            return bases.xml(MOD / "Assets" / (prefix + stem + ".ast"))
+
+        def layout(ast):
+            return [(bases.text(p), bases.entry(p), bases.position(p),
+                     tuple(p.findtext("m_orientation/" + axis) for axis in "xyz"),
+                     p.findtext("m_scale")) for p in bases.points(ast)]
+
+        standard = load("Classical_Base_05")
+        active = load("Classical_Base_06")
+        self.assertEqual(layout(active), [
+            (name, ref + "_2" if ref == prefix + "Storage_L" else ref, *pose)
+            for name, ref, *pose in layout(standard)
+        ])
+        store = load("Storage_L_2")
+        self.assertEqual(layout(load("Storage_L")), layout(store))
+        for model in bases.models(store):
+            for group in model.findall("m_GroupStates/Element"):
+                mat = bases.text(bases.field(group, "Material"), "m_ObjectName")
+                if bases.text(group, "m_StateName") == "Worked" and bases.text(model) == "CSC_Storage_L":
+                    self.assertEqual(mat, prefix + "2_NE")
+                if bases.text(model) == "CSC_Storage_L_CON+PIL":
+                    self.assertNotEqual(mat, prefix + "2_NE")
+        paint = bases.xml(MOD / "Materials" / (prefix + "2_NE.mtl"))
+        self.assertEqual(bases.text(bases.field(paint, "BaseColor"), "m_ObjectName"),
+                         "CSC_Atlas_B_APOTHECARIES_2")
 
     def test_guide_may_not_be_packaged(self):
         read = bases.xml
