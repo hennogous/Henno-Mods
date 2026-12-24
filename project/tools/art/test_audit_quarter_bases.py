@@ -16,6 +16,21 @@ BASE = 'CSC_APOTHECARIES_Herbalist'
 
 
 class QuarterAuditTests(unittest.TestCase):
+    def test_herbalist_yard_is_exclusive_to_each_state(self):
+        spec = bases.profiles()[BASE]
+        for suffix in ("", "_2"):
+            hero = asset(BASE + suffix)
+            self.assertEqual(list(bases.hero_state_issues(MOD, hero, asset, BASE, spec)), [])
+            for model in bases.models(hero):
+                for group in model.findall("m_GroupStates/Element"):
+                    mesh = bases.text(group, "m_MeshName")
+                    state = bases.text(group, "m_StateName")
+                    if (mesh, state) in {("YardStock", "Worked"), ("RackBreakage", "Construction")}:
+                        bases.field(group, "Visible").find("m_bValue").text = "true"
+            issues = list(bases.hero_state_issues(MOD, hero, asset, BASE, spec))
+            for name in ("YardStock", "RackBreakage"):
+                self.assertTrue(any(f"{name} visible" in msg for msg in issues), issues)
+
     def test_finished_hero_rejects_wrong_paint_and_wrong_size(self):
         spec = bases.profiles()[BASE]
         self.assertTrue(spec["quarter_atlas"])

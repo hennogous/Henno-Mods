@@ -202,6 +202,8 @@ def hero_state_issues(mod, ast, asset, base, spec):
         expected[mesh] = (base, {"Worked", "Unworked"})
     for mesh in spec.get("breakage", []):
         expected[mesh] = (shell, {"Pillaged"})
+    for mesh in spec.get("construction_supplies", []):
+        expected[mesh] = (shell, {"Construction"})
     found = {key: [] for key in expected}
     wear = set()
     for model in models(ast):

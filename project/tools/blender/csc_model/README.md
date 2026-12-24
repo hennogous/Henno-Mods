@@ -258,6 +258,28 @@ changed vertex field is UV2. Keep the scaffold unchanged. Check the
 staged AO2 DDS/TEX, active material references and cache before cooking.
 Run both [hero checks](../../art/heroes/README.md) with the cooked package.
 
+### Herbalist yard in Construction and Pillaged
+
+After the house and shell bake, run the yard pass before packing cell 0.
+Use a staging copy of the Quarter with the matching `Herbalist/_FINAL/CN6`
+and `Atlas` directories. Retain the house-only `Herbalist_States_A.png`
+as `Herbalist_House_A.png` before promoting the first yard bake.
+
+```powershell
+& $b -b --factory-startup --python-exit-code 1 -P "$tools/herbalist_yard.py" -- "$q" "$o/yard"
+python -B project/tools/art/pack_quarter_ao2.py "$o/yard/Herbalist_States_A.png" "$o/atlas" --quarter APOTHECARIES --cell 0
+```
+
+The script rebuilds the two yard groups from the original occupied rectangles
+and clean house bake. Keep the resulting `Herbalist_States_islands.json`
+alongside the combined bake. Preserve the shell and scaffold when exporting
+the four-group CON+PIL model. Verify the alternate and standard ASTs select
+`YardStock` with the scaffold during Construction and `RackBreakage` with
+burn material during Pillaged. Both use the house paint. Existing terrain
+debris stays attached. The yard groups stay hidden in Worked, Unworked and
+Unbuilt. In Blender hide RackBreakage for Construction or hide YardStock
+and Scaffolding for Pillaged.
+
 ### Apothecary state AO
 
 The shop uses cell 1 (upper right). Use its current production CN6 files

@@ -228,8 +228,8 @@ def geometry_issues(native, spec, base, ast):
         yield "window UV3 missing or outside the occupied floor"
     if np.any(np.ptp(lit[worked.indices].astype(int), axis=1)):
         yield "UV3 triangles cross the window allocation"
-    for geo, groups in ((base, spec.get("furnishings", [])),
-                        (base + "_CON+PIL", spec.get("breakage", []))):
+    yard = spec.get("breakage", []) + spec.get("construction_supplies", [])
+    for geo, groups in ((base, spec.get("furnishings", [])), (base + "_CON+PIL", yard)):
         for group in groups:
             if group not in native[geo]:
                 yield f"{geo} missing {group}"

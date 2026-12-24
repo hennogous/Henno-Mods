@@ -6,6 +6,8 @@
   "service": "CSC_APOTHECARIES_STAGE_2_EFFECT_FAITH_ACTIVE",
   "brief": "project/docs/art/apothecaries-quarter-art.md#herbalist-architecture-and-state-review",
   "paint": "CSC_APOTHECARIES_Herbalist_Paint",
+  "construction_supplies": ["YardStock"],
+  "breakage": ["RackBreakage"],
   "light": "CSC_Quarter_Windows_E",
   "light_rect": [0, 0, 0.25, 0.25],
   "window_heights": [37.4, 59.3],

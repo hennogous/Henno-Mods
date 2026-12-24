@@ -90,7 +90,7 @@ def pack_patches(patches, objects, out, size=1024, pad=5):
     print("UV2", len(patches), "patches", texels, "pixels/unit", flush=True)
 
 
-def bake(sc, objects, mat, out, name, *, white_gutters=False, layout=unwrap):
+def bake(sc, objects, mat, out, name, *, white_gutters=False, layout=unwrap, seed=None):
     layout(objects, out)
     nt = mat.node_tree
 
@@ -129,12 +129,19 @@ def bake(sc, objects, mat, out, name, *, white_gutters=False, layout=unwrap):
     im.colorspace_settings.name = "Non-Color"
     # A packed state atlas is reduced to half size before mip generation.
     # Uncovered texels should contribute neutral AO when distant mips mix islands.
-    if white_gutters:
+    if seed is not None:
+        # Append to unoccupied padded slots without rebaking existing states.
+        original = bpy.data.images.load(str(seed), check_existing=False)
+        original.colorspace_settings.name = "Non-Color"
+        if tuple(original.size) != (1024, 1024):
+            raise ValueError("Expected a 1024² state bake")
+        im.pixels[:] = original.pixels[:]
+    elif white_gutters:
         im.generated_color = (1, 1, 1, 1)
     tex.image = im
     nt.nodes.active = tex
     bpy.ops.object.bake(type="EMIT", margin=4, margin_type="EXTEND",
-                        use_clear=not white_gutters, uv_layer="UV2")
+                        use_clear=not white_gutters and seed is None, uv_layer="UV2")
     im.filepath_raw = str(out / (name + "_A.png"))
     im.file_format = "PNG"
     im.save()

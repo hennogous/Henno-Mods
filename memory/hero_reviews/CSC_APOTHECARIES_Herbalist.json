@@ -31,6 +31,9 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Standard.png": "ee0ac14f6fd1e03f094b434303eb9ee2dd9acf6519a181d3233ed7bc7afada09",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/River.png": "1ab3042c18cb214997da3ba18257e63289edbda533b66bc08f0391e23eb3b502",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/integrity.log": "b7ef36db4cb837d21daa13bd3fe5ee2e5cb687f568aedbd3f3139a13e75aa524"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast"
       }
     },
     "blockout": {
@@ -41,6 +44,9 @@
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Standard.png": "ee0ac14f6fd1e03f094b434303eb9ee2dd9acf6519a181d3233ed7bc7afada09",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Service.png": "9af0de6d27c204b1686717d15f77c22cdf54ebe635c00eea641be35ca248804e"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast"
       }
     },
     "allocation": {
@@ -50,6 +56,10 @@
       "date": "2026-12-23T17:00:45+00:00",
       "files": {
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo": "0eae7dfc968f0408a4e260332110cf61465b837196fd9b5f7093bc2345ffa5bb"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo"
       }
     },
     "structure": {
@@ -64,6 +74,11 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Storeys/Lining.png": "10729eaa424ac00b4aeccbd16ec1310076719770b0e11f502cec18f66475cc36",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Storeys/BayInside.png": "3330e96297bad1d0e281549e606828ae7bede70527163f68bfef8741b6141c27",
         "project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json": "b7682ee125714cdf999a3e299ef1001a87d67a49cb87a8500cc80a6fadad5666"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo",
+        "structure": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json"
       }
     },
     "yard": {
@@ -76,6 +91,12 @@
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "3bfdb1c1062e8851ae6d15bc327d30f63a369322bdf8ed153230b20aeff6d810",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Standard.png": "ee0ac14f6fd1e03f094b434303eb9ee2dd9acf6519a181d3233ed7bc7afada09",
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist_Mortar.fgx": "4ae9144ef584a2f513a41b2a6e706b47ad86c31b2047b8701aa797f689653da3"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo",
+        "structure": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast"
       }
     },
     "service": {
@@ -88,6 +109,12 @@
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Delivery.fgx": "8fa81410b502fd01db42281d791a79c28ce875445647790d08403f88be14ba3e",
         "Civ Supply Chains/Animations/CSC_APOTHECARIES_Delivery.fgx": "6c038c294a1601addb99153d10d54c17b343c0bdec1ff3eb30070adc281db2cb",
         "Civ Supply Chains/Geometries/CSC_ALL_Delivery_Donkey.fgx": "98ad76611e97cd80587f2bbd87553c178a1cb1fc61a5db59d46ecea81b51ee29"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo",
+        "structure": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast"
       }
     },
     "paint": {
@@ -101,6 +128,10 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/paint.log": "2e38c65f689b90b0ad525a21195cb637e81800185945cb2987064b1eb92793f5",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Standard.png": "ee0ac14f6fd1e03f094b434303eb9ee2dd9acf6519a181d3233ed7bc7afada09",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Service.png": "9af0de6d27c204b1686717d15f77c22cdf54ebe635c00eea641be35ca248804e"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo"
       }
     },
     "relief": {
@@ -112,26 +143,32 @@
         "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "dd72d0ed775d6fcad894ba27d811f9d4684c50c4b529723d1aabadaffbc57e65",
         "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "1c204b6b2e44c6be39c70d699d2791bf4f90dedb0bc1aaac3f629c1541e6607b",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Storeys/packed.json": "9ebab77be47c5f3c4f23ecd2fa2e0d2a56c06bf64a2b1803e0e9ad121fdc4fa5"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo",
+        "structure": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json"
       }
     },
     "shell": {
-      "state": "checked",
-      "note": "Matched scaled states. Native structure and inward lining checks passed.",
+      "state": "partial",
+      "note": "Shell and scaffold unchanged. Matched all original CN6 groups and placements. Checked support for the standing rail at the rear post and fallen one at the rack. Confirm terrain contact in a live city.",
       "rule": "bf46dd38b5a96ff4a017c282d5fa4ab67a43dc823db09ce8d9d89def8aae8b51",
-      "date": "2026-12-23T17:00:45+00:00",
+      "date": "2026-12-24T10:48:56+00:00",
       "files": {
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist_CON+PIL.fgx": "7f6aa34d8973da8a605cd4283dc3fb0b4f66c0844117137cf24a3ef1ecfd709a",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_CON+PIL_FINAL.blend": "fbe4b53e68484d392d516f96e626a719e7af1fd208cc72b3cd524c18d6c8b0aa"
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist_CON+PIL.fgx": "855fcf678d34c313b14ecdb4bffdc1c7c3ca44211858fac418408de211cdddbd",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_CON+PIL_FINAL.blend": "29e290ecb20273388b7cff53a20cc01771880f766e806981647abbc0bcc60506",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6": "da980314084afd42a22a165d3b2415348cbcdad4dde09ac3e1b9eb767d2c80b0"
       }
     },
     "effects": {
       "state": "partial",
-      "note": "Rescaled debris and smoke positions. Check the cooked states and repair in motion.",
+      "note": "Both ASTs gate YardStock on Construction and RackBreakage on Pillaged. Stock clears the scaffold. No emission or construction burn. Existing debris and smoke retained. Check combined effects and repair in motion.",
       "rule": "1a27a09f205dcc028e4819404701c0a61139f9140097ffade8b6accfd3dd086b",
-      "date": "2026-12-23T17:00:45+00:00",
+      "date": "2026-12-24T10:48:57+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "312dad4a10e594161c8bbeab33ab00fd98ebe603765fb494d678c9600ea1bd2f",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "3bfdb1c1062e8851ae6d15bc327d30f63a369322bdf8ed153230b20aeff6d810"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "1537611b27d328f525df3ab7942cca77eac195b001403909d970e8b07287b2e3",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "a607f1d88e18553555a70a7a8228073a91c10879c6b0d7da6edfe179b182d48f"
       }
     },
     "lighting": {
@@ -141,23 +178,33 @@
       "date": "2026-12-23T17:00:45+00:00",
       "files": {
         "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "0e3a258b54e04acf247fc5cb6313343c276eca7739370e6e94ee0ea944393019"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo",
+        "structure": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
+        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_CON+PIL_FINAL.blend"
       }
     },
     "ao": {
       "state": "checked",
-      "note": "Rebaked 832 UV2 islands across both states. Native AO checks passed.",
+      "note": "Preserved all 832 house and shell islands and added 65 independently padded face charts for the yard. Verified native coverage and decoded BC4 samples. Repeat bake from Working Files identical.",
       "rule": "49c8bd7f2e92a52f19e55be6a39aebd8209bf9705181029edb9cd149b59bf1b2",
-      "date": "2026-12-23T17:00:45+00:00",
+      "date": "2026-12-24T10:48:57+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "8ee92ad09287751c058616edd4820a5ca328ca728b5e6e0a0ad43b388e23d14e",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist.cn6": "60c4d44e81666d5a5eba83e7042b45884f5188be1f9d76042c82fd8d8c2327d0"
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "d169b1c31e24a69e608a1128186e4e3a40e617a93be09924a002ae29f5bc2c32",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist.cn6": "60c4d44e81666d5a5eba83e7042b45884f5188be1f9d76042c82fd8d8c2327d0",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/verify.log": "1fcb14a934d4bceac80728b1a467135c66de07631672fd0b41159a89b4c22cf5",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6": "da980314084afd42a22a165d3b2415348cbcdad4dde09ac3e1b9eb767d2c80b0",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Herbalist_States_A.png": "7e17a9945cb9f680215d5c269a0093fc386b77456c4f28ef46007b3c04a46e17"
       }
     },
     "atlas": {
       "state": "checked",
-      "note": "Both material variants use 1K sheets. Original filenames reserved for 1K runtime sources in 3D Art/Textures. Retain the 2K XCF. Separate E and donor materials.",
+      "note": "Both material variants use 1K sheets. Original filenames reserved for 1K runtime sources in 3D Art/Textures. Retain the 2K XCF. Separate E and donor materials. AO2 updated only inside the Herbalist cell and shared last mip. Verified the other three cells.",
       "rule": "4864f883d3e49dfc5e5b8417d5150b5d431acb80c3f1a3840a808edcf57347b7",
-      "date": "2026-12-23T17:00:45+00:00",
+      "date": "2026-12-24T10:48:57+00:00",
       "files": {
         "Civ Supply Chains/Materials/CSC_APOTHECARIES_Herbalist_Paint.mtl": "948c876a25abd26ae529951095af92720ec48deccac6a0fc846fbbb3f0a88e09",
         "Civ Supply Chains/Materials/CSC_APOTHECARIES_Herbalist_Paint_2.mtl": "a228cb20ffd1c2ffa92a29a307a8f8f66abccc5984393d08985ede4c40dd852f",
@@ -167,17 +214,17 @@
         "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "dd72d0ed775d6fcad894ba27d811f9d4684c50c4b529723d1aabadaffbc57e65",
         "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "1c204b6b2e44c6be39c70d699d2791bf4f90dedb0bc1aaac3f629c1541e6607b",
         "Civ Supply Chains/Textures/CSC_Atlas_AO_APOTHECARIES.dds": "3a109aa09cef77ef7267db931d0ffdbadbc74dc80d5d842cbef794b3cc8ffa00",
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "8ee92ad09287751c058616edd4820a5ca328ca728b5e6e0a0ad43b388e23d14e"
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "d169b1c31e24a69e608a1128186e4e3a40e617a93be09924a002ae29f5bc2c32"
       }
     },
     "assembly": {
       "state": "partial",
-      "note": "Both appearances in main. Checked saved links, masters and source cook. Herbalist overrun approved. Interior lining adds 40 vertices per structural mesh.",
+      "note": "Retained all existing groups, materials and attachment placements. New YardStock and RackBreakage groups switch with both variants. Approved vertex exception. Confirm in game.",
       "rule": "ced326bd19352cda490b0df1333fcc8ab04045e729117107f8589641072bdbcf",
-      "date": "2026-12-23T17:00:46+00:00",
+      "date": "2026-12-24T10:48:57+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "312dad4a10e594161c8bbeab33ab00fd98ebe603765fb494d678c9600ea1bd2f",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "3bfdb1c1062e8851ae6d15bc327d30f63a369322bdf8ed153230b20aeff6d810",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "1537611b27d328f525df3ab7942cca77eac195b001403909d970e8b07287b2e3",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "a607f1d88e18553555a70a7a8228073a91c10879c6b0d7da6edfe179b182d48f",
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.fgx": "f5dcfc00c956f904a5090eabd6ff27990b96432b3832308db390c07f4d496bd0",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist.cn6": "60c4d44e81666d5a5eba83e7042b45884f5188be1f9d76042c82fd8d8c2327d0"
       }
@@ -193,42 +240,59 @@
         "Civ Supply Chains/ArtDefs/CSC_Landmarks.artdef": "59538b18add291caefdeb6521393d4425312ece37023b10debdd04f091114e01",
         "Civ Supply Chains/ArtDefs/CSC_Buildings.artdef": "2b300ebac2fd2b70188c9df71cfab382a11b994512536e1c70c23a860347b58a",
         "Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef": "9b9bb25f22a54c9fb0f95d0d5a474c9ef26553fbb1fe451d513cc30fd21cb64e"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo",
+        "structure": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
+        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_CON+PIL_FINAL.blend",
+        "effects": "Separate YardStock for Construction and RackBreakage for Pillaged.",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
+        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef"
       }
     },
     "audits": {
       "state": "partial",
-      "note": "Audited isolated main 2a95ccfa. Native geometry, lining, states, UV2, roof, named N/G and both paint bindings passed. Standard roof span 28, edge 10.52 and Service trim edge 1.31 flagged. Road/Inland and Placement/Service at vanilla zoom show distinct courses and reversed trim. Keep both paints pending final game review. Worked 2189/2409 bespoke, Construction 2536, Pillaged 1948. Quarter findings concern the Apothecary barrel and Stage 4.",
+      "note": "Isolated main da15f5a3 with Herbalist yard update. Native structure, lining, states, UV2, roof, named N/G and both paint bindings passed. Same standard roof and Service trim flags. Worked 2189/2409 bespoke, Construction 2668, Pillaged 2076. Other findings are Apothecary barrel and Stage 4 in progress.",
       "rule": "35d24b0e5200972461ed4ec155e544dff1b494e75208b4913b34d09a03c6fd9d",
-      "date": "2026-12-23T21:48:27+00:00",
+      "date": "2026-12-24T10:48:57+00:00",
       "files": {
-        "project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json": "b7682ee125714cdf999a3e299ef1001a87d67a49cb87a8500cc80a6fadad5666",
+        "project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json": "c8b9d51b1dbb11e0cd1fae48c6c96f27f9ee49d46e3db95e8caa0a136495be04",
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.fgx": "f5dcfc00c956f904a5090eabd6ff27990b96432b3832308db390c07f4d496bd0",
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist_CON+PIL.fgx": "7f6aa34d8973da8a605cd4283dc3fb0b4f66c0844117137cf24a3ef1ecfd709a",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "312dad4a10e594161c8bbeab33ab00fd98ebe603765fb494d678c9600ea1bd2f",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "3bfdb1c1062e8851ae6d15bc327d30f63a369322bdf8ed153230b20aeff6d810",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist_CON+PIL.fgx": "855fcf678d34c313b14ecdb4bffdc1c7c3ca44211858fac418408de211cdddbd",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "1537611b27d328f525df3ab7942cca77eac195b001403909d970e8b07287b2e3",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "a607f1d88e18553555a70a7a8228073a91c10879c6b0d7da6edfe179b182d48f",
         "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "7309899d9dca3abd43cde53f15f259efc8ba508f234b99342937efe4e0ca0e52",
         "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "c6de6b6db34e9b6a69dee8e7f0fc2ceb435963d872ab395be21e89ed11dafde6",
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "8ee92ad09287751c058616edd4820a5ca328ca728b5e6e0a0ad43b388e23d14e"
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "d169b1c31e24a69e608a1128186e4e3a40e617a93be09924a002ae29f5bc2c32",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/native.log": "bdfaccde801ef7c60e6bcd31dbd1e61cea721ba72510b2a71cdc682e1b9bb03b",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/bases.log": "3597a08cc104667cad031398e7d2ab9512c4f1a64b7a126df071f894778560df"
       }
     },
     "cook": {
-      "state": "checked",
-      "note": "Cooked main and verified installed Windows package hashes.",
+      "state": "partial",
+      "note": "Isolated Tilebases cook passed. BLP SHA256 5283736c67a77789979390792f1c6c72d2e755f23cff18df204aab7d314874ef. Existing install predates yard changes. Live review held.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-23T17:00:46+00:00",
+      "date": "2026-12-24T10:48:57+00:00",
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/cooker.log": "235915fc7514a885899ab06ca0b3dc9964cdc17acb1c3476fcaae576e99fa6a5",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/installed.json": "7aaff7858deee480954bae820fc4d44f214f3c255ee784d2a8143e0273fe8b23"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/installed.json": "7aaff7858deee480954bae820fc4d44f214f3c255ee784d2a8143e0273fe8b23",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/output.log": "14053da4483de222ef297baa5c4d307316080902820190e5bb9abfeb3bcf18ec"
       }
     },
     "preview": {
       "state": "partial",
-      "note": "Reassembled 03 in Blender. Reviewed paving from above. Service view predates paving adjustment. Recheck damaged states.",
+      "note": "Matched isolated before/after Blender geometry in Review/Yard. Scaffold in Construction, collapsed timbers with slates in Pillaged. Preview omits particle effects, burns, debris decals and terrain slopes. Existing Classical 03 captures predate these additions.",
       "rule": "7e251fa6ca3ea411599e661584b86948a40cb55fd3c5f484cf5f736137fb400f",
-      "date": "2026-12-23T17:00:46+00:00",
+      "date": "2026-12-24T10:48:57+00:00",
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Standard.png": "ee0ac14f6fd1e03f094b434303eb9ee2dd9acf6519a181d3233ed7bc7afada09",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Service.png": "9af0de6d27c204b1686717d15f77c22cdf54ebe635c00eea641be35ca248804e"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Service.png": "9af0de6d27c204b1686717d15f77c22cdf54ebe635c00eea641be35ca248804e",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/Construction.png": "3bc9ab3c667a347d17761a893fa54f39a5ded93a0c1023e662f6321f76c49df8",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/Pillaged.png": "911a4a2bc9d7d8fd907dcb369ee3beaa7dd752c8e470b91ea25df54fe7fd542e"
       }
     },
     "game": {
@@ -240,24 +304,53 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Standard.png": "ee0ac14f6fd1e03f094b434303eb9ee2dd9acf6519a181d3233ed7bc7afada09",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Service.png": "9af0de6d27c204b1686717d15f77c22cdf54ebe635c00eea641be35ca248804e",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Night.png": "75b219a0bee0fd1621c861f0c6653c2de1a9bbfe0957dde603943cf50c3a09c9"
+      },
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo",
+        "structure": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
+        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_CON+PIL_FINAL.blend",
+        "effects": "Separate YardStock for Construction and RackBreakage for Pillaged.",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
+        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef",
+        "audits": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds"
       }
     },
     "handoff": {
       "state": "partial",
-      "note": "Reopened saved Blender sources, no broken external map links. Preserve AE layouts, quarter XCF and 1K runtime names. Game signoff pending.",
+      "note": "Reopened CON+PIL master. All groups, UV layers and textures verified. Retain the clean house bake and combined island map. Full review pending.",
       "rule": "29ac1dba5789c33c7a4751f00e8703a686a14395d5d070ffc5d854216d7bd0f3",
-      "date": "2026-12-23T17:00:46+00:00",
+      "date": "2026-12-24T10:48:57+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/HANDOFF.md": "f501080913f3626ffc063734cdfe1ce6ed20ccf1e6a5e202f54b3f2f00b0fa7c",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_FINAL.blend": "8b4e44a5ada6fa34e85a609587e5c402a4a8d999093f9f08e357f53deefeb3b1"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/HANDOFF.md": "d491e4f02bb986abf9ccb3732897b4e4e63f4852c2d8586a34daf7045b00a79b",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_FINAL.blend": "8b4e44a5ada6fa34e85a609587e5c402a4a8d999093f9f08e357f53deefeb3b1",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_CON+PIL_FINAL.blend": "29e290ecb20273388b7cff53a20cc01771880f766e806981647abbc0bcc60506",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6": "da980314084afd42a22a165d3b2415348cbcdad4dde09ac3e1b9eb767d2c80b0"
       }
     },
     "acceptance": {
       "state": "waiting",
       "note": "Keep retint. Vertex overrun approved. No final in-game approval for this revision.",
       "rule": "1343f0594b6f14ab2cafe481d9115479ef5e302998c72e9e26d640ab6e0c6cd4",
-      "date": "2026-12-23T17:00:46+00:00"
+      "date": "2026-12-23T17:00:46+00:00",
+      "stale": {
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo",
+        "structure": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
+        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_CON+PIL_FINAL.blend",
+        "effects": "Separate YardStock for Construction and RackBreakage for Pillaged.",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
+        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef",
+        "audits": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/HANDOFF.md"
+      }
     }
   },
-  "next": "Check donkey and head dip on slopes with Shrine and Incense Bearer. Retain approved retint and vertex exception. 3D d819fca2, icons 605000fb and approved SV 2a95ccfa. Alchemist WIP. Defer the joint vanilla-zoom pass until Stage 4 is ready. Test live Service off/on/off, slopes, river, damage, repair, night, icon UI and SV before final signoff."
+  "next": "Construction and Pillaged yard additions cooked in isolation. Keep approved retint and vertex exception. Alchemist WIP. After Stage 4 is ready install current main and review both heroes at vanilla zoom. Check stock, rack, burn and debris on slopes, repair, donkey head dip, live Shrine/Incense Bearer off/on/off, river, night, icon UI and SV."
 }
