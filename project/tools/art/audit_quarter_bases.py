@@ -784,6 +784,18 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
     expected = dict(expected_rows(quarter))
     seen = Counter()
     ancient = {}
+    stopped = Counter()
+    if quarter == APOTH and not ancient_only:
+        from apothecaries_delivery import stopped as damaged
+
+        interval = prefix + "HERBALIST_PILLAGED_ACTIVE"
+        if interval not in classifiers:
+            issues.append(f"Missing Herbalist damage interval {interval}")
+        issues.extend(damaged.sync(mod))
+        for child in (prefix + "Delivery", prefix + "Herbalist_HerbBox", "CSC_ALL_Delivery_Donkey"):
+            route_asset = asset(child)
+            if route_asset is not None:
+                check(child + " district state", set().union(*(visible(model) for model in models(route_asset))), {"Worked"})
     for b in collections["BaseVariants"]:
         name = entry(b)
         era = text(field(b, "Tag_Era"), "m_ElementName")
@@ -791,6 +803,20 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
             continue
         group = text(field(b, "Set_HeroBuildings"), "m_ElementName")
         rule = text(field(b, "SelectionRule"), "m_Value").strip()
+        if quarter == APOTH and not ancient_only and name.endswith("_No_Delivery"):
+            # Damage overrides the Service variant. The matching saved layout
+            # must be identical apart from the route, checked by sync above.
+            road = expected.get((era, sets.get(group), False), (None,))[0]
+            check(name + " damage layout", name, f"{damaged.BASE}{road}{damaged.SUFFIX}")
+            check(name + " damage rule", rule, f"[CITYPROP:{interval}]")
+            priority = field(b, "Priority")
+            check(name + " damage priority", priority.findtext("m_nValue") if priority is not None else None, "2")
+            stopped[road] += 1
+            ast = asset(name)
+            if ast is not None:
+                check(name + " stopped route", [p for p in points(ast) if entry(p) == damaged.DELIVERY], [])
+            lines.append(f"{era} / {group} / Herbalist pillaged -> {name}")
+            continue
         key = era, sets.get(group), bool(rule)
         seen[key] += 1
         if key not in expected:
@@ -883,6 +909,8 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
             ):
                 check(name + " " + part, geo.count(part), 1)
             check(name + " construction flags", len(flags), 1)
+    if quarter == APOTH and not ancient_only:
+        check("Herbalist damage variants", stopped, Counter(["03", "04", "05"]))
     for key in expected:
         if ancient_only and key[0] != ANCIENT:
             continue

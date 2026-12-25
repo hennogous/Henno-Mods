@@ -10,6 +10,14 @@ near the Herbalist and animates the two leaves on the same clock. Only this
 Quarter uses the new parent geometry and clip. Preserve the no-random-offset
 behavior, shared child and independent parked Service cart.
 
+The district's Worked state guards storage. The Herbalist's independent
+damage flag switches to the corresponding layout without a delivery.
+After saving changes to Classical 03, 04 or 05 in AE, run
+`python project/tools/art/apothecaries_delivery/stopped.py --write` from
+the repo root and audit the Quarter before cooking. Leave the derived
+`_No_Delivery` files alone in AE. The damage variant for 05 also covers
+the loss of the Herbalist while all three Services were active on 06.
+
 Keep the shared donkey, its head dip, the sled and the hinges at native size.
 The 78% Herbalist has its own lined bay with the hinges at local X = −45.
 The opening is 26 wide and flares to 34 inside to clear the angled sled.

@@ -1,0 +1,69 @@
+"""Regression checks for storage routes and the three Strategic View levels."""
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+import audit_quarter_bases as bases
+from apothecaries_delivery import stopped
+from window_calibration import DEFAULT_PANTRY
+
+MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
+PREFIX = "CSC_APOTHECARIES_"
+
+
+def collection(root, key, path="m_RootCollections"):
+    group, = (g for g in root.find(path) if bases.text(g, "m_CollectionName") == key)
+    return {bases.text(row): row for row in group.findall("Element")}
+
+
+def ref(row, key):
+    return bases.text(bases.field(row, key), "m_ElementName")
+
+
+class ApothecariesDeliveryTests(unittest.TestCase):
+    def test_exact_ae_layout_except_route(self):
+        self.assertEqual(list(stopped.sync(MOD)), [])
+        for n in ("03", "04", "05"):
+            name = stopped.BASE + n
+            src = (MOD / "Assets" / (name + ".ast")).read_bytes()
+            with self.assertRaises(ValueError):
+                stopped.stopped_base(src.replace(stopped.DELIVERY.encode(), b"Other"), name)
+
+    def test_damage_precedes_all_services(self):
+        read = bases.xml
+
+        def mutate(path):
+            root = read(path)
+            if path.name == "CSC_Landmarks.artdef":
+                for row in root.iter("Element"):
+                    if bases.text(row).startswith("10 Classical: Pillaged Herbalist"):
+                        bases.field(row, "Priority").find("m_nValue").text = "1"
+            return root
+
+        with patch.object(bases, "xml", mutate):
+            _, issues = bases.audit(MOD, bases.APOTH, DEFAULT_PANTRY)
+        self.assertTrue(any("05_No_Delivery damage priority" in msg for msg in issues), issues)
+
+    def test_strategic_chain_and_state_references(self):
+        defs = MOD / "ArtDefs"
+        buildings = bases.xml(defs / "CSC_Buildings.artdef")
+        districts = bases.xml(defs / "CSC_Districts.artdef")
+        strategic = bases.xml(defs / "CSC_StrategicView.artdef")
+        name = PREFIX + "BuildingChain"
+        chain = collection(buildings, "BuildingChains")[name]
+        for level, hero in enumerate(("", "Herbalist", "Apothecary", "Alchemist")):
+            group = f"Buildings (Level {level})" if level else "Districts"
+            kind = "Building" if level else "District"
+            member, = collection(chain, group, "m_ChildCollections").values()
+            key = kind.upper() + "_" + PREFIX + (hero.upper() if hero else "QUARTER")
+            self.assertEqual(ref(member, kind), key)
+            parent = collection(buildings if level else districts, kind)[key]
+            states = collection(parent, "StrategicView", "m_ChildCollections")
+            links = {ref(row, "State"): ref(row, "XrefName") for row in states.values()}
+            for state in ("Completed", "Pillaged", "UnderConstruction"):
+                sprite = (PREFIX + hero).rstrip("_") + ("" if state == "Completed" else "_" + state)
+                self.assertEqual(links[state], sprite)
+                row = collection(strategic, kind + "s")[sprite]
+                self.assertEqual(ref(row, "BuildingChain"), name)
+                self.assertEqual(bases.text(bases.field(row, "BuildingChain"), "m_ArtDefPath"),
+                                 "CSC_Buildings.artdef")

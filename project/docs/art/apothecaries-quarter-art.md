@@ -265,9 +265,10 @@ See [Herbalist state AO](../../tools/blender/csc_model/README.md#herbalist-state
 
 ### Closeout inventory and route
 
-The TileBase XLP contains 31 Apothecaries entries. Eight bases, six hero
+The TileBase XLP contains 34 Apothecaries entries. Eight authored bases, six hero
 appearances, four storage appearances, one delivery and one fountain
-account for 20. The other eleven are the two garden assets, four Herbalist
+account for 20. Three additional bases suppress the delivery during Herbalist
+damage without adding geometry or materials. The remaining eleven are the two garden assets, four Herbalist
 props, three dispensary props and two Alchemist props. There are 22
 Quarter geometries, one animation, four Landmark materials and two
 decal materials. The 43 Quarter DDS files comprise seven building maps,
@@ -288,8 +289,30 @@ records both positions and rotations.
 
 Use the same TurnPine on Classical 03–06. The old 04 Garden_10 clipped
 the sled at frames 191–212. The delivery, donkey and crate of herbs each
-use Worked only. A Worked district can still run its own animation while
-one hero is damaged. Test the base state separately from the hero state.
+use Worked only. This stops the route when the district (storage) is
+pillaged. The Herbalist can be damaged independently. Its city damage
+flag selects the matching `_No_Delivery` layout at priority 2, above the
+priority 1 three-Service appearance. With the Herbalist out of operation
+the storage roof reverts to standard. A working Herbalist needs no active
+Service to run the internal delivery. Damage to another hero alone does
+not disable it.
+
+After AE changes to Classical 03–05, run
+`python project/tools/art/apothecaries_delivery/stopped.py --write`.
+Edit only the original layouts. The Quarter audit checks the copies,
+classifier, priority and state visibility. The copies omit the animated
+rig, including its crane and moving leaves. They keep the same roads,
+storage and props. Base 06 shares the layout of 05.
+
+Use the gameplay event `GameEvents.BuildingPillageStateChanged` for both
+damage and repair. A direct FireTuner `SetPillaged` call did not raise
+`Events.BuildingChanged`. Test district damage alone, Herbalist damage
+alone, both together and each order of repair. Observe a moving delivery
+after repair. Test Strategic View with one hit per update as well as a
+batch. The three levels and all twelve district/building state references
+share `CSC_APOTHECARIES_BuildingChain`. A simultaneous three-building
+FireTuner update produced overlapping sprites in the earlier review,
+whereas separate hits each showed one damaged sprite.
 
 Follow the [3D completion checklist](../../tools/blender/csc_model/README.md#finish-a-3d-asset-on-shadow).
 Under `Desktop/Working Files/3D Art`, use the two building folders in

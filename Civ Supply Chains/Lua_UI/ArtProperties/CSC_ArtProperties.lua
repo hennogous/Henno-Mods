@@ -53,6 +53,19 @@ local m_CityArtProperties:table = {
 function CSC_RefreshCityArtProperties(pCity)
 	if pCity == nil then return; end
 
+	-- The storage route belongs to the district, whose Worked state already
+	-- stops it when storage burns. Its other endpoint can be damaged alone.
+	-- Check the actual Herbalist, independent of whether it supplies a Service.
+	local herbalist = GameInfo.Buildings["BUILDING_CSC_APOTHECARIES_HERBALIST"];
+	if herbalist ~= nil then
+		local buildings = pCity:GetBuildings();
+		local stopped = buildings:HasBuilding(herbalist.Index) and buildings:IsPillaged(herbalist.Index) and 1 or 0;
+		local key = "CSC_APOTHECARIES_HERBALIST_PILLAGED_ART";
+		if (pCity:GetProperty(key) or 0) ~= stopped then
+			pCity:SetProperty(key, stopped);
+		end
+	end
+
 	for _, property in ipairs(m_CityArtProperties) do
 		local sourceValue = pCity:GetProperty(property.Source) or 0;
 		local artValue = 0;
@@ -300,6 +313,12 @@ end
 -- sooner than the broader city/plot refresh events.
 if GameEvents ~= nil and GameEvents.BuildingConstructed ~= nil then
 	GameEvents.BuildingConstructed.Add(CSC_OnBuildingConstructed);
+end
+-- BuildingChanged does not fire for a pillage toggle. This gameplay event
+-- supplies player, city, building and damage flag after the modifiers update.
+-- Re-read the city on both damage and repair, including the Service mirrors.
+if GameEvents ~= nil and GameEvents.BuildingPillageStateChanged ~= nil then
+	GameEvents.BuildingPillageStateChanged.Add(CSC_RefreshCityArtPropertiesByID);
 end
 if GameEvents ~= nil and GameEvents.OnImprovementPillaged ~= nil then
 	GameEvents.OnImprovementPillaged.Add(CSC_OnImprovementPillaged);
