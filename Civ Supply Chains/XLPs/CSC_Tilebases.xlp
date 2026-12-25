@@ -158,6 +158,18 @@
 			<m_ObjectName text="CSC_BAKERS_Classical_Base_05"/>
 		</Element>
 		<Element>
+			<m_EntryID text="CSC_BAKERS_Classical_Base_03_No_Delivery"/>
+			<m_ObjectName text="CSC_BAKERS_Classical_Base_03_No_Delivery"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_BAKERS_Classical_Base_04_No_Delivery"/>
+			<m_ObjectName text="CSC_BAKERS_Classical_Base_04_No_Delivery"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_BAKERS_Classical_Base_05_No_Delivery"/>
+			<m_ObjectName text="CSC_BAKERS_Classical_Base_05_No_Delivery"/>
+		</Element>
+		<Element>
 			<m_EntryID text="CSC_ALL_Fountain"/>
 			<m_ObjectName text="CSC_ALL_Fountain"/>
 		</Element>
@@ -300,6 +312,18 @@
 		<Element>
 			<m_EntryID text="CSC_TAILORS_Classical_Base_05"/>
 			<m_ObjectName text="CSC_TAILORS_Classical_Base_05"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Classical_Base_03_No_Delivery"/>
+			<m_ObjectName text="CSC_TAILORS_Classical_Base_03_No_Delivery"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Classical_Base_04_No_Delivery"/>
+			<m_ObjectName text="CSC_TAILORS_Classical_Base_04_No_Delivery"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Classical_Base_05_No_Delivery"/>
+			<m_ObjectName text="CSC_TAILORS_Classical_Base_05_No_Delivery"/>
 		</Element>
 		<Element>
 			<m_EntryID text="CSC_TAILORS_Needle_Fountain"/>

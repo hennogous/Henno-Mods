@@ -13,7 +13,7 @@ behavior, shared child and independent parked Service cart.
 The district's Worked state guards storage. The Herbalist's independent
 damage flag switches to the corresponding layout without a delivery.
 After saving changes to Classical 03, 04 or 05 in AE, run
-`python project/tools/art/apothecaries_delivery/stopped.py --write` from
+`python project/tools/art/stopped_deliveries.py --quarter APOTHECARIES --write` from
 the repo root and audit the Quarter before cooking. Leave the derived
 `_No_Delivery` files alone in AE. The damage variant for 05 also covers
 the loss of the Herbalist while all three Services were active on 06.

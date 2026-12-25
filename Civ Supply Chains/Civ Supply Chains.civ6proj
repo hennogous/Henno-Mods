@@ -627,6 +627,15 @@
     <Content Include="Assets\CSC_BAKERS_Classical_Base_05.ast">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="Assets\CSC_BAKERS_Classical_Base_03_No_Delivery.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_BAKERS_Classical_Base_04_No_Delivery.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_BAKERS_Classical_Base_05_No_Delivery.ast">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="Assets\CSC_BAKERS_Classical_Base_10.ast">
       <SubType>Content</SubType>
     </Content>
@@ -640,6 +649,15 @@
       <SubType>Content</SubType>
     </Content>
     <Content Include="Assets\CSC_TAILORS_Classical_Base_05.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Classical_Base_03_No_Delivery.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Classical_Base_04_No_Delivery.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Classical_Base_05_No_Delivery.ast">
       <SubType>Content</SubType>
     </Content>
     <Content Include="Assets\CSC_TAILORS_Classical_Base_06.ast">

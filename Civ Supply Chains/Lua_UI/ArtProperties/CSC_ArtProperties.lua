@@ -46,6 +46,12 @@ local m_CityArtProperties:table = {
 	},
 };
 
+local m_DeliveryEndpoints:table = {
+	"CSC_BAKERS_WIND_MILL",
+	"CSC_TAILORS_TEXTILE_WORKSHOP",
+	"CSC_APOTHECARIES_HERBALIST",
+};
+
 -- Mirror modifier-adjusted gameplay properties into direct city properties for GamePropertyRanges/CITYPROP.
 -- Gameplay modifiers can increment/decrement the Source property, but art
 -- selection rules only need a stable binary "show the variant" flag. Keeping
@@ -53,16 +59,17 @@ local m_CityArtProperties:table = {
 function CSC_RefreshCityArtProperties(pCity)
 	if pCity == nil then return; end
 
-	-- The storage route belongs to the district, whose Worked state already
-	-- stops it when storage burns. Its other endpoint can be damaged alone.
-	-- Check the actual Herbalist, independent of whether it supplies a Service.
-	local herbalist = GameInfo.Buildings["BUILDING_CSC_APOTHECARIES_HERBALIST"];
-	if herbalist ~= nil then
-		local buildings = pCity:GetBuildings();
-		local stopped = buildings:HasBuilding(herbalist.Index) and buildings:IsPillaged(herbalist.Index) and 1 or 0;
-		local key = "CSC_APOTHECARIES_HERBALIST_PILLAGED_ART";
-		if (pCity:GetProperty(key) or 0) ~= stopped then
-			pCity:SetProperty(key, stopped);
+	-- Worked state covers the storage end. Check producer damage separately
+	-- even when no Service is active. Water Mill layouts never run a route.
+	local buildings = pCity:GetBuildings();
+	for _, endpoint in ipairs(m_DeliveryEndpoints) do
+		local producer = GameInfo.Buildings["BUILDING_" .. endpoint];
+		if producer ~= nil then
+			local stopped = buildings:HasBuilding(producer.Index) and buildings:IsPillaged(producer.Index) and 1 or 0;
+			local key = endpoint .. "_PILLAGED_ART";
+			if (pCity:GetProperty(key) or 0) ~= stopped then
+				pCity:SetProperty(key, stopped);
+			end
 		end
 	end
 

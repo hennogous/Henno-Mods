@@ -123,6 +123,44 @@ class MultiplayerHardeningTests(unittest.TestCase):
         load(lua, 'TradeRoutes/CSC_TradeRouteInteractions.lua')
         return lua
 
+    def test_delivery_damage_is_local_to_the_producer_and_city(self):
+        lua = world()
+        lua.execute('''
+            endpoints={'CSC_BAKERS_WIND_MILL','CSC_TAILORS_TEXTILE_WORKSHOP',
+                       'CSC_APOTHECARIES_HERBALIST','CSC_BAKERS_WATER_MILL'}
+            for i,key in ipairs(endpoints) do
+                GameInfo.Buildings['BUILDING_'..key]={Index=900+i}
+            end
+        ''')
+        load(lua, 'ArtProperties/CSC_ArtProperties.lua')
+        lua.execute('''
+            local function damage(i,on)
+                seller.buildings[900+i]=true
+                seller.pillagedBuildings[900+i]=on
+                GameEvents.BuildingPillageStateChanged.Fire(seller:GetOwner(),seller:GetID(),900+i,on)
+            end
+            local function check(expected)
+                for i,key in ipairs(endpoints) do
+                    local prop=key..'_PILLAGED_ART'
+                    assert((seller:GetProperty(prop) or 0)==expected[i],prop)
+                    assert((customer:GetProperty(prop) or 0)==0,prop)
+                end
+            end
+            damage(4,true)
+            check({0,0,0,0})
+            seller.buildings[904]=nil
+            damage(1,true)
+            check({1,0,0,0})
+            damage(2,true)
+            damage(3,true)
+            check({1,1,1,0})
+            damage(1,false)
+            check({0,1,1,0})
+            seller.buildings[902]=nil
+            damage(3,false)
+            check({0,0,0,0})
+        ''')
+
     def test_loading_is_read_only_until_synchronized_event(self):
         for name in ('CustomerPopulationReturns/CSC_CustomerPopulationReturns.lua',
                      'ArtProperties/CSC_ArtProperties.lua',

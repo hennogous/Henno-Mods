@@ -230,7 +230,7 @@ class QuarterAuditTests(unittest.TestCase):
             self.assertIn("invalid", bases.texture_info(mod, "roof"))
 
     def test_reference_selections(self):
-        for quarter, count in (("BAKERS", 14), ("TAILORS", 7)):
+        for quarter, count in (("BAKERS", 17), ("TAILORS", 10)):
             with self.subTest(quarter=quarter):
                 rows, issues = bases.audit(MOD, quarter)
                 self.assertEqual(issues, [])

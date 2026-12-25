@@ -3,6 +3,29 @@
 Current setup: 14 October 2026. The optional Art Pack trial is retired; normal
 and expanded building art now ship together in Civ Supply Chains.
 
+## Animated deliveries and damage
+
+The donkey runs between a producer and district storage. The rig, cargo
+and donkey appear only in the district's Worked state. A pillaged Wind Mill,
+Textile Workshop or Herbalist also stops its own route, even with intact
+storage and no active Service. The gameplay mirror reads each producer's
+damage on refresh and on building pillage and repair. Damage to another
+building alone leaves the route available. Water Mill layouts never run it.
+
+The producer's `_PILLAGED_ART` city flag selects a priority 2 Landmark
+variant for Classical 03, 04 or 05. These preserve the corresponding
+AE layout except for the delivery attachment. Priority 2 takes precedence
+over the three-Service layout (Bakers 10, Tailors and Apothecaries 06).
+The full damaged layout uses ordinary large storage until Services recover.
+Repair restores the eligible layout once both endpoints are intact.
+
+Edit the ordinary bases in AE. After changing placements regenerate their
+siblings with `python project/tools/art/stopped_deliveries.py --write`.
+Use `--quarter BAKERS`, `--quarter TAILORS` or `--quarter APOTHECARIES`
+to limit the update. Omit `--write` for a drift check. Run the strict
+Quarter base audit with the Pantry before cooking. In game check producer
+damage, district damage and both repair orders separately.
+
 ## Ownership and activation
 
 | Building | Expanded asset | Source property | Shared Service gate |

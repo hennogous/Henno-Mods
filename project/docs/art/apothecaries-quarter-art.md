@@ -298,7 +298,7 @@ Service to run the internal delivery. Damage to another hero alone does
 not disable it.
 
 After AE changes to Classical 03–05, run
-`python project/tools/art/apothecaries_delivery/stopped.py --write`.
+`python project/tools/art/stopped_deliveries.py --quarter APOTHECARIES --write`.
 Edit only the original layouts. The Quarter audit checks the copies,
 classifier, priority and state visibility. The copies omit the animated
 rig, including its crane and moving leaves. They keep the same roads,
