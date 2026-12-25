@@ -83,7 +83,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Apothecary_Paint" />
+                  <m_ObjectName text="CSC_APOTHECARIES_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -107,7 +107,7 @@
                   <m_ParamName text="SnowMaterial" />
                 </Element>
                 <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
+                  <m_bValue>false</m_bValue>
                   <m_ParamName text="EmissiveEnabled" />
                 </Element>
                 <Element class="AssetObjects..BoolValue">
@@ -124,7 +124,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Apothecary_Paint" />
+                  <m_ObjectName text="CSC_APOTHECARIES_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -165,7 +165,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Apothecary_Paint" />
+                  <m_ObjectName text="CSC_APOTHECARIES_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -206,7 +206,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Apothecary_Paint" />
+                  <m_ObjectName text="CSC_APOTHECARIES_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -247,7 +247,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Apothecary_Paint" />
+                  <m_ObjectName text="CSC_APOTHECARIES_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>

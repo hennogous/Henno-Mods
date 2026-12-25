@@ -1,4 +1,4 @@
-"""Pack the approved Herbalist paint and joint AO without changing other atlas cells.
+"""Pack the Herbalist paint and the supersampled building-state AO2 cell.
 
 Run on the authoring PNGs. No dependency on a particular scratch folder.
 The caller reviews the staged DDS files before promoting them to ModBuddy.
@@ -25,7 +25,7 @@ def load_dds(path, size, channels):
 
 
 def patch(source, slot, folder):
-    size = 496 if slot == "AO" else 512
+    size = 512
     # Match the existing game channel formats. Use sRGB filtering for colour
     # and keep the tangent and AO channels linear.
     subprocess.run([TEXCONV, "-nologo", "-y", "--ignore-srgb", "-m", "1",
@@ -48,22 +48,21 @@ def pack(master, ao, out):
         raise ValueError("Stage in a separate review folder")
     work = out / "patches"
     work.mkdir(parents=True, exist_ok=True)
-    for slot in ("B", "B_2", "N", "AO"):
+    # Storage, doors and small props share the fourth quadrant. Preserve
+    # their UV2 and mip chain when replacing the intact and damaged house.
+    from pack_quarter_ao2 import pack as pack_ao2
+    pack_ao2(ao, out, "APOTHECARIES", 0)
+    for slot in ("B", "B_2", "N"):
         name = "CSC_Atlas_" + slot.split("_")[0] + "_APOTHECARIES"
         if slot == "B_2":
             name += "_2"
         original = TEX / (name + ".dds")
         if slot == "B_2" and not original.exists():
             original = TEX / "CSC_Atlas_B_APOTHECARIES.dds"
-        channels = 1 if slot == "AO" else 4
+        channels = 4
         header, _ = load_dds(original, 1024, channels)
         data = bytearray(original.read_bytes())
-        tile = patch(ao if slot == "AO" else master / ("Herbalist_" + slot + ".png"), slot, work)
-        if slot == "AO":
-            # Moving gates use this white reserve. The building states use AO2.
-            padded = np.full((512, 512, 1), 255, np.uint8)
-            padded[:496, :496] = tile[:, :, :1]
-            tile = padded
+        tile = patch(master / ("Herbalist_" + slot + ".png"), slot, work)
         # The existing 11-level atlas uses a box reduction. Replace only the
         # top-left region of each mip. The last 1x1 represents all four cells.
         offset = len(header)

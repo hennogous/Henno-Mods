@@ -66,7 +66,11 @@ def place(key,mat,label):
         x,y,z=p["rotation"]
         transform[:3,:3]=np.array(Euler((x,y,-z)).to_matrix())*p["scale"]
         transform[:3,3]=np.array(p["position"])*10
-        place(p["asset"],mat@transform,p["id"])
+        # AE can rename the storage socket (e.g. Store_40 on 04). Identify
+        # the receiving floor by its actual asset, keeping other sockets unique.
+        child = d["assets"][p["asset"]]["id"]
+        place(p["asset"],mat@transform,child if child in (
+            "CSC_APOTHECARIES_Storage_L", "CSC_APOTHECARIES_Storage_L_2") else p["id"])
 
 
 for key in d["roots"]:
@@ -127,7 +131,8 @@ for k,frames in hits.items():
     # through the receiving floor inside the store during the hidden reset.
     if k.startswith("sled vs ") and k.endswith("/DIS_PRD_Wood_Plank"):
         assert min(frames)>=21*30 and max(frames)<=36*30
-    elif k=="load vs CSC_APOTHECARIES_Storage_L/CSC_Storage_L_Bldg":
+    elif k in ("load vs CSC_APOTHECARIES_Storage_L/CSC_Storage_L_Bldg",
+               "load vs CSC_APOTHECARIES_Storage_L_2/CSC_Storage_L_Bldg"):
         assert min(frames)>=45*30 and max(frames)<=46*30
     else:
         raise AssertionError(k)

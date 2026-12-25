@@ -12,7 +12,7 @@ import pack_quarter_ao2 as ao
 
 class QuarterAO(unittest.TestCase):
     def test_replace_one_cell_through_2x2(self):
-        template = ao.TEX / "CSC_Atlas_AO_APOTHECARIES.dds"
+        template = ao.TEX / "CSC_Atlas_AO2_APOTHECARIES.dds"
         header = template.read_bytes()[:128]
         with TemporaryDirectory() as folder, patch.object(ao, "TEX", Path(folder)):
             root = Path(folder)

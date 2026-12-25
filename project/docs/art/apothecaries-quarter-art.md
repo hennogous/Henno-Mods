@@ -241,11 +241,55 @@ shared Construction and Pillaged shell, including both foundations and the
 lined bay. The Apothecary uses the upper right for both paints, N/M/G and
 AO2, including bench and Surgeon. The cobbles and scaffolding retain separate
 materials. Reserve the lower left for Alchemist and lower right for storage.
-The bench, basket, cart, herb box and delivery retain the first AO atlas
-through `CSC_APOTHECARIES_Herbalist_Prop_Paint`. The garden, storage and
-moving doors keep their original UVs. UV3 retains the independent 512²
-`CSC_Quarter_Windows_E`. Keep donor mesh group names intact.
+All four Landmark materials use the same seven-map 1K set. Use
+`CSC_APOTHECARIES_E` and `CSC_APOTHECARIES_2_E` on Worked architecture,
+and `CSC_APOTHECARIES_NE` and `CSC_APOTHECARIES_2_NE` on non-emitting
+surfaces, including the damaged shells. The two B sheets differ. N, M,
+G, O and AO2 are shared. UV3 retains the independent 512²
+`CSC_Quarter_Windows_E` on E only. Native FGX material group names are
+lookup keys. Keep them intact even if they end in `_Paint`. Use the AST
+Material field for the actual binding. The two hero cobble decals need
+independent colour and height pairs. The centre uses the shared court
+and fountain sheets.
+
+AO2 uses the lower-right cell for all three storage sizes and the crane.
+Keep the small-prop allocation clear when rebaking storage. In top-left
+pixels, the basket, herb box, mortar, handcart, planting beds and shade
+use [518,848) to [638,1016), with four pixels of padding. The old
+496×440 prop region was rotated clockwise and reduced to 120×168.
+The fixed and moving doors share the white patch centred on (655,869).
+The house and other heroes retain their original AO2 islands. Working
+Files holds the merged atlas and updated UV2 in the eight Herbalist
+prop and delivery masters. Archive the old AO outside the runtime set.
 See [Herbalist state AO](../../tools/blender/csc_model/README.md#herbalist-state-ao).
+
+### Closeout inventory and route
+
+The TileBase XLP contains 31 Apothecaries entries. Eight bases, six hero
+appearances, four storage appearances, one delivery and one fountain
+account for 20. The other eleven are the two garden assets, four Herbalist
+props, three dispensary props and two Alchemist props. There are 22
+Quarter geometries, one animation, four Landmark materials and two
+decal materials. The 43 Quarter DDS files comprise seven building maps,
+four decal maps, eight icon sizes and 24 Strategic View sprites.
+
+| Hero | Standing geometry | Worked scene | Service scene | Construction | Pillaged |
+|---|---:|---:|---:|---:|---:|
+| Herbalist | 1,714 | 2,412 | 2,632 | 2,668 | 2,100 |
+| Apothecary | 2,003 | 2,265 | 2,721 | 2,170 | 1,916 |
+| Alchemist | 2,077 | 2,279 | 2,498 | 3,083 | 2,143 |
+
+These are exported vertices per visible instance from the native hero
+audit, including hero attachments and decals in the scene columns. Exclude
+the district, storage, base-mounted door and donkey. Both appearances
+share the Construction and Pillaged totals. The Alchemist bench moves to
+the side of the tower to clear the Pharmacologist cart. Its review profile
+records both positions and rotations.
+
+Use the same TurnPine on Classical 03–06. The old 04 Garden_10 clipped
+the sled at frames 191–212. The delivery, donkey and crate of herbs each
+use Worked only. A Worked district can still run its own animation while
+one hero is damaged. Test the base state separately from the hero state.
 
 Follow the [3D completion checklist](../../tools/blender/csc_model/README.md#finish-a-3d-asset-on-shadow).
 Under `Desktop/Working Files/3D Art`, use the two building folders in

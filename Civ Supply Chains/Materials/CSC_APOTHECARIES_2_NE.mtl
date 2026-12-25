@@ -13,7 +13,7 @@
         <m_ParamName text="Normal" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Atlas_AO_APOTHECARIES" />
+        <m_ObjectName text="CSC_Atlas_AO2_APOTHECARIES" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="AO" />
       </Element>
@@ -23,7 +23,7 @@
         <m_ParamName text="Metalness" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Atlas_O" />
+        <m_ObjectName text="CSC_Atlas_O_APOTHECARIES" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="Opacity" />
       </Element>

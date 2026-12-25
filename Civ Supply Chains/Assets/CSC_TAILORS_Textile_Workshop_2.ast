@@ -69,10 +69,10 @@
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="DIS_PRD_Barrel"/>
+									<m_EntryName text="CSC_ALL_Barrel_Classical_Worked"/>
 									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="tilebases.xlp"/>
-									<m_BLPPackage text="landmarks/tilebases"/>
+									<m_XLPPath text="csc_tilebases.xlp"/>
+									<m_BLPPackage text="Landmarks/CSC_Tilebases"/>
 									<m_LibraryName text="TileBase"/>
 									<m_ParamName text="Asset"/>
 								</Element>
@@ -277,10 +277,10 @@
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="PROP_Barrel_Classical"/>
+									<m_EntryName text="CSC_ALL_Barrel_Classical_Worked"/>
 									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="tilebases.xlp"/>
-									<m_BLPPackage text="landmarks/tilebases"/>
+									<m_XLPPath text="csc_tilebases.xlp"/>
+									<m_BLPPackage text="Landmarks/CSC_Tilebases"/>
 									<m_LibraryName text="TileBase"/>
 									<m_ParamName text="Asset"/>
 								</Element>
@@ -323,7 +323,7 @@
 						<m_Name text="CSC_Attach_Interior_Left_Barrel"/>
 						<m_BoneName text="CSC_TAILORS_Textile_Workshop"/>
 						<m_ModelInstanceName text="CSC_TAILORS_Textile_Workshop"/>
-						<m_scale>0.550000</m_scale>
+						<m_scale>0.3967497</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>
@@ -381,10 +381,10 @@
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="PROP_Barrel_Classical"/>
+									<m_EntryName text="CSC_ALL_Barrel_Classical_Worked"/>
 									<m_XLPClass text="TileBase"/>
-									<m_XLPPath text="tilebases.xlp"/>
-									<m_BLPPackage text="landmarks/tilebases"/>
+									<m_XLPPath text="csc_tilebases.xlp"/>
+									<m_BLPPackage text="Landmarks/CSC_Tilebases"/>
 									<m_LibraryName text="TileBase"/>
 									<m_ParamName text="Asset"/>
 								</Element>
@@ -427,7 +427,7 @@
 						<m_Name text="CSC_Attach_Interior_Right_Barrel"/>
 						<m_BoneName text="CSC_TAILORS_Textile_Workshop"/>
 						<m_ModelInstanceName text="CSC_TAILORS_Textile_Workshop"/>
-						<m_scale>0.550000</m_scale>
+						<m_scale>0.3967497</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>

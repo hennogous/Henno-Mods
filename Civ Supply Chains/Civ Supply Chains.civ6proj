@@ -1092,13 +1092,61 @@
     <Content Include="Textures\CSC_APOTHECARIES_Alchemist_Cobbles_H.tex">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Materials\CSC_APOTHECARIES_Alchemist_Paint.mtl">
+    <Content Include="Materials\CSC_APOTHECARIES_E.mtl">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Materials\CSC_APOTHECARIES_Alchemist_Paint_2.mtl">
+    <Content Include="Materials\CSC_APOTHECARIES_2_E.mtl">
       <SubType>Content</SubType>
     </Content>
     <Content Include="Materials\CSC_APOTHECARIES_2_NE.mtl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Materials\CSC_APOTHECARIES_NE.mtl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_ALL_Barrel_Classical_Worked.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_ALL_Barrel_Classical_Worked.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_ALL_Barrel_Classical_Worked.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_Atlas_AO2_APOTHECARIES.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_Atlas_AO2_APOTHECARIES.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_Atlas_B_APOTHECARIES.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_Atlas_B_APOTHECARIES.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_Atlas_B_APOTHECARIES_2.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_Atlas_B_APOTHECARIES_2.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_Atlas_G_APOTHECARIES.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_Atlas_G_APOTHECARIES.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_Atlas_M_APOTHECARIES.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_Atlas_M_APOTHECARIES.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_Atlas_N_APOTHECARIES.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_Atlas_N_APOTHECARIES.tex">
       <SubType>Content</SubType>
     </Content>
   </ItemGroup>

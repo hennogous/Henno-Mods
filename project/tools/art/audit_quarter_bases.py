@@ -184,13 +184,18 @@ def debris_issues(parent, owner, placements, roof_scale=1):
             yield f"check {label} placement on {owner}"
 
 
+def hero_paint(spec, suffix):
+    return spec.get("service_paint", spec["paint"] + "_2") if suffix else spec["paint"]
+
+
 def hero_state_issues(mod, ast, asset, base, spec):
     """Validate a saved custom hero against its reviewed architecture and scene."""
     name = text(ast)
     suffix = name.removeprefix(base)
     if suffix not in ("", "_2"):
         yield f"unexpected variant {name}"
-    paint = spec["paint"] + suffix
+    paint = hero_paint(spec, suffix)
+    dark = spec.get("non_emissive", [paint, paint])[int(bool(suffix))]
     shell = base + "_CON+PIL"
     standing = spec.get("standing_mesh", base + "_Mesh")
     expected = {
@@ -226,7 +231,11 @@ def hero_state_issues(mod, ast, asset, base, spec):
                 yield f"{name} wrong geometry or pivot on {mesh}"
             found[mesh].append(state)
             material = text(field(group, "Material"), "m_ObjectName")
-            if material != ("Pillage_Construction_01" if mesh == "Scaffolding" else paint):
+            should_emit = geo == base and state == "Worked"
+            if spec.get("non_emissive") and mesh in spec.get("furnishings", []):
+                should_emit = False
+            surface = paint if should_emit else dark
+            if material != ("Pillage_Construction_01" if mesh == "Scaffolding" else surface):
                 yield f"{name} unexpected material on {mesh} in {state}"
             burn = text(field(group, "BurnMaterial"), "m_ObjectName")
             damaged = geo == shell and state == "Pillaged"
@@ -234,7 +243,7 @@ def hero_state_issues(mod, ast, asset, base, spec):
                 yield f"{name} unexpected BurnMaterial {burn!r} on {mesh} in {state}"
             switch = field(group, "EmissiveEnabled")
             lit = switch is not None and switch.findtext("m_bValue") == "true"
-            if lit != (geo == base and state == "Worked"):
+            if lit != should_emit:
                 yield f"{name} unexpected emission setting on {mesh} in {state}"
     for mesh, states in found.items():
         if sorted(states) != sorted(expected[mesh][1]):
@@ -257,6 +266,18 @@ def hero_state_issues(mod, ast, asset, base, spec):
         slots = {"BaseColor": "B", "Normal": "N", "AO": "AO"}
         if spec.get("quarter_atlas"):
             slots.update(Metalness="M", Gloss="G")
+        if spec.get("non_emissive"):
+            slots["Opacity"] = "O"
+            dark_path = mod / "Materials" / (dark + ".mtl")
+            if not dark_path.is_file():
+                yield f"{name} missing non-emissive material {dark}"
+            else:
+                unlit_mat = xml(dark_path)
+                if text(field(unlit_mat, "Emissive"), "m_ObjectName"):
+                    yield f"{dark} must not bind an emissive map"
+                for slot in slots:
+                    if text(field(unlit_mat, slot), "m_ObjectName") != text(field(mat, slot), "m_ObjectName"):
+                        yield f"{dark} and {paint} must share {slot}"
         for slot, code in slots.items():
             tex = text(field(mat, slot), "m_ObjectName")
             if not tex or not all((mod / "Textures" / (tex + ext)).is_file() for ext in (".dds", ".tex")):
@@ -311,8 +332,8 @@ def hero_state_issues(mod, ast, asset, base, spec):
             for model in models(child):
                 for group in model.findall("m_GroupStates/Element"):
                     if (text(group, "m_StateName") in ("Worked", "Unworked")
-                            and text(field(group, "Material"), "m_ObjectName") != paint):
-                        yield f"{prop} expected {paint}"
+                            and text(field(group, "Material"), "m_ObjectName") != dark):
+                        yield f"{prop} expected {dark}"
         for issue in debris_issues(child, owner, spec["prop_debris"].get(owner, {})):
             yield f"{name} {issue}"
     for issue in debris_issues(ast, shell, spec["debris"], spec.get("roof_debris_scale", 1)):
@@ -360,15 +381,24 @@ def hero_pair_issues(mod, base, spec, asset, rows):
             if name == base + "_2" and prop in painted_variants:
                 prop = prop.removesuffix("_2")
                 label = label.removesuffix("_2")
+            # A parked delivery can occupy the standard bench site. Match each
+            # measured pose before normalising that specific location and yaw.
+            poses = spec.get("service_placements", {}).get(prop)
+            if poses:
+                target = poses["service" if name != base else "standard"]
+                if (math.dist(position(p), target[:3]) <= .001
+                        and abs(float(p.findtext("m_orientation/z")) - target[3]) <= .00001):
+                    return (label, prop, float(p.findtext("m_scale")),
+                            tuple(float(p.findtext("m_orientation/" + a, "0")) for a in "xy"))
             # AE saves the same model position at different decimal precision.
             return (label, prop, tuple(round(v, 3) for v in position(p)), float(p.findtext("m_scale", "1")),
-                    tuple(float(p.findtext("m_orientation/" + a, "0")) for a in "xyz"))
+                    tuple(round(float(p.findtext("m_orientation/" + a, "0")), 6) for a in "xyz"))
         # Ignore only unused AE placeholders. Keep FX anchors even though
         # their asset field is empty.
         signatures.append(Counter(placement(p) for p in points(ast)
                                   if entry(p) != spec["delivery"] and
                                   (entry(p) or text(p) in triggers or not text(p).startswith("newAttachmentPoint_"))))
-        path = mod / "Materials" / (spec["paint"] + name.removeprefix(base) + ".mtl")
+        path = mod / "Materials" / (hero_paint(spec, name.removeprefix(base)) + ".mtl")
         if path.is_file():
             textures.append([text(field(xml(path), k), "m_ObjectName")
                              for k in ("BaseColor", "Normal", "AO", "Metalness", "Gloss", "Emissive")])
@@ -562,6 +592,26 @@ def platform_issues(ast):
                     break
 
 
+def bench_bed_issues(ast):
+    beds = [p for p in points(ast) if entry(p) == "CSC_APOTHECARIES_HerbBed"
+            and position(p)[0] > 45 and position(p)[1] < -80 and position(p)[2] > 10]
+    benches = [p for p in points(ast) if entry(p) == "CSC_ALL_Workbench_Wide"]
+    if len(beds) != 4:
+        yield "expected four raised growing beds"
+    for bed in beds:
+        x, y, z = position(bed)
+        for bench in benches:
+            bx, by, bz = position(bench)
+            if (math.dist((x, y), (bx, by)) < 1.5 and abs(z - bz - 11.59) < .05
+                    and abs(float(bed.findtext("m_orientation/z")) - float(bench.findtext("m_orientation/z"))) < .02
+                    and abs(float(bed.findtext("m_scale")) - .47) < .001
+                    and abs(float(bench.findtext("m_scale")) - 1) < .001):
+                benches.remove(bench)
+                break
+        else:
+            yield f"{text(bed)} check growing bed support"
+
+
 def herbalist_opening_issues(before, after):
     """Compare the two saved AE assemblies, including empty road control points."""
     construction = {"CSC_ALL_District_Base_CON+PIL", "CSC_ALL_District_Base_CON_Decals"}
@@ -583,6 +633,8 @@ def herbalist_opening_issues(before, after):
         # Compare 02 with the approved changes to 01 in AE units. The tree
         # takes the tea plant's place. AE renumbered the unchanged west flags
         # when the foreground string moved to the lane behind the Herbalist.
+        if opening and text(p) == "East_9" and entry(p) == "CSC_APOTHECARIES_HerbBed":
+            data.find("m_Name").set("text", "East_19")
         if opening and text(p) == "Garden_Fork_Pine" and entry(p) == "Tree_B_Lg":
             data.find("m_position/x").text = "9.731444"
             data.find("m_position/y").text = "-6.727714"
@@ -610,10 +662,27 @@ def herbalist_opening_issues(before, after):
     for p in points(before):
         if text(p, "m_ModelInstanceName") in construction:
             continue
+        if text(p) == "newAttachmentPoint_51" and entry(p) == "VIL_Tribal_Thatch_Campfire_A_Lit":
+            continue
         if text(p).startswith("Nursery_") or yard.get(text(p)) == entry(p):
             continue
         expected[signature(p, opening=True)] += 1
-    actual = Counter(signature(p) for p in points(after))
+    # The former campfire was replaced by the Herbalist's four bench beds.
+    # Check each new pair by physical position, independent of AE numbering.
+    extensions = {"Garden_7": "RES_Tea_Bld_C", "newAttachmentPoint_40": "Shrub_90_Curve_End"}
+    for i in (9, 20, 21, 22):
+        extensions[f"East_{i}"] = "CSC_APOTHECARIES_HerbBed"
+    for i in (7, 9, 10, 12):
+        extensions[f"newAttachmentPoint_{i}"] = "CSC_ALL_Workbench_Wide"
+    actual = Counter()
+    for p in points(after):
+        if extensions.get(text(p)) == entry(p):
+            del extensions[text(p)]
+        else:
+            actual[signature(p)] += 1
+    for label in extensions:
+        yield f"Ancient 02 missing yard placement {label}"
+    yield from bench_bed_issues(after)
     for label, difference in (("missing or changed", expected - actual),
                               ("unexpected or changed", actual - expected)):
         for node in difference:
@@ -761,6 +830,14 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
         for child in stores + routes:
             asset(child)
         if quarter == APOTH and name.startswith(prefix):
+            if name.endswith(("_Classical_Base_02", "_Classical_Base_03")):
+                issues.extend(f"{name} {issue}" for issue in bench_bed_issues(ast))
+            if delivery:
+                turn = [p for p in points(ast) if text(p) == "TurnPine"]
+                if (len(turn) != 1 or entry(turn[0]) != "Tree_C_Lg"
+                        or math.dist(position(turn[0]), (-107, -222, 0)) > .1
+                        or abs(float(turn[0].findtext("m_scale")) - .91) > .001):
+                    issues.append(f"{name} check delivery bend against swept tree placement")
             fixed = prefix + "Herbalist_ClosedDoors"
             check(name + " fixed entrance count", geo.count(fixed), int(name.endswith("_Base_02")))
             for model in models(ast):

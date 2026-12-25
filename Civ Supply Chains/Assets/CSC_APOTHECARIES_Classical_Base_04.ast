@@ -1525,7 +1525,7 @@
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="Tree_B_Lg"/>
+									<m_EntryName text="Tree_C_Lg"/>
 									<m_XLPClass text="TileBase"/>
 									<m_XLPPath text="tilebases.xlp"/>
 									<m_BLPPackage text="landmarks/tilebases"/>
@@ -1559,19 +1559,19 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-7.322974</x>
-							<y>-22.372126</y>
+							<x>-10.700000</x>
+							<y>-22.200001</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
 							<y>0.000000</y>
-							<z>0.488692</z>
+							<z>-0.279253</z>
 						</m_orientation>
-						<m_Name text="Garden_10"/>
+						<m_Name text="TurnPine"/>
 						<m_BoneName text="CSC_ALL_District_Base"/>
 						<m_ModelInstanceName text="CSC_ALL_District_Base"/>
-						<m_scale>0.900000</m_scale>
+						<m_scale>0.910000</m_scale>
 					</Element>
 					<Element>
 						<m_CookParams>

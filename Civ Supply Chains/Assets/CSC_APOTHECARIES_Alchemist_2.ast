@@ -599,7 +599,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_E" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -640,7 +640,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -681,7 +681,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -722,7 +722,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -763,7 +763,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -906,7 +906,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_E" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -947,7 +947,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -988,7 +988,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1029,7 +1029,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1070,7 +1070,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1316,7 +1316,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_E" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1357,7 +1357,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1398,7 +1398,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1439,7 +1439,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1480,7 +1480,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1521,7 +1521,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_E" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1562,7 +1562,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1603,7 +1603,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1644,7 +1644,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1685,7 +1685,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Paint_2" />
+                  <m_ObjectName text="CSC_APOTHECARIES_2_NE" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>

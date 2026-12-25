@@ -113,7 +113,7 @@ def delivery():
         g=deepcopy(template)
         ex.set_text(g,"m_MeshName",gate_name)
         ex.set_text(g,"m_GroupName",paint)
-        ex.set_text(field(g,"Material"),"m_ObjectName",paint)
+        ex.set_text(field(g,"Material"),"m_ObjectName",Q+"NE")
         groups.append(g)
     return ast
 
@@ -218,8 +218,8 @@ def build(out, regenerate):
         panel=deepcopy(models(asset(H))[0])
         replace(panel,{H:closed,H+"_Mesh":closed+"_Mesh"})
         for obj in panel.iter("m_ObjectName"):
-            if obj.get("text")==paint:
-                obj.set("text", H+"_Prop_Paint")
+            if obj.get("text") in (paint, Q+"E"):
+                obj.set("text", Q+"NE")
         before.find("m_GeometrySet/m_ModelInstances").append(panel)
         ex.write_xml(target,before)
     # This preview has no Stage 3 hero yet. Never install this selector into

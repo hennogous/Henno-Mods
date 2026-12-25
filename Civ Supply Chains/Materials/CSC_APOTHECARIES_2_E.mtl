@@ -23,7 +23,7 @@
         <m_ParamName text="Metalness" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="" />
+        <m_ObjectName text="CSC_Atlas_O_APOTHECARIES" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="Opacity" />
       </Element>
@@ -70,7 +70,7 @@
   </m_Version>
   <m_ClassName text="Landmark" />
   <m_DataFiles />
-  <m_Name text="CSC_APOTHECARIES_Herbalist_Paint_2" />
+  <m_Name text="CSC_APOTHECARIES_2_E" />
   <m_Description text="" />
   <m_Tags />
 </AssetObjects..MaterialInstance>

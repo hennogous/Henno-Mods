@@ -23,14 +23,14 @@
   <m_GeometrySet>
     <m_ModelInstances>
       <Element>
-        <m_Name text="PROP_Barrel_Classical" />
-        <m_GeoName text="PROP_Barrel_Classical" />
+        <m_Name text="CSC_ALL_Barrel_Classical_Worked" />
+        <m_GeoName text="CSC_ALL_Barrel_Classical_Worked" />
         <m_GroupStates>
           <Element>
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="DIS_ENC_Base" />
+                  <m_ObjectName text="CSC_ALL_Props_01" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -54,7 +54,7 @@
                   <m_ParamName text="SnowMaterial" />
                 </Element>
                 <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
+                  <m_bValue>false</m_bValue>
                   <m_ParamName text="EmissiveEnabled" />
                 </Element>
                 <Element class="AssetObjects..BoolValue">
@@ -63,15 +63,15 @@
                 </Element>
               </m_Values>
             </m_Values>
-            <m_GroupName text="DIS_ENC_Base" />
-            <m_MeshName text="PROP_Barrel_Classical" />
+            <m_GroupName text="CSC_ALL_Barrel_Classical_Worked" />
+            <m_MeshName text="CSC_ALL_Barrel_Classical_Worked_Mesh" />
             <m_StateName text="Worked" />
           </Element>
           <Element>
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="DIS_ENC_Base_Non_Emissive" />
+                  <m_ObjectName text="CSC_ALL_Props_01" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -95,7 +95,7 @@
                   <m_ParamName text="SnowMaterial" />
                 </Element>
                 <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
+                  <m_bValue>false</m_bValue>
                   <m_ParamName text="EmissiveEnabled" />
                 </Element>
                 <Element class="AssetObjects..BoolValue">
@@ -104,15 +104,15 @@
                 </Element>
               </m_Values>
             </m_Values>
-            <m_GroupName text="DIS_ENC_Base" />
-            <m_MeshName text="PROP_Barrel_Classical" />
+            <m_GroupName text="CSC_ALL_Barrel_Classical_Worked" />
+            <m_MeshName text="CSC_ALL_Barrel_Classical_Worked_Mesh" />
             <m_StateName text="Unworked" />
           </Element>
           <Element>
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="DIS_ENC_Base" />
+                  <m_ObjectName text="CSC_ALL_Props_01" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -126,7 +126,7 @@
                   <m_ParamName text="FOWMaterial" />
                 </Element>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="DefaultBurnMaterial" />
+                  <m_ObjectName text="" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="BurnMaterial" />
                 </Element>
@@ -136,7 +136,7 @@
                   <m_ParamName text="SnowMaterial" />
                 </Element>
                 <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
+                  <m_bValue>false</m_bValue>
                   <m_ParamName text="EmissiveEnabled" />
                 </Element>
                 <Element class="AssetObjects..BoolValue">
@@ -145,15 +145,15 @@
                 </Element>
               </m_Values>
             </m_Values>
-            <m_GroupName text="DIS_ENC_Base" />
-            <m_MeshName text="PROP_Barrel_Classical" />
+            <m_GroupName text="CSC_ALL_Barrel_Classical_Worked" />
+            <m_MeshName text="CSC_ALL_Barrel_Classical_Worked_Mesh" />
             <m_StateName text="Pillaged" />
           </Element>
           <Element>
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="DIS_ENC_Base_Non_Emissive" />
+                  <m_ObjectName text="CSC_ALL_Props_01" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -177,7 +177,7 @@
                   <m_ParamName text="SnowMaterial" />
                 </Element>
                 <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
+                  <m_bValue>false</m_bValue>
                   <m_ParamName text="EmissiveEnabled" />
                 </Element>
                 <Element class="AssetObjects..BoolValue">
@@ -186,15 +186,15 @@
                 </Element>
               </m_Values>
             </m_Values>
-            <m_GroupName text="DIS_ENC_Base" />
-            <m_MeshName text="PROP_Barrel_Classical" />
+            <m_GroupName text="CSC_ALL_Barrel_Classical_Worked" />
+            <m_MeshName text="CSC_ALL_Barrel_Classical_Worked_Mesh" />
             <m_StateName text="Construction" />
           </Element>
           <Element>
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="DIS_ENC_Base" />
+                  <m_ObjectName text="CSC_ALL_Props_01" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -218,7 +218,7 @@
                   <m_ParamName text="SnowMaterial" />
                 </Element>
                 <Element class="AssetObjects..BoolValue">
-                  <m_bValue>true</m_bValue>
+                  <m_bValue>false</m_bValue>
                   <m_ParamName text="EmissiveEnabled" />
                 </Element>
                 <Element class="AssetObjects..BoolValue">
@@ -227,8 +227,8 @@
                 </Element>
               </m_Values>
             </m_Values>
-            <m_GroupName text="DIS_ENC_Base" />
-            <m_MeshName text="PROP_Barrel_Classical" />
+            <m_GroupName text="CSC_ALL_Barrel_Classical_Worked" />
+            <m_MeshName text="CSC_ALL_Barrel_Classical_Worked_Mesh" />
             <m_StateName text="Unbuilt" />
           </Element>
         </m_GroupStates>
@@ -302,7 +302,7 @@
         <m_ParamName text="SnowGloss" />
       </Element>
       <Element class="AssetObjects..StringValue">
-        <m_Value text="PIVOT" />
+        <m_Value text="AREA" />
         <m_ParamName text="CullingMode" />
       </Element>
       <Element class="AssetObjects..BoolValue">
@@ -319,13 +319,17 @@
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="EmissionMap" />
       </Element>
+      <Element class="AssetObjects..FloatValue">
+        <m_fValue>0.000000</m_fValue>
+        <m_ParamName text="Minimum Cull Radius" />
+      </Element>
     </m_Values>
   </m_CookParams>
   <m_Version>
-    <major>4</major>
+    <major>1</major>
     <minor>0</minor>
-    <build>375</build>
-    <revision>780</revision>
+    <build>0</build>
+    <revision>0</revision>
   </m_Version>
   <m_ParticleEffects />
   <m_Geometries />
@@ -335,7 +339,5 @@
   <m_DataFiles />
   <m_Name text="CSC_ALL_Barrel_Classical_Worked" />
   <m_Description text="" />
-  <m_Tags>
-    <Element text="TileBase" />
-  </m_Tags>
+  <m_Tags />
 </AssetObjects..AssetInstance>

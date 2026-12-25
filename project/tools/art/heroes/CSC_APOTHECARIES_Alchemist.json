@@ -6,7 +6,15 @@
   "state_ao": "CSC_Atlas_AO2_APOTHECARIES",
   "service": "CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE_ACTIVE",
   "brief": "project/tools/art/heroes/CSC_APOTHECARIES_Alchemist.md",
-  "paint": "CSC_APOTHECARIES_Alchemist_Paint",
+  "paint": "CSC_APOTHECARIES_E",
+  "service_paint": "CSC_APOTHECARIES_2_E",
+  "service_placements": {
+    "CSC_APOTHECARIES_Alchemist_Bench": {
+      "standard": [159.701, 1.800, 0, 0.009020],
+      "service": [219.619, 60.294, 0, -0.85521133]
+    }
+  },
+  "non_emissive": ["CSC_APOTHECARIES_NE", "CSC_APOTHECARIES_2_NE"],
   "construction_supplies": ["HearthStock"],
   "breakage": ["StillBreakage"],
   "light": "CSC_Quarter_Windows_E",

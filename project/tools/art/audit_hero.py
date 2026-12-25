@@ -328,7 +328,7 @@ def palette_issues(mod, spec):
     profile = texture_check.profile_for(spec["texture_profile"])
     checked = set()
     for suffix in ("", "_2"):
-        mat = bases.xml(mod / "Materials" / (spec["paint"] + suffix + ".mtl"))
+        mat = bases.xml(mod / "Materials" / (bases.hero_paint(spec, suffix) + ".mtl"))
         name = bases.text(bases.field(mat, "BaseColor"), "m_ObjectName")
         with Image.open(mod / "Textures" / (name + ".dds")) as sheet:
             tones.append([np.asarray(region(sheet, spec[key]).convert("L")).mean()

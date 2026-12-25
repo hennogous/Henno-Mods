@@ -790,7 +790,7 @@
 						<m_Name text="CSC_Attach_ShelterJar"/>
 						<m_BoneName text="CSC_APOTHECARIES_Herbalist"/>
 						<m_ModelInstanceName text="CSC_APOTHECARIES_Herbalist"/>
-						<m_scale>0.800000</m_scale>
+						<m_scale>0.5770904</m_scale>
 					</Element>
 				</m_Points>
 			</m_attachmentPoints>
@@ -810,7 +810,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_E"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -851,7 +851,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -892,7 +892,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -933,7 +933,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -974,7 +974,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1207,7 +1207,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_E"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1248,7 +1248,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1289,7 +1289,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1330,7 +1330,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1371,7 +1371,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1617,7 +1617,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_E"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1658,7 +1658,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1699,7 +1699,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1740,7 +1740,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1781,7 +1781,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1822,7 +1822,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_E"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1863,7 +1863,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1904,7 +1904,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1945,7 +1945,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>
@@ -1986,7 +1986,7 @@
 						<m_Values>
 							<m_Values>
 								<Element class="AssetObjects..ObjectValue">
-									<m_ObjectName text="CSC_APOTHECARIES_Herbalist_Paint_2"/>
+									<m_ObjectName text="CSC_APOTHECARIES_2_NE"/>
 									<m_eObjectType>MATERIAL</m_eObjectType>
 									<m_ParamName text="Material"/>
 								</Element>

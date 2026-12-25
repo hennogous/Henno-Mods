@@ -1,4 +1,4 @@
-"""Use the saved hall and a small fixture for the external Pantry barrel."""
+"""Verify the saved hall, shared Worked barrel and bench variants."""
 import unittest
 from pathlib import Path
 
@@ -11,15 +11,7 @@ HALL = "CSC_APOTHECARIES_Apothecary"
 
 
 def resolve(name):
-    if name != "PROP_Barrel_Classical":
-        return asset(name)
-    barrel = asset("DIS_COM_Crate")
-    # Reproduce the extra state in the Firaxis barrel without needing the SDK.
-    groups = next(iter(bases.models(barrel))).find("m_GroupStates")
-    extra = asset("DIS_COM_Crate").find(".//m_GroupStates/Element")
-    extra.find("m_StateName").set("text", "Unbuilt")
-    groups.append(extra)
-    return barrel
+    return asset(name)
 
 
 class HallTests(unittest.TestCase):
@@ -28,8 +20,7 @@ class HallTests(unittest.TestCase):
             hall = resolve(HALL + suffix)
             spec = bases.profiles()[HALL]
             findings = list(bases.hero_state_issues(MOD, hall, resolve, HALL, spec))
-            self.assertEqual(len(findings), 1, findings)
-            self.assertIn("Unbuilt", findings[0])
+            self.assertEqual(findings, [])
             for model in bases.models(hall):
                 for group in model.findall("m_GroupStates/Element"):
                     if (bases.text(group, "m_MeshName") == "TerraceBreakage"
@@ -56,4 +47,4 @@ class HallTests(unittest.TestCase):
 
         findings = compare(moved)
         self.assertIn("standard placement", findings)
-        self.assertIn("expected " + HALL + "_Paint_2", findings)
+        self.assertIn("expected CSC_APOTHECARIES_2_NE", findings)

@@ -33,12 +33,10 @@ def surfaces(paths, specs, materials, profiles):
     pending = {p.stem.casefold(): p for p in paths}
     if not pending:
         return
-    hero = {spec["paint"] + suffix: spec for spec in specs.values() for suffix in ("", "_2")}
-    # The dispensary uses the upper-right atlas cell even while its full
-    # architecture profile is pending. Never sample the other three cells.
-    for suffix in ("", "_2"):
-        hero.setdefault("CSC_APOTHECARIES_Apothecary_Paint" + suffix,
-                        {"atlas_rect": (.5, 0, 1, .5), "texture_profile": "apothecary"})
+    hero = {}
+    for spec in specs.values():
+        for suffix in ("", "_2"):
+            hero.setdefault(bases.hero_paint(spec, suffix), []).append(spec)
     seen = set()
     # A shared paint slot may also have an unprofiled consumer. Prefer the
     # named swatches over a single statistic across the same atlas rectangle.
@@ -49,13 +47,14 @@ def surfaces(paths, specs, materials, profiles):
             path = pending.get((bases.text(value, "m_ObjectName") or "").casefold())
             if not path or not slot:
                 continue
-            spec = hero.get(mat.stem, {})
-            profile = profiles.get(path.stem, spec.get("texture_profile"))
-            rect = tuple(spec.get("atlas_rect", (0, 0, 1, 1)))
-            key = path, slot, rect
-            if key not in seen:
-                yield path, slot, texture_check.profile_for(profile) if profile else texture_check.SINGLE, rect
-                seen.add(key)
+            # Several heroes can bind the same material but use distinct cells.
+            for spec in hero.get(mat.stem, [{}]):
+                profile = profiles.get(path.stem, spec.get("texture_profile"))
+                rect = tuple(spec.get("atlas_rect", (0, 0, 1, 1)))
+                key = path, slot, rect
+                if key not in seen:
+                    yield path, slot, texture_check.profile_for(profile) if profile else texture_check.SINGLE, rect
+                    seen.add(key)
     bound = {key[0] for key in seen}
     for path in paths:
         match = re.search(r"_(B|N|G)(?:_\d+)?$", path.stem, re.I)
