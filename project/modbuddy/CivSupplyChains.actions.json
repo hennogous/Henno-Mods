@@ -363,6 +363,18 @@
       {
         "tag": "Criteria",
         "attributes": {
+          "id": "ModSupport_RHAI5"
+        },
+        "children": [
+          {
+            "tag": "ModInUse",
+            "text": "7c2356d0-dec0-476d-9e7b-02d697dde6b2"
+          }
+        ]
+      },
+      {
+        "tag": "Criteria",
+        "attributes": {
           "id": "CSC_Lite_Native"
         },
         "children": [
@@ -1680,6 +1692,19 @@
         ],
         "files": [
           "Data/CSC_Q_ALL_AI_Lite.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "CSC_RHAI5_HidePlanningYields",
+        "criteria": [
+          "ModSupport_RHAI5"
+        ],
+        "properties": {
+          "LoadOrder": "800014"
+        },
+        "files": [
+          "ModSupport/ModSupport_RHAI5_UI.sql"
         ]
       },
       {
