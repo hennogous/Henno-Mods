@@ -332,6 +332,16 @@ the following UI helpers.
   view of both `Yields` and `DistrictYields` before formatting. This also
   handles specialist output. The Quarter lens uses `IsPlanningYield`
   when formatting its own totals.
+* RHAI5 v5.224 replaces the map reader at order 10950, after both CSC
+  wrappers. Its `ToolTip_Adjust.lua`, district Civilopedia and report
+  support consult `RHAITags` by **yield name key**. The RHAI5-only
+  `ModSupport_RHAI5_UI.sql` registers the private names at 800014 after
+  both AI catalogues. Keep this independent of the Lite profile so the
+  shared connector also stays hidden with Full. The 25 December database
+  had 177 private adjacency entries under one missing key. The patch
+  covered all 177 in a copy. Run `project/tools/ai_baseline/test_rhai5_ui_filter.py`
+  with `--rhai <Workshop folder>` and `--lua-dependencies <lupa folder>`
+  to replay the installed map reader against district, worker and tile yields.
 
 The 13 December three-Quarter database contained 60 private adjacency
 entries. Running the installed stock formatter offline removed all 60,
