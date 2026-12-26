@@ -73,18 +73,24 @@ def observe_endpoint_trade(c,out):
     (out/'trade-endpoint.txt').write_text(raw,encoding='utf8')
 
 
-def observers(c,seats):
-    # The stock arms have no advanced publisher. Load only read-only fact
-    # readers in its existing Lua context for the same physical census in all arms.
+def observers(c,seats,*,context='CSC_AI_BakersGameplay'):
+    # Historical pins shipped these readers with Full. In the Lite-only
+    # package both control and treatment expose the adjacency context.
+    # Supply diagnostic readers from the checkout only during a benchmark.
+    # No CE bridge, publication or live policy is installed by the observer.
     helpers="""
 if not CSC_Adjacency then include('CSC_AdjacencyCore') end
 CSC_Adjacency.Initialize()
 if not CSC_AI_QuarterSiteForecasts then include('CSC_AI_AdjacencyScan') end
 if not CSC_AI_QuarterPlacement then include('CSC_AI_QuarterPlacement') end
-if not CSC_AI_DistrictBridge then include('CSC_AI_DistrictBridge') end
 local CSC_LIFECYCLE_ONLY=true
 """
-    context='CSC_AI_BakersGameplay'
+    if context=='CSC_AdjacencyGameplay':
+        helpers='local CSC_LIFECYCLE_ONLY=true\n'
+        for name in ('AdjacencyScan','QuarterPlacement'):
+            code=read(HERE.parents[3]/'Civ Supply Chains/Lua_UI/AI'/('CSC_AI_'+name+'.lua'))
+            reply=c.cmd(code+"\nprint('CSC_OBSERVER_READER_READY')",context,'load-observer-'+name)
+            require('CSC_OBSERVER_READER_READY' in reply,'Missing diagnostic reader '+name)
     watched='local CSC_OBSERVE_SUPPLIER_LOSS='+lua({i:True for i in seats})+'\n'
     raw=c.cmd(watched+helpers+read(HERE/'quarter_placement_watch.lua'),context,'observe-foundations')
     require('CSC_QUARTER_WATCH_INSTALLED' in raw,'Foundation observer failed')
@@ -992,6 +998,12 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
     session=NativeSession(out,c,inventory=native_inventory,hold=HeldProcess,write=write_json)
     manifest=next(Path(pins['packages']['csc']['path']).glob('*.modinfo'))
     original=manifest.read_bytes()
+    installed_actions=ET.fromstring(original).find('InGameActions')
+    lite_only=installed_actions.find("*[@id='CSC_Lite_AddGameplayScripts']") is not None
+    context='CSC_AdjacencyGameplay' if lite_only else 'CSC_AI_BakersGameplay'
+    if lite_only:
+        require((mode=='stock' and not stock_yield_clock) or (mode=='native' and as_installed),
+                'Use stock or installed native Lite. Legacy experiments need their original pin.')
     if full_reference is not None:
         # A continuing Lite series needs the same Full comparator across
         # seeds even after the ModBuddy source has advanced. Validate the
@@ -1017,7 +1029,10 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         # mod's release trial only when its manifest actually carries them.
         # Keep the byte checks on every common AI script the pin declares.
         pinned_files={e.text.replace('\\','/') for e in ET.fromstring(original).findall('Files/File')}
-        common=[p.relative_to(mod_source).as_posix() for p in sorted((mod_source/'Lua_UI/AI').glob('*.lua'))]
+        # Full source remains at its historical paths for offline tests.
+        # Only the Lite entry belongs in a current ModBuddy package.
+        common=(['Lua_UI/AI/CSC_AI_Lite.lua'] if lite_only else
+                [p.relative_to(mod_source).as_posix() for p in sorted((mod_source/'Lua_UI/AI').glob('*.lua'))])
         # A pre-Lite gameplay pin can still contain the entire shipped Full
         # planner. Only the inactive Lite path may be absent from that
         # comparator. Continue checking every shared and Full file by hash.
@@ -1055,7 +1070,10 @@ def replay(root,seed,mode,end,label=None,ce_opening=False,deposit_cues=False,cus
         doc=ET.fromstring(original)
         actions=doc.find('InGameActions');connectors=actions.find("UpdateDatabase[@id='CSC_AI_Connectors']")
         require(connectors is not None,'Expected native action')
-        if stock_yield_clock:
+        if lite_only:
+            from lite_load_study import guidance_off
+            active=guidance_off(original)
+        elif stock_yield_clock:
             # Use the normal controller restore path. Leave no active
             # connector instruction from either AI planner in this file.
             from lite_review_clock import stock_timing_sql
@@ -1582,14 +1600,14 @@ print('CSC_BENCH_RESUMED')"""
         # original load request across both phases, with a bounded deadline.
         load_timeout = 1500 if resume_save is not None and ce and game['size'] == 'large' else 600
         session.load_once(load_record['native_save'],sha256=load_record['sha256'],native_directory=saves,turn=start_turn,
-            contexts=('GameCore_Tuner','PlotInfo','CSC_AI_BakersGameplay'),eligibility=eligible,timeout=load_timeout)
+            contexts=('GameCore_Tuner','PlotInfo',context),eligibility=eligible,timeout=load_timeout)
         require(load(source/'source.json')==load(out/'source.json'),'Map or seats differ')
         fork=Path(pins['packages']['ce']['path'])/'Binaries/Win64'/DLL if ce else None
         verify_modules(session,fork,out,pins['core_sha256'])
         # A release uses the main mod's connector, which already carries
         # the two resource-class edges. The old flag stages an experiment
         # and must stay off when running the unmodified connector.
-        code=f"local native={lua(mode!='stock')};local advanced={lua(ce)};local deposits={lua(bool(deposit_cues or release))}\n"+"""
+        code=f"local native={lua(mode!='stock')};local advanced={lua(ce)};local deposits={lua(bool(deposit_cues or release or (lite_only and mode=='native')))}\n"+"""
 assert((GameInfo.Yields.YIELD_CSC_AI_PLACEMENT~=nil)==native)
 assert((CSC_AI_EconomyAdapters~=nil)==advanced)
 local edges,materialRules,depositRules=0,0,0
@@ -1601,7 +1619,7 @@ end
 assert((edges>0)==native and (materialRules>0)==native and (depositRules>0)==deposits)
 print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCED_AI_PLANNING')),materialRules,depositRules)
 """
-        raw=c.cmd(code,'CSC_AI_BakersGameplay','verify-running-treatment')
+        raw=c.cmd(code,context,'verify-running-treatment')
         require('CSC_LIGHT_MODE_OK' in raw,'Runtime tuning mode differs')
         (out/'mode.txt').write_text(raw,encoding='utf8')
         if workshop_trial and rhai5:
@@ -1801,7 +1819,7 @@ print('CSC_LIGHT_MODE_OK',edges,tostring(GameConfiguration.GetValue('CSC_ADVANCE
                 record_opening_geography(c,source.parent)
             except (ValueError, RuntimeError, OSError, KeyError) as exc:
                 write_json(out/'opening-map-error.json',dict(error=str(exc)))
-        observers(c,range(1,len(game['roster'])))
+        observers(c,range(1,len(game['roster'])),context=context)
         if observe_chalco_hub:
             scripts = ('city_material_cue_sites.lua','observe_supply_district_sites.lua','observe_chalco_hub.lua')
             query = 'do\n'+'\n'.join(read(HERE/name) for name in scripts)+'\nend'
@@ -1886,7 +1904,7 @@ end)
         if no_base_city:
             c.cmd("""Events.DistrictAddedToMap.Add(function(pid,did,cid,x,y,kind)
                 print('CSC_NO_BASE_DISTRICT_ADDED',Game.GetCurrentGameTurn(),pid,cid,x,y,kind)
-            end)""",'CSC_AI_BakersGameplay','record-district-alternatives')
+            end)""",context,'record-district-alternatives')
         log_offset=0
         if surviving_observer:
             from surviving_observer import finish, recovery_handoff
@@ -2146,7 +2164,7 @@ def summarize_finished(out,end,ce,no_base_city,local_material_cues):
     log=read(out/'Lua.log')
     if no_base_city:
         require('CSC_NO_BASE_INSTALLED' in log and 'CSC_NO_BASE_REVIEW' in log
-                and not any('Runtime Error' in line and 'CSC_AI_BakersGameplay' in line for line in log.splitlines()),
+                and not any('Runtime Error' in line and any(k in line for k in (context,'CSC_AI_Lite')) for line in log.splitlines()),
                 'City opportunity review failed to run cleanly')
     require('CSC_MILESTONE_SERVICE_FAULT' not in log and 'CSC_QUARTER_WATCH_FAULT' not in log,'Observer fault')
     if local_material_cues:

@@ -2,7 +2,7 @@
 -- and actual building partners, then publishes private site clues, local
 -- building forecasts and expiring player preferences. Civ chooses orders.
 -- When the Workshop planner is active it can place foundations directly.
--- The database selects one profile for this map. AI Full runs separately.
+-- The database selects one profile for this map. CE does not alter it.
 -- Keep all writes behind positive single-player and original AI seat checks.
 --
 -- Start at reviewPlayer for timing. reviewCity ranks Quarter sites and
@@ -1362,9 +1362,8 @@ end
 print('CSC_LITE_CUSTOMER_STRENGTH_READY')
 
 -- AI Lite translates a supplied city's opportunities into ordinary Firaxis
--- preferences. AI Full publishes numeric bids through CE. This policy uses
--- only the stock strategy listeners and spatial cues from the preceding
--- modules. A preference can benefit another city of the same player.
+-- preferences. Both profiles use the stock strategy listeners and spatial
+-- cues. A preference can benefit another city of the same player.
 local investmentTypes={}
 for row in GameInfo.CSC_AI_LiteInvestmentTypes() do
     investmentTypes[row.Item]=row.System
@@ -2348,12 +2347,229 @@ function servicePolicy.considerExactGuard(city,pid,host,rows,snapshot)
 end
 end
 
+-- Compile the Service definitions once for this gameplay context. The
+-- investment, customer and research passes below share the same reader.
+-- This is the catalogue from the retired planner, scoped here so no other
+-- gameplay module, native extension or player-specific cache is needed.
+local CSC_AI_EconomyFacts={}
+do
+    local F=CSC_AI_EconomyFacts
+    local serviceCatalogue
+
+    function F.ServiceCatalogue()
+        -- Compile only definitions, once per loaded game. Follow the SAME producer
+        -- attachments, child effects and requirements as gameplay: no second list
+        -- of Service amounts, customer buildings or civic names lives in AI policy.
+        -- Display-building grants, slots and properties are not recurring benefits.
+        if serviceCatalogue then return serviceCatalogue end
+        local result={byProducer={},byService={},omissions={},replacements={}}
+        if not GameInfo.BuildingModifiers or not GameInfo.Modifiers or not GameInfo.DynamicModifiers
+            or not GameInfo.Requirements or not GameInfo.RequirementArguments
+            or not GameInfo.RequirementSetRequirements then return result end
+        if GameInfo.BuildingReplaces then for row in GameInfo.BuildingReplaces()do
+            result.replacements[row.CivUniqueBuildingType]=row.ReplacesBuildingType
+        end end
+        local kinds={EFFECT_ADJUST_CITY_GROWTH='GROWTH',
+            EFFECT_ADJUST_DISTRICT_GREAT_PERSON_POINTS='PSEUDOYIELD',
+            EFFECT_ADJUST_DISTRICT_TOURISM_CHANGE='TOURISM',
+            EFFECT_ADJUST_CITY_YIELD_MODIFIER='YIELD_PERCENT',
+            EFFECT_ADJUST_UNIT_TAG_ERA_PRODUCTION='NAVAL_PRODUCTION_PERCENT',
+            EFFECT_ADJUST_BUILDING_HOUSING='HOUSING'}
+        local stages,roots,children,wanted,args={},{},{},{},{}
+        for row in GameInfo.CSC_QuarterFlowBuildings()do stages[row.BuildingType]=row end
+        local wonderByProperty,serviceByGate={},{}
+        if GameInfo.CSC_QuarterWonderServices then
+            for row in GameInfo.CSC_QuarterWonderServices()do wonderByProperty[row.ActivationProperty]=row end
+        end
+        local function serviceGate(quarter,modifier)
+            return table.concat({quarter,modifier.OwnerRequirementSetId or '',modifier.SubjectRequirementSetId or ''},':')
+        end
+        -- Gameplay's Service presentation anchors name the logical Service.
+        -- Its other benefit wrappers share the exact owner/recipient gate pair.
+        if GameInfo.CSC_AbilityAttachModifiers then
+            for anchor in GameInfo.CSC_AbilityAttachModifiers()do
+                local modifier=GameInfo.Modifiers[anchor.ModifierId]
+                if modifier and anchor.AbilityIconTarget then
+                    local key=serviceGate(anchor.NotificationQuarter,modifier)
+                    local previous=serviceByGate[key]
+                    if previous==nil then serviceByGate[key]=anchor.AbilityIconTarget
+                    elseif previous~=anchor.AbilityIconTarget then serviceByGate[key]=false end
+                end
+            end
+        end
+        for row in GameInfo.BuildingModifiers()do if stages[row.BuildingType]then
+            roots[#roots+1]=row;wanted[row.ModifierId]=true
+        end end
+        for row in GameInfo.ModifierArguments()do if row.Name=='ModifierId'then children[row.ModifierId]=row.Value end end
+        local paths={}
+        for _,root in ipairs(roots)do
+            local id=root.ModifierId;local path={}
+            for depth=1,8 do
+                local modifier=GameInfo.Modifiers[id]
+                local definition=modifier and GameInfo.DynamicModifiers[modifier.ModifierType]
+                if not definition then break end
+                path[#path+1]=modifier;wanted[id]=true
+                if kinds[definition.EffectType]then
+                    paths[#paths+1]={root=root,path=path,kind=kinds[definition.EffectType],leaf=id};break
+                elseif definition.EffectType=='EFFECT_ATTACH_MODIFIER'and children[id]then id=children[id]
+                else break end
+            end
+        end
+        for row in GameInfo.ModifierArguments()do if wanted[row.ModifierId]then
+            args[row.ModifierId]=args[row.ModifierId]or{};args[row.ModifierId][row.Name]=row.Value
+        end end
+        -- These temporary indices are discarded after compilation. They make the
+        -- bounded recursive gate walk linear in loaded rows, not a database scan
+        -- for every candidate. Property aliases can expand their producer-owned
+        -- setter's requirements; unrecognized property gates remain omissions.
+        local members,reqArgs,propertyOwners={},{},{}
+        for row in GameInfo.RequirementSetRequirements()do
+            local list=members[row.RequirementSetId]or{};members[row.RequirementSetId]=list;list[#list+1]=row.RequirementId
+        end
+        for row in GameInfo.RequirementArguments()do
+            local a=reqArgs[row.RequirementId]or{};reqArgs[row.RequirementId]=a;a[row.Name]=row.Value
+        end
+        for _,root in ipairs(roots)do
+            local a=args[root.ModifierId]or{};local m=GameInfo.Modifiers[root.ModifierId]
+            if a.Key and tonumber(a.Amount)==1 and m then propertyOwners[a.Key]=m.OwnerRequirementSetId end
+        end
+        local requirementKinds={REQUIREMENT_PLAYER_HAS_CIVIC=true,REQUIREMENT_PLAYER_HAS_TECHNOLOGY=true,
+            REQUIREMENT_COLLECTION_COUNT_ATLEAST=true,REQUIREMENT_REQUIREMENTSET_IS_MET=true,
+            REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES=true,REQUIREMENT_PLOT_ADJACENT_TO_OWNER=true,
+            REQUIREMENT_PLOT_DISTRICT_TYPE_MATCHES=true,REQUIREMENT_CITY_HAS_BUILDING=true,
+            REQUIREMENT_PLOT_PROPERTY_MATCHES=true,REQUIREMENT_CITY_HAS_X_POPULATION=true}
+        local function wonderGate(requirement,args)
+            if requirement and requirement.RequirementType=='REQUIREMENT_PLOT_PROPERTY_MATCHES'
+                and (args.PropertyMinimum==1 or args.PropertyMinimum=='1') and not args.PropertyMaximum
+                and not args.PropertyValue then return wonderByProperty[args.PropertyName] end
+        end
+        local function witnessed(set,witness,wonder,visiting)
+            -- Partial Boolean evaluation: this exact receiving host proves its own
+            -- subject set. It can therefore prove one branch of a customer ANY,
+            -- without satisfying unrelated Wonder branches or discarding extra
+            -- gates from an ALL. No amount/research/material gate is skipped here.
+            if set==witness then return true end
+            if not set or not members[set]then return false end
+            visiting=visiting or{};if visiting[set]then return false end
+            visiting[set]=true
+            local d=GameInfo.RequirementSets and GameInfo.RequirementSets[set]
+            local any=d and d.RequirementSetType=='REQUIREMENTSET_TEST_ANY'
+            local passed=not any
+            for _,id in ipairs(members[set])do
+                local r,a=GameInfo.Requirements[id],reqArgs[id]or{}
+                local nested=r and r.RequirementType=='REQUIREMENT_REQUIREMENTSET_IS_MET'
+                    or r and r.RequirementType=='REQUIREMENT_COLLECTION_COUNT_ATLEAST'
+                        and a.CollectionType=='COLLECTION_PLAYER_DISTRICTS'and(tonumber(a.Count)or 1)<=1
+                local ok=r and not(r.Inverse==1 or r.Inverse==true)
+                    and(r.RequirementType=='REQUIREMENT_PLOT_ADJACENT_TO_OWNER'
+                        or wonder and wonderGate(r,a)==wonder
+                        or nested and witnessed(a.RequirementSetId,witness,wonder,visiting))
+                if any then passed=passed or ok else passed=passed and ok end
+            end
+            visiting[set]=nil;return passed==true
+        end
+        local function gates(set,output,visiting,minimumCount)
+            if not set then return end
+            visiting=visiting or{}
+            if visiting[set]then output.unknown=true;return end
+            local definition=GameInfo.RequirementSets and GameInfo.RequirementSets[set]
+            if output.owner and definition and definition.RequirementSetType=='REQUIREMENTSET_TEST_ANY'
+                and witnessed(set,output.witness,output.witnessWonder)then return end
+            if not members[set]or definition and definition.RequirementSetType~='REQUIREMENTSET_TEST_ALL'then
+                output.unknown=true;return
+            end
+            visiting[set]=true
+            for _,id in ipairs(members[set]or{})do
+                local r=GameInfo.Requirements[id];local a=reqArgs[id]or{}
+                if not r or not requirementKinds[r.RequirementType]then output.unknown=true end
+                if r and(r.Inverse==1 or r.Inverse==true)then output.unknown=true end
+                if a.CivicType then output.civics[a.CivicType]=true end
+                if a.TechnologyType then output.techs[a.TechnologyType]=true end
+                if a.TechType then output.techs[a.TechType]=true end
+                if a.BuildingType then output.buildings[a.BuildingType]=true end
+                if a.DistrictType then output.districts[a.DistrictType]=true end
+                for _,name in ipairs({'Tag','ResourceClassType','ResourceClass'})do
+                    if a[name]then output.tags[a[name]]=math.max(output.tags[a[name]]or 0,minimumCount or 1)end
+                end
+                if r and r.RequirementType=='REQUIREMENT_CITY_HAS_X_POPULATION'then
+                    local count=tonumber(a.Amount or a.Population)
+                    if count then output.population=math.max(output.population or 0,count)else output.unknown=true end
+                end
+                if a.RequirementSetId then
+                    if output.owner and a.CollectionType=='COLLECTION_PLAYER_DISTRICTS'then
+                        -- The root's "some customer exists" gate is satisfied by
+                        -- this contribution's own admitted recipient. Expanding an
+                        -- ANY of other venues/Wonders would wrongly require all of
+                        -- them, or let an unrelated unknown Wonder disable Theater.
+                        if(tonumber(a.Count)or 1)>1
+                            or not witnessed(a.RequirementSetId,output.witness,output.witnessWonder)then output.unknown=true end
+                    elseif a.CollectionType and a.CollectionType~='COLLECTION_PLAYER_IMPROVEMENTS'then output.unknown=true
+                    else gates(a.RequirementSetId,output,visiting,tonumber(a.Count)or minimumCount)end
+                end
+                if a.PropertyName then
+                    local host=not output.owner and wonderGate(r,a)
+                    if host then
+                        -- This marker is derived by gameplay from supply, producer
+                        -- and the exact completed Wonder. Forecast that same link
+                        -- without requiring the before-world's marker to be set.
+                        if output.wonder and output.wonder~=host then output.unknown=true end
+                        output.wonder=host
+                    else
+                        local owner=propertyOwners[a.PropertyName]
+                        if owner then gates(owner,output,visiting)else output.unknown=true end
+                    end
+                end
+            end
+            visiting[set]=nil
+        end
+        local function gate(set,owner,witness,wonder)
+            local g={civics={},techs={},tags={},buildings={},districts={},owner=owner,witness=witness,witnessWonder=wonder}
+            gates(set,g);return g
+        end
+        for _,p in ipairs(paths)do
+            local root=p.path[1];local a=args[p.leaf]or{};local stage=stages[p.root.BuildingType]
+            local subject=gate(root.SubjectRequirementSetId,false)
+            local owner=gate(root.OwnerRequirementSetId,true,root.SubjectRequirementSetId,subject.wonder)
+            local leaf=p.path[#p.path];local amount=tonumber(a.Amount)
+            local rootType=GameInfo.DynamicModifiers[root.ModifierType]
+            local leafType=GameInfo.DynamicModifiers[leaf.ModifierType]
+            local buyerCount=0;for _ in pairs(subject.buildings)do buyerCount=buyerCount+1 end
+            local shape=#p.path==2 and rootType.CollectionType=='COLLECTION_PLAYER_DISTRICTS'
+                and leafType.CollectionType=='COLLECTION_OWNER'and not leaf.OwnerRequirementSetId
+            if next(owner.buildings)or next(subject.civics)or next(subject.techs)or next(subject.tags)then shape=false end
+            local recipient=(buyerCount==1 and not subject.wonder)or(buyerCount==0 and subject.wonder)
+            if shape and amount and amount>0 and root.OwnerRequirementSetId and not owner.unknown and not subject.unknown
+                and recipient and leaf.SubjectRequirementSetId==nil then
+                local row={id=root.ModifierId..'/'..p.leaf,root=root.ModifierId,leaf=p.leaf,
+                    source=p.root.BuildingType,quarter=stage.QuarterKey,stage=stage.Stage,kind=p.kind,
+                    amount=amount,owner=owner,subject=subject,yield=a.YieldType,
+                    unitClass=a.UnitPromotionClass,era=a.EraType}
+                if p.kind=='PSEUDOYIELD'then
+                    local gp=GameInfo.GreatPersonClasses and GameInfo.GreatPersonClasses[a.GreatPersonClassType]
+                    row.pseudoYield=gp and gp.PseudoYieldType
+                elseif p.kind=='TOURISM'then row.kind='PSEUDOYIELD';row.pseudoYield='PSEUDOYIELD_TOURISM'end
+                local service=subject.wonder and subject.wonder.ServiceType or serviceByGate[serviceGate(row.quarter,root)]
+                if service then
+                    local building=GameInfo.Buildings and GameInfo.Buildings[service]
+                    local entry=result.byService[service]or{quarter=row.quarter,stage=row.stage,
+                        citizenSlots=building and building.CitizenSlots or 0,effects={}}
+                    row.service=service
+                    entry.effects[#entry.effects+1]=row
+                    result.byService[service]=entry
+                end
+                local list=result.byProducer[row.source]or{};result.byProducer[row.source]=list;list[#list+1]=row
+            else result.omissions[#result.omissions+1]=p.root.ModifierId..': unmodeled Service gate'end
+        end
+        for _,list in pairs(result.byProducer)do table.sort(list,function(a,b)return a.id<b.id end)end
+        serviceCatalogue=result;return result
+    end
+end
+
 -- Local building forecasts for both Lite profiles. Keep the normal
 -- player-wide requests above. Here the signal belongs to just one city,
 -- where the private yield can affect the next building comparison.
 -- RHAI5 may found a Quarter well before Civ invests Production in it.
 -- A neighboring buyer can start during that interval.
-include('CSC_AI_EconomyFacts')
 do
     local prefix='CSC_AI_READY_'
     local primaryKey='CSC_AI_LITE_READY_BUILDING'

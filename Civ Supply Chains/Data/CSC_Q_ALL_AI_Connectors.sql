@@ -1,7 +1,7 @@
 -- Stock AI reads these district/site and Builder preferences with or without
 -- CE. Load at 800011, after optional resource removals and CSC's late
--- reconciliation of improvements that can supply each transaction. The
--- advanced single-player planner can also supply site-specific economic bids.
+-- reconciliation of improvements that can supply each transaction. Lite
+-- builds its city-specific preferences on this shared catalogue.
 --
 -- The private yield gives a customer district a co-location signal. It
 -- grants no ordinary currency conversion. The yield itself is global, so its
@@ -86,9 +86,8 @@ FROM CSC_AI_CustomerEdges e
 JOIN DistrictReplaces r ON r.ReplacesDistrictType = e.Customer;
 
 -- Attach +1 private yield per adjacent mapped Quarter to the partner
--- district's score input. Only the advanced planner can quote the loss of
--- an exact supplier here. The lightweight run measures how often Civ
--- covers the last supplier when offered this co-location incentive.
+-- district's score input. Lite can separately discourage sites that would
+-- consume the last supplier. Civ still chooses the district and site.
 -- AI-C168 isolates this SQL link after a saved-world load: it changes the
 -- native final Harbor values and competing Water Entertainment values on
 -- the same footprints. It is therefore not a fixed, purely additive bid;

@@ -1,5 +1,8 @@
 # CSC AI research
 
+**Shipping profile — AI Lite only.** See the [Full archive](full-archive.md)
+for the final comparison, reusable findings and historical replay setup.
+
 For a new chat, start with the **[17 November handoff](HANDOFF.md)** and
 **[current status](STATUS.md)**. They explain what we have learned,
 what remains open and which problem we are working on.

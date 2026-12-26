@@ -1,5 +1,10 @@
 # Current CSC AI status
 
+**26 December — [Lite-only packaging](full-archive.md).** Full is archived.
+The latest four-map endpoint comparison found 52 positive Service source
+properties for Lite, 55 for Full and one for stock. Lite averaged 7.35 s
+per popup-free turn. Recheck a clean build in game before release.
+
 **22 December — [turn-250 gameplay parity](performance.md#gameplay-parity-through-turn-250).**
 The original and revised Lite builds matched all 17,612 logged planner
 events, 54 AI Quarter foundations, 1,893 Service turns and ten physical

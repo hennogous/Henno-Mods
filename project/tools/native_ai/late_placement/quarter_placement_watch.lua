@@ -4,7 +4,8 @@
 -- journal before the next commit resets it. No scores, properties, queues or
 -- RNG are changed. Native selection, foundation and completion remain separate.
 assert(not CSC_QUARTER_PLACEMENT_WATCH, 'Duplicate placement observer')
-local B=assert(CSC_AI_DistrictBridge)
+-- A lifecycle-only benchmark never reads or wraps the CE publisher.
+local B=not CSC_LIFECYCLE_ONLY and assert(CSC_AI_DistrictBridge)
 local A=assert(CSC_Adjacency)
 local P=assert(CSC_AI_QuarterPlacement)
 local watched,offers,lastWrite,seen,managedDefaults={},{},{},{},{}
@@ -326,7 +327,7 @@ local function scan(kind)
   end
  end
 end
-local publish=B.Publish
+local publish=B and B.Publish
 local function observedPublication(version,width,height,count,players,entries,...)
  safe(drain)
  local accepted,message=publish(version,width,height,count,players,entries,...)

@@ -80,7 +80,15 @@ def guidance_off(data):
     require({node.findtext('File') for node in lite} >= {LUA, SQL}, 'Expected main Lite build')
     for node in lite:
         actions.remove(node)
-    return untuned_manifest(tree)
+    # Older pinned builds also registered the CE publisher. Keep their strict
+    # manifest check, while the shipping control only needs the connector removed.
+    if actions.find("*[@id='CSC_AI_BakersGameplay']") is not None:
+        return untuned_manifest(tree)
+    connector, = actions.findall("UpdateDatabase[@id='CSC_AI_Connectors']")
+    require([f.text for f in connector.findall('File')] == ['Data/CSC_Q_ALL_AI_Connectors.sql'],
+            'Refuse to strip unrelated gameplay from the control')
+    actions.remove(connector)
+    return ET.tostring(tree, encoding='utf-8', xml_declaration=True)
 
 
 def pin(root, settings, source):
@@ -142,7 +150,7 @@ def play(controller,out,endpoint,seats,saves):
     controller.autoplay_interval_seconds = 2700
     controller.allow_observer_warning_dismissal = controller.allow_observer_first_meet_dismissal = True
     controller.allow_observer_congress_review = controller.allow_one_more_turn = True
-    observers(controller,seats)
+    observers(controller,seats,context='CSC_AdjacencyGameplay')
     launched = int(load(out/'launch-bootstrap.json')['time']*1e9)
     for turn in range(5,endpoint+1,5):
         controller.play(turn)
@@ -219,7 +227,7 @@ def run(root, stack, mode, kind, label, *, endpoint=1):
         select_stack(session,out,enabled,workshop=subscriptions)
         def eligible():
             return read_opening(controller,out,game['roster'],csc=True,cl=CL in enabled,ce=False)
-        contexts = ('GameCore_Tuner','PlotInfo')
+        contexts = ('GameCore_Tuner','PlotInfo') + (('CSC_AdjacencyGameplay',) if endpoint>1 else ())
         if kind == 'fresh':
             session.issue_once('host-load-study',host_roster(seed,game),'MainMenu')
             session.ready_after_issue(1,contexts,eligibility=eligible,timeout=1500)

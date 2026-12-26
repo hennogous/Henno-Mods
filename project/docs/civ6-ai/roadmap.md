@@ -1,5 +1,11 @@
 # CSC AI roadmap
 
+**26 December — ship Lite only.** Use guidance off as the continuing
+control. Retain the [Full benchmarks and findings](full-archive.md) for
+reference. Prioritize last-supplier protection, conversion of existing
+customer layouts and mature turn time. Keep a compact Service timeline
+before deleting benchmark traces.
+
 ## Immediate focus — standalone Lite loading, placement and turn time
 
 **21 December — [fresh starts and reloads](performance.md#matched-load-pairs-on-21-december).**

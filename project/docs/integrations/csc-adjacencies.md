@@ -337,7 +337,7 @@ the following UI helpers.
   support consult `RHAITags` by **yield name key**. The RHAI5-only
   `ModSupport_RHAI5_UI.sql` registers the private names at 800014 after
   both AI catalogues. Keep this independent of the Lite profile so the
-  shared connector also stays hidden with Full. The 25 December database
+  shared connector stays hidden even when the Workshop planner is disabled. The 25 December database
   had 177 private adjacency entries under one missing key. The patch
   covered all 177 in a copy. Run `project/tools/ai_baseline/test_rhai5_ui_filter.py`
   with `--rhai <Workshop folder>` and `--lua-dependencies <lupa folder>`

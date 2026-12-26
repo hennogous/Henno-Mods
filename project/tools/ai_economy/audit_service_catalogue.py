@@ -43,8 +43,13 @@ end''')
         if name in tables:
             rows=[dict(r) for r in connection.execute('SELECT * FROM '+name)]
             vm.globals().GameInfo[name]=vm.globals().info(vm.table_from(rows,recursive=True),key)
-    source=ROOT/'Civ Supply Chains/Lua_UI/AI/CSC_AI_EconomyFacts.lua'
-    vm.execute(source.read_text(encoding='utf-8'))
+    # Read the shipping definition compiler without starting the planner.
+    # Expose its local module only to this offline audit.
+    source=ROOT/'Civ Supply Chains/Lua_UI/AI/CSC_AI_Lite.lua'
+    script=source.read_text(encoding='utf-8')
+    reader=script[script.index('local CSC_AI_EconomyFacts={}'):
+                  script.index('-- Local building forecasts for both Lite profiles.')]
+    vm.execute(reader+'\n_G.CSC_AI_EconomyFacts=CSC_AI_EconomyFacts')
     catalogue=vm.globals().CSC_AI_EconomyFacts.ServiceCatalogue()
     rows=[];counts=Counter()
     for _,entries in catalogue['byProducer'].items():

@@ -198,7 +198,7 @@ def replay(source, study, pin, start, end, player, label, customer=None, forecas
             # Use the same gameplay objects as the normal district census.
             # The UI context supplies unit positions but its indexed
             # districts do not expose the same location methods.
-            partners=c.cmd(setup+read(HERE/'lite_input_partners.lua'),'CSC_AI_BakersGameplay',
+            partners=c.cmd(setup+read(HERE/'lite_input_partners.lua'),'CSC_AdjacencyGameplay',
                            'watch-supplier-partners')
             require('CSC_TEST_INPUT_STATE' in raw and 'CSC_TEST_PARTNERS_END' in partners,
                     'Supplier or partner observer unavailable')
