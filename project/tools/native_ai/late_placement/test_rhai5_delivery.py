@@ -199,31 +199,50 @@ class DeliveryTest(unittest.TestCase):
                     self.assertIn((expected,observed),changes,(mask,neighbor))
                 self.assertEqual(extended(mask,neighbor,False,True),extended(mask,neighbor,True,True))
 
-    def test_main_project_matches_the_staged_manifest(self):
+    def test_main_project_ships_only_native_lite(self):
+        # The overlay above belongs to pre-Lite builds. New builds use one
+        # unconditional pair of actions and one Workshop-only marker.
         sys.path.insert(0,str(ROOT/'project/tools/modbuddy'))
         try:
             import civ6proj_actions as actions
-            from organize_actions import order
         finally:
             sys.path.pop(0)
         project=actions.default_project_path()
-        actions.validate(project,actions.default_json_path())
         blocks=json.loads(actions.read_text(actions.default_json_path()))['blocks']
-        gates={g.get('id') for g in delivery.criteria()}
-        self.assertEqual([a for a in blocks['actionCriteria'] if a['attributes']['id'] in gates],
-                         [actions.node_to_json(g) for g in delivery.criteria()])
+        self.assertEqual(actions.export_json(project)['blocks'],blocks)
         entries=blocks['inGameActions']
-        self.assertEqual(entries,sorted(entries,key=order))
-        def uses_profile(action):
-            files=(f if isinstance(f,str) else f['path'] for f in action.get('files',[]))
-            return any(f in delivery.FILES for f in files)
-        self.assertEqual([a for a in entries if uses_profile(a)],
-                         sorted([actions.action_to_json(a) for a in delivery.actions(delivery.criteria())],key=order))
-        content=[e.get('Include').replace('\\','/') for e in ET.parse(project).iter()
+        gates={g['attributes']['id']:g['children'] for g in blocks['actionCriteria']}
+        self.assertEqual(gates['ModSupport_RHAI5'],[dict(tag='ModInUse',text=delivery.RHAI5)])
+        self.assertFalse(any(k.startswith('CSC_Lite_') for k in gates))
+        rows=[(a['type'],a['files'],int(a['properties']['LoadOrder']),a.get('criteria',[]))
+              for a in entries if any(f in (*delivery.FILES,delivery.CONNECTOR) for f in a.get('files',[]))]
+        self.assertEqual(rows,[
+            ('UpdateDatabase',[delivery.CONNECTOR],800011,[]),
+            ('UpdateDatabase',[delivery.MARKER],800012,['ModSupport_RHAI5']),
+            ('UpdateDatabase',[delivery.SQL],800013,[]),
+            ('AddGameplayScripts',[delivery.LUA],999990,[])])
+        content=[e.get('Include').replace(chr(92),'/') for e in ET.parse(project).iter()
                  if e.tag.split('}')[-1]=='Content']
+        self.assertEqual([f for f in content if f.startswith('Lua_UI/AI/')],[delivery.LUA])
         for name in delivery.FILES:
             self.assertEqual(content.count(name),1)
             self.assertEqual((ROOT/'Civ Supply Chains'/name).read_bytes(),self.overlay[name])
+        for path in ('Settings.xml','Settings_Text.xml'):
+            self.assertNotIn('CSC_ADVANCED_AI_PLANNING',(ROOT/'Civ Supply Chains/Settings'/path).read_text())
+        from lite_load_study import guidance_off
+        game=actions.xml_blocks_from_json({'blocks':blocks})['inGameActions']
+        control=ET.fromstring(guidance_off(f'<Mod id="{delivery.CSC}">{game}</Mod>'))
+        self.assertFalse(any(f.text in (*delivery.FILES,delivery.CONNECTOR) for f in control.iter('File')))
+        self.assertTrue(any(f.text=='Data/CSC_Q_BAKERS.sql' for f in control.iter('File')))
+
+    def test_catalogue_is_available_without_full(self):
+        script=self.overlay[delivery.LUA].decode()
+        self.assertNotIn("include('CSC_AI_",script)
+        body=script[script.index('local CSC_AI_EconomyFacts={}'):
+                    script.index('-- Local building forecasts for both Lite profiles.')]
+        vm=LuaRuntime()
+        self.assertTrue(vm.execute('GameInfo={}\n'+body+
+            'return next(CSC_AI_EconomyFacts.ServiceCatalogue().byService)==nil'))
 
     def test_city_forecast_rules_match_the_replay_with_shared_buyers(self):
         # The packaged SQL emits final amounts directly. Reproduce the old

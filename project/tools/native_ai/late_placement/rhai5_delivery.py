@@ -1,7 +1,8 @@
 """Stage both native Lite profiles on the same pinned CSC gameplay package.
 
-ModBuddy consumes the same actions directly. The controller uses the adapter
-below for older test installs. Frozen controls keep their original code.
+Historical adapter for pre-Lite installs with a Full publisher. Their
+original CE selectors stay frozen here. Current ModBuddy builds always
+load Lite and only gate the Workshop marker on RHAI5.
 """
 import argparse
 from hashlib import sha256

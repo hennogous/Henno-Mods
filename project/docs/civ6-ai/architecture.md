@@ -1096,6 +1096,9 @@ the Lua timer advanced in whole seconds despite its microsecond label.
 
 ## AI Full — how customer SQL and Lua combine
 
+The following sections describe the archived CE planner. See the
+[shipping decision and retained findings](full-archive.md).
+
 Customer scoring retains native site value, including the SQL private-yield
 signal, and adds Lua's signed ordinary-economic site differential through the
 fresh-result hook. Native preferences/building aggregation and competition then

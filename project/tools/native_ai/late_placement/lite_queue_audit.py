@@ -44,7 +44,7 @@ def observe(controller, seats, out):
     # One sample before autoplay. Never add a gameplay listener, change a
     # queue or use one context's answer as an input to the other.
     lines = []
-    for name, context in [('Gameplay', 'CSC_AI_BakersGameplay'), ('UI', 'PlotInfo')]:
+    for name, context in [('Gameplay', 'CSC_AdjacencyGameplay'), ('UI', 'PlotInfo')]:
         script = ('local auditSeats=' + lua({i: True for i in seats}) +
                   '\nlocal auditContext=' + lua(name) + '\n' + read(HERE/'observe_lite_queue.lua'))
         reply = controller.cmd(script, context, 'audit-queue-' + name)
