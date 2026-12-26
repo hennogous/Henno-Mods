@@ -101,8 +101,18 @@ GameEvents.OnGameTurnStarted.Add(function()
     print('CSC_FULL_RUN_CENSUS_BEGIN',CSC_ENDPOINT_EXPECTED_TURN)
 '''+read(HERE/'full_game_census.lua')+"\nend)\nprint('CSC_NATIVE_CENSUS_READY')",context,'observe-quarter-census')
     require('CSC_NATIVE_CENSUS_READY' in raw,'Quarter census failed')
+    service_watch=read(HERE/'later_stage_service_watch.lua')
+    if context=='CSC_AdjacencyGameplay':
+        # PlotInfo has no access to the retired Full import or Lite's
+        # gameplay locals. Give both arms the same pure catalogue reader.
+        lite=read(HERE.parents[3]/'Civ Supply Chains/Lua_UI/AI/CSC_AI_Lite.lua')
+        reader=lite[lite.index('local CSC_AI_EconomyFacts={}'):
+                    lite.index('-- Local building forecasts for both Lite profiles.')]
+        old_import="include('CSC_AI_EconomyFacts')"
+        require(service_watch.count(old_import)==1,'Review Service observer catalogue')
+        service_watch=service_watch.replace(old_import,reader)
     raw=c.cmd('CSC_MILESTONE_INCLUDE_HANDOFFS=true\nCSC_MILESTONE_SERVICE_EVERY_TURN=true\nCSC_MILESTONE_SERVICE_PLAYERS='+
-              lua({i:True for i in seats})+'\n'+read(HERE/'later_stage_service_watch.lua'),'PlotInfo','observe-service-effects')
+              lua({i:True for i in seats})+'\n'+service_watch,'PlotInfo','observe-service-effects')
     require('CSC_MILESTONE_SERVICE_INSTALLED' in raw,'Service observer failed')
     install_clocks(c,stock=True)
 
@@ -2164,7 +2174,7 @@ def summarize_finished(out,end,ce,no_base_city,local_material_cues):
     log=read(out/'Lua.log')
     if no_base_city:
         require('CSC_NO_BASE_INSTALLED' in log and 'CSC_NO_BASE_REVIEW' in log
-                and not any('Runtime Error' in line and any(k in line for k in (context,'CSC_AI_Lite')) for line in log.splitlines()),
+                and not any('Runtime Error' in line and any(k in line for k in ('CSC_AI_BakersGameplay','CSC_AI_Lite')) for line in log.splitlines()),
                 'City opportunity review failed to run cleanly')
     require('CSC_MILESTONE_SERVICE_FAULT' not in log and 'CSC_QUARTER_WATCH_FAULT' not in log,'Observer fault')
     if local_material_cues:
