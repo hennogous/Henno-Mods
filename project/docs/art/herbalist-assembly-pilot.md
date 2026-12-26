@@ -3,11 +3,16 @@
 18 December 2026 · Assembly pilot and in-game measurements. No change to production
 ownership, permission to edit existing placements, or acceptance of a new asset.
 
+The December comparison galleries have been retired. For current masters,
+atlas paths and retained evidence on Shadow, start at
+`Desktop/Working Files/3D Art/APOTHECARIES/HANDOFF.md`. Trial names below
+identify historical experiments.
+
 ## 19 December 2026 · Herbalist and Incense Bearer
 
 The retained design is the blue Herbalist with the recessed drying loft.
-Use [the Service build](../../tools/blender/csc_model/README.md#herbalist-and-incense-bearer)
-and the local trial folder `Desktop/Codex/CSC-Herbalist-Terracotta-20261219`.
+See [the Service build](../../tools/blender/csc_model/README.md#herbalist-and-incense-bearer)
+for the original terracotta trial.
 The inactive roof and trim use muted colours from the shield and border
 of cell zero in `CSC_APOTHECARIES_256.dds`. The active roof mixes wing cyan
 and lower shield blue and uses a dark shield accent. Only the roof and trim
@@ -64,13 +69,9 @@ production registration, switch-off behaviour or other art eras.
 
 ## 19 December 2026 · Earlier upper floors and working routes
 
-The earlier Blender studies are in `Desktop/Codex/CSC-Workshop-Review-20261219`
-on Shadow. Open `review.html` and press G to toggle the foreground wear.
 The [ground wear workflow](../../tools/blender/csc_model/README.md#ground-wear)
-uses existing CSC cards. Each building folder includes a `ground.json`
-placement proposal and a `loft.png` before/after comparison. The older
-`CSC-Upper-Yards-20261219` is the first test, before the threshold and
-straight-post corrections.
+uses existing CSC cards. The first yard comparison preceded the threshold
+and straight-post corrections. Rebuild the study to inspect the placements.
 
 The old stage coloured the grass under a specific Stonecutter yard. That
 could conceal missing game decals when reviewing other workshops. Current
@@ -95,13 +96,8 @@ different kinds of evidence. Neither registers production art.
 
 ## 19 December 2026 · Revised drying yard
 
-Open `Desktop/Codex/CSC-Herbalist-Yard-20261219/review.html` on Shadow.
-Views 1 and 2 compare the first and revised procedural Herbalist. Views
-3 and 4 compare the same change with incense. The original phase 5 folder
-supplies the earlier frames. Keep both folders together.
-
-The revised Blender masters and maps are under `Herbalist-review` in the
-yard study. The `model` subdirectory is a superseded trial. Each of the five
+The yard review compared the first and revised procedural Herbalist
+with and without incense. Each of the five
 drying bunches uses a flared six-sided body with staggered tips and two
 outward leaves. The tie, stems and flower heads share the upper part of
 the foliage tile. The lower part supplies the loose leaves and basket
@@ -127,15 +123,9 @@ test site's limitations described below.
 ## 19 December 2026 · First procedural Herbalist in the game
 
 The [procedural toolkit](../../tools/blender/csc_model/README.md) produced
-the second Herbalist without the base building kit. On Shadow, open
-`Desktop/Codex/CSC-Herbalist-Phase5-20261219/review.html`. The earlier kit
-view uses the previous pilot’s `phase2/city2` capture. The two studies have
-separate directories, assemblies and package names.
-
-The source is `Desktop/Codex/CSC-Model-20261219/Herbalist-review`.
-The phase 5 study scripts run from the Henno Mods root. They are a record
-of this trial and rely on the prior pilot’s native FGX reader. Preserve the
-saved assemblies and use a fresh working directory for another initial build.
+the second Herbalist without the base building kit. The earlier kit view
+uses the previous pilot’s `phase2/city2` capture. The following notes describe
+the historical trial scripts, which used the prior pilot’s native FGX reader.
 
 - `decode.py` opens both packed Blender files in the background, checks
   their hashes and selects the four study objects. The house includes its

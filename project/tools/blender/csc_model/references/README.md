@@ -1,8 +1,8 @@
 # Firaxis reference browser
 
 Open `shelf/index.html` locally. The initial Shadow shelf is in
-`Desktop/Codex/CSC-Reference-Browser-20261219`. The current two-building
-review is `Desktop/Codex/CSC-Workshop-Review-20261219/with-references.html`.
+`Desktop/Codex/CSC-Reference-Browser-20261219`. To link a comparison,
+generate a fresh [two-building study](../README.md) and use its output below.
 The HTML reads an embedded catalogue. It needs no server, add-on or live Blender session.
 
 ## Use during modelling
@@ -45,7 +45,6 @@ $lib = 'project\tools\blender\csc_model'
 $browser = "$lib\references\browse.py"
 $desk = "$HOME\Desktop\Codex"
 $base = "$desk\CSC-Reference-Browser-20261219"
-$work = "$desk\CSC-Workshop-Review-20261219"
 $pantry = "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization VI SDK Assets\Civ6\pantry"
 $shelf = "$base\shelf"
 $render = @('--stage', "$desk\CSC-Model-20261219\stage.blend", '--blender', 'C:\Program Files\Blender Foundation\Blender 5.1\blender.exe')
@@ -68,10 +67,12 @@ Check warnings and the run's `blender.log` after failures.
 
 Use a fresh output directory for a new SDK or changed stage. This example
 recreates the initial selection on Shadow using the variables above.
+Set `$work` to the new study directory containing `stone` and `herbs`.
 For inventory alone omit the rendering arguments and selections. To refresh
 only the CSC models use `@existing @render --study` with each new build folder.
 
 ```powershell
+$work = $run  # From the two-building study in the toolkit README
 $shelf = Join-Path $base ('shelf-' + (Get-Date -Format yyyyMMdd-HHmmss))
 $extras = @('DIS_CMP_Madrasa', 'DIS_CMP_University', 'DIS_CTY_Granary_CLA',
     'DIS_CTY_Granary_MD', 'DIS_CTY_Granary_RE', 'DIS_ENC_Armory',
