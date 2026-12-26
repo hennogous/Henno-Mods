@@ -221,7 +221,7 @@ compared triangle indices and remapped material indices, vertex attributes inclu
 all three UVs, and full static weighting to Bone. Maximum attribute error was below
 0.000008. The FGX files are diagnostic. Their group names still include preview
 material names. Native geometry parity alone says nothing about runtime bindings.
-Local evidence is under `Desktop/Codex/CSC-assembly-pilot-20261218/` on Shadow.
+Local evidence is under `Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/CSC-assembly-pilot-20261218/` on Shadow.
 
 ### Current Level 1 Small revision
 

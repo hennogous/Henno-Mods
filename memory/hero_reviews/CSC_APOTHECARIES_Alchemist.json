@@ -25,7 +25,7 @@
       "rule": "5b36afc119befc8cc76200d356bb6a51883f4bedf13e56035499e752ac72defc",
       "date": "2026-12-24T12:30:30+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Codex/Alchemist/Production/bases/density.json": "2e74f6507a399a991279358f64d6b8004089a92d22957ebad16a89cbd1158ee8",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/Production/bases/density.json": "2e74f6507a399a991279358f64d6b8004089a92d22957ebad16a89cbd1158ee8",
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_04.ast": "1543502e7875449e0c058bac8b2f6f9fa6664625f9f7a502c33874764946594f",
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast": "a8c4053398265ca77eea6abef67545f551f1b4d40a13483daf86304f2f1fac79"
       },
@@ -77,7 +77,7 @@
         "project/tools/art/alchemist/building.py": "c4d98ea154d954debb0a95e5755af570325c86a4223c63b5c6639c98af7af13e",
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist.fgx": "bdfb07f5cf1bf6265f4e2591ca89696648ed6c458cb81692d59d4d59debef4a1",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Undersides/Repairs.png": "c053e17d9094abbcd58e620e03252c3d477c6a13c21460a2e06f83cec42b3e5d",
-        "C:/Users/Shadow/Desktop/Codex/Alchemist/Undersides/CameraRange.png": "164eb088f0785953d8982a392614857304af4b93e9f0f6e75463e9b73b57f6d8"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/Undersides/CameraRange.png": "164eb088f0785953d8982a392614857304af4b93e9f0f6e75463e9b73b57f6d8"
       },
       "stale": {
         "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast"
@@ -134,7 +134,7 @@
       "files": {
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_CON+PIL.fgx": "3c95892f8cfafd88978dc750d80d2d140b4b33d5a8937f70a52ee5d605f494b8",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Undersides/clearance.log": "52901b33de88f47954ab9a56f5da530f91f4c6976f93ba027ce4b66932225281",
-        "C:/Users/Shadow/Desktop/Codex/Alchemist/Undersides/CameraRange.png": "164eb088f0785953d8982a392614857304af4b93e9f0f6e75463e9b73b57f6d8"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/Undersides/CameraRange.png": "164eb088f0785953d8982a392614857304af4b93e9f0f6e75463e9b73b57f6d8"
       },
       "stale": {
         "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast"
@@ -160,7 +160,7 @@
     },
     "lighting": {
       "state": "partial",
-      "note": "Still house, gain 0.86. Filtered Y95 0.144 to 0.106 on the gable and side, 0.174 to 0.128 on the tower. Gable spill 113/31/3 and tower 125/18/5. Unchanged firebox. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Codex/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change. Earlier evidence follows. Bakers CSC_Atlas_E_BAKERS and Firaxis DIS_COM_Base_E compared in Emissive.png. Whole elevation UV3 on glass, reveals, posts, plaster and stone. Filtered red values at pane, receiving frame and outer wall about 129/31/3 for gable and 144/18/5 for tower. Verified glow in cooked game, ember bed below still, cold shell, unlit props and preserved neighbour cells.",
+      "note": "Still house, gain 0.86. Filtered Y95 0.144 to 0.106 on the gable and side, 0.174 to 0.128 on the tower. Gable spill 113/31/3 and tower 125/18/5. Unchanged firebox. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change. Earlier evidence follows. Bakers CSC_Atlas_E_BAKERS and Firaxis DIS_COM_Base_E compared in Emissive.png. Whole elevation UV3 on glass, reveals, posts, plaster and stone. Filtered red values at pane, receiving frame and outer wall about 129/31/3 for gable and 144/18/5 for tower. Verified glow in cooked game, ember bed below still, cold shell, unlit props and preserved neighbour cells.",
       "rule": "0775ac6926cba51f04e228e81420216cf5610b177b4cc4224f9ed2c2501df024",
       "date": "2026-12-24T14:42:43+00:00",
       "files": {
@@ -249,8 +249,8 @@
         "project/tools/art/heroes/CSC_APOTHECARIES_Alchemist.json": "06337385f3f0bb52ad60f6219ed1ecac642e31ea79b705ed09005a60ca53f221",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/quarter.log": "346dccac8234107dd98cadac15be9d1093934e613cb202cf235f01bdb989e441",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Undersides/test.log": "ff7144566ed4752260fed1a240a3a097936e8c34d7c650209577cee1aa9c811e",
-        "C:/Users/Shadow/Desktop/Codex/Alchemist/Undersides/camera-hero.log": "2f8e92902ff7c0fe90ce0bc5f4c7e9fa8437cab6f71b75a5a304a118a4c5e6ea",
-        "C:/Users/Shadow/Desktop/Codex/Alchemist/Undersides/camera-tests.log": "0af793524bac2643d00349304a2ad2675fc4fa2279c2c1928ce2ca67127a8663"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/Undersides/camera-hero.log": "2f8e92902ff7c0fe90ce0bc5f4c7e9fa8437cab6f71b75a5a304a118a4c5e6ea",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/Undersides/camera-tests.log": "0af793524bac2643d00349304a2ad2675fc4fa2279c2c1928ce2ca67127a8663"
       },
       "stale": {
         "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
@@ -266,7 +266,7 @@
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
       "date": "2026-12-24T13:57:38+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Codex/Alchemist/Undersides/production/BLPs/Landmarks/CSC_Tilebases.blp": "fc07bdd261f3b4db174c626ab0ddd9a63ed55e0807fbb2104a0aa17428068c85",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/Undersides/production/BLPs/Landmarks/CSC_Tilebases.blp": "fc07bdd261f3b4db174c626ab0ddd9a63ed55e0807fbb2104a0aa17428068c85",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Undersides/cooker.log": "f1ddc7aedc1ec7f55cf07e26919542788fd30d2eae1fca1f33b9b6613aaadc26"
       },
       "stale": {
@@ -284,7 +284,7 @@
       "date": "2026-12-24T13:57:38+00:00",
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Undersides/Elevations.png": "8d52852bf117aeb7f8645b14f8097e1748bbfc206350d36b15e1a33a19828550",
-        "C:/Users/Shadow/Desktop/Codex/Alchemist/Undersides/CameraRange.png": "164eb088f0785953d8982a392614857304af4b93e9f0f6e75463e9b73b57f6d8"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/Undersides/CameraRange.png": "164eb088f0785953d8982a392614857304af4b93e9f0f6e75463e9b73b57f6d8"
       },
       "stale": {
         "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
@@ -299,8 +299,8 @@
       "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
       "date": "2026-12-24T13:57:38+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Codex/Alchemist/WholeStones/Game01/autosave-check.json": "9b905cb578a2b375c3f7abd90d65dbb925e203cb341aed367b3229da6200dd9f",
-        "C:/Users/Shadow/Desktop/Codex/Alchemist/WholeStones/Game01/session-closed.json": "f79f0dbbec87f8b1b945945413297a8f75d5dcd36d9ce18f6a6588369b320c15",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/WholeStones/Game01/autosave-check.json": "9b905cb578a2b375c3f7abd90d65dbb925e203cb341aed367b3229da6200dd9f",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/WholeStones/Game01/session-closed.json": "f79f0dbbec87f8b1b945945413297a8f75d5dcd36d9ce18f6a6588369b320c15",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Tower.png": "41b55eb96a3bedc39f1bbfc87bc0ca53d10f765e64f0ae208bec4a69194b64b1",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/BoilerNight.png": "dc34761093674bc5181cbc0ee0597d1a509735b0f4c8bddb37490c8cb6b915de",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Terrain.png": "03aa4d53459a71e7a90b4f292f4c344f28e49a762823eeeef8a8614bf18cafe0",
