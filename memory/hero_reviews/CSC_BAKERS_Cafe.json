@@ -25,14 +25,22 @@
         "structure": "Henno selected the outward pergola for production of standard and Service, matching 2D and local install.",
         "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_ALL_Stage_4_Cobble_Decals.fgx",
         "shell": "Henno requests more rubble on the terrace and suggests hiding the clean deck. Remove it in Construction and open up the Pillaged floor to the fitted ruins.",
-        "effects": "Henno requests more debris. Restore old major roof span and refit the smaller debris to the collapsed fittings."
+        "effects": "Henno requests more debris. Restore old major roof span and refit the smaller debris to the collapsed fittings.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
       }
     },
     "cook": {
-      "state": "partial",
-      "note": "Cafe-Deck-1226/installed.json. Both Tilebases verified. Strict Quarter audit zero findings both. Dedicated hero profile absent.",
+      "state": "checked",
+      "note": "27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-26T21:08:31+00:00"
+      "date": "2026-12-27T18:32:49+00:00",
+      "files": {
+        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe.ast": "0fcb237b494b646d0ba080ed448d79b04742d802e84e7aa4f0b84a027847dab7",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast": "2f69e636fc4540caeb7e9cb54fb4b020415d073db78100129011f0bec30ecac7",
+        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp": "15590360aaec4d58fe4d614a96cb004eb23825159096f1f2be958fcd7f6dd287",
+        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp": "21c217badfd0060df8da0d07b0e6faa9c8da97d268fe94ac49f5797426edb5f2"
+      }
     },
     "audits": {
       "state": "partial",
@@ -53,20 +61,30 @@
         "structure": "Henno selected the outward pergola for production of standard and Service, matching 2D and local install.",
         "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_ALL_Stage_4_Cobble_Decals.fgx",
         "shell": "Henno requests more rubble on the terrace and suggests hiding the clean deck. Remove it in Construction and open up the Pillaged floor to the fitted ruins.",
-        "effects": "Henno requests more debris. Restore old major roof span and refit the smaller debris to the collapsed fittings."
+        "effects": "Henno requests more debris. Restore old major roof span and refit the smaller debris to the collapsed fittings.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
       }
     },
     "preview": {
       "state": "partial",
       "note": "Self-check of native states at Desktop/Codex/Cafe-Deck-1226. Matched Standard, Service, Quarter and Terrace images. Checked floor removal, exposed debris and supplies against the previous frame. Decal projection approximate.",
       "rule": "7e251fa6ca3ea411599e661584b86948a40cb55fd3c5f484cf5f736137fb400f",
-      "date": "2026-12-26T21:08:31+00:00"
+      "date": "2026-12-26T21:08:31+00:00",
+      "stale": {
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
+      }
     },
     "handoff": {
       "state": "partial",
       "note": "Packed Standard and Service Blender scenes reopened in Cafe/revision-05-deck. Use this for Construction and Pillaged. Revision 02 owns Worked.",
       "rule": "29ac1dba5789c33c7a4751f00e8703a686a14395d5d070ffc5d854216d7bd0f3",
-      "date": "2026-12-26T21:08:32+00:00"
+      "date": "2026-12-26T21:08:32+00:00",
+      "stale": {
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
+      }
     },
     "brief": {
       "state": "partial",
@@ -111,7 +129,10 @@
       "state": "partial",
       "note": "Terrace decal moved under the opening. Added three fallen boards and seven stone and tile fragments. Reseated timbers and construction supplies. Kept the three broad roof prints and existing burn gates. In-game slope and smoke check pending.",
       "rule": "00b8ac95b805c04c0a50396697c556a83303461204376bd14dc7a990ef19408f",
-      "date": "2026-12-26T21:08:31+00:00"
+      "date": "2026-12-26T21:08:31+00:00",
+      "stale": {
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
+      }
     },
     "allocation": {
       "state": "partial",
@@ -121,13 +142,45 @@
     },
     "lighting": {
       "state": "partial",
-      "note": "Both historical shells use their own NE material, new props sample black on UV3, emissive disabled and burn only on Pillaged. Check at night in game.",
+      "note": "27 Dec 2026. Added the right shelter point facing the coffee can, radius 2.65 and intensity 1.95, plus small smoke on the right chimney. Windows and MacOS cooked. Standard and Service bindings verified. See Desktop/Codex/Bakers-Loft-20261227/shelter and shelter/calibration/lighting.json. DX11 standard Worked reviewed at vanilla maximum zoom, 00:00 and 13:00 in sibling shelter-live. Coffee can and cups lit with little spill. Right chimney smoking. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. Black UV3 on the eight double-sided pergola panes and one point over the booths. The main arches retain their painted glow. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. DX12 preview only, 27 Dec. Eight double-sided pergola panes use black UV3 in the trial. A single night point over the booths gives a local warm patch through darker glass. Main windows retained. Native roundtrip checked 64 UV3 changes only. Matched 13:00 and midnight on Worked, standard Base 05. See Desktop/Codex/Bakers-Loft-20261227/cafe-live1 and details. Strict Quarter audit clean. No dedicated Cafe audit profile. Existing historical NE damage shells unchanged. Service, damage states and repair still need review.",
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
-      "date": "2026-12-26T20:29:41+00:00",
+      "date": "2026-12-27T15:09:55+00:00",
+      "files": {
+        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe.ast": "fd5cc2cf7d57bda52b67d105109c790f0d6d8037c7f47294945d018fe546e4c6",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast": "9c26a39d27bdd1ad0375f4da53746649d866f955c4a9e0285b7131f949be9391",
+        "Civ Supply Chains/Lights/DL_CSC_Cafe_Coffee.lit": "6a4a4719e35a9ddd8f9bb34b0bef9b2bcf74a2a75526b79f35e8d102a83cf4fd"
+      },
       "stale": {
-        "shell": "Henno requests more rubble on the terrace and suggests hiding the clean deck. Remove it in Construction and open up the Pillaged floor to the fitted ruins."
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
+      }
+    },
+    "game": {
+      "state": "partial",
+      "note": "27 Dec 2026. Henno approved the shelter-live lighting settings. DX11 self-check in Desktop/Codex/Bakers-Loft-20261227/service-live (B-*). Real city, forced Service art, vanilla max zoom. Standard and Service midnight, shops, producer, district, stacked damage, both repair orders and Service daylight. Coffee counter and pergola light, windows and right smoke return after repair. Native SetPillaged, no turn-based repair or disaster. Review covers the shelter cook only.",
+      "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
+      "date": "2026-12-27T15:38:54+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/B-active-view.png": "5434246affb1d64d1d418d743ef5b5109a15affaa3772d3fc975e841ffc8c773",
+        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/B-all-view.png": "b8e34090dbc4e964a34d3b4d41111a32327286b35884f9447bdefe5f47509ff7",
+        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/B-restored-view.png": "d06b02ad3fd0998c6a8b06dbb89dc09ae754180f41f03cbefc60839590b0f1be"
+      },
+      "stale": {
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
+      }
+    },
+    "service": {
+      "state": "partial",
+      "note": "27 Dec. Shared coach 03 at unit scale. Native meshes and wardrobe, clearance in saved Blender scenes and both SDK cooks checked. Review in Working Files/3D Art/Props/Tailors/Fashion Coach/revision-03/Review. Confirm current AE layout, Service and slopes in game.",
+      "rule": "b7fa2b0576917255e036cd2bf5e7979306dd6bc0994239b05e0803c44eccf9ee",
+      "date": "2026-12-27T16:36:51+00:00",
+      "files": {
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Fashion_Coach.fgx": "d0395c14e7985b674edb07f59fcd79fecc19041e0d931b0053693c8eaed33832",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast": "819a2dec214a28f97d96ea8ec247e150a170124f3921bc48baf4e41fe4672bb2"
+      },
+      "stale": {
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
       }
     }
   },
-  "next": "Henno to confirm terrace debris on slopes at game zoom, smoke and repair."
+  "next": "Keep the terrace debris, slope, smoke and repair checks open. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. Check coach 03 at the saved 1.2 in the next live Service review."
 }

@@ -14,7 +14,9 @@
       },
       "stale": {
         "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
-        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states."
       }
     },
     "wiring": {
@@ -35,17 +37,23 @@
         "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
         "paint": "Restore the original shared fitting mirror finish on both palettes, preserving Pair 10 frames and placements.",
         "allocation": "changed or missing project/tools/art/fashion_house/README.md",
-        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json"
+        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md",
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House_2.ast"
       }
     },
     "cook": {
-      "state": "partial",
-      "note": "Mirror-11 in CSC-Fashion-House-Research-20261226. Verified 5 updated project DDS with no neighbouring allocations changed, 5 installed DDS, 12 cooked SHARED_DATA textures and two Tilebases. Audits zero hero and Quarter findings. No in-game check.",
+      "state": "checked",
+      "note": "27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-26T19:28:54+00:00",
+      "date": "2026-12-27T18:32:49+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Mirror-11/Game.json": "8408c30cebfda924245b5984627f89c7ce7b9e89b1d3523e553ba02cee69347b",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Mirror-11/Project.json": "4fbcc9a7d11f6af4f56d5e49152823b93c75252a63e11605121481605faf6216"
+        "Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House.ast": "4f226653c640a021970995449bc0c419d23410ad2872db12875983955a9c03b9",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House_2.ast": "09a5d09fc5d10158ebf1a81bdf3714d52d879a0fa3638f521e40a7b9cd5269d9",
+        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp": "15590360aaec4d58fe4d614a96cb004eb23825159096f1f2be958fcd7f6dd287",
+        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp": "21c217badfd0060df8da0d07b0e6faa9c8da97d268fe94ac49f5797426edb5f2"
       }
     },
     "audits": {
@@ -65,7 +73,12 @@
         "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
         "paint": "Restore the original shared fitting mirror finish on both palettes, preserving Pair 10 frames and placements.",
         "allocation": "changed or missing project/tools/art/fashion_house/README.md",
-        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json"
+        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md",
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Fashion_House.json",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House_2.ast"
       }
     },
     "preview": {
@@ -84,7 +97,11 @@
         "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
         "paint": "Restore the original shared fitting mirror finish on both palettes, preserving Pair 10 frames and placements.",
         "allocation": "changed or missing project/tools/art/fashion_house/README.md",
-        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json"
+        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md",
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House_2.ast"
       }
     },
     "handoff": {
@@ -111,7 +128,14 @@
       "stale": {
         "paint": "Restore the original shared fitting mirror finish on both palettes, preserving Pair 10 frames and placements.",
         "allocation": "changed or missing project/tools/art/fashion_house/README.md",
-        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json"
+        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md",
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Fashion_House.json",
+        "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Fashion House/Pair-10/Masters/CSC_TAILORS_Fashion_House_CON+PIL.blend",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House_2.ast",
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp"
       }
     },
     "brief": {
@@ -121,6 +145,9 @@
       "date": "2026-12-26T14:16:12+00:00",
       "files": {
         "project/docs/art/fashion-house-research.md": "50fc19c76832ace7155eae0688ba61906c9e474c43641be8a1313732e17afc43"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/fashion-house-research.md"
       }
     },
     "references": {
@@ -138,7 +165,8 @@
         "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds": "ac4618a7394f7031b473202fe8e8631201834de04d7a8cd8d410f03f22644e81"
       },
       "stale": {
-        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds"
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md"
       }
     },
     "site": {
@@ -150,6 +178,9 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Quarter.png": "7302aeadac4775aae71c44203c4b57f6800ebd5eb227b2b97d1585fd62c0a5b3",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Service/check.log": "00b17be5e8d982e4fc2eb6da5ad8dc09a32697e2d6f731ec41cf3f0360946092",
         "project/tools/art/fashion_house/court.py": "7d8d6583ced251bff06feefc68b68da62b658d91c9ae9920de57bf2a20ec5854"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/fashion-house-research.md"
       }
     },
     "concept": {
@@ -163,7 +194,8 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/approved.json": "2594bb3f088550c82fac427052ea1479a1a05c99dfd24953e618d50f98194795"
       },
       "stale": {
-        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds"
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md"
       }
     },
     "blockout": {
@@ -177,7 +209,8 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Service/Street.png": "59f2a37ece66dbdf1ffae341bd01349fef25e4722556739606024dadf5843976"
       },
       "stale": {
-        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds"
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md"
       }
     },
     "allocation": {
@@ -192,7 +225,8 @@
       },
       "stale": {
         "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
-        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md"
       }
     },
     "structure": {
@@ -208,7 +242,9 @@
       },
       "stale": {
         "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
-        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states."
       }
     },
     "paint": {
@@ -220,6 +256,9 @@
         "project/tools/art/fashion_house/paint.py": "2d85bc185b01eb7f5d41eed05289f80314c3969dea73b07025be9b0647fafb90",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Mirror-11/maps/B.png": "366c1cbef7097c45a2e0e1ea6e33c3839fa9f6da6e9ffd884dfde12249288df7",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Mirror-11/maps/B_2.png": "b96edbe762e4106e77e2821223c7a91222c0bcebc67b0bf32e03e226736893e4"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/fashion-house-research.md"
       }
     },
     "relief": {
@@ -229,22 +268,19 @@
       "date": "2026-12-26T19:28:54+00:00",
       "files": {
         "project/tools/art/companions/BUILDING_CSC_TAILORS_FASHION_HOUSE.json": "b29798a1e560451ac6d8dc963ba1460929160b9acf10c9e1504e951cac8d8b1a"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/fashion-house-research.md",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states."
       }
     },
     "lighting": {
       "state": "partial",
-      "note": "Faint ground floor, brighter gallery. Shared E, pane and spill falloff and dark shell checks pass. Matched night preview, native window calibration complete. Cooked day and midnight pending.",
+      "note": "27 Dec r004. Dimmer windows. Native and lighting audits passed. Blender self-checks in Desktop/Codex/hero-windows-1227/dimmer. Earlier evidence follows. 27 Dec. Shared r003 window paint. Compared Firaxis Commercial and Campus lights and retained the lower-right historical Bakers quadrant at all mips. Native and calibration checks passed. Blender self-check at Desktop/Codex/hero-windows-1227/emissive. Cook and gameplay review pending. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. Warm light on the left front counter. The garden and gown stay distinct. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. Faint ground floor, brighter gallery. Shared E, pane and spill falloff and dark shell checks pass. Matched night preview, native window calibration complete. Cooked day and midnight pending.",
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
-      "date": "2026-12-26T15:47:37+00:00",
+      "date": "2026-12-27T15:55:39+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Night.png": "81de5d5bf79c4c07f902070b1e8f3b4f470714f1904e61e8fcedaea185c1ddd6",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/maps/E.png": "265eb1b46783f365d1e75567c5da4c03b678a5b0a198b00bd13b9d3b3bbbb08d",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Review/audit/CSC_TAILORS_Fashion_House-window-calibration.json": "12a4f458a4c3da041bc93dbe82ce2a5f13d7e2361ab682715259382832c8da03"
-      },
-      "stale": {
-        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
-        "paint": "Restore the original shared fitting mirror finish on both palettes, preserving Pair 10 frames and placements.",
-        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4"
       }
     },
     "ao": {
@@ -261,7 +297,10 @@
       },
       "stale": {
         "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
-        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House_2.ast"
       }
     },
     "atlas": {
@@ -280,23 +319,24 @@
         "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
         "paint": "Restore the original shared fitting mirror finish on both palettes, preserving Pair 10 frames and placements.",
         "allocation": "changed or missing project/tools/art/fashion_house/README.md",
-        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json"
+        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md",
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House_2.ast"
       }
     },
     "service": {
       "state": "partial",
-      "note": "Standard positions verified in Service. Wardrobe and right coach share one terrain pivot. Both coach bodies clear the garden and base props. Verify live selection, route and culling.",
+      "note": "27 Dec. Shared coach 03 at unit scale. Native meshes and wardrobe, clearance in saved Blender scenes and both SDK cooks checked. Review in Working Files/3D Art/Props/Tailors/Fashion Coach/revision-03/Review. Confirm current AE layout, Service and slopes in game.",
       "rule": "b7fa2b0576917255e036cd2bf5e7979306dd6bc0994239b05e0803c44eccf9ee",
-      "date": "2026-12-26T15:47:35+00:00",
+      "date": "2026-12-27T16:36:51+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Service/check.log": "00b17be5e8d982e4fc2eb6da5ad8dc09a32697e2d6f731ec41cf3f0360946092",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Service/placements.json": "f5c994847b809837ee20fb63796b03a6df918136e50e43e506d16b9fbd882cb1",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Review/Views/CSC_TAILORS_Fashion_House_2_SV_Input.png": "93bdada9d9122cfc76a9b95eeb62bb4b12f1bb7cd94bc7799688c3ca361918af",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/export/Assets/CSC_TAILORS_Fashion_House_Loaded_Coach.ast": "f36218878caa1e36463f05d32198bfc4282271b609f71aae529cb93bd001c2ad"
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Fashion_Coach.fgx": "d0395c14e7985b674edb07f59fcd79fecc19041e0d931b0053693c8eaed33832",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House_2.ast": "efcb65443c65a298d204e368ccdac82923b5b162e7f2b406e401b1e8f9155aa5"
       },
       "stale": {
-        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
-        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House_2.ast"
       }
     },
     "shell": {
@@ -314,7 +354,9 @@
       },
       "stale": {
         "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
-        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states."
       }
     },
     "effects": {
@@ -330,7 +372,10 @@
       },
       "stale": {
         "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
-        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House_2.ast"
       }
     },
     "assembly": {
@@ -349,9 +394,29 @@
         "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
         "paint": "Restore the original shared fitting mirror finish on both palettes, preserving Pair 10 frames and placements.",
         "allocation": "changed or missing project/tools/art/fashion_house/README.md",
-        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json"
+        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json",
+        "brief": "changed or missing project/docs/art/fashion-house-research.md",
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House_2.ast"
+      }
+    },
+    "game": {
+      "state": "partial",
+      "note": "27 Dec 2026. Henno approved the shelter-live lighting settings. DX11 self-check in Desktop/Codex/Bakers-Loft-20261227/service-live (T-*). Real city, forced Service art, vanilla max zoom. Standard and Service midnight, shops, producer, district, stacked damage, both repair orders and Service daylight. Sales area darkens and returns with repair. Native SetPillaged, no turn-based repair or disaster. Review covers the shelter cook only.",
+      "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
+      "date": "2026-12-27T15:38:55+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-active-view.png": "769072e9e59fcae13694b6a1122b87c6843fded04020aee3fad1d331d53a2187",
+        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-all-view.png": "b36f7f27652e78bd7711f3f28b328af4ce40871cf3aa8eda6dcd38fe21f87058",
+        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-restored-view.png": "7b9e1e864e9ac0753cdd7df61d17242fcaa0bb099068f8d381f7c0ee44fbee67"
+      },
+      "stale": {
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House_2.ast",
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp"
       }
     }
   },
-  "next": "Pair-10 including Mirror 11 under Working Files/3D Art/TAILORS/Fashion House. Both packed scenes and eight individual masters verified. Inspect both appearances in game including night, highlights and 2D. No publication."
+  "next": "Pair-10 including Mirror 11 under Working Files/3D Art/TAILORS/Fashion House. Both packed scenes and eight individual masters verified. Inspect both appearances in game including night, highlights and 2D. No publication. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. 27 Dec window edits in the current masters and native models. Ground pair centred at X -20. Mirrored the clean half of the rear AO island and moved the halo. See Desktop/Codex/hero-windows-1227/renders. Native hero and emissive checks passed. Check the cooked windows in game with Service and damage. Prior holds remain. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain. Check coach 03 at the saved 1.2 in the next live Service review."
 }

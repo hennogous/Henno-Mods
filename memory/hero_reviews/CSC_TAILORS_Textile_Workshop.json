@@ -8,6 +8,9 @@
       "date": "2026-12-26T07:16:19+00:00",
       "files": {
         "project/docs/art/tailors-quarter-art.md": "98bcad951a4883ed88a3ad74ecb09b73a8e914a1cc73919f6ae3b3e9c3750211"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md"
       }
     },
     "references": {
@@ -18,6 +21,9 @@
       "files": {
         "project/tools/art/textile/clearance.py": "c27bfd47d42fa870b00a4b12d661e5622f4df640fb6de678d5754ea653fce5b7",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Textile-Research-20261224/Gallery-28/Quarters.png": "6972bbfa679e9c497a3c08914e7c725a01de9d2be35d4d8d1877a0587ba824ab"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md"
       }
     },
     "site": {
@@ -28,6 +34,9 @@
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Service.png": "eea16858ca931c7df9f304e1d47872508594e309a45283d2451fabb2c2537f45",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Distance.png": "da871325546af0a6cac73d6690d33192b0e1a33ac61c792a021f4d191dc83b00"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md"
       }
     },
     "concept": {
@@ -37,6 +46,9 @@
       "date": "2026-12-26T07:16:19+00:00",
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Textile-Research-20261224/Gallery-28/Details.png": "8e9fdaf9b5a1182fc8603702bed41e74deb9662290183cc5ca388db45c82e945"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md"
       }
     },
     "blockout": {
@@ -48,6 +60,9 @@
         "project/tools/art/textile/profile.json": "0736fb3c2cf5cb3093998ea3f6c7a1ff962e25699bc3522aabcc148ac3aacb60",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Textile-Research-20261224/Gallery-29/site2.png": "29dea8fd7a2ebc78180fe61e8dc83ef0f2a6acf3a0a23e6070155129815fa862",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Workshop-rotation/models.json": "f3e6623a980f6142e1c9544e7f4f4c1f307b044b2aa1fff8e723a8ef70a069b1"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md"
       }
     },
     "preview": {
@@ -59,6 +74,15 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/Loom.png": "e7860203fa0a11afac8ecdc7bfd049d68768cbb2b19c6ba3e50ba2381ef76805",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/Final/CSC_TAILORS_Textile_Workshop_SV_Input.png": "5beafb9f770844fd9bd800020935751ba3be830467d7b2315189bc8e46cb4c49",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/Final/CSC_TAILORS_Textile_Workshop_2_SV_Input.png": "227321d8c870d0542cd47155e57f382587b9bf1b3f149c47cfb2b09ecea67a02"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx"
       }
     },
     "allocation": {
@@ -73,17 +97,23 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Textile-Research-20261224/Gallery-29/native-audit.log": "15cfe27e67d03224fc459ff97b0cfc3ce564158f17df2ff2238a024a69f349bf",
         "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo": "89e8862d37b181981d1621852a75212f951b3ce8f21c11f36e78f28dfe056737",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Workshop-rotation/models.json": "f3e6623a980f6142e1c9544e7f4f4c1f307b044b2aa1fff8e723a8ef70a069b1"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo"
       }
     },
     "structure": {
-      "state": "checked",
-      "note": "Gallery 30 retained. Rebuilt seven weighted masters. Native inward, portal and foundation probes passed. Observed both variants on a riverside hill.",
+      "state": "partial",
+      "note": "Gallery 31. Added rear loft casement at local X 27.5. Working masters, CN6 and native readback checked. See Desktop/Codex/hero-windows-1227/loft/renders. Service 2227 and Construction 2263 exceed the 2200 review threshold. Earlier evidence follows. Gallery 30 retained. Rebuilt seven weighted masters. Native inward, portal and foundation probes passed. Observed both variants on a riverside hill.",
       "rule": "521b423ec922acfbb28de29ac669890e2ca0a1ae709f5cee5efedebacab56da2",
-      "date": "2026-12-26T07:16:20+00:00",
+      "date": "2026-12-27T15:42:00+00:00",
       "files": {
-        "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx": "9caa7e48f2d3b151b532317ba47247cecf09a2e4e4acd42c4af8ab3ca4ba6bee",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Textile Workshop/Gallery-31/Masters/CSC_TAILORS_Textile_Workshop.blend": "1d21c4103c094b938649ed332810fb204749e1edc6d6290f81c5b4892bd24c60",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/workshop.log": "075dc7651620b885f124ce837deda4897c2010cb8d85df89ae0ea69a149a79ad"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/workshop.log": "075dc7651620b885f124ce837deda4897c2010cb8d85df89ae0ea69a149a79ad",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx": "22d5633d6b9fa0d1c3abdf335876a990d2f832d663a55bc074b6161d12498f59"
+      },
+      "stale": {
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx"
       }
     },
     "yard": {
@@ -96,19 +126,25 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/Loom.png": "e7860203fa0a11afac8ecdc7bfd049d68768cbb2b19c6ba3e50ba2381ef76805",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/clearance.log": "39d9433dbc11eb8ebe4261439b945e1233cf639fe6d138a20bf1b9353b78856a",
         "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_Flax.ast": "60f10aab105770bf136ed8219e393a79bd21168ccfbe177deb2985198c58f381"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo"
       }
     },
     "shell": {
-      "state": "checked",
-      "note": "Native shell, retained walls, scaffolds and stock checked in rotated DX12 Construction, Pillaged and repaired states.",
+      "state": "partial",
+      "note": "Both loft openings have unlit open surrounds in CON+PIL. Native lining and aperture checks passed. Blender with culling in hero-windows-1227/loft/renders. Earlier evidence follows. Native shell, retained walls, scaffolds and stock checked in rotated DX12 Construction, Pillaged and repaired states.",
       "rule": "bf46dd38b5a96ff4a017c282d5fa4ab67a43dc823db09ce8d9d89def8aae8b51",
-      "date": "2026-12-26T07:16:20+00:00",
+      "date": "2026-12-27T15:42:01+00:00",
       "files": {
-        "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx": "172ebc32b73b5adabf5768bc831c1bde003c275efb472cd8eafd62d826f8aa07",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/States.png": "9c98417d2e8da3c7ded04fd1115b040bb4a989731d0f352d4eb6ff1e0c56d79e"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/States.png": "9c98417d2e8da3c7ded04fd1115b040bb4a989731d0f352d4eb6ff1e0c56d79e",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx": "71cc6eca09a28147ea8fa59a544dd8331b0ab91d326551bfd14e5bf2e06811e7"
       },
       "stale": {
-        "yard": "Henno slanted the loom in AE and asked to set the bundled fibre behind it against the wall. Preserve the new standard yard and separate the flax pivot."
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx"
       }
     },
     "service": {
@@ -119,6 +155,13 @@
       "files": {
         "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast": "fab574eac9d6c733967a950494364d0a8494ff46993051ebc58b3d242c777fb0",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/Final/CSC_TAILORS_Textile_Workshop_2_SV_Input.png": "227321d8c870d0542cd47155e57f382587b9bf1b3f149c47cfb2b09ecea67a02"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo"
       }
     },
     "paint": {
@@ -132,30 +175,26 @@
       },
       "painted_sources": [
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Textile Workshop/Gallery-31/Source/Workshop.png"
-      ]
+      ],
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo"
+      }
     },
     "game": {
-      "state": "checked",
-      "note": "DX12 real city. Off, Lighthouse, Temple, individual and joint damage, repair by clearing native pillage flags and service loss by removing flax farm. Real city slope, river, near and far, day and night, storage and delivery. No turn-based repair project run. Game3 checked final AO on both variants. See review README for timing, limitations and restoration.",
+      "state": "partial",
+      "note": "27 Dec 2026. Henno approved the shelter-live lighting settings. DX11 self-check in Desktop/Codex/Bakers-Loft-20261227/service-live (T-*). Real city, forced Service art, vanilla max zoom. Standard and Service midnight, shops, producer, district, stacked damage, both repair orders and Service daylight. Workshop passage shuts down. Delivery returns after both repairs. Native SetPillaged, no turn-based repair or disaster. Review covers the shelter cook only. Earlier evidence and holds. DX12 real city. Off, Lighthouse, Temple, individual and joint damage, repair by clearing native pillage flags and service loss by removing flax farm. Real city slope, river, near and far, day and night, storage and delivery. No turn-based repair project run. Game3 checked final AO on both variants. See review README for timing, limitations and restoration.",
       "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
-      "date": "2026-12-26T07:16:21+00:00",
+      "date": "2026-12-27T15:38:56+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Repair.png": "88e02493bee80607a5bb326c049131c73865e338e2f1383449ab59e05f117413",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Final.png": "0eeb5f2cbac5155215b19544195790d11f732f645cf5899d01b428a9f6a1ef41",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/live-check.log": "4ae6ca49e21ec29cc9fbb5b2877affa9572174e0d16a0313eaad61af0a4372bc",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Lighting.png": "27e35d76706eb43f19c9a16c53ab1fe36e7afa60c40c843f93bf785c03f0b408"
+        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-active-view.png": "769072e9e59fcae13694b6a1122b87c6843fded04020aee3fad1d331d53a2187",
+        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-all-view.png": "b36f7f27652e78bd7711f3f28b328af4ce40871cf3aa8eda6dcd38fe21f87058",
+        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-restored-view.png": "7b9e1e864e9ac0753cdd7df61d17242fcaa0bb099068f8d381f7c0ee44fbee67"
       },
       "stale": {
-        "yard": "Henno slanted the loom in AE and asked to set the bundled fibre behind it against the wall. Preserve the new standard yard and separate the flax pivot.",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
-        "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
-        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
-        "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj",
-        "cook": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
-        "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Textile_Workshop.json"
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp"
       }
     },
     "relief": {
@@ -168,7 +207,10 @@
         "Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds": "6cd48bd05bcee7e2ca8f26ea5f344f97f472aeaa4293ddd81fabcbb427ad9765"
       },
       "stale": {
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds"
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo"
       }
     },
     "effects": {
@@ -183,24 +225,29 @@
         "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast": "5ffcf32474a7e6e9a8f7f15c6ae68597558c543eaff53241f584a07dd723901d"
       },
       "stale": {
-        "yard": "Henno slanted the loom in AE and asked to set the bundled fibre behind it against the wall. Preserve the new standard yard and separate the flax pivot.",
-        "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast"
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx"
       }
     },
     "lighting": {
-      "state": "checked",
-      "note": "Native E reference calibration passed. Both appearances in DX12 daylight and midnight. Dark pillaged state. CON and PIL share the unlit shell.Upper casements lit, terrace dark.",
+      "state": "partial",
+      "note": "27 Dec r004. Separate six-pane lights. Chimney bay dimmer with upper left highlights. Dimmer windows. Native and lighting audits passed. Blender self-checks in Desktop/Codex/hero-windows-1227/dimmer. Earlier evidence follows. 27 Dec. Shared r003 window paint. Compared Firaxis Commercial and Campus lights and retained the lower-right historical Bakers quadrant at all mips. Native and calibration checks passed. Blender self-check at Desktop/Codex/hero-windows-1227/emissive. Cook and gameplay review pending. Earlier evidence follows. 27 Dec 2026. Moved the point 0.66 inward along the passage, intensity 3.05. Windows and MacOS cooked. Standard and Service bindings verified. See Desktop/Codex/Bakers-Loft-20261227/shelter and shelter/calibration/lighting.json. DX11 standard Worked reviewed at vanilla maximum zoom, 00:00 and 13:00 in sibling shelter-live. The load catches the passage light. Road stays dark. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. The delivery bay point lights the departing load at the passage. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. Native E reference calibration passed. Both appearances in DX12 daylight and midnight. Dark pillaged state. CON and PIL share the unlit shell.Upper casements lit, terrace dark.",
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
-      "date": "2026-12-26T07:16:20+00:00",
+      "date": "2026-12-27T15:55:39+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/CSC_TAILORS_Textile_Workshop-window-calibration.json": "abf0e0ac0ad52f1918d12d6baf6c1204f9d4669764554e6c7dc4e1e1e642b201",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Lighting.png": "27e35d76706eb43f19c9a16c53ab1fe36e7afa60c40c843f93bf785c03f0b408",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Windows.png": "e5d8536b1ef8fdfb8f5643346a860b0ca23d6fdcff300c0f01beccab2d45dfab",
-        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "114f69092cc3bd7b82ed49b785795ffd8e7e43d2e93655e32969c2bb67f80893"
+        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx": "0fb57d5e8c0da05478752712308e3d473a0c1125dec4c298c09bc69f465a5f86",
+        "Civ Supply Chains/Lights/DL_CSC_Delivery.lit": "44a5641b64b4cab8d26f0504e2d3c26f7ba236f71ddb175bdff05ca29ed4ae92",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast": "b1dcdf9e80f277e8441728eba459d3f418cc9ad3f7c7844b9ecc2f2a321998ce",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast": "70fcfbe96ac3c465c9470e0c63f42f220f950e65fc527b2f630198469560d3a7"
       },
       "stale": {
-        "yard": "Henno slanted the loom in AE and asked to set the bundled fibre behind it against the wall. Preserve the new standard yard and separate the flax pivot.",
-        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds"
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast"
       }
     },
     "ao": {
@@ -213,8 +260,13 @@
         "Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds": "5d7864411105bf4d5fa28ab67383550af3b1524df55b37596a2ff9d12251eda6"
       },
       "stale": {
-        "yard": "Henno slanted the loom in AE and asked to set the bundled fibre behind it against the wall. Preserve the new standard yard and separate the flax pivot.",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds"
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx"
       }
     },
     "atlas": {
@@ -233,11 +285,16 @@
         "Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds": "0eb7eef5b648981e34986bdc015417ac7e46ca4c9199079444ffbe7ffa32c2fe"
       },
       "stale": {
-        "yard": "Henno slanted the loom in AE and asked to set the bundled fibre behind it against the wall. Preserve the new standard yard and separate the flax pivot.",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
-        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds"
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx"
       }
     },
     "assembly": {
@@ -256,6 +313,16 @@
         "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_Loom.geo": "c53f7fa7d39c2e789b83515fb3aa81f09c20a74941eb4648b1ab5dbb0c05ba76",
         "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_Flax.fgx": "2db447d283d817452937548bb7ec5db1514a04177246812e29bf339b131f526e",
         "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_Flax.geo": "b4204dc11f0d05944a3660f6d3dd2a92ad0b61ad4b5c9608a4b756da124861c9"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx"
       }
     },
     "audits": {
@@ -270,7 +337,16 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/MacOS/quarter.log": "652be5baa8b9b3b8a451570bc1313967d10672c936c5ba2c5eaa76fa512734fe"
       },
       "stale": {
-        "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj"
+        "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx",
+        "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Textile_Workshop.json"
       }
     },
     "wiring": {
@@ -284,23 +360,27 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/Windows/quarter.log": "652be5baa8b9b3b8a451570bc1313967d10672c936c5ba2c5eaa76fa512734fe"
       },
       "stale": {
-        "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj"
+        "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx"
       }
     },
     "cook": {
-      "state": "partial",
-      "note": "Gallery 31 Workshop and SV installed. Updated UI only with Icon 32B after checking all 88 source inputs. Windows and MacOS UI packages 299c516d0382. Installed hashes checked against the cook. In-game load pending.",
+      "state": "checked",
+      "note": "27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-26T16:51:26+00:00",
+      "date": "2026-12-27T18:32:50+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/Art31/Game.json": "a1c1f72f7cdd5cd588a4160293a269062109f29d5aa848fef50df69f7f0b532f",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/Icon32B/Game.json": "1116f99447c0ec2258e7dbd9a1a002eb95112df133b243317ab792a2621c58df",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/Icon32B/Project.json": "d86b95610d24bcd6745a48dcb639cb29e0a65aa4771752f7fbcf7395321520f2",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/Icon32B/Windows/CSC_Icons.log": "0cc490bc18fe0ab3b9ee5c6dc3a260da49b4fc2203ca6bb16049c1a55dd4cbcf",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/Icon32B/MacOS/CSC_Icons.log": "54815eee26688d718fd549b3a6dc68aea01527f9b1eeec24e5f4f225a729399c"
-      },
-      "stale": {
-        "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj"
+        "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast": "bd078849bacb54ccaddf4a73484e37727435514b36fefaa1d166092740c2942b",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast": "8bd5f8bc11b79af3da7bc3d24b7ddea9a57a913a97d28d3e881a45625594e0f8",
+        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp": "15590360aaec4d58fe4d614a96cb004eb23825159096f1f2be958fcd7f6dd287",
+        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp": "21c217badfd0060df8da0d07b0e6faa9c8da97d268fe94ac49f5797426edb5f2"
       }
     },
     "handoff": {
@@ -327,7 +407,18 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Textile Workshop/Gallery-31/Masters/WorkshopStock.blend": "139909f3f3de2b94580662761ff2860657cbfa8c1a904860901d823c6359e548"
       },
       "stale": {
-        "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj"
+        "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx",
+        "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Textile_Workshop.json",
+        "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Textile Workshop/Gallery-31/Masters/CSC_TAILORS_Textile_Workshop_CON+PIL.blend",
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp"
       }
     },
     "acceptance": {
@@ -339,9 +430,20 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/Icon32B/Game.json": "1116f99447c0ec2258e7dbd9a1a002eb95112df133b243317ab792a2621c58df"
       },
       "stale": {
-        "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj"
+        "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx",
+        "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Textile_Workshop.json",
+        "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Textile Workshop/Gallery-31/Masters/CSC_TAILORS_Textile_Workshop_CON+PIL.blend",
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp"
       }
     }
   },
-  "next": "Gallery-31 under Working Files/3D Art/TAILORS/Textile Workshop includes rotated house, split loom, flax and delivery. Keep 32B icon and Gallery 31 SV. Check loom, cart and both 2D treatments in game. No publication."
+  "next": "Gallery-31 under Working Files/3D Art/TAILORS/Textile Workshop includes rotated house, split loom, flax and delivery. Keep 32B icon and Gallery 31 SV. Check loom, cart and both 2D treatments in game. No publication. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. 27 Dec window edits in the current masters and native models. Two casements on the long wall to the left in rear view and one centred beside the stair. See Desktop/Codex/hero-windows-1227/renders. Native hero and emissive checks passed. Check the cooked windows in game with Service and damage. Prior holds remain. Gallery 31 includes the new rear loft casement beside the chimney. Review the two lit bays and open damaged surrounds. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain."
 }

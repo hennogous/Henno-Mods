@@ -8,6 +8,9 @@
       "date": "2026-12-25T18:09:05+00:00",
       "files": {
         "project/docs/art/tailors-quarter-art.md": "98bcad951a4883ed88a3ad74ecb09b73a8e914a1cc73919f6ae3b3e9c3750211"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md"
       }
     },
     "references": {
@@ -18,6 +21,10 @@
       "files": {
         "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_old.ast": "98cd9431187b78f6632bfbac957916eb4ecf81670879263057bd4f9308a32280",
         "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast": "62adac27441648e7af3d91474b2a934cce1f381bcbd56c363007568669671ec1"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "site": {
@@ -28,6 +35,9 @@
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Service.png": "eea16858ca931c7df9f304e1d47872508594e309a45283d2451fabb2c2537f45",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Distance.png": "da871325546af0a6cac73d6690d33192b0e1a33ac61c792a021f4d191dc83b00"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md"
       }
     },
     "concept": {
@@ -38,6 +48,10 @@
       "files": {
         "project/tools/art/tailor/pair15.py": "80452d8aacd8094a99ea5f3b477c6ec926c6f766947ceefb09e543cdbc66fe9b",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Tailor-Research-20261225/Pair-16/Details.png": "d52d0671597a7af6835a637acd0ba022cfa3ad75fb1f9bbb5274342462d5b922"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "blockout": {
@@ -48,6 +62,10 @@
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Tailor-Research-20261225/Pair-16/Before-After.png": "55ca92a05a6327f3c0f500515067ba2c1d624fb7c9d37d92213ee629219fcb9e",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Tailor-Research-20261225/Pair-16/Plan.png": "c5d8cfde2f16618240b3d2e619820fe667bb123d2171dd3aadc0d1c1a2e69918"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "preview": {
@@ -63,8 +81,14 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
-        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds"
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "allocation": {
@@ -74,6 +98,10 @@
       "date": "2026-12-26T07:16:16+00:00",
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/CSC_TAILORS_Tailor.log": "b34dd7f25b194c5bf5ff78e9e4ff7f184e4c4c170c1e6a5036a1974b0582b038"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "structure": {
@@ -85,6 +113,11 @@
         "Civ Supply Chains/Geometries/CSC_TAILORS_Tailor.fgx": "d3629f3b7e19df7fa8a5490405fb86fab4b943ec0fb57b6e53d01e4a6e7c008b",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor.blend": "17f2c909581193434145c78fd4276c88bdba057629cdf7042aac9bfb6cedd004",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/permanent.log": "fed1f37fd0877640a6252f468a6227562e820426a56b18c80d5b5b3921814b9b"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "yard": {
@@ -97,6 +130,12 @@
         "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast": "a2e6c689cb93be492255497db38f81a765b97f8ef9dd911e1efbdbe961ee6fe3",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Service.png": "eea16858ca931c7df9f304e1d47872508594e309a45283d2451fabb2c2537f45",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Distance.png": "da871325546af0a6cac73d6690d33192b0e1a33ac61c792a021f4d191dc83b00"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "paint": {
@@ -128,7 +167,9 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Foliage_Generated.png"
       ],
       "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds"
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "relief": {
@@ -144,7 +185,10 @@
       },
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds"
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "shell": {
@@ -155,22 +199,25 @@
       "files": {
         "Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx": "661a88ace7e7818c6436d4de4a5ce10af503750ac0df24c319201a57928a76a0",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/States.png": "9c98417d2e8da3c7ded04fd1115b040bb4a989731d0f352d4eb6ff1e0c56d79e"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "lighting": {
-      "state": "checked",
-      "note": "Native E reference calibration passed. Both appearances in DX12 daylight and midnight. Dark pillaged state. CON and PIL share the unlit shell. Three new upper panes and wall spill, two dark downstairs. Five shutter UVs in the dark reserve.",
+      "state": "partial",
+      "note": "27 Dec r004. Dimmer windows. Native and lighting audits passed. Blender self-checks in Desktop/Codex/hero-windows-1227/dimmer. Earlier evidence follows. 27 Dec. Shared r003 window paint. Compared Firaxis Commercial and Campus lights and retained the lower-right historical Bakers quadrant at all mips. Native and calibration checks passed. Blender self-check at Desktop/Codex/hero-windows-1227/emissive. Cook and gameplay review pending. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. Warm light on the right outdoor counter. Upper windows retain dark bars. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. Native E reference calibration passed. Both appearances in DX12 daylight and midnight. Dark pillaged state. CON and PIL share the unlit shell. Three new upper panes and wall spill, two dark downstairs. Five shutter UVs in the dark reserve.",
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
-      "date": "2026-12-26T07:16:17+00:00",
+      "date": "2026-12-27T15:55:39+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/CSC_TAILORS_Tailor-window-calibration.json": "5122f66d2c543f6ecb8cb81638fd2de1ec1caa325d192b26a66c8e856f8250c3",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Lighting.png": "27e35d76706eb43f19c9a16c53ab1fe36e7afa60c40c843f93bf785c03f0b408",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Windows.png": "e5d8536b1ef8fdfb8f5643346a860b0ca23d6fdcff300c0f01beccab2d45dfab",
-        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "114f69092cc3bd7b82ed49b785795ffd8e7e43d2e93655e32969c2bb67f80893"
+        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4"
       },
       "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
-        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds"
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "ao": {
@@ -183,7 +230,12 @@
         "Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds": "5d7864411105bf4d5fa28ab67383550af3b1524df55b37596a2ff9d12251eda6"
       },
       "stale": {
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds"
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "atlas": {
@@ -204,9 +256,14 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
-        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds"
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "audits": {
@@ -222,10 +279,18 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
-        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
-        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp"
+        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
+        "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Tailor.json",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "handoff": {
@@ -250,10 +315,20 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
-        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
-        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp"
+        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
+        "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Tailor.json",
+        "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor_CON+PIL.blend",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "service": {
@@ -267,6 +342,12 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Route1.png": "92dbc9f0656c6d28bb96dc2ec09de038a86909c0a419ac721c575b928b8fa9da",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Route2.png": "8d2408d4d95c982ceab3ee8ab931bd63df7ce3fc140d886a48eed367bfe0d424",
         "Civ Supply Chains/Animations/CSC_TAILORS_Delivery.fgx": "08ff6dd3db1b3838fe90f61433247785206cdc22eb3f37c91d8629ce51fd62ab"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "effects": {
@@ -279,6 +360,14 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Repair.png": "88e02493bee80607a5bb326c049131c73865e338e2f1383449ab59e05f117413",
         "Civ Supply Chains/Assets/CSC_TAILORS_Tailor.ast": "abf05b854bbba72517f3218588508d978ff03437f8da459e1b2d0325c39fd602",
         "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast": "a2e6c689cb93be492255497db38f81a765b97f8ef9dd911e1efbdbe961ee6fe3"
+      },
+      "stale": {
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "assembly": {
@@ -296,9 +385,16 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
-        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds"
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "wiring": {
@@ -316,50 +412,45 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
-        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
-        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp"
+        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "cook": {
       "state": "checked",
-      "note": "DX12 production XLP from d2ab0263 with current workspace edits, hash 7b830701b6f883df235eb441068adee9ff0694d84c5c11be125c0869f812ff88. ArtDef.log confirms load. Temporary 3D files restored.",
+      "note": "27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-26T07:16:18+00:00",
+      "date": "2026-12-27T18:32:50+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/output.log": "d07616665836c5d3fb464e56b8703cdda50d4b49fff128b0d275418a70a1f680",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/live-check.log": "4ae6ca49e21ec29cc9fbb5b2877affa9572174e0d16a0313eaad61af0a4372bc",
-        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor.ast": "abf05b854bbba72517f3218588508d978ff03437f8da459e1b2d0325c39fd602",
-        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast": "a2e6c689cb93be492255497db38f81a765b97f8ef9dd911e1efbdbe961ee6fe3"
-      },
-      "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
-        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
-        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp"
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor.ast": "a8fe5a104f69a4dfc38ada95075bf204695be6c5acab33f9ddeb0cafc3aae74b",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast": "f204d8c035303796831060551597a0bfe161695e87b21f28b98dc59ae0680a2d",
+        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp": "15590360aaec4d58fe4d614a96cb004eb23825159096f1f2be958fcd7f6dd287",
+        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp": "21c217badfd0060df8da0d07b0e6faa9c8da97d268fe94ac49f5797426edb5f2"
       }
     },
     "game": {
-      "state": "checked",
-      "note": "DX12 real city. Off, Lighthouse, Temple, individual and joint damage, repair by clearing native pillage flags and service loss by removing flax farm. Real city slope, river, near and far, day and night, storage and delivery. No turn-based repair project run. Game3 checked final AO on both variants. See review README for timing, limitations and restoration.",
+      "state": "partial",
+      "note": "27 Dec 2026. Henno approved the shelter-live lighting settings. DX11 self-check in Desktop/Codex/Bakers-Loft-20261227/service-live (T-*). Real city, forced Service art, vanilla max zoom. Standard and Service midnight, shops, producer, district, stacked damage, both repair orders and Service daylight. Sales counter and windows darken and return with repair. Native SetPillaged, no turn-based repair or disaster. Review covers the shelter cook only. Earlier evidence and holds. DX12 real city. Off, Lighthouse, Temple, individual and joint damage, repair by clearing native pillage flags and service loss by removing flax farm. Real city slope, river, near and far, day and night, storage and delivery. No turn-based repair project run. Game3 checked final AO on both variants. See review README for timing, limitations and restoration.",
       "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
-      "date": "2026-12-26T07:16:18+00:00",
+      "date": "2026-12-27T15:38:56+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Repair.png": "88e02493bee80607a5bb326c049131c73865e338e2f1383449ab59e05f117413",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Final.png": "0eeb5f2cbac5155215b19544195790d11f732f645cf5899d01b428a9f6a1ef41",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/live-check.log": "4ae6ca49e21ec29cc9fbb5b2877affa9572174e0d16a0313eaad61af0a4372bc",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Lighting.png": "27e35d76706eb43f19c9a16c53ab1fe36e7afa60c40c843f93bf785c03f0b408"
+        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-active-view.png": "769072e9e59fcae13694b6a1122b87c6843fded04020aee3fad1d331d53a2187",
+        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-all-view.png": "b36f7f27652e78bd7711f3f28b328af4ce40871cf3aa8eda6dcd38fe21f87058",
+        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-restored-view.png": "7b9e1e864e9ac0753cdd7df61d17242fcaa0bb099068f8d381f7c0ee44fbee67"
       },
       "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
-        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
-        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp"
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast",
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp"
       }
     },
     "acceptance": {
@@ -373,12 +464,22 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
-        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
-        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp"
+        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp",
+        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
+        "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Tailor.json",
+        "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor_CON+PIL.blend",
+        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     }
   },
-  "next": "Pair-19 under Working Files/3D Art/TAILORS/Tailor. Review/Tailor19 contains matched captures. Keep 26B art and AE placements. Review kiosk and cart budget. No publication."
+  "next": "Pair-19 under Working Files/3D Art/TAILORS/Tailor. Review/Tailor19 contains matched captures. Keep 26B art and AE placements. Review kiosk and cart budget. No publication. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. 27 Dec window edits in the current masters and native models. Sales casement on both sides beside the stock shelf. The separately tested shell has shutters on both sides. See Desktop/Codex/hero-windows-1227/renders. Native hero and emissive checks passed. Check the cooked windows in game with Service and damage. Prior holds remain. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain."
 }
