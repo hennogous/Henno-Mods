@@ -10,8 +10,10 @@ The Herbalist prepares ingredients from nearby materials. The Apothecary turns t
 
 | | Standard game | Mods |
 |---|---|---|
-| {{base}} Base Materials | Cocoa, Coffee, Honey, Incense, Olives, Spices, Tea, Tobacco | Algae (R2), Aloe (R2), Cannabis (CH), Coca (LAR), Coral (R2 / SO), Hemp (CH), Kelp (SO), Medicinal Herbs (R2), Mushrooms (R2), Poppies (R2), Sandalwood (R2), Seashells (R2), Sponge (R2), Yerba Mate (LAR) |
+| {{base}} Base Materials | Cocoa, Coffee, *Honey*, Incense, Olives, Spices, Tea, Tobacco | Algae (R2), Aloe (R2), Cannabis (CH), Coca (LAR), *Coral* (R2 / SO), Hemp (CH), Kelp (SO), Medicinal Herbs (R2), Mushrooms (R2), Poppies (R2), Sandalwood (R2), Seashells (R2), *Sponge* (R2), Yerba Mate (LAR) |
 | {{spec}} Specialty Materials | Copper, Iron, Mercury, Silver | Gold (R2 / SR) |
+
+Italicized materials require **Include animal resources**.
 
 * Main yield focus: {{science}} Science
 * Unlocks at Craftsmanship
@@ -30,10 +32,10 @@ The Herbalist prepares ingredients from nearby materials. The Apothecary turns t
 
 ## 1. Materials
 
-* {{base}} Base Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Herbalist.
-   * +2 {{production}} Production and +2 {{gold}} Gold to an Industry, and +3 {{production}} Production and +3 {{gold}} Gold to a Corporation.
-* {{spec}} Specialty Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Alchemist.
-   * +2 {{production}} Production and +2 {{gold}} Gold to an Industry, and +3 {{production}} Production and +3 {{gold}} Gold to a Corporation.
+* {{base}} Base Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Herbalist, and +1 {{science}} Science in return.
+   * All three yields increase to +2 for an Industry or +3 for a Corporation.
+* {{spec}} Specialty Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Alchemist, and +1 {{science}} Science in return.
+   * All three yields increase to +2 for an Industry or +3 for a Corporation.
 
 ## 2. Herbalist
 
@@ -41,8 +43,8 @@ The Herbalist prepares ingredients from nearby materials. The Apothecary turns t
 * Costs 80 {{production}} Production
 * Maintenance: -2 {{gold}} Gold
 
-* +1 {{science}} Science from each adjacent {{base}} Base Materials improvement.
-   * +2 {{science}} Science from an Industry, and +3 {{science}} Science from a Corporation.
+* +1 {{science}} Science from each adjacent {{base}} Base Materials improvement, and +1 {{production}} Production and +1 {{gold}} Gold in return.
+   * All three yields increase to +2 for an Industry or +3 for a Corporation.
 * +1 {{production}} Production and +1 {{gold}} Gold from the local Apothecary and Alchemist, providing +1 {{science}} Science to each in return.
 * +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Shrine, and +1 {{faith}} Faith in return.
 * At Mysticism, a Shrine adjacent to a supplied Herbalist establishes an Incense Bearer service: +10% {{faith}} Faith and +1 {{prophet}} Great Prophet point from each adjacent supplied Herbalist, and +1 {{citizen}} Citizen slot in the Holy Site.
@@ -54,12 +56,12 @@ The Herbalist prepares ingredients from nearby materials. The Apothecary turns t
 * Costs 160 {{production}} Production
 * Maintenance: -2 {{gold}} Gold
 
-* +1 {{production}} Production and +1 {{gold}} Gold to the local Herbalist, in return for +1 {{science}} Science.
+* +1 {{science}} Science from the local Herbalist, and +1 {{production}} Production and +1 {{gold}} Gold in return.
 * +1 {{citizen}} Citizen slot, and +2 {{science}} Science and +1 {{gold}} Gold to {{citizen}} Citizens in the Quarter.
 * +1 {{amenity}} Amenity in the city.
-* +0.1 {{science}} Science per {{citizen}} Citizen to the city of each adjacent Armory or Market, and +0.1 {{production}} Production and +0.1 {{gold}} Gold per {{citizen}} Citizen to the Apothecary's city in return.
+* +0.1 {{production}} Production and +0.1 {{gold}} Gold from each adjacent Armory or Market per {{citizen}} Citizen in its city, and +0.1 {{science}} Science per {{citizen}} Citizen to that city in return.
 * At Gunpowder, an Armory adjacent to a supplied Apothecary establishes a Surgeon service in the Encampment: Friendly units in the city territory gain +10 HP healing per turn and +1 {{general}} Great General point to the city from each supplied Apothecary adjacent to the Surgeon, and +1 {{citizen}} Citizen slot in the Encampment.
-* +1 {{science}} Science and +1 {{amenity}} Amenity bonus to trade routes to the city, and +1 {{production}} Production and +1 {{gold}} Gold to the Quarter in return, if the Apothecary is locally supplied and the origin city does not have an Apothecaries' Quarter.
+* +1 {{production}} Production and +1 {{gold}} Gold from each incoming trade route, and +1 {{science}} Science and +1 {{amenity}} Amenity to the origin city in return, if the Apothecary is locally supplied and the origin city does not have an Apothecaries' Quarter.
 
 ## 4. Alchemist
 
@@ -68,11 +70,11 @@ The Herbalist prepares ingredients from nearby materials. The Apothecary turns t
 * Costs 250 {{production}} Production
 * Maintenance: -3 {{gold}} Gold
 
-* +1 {{production}} Production and +1 {{gold}} Gold to the local Herbalist, in return for +1 {{science}} Science.
-* +1 {{science}} Science from each adjacent {{spec}} Specialty Materials improvement.
-   * +2 {{science}} Science from an Industry, and +3 {{science}} Science from a Corporation.
+* +1 {{science}} Science from the local Herbalist, and +1 {{production}} Production and +1 {{gold}} Gold in return.
+* +1 {{science}} Science from each adjacent {{spec}} Specialty Materials improvement, and +1 {{production}} Production and +1 {{gold}} Gold in return.
+   * All three yields increase to +2 for an Industry or +3 for a Corporation.
 * +1 {{citizen}} Citizen slot, and +1 {{science}} Science and +2 {{gold}} Gold to {{citizen}} Citizens in the Quarter.
 * +1 {{amenity}} Amenity in all cities within 6 tiles.
-* +1 {{science}} Science for every 5 {{citizen}} Citizens in the city to each adjacent University, and +1 {{production}} Production and +1 {{gold}} Gold to the Alchemist's city in return.
+* +1 {{production}} Production and +1 {{gold}} Gold from each adjacent University for every 5 {{citizen}} Citizens in its city, and +1 {{science}} Science in return.
 * At Chemistry, a University adjacent to a supplied Alchemist establishes a Pharmacologist service in the Campus: +10% {{science}} Science and +1 {{scientist}} Great Scientist point from each adjacent supplied Alchemist, +1 {{citizen}} Citizen slot in the Campus.
-* +1 {{science}} Science and +1 {{amenity}} Amenity bonus to trade routes to the city, and +1 {{production}} Production and +1 {{gold}} Gold to the Quarter in return, if the Alchemist is locally supplied and the origin city does not have an Apothecaries' Quarter.
+* +1 {{production}} Production and +1 {{gold}} Gold from each incoming trade route, and +1 {{science}} Science and +1 {{amenity}} Amenity to the origin city in return, if the Alchemist is locally supplied and the origin city does not have an Apothecaries' Quarter.

@@ -52,13 +52,13 @@ The ratio between Demand, Supply and Payment is used to represent some economic 
 * When the Monopolies & Corporations game mode is enabled, a mod setting becomes available that removes city-wide bonuses from Industry and Corporations improvements, as these bonuses are replaced by the effects of the Quarters.
    * With this setting enabled, Industries and Corporations now serve as highly productive and profitable sources of {{base}} Base and {{spec}} Specialty Materials to Quarters instead.
    * {{tourism}} Tourism from resource Monopolies remains unchanged by this mod, regardless of whether the resource is used by a Quarter or not.
-* Some effects of this mod have a requirement for a building in a Quarter to be "supplied", which means having an adjacent improved copy of a resource that has been mapped to the required type of Materials for the Quarter.
+* Stages 2 and 3 need an adjacent improved {{base}} Base Material for supply. Stage 4 also needs an adjacent improved {{spec}} Specialty Material.
    * E.g. a "supplied Bakery" is a Bakery that has an improved Wheat Farm adjacent to it. Since the Water Mill / Wind Mill is a prerequisite for constructing the Bakery, this will result in a fully functioning chain from Wheat Farm, to Mill, to Bakery.
 
-* Demand for {{base}} Base Materials result in a +1 {{production}} Production and +1 {{gold}} Gold bonus from each adjacent stage 2 building to {{base}} Base Materials improvements
-   * M&C: +2 {{production}} Production and +2 {{gold}} Gold to an Industry, and +3 {{production}} Production and +3 {{gold}} Gold to a Corporation
-* Demand for {{spec}} Specialty Materials result in a +1 {{production}} Production and +1 {{gold}} Gold bonus from each adjacent stage 4 building to {{spec}} Specialty Materials improvements
-   * M&C: +2 {{production}} Production and +2 {{gold}} Gold to an Industry, and +3 {{production}} Production and +3 {{gold}} Gold to a Corporation
+* {{base}} Base Materials improvements receive +1 {{production}} Production and +1 {{gold}} Gold from each adjacent stage 2 building and provide +1 of the Quarter's main yield in return.
+   * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
+* {{spec}} Specialty Materials improvements receive +1 {{production}} Production and +1 {{gold}} Gold from each adjacent stage 4 building and provide +1 of the Quarter's main yield in return.
+   * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 
 ![Stage 1](../images/Civ%20Modding%20Projects%20-%20Stage%201.jpg)
 
@@ -84,14 +84,14 @@ The ratio between Demand, Supply and Payment is used to represent some economic 
       * An exception to this is the district where intermediary goods will later be sold, which receives a more thematic yield in return, as intermediary goods often have a different secondary use and narrative from how they are used by later stages in the Quarter supply chain.
       * The Commercial Hub provides an adjacency to all Quarters, as the Market is a valid customer for all stage 3 buildings, regardless of the Quarter's industry.
       * For players using Albro's excellent City Lights mod, the supply chain system integrates with the urban vs. rural mechanics, as follows:
-         * {{goods}} Rural Communities provide a +1 {{production}} Production adjacency bonus to Quarters instead of +1 {{gold}} Gold in exchange for +1 of the main yield of the Quarter, representing availability of a rural workforce.
-         * {{sales}} Urban Boroughs are treated as a point of sale (stage 5) for all Quarters, and hence provide an adjacency bonus of +1 {{gold}} Gold, in exchange for +1 of the main yield of the Quarter in return.
+         * {{goods}} Rural Communities receive +1 of the Quarter's main yield from each adjacent Quarter and provide +1 {{production}} Production in return.
+         * {{sales}} Urban Boroughs receive +1 of the Quarter's main yield from each adjacent Quarter and provide +1 {{gold}} Gold in return.
    * +1 {{production}} Production from an adjacent Quarter that produces goods that are required by the industry in the Quarter, in exchange for a +1 {{gold}} Gold adjacency bonus in return.
    * +1 {{production}} Production bonus from every 2 adjacent river segments, representing improved logistics.
 
 2. Transactions between actors (suppliers, processors and customers) in the supply chain are then used as the basis for more detailed relationships, and are generally implemented as yields on adjacent buildings that are part of the transaction.
 
-   Transactions between adjacent buildings do not depend on whether the Quarter currently has adjacent improved Material resources. The adjacency and the required functioning supplier/customer buildings establish the sale itself. The exception is a Stage 2 transaction with a Material supplier, where the adjacent improved resource is one of the actors in the transaction.
+   Adjacent buildings can trade without improved materials. Stage 2 buildings buy from adjacent Base Materials improvements. Stage 4 buildings buy from adjacent Specialty Materials improvements.
 
 * Each Quarter constructed in a city is more expensive than the previous one, but Quarter construction costs do not scale by game era.
    * This ensures Quarters are accessible for developing new settlements throughout the game, supporting diverse playstyles.
@@ -106,16 +106,16 @@ Procures various {{base}} Base Materials from stage 1 suppliers and processes th
 
 ![Stage 2](../images/Civ%20Modding%20Projects%20-%20Stage%202.jpg)
 
-* Procures {{base}} Base Materials that belong to its supply chain as an input, by adding +1 {{production}} Production (demand) and +1 {{gold}} Gold (payment) to each adjacent {{base}} Base Materials improvement.
-   * M&C: Increased to +2 {{production}} Production and +2 {{gold}} Gold to an Industry improvement, and +3 {{production}} Production and +3 {{gold}} Gold to a Corporation.
+* +1 of the Quarter's main yield from each adjacent {{base}} Base Materials improvement in this supply chain, and +1 {{production}} Production and +1 {{gold}} Gold in return.
+   * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 
-* Processes the procured {{base}} Base Materials into intermediary goods by generating +1 main yield of the Quarter (supply) for each adjacent {{base}} Base Materials improvement, with a fixed maintenance cost of -2 {{gold}} Gold.
+* The stage 2 building processes these materials into intermediary goods. Maintenance costs 2 {{gold}} Gold per turn.
 
 * Sales transactions of intermediary goods are represented by:
    * +1 {{production}} Production (demand) and +1 {{gold}} Gold (payment) to the stage 2 building, in return for +1 main yield of the Quarter (supply) to the local stage 3 and stage 4 buildings in the Quarter.
    * +1 {{production}} Production (demand) and +1 {{gold}} Gold (payment) to the stage 2 building, in return for +1 of a thematic yield (supply) to an adjacent building (or its unique replacers) that has a relationship with the industry's intermediary goods during that era.
       * With an appropriate Medieval Era (or later) technology / civic, this transaction enables the establishment of a Service building in the adjacent customer district, if the Quarter has an adjacent source of {{base}} Base Materials.
-      * The Service grants a Citizen slot in the customer district and applies an appropriate local or city-wide effect representing the value created by the supplied goods.
+      * The Service grants its local or city-wide benefit. It also adds one Citizen slot unless the host is the City Center.
       * The Service also provides +1 of an appropriate Great Person point per turn.
 
 ### Stage 3 – Consumer goods building
@@ -129,10 +129,10 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
 
 ![Stage 3](../images/Civ%20Modding%20Projects%20-%20Stage%203.jpg)
 
-* Purchases intermediary goods from its supply chain as an input, by adding +1 {{production}} Production (demand) and +1 {{gold}} Gold (payment) to the local stage 2 building in the Quarter.
+* +1 of the Quarter's main yield from the local stage 2 building, and +1 {{production}} Production and +1 {{gold}} Gold in return.
 
 * Processes intermediary goods into consumer goods in two ways:
-   * Generating +1 main yield of the Quarter (supply), at a maintenance cost of -2 {{gold}} Gold.
+   * Processing the intermediary goods supplied by the stage 2 building at a cost of 2 {{gold}} Gold per turn in maintenance.
    * Adding +1 Citizen slot, and granting +2 of the main yield of the Quarter (supply) to Citizens in the Quarter.
 
 * Sales transactions of consumer goods to the city population is represented by:
@@ -147,9 +147,8 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
       * The Service grants a Citizen slot in the customer district and applies an appropriate effect representing the value created by recurring sales to that destination.
       * The Service also provides +1 of an appropriate Great Person point per turn.
 
-   * +1 bonus of the main yield of the Quarter (supply) to trade routes with the City as destination. +1 {{production}} Production and +1 {{gold}} Gold to the Quarter in return, if the Quarter has an adjacent source of {{base}} Base Materials and the origin City does not have a similar Quarter.
-      * This ensures that there is always a way to sell the Quarter's consumer goods, even if it's not located adjacent to a Market or other customer building.
-      * This acquired access to consumer goods provides +1 {{amenity}} Amenity in the origin city.
+   * +1 {{production}} Production and +1 {{gold}} Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 {{amenity}} Amenity to the origin city in return, if the stage 3 building is locally supplied and the origin city does not have a Quarter of this type.
+      * Trade routes allow sales even without an adjacent customer building.
 
 ### Stage 4 - Specialty goods building
 
@@ -164,12 +163,12 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various {
 ![Stage 4](../images/Civ%20Modding%20Projects%20-%20Stage%204.jpg)
 
 * Purchases inputs from two sources:
-   * Purchases intermediary goods from its supply chain as an input, by adding +1 {{production}} Production (demand) and +1 {{gold}} Gold (payment) to the local stage 2 building in the Quarter.
-   * Procures {{spec}} Specialty Materials that belong to its supply chain as an input, by adding +1 {{production}} Production (demand) and +1 {{gold}} Gold (payment) to each adjacent {{spec}} Specialty Materials improvement.
-      * M&C: Increased to +2 {{production}} Production and +2 {{gold}} Gold to an Industry improvement, and +3 {{production}} Production and +3 {{gold}} Gold to a Corporation.
+   * +1 of the Quarter's main yield from the local stage 2 building, and +1 {{production}} Production and +1 {{gold}} Gold in return.
+   * +1 of the Quarter's main yield from each adjacent {{spec}} Specialty Materials improvement in this supply chain, and +1 {{production}} Production and +1 {{gold}} Gold in return.
+      * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 
 * Processes intermediary goods and {{spec}} Specialty Materials into Specialty goods by:
-   * Generating +1 main yield of the Quarter (supply) for each adjacent {{spec}} Specialty Materials improvement, with a fixed maintenance cost of -3 {{gold}} Gold.
+   * Combining inputs from the stage 2 building and nearby {{spec}} Specialty Materials improvements at a cost of 3 {{gold}} Gold per turn in maintenance.
    * Adding +1 Citizen slot, and granting +1 of the main yield of the Quarter and +1 of another thematic yield (supply) to Citizens in the Quarter.
 
 * Sales transactions of Specialty goods to select customers are represented by:
@@ -177,12 +176,11 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various {
    * A scaling yield of +1 {{production}} Production (demand) and +1 {{gold}} Gold (payment) for every 5 Citizens in the City, in return for +1 of the main yield of the Quarter or an appropriate thematic yield (supply) to an adjacent customer building (or its unique replacers) that has a relationship with the industry's Specialty goods during that era.
       * Whenever there is a scaling yield based on city population from a transaction between adjacent buildings from different cities, it is the customer's city population that is used as the multiplier, since that determines the market size and hence the value of the transaction.
       * With an appropriate Industrial Era (or later) technology / civic, this transaction enables the establishment of a Service building in the adjacent customer district, if the Quarter has adjacent sources of both {{base}} Base and {{spec}} Specialty Materials.
-      * The service grants a Citizen slot in the customer district and applies the final value created by the completed chain, such as tourism from leisure destinations served by a supplied Café.
+      * The Service grants its benefit and adds one Citizen slot to the customer district. Wonders receive no slot.
       * The Service also provides +1 of an appropriate Great Person point per turn.
 
-   * +1 bonus of the main yield of the Quarter (supply) to trade routes with the City as destination. +1 {{production}} Production and +1 {{gold}} Gold to the Quarter in return, if the Quarter has adjacent sources of both {{base}} Base and {{spec}} Specialty Materials and the origin City does not have a similar Quarter.
-      * This ensures that there is always a way to sell the Quarter's specialty goods, even if it's not located adjacent to a Market or other customer building.
-      * This acquired access to specialty goods for the upper class provides +1 {{amenity}} Amenity in all cities within 6 tiles of the origin city.
+   * +1 {{production}} Production and +1 {{gold}} Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 {{amenity}} Amenity to the origin city in return, if the stage 4 building is locally supplied and the origin city does not have a Quarter of this type.
+      * Trade routes allow sales even without an adjacent customer building.
 
 ## Services
 
