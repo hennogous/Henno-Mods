@@ -56,7 +56,7 @@ class QuarterAuditTests(unittest.TestCase):
             bases.field(group, "Visible").find("m_bValue").text = "false"
             issues = list(bases.hero_state_issues(MOD, hero, asset, base, spec))
             self.assertTrue(any("Scaffolding visible" in msg for msg in issues), issues)
-        for name in ("CSC_ALL_Organic_Patch_S", "CSC_ALL_Barrel_Classical_Worked",
+        for name in ("CSC_ALL_Organic_Patch_L", "CSC_ALL_Barrel_Classical_Worked",
                      base + "_SailRack"):
             hero = asset(base + "_2")
             self.assertEqual(list(bases.hero_state_issues(MOD, hero, asset, base, spec)), [])

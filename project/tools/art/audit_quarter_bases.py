@@ -316,7 +316,11 @@ def hero_state_issues(mod, ast, asset, base, spec):
         for original, replacement in spec.get("service_prop_swaps", {}).items():
             props[replacement] += props.pop(original)
     props.update(scaffolds)
-    patches = spec.get("attached_wear", {})
+    patches = Counter(spec.get("attached_wear", {}))
+    # The standard Workshop has a path where the Service cart parks.
+    # Check that path against its saved pose instead of requiring a duplicate.
+    if not suffix:
+        patches.update(spec.get("standard_wear", {}).keys())
     props.update(patches)
     if suffix:
         props[spec["delivery"]] += 1
@@ -325,16 +329,20 @@ def hero_state_issues(mod, ast, asset, base, spec):
     if Counter(map(entry, placed)) != props:
         yield f"{name} check occupation props and Service delivery"
     for p in placed:
-        if (text(field(p, "Cull Mode"), "m_Value") != "PERMANENT"
+        culling = "OPTIONAL" if entry(p) in spec.get("optional_culling", ()) else "PERMANENT"
+        if (text(field(p, "Cull Mode"), "m_Value") != culling
                 or text(p, "m_ModelInstanceName") != base or text(p, "m_BoneName") != base):
             yield f"{name} {text(p)} check independent prop pivot and culling"
         if entry(p) == spec["delivery"] and not math.dist(position(p), spec["road_position"]) <= 5:
             yield f"{name} delivery moved off its reviewed road position"
-        # Stationary Service stalls have a ground pivot separate from the cart.
-        pose = spec.get("service_additions", {}).get(entry(p))
+        if entry(p) == spec["delivery"] and "delivery_scale" in spec:
+            if not math.isclose(float(p.findtext("m_scale")), spec["delivery_scale"], abs_tol=1e-5):
+                yield f"{name} delivery scale differs from the saved AE pose"
+        pose = spec.get("service_additions" if suffix else "standard_wear", {}).get(entry(p))
         if pose and (math.dist(position(p), pose[:3]) > .001 or
-                     abs(float(p.findtext("m_orientation/z")) - pose[3]) > .00001):
-            yield f"{name} {entry(p)} moved from the reviewed Service pose"
+                     abs(float(p.findtext("m_orientation/z")) - pose[3]) > .00001 or
+                     (len(pose) == 5 and abs(float(p.findtext("m_scale")) - pose[4]) > .00001)):
+            yield f"{name} {entry(p)} moved from the saved AE pose"
     for prop in props:
         child = asset(prop)
         if child is None:
@@ -404,6 +412,11 @@ def hero_pair_issues(mod, base, spec, asset, rows):
 
         def placement(p):
             label, prop = text(p), entry(p)
+            # AE renumbers copied props and can exchange two identical bales.
+            # Match static instances by asset and transform. Timeline anchors
+            # still require the exact label referenced by the behavior.
+            if prop and label not in triggers:
+                label = ""
             if name == base + "_2":
                 for original, replacement in spec.get("service_prop_swaps", {}).items():
                     if prop == replacement:
@@ -426,20 +439,34 @@ def hero_pair_issues(mod, base, spec, asset, rows):
                     return (label, prop, scale if len(target) == 4 else None,
                             tuple(float(p.findtext("m_orientation/" + a, "0")) for a in "xy"))
                 return (name, label, prop, "unexpected pose")
-            # AE saves the same model position at different decimal precision.
-            return (label, prop, tuple(round(v, 3) for v in position(p)), float(p.findtext("m_scale", "1")),
-                    tuple(round(float(p.findtext("m_orientation/" + a, "0")), 6) for a in "xyz"))
+            # AE rounds to six decimals on save, including rotations and
+            # scales. Compare the deltas below to avoid rounding boundaries.
+            return (label, prop, *position(p), float(p.findtext("m_scale", "1")),
+                    *(float(p.findtext("m_orientation/" + a, "0")) for a in "xyz"))
         # Ignore only unused AE placeholders. Keep FX anchors even though
         # their asset field is empty.
-        signatures.append(Counter(placement(p) for p in points(ast)
+        signatures.append([placement(p) for p in points(ast)
                                   if entry(p) != spec["delivery"] and entry(p) not in spec.get("service_additions", {}) and
-                                  (entry(p) or text(p) in triggers or not text(p).startswith("newAttachmentPoint_"))))
+                                  entry(p) not in spec.get("standard_wear", {}) and
+                                  (entry(p) or text(p) in triggers or not text(p).startswith("newAttachmentPoint_"))])
         path = mod / "Materials" / (hero_paint(spec, name.removeprefix(base)) + ".mtl")
         if path.is_file():
             textures.append([text(field(xml(path), k), "m_ObjectName")
                              for k in ("BaseColor", "Normal", "AO", "Metalness", "Gloss", "Emissive")])
-    if len(signatures) == 2 and signatures[0] != signatures[1]:
-        yield f"{base} Service changes a standard placement"
+    if len(signatures) == 2:
+        remaining = list(signatures[1])
+        for item in signatures[0]:
+            match = next((other for other in remaining if other == item or
+                          (len(item) == len(other) == 9 and item[:2] == other[:2]
+                           and math.dist(item[2:5], other[2:5]) <= .001
+                           and math.dist(item[5:], other[5:]) <= .00001)), None)
+            if match is None:
+                yield f"{base} Service changes a standard placement"
+                break
+            remaining.remove(match)
+        else:
+            if remaining:
+                yield f"{base} Service changes a standard placement"
     if len(textures) == 2 and (textures[0][0] == textures[1][0] or textures[0][1:] != textures[1][1:]):
         yield f"{base} expected distinct Service paint and shared surface maps"
 

@@ -24,6 +24,12 @@ window cell. The 132 model units per cell UV used for slate come from the
 lean-to, whose principal spans are 132.1 and 131.4. Compare the hall roof
 against that reference in both structural states.
 
+The r004 dormer light follows the gaps in the painted slats. In 512²
+top-left pixels, the side wall UV3 spans x 130–220 and y 74–118. Its
+right edge meets the dormer allocation at x 220. The inclusive dormer
+probe begins at x 221 so it excludes those side wall vertices. Check
+the roof face independently of the ordinary upper-storey height limits.
+
 ### Slate and state AO follow-up
 
 The intact and damaged roofs now use matching seams along the change of

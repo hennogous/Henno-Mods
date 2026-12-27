@@ -226,6 +226,7 @@
   ],
   "smoke": "FireFX_PIL_Smoke_Sml_01",
   "surfaces": {
+    "centred rear ground pair": [[-20, 56.32, 21], [0.125, 0.65625]],
     "door": [
       [
         0,
@@ -671,11 +672,8 @@
   },
   "wear": "CSC_ALL_Stage_4_Garden_Path",
   "delivery": "CSC_TAILORS_Fashion_House_Loaded_Coach",
-  "road_position": [
-    195.0,
-    -33.0,
-    0
-  ],
+  "road_position": [70.372, 20.731, 0],
+  "delivery_scale": 1.2,
   "debris": {
     "Arcade": [
       109.96285994598537,
@@ -761,13 +759,5 @@
     "Pillaged",
     "Construction",
     "Unbuilt"
-  ],
-  "service_additions": {
-    "CSC_TAILORS_Fashion_Coach": [
-      71.05705,
-      20.966520000000003,
-      0.0,
-      0.913165
-    ]
-  }
+  ]
 }

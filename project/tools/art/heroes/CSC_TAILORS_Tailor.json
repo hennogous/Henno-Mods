@@ -77,7 +77,7 @@
         ],
         7
       ],
-      "rear plaster": [
+      "sales window interior": [
         [
           43,
           -7,
@@ -294,6 +294,8 @@
     }
   },
   "surfaces": {
+    "sales casement outside": [[42.5, 19, 18.75]],
+    "sales casement inside": [[42.5, 16, 18.75]],
     "stone footing": [
       [
         -11,
@@ -544,8 +546,10 @@
     -72,
     0
   ],
+  "optional_culling": ["CSC_ALL_Organic_Patch_M"],
   "attached_wear": {
-    "CSC_ALL_Organic_Patch_S": 2
+    "CSC_ALL_Organic_Patch_S": 2,
+    "CSC_ALL_Organic_Patch_M": 1
   },
   "debris": {
     "Loft": [

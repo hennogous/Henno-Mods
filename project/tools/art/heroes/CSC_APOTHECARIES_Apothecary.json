@@ -21,6 +21,8 @@
   "light": "CSC_Quarter_Windows_E",
   "light_rect": [0.25, 0, 0.5, 0.25],
   "window_heights": [38.24, 62.26],
+  "dormer_light_rect": [0.431640625, 0.125, 0.5, 0.25],
+  "dormer_heights": [65.99, 86.26],
   "wear": "CSC_APOTHECARIES_Apothecary_Cobbles",
   "props": {"CSC_ALL_Barrel_Classical_Worked": 1, "CSC_APOTHECARIES_Apothecary_Bench": 1},
   "painted_props": ["CSC_APOTHECARIES_Apothecary_Bench"],

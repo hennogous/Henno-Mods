@@ -36,6 +36,17 @@
 								<m_fDuration>-1.000000</m_fDuration>
 								<m_nTrackIndex>0</m_nTrackIndex>
 							</Element>
+							<Element>
+								<m_eType>LIGHT</m_eType>
+								<m_Name text="3"/>
+								<m_Description text=""/>
+								<m_FXName text="DL_CSC_Delivery"/>
+								<m_CollectionName text=""/>
+								<m_AttachmentPointName text="DLBONE_CSC_Delivery"/>
+								<m_fStartTime>-0.001852</m_fStartTime>
+								<m_fDuration>-1.000000</m_fDuration>
+								<m_nTrackIndex>0</m_nTrackIndex>
+							</Element>
 						</m_Triggers>
 						<m_Tracks>
 							<Element>
@@ -515,14 +526,14 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>4.706894999</x>
-							<y>-18.907587474</y>
-							<z>0.000000000</z>
+							<x>4.706895</x>
+							<y>-18.907587</y>
+							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
-							<x>0</x>
-							<y>0</y>
-							<z>-1.186823891</z>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>-1.186824</z>
 						</m_orientation>
 						<m_Name text="CSC_Attach_CSC_TAILORS_Textile_Workshop_Flax"/>
 						<m_BoneName text="CSC_TAILORS_Textile_Workshop"/>
@@ -619,14 +630,14 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>5.708421</x>
-							<y>-17.656679</y>
+							<x>0.232409</x>
+							<y>-18.159481</y>
 							<z>0.000000</z>
 						</m_position>
 						<m_orientation>
 							<x>0.000000</x>
-							<y>-0.000000</y>
-							<z>-0.994838</z>
+							<y>0.000000</y>
+							<z>-1.203136</z>
 						</m_orientation>
 						<m_Name text="Yard_0"/>
 						<m_BoneName text="CSC_TAILORS_Textile_Workshop"/>
@@ -1053,7 +1064,7 @@
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="CSC_ALL_Organic_Patch_S"/>
+									<m_EntryName text="CSC_ALL_Organic_Patch_M"/>
 									<m_XLPClass text="TileBase"/>
 									<m_XLPPath text="csc_tilebases.xlp"/>
 									<m_BLPPackage text="Landmarks/CSC_Tilebases"/>
@@ -1087,8 +1098,8 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>0.923657</x>
-							<y>-21.224037</y>
+							<x>2.187861</x>
+							<y>-22.337440</y>
 							<z>0.011000</z>
 						</m_position>
 						<m_orientation>
@@ -1157,7 +1168,7 @@
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="CSC_ALL_Organic_Patch_S"/>
+									<m_EntryName text="CSC_ALL_Organic_Patch_L"/>
 									<m_XLPClass text="TileBase"/>
 									<m_XLPPath text="csc_tilebases.xlp"/>
 									<m_BLPPackage text="Landmarks/CSC_Tilebases"/>
@@ -1191,8 +1202,8 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>9.784297</x>
-							<y>-20.381975</y>
+							<x>8.051591</x>
+							<y>-20.610325</y>
 							<z>0.011000</z>
 						</m_position>
 						<m_orientation>
@@ -1261,7 +1272,7 @@
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="CSC_ALL_Organic_Patch_S"/>
+									<m_EntryName text="CSC_ALL_Organic_Patch_M"/>
 									<m_XLPClass text="TileBase"/>
 									<m_XLPPath text="csc_tilebases.xlp"/>
 									<m_BLPPackage text="Landmarks/CSC_Tilebases"/>
@@ -1295,8 +1306,8 @@
 							</m_Values>
 						</m_CookParams>
 						<m_position>
-							<x>-2.006804</x>
-							<y>-20.201834</y>
+							<x>0.265544</x>
+							<y>-20.726446</y>
 							<z>0.011000</z>
 						</m_position>
 						<m_orientation>
@@ -1313,7 +1324,7 @@
 						<m_CookParams>
 							<m_Values>
 								<Element class="AssetObjects..BLPEntryValue">
-									<m_EntryName text="CSC_ALL_Organic_Patch_S"/>
+									<m_EntryName text="CSC_ALL_Organic_Patch_M"/>
 									<m_XLPClass text="TileBase"/>
 									<m_XLPPath text="csc_tilebases.xlp"/>
 									<m_BLPPackage text="Landmarks/CSC_Tilebases"/>
@@ -1360,6 +1371,214 @@
 						<m_BoneName text="CSC_TAILORS_Textile_Workshop"/>
 						<m_ModelInstanceName text="CSC_TAILORS_Textile_Workshop"/>
 						<m_scale>0.750000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text=""/>
+									<m_XLPClass text="TileBase"/>
+									<m_XLPPath text=""/>
+									<m_BLPPackage text=""/>
+									<m_LibraryName text="TileBase"/>
+									<m_ParamName text="Asset"/>
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE"/>
+									<m_ParamName text="ConnectionType"/>
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE"/>
+									<m_RootCollectionName text="ResourceTags"/>
+									<m_ArtDefPath text="Landmarks.artdef"/>
+									<m_CollectionIsLocked>true</m_CollectionIsLocked>
+									<m_TemplateName text="Landmarks"/>
+									<m_ParamName text="ResourceType"/>
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height"/>
+									<m_ParamName text="TerrainFollowMode"/>
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="OPTIONAL"/>
+									<m_ParamName text="Cull Mode"/>
+								</Element>
+								<Element class="AssetObjects..BoolValue">
+									<m_bValue>true</m_bValue>
+									<m_ParamName text="RandomizeAnims"/>
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>1.781505</x>
+							<y>-19.100786</y>
+							<z>1.830000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+						</m_orientation>
+						<m_Name text="DLBONE_CSC_Delivery"/>
+						<m_BoneName text="CSC_TAILORS_Textile_Workshop"/>
+						<m_ModelInstanceName text="CSC_TAILORS_Textile_Workshop"/>
+						<m_scale>1.000000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text=""/>
+									<m_XLPClass text="TileBase"/>
+									<m_XLPPath text=""/>
+									<m_BLPPackage text=""/>
+									<m_LibraryName text="TileBase"/>
+									<m_ParamName text="Asset"/>
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE"/>
+									<m_ParamName text="ConnectionType"/>
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE"/>
+									<m_RootCollectionName text="ResourceTags"/>
+									<m_ArtDefPath text="Landmarks.artdef"/>
+									<m_CollectionIsLocked>true</m_CollectionIsLocked>
+									<m_TemplateName text="Landmarks"/>
+									<m_ParamName text="ResourceType"/>
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height"/>
+									<m_ParamName text="TerrainFollowMode"/>
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="OPTIONAL"/>
+									<m_ParamName text="Cull Mode"/>
+								</Element>
+								<Element class="AssetObjects..BoolValue">
+									<m_bValue>true</m_bValue>
+									<m_ParamName text="RandomizeAnims"/>
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>0.000000</z>
+						</m_orientation>
+						<m_Name text="newAttachmentPoint_2"/>
+						<m_BoneName text="CSC_TAILORS_Textile_Workshop"/>
+						<m_ModelInstanceName text="CSC_TAILORS_Textile_Workshop"/>
+						<m_scale>1.000000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="CSC_ALL_Curved_Path"/>
+									<m_XLPClass text="TileBase"/>
+									<m_XLPPath text="csc_tilebases.xlp"/>
+									<m_BLPPackage text="Landmarks/CSC_Tilebases"/>
+									<m_LibraryName text="TileBase"/>
+									<m_ParamName text="Asset"/>
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE"/>
+									<m_ParamName text="ConnectionType"/>
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE"/>
+									<m_RootCollectionName text="ResourceTags"/>
+									<m_ArtDefPath text="Landmarks.artdef"/>
+									<m_CollectionIsLocked>true</m_CollectionIsLocked>
+									<m_TemplateName text="Landmarks"/>
+									<m_ParamName text="ResourceType"/>
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height"/>
+									<m_ParamName text="TerrainFollowMode"/>
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="OPTIONAL"/>
+									<m_ParamName text="Cull Mode"/>
+								</Element>
+								<Element class="AssetObjects..BoolValue">
+									<m_bValue>true</m_bValue>
+									<m_ParamName text="RandomizeAnims"/>
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>1.588985</x>
+							<y>-19.596739</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>2.756696</z>
+						</m_orientation>
+						<m_Name text="newAttachmentPoint_3"/>
+						<m_BoneName text="CSC_TAILORS_Textile_Workshop"/>
+						<m_ModelInstanceName text="CSC_TAILORS_Textile_Workshop"/>
+						<m_scale>1.000000</m_scale>
+					</Element>
+					<Element>
+						<m_CookParams>
+							<m_Values>
+								<Element class="AssetObjects..BLPEntryValue">
+									<m_EntryName text="CSC_ALL_Textile_Bale"/>
+									<m_XLPClass text="TileBase"/>
+									<m_XLPPath text="csc_tilebases.xlp"/>
+									<m_BLPPackage text="Landmarks/CSC_Tilebases"/>
+									<m_LibraryName text="TileBase"/>
+									<m_ParamName text="Asset"/>
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="NONE"/>
+									<m_ParamName text="ConnectionType"/>
+								</Element>
+								<Element class="AssetObjects..ArtDefReferenceValue">
+									<m_ElementName text="DON'T CARE"/>
+									<m_RootCollectionName text="ResourceTags"/>
+									<m_ArtDefPath text="Landmarks.artdef"/>
+									<m_CollectionIsLocked>true</m_CollectionIsLocked>
+									<m_TemplateName text="Landmarks"/>
+									<m_ParamName text="ResourceType"/>
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="Pivot Height"/>
+									<m_ParamName text="TerrainFollowMode"/>
+								</Element>
+								<Element class="AssetObjects..StringValue">
+									<m_Value text="PERMANENT"/>
+									<m_ParamName text="Cull Mode"/>
+								</Element>
+								<Element class="AssetObjects..BoolValue">
+									<m_bValue>true</m_bValue>
+									<m_ParamName text="RandomizeAnims"/>
+								</Element>
+							</m_Values>
+						</m_CookParams>
+						<m_position>
+							<x>5.708421</x>
+							<y>-17.656679</y>
+							<z>0.000000</z>
+						</m_position>
+						<m_orientation>
+							<x>0.000000</x>
+							<y>0.000000</y>
+							<z>-0.994838</z>
+						</m_orientation>
+						<m_Name text="Yard_6"/>
+						<m_BoneName text="CSC_TAILORS_Textile_Workshop"/>
+						<m_ModelInstanceName text="CSC_TAILORS_Textile_Workshop"/>
+						<m_scale>0.820000</m_scale>
 					</Element>
 				</m_Points>
 			</m_attachmentPoints>

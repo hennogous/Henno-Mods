@@ -14,6 +14,13 @@
     0.5,
     0.5
   ],
+  "glass_and_frame_share_panel": true,
+  "spill_probes": {
+    "loft left jamb": [[46, 152], [34, 152], [18, 152]],
+    "loft lintel": [[82, 152], [82, 141], [82, 135]],
+    "chimney bay jamb": [[47, 216], [34, 216], [18, 216]],
+    "chimney bay lintel": [[47, 216], [46, 207], [46, 199]]
+  },
   "light_rect": [
     0,
     0.25,
@@ -203,11 +210,11 @@
         ],
         17.25
       ],
-      "room north lining": [
+      "room north lining below casement": [
         [
           24,
           0,
-          49
+          40
         ],
         [
           0,
@@ -232,6 +239,9 @@
     }
   },
   "surfaces": {
+    "ground side front window": [[38, -14, 21], [0.875, 0.375]],
+    "ground side rear window": [[38, 14, 21], [0.875, 0.375]],
+    "ground rear centre window": [[15.5, 30, 21], [0.875, 0.375]],
     "chimney stone foot": [
       [
         29,
@@ -341,6 +351,7 @@
     ]
   },
   "openings": {
+    "rear loft beside chimney": [[27.5, 29.18, 49], [0, 1, 0]],
     "terrace": [
       [
         -2.49,
@@ -367,6 +378,8 @@
     ]
   },
   "frames": {
+    "rear chimney bay jamb": [[19.5, 29.18, 49], [0.97917, 0.375]],
+    "rear chimney bay sill": [[27.5, 29.18, 43.94], [0.875, 0.43952]],
     "terrace jamb": [
       [
         -2.49,
@@ -498,14 +511,18 @@
     -252,
     0
   ],
+  "optional_culling": ["CSC_ALL_Curved_Path"],
+  "standard_wear": {
+    "CSC_ALL_Curved_Path": [15.88985, -195.96739, 0, 2.756696, 1.0]
+  },
   "attached_wear": {
-    "CSC_ALL_Organic_Patch_S": 4,
-    "CSC_ALL_Organic_Patch_M": 1
+    "CSC_ALL_Organic_Patch_M": 4,
+    "CSC_ALL_Organic_Patch_L": 1
   },
   "props": {
     "CSC_TAILORS_Textile_Workshop_Loom": 1,
     "CSC_TAILORS_Textile_Workshop_Rack": 1,
-    "CSC_ALL_Textile_Bale": 3,
+    "CSC_ALL_Textile_Bale": 4,
     "CSC_ALL_Workbench_Narrow": 1,
     "DIS_COM_Crate": 2,
     "CSC_TAILORS_Rugs": 1,

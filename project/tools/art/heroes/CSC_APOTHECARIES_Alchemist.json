@@ -13,13 +13,17 @@
   "service_placements": {
     "CSC_APOTHECARIES_Alchemist_Bench": {
       "standard": [159.701, 1.800, 0, 0.009020],
-      "service": [219.619, 60.294, 0, -0.85521133]
+      "service": [159.701, 1.800, 0, 0.009020]
     }
   },
   "non_emissive": ["CSC_APOTHECARIES_NE", "CSC_APOTHECARIES_2_NE"],
   "construction_supplies": ["HearthStock"],
   "breakage": ["StillBreakage"],
   "light": "CSC_Quarter_Windows_E",
+  "receiver_lights": {
+    "amber": {"column": 416, "base": 25.9, "channel": 0, "peak": 77},
+    "aqua": {"column": 480, "base": 17.5, "channel": 1, "peak": 62}
+  },
   "light_rect": [
     0.5,
     0,
@@ -97,11 +101,11 @@
     "CSC_APOTHECARIES_Alchemist_Bench": 1
   },
   "delivery": "CSC_APOTHECARIES_Alchemist_Pharmacologist",
-  "road_position": [
-    159,
-    -14,
-    0
-  ],
+  "road_position": [123.46407, -16.45403, 0],
+  "optional_culling": ["CSC_TAILORS_Fashion_Coach"],
+  "service_additions": {
+    "CSC_TAILORS_Fashion_Coach": [70.21825, 28.30473, 0, 0.880731, 1.2]
+  },
   "smoke": "FireFX_PIL_Smoke_Sml_01",
   "roof_debris_scale": 0.7,
   "debris": {
@@ -294,6 +298,7 @@
     ]
   },
   "surfaces": {
+    "rear ground window": [[12.6, 27.3, 23.45], [0.8125, 0.3125]],
     "tower entrance": [
       [
         55.49874,

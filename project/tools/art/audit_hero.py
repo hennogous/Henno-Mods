@@ -286,6 +286,21 @@ def geometry_issues(native, spec, base, ast):
             if bases.text(p) == target:
                 yield from smoke_issues(shell, bases.position(p))
     lit = inside(worked.uv3, spec["light_rect"])
+    # The receiver strips sit outside the window calibration rectangle.
+    # Each globe has seven rings of nine vertices and an eight-point disk.
+    for name, receiver in spec.get("receiver_lights", {}).items():
+        column = receiver["column"]
+        rect = [(column - 32) / 512, 0, (column + 32) / 512, .25]
+        mask = inside(worked.uv3, rect)
+        height = worked.xyz[mask, 2] - receiver["base"]
+        uv = worked.uv3[mask] * 512
+        if (mask.sum() != 71 or not np.allclose(uv[:, 0], column, atol=.1)
+                or not np.allclose(uv[:, 1], 113 - 4 * height, atol=.1)):
+            yield f"{name} receiver UV3 does not follow the glass and liquid"
+        if np.any(np.ptp(mask[worked.indices].astype(int), axis=1)):
+            yield f"{name} receiver UV3 crosses another chart"
+        if inside(shell.uv3, rect).any():
+            yield f"damaged shell still uses {name} emission"
     # A lit furnace can share the window cell. Check the dedicated subregion
     # separately so the floor bounds on window panes stay strict.
     if "equipment_light_rect" in spec:
@@ -299,7 +314,23 @@ def geometry_issues(native, spec, base, ast):
         if inside(shell.uv3, spec["equipment_light_rect"]).any():
             yield "damaged shell still uses equipment emission"
         lit &= ~equipment
-    if spec.get("spill_probes"):
+    # A lit dormer sits above the eaves. Keep the floor bounds on the
+    # ordinary wall panels and check the roof opening independently.
+    if "dormer_light_rect" in spec:
+        dormer = inside(worked.uv3, spec["dormer_light_rect"])
+        low, high = spec["dormer_heights"]
+        if (not dormer.any() or not lit[dormer].all()
+                or not np.all((worked.xyz[dormer, 2] >= low) & (worked.xyz[dormer, 2] <= high))):
+            yield "dormer UV3 missing or outside the roof opening"
+        if np.any(np.ptp(dormer[worked.indices].astype(int), axis=1)):
+            yield "UV3 triangles cross the dormer allocation"
+        lit &= ~dormer
+    if spec.get("spill_probes") and spec.get("glass_and_frame_share_panel"):
+        # The Workshop paints glass, timber and plaster on a single quad.
+        # Check the receiver against that panel and retain the full window
+        # height and triangle checks below for every lit vertex.
+        yield from spill_issues(worked, spec["spill_probes"], lit)
+    elif spec.get("spill_probes"):
         glass = np.logical_or.reduce([inside(worked.uv, r) for r in spec["window_paint_rects"]])
         walls = lit & ~glass
         low, high = spec["spill_heights"]
@@ -486,6 +517,10 @@ def audit(mod, base, spec, out, pantry, blp):
     with Image.open(mod / "Textures" / (spec["light"] + ".dds")) as sheet:
         box = tuple(round(v * 512) for v in spec["light_rect"])
         rgb = np.asarray(sheet.convert("RGB"))
+        for name, receiver in spec.get("receiver_lights", {}).items():
+            strip = rgb[:128, receiver["column"], receiver["channel"]]
+            if abs(int(strip.max()) - receiver["peak"]) > 3 or strip[:32].any():
+                issues.append(f"{name} receiver glow missing, miscalibrated or above the neck")
         issues.extend(falloff_issues(rgb, spec.get("spill_probes", {})))
         warm = (rgb[:, :, 0] > rgb[:, :, 2]) & (rgb[:, :, 1] > rgb[:, :, 2])
         if "equipment_light_rect" in spec:
