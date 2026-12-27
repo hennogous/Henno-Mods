@@ -1,0 +1,490 @@
+{
+  "building": "BUILDING_CSC_TAILORS_TAILOR",
+  "quarter": "TAILORS",
+  "origin": [
+    -160,
+    -37,
+    0
+  ],
+  "yaw": -35,
+  "brief": "project/docs/art/tailors-quarter-art.md",
+  "atlas_rect": [
+    0.5,
+    0,
+    1,
+    0.5
+  ],
+  "light_rect": [
+    0.25,
+    0.25,
+    0.5,
+    0.5
+  ],
+  "window_heights": [
+    45.9,
+    71.6
+  ],
+  "shop_opening": {
+    "outward": [
+      0,
+      -1,
+      0
+    ],
+    "depth": 25,
+    "clear": [
+      [
+        23,
+        2,
+        11
+      ],
+      [
+        23,
+        2,
+        24
+      ],
+      [
+        39,
+        1,
+        18
+      ]
+    ],
+    "lining": {
+      "shop return": [
+        [
+          25,
+          12,
+          16
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        8
+      ],
+      "rear plaster": [
+        [
+          43,
+          8,
+          17
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        23
+      ],
+      "counter floor": [
+        [
+          39,
+          15,
+          17
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        15.5
+      ],
+      "stitching room west": [
+        [
+          0,
+          5,
+          21
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        44
+      ],
+      "stitching room east": [
+        [
+          0,
+          5,
+          21
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        14
+      ],
+      "sewing soffit": [
+        [
+          1,
+          4,
+          19
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        17
+      ]
+    }
+  },
+  "sightlines": {
+    "Worked": {
+      "sewing shelf": [
+        [
+          1,
+          -9,
+          16
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        19
+      ],
+      "folded orders": [
+        [
+          31,
+          17,
+          14
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        8
+      ]
+    },
+    "CON+PIL": {
+      "loft left gable": [
+        [
+          -30,
+          4,
+          73
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        19.8
+      ],
+      "loft rear": [
+        [
+          -30,
+          4,
+          52
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        25.85
+      ],
+      "loft floor": [
+        [
+          -30,
+          4,
+          55
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        18
+      ],
+      "loft door return": [
+        [
+          -24,
+          4,
+          53
+        ],
+        [
+          0,
+          -1,
+          0
+        ],
+        16.86
+      ],
+      "broken window through to rear": [
+        [
+          -36,
+          -17,
+          50
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        46.85
+      ],
+      "broken projecting casement": [
+        [
+          -1,
+          7,
+          67
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        48.8
+      ],
+      "lower room rear": [
+        [
+          1,
+          -9,
+          16
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        36
+      ]
+    }
+  },
+  "surfaces": {
+    "foundation": [
+      [
+        -12,
+        -13,
+        -27
+      ]
+    ],
+    "door": [
+      [
+        -24,
+        -13.32,
+        14.65
+      ],
+      [
+        0.078125,
+        0.6640625
+      ]
+    ],
+    "flue foot": [
+      [
+        -42,
+        14,
+        -28
+      ]
+    ],
+    "chimney cap": [
+      [
+        -42,
+        18,
+        96.36
+      ]
+    ],
+    "loft floor": [
+      [
+        -24,
+        1,
+        37
+      ]
+    ],
+    "retained sewing sill": [
+      [
+        1,
+        -13.05,
+        9.7
+      ]
+    ],
+    "left landing post": [
+      [
+        -47,
+        -26.05,
+        18
+      ]
+    ],
+    "stock counter foot": [
+      [
+        51.5,
+        -0.5,
+        -11
+      ]
+    ]
+  },
+  "timber_rect": [
+    0,
+    0.421875,
+    0.375,
+    0.546875
+  ],
+  "roof_uv": {
+    "rect": [
+      0,
+      0,
+      0.375,
+      0.34375
+    ],
+    "span": 140,
+    "triangles": [
+      14,
+      8
+    ]
+  },
+  "openings": {
+    "landing": [
+      [
+        -39,
+        -13.2,
+        52
+      ],
+      [
+        0,
+        1,
+        0
+      ]
+    ],
+    "projecting gable": [
+      [
+        -1.74,
+        8.5,
+        65
+      ],
+      [
+        -1,
+        0,
+        0
+      ]
+    ]
+  },
+  "frames": {
+    "front casement": [
+      [
+        -43.5,
+        -13.2,
+        52
+      ],
+      [
+        0.61015625,
+        0.40625
+      ]
+    ],
+    "gable casement": [
+      [
+        -1.74,
+        0.75,
+        65
+      ],
+      [
+        0.605780291411043,
+        0.40625
+      ]
+    ]
+  },
+  "grain": {
+    "landing support": [
+      [
+        -47,
+        -26.05,
+        10
+      ],
+      [
+        -47,
+        -26.05,
+        20
+      ]
+    ],
+    "shop corner": [
+      [
+        51.5,
+        0.25,
+        13
+      ],
+      [
+        51.5,
+        0.25,
+        21
+      ]
+    ]
+  },
+  "light": "CSC_Quarter_Windows_E",
+  "service": "CSC_TAILORS_STAGE_3_EFFECT_FAITH_ACTIVE",
+  "quarter_atlas": true,
+  "state_ao": "CSC_Atlas_AO2_TAILORS",
+  "paint": "CSC_TAILORS_Tailor_Paint",
+  "texture_profile": "tailor",
+  "roof_rect": [
+    0,
+    0,
+    0.375,
+    0.34375
+  ],
+  "trim_rect": [
+    0,
+    0.34375,
+    0.375,
+    0.421875
+  ],
+  "wear": null,
+  "wear_states": [],
+  "props": {
+    "CSC_ALL_Workbench_Wide": 1,
+    "CSC_ALL_Barrel_Classical_Worked": 1,
+    "DIS_COM_Crate": 1,
+    "CSC_TAILORS_Basket": 1,
+    "CSC_TAILORS_Tailor_Cutting": 1,
+    "CSC_TAILORS_Tailor_Fitting": 1
+  },
+  "construction_supplies": [
+    "TailorStock"
+  ],
+  "breakage": [
+    "TailorBreakage"
+  ],
+  "standing_mesh": "Standing",
+  "smoke": "FireFX_PIL_Smoke_Sml_01",
+  "spill_heights": [
+    36.9,
+    86.1
+  ],
+  "window_paint_rects": [
+    [
+      0.59375,
+      0.3125,
+      0.78125,
+      0.5
+    ]
+  ],
+  "spill_probes": {
+    "landing": [
+      [
+        145,
+        188
+      ],
+      [
+        139,
+        189
+      ],
+      [
+        135,
+        189
+      ]
+    ],
+    "gable": [
+      [
+        219,
+        187
+      ],
+      [
+        211,
+        189
+      ],
+      [
+        202,
+        189
+      ]
+    ]
+  }
+}

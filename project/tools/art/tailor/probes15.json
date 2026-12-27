@@ -1,0 +1,44 @@
+{
+  "yaw":15,
+  "service_additions":{"CSC_TAILORS_Tailor_Kiosk":[-73.16323247,-94.48370034,0,0.29670597]},
+  "window_heights":[48.2,79.9],
+  "spill_heights":[37,85.6],
+  "spill_probes":{"oriels":[[219,187],[211,189],[202,189]]},
+  "shop_opening":{
+    "outward":[0,-1,0],"depth":22,
+    "clear":[[22,-13,6],[23,-13,11],[23,-13,23],[26,-13,18],[40,-14,18],[45,-14,18]],
+    "lining":{
+      "shop return":[[25,-3,16],[-1,0,0],7],
+      "rear plaster":[[43,-7,17],[0,1,0],23],
+      "counter floor":[[39,0,17],[0,0,-1],15.5]
+    }
+  },
+  "sightlines":{"Worked":{
+    "hanging sample above the counter":[[39,-14,18],[0,-1,0],8.24],
+    "west dormer glass":[[-45,3,75],[1,0,0],13.5],
+    "shop rake clears tiles":[[60,-9,39],[-1,0,0],2.66]
+  },"CON+PIL":{
+    "east soffit joint":[[-8,2,66.75],[1,0,0],22.85],
+    "west wall head":[[-29,7,78],[0,0,-1],12],
+    "front opening sill":[[-6.5,-16,55],[0,0,-1],6.6],
+    "shop gable lining":[[34,-4,36],[1,0,0],17],
+    "west wall lining":[[-10,6,56],[-1,0,0],18],
+    "front through to rear":[[-6.5,-30,55],[0,1,0],57.2653],
+    "deck":[[-11,4,50],[0,0,-1],13],
+    "empty stock bay":[[-45,-16,16],[0,1,0],14.5153]
+  }},
+  "surfaces":{
+    "stone footing":[[-11,-18,-22]],
+    "front door":[[-6.5,-18.28,14.625],[0.078125,0.6640625]],
+    "flue foot":[[7,15,-26]],
+    "open flue":[[7,19,90.2]],
+    "chimney cap":[[12,19,92.4]],
+    "closed west wall":[[-31,6,56]],
+    "storage sill":[[-45,-9.685,8]],
+    "shop footing":[[54.5,-13.5,-10]]
+  },
+  "roof_uv":{"rect":[0,0,0.375,0.34375],"span":158,"triangles":[70,42]},
+  "openings":{"front":[[-6.5,-25,55],[0,1,0]],"return":[[2.62,-22,55],[-1,0,0]]},
+  "frames":{"front":[[-14.33,-25.02,55.3],[0.61015625,0.40625]]},
+  "grain":{"front jamb":[[2.66,-19.65,7],[2.66,-19.65,18]],"shop post":[[52.5,-14.5,14],[52.5,-14.5,20]]}
+}

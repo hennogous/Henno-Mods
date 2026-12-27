@@ -1,0 +1,16 @@
+{
+  "origin": [
+    -160,
+    -37,
+    0
+  ],
+  "yaw": -35,
+  "stage": "Standard blockout 05",
+  "threshold": 2.4,
+  "floor_break": 37,
+  "wall_head": 66,
+  "upper_ridge": 86,
+  "chimney_peak": 96.3,
+  "sewing_ridge": 52,
+  "counter_ridge": 44
+}
