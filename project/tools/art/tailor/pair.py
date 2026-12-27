@@ -69,9 +69,9 @@ def build(w):
         cobble=ex.model_instance(apron,{'Surface':A+'_Cobbles'},ex.STATES)
         shutil.copy2(w/'Materials'/(A+'_Cobbles.mtl'),out/'Materials')
     else:
-        old=MOD/'Assets'/(A+'_old.ast')
-        kit=ex.read_xml(old if old.exists() else MOD/'Assets'/(A+'.ast'))
-        cobble=next(g for g in kit.find(ex.MODELS) if g.find('m_GeoName').get('text')==spec['wear'])
+        # Early pairs used the kit's square paving. Preserve just its five
+        # state bindings here so these studies need no retired AST in the mod.
+        cobble=ex.read_xml(HERE/'kit_cobbles.xml')
     for suffix in ('','_2'):
         mat=ex.read_xml(MOD/'Materials'/(T+'_Paint'+suffix+'.mtl'))
         ex.set_text(mat,'m_Name',PAINT+suffix)

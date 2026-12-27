@@ -9,24 +9,25 @@ armless dress form, workbench, cloth and kiosk. The revised kiosk pivot is
 the kiosk, rotates the house 15° counterclockwise and halves the distance
 from the wall to the table, cutting cloth, dress form and stool for 2D only.
 
-Five casements use the existing Shop.png painting on the wall itself.
+Six casements use the existing Shop.png painting on the wall itself.
 Three upstairs windows on the west, east and rear share the amber mask
-and map spill onto the plaster. The street window to the left of the door
-and the rear ground-floor window stay dark. In Construction and Pillaged
-the five windows are shuttered and the projecting front bay stays open.
+and map spill onto the plaster. All three ground-floor windows stay dark.
+The sales casement sits beside the shelf at local X 42.5 and Z 18.75.
+Keep its two faces aligned on Y 16 and 19. In Construction and Pillaged
+the six windows are shuttered and the projecting front bay stays open.
 The walls retain their original AO coordinates across the flush inserts.
-Each window adds eight native vertices per shell with no new material.
+Each painted face adds eight native vertices per shell with no new material.
 
-The new standing house costs 1,925 vertices. With fitting, cutting cloth,
-kiosk and paving, Standard costs 2,363 and Sacristan costs 2,547 including
+The standing house costs 1,941 vertices. With fitting, cutting cloth,
+kiosk and paving, Standard costs 2,379 and Sacristan costs 2,563 including
 the 184-vertex cart. The kiosk and cart account for the excess over the
 2,200 advisory limit. Preserve their independent terrain pivots. Construction
-costs 2,196 and Pillaged costs 1,666. Shared props are separate.
+costs 2,212 and Pillaged costs 1,682. Shared props are separate.
 
 Rebuild from a copy of Pair-19 using Blender on masters.py with
 `-- OUT OUT/export rebuild`, then host Python on `native.py OUT/export`.
 Keep site.json in OUT. Use a fresh export folder. Run the accompanying
-verify.py from the repository root to check all five window mappings,
+verify.py from the repository root to check all seven painted faces,
 the alternate shutter UVs, the dark reserve, wall spill and atlas samples.
 The house and CON+PIL are the changed native models. Keep the current
 apron, assembly, other FGXs and painted atlases when updating them.

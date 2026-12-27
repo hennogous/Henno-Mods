@@ -63,7 +63,12 @@ def run(out,make_report=True):
             name=value(el)
             if not name:continue
             targets=set()
-            if el.tag in TAGS:targets=resolve(name,TAGS[el.tag])
+            # Attachment parents name model instances inside the current AST.
+            # A matching standalone asset (e.g. CSC_Level_2_Modern) isn't loaded.
+            if el.tag=='m_ModelInstanceName':continue
+            if el.tag=='m_FXName' and value(el.getparent().find('m_eType'))=='LIGHT':
+                targets=resolve(name,'.lit')
+            elif el.tag in TAGS:targets=resolve(name,TAGS[el.tag])
             elif el.tag=='m_EntryName':targets=alias.get(name.casefold(),set()) or resolve(name)
             elif el.tag=='m_ObjectName':
                 kind=value(el.getparent().find('m_eObjectType'))

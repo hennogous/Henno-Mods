@@ -32,10 +32,17 @@ def world(p):
     return ROOT+rot(ANGLE)@p
 
 
+def workshop_promoted():
+    # The archived kit can be removed from the mod. Its replacement binds
+    # the dedicated shell, which the original shared kit never used.
+    ast=ex.read_xml(MOD/"Assets"/(A+".ast"))
+    return any(g.get("text")==SHELL for g in ast.iter("m_GeoName"))
+
+
 def patch(out, key, src, dest):
     # All donors use the 128-byte legacy DDS header with R8 or RGBA8 surfaces.
     donor=MOD/"Textures"/(src+".dds")
-    if key=="B" and not (MOD/"Assets"/(A+"_old.ast")).exists() and donor.with_stem(src+"_old").exists():
+    if key=="B" and not workshop_promoted() and donor.with_stem(src+"_old").exists():
         donor=donor.with_stem(src+"_old")
     if key=="E" and (out/"Originals"/donor.name).exists():
         donor=out/"Originals"/donor.name
@@ -101,10 +108,10 @@ def stage(out):
     kit.extend(MOD/"Geometries"/(A+suffix+ext) for suffix in ("","_PIL_Decals") for ext in (".geo",".fgx"))
     kit.extend(MOD/"Textures"/("CSC_Atlas_B_TAILORS"+suffix+".dds") for suffix in ("","_2"))
     hashes={}
+    promoted=workshop_promoted()
     for path in kit:
         copy=out/"Originals"/(path.stem+"_old"+path.suffix)
         # A re-export after promotion uses the frozen pre-swap AE bindings.
-        promoted=(MOD/"Assets"/(A+"_old.ast")).exists()
         data=(copy if promoted else path).read_bytes()
         if not copy.exists():
             copy.write_bytes(data)
