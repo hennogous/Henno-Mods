@@ -159,10 +159,10 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/05-front.png": "673b19a5dc1d877b0c910320a48805d93c251a02933f2c375fe4ebb333c5215c",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/06-front.png": "17e3fc95403d57b735b24859973d7df766558b3652e3ba425e07a3be32c4f74f",
         "Civ Supply Chains/Textures/CSC_TAILORS_256.dds": "8dd2958a5fbca45a953ec79fdc869fac2f7b516013bf238f02e4b1f347109706",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Install-10/Before/Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS.dds": "4c51126a09379568a4a56e12f6736b79f2e974f006436560d5119d211d01bde9",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS.dds": "3ee5b4e37b3e732eb82dfee628bdcb056cde32ec6257a43d93aa416c2d07be51",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Install-10/Before/Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds": "03f571beca89c55691d274b36c90bc3631ebca6bf0ee392205a6a7849fdb3435",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds": "ac4618a7394f7031b473202fe8e8631201834de04d7a8cd8d410f03f22644e81"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Install-10/Before/Civ Supply Chains/Textures/CSC_TAILORS_B.dds": "4c51126a09379568a4a56e12f6736b79f2e974f006436560d5119d211d01bde9",
+        "Civ Supply Chains/Textures/CSC_TAILORS_B.dds": "3ee5b4e37b3e732eb82dfee628bdcb056cde32ec6257a43d93aa416c2d07be51",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Install-10/Before/Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds": "03f571beca89c55691d274b36c90bc3631ebca6bf0ee392205a6a7849fdb3435",
+        "Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds": "ac4618a7394f7031b473202fe8e8631201834de04d7a8cd8d410f03f22644e81"
       },
       "stale": {
         "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
@@ -280,7 +280,7 @@
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
       "date": "2026-12-27T15:55:39+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4"
+        "Civ Supply Chains/Textures/CSC_ALL_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4"
       }
     },
     "ao": {
@@ -311,7 +311,7 @@
       "files": {
         "project/tools/art/fashion_house/native_pair.py": "dd9f96b14ccf9f1e0570838035d3e36f7295a1fed7f9e56422ff3b5681a4e650",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Review/native.log": "3075f15ed9c18e7ad42b1b85289773a098b462bfe16e25f6c2ee5c41f3573789",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/export/Textures/CSC_Quarter_Windows_E.dds": "ea113655b0bc76cbc9226db6891df903762f9a840218de6bdc851965cf0133a6",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/export/Textures/CSC_ALL_E.dds": "ea113655b0bc76cbc9226db6891df903762f9a840218de6bdc851965cf0133a6",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/maps/B_source.png": "b360361d2fbc05706a8dc619ea150776279d28c910c92a5cec23c6e3a9ae0e7a",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/maps/B_2_source.png": "8fb62448b25ce615565ed85639baa43ca51ad1c50fcb856112fa937a89687e19"
       },

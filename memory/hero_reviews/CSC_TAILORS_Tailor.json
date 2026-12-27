@@ -79,10 +79,10 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/States.png": "9c98417d2e8da3c7ded04fd1115b040bb4a989731d0f352d4eb6ff1e0c56d79e"
       },
       "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
         "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
@@ -144,8 +144,8 @@
       "rule": "2e4a9a284771900fba087d4476c0d068f39783e7cacc20f6f100890e72ba5b58",
       "date": "2026-12-25T18:09:08+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS.dds": "4c51126a09379568a4a56e12f6736b79f2e974f006436560d5119d211d01bde9",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds": "03f571beca89c55691d274b36c90bc3631ebca6bf0ee392205a6a7849fdb3435",
+        "Civ Supply Chains/Textures/CSC_TAILORS_B.dds": "4c51126a09379568a4a56e12f6736b79f2e974f006436560d5119d211d01bde9",
+        "Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds": "03f571beca89c55691d274b36c90bc3631ebca6bf0ee392205a6a7849fdb3435",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Tailor-Research-20261225/Pair-16/Tailor.png": "3e6fab5ee3f8fe11823133110f3bc7fd88b2f1423d00b776e8895f205d4312c7",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Flat-Tiles.png": "1c5185f9b391224237160b2e694d8bdb6c3f84dbb2d6d72649e341563ba3e74b",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Garments.png": "27ff46ab5f73cce501c2787078a0f9825c1feeea3e84c0b876cd7695dd1ba39d",
@@ -167,7 +167,7 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Foliage_Generated.png"
       ],
       "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
@@ -181,11 +181,11 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Relief.png": "155e32bde7ba2e1df9c8894575517b54e27c69546bc52763f62c193d70e05020",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Materials.png": "366ea7e54c2086fe3b40028a342706f2453c44c7ab53d83253fad2e6ed6e6252",
         "project/tools/art/companions/BUILDING_CSC_TAILORS_TAILOR.json": "0861a2c04266efeb9ae0cf8137d48912f1c49c53f1db3ced981c65df5eb3d0b3",
-        "Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds": "6cd48bd05bcee7e2ca8f26ea5f344f97f472aeaa4293ddd81fabcbb427ad9765"
+        "Civ Supply Chains/Textures/CSC_TAILORS_N.dds": "6cd48bd05bcee7e2ca8f26ea5f344f97f472aeaa4293ddd81fabcbb427ad9765"
       },
       "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
         "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
@@ -214,7 +214,7 @@
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
       "date": "2026-12-27T15:55:39+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4"
+        "Civ Supply Chains/Textures/CSC_ALL_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4"
       },
       "stale": {
         "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
@@ -227,10 +227,10 @@
       "date": "2026-12-26T07:16:17+00:00",
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/verify.log": "a905ae8a150c2f6aecb55d631c01fac08f47a1d6a20a4ddd25ad976e6fbe29a9",
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds": "5d7864411105bf4d5fa28ab67383550af3b1524df55b37596a2ff9d12251eda6"
+        "Civ Supply Chains/Textures/CSC_TAILORS_AO.dds": "5d7864411105bf4d5fa28ab67383550af3b1524df55b37596a2ff9d12251eda6"
       },
       "stale": {
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
@@ -247,18 +247,18 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/verify.log": "a905ae8a150c2f6aecb55d631c01fac08f47a1d6a20a4ddd25ad976e6fbe29a9",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Materials.png": "366ea7e54c2086fe3b40028a342706f2453c44c7ab53d83253fad2e6ed6e6252",
         "project/tools/art/companions/BUILDING_CSC_TAILORS_TAILOR.json": "0861a2c04266efeb9ae0cf8137d48912f1c49c53f1db3ced981c65df5eb3d0b3",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS.dds": "4c51126a09379568a4a56e12f6736b79f2e974f006436560d5119d211d01bde9",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds": "03f571beca89c55691d274b36c90bc3631ebca6bf0ee392205a6a7849fdb3435",
-        "Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds": "6cd48bd05bcee7e2ca8f26ea5f344f97f472aeaa4293ddd81fabcbb427ad9765",
-        "Civ Supply Chains/Textures/CSC_Atlas_G_TAILORS.dds": "5dfa760096e06f800b239ed8fba5a25eea1b26b2d1606123df6dbb5f9d6ec142",
-        "Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds": "0eb7eef5b648981e34986bdc015417ac7e46ca4c9199079444ffbe7ffa32c2fe"
+        "Civ Supply Chains/Textures/CSC_TAILORS_B.dds": "4c51126a09379568a4a56e12f6736b79f2e974f006436560d5119d211d01bde9",
+        "Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds": "03f571beca89c55691d274b36c90bc3631ebca6bf0ee392205a6a7849fdb3435",
+        "Civ Supply Chains/Textures/CSC_TAILORS_N.dds": "6cd48bd05bcee7e2ca8f26ea5f344f97f472aeaa4293ddd81fabcbb427ad9765",
+        "Civ Supply Chains/Textures/CSC_TAILORS_G.dds": "5dfa760096e06f800b239ed8fba5a25eea1b26b2d1606123df6dbb5f9d6ec142",
+        "Civ Supply Chains/Textures/CSC_TAILORS_M.dds": "0eb7eef5b648981e34986bdc015417ac7e46ca4c9199079444ffbe7ffa32c2fe"
       },
       "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
         "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
@@ -277,11 +277,11 @@
         "project/tools/art/heroes/CSC_TAILORS_Tailor.json": "11325bb92295adbdd5382f00c0e16af8eca5a204c16fe4d1f85fe6c9e54601df"
       },
       "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
         "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
@@ -313,11 +313,11 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/TailorStock.blend": "376a69b67ec1ae3ff9e78737e26d125fa169efae4a8d6e7257e7a8c7c8fd29ce"
       },
       "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
         "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
@@ -383,11 +383,11 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/CSC_TAILORS_Tailor.log": "b34dd7f25b194c5bf5ff78e9e4ff7f184e4c4c170c1e6a5036a1974b0582b038"
       },
       "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
         "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
@@ -410,11 +410,11 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/quarter.log": "652be5baa8b9b3b8a451570bc1313967d10672c936c5ba2c5eaa76fa512734fe"
       },
       "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
         "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
@@ -462,11 +462,11 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Service.png": "eea16858ca931c7df9f304e1d47872508594e309a45283d2451fabb2c2537f45"
       },
       "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
         "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",

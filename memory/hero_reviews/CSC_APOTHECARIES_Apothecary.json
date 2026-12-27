@@ -86,8 +86,8 @@
       "rule": "2e4a9a284771900fba087d4476c0d068f39783e7cacc20f6f100890e72ba5b58",
       "date": "2026-12-24T16:45:46+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_B.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/Blender-Study.png": "10fc052ca01a6e99e8689e865d650e3b61e79d2679ac54b40d2479526ec03846",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/Blender-Study_2.png": "377c07185d9ad333f18e441edee1b1395e4b64ceb9016187aed04fbb69fed8e3",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Painted-06/Apothecary-Soft.png": "1ee297bbab1acc8ba49001fdd97390f261bbed2a91b542327061404ec6598ae5",
@@ -117,28 +117,14 @@
       }
     },
     "assembly": {
-      "state": "checked",
-      "note": "Unchanged ASTs, prop pivots, scaffold and apron. Both variants use the revised UVs. Check inherited Unbuilt barrel visibility in game. • adbaac4c — Saved AE layouts, duplicate Herbalist removed. Native group, split count, barrel and variant checks passed. See the closeout table in project/docs/art/apothecaries-quarter-art.md and Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout.",
+      "state": "partial",
+      "note": "27 Dec 2026. Both appearances now reference the standard bench. The Surgeon cart, hall palette, both saved poses, separate terrain pivot and debris are preserved. Windows and MacOS native hero and Quarter checks passed. Native counts unchanged. Lower mip colour can differ from the former Service bench. No live review. Desktop/Codex/CSC-bench-20261227. Previous evidence follows. Unchanged ASTs, prop pivots, scaffold and apron. Both variants use the revised UVs. Check inherited Unbuilt barrel visibility in game. • adbaac4c — Saved AE layouts, duplicate Herbalist removed. Native group, split count, barrel and variant checks passed. See the closeout table in project/docs/art/apothecaries-quarter-art.md and Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout.",
       "rule": "ced326bd19352cda490b0df1333fcc8ab04045e729117107f8589641072bdbcf",
-      "date": "2026-12-25T05:28:21+00:00",
+      "date": "2026-12-27T21:27:29+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary.ast": "b58868154196259c9e0d6fa9d5356366063a706b3fd79b0193977605a47914c1",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "3e19dc7e26654393a3c835da1630f4c68e485fbe8ef1c72f35305c78d9ee88e8",
-        "Civ Supply Chains/Assets/CSC_ALL_Barrel_Classical_Worked.ast": "f683ffdc29fbfd4e20e1a37199402bf01b3cfab743a7e2a50891dedcbcc4cbb5",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758"
-      },
-      "stale": {
-        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "yard": "changed or missing project/tools/art/aprons/layout.py",
-        "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast",
-        "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Cobbles.fgx",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary.ast": "c45bf1a52466eb1683fab2d2eff1064c196dc12e12314f126cdc609bf2012ec4",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "dfee7f77fc947352663abfa76b2aa34afb04fb4354369ccb97d81e24150bf65d",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_Bench.ast": "466b0b205a61dd685cac7ae3de79aba2d5b21ee7ffb89c52d04e1e1e11fa3102"
       }
     },
     "audits": {
@@ -154,10 +140,11 @@
       },
       "stale": {
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "audits": "changed or missing project/tools/art/aprons/verify.py",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer."
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "assembly": "Share the standard independently pivoted bench between the normal and Surgeon layouts. Retain the cart, roof, ground wear and debris."
       }
     },
     "preview": {
@@ -185,11 +172,11 @@
       "rule": "6b3ea237f348c2c4bfdd1d0d45a8b04533dc562fb81e9b11e032a5843a5ab2ff",
       "date": "2026-12-26T07:16:38+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds": "d48222c2a2a702fe237f9a5ced9dcfbbf30da5884fd992610988629c00ebc25f",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds": "d48222c2a2a702fe237f9a5ced9dcfbbf30da5884fd992610988629c00ebc25f",
         "project/tools/art/companions/BUILDING_CSC_APOTHECARIES_APOTHECARY.json": "c84400ef0e6f0529096b0e3f695f4e0f70953c8d2eccb7905871e2981e899cd2",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/recheck-Apothecary.log": "8f563100a6b88536d8c70268d87377b496ce2edc9220dd09df1ec56f119fa131",
-        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
-        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "76c4cb3ca2b7ddfb72c68bffa94dfc1673bc11108fdb50640a32c42dffa40e4e"
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_N.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds": "76c4cb3ca2b7ddfb72c68bffa94dfc1673bc11108fdb50640a32c42dffa40e4e"
       }
     },
     "wiring": {
@@ -208,8 +195,9 @@
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Cobbles.fgx",
         "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Cobbles.fgx",
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer."
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
+        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "assembly": "Share the standard independently pivoted bench between the normal and Surgeon layouts. Retain the cart, roof, ground wear and debris."
       }
     },
     "cook": {
@@ -222,6 +210,10 @@
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "4001a8f10fca52b630b2a6e8e6d8dc71b80c9812450cf31ff5666668b2acdbb6",
         "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp": "15590360aaec4d58fe4d614a96cb004eb23825159096f1f2be958fcd7f6dd287",
         "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp": "21c217badfd0060df8da0d07b0e6faa9c8da97d268fe94ac49f5797426edb5f2"
+      },
+      "stale": {
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
+        "assembly": "Share the standard independently pivoted bench between the normal and Surgeon layouts. Retain the cart, roof, ground wear and debris."
       }
     },
     "structure": {
@@ -278,7 +270,7 @@
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
       "date": "2026-12-27T15:55:37+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4",
+        "Civ Supply Chains/Textures/CSC_ALL_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4",
         "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "e9d297e8fdaf8fd541a441a9413ed60a697a3d4d5d9f16fa59e37b83288ff53e"
       }
     },
@@ -288,11 +280,11 @@
       "rule": "49c8bd7f2e92a52f19e55be6a39aebd8209bf9705181029edb9cd149b59bf1b2",
       "date": "2026-12-25T05:28:20+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758"
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_AO.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "1b1e30b120c8bcc824e47ac7416c54f124065184471c0595e89126d861faaff2",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "3f6fd800a04735072b3ac70bf082878d31c15ade7be98c80e57c1418bc27a78a",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "7756d19a5c6d4d1649a84534c473226fa2611a1ac66b1ccaa21322802c9ef3e5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "c11ac66c58d0e8eb6c3f61895e6b408a0dcd24dab7dd824b88a5a291ba2eb37d"
       },
       "stale": {
         "yard": "changed or missing project/tools/art/aprons/layout.py",
@@ -306,17 +298,17 @@
       "rule": "4864f883d3e49dfc5e5b8417d5150b5d431acb80c3f1a3840a808edcf57347b7",
       "date": "2026-12-25T05:28:21+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
-        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "5028481ce1d6308f0409f9c36890487f058e955a92968416312d0370fd1e621c",
-        "Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds": "6e6fafe522ff2a4b1ada96a4ffd37c3e5bcbb730e457fadcce23d308c3a072c3",
-        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
-        "Civ Supply Chains/Textures/CSC_Atlas_O_APOTHECARIES.dds": "a77381d56b44e1f70ee0313c00cf6c8c803039b15b6da35657670ef53b3c4833",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_AO.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_B.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds": "5028481ce1d6308f0409f9c36890487f058e955a92968416312d0370fd1e621c",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds": "6e6fafe522ff2a4b1ada96a4ffd37c3e5bcbb730e457fadcce23d308c3a072c3",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_N.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_O.dds": "a77381d56b44e1f70ee0313c00cf6c8c803039b15b6da35657670ef53b3c4833",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "1b1e30b120c8bcc824e47ac7416c54f124065184471c0595e89126d861faaff2",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "3f6fd800a04735072b3ac70bf082878d31c15ade7be98c80e57c1418bc27a78a",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "7756d19a5c6d4d1649a84534c473226fa2611a1ac66b1ccaa21322802c9ef3e5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "c11ac66c58d0e8eb6c3f61895e6b408a0dcd24dab7dd824b88a5a291ba2eb37d",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/CSC_Atlas_B_APOTHECARIES_2k.xcf": "cb4f77ddccddbe48a4439603f8b4a23b8ac40c7ed4753c1d041951489c5bda98"
       },
       "stale": {
@@ -325,7 +317,7 @@
         "yard": "changed or missing project/tools/art/aprons/layout.py",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Cobbles.fgx",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds"
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds"
       }
     },
     "game": {
@@ -340,7 +332,8 @@
       },
       "stale": {
         "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp"
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
+        "assembly": "Share the standard independently pivoted bench between the normal and Surgeon layouts. Retain the cart, roof, ground wear and debris."
       }
     },
     "handoff": {
@@ -354,12 +347,13 @@
       },
       "stale": {
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "audits": "changed or missing project/tools/art/aprons/verify.py",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
         "handoff": "changed or missing project/tools/art/aprons/README.md",
         "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp"
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
+        "assembly": "Share the standard independently pivoted bench between the normal and Surgeon layouts. Retain the cart, roof, ground wear and debris."
       }
     },
     "acceptance": {
@@ -370,19 +364,19 @@
       "stale": {
         "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Cobbles.fgx",
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp",
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
         "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
         "game": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast",
+        "assembly": "Share the standard independently pivoted bench between the normal and Surgeon layouts. Retain the cart, roof, ground wear and debris.",
         "audits": "changed or missing project/tools/art/aprons/verify.py",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast",
         "handoff": "changed or missing project/tools/art/aprons/README.md",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Cobbles.fgx",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds"
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds"
       }
     }
   },
-  "next": "Review G/M in daylight and at night at vanilla maximum zoom. Check exposed edges on live terrain at maximum zoom and during zoom transitions. Retain Apoth-Closeout/gated review and prior pillage, terrain, lighting and acceptance checks. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain."
+  "next": "Review G/M in daylight and at night at vanilla maximum zoom. Check exposed edges on live terrain at maximum zoom and during zoom transitions. Retain Apoth-Closeout/gated review and prior pillage, terrain, lighting and acceptance checks. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain. Check the shared standard bench on the Surgeon appearance at distance during the next live review."
 }

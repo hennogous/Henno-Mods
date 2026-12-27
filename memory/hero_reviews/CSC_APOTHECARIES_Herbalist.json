@@ -127,8 +127,8 @@
       "rule": "2e4a9a284771900fba087d4476c0d068f39783e7cacc20f6f100890e72ba5b58",
       "date": "2026-12-24T16:45:44+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_B.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/Blender-Study.png": "10fc052ca01a6e99e8689e865d650e3b61e79d2679ac54b40d2479526ec03846",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/Blender-Study_2.png": "377c07185d9ad333f18e441edee1b1395e4b64ceb9016187aed04fbb69fed8e3",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Painted-06/Herbalist-Soft.png": "2c007e0627e34ad3a3b50807d872b15b0247ecf400c2050583fba0bcd7d1f6a2",
@@ -137,7 +137,10 @@
       "painted_sources": [
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Painted-06/Herbalist-Soft.png",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Painted-06/Swatches.png"
-      ]
+      ],
+      "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds"
+      }
     },
     "relief": {
       "state": "partial",
@@ -145,14 +148,16 @@
       "rule": "6b3ea237f348c2c4bfdd1d0d45a8b04533dc562fb81e9b11e032a5843a5ab2ff",
       "date": "2026-12-26T07:16:37+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds": "d48222c2a2a702fe237f9a5ced9dcfbbf30da5884fd992610988629c00ebc25f",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds": "d48222c2a2a702fe237f9a5ced9dcfbbf30da5884fd992610988629c00ebc25f",
         "project/tools/art/companions/BUILDING_CSC_APOTHECARIES_HERBALIST.json": "7d3bb0d804baf0ad8a5bfded772c46e8b77e1cb8aac57a0737195e39d2c014cb",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/recheck-Herbalist.log": "e3a3edb5b07e003b725f9083e0685e401eaaee8de73637ad82fc9583b781e79c",
-        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
-        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "76c4cb3ca2b7ddfb72c68bffa94dfc1673bc11108fdb50640a32c42dffa40e4e"
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_N.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds": "76c4cb3ca2b7ddfb72c68bffa94dfc1673bc11108fdb50640a32c42dffa40e4e"
       },
       "stale": {
-        "structure": "Restore the plastered rear awning corner to oak in both meshes. Keep the rear ground wall blank."
+        "structure": "Restore the plastered rear awning corner to oak in both meshes. Keep the rear ground wall blank.",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds"
       }
     },
     "shell": {
@@ -193,16 +198,13 @@
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
       "date": "2026-12-27T19:52:21+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4",
+        "Civ Supply Chains/Textures/CSC_ALL_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4",
         "Civ Supply Chains/Lights/DL_CSC_Delivery.lit": "44a5641b64b4cab8d26f0504e2d3c26f7ba236f71ddb175bdff05ca29ed4ae92",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "85d13c381b4f9246233e9e6e86fa03e4a4d574fc6a7076bd32aa7c8abaa78946",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "f5e935d7545ca707581cae5f8e08bf391409f764ec9bee2f83f422d6a93c78fb",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "6014870d4dc69375e763dcf3c3d0976f061edae5c1f28afa7542688b2ca3c01b",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "03fd4e08acf60df8675ebd165a05e7333db4644536f69c9fe88156577ab901df",
         "Civ Supply Chains/Lights/DL_CSC_Herbalist_Awning.lit": "19aedad8cf15b4baef08dc5de46aca5410d0d2347221f6296ca56be7bd00e9c1",
         "C:/Users/Shadow/Desktop/Codex/Herbalist-awning-25-20261227/live/Standard-crop.png": "eb998c5e624a6138ebf512ab233e6caa33299e30d700a8cae5093956e1e8f3fa",
         "C:/Users/Shadow/Desktop/Codex/Herbalist-awning-25-20261227/live/Service-crop.png": "0ba957b758ace6b4435dcd47eae48dfb4d1e5498bbc99538ff7b733db47abbf6"
-      },
-      "stale": {
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast"
       }
     },
     "ao": {
@@ -211,16 +213,17 @@
       "rule": "49c8bd7f2e92a52f19e55be6a39aebd8209bf9705181029edb9cd149b59bf1b2",
       "date": "2026-12-25T05:28:18+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758"
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_AO.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "1b1e30b120c8bcc824e47ac7416c54f124065184471c0595e89126d861faaff2",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "3f6fd800a04735072b3ac70bf082878d31c15ade7be98c80e57c1418bc27a78a",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "7756d19a5c6d4d1649a84534c473226fa2611a1ac66b1ccaa21322802c9ef3e5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "c11ac66c58d0e8eb6c3f61895e6b408a0dcd24dab7dd824b88a5a291ba2eb37d"
       },
       "stale": {
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "structure": "Restore the plastered rear awning corner to oak in both meshes. Keep the rear ground wall blank.",
-        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6"
+        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6",
+        "ao": "changed or missing Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl"
       }
     },
     "atlas": {
@@ -229,26 +232,28 @@
       "rule": "4864f883d3e49dfc5e5b8417d5150b5d431acb80c3f1a3840a808edcf57347b7",
       "date": "2026-12-25T05:28:18+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
-        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "5028481ce1d6308f0409f9c36890487f058e955a92968416312d0370fd1e621c",
-        "Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds": "6e6fafe522ff2a4b1ada96a4ffd37c3e5bcbb730e457fadcce23d308c3a072c3",
-        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
-        "Civ Supply Chains/Textures/CSC_Atlas_O_APOTHECARIES.dds": "a77381d56b44e1f70ee0313c00cf6c8c803039b15b6da35657670ef53b3c4833",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_AO.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_B.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds": "5028481ce1d6308f0409f9c36890487f058e955a92968416312d0370fd1e621c",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds": "6e6fafe522ff2a4b1ada96a4ffd37c3e5bcbb730e457fadcce23d308c3a072c3",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_N.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_O.dds": "a77381d56b44e1f70ee0313c00cf6c8c803039b15b6da35657670ef53b3c4833",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "1b1e30b120c8bcc824e47ac7416c54f124065184471c0595e89126d861faaff2",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "3f6fd800a04735072b3ac70bf082878d31c15ade7be98c80e57c1418bc27a78a",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "7756d19a5c6d4d1649a84534c473226fa2611a1ac66b1ccaa21322802c9ef3e5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "c11ac66c58d0e8eb6c3f61895e6b408a0dcd24dab7dd824b88a5a291ba2eb37d",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/CSC_Atlas_B_APOTHECARIES_2k.xcf": "cb4f77ddccddbe48a4439603f8b4a23b8ac40c7ed4753c1d041951489c5bda98"
       },
       "stale": {
-        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
         "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "structure": "Restore the plastered rear awning corner to oak in both meshes. Keep the rear ground wall blank.",
-        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6"
+        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds",
+        "ao": "changed or missing Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl"
       }
     },
     "assembly": {
@@ -260,20 +265,22 @@
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "9cdc841a6a93394ee9f06de42d595b87dfd44dc639c99b25823452a18e3d2191",
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "cde7ac8498c431fa8bacbe582d01a677aba6887f1f63492a6f093be10d8e66a1",
         "Civ Supply Chains/Assets/CSC_ALL_Barrel_Classical_Worked.ast": "f683ffdc29fbfd4e20e1a37199402bf01b3cfab743a7e2a50891dedcbcc4cbb5",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758"
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "1b1e30b120c8bcc824e47ac7416c54f124065184471c0595e89126d861faaff2",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "3f6fd800a04735072b3ac70bf082878d31c15ade7be98c80e57c1418bc27a78a",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "7756d19a5c6d4d1649a84534c473226fa2611a1ac66b1ccaa21322802c9ef3e5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "c11ac66c58d0e8eb6c3f61895e6b408a0dcd24dab7dd824b88a5a291ba2eb37d"
       },
       "stale": {
-        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
         "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "structure": "Restore the plastered rear awning corner to oak in both meshes. Keep the rear ground wall blank.",
-        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6"
+        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds",
+        "ao": "changed or missing Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl"
       }
     },
     "wiring": {
@@ -287,15 +294,17 @@
         "Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef": "7b5ed11d86ca4baa2bac119c03ad1a2d4772493768251094d5f76af348e6e4f1"
       },
       "stale": {
-        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
         "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
         "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "structure": "Restore the plastered rear awning corner to oak in both meshes. Keep the rear ground wall blank.",
-        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6"
+        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds",
+        "ao": "changed or missing Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl"
       }
     },
     "audits": {
@@ -310,15 +319,17 @@
       },
       "stale": {
         "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef",
-        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
         "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "audits": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "structure": "Restore the plastered rear awning corner to oak in both meshes. Keep the rear ground wall blank.",
-        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6"
+        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds",
+        "ao": "changed or missing Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl"
       }
     },
     "cook": {
@@ -333,6 +344,10 @@
         "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp": "21c217badfd0060df8da0d07b0e6faa9c8da97d268fe94ac49f5797426edb5f2"
       },
       "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
+        "ao": "changed or missing Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl",
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
         "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances."
       }
     },
@@ -348,10 +363,10 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/Pillaged.png": "911a4a2bc9d7d8fd907dcb369ee3beaa7dd752c8e470b91ea25df54fe7fd542e"
       },
       "stale": {
-        "paint": "Repainted diffuse and rebuilt normal cells in the shared atlas, unchanged UVs. Classical 06 selected by three active Services.",
-        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
         "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "ao": "changed or missing Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "structure": "Restore the plastered rear awning corner to oak in both meshes. Keep the rear ground wall blank.",
@@ -370,7 +385,10 @@
       },
       "stale": {
         "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp"
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
+        "ao": "changed or missing Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl"
       }
     },
     "handoff": {
@@ -385,17 +403,17 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6": "da980314084afd42a22a165d3b2415348cbcdad4dde09ac3e1b9eb767d2c80b0"
       },
       "stale": {
-        "paint": "Repainted diffuse and rebuilt normal cells in the shared atlas, unchanged UVs. Classical 06 selected by three active Services.",
-        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
         "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "ao": "changed or missing Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "audits": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp",
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
         "game": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
         "structure": "Restore the plastered rear awning corner to oak in both meshes. Keep the rear ground wall blank.",
         "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6",
@@ -409,18 +427,20 @@
       "date": "2026-12-25T05:28:20+00:00",
       "stale": {
         "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef",
-        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
         "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp",
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
         "game": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "audits": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "structure": "Restore the plastered rear awning corner to oak in both meshes. Keep the rear ground wall blank.",
         "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6",
-        "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6"
+        "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6",
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds",
+        "ao": "changed or missing Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl"
       }
     }
   },

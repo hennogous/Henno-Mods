@@ -109,8 +109,8 @@
       "rule": "2e4a9a284771900fba087d4476c0d068f39783e7cacc20f6f100890e72ba5b58",
       "date": "2026-12-24T16:45:48+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_B.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/Blender-Study.png": "10fc052ca01a6e99e8689e865d650e3b61e79d2679ac54b40d2479526ec03846",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/Blender-Study_2.png": "377c07185d9ad333f18e441edee1b1395e4b64ceb9016187aed04fbb69fed8e3",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Painted-06/Alchemist-Soft.png": "74194a7a6684fef29f29a00abc4e4b4b853e138fbf0b9c3477e046749a5ac46b",
@@ -130,11 +130,11 @@
       "rule": "6b3ea237f348c2c4bfdd1d0d45a8b04533dc562fb81e9b11e032a5843a5ab2ff",
       "date": "2026-12-26T07:16:38+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds": "d48222c2a2a702fe237f9a5ced9dcfbbf30da5884fd992610988629c00ebc25f",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds": "d48222c2a2a702fe237f9a5ced9dcfbbf30da5884fd992610988629c00ebc25f",
         "project/tools/art/companions/BUILDING_CSC_APOTHECARIES_ALCHEMIST.json": "d88bf7af0a01b545063a61831aa81997b431d8d7f7639cecb9bfc3f286c2c90c",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/recheck-Alchemist.log": "263f0cb3cea73e785d128e9ca055cd6be93380326dcc8f7d7ed6b66b59e92032",
-        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
-        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "76c4cb3ca2b7ddfb72c68bffa94dfc1673bc11108fdb50640a32c42dffa40e4e"
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_N.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds": "76c4cb3ca2b7ddfb72c68bffa94dfc1673bc11108fdb50640a32c42dffa40e4e"
       },
       "stale": {
         "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states."
@@ -182,7 +182,7 @@
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
       "date": "2026-12-27T15:55:37+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4",
+        "Civ Supply Chains/Textures/CSC_ALL_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4",
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "df85cdc2381bb80f94d69d8e1fc405ac5bb4acfcd6744c67fc2ddf4a8b1fdb25",
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast": "e66b2326b16796073357fdc01c29336f8cb48cbfad1d843d2a60b340f6a87007"
       },
@@ -196,11 +196,11 @@
       "rule": "49c8bd7f2e92a52f19e55be6a39aebd8209bf9705181029edb9cd149b59bf1b2",
       "date": "2026-12-25T05:28:22+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758"
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_AO.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "1b1e30b120c8bcc824e47ac7416c54f124065184471c0595e89126d861faaff2",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "3f6fd800a04735072b3ac70bf082878d31c15ade7be98c80e57c1418bc27a78a",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "7756d19a5c6d4d1649a84534c473226fa2611a1ac66b1ccaa21322802c9ef3e5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "c11ac66c58d0e8eb6c3f61895e6b408a0dcd24dab7dd824b88a5a291ba2eb37d"
       },
       "stale": {
         "yard": "changed or missing project/tools/art/aprons/layout.py",
@@ -216,17 +216,17 @@
       "rule": "4864f883d3e49dfc5e5b8417d5150b5d431acb80c3f1a3840a808edcf57347b7",
       "date": "2026-12-25T05:28:23+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
-        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "5028481ce1d6308f0409f9c36890487f058e955a92968416312d0370fd1e621c",
-        "Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds": "6e6fafe522ff2a4b1ada96a4ffd37c3e5bcbb730e457fadcce23d308c3a072c3",
-        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
-        "Civ Supply Chains/Textures/CSC_Atlas_O_APOTHECARIES.dds": "a77381d56b44e1f70ee0313c00cf6c8c803039b15b6da35657670ef53b3c4833",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_AO.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_B.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds": "5028481ce1d6308f0409f9c36890487f058e955a92968416312d0370fd1e621c",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds": "6e6fafe522ff2a4b1ada96a4ffd37c3e5bcbb730e457fadcce23d308c3a072c3",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_N.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
+        "Civ Supply Chains/Textures/CSC_APOTHECARIES_O.dds": "a77381d56b44e1f70ee0313c00cf6c8c803039b15b6da35657670ef53b3c4833",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "1b1e30b120c8bcc824e47ac7416c54f124065184471c0595e89126d861faaff2",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "3f6fd800a04735072b3ac70bf082878d31c15ade7be98c80e57c1418bc27a78a",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "7756d19a5c6d4d1649a84534c473226fa2611a1ac66b1ccaa21322802c9ef3e5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "c11ac66c58d0e8eb6c3f61895e6b408a0dcd24dab7dd824b88a5a291ba2eb37d",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/CSC_Atlas_B_APOTHECARIES_2k.xcf": "cb4f77ddccddbe48a4439603f8b4a23b8ac40c7ed4753c1d041951489c5bda98"
       },
       "stale": {
@@ -235,7 +235,7 @@
         "yard": "changed or missing project/tools/art/aprons/layout.py",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
         "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/_FINAL/CN6/CSC_APOTHECARIES_Alchemist_CON+PIL.cn6"
       }
@@ -249,10 +249,10 @@
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast": "f626acab8579290e34cfe021aab5c7d19f67c83c36321cfe9b13bb88d7ea1154",
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "a820b15d27ab0775170b54b64b4264149525661cde1829a13b18e26cc6864f10",
         "Civ Supply Chains/Assets/CSC_ALL_Barrel_Classical_Worked.ast": "f683ffdc29fbfd4e20e1a37199402bf01b3cfab743a7e2a50891dedcbcc4cbb5",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758"
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "1b1e30b120c8bcc824e47ac7416c54f124065184471c0595e89126d861faaff2",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "3f6fd800a04735072b3ac70bf082878d31c15ade7be98c80e57c1418bc27a78a",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "7756d19a5c6d4d1649a84534c473226fa2611a1ac66b1ccaa21322802c9ef3e5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "c11ac66c58d0e8eb6c3f61895e6b408a0dcd24dab7dd824b88a5a291ba2eb37d"
       },
       "stale": {
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
@@ -262,7 +262,7 @@
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
         "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/_FINAL/CN6/CSC_APOTHECARIES_Alchemist_CON+PIL.cn6"
       }
@@ -283,7 +283,7 @@
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
         "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
         "lighting": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
         "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/_FINAL/CN6/CSC_APOTHECARIES_Alchemist_CON+PIL.cn6"
@@ -302,7 +302,7 @@
       },
       "stale": {
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
         "audits": "changed or missing project/tools/art/aprons/verify.py",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
@@ -369,7 +369,7 @@
       },
       "stale": {
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
         "audits": "changed or missing project/tools/art/aprons/verify.py",
         "handoff": "changed or missing project/tools/art/aprons/README.md",
@@ -397,7 +397,7 @@
         "audits": "changed or missing project/tools/art/aprons/verify.py",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
         "handoff": "changed or missing project/tools/art/aprons/README.md",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
         "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/_FINAL/CN6/CSC_APOTHECARIES_Alchemist_CON+PIL.cn6"
       }

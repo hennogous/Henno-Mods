@@ -62,7 +62,8 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Workshop-rotation/models.json": "f3e6623a980f6142e1c9544e7f4f4c1f307b044b2aa1fff8e723a8ef70a069b1"
       },
       "stale": {
-        "brief": "changed or missing project/docs/art/tailors-quarter-art.md"
+        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "preview": {
@@ -82,7 +83,8 @@
         "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
         "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
-        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx"
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "allocation": {
@@ -100,7 +102,8 @@
       },
       "stale": {
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo"
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "structure": {
@@ -113,7 +116,8 @@
         "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx": "22d5633d6b9fa0d1c3abdf335876a990d2f832d663a55bc074b6161d12498f59"
       },
       "stale": {
-        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx"
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "yard": {
@@ -131,7 +135,8 @@
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo"
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "shell": {
@@ -144,7 +149,8 @@
         "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx": "71cc6eca09a28147ea8fa59a544dd8331b0ab91d326551bfd14e5bf2e06811e7"
       },
       "stale": {
-        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx"
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "service": {
@@ -161,7 +167,8 @@
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
         "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo"
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "paint": {
@@ -178,7 +185,8 @@
       ],
       "stale": {
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo"
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "game": {
@@ -194,7 +202,9 @@
       "stale": {
         "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp"
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
+        "blockout": "changed or missing project/tools/art/textile/profile.json",
+        "assembly": "Keep the saved AE placements while combining fixed attachments on their existing support."
       }
     },
     "relief": {
@@ -204,13 +214,14 @@
       "date": "2026-12-26T07:16:19+00:00",
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/verify.log": "a905ae8a150c2f6aecb55d631c01fac08f47a1d6a20a4ddd25ad976e6fbe29a9",
-        "Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds": "6cd48bd05bcee7e2ca8f26ea5f344f97f472aeaa4293ddd81fabcbb427ad9765"
+        "Civ Supply Chains/Textures/CSC_TAILORS_N.dds": "6cd48bd05bcee7e2ca8f26ea5f344f97f472aeaa4293ddd81fabcbb427ad9765"
       },
       "stale": {
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo"
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "effects": {
@@ -231,7 +242,8 @@
         "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
         "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
-        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx"
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "lighting": {
@@ -240,14 +252,15 @@
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
       "date": "2026-12-27T15:55:39+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4",
+        "Civ Supply Chains/Textures/CSC_ALL_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4",
         "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx": "0fb57d5e8c0da05478752712308e3d473a0c1125dec4c298c09bc69f465a5f86",
         "Civ Supply Chains/Lights/DL_CSC_Delivery.lit": "44a5641b64b4cab8d26f0504e2d3c26f7ba236f71ddb175bdff05ca29ed4ae92",
         "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast": "b1dcdf9e80f277e8441728eba459d3f418cc9ad3f7c7844b9ecc2f2a321998ce",
         "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast": "70fcfbe96ac3c465c9470e0c63f42f220f950e65fc527b2f630198469560d3a7"
       },
       "stale": {
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast"
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "ao": {
@@ -257,16 +270,17 @@
       "date": "2026-12-26T07:16:20+00:00",
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/verify.log": "a905ae8a150c2f6aecb55d631c01fac08f47a1d6a20a4ddd25ad976e6fbe29a9",
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds": "5d7864411105bf4d5fa28ab67383550af3b1524df55b37596a2ff9d12251eda6"
+        "Civ Supply Chains/Textures/CSC_TAILORS_AO.dds": "5d7864411105bf4d5fa28ab67383550af3b1524df55b37596a2ff9d12251eda6"
       },
       "stale": {
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
         "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
-        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx"
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "atlas": {
@@ -278,51 +292,34 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/verify.log": "a905ae8a150c2f6aecb55d631c01fac08f47a1d6a20a4ddd25ad976e6fbe29a9",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Materials.png": "366ea7e54c2086fe3b40028a342706f2453c44c7ab53d83253fad2e6ed6e6252",
         "project/tools/art/companions/BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP.json": "6106e516d424394051b247e41a66f0eafe9fbc274b63c5cc2241e1f61f4a4a3d",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS.dds": "4c51126a09379568a4a56e12f6736b79f2e974f006436560d5119d211d01bde9",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds": "03f571beca89c55691d274b36c90bc3631ebca6bf0ee392205a6a7849fdb3435",
-        "Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds": "6cd48bd05bcee7e2ca8f26ea5f344f97f472aeaa4293ddd81fabcbb427ad9765",
-        "Civ Supply Chains/Textures/CSC_Atlas_G_TAILORS.dds": "5dfa760096e06f800b239ed8fba5a25eea1b26b2d1606123df6dbb5f9d6ec142",
-        "Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds": "0eb7eef5b648981e34986bdc015417ac7e46ca4c9199079444ffbe7ffa32c2fe"
+        "Civ Supply Chains/Textures/CSC_TAILORS_B.dds": "4c51126a09379568a4a56e12f6736b79f2e974f006436560d5119d211d01bde9",
+        "Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds": "03f571beca89c55691d274b36c90bc3631ebca6bf0ee392205a6a7849fdb3435",
+        "Civ Supply Chains/Textures/CSC_TAILORS_N.dds": "6cd48bd05bcee7e2ca8f26ea5f344f97f472aeaa4293ddd81fabcbb427ad9765",
+        "Civ Supply Chains/Textures/CSC_TAILORS_G.dds": "5dfa760096e06f800b239ed8fba5a25eea1b26b2d1606123df6dbb5f9d6ec142",
+        "Civ Supply Chains/Textures/CSC_TAILORS_M.dds": "0eb7eef5b648981e34986bdc015417ac7e46ca4c9199079444ffbe7ffa32c2fe"
       },
       "stale": {
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
         "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
         "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
-        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx"
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "assembly": {
-      "state": "checked",
-      "note": "Gallery 31 split the existing 280 vertices into 220 loom and 60 flax. Preserved the three UV sets, weights and painted material. Worked budgets 1981 and 2197. Construction 2191 and Pillaged 1713 unchanged.",
+      "state": "partial",
+      "note": "27 Dec 2026. Cart and 180-vertex sail load share the cart pivot. Both Worked only. Service Worked remains 3699 scene vertices and 2227 budgeted including the bespoke cart. Native and Quarter audits passed. Original and consolidated cart silhouettes matched. No other Gallery 31 placement changed. See Desktop/Codex/CSC-consolidate-20261227. Live confirmation pending. Earlier evidence follows. Gallery 31 split the existing 280 vertices into 220 loom and 60 flax. Preserved the three UV sets, weights and painted material. Worked budgets 1981 and 2197. Construction 2191 and Pillaged 1713 unchanged.",
       "rule": "ced326bd19352cda490b0df1333fcc8ab04045e729117107f8589641072bdbcf",
-      "date": "2026-12-26T16:09:20+00:00",
+      "date": "2026-12-27T21:16:48+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast": "9b08dd10632f808a04d5b562bb7bd350e91ae00ed92431c5babf39830a458fcc",
-        "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast": "fab574eac9d6c733967a950494364d0a8494ff46993051ebc58b3d242c777fb0",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/check.log": "749ffe9d5d87bfd6cc99b02ef7e612136eb4dd00badc36d0f1f63f07c6bc8429",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Workshop-Loom-20261226/hero.log": "2d526f1add0483ba127047a5617375d126aa0af72b1165bf47f719fac492bad2",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Textile Workshop/Gallery-31/Masters/CSC_TAILORS_Textile_Workshop_Loom.blend": "4690419c91ba0ac572d37659d4c607ee509c8723098299be0f476f293d31425f",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Textile Workshop/Gallery-31/Masters/CSC_TAILORS_Textile_Workshop_Flax.blend": "9c6bbc0083b7ac14e63dd3447b2517997156146d95c476a08467b65548954b39",
-        "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_Loom.fgx": "a2f2c65fd434923819ef957cb75d9b3c23dd81ff2d68fd82c743be546bb1c6d7",
-        "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_Loom.geo": "c53f7fa7d39c2e789b83515fb3aa81f09c20a74941eb4648b1ab5dbb0c05ba76",
-        "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_Flax.fgx": "2db447d283d817452937548bb7ec5db1514a04177246812e29bf339b131f526e",
-        "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_Flax.geo": "b4204dc11f0d05944a3660f6d3dd2a92ad0b61ad4b5c9608a4b756da124861c9"
-      },
-      "stale": {
-        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
-        "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
-        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
-        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx"
+        "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_Cart.ast": "9fd35380b94fa3fa0b1fed9ac4dde99b676a8802407bc187642be731b31eb379",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_SailRollStack_Cart.fgx": "82a8ae6c4e21d60c47b95ade2239e702a9e3643c502fa042fad416ec2365aaec"
       }
     },
     "audits": {
@@ -342,11 +339,12 @@
         "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "assembly": "Keep the saved AE placements while combining fixed attachments on their existing support.",
         "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
         "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx",
-        "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Textile_Workshop.json"
+        "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Textile_Workshop.json",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "wiring": {
@@ -365,10 +363,11 @@
         "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "assembly": "Keep the saved AE placements while combining fixed attachments on their existing support.",
         "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
-        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx"
+        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "cook": {
@@ -381,6 +380,11 @@
         "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast": "8bd5f8bc11b79af3da7bc3d24b7ddea9a57a913a97d28d3e881a45625594e0f8",
         "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp": "15590360aaec4d58fe4d614a96cb004eb23825159096f1f2be958fcd7f6dd287",
         "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp": "21c217badfd0060df8da0d07b0e6faa9c8da97d268fe94ac49f5797426edb5f2"
+      },
+      "stale": {
+        "blockout": "changed or missing project/tools/art/textile/profile.json",
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
+        "assembly": "Keep the saved AE placements while combining fixed attachments on their existing support."
       }
     },
     "handoff": {
@@ -412,13 +416,14 @@
         "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "assembly": "Keep the saved AE placements while combining fixed attachments on their existing support.",
         "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
         "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx",
         "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Textile_Workshop.json",
         "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Textile Workshop/Gallery-31/Masters/CSC_TAILORS_Textile_Workshop_CON+PIL.blend",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp"
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     },
     "acceptance": {
@@ -435,15 +440,16 @@
         "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
+        "assembly": "Keep the saved AE placements while combining fixed attachments on their existing support.",
         "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.geo",
         "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop_CON+PIL.fgx",
         "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Textile_Workshop.json",
         "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Textile Workshop/Gallery-31/Masters/CSC_TAILORS_Textile_Workshop_CON+PIL.blend",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp"
+        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
+        "blockout": "changed or missing project/tools/art/textile/profile.json"
       }
     }
   },
-  "next": "Gallery-31 under Working Files/3D Art/TAILORS/Textile Workshop includes rotated house, split loom, flax and delivery. Keep 32B icon and Gallery 31 SV. Check loom, cart and both 2D treatments in game. No publication. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. 27 Dec window edits in the current masters and native models. Two casements on the long wall to the left in rear view and one centred beside the stair. See Desktop/Codex/hero-windows-1227/renders. Native hero and emissive checks passed. Check the cooked windows in game with Service and damage. Prior holds remain. Gallery 31 includes the new rear loft casement beside the chimney. Review the two lit bays and open damaged surrounds. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain."
+  "next": "Gallery-31 under Working Files/3D Art/TAILORS/Textile Workshop includes rotated house, split loom, flax and delivery. Keep 32B icon and Gallery 31 SV. Check loom, cart and both 2D treatments in game. No publication. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. 27 Dec window edits in the current masters and native models. Two casements on the long wall to the left in rear view and one centred beside the stair. See Desktop/Codex/hero-windows-1227/renders. Native hero and emissive checks passed. Check the cooked windows in game with Service and damage. Prior holds remain. Gallery 31 includes the new rear loft casement beside the chimney. Review the two lit bays and open damaged surrounds. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain. Check the loaded cart against a slope and on pillage."
 }

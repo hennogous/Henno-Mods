@@ -1,0 +1,18 @@
+{
+  "hero": "CSC_BAKERS_Bakery_Modern",
+  "checks": {
+    "assembly": {
+      "state": "partial",
+      "note": "27 Dec 2026. Parked locally. Both Modern Bakery variants use direct window box and sign models. All 264 vertices matched the previous attachment transforms. Service silhouette unchanged. Separate Modern-enabled test cook passed. Original editable masters retained. See Desktop/Codex/CSC-consolidate-20261227. Live confirmation pending.",
+      "rule": "ced326bd19352cda490b0df1333fcc8ab04045e729117107f8589641072bdbcf",
+      "date": "2026-12-27T21:16:56+00:00",
+      "files": {
+        "Civ Supply Chains/Assets/CSC_BAKERS_Bakery_Modern.ast": "7b36d0458d760b6b2c000d624af7ea8297f2d4ffea1a8e905bef9fdef13e93f5",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Bakery_Modern_2.ast": "1988cd0cbb98e4b9d1b8e0b15feaec10babf3cfe934f7441e0e9ef4fe9614ee4",
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Hanging_Sign_Modern.fgx": "765a8974ec53a01b1ddecb436f9b5789b97a7c55ae5efff94b323fff233e5085",
+        "Civ Supply Chains/Geometries/CSC_ALL_Window_Box_Modern.fgx": "7bb0d985feeeb9db345eff71a761a91915f920d4914af45761ac205c56bcca5c"
+      }
+    }
+  },
+  "next": "Parked in the local pantry. Retain the approved AE layout and v3 delivery masters. Keep parked. On reactivation verify both variants and facade contact on slopes."
+}
