@@ -753,19 +753,6 @@
         ]
       },
       {
-        "type": "UpdateDatabase",
-        "id": "ModSupport_6T",
-        "properties": {
-          "LoadOrder": "102"
-        },
-        "criteria": [
-          "ModSupport_6T"
-        ],
-        "files": [
-          "ModSupport/ModSupport_6T.sql"
-        ]
-      },
-      {
         "type": "UpdateText",
         "id": "CSC_A_RESOURCES_TEXT",
         "properties": {
@@ -1450,6 +1437,32 @@
         ],
         "files": [
           "Lua_UI/Adjacencies/CSC_PolicyCardEstimates.xml"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "ModSupport_6T",
+        "properties": {
+          "LoadOrder": "16000"
+        },
+        "criteria": [
+          "ModSupport_6T"
+        ],
+        "files": [
+          "ModSupport/ModSupport_6T.sql"
+        ]
+      },
+      {
+        "type": "UpdateText",
+        "id": "ModSupport_6T_TEXT",
+        "properties": {
+          "LoadOrder": "16000"
+        },
+        "criteria": [
+          "ModSupport_6T"
+        ],
+        "files": [
+          "ModSupport/ModSupport_6T_TEXT.sql"
         ]
       },
       {

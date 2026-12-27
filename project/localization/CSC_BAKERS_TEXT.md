@@ -2,6 +2,9 @@
 output: Civ Supply Chains/Text/CSC_BAKERS_TEXT.sql
 language: en_US
 
+## LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME
+Urbanization
+
 ### Bakers' Quarter
 
 ## LOC_DISTRICT_CSC_BAKERS_QUARTER_NAME
@@ -101,7 +104,7 @@ Café
 - +1 [ICON_Food] Food from the local Water Mill or Wind Mill, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +1 [ICON_Food] Food from each adjacent [ICON_CSC_SPEC] Specialty Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent Zoo or Ferris Wheel for every 5 [ICON_Citizen] Citizens in its city, and +1 [ICON_Culture] Culture in return.
-- At Urbanization:
+- At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}:
 - a Zoo adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex.
 - a Ferris Wheel adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in the Water Park: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Water Park.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, and +1 [ICON_Food] Food and +1 [ICON_Amenities] Amenity to the origin city in return, if the Café is locally supplied and the origin city does not have a Bakers' Quarter.
@@ -122,13 +125,13 @@ At Medieval Faires, a Market adjacent to a supplied Bakery establishes an {LOC_B
 Groundskeeper
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_DESCRIPTION
-At Urbanization, a Zoo adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, a Zoo adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex.
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME
 Ride Technician
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_DESCRIPTION
-At Urbanization, a Ferris Wheel adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in the Water Park: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Water Park.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, a Ferris Wheel adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in the Water Park: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Water Park.
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WATER
 - {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME}: {1_TotalAmount}% growth and {2_TotalStack} [ICON_GreatEngineer] Great Engineer {3_TotalStackCount : plural 1?point; other?points;}.
@@ -242,12 +245,12 @@ text-prefix: [NEWLINE][NEWLINE]
 
 +1 [ICON_Culture] Culture from each adjacent Café for every 5 [ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Urbanization, a Zoo adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, a Zoo adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex.
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_WATER
 +1 [ICON_Culture] Culture from each adjacent Café for every 5 [ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Urbanization, a Ferris Wheel adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in the Water Park: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Water Park.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, a Ferris Wheel adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in the Water Park: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Water Park.
 
 <!--
 ## LOC_CSC_BAKERS_STAGE_4_SERVICE_ENTER
@@ -269,7 +272,7 @@ text-prefix: [NEWLINE]
 ## LOC_CSC_BAKERS_STAGE_4_REQUIREMENT
 text-prefix: [NEWLINE][NEWLINE]
 
-At Urbanization, a district adjacent to a supplied Café establishes a local service:
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, a district adjacent to a supplied Café establishes a local service:
 -->
 
 ## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CSC_BAKERS_QUARTER_CHAPTER_CSCBASE_TITLE
@@ -370,7 +373,7 @@ Supply Chains
 ## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_ENTERTAINMENT_COMPLEX_CHAPTER_CSCHAIN_PARA_1
 Some visitors to the Entertainment Complex also enjoy refreshments from the adjacent Café.
 
-At Urbanization, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service if this district has a Zoo.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service if this district has a Zoo.
 
 ## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_STREET_CARNIVAL_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -378,7 +381,7 @@ Supply Chains
 ## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_STREET_CARNIVAL_CHAPTER_CSCHAIN_PARA_1
 Some visitors to the Street Carnival also enjoy refreshments from the adjacent Café.
 
-At Urbanization, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service if this district has a Zoo.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service if this district has a Zoo.
 
 ## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_HIPPODROME_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -386,7 +389,7 @@ Supply Chains
 ## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_HIPPODROME_CHAPTER_CSCHAIN_PARA_1
 Some visitors to the Hippodrome also enjoy refreshments from the adjacent Café.
 
-At Urbanization, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service if this district has a Zoo.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service if this district has a Zoo.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_ZOO_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -394,7 +397,7 @@ Supply Chains
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_ZOO_CHAPTER_CSCHAIN_PARA_1
 Some visitors to the Zoo also enjoy refreshments from the adjacent Café.
 
-At Urbanization, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in this district.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in this district.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_THERMAL_BATH_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -404,7 +407,7 @@ Between dips in the pools, visitors to the Thermal Bath gather over coffee and p
 
 +1 [ICON_Culture] Culture from each adjacent Café for every 5 [ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Urbanization, a Thermal Bath adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, a Thermal Bath adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex.
 
 ## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_WATER_ENTERTAINMENT_COMPLEX_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -412,7 +415,7 @@ Supply Chains
 ## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_WATER_ENTERTAINMENT_COMPLEX_CHAPTER_CSCHAIN_PARA_1
 Some visitors to the Water Park also enjoy refreshments from the adjacent Café.
 
-At Urbanization, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service if this district has a Ferris Wheel.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service if this district has a Ferris Wheel.
 
 ## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_WATER_STREET_CARNIVAL_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -420,7 +423,7 @@ Supply Chains
 ## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_WATER_STREET_CARNIVAL_CHAPTER_CSCHAIN_PARA_1
 Some visitors to the Copacabana also enjoy refreshments from the adjacent Café.
 
-At Urbanization, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service if this district has a Ferris Wheel.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service if this district has a Ferris Wheel.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_FERRIS_WHEEL_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -428,7 +431,7 @@ Supply Chains
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_FERRIS_WHEEL_CHAPTER_CSCHAIN_PARA_1
 Some visitors to the Ferris Wheel also enjoy refreshments from the adjacent Café.
 
-At Urbanization, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in this district.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in this district.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_CHAPTER_CSCHAIN_TITLE
 Supply Chains

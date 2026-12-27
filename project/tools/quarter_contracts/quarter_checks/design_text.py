@@ -155,7 +155,14 @@ def effective_text(actions, enabled):
         for criteria, sql in actions:
             if criteria <= enabled:
                 db.executescript(sql)
-        return dict(db.execute("SELECT Tag,Text FROM LocalizedText WHERE Language='en_US'"))
+        texts = dict(db.execute("SELECT Tag,Text FROM LocalizedText WHERE Language='en_US'"))
+    # Resolve only the five movable Service names. Leave other tag references
+    # intact for the customer, building and notification contract checks.
+    return {tag: resolve_unlocks(text, texts) for tag, text in texts.items()}
+
+
+def resolve_unlocks(text, texts):
+    return re.sub(r"\{(LOC_CSC_\w+_UNLOCK_NAME)\}", lambda m: texts.get(m[1], m[0]), text)
 
 
 def validate_design_text(root: Path):

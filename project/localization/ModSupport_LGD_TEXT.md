@@ -27,7 +27,7 @@ WHERE Tag = 'LOC_DISTRICT_CSC_BAKERS_QUARTER_DESCRIPTION'
 - +1 [ICON_Food] Food from the local Water Mill or Wind Mill, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +1 [ICON_Food] Food from each adjacent [ICON_CSC_SPEC] Specialty Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent Zoo, Ferris Wheel or Conservatory (Leugi) for every 5 [ICON_Citizen] Citizens in its city, and +1 [ICON_Culture] Culture in return.
-- At Urbanization:
+- At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}:
 - a Zoo adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex.
 - a Ferris Wheel adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in the Water Park: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Water Park.
 - a Conservatory (Leugi) adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service in the Garden: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Garden.
@@ -37,12 +37,12 @@ WHERE Tag = 'LOC_DISTRICT_CSC_BAKERS_QUARTER_DESCRIPTION'
 Horticulturist
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_DESCRIPTION
-At Urbanization, a Conservatory (Leugi) adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service in the Garden: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Garden.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, a Conservatory (Leugi) adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service in the Garden: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Garden.
 
 ## LOC_CSC_BAKERS_STAGE_4_REQUIREMENT
 text-prefix: [NEWLINE][NEWLINE]
 
-At Urbanization:
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}:
 
 ## LOC_CSC_BAKERS_STAGE_4_SERVICE_GARDEN
 text-prefix: [NEWLINE]
@@ -54,7 +54,7 @@ text-prefix: [NEWLINE][NEWLINE]
 
 +1 [ICON_Culture] Culture from each adjacent Café for every 5 [ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Urbanization, a Conservatory (Leugi) adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service in the Garden: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Garden.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, a Conservatory (Leugi) adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service in the Garden: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Garden.
 
 ## LOC_CSC_BAKERS_STAGE_4_CIVIC
 - A Zoo adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex.
@@ -89,7 +89,7 @@ Supply Chains
 ## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_LEU_GARDEN_CHAPTER_CSCHAIN_PARA_1
 Some visitors to the Garden also enjoy refreshments from the adjacent Café.
 
-At Urbanization, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service if this district has a Conservatory.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service if this district has a Conservatory.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_LEU_CONSERVATORY_CHAPTER_CSCHAIN_TITLE
 Supply Chains
@@ -97,7 +97,7 @@ Supply Chains
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_LEU_CONSERVATORY_CHAPTER_CSCHAIN_PARA_1
 The Conservatory completes the Garden side of the Bakers' Quarter service chain, much as the Zoo and Ferris Wheel complete the Entertainment and Water Park sides.
 
-At Urbanization, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service in this Garden: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, plus +1 [ICON_Citizen] Citizen slot in the district.
+At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service in this Garden: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, plus +1 [ICON_Citizen] Citizen slot in the district.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_CHAPTER_CSCHAIN_TITLE
 Supply Chains

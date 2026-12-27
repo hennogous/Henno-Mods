@@ -55,7 +55,7 @@ Scoped measurements, experiments and historical reviews. These do not override t
 - [geometry-patterns](art/geometry-patterns.md) â€” **Historical**; Native asset interpretation.
 - [Pantry study and kit-free Stonecutter](art/pantry-stonecutter.md) — **Experiment** with 30 Worked assets, material comparisons and a Blender trial.
 - [SKILL-REVIEW](mods/SKILL-REVIEW.md) â€” **Historical**; Reference-mod research.
-- [Grand Eras unlock proposal](mods/grand-eras-unlock-proposal.md) â€” **Draft**; Bakers/Tailors research mapping, regular-Service sequencing, text scope and the retained Wonder exception.
+- [Grand Eras compatibility](mods/grand-eras-unlock-proposal.md) covers the three playable Quarters, research tree entries, Eureka and in-game verification.
 
 - [Native material-marker experiment](mods/csc-ai-markers-rejected-20261017.md) — **Rejected**; native placement previews recognized the signal, but real feature objects caused AI clearing loops and district-placement tradeoffs. Prototype removed.
 

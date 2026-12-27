@@ -2,6 +2,9 @@
 output: Civ Supply Chains/Text/CSC_TAILORS_TEXT.sql
 language: en_US
 
+## LOC_CSC_TAILORS_STAGE_3_UNLOCK_NAME
+Divine Right
+
 ### Tailors' Quarter
 
 ## LOC_DISTRICT_CSC_TAILORS_QUARTER_NAME
@@ -30,7 +33,7 @@ Tailor
 ## LOC_BUILDING_CSC_TAILORS_TAILOR_DESCRIPTION
 - +1 [ICON_Culture] Culture from the local Textile Workshop, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold from each adjacent Temple or Market per [ICON_Citizen] Citizen in its city, and +0.1 [ICON_Culture] Culture per [ICON_Citizen] Citizen to that city in return.
-- At Divine Right, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
+- At {LOC_CSC_TAILORS_STAGE_3_UNLOCK_NAME}, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, and +1 [ICON_Culture] Culture and +1 [ICON_Amenities] Amenity to the origin city in return, if the Tailor is locally supplied and the origin city does not have a Tailors' Quarter.
 
 ## LOC_BUILDING_CSC_TAILORS_FASHION_HOUSE_NAME
@@ -57,7 +60,7 @@ At Naval Tradition, a Lighthouse adjacent to a supplied Textile Workshop establi
 Sacristan
 
 ## LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_DESCRIPTION
-At Divine Right, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
+At {LOC_CSC_TAILORS_STAGE_3_UNLOCK_NAME}, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 
 ## LOC_CSC_TAILORS_STAGE_3_MARKET_EFFECT
 +0.1 [ICON_Culture] Culture from each adjacent Tailor per [ICON_Citizen] Citizen in this city, and +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen in return.
@@ -70,14 +73,14 @@ text-prefix: [NEWLINE][NEWLINE]
 ## LOC_CSC_TAILORS_STAGE_3_TEMPLE_EFFECT
 +0.1 [ICON_Culture] Culture from each adjacent Tailor per [ICON_Citizen] Citizen in this city, and +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen in return.
 
-At Divine Right, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
+At {LOC_CSC_TAILORS_STAGE_3_UNLOCK_NAME}, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 
 ## LOC_CSC_TAILORS_STAGE_3_TEMPLE_EFFECT_APPEND
 text-prefix: [NEWLINE][NEWLINE]
 
 +0.1 [ICON_Culture] Culture from each adjacent Tailor per [ICON_Citizen] Citizen in this city, and +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen in return.
 
-At Divine Right, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
+At {LOC_CSC_TAILORS_STAGE_3_UNLOCK_NAME}, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 
 ## LOC_CSC_TAILORS_STAGE_3_CIVIC
 - A Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.

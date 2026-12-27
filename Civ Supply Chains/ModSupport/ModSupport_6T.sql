@@ -1,4 +1,121 @@
--- ModSupport_6T
--- Author: Shadow
--- DateCreated: 2025-08-09 09:41:19
---------------------------------------------------------------
+-- Grand Eras (6T Core). Run after JNR's boost migration (12000), customer
+-- changes (13000) and special tree unlock population (15000).
+
+-- Only research changes. Preserve costs, both Mill options and each Quarter's
+-- independent Stage 3 and Stage 4 construction paths from its Stage 2 building.
+UPDATE Buildings SET PrereqCivic = 'CIVIC_6T_MERCHANT_LEAGUES' WHERE BuildingType = 'BUILDING_CSC_BAKERS_BAKERY';
+UPDATE Buildings SET PrereqCivic = 'CIVIC_6T_ESTATES' WHERE BuildingType = 'BUILDING_CSC_TAILORS_TAILOR';
+UPDATE Buildings SET PrereqTech = 'TECH_6T_CALENDAR' WHERE BuildingType = 'BUILDING_CSC_APOTHECARIES_HERBALIST';
+UPDATE Buildings SET PrereqTech = 'TECH_6T_ALCHEMY', PrereqCivic = NULL WHERE BuildingType = 'BUILDING_CSC_APOTHECARIES_APOTHECARY';
+UPDATE Buildings SET PrereqTech = 'TECH_PRINTING', PrereqCivic = NULL WHERE BuildingType = 'BUILDING_CSC_APOTHECARIES_ALCHEMIST';
+
+-- The shared Service checks also gate the corresponding art properties.
+-- Conservation covers all Café customers, including Leugi's Conservatory.
+UPDATE RequirementArguments SET Value = 'CIVIC_CONSERVATION'
+WHERE RequirementId = 'REQ_CSC_STAGE_4_EFFECT_TECH_OR_CIVIC' AND Name = 'CivicType';
+
+UPDATE RequirementArguments SET Value = 'CIVIC_6T_PATRONAGE'
+WHERE RequirementId = 'REQ_CSC_TAILORS_PLAYER_HAS_DIVINE_RIGHT' AND Name = 'CivicType';
+
+UPDATE RequirementArguments SET Value = 'CIVIC_6T_CONSECRATION'
+WHERE RequirementId = 'REQ_CSC_APOTHECARIES_PLAYER_HAS_MYSTICISM' AND Name = 'CivicType';
+
+UPDATE RequirementArguments SET Value = 'TECH_METAL_CASTING'
+WHERE RequirementId = 'REQ_CSC_APOTHECARIES_PLAYER_HAS_GUNPOWDER' AND Name = 'TechnologyType';
+
+UPDATE RequirementArguments SET Value = 'TECH_6T_MEDICINE'
+WHERE RequirementId = 'REQ_CSC_APOTHECARIES_PLAYER_HAS_CHEMISTRY' AND Name = 'TechnologyType';
+
+-- Removing the vanilla Water Mill can cascade away the Construction boost
+-- before 6T moves it to Spinning Wheel. Leave Construction and any surviving
+-- third-party objective alone. A surviving vanilla mill objective becomes
+-- the same two-workshop Eureka as the missing-row case.
+UPDATE Boosts
+SET BoostClass = 'BOOST_TRIGGER_HAVE_X_BUILDINGS',
+    BuildingType = 'BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP',
+    NumItems = 2,
+    TriggerDescription = 'LOC_CSC_6T_SPINNING_WHEEL_TRIGGER',
+    TriggerLongDescription = 'LOC_CSC_6T_SPINNING_WHEEL_STORY'
+WHERE TechnologyType = 'TECH_6T_SPINNING_WHEEL' AND BuildingType = 'BUILDING_WATER_MILL';
+
+INSERT INTO Boosts
+    (
+        TechnologyType,
+        Boost,
+        BoostClass,
+        BuildingType,
+        NumItems,
+        TriggerDescription,
+        TriggerLongDescription
+    )
+SELECT
+        'TECH_6T_SPINNING_WHEEL',
+        40,
+        'BOOST_TRIGGER_HAVE_X_BUILDINGS',
+        'BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP',
+        2,
+        'LOC_CSC_6T_SPINNING_WHEEL_TRIGGER',
+        'LOC_CSC_6T_SPINNING_WHEEL_STORY'
+WHERE NOT EXISTS (SELECT 1 FROM Boosts WHERE TechnologyType = 'TECH_6T_SPINNING_WHEEL');
+
+-- Dockmaster Production is an explicit era x promotion class matrix.
+-- Copy just the Classical attachments and effects for the new era, retaining
+-- the same Lighthouse, supply, amount and class. Do not copy the Admiral point.
+CREATE TEMP TABLE CSC_6T_Dockmaster AS
+SELECT ModifierId AS SourceId, REPLACE(ModifierId, '_CLASSICAL_', '_6T_POST_CLASSICAL_') AS TargetId
+FROM Modifiers
+WHERE ModifierId GLOB 'MOD_CSC_TAILORS_STAGE_2_DOCKMASTER_ATTACH_CLASSICAL_NAVAL_*'
+   OR ModifierId GLOB 'MOD_CSC_TAILORS_DOCKMASTER_EFFECT_CLASSICAL_NAVAL_*';
+
+INSERT INTO Modifiers
+        (   ModifierId,   ModifierType,   OwnerRequirementSetId,   SubjectRequirementSetId   )
+SELECT d.TargetId, m.ModifierType, m.OwnerRequirementSetId, m.SubjectRequirementSetId
+FROM CSC_6T_Dockmaster d JOIN Modifiers m ON m.ModifierId = d.SourceId;
+
+INSERT INTO ModifierArguments
+        (   ModifierId,   Name,   Value   )
+SELECT d.TargetId, a.Name,
+       CASE a.Name
+           WHEN 'ModifierId' THEN REPLACE(a.Value, '_CLASSICAL_', '_6T_POST_CLASSICAL_')
+           WHEN 'EraType' THEN 'ERA_6T_POST_CLASSICAL'
+           ELSE a.Value
+       END
+FROM CSC_6T_Dockmaster d JOIN ModifierArguments a ON a.ModifierId = d.SourceId;
+
+INSERT INTO BuildingModifiers
+        (   BuildingType,   ModifierId   )
+SELECT b.BuildingType, d.TargetId
+FROM CSC_6T_Dockmaster d JOIN BuildingModifiers b ON b.ModifierId = d.SourceId;
+
+DROP TABLE CSC_6T_Dockmaster;
+
+-- 6T clears ordinary research descriptions. Its custom unlocks use the
+-- existing Service icon, localized tooltip and Civilopedia page. Joining
+-- Buildings includes the Horticulturist only when the Garden patch ran.
+INSERT INTO CivicSpecialUnlockables
+        (   Unlockable,   PrereqCivic,   Description,   Background,   Icon,   Civilopedia   )
+SELECT b.BuildingType, s.Civic, b.Description, 'OTHER', b.BuildingType, b.BuildingType
+FROM Buildings b
+JOIN (
+    SELECT 'BUILDING_CSC_BAKERS_STAGE_2_SERVICE' AS Service, 'CIVIC_FEUDALISM' AS Civic
+    UNION ALL SELECT 'BUILDING_CSC_BAKERS_STAGE_3_SERVICE', 'CIVIC_MEDIEVAL_FAIRES'
+    UNION ALL SELECT 'BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER', 'CIVIC_CONSERVATION'
+    UNION ALL SELECT 'BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER', 'CIVIC_CONSERVATION'
+    UNION ALL SELECT 'BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN', 'CIVIC_CONSERVATION'
+    UNION ALL SELECT 'BUILDING_CSC_TAILORS_STAGE_2_SERVICE', 'CIVIC_NAVAL_TRADITION'
+    UNION ALL SELECT 'BUILDING_CSC_TAILORS_STAGE_3_SERVICE', 'CIVIC_6T_PATRONAGE'
+    UNION ALL SELECT 'BUILDING_CSC_TAILORS_STAGE_4_SERVICE', 'CIVIC_OPERA_BALLET'
+    UNION ALL SELECT 'BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BOLSHOI', 'CIVIC_OPERA_BALLET'
+    UNION ALL SELECT 'BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BROADWAY', 'CIVIC_OPERA_BALLET'
+    UNION ALL SELECT 'BUILDING_CSC_TAILORS_STAGE_4_SERVICE_SYDNEY', 'CIVIC_OPERA_BALLET'
+    UNION ALL SELECT 'BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE', 'CIVIC_6T_CONSECRATION'
+) s ON s.Service = b.BuildingType;
+
+INSERT INTO TechSpecialUnlockables
+        (   Unlockable,   PrereqTech,   Description,   Background,   Icon,   Civilopedia   )
+SELECT b.BuildingType, s.Tech, b.Description, 'OTHER', b.BuildingType, b.BuildingType
+FROM Buildings b
+JOIN (
+    SELECT 'BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE' AS Service, 'TECH_METAL_CASTING' AS Tech
+    UNION ALL SELECT 'BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE', 'TECH_6T_MEDICINE'
+) s ON s.Service = b.BuildingType;

@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "project/tools/quarter_contracts"))
 import loc_md_to_sql as LOC
 import validate_localization_patterns as PATTERNS
 from quarter_checks.design_text import (
-    BUILDINGS, ICONS, customer_catalogue, effective_text, text_actions, validate_customer_pages, validate_market,
+    BUILDINGS, ICONS, customer_catalogue, effective_text, resolve_unlocks, text_actions, validate_customer_pages, validate_market,
 )
 
 
@@ -467,7 +467,8 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                     tag = self.tag if garden else self.tag.removesuffix("_GARDEN")
                     row = db.execute("SELECT Text FROM LocalizedText WHERE Language='en_US' AND Tag=?", (tag,)).fetchone()
                     self.assertIsNotNone(row)
-                    description = row[0]
+                    parts = dict(db.execute("SELECT Tag,Text FROM LocalizedText WHERE Language='en_US'"))
+                    description = resolve_unlocks(row[0], parts)
                     self.assertEqual(LOC.validate_engine_rendered_building_stats_omitted(description), [])
                     self.assertEqual("Industry" in description, monopolies)
                     self.assertEqual("Conservator" in description, garden)
@@ -484,8 +485,7 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                     self.assertNotIn("Trade Routes and Services require", description)
                     self.assertIn("At Urbanization", description)
                     if garden:
-                        parts = dict(db.execute("SELECT Tag,Text FROM LocalizedText WHERE Language='en_US'"))
-                        intro = parts["LOC_CSC_BAKERS_STAGE_4_REQUIREMENT"]
+                        intro = resolve_unlocks(parts["LOC_CSC_BAKERS_STAGE_4_REQUIREMENT"], parts)
                         clause = parts["LOC_CSC_BAKERS_STAGE_4_SERVICE_GARDEN"]
                         self.assertEqual(intro, "[NEWLINE][NEWLINE]At Urbanization:")
                         self.assertIn(clause, description)

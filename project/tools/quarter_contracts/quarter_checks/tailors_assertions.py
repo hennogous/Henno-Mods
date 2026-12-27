@@ -1599,7 +1599,9 @@ def _stage3_assertions(
     if description is None:
         failures.append("Tailor description is missing")
     else:
-        failures.extend(_validate_tailor_description(description.group(1)))
+        from quarter_checks.design_text import resolve_unlocks
+        unlocks = dict(re.findall(r"^## (LOC_CSC_\w+_UNLOCK_NAME)\n([^\n]+)", source, re.MULTILINE))
+        failures.extend(_validate_tailor_description(resolve_unlocks(description.group(1), unlocks)))
     tailor_tags = re.findall(r"^## (LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_TAILORS_TAILOR_CHAPTER_[A-Z0-9_]+)$", source, flags=re.MULTILINE)
     _expect(failures, tailor_tags, [
         "LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_TAILORS_TAILOR_CHAPTER_CSCHAIN_TITLE",

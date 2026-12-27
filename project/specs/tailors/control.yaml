@@ -22,7 +22,7 @@ locked_sources:
   - path: project/localization/CSC_BAKERS_TEXT.md
     role: localization_reference
     # Reviewed against the public Quarter gameplay bullets and conditional variants.
-    sha256: 5b0de60a8c6e5669e682037e28de8fc03720f2bff3b7e4ae6f48b75095a74eda
+    sha256: 00e2212cfc532d28180400a090fc367b247ce96e3952f2baf509c3b65080a1d8
 
 contract_approvals:
   design_transcription:

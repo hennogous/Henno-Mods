@@ -234,7 +234,7 @@ Stage 3: Consumer goods
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_CONSUMER_CHAPTER_CONTENT_PARA_1
 Procures intermediary goods from a stage 2 supplier in the Quarter, and processes those into consumer goods (e.g. Bakery, Tailor, Carpenter) ready for sale to the general city population.
-- [ICON_Bullet] Most stage 3 buildings unlock at Guilds, with some thematic variation.
+- [ICON_Bullet] Stage 3 buildings unlock during the Medieval Era.
 - [ICON_Bullet] Requires a stage 2 (intermediary goods) building in the Quarter.
 - [ICON_Bullet] Medium construction and maintenance cost.
 - [ICON_Bullet] These buildings provide the dual benefit of a minor flat yield, as well as a yield that scales with each [ICON_Citizen] Citizen in the city, good for growing cities.
@@ -272,7 +272,7 @@ Stage 4: Specialty goods
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SPECIALTY_CHAPTER_CONTENT_PARA_1
 Procures intermediary goods from a stage 2 supplier in the Quarter and various [ICON_CSC_SPEC] Specialty Materials from stage 1 suppliers, and transforms them into specialty goods (e.g. Café, Fashion House, Luthier) for sale to select customers.
-- [ICON_Bullet] Most stage 4 buildings unlock at Humanism, with some unlocking at more appropriate Renaissance techs or civics.
+- [ICON_Bullet] Stage 4 buildings unlock during the Renaissance Era.
 - [ICON_Bullet] Requires a stage 2 (intermediary goods) building in the Quarter.
 - [ICON_Bullet] This means that there is a fork in the progression tree for supply chain stages, with a stage 3 building not being required for a stage 4 building.
 - [ICON_Bullet] Scaling yields that support tall play and large cities.
