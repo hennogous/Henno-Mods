@@ -1,4 +1,15 @@
-# Fashion House coach — 13 October 2026
+# Fashion House coach — 27 December 2026
+
+Henno always had to scale the coach up. Both meshes were authored at 1.0.
+Later AE edits use 1.2 at the three active placements.
+The old 1.681271 factor is in the meshes. Master and wardrobe in
+`Working Files/3D Art/Props/Tailors/Fashion Coach/revision-03`, Shared 01
+r048. See [production notes](../project/docs/art/fashion-house-coach.md).
+Preserve the revised wardrobe when using historical Pair-10 tooling.
+Windows and MacOS cooks passed. Live review pending. Temporary backups
+and checks in Desktop/Codex/Coach-Style-1227.
+
+## Historical delivery — 13 October 2026
 
 Current master: `C:/Users/Shadow/Desktop/Working Files/3D Art/Props/Tailors/Fashion Coach/revision-02/CSC_TAILORS_Fashion_Coach.blend`.
 Standalone installed asset `CSC_TAILORS_Fashion_Coach`: 937 exported vertices,

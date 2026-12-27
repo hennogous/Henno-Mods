@@ -151,7 +151,7 @@ def openings(s,shell):
     # mullions, keystones, glass and their recesses all belong to B.
     for x,y,z,angle in [(-43,0,45,0),(22,26,11,90),(22,36,44,90),
                          (0,56,45,180),(-39,56,45,180),(-62,26,45,-90),
-                         (-40,56,11,180),(-62,26,11,-90)]:
+                         (-20,56,11,180),(-62,26,11,-90)]:
         if shell and z>40:continue
         s.pose(x,y,z,angle)
         s.panel(0,-.32,0,23,20,'window')
@@ -172,7 +172,10 @@ def openings(s,shell):
                 continue
             if max(local[:,2])<10 or min(local[:,2])>10:
                 continue
-            c['room_uv']=centre+(local[:,[0,2]]-[0,10])*[47/39,-1.16]
+            # Centre the lower rear halo under the glass. The full wall is
+            # 84 units wide and the receiver has 44 texels to its right.
+            scale = 1 if angle == 180 and z < 40 and c['key'] == 'plaster' else 47/39
+            c['room_uv']=centre+(local[:,[0,2]]-[0,10])*[scale,-1.16]
         if z>=44 and angle in (0,90):
             s.beam((-11.75,-.6,.5),(11.75,-.6,.5),1.3,3.4,'render')
     s.pose()

@@ -1,5 +1,10 @@
 # Fashion House · Pair 10
 
+**Coach update, 27 December.** This historical pair uses the original
+coach scale. The [revision 03 coach and wardrobe](../../../docs/art/fashion-house-coach.md)
+already include that scale. Keep the saved 1.2 placement. Preserve the current
+Service AST and revised wardrobe when rebuilding from Pair 10.
+
 Henno approved Arbor 09 and edited the saved Standard. The two editable
 masters are in `Desktop/Working Files/3D Art/TAILORS/Fashion House/Pair-10`,
 under Standard and Service. Both retain his layout. Masters contains one

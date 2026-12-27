@@ -1,10 +1,53 @@
 # Fashion House coach
 
+## Revision 03 · 27 December 2026
+
+Both coach meshes include the former 1.681271 placement multiplier.
+Revision 03 was authored at **1.0**. Preserve the later **1.2** placements
+saved in Asset Editor. The Service Café and Alchemist use the plain coach.
+The Service Fashion House uses the loaded coach with the wardrobe at the
+same terrain pivot. Keep each saved position and rotation. Never reapply
+the former multiplier to these meshes.
+
+The revised coach measures 46.37 × 25.12 × 28.65 native units including the
+shafts and open door. The loaded height is 38.64. The Bakery cart measures
+47.18 units long at its saved 1.11 scale, and the Workshop cart measures 43.
+The shorter shafts leave more road visible. Broader timber spokes, brass hubs,
+a flared waist, larger lamps and a clipped leather roof keep the profile legible.
+Both front and rear wheels reach Z zero. The roof seats into the wardrobe skid.
+
+The two editable models, relative textures, exports and review evidence are in
+`Working Files/3D Art/Props/Tailors/Fashion Coach/revision-03`. Keep the old
+sources for reconstruction. The original Pair-10 scenes, recipe and wardrobe
+master predate the change. Use the revised meshes and saved ASTs for new work.
+
+1. Run background Blender 5.1 with `-P project/tools/art/coach_revision.py -- <revision-02> <r047> <output>`.
+   Use the immutable Shared 01 r047 directory and an empty output folder.
+2. Run `python project/tools/art/coach_stage.py <output> <r047> <atlas-copy> <Pair-10>`.
+   Use a new atlas path. This stages AO and the scaled wardrobe CN6.
+3. Run the same Blender script with `-- finish <output> <Pair-10/Masters/CSC_TAILORS_Fashion_House_Wardrobe.blend>`.
+   Validate both saved files with `csc_scene_validation.py`. Convert both
+   CN6 files from the cn6libs directory with `CN6ToFGX.exe input.cn6 output.fgx 2`.
+   The wardrobe retains its GEO, surface charts and texture bindings.
+4. Verify native geometry and the common pivot, then cook CSC_Tilebases.
+   The registered r048 coach AO source is in the original cell. The existing
+   painted surface textures are unchanged. Repacking the shared library may
+   regenerate lower DDS mips.
+
+Exported coach 998 vertices and 904 triangles. Wardrobe 56 vertices and
+34 triangles. Both native readbacks matched within 0.000004, with one Bone
+binding per mesh. Windows and MacOS cooks and the Fashion House audit passed.
+Blender self-checks with backface culling found only the intended skid contact.
+The current base audits separately flag stale No_Delivery derivatives on Bakers
+04–05 and Tailors 03–05. Live camera, slope and culling checks remain open.
+
+## Revision 02 history
+
 Delivered 13 October 2026 as standalone `CSC_TAILORS_Fashion_Coach` for Henno's
 Fashion House alternate assembly. AE owns final placement, rotation and scale.
 No existing building assembly was rewritten or given an automatic placement.
 
-## Current source and geometry
+### Original source and geometry
 
 - Editable master: `C:/Users/Shadow/Desktop/Working Files/3D Art/Props/Tailors/Fashion Coach/revision-02/CSC_TAILORS_Fashion_Coach.blend`.
 - Reference: `Props/Tailors/_sources/fashion_coach.png` under Working Files/3D Art.
@@ -13,7 +56,7 @@ No existing building assembly was rewritten or given an automatic placement.
 - Ground-centred support pivot `(0,0,0)`; shafts/front point along `+X`.
 - Worked/Unworked visible; Construction/Pillaged/Unbuilt hidden; PERMANENT culling.
 - AST, GEO, FGX, Tilebases XLP entry and AssetCloud dependency records installed.
-- Revision 01 remains available as history; revision 02 is the current source.
+- Revision 01 and revision 02 remain available as history.
 
 The defining forms are the burgundy cabin, cambered leather roof, spoked wheels,
 open door, interior cloth display, lanterns, driver's seat, shafts and supported
@@ -21,9 +64,9 @@ entry step. Fine ornament is painted. At Henno's request, revision 02 removes
 the thin seat rails, door-frame rods and roof-edge strips: 52 fewer exported
 vertices. Keep this division for future props even when the budget has spare room.
 
-## Shared atlas
+### Original shared atlas
 
-Current release: `2026-10-13_Shared_01_r023`, in the canonical
+Original release: `2026-10-13_Shared_01_r023`, in the canonical
 `Working Files/3D Art/Textures/CSC_Props` library. Permanent runtime filenames
 and material bindings are retained.
 
@@ -49,7 +92,7 @@ Normal patches are flat; gloss/metalness are semantic constant patches. Existing
 cloth, timber and embroidery patches are reused. Geometry supplies the larger
 relief. Portable source blends keep exact relative texture snapshots.
 
-## Verification and remaining review
+### Original verification and remaining review
 
 The final saved-file authoring validator passes. Native FGX readback preserves
 all 937 vertices and 771 triangles; maximum position/UV/normal attribute residual

@@ -7,7 +7,8 @@ OUT=Path(r'C:\Users\Shadow\Desktop\Codex\Fashion-coach-20261013')
 STAGE=OUT/'atlas-release'
 ID='CSC_TAILORS_Fashion_Coach'
 PARTS=[]
-REGIONS={r['name']:r['bounds'] for r in json.loads((STAGE/'atlas/manifest.json').read_text())['regions']}
+# Revision 03 also uses the mesh helpers, with the current surface manifest.
+REGIONS={}
 
 def module(name,path):
     s=importlib.util.spec_from_file_location(name,path); m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
@@ -90,6 +91,7 @@ def wheel(name,x,y,r,n):
 
 def main():
     global export,review,mat
+    REGIONS.update({r['name']:r['bounds'] for r in json.loads((STAGE/'atlas/manifest.json').read_text())['regions']})
     bpy.ops.wm.read_factory_settings(use_empty=True)
     export=bpy.context.scene;export.name='Export';review=bpy.data.scenes.new('Review')
     tex=OUT/'textures';tex.mkdir(exist_ok=True)
