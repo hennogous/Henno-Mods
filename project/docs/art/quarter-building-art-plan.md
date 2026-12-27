@@ -51,8 +51,11 @@ and signature forms for intentional cultural variants.
   Its stone foot, timber corners and inhabited drying loft suit an early
   workshop. The Bakers’ blockwork and boarded loft were a comparison only.
 - **Bakers** is likely to keep Henno's kit models. Preserve those assemblies.
-- **Tailors** is a candidate for a bespoke pass later. Preserve its current
-  models and placements until that work is commissioned.
+- **Tailors** will receive unique heroes, beginning with [Textile Workshop
+  research](tailors-quarter-art.md) on 24 December 2026. The [Tailor brief
+  and site study](tailor-research.md) covers Stage 3 and the Sacristan. Preserve each kit
+  assembly and its AE placements under `_old` when its replacement takes
+  over the original names. Leave the other buildings live as work proceeds.
 
 This direction supersedes the older assumption that all new historical heroes
 start from the same kit. Keep the following production notes for existing
