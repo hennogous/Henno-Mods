@@ -266,6 +266,8 @@ class PostProcessConfig:
     offset_y: Optional[int] = OFFSET_Y
     # Optional ground visible behind foreground props, in final canvas pixels.
     shadow_window: tuple[int, int, int, int] | None = None
+    # First foreground row beyond the cast shadow, in final canvas pixels.
+    shadow_stop_y: int | None = None
 
     @classmethod
     def from_env(cls) -> "PostProcessConfig":
@@ -817,6 +819,7 @@ def quarter_layer_adjustment(config: PostProcessConfig, state: str, tag: str) ->
 def composite_ground_shadow(
     plate: Image.Image, sprite: Image.Image, *, quarter: bool, offset: tuple[int, int] = (0, 0),
     shadow_window: tuple[int, int, int, int] | None = None,
+    shadow_stop_y: int | None = None,
 ) -> Image.Image:
     """Keep the building's rightward cast shadow out of open foreground gaps."""
     if not quarter:
@@ -836,6 +839,8 @@ def composite_ground_shadow(
             x0, y0, x1, y1 = shadow_window
             inside = np.maximum.accumulate(solid, axis=1)
             behind[y0:y1, x0:x1] |= inside[y0:y1, x0:x1]
+        if shadow_stop_y is not None:
+            behind[shadow_stop_y:] = False
         plate = plate.copy()
         plate.putalpha(Image.fromarray(np.where(behind, np.asarray(plate.getchannel("A")), 0)))
     plate.alpha_composite(sprite, dest=offset)
@@ -862,7 +867,8 @@ def underlay_shadow_canvas(img: Image.Image, config: PostProcessConfig) -> Image
             offset_y=offset_y,
         )
         return composite_ground_shadow(canvas, img, quarter=config.quarter_mode,
-                                       shadow_window=config.shadow_window)
+                                       shadow_window=config.shadow_window,
+                                       shadow_stop_y=config.shadow_stop_y)
     return img.copy()
 
 
@@ -886,7 +892,8 @@ def underlay_revealed_shadow_canvas(img: Image.Image, config: PostProcessConfig,
             offset_y=offset_y,
         )
         return composite_ground_shadow(canvas, img, quarter=config.quarter_mode,
-                                       shadow_window=config.shadow_window)
+                                       shadow_window=config.shadow_window,
+                                       shadow_stop_y=config.shadow_stop_y)
     return img.copy()
 
 
@@ -1143,12 +1150,16 @@ def process_from_preshadow(
         placement_config = replace(config, enable_base_shadow=False, enable_resize_canvas=True)
         pre_shadow_canvas = resize_to_canvas(edited_pre_shadow, placement_config)
 
-    # In the approved Herbalist layout the table stands in front of the
-    # shelter. Its right-hand gap sees shaded ground. The left opens onto
-    # sunlit ground. Recheck these bounds if the XCF placement changes.
-    if (preplaced_canvas and not config.quarter_mode and config.canvas_size == 256
-            and Path(input_path).stem == "CSC_APOTHECARIES_SV_Herbalist"):
-        config = replace(config, shadow_window=(148, 136, 191, 159))
+    # Recheck these bounds if the corresponding XCF placement changes.
+    if preplaced_canvas and not config.quarter_mode and config.canvas_size == 256:
+        stem = Path(input_path).stem
+        if stem == "CSC_APOTHECARIES_SV_Herbalist":
+            # The right-hand gap behind the table sees shaded ground.
+            config = replace(config, shadow_window=(148, 136, 191, 159))
+        elif stem == "CSC_APOTHECARIES_SV_Alchemist":
+            # The front stair edge turns left at row 164. Following the last
+            # solid pixel below it would expose the plate in front of the bellows.
+            config = replace(config, shadow_stop_y=164)
     visible = underlay_shadow_canvas(pre_shadow_canvas, config)
 
     src_dir = Path(input_path).parent
