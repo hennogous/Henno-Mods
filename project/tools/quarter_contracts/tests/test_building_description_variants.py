@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 import sqlite3
 import sys
 import tempfile
@@ -14,7 +15,7 @@ sys.path.insert(0, str(ROOT / "project/tools/quarter_contracts"))
 import loc_md_to_sql as LOC
 import validate_localization_patterns as PATTERNS
 from quarter_checks.design_text import (
-    BUILDINGS, customer_catalogue, effective_text, text_actions, validate_customer_pages, validate_market,
+    BUILDINGS, ICONS, customer_catalogue, effective_text, text_actions, validate_customer_pages, validate_market,
 )
 
 
@@ -213,7 +214,14 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                 self.assertIn(f", and +{payment}", host)
                 self.assertTrue(host.endswith(" in return."))
                 self.assertIn(f", and +{benefit}", sale)
-                if stage != 2:
+                if stage == 2:
+                    customer = {"BAKERS": "Granary", "TAILORS": "Lighthouse", "APOTHECARIES": "Shrine"}[quarter]
+                    expected = PATTERNS.render_pattern(catalog, "LP.STAGE2.CUSTOMER.NO_CITY_SUFFIX", {
+                        "received": payment, "quantity": "an" if customer == "Granary" else "each",
+                        "customer": customer, "provided": benefit,
+                    })
+                    self.assertEqual(sale, expected.removeprefix("* "))
+                else:
                     rate = "per [ICON_Citizen] Citizen" if stage == 3 else "for every 5 [ICON_Citizen] Citizens"
                     self.assertIn(rate + " in this city", host)
                     customer = sale.split("from each adjacent ")[1].split(" " + rate)[0]
@@ -350,6 +358,15 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                     self.assertEqual(text.count("+1 [ICON_Citizen] Citizen slot in the "), int(not (wonder or center)))
                     self.assertTrue(text.startswith("At "))
                     clause = text.split(", ", 1)[1]
+                    if center:
+                        self.assertTrue(clause.endswith("Great Engineer point per turn."))
+                        self.assertNotIn("from each", clause)
+                    elif not wonder:
+                        district = clause.split(" service in the ")[-1].split(":")[0]
+                        self.assertIn(" service in the ", clause)
+                        self.assertIn("from each adjacent supplied ", clause)
+                        self.assertTrue(clause.endswith(", and +1 [ICON_Citizen] Citizen slot in the "
+                                                       + district + "."))
                     self.assertIn("{" + tag.removesuffix("_DESCRIPTION") + "_NAME}", clause)
                     self.assertTrue(any(clause in t for k, t in texts.items()
                                         if k.startswith("LOC_BUILDING_CSC_") and "_SERVICE" not in k))
@@ -357,6 +374,37 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                                         if k.startswith("LOC_CSC_") and "_EFFECT" in k))
                     self.assertTrue(any(clause.casefold() in t.casefold() for k, t in texts.items()
                                         if k.endswith(("_CIVIC", "_TECH"))))
+
+    def test_quarter_metadata_and_mill_terminology(self):
+        for quarter in BUILDINGS:
+            page = (ROOT / "docs/content/quarters" / (quarter.lower() + ".md")).read_text(encoding="utf-8")
+            district, _, *buildings = re.split(r"(?m)^## [1-4]\. ", page)
+            with self.subTest(quarter=quarter):
+                self.assertIn("* Base cost: ", district)
+                self.assertIn("adjacent River segments", district)
+                self.assertNotIn("adjacent river edges", page)
+                self.assertNotIn("Requires a Herbalist", page)
+                self.assertNotIn("Citizen slot, and an additional", page)
+                for section in [district, *buildings]:
+                    self.assertRegex(section, r"\* Maintenance cost: \d+ \{\{gold\}\} Gold")
+                for building in buildings:
+                    self.assertRegex(building, r"\* Costs \d+ \{\{production\}\} Production")
+
+    def test_framework_exchange_bullets_match_the_civilopedia(self):
+        page = (ROOT / "docs/content/design/supply-chain-framework.md").read_text(encoding="utf-8")
+        texts = effective_text(text_actions(ROOT), set())
+        chapters = ["MATERIALS_CHAPTER_DEMAND", "QUARTERS_CHAPTER_ADJACENCIES"]
+        for stage in ("INTERMEDIARY", "CONSUMER", "SPECIALTY"):
+            chapters.extend((stage + "_CHAPTER_INPUTS", stage + "_CHAPTER_SALES"))
+        actual = []
+        for chapter in chapters:
+            entry = texts["LOC_PEDIA_CONCEPTS_PAGE_CSC_" + chapter + "_PARA_1"]
+            actual.extend(line.removeprefix("[ICON_Bullet] ") for line in entry.split("[NEWLINE]")
+                          if "in return." in line)
+        expected = [re.sub(r"\{\{(\w+)\}\}", lambda m: "[ICON_" + ICONS[m[1]] + "]", line.strip()[2:])
+                    for line in page.splitlines() if line.strip().startswith("* ") and "in return." in line]
+        self.assertTrue(all(" from " in line and line.endswith(" in return.") for line in actual))
+        self.assertEqual(actual, expected)
 
     def test_material_buyers_show_both_sides_and_mode_totals(self):
         catalog = PATTERNS.load_catalog(PATTERNS.DEFAULT_CATALOG)
@@ -426,7 +474,7 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                     self.assertIn("Food from each adjacent [ICON_CSC_SPEC] Specialty Materials improvement, "
                                   "and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.", description)
                     if garden:
-                        self.assertIn("Ferris Wheel or Conservatory (Leugi's Garden District) for every 5", description)
+                        self.assertIn("Ferris Wheel or Conservatory (Leugi) for every 5", description)
                         effect = db.execute(
                             "SELECT Text FROM LocalizedText WHERE Tag='LOC_CSC_BAKERS_STAGE_4_EFFECT_GARDEN'"
                         ).fetchone()[0]

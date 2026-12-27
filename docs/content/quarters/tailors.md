@@ -39,7 +39,7 @@ Italicized materials require **Include animal resources**.
 
 * Unlocks at Construction
 * Costs 80 {{production}} Production
-* Maintenance: -2 {{gold}} Gold
+* Maintenance cost: 2 {{gold}} Gold
 
 * +1 {{culture}} Culture from each adjacent {{base}} Base Materials improvement, and +1 {{production}} Production and +1 {{gold}} Gold in return.
    * All three yields increase to +2 for an Industry or +3 for a Corporation.
@@ -52,7 +52,7 @@ Italicized materials require **Include animal resources**.
 * Unlocks at Guilds
 * Requires a Textile Workshop in the Quarter
 * Costs 160 {{production}} Production
-* Maintenance: -2 {{gold}} Gold
+* Maintenance cost: 2 {{gold}} Gold
 
 * +1 {{culture}} Culture from the local Textile Workshop, and +1 {{production}} Production and +1 {{gold}} Gold in return.
 * +1 {{citizen}} Citizen slot, and +2 {{culture}} Culture and +1 {{gold}} Gold to {{citizen}} Citizens in the Quarter.
@@ -66,7 +66,7 @@ Italicized materials require **Include animal resources**.
 * Unlocks at Humanism
 * Requires a Textile Workshop in the Quarter
 * Costs 250 {{production}} Production
-* Maintenance: -3 {{gold}} Gold
+* Maintenance cost: 3 {{gold}} Gold
 
 * +1 {{culture}} Culture from the local Textile Workshop, and +1 {{production}} Production and +1 {{gold}} Gold in return.
 * +1 {{culture}} Culture from each adjacent {{spec}} Specialty Materials improvement, and +1 {{production}} Production and +1 {{gold}} Gold in return.

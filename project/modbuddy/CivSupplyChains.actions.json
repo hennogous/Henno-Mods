@@ -818,7 +818,7 @@
         "type": "UpdateText",
         "id": "CSC_APOTHECARIES_TEXT",
         "properties": {
-          "LoadOrder": "102"
+          "LoadOrder": "103"
         },
         "files": [
           "Text/CSC_APOTHECARIES_TEXT.sql"
@@ -898,7 +898,7 @@
           "Monopolies_Mode"
         ],
         "properties": {
-          "LoadOrder": "103"
+          "LoadOrder": "104"
         },
         "files": [
           "Text/CSC_APOTHECARIES_MC_MODE_TEXT.sql"
@@ -945,19 +945,6 @@
       },
       {
         "type": "UpdateText",
-        "id": "ModSupport_R2_APOTHECARIES_TEXT",
-        "criteria": [
-          "ModSupport_R2"
-        ],
-        "properties": {
-          "LoadOrder": "105"
-        },
-        "files": [
-          "ModSupport/ModSupport_R2_APOTHECARIES_TEXT.sql"
-        ]
-      },
-      {
-        "type": "UpdateText",
         "id": "ModSupport_R2_A_APOTHECARIES_TEXT",
         "criteria": [
           "CSC_A_RESOURCES",
@@ -972,15 +959,15 @@
       },
       {
         "type": "UpdateText",
-        "id": "ModSupport_SO_APOTHECARIES_TEXT",
+        "id": "ModSupport_R2_APOTHECARIES_TEXT",
         "criteria": [
-          "ModSupport_SO"
+          "ModSupport_R2"
         ],
         "properties": {
           "LoadOrder": "105"
         },
         "files": [
-          "ModSupport/ModSupport_SO_APOTHECARIES_TEXT.sql"
+          "ModSupport/ModSupport_R2_APOTHECARIES_TEXT.sql"
         ]
       },
       {
@@ -995,6 +982,19 @@
         },
         "files": [
           "ModSupport/ModSupport_SO_A_APOTHECARIES_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateText",
+        "id": "ModSupport_SO_APOTHECARIES_TEXT",
+        "criteria": [
+          "ModSupport_SO"
+        ],
+        "properties": {
+          "LoadOrder": "105"
+        },
+        "files": [
+          "ModSupport/ModSupport_SO_APOTHECARIES_TEXT.sql"
         ]
       },
       {
@@ -1188,6 +1188,16 @@
         ]
       },
       {
+        "type": "AddGameplayScripts",
+        "id": "CSC_Surgeon",
+        "properties": {
+          "LoadOrder": "502"
+        },
+        "files": [
+          "Lua_UI/Surgeon/CSC_Surgeon.lua"
+        ]
+      },
+      {
         "type": "AddUserInterfaces",
         "id": "CSC_QuarterFlowTrial",
         "properties": {
@@ -1207,16 +1217,6 @@
         },
         "files": [
           "Lua_UI/TradeRoutes/CSC_TradeRouteInteractions.xml"
-        ]
-      },
-      {
-        "type": "AddGameplayScripts",
-        "id": "CSC_Surgeon",
-        "properties": {
-          "LoadOrder": "502"
-        },
-        "files": [
-          "Lua_UI/Surgeon/CSC_Surgeon.lua"
         ]
       },
       {

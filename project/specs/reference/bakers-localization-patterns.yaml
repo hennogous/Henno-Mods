@@ -21,6 +21,7 @@ global_rules:
   - "Descriptions state only implemented behavior."
   - "Gameplay bullets follow design order."
   - "Use docs/content/quarters/<quarter>.md for the English gameplay bullets, including direction, punctuation and order. Only translate icon tokens and Service names, omit engine fields, and apply active mode and mod conditions."
+  - "Use Base cost for scaling district construction and Costs for fixed building construction. Show maintenance as a positive Maintenance cost in both cases. Use River segments for the terrain bonus and Garden (Leugi) and Conservatory (Leugi) for optional venues."
   - "Lead every exchange with what the page subject receives, then what it gives in return. Reverse the perspective on the counterpart page. Benefits are additive."
   - "Trade comes last. Lead with the destination payment, then the origin benefits. Local supply belongs inside this sentence. Explain improved-material requirements only in the general Civilopedia."
   - "Gold-only generated rows remain in the Gold localization output when the generator supports a split."
@@ -129,8 +130,8 @@ patterns:
     source_anchor: LOC_BUILDING_CSC_BAKERS_WATER_MILL_DESCRIPTION
     order_group: customer_output
     template: >
-      * +{received} from each adjacent {customer}, and +{provided} in return.
-    required_slots: [received, customer, provided]
+      * +{received} from {quantity} adjacent {customer}, and +{provided} in return.
+    required_slots: [received, quantity, customer, provided]
     invariant:
       - "Use each adjacent for the Lighthouse and Shrine. Use an adjacent Granary for the Mills. The Granary starts with Food, the Lighthouse with Production and the Shrine with Faith."
 
@@ -213,6 +214,7 @@ patterns:
     source_anchor: LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_DESCRIPTION
     invariant:
       - "City Centers and Wonders receive no slot. Where present, state the single host slot after all stacking effects."
+      - "City Center spacing prevents the Granary exchange and Storekeeper from stacking. Keep the Storekeeper's Great Engineer point per turn. For stacking district Services, name the district after the Service and close with 'from each adjacent supplied <producer>, and +1 [ICON_Citizen] Citizen slot in the <district>.'"
 
   - id: LP.TRADE.ROUTE
     classification: exact_bakers_parameterized

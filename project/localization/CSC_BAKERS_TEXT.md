@@ -69,7 +69,7 @@ This quarter is not adjacent to a river.
 Water Mill
 
 ## LOC_BUILDING_CSC_BAKERS_WATER_MILL_DESCRIPTION
-- +1 [ICON_Production] Production from every 2 adjacent river edges to the Water Mill, or +1 [ICON_Production] Production from being built on Hills terrain to the Wind Mill.
+- +1 [ICON_Production] Production from every 2 adjacent River segments to the Water Mill, or +1 [ICON_Production] Production from being built on Hills terrain to the Wind Mill.
 - +1 [ICON_Food] Food from each adjacent [ICON_CSC_BASE] Base Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Bakery and Café, providing +1 [ICON_Food] Food to each in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from an adjacent Granary, and +1 [ICON_Food] Food in return.
@@ -79,7 +79,7 @@ Water Mill
 Wind Mill
 
 ## LOC_BUILDING_CSC_BAKERS_WIND_MILL_DESCRIPTION
-- +1 [ICON_Production] Production from every 2 adjacent river edges to the Water Mill, or +1 [ICON_Production] Production from being built on Hills terrain to the Wind Mill.
+- +1 [ICON_Production] Production from every 2 adjacent River segments to the Water Mill, or +1 [ICON_Production] Production from being built on Hills terrain to the Wind Mill.
 - +1 [ICON_Food] Food from each adjacent [ICON_CSC_BASE] Base Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Bakery and Café, providing +1 [ICON_Food] Food to each in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from an adjacent Granary, and +1 [ICON_Food] Food in return.

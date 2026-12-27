@@ -25,3 +25,9 @@ Henno limited the improvement Supply Chains chapter to materials used by
 Bakers', Tailors' and Apothecaries' Quarters. Keep one shared paragraph
 about the resource and value added. The Civilopedia action runs after the
 supplier registrations so optional improvement types can qualify.
+
+On 27 December Henno confirmed the Mill and Granary exchange and the
+Storekeeper cannot stack because of City Center spacing. Keep “an adjacent
+Granary” and the Storekeeper's point per turn. Keep “providing … to each
+in return” for Stage 2's two local customers. Use “Base cost” for district
+construction, “Costs” for buildings and positive “Maintenance cost” for both.

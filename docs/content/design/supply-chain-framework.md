@@ -55,9 +55,9 @@ The ratio between Demand, Supply and Payment is used to represent some economic 
 * Stages 2 and 3 need an adjacent improved {{base}} Base Material for supply. Stage 4 also needs an adjacent improved {{spec}} Specialty Material.
    * E.g. a "supplied Bakery" is a Bakery that has an improved Wheat Farm adjacent to it. Since the Water Mill / Wind Mill is a prerequisite for constructing the Bakery, this will result in a fully functioning chain from Wheat Farm, to Mill, to Bakery.
 
-* {{base}} Base Materials improvements receive +1 {{production}} Production and +1 {{gold}} Gold from each adjacent stage 2 building and provide +1 of the Quarter's main yield in return.
+* {{base}} Base Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent stage 2 building, and +1 of the Quarter's main yield in return.
    * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
-* {{spec}} Specialty Materials improvements receive +1 {{production}} Production and +1 {{gold}} Gold from each adjacent stage 4 building and provide +1 of the Quarter's main yield in return.
+* {{spec}} Specialty Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent stage 4 building, and +1 of the Quarter's main yield in return.
    * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 
 ![Stage 1](../images/Civ%20Modding%20Projects%20-%20Stage%201.jpg)
@@ -75,19 +75,19 @@ The ratio between Demand, Supply and Payment is used to represent some economic 
 * Quarters interact with upstream and downstream links in their supply chain in two steps:
 
 1. Adjacency bonuses are initially used to abstractly represent the interaction between the Quarter and other game elements that are adjacent to it.
-   * The flat yields from these adjacencies are particularly helpful to small cities, and represents the production and commercial potential of the Quarter.
+   * These flat yields help small cities and reflect the Quarter's potential for production and trade.
    * District adjacencies are bi-directional in order to guide the placement of both the Quarter and other districts, as adjacent districts are key to productive Quarters once the later stages of the supply chain are constructed.
 
-   * +1 {{production}} Production to Quarters from each adjacent {{base}} Base Materials and {{spec}} Specialty Materials resource (stage 1) in their supply chain.
-      * This adjacency is from both unimproved and improved resources, mostly to help the AI evaluate placement decisions.
-   * +1 {{gold}} Gold from each adjacent {{sales}} Commercial Hub and any other districts (or their unique replacers) where the Quarter's products will later be sold (stage 5), representing the charter fees that Guilds historically paid to establish their presence in a city. Each of these adjacent districts receive +1 of the main yield of the Quarter in return, represents the provisions received from having such an established source of goods nearby.
-      * An exception to this is the district where intermediary goods will later be sold, which receives a more thematic yield in return, as intermediary goods often have a different secondary use and narrative from how they are used by later stages in the Quarter supply chain.
-      * The Commercial Hub provides an adjacency to all Quarters, as the Market is a valid customer for all stage 3 buildings, regardless of the Quarter's industry.
-      * For players using Albro's excellent City Lights mod, the supply chain system integrates with the urban vs. rural mechanics, as follows:
-         * {{goods}} Rural Communities receive +1 of the Quarter's main yield from each adjacent Quarter and provide +1 {{production}} Production in return.
-         * {{sales}} Urban Boroughs receive +1 of the Quarter's main yield from each adjacent Quarter and provide +1 {{gold}} Gold in return.
-   * +1 {{production}} Production from an adjacent Quarter that produces goods that are required by the industry in the Quarter, in exchange for a +1 {{gold}} Gold adjacency bonus in return.
-   * +1 {{production}} Production bonus from every 2 adjacent river segments, representing improved logistics.
+   * +1 {{production}} Production from each adjacent {{base}} Base or {{spec}} Specialty Materials resource in this supply chain.
+      * Both improved and unimproved resources count.
+   * +1 {{gold}} Gold from each adjacent {{sales}} Sales District, and +1 of the Quarter's main yield in return.
+      * The {{gold}} Gold represents a guild's charter fee. The return yield can vary with the goods sold. For example, a Harbor receives +1 {{production}} Production from the Tailors' Quarter.
+      * The Commercial Hub is a {{sales}} Sales District for every Quarter because the Market buys all consumer goods. Unique districts count as the districts they replace.
+      * With City Lights:
+         * +1 {{production}} Production from each adjacent {{goods}} Rural Community, and +1 of the Quarter's main yield in return.
+         * +1 {{gold}} Gold from each adjacent {{sales}} Urban Borough, and +1 of the Quarter's main yield in return.
+   * +1 {{production}} Production from each adjacent Quarter that supplies goods this Quarter needs, and +1 {{gold}} Gold in return.
+   * +1 {{production}} Production from every 2 adjacent River segments. The Bakers' Quarter requires a Water Mill for this bonus. A Wind Mill grants +1 {{production}} Production on Hills instead.
 
 2. Transactions between actors (suppliers, processors and customers) in the supply chain are then used as the basis for more detailed relationships, and are generally implemented as yields on adjacent buildings that are part of the transaction.
 
@@ -111,12 +111,12 @@ Procures various {{base}} Base Materials from stage 1 suppliers and processes th
 
 * The stage 2 building processes these materials into intermediary goods. Maintenance costs 2 {{gold}} Gold per turn.
 
-* Sales transactions of intermediary goods are represented by:
-   * +1 {{production}} Production (demand) and +1 {{gold}} Gold (payment) to the stage 2 building, in return for +1 main yield of the Quarter (supply) to the local stage 3 and stage 4 buildings in the Quarter.
-   * +1 {{production}} Production (demand) and +1 {{gold}} Gold (payment) to the stage 2 building, in return for +1 of a thematic yield (supply) to an adjacent building (or its unique replacers) that has a relationship with the industry's intermediary goods during that era.
-      * With an appropriate Medieval Era (or later) technology / civic, this transaction enables the establishment of a Service building in the adjacent customer district, if the Quarter has an adjacent source of {{base}} Base Materials.
-      * The Service grants its local or city-wide benefit. It also adds one Citizen slot unless the host is the City Center.
-      * The Service also provides +1 of an appropriate Great Person point per turn.
+* Stage 2 buildings sell intermediary goods to local producers and adjacent customers. A Water Mill or Wind Mill can supply only one Granary.
+   * +1 {{production}} Production and +1 {{gold}} Gold from the local stage 3 and stage 4 buildings, providing +1 of the Quarter's main yield to each in return.
+   * +1 {{production}} Production and +1 {{gold}} Gold from each adjacent customer building, and +1 of the customer's designated yield in return.
+      * At the required technology or civic, a customer adjacent to a supplied stage 2 building establishes a Service.
+      * The Service grants its benefit and adds one {{citizen}} Citizen slot unless the host is the City Center.
+      * The Service also provides +1 Great Person point per turn of the relevant type.
 
 ### Stage 3 – Consumer goods building
 
@@ -135,17 +135,14 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
    * Processing the intermediary goods supplied by the stage 2 building at a cost of 2 {{gold}} Gold per turn in maintenance.
    * Adding +1 Citizen slot, and granting +2 of the main yield of the Quarter (supply) to Citizens in the Quarter.
 
-* Sales transactions of consumer goods to the city population is represented by:
+* Every stage 3 building sells consumer goods to the Market. Some also supply other customers, such as the Temple or Armory.
 
-   * A scaling yield of +0.1 {{production}} Production (demand) and +0.1 {{gold}} Gold (payment) per Citizen in the City to the stage 3 building, in return for +0.1 of the main yield of the Quarter (supply) to an adjacent Market.
-      * The Market is always a valid customer for any stage 3 building, regardless of which Quarter they belong to, and hence this transaction is relevant to all Quarters.
-      * Whenever there is a scaling yield based on city population from a transaction between adjacent buildings from different cities, it is the customer's city population that is used as the multiplier, since that determines the market size and hence the value of the transaction.
-
-   * A scaling yield of +0.1 {{production}} Production (demand) and +0.1 {{gold}} Gold (payment) per Citizen in the City to the stage 3 building, in return for +0.1 of the main yield of the Quarter (supply) to an adjacent building (or its unique replacers) that has a relationship with the industry's consumer goods during that era.
-      * As each Quarter has their own specific set of customer districts and building over and above the Commercial Hub, this transaction is different for each stage 3 building, depending on the Quarter.
-      * With an appropriate Renaissance Era (or later) technology / civic, this transaction enables the establishment of a Service building in the adjacent district, if the Quarter has an adjacent improved source of {{base}} Base Materials.
-      * The Service grants a Citizen slot in the customer district and applies an appropriate effect representing the value created by recurring sales to that destination.
-      * The Service also provides +1 of an appropriate Great Person point per turn.
+   * +0.1 {{production}} Production and +0.1 {{gold}} Gold from each adjacent Market or other eligible customer building per {{citizen}} Citizen in its city, and +0.1 of the Quarter's main yield per {{citizen}} Citizen to that city in return.
+      * Unique buildings count as the buildings they replace at every stage.
+      * Both sides of the sale use the customer city's population. Count each customer separately.
+      * At the required technology or civic, the designated customer establishes a Service if the stage 3 building is supplied.
+      * The Service grants its benefit and adds one {{citizen}} Citizen slot to the customer district.
+      * The Service also provides +1 Great Person point per turn of the relevant type.
 
    * +1 {{production}} Production and +1 {{gold}} Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 {{amenity}} Amenity to the origin city in return, if the stage 3 building is locally supplied and the origin city does not have a Quarter of this type.
       * Trade routes allow sales even without an adjacent customer building.
@@ -171,13 +168,13 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various {
    * Combining inputs from the stage 2 building and nearby {{spec}} Specialty Materials improvements at a cost of 3 {{gold}} Gold per turn in maintenance.
    * Adding +1 Citizen slot, and granting +1 of the main yield of the Quarter and +1 of another thematic yield (supply) to Citizens in the Quarter.
 
-* Sales transactions of Specialty goods to select customers are represented by:
+* Stage 4 buildings sell specialty goods to select customers, including certain Wonders. Each customer receives the Quarter's main yield or a yield specific to its use of the goods.
 
-   * A scaling yield of +1 {{production}} Production (demand) and +1 {{gold}} Gold (payment) for every 5 Citizens in the City, in return for +1 of the main yield of the Quarter or an appropriate thematic yield (supply) to an adjacent customer building (or its unique replacers) that has a relationship with the industry's Specialty goods during that era.
-      * Whenever there is a scaling yield based on city population from a transaction between adjacent buildings from different cities, it is the customer's city population that is used as the multiplier, since that determines the market size and hence the value of the transaction.
-      * With an appropriate Industrial Era (or later) technology / civic, this transaction enables the establishment of a Service building in the adjacent customer district, if the Quarter has adjacent sources of both {{base}} Base and {{spec}} Specialty Materials.
-      * The Service grants its benefit and adds one Citizen slot to the customer district. Wonders receive no slot.
-      * The Service also provides +1 of an appropriate Great Person point per turn.
+   * +1 {{production}} Production and +1 {{gold}} Gold from each adjacent customer building or Wonder for every 5 {{citizen}} Citizens in its city, and +1 of the customer's designated yield in return.
+      * Both sides of the sale use the customer city's population. Count each customer separately.
+      * At the required technology or civic, the designated customer establishes a Service if the stage 4 building is supplied with both {{base}} Base and {{spec}} Specialty Materials.
+      * The Service grants its benefit and adds one {{citizen}} Citizen slot unless the host is a Wonder.
+      * The Service also provides +1 Great Person point per turn of the relevant type.
 
    * +1 {{production}} Production and +1 {{gold}} Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 {{amenity}} Amenity to the origin city in return, if the stage 4 building is locally supplied and the origin city does not have a Quarter of this type.
       * Trade routes allow sales even without an adjacent customer building.
@@ -188,9 +185,9 @@ The Services mentioned above are the capstones of well-planned supply chains and
 
 The customer building defines the destination and theme of the Service, while the supplied Quarter defines the industry that makes it viable. For example, a supplied Café can support:
 
-* a Groundskeeper in an adjacent Entertainment district with a Zoo;
-* a Ride Technician in an adjacent Water Park with a Ferris Wheel;
-* a Horticulturist in an adjacent Garden with a Conservatory.
+* a Groundskeeper in an adjacent Entertainment Complex with a Zoo.
+* a Ride Technician in an adjacent Water Park with a Ferris Wheel.
+* a Horticulturist in an adjacent Garden (Leugi) with a Conservatory.
 
 Gameplay-wise, Services normally grant a Citizen slot in specialist-capable host districts and apply the value created by the completed supply chain: growth, housing, tourism, or another thematic effect. This keeps the chain readable: goods create recurring customers, recurring customers create local occupations, and those occupations expand the city's specialist capacity where the game supports it.
 

@@ -41,10 +41,10 @@ def expected_lines(lines, monopolies, garden, city_lights):
         if not monopolies and line.startswith("All three yields"):
             continue
         if not garden:
-            if line.startswith("a Conservatory adjacent"):
+            if line.startswith("a Conservatory (Leugi) adjacent"):
                 continue
-            line = line.replace(", Water Park and Garden district (Leugi)", " and Water Park")
-            line = line.replace(", Ferris Wheel or Conservatory (Leugi's Garden District)", " or Ferris Wheel")
+            line = line.replace(", Water Park and Garden (Leugi)", " and Water Park")
+            line = line.replace(", Ferris Wheel or Conservatory (Leugi)", " or Ferris Wheel")
         yield line
 
 
