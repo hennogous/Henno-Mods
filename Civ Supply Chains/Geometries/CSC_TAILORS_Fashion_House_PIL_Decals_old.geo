@@ -11,7 +11,7 @@
   </m_Version>
   <m_Meshes>
     <Element>
-      <m_Name text="PIL_Base_01" />
+      <m_Name text="PIL_Blue_Gown" />
       <m_Groups>
         <Element>
           <m_Name text="Ruin_Debris_Decal" />
@@ -24,7 +24,7 @@
       <m_nVertexCount>4</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="PIL_Base_02" />
+      <m_Name text="PIL_Coat_Display" />
       <m_Groups>
         <Element>
           <m_Name text="Ruin_Debris_Decal" />
@@ -37,7 +37,7 @@
       <m_nVertexCount>4</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="PIL_Base_03" />
+      <m_Name text="PIL_Courtyard" />
       <m_Groups>
         <Element>
           <m_Name text="Ruin_Debris_Decal" />
@@ -50,7 +50,7 @@
       <m_nVertexCount>4</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="PIL_Base_04" />
+      <m_Name text="PIL_Fitting" />
       <m_Groups>
         <Element>
           <m_Name text="Ruin_Debris_Decal" />
@@ -63,7 +63,7 @@
       <m_nVertexCount>4</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="PIL_Door_Storage" />
+      <m_Name text="PIL_Fitting_Seat" />
       <m_Groups>
         <Element>
           <m_Name text="Ruin_Debris_Decal" />
@@ -76,7 +76,7 @@
       <m_nVertexCount>4</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="PIL_Dye_Indigo" />
+      <m_Name text="PIL_Garden_Stock" />
       <m_Groups>
         <Element>
           <m_Name text="Ruin_Debris_Decal" />
@@ -89,7 +89,7 @@
       <m_nVertexCount>4</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="PIL_Dye_Vats" />
+      <m_Name text="PIL_Shelter_Storage" />
       <m_Groups>
         <Element>
           <m_Name text="Ruin_Debris_Decal" />
@@ -102,7 +102,7 @@
       <m_nVertexCount>4</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="PIL_Finishing" />
+      <m_Name text="Plane11008_M" />
       <m_Groups>
         <Element>
           <m_Name text="Ruin_Debris_Decal" />
@@ -115,7 +115,7 @@
       <m_nVertexCount>4</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="PIL_Loom" />
+      <m_Name text="Plane11009_M" />
       <m_Groups>
         <Element>
           <m_Name text="Ruin_Debris_Decal" />
@@ -128,7 +128,7 @@
       <m_nVertexCount>4</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="PIL_Rear_Storage" />
+      <m_Name text="Plane11011_M" />
       <m_Groups>
         <Element>
           <m_Name text="Ruin_Debris_Decal" />
@@ -141,7 +141,7 @@
       <m_nVertexCount>4</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="PIL_Sheltered_Storage" />
+      <m_Name text="Plane11020_M" />
       <m_Groups>
         <Element>
           <m_Name text="Ruin_Debris_Decal" />
@@ -155,10 +155,10 @@
     </Element>
   </m_Meshes>
   <m_Bones>
-    <Element text="CSC_TAILORS_Textile_Workshop_PIL_Decals" />
+    <Element text="CSC_TAILORS_Fashion_House_PIL_Decals" />
     <Element text="Bone" />
   </m_Bones>
-  <m_ModelName text="CSC_TAILORS_Textile_Workshop_PIL_Decals" />
+  <m_ModelName text="CSC_TAILORS_Fashion_House_PIL_Decals" />
   <m_SourceFilePath text="" />
   <m_SourceObjectName text="" />
   <m_ImportedTime>0</m_ImportedTime>
@@ -167,10 +167,10 @@
   <m_DataFiles>
     <Element>
       <m_ID text="GR2" />
-      <m_RelativePath text="CSC_TAILORS_Textile_Workshop_PIL_Decals.fgx" />
+      <m_RelativePath text="CSC_TAILORS_Fashion_House_PIL_Decals_old.fgx" />
     </Element>
   </m_DataFiles>
-  <m_Name text="CSC_TAILORS_Textile_Workshop_PIL_Decals" />
+  <m_Name text="CSC_TAILORS_Fashion_House_PIL_Decals_old" />
   <m_Description text="CSC_Level_1_Decals" />
   <m_Tags>
     <Element text="DecalGeometry" />

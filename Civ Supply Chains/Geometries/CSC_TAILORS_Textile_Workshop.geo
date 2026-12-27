@@ -11,40 +11,43 @@
   </m_Version>
   <m_Meshes>
     <Element>
-      <m_Name text="CSC_TAILORS_Textile_Workshop_Bldg" />
+      <m_Name text="CSC_TAILORS_Textile_Workshop_Mesh" />
       <m_Groups>
         <Element>
-          <m_Name text="CSC_Textile_Building_Material" />
+          <m_Name text="Surface" />
           <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>696</m_nPrims>
+          <m_nPrims>952</m_nPrims>
         </Element>
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>696</m_nPrimitiveCount>
-      <m_nVertexCount>1155</m_nVertexCount>
+      <m_nPrimitiveCount>952</m_nPrimitiveCount>
+      <m_nVertexCount>1470</m_nVertexCount>
     </Element>
     <Element>
-      <m_Name text="CSC_TAILORS_Textile_Workshop_Fixed" />
+      <m_Name text="TerraceDyes" />
       <m_Groups>
         <Element>
-          <m_Name text="CSC_Attached_Dye_Vat_Indigo_Material" />
+          <m_Name text="Surface" />
           <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>68</m_nPrims>
-        </Element>
-        <Element>
-          <m_Name text="CSC_Attached_Dye_Vat_Madder_Material" />
-          <m_nFirstPrim>68</m_nFirstPrim>
-          <m_nPrims>54</m_nPrims>
-        </Element>
-        <Element>
-          <m_Name text="CSC_Attached_Textile_Loom_Teal_Material" />
-          <m_nFirstPrim>122</m_nFirstPrim>
-          <m_nPrims>108</m_nPrims>
+          <m_nPrims>60</m_nPrims>
         </Element>
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>230</m_nPrimitiveCount>
-      <m_nVertexCount>414</m_nVertexCount>
+      <m_nPrimitiveCount>60</m_nPrimitiveCount>
+      <m_nVertexCount>80</m_nVertexCount>
+    </Element>
+    <Element>
+      <m_Name text="TerraceSails" />
+      <m_Groups>
+        <Element>
+          <m_Name text="Surface" />
+          <m_nFirstPrim>0</m_nFirstPrim>
+          <m_nPrims>60</m_nPrims>
+        </Element>
+      </m_Groups>
+      <m_nBoundBoneCount>1</m_nBoundBoneCount>
+      <m_nPrimitiveCount>60</m_nPrimitiveCount>
+      <m_nVertexCount>80</m_nVertexCount>
     </Element>
   </m_Meshes>
   <m_Bones>
@@ -64,7 +67,7 @@
     </Element>
   </m_DataFiles>
   <m_Name text="CSC_TAILORS_Textile_Workshop" />
-  <m_Description text="CSC_Level_1_Decals" />
+  <m_Description text="CSC_TAILORS_Textile_Workshop" />
   <m_Tags>
     <Element text="LandmarkModel" />
   </m_Tags>

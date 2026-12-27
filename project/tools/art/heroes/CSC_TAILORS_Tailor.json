@@ -1,0 +1,623 @@
+{
+  "building": "BUILDING_CSC_TAILORS_TAILOR",
+  "quarter": "TAILORS",
+  "origin": [
+    -160,
+    -37,
+    0
+  ],
+  "yaw": 15,
+  "brief": "project/docs/art/tailors-quarter-art.md",
+  "atlas_rect": [
+    0.5,
+    0,
+    1,
+    0.5
+  ],
+  "light_rect": [
+    0.25,
+    0.25,
+    0.5,
+    0.5
+  ],
+  "window_heights": [
+    48.2,
+    79.9
+  ],
+  "shop_opening": {
+    "outward": [
+      0,
+      -1,
+      0
+    ],
+    "depth": 22,
+    "clear": [
+      [
+        22,
+        -13,
+        6
+      ],
+      [
+        23,
+        -13,
+        11
+      ],
+      [
+        23,
+        -13,
+        23
+      ],
+      [
+        26,
+        -13,
+        18
+      ],
+      [
+        40,
+        -14,
+        18
+      ],
+      [
+        45,
+        -14,
+        18
+      ]
+    ],
+    "lining": {
+      "shop return": [
+        [
+          25,
+          -3,
+          16
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        7
+      ],
+      "rear plaster": [
+        [
+          43,
+          -7,
+          17
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        23
+      ],
+      "counter floor": [
+        [
+          39,
+          0,
+          17
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        15.5
+      ]
+    }
+  },
+  "sightlines": {
+    "Worked": {
+      "hanging sample above the counter": [
+        [
+          39,
+          -14,
+          18
+        ],
+        [
+          0,
+          -1,
+          0
+        ],
+        8.24
+      ],
+      "west dormer glass": [
+        [
+          -45,
+          3,
+          75
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        13.5
+      ],
+      "left canted light": [
+        [
+          -21.2,
+          -25.1,
+          55
+        ],
+        [
+          0.70710678,
+          0.70710678,
+          0
+        ],
+        5.65685
+      ],
+      "right canted light": [
+        [
+          8.2,
+          -25.1,
+          55
+        ],
+        [
+          -0.70710678,
+          0.70710678,
+          0
+        ],
+        5.65685
+      ],
+      "projecting shop hex": [
+        [
+          54.55061,
+          -29.69274,
+          19.65
+        ],
+        [
+          0.70710678,
+          0.70710678,
+          0
+        ],
+        9.25
+      ],
+      "shop rake clears tiles": [
+        [
+          60,
+          -9,
+          39
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        2.66
+      ]
+    },
+    "CON+PIL": {
+      "east soffit joint": [
+        [
+          -8,
+          2,
+          66.75
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        22.85
+      ],
+      "west wall head": [
+        [
+          -29,
+          7,
+          78
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        12
+      ],
+      "front opening sill": [
+        [
+          -6.5,
+          -16,
+          55
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        6.6
+      ],
+      "shop gable lining": [
+        [
+          34,
+          -4,
+          36
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        17
+      ],
+      "west wall lining": [
+        [
+          -10,
+          6,
+          56
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        18
+      ],
+      "front through to rear": [
+        [
+          -6.5,
+          -30,
+          55
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        57.2653
+      ],
+      "deck": [
+        [
+          -11,
+          4,
+          50
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        13
+      ],
+      "empty stock bay": [
+        [
+          -45,
+          -16,
+          16
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        14.5153
+      ]
+    }
+  },
+  "surfaces": {
+    "stone footing": [
+      [
+        -11,
+        -18,
+        -22
+      ]
+    ],
+    "front door": [
+      [
+        -6.5,
+        -18.28,
+        14.625
+      ],
+      [
+        0.078125,
+        0.6640625
+      ]
+    ],
+    "flue foot": [
+      [
+        7,
+        15,
+        -26
+      ]
+    ],
+    "open flue": [
+      [
+        7,
+        19,
+        90.2
+      ]
+    ],
+    "chimney cap": [
+      [
+        12,
+        19,
+        92.4
+      ]
+    ],
+    "storage sill": [
+      [
+        -45,
+        -9.685,
+        8
+      ]
+    ],
+    "shop footing": [
+      [
+        54.5,
+        -13.5,
+        -10
+      ]
+    ],
+    "west loft": [
+      [
+        -31,
+        6,
+        55.25
+      ]
+    ],
+    "east loft": [
+      [
+        18,
+        6,
+        55.25
+      ]
+    ],
+    "rear loft": [
+      [
+        -6.5,
+        30.2653,
+        55.25
+      ]
+    ],
+    "front stone": [
+      [
+        -23.6,
+        -18,
+        18.75
+      ]
+    ],
+    "rear stone": [
+      [
+        -6.5,
+        30.2653,
+        18.75
+      ]
+    ]
+  },
+  "timber_rect": [
+    0,
+    0.421875,
+    0.375,
+    0.546875
+  ],
+  "roof_uv": {
+    "rect": [
+      0,
+      0,
+      0.375,
+      0.34375
+    ],
+    "span": 158,
+    "triangles": [
+      70,
+      42
+    ]
+  },
+  "openings": {
+    "front": [
+      [
+        -6.5,
+        -24.2,
+        55
+      ],
+      [
+        0,
+        1,
+        0
+      ]
+    ],
+    "return": [
+      [
+        4.2,
+        -21.1,
+        55
+      ],
+      [
+        -1,
+        1,
+        0
+      ]
+    ]
+  },
+  "frames": {
+    "front": [
+      [
+        -13.34,
+        -24.2,
+        55.3
+      ],
+      [
+        0.61015625,
+        0.40625
+      ]
+    ]
+  },
+  "grain": {
+    "front jamb": [
+      [
+        2.66,
+        -19.65,
+        7
+      ],
+      [
+        2.66,
+        -19.65,
+        18
+      ]
+    ],
+    "shop post": [
+      [
+        52.5,
+        -14.5,
+        14
+      ],
+      [
+        52.5,
+        -14.5,
+        20
+      ]
+    ]
+  },
+  "light": "CSC_Quarter_Windows_E",
+  "service": "CSC_TAILORS_STAGE_3_EFFECT_FAITH_ACTIVE",
+  "quarter_atlas": true,
+  "state_ao": "CSC_Atlas_AO2_TAILORS",
+  "paint": "CSC_TAILORS_Tailor_Paint",
+  "texture_profile": "tailor",
+  "roof_rect": [
+    0,
+    0,
+    0.375,
+    0.34375
+  ],
+  "trim_rect": [
+    0,
+    0.34375,
+    0.375,
+    0.421875
+  ],
+  "wear": "CSC_TAILORS_Tailor_Cobbles_Decal",
+  "wear_states": [
+    "Worked",
+    "Unworked",
+    "Pillaged",
+    "Construction",
+    "Unbuilt"
+  ],
+  "props": {
+    "CSC_ALL_Workbench_Wide": 1,
+    "CSC_ALL_Barrel_Classical_Worked": 1,
+    "DIS_COM_Crate": 1,
+    "CSC_TAILORS_Tailor_Cutting": 1,
+    "CSC_TAILORS_Tailor_Fitting": 1,
+    "CSC_TAILORS_Tailor_Kiosk": 1,
+    "CSC_ALL_Oval_Table": 1
+  },
+  "construction_supplies": [
+    "TailorStock"
+  ],
+  "breakage": [
+    "TailorBreakage"
+  ],
+  "standing_mesh": "Standing",
+  "smoke": "FireFX_PIL_Smoke_Sml_01",
+  "spill_heights": [
+    37,
+    85.6
+  ],
+  "window_paint_rects": [
+    [
+      0.59375,
+      0.3125,
+      0.78125,
+      0.5
+    ]
+  ],
+  "spill_probes": {
+    "oriels": [
+      [
+        219,
+        187
+      ],
+      [
+        211,
+        189
+      ],
+      [
+        202,
+        189
+      ]
+    ]
+  },
+  "delivery": "CSC_TAILORS_Tailor_Cart",
+  "road_position": [
+    -100,
+    -72,
+    0
+  ],
+  "attached_wear": {
+    "CSC_ALL_Organic_Patch_S": 2
+  },
+  "debris": {
+    "Loft": [
+      -182.5444634038721,
+      -37.864389860810114,
+      0.79,
+      104.465
+    ],
+    "Store": [
+      -197.3937058087896,
+      -63.58403216003349,
+      0.55,
+      14.465
+    ],
+    "Shop": [
+      -122.89729884767085,
+      -36.375846812910865,
+      0.72,
+      104.465
+    ],
+    "Rake": [
+      -180.31662796342837,
+      -69.36100474638636,
+      0.49,
+      14.465
+    ]
+  },
+  "prop_debris": {
+    "CSC_TAILORS_Tailor_Fitting": {
+      "Fitting": [
+        0,
+        0,
+        0.23,
+        89.465
+      ]
+    },
+    "CSC_TAILORS_Tailor_Cutting": {
+      "Cutting": [
+        0,
+        0,
+        0.34,
+        89.465
+      ]
+    }
+  },
+  "painted_props": [
+    "CSC_TAILORS_Tailor_Kiosk"
+  ],
+  "service_additions": {
+    "CSC_TAILORS_Basket": [
+      -188.26868,
+      -66.72948,
+      0.28,
+      -0.698132
+    ]
+  },
+  "service_placements": {
+    "DIS_COM_Crate": {
+      "standard": [
+        -191.29864,
+        -61.07401,
+        0.05,
+        -0.366519,
+        0.5
+      ],
+      "service": [
+        -196.49637,
+        -63.06924,
+        0.05,
+        -0.366519,
+        0.44
+      ]
+    }
+  }
+}

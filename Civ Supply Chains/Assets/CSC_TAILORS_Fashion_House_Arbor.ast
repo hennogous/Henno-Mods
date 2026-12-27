@@ -1,0 +1,1228 @@
+<?xml version='1.0' encoding='utf-8'?>
+<AssetObjects..AssetInstance>
+  <m_BehaviorData>
+    <m_behaviorDataSets>
+      <m_animationBindings>
+        <m_Bindings />
+      </m_animationBindings>
+      <m_timelineBindings>
+        <m_Bindings />
+      </m_timelineBindings>
+      <m_timelines>
+        <m_Timelines />
+      </m_timelines>
+      <m_attachmentPoints>
+        <m_Points>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_ALL_Single_PIL_Decal" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>0.000000000</x>
+              <y>0.000000000</y>
+              <z>0.016000000</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000000</x>
+              <y>0.000000000</y>
+              <z>-1.561458815</z>
+            </m_orientation>
+            <m_Name text="Debris_Arbor" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.390000000</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Shrub_semi_circle_C_Flowered_White" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>1.484551979</x>
+              <y>0.002786919</y>
+              <z>3.737650681</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000000</x>
+              <y>0.000000000</y>
+              <z>0.201061005</z>
+            </m_orientation>
+            <m_Name text="Canopy_Blossom_0_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.162299444</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Shrub_semi_circle_C_Flowered_White" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>0.134551136</x>
+              <y>0.004217916</y>
+              <z>3.800999832</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000000</x>
+              <y>0.000000000</y>
+              <z>-0.198938990</z>
+            </m_orientation>
+            <m_Name text="Canopy_Blossom_1_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.144266163</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Shrub_semi_circle_C_Flowered_White" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>-1.215352318</x>
+              <y>0.095651583</y>
+              <z>3.782899857</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000000</x>
+              <y>0.000000000</y>
+              <z>0.101060963</z>
+            </m_orientation>
+            <m_Name text="Canopy_Blossom_2_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.135249545</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Shrub_semi_circle_C_Flowered_White" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>1.035982334</x>
+              <y>1.353262082</y>
+              <z>3.800998688</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000000</x>
+              <y>0.000000000</y>
+              <z>0.201060975</z>
+            </m_orientation>
+            <m_Name text="Canopy_Blossom_3_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.153282800</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Shrub_semi_circle_C_Flowered_White" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>-0.764017340</x>
+              <y>1.355171572</y>
+              <z>3.819099426</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000000</x>
+              <y>0.000000000</y>
+              <z>-0.398938986</z>
+            </m_orientation>
+            <m_Name text="Canopy_Blossom_4_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.153282810</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Leafy_Bush" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>1.401451621</x>
+              <y>1.263424909</y>
+              <z>3.425547028</z>
+            </m_position>
+            <m_orientation>
+              <x>-0.013425000</x>
+              <y>0.002396000</y>
+              <z>0.401092968</z>
+            </m_orientation>
+            <m_Name text="Canopy_Leaf_0_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.172029282</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Leafy_Bush" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>0.320592664</x>
+              <y>1.267957127</y>
+              <z>3.404785538</z>
+            </m_position>
+            <m_orientation>
+              <x>-0.014082000</x>
+              <y>0.002507000</y>
+              <z>-0.198904993</z>
+            </m_orientation>
+            <m_Name text="Canopy_Leaf_1_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.180239840</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Leafy_Bush" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>-0.938097510</x>
+              <y>1.266555174</y>
+              <z>3.404785538</z>
+            </m_position>
+            <m_orientation>
+              <x>-0.014082001</x>
+              <y>0.002507000</y>
+              <z>0.301094990</z>
+            </m_orientation>
+            <m_Name text="Canopy_Leaf_2_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.180239846</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Leafy_Bush" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>1.578491024</x>
+              <y>0.274246399</y>
+              <z>3.487834930</z>
+            </m_position>
+            <m_orientation>
+              <x>-0.011035001</x>
+              <y>0.001989001</y>
+              <z>0.101084979</z>
+            </m_orientation>
+            <m_Name text="Canopy_Leaf_3_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.147397641</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Leafy_Bush" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>0.497272016</x>
+              <y>0.277633911</y>
+              <z>3.467071915</z>
+            </m_position>
+            <m_orientation>
+              <x>-0.011912999</x>
+              <y>0.002139000</y>
+              <z>-0.498911988</z>
+            </m_orientation>
+            <m_Name text="Canopy_Leaf_4_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.155608203</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Leafy_Bush" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>-0.761498751</x>
+              <y>0.273637478</y>
+              <z>3.487834930</z>
+            </m_position>
+            <m_orientation>
+              <x>-0.011035000</x>
+              <y>0.001987999</y>
+              <z>0.901086017</z>
+            </m_orientation>
+            <m_Name text="Canopy_Leaf_5_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.147397642</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Leafy_Bush" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>-1.170000341</x>
+              <y>0.456341863</y>
+              <z>3.529364014</z>
+            </m_position>
+            <m_orientation>
+              <x>-0.008966999</x>
+              <y>0.001629000</y>
+              <z>0.401079965</z>
+            </m_orientation>
+            <m_Name text="Canopy_Leaf_6_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.130976560</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Shrub_Round_Single_Flowered_White" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>1.664455395</x>
+              <y>-0.087405756</y>
+              <z>0.361999989</z>
+            </m_position>
+            <m_orientation>
+              <x>0.000000000</x>
+              <y>0.000000000</y>
+              <z>0.001060976</z>
+            </m_orientation>
+            <m_Name text="Column_Blossom_0_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.171316076</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Vine" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>1.574454360</x>
+              <y>-0.087309800</y>
+              <z>3.710498810</z>
+            </m_position>
+            <m_orientation>
+              <x>1.570795894</x>
+              <y>-0.000000000</y>
+              <z>0.001060964</z>
+            </m_orientation>
+            <m_Name text="Column_Vine_0_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.180332722</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Vine" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>-1.530000249</x>
+              <y>-0.083968891</y>
+              <z>3.710498810</z>
+            </m_position>
+            <m_orientation>
+              <x>1.570795894</x>
+              <y>-0.000000000</y>
+              <z>0.001060964</z>
+            </m_orientation>
+            <m_Name text="Column_Vine_1_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.180332722</m_scale>
+          </Element>
+          <Element>
+            <m_CookParams>
+              <m_Values>
+                <Element class="AssetObjects..BLPEntryValue">
+                  <m_EntryName text="CSC_TAILORS_Fitting_Vine" />
+                  <m_XLPClass text="TileBase" />
+                  <m_XLPPath text="csc_tilebases.xlp" />
+                  <m_BLPPackage text="Landmarks/CSC_Tilebases" />
+                  <m_LibraryName text="TileBase" />
+                  <m_ParamName text="Asset" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="NONE" />
+                  <m_ParamName text="ConnectionType" />
+                </Element>
+                <Element class="AssetObjects..ArtDefReferenceValue">
+                  <m_ElementName text="DON'T CARE" />
+                  <m_RootCollectionName text="ResourceTags" />
+                  <m_ArtDefPath text="Landmarks.artdef" />
+                  <m_CollectionIsLocked>true</m_CollectionIsLocked>
+                  <m_TemplateName text="Landmarks" />
+                  <m_ParamName text="ResourceType" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="Pivot Height" />
+                  <m_ParamName text="TerrainFollowMode" />
+                </Element>
+                <Element class="AssetObjects..StringValue">
+                  <m_Value text="PERMANENT" />
+                  <m_ParamName text="Cull Mode" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="RandomizeAnims" />
+                </Element>
+              </m_Values>
+            </m_CookParams>
+            <m_position>
+              <x>1.469803128</x>
+              <y>1.502371322</y>
+              <z>3.710499954</z>
+            </m_position>
+            <m_orientation>
+              <x>1.570795894</x>
+              <y>-0.000000000</y>
+              <z>0.001060964</z>
+            </m_orientation>
+            <m_Name text="Column_Vine_2_0" />
+            <m_BoneName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_ModelInstanceName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_scale>0.180332722</m_scale>
+          </Element>
+        </m_Points>
+      </m_attachmentPoints>
+      <m_stateSet />
+    </m_behaviorDataSets>
+    <m_behaviorInstances />
+    <m_dsgName text="" />
+    <m_referenceGeometryNames />
+  </m_BehaviorData>
+  <m_GeometrySet>
+    <m_ModelInstances>
+      <Element>
+        <m_Name text="CSC_TAILORS_Fashion_House_Arbor" />
+        <m_GeoName text="CSC_TAILORS_Fashion_House_Arbor" />
+        <m_GroupStates>
+          <Element>
+            <m_Values>
+              <m_Values>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="CSC_TAILORS_Fashion_House_Paint" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="Material" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="Visible" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="FOW/DefaultMaterial" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="FOWMaterial" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="BurnMaterial" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="DefaultSnowMaterial" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="SnowMaterial" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>false</m_bValue>
+                  <m_ParamName text="EmissiveEnabled" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>false</m_bValue>
+                  <m_ParamName text="FOWVisibleOnly" />
+                </Element>
+              </m_Values>
+            </m_Values>
+            <m_GroupName text="Surface" />
+            <m_MeshName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_StateName text="Worked" />
+          </Element>
+          <Element>
+            <m_Values>
+              <m_Values>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="CSC_TAILORS_Fashion_House_Paint" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="Material" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>true</m_bValue>
+                  <m_ParamName text="Visible" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="FOW/DefaultMaterial" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="FOWMaterial" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="BurnMaterial" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="DefaultSnowMaterial" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="SnowMaterial" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>false</m_bValue>
+                  <m_ParamName text="EmissiveEnabled" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>false</m_bValue>
+                  <m_ParamName text="FOWVisibleOnly" />
+                </Element>
+              </m_Values>
+            </m_Values>
+            <m_GroupName text="Surface" />
+            <m_MeshName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_StateName text="Unworked" />
+          </Element>
+          <Element>
+            <m_Values>
+              <m_Values>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="CSC_TAILORS_Fashion_House_Paint" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="Material" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>false</m_bValue>
+                  <m_ParamName text="Visible" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="FOW/DefaultMaterial" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="FOWMaterial" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="BurnMaterial" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="DefaultSnowMaterial" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="SnowMaterial" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>false</m_bValue>
+                  <m_ParamName text="EmissiveEnabled" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>false</m_bValue>
+                  <m_ParamName text="FOWVisibleOnly" />
+                </Element>
+              </m_Values>
+            </m_Values>
+            <m_GroupName text="Surface" />
+            <m_MeshName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_StateName text="Pillaged" />
+          </Element>
+          <Element>
+            <m_Values>
+              <m_Values>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="CSC_TAILORS_Fashion_House_Paint" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="Material" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>false</m_bValue>
+                  <m_ParamName text="Visible" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="FOW/DefaultMaterial" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="FOWMaterial" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="BurnMaterial" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="DefaultSnowMaterial" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="SnowMaterial" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>false</m_bValue>
+                  <m_ParamName text="EmissiveEnabled" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>false</m_bValue>
+                  <m_ParamName text="FOWVisibleOnly" />
+                </Element>
+              </m_Values>
+            </m_Values>
+            <m_GroupName text="Surface" />
+            <m_MeshName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_StateName text="Construction" />
+          </Element>
+          <Element>
+            <m_Values>
+              <m_Values>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="CSC_TAILORS_Fashion_House_Paint" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="Material" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>false</m_bValue>
+                  <m_ParamName text="Visible" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="FOW/DefaultMaterial" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="FOWMaterial" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="BurnMaterial" />
+                </Element>
+                <Element class="AssetObjects..ObjectValue">
+                  <m_ObjectName text="DefaultSnowMaterial" />
+                  <m_eObjectType>MATERIAL</m_eObjectType>
+                  <m_ParamName text="SnowMaterial" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>false</m_bValue>
+                  <m_ParamName text="EmissiveEnabled" />
+                </Element>
+                <Element class="AssetObjects..BoolValue">
+                  <m_bValue>false</m_bValue>
+                  <m_ParamName text="FOWVisibleOnly" />
+                </Element>
+              </m_Values>
+            </m_Values>
+            <m_GroupName text="Surface" />
+            <m_MeshName text="CSC_TAILORS_Fashion_House_Arbor" />
+            <m_StateName text="Unbuilt" />
+          </Element>
+        </m_GroupStates>
+      </Element>
+    </m_ModelInstances>
+  </m_GeometrySet>
+  <m_SplineSet>
+    <m_Splines />
+  </m_SplineSet>
+  <m_CookParams>
+    <m_Values>
+      <Element class="AssetObjects..ObjectValue">
+        <m_ObjectName text="" />
+        <m_eObjectType>GEOMETRY</m_eObjectType>
+        <m_ParamName text="Obstruction Profile" />
+      </Element>
+      <Element class="AssetObjects..ObjectValue">
+        <m_ObjectName text="" />
+        <m_eObjectType>TEXTURE</m_eObjectType>
+        <m_ParamName text="AO" />
+      </Element>
+      <Element class="AssetObjects..FloatValue">
+        <m_fValue>0.300000</m_fValue>
+        <m_ParamName text="BurnHeight" />
+      </Element>
+      <Element class="AssetObjects..FloatValue">
+        <m_fValue>1.200000</m_fValue>
+        <m_ParamName text="GradientScale" />
+      </Element>
+      <Element class="AssetObjects..FloatValue">
+        <m_fValue>0.200000</m_fValue>
+        <m_ParamName text="BurnEdgeBlend" />
+      </Element>
+      <Element class="AssetObjects..BoolValue">
+        <m_bValue>true</m_bValue>
+        <m_ParamName text="Obstruction Profile AutoGenerate" />
+      </Element>
+      <Element class="AssetObjects..BoolValue">
+        <m_bValue>true</m_bValue>
+        <m_ParamName text="CastShadows" />
+      </Element>
+      <Element class="AssetObjects..BoolValue">
+        <m_bValue>true</m_bValue>
+        <m_ParamName text="CastAO" />
+      </Element>
+      <Element class="AssetObjects..RGBValue">
+        <m_r>255.000000</m_r>
+        <m_g>255.000000</m_g>
+        <m_b>255.000000</m_b>
+        <m_ParamName text="SnowColor" />
+      </Element>
+      <Element class="AssetObjects..Coord2DValue">
+        <m_x>0.200000</m_x>
+        <m_y>0.800000</m_y>
+        <m_ParamName text="SnowNoiseThreshold" />
+      </Element>
+      <Element class="AssetObjects..FloatValue">
+        <m_fValue>0.050000</m_fValue>
+        <m_ParamName text="SnowUVScale" />
+      </Element>
+      <Element class="AssetObjects..FloatValue">
+        <m_fValue>0.000000</m_fValue>
+        <m_ParamName text="SnowMetalness" />
+      </Element>
+      <Element class="AssetObjects..BoolValue">
+        <m_bValue>true</m_bValue>
+        <m_ParamName text="SnowOn" />
+      </Element>
+      <Element class="AssetObjects..FloatValue">
+        <m_fValue>1.000000</m_fValue>
+        <m_ParamName text="SnowGloss" />
+      </Element>
+      <Element class="AssetObjects..StringValue">
+        <m_Value text="AREA" />
+        <m_ParamName text="CullingMode" />
+      </Element>
+      <Element class="AssetObjects..BoolValue">
+        <m_bValue>false</m_bValue>
+        <m_ParamName text="OB Autogen Includes Decals" />
+      </Element>
+      <Element class="AssetObjects..ObjectValue">
+        <m_ObjectName text="" />
+        <m_eObjectType>TEXTURE</m_eObjectType>
+        <m_ParamName text="LightMap" />
+      </Element>
+      <Element class="AssetObjects..ObjectValue">
+        <m_ObjectName text="" />
+        <m_eObjectType>TEXTURE</m_eObjectType>
+        <m_ParamName text="EmissionMap" />
+      </Element>
+      <Element class="AssetObjects..FloatValue">
+        <m_fValue>0.000000</m_fValue>
+        <m_ParamName text="Minimum Cull Radius" />
+      </Element>
+    </m_Values>
+  </m_CookParams>
+  <m_Version>
+    <major>1</major>
+    <minor>0</minor>
+    <build>0</build>
+    <revision>0</revision>
+  </m_Version>
+  <m_ParticleEffects />
+  <m_Geometries />
+  <m_Animations />
+  <m_Materials />
+  <m_ClassName text="TileBase" />
+  <m_DataFiles />
+  <m_Name text="CSC_TAILORS_Fashion_House_Arbor" />
+  <m_Description text="Fashion House • CSC_TAILORS_Fashion_House_Arbor" />
+  <m_Tags />
+</AssetObjects..AssetInstance>

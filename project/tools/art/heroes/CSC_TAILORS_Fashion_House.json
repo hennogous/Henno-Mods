@@ -1,0 +1,773 @@
+{
+  "building": "BUILDING_CSC_TAILORS_FASHION_HOUSE",
+  "quarter": "TAILORS",
+  "service": "CSC_TAILORS_STAGE_4_EFFECT_TOURISM_ACTIVE",
+  "brief": "project/docs/art/fashion-house-research.md",
+  "origin": [
+    166,
+    52,
+    0
+  ],
+  "yaw": -35,
+  "atlas_rect": [
+    0,
+    0.5,
+    0.5,
+    1
+  ],
+  "light_rect": [
+    0.5,
+    0.25,
+    0.75,
+    0.5
+  ],
+  "state_ao": "CSC_Atlas_AO2_TAILORS",
+  "quarter_atlas": true,
+  "dlc_geometry": {
+    "NWON_IkKil_VineA": "Expansion2"
+  },
+  "nested_props": {
+    "CSC_TAILORS_Fashion_House_Arbor": {
+      "CSC_TAILORS_Fitting_Shrub_semi_circle_C_Flowered_White": 5,
+      "CSC_TAILORS_Fitting_Leafy_Bush": 7,
+      "CSC_TAILORS_Fitting_Shrub_Round_Single_Flowered_White": 1,
+      "CSC_TAILORS_Fitting_Vine": 3
+    }
+  },
+  "scaffold_uses_paint": true,
+  "texture_profile": "fashion_house",
+  "trim_rect": [
+    0,
+    0.34375,
+    0.375,
+    0.421875
+  ],
+  "window_paint_rects": [
+    [
+      0,
+      0.53125,
+      0.25,
+      0.78125
+    ],
+    [
+      0.25,
+      0.78125,
+      0.4375,
+      1
+    ]
+  ],
+  "metalness": {
+    "metal": [
+      "brass",
+      "mirror"
+    ],
+    "fittings": [
+      "lapel",
+      "trunk",
+      "velvet",
+      "portal"
+    ]
+  },
+  "light": "CSC_Quarter_Windows_E",
+  "paint": "CSC_TAILORS_Fashion_House_Paint",
+  "standing_mesh": "CSC_TAILORS_Fashion_House",
+  "roof_rect": [
+    0,
+    0,
+    0.375,
+    0.34375
+  ],
+  "timber_rect": [
+    0,
+    0.421875,
+    0.375,
+    0.53125
+  ],
+  "window_heights": [
+    10,
+    66
+  ],
+  "spill_heights": [
+    3.9,
+    71
+  ],
+  "spill_probes": {
+    "upper bay": [
+      [
+        299,
+        195
+      ],
+      [
+        294,
+        195
+      ],
+      [
+        286,
+        195
+      ]
+    ],
+    "rear room": [
+      [
+        294,
+        154
+      ],
+      [
+        289,
+        154
+      ],
+      [
+        281,
+        154
+      ]
+    ]
+  },
+  "shop_opening": {
+    "outward": [
+      0,
+      -1,
+      0
+    ],
+    "depth": 16,
+    "clear": [
+      [
+        -45,
+        -23,
+        18
+      ],
+      [
+        -40,
+        -23,
+        23
+      ],
+      [
+        -49,
+        -24,
+        24
+      ],
+      [
+        -43.5,
+        -23,
+        29
+      ]
+    ],
+    "lining": {
+      "workroom plaster": [
+        [
+          -44,
+          -17,
+          18
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        14
+      ],
+      "overhead": [
+        [
+          -44,
+          -17,
+          15
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        18.2
+      ],
+      "flags": [
+        [
+          -44,
+          -17,
+          15
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        11.6
+      ],
+      "front arch": [
+        [
+          -43.5,
+          -34,
+          22
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        10.2
+      ],
+      "east arch": [
+        [
+          -28,
+          -18.5,
+          22
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        10.2
+      ]
+    }
+  },
+  "construction_supplies": [
+    "FashionStock"
+  ],
+  "breakage": [
+    "FashionBreakage"
+  ],
+  "smoke": "FireFX_PIL_Smoke_Sml_01",
+  "surfaces": {
+    "door": [
+      [
+        0,
+        -1.05,
+        18.4
+      ],
+      [
+        0.375,
+        0.65625
+      ]
+    ],
+    "recess floor": [
+      [
+        -11,
+        7,
+        38.35
+      ]
+    ],
+    "foundation": [
+      [
+        -32,
+        -0.75,
+        -19
+      ]
+    ],
+    "arch pier": [
+      [
+        -28,
+        -37.35,
+        12
+      ]
+    ],
+    "upper sill": [
+      [
+        -43,
+        0,
+        43
+      ]
+    ],
+    "lower pane": [
+      [
+        22.32,
+        26,
+        21
+      ],
+      [
+        0.125,
+        0.65625
+      ]
+    ],
+    "retained pot": [
+      [
+        -4,
+        38,
+        112.82
+      ]
+    ]
+  },
+  "frames": {
+    "studio": [
+      [
+        -43,
+        -0.32,
+        55
+      ],
+      [
+        0.125,
+        0.65625
+      ]
+    ],
+    "east": [
+      [
+        22.32,
+        36,
+        54
+      ],
+      [
+        0.125,
+        0.65625
+      ]
+    ],
+    "back": [
+      [
+        0,
+        56.32,
+        55
+      ],
+      [
+        0.125,
+        0.65625
+      ]
+    ],
+    "west": [
+      [
+        -62.32,
+        26,
+        55
+      ],
+      [
+        0.125,
+        0.65625
+      ]
+    ],
+    "rear": [
+      [
+        -39,
+        56.32,
+        55
+      ],
+      [
+        0.125,
+        0.65625
+      ]
+    ]
+  },
+  "openings": {
+    "studio": [
+      [
+        -38,
+        0,
+        55
+      ],
+      [
+        0,
+        1,
+        0
+      ]
+    ],
+    "east": [
+      [
+        22,
+        41,
+        54
+      ],
+      [
+        -1,
+        0,
+        0
+      ]
+    ],
+    "back": [
+      [
+        -5,
+        56,
+        55
+      ],
+      [
+        0,
+        -1,
+        0
+      ]
+    ],
+    "west": [
+      [
+        -62,
+        21,
+        55
+      ],
+      [
+        1,
+        0,
+        0
+      ]
+    ],
+    "rear": [
+      [
+        -44,
+        56,
+        55
+      ],
+      [
+        0,
+        -1,
+        0
+      ]
+    ]
+  },
+  "sightlines": {
+    "CON+PIL": {
+      "bare wall behind stock": [
+        [
+          -44,
+          -17,
+          13
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        17
+      ],
+      "return": [
+        [
+          -12,
+          7,
+          56
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        13
+      ],
+      "gallery floor": [
+        [
+          -12,
+          7,
+          56
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        17.65
+      ],
+      "studio inside": [
+        [
+          -30,
+          10,
+          52
+        ],
+        [
+          0,
+          -1,
+          0
+        ],
+        6.7
+      ],
+      "west inside": [
+        [
+          -45,
+          24,
+          41
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        13.7
+      ],
+      "east inside": [
+        [
+          8,
+          20,
+          50
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        10.7
+      ],
+      "rear inside": [
+        [
+          -22,
+          43,
+          50
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        9.7
+      ],
+      "shop arch": [
+        [
+          -43.5,
+          -34,
+          22
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        10.2
+      ],
+      "arcade soffit": [
+        [
+          -44,
+          -17,
+          15
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        18.2
+      ],
+      "flue": [
+        [
+          -4,
+          38,
+          120
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        7.18
+      ]
+    },
+    "Worked": {
+      "fitted stock": [
+        [
+          -44,
+          -17,
+          13
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        10.6
+      ],
+      "loggia floor": [
+        [
+          -12,
+          7,
+          56
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        17.65
+      ],
+      "loggia ceiling": [
+        [
+          -12,
+          7,
+          56
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        12
+      ],
+      "gallery rear glass": [
+        [
+          -12,
+          7,
+          56
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        6.16
+      ],
+      "gallery return": [
+        [
+          -12,
+          8,
+          56
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        13
+      ],
+      "outside lattice": [
+        [
+          0,
+          -24,
+          42
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        15
+      ],
+      "inside lattice": [
+        [
+          0,
+          0,
+          42
+        ],
+        [
+          0,
+          -1,
+          0
+        ],
+        7.1
+      ],
+      "inner rail return": [
+        [
+          25,
+          28,
+          44
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        3.85
+      ],
+      "left pot": [
+        [
+          -39,
+          38,
+          120
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        10.68
+      ],
+      "right pot": [
+        [
+          -4,
+          38,
+          120
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        7.18
+      ]
+    }
+  },
+  "wear": "CSC_ALL_Stage_4_Garden_Path",
+  "delivery": "CSC_TAILORS_Fashion_House_Loaded_Coach",
+  "road_position": [
+    195.0,
+    -33.0,
+    0
+  ],
+  "debris": {
+    "Arcade": [
+      109.96285994598537,
+      39.96509515755314,
+      0.48,
+      -26.535
+    ],
+    "Garden": [
+      178.93988221418604,
+      23.407003509897887,
+      0.43,
+      -69.535
+    ],
+    "Loft": [
+      159.7781845810762,
+      83.21360301043188,
+      0.73,
+      -35.535
+    ],
+    "Return": [
+      202.78451693299203,
+      59.20411785067559,
+      0.42,
+      48.465
+    ]
+  },
+  "prop_debris": {
+    "CSC_TAILORS_Fashion_House_Gown": {
+      "Gown": [
+        0,
+        0,
+        0.25,
+        89.465
+      ]
+    },
+    "CSC_TAILORS_Fashion_House_Mirror": {
+      "Mirror": [
+        0,
+        0,
+        0.19,
+        89.465
+      ]
+    },
+    "CSC_TAILORS_Fashion_House_Screen": {
+      "Screen": [
+        0,
+        0,
+        0.31,
+        89.465
+      ]
+    },
+    "CSC_TAILORS_Fashion_House_Coat": {
+      "Coat": [
+        0,
+        0,
+        0.21,
+        89.465
+      ]
+    },
+    "CSC_TAILORS_Fashion_House_Arbor": {
+      "Arbor": [
+        0,
+        0,
+        0.39,
+        89.465
+      ]
+    }
+  },
+  "props": {
+    "CSC_TAILORS_Fashion_House_Gown": 1,
+    "CSC_TAILORS_Fashion_House_Mirror": 1,
+    "CSC_TAILORS_Fashion_House_Screen": 1,
+    "CSC_TAILORS_Fashion_House_Coat": 1,
+    "CSC_TAILORS_Fashion_House_Arbor": 1,
+    "CSC_TAILORS_Fitting_Shrub_Long_Flowered_White": 4,
+    "CSC_TAILORS_Fitting_Shrub_Long": 4,
+    "CSC_TAILORS_Fitting_Shrub_Long_Flowered_Color": 4,
+    "CSC_TAILORS_Fitting_Shrub_Round_Single_Flowered_White": 8
+  },
+  "wear_states": [
+    "Worked",
+    "Unworked",
+    "Pillaged",
+    "Construction",
+    "Unbuilt"
+  ],
+  "service_additions": {
+    "CSC_TAILORS_Fashion_Coach": [
+      71.05705,
+      20.966520000000003,
+      0.0,
+      0.913165
+    ]
+  }
+}

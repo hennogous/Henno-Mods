@@ -11,30 +11,56 @@
   </m_Version>
   <m_Meshes>
     <Element>
-      <m_Name text="CSC_Level_3_CON+PIL_Bldg" />
+      <m_Name text="CSC_TAILORS_Fashion_House_Shell" />
       <m_Groups>
         <Element>
-          <m_Name text="CSC_Level_3_CON+PIL_Bldg" />
+          <m_Name text="Surface" />
           <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>1208</m_nPrims>
+          <m_nPrims>1308</m_nPrims>
         </Element>
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>1208</m_nPrimitiveCount>
-      <m_nVertexCount>1631</m_nVertexCount>
+      <m_nPrimitiveCount>1308</m_nPrimitiveCount>
+      <m_nVertexCount>1734</m_nVertexCount>
     </Element>
     <Element>
       <m_Name text="Scaffolding" />
       <m_Groups>
         <Element>
-          <m_Name text="Pillage_Construction_01" />
+          <m_Name text="Surface" />
           <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>272</m_nPrims>
+          <m_nPrims>236</m_nPrims>
         </Element>
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>272</m_nPrimitiveCount>
-      <m_nVertexCount>588</m_nVertexCount>
+      <m_nPrimitiveCount>236</m_nPrimitiveCount>
+      <m_nVertexCount>302</m_nVertexCount>
+    </Element>
+    <Element>
+      <m_Name text="FashionStock" />
+      <m_Groups>
+        <Element>
+          <m_Name text="Surface" />
+          <m_nFirstPrim>0</m_nFirstPrim>
+          <m_nPrims>56</m_nPrims>
+        </Element>
+      </m_Groups>
+      <m_nBoundBoneCount>1</m_nBoundBoneCount>
+      <m_nPrimitiveCount>56</m_nPrimitiveCount>
+      <m_nVertexCount>70</m_nVertexCount>
+    </Element>
+    <Element>
+      <m_Name text="FashionBreakage" />
+      <m_Groups>
+        <Element>
+          <m_Name text="Surface" />
+          <m_nFirstPrim>0</m_nFirstPrim>
+          <m_nPrims>158</m_nPrims>
+        </Element>
+      </m_Groups>
+      <m_nBoundBoneCount>1</m_nBoundBoneCount>
+      <m_nPrimitiveCount>158</m_nPrimitiveCount>
+      <m_nVertexCount>196</m_nVertexCount>
     </Element>
   </m_Meshes>
   <m_Bones>
@@ -54,7 +80,7 @@
     </Element>
   </m_DataFiles>
   <m_Name text="CSC_TAILORS_Fashion_House_CON+PIL" />
-  <m_Description text="CSC_Level_1_Decals" />
+  <m_Description text="CSC_TAILORS_Fashion_House_CON+PIL" />
   <m_Tags>
     <Element text="LandmarkModel" />
   </m_Tags>

@@ -282,6 +282,26 @@
 			<m_ObjectName text="CSC_TAILORS_Textile_Workshop"/>
 		</Element>
 		<Element>
+			<m_EntryID text="CSC_TAILORS_Textile_Workshop_Cart"/>
+			<m_ObjectName text="CSC_TAILORS_Textile_Workshop_Cart"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Textile_Workshop_Cart_Canvas"/>
+			<m_ObjectName text="CSC_TAILORS_Textile_Workshop_Cart_Canvas"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Textile_Workshop_SailRack"/>
+			<m_ObjectName text="CSC_TAILORS_Textile_Workshop_SailRack"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Textile_Workshop_Loom"/>
+			<m_ObjectName text="CSC_TAILORS_Textile_Workshop_Loom"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Textile_Workshop_Rack"/>
+			<m_ObjectName text="CSC_TAILORS_Textile_Workshop_Rack"/>
+		</Element>
+		<Element>
 			<m_EntryID text="CSC_ALL_Workbench_Wide"/>
 			<m_ObjectName text="CSC_ALL_Workbench_Wide"/>
 		</Element>
@@ -748,6 +768,82 @@
 		<Element>
 			<m_EntryID text="CSC_APOTHECARIES_Apothecary_Surgeon"/>
 			<m_ObjectName text="CSC_APOTHECARIES_Apothecary_Surgeon"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Tailor_Cart"/>
+			<m_ObjectName text="CSC_TAILORS_Tailor_Cart"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Tailor_Cutting"/>
+			<m_ObjectName text="CSC_TAILORS_Tailor_Cutting"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Tailor_Fitting"/>
+			<m_ObjectName text="CSC_TAILORS_Tailor_Fitting"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Tailor_Kiosk"/>
+			<m_ObjectName text="CSC_TAILORS_Tailor_Kiosk"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Tailor_Kiosk_2"/>
+			<m_ObjectName text="CSC_TAILORS_Tailor_Kiosk_2"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Fashion_House_Arbor"/>
+			<m_ObjectName text="CSC_TAILORS_Fashion_House_Arbor"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Fashion_House_Coat"/>
+			<m_ObjectName text="CSC_TAILORS_Fashion_House_Coat"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Fashion_House_Gown"/>
+			<m_ObjectName text="CSC_TAILORS_Fashion_House_Gown"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Fashion_House_Loaded_Coach"/>
+			<m_ObjectName text="CSC_TAILORS_Fashion_House_Loaded_Coach"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Fashion_House_Mirror"/>
+			<m_ObjectName text="CSC_TAILORS_Fashion_House_Mirror"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Fashion_House_Screen"/>
+			<m_ObjectName text="CSC_TAILORS_Fashion_House_Screen"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Fitting_Leafy_Bush"/>
+			<m_ObjectName text="CSC_TAILORS_Fitting_Leafy_Bush"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Fitting_Shrub_Long"/>
+			<m_ObjectName text="CSC_TAILORS_Fitting_Shrub_Long"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Fitting_Shrub_Long_Flowered_Color"/>
+			<m_ObjectName text="CSC_TAILORS_Fitting_Shrub_Long_Flowered_Color"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Fitting_Shrub_Long_Flowered_White"/>
+			<m_ObjectName text="CSC_TAILORS_Fitting_Shrub_Long_Flowered_White"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Fitting_Shrub_Round_Single_Flowered_White"/>
+			<m_ObjectName text="CSC_TAILORS_Fitting_Shrub_Round_Single_Flowered_White"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Fitting_Shrub_semi_circle_C_Flowered_White"/>
+			<m_ObjectName text="CSC_TAILORS_Fitting_Shrub_semi_circle_C_Flowered_White"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Fitting_Vine"/>
+			<m_ObjectName text="CSC_TAILORS_Fitting_Vine"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Textile_Workshop_Flax"/>
+			<m_ObjectName text="CSC_TAILORS_Textile_Workshop_Flax"/>
 		</Element>
 	</m_Entries>
 	<m_AllowedPlatforms>
