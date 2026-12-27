@@ -65,18 +65,6 @@
     <Folder Include="UI\Common\" />
     <Folder Include="UI\Common\Additions\" />
     <Folder Include="XLPs\" />
-    <Content Include="Textures\CSC_Atlas_E_BAKERS.dds">
-      <SubType>Content</SubType>
-    </Content>
-    <Content Include="Textures\CSC_Atlas_E_BAKERS.tex">
-      <SubType>Content</SubType>
-    </Content>
-    <Content Include="Textures\CSC_Atlas_Modern_E_BAKERS.dds">
-      <SubType>Content</SubType>
-    </Content>
-    <Content Include="Textures\CSC_Atlas_Modern_E_BAKERS.tex">
-      <SubType>Content</SubType>
-    </Content>
   </ItemGroup>
   <ItemGroup>
     <Content Include="ArtDefs\CSC_Buildings.artdef">
@@ -739,6 +727,18 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Geometries\CSC_BAKERS_Cafe_CON+PIL.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Cafe_CON+PIL.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Cafe_PIL_Decals.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Cafe_PIL_Decals.geo">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="Geometries\CSC_BAKERS_Cafe.fgx">
       <SubType>Content</SubType>
     </Content>
@@ -1158,6 +1158,14 @@
     <Content Include="Geometries\CSC_BAKERS_Mill_Statue.geo">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_Apron.fgx"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_Apron.geo"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_CON+PIL.fgx"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_CON+PIL.geo"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_PIL_Decals.fgx"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_WalkIn_PIL_Decals.fgx"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_PIL_Decals.geo"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_WalkIn_PIL_Decals.geo"><SubType>Content</SubType></Content>
     <Content Include="Materials\CSC_ALL_Decals.mtl"><SubType>Content</SubType></Content>
     <Content Include="Textures\CSC_ALL_Decals_B.dds"><SubType>Content</SubType></Content>
     <Content Include="Textures\CSC_ALL_Decals_B.tex"><SubType>Content</SubType></Content>

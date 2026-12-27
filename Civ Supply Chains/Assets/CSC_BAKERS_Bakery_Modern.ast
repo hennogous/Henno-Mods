@@ -1399,14 +1399,14 @@
         </m_GroupStates>
       </Element>
       <Element>
-        <m_Name text="CSC_ALL_Stage_3_Cobble_Decals" />
-        <m_GeoName text="CSC_ALL_Stage_3_Cobble_Decals" />
+        <m_Name text="CSC_BAKERS_Bakery_Apron" />
+        <m_GeoName text="CSC_BAKERS_Bakery_Apron" />
         <m_GroupStates>
           <Element>
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_ALL_Stage_3_Cobble_Decals" />
+                  <m_ObjectName text="CSC_ALL_Decals" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1424,7 +1424,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_ALL_Stage_3_Cobble_Decals" />
+                  <m_ObjectName text="CSC_ALL_Decals" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1442,7 +1442,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_ALL_Stage_3_Cobble_Decals" />
+                  <m_ObjectName text="CSC_ALL_Decals" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1460,7 +1460,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_ALL_Stage_3_Cobble_Decals" />
+                  <m_ObjectName text="CSC_ALL_Decals" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -1478,7 +1478,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_ALL_Stage_3_Cobble_Decals" />
+                  <m_ObjectName text="CSC_ALL_Decals" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>

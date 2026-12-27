@@ -19,6 +19,17 @@ production masters, CN6 and mod geometry match. The source cook, hero audit
 and strict Ancient checks passed. The installed preview is unchanged.
 Check slope and river contact when next reviewing the hero in game.
 
+## 21 December 2026 · Non-modern Bakery oven smoke
+
+Both Bakery ASTs now follow the Firaxis `DIS_CTY_AB_Bld_05` Worked trigger.
+`VFX_FireFX.xlp` registers `FireFX_Chimney_Smoke` as `FXm_Chimney_Smoke_Sml_01`.
+Use that entry ID and trigger duration −1. Point 16 keeps its XY and now sits
+at Z 4.29 on the oven rim (42.9 FGX units). Modern and pillage states unchanged.
+Windows cooks passed for source and the installed Apothecaries preview layout.
+The installed Tilebases package changed from 504bf6df to ccb26deb. The original
+is in `Desktop/Codex/bakery-smoke/CSC_Tilebases.original.blp`. Visual confirmation
+of continuous smoke on the normal and bread-cart variants remains open.
+
 ## Finished masters on Shadow
 
 Desktop/Codex is disposable. Finish each 3D asset with the

@@ -203,9 +203,12 @@ class Builder:
 
     def clip_foundation(self):
         # Clip only main-building surfaces, leaving attachment pivots/geometry untouched.
+        # The bakery counter has its own terrain skirt on the shared prop atlas.
         roots = [obj for obj, record in zip(self.objects, self.mapping)
-                 if record["root"] and record["material"].startswith("CSC_")
-                 and not record["material"].startswith("CSC_ALL_")]
+                 if record["root"] and (
+                     obj.name.startswith(("CSC_Fixed_BAKERS_WalkIn_", "CSC_Fixed_BAKERS_Cafe_Terrace_")) or
+                     (record["material"].startswith("CSC_")
+                      and not record["material"].startswith("CSC_ALL_")))]
         if not roots:
             roots = [max((o for o, r in zip(self.objects, self.mapping) if r["root"]),
                          key=lambda o: len(o.data.polygons))]

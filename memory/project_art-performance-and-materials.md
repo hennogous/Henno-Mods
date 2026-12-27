@@ -5,6 +5,12 @@ metadata:
   type: project
 ---
 
+**26 December 2026** Bakers' historical and modern building windows now share
+`CSC_Quarter_Windows_E`. Both variants were installed with the dimmer Café arch.
+See [the layout](../project/docs/art/quarter-emissive-atlases.md) before updating
+UV3 or rebuilding the sheet. The old Bakers DDS files remain offline references.
+Henno will judge night exposure in game.
+
 **2026-09-10 interpretation update (supersedes absolute recommendations below):** The performance ladder and absolute phrases
 below are historical working heuristics, not measured universal engine behavior.
 Shared materials do not establish batching; referenced meshes do not establish

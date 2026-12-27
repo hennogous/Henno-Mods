@@ -1,11 +1,57 @@
 # Quarter emissive atlases and reusable interiors
 
-Implemented 28 October 2026 for Bakers. Henno requested lighter daytime interiors,
-soft nighttime room lighting, and reusable UV3 coordinates with different painted
-interior scenes per Quarter. His discussion of brighter Service-active textures
-was explicitly deferred. No Service variants or bindings were added.
+## Shared building windows, 26 December 2026
 
-## Source libraries and runtime bindings
+Both roof colours and both eras of the Bakers' buildings use the 512²
+`CSC_Quarter_Windows_E` sheet. The four live bindings are `CSC_BAKERS_E`,
+`CSC_BAKERS_E_2`, `CSC_BAKERS_Modern` and `CSC_BAKERS_Modern_2`.
+Keep E on UV3. The surface paint, AO, props, separate oven material, damage
+models and AE placements are independent of this change.
+
+Use the current mod DDS as the starting point for any new allocation. Other
+Quarters update the same sheet. The registered painting and exact DDS for
+this revision live under `Working Files/3D Art/Textures/CSC_Buildings_Emissive`,
+release `2026-12-26_Emissive_r002`. The current paint file is
+`Current/textures/CSC_Quarter_Windows_E.png`. The two r001 maps remain
+source and calibration references only. The older installation recipes below
+would restore obsolete bindings.
+
+Use top-left pixel coordinates with exclusive right and bottom edges.
+The 64² cell numbers below are zero-based across the full eight-column sheet.
+
+| Area | Contents |
+|---|---|
+| y 0–255 | Existing Apothecaries and Tailors allocations and spare space |
+| x 256–511, y 256–511 | Historical Bakers at original resolution |
+| x 448–511, y 336–431 | Café street-level arch within historical Bakers |
+| Cells 32 and 33 | Modern mill and Bakery windows, formerly 11 and 13 |
+| Cells 40, 41 and 42 | Bakery room rear, sides and floor, formerly 20, 21 and 22 |
+| Cell 56 | Keep black for unlit UV3 islands |
+
+Only the arched glazing changed. Its five columns retain the warm centres
+and painted variation, with less emission across the existing bars and at
+the rim. Retain the original mip data outside the edited area when packing.
+The other historical windows, five modern cells and existing upper sheet
+matched the original cooked blocks at full resolution on both platforms.
+
+The editable Bakers masters and the seven live FGX files already carry
+the new UV3 coordinates. For a legacy export only, the historical building
+mesh uses `((u+1)/2, (v+1)/2)` in native coordinates, or `((u+1)/2, v/2)`
+in Blender. Apply this to the main mesh of the two mills, Bakery and Café.
+Leave the mill tower and attached props alone. For modern exports translate
+only the five cells above, retaining their original insets and leaving dark
+islands at Blender (0.02, 0.02). The affected modern meshes are in
+`CSC_Level_1_S_Modern`, `CSC_BAKERS_Water_Mill_Modern` and `CSC_Level_2_Modern`.
+Never apply the migration twice.
+
+The matched Blender comparison, native checks and installation manifest
+are in `Desktop/Codex/Bakers-palette-review-1226/Cafe-window-light`.
+In-game exposure remains a playtest check.
+
+## Archived October 2026 layout and original implementation
+
+The following records the original r001 build and its source locations.
+Use the shared layout above for new work.
 
 Under `Working Files/3D Art/Textures/CSC_Buildings_Emissive`, edit the PNGs in
 `Current/textures`; `CURRENT.json` identifies the immutable release. Initial
@@ -31,7 +77,7 @@ unmigrated consumers. Non-emissive historical materials remain non-emissive.
 The `_2` material suffix is a colour variant here, not a Service lighting variant.
 Its light-roof B texture was left untouched. No new active/inactive E pair exists.
 
-## Modern UV3 allocation
+### Original modern UV3 allocation
 
 The modern 512² E map has four 256² quadrants: Stage 2 top left, Stage 3 top right,
 Stage 4 bottom left, storage bottom right. Each quadrant contains a 4×4 grid of
@@ -58,7 +104,7 @@ B cells remain 11, 12 and 15. Glass and frames retain black UV3; room surfaces
 emit behind them. Changing the Quarter's room artwork should not require moving
 UV3. Additional rooms can use the reserved second room set.
 
-## Daytime and nighttime treatment
+### Daytime and nighttime treatment
 
 Day readability comes from lighter painted B: cream plaster, pale honey shelves,
 light sage tile and pale oak flooring. ImageGen repainted only three interior
@@ -73,7 +119,7 @@ The shader's `Emissive_Minimum_Weight` remains unchanged; no always-on day emiss
 was introduced. Judge daytime B with E disabled. Normal historical/modern
 comparison renders still exclude emissive unless explicitly requested.
 
-## Updated masters and verification
+### October masters and verification
 
 Source paths remain:
 
