@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from window_calibration import DEFAULT_PANTRY
 
 import audit_quarter_bases as bases
 from hero_test_assets import asset
@@ -16,6 +17,54 @@ BASE = 'CSC_APOTHECARIES_Herbalist'
 
 
 class QuarterAuditTests(unittest.TestCase):
+    def test_workshop_terrace_uses_one_finish_matching_the_appearance(self):
+        base = "CSC_TAILORS_Textile_Workshop"
+        spec = bases.profiles()[base]
+        rack = asset(base + "_SailRack")
+        worked = next(g for g in rack.findall(".//m_GroupStates/Element")
+                      if bases.text(g, "m_StateName") == "Worked")
+        canvas = bases.text(bases.field(worked, "Material"), "m_ObjectName")
+        for suffix, active, inactive, material in (
+                ("", "TerraceDyes", "TerraceSails", spec["paint"]),
+                ("_2", "TerraceSails", "TerraceDyes", canvas)):
+            hero = asset(base + suffix)
+            rows = {bases.text(g, "m_MeshName"): g for g in hero.findall(".//m_GroupStates/Element")
+                    if bases.text(g, "m_StateName") == "Worked"}
+            self.assertEqual(list(bases.hero_state_issues(MOD, hero, asset, base, spec)), [])
+            surface = bases.field(rows[active], "Material").find("m_ObjectName")
+            self.assertEqual(surface.get("text"), material)
+            surface.set("text", "WrongPaint")
+            bases.field(rows[inactive], "Visible").find("m_bValue").text = "true"
+            issues = " ".join(bases.hero_state_issues(MOD, hero, asset, base, spec))
+            self.assertIn("unexpected material on " + active, issues)
+            self.assertIn("unclassified visible group " + inactive, issues)
+
+    def test_workshop_requires_its_wear_and_both_scaffolds(self):
+        base = "CSC_TAILORS_Textile_Workshop"
+        spec = bases.profiles()[base]
+        # Bakery supplies two frames in one geometry group. Check the
+        # complete vertex count and the actual Construction visibility.
+        geo = bases.xml(MOD / "Geometries" / (base + "_CON+PIL.geo"))
+        frame = next(g for g in geo.findall("m_Meshes/Element") if bases.text(g) == "Scaffolding")
+        self.assertEqual(frame.findtext("m_nVertexCount"), "588")
+        for suffix in ("", "_2"):
+            hero = asset(base + suffix)
+            self.assertEqual(list(bases.hero_state_issues(MOD, hero, asset, base, spec)), [])
+            group = next(g for g in hero.findall(".//m_GroupStates/Element")
+                         if bases.text(g, "m_MeshName") == "Scaffolding"
+                         and bases.text(g, "m_StateName") == "Construction")
+            bases.field(group, "Visible").find("m_bValue").text = "false"
+            issues = list(bases.hero_state_issues(MOD, hero, asset, base, spec))
+            self.assertTrue(any("Scaffolding visible" in msg for msg in issues), issues)
+        for name in ("CSC_ALL_Organic_Patch_S", "CSC_ALL_Barrel_Classical_Worked",
+                     base + "_SailRack"):
+            hero = asset(base + "_2")
+            self.assertEqual(list(bases.hero_state_issues(MOD, hero, asset, base, spec)), [])
+            p = next(p for p in bases.points(hero) if bases.entry(p) == name)
+            p.find(".//m_EntryName").set("text", "DIS_COM_Crate")
+            issues = list(bases.hero_state_issues(MOD, hero, asset, base, spec))
+            self.assertTrue(any("occupation props" in msg for msg in issues), issues)
+
     def test_herbalist_yard_is_exclusive_to_each_state(self):
         spec = bases.profiles()[BASE]
         for suffix in ("", "_2"):
@@ -232,7 +281,7 @@ class QuarterAuditTests(unittest.TestCase):
     def test_reference_selections(self):
         for quarter, count in (("BAKERS", 17), ("TAILORS", 10)):
             with self.subTest(quarter=quarter):
-                rows, issues = bases.audit(MOD, quarter)
+                rows, issues = bases.audit(MOD, quarter, DEFAULT_PANTRY)
                 self.assertEqual(issues, [])
                 self.assertEqual(len(rows), count)
 
@@ -343,7 +392,7 @@ class QuarterAuditTests(unittest.TestCase):
             return root
 
         with patch.object(bases, "xml", changed):
-            _, issues = bases.audit(MOD, "TAILORS")
+            _, issues = bases.audit(MOD, "TAILORS", DEFAULT_PANTRY)
         self.assertEqual(len(issues), 2)
         self.assertTrue(any("04 roads" in issue for issue in issues))
         self.assertTrue(any("06 check all three" in issue for issue in issues))

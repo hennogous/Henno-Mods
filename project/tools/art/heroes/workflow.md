@@ -15,6 +15,38 @@ Before a handoff, interruption, or a switch to another asset, update the record 
 
 For example, log a roof retint with `--change paint --note "Henno retinted the roof"`. Compare both paints and repeat the affected reviews. Reuse unchanged work once verified. Record refreshed evidence with its watches again. One changed input can reopen several checks, even across a gap in earlier work. A changed requirement reopens its row too. Keep explicit holds in `--next` until Henno lifts them.
 
+## Painted textures only
+
+Use **painted texture artwork only** for every custom Quarter hero. This covers Standard and Service, every visible state, repairs, equipment, bespoke props, decals and new shared surfaces made for the hero. This hero rule takes precedence over general prop guidance that permits procedural artwork. Keep existing approved Pantry and shared assets on their original materials.
+
+Start with an existing painted source or paint to the approved geometry and UVs by hand or with an image model. Keep the full-resolution painting and its editable source. Flat colours, clay and UV grids are for geometry checks only. **Do not generate surface artwork with code, noise, pattern generators or procedural shaders**, even as an interim paint pass. That includes tile courses, masonry, grain, fabric patterns, wear and ornament. Retinting or exporting a procedural texture does not qualify it as painted.
+
+Inspect the mapped base colour on its own at gameplay scale beside Firaxis references before deriving relief or packing the atlas. Scripts may register, mask, retint, pad and pack painted art, bake geometry AO, and derive aligned technical maps from authored features. Preserve the painting as the source of visible detail. Numeric texture checks measure the result and cannot establish how the art was made.
+
+For `--record paint checked`, identify the painting method, source and covered regions in `--note`. Supply each original painting with `--painted-source <file>` (repeatable). This declares that you inspected the source and confirmed painted authorship. The tracker fingerprints the files. A script, procedural output, rendered preview or test report cannot substitute for a painting. If the source or its authorship is unresolved, record `partial` or `waiting`. Keep paint-dependent checks open until the painted material has been reviewed.
+
+### Keep companion maps aligned
+
+After repainting either palette, inspect the current normal relief and regenerate
+gloss from the registered surfaces. Compare metalness with the painted hardware,
+glass, glazed pottery and neighbouring wood. Inspect the masks and their edges.
+An all-black metalness cell is valid for a building with no exposed metal.
+For a pure retint verify the companions still align before retaining them.
+In the hero profile, declare `metalness.metal` for full metal swatches and
+`metalness.fittings` for small metal details on another material. Use names
+from the texture profile. Remaining regions are checked as nonmetallic.
+Use `"metalness": {}` for an entirely nonmetallic building. For different
+coverage or material response, calibrate the checks against the actual art.
+
+After reviewing the maps, run `python project/tools/art/companion_maps.py <hero> --record-reviewed`.
+Keep the resulting per-building file in `project/tools/art/companions` with the art.
+The hero and changed-texture validators check both palettes, N, G and M including
+cell mips. A changed record requires review. Never refresh it just to clear a failure.
+Use `roof_gloss_min` in the profile for a calibrated roof with dull joints and
+brighter tile faces. Painted-06 scores around 0.8 with a 0.4 floor. For Apothecaries
+run `python project/tools/art/apothecaries_gloss.py <scratch-folder>` to stage G/M
+from current standard paint and relief, preserving the shared storage quadrant.
+
 ## What to verify
 
 **Camera range for structure and shell.** Start with the camera roughly level with the top of the building. Orbit a full 360° and repeat at higher viewpoints through gameplay angles to overhead. Include rear elevations, corners and oblique views into openings. Check the exported geometry with backface culling on in both appearances, all visible states and moving poses.
@@ -32,8 +64,8 @@ Fix gaps, reversed faces and missing interior surfaces visible in that range. Vi
 | structure | allocation | Check the approved massing, doors, windows, deep foundations, footings, corner posts, grain direction and beam bearings. Whenever an interior is exposed, model inward-facing walls, returns, soffits and visible rear faces. Inspect the exported mesh with backface culling on through each opening, including moving doors. Keep shared geometry editable. Preserve AE placements. |
 | yard | structure, site | Show one connected work sequence. Check the Pantry and shared library first. Keep native props as attachments. Bundle close bespoke details, give distant hero props independent permanent terrain pivots. Check contact from the side, materials and culling. Compare wear on/off overhead and at play scale. Keep paths intentional, avoid hard edges and clear the road. |
 | service | yard | Preserve ordinary activity. Add recognisable loaded delivery on the road for the adjacent Service. Check the recipient, sightlines and clearance with the animated route, storage and other carts. Verify Stage 2 exit, concealment and door timing where applicable. |
-| paint | allocation, references | Check Standard and Service B alone against Firaxis at comparable scale. Use restrained recess shadows, grain, edge light and readable details. Check upper-floor proportions, roof texels, stretching and all prop samples. Verify quarter colours and the dark/light roof and trim reversal. |
-| relief | structure, paint | Inspect mapped B with normals off/on under two oblique lights. Check all materials, channel direction, shape alignment, seams, gutters, gloss and metal. Run named-region texture checks on both source paints, N and linear G. Define expected glossy/matte material pairs and verify them again on the bound DDS cell. |
+| paint | allocation, references | [Painted textures only](#painted-textures-only). Verify and fingerprint the original paintings for every new surface, including props. Reject procedural artwork. Compare Standard and Service B alone with Firaxis at gameplay scale. Check recess shadows, grain, edge light, readability, upper-floor proportions, roof texels, stretching, prop samples, Quarter colours and the dark/light roof and trim reversal. |
+| relief | structure, paint | Inspect mapped B with normals off/on under two oblique lights. Check all materials, channel direction, shape alignment, seams, gutters, gloss and metal. Run named-region texture checks on both source paints, N and linear G. Define expected glossy/matte material pairs and verify them again on the bound DDS cell. For height-mapped decals, record the donor and actual linear height ranges on opaque texels. Start comparable paving at 90–99 on the 8-bit scale (Apothecary). Preserve B/H coverage and mip alignment. Inspect cooked daylight and midnight at vanilla max zoom for black joints, striping or exaggerated relief, including overlaps and exposed edges. |
 | shell | structure, yard | Match retained elevations, supports, window frames, floors, roof and buried perimeter to Worked. Repeat the inward-face check through missing roofs and all newly exposed interiors in Construction and Pillaged. Inspect exposed timber ends and surviving tile support from both sides. Fit scaffolding to the work. |
 | effects | shell, service | **Custom construction materials and pillage debris are required on both variants.** Stage a supply of the building's own materials beside the unfinished work, such as stacked beams, spare tiles or brick courses. Fit the scaffold separately and keep access open. Register distinct shell groups in `construction_supplies` (Construction only, no burn) and `breakage` (Pillaged only). Set `DefaultBurnMaterial` on the visible pillaged shell and every broken group. Seat fallen pieces on the actual yard, terrace or platform beneath the loss. Check the contacts and legibility at vanilla zoom. Retain fitted ground decals, independent prop debris and screened smoke. Verify Worked props and chimney, hidden attachments, Unbuilt and repair. Treat Unworked as informational. |
 | lighting | shell, paint | Run the [Firaxis E calibration](README.md#emissive-style) and record the per-hero report alongside the Bakers controls. Show soft amber glow **outside the window frame** on mapped wall surfaces, fading to darkness at game zoom. Check the pane, frame and wall before and after filtering. Save reference masks and matched cooked 13:00 and midnight views of both appearances at vanilla maximum zoom. Check dark dividers, local embers, unlit props, dark reserve and unchanged adjacent cells. Confirm room and equipment light switch off in Construction and Pillaged. |

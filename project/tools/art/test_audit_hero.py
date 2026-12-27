@@ -80,6 +80,20 @@ class TextureTests(unittest.TestCase):
         meshes["CON+PIL"] = wall(2)
         self.assertIn("CON+PIL reuses intact AO sample positions", findings())
 
+    def test_continuous_foundation_samples_only_buried_texels(self):
+        sheet = np.tile(np.arange(32, dtype=np.uint8) * 7, (32, 1))
+        wall = {"vertices": [{"position": [x, 0, z], "uv2": [x/32, (10+z)/32]}
+                             for z in (-4, 12) for x in (2, 14)],
+                "triangles": [[0, 1, 2], [1, 3, 2]]}
+        def findings():
+            return list(hero.state_ao_issues({"Worked": wall}, sheet, [0, 0, 1, 1]))
+        self.assertEqual(findings(), [])
+        sheet[:10] = 255
+        self.assertEqual(findings(), ["Worked flat or missing footings AO"])
+        for vertex in wall["vertices"]:
+            vertex["position"][2] += 5
+        self.assertEqual(findings(), ["Worked flat or missing footings AO"])
+
     def test_change_scan_includes_unbound_service_map_and_custom_slot_name(self):
         with TemporaryDirectory() as root:
             path = Path(root)
@@ -232,6 +246,19 @@ class HeroTests(unittest.TestCase):
         errors = " ".join(bases.hero_state_issues(MOD, ast, asset, BASE, bases.profiles()[BASE]))
         for marker in ("smoke trigger", "delivery moved", "Debris_WestRoof"):
             self.assertIn(marker, errors)
+
+    def test_tailor_crate_uses_saved_scale_in_each_appearance(self):
+        base = "CSC_TAILORS_Tailor"
+        profile = bases.profiles()[base]
+        for variant in (None, base, base + "_2"):
+            def changed(name):
+                ast = asset(name)
+                if name == variant:
+                    point = next(p for p in bases.points(ast) if bases.text(p) == "Orders")
+                    point.find("m_scale").text = "0.61"
+                return ast
+            errors = " ".join(bases.hero_pair_issues(MOD, base, profile, changed, []))
+            self.assertEqual("standard placement" in errors, variant is not None)
 
     def test_missing_service_variant_and_moved_prop(self):
         def changed(name):

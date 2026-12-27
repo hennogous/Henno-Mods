@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image
 
 import audit_quarter_bases as bases
+import companion_maps
 import window_calibration
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -217,7 +218,29 @@ def state_ao_issues(meshes, sheet, rect):
         values = sheet[y, x]
         z = np.array([v["position"][2] for v in verts])[indices]
         below = (z.max(axis=1) <= 0) & (z.min(axis=1) < 0)
-        for region, samples in (("building", values[~below]), ("footings", values[below])):
+        building, footings = values[~below], values[below]
+        if not below.any():
+            # A continuous plinth can cross grade without a horizontal seam.
+            # Use texel centres strictly inside the buried part of each face.
+            # Keep the existing whole-face test for separately modelled bases.
+            buried = []
+            for tri, heights in zip(triangles, z):
+                if heights.min() >= 0:
+                    continue
+                x0, y0 = np.floor(tri.min(0)).astype(int)
+                x1, y1 = np.ceil(tri.max(0)).astype(int)
+                yy, xx = np.mgrid[y0:y1, x0:x1]
+                xy = np.column_stack((xx.ravel(), yy.ravel())) + .5
+                edges = tri[1:] - tri[0]
+                if abs(np.linalg.det(edges)) < 1e-10:
+                    continue
+                ab = (xy - tri[0]) @ np.linalg.inv(edges)
+                weights = np.column_stack((1 - ab.sum(1), ab))
+                hit = (weights.min(1) > 0) & (weights @ heights < 0)
+                buried.extend(sheet[yy.ravel()[hit], xx.ravel()[hit]])
+            footings = np.asarray(buried)
+            building = values[z.mean(axis=1) >= 0]
+        for region, samples in (("building", building), ("footings", footings)):
             if not len(samples) or np.ptp(samples) < 8:
                 yield f"{label} flat or missing {region} AO"
 
@@ -290,7 +313,10 @@ def geometry_issues(native, spec, base, ast):
     if np.any(np.ptp(lit[worked.indices].astype(int), axis=1)):
         yield "UV3 triangles cross the window allocation"
     yard = spec.get("breakage", []) + spec.get("construction_supplies", [])
-    for geo, groups in ((base, spec.get("furnishings", [])), (base + "_CON+PIL", yard)):
+    furnishings = set(spec.get("furnishings", []))
+    for appearance in spec.get("unlit_furnishings", {}).values():
+        furnishings.update(appearance)
+    for geo, groups in ((base, sorted(furnishings)), (base + "_CON+PIL", yard)):
         for group in groups:
             if group not in native[geo]:
                 yield f"{geo} missing {group}"
@@ -326,6 +352,7 @@ def palette_issues(mod, spec):
         yield "missing B, N and G material review profile"
         return
     profile = texture_check.profile_for(spec["texture_profile"])
+    yield from companion_maps.issues(mod, spec)
     checked = set()
     for suffix in ("", "_2"):
         mat = bases.xml(mod / "Materials" / (bases.hero_paint(spec, suffix) + ".mtl"))
@@ -374,6 +401,34 @@ def audit(mod, base, spec, out, pantry, blp):
 
     issues.extend(window_calibration.audit(mod, pantry, base, spec, out))
     issues.extend(bases.hero_pair_issues(mod, base, spec, asset, variants))
+    # Loads attached to carts share their terrain pivot. Resolve these before
+    # extraction so their vertices and visibility count in each scene.
+    for parent, load in spec.get("cart_loads", {}).items():
+        cart = asset(parent)
+        cargo = asset(load)
+        if cart is None or cargo is None:
+            issues.append(f"{parent} missing cart or load {load}")
+            continue
+        if [bases.entry(p) for p in bases.points(cart) if bases.entry(p)] != [load]:
+            issues.append(f"{parent} expected one attached {load}")
+        if set().union(*(bases.visible(m) for m in bases.models(cargo))) != {"Worked"}:
+            issues.append(f"{load} should be visible only on the working cart")
+    # A second-level garden prop can have several shared meshes. Resolve and
+    # count each instance, including repeated uses of the same foliage asset.
+    nested = spec.get("nested_props", {})
+    for parent, expected in nested.items():
+        owner = asset(parent)
+        if owner is None:
+            issues.append(f"missing prop parent {parent}")
+            continue
+        attached = Counter(bases.entry(p) for p in bases.points(owner)
+                           if bases.entry(p) and bases.entry(p) != bases.DEBRIS)
+        if attached != Counter(expected):
+            issues.append(f"{parent} check nested prop counts {attached}")
+        for name in expected:
+            child = asset(name)
+            if child is None or set().union(*(bases.visible(m) for m in bases.models(child))) != {"Worked", "Unworked"}:
+                issues.append(f"{parent} check nested prop {name} and visibility")
     if blp:
         issues.extend(bases.package_issues(mod, blp))
     if issues and (any(v is None for v in assets.values())
@@ -390,6 +445,10 @@ def audit(mod, base, spec, out, pantry, blp):
             path = mod / "Geometries" / (name + ".fgx")
             if not path.exists():
                 path = pantry / "Geometries" / path.name
+            # Only resolve declared expansion references from their own
+            # Pantry. Do not mask a missing custom FGX with a name search.
+            if not path.exists() and name in spec.get("dlc_geometry", {}):
+                path = pantry.parent / "DLC" / spec["dlc_geometry"][name] / "pantry" / "Geometries" / path.name
             if not path.is_file() or not path.with_suffix(".geo").is_file():
                 issues.append(f"missing geometry {name}")
                 missing = True
@@ -463,8 +522,9 @@ def audit(mod, base, spec, out, pantry, blp):
                         continue
                     count(child)
                     for q in bases.points(child):
-                        if bases.entry(q) == bases.DEBRIS:
-                            count(asset(bases.DEBRIS))
+                        if bases.entry(q) in nested.get(bases.entry(p), {}) or bases.entry(q) == bases.DEBRIS or (
+                                bases.entry(q) and bases.entry(q) == spec.get("cart_loads", {}).get(bases.entry(p))):
+                            count(asset(bases.entry(q)))
             budget = total["direct"] + total["bespoke"]
             limit = spec.get("vertex_budget", 2200)
             print(base + suffix, state, dict(total), "scene", sum(total.values()),

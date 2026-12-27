@@ -115,6 +115,18 @@ def audit(path, slot, profile, atlas=(0, 0, 1, 1)):
             if np.any(area[1] - area[0] < 4):
                 raise ValueError(f"{name} needs at least four texels on each axis")
             patch = sheet.crop(tuple(area.flatten()))
+            # A polished mirror must reproduce its donor exactly. Relief or
+            # colour variation here would break up the reflection.
+            if name in profile.get("uniform_finish", {}):
+                expected = profile["uniform_finish"][name][slot]
+                pixels = np.asarray(patch.convert("RGB"))
+                if slot == "G":
+                    pixels = pixels[..., :1]
+                if len(expected) != pixels.shape[-1] or not np.all(pixels == expected):
+                    report["findings"].append(f"{path.name} / {name} expected uniform {slot} {expected}")
+                if slot != "G":
+                    report["regions"][name] = dict(role=role, rect=rect, expected=expected)
+                    continue
             if slot == "G":
                 report["regions"][name] = dict(role=role, rect=rect, **gloss_scores(patch))
                 continue

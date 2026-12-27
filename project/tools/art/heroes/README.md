@@ -87,8 +87,10 @@ scenes keep their existing checks.
   The native audit checks the red channel at UV2 triangle centres in the
   allocated cell for the building and footings in both states. Compare the
   bake's island layout and gutter widths separately before publishing.
-- **Paint and relief.** Set `texture_profile` for every custom hero. Follow
-  the [generated texture checks](../../blender/csc_model/README.md#generated-texture-checks)
+- **Paint and relief.** Follow [painted textures only](workflow.md#painted-textures-only)
+  for the building and its props. Record the original paintings before signing
+  off on paint. Set `texture_profile` for every custom hero. Run the
+  [technical map checks](../../blender/csc_model/README.md#generated-texture-checks)
   for all maps, including attached props. For tiled slopes set `roof_uv.rect`
   to the whole swatch, `span` to model units per unit UV within the allocation,
   and `triangles` to the intact and CON+PIL counts. Both principal scales

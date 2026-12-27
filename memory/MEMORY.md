@@ -12,7 +12,9 @@ For custom Quarter hero work, resume the [hero checklist](../project/tools/art/h
 and the building's record in `memory/hero_reviews` first. Preserve holds and approvals.
 For wider Quarter art, see the [19 December decisions](session_ae_owned_art_workflow.md)
 and [Apothecaries’ base matrix and checks](../project/docs/art/apothecaries-quarter-art.md).
-The older ImageGen-only prop texture rule has been superseded.
+Henno requires [painted textures only](../project/tools/art/heroes/workflow.md#painted-textures-only)
+for custom Quarter heroes, including their props (24 December 2026).
+General prop permissions for procedural artwork do not apply to hero work.
 
 For in-game CSC checks on Shadow, use a build of current `main` as the
 baseline (Henno, 22 December 2026). Verify the build revision or rebuild

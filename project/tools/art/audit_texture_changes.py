@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 import audit_quarter_bases as bases
+import companion_maps
 import window_calibration
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -82,6 +83,10 @@ def main():
     # One shared DDS can change several buildings. Audit every allocated cell,
     # including neighbours that the author did not intend to repaint.
     changed = {path.stem.casefold() for path in paths}
+    companion_errors = [message for spec in specs.values()
+                        for message in companion_maps.issues(mod, spec, changed)] if changed else []
+    for error in companion_errors:
+        print(error, file=sys.stderr)
     light_errors = []
     for hero, spec in specs.items():
         if args.emissive_only or spec["light"].casefold() in changed:
@@ -98,7 +103,7 @@ def main():
     for path, slot, profile, *_ in files:
         print(slot, path.name, len(list(texture_check.regions(profile))), "region(s)")
     texture_check.check(files, args.out)
-    if light_errors:
+    if light_errors or companion_errors:
         raise SystemExit(1)
     print(f"Checked {len(files)} B/N/G allocations. Compare this list with the generated maps.")
 

@@ -205,7 +205,14 @@ def hero_state_issues(mod, ast, asset, base, spec):
     }
     # Extra stock frames own their material and state groups independently.
     scaffolds = spec.get("native_scaffolds", {})
+    if scaffolds and spec.get("scaffolds_only_as_props"):
+        del expected["Scaffolding"]
     for mesh in spec.get("furnishings", []):
+        expected[mesh] = (base, {"Worked", "Unworked"})
+    # A shared FGX can carry alternative painted surfaces. Require exactly
+    # the active set on the standing building and reject any visible sibling.
+    unlit = spec.get("unlit_furnishings", {}).get("service" if suffix else "standard", {})
+    for mesh in unlit:
         expected[mesh] = (base, {"Worked", "Unworked"})
     for mesh in spec.get("breakage", []):
         expected[mesh] = (shell, {"Pillaged"})
@@ -231,11 +238,14 @@ def hero_state_issues(mod, ast, asset, base, spec):
                 yield f"{name} wrong geometry or pivot on {mesh}"
             found[mesh].append(state)
             material = text(field(group, "Material"), "m_ObjectName")
-            should_emit = geo == base and state == "Worked"
+            should_emit = geo == base and state == "Worked" and mesh not in unlit
             if spec.get("non_emissive") and mesh in spec.get("furnishings", []):
                 should_emit = False
-            surface = paint if should_emit else dark
-            if material != ("Pillage_Construction_01" if mesh == "Scaffolding" else surface):
+            surface = unlit.get(mesh, paint if should_emit else dark)
+            # A bespoke scaffold unwrapped into the building atlas needs the
+            # same state paint as its stock. Kit frames retain the Pantry map.
+            kit_frame = mesh == "Scaffolding" and not spec.get("scaffold_uses_paint")
+            if material != ("Pillage_Construction_01" if kit_frame else surface):
                 yield f"{name} unexpected material on {mesh} in {state}"
             burn = text(field(group, "BurnMaterial"), "m_ObjectName")
             damaged = geo == shell and state == "Pillaged"
@@ -301,9 +311,16 @@ def hero_state_issues(mod, ast, asset, base, spec):
     # Match the actual child first, then verify its geometry and material.
     painted = {p + suffix: p for p in spec.get("painted_props", [])}
     props = Counter({p + suffix if p + suffix in painted else p: count for p, count in spec["props"].items()})
+    # A Service can exchange the cloth on a rack while retaining the AE pose.
+    if suffix:
+        for original, replacement in spec.get("service_prop_swaps", {}).items():
+            props[replacement] += props.pop(original)
     props.update(scaffolds)
+    patches = spec.get("attached_wear", {})
+    props.update(patches)
     if suffix:
         props[spec["delivery"]] += 1
+        props.update(spec.get("service_additions", {}).keys())
     placed = [p for p in points(ast) if entry(p) and entry(p) != DEBRIS]
     if Counter(map(entry, placed)) != props:
         yield f"{name} check occupation props and Service delivery"
@@ -313,12 +330,21 @@ def hero_state_issues(mod, ast, asset, base, spec):
             yield f"{name} {text(p)} check independent prop pivot and culling"
         if entry(p) == spec["delivery"] and not math.dist(position(p), spec["road_position"]) <= 5:
             yield f"{name} delivery moved off its reviewed road position"
+        # Stationary Service stalls have a ground pivot separate from the cart.
+        pose = spec.get("service_additions", {}).get(entry(p))
+        if pose and (math.dist(position(p), pose[:3]) > .001 or
+                     abs(float(p.findtext("m_orientation/z")) - pose[3]) > .00001):
+            yield f"{name} {entry(p)} moved from the reviewed Service pose"
     for prop in props:
         child = asset(prop)
         if child is None:
             yield f"{name} missing prop {prop}"
             continue
         states = set().union(*(visible(m) for m in models(child)))
+        if prop in patches:
+            if states != {"Worked", "Pillaged", "Unbuilt", "Construction", "Unworked"}:
+                yield f"{name} {prop} check permanent wear {sorted(states)}"
+            continue
         if prop in scaffolds:
             if not prop.startswith("PROP_Scaffold_") or states != {"Construction"}:
                 yield f"{name} {prop} check Construction-only scaffold {sorted(states)}"
@@ -378,6 +404,11 @@ def hero_pair_issues(mod, base, spec, asset, rows):
 
         def placement(p):
             label, prop = text(p), entry(p)
+            if name == base + "_2":
+                for original, replacement in spec.get("service_prop_swaps", {}).items():
+                    if prop == replacement:
+                        prop = original
+                        break
             if name == base + "_2" and prop in painted_variants:
                 prop = prop.removesuffix("_2")
                 label = label.removesuffix("_2")
@@ -386,17 +417,22 @@ def hero_pair_issues(mod, base, spec, asset, rows):
             poses = spec.get("service_placements", {}).get(prop)
             if poses:
                 target = poses["service" if name != base else "standard"]
+                # A fifth coordinate pins the scale for each appearance, e.g.
+                # a smaller crate beside the Sacristan's cotton basket.
+                scale = float(p.findtext("m_scale", "1"))
                 if (math.dist(position(p), target[:3]) <= .001
-                        and abs(float(p.findtext("m_orientation/z")) - target[3]) <= .00001):
-                    return (label, prop, float(p.findtext("m_scale")),
+                        and abs(float(p.findtext("m_orientation/z")) - target[3]) <= .00001
+                        and (len(target) == 4 or abs(scale - target[4]) <= .00001)):
+                    return (label, prop, scale if len(target) == 4 else None,
                             tuple(float(p.findtext("m_orientation/" + a, "0")) for a in "xy"))
+                return (name, label, prop, "unexpected pose")
             # AE saves the same model position at different decimal precision.
             return (label, prop, tuple(round(v, 3) for v in position(p)), float(p.findtext("m_scale", "1")),
                     tuple(round(float(p.findtext("m_orientation/" + a, "0")), 6) for a in "xyz"))
         # Ignore only unused AE placeholders. Keep FX anchors even though
         # their asset field is empty.
         signatures.append(Counter(placement(p) for p in points(ast)
-                                  if entry(p) != spec["delivery"] and
+                                  if entry(p) != spec["delivery"] and entry(p) not in spec.get("service_additions", {}) and
                                   (entry(p) or text(p) in triggers or not text(p).startswith("newAttachmentPoint_"))))
         path = mod / "Materials" / (hero_paint(spec, name.removeprefix(base)) + ".mtl")
         if path.is_file():

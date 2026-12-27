@@ -38,22 +38,27 @@ class HeroReview(unittest.TestCase):
         self.assertIn("Hold for retint", self.call("--ready", expected=1))
 
     def test_replacing_watched_source_keeps_downstream_stale(self):
-        source = self.root / "paint"
+        source = self.root / "paint.xcf"
         source.write_bytes(b"old")
-        self.check("paint", "--watch", str(source))
+        self.check("paint", "--painted-source", str(source))
         self.check("atlas")
         self.check("shell")
         source.write_bytes(b"new")
         self.assertIn("atlas [stale]", self.call())
-        self.check("paint", "--watch", str(source))
+        self.check("paint", "--painted-source", str(source))
         self.assertIn("atlas [stale]", self.call())
         self.assertIn("shell [checked]", self.call("--details"))
         source.unlink()
         self.assertIn("paint [stale]", self.call())
 
     def test_coverage_and_rule_changes(self):
+        source = self.root / "painting.xcf"
+        source.write_bytes(b"fixture")
         for key in hp.checklist():
-            self.check(key)
+            if key == "paint":
+                self.check(key, "--painted-source", str(source))
+            else:
+                self.check(key)
         self.assertIn("Missing native", self.call("--ready", expected=1))
         (self.root / (self.hero + ".json")).write_text("{}")
         self.call("--ready")
@@ -68,6 +73,30 @@ class HeroReview(unittest.TestCase):
         self.rules.write_text(self.rules.read_text(encoding="utf-8").replace(
             "| paint | allocation, references |", "| paint | allocation, references | Extra check."), encoding="utf-8")
         self.assertIn("acceptance [stale]", self.call("--ready", expected=1))
+
+    def test_paint_requires_declared_sources(self):
+        report = self.root / "texture-check.json"
+        report.write_text("{}")
+        for args in [(), ("--watch", str(report)), ("--painted-source", str(report)),
+                     ("--painted-source", str(self.root / "missing.png"))]:
+            with self.assertRaises(SystemExit):
+                self.check("paint", *args)
+        with self.assertRaises(SystemExit):
+            self.call("--record", "paint", "na", "--note", "skip")
+        self.call("--record", "paint", "waiting", "--note", "needs painting")
+        a, b = self.root / "wall.xcf", self.root / "weave.png"
+        for path in (a, b):
+            path.write_bytes(b"source")
+        with self.assertRaises(SystemExit):
+            self.check("structure", "--painted-source", str(a))
+        self.check("paint", "--painted-source", str(a), "--painted-source", str(b))
+        self.check("relief")
+        self.check("acceptance")
+        self.assertIn("weave.png", self.call("--details"))
+        b.write_bytes(b"repaint")
+        result = self.call()
+        for key in ("paint", "relief", "acceptance"):
+            self.assertIn(key + " [stale]", result)
 
     def test_bad_writes(self):
         for args in [("--init",), ("--record", "brief", "checked"),

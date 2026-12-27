@@ -54,6 +54,13 @@ def refresh(entries, rules):
             continue
         if entry.get("rule") != rules[key][1]:
             invalidate(entries, rules, key, "checklist requirement changed")
+        # A map audit cannot establish authorship. Older sign-offs and generic
+        # watches lack the reviewer's declaration about the original paintings.
+        if key == "paint" and entry.get("state") in {"checked", "na"}:
+            sources = entry.get("painted_sources")
+            if (entry["state"] == "na" or not sources
+                    or not all(entry.get("files", {}).get(s) for s in sources)):
+                invalidate(entries, rules, key, "verified painted source required")
         for file, old in entry.get("files", {}).items():
             if fingerprint(ROOT / file) != old:
                 invalidate(entries, rules, key, f"changed or missing {file}")
@@ -71,6 +78,8 @@ def main(argv=None):
     parser.add_argument("--note", type=str.strip)
     parser.add_argument("--next", type=str.strip, help="Current source, next action and holds")
     parser.add_argument("--watch", action="append", type=Path, default=[])
+    parser.add_argument("--painted-source", action="append", type=Path, default=[],
+                        help="Original painting inspected for painted authorship (repeat per source)")
     parser.add_argument("--details", action="store_true")
     args = parser.parse_args(argv)
     if not re.fullmatch(r"CSC_[A-Z0-9]+_[A-Za-z0-9_]+", args.hero) or args.hero.endswith("_2"):
@@ -79,6 +88,8 @@ def main(argv=None):
         parser.error("Supply evidence or a reason with --note")
     if args.watch and not args.record or args.note and not (args.change or args.record):
         parser.error("Use --watch with --record and --note with --record or --change")
+    if args.painted_source and (not args.record or args.record[0] != "paint"):
+        parser.error("Use --painted-source with --record paint")
     path = RECORDS / (args.hero + ".json")
     if args.init:
         if path.exists():
@@ -98,20 +109,31 @@ def main(argv=None):
         key, state = args.record
         if key not in rules or state not in STATES:
             parser.error("Unknown check or state")
-        if state == "na" and key in {"brief", "audits", "game", "acceptance"}:
+        if state == "na" and key in {"brief", "paint", "audits", "game", "acceptance"}:
             parser.error("This check requires evidence")
+        if key == "paint" and state == "checked" and not args.painted_source:
+            parser.error("Paint requires --painted-source for each verified original painting")
         files = {}
-        for file in args.watch:
-            file = file.resolve(strict=True)
+        paintings = []
+        for file in args.watch + args.painted_source:
+            painted = file in args.painted_source
+            file = file.resolve()
             if not file.is_file():
                 parser.error(f"Expected a file at {file}")
+            if painted and (not file.stat().st_size or file.suffix.lower() in {
+                    ".py", ".js", ".mjs", ".ps1", ".json", ".log", ".md", ".txt"}):
+                parser.error(f"Expected an original painting at {file}")
             name = file.relative_to(ROOT) if file.is_relative_to(ROOT) else file
             files[name.as_posix()] = fingerprint(file)
+            if painted and name.as_posix() not in paintings:
+                paintings.append(name.as_posix())
         # Replacing evidence doesn't imply a new design. Use --change for edits.
         entries[key] = dict(state=state, note=args.note, rule=rules[key][1],
                             date=datetime.now(timezone.utc).isoformat(timespec="seconds"))
         if files:
             entries[key]["files"] = files
+        if paintings:
+            entries[key]["painted_sources"] = paintings
     if args.next is not None:
         data["next"] = args.next
     if args.init or args.record or args.change or args.next is not None:
@@ -129,6 +151,8 @@ def main(argv=None):
         groups.setdefault(state, []).append(key)
         if args.details or state in {"waiting", "partial", "stale"}:
             print(f"{key} [{state}]", entry.get("note", ""))
+            for source in entry.get("painted_sources", []):
+                print("  Painted source", source)
             for source, reason in entry.get("stale", {}).items():
                 print(f"  Recheck after {source} - {reason}")
     for state, keys in groups.items():
