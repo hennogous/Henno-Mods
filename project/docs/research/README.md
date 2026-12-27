@@ -53,6 +53,7 @@ Scoped measurements, experiments and historical reviews. These do not override t
 - [firaxis-market-study](art/firaxis-market-study.md) â€” **Current**; Native asset study.
 - [geometry-catalogue](art/geometry-catalogue.md) â€” **Historical**; Native asset inventory.
 - [geometry-patterns](art/geometry-patterns.md) â€” **Historical**; Native asset interpretation.
+- [Pantry study and kit-free Stonecutter](art/pantry-stonecutter.md) — **Experiment** with 30 Worked assets, material comparisons and a Blender trial.
 - [SKILL-REVIEW](mods/SKILL-REVIEW.md) â€” **Historical**; Reference-mod research.
 - [Grand Eras unlock proposal](mods/grand-eras-unlock-proposal.md) â€” **Draft**; Bakers/Tailors research mapping, regular-Service sequencing, text scope and the retained Wonder exception.
 
