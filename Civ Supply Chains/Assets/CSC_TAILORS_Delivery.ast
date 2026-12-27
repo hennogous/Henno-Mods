@@ -6,7 +6,7 @@
 				<m_Bindings>
 					<Element>
 						<m_SlotName text="WORKED_A"/>
-						<m_AnimationName text="CSC_ALL_Delivery"/>
+						<m_AnimationName text="CSC_TAILORS_Delivery"/>
 					</Element>
 				</m_Bindings>
 			</m_animationBindings>

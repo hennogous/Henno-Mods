@@ -23,6 +23,9 @@ backend.run(nexus,"extract",stage/"Geometries"/(name+".fgx"),stage/"Animations"/
 motion=core.parse_na2(out/"verify/clip.na2")[0]
 assert motion["count"]==2041
 tracks={k:np.array(v).reshape(-1,4,4).transpose(0,2,1) for k,v in motion["tracks"].items()}
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from delivery_pace import check_pace
+check_pace(tracks["DonkeyPath"])
 d=json.loads((out/"resolved.json").read_text())
 objects={}
 moving={}

@@ -10,6 +10,8 @@ from mathutils import Vector
 
 sys.path.insert(0, bpy.utils.user_resource("SCRIPTS", path="addons"))
 from civ6_animation import backend, core
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from delivery_pace import pace_approaches
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]/"blender"))
 from csc_model.herbalist_site import DESIGN_ORIGIN, DESIGN_STORAGE, ORIGIN, STORAGE, YAW, GATE_X, DOOR_SHIFT
 
@@ -138,9 +140,11 @@ approach(90, 300, [
     (212, (-68, 14, -114), (4, 9, -9)),
 ])
 approach(1410, 1650, [
-    (1494, (-61.5, 16, 75), (-1, -9, 8)),
-    (1536, (-62, 5, 101), (0, -6, 53)),
-    (1572, (-61.5, 1, 170), (1, -1, 31)),
+    # Start yawing upstream of the south leaf. With distance-based timing
+    # the shared head dip can finish before the muzzle clears the jamb.
+    (1494, (-62, 22, 79), (-2, -8, 8)),
+    (1536, (-63.5, 13, 114), (0, -7, 50)),
+    (1572, (-61.8, 5.2, 165), (3, -6, 31)),
     (1602, (-57, 0, 180), (6, 0, 0)),
 ])
 
@@ -158,6 +162,7 @@ for key in ("DonkeyPath", "Cargo", "Cargo_TipUpright"):
     # Leave the box on its original storage track until fully underground.
     weight = 1 if key == "DonkeyPath" else (1-smooth((t-15)/2)+smooth((t-49)/3))[:,None]
     tracks[key][:,:3,3] += adjust*weight
+pace_approaches(tracks)
 openness = (smooth((t-1.08)/.88)-smooth((t-6.45)/.9)
             + smooth((t-50.2)/.9)-smooth((t-57.36)/.75))
 for key, side in [("SouthGate",1),("NorthGate",-1)]:

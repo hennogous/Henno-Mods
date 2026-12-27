@@ -1,5 +1,23 @@
 # Delivery assets
 
+## Current donkey routes, 26 December 2026
+
+The Wind Mill uses the original `CSC_ALL_Delivery` clip. The Textile
+Workshop uses the same rig with `CSC_TAILORS_Delivery` and the current
+[Workshop placement](../../tools/art/textile/README.md). The Herbalist
+uses the [Apothecaries rig and hinged doors](../../tools/art/apothecaries_delivery/README.md).
+All three use the same full-size animated child. See the historical names
+below for the original two-Quarter setup.
+
+Run `python project/tools/art/delivery_pace.py <path-to-extracted-clip.na2>`
+on the 30 Hz native readback. The check measures the harness centre over
+half-second windows. Loaded and empty legs have different lengths and clocks.
+Compare each leg separately. Ignore the crane wait, easing and hidden reset.
+The custom approaches allocate time by distance and heading change after
+fitting the doorway. Retain the shared transfer, clock and gait. Recheck
+mesh clearance after retiming because the head dip stays on the shared clock.
+Test all delivery bases with both appearances, including parked carts.
+
 Canonical source identities after the 24 October 2026 cleanup:
 
 | Asset | Purpose | District consumers |

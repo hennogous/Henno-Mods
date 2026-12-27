@@ -493,6 +493,8 @@
     <Content Include="XLPs\CSC_Icons.xlp">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="Animations\CSC_TAILORS_Delivery.anm"><SubType>Content</SubType></Content>
+    <Content Include="Animations\CSC_TAILORS_Delivery.fgx"><SubType>Content</SubType></Content>
     <Content Include="XLPs\CSC_Tilebases.xlp">
       <SubType>Content</SubType>
     </Content>
