@@ -22,7 +22,10 @@ Repair restores the eligible layout once both endpoints are intact.
 Edit the ordinary bases in AE. After changing placements regenerate their
 siblings with `python project/tools/art/stopped_deliveries.py --write`.
 Use `--quarter BAKERS`, `--quarter TAILORS` or `--quarter APOTHECARIES`
-to limit the update. Omit `--write` for a drift check. Run the strict
+to limit the update. Omit `--write` for a drift check. Tailors 04 has one
+placement exception. The second campfire in the saved `_No_Delivery` layout
+has its own position. Keep that file in place when regenerating so the
+generator can carry the placement forward. Run the strict
 Quarter base audit with the Pantry before cooking. In game check producer
 damage, district damage and both repair orders separately.
 

@@ -21,6 +21,16 @@ def ref(row, key):
 
 
 class QuarterDeliveryTests(unittest.TestCase):
+    def test_tailors_04_keeps_its_separate_stopped_campfire(self):
+        name = "CSC_TAILORS_Classical_Base_04"
+        source = (MOD / "Assets" / (name + ".ast")).read_bytes()
+        previous = bases.xml(MOD / "Assets" / (name + stopped.SUFFIX + ".ast"))
+        def campfire(root):
+            return next(p for p in bases.points(root) if bases.text(p) == "newAttachmentPoint_81")
+        campfire(previous).find("m_position/x").text = "-12.345"
+        result = stopped.stopped_base(source, name, stopped.ET.tostring(previous))
+        self.assertEqual(campfire(stopped.ET.fromstring(result)).findtext("m_position/x"), "-12.345")
+
     def test_exact_ae_layout_except_route(self):
         self.assertCountEqual(stopped.QUARTERS, bases.HEROES)
         for quarter in stopped.QUARTERS:
