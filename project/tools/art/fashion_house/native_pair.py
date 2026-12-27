@@ -18,8 +18,8 @@ A = 'CSC_TAILORS_Fashion_House'
 
 
 def atlas(job, out, slot):
-    name = {'E':'CSC_Quarter_Windows_E', 'B_2':'CSC_Atlas_B_TAILORS_2',
-            'AO':'CSC_Atlas_AO2_TAILORS'}.get(slot,'CSC_Atlas_'+slot+'_TAILORS')
+    name = {'E':'CSC_ALL_E', 'B_2':'CSC_TAILORS_Alt_B',
+            'AO':'CSC_TAILORS_AO'}.get(slot,'CSC_TAILORS_'+slot)
     src = mod/'Textures'/(name+'.dds')
     raw = bytearray(src.read_bytes())
     original = bytes(raw)

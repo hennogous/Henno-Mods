@@ -1,8 +1,4 @@
-"""Fit the Bakery's two scaffold bays to the stepped workshop and tower."""
-
-from hashlib import sha256
-import json
-from types import SimpleNamespace
+"""Fit the Firaxis Market's two scaffold bays to the stepped workshop and tower."""
 
 import numpy as np
 from surfaces import rot, world
@@ -14,21 +10,11 @@ TOWER_SCALE = 0.78
 DECK_HEIGHT = 29.63
 
 
-def staging(mod, out):
-    # The source mesh is in tile space, including Bakery placement and deep
-    # terrain extensions. Recheck the two bays and bearings after a donor edit.
+def staging(out):
     import render_ae_asset as renderer
+    from market_scaffold import market_frames
 
-    path = (mod / "Geometries/CSC_Level_2_CON+PIL.fgx").resolve()
-    if sha256(path.read_bytes()).hexdigest() != (
-        "208340e1dd3e506713218835a608befa871b688f5e6fd7e94642f230d9b4f1b9"
-    ):
-        raise ValueError("Bakery staging changed. Recheck orientation and foot levels.")
-    files = {str(path): {}}
-    renderer.prepare_geometry(SimpleNamespace(geometries=files), out / "cache", out)
-    with open(files[str(path)]["extracted"], encoding="utf-8-sig") as file:
-        meshes = json.load(file)["meshes"]
-    source = next(m for m in meshes if m["name"] == "Scaffolding")
+    source = market_frames(out, renderer)
     vertices = source["vertices"]
     xyz = np.array([v["position"] for v in vertices])
     tower = xyz[:, 1] > -40

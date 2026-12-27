@@ -3,32 +3,32 @@
   <m_CookParams>
     <m_Values>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Atlas_B_APOTHECARIES_2" />
+        <m_ObjectName text="CSC_APOTHECARIES_Alt_B" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="BaseColor" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Atlas_N_APOTHECARIES" />
+        <m_ObjectName text="CSC_APOTHECARIES_N" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="Normal" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Atlas_AO2_APOTHECARIES" />
+        <m_ObjectName text="CSC_APOTHECARIES_AO" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="AO" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Atlas_M_APOTHECARIES" />
+        <m_ObjectName text="CSC_APOTHECARIES_M" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="Metalness" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Atlas_O_APOTHECARIES" />
+        <m_ObjectName text="CSC_APOTHECARIES_O" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="Opacity" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Atlas_G_APOTHECARIES" />
+        <m_ObjectName text="CSC_APOTHECARIES_G" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="Gloss" />
       </Element>

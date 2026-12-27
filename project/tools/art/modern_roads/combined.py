@@ -89,7 +89,7 @@ def stage():
    values=w['position']+w['normal']+w['tangent']+w['binormal']+w['uv']+w['uv2']+w['uv3'];error=max(error,max(abs(x-y) for x,y in zip(v,values)))
    assert w['boneWeights']==[255,0,0,0,0,0,0,0] and w['boneIndices']==[0]*8
  assert error<1e-4
- geo=n.exp.geometry(m,n.read(i.MOD/'Geometries/CSC_Level_1_S.geo'));n.text(geo,'m_SourceFilePath',check['source']);n.text(geo,'m_Description','Complete road layout: toggle individual Industrial/Modern meshes in Asset Editor')
+ geo=n.exp.geometry(m,n.read(i.MOD/'Geometries/CSC_Level_1_S_Modern.geo'));n.text(geo,'m_SourceFilePath',check['source']);n.text(geo,'m_Description','Complete road layout: toggle individual Industrial/Modern meshes in Asset Editor')
  n.save(stage/'Geometries'/(ID+'.geo'),geo)
  assert len(geo.findall('m_Meshes/Element'))==14
  ast=n.fresh_asset(ID,m,n.read(i.MOD/'Assets/CSC_BAKERS_Wind_Mill_Modern.ast'))

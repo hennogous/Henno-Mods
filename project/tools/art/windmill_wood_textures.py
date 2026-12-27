@@ -22,17 +22,17 @@ for channel,im in maps.items():
 for name in B_NAMES+['CSC_Atlas_N','CSC_Atlas_G','CSC_Atlas_M']:
     path=TEX/(name+'.dds');shutil.copy2(path,OUT/'before-textures'/path.name)
     old=Image.open(path).convert('RGBA');new=old.copy();channel='B' if name in B_NAMES else name.rsplit('_',1)[1]
-    new.paste(Image.open(OUT/'artwork'/('Wood_'+channel+'_slot.png')).convert('RGBA'),(512,614));new.save(OUT/'staged-textures'/(name+'.png'))
+    new.paste(Image.open(OUT/'artwork'/('Wood_'+channel+'_slot.png')).convert('RGBA'),(512,614));new.save(OUT/'staged-textures'/('CSC_BAKERS_N.png' if name=='CSC_Atlas_N' else name+'.png'))
     a=np.array(old);b=np.array(new);a[614:746,512:644]=b[614:746,512:644];assert np.array_equal(a,b)
     rows.append(dict(path=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
 spec=importlib.util.spec_from_file_location('conv',ROOT/'project/tools/blender/scene_export/export_scene.py');conv=importlib.util.module_from_spec(spec);spec.loader.exec_module(conv)
-for name in B_NAMES+['CSC_Atlas_N','CSC_Atlas_G','CSC_Atlas_M']:
+for name in B_NAMES+['CSC_BAKERS_N','CSC_Atlas_G','CSC_Atlas_M']:
     scalar=name.endswith(('_G','_M'));src=OUT/'staged-textures'/(name+'.png');fmt='R8_UNORM' if scalar else 'R8G8B8A8_UNORM'
     if scalar:
         p=OUT/'scalar'/src.name;Image.open(src).getchannel('R').save(p);src=p
     subprocess.run([str(ROOT/'project/tools/directxtex/texconv.exe'),'-nologo','-y','-m','0','-f',fmt,'--ignore-srgb','-o',str(OUT/'staged/Textures'),str(src)],check=True)
     dds=OUT/'staged/Textures'/(name+'.dds');desc=dict(size=[1024,1024],format=fmt,slot=name.rsplit('_',1)[1])
-    if scalar:conv.normalize_ao_dds(dds,desc,MOD/'Textures/CSC_Atlas_AO2.dds')
+    if scalar:conv.normalize_ao_dds(dds,desc,MOD/'Textures/CSC_BAKERS_AO.dds')
     conv.validate_dds(dds,desc);shutil.copy2(MOD/'Textures'/(name+'.tex'),OUT/'staged/Textures'/(name+'.tex'))
 (OUT/'texture-baseline.json').write_text(json.dumps(rows,indent=2))
 (OUT/'wood-slot.json').write_text(json.dumps(dict(outer=[512,614,644,746],inner=[514,616,642,744],artwork='ImageGen albedo + registered height',normal_strength=12,brace_geometry=False,replaces='tower_plaster',outside_pixels_preserved=True),indent=2))

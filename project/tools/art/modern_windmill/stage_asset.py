@@ -17,7 +17,7 @@ native=[];exe,_=helper(OUT/'native-reader')
 converter=ROOT/'project/tools/cn6libs/CN6ToFGX.exe'
 for m in models:
     ident=m['asset_id'];cn6=STAGE/'CN6'/(ident+'.cn6');fgx=STAGE/'Geometries'/(ident+'.fgx')
-    exp.write_cn6(cn6,m);save(exp.geometry(m,read(MOD/'Geometries/CSC_Level_1_S.geo')),STAGE/'Geometries'/(ident+'.geo'))
+    exp.write_cn6(cn6,m);save(exp.geometry(m,read(MOD/'Geometries/CSC_Level_1_S_Modern.geo')),STAGE/'Geometries'/(ident+'.geo'))
     result=subprocess.run([str(converter),str(cn6),str(fgx),'2'],cwd=converter.parent,capture_output=True,text=True)
     (OUT/(ident+'-conversion.log')).write_text(result.stdout+result.stderr);assert result.returncode==0
     dest=OUT/(ident+'-native.json');subprocess.run([str(exe),str(exe.parent),str(fgx),str(dest)],cwd=exe.parent,check=True,capture_output=True)
@@ -49,7 +49,7 @@ for p in sorted((OUT/'textures').glob(NAME+'*.png')):
     spec={'slot':ch,'size':size,'format':fmt};dds=STAGE/'Textures'/(p.stem+'.dds')
     if ch in ('AO','G','M'):exp.normalize_ao_dds(dds,spec,MOD/'Textures/CSC_Props_Shared_01_AO.dds')
     exp.validate_dds(dds,spec)
-    template=MOD/'Textures'/('CSC_Atlas_B_BAKERS.tex' if ch=='B' else 'CSC_Props_Shared_01_AO.tex' if ch=='AO' else 'CSC_Atlas_'+ch+'.tex')
+    template=MOD/'Textures'/('CSC_BAKERS_B.tex' if ch=='B' else 'CSC_Props_Shared_01_AO.tex' if ch=='AO' else 'CSC_ALL_E.tex' if ch=='E' else 'CSC_BAKERS_'+ch+'.tex')
     r=read(template);text(r,'m_Name',p.stem);text(r,'m_SourceFilePath',str(p));text(r,'m_DataFiles/Element/m_RelativePath',p.stem+'.dds')
     r.find('m_Width').text=str(size[0]);r.find('m_Height').text=str(size[1]);r.find('m_NumMipMaps').text=str(int(math.log2(max(size))))
     save(r,STAGE/'Textures'/(p.stem+'.tex'));textures[p.stem]=spec

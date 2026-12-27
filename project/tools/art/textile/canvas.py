@@ -12,7 +12,10 @@ NAME=STACK+"_Cart"
 
 
 def build(out):
-    files={str(MOD/"Geometries"/(STACK+".fgx")):{}}
+    # Only the corrected cart stack ships. Keep the pre-correction normals
+    # with the authoring tools so repeated rebuilds use the same donor.
+    source=Path(__file__).resolve().parents[1]/"inputs"/(STACK+".fgx")
+    files={str(source):{}}
     renderer.prepare_geometry(SimpleNamespace(geometries=files),out/"cache",out)
     mesh=json.loads(Path(next(iter(files.values()))["extracted"]).read_text(encoding="utf-8-sig"))["meshes"][0]
     v=np.array([sum((row[k] for k in ("position","normal","tangent","binormal","uv","uv2","uv3")),[])

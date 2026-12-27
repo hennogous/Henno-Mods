@@ -1,4 +1,4 @@
-"""Verify the saved hall, shared Worked barrel and bench variants."""
+"""Verify the saved hall, shared Worked barrel and shared bench."""
 import unittest
 from pathlib import Path
 
@@ -15,9 +15,24 @@ def resolve(name):
 
 
 class HallTests(unittest.TestCase):
-    def test_painted_bench_and_extra_mesh_states(self):
+    def test_shared_bench_and_extra_mesh_states(self):
+        bench = HALL + "_Bench"
+        registry = bases.xml(MOD / "XLPs/CSC_Tilebases.xlp")
+        entries = [bases.text(e, "m_ObjectName") for e in registry.findall("m_Entries/Element")]
+        self.assertEqual(entries.count(bench), 1)
+        self.assertNotIn(bench + "_2", entries)
+        model, = bases.models(resolve(bench))
+        self.assertEqual(bases.text(model, "m_GeoName"), bench)
+        self.assertEqual(bases.visible(model), {"Worked", "Unworked"})
+        for group in model.findall("m_GroupStates/Element"):
+            if bases.text(group, "m_StateName") in ("Worked", "Unworked"):
+                self.assertEqual(bases.text(bases.field(group, "Material"), "m_ObjectName"),
+                                 "CSC_APOTHECARIES_NE")
         for suffix in ("", "_2"):
             hall = resolve(HALL + suffix)
+            point, = [p for p in bases.points(hall) if bases.entry(p) == bench]
+            self.assertEqual(bases.text(bases.field(point, "TerrainFollowMode"), "m_Value"),
+                             "Pivot Height")
             spec = bases.profiles()[HALL]
             findings = list(bases.hero_state_issues(MOD, hall, resolve, HALL, spec))
             self.assertEqual(findings, [])
@@ -29,7 +44,7 @@ class HallTests(unittest.TestCase):
             self.assertIn("BurnMaterial", " ".join(
                 bases.hero_state_issues(MOD, hall, resolve, HALL, spec)))
 
-    def test_variant_alias_cannot_hide_moved_bench_or_wrong_paint(self):
+    def test_service_cannot_move_the_shared_bench(self):
         spec = bases.profiles()[HALL]
         def compare(reader):
             return " ".join(bases.hero_pair_issues(MOD, HALL, spec, reader, []))
@@ -39,12 +54,9 @@ class HallTests(unittest.TestCase):
         def moved(name):
             ast = resolve(name)
             if name == HALL + "_2":
-                bench = next(p for p in bases.points(ast) if bases.entry(p).endswith("_Bench_2"))
+                bench = next(p for p in bases.points(ast) if bases.entry(p) == HALL + "_Bench")
                 bench.find("m_position/x").text = "0"
-            if name == HALL + "_Bench_2":
-                return resolve(HALL + "_Bench")
             return ast
 
         findings = compare(moved)
         self.assertIn("standard placement", findings)
-        self.assertIn("expected CSC_APOTHECARIES_2_NE", findings)

@@ -1,5 +1,14 @@
 # Textile Workshop
 
+## Service cart load, 27 December 2026
+
+Keep the outer AE cart placement. The cart AST now has two Worked models.
+`CSC_TAILORS_SailRollStack_Cart` carries the original prop material, UVs and
+the cart-local pose. The two bottom rolls meet the boards at Z 8.9.
+When rebuilding from the original loose stack, scale by 0.66 and translate
+by (-2.305, 0.24, 8.3451182) in FGX units. Apply once. Never add a separate
+canvas attachment. The parent and load share the cart terrain pivot.
+
 ## Gallery 31 • Loom and flax
 
 The 27 December masters retain three dark ground-floor casements in both
@@ -9,7 +18,7 @@ All three use the existing upper window painting with the plaster margin
 trimmed to atlas pixels (410,161)–(486,223). Rebuild from the saved masters.
 
 The two rear loft windows sit at local X 9 and 27.5, Y 29.18 and Z 49.
-They share the six-pane surface painting. On `CSC_Quarter_Windows_E` r004,
+They share the six-pane surface painting. On `CSC_ALL_E` r004,
 the rear bay at X 9 and the terrace use (5,132)–(123,188) in 512² pixels.
 The dimmer bay beside the chimney at X 27.5 uses (5,196)–(123,252), with
 its brighter panes on the opposite side. In Construction
@@ -56,7 +65,7 @@ resolved base context and 2,041 samples per layout before checking contacts.
 
 ## Gallery 29 • Option 05 • 25 December 2026
 
-The following older folders and trials were retired after consolidation into Gallery-31. The visible budgets are 1,981 Standard, 2,197 Service including the cart, 2,191 Construction including both Bakery scaffolds and 1,713 Pillaged. Keep the saved shared barrel and both roof palettes. The icon and Strategic View inputs use Standard with the light roof.
+The following older folders and trials were retired after consolidation into Gallery-31. The visible budgets are 1,981 Standard, 2,197 Service including the cart, 2,191 Construction including both Market scaffold bays and 1,713 Pillaged. Keep the saved shared barrel and both roof palettes. The icon and Strategic View inputs use Standard with the light roof.
 
 To reproduce the one-time reduction from the saved Gallery 28 Standard models.json, run `python -B project/tools/art/textile/scan_visibility.py <G28-folder> <empty-folder>` with NumPy and Numba. Run compact.py with the same arguments. This step relies on the original mesh order. The scan tests each part independently from the horizon to overhead. The reduction keeps the entrance lining, trims buried faces, simplifies the dye vat and wheel rims and keeps two joists and one ridge cap in the stock. Rebuild the AO and weighted masters after a geometry change.
 
@@ -83,7 +92,7 @@ From the repository root, set $work to the permanent Standard folder, $round to 
 python -B "$src/native.py" "$round"
 ```
 
-The seven weighted masters include two state meshes. native.py combines them with the shell and fits both Bakery scaffolds from CSC_Level_2_CON+PIL. The shell switches between WorkshopStock and WorkshopBreakage. The latter uses DefaultBurnMaterial. Only the occupied building lights up. Run canvas.py against a Service export folder with a Geometries subfolder to regenerate the corrected roll stack.
+The seven weighted masters include two state meshes. native.py combines them with the shell and fits both scaffold bays from the Firaxis Pantry Market through `../market_scaffold.py`. The shell switches between WorkshopStock and WorkshopBreakage. The latter uses DefaultBurnMaterial. Only the occupied building lights up. Run canvas.py against a Service export folder with a Geometries subfolder to regenerate the corrected roll stack.
 
 The design generator is inset.py. Register the original Workshop.png painting with register_paint.py, adding --service for the second roof palette. Bake the shared AO from bake/models.json using alchemist/bake.py and run companions.py. Keep the saved placements. reposition.py translates the saved AE placements in scratch using the chimney as a reference. stage_inset.py was the Gallery 26 migration only. stage.py and service.py are historical seeding tools. Do not replay them over AE work.
 

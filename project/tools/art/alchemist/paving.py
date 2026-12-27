@@ -128,7 +128,7 @@ def check_border(alpha):
 def build(out):
     out.mkdir(exist_ok=True, parents=True)
     mask = sheet()
-    mod = Path("Civ Supply Chains")
+    mod = Path.home() / "Desktop/Working Files/3D Art/Decals/CSC_ALL_Decals/Sources"
     for channel in "BH":
         source = mod / "Textures" / (DONOR + "_" + channel + ".dds")
         target = out / (MATERIAL + "_" + channel)

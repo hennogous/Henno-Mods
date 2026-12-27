@@ -17,7 +17,7 @@ from pack_quarter_ao2 import half
 sys.path.insert(0, str(ROOT / "project/tools/blender"))
 from csc_model import texture_check
 
-ATLAS = "CSC_Atlas_{}_APOTHECARIES"
+ATLAS = "CSC_APOTHECARIES_{}"
 SHOP = "CSC_APOTHECARIES_Apothecary_{}"
 # Linear 8-bit G. Keep pitch, unsealed clay, plaster and fabric quiet.
 # The shallow highlights on worn slate sit below those on fired glaze.

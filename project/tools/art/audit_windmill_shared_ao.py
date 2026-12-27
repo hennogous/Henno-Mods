@@ -6,7 +6,7 @@ from windmill_tower_integrate import *
 OUT=Path(sys.argv[1]);exe,_=helper(OUT/'cache');resolver=Resolver(MOD,DEFAULT_SDK)
 ao_mats=set()
 for p in (MOD/'Materials').glob('*.mtl'):
-    if any(txt(n,'m_ParamName')=='AO' and txt(n,'m_ObjectName')=='CSC_Atlas_AO2' for n in read_xml(p).findall('.//Element')):ao_mats.add(p.stem)
+    if any(txt(n,'m_ParamName')=='AO' and txt(n,'m_ObjectName')=='CSC_BAKERS_AO' for n in read_xml(p).findall('.//Element')):ao_mats.add(p.stem)
 groups={}
 for p in (MOD/'Assets').glob('*.ast'):
     for model in read_xml(p).findall('.//m_ModelInstances/Element'):

@@ -42,7 +42,7 @@ def build(w):
     for p in (w/'Textures').glob('*.*'):
         if 'BAKERS' not in p.name and p.suffix in ('.dds','.tex'):shutil.copy2(p,out/'Textures')
     (w/'Service/Textures').mkdir(exist_ok=True)
-    patch(w/'Service','B','CSC_Atlas_B_TAILORS_2','CSC_Atlas_B_TAILORS_2')
+    patch(w/'Service','B','CSC_TAILORS_Alt_B','CSC_TAILORS_Alt_B')
     for p in (w/'Service/Textures').glob('*.*'):shutil.copy2(p,out/'Textures')
     data={d['asset_id']:d for d in json.loads((source/'models.json').read_text())}
     poses=json.loads((w/'placements.json').read_text())
@@ -72,6 +72,15 @@ def build(w):
         # Early pairs used the kit's square paving. Preserve just its five
         # state bindings here so these studies need no retired AST in the mod.
         cobble=ex.read_xml(HERE/'kit_cobbles.xml')
+        sources=Path.home()/'Desktop/Working Files/3D Art/Decals/CSC_ALL_Decals/Sources'
+        for folder,pattern in [('Geometries',spec['wear']+'.*'),
+                               ('Materials','CSC_ALL_Stage_3_Cobbles_Sq.mtl'),
+                               ('Textures','CSC_ALL_Stage_3_Cobbles_Sq_*.*')]:
+            files=list((sources/folder).glob(pattern))
+            if not files:
+                raise FileNotFoundError(sources/folder/pattern)
+            for path in files:
+                shutil.copy2(path,out/folder)
     for suffix in ('','_2'):
         mat=ex.read_xml(MOD/'Materials'/(T+'_Paint'+suffix+'.mtl'))
         ex.set_text(mat,'m_Name',PAINT+suffix)

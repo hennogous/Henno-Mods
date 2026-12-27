@@ -91,7 +91,7 @@ def stage():
   for v,w in zip(a['vertices'],b['vertices']):
    vals=w['position']+w['normal']+w['tangent']+w['binormal']+w['uv']+w['uv2']+w['uv3'];error=max(error,max(abs(x-y) for x,y in zip(v,vals)));assert w['boneIndices']==[0]*8 and w['boneWeights']==[255,0,0,0,0,0,0,0]
   assert error<1e-4
-  g=n.exp.geometry(m,n.read(MOD/'Geometries/CSC_Road_Connector_Industrial.geo'));n.text(g,'m_SourceFilePath',row['source']);n.save(stage/'Geometries'/(name+'.geo'),g);n.save(stage/'Assets'/(name+'.ast'),n.fresh_asset(name,m,n.read(MOD/'Assets/CSC_BAKERS_Wind_Mill_Modern.ast')));checks.append({'id':name,'native_max_error':error})
+  g=n.exp.geometry(m,n.read(MOD/'Geometries/CSC_ALL_Modern_Base_Road_Decals.geo'));n.text(g,'m_SourceFilePath',row['source']);n.save(stage/'Geometries'/(name+'.geo'),g);n.save(stage/'Assets'/(name+'.ast'),n.fresh_asset(name,m,n.read(MOD/'Assets/CSC_BAKERS_Wind_Mill_Modern.ast')));checks.append({'id':name,'native_max_error':error})
  # Existing layout verifies that the atlas addition is compatible with current UVs.
  name='CSC_ALL_Modern_Base_05_Road_Decals'
  for suffix in ['.fgx','.geo']:shutil.copy2(MOD/'Geometries'/(name+suffix),stage/'Geometries'/(name+suffix))

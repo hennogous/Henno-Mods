@@ -48,9 +48,10 @@ def stage():
     layout['tower_plaster'].update(surface='wooden planks with painted diagonal brace',replaced_on='2026-10-22',source=str(SOURCE/'wood-revision-20261022/Wood_B.png'),normal_height_source=str(SOURCE/'wood-revision-20261022/Wood_H.png'))
     (OUT/'atlas-migration.json').write_text(json.dumps(layout,indent=2));files.append((OUT/'atlas-migration.json',SOURCE/'atlas-migration.json'))
     for name in ['CSC_Atlas_B_BAKERS','CSC_Atlas_B_BAKERS_2','CSC_Atlas_B_TAILORS','CSC_Atlas_B_TAILORS_2','CSC_Atlas_N','CSC_Atlas_G','CSC_Atlas_M']:
-        files.append((STAGE/'Textures'/(name+'.dds'),ART/'Textures'/(name+'.dds')))
+        runtime='CSC_BAKERS_N' if name=='CSC_Atlas_N' else name
+        files.append((STAGE/'Textures'/(runtime+'.dds'),ART/'Textures'/(name+'.dds')))
         png=ART/'Textures'/(name+'.png')
-        if png.exists():files.append((OUT/'staged-textures'/(name+'.png'),png))
+        if png.exists():files.append((OUT/'staged-textures'/(runtime+'.png'),png))
     files.extend((p,ART/'Textures'/p.name) for p in (OUT/'staged-xcf').glob('*.xcf'))
     assert len(list((OUT/'staged-xcf').glob('*.xcf')))==4
     for src,dst in files:

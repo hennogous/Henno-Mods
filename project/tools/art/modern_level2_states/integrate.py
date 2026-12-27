@@ -21,10 +21,10 @@ def stage():
  for key,(page,r) in plan['AO_allocations'].items():
   if page=='building':assert new.crop(r).tobytes()==old.crop(r).tobytes(),key
  diff=ImageChops.difference(new,old);bounds=diff.getbbox();assert bounds and bounds[0]>=RECT[0] and bounds[1]>=RECT[1] and bounds[2]<=RECT[2] and bounds[3]<=RECT[3]
- new.save(O/'textures/CSC_Atlas_Modern_AO.png');(O/'scalar').mkdir(exist_ok=True);src=O/'scalar/CSC_Atlas_Modern_AO.png';new.getchannel('R').save(src)
+ new.save(O/'textures/CSC_Atlas_Modern_AO.png');(O/'scalar').mkdir(exist_ok=True);src=O/'scalar/CSC_ALL_Modern_AO.png';new.getchannel('R').save(src)
  run([ROOT/'project/tools/directxtex/texconv.exe','-nologo','-y','-m','0','-f','R8_UNORM','--ignore-srgb','-o',D/'Textures',src],O/'ao-convert.log')
- spec={'slot':'AO','size':[2048,2048],'format':'R8_UNORM'};dds=D/'Textures/CSC_Atlas_Modern_AO.dds';exp.normalize_ao_dds(dds,spec,MOD/'Textures/CSC_Props_Shared_01_AO.dds');exp.validate_dds(dds,spec)
- shutil.copy2(MOD/'Textures/CSC_Atlas_Modern_AO.tex',D/'Textures/CSC_Atlas_Modern_AO.tex')
+ spec={'slot':'AO','size':[2048,2048],'format':'R8_UNORM'};dds=D/'Textures/CSC_ALL_Modern_AO.dds';exp.normalize_ao_dds(dds,spec,MOD/'Textures/CSC_Props_Shared_01_AO.dds');exp.validate_dds(dds,spec)
+ shutil.copy2(MOD/'Textures/CSC_ALL_Modern_AO.tex',D/'Textures/CSC_ALL_Modern_AO.tex')
  model=json.loads((O/'models'/(ID+'.json')).read_text());cn6=D/'CN6'/(ID+'.cn6');fgx=D/'Geometries'/(ID+'.fgx');exp.write_cn6(cn6,model);n.save(D/'Geometries'/(ID+'.geo'),exp.geometry(model,read_xml(MOD/'Geometries/CSC_Level_2_Modern.geo')))
  exe,_=n.helper(O/'native-reader');converter=ROOT/'project/tools/cn6libs/CN6ToFGX.exe';run([converter,cn6,fgx,'2'],O/'conversion.log',converter.parent)
  native_path=O/'native.json';run([exe,exe.parent,fgx,native_path],O/'native-readback.log',exe.parent);data=json.loads(native_path.read_text());assert len(model['meshes'])==len(data['meshes']);err=0

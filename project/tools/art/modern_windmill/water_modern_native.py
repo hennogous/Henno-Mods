@@ -74,10 +74,11 @@ def stage(out):
     native.save(dst/'Assets'/(WATER+'.ast'),water)
     # Two AO sheets only. Their surface channels and permanent identities do not change.
     for kind in ('building','props'):
-        name='CSC_Atlas_Modern_AO' if kind=='building' else 'CSC_Props_Modern_01_AO'
-        p=out/'libraries'/kind/'textures'/(name+'.png');scalar=out/'scalar';scalar.mkdir(exist_ok=True)
-        Image.open(p).convert('RGB').getchannel('R').save(scalar/p.name)
-        subprocess.run([str(ROOT/'project/tools/directxtex/texconv.exe'),'-nologo','-y','-m','0','-f','R8_UNORM','--ignore-srgb','-o',str(dst/'Textures'),str(scalar/p.name)],capture_output=True,check=True)
+        name='CSC_ALL_Modern_AO' if kind=='building' else 'CSC_Props_Modern_01_AO'
+        source='CSC_Atlas_Modern_AO' if kind=='building' else name
+        p=out/'libraries'/kind/'textures'/(source+'.png');scalar=out/'scalar';scalar.mkdir(exist_ok=True)
+        Image.open(p).convert('RGB').getchannel('R').save(scalar/(name+'.png'))
+        subprocess.run([str(ROOT/'project/tools/directxtex/texconv.exe'),'-nologo','-y','-m','0','-f','R8_UNORM','--ignore-srgb','-o',str(dst/'Textures'),str(scalar/(name+'.png'))],capture_output=True,check=True)
         size=list(Image.open(p).size);spec={'slot':'AO','size':size,'format':'R8_UNORM'};dds=dst/'Textures'/(name+'.dds')
         exp.normalize_ao_dds(dds,spec,MOD/'Textures/CSC_Props_Shared_01_AO.dds');exp.validate_dds(dds,spec)
         r=native.read(MOD/'Textures'/(name+'.tex'));r.find('m_Width').text=str(size[0]);r.find('m_Height').text=str(size[1]);r.find('m_NumMipMaps').text=str(int(math.log2(size[0])));native.text(r,'m_SourceFilePath',str(LIBS[kind]/'Current/textures'/p.name));native.save(dst/'Textures'/(name+'.tex'),r)
@@ -126,7 +127,7 @@ def stage(out):
         for p in (dst/folder).iterdir():
             target=MOD/folder/p.name
             if not target.exists() or sha(p)!=sha(target):changed.append(p.relative_to(dst).as_posix())
-    allowed={f'Geometries/{i}.{ext}' for i in (BASE,WATER) for ext in ('geo','fgx')}|{f'Textures/{n}.{ext}' for n in ('CSC_Atlas_Modern_AO','CSC_Props_Modern_01_AO') for ext in ('tex','dds')}|{f'Assets/{WATER}.ast','XLPs/CSC_Tilebases.xlp','ArtDefs/CSC_Landmarks.artdef'}
+    allowed={f'Geometries/{i}.{ext}' for i in (BASE,WATER) for ext in ('geo','fgx')}|{f'Textures/{n}.{ext}' for n in ('CSC_ALL_Modern_AO','CSC_Props_Modern_01_AO') for ext in ('tex','dds')}|{f'Assets/{WATER}.ast','XLPs/CSC_Tilebases.xlp','ArtDefs/CSC_Landmarks.artdef'}
     assert set(changed)<=allowed,(set(changed)-allowed)
     dump(out/'staging-validation.json',{'passed':True,'native':checks,'states':states,'publish_files':changed,'existing_assemblies_unchanged':True,'fx':{'name':'FX_Rock2_Wake','basis':'Firaxis DIS_CTY_AWW WORKED_FLOW_LEFT_A native trigger','anchor':[39,20.5,-23],'scale':.65,'preview':'not evaluated by Blender; in-game placement review required'}})
     print('STAGED',len(changed),'files')

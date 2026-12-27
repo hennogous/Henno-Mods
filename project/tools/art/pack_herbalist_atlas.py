@@ -53,12 +53,10 @@ def pack(master, ao, out):
     from pack_quarter_ao2 import pack as pack_ao2
     pack_ao2(ao, out, "APOTHECARIES", 0)
     for slot in ("B", "B_2", "N"):
-        name = "CSC_Atlas_" + slot.split("_")[0] + "_APOTHECARIES"
-        if slot == "B_2":
-            name += "_2"
+        name = "CSC_APOTHECARIES_Alt_B" if slot == "B_2" else "CSC_APOTHECARIES_" + slot
         original = TEX / (name + ".dds")
         if slot == "B_2" and not original.exists():
-            original = TEX / "CSC_Atlas_B_APOTHECARIES.dds"
+            original = TEX / "CSC_APOTHECARIES_B.dds"
         channels = 4
         header, _ = load_dds(original, 1024, channels)
         data = bytearray(original.read_bytes())

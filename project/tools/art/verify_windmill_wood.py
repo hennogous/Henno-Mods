@@ -24,7 +24,7 @@ for suffix in ['', '_2']:
 assert canonical(parents[0])==canonical(parents[1]),'Base scaffold transform differs between variants'
 mask=np.zeros((1024,1024),bool);mask[614:746,512:644]=True
 for name in ['CSC_Atlas_B_BAKERS','CSC_Atlas_B_BAKERS_2','CSC_Atlas_B_TAILORS','CSC_Atlas_B_TAILORS_2','CSC_Atlas_N','CSC_Atlas_G','CSC_Atlas_M']:
-    old=np.array(Image.open(OUT/'before-textures'/(name+'.dds')).convert('RGBA'));new=np.array(Image.open(OUT/'staged/Textures'/(name+'.dds')).convert('RGBA'))
+    old=np.array(Image.open(OUT/'before-textures'/(name+'.dds')).convert('RGBA'));new=np.array(Image.open(OUT/'staged/Textures'/('CSC_BAKERS_N.dds' if name=='CSC_Atlas_N' else name+'.dds')).convert('RGBA'))
     if name.endswith(('_G','_M')):old=old[:,:,0];new=new[:,:,0]
     assert np.array_equal(old[~mask],new[~mask]),name+' changed outside slot'
     if '_B_' in name:

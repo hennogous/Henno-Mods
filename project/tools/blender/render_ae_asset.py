@@ -384,14 +384,24 @@ def main():
         switched = False
         for material in assembly.materials.values():
             base = material["textures"].get("BaseColor")
-            if base and re.fullmatch(r"CSC_Atlas_B_[A-Z]+(?:_2)?", base["id"]):
-                alternate = base["id"] if base["id"].endswith("_2") else base["id"] + "_2"
-                tex = resolver.resolve(alternate, ".tex", asset)
-                filename = txt(read_xml(tex), "m_DataFiles/Element/m_RelativePath", alternate + ".dds")
-                source = tex.parent / filename
-                base["icon_override"] = str(resolver.track(source) if source.is_file() else resolver.resolve(filename, ".dds", tex))
-                base["icon_override_id"] = alternate
-                switched = True
+            if not base:
+                continue
+            # Only override Quarter buildings. The cart and its load can
+            # share one AST while using separate building and prop sheets.
+            sheet = base["id"]
+            quarter = re.fullmatch(r"(CSC_(?!ALL_)[A-Z]+(?:_Modern)?)(?:_Alt)?_B", sheet)
+            if quarter:
+                alternate = quarter[1] + "_Alt_B"
+            elif re.fullmatch(r"CSC_Atlas_B_[A-Z]+(?:_2)?", sheet):
+                alternate = sheet if sheet.endswith("_2") else sheet + "_2"
+            else:
+                continue
+            tex = resolver.resolve(alternate, ".tex", asset)
+            filename = txt(read_xml(tex), "m_DataFiles/Element/m_RelativePath", alternate + ".dds")
+            source = tex.parent / filename
+            base["icon_override"] = str(resolver.track(source) if source.is_file() else resolver.resolve(filename, ".dds", tex))
+            base["icon_override_id"] = alternate
+            switched = True
         if not switched and "icon" in modes:
             raise ValueError("No CSC Quarter building atlas to switch; use --building-texture runtime explicitly")
     blender_version = subprocess.run([str(args.blender), "--version"], capture_output=True, text=True, check=True).stdout.splitlines()[0]

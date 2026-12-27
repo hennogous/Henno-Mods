@@ -106,7 +106,7 @@ def stage(out):
         (out/folder).mkdir(exist_ok=True)
     kit=[MOD/"Assets"/(A+".ast"),MOD/"Assets"/(A+"_2.ast")]
     kit.extend(MOD/"Geometries"/(A+suffix+ext) for suffix in ("","_PIL_Decals") for ext in (".geo",".fgx"))
-    kit.extend(MOD/"Textures"/("CSC_Atlas_B_TAILORS"+suffix+".dds") for suffix in ("","_2"))
+    kit.extend(MOD/"Textures"/(stem+".dds") for stem in ("CSC_TAILORS_B","CSC_TAILORS_Alt_B"))
     hashes={}
     promoted=workshop_promoted()
     for path in kit:
@@ -120,11 +120,10 @@ def stage(out):
     (out/"Originals/sha256.json").write_text(json.dumps(hashes,indent=2))
     for k in ("B","N","G","M","AO","E"):
         if k=="E":
-            src=dest="CSC_Quarter_Windows_E"
+            src=dest="CSC_ALL_E"
         else:
-            slot="AO2" if k=="AO" else k
-            dest="CSC_Atlas_"+slot+"_TAILORS"
-            src=dest if k=="B" else "CSC_Atlas_"+slot
+            dest="CSC_TAILORS_"+k
+            src=dest if k=="B" else "CSC_BAKERS_"+k
         patch(out,k,src,dest)
     material=ex.read_xml(MOD/"Materials/CSC_APOTHECARIES_Herbalist_Paint.mtl")
     ex.set_text(material,"m_Name",PAINT)

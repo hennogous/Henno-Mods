@@ -34,7 +34,7 @@ for stem,folder,exts in [('CSC_TEST_Storage_Crane_Lift_Model','Geometries',('.fg
 white='CSC_TEST_Crane_White_AO';png=OUT/(white+'.png');Image.new('L',(4,4),255).save(png)
 r=subprocess.run([str(ROOT/'project/tools/directxtex/texconv.exe'),'-nologo','-y','-f','R8_UNORM','-m','1','-o',str(STAGE/'Textures'),str(png)],capture_output=True,text=True)
 (OUT/'texture-conversion.log').write_text(r.stdout+r.stderr);assert r.returncode==0,r.stderr
-tex=E.parse(MOD/'Textures/CSC_Atlas_AO2.tex').getroot();text(tex,'m_Name',white);text(tex,'m_SourceFilePath','');text(tex,'m_DataFiles/Element/m_RelativePath',white+'.dds')
+tex=E.parse(MOD/'Textures/CSC_BAKERS_AO.tex').getroot();text(tex,'m_Name',white);text(tex,'m_SourceFilePath','');text(tex,'m_DataFiles/Element/m_RelativePath',white+'.dds')
 for key,val in [('m_Height','4'),('m_Width','4'),('m_NumMipMaps','1')]:tex.find(key).text=val
 tex.find('m_ExportSettings/bUseMips').text='false';write_xml(tex,STAGE/'Textures'/(white+'.tex'))
 mat=E.parse(MOD/'Materials/CSC_TAILORS_NE.mtl').getroot();text(mat,'m_Name','CSC_TEST_Storage_Crane_Material');param(mat,'AO').find('m_ObjectName').set('text',white)

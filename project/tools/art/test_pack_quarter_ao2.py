@@ -12,7 +12,7 @@ import pack_quarter_ao2 as ao
 
 class QuarterAO(unittest.TestCase):
     def test_replace_one_cell_through_2x2(self):
-        template = ao.TEX / "CSC_Atlas_AO2_APOTHECARIES.dds"
+        template = ao.TEX / "CSC_APOTHECARIES_AO.dds"
         header = template.read_bytes()[:128]
         with TemporaryDirectory() as folder, patch.object(ao, "TEX", Path(folder)):
             root = Path(folder)
@@ -22,7 +22,7 @@ class QuarterAO(unittest.TestCase):
             (root / template.with_suffix(".tex").name).write_bytes(template.with_suffix(".tex").read_bytes())
             # A different constant per mip detects unintended regeneration.
             levels = [np.full((1024 >> i, 1024 >> i), 4 * i, np.uint8) for i in range(11)]
-            target = root / "CSC_Atlas_AO2_APOTHECARIES.dds"
+            target = root / "CSC_APOTHECARIES_AO.dds"
             target.write_bytes(header + b"".join(level.tobytes() for level in levels))
             for cell in range(4):
                 with self.subTest(cell=cell):

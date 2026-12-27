@@ -21,28 +21,17 @@ def worked_only(root):
 
 
 def service_assets(target):
-    # The source rack has the same feet as Rugs, but also appears on empty
-    # lots. Isolate that state edit so other users keep the original prop.
-    rack=ex.read_xml(MOD/"Assets/CSC_TAILORS_Sail_Drying_Rack_2.ast")
+    # Retain the Workshop rack's saved feet and its occupied-lot visibility.
+    rack=ex.read_xml(MOD/"Assets"/(SAIL+".ast"))
     ex.set_text(rack,"m_Name",SAIL)
     worked_only(rack)
     ex.write_xml(target/(SAIL+".ast"),rack)
-    cart=ex.read_xml(MOD/"Assets"/(A+"_Loom.ast"))
-    for node in cart.iter():
-        if node.get("text")==A+"_Loom":node.set("text",CART)
-        if node.get("text")==PAINT:node.set("text",PAINT+"_2")
-    worked_only(cart)
-    pts=cart.find(ex.POINTS)
-    pts.clear()
-    src=ex.read_xml(MOD/"Assets"/(CART+".ast")).find(ex.POINTS)
-    # Centre the actual stack bounds on the deck. Both bottom rolls bear
-    # on the boards. Keep the donor's terrain pivot for the nested load.
-    pts.append(point(src[0],"Sailcloth",CART,(-2.305,.24,8.9-.84073*.66),0,.66,CART+"_Canvas"))
-    ex.write_xml(target/(CART+".ast"),cart)
-    canvas=ex.read_xml(MOD/"Assets"/(CART+"_Canvas.ast"))
-    for item in canvas.find(ex.MODELS):
-        for tag in ("m_GeoName","m_Name"):ex.set_text(item,tag,"CSC_TAILORS_SailRollStack_Cart")
-    ex.write_xml(target/(CART+"_Canvas.ast"),canvas)
+    # Both Worked models now use the cart pivot. The native roll stack
+    # already includes its offset and scale, so never attach it a second time.
+    shutil.copy2(MOD/"Assets"/(CART+".ast"),target)
+    for extension in (".geo", ".fgx"):
+        shutil.copy2(MOD/"Geometries"/("CSC_TAILORS_SailRollStack_Cart"+extension),
+                     target.parent/"Geometries")
 
 
 def assembly(out,service):
@@ -118,7 +107,7 @@ def stage(w,alt):
         for stem in ("_Loom","_Rack"):
             shutil.copy2(MOD/"Assets"/(A+stem+".ast"),target/"Assets")
         for ext in (".dds",".tex"):
-            shutil.copy2(MOD/"Textures"/("CSC_Quarter_Windows_E"+ext),target/"Textures")
+            shutil.copy2(MOD/"Textures"/("CSC_ALL_E"+ext),target/"Textures")
         for suffix in (["","_2"] if service else [""]):
             shutil.copy2(MOD/"Materials"/(PAINT+suffix+".mtl"),target/"Materials")
         if service:
@@ -126,12 +115,12 @@ def stage(w,alt):
             service_assets(target/"Assets")
             for f in (w/"maps").iterdir():
                 if not f.name.startswith("B"):shutil.copy2(f,target/"maps")
-            shutil.copy2(w/"Textures/CSC_Atlas_B_TAILORS.dds",target/"Textures")
-            shutil.copy2(w/"Textures/CSC_Atlas_B_TAILORS.tex",target/"Textures")
+            shutil.copy2(w/"Textures/CSC_TAILORS_B.dds",target/"Textures")
+            shutil.copy2(w/"Textures/CSC_TAILORS_B.tex",target/"Textures")
             shutil.copy2(w/"Assets"/(A+".ast"),target/"Assets")
             editable(Image.open(target/"maps/B_source.png"),target)
         for k in ("B","N","G","M","AO"):
-            base="CSC_Atlas_"+("AO2" if k=="AO" else k)+"_TAILORS"+("_2" if k=="B" and service else "")
+            base="CSC_TAILORS_Alt_B" if k=="B" and service else "CSC_TAILORS_"+k
             patch(target,k,base,base)
         assembly(target,service)
         profile=json.loads((target/"maps/regions.json").read_text())

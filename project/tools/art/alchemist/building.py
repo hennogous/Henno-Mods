@@ -305,7 +305,7 @@ def tower(s, shell):
 
 FILL = {"amber": 1.18, "aqua": 0.91}
 # Centre columns of the two gradients in the top-right 128 px cell of
-# CSC_Quarter_Windows_E. The bottom of each receiver is at row 113.
+# CSC_ALL_E. The bottom of each receiver is at row 113.
 RECEIVER_X = {"amber": 416, "aqua": 480}
 RECEIVER_RADIUS_PX = 39.2
 

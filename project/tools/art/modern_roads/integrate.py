@@ -81,7 +81,7 @@ def stage():
                 error = max(error, max(abs(x-y) for x, y in zip(v, values)))
                 assert w['boneWeights'] == [255,0,0,0,0,0,0,0] and w['boneIndices'] == [0]*8
         assert error < 1e-4
-        geo = n.exp.geometry(model, n.read(MOD / 'Geometries/CSC_Level_1_S.geo'))
+        geo = n.exp.geometry(model, n.read(MOD / 'Geometries/CSC_Level_1_S_Modern.geo'))
         n.text(geo, 'm_SourceFilePath', row['blend'])
         n.text(geo, 'm_Description', 'Quarter road module; authored district coordinates; projection Z20')
         assert n.exp.txt(geo, 'm_ClassName') == 'DecalGeometry'

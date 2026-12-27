@@ -8,22 +8,18 @@ import numpy as np
 tools = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(tools / "art"), str(tools / "art/apothecaries_delivery")]
 from models import convert, ex, renderer
+from market_scaffold import market_frames
 from audit_hero import Surface, sightline_issues, portal_issues
 
 
-def bakery_scaffolds(out,angle=48):
-    """Reuse the Bakery's brown kit frames. Preserve their paint, UVs and hard edges."""
-    path=Path("Civ Supply Chains/Geometries/CSC_Level_2_CON+PIL.fgx").resolve()
-    files={str(path):{}}
-    renderer.prepare_geometry(SimpleNamespace(geometries=files),out/"cache",out)
-    raw=json.loads(Path(files[str(path)]["extracted"]).read_text(encoding="utf-8-sig"))
-    donor=next(m for m in raw["meshes"] if m["name"]=="Scaffolding")
+def market_scaffolds(out,angle=48):
+    """Fit the two Firaxis Market frames to the building bearings."""
+    donor=market_frames(out,renderer)
     from workshop import rot
     v=np.array([sum((row[k] for k in ("position","normal","tangent","binormal","uv","uv2","uv3")),[])
                 for row in donor["vertices"]])
     assert len(v)==588
-    # The source contains two complete independent frames. Separate them
-    # along the Bakery wall before placing them on the Workshop bearings.
+    # Separate the bays in the shared kit frame before fitting this site.
     mask=((v[:,:3]-[-112,-30,0])@rot(60))[:,0]>0
     assert (mask[:269]).all() and not mask[269:].any()
     assert not np.ptp(mask[np.asarray(donor["triangles"])[:,:3]].astype(int),axis=1).any()
@@ -84,7 +80,7 @@ def main(out):
     spec=json.loads(Path(__file__).with_name("profile.json").read_text())
     if (out/'placement.json').exists():
         spec.update(json.loads((out/'placement.json').read_text()))
-    shell["meshes"].append(bakery_scaffolds(out,spec['yaw']))
+    shell["meshes"].append(market_scaffolds(out,spec['yaw']))
     for model in data:
         n=model["asset_id"]
         if n in extras:continue

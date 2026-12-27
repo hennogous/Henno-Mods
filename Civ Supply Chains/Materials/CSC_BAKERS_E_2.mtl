@@ -3,32 +3,32 @@
   <m_CookParams>
     <m_Values>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Atlas_B_BAKERS_2" />
+        <m_ObjectName text="CSC_BAKERS_Alt_B" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="BaseColor" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Atlas_N" />
+        <m_ObjectName text="CSC_BAKERS_N" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="Normal" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Atlas_AO2" />
+        <m_ObjectName text="CSC_BAKERS_AO" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="AO" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Atlas_M" />
+        <m_ObjectName text="CSC_BAKERS_M" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="Metalness" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Atlas_O" />
+        <m_ObjectName text="CSC_BAKERS_O" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="Opacity" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Atlas_G" />
+        <m_ObjectName text="CSC_BAKERS_G" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="Gloss" />
       </Element>
@@ -38,7 +38,7 @@
         <m_ParamName text="LightMap" />
       </Element>
       <Element class="AssetObjects..ObjectValue">
-        <m_ObjectName text="CSC_Quarter_Windows_E" />
+        <m_ObjectName text="CSC_ALL_E" />
         <m_eObjectType>TEXTURE</m_eObjectType>
         <m_ParamName text="Emissive" />
       </Element>

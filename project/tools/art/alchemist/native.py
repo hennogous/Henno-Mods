@@ -12,6 +12,7 @@ from surfaces import A, PAINT, rot, world
 
 tools = Path(__file__).resolve().parents[2]
 sys.path[:0] = [
+    str(tools / "art"),
     str(tools / "blender/scene_export"),
     str(tools / "blender"),
     str(tools / "art/apothecaries_delivery"),
@@ -126,7 +127,7 @@ def assembly(models):
             for e in material.find("m_CookParams/m_Values")
             if ex.txt(e, "m_ParamName") == "Opacity"
         )
-        ex.set_text(opacity, "m_ObjectName", "CSC_Atlas_O_APOTHECARIES")
+        ex.set_text(opacity, "m_ObjectName", "CSC_APOTHECARIES_O")
         ex.write_xml(donor.with_name(mat + ".mtl"), material)
         r = deepcopy(root)
         for fx in r.iter("m_FXName"):
@@ -263,10 +264,10 @@ def bases():
 if __name__ == "__main__":
     out = Path(sys.argv[1]).resolve()
     data = json.loads((out / "models.json").read_text()) + [paving()]
-    # Append Bakery staging after AO packing. The native construction
+    # Append Market staging after AO packing. The native construction
     # material owns its UVs and must never cast shadows onto Pillaged.
     next(model for model in data if model["asset_id"] == shell)["meshes"].append(
-        staging(m, out)
+        staging(out)
     )
     template = ex.read_xml(m / "Geometries/CSC_APOTHECARIES_Herbalist.geo")
     for model in data:

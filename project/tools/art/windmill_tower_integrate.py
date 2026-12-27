@@ -99,9 +99,9 @@ def stage(out):
         result=subprocess.run(cmd+[str(conversion_source)],capture_output=True,text=True);assert result.returncode==0,result.stderr
         desc={'size':[size,size],'format':fmt,'slot':channel};target=ddsdir/(name+'.dds')
         canonical=out/'canonical-dds';canonical.mkdir(exist_ok=True);shutil.copy2(target,canonical/target.name)
-        if scalar:conv.normalize_ao_dds(target,desc,MOD/'Textures/CSC_Atlas_AO2.dds')
+        if scalar:conv.normalize_ao_dds(target,desc,MOD/'Textures/CSC_BAKERS_AO.dds')
         conv.validate_dds(target,desc)
-        tex=read_xml(MOD/'Textures'/('CSC_Atlas_AO2.tex' if channel=='AO' else name+'.tex'))
+        tex=read_xml(MOD/'Textures'/('CSC_BAKERS_AO.tex' if channel=='AO' else name+'.tex'))
         if channel=='AO':
             tex.find('m_Name').set('text',name);tex.find('m_Width').text=tex.find('m_Height').text=str(size);tex.find('m_NumMipMaps').text='9';tex.find('m_SourceFilePath').set('text',str(ART/'BAKERS/Wind Mill/tower'/source.name));tex.find('m_DataFiles/Element/m_RelativePath').set('text',name+'.dds')
         save(tex,ddsdir/(name+'.tex'))

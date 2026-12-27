@@ -504,7 +504,6 @@
     <Content Include="Assets\CSC_TAILORS_Textile_Workshop.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Textile_Workshop_2.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Textile_Workshop_Cart.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Textile_Workshop_Cart_Canvas.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Textile_Workshop_Loom.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Textile_Workshop_Flax.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Textile_Workshop_Rack.ast"><SubType>Content</SubType></Content>
@@ -523,18 +522,18 @@
     <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Rack.geo"><SubType>Content</SubType></Content>
     <Content Include="Materials\CSC_TAILORS_Textile_Workshop_Paint.mtl"><SubType>Content</SubType></Content>
     <Content Include="Materials\CSC_TAILORS_Textile_Workshop_Paint_2.mtl"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_Atlas_AO2_TAILORS.dds"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_Atlas_AO2_TAILORS.tex"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_Atlas_B_TAILORS.dds"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_Atlas_B_TAILORS.tex"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_Atlas_B_TAILORS_2.dds"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_Atlas_B_TAILORS_2.tex"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_Atlas_G_TAILORS.dds"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_Atlas_G_TAILORS.tex"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_Atlas_M_TAILORS.dds"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_Atlas_M_TAILORS.tex"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_Atlas_N_TAILORS.dds"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_Atlas_N_TAILORS.tex"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_TAILORS_AO.dds"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_TAILORS_AO.tex"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_TAILORS_B.dds"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_TAILORS_B.tex"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_TAILORS_Alt_B.dds"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_TAILORS_Alt_B.tex"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_TAILORS_G.dds"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_TAILORS_G.tex"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_TAILORS_M.dds"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_TAILORS_M.tex"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_TAILORS_N.dds"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_TAILORS_N.tex"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Fashion_House.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Fashion_House_2.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Fashion_House_Arbor.ast"><SubType>Content</SubType></Content>
@@ -592,8 +591,6 @@
     <Content Include="Assets\CSC_BAKERS_Cafe_2.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_BAKERS_Storage_L.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_BAKERS_Storage_L_2.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_BAKERS_Storage_L_No_Delivery.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_BAKERS_Storage_L_No_Delivery_2.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Storage_L.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Storage_L_2.ast"><SubType>Content</SubType></Content>
     <Content Include="XLPs\CSC_Tilebases.xlp">
@@ -952,40 +949,40 @@
     <Content Include="Materials\CSC_Props_Modern_01.mtl">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_Modern_AO.dds">
+    <Content Include="Textures\CSC_ALL_Modern_AO.dds">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_Modern_AO.tex">
+    <Content Include="Textures\CSC_ALL_Modern_AO.tex">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_Modern_B_BAKERS.dds">
+    <Content Include="Textures\CSC_BAKERS_Modern_B.dds">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_Modern_B_BAKERS.tex">
+    <Content Include="Textures\CSC_BAKERS_Modern_B.tex">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_Modern_E.dds">
+    <Content Include="Textures\CSC_ALL_Modern_E.dds">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_Modern_E.tex">
+    <Content Include="Textures\CSC_ALL_Modern_E.tex">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_Modern_G.dds">
+    <Content Include="Textures\CSC_ALL_Modern_G.dds">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_Modern_G.tex">
+    <Content Include="Textures\CSC_ALL_Modern_G.tex">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_Modern_M.dds">
+    <Content Include="Textures\CSC_ALL_Modern_M.dds">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_Modern_M.tex">
+    <Content Include="Textures\CSC_ALL_Modern_M.tex">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_Modern_N.dds">
+    <Content Include="Textures\CSC_ALL_Modern_N.dds">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_Modern_N.tex">
+    <Content Include="Textures\CSC_ALL_Modern_N.tex">
       <SubType>Content</SubType>
     </Content>
     <Content Include="Textures\CSC_Props_Modern_01_AO.dds">
@@ -1085,10 +1082,10 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Textures\CSC_Atlas_O_APOTHECARIES.tex">
+    <Content Include="Textures\CSC_APOTHECARIES_O.tex">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_O_APOTHECARIES.dds">
+    <Content Include="Textures\CSC_APOTHECARIES_O.dds">
       <SubType>Content</SubType>
     </Content>
     <Content Include="Assets\CSC_APOTHECARIES_Alchemist.ast">
@@ -1175,40 +1172,40 @@
     <Content Include="Assets\CSC_ALL_Barrel_Classical_Worked.ast">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_AO2_APOTHECARIES.dds">
+    <Content Include="Textures\CSC_APOTHECARIES_AO.dds">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_AO2_APOTHECARIES.tex">
+    <Content Include="Textures\CSC_APOTHECARIES_AO.tex">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_B_APOTHECARIES.dds">
+    <Content Include="Textures\CSC_APOTHECARIES_B.dds">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_B_APOTHECARIES.tex">
+    <Content Include="Textures\CSC_APOTHECARIES_B.tex">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_B_APOTHECARIES_2.dds">
+    <Content Include="Textures\CSC_APOTHECARIES_Alt_B.dds">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_B_APOTHECARIES_2.tex">
+    <Content Include="Textures\CSC_APOTHECARIES_Alt_B.tex">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_G_APOTHECARIES.dds">
+    <Content Include="Textures\CSC_APOTHECARIES_G.dds">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_G_APOTHECARIES.tex">
+    <Content Include="Textures\CSC_APOTHECARIES_G.tex">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_M_APOTHECARIES.dds">
+    <Content Include="Textures\CSC_APOTHECARIES_M.dds">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_M_APOTHECARIES.tex">
+    <Content Include="Textures\CSC_APOTHECARIES_M.tex">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_N_APOTHECARIES.dds">
+    <Content Include="Textures\CSC_APOTHECARIES_N.dds">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Atlas_N_APOTHECARIES.tex">
+    <Content Include="Textures\CSC_APOTHECARIES_N.tex">
       <SubType>Content</SubType>
     </Content>
   </ItemGroup>
@@ -1322,10 +1319,10 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Textures\CSC_Quarter_Windows_E.dds">
+    <Content Include="Textures\CSC_ALL_E.dds">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Textures\CSC_Quarter_Windows_E.tex">
+    <Content Include="Textures\CSC_ALL_E.tex">
       <SubType>Content</SubType>
     </Content>
   </ItemGroup>

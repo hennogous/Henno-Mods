@@ -29,7 +29,7 @@ def build(source,out):
         shutil.copy2(source/name,out/name)
     register(out,True)
     editable(Image.open(out/"maps/B_source.png"),out)
-    base="CSC_Atlas_B_TAILORS_2"
+    base="CSC_TAILORS_Alt_B"
     patch(out,"B",base,base)
     profile=json.loads((out/"maps/regions.json").read_text())
     inputs=[(out/"maps"/(s+".png"),s[0],profile) for s in ("B_source","B","N","G")]
@@ -38,7 +38,7 @@ def build(source,out):
     mat=ex.read_xml(source/"Materials"/(PAINT+".mtl"))
     ex.set_text(mat,"m_Name",PAINT+"_2")
     for e in mat.iter("m_ObjectName"):
-        if e.get("text")=="CSC_Atlas_B_TAILORS":
+        if e.get("text")=="CSC_TAILORS_B":
             e.set("text",base)
     ex.write_xml(out/"Materials"/(PAINT+"_2.mtl"),mat)
     master=ex.read_xml(source/"Assets"/(A+".ast"))
@@ -48,15 +48,14 @@ def build(source,out):
         if e.get("text")==PAINT:e.set("text",PAINT+"_2")
     pts=master.find(ex.POINTS)
     ref=next(p for p in pts if p.find(".//m_EntryName[@text='"+A+"_Loom']") is not None)
-    # Use state-only wrappers to suppress the quarry's native ruined wagon
-    # and the roll stack's Unbuilt group. Neither source asset is edited.
+    # Keep the saved cart canvas and suppress the quarry's native ruined wagon.
     cart=ex.read_xml(DEFAULT_SDK/"Civ6/pantry/Assets/IMP_QuarryREDO_Cart.ast")
     models=cart.find(ex.MODELS)
     for m in list(models):
         if m.find("m_GeoName").get("text")!="IMP_QuarryREDO_Cart":models.remove(m)
     assert len(models)==1
     ex.set_text(cart,"m_Name",CART)
-    sail=ex.read_xml(MOD/"Assets/CSC_TAILORS_Sail_Roll_Stack.ast")
+    sail=ex.read_xml(MOD/"Assets"/(CART+"_Canvas.ast"))
     ex.set_text(sail,"m_Name",CART+"_Canvas")
     for asset in (cart,sail):
         asset.find(ex.POINTS).clear()

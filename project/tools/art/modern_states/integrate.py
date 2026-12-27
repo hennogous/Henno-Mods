@@ -31,7 +31,7 @@ def stage():
  native=[];exe,_=n.helper(OUT/'native-reader');converter=ROOT/'project/tools/cn6libs/CN6ToFGX.exe';models={}
  for base in (BASE,SILO,WATER):
   ident=base+'_CON+PIL';model=json.loads((OUT/'models'/(ident+'.json')).read_text());models[ident]=model
-  cn6=DST/'CN6'/(ident+'.cn6');fgx=DST/'Geometries'/(ident+'.fgx');exp.write_cn6(cn6,model);n.save(DST/'Geometries'/(ident+'.geo'),exp.geometry(model,n.read(MOD/'Geometries/CSC_Level_1_S.geo')))
+  cn6=DST/'CN6'/(ident+'.cn6');fgx=DST/'Geometries'/(ident+'.fgx');exp.write_cn6(cn6,model);n.save(DST/'Geometries'/(ident+'.geo'),exp.geometry(model,n.read(MOD/'Geometries/CSC_Level_1_S_Modern.geo')))
   run([converter,cn6,fgx,'2'],OUT/(ident+'-conversion.log'),converter.parent);p=OUT/(ident+'-native.json');run([exe,exe.parent,fgx,p],OUT/(ident+'-native.log'),exe.parent);data=json.loads(p.read_text());assert len(data['meshes'])==len(model['meshes']);err=0
   for a,b in zip(model['meshes'],data['meshes']):
    assert a['name']==b['name'] and a['triangles']==b['triangles'] and b['boneBindings']==['Bone'];assert len(a['vertices'])==len(b['vertices'])

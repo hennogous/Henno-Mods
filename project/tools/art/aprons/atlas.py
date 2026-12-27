@@ -8,8 +8,8 @@ from PIL import Image
 from scipy import ndimage
 from layout import ATLAS, corner, EDGE_SPLIT
 
-# Each source is an approved CSC painting in the project pantry, including
-# its original alpha and linear height. Keep these donors available for rebuilds.
+# The seven original pairs are authoring inputs. Only the packed pair ships.
+SOURCES_ROOT = Path.home() / "Desktop/Working Files/3D Art/Decals/CSC_ALL_Decals/Sources"
 SOURCES = ['CSC_ALL_Stage_3_Cobbles_Sq','CSC_ALL_Stage_3_Cobbles_02',
            'CSC_TAILORS_Tailor_Cobbles','CSC_ALL_Stage_4_Cobbles','CSC_ALL_Stage_4_Garden_Path',
            'CSC_APOTHECARIES_Alchemist_Cobbles']
@@ -133,7 +133,7 @@ def build(root,out):
     d=out/'publish/Textures'
     d.mkdir(parents=True,exist_ok=True)
     manifest={}
-    cells=[resize(src,(320,320)) for src in patches(root,manifest)]
+    cells=[resize(src,(320,320)) for src in patches(SOURCES_ROOT,manifest)]
     for i,cell in enumerate(cells):
         if i in (0,1,4):
             assert cell[:,:,3].min()>249,(i,cell[:,:,3].min())

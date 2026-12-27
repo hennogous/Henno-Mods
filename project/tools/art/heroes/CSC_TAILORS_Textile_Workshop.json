@@ -476,10 +476,10 @@
       59.75
     ]
   },
-  "light": "CSC_Quarter_Windows_E",
+  "light": "CSC_ALL_E",
   "service": "CSC_TAILORS_STAGE_2_EFFECT_PRODUCTION_ACTIVE",
   "quarter_atlas": true,
-  "state_ao": "CSC_Atlas_AO2_TAILORS",
+  "state_ao": "CSC_TAILORS_AO",
   "paint": "CSC_TAILORS_Textile_Workshop_Paint",
   "texture_profile": "textile_workshop",
   "roof_rect": [
@@ -582,8 +582,8 @@
       ]
     }
   },
-  "cart_loads": {
-    "CSC_TAILORS_Textile_Workshop_Cart": "CSC_TAILORS_Textile_Workshop_Cart_Canvas"
+  "cart_load_models": {
+    "CSC_TAILORS_Textile_Workshop_Cart": "CSC_TAILORS_SailRollStack_Cart"
   },
   "service_prop_swaps": {
     "CSC_TAILORS_Rugs": "CSC_TAILORS_Textile_Workshop_SailRack"

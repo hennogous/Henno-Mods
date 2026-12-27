@@ -20,8 +20,8 @@ under its terrace entrance, door and outdoor tables. Its former ring wall is
 detached. The Fashion House repeats two four-stone runs in reverse
 order on the second half. The Tailor keeps the twelve Apron 17 placements.
 Rectangles and corners have deliberately non-square world aspect ratios.
-Only the Bakery gets a new GEO name because the retained kit Tailor still
-uses the previous receiver. Keep the old kit files unwired.
+The Bakery uses its dedicated apron GEO. Rebuild that receiver from its own
+registered descriptor. The earlier square paving survives in the study sources.
 
 Slot 2 packs two ten-course strips in the same 320-pixel cell. The first
 200 pixels span nine rectangular stone widths. The last 120 span five
@@ -54,9 +54,13 @@ conversion and FGX extraction tools. Use an empty output outside the pantry.
     blender -b --factory-startup --python-exit-code 1 --python project/tools/art/aprons/masters.py -- OUT
     python -B project/tools/art/aprons/verify.py OUT --cook COOK_ROOT
 
-The first command packs existing painted DDS pairs listed in atlas.py and
-records their hashes. Preserve those source files in Textures. The project
-does not cook individual apron maps. The builder checks FGX positions,
+The first command packs six painted DDS pairs and records their hashes.
+Keep the originals in `Desktop/Working Files/3D Art/Decals/CSC_ALL_Decals/Sources`
+under `Textures`. The seventh pair supplies the Alchemist paving tool, together
+with the Apothecary material and TEX descriptors. The early Tailor study also
+reads its geometry and square paving here. To recover these inputs on another
+host, copy the corresponding paths from `Civ Supply Chains` at revision
+`63526a51` into that Sources folder. Only the combined atlas ships. The builder checks FGX positions,
 indices, winding and three UV sets after conversion. The Blender file packs
 both maps and has one scene per local frame. Edit layout.py for reproducible
 changes. frames.json contains the original model and group names and the

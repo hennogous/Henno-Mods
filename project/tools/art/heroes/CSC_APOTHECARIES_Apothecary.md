@@ -13,8 +13,9 @@ Treat the dimensions and coordinates in the earlier studies below as history.
 
 The FGX separates Standing and Furnishings. Both are present in Worked.
 TerraceBreakage appears only in Pillaged. The lower bench uses a separate
-terrain pivot and switches to its second paint with the Surgeon. Both bench
-ASTs use the same geometry and debris. The terrace barrel is a Pantry
+terrain pivot. Both appearances use the standard bench, including its
+paint and pillage debris. The Surgeon keeps the alternate hall paint
+and loaded handcart. The terrace barrel is a Pantry
 attachment. Check its inherited Unbuilt visibility in a real city.
 
 The profile checks the recess from the inside with backface culling, the

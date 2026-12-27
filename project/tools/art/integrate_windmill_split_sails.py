@@ -21,7 +21,7 @@ def stage():
         backup=OUT/'before-installed'/str(i)/dst.name;backup.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(dst,backup)
         rows.append(dict(source=str(src),destination=str(dst),backup=str(backup),before=sha(dst)))
     write(OUT/'install-plan.json',rows)
-    protected=[SOURCE/(RUIN+'.blend'),SOURCE/(RUIN+'.cn6'),MOD/'Geometries'/(RUIN+'.fgx'),MOD/'Geometries'/(RUIN+'.geo'),MOD/'Animations'/(NAME+'_Turn.fgx'),MOD/'Animations'/(NAME+'_Turn.anm'),ART/'Textures/CSC_Atlas_AO2.png',MOD/'Textures/CSC_Atlas_AO2.dds']
+    protected=[SOURCE/(RUIN+'.blend'),SOURCE/(RUIN+'.cn6'),MOD/'Geometries'/(RUIN+'.fgx'),MOD/'Geometries'/(RUIN+'.geo'),MOD/'Animations'/(NAME+'_Turn.fgx'),MOD/'Animations'/(NAME+'_Turn.anm'),ART/'Textures/CSC_Atlas_AO2.png',MOD/'Textures/CSC_BAKERS_AO.dds']
     protected += [MOD/'Textures'/('CSC_Props_Shared_01_'+k+'.dds') for k in 'BNGM']
     protected += [MOD/'Assets'/(s+'.ast') for s in [NAME,'CSC_BAKERS_Wind_Mill','CSC_BAKERS_Wind_Mill_2']]
     write(OUT/'protected.json',{str(p):sha(p) for p in protected})
@@ -47,7 +47,7 @@ def stage():
     spec=importlib.util.spec_from_file_location('conv',ROOT/'project/tools/blender/scene_export/export_scene.py');conv=importlib.util.module_from_spec(spec);spec.loader.exec_module(conv)
     (OUT/'scalar').mkdir(exist_ok=True);scalar=OUT/'scalar'/atlaspath.name;Image.open(atlaspath).getchannel('R').save(scalar)
     subprocess.run([str(ROOT/'project/tools/directxtex/texconv.exe'),'-nologo','-y','-m','0','-f','R8_UNORM','--ignore-srgb','-o',str(STAGE/'Textures'),str(scalar)],check=True)
-    dds=STAGE/'Textures/CSC_Props_Shared_01_AO.dds';desc=dict(format='R8_UNORM',size=[2048,2048],slot='AO');conv.normalize_ao_dds(dds,desc,MOD/'Textures/CSC_Atlas_AO2.dds');conv.validate_dds(dds,desc)
+    dds=STAGE/'Textures/CSC_Props_Shared_01_AO.dds';desc=dict(format='R8_UNORM',size=[2048,2048],slot='AO');conv.normalize_ao_dds(dds,desc,MOD/'Textures/CSC_BAKERS_AO.dds');conv.validate_dds(dds,desc)
     shutil.copy2(MOD/'Textures/CSC_Props_Shared_01_AO.tex',STAGE/'Textures/CSC_Props_Shared_01_AO.tex')
     assert np.array_equal(np.array(Image.open(MOD/'Textures'/dds.name).convert('RGB'))[:,:,0][~mask],np.array(Image.open(dds).convert('RGB'))[:,:,0][~mask])
     # Actual saved FGX readback drives GEO counts and proves a single binding per mesh.

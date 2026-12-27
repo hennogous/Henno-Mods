@@ -20,7 +20,7 @@ def digest(data):
 def verify_sheet(src,dst):
     # Reject any edits to a neighbour since the pair was staged, down to
     # the last level at which the two cells can still be distinguished.
-    light = src.stem=='CSC_Quarter_Windows_E'
+    light = src.stem=='CSC_ALL_E'
     a,b = src.read_bytes(),dst.read_bytes()
     assert a[:128]==b[:128] and len(a)==len(b)
     width = 512 if light else 1024

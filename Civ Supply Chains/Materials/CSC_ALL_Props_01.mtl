@@ -38,7 +38,7 @@
 				<m_ParamName text="LightMap" />
 			</Element>
 			<Element class="AssetObjects..ObjectValue">
-				<m_ObjectName text="CSC_Atlas_E" />
+				<m_ObjectName text="CSC_ALL_E" />
 				<m_eObjectType>TEXTURE</m_eObjectType>
 				<m_ParamName text="Emissive" />
 			</Element>

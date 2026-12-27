@@ -136,18 +136,18 @@ The bases can appear beside rainforest, desert or tundra. Of 2,589 direct tree a
 
 ### Shared forest trees
 
-The six `CSC_ALL_Forest_` entries in `CSC_Tilebases.xlp` are available across Quarters. Each AST binds the original Pantry geometry and material. Use the ordinary TileBase library with `Landmarks/CSC_Tilebases`, pivot height and OPTIONAL culling. Direct Clutter references can resolve in a static preview and disappear in a live district. The wrappers omit the forest’s separate dirt card so the base retains its own ground wear.
+Only `CSC_ALL_Forest_Decid_02` remains registered in `CSC_Tilebases.xlp`. It binds the original Pantry geometry and material. The table preserves measurements of all six original candidates. Use the ordinary TileBase library with `Landmarks/CSC_Tilebases`, pivot height and OPTIONAL culling. Direct Clutter references can resolve in a static preview and disappear in a live district. The surviving wrapper omits the forest’s separate dirt card so the base retains its own ground wear.
 
 | Suffix | Width × depth × height at scale 1 | Lowest Z | Original study placement and scale |
 |---|---:|---:|---|
 | Decid_01 | 94 × 74 × 142 | −5.5 | West cottage by the striped shade, 0.431 |
 | Decid_02 | 102 × 92 × 126 | −2.1 | Broad crown at the well, 0.565 |
 | Decid_03 | 91 × 79 × 132 | −5.5 | East and front gardens, 0.355–0.428 |
-| Pine_01 | 74 × 83 × 112 | +2.1 | Available |
+| Pine_01 | 74 × 83 × 112 | +2.1 | Retired |
 | Pine_02 | 74 × 67 × 122 | +6.0 | Southwest road fork, 0.495, and eastern cottage, 0.48 |
-| Pine_03 | 67 × 65 × 108 | +6.2 | Available |
+| Pine_03 | 67 × 65 × 108 | +6.2 | Retired |
 
-Measurements are Blender units, ten per AE unit. The pines begin above their pivot. Inspect terrain contact at each new scale. These landscape assets are visible in Worked, Unworked and Construction. They hide in Pillaged and Unbuilt. The Quarter audit checks all six wrappers, including the five now unused on these bases.
+Measurements are Blender units, ten per AE unit. The pines begin above their pivot. Inspect terrain contact at each new scale. These landscape assets are visible in Worked, Unworked and Construction. They hide in Pillaged and Unbuilt. The Quarter audit checks the retained well tree and rejects other forest wrappers on these bases.
 
 ### Tint and construction
 
@@ -235,7 +235,7 @@ Before changing a hero, overlay the whole 68-second cycle on the saved base. Che
 Use a **1024² Quarter set**, one 512² quadrant per hero. Standard and active base colours use matching UVs and the icon palette, with a subdued dark roof and light accents flipping to a brighter light roof and dark accents. Give the Quarter its own normal, metalness, gloss and AO. Reuse repeating material patches within UV1, pack non-overlapping AO islands on UV2 and lay out real emissives on UV3. Follow [shared AO packing](shared-atlas-ao.md) for gutters, variant reuse and separate storage islands. Inspect mip bleed and compare the result in matched game views.
 
 The Herbalist uses the top-left cell on both B sheets and the Quarter N/M/G.
-Both building materials bind `CSC_Atlas_AO2_APOTHECARIES`. Its top-left
+Both building materials bind `CSC_APOTHECARIES_AO`. Its top-left
 512² cell contains 832 separate UV2 islands for the intact house and the
 shared Construction and Pillaged shell, including both foundations and the
 lined bay. The Apothecary uses the upper right for both paints, N/M/G and
@@ -246,7 +246,7 @@ All four Landmark materials use the same seven-map 1K set. Use
 and `CSC_APOTHECARIES_NE` and `CSC_APOTHECARIES_2_NE` on non-emitting
 surfaces, including the damaged shells. The two B sheets differ. N, M,
 G, O and AO2 are shared. UV3 retains the independent 512²
-`CSC_Quarter_Windows_E` on E only. Native FGX material group names are
+`CSC_ALL_E` on E only. Native FGX material group names are
 lookup keys. Keep them intact even if they end in `_Paint`. Use the AST
 Material field for the actual binding. The two hero cobble decals need
 independent colour and height pairs. The centre uses the shared court
@@ -319,8 +319,8 @@ Under `Desktop/Working Files/3D Art`, use the two building folders in
 `APOTHECARIES` and retint from `APOTHECARIES/Atlas/CSC_Atlas_B_APOTHECARIES_2k.xcf`.
 Keep the 2K XCF editable. Reduce the complete colour sheets in sRGB to
 1024² with mips. Use the original filenames in `Textures` for all seven
-runtime DDS sources, including `CSC_Atlas_B_APOTHECARIES.dds` and
-`CSC_Atlas_B_APOTHECARIES_2.dds`. Full-size test exports are temporary.
+runtime DDS sources, including `CSC_APOTHECARIES_B.dds` and
+`CSC_APOTHECARIES_Alt_B.dds`. Full-size test exports are temporary.
 The old Herbalist-only repack predates the Apothecary.
 Preserve existing UV2 for tint changes. Re-export both meshes after a new bake.
 

@@ -347,15 +347,15 @@ def patch_receivers(raw):
 
 def patch(slot, img, out):
     base = (
-        "CSC_Quarter_Windows_E"
+        "CSC_ALL_E"
         if slot == "E"
-        else "CSC_Atlas_" + slot.split("_")[0] + "_APOTHECARIES" + ("_2" if slot == "B_2" else "")
+        else "CSC_APOTHECARIES_Alt_B" if slot == "B_2" else "CSC_APOTHECARIES_" + slot
     )
     path = Path("Civ Supply Chains/Textures") / (base + ".dds")
     if slot == "O" and not path.exists():
         # Use the same linear R8 dimensions and mip chain as the gloss sheet.
         # Untouched cells must sample solid, including future atlas consumers.
-        template = path.with_name("CSC_Atlas_G_APOTHECARIES.dds").read_bytes()
+        template = path.with_name("CSC_APOTHECARIES_G.dds").read_bytes()
         assert template[88] == 8
         raw = bytearray(template[:128]) + bytearray([255]) * (len(template) - 128)
     else:

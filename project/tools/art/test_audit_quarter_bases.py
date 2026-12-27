@@ -17,6 +17,56 @@ BASE = 'CSC_APOTHECARIES_Herbalist'
 
 
 class QuarterAuditTests(unittest.TestCase):
+    def test_modern_rows_keep_the_matching_service_variant_while_parked(self):
+        landmarks = bases.xml(MOD / "ArtDefs/CSC_Landmarks.artdef")
+        tilebases = bases.xml(MOD / "XLPs/CSC_Tilebases.xlp")
+        entries = {bases.text(e, "m_EntryID") for e in tilebases.findall("m_Entries/Element")}
+        self.assertFalse([n for n in entries if "Modern" in n])
+        for building in ("Wind Mill", "Water Mill", "Bakery"):
+            stem = "CSC_BAKERS_" + building.replace(" ", "_")
+            for label, suffix in (("", ""), (" 2", "_2")):
+                name = f"06 Modern: {building}{label}"
+                rows = [e for e in landmarks.iter("Element") if bases.text(e) == name]
+                self.assertEqual([bases.entry(e) for e in rows], [stem + suffix])
+                self.assertIn(stem + suffix, entries)
+                self.assertNotIn(stem + "_Modern" + suffix, entries)
+
+    def test_fixed_props_keep_their_parent_pivot_and_states(self):
+        cart = "CSC_TAILORS_Textile_Workshop_Cart"
+        fixtures = [(cart, ["CSC_TAILORS_SailRollStack_Cart"], {"Worked"})]
+        for suffix in ("", "_2"):
+            fixtures.append(("CSC_BAKERS_Bakery_Modern" + suffix,
+                             ["CSC_BAKERS_Hanging_Sign_Modern", "CSC_ALL_Window_Box_Modern"],
+                             {"Worked", "Unworked"}))
+        for parent, parts, states in fixtures:
+            root = asset(parent)
+            for part in parts:
+                model, = [m for m in bases.models(root) if bases.text(m, "m_GeoName") == part]
+                self.assertEqual(bases.visible(model), states)
+                self.assertNotIn(part, [bases.entry(p) for p in bases.points(root)])
+        self.assertFalse([p for p in bases.points(asset(cart)) if bases.entry(p)])
+
+    def test_wind_mill_wear_survives_route_damage_and_stays_off_water_mill(self):
+        for suffix in ("", "_2"):
+            store = asset("CSC_BAKERS_Storage_L" + suffix)
+            self.assertNotIn("CSC_ALL_Organic_Patch_S", [bases.entry(p) for p in bases.points(store)])
+        layouts = []
+        for number in ("03", "04", "05", "10", "06", "07", "08", "11"):
+            for suffix in (("", "_No_Delivery") if number in ("03", "04", "05") else ("",)):
+                root = asset("CSC_BAKERS_Classical_Base_" + number + suffix)
+                stores = [bases.entry(p) for p in bases.points(root) if "_Storage_" in bases.entry(p)]
+                self.assertEqual(stores, ["CSC_BAKERS_Storage_L" + ("_2" if number in ("10", "11") else "")])
+                wear = [p for p in bases.points(root) if bases.text(p).startswith("WindMillWear_")]
+                self.assertEqual(len(wear), 4 if number in ("03", "04", "05", "10") else 0)
+                if wear:
+                    layouts.append(sorted(bases.position(p) for p in wear))
+                for p in wear:
+                    self.assertEqual(bases.entry(p), "CSC_ALL_Organic_Patch_S")
+                    self.assertEqual(bases.text(p, "m_BoneName"), "CSC_ALL_District_Base")
+                    self.assertEqual(bases.text(bases.field(p, "TerrainFollowMode"), "m_Value"), "Pivot Height")
+        self.assertEqual(layouts, [layouts[0]] * 7)
+        self.assertEqual(len(set(layouts[0])), 4)
+
     def test_workshop_terrace_uses_one_finish_matching_the_appearance(self):
         base = "CSC_TAILORS_Textile_Workshop"
         spec = bases.profiles()[base]
@@ -42,7 +92,7 @@ class QuarterAuditTests(unittest.TestCase):
     def test_workshop_requires_its_wear_and_both_scaffolds(self):
         base = "CSC_TAILORS_Textile_Workshop"
         spec = bases.profiles()[base]
-        # Bakery supplies two frames in one geometry group. Check the
+        # The Pantry Market supplies two frames in one geometry group. Check the
         # complete vertex count and the actual Construction visibility.
         geo = bases.xml(MOD / "Geometries" / (base + "_CON+PIL.geo"))
         frame = next(g for g in geo.findall("m_Meshes/Element") if bases.text(g) == "Scaffolding")
@@ -87,17 +137,17 @@ class QuarterAuditTests(unittest.TestCase):
         info = bases.texture_info
 
         def swapped(mod, tex):
-            if tex == "CSC_Atlas_B_APOTHECARIES_2":
-                return "CSC_Atlas_B_APOTHECARIES (1024x1024)"
-            if tex == "CSC_Atlas_G_APOTHECARIES":
+            if tex == "CSC_APOTHECARIES_Alt_B":
+                return "CSC_APOTHECARIES_B (1024x1024)"
+            if tex == "CSC_APOTHECARIES_G":
                 return tex + " (512x512)"
             return info(mod, tex)
 
         with patch.object(bases, "texture_info", swapped):
             issues = list(bases.hero_state_issues(MOD, asset(BASE + "_2"), asset, BASE, spec))
         self.assertEqual(len(issues), 2, issues)
-        self.assertTrue(any("BaseColor requires CSC_Atlas_B_APOTHECARIES_2" in i for i in issues))
-        self.assertTrue(any("Gloss requires CSC_Atlas_G_APOTHECARIES" in i for i in issues))
+        self.assertTrue(any("BaseColor requires CSC_APOTHECARIES_Alt_B" in i for i in issues))
+        self.assertTrue(any("Gloss requires CSC_APOTHECARIES_G" in i for i in issues))
 
     def test_only_the_pillaged_herbalist_shell_burns(self):
         for suffix in ("", "_2"):
@@ -231,18 +281,18 @@ class QuarterAuditTests(unittest.TestCase):
         problems = list(bases.apothecaries_tree_issues(ast))
         self.assertTrue(any("well court" in message for message in problems))
 
-    def test_unused_tree_material_is_still_checked(self):
+    def test_well_tree_material_is_checked(self):
         read = bases.xml
 
         def changed(path):
             root = read(path)
-            if path.name == "CSC_ALL_Forest_Pine_01.ast":
-                bases.field(root, "Material").find("m_ObjectName").set("text", "Trees_Decid")
+            if path.name == "CSC_ALL_Forest_Decid_02.ast":
+                bases.field(root, "Material").find("m_ObjectName").set("text", "Trees_Pine")
             return root
 
         with patch.object(bases, "xml", changed):
             _, issues = bases.audit(MOD, bases.APOTH, ancient_only=True)
-        self.assertTrue(any("Forest_Pine_01 material" in issue for issue in issues))
+        self.assertTrue(any("Forest_Decid_02 material" in issue for issue in issues))
 
     def test_district_trees_across_saved_bases_including_preview(self):
         for path in (MOD / "Assets").glob("CSC_APOTHECARIES_*_Base_*.ast"):
@@ -360,7 +410,7 @@ class QuarterAuditTests(unittest.TestCase):
                     self.assertNotEqual(mat, prefix + "2_NE")
         paint = bases.xml(MOD / "Materials" / (prefix + "2_NE.mtl"))
         self.assertEqual(bases.text(bases.field(paint, "BaseColor"), "m_ObjectName"),
-                         "CSC_Atlas_B_APOTHECARIES_2")
+                         "CSC_APOTHECARIES_Alt_B")
 
     def test_guide_may_not_be_packaged(self):
         read = bases.xml

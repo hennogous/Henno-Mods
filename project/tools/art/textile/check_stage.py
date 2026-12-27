@@ -17,7 +17,7 @@ spec=json.loads(Path(__file__).with_name("profile.json").read_text())
 # Supply the unmodified historical control only inside the comparison fixture.
 ref=w/"checks"
 (ref/"Textures").mkdir(parents=True,exist_ok=True)
-for path in [Path("Civ Supply Chains/Textures/CSC_Atlas_E_BAKERS.dds"),w/"Textures/CSC_Quarter_Windows_E.dds"]:
+for path in [calibration.BAKERS_CONTROL,w/"Textures/CSC_ALL_E.dds"]:
     shutil.copy2(path,ref/"Textures"/path.name)
 issues=calibration.audit(ref,None,a,spec,w)
 print("Calibration",read(a+"-window-calibration.json").get("window"),issues)
@@ -45,7 +45,7 @@ for n in ["base-check","texture-check","dds-check"]:
         assert hashlib.sha256((w/"maps"/report["file"]).read_bytes()).hexdigest()==report["sha256"]
 counts={name:len(m["vertices"]) for name,m in native.items()}
 standard = counts[a] + counts[a+"_Loom"] + counts[a+"_Rack"]
-# The native audit also reads both Bakery scaffold sections from the FGX.
+# The native audit also reads both Market scaffold sections from the FGX.
 budgets = {
     "Standard": standard,
     "Service": standard + counts[a+"_Cart"],

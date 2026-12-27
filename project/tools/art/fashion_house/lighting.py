@@ -19,7 +19,7 @@ def mask(out,kind):
 def build(out):
     spec=json.loads((here/'profile.json').read_text())
     tex=here.parents[3]/'Civ Supply Chains/Textures'
-    original=np.asarray(Image.open(tex/'CSC_Quarter_Windows_E.dds').convert('RGB'))
+    original=np.asarray(Image.open(tex/'CSC_ALL_E.dds').convert('RGB'))
     assert original[128:256,256:384].max()==0
     im=original.copy()
     cell=im[128:256,256:384]
@@ -42,7 +42,7 @@ def build(out):
         cell[:]=np.maximum(cell,light)
         exposures.append((name,calibration.measure(light)))
     shops=calibration.reference(calibration.DEFAULT_PANTRY/'Textures/DIS_COM_Base_E.dds',(512,512),calibration.SHOP_ROWS)
-    bakers=calibration.reference(tex/'CSC_Atlas_E_BAKERS.dds',(256,256),calibration.BAKERS_ROWS)
+    bakers=calibration.reference(calibration.BAKERS_CONTROL,(256,256),calibration.BAKERS_ROWS)
     result,issues=calibration.compare(im,spec,shops)
     report=dict(stage='Standard uncompressed',window=result,exposures=exposures,DIS_COM_Base_E=shops,CSC_Atlas_E_BAKERS=bakers,findings=issues)
     print(result,issues,exposures)

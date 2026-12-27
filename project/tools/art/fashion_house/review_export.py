@@ -17,7 +17,6 @@ def main(job):
         shutil.copytree(source/folder,root/folder,dirs_exist_ok=True)
     (root/'ArtDefs').mkdir(exist_ok=True)
     shutil.copy2(mod/'ArtDefs/CSC_Landmarks.artdef',root/'ArtDefs')
-    shutil.copy2(mod/'Textures/CSC_Atlas_E_BAKERS.dds',root/'Textures')
     dependencies = [bases.DEBRIS]
     assets = list((source/'Assets').glob('*.ast'))
     for path in assets:

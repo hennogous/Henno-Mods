@@ -5,7 +5,7 @@
   "quarter_atlas": true,
   "roof_gloss_min": 0.4,
   "metalness": {"metal": ["brass", "iron", "copper"], "fittings": ["door"]},
-  "state_ao": "CSC_Atlas_AO2_APOTHECARIES",
+  "state_ao": "CSC_APOTHECARIES_AO",
   "service": "CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE_ACTIVE",
   "brief": "project/tools/art/heroes/CSC_APOTHECARIES_Alchemist.md",
   "paint": "CSC_APOTHECARIES_E",
@@ -19,7 +19,7 @@
   "non_emissive": ["CSC_APOTHECARIES_NE", "CSC_APOTHECARIES_2_NE"],
   "construction_supplies": ["HearthStock"],
   "breakage": ["StillBreakage"],
-  "light": "CSC_Quarter_Windows_E",
+  "light": "CSC_ALL_E",
   "receiver_lights": {
     "amber": {"column": 416, "base": 25.9, "channel": 0, "peak": 77},
     "aqua": {"column": 480, "base": 17.5, "channel": 1, "peak": 62}

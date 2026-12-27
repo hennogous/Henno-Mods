@@ -65,7 +65,7 @@ def stage():
   ident=row['id'];assert json.loads(Path(row['blend']).with_name(ident+'-validation.json').read_text())['automated_pass']
   model=json.loads((O/'models'/(ident+'.json')).read_text());models[ident]=model
   shutil.copy2(O/'native'/(ident+'.fgx'),DST/'Geometries'/(ident+'.fgx'));shutil.copy2(O/'native'/(ident+'.cn6'),DST/'CN6'/(ident+'.cn6'))
-  n.save(DST/'Geometries'/(ident+'.geo'),exp.geometry(model,n.read(MOD/'Geometries/CSC_Level_1_S.geo')))
+  n.save(DST/'Geometries'/(ident+'.geo'),exp.geometry(model,n.read(MOD/'Geometries/CSC_Level_1_S_Modern.geo')))
  textures()
  mat=n.read(MOD/'Materials/CSC_BAKERS_Modern.mtl')
  for row in mat.findall('m_CookParams/m_Values/Element'):

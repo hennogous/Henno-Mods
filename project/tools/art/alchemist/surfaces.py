@@ -15,7 +15,7 @@ def rot(deg):
 
 BASE = ORIGIN + 0.70 * rot(-9) @ np.array([12, 5, 0])
 
-# Pixel boxes within the 128-square Alchemist cell of CSC_Quarter_Windows_E.
+# Pixel boxes within the 128-square Alchemist cell of CSC_ALL_E.
 FIRE_BOX = (8, 72, 56, 120)
 # Pixel box, wall width, top (all start at z=59), opening centres, paint
 # mask, opening width, base and height. Both the paint and UV3 use this frame.

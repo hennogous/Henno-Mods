@@ -31,7 +31,7 @@ def prepare():
         subprocess.run([str(ROOT/'project/tools/directxtex/texconv.exe'),'-nologo','-y','-m','0','-f','R8_UNORM','--ignore-srgb','-o',str(dest),str(png)],check=True)
         spec=importlib.util.spec_from_file_location('export_scene',ROOT/'project/tools/blender/scene_export/export_scene.py');conv=importlib.util.module_from_spec(spec);spec.loader.exec_module(conv)
         desc={'format':'R8_UNORM','size':[512,512],'slot':'AO'}
-        conv.normalize_ao_dds(dest/(name+'_AO.dds'),desc,MOD/'Textures/CSC_Atlas_AO2.dds');conv.validate_dds(dest/(name+'_AO.dds'),desc)
+        conv.normalize_ao_dds(dest/(name+'_AO.dds'),desc,MOD/'Textures/CSC_BAKERS_AO.dds');conv.validate_dds(dest/(name+'_AO.dds'),desc)
         tex=read_xml(MOD/f'Textures/{AO}.tex');tex.find('m_Name').set('text',name+'_AO');tex.find('m_SourceFilePath').set('text',str(SOURCE/(name+'_AO.png')))
         tex.find('m_DataFiles/Element/m_RelativePath').set('text',name+'_AO.dds');save(tex,dest/(name+'_AO.tex'))
     shutil.copy2(OUT/(NAME+'-native.json'),OUT/'tower-native.json')

@@ -11,6 +11,7 @@ from PIL import Image
 # arch, signs and fire. The Bakers controls show the project's earlier look.
 SHOP_ROWS = ((168, 12, 324, 74), (194, 106, 354, 139),
              (18, 246, 172, 278), (211, 301, 371, 383))
+BAKERS_CONTROL = Path(__file__).with_name("inputs") / "CSC_Atlas_E_BAKERS.dds"
 BAKERS_ROWS = ((18, 12, 120, 61), (19, 165, 190, 228))
 DEFAULT_PANTRY = Path("C:/Program Files (x86)/Steam/steamapps/common/"
                       "Sid Meier's Civilization VI SDK Assets/Civ6/pantry")
@@ -88,7 +89,7 @@ def audit(mod, pantry, hero, spec, out=None):
         shops = reference(pantry / "Textures/DIS_COM_Base_E.dds", (512, 512), SHOP_ROWS)
         report["DIS_COM_Base_E"] = shops
         report["CSC_Atlas_E_BAKERS"] = reference(
-            textures / "CSC_Atlas_E_BAKERS.dds", (256, 256), BAKERS_ROWS)
+            BAKERS_CONTROL, (256, 256), BAKERS_ROWS)
         with Image.open(textures / (spec["light"] + ".dds")) as sheet:
             report["window"], errors = compare(np.asarray(sheet.convert("RGB")), spec, shops)
     except (OSError, KeyError, ValueError, TypeError) as error:

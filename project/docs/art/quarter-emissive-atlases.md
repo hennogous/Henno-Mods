@@ -42,10 +42,19 @@ on UV3. A point inside the glass mostly lit the stand and wall.
 ## Shared building windows, 26 December 2026
 
 Both roof colours and both eras of the Bakers' buildings use the 512²
-`CSC_Quarter_Windows_E` sheet. The four live bindings are `CSC_BAKERS_E`,
-`CSC_BAKERS_E_2`, `CSC_BAKERS_Modern` and `CSC_BAKERS_Modern_2`.
-Keep E on UV3. The surface paint, AO, props, separate oven material, damage
-models and AE placements are independent of this change.
+`CSC_ALL_E` sheet. The live bindings are `CSC_BAKERS_E` and
+`CSC_BAKERS_E_2`. The parked Modern materials `CSC_BAKERS_Modern` and
+`CSC_BAKERS_Modern_2` retain the same sheet.
+Keep E on UV3. On 27 December the historical Bakery oven moved to the same
+sheet. Its old 256 by 256 light occupies the lower right of the shared sheet.
+The migration applied `(0.5 + 0.5*u, 0.5 + 0.5*v)` once to the oven UV3 in
+the FGX and the revision 17 Blender and CN6 masters. All 2,465 sampled texels
+including padding matched. Leave the other UV channels and AE placements intact.
+
+Enable emission on `CSC_ALL_Props_01` only for `CSC_Fixed_BAKERS_Oven_v2_01_0`
+in Worked on both Bakery variants. Other props have UV3 coordinates that can
+sample lit windows. Leave their emission off, including on the damaged well.
+The transparent prop material has no E binding.
 
 Use the current mod DDS as the starting point for any new allocation. Other
 Quarters update the same sheet. The registered painting and exact DDS for
@@ -141,8 +150,9 @@ applicable era's geometry/UV3 layout. Historical and modern layouts need not be
 identical. Historical Bakers starts as an exact copy of its effective installed
 DDS; its mesh coordinates and lighting are unchanged. The source historical DDS
 on Desktop differed from the installed DDS, so it was not used for migration.
-Old shared `CSC_Atlas_E` and `CSC_Atlas_Modern_E` remain compatibility maps for
-unmigrated consumers. Non-emissive historical materials remain non-emissive.
+At that stage the shared light maps were retained for older consumers.
+The December migration retired `CSC_Atlas_E`. Keep `CSC_ALL_Modern_E` and
+`CSC_BAKERS_Modern_E` with the parked Modern kit.
 
 The `_2` material suffix is a colour variant here, not a Service lighting variant.
 Its light-roof B texture was left untouched. No new active/inactive E pair exists.

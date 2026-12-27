@@ -19,6 +19,13 @@ over the three-Service layout (Bakers 10, Tailors and Apothecaries 06).
 The full damaged layout uses ordinary large storage until Services recover.
 Repair restores the eligible layout once both endpoints are intact.
 
+Since 27 December 2026 both Bakers' mill paths share `CSC_BAKERS_Storage_L`
+and its bright-roof `_2` variant. Keep the four `WindMillWear_` points on
+Classical 03, 04, 05 and 10. The stopped siblings of 03 through 05 keep
+the worn ground after damage. Leave Water Mill 06, 07, 08 and 11 clear.
+Each patch keeps its ground pivot. The storage and delivery origins stay
+independent.
+
 Edit the ordinary bases in AE. After changing placements regenerate their
 siblings with `python project/tools/art/stopped_deliveries.py --write`.
 Use `--quarter BAKERS`, `--quarter TAILORS` or `--quarter APOTHECARIES`

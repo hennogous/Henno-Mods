@@ -45,7 +45,7 @@ def stage(out):
                 for info in mat['images'].values():info['sha256']=sha(info['path'])
         dump(out/'models'/(ident+'.json'),m)
         cn6=dst/'CN6'/(ident+'.cn6');fgx=dst/'Geometries'/(ident+'.fgx')
-        exp.write_cn6(cn6,m);save(dst/'Geometries'/(ident+'.geo'),exp.geometry(m,read(MOD/'Geometries/CSC_Level_1_S.geo')))
+        exp.write_cn6(cn6,m);save(dst/'Geometries'/(ident+'.geo'),exp.geometry(m,read(MOD/'Geometries/CSC_Level_1_S_Modern.geo')))
         r=subprocess.run([str(converter),str(cn6),str(fgx),'2'],cwd=converter.parent,capture_output=True,text=True)
         (out/(ident+'-conversion.log')).write_text(r.stdout+r.stderr);assert r.returncode==0,r.stdout+r.stderr
         npath=out/(ident+'-native.json');subprocess.run([str(exe),str(exe.parent),str(fgx),str(npath)],cwd=exe.parent,check=True,capture_output=True)

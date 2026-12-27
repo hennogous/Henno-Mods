@@ -19,7 +19,7 @@ def prepare():
         rows.append(dict(source=str(src),destination=str(dst),backup=str(b),before=sha(dst)))
     (OUT/'install-plan.json').write_text(json.dumps(rows,indent=2))
     protected=list((MOD/'Assets').glob('*.ast'))+list((MOD/'Materials').glob('*.mtl'))
-    protected+=list((MOD/'Textures').glob('CSC_Atlas_*'))+[MOD/'Animations'/(NAME+'_Turn.fgx')]
+    protected+=[p for stem in ('CSC_Atlas_*','CSC_BAKERS_AO.*','CSC_BAKERS_N.*','CSC_ALL_E.*') for p in (MOD/'Textures').glob(stem)]+[MOD/'Animations'/(NAME+'_Turn.fgx')]
     (OUT/'protected.json').write_text(json.dumps({str(p):sha(p) for p in protected},indent=2))
     logs=Path(os.environ['APPDATA'])/'AssetEditor/1.1/Logs'
     shutil.copy2(logs/'7d571ff8-e530-46ae-a4c0-ab59892065db.log',OUT/'ae-failure-before.log')
@@ -48,7 +48,7 @@ def prepare():
     subprocess.run([str(ROOT/'project/tools/directxtex/texconv.exe'),'-nologo','-y','-m','0','-f','R8_UNORM','--ignore-srgb','-o',str(ddsdir),str(png)],check=True)
     spec=importlib.util.spec_from_file_location('export_scene',ROOT/'project/tools/blender/scene_export/export_scene.py');conv=importlib.util.module_from_spec(spec);spec.loader.exec_module(conv)
     desc={'format':'R8_UNORM','size':[512,512],'slot':'AO'}
-    conv.normalize_ao_dds(ddsdir/(AO+'.dds'),desc,MOD/'Textures/CSC_Atlas_AO2.dds');conv.validate_dds(ddsdir/(AO+'.dds'),desc)
+    conv.normalize_ao_dds(ddsdir/(AO+'.dds'),desc,MOD/'Textures/CSC_BAKERS_AO.dds');conv.validate_dds(ddsdir/(AO+'.dds'),desc)
     (OUT/'staged/Assets').mkdir(exist_ok=True)
     for suffix in ('','_2'):shutil.copy2(MOD/'Assets'/('CSC_BAKERS_Wind_Mill'+suffix+'.ast'),OUT/'staged/Assets'/('CSC_BAKERS_Wind_Mill'+suffix+'.ast'))
     shutil.copy2(OUT.parent/'native-animation-transforms.npz',OUT/'native-animation-transforms.npz')

@@ -129,11 +129,11 @@ def stage(out):
             values=w['position']+w['normal']+w['tangent']+w['binormal']+w['uv']+w['uv2']+w['uv3']
             err=max(err,max(abs(x-y) for x,y in zip(v,values)))
             assert err<1e-4 and w['boneWeights']==[255,0,0,0,0,0,0,0] and w['boneIndices']==[0]*8
-    scalar=out/'scalar';scalar.mkdir(exist_ok=True);Image.open(lib/'textures/CSC_Atlas_Modern_AO.png').convert('RGB').getchannel('R').save(scalar/'CSC_Atlas_Modern_AO.png')
-    subprocess.run([str(ROOT/'project/tools/directxtex/texconv.exe'),'-nologo','-y','-m','0','-f','R8_UNORM','--ignore-srgb','-o',str(dst/'Textures'),str(scalar/'CSC_Atlas_Modern_AO.png')],check=True,capture_output=True)
+    scalar=out/'scalar';scalar.mkdir(exist_ok=True);Image.open(lib/'textures/CSC_Atlas_Modern_AO.png').convert('RGB').getchannel('R').save(scalar/'CSC_ALL_Modern_AO.png')
+    subprocess.run([str(ROOT/'project/tools/directxtex/texconv.exe'),'-nologo','-y','-m','0','-f','R8_UNORM','--ignore-srgb','-o',str(dst/'Textures'),str(scalar/'CSC_ALL_Modern_AO.png')],check=True,capture_output=True)
     spec={'slot':'AO','size':[1024,1024],'format':'R8_UNORM'}
-    dds=dst/'Textures/CSC_Atlas_Modern_AO.dds';exp.normalize_ao_dds(dds,spec,MOD/'Textures/CSC_Props_Shared_01_AO.dds');exp.validate_dds(dds,spec)
-    changed=['Geometries/'+BASE+'.fgx','Geometries/'+BASE+'.geo','Textures/CSC_Atlas_Modern_AO.dds','Assets/'+BASE+'.ast']
+    dds=dst/'Textures/CSC_ALL_Modern_AO.dds';exp.normalize_ao_dds(dds,spec,MOD/'Textures/CSC_Props_Shared_01_AO.dds');exp.validate_dds(dds,spec)
+    changed=['Geometries/'+BASE+'.fgx','Geometries/'+BASE+'.geo','Textures/CSC_ALL_Modern_AO.dds','Assets/'+BASE+'.ast']
     # Recheck staged visibility and references against the same saved ASTs.
     for p in dst.rglob('*'):
         if p.is_file():resolver.index[p.name.casefold()]={p}

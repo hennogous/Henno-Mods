@@ -19,11 +19,8 @@ MOD=ART.parents[2]/'Civ Supply Chains'
 
 def geometry(key, model, stage):
     """Preserve priorities, original group names and the two legacy rig names."""
-    donor=MOD/'Geometries'/(FRAMES[key]['geometry']+'.geo')
+    donor=MOD/'Geometries'/(asset(key)+'.geo')
     raw=donor.read_bytes()
-    if key=='Bakery':
-        # The old kit Tailor still uses this receiver with its own full sheet.
-        raw=raw.replace(FRAMES[key]['geometry'].encode(),BAKERY.encode())
     mesh=model['meshes'][0]
     for tag,n in [('m_nVertexCount',len(mesh['vertices'])),('m_nPrims',len(mesh['triangles'])),
                   ('m_nPrimitiveCount',len(mesh['triangles']))]:

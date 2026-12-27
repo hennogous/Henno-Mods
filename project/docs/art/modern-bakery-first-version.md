@@ -1,5 +1,28 @@
 # Modern Bakery — Blender proposals
 
+## Parked in the local pantry, 27 December 2026
+
+The Bakery joins the parked mills. Modern-era Landmarks use the corresponding
+historical standard and Service heroes. Keep the era selectors and Service
+rules. The Modern Bakery pair and five remaining prop ASTs stay out of XLPs.
+The Modern road decal sources are independent.
+
+Both Bakery ASTs now include the hanging sign and window box as direct models
+visible in Worked and Unworked. Preserve the separate equipment placements
+in each variant. The FGX coordinates already include the following transforms
+from the original local masters. Scale first, rotate around Z in radians,
+then translate in FGX units. Rotate the tangent frame with the model.
+
+| Part | Scale | Z rotation | Translation |
+|---|---:|---:|---|
+| Hanging sign | 1 | -0.626573 | (-97.01593, -23.16781, 52.32764) |
+| Window box | 0.8 | -2.19737 | (-172.69798, 9.39579, 39.2) |
+
+For reactivation, register the two Bakery ASTs and their five remaining
+equipment ASTs. Point the two Bakery Modern-era entries at that pair.
+Do not restore the retired sign and window-box ASTs. The original placement
+notes below predate consolidation.
+
 ## Installed in AE — 28 October 2026
 
 Installed: `CSC_BAKERS_Bakery_Modern` and `CSC_BAKERS_Bakery_Modern_2`.

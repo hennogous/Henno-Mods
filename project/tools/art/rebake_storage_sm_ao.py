@@ -26,7 +26,7 @@ def signature():
 def stage():
     OUT.mkdir(parents=True,exist_ok=True)
     backup=OUT/'before-rebake';backup.mkdir(exist_ok=True)
-    for path in FILES[:4]+[AO,REPO/'Civ Supply Chains/Textures/CSC_Atlas_AO2.dds']:
+    for path in FILES[:4]+[AO,REPO/'Civ Supply Chains/Textures/CSC_BAKERS_AO.dds']:
         dest=backup/path.name
         if not dest.exists():shutil.copy2(path,dest)
         assert hashlib.sha256(dest.read_bytes()).digest()==hashlib.sha256(path.read_bytes()).digest(), 'Source changed from backup'

@@ -36,7 +36,7 @@ def prepare():
             occupied=np.array(Image.open(OUT/'AO2-occupied.png'));assert not occupied[y:y1,x:x1].any()
             building.paste(patch,(x,y));patch.save(OUT/'bakes'/(bake['id']+'_final.png'))
     (OUT/'staged-textures').mkdir(exist_ok=True)
-    props.save(ATLAS/'textures/CSC_Props_Shared_01_AO.png');building.save(OUT/'staged-textures/CSC_Atlas_AO2.png')
+    props.save(ATLAS/'textures/CSC_Props_Shared_01_AO.png');building.save(OUT/'staged-textures/CSC_BAKERS_AO.png')
     for size,im in [(2048,props),(1024,building)]:assert np.array_equal(original[size][~masks[size]],np.array(im)[~masks[size]])
     manifest['status']=RELEASE+': windmill sail and timber AO in unused Bakers Stage2 cells; all other allocations preserved.'
     manifest['pages'][0]['sha256']=sha(ATLAS/'textures/CSC_Props_Shared_01_AO.png')
@@ -82,17 +82,17 @@ def prepare():
     for suffix in ('','_2'):shutil.copy2(MOD/f'Assets/CSC_BAKERS_Wind_Mill{suffix}.ast',STAGE/f'Assets/CSC_BAKERS_Wind_Mill{suffix}.ast')
     convspec=importlib.util.spec_from_file_location('conv',ROOT/'project/tools/blender/scene_export/export_scene.py');conv=importlib.util.module_from_spec(convspec);convspec.loader.exec_module(conv)
     dds=STAGE/'Textures';dds.mkdir(exist_ok=True);scalar=OUT/'scalar';scalar.mkdir(exist_ok=True)
-    for src,size in [(ATLAS/'textures/CSC_Props_Shared_01_AO.png',2048),(OUT/'staged-textures/CSC_Atlas_AO2.png',1024)]:
+    for src,size in [(ATLAS/'textures/CSC_Props_Shared_01_AO.png',2048),(OUT/'staged-textures/CSC_BAKERS_AO.png',1024)]:
         png=scalar/src.name;Image.open(src).convert('RGB').getchannel('R').save(png)
         subprocess.run([str(ROOT/'project/tools/directxtex/texconv.exe'),'-nologo','-y','-m','0','-f','R8_UNORM','--ignore-srgb','-o',str(dds),str(png)],check=True)
-        desc=dict(format='R8_UNORM',size=[size,size],slot='AO');conv.normalize_ao_dds(dds/(src.stem+'.dds'),desc,MOD/'Textures/CSC_Atlas_AO2.dds');conv.validate_dds(dds/(src.stem+'.dds'),desc)
+        desc=dict(format='R8_UNORM',size=[size,size],slot='AO');conv.normalize_ao_dds(dds/(src.stem+'.dds'),desc,MOD/'Textures/CSC_BAKERS_AO.dds');conv.validate_dds(dds/(src.stem+'.dds'),desc)
         shutil.copy2(MOD/'Textures'/(src.stem+'.tex'),dds/(src.stem+'.tex'))
         old=np.array(Image.open(MOD/'Textures'/(src.stem+'.dds')).convert('RGB'))[:,:,0];new=np.array(Image.open(dds/(src.stem+'.dds')).convert('RGB'))[:,:,0]
         assert np.array_equal(old[~masks[size]],new[~masks[size]]),'Runtime AO/source mismatch outside new cells'
     rows=[];backup=OUT/'before-installed';backup.mkdir(exist_ok=True)
     files=[(p,MOD/p.relative_to(STAGE)) for p in STAGE.rglob('*') if p.suffix in ['.fgx','.geo','.dds'] or p.name==NAME+'.ast']
     for name in (NAME,RUIN):files += [(OUT/'masters'/(name+'.blend'),SOURCE/(name+'.blend')),(STAGE/'Geometries'/(name+'.cn6'),SOURCE/(name+'.cn6'))]
-    files.append((OUT/'staged-textures/CSC_Atlas_AO2.png',ART/'Textures/CSC_Atlas_AO2.png'))
+    files.append((OUT/'staged-textures/CSC_BAKERS_AO.png',ART/'Textures/CSC_Atlas_AO2.png'))
     for i,(src,dst) in enumerate(files):
         b=backup/(str(i)+'-'+dst.name);shutil.copy2(dst,b);rows.append(dict(source=str(src),destination=str(dst),backup=str(b),before=sha(dst)))
     (OUT/'install-plan.json').write_text(json.dumps(rows,indent=2));print('SHARED_MATERIALS_STAGED',len(rows),'files')

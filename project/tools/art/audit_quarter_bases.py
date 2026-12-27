@@ -23,11 +23,7 @@ ANCIENT = "ARTERA_ANCIENT"
 DEFAULT = "DEFAULT"
 APOTH = "APOTHECARIES"
 SHADE_TREE = "CSC_ALL_Forest_Decid_02"
-FOREST_TREES = {
-    f"Tree_{kind}_0{i}": f"CSC_ALL_Forest_{kind}_0{i}"
-    for kind in ("Decid", "Pine")
-    for i in range(1, 4)
-}
+FOREST_TREES = {"Tree_Decid_02": SHADE_TREE}
 EFFECTS = {
     "HERBALIST": "2_EFFECT_FAITH",
     "APOTHECARY": "3_EFFECT_HEALING",
@@ -293,7 +289,8 @@ def hero_state_issues(mod, ast, asset, base, spec):
             if not tex or not all((mod / "Textures" / (tex + ext)).is_file() for ext in (".dds", ".tex")):
                 yield f"{name} missing {slot} texture {tex}"
             elif spec.get("quarter_atlas"):
-                expected = f"CSC_Atlas_{code}_{spec['quarter']}" + (suffix if code == "B" else "")
+                channel = "Alt_B" if code == "B" and suffix else code
+                expected = f"CSC_{spec['quarter']}_{channel}"
                 if slot == "AO":
                     expected = spec.get("state_ao", expected)
                 if texture_info(mod, tex) != f"{expected} (1024x1024)":
@@ -483,7 +480,9 @@ def expected_rows(quarter):
         if quarter in {"BAKERS", APOTH}:
             yield (ANCIENT, (hero,), False), ("Ancient", "S", False)
         yield (DEFAULT, (hero,), False), ("01" if water else "02", "M", False)
-        large = "L_No_Delivery" if water else "L"
+        # Both routes share the store. Wind Mill wear now belongs to the base,
+        # so the Water Mill needs neither a route nor a separate store AST.
+        large = "L"
         for occupants, road in [
             ((third,), "03"),
             ((fourth,), "04"),
@@ -548,8 +547,6 @@ def centre_issues(name, ast, road):
         if not groups or any(text(field(g, "Material"), "m_ObjectName") != "CSC_ALL_Court"
                              for g in groups):
             return [f"{name} paving must use the shared CSC_ALL_Court atlas"]
-    if name == "CSC_BAKERS_Classical_Base_09":
-        expected = "CSC_BAKERS_Well"
     if [entry(p) for p in water] != [expected]:
         return [f"{name} expected exactly one central {expected}"]
     if late:
@@ -927,6 +924,9 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
         issues.extend(centre_issues(name, ast, road))
         check(name + " storage", stores, [prefix + "Storage_" + size])
         check(name + " delivery", routes, [prefix + "Delivery"] if delivery else [])
+        if quarter == "BAKERS" and size.startswith("L"):
+            wear = [entry(p) for p in points(ast) if text(p).startswith("WindMillWear_")]
+            check(name + " route wear", wear, ["CSC_ALL_Organic_Patch_S"] * (4 if delivery else 0))
         for child in stores + routes:
             asset(child)
         if quarter == APOTH and name.startswith(prefix):
@@ -992,7 +992,7 @@ def audit(mod, quarter, pantry=None, ancient_only=False):
 
     if len(ancient) == 2:
         before, after = ancient[False], ancient[True]
-        # Check the whole reusable set, including variants without a placement.
+        # Only the broad crown beside the well needs a local forest wrapper.
         for raw, name in FOREST_TREES.items():
             tree = asset(name)
             if tree is None:

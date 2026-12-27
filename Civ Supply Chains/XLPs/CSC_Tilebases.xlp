@@ -178,14 +178,6 @@
 			<m_ObjectName text="CSC_BAKERS_Mill_Fountain"/>
 		</Element>
 		<Element>
-			<m_EntryID text="CSC_ALL_Plaza_Inner"/>
-			<m_ObjectName text="CSC_ALL_Plaza_Inner"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_ALL_Plaza_Outer"/>
-			<m_ObjectName text="CSC_ALL_Plaza_Outer"/>
-		</Element>
-		<Element>
 			<m_EntryID text="CSC_BAKERS_Storage_M"/>
 			<m_ObjectName text="CSC_BAKERS_Storage_M"/>
 		</Element>
@@ -200,10 +192,6 @@
 		<Element>
 			<m_EntryID text="CSC_ALL_Storage_M_Ext"/>
 			<m_ObjectName text="CSC_ALL_Storage_M_Ext"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_ALL_Stand"/>
-			<m_ObjectName text="CSC_ALL_Stand"/>
 		</Element>
 		<Element>
 			<m_EntryID text="CSC_BAKERS_Classical_Base_09"/>
@@ -286,10 +274,6 @@
 			<m_ObjectName text="CSC_TAILORS_Textile_Workshop_Cart"/>
 		</Element>
 		<Element>
-			<m_EntryID text="CSC_TAILORS_Textile_Workshop_Cart_Canvas"/>
-			<m_ObjectName text="CSC_TAILORS_Textile_Workshop_Cart_Canvas"/>
-		</Element>
-		<Element>
 			<m_EntryID text="CSC_TAILORS_Textile_Workshop_SailRack"/>
 			<m_ObjectName text="CSC_TAILORS_Textile_Workshop_SailRack"/>
 		</Element>
@@ -308,22 +292,6 @@
 		<Element>
 			<m_EntryID text="CSC_TAILORS_Tailor"/>
 			<m_ObjectName text="CSC_TAILORS_Tailor"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_TAILORS_Tailor_Dress_Form"/>
-			<m_ObjectName text="CSC_TAILORS_Tailor_Dress_Form"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_TAILORS_Tailor_Folded_Stock"/>
-			<m_ObjectName text="CSC_TAILORS_Tailor_Folded_Stock"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_TAILORS_Tailor_LeanTo"/>
-			<m_ObjectName text="CSC_TAILORS_Tailor_LeanTo"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_TAILORS_Tailor_Table_Contents"/>
-			<m_ObjectName text="CSC_TAILORS_Tailor_Table_Contents"/>
 		</Element>
 		<Element>
 			<m_EntryID text="CSC_TAILORS_Classical_Base_04"/>
@@ -350,10 +318,6 @@
 			<m_ObjectName text="CSC_TAILORS_Needle_Fountain"/>
 		</Element>
 		<Element>
-			<m_EntryID text="CSC_ALL_Leafy_Bush"/>
-			<m_ObjectName text="CSC_ALL_Leafy_Bush"/>
-		</Element>
-		<Element>
 			<m_EntryID text="CSC_ALL_Vine"/>
 			<m_ObjectName text="CSC_ALL_Vine"/>
 		</Element>
@@ -364,10 +328,6 @@
 		<Element>
 			<m_EntryID text="CSC_BAKERS_Water_Mill_2"/>
 			<m_ObjectName text="CSC_BAKERS_Water_Mill_2"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_TAILORS_Tailor_Dress_Form_2"/>
-			<m_ObjectName text="CSC_TAILORS_Tailor_Dress_Form_2"/>
 		</Element>
 		<Element>
 			<m_EntryID text="CSC_TAILORS_Storage_L"/>
@@ -386,28 +346,12 @@
 			<m_ObjectName text="CSC_ALL_Storage_L_Ext"/>
 		</Element>
 		<Element>
-			<m_EntryID text="CSC_TAILORS_Tailor_LeanTo_2"/>
-			<m_ObjectName text="CSC_TAILORS_Tailor_LeanTo_2"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_TAILORS_Sail_Drying_Rack_2"/>
-			<m_ObjectName text="CSC_TAILORS_Sail_Drying_Rack_2"/>
-		</Element>
-		<Element>
 			<m_EntryID text="CSC_TAILORS_Textile_Workshop_2"/>
 			<m_ObjectName text="CSC_TAILORS_Textile_Workshop_2"/>
 		</Element>
 		<Element>
-			<m_EntryID text="CSC_TAILORS_Sail_Roll_Stack"/>
-			<m_ObjectName text="CSC_TAILORS_Sail_Roll_Stack"/>
-		</Element>
-		<Element>
 			<m_EntryID text="CSC_TAILORS_Tailor_2"/>
 			<m_ObjectName text="CSC_TAILORS_Tailor_2"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_TAILORS_Tailor_Garment_Rack"/>
-			<m_ObjectName text="CSC_TAILORS_Tailor_Garment_Rack"/>
 		</Element>
 		<Element>
 			<m_EntryID text="CSC_TAILORS_Fashion_Coach"/>
@@ -430,14 +374,6 @@
 			<m_ObjectName text="CSC_BAKERS_Storage_L"/>
 		</Element>
 		<Element>
-			<m_EntryID text="CSC_BAKERS_Storage_L_No_Delivery"/>
-			<m_ObjectName text="CSC_BAKERS_Storage_L_No_Delivery"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Storage_L_No_Delivery_2"/>
-			<m_ObjectName text="CSC_BAKERS_Storage_L_No_Delivery_2"/>
-		</Element>
-		<Element>
 			<m_EntryID text="CSC_BAKERS_Storage_L_2"/>
 			<m_ObjectName text="CSC_BAKERS_Storage_L_2"/>
 		</Element>
@@ -458,10 +394,6 @@
 			<m_ObjectName text="CSC_BAKERS_Bread_Cart"/>
 		</Element>
 		<Element>
-			<m_EntryID text="CSC_BAKERS_Bread_Basket"/>
-			<m_ObjectName text="CSC_BAKERS_Bread_Basket"/>
-		</Element>
-		<Element>
 			<m_EntryID text="CSC_ALL_Shrub_Tall"/>
 			<m_ObjectName text="CSC_ALL_Shrub_Tall"/>
 		</Element>
@@ -478,24 +410,12 @@
 			<m_ObjectName text="CSC_BAKERS_Cafe_Reading_Set"/>
 		</Element>
 		<Element>
-			<m_EntryID text="CSC_ALL_Garden_Wall_Curve"/>
-			<m_ObjectName text="CSC_ALL_Garden_Wall_Curve"/>
-		</Element>
-		<Element>
 			<m_EntryID text="CSC_ALL_Oval_Table"/>
 			<m_ObjectName text="CSC_ALL_Oval_Table"/>
 		</Element>
 		<Element>
 			<m_EntryID text="CSC_BAKERS_Bakery_2"/>
 			<m_ObjectName text="CSC_BAKERS_Bakery_2"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_ALL_Garden_Wall_Curve_2"/>
-			<m_ObjectName text="CSC_ALL_Garden_Wall_Curve_2"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_ALL_Stage_4_Wall"/>
-			<m_ObjectName text="CSC_ALL_Stage_4_Wall"/>
 		</Element>
 		<Element>
 			<m_EntryID text="CSC_BAKERS_Cafe_2"/>
@@ -512,82 +432,6 @@
 		<Element>
 			<m_EntryID text="CSC_ALL_Delivery_Donkey"/>
 			<m_ObjectName text="CSC_ALL_Delivery_Donkey"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Wind_Mill_Modern"/>
-			<m_ObjectName text="CSC_BAKERS_Wind_Mill_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_Level_1_S_Modern"/>
-			<m_ObjectName text="CSC_Level_1_S_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Mill_Silo_Modern"/>
-			<m_ObjectName text="CSC_BAKERS_Mill_Silo_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Flour_Trolley_Modern"/>
-			<m_ObjectName text="CSC_BAKERS_Flour_Trolley_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Flour_Pallet_Modern"/>
-			<m_ObjectName text="CSC_BAKERS_Flour_Pallet_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Water_Mill_Modern"/>
-			<m_ObjectName text="CSC_BAKERS_Water_Mill_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Water_Mill_Modern_2"/>
-			<m_ObjectName text="CSC_BAKERS_Water_Mill_Modern_2"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Wind_Mill_Modern_2"/>
-			<m_ObjectName text="CSC_BAKERS_Wind_Mill_Modern_2"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_ALL_Window_Box_Modern"/>
-			<m_ObjectName text="CSC_ALL_Window_Box_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Bakery_Modern"/>
-			<m_ObjectName text="CSC_BAKERS_Bakery_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Bakery_Modern_2"/>
-			<m_ObjectName text="CSC_BAKERS_Bakery_Modern_2"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Bread_Display_Modern"/>
-			<m_ObjectName text="CSC_BAKERS_Bread_Display_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Bread_Rack_Modern"/>
-			<m_ObjectName text="CSC_BAKERS_Bread_Rack_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Deck_Oven_Modern"/>
-			<m_ObjectName text="CSC_BAKERS_Deck_Oven_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Delivery_Truck_Modern"/>
-			<m_ObjectName text="CSC_BAKERS_Delivery_Truck_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Hanging_Sign_Modern"/>
-			<m_ObjectName text="CSC_BAKERS_Hanging_Sign_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_BAKERS_Tray_Stack_Modern"/>
-			<m_ObjectName text="CSC_BAKERS_Tray_Stack_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_Level_2_Modern"/>
-			<m_ObjectName text="CSC_Level_2_Modern"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_Level_2_Modern_Workshop"/>
-			<m_ObjectName text="CSC_Level_2_Modern_Workshop"/>
 		</Element>
 		<Element>
 			<m_EntryID text="CSC_APOTHECARIES_Herbalist"/>
@@ -654,28 +498,8 @@
 			<m_ObjectName text="CSC_ALL_PLNT_ANC_Bld_C"/>
 		</Element>
 		<Element>
-			<m_EntryID text="CSC_ALL_Forest_Decid_03"/>
-			<m_ObjectName text="CSC_ALL_Forest_Decid_03"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_ALL_Forest_Decid_01"/>
-			<m_ObjectName text="CSC_ALL_Forest_Decid_01"/>
-		</Element>
-		<Element>
 			<m_EntryID text="CSC_ALL_Forest_Decid_02"/>
 			<m_ObjectName text="CSC_ALL_Forest_Decid_02"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_ALL_Forest_Pine_01"/>
-			<m_ObjectName text="CSC_ALL_Forest_Pine_01"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_ALL_Forest_Pine_02"/>
-			<m_ObjectName text="CSC_ALL_Forest_Pine_02"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_ALL_Forest_Pine_03"/>
-			<m_ObjectName text="CSC_ALL_Forest_Pine_03"/>
 		</Element>
 		<Element>
 			<m_EntryID text="CSC_APOTHECARIES_Classical_Base_01"/>
@@ -760,10 +584,6 @@
 		<Element>
 			<m_EntryID text="CSC_APOTHECARIES_Apothecary_Bench"/>
 			<m_ObjectName text="CSC_APOTHECARIES_Apothecary_Bench"/>
-		</Element>
-		<Element>
-			<m_EntryID text="CSC_APOTHECARIES_Apothecary_Bench_2"/>
-			<m_ObjectName text="CSC_APOTHECARIES_Apothecary_Bench_2"/>
 		</Element>
 		<Element>
 			<m_EntryID text="CSC_APOTHECARIES_Apothecary_Surgeon"/>

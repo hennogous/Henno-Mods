@@ -68,9 +68,9 @@ and four unreferenced `CSC_TEST_TAILORS_Delivery_*` geometry files. The original
 unused `CSC_ALL_Delivery` model/clip pair was replaced by the accepted centered
 pair under that canonical identity. All former files are backed up.
 
-The two `Storage_L_No_Delivery` assets remain: they are used storage variants,
-not obsolete delivery systems. Authored Blender sources and historical review
-packages were retained.
+The two Bakers' `Storage_L_No_Delivery` assets survived that cleanup. On
+27 December 2026 both were retired after moving the four ground-wear decals
+to the Wind Mill district layouts. See [the current route rules](expanded-building-art.md#animated-deliveries-and-damage).
 
 Updated eight district references, the Tilebases XLP, ModBuddy Content entries
 and AssetCloud records/dependencies. Checks confirm:

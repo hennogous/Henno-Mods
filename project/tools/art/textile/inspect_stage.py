@@ -62,7 +62,7 @@ def inspect(out):
             # own ASTs. No structure, effects mesh or yard stock may remain.
             assert sorted(visible)==["CSC_ALL_Organic_Patch_M"]+["CSC_ALL_Organic_Patch_S"]*4
     (out/"states.json").write_text(json.dumps(report,indent=2))
-    names=["CSC_Atlas_"+slot+"_TAILORS" for slot in ("B","N","G","M","AO2")]+["CSC_Quarter_Windows_E"]
+    names=["CSC_TAILORS_"+slot for slot in ("B","N","G","M","AO")]+["CSC_ALL_E"]
     for name in names:
         assert str(out/"Textures"/(name+".dds")) in resolver.inputs,name
     if service: names[0]+="_2"

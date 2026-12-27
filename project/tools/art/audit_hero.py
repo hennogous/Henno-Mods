@@ -432,18 +432,19 @@ def audit(mod, base, spec, out, pantry, blp):
 
     issues.extend(window_calibration.audit(mod, pantry, base, spec, out))
     issues.extend(bases.hero_pair_issues(mod, base, spec, asset, variants))
-    # Loads attached to carts share their terrain pivot. Resolve these before
-    # extraction so their vertices and visibility count in each scene.
-    for parent, load in spec.get("cart_loads", {}).items():
+    # The cargo is a second model in the cart frame. Count it once through
+    # the cart and reject a second terrain pivot or a detached load on damage.
+    for parent, load in spec.get("cart_load_models", {}).items():
         cart = asset(parent)
-        cargo = asset(load)
-        if cart is None or cargo is None:
-            issues.append(f"{parent} missing cart or load {load}")
+        if cart is None:
+            issues.append(f"{parent} missing cart")
             continue
-        if [bases.entry(p) for p in bases.points(cart) if bases.entry(p)] != [load]:
-            issues.append(f"{parent} expected one attached {load}")
-        if set().union(*(bases.visible(m) for m in bases.models(cargo))) != {"Worked"}:
-            issues.append(f"{load} should be visible only on the working cart")
+        cart_models = list(bases.models(cart))
+        if (sorted(bases.text(m, "m_GeoName") for m in cart_models) != sorted([parent, load])
+                or any(bases.entry(p) for p in bases.points(cart))):
+            issues.append(f"{parent} expected the cart and {load} on one pivot")
+        if any(bases.visible(m) != {"Worked"} for m in cart_models):
+            issues.append(f"{parent} and {load} should be visible only in Worked")
     # A second-level garden prop can have several shared meshes. Resolve and
     # count each instance, including repeated uses of the same foliage asset.
     nested = spec.get("nested_props", {})
@@ -557,8 +558,7 @@ def audit(mod, base, spec, out, pantry, blp):
                         continue
                     count(child)
                     for q in bases.points(child):
-                        if bases.entry(q) in nested.get(bases.entry(p), {}) or bases.entry(q) == bases.DEBRIS or (
-                                bases.entry(q) and bases.entry(q) == spec.get("cart_loads", {}).get(bases.entry(p))):
+                        if bases.entry(q) in nested.get(bases.entry(p), {}) or bases.entry(q) == bases.DEBRIS:
                             count(asset(bases.entry(q)))
             budget = total["direct"] + total["bespoke"]
             limit = spec.get("vertex_budget", 2200)

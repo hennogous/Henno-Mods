@@ -67,7 +67,8 @@ def main():
         new.paste(Image.fromarray(padded),patch_rect[:2])
         assert np.array_equal(np.asarray(old)[:512],np.asarray(new)[:512])
         assert np.array_equal(np.asarray(old)[512:,:512],np.asarray(new)[512:,:512])
-        new.save(stage/(name+'.png'))
+        runtime = 'CSC_BAKERS_N' if name == 'CSC_Atlas_N' else name
+        new.save(stage/(runtime+'.png'))
     review=Image.open(stage/'CSC_Atlas_B_BAKERS.png').convert('RGB');draw=ImageDraw.Draw(review)
     for r in regions:
         draw.rectangle(r['destination'],outline=(255,0,255));draw.text(r['destination'][:2],r['id'],fill='white')

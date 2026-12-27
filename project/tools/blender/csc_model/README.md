@@ -204,7 +204,7 @@ boards whose long axis runs up the panel. Beams already run along U.
 Check the posts, window jambs, rack, table and cart with `check_model.py`
 and a close corner view. The window frames and wheel spokes are painted.
 
-`window_light.py` builds the shared 512² `CSC_Quarter_Windows_E` from
+`window_light.py` builds the shared 512² `CSC_ALL_E` from
 the loft openings and maps the four loft walls onto its top-left 128² cell.
 The upper strip holds the wide drying bay and the lower strip the divided
 side window. Preserve the silhouettes of the bundles. Reserve the bottom-left

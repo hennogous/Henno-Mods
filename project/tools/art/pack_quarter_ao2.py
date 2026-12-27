@@ -17,9 +17,9 @@ def pack(source, out, quarter, cell):
     if out.resolve().is_relative_to(ROOT):
         raise ValueError("Stage in a separate review folder")
     out.mkdir(parents=True, exist_ok=True)
-    name = f"CSC_Atlas_AO2_{quarter}"
+    name = f"CSC_{quarter}_AO"
     original = TEX / (name + ".dds")
-    template = original if original.exists() else TEX / f"CSC_Atlas_AO_{quarter}.dds"
+    template = original if original.exists() else TEX / "CSC_TAILORS_AO.dds"
     header, _ = load_dds(template, 1024, 1)
     # Firaxis scalar DDS uses DDPF_RGB and an 8-bit red mask. An ordinary
     # luminance header can crash AE even when the preview appears correct.

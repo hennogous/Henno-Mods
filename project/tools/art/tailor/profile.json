@@ -409,10 +409,10 @@
       ]
     ]
   },
-  "light": "CSC_Quarter_Windows_E",
+  "light": "CSC_ALL_E",
   "service": "CSC_TAILORS_STAGE_3_EFFECT_FAITH_ACTIVE",
   "quarter_atlas": true,
-  "state_ao": "CSC_Atlas_AO2_TAILORS",
+  "state_ao": "CSC_TAILORS_AO",
   "paint": "CSC_TAILORS_Tailor_Paint",
   "texture_profile": "tailor",
   "roof_rect": [

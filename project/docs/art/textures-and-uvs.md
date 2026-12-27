@@ -7,6 +7,30 @@ UV channel architecture, texture atlas system, DDS format details, and the full 
 
 ---
 
+## Quarter texture names from 27 December 2026
+
+Use `CSC_<QUARTER>_<map>` for new building textures and `CSC_ALL_<map>`
+for shared sheets. Keep the map last. Omit `Atlas` and revision numbers.
+Use `AO` for ambient occlusion, including maps sampled with UV2.
+Keep the DDS stem, TEX name and relative path, material slots and project
+references in sync. A source painting can retain its original filename.
+
+Use `CSC_TAILORS_B` and `CSC_TAILORS_Alt_B` for the two roof palettes.
+Use `Modern` before the optional `Alt`, as in `CSC_BAKERS_Modern_Alt_B`
+and `CSC_ALL_Modern_N`. Keep both palettes distinct. The Tailors' storage
+and crane kit now samples the current Tailors' colour, normal, gloss,
+metalness and AO sheets. Its sampled colour pixels, including two pixels
+of padding, already matched. The kit still uses the white Bakers' opacity
+map. Building windows and the Bakery oven use [CSC_ALL_E](quarter-emissive-atlases.md).
+
+Keep `CSC_Props_Shared_01` for reusable props. As of 27 December, 31 active
+assets use the set, including the well, workbenches, coach and Cafe furniture.
+An estimate from visible mesh UVs and attachments, with two texels of padding
+at the original resolutions, puts the Bakers' surface requirement at 491,000
+texels with only 277,000 free. The other two Quarters have enough total
+unused area on paper, but it is fragmented. Check island fit before moving
+a prop. Count each shared attachment in every Quarter where it appears.
+
 ## UV Channel Architecture
 
 Every Civ 6 building mesh has **exactly 3 UV channels**. No more, no fewer. The order matters — the engine reads by index, not name.

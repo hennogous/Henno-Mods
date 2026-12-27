@@ -89,8 +89,10 @@ def stage(job):
     # including floating debris if a shrub is a flower high on the arbor.
     # Reference only the original live geometry in state-limited TileBases.
     for source in sorted({p['asset'] for p in snapshot['objects'].values()}-{None,A}):
-        origin = mod if source.startswith('CSC_') else renderer.DEFAULT_SDK/'Civ6/pantry'
-        original = bases.xml(origin/'Assets'/(source+'.ast'))
+        # Older arbor snapshots label the Pantry bush by its retired CSC wrapper.
+        donor = 'PantanalTreeBushA' if source == 'CSC_ALL_Leafy_Bush' else source
+        origin = mod if donor.startswith('CSC_') else renderer.DEFAULT_SDK/'Civ6/pantry'
+        original = bases.xml(origin/'Assets'/(donor+'.ast'))
         live = [g for g in bases.models(original) if 'Worked' in bases.visible(g)]
         assert len(live)==1
         child = read('CSC_TAILORS_Textile_Workshop_Loom')

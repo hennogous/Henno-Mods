@@ -58,7 +58,7 @@ def stage():
             scalar_path=OUT/'scalar'/src.name;Image.open(src).getchannel('R').save(scalar_path);src=scalar_path
         subprocess.run([str(ROOT/'project/tools/directxtex/texconv.exe'),'-nologo','-y','-m','0','-f',fmt,'--ignore-srgb','-o',str(STAGE/'Textures'),str(src)],check=True)
         dds=STAGE/'Textures'/(src.stem+'.dds');desc=dict(size=[1024,1024],format=fmt,slot=k)
-        if scalar:conv.normalize_ao_dds(dds,desc,MOD/'Textures/CSC_Atlas_AO2.dds')
+        if scalar:conv.normalize_ao_dds(dds,desc,MOD/'Textures/CSC_BAKERS_AO.dds')
         conv.validate_dds(dds,desc);shutil.copy2(MOD/'Textures'/(src.stem+'.tex'),STAGE/'Textures'/(src.stem+'.tex'))
     print('WEATHERED_CANVAS_STAGED',flush=True)
 

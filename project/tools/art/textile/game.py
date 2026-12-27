@@ -122,7 +122,7 @@ def run(blp,folder,stage2=False):
     # Civ streams the cooked surfaces separately, including the two normal
     # channels. Swapping the BLP alone leaves the renderer with missing data.
     textures=(blp.parent.parent if blp.parent.name=="Landmarks" else blp.parent)/"SHARED_DATA"
-    assert (textures/"TEXTURE_CSC_Atlas_N_TAILORS0").is_file()
+    assert (textures/"TEXTURE_CSC_TAILORS_N0").is_file()
     for cooked in textures.glob("TEXTURE_*"):
         dest=library.parent.parent/"SHARED_DATA"/cooked.name
         if not dest.exists() or n.env.sha(cooked)!=n.env.sha(dest):

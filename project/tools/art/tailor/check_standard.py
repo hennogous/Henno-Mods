@@ -75,7 +75,7 @@ def main(out):
     issues.extend(roof_issues(standing,shell,spec))
     report=[]
     for slot in ('B','G','M','N','E','AO'):
-        name='CSC_Quarter_Windows_E' if slot=='E' else 'CSC_Atlas_'+('AO2' if slot=='AO' else slot)+'_TAILORS'
+        name='CSC_ALL_E' if slot=='E' else 'CSC_TAILORS_'+slot
         patch(out,slot,name,name)
         dds=out/'Textures'/(name+'.dds')
         image=Image.open(dds)
@@ -95,7 +95,7 @@ def main(out):
     # Keep the calibration control out of the publishable texture set.
     control=out/'controls'
     (control/'Textures').mkdir(parents=True,exist_ok=True)
-    for src in [MOD/'Textures/CSC_Atlas_E_BAKERS.dds',out/'Textures/CSC_Quarter_Windows_E.dds']:
+    for src in [window_calibration.BAKERS_CONTROL,out/'Textures/CSC_ALL_E.dds']:
         copy2(src,control/'Textures'/src.name)
     issues.extend(window_calibration.audit(control,None,A,spec,out))
     (out/'native-review.json').write_text(json.dumps(dict(issues=issues,textures=report),indent=2))

@@ -73,10 +73,10 @@ def stage():
     err=max(err,max(abs(x-y) for x,y in zip(v['uv3'],e[16:18])))
    assert err<1e-5,err
   results.append({'asset':ident,'all_except_UV3_exact_native_match':True,'UV3_max_error':err})
- p=O/'library/textures/CSC_Atlas_Modern_E.png';r=subprocess.run([str(ROOT/'project/tools/directxtex/texconv.exe'),'-nologo','-y','-m','0','-f','R8G8B8A8_UNORM','--ignore-srgb','-srgb','-o',str(dst/'Textures'),str(p)],capture_output=True,text=True);assert r.returncode==0
- exp.validate_dds(dst/'Textures/CSC_Atlas_Modern_E.dds',{'slot':'E','size':[256,256],'format':'R8G8B8A8_UNORM'})
- tex=n.read(MOD/'Textures/CSC_Atlas_Modern_E.tex');tex.find('m_Width').text=tex.find('m_Height').text='256';tex.find('m_NumMipMaps').text='8';n.save(dst/'Textures/CSC_Atlas_Modern_E.tex',tex)
- dump(O/'staging-validation.json',{'passed':True,'native':results,'publish_files':[f'Geometries/{i}.{e}' for i in (BASE,WATER) for e in ('fgx','geo')]+['Textures/CSC_Atlas_Modern_E.dds','Textures/CSC_Atlas_Modern_E.tex']});print('EMISSIVE_STAGED',results)
+ p=O/'CSC_ALL_Modern_E.png';shutil.copy2(O/'library/textures/CSC_Atlas_Modern_E.png',p);r=subprocess.run([str(ROOT/'project/tools/directxtex/texconv.exe'),'-nologo','-y','-m','0','-f','R8G8B8A8_UNORM','--ignore-srgb','-srgb','-o',str(dst/'Textures'),str(p)],capture_output=True,text=True);assert r.returncode==0
+ exp.validate_dds(dst/'Textures/CSC_ALL_Modern_E.dds',{'slot':'E','size':[256,256],'format':'R8G8B8A8_UNORM'})
+ tex=n.read(MOD/'Textures/CSC_ALL_Modern_E.tex');tex.find('m_Width').text=tex.find('m_Height').text='256';tex.find('m_NumMipMaps').text='8';n.save(dst/'Textures/CSC_ALL_Modern_E.tex',tex)
+ dump(O/'staging-validation.json',{'passed':True,'native':results,'publish_files':[f'Geometries/{i}.{e}' for i in (BASE,WATER) for e in ('fgx','geo')]+['Textures/CSC_ALL_Modern_E.dds','Textures/CSC_ALL_Modern_E.tex']});print('EMISSIVE_STAGED',results)
 def publish():
  import modular_v9_native as native
  baseline=json.loads((O/'baseline.json').read_text());check=json.loads((O/'staging-validation.json').read_text());assert check['passed']

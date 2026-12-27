@@ -21,7 +21,7 @@
     0.75,
     0.5
   ],
-  "state_ao": "CSC_Atlas_AO2_TAILORS",
+  "state_ao": "CSC_TAILORS_AO",
   "quarter_atlas": true,
   "dlc_geometry": {
     "NWON_IkKil_VineA": "Expansion2"
@@ -68,7 +68,7 @@
       "portal"
     ]
   },
-  "light": "CSC_Quarter_Windows_E",
+  "light": "CSC_ALL_E",
   "paint": "CSC_TAILORS_Fashion_House_Paint",
   "standing_mesh": "CSC_TAILORS_Fashion_House",
   "roof_rect": [

@@ -82,7 +82,7 @@ def main():
     dds_tools=importlib.util.module_from_spec(spec);spec.loader.exec_module(dds_tools)
     texture={'format':'R8_UNORM','size':[1024,1024],'slot':'AO'}
     pixels=dds.read_bytes()[128:]
-    dds_tools.normalize_ao_dds(dds,texture,MOD/'Textures/CSC_Atlas_AO.dds')
+    dds_tools.normalize_ao_dds(dds,texture,MOD/'Textures/CSC_BAKERS_AO.dds')
     dds_tools.validate_dds(dds,texture)
     assert dds.read_bytes()[128:]==pixels,'AO header normalization changed mip pixels'
     backup=EXPORT/'before-install';backup.mkdir(exist_ok=True)
@@ -93,7 +93,7 @@ def main():
         for suffix in ('.fgx','.geo'):
             copies.append((EXPORT/(name+suffix),MOD/'Geometries'/(name+suffix)))
         copies.append((EXPORT/(name+'.cn6'),Path(record['source']).with_suffix('.cn6')))
-    copies.append((dds,MOD/'Textures'/dds.name))
+    copies.append((dds,MOD/'Textures/CSC_BAKERS_AO.dds'))
     asset=MOD/'Assets/CSC_BAKERS_Storage_S.ast'
     for _,dest in copies:
         if dest.exists():
@@ -132,7 +132,7 @@ def main():
                 for mat in material:
                     if mat.startswith('CSC_'):
                         mtl=MOD/'Materials'/(mat+'.mtl');assert mtl.exists(),mat
-                        assert 'CSC_Atlas_AO2' in mtl.read_text(),(mat,'shared AO missing')
+                        assert 'CSC_BAKERS_AO' in mtl.read_text(),(mat,'shared AO missing')
                 checked.append(dict(mesh=mesh.get('text'),group=group.get('text'),
                     state=state.find('m_StateName').get('text'),materials=material))
             assert checked,(path.name,name,'No real mesh groups bound')

@@ -39,7 +39,7 @@ def registered(out, service=False):
         raise ValueError("Check UV registration before changing the Workshop painting.")
     sheet = Image.open(path).convert("RGB")
     assert sheet.size == (1254, 1254) and CROPS.keys() == CELLS.keys()
-    original = Path("Civ Supply Chains/Textures") / ("CSC_Atlas_B_TAILORS" + ("_2" if service else "") + ".dds")
+    original = Path("Civ Supply Chains/Textures") / (("CSC_TAILORS_Alt_B" if service else "CSC_TAILORS_B") + ".dds")
     archived = original.with_stem(original.stem + "_old")
     kit = np.asarray(Image.open(archived if archived.exists() else original))[:, :, :3]
     assert kit.shape == (1024, 1024, 3)

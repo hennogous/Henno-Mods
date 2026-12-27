@@ -105,7 +105,7 @@ def make_sheet(folder):
     # for the neutral UV3 islands of every prop sharing the building material.
     # This recipe owns only the first two cells. Keep the Alchemist window
     # and furnace masks and later allocations when regenerating the loft.
-    shared = Path(__file__).resolve().parents[4] / "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds"
+    shared = Path(__file__).resolve().parents[4] / "Civ Supply Chains/Textures/CSC_ALL_E.dds"
     if shared.exists():
         with Image.open(shared) as previous:
             if previous.size != (512, 512):
@@ -131,4 +131,4 @@ def make_sheet(folder):
     loft = Image.fromarray(rgb.astype("uint8")).resize((128, 128), Image.Resampling.LANCZOS)
     sheet.paste(window_exposure(loft, "loft"))
     dispensary_windows(sheet)
-    sheet.save(folder / "CSC_Quarter_Windows_E.png")
+    sheet.save(folder / "CSC_ALL_E.png")
