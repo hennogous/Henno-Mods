@@ -1,0 +1,384 @@
+{
+  "hero": "CSC_TAILORS_Tailor",
+  "checks": {
+    "brief": {
+      "state": "checked",
+      "note": "Henno selected 14D. One west dormer, lit front bay, curved roof, plain turned wood finials. Both versions have the kiosk. Only Sacristan adds the cart. Aim the right hex toward the kiosk and use Quarter colours on the window box. Start with full circles at the front. Underlay fans toward the road, into the walls and around the two front corners as requested.",
+      "rule": "cdc907d7ef64abf62a269baf7d6a771a85c4440ae828d8e85a640fcdff2240c7",
+      "date": "2026-12-25T18:09:05+00:00",
+      "files": {
+        "project/docs/art/tailors-quarter-art.md": "98bcad951a4883ed88a3ad74ecb09b73a8e914a1cc73919f6ae3b3e9c3750211"
+      }
+    },
+    "references": {
+      "state": "checked",
+      "note": "Retained original native Market, Shop B, FillerShopA and Workshop research and the Quarter icon, Apothecary and Bakery comparison. Both old kit files preserved.",
+      "rule": "554f9192008db49a34c95c0e32421d322ebe1d32940cf12e192c96e04c0fef20",
+      "date": "2026-12-25T18:09:06+00:00",
+      "files": {
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_old.ast": "98cd9431187b78f6632bfbac957916eb4ecf81670879263057bd4f9308a32280",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast": "62adac27441648e7af3d91474b2a934cce1f381bcbd56c363007568669671ec1"
+      }
+    },
+    "site": {
+      "state": "checked",
+      "note": "Earlier native clearance and live DX12 on hill / river plot 15,12 plus flat visualizer 41,15. No visible floating footings, road block or river incursion at these bearings. Checked fallback and normal distance.",
+      "rule": "5b36afc119befc8cc76200d356bb6a51883f4bedf13e56035499e752ac72defc",
+      "date": "2026-12-26T07:16:17+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Service.png": "eea16858ca931c7df9f304e1d47872508594e309a45283d2451fabb2c2537f45",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Distance.png": "da871325546af0a6cac73d6690d33192b0e1a33ac61c792a021f4d191dc83b00"
+      }
+    },
+    "concept": {
+      "state": "checked",
+      "note": "14D approved. Pair 16 implements the requested 45 degree shop arm and canted bay, gold-edged violet planter and kiosk finial. Both roofs and stocks use their own variant paint.",
+      "rule": "10a96ad209bb997124c9d62526f6ab951644fde12a86025e7ddd59d6ad764264",
+      "date": "2026-12-25T18:09:06+00:00",
+      "files": {
+        "project/tools/art/tailor/pair15.py": "80452d8aacd8094a99ea5f3b477c6ec926c6f766947ceefb09e543cdbc66fe9b",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Tailor-Research-20261225/Pair-16/Details.png": "d52d0671597a7af6835a637acd0ba022cfa3ad75fb1f9bbb5274342462d5b922"
+      }
+    },
+    "blockout": {
+      "state": "checked",
+      "note": "Retained the 14D silhouette, yaw and wing alignments. Reviewed the revised bay and sign front and overhead at the saved kiosk position.",
+      "rule": "ff89c6f499ab93f687677a5cbfa095fb119b86954715cce4ee9d121dfc78e5f3",
+      "date": "2026-12-25T18:09:06+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Tailor-Research-20261225/Pair-16/Before-After.png": "55ca92a05a6327f3c0f500515067ba2c1d624fb7c9d37d92213ee629219fcb9e",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Tailor-Research-20261225/Pair-16/Plan.png": "c5d8cfde2f16618240b3d2e619820fe667bb123d2171dd3aadc0d1c1a2e69918"
+      }
+    },
+    "preview": {
+      "state": "checked",
+      "note": "Pair 19 and Gallery 30. Same camera at vanilla max on Medieval plot 15,12. Native captures plus renderer-only states on 41,15. 26B icons resolved at all sizes. Strategic View checked at both stages. Retain the approved 26B 2D composition.",
+      "rule": "7e251fa6ca3ea411599e661584b86948a40cb55fd3c5f484cf5f736137fb400f",
+      "date": "2026-12-26T07:16:18+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Service.png": "eea16858ca931c7df9f304e1d47872508594e309a45283d2451fabb2c2537f45",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Strategic.png": "1a8a9eca6f29f12819677073d72e51ed5feb251d138b9fdb54614a8a52000299",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/States.png": "9c98417d2e8da3c7ded04fd1115b040bb4a989731d0f352d4eb6ff1e0c56d79e"
+      },
+      "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds"
+      }
+    },
+    "allocation": {
+      "state": "checked",
+      "note": "Pair 19. Five flush Shop.png casements and shell shutters use 40 additional vertices per mesh, same wall AO. 1,925 standing + 98 fitting + 38 cutting + 48 paving + 254 kiosk = 2,363. Sacristan adds 184 cart = 2,547. Deliberate overage for the kiosk and delivery. CON 2,196 and PIL 1,666.",
+      "rule": "35bd58e2650df573183d029236c90af751a46d3bd3addaf4866d45fcb888ab3d",
+      "date": "2026-12-26T07:16:16+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/CSC_TAILORS_Tailor.log": "b34dd7f25b194c5bf5ff78e9e4ff7f184e4c4c170c1e6a5036a1974b0582b038"
+      }
+    },
+    "structure": {
+      "state": "checked",
+      "note": "Pair 19. Five new painted windows share the supporting planar wall geometry and original AO. Matched side, rear and daytime views. Existing open oriel kept.",
+      "rule": "521b423ec922acfbb28de29ac669890e2ca0a1ae709f5cee5efedebacab56da2",
+      "date": "2026-12-26T07:16:16+00:00",
+      "files": {
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Tailor.fgx": "d3629f3b7e19df7fa8a5490405fb86fab4b943ec0fb57b6e53d01e4a6e7c008b",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor.blend": "17f2c909581193434145c78fd4276c88bdba057629cdf7042aac9bfb6cedd004",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/permanent.log": "fed1f37fd0877640a6252f468a6227562e820426a56b18c80d5b5b3921814b9b"
+      }
+    },
+    "yard": {
+      "state": "checked",
+      "note": "Saved AE placements verified. Matched bench, cloth, dress form, permanent half-scale stool and kiosk. The crate differs by design beside Service cotton. Paving visible at street and game zoom.",
+      "rule": "d919f0efb3d86b415cda95f8a6b77ac881e6138f2dbc93d1e8aa33397acaabf5",
+      "date": "2026-12-26T07:16:17+00:00",
+      "files": {
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor.ast": "abf05b854bbba72517f3218588508d978ff03437f8da459e1b2d0325c39fd602",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast": "a2e6c689cb93be492255497db38f81a765b97f8ef9dd911e1efbdbe961ee6fe3",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Service.png": "eea16858ca931c7df9f304e1d47872508594e309a45283d2451fabb2c2537f45",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Distance.png": "da871325546af0a6cac73d6690d33192b0e1a33ac61c792a021f4d191dc83b00"
+      }
+    },
+    "paint": {
+      "state": "checked",
+      "note": "Original ImageGen paintings including the existing Foliage_Generated flower strip in the former spare beam region. Both troughs sample violet and gold trim. No shared Bakery prop edits. Checked both variants in Blender.",
+      "rule": "2e4a9a284771900fba087d4476c0d068f39783e7cacc20f6f100890e72ba5b58",
+      "date": "2026-12-25T18:09:08+00:00",
+      "files": {
+        "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS.dds": "4c51126a09379568a4a56e12f6736b79f2e974f006436560d5119d211d01bde9",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds": "03f571beca89c55691d274b36c90bc3631ebca6bf0ee392205a6a7849fdb3435",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Tailor-Research-20261225/Pair-16/Tailor.png": "3e6fab5ee3f8fe11823133110f3bc7fd88b2f1423d00b776e8895f205d4312c7",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Flat-Tiles.png": "1c5185f9b391224237160b2e694d8bdb6c3f84dbb2d6d72649e341563ba3e74b",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Garments.png": "27ff46ab5f73cce501c2787078a0f9825c1feeea3e84c0b876cd7695dd1ba39d",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Sacristan.png": "bba7a4d4ae62f6c7e30711ff6794d771d0d34de5481c24d61a1ee62aac0c2c3e",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Shop.png": "5f1d524b83b88de302d80b29a163b92b8d2da3a920f4f8d54bebe88a27c5e073",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Tailor-paint.png": "62ef7044b5a60dbf68c3cb7fe10e88473684ba854bdaaaf9a53455ea5dc23a42",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Workshop.png": "b17f71f75b184e122139b1d65f49ce6cc9c2ec04816958afa2cee60b81217e9d",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Cobbles.png": "e617b6bc886bc15ff833af1f2134f3d5ea50a34dcae8da0af358bf6e3a340fa7",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Foliage_Generated.png": "e419f00f6933defb4292465fcdc5827b60aac9b758cd073f7261737508dd6d8c"
+      },
+      "painted_sources": [
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Flat-Tiles.png",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Garments.png",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Sacristan.png",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Shop.png",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Tailor-paint.png",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Workshop.png",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Cobbles.png",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Source/Foliage_Generated.png"
+      ],
+      "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds"
+      }
+    },
+    "relief": {
+      "state": "checked",
+      "note": "Pair 19. In Relief.png normals off left, on right. Opposing oblique light across Standard and Sacristan. Aligned tile joints, timbers and inset casements. Verified new glass, hardware and matte neighbours in Materials.png. Both paints and shared N/G/M reviewed against saved maps, 24-region DDS tests and per-mip companion fingerprints. Retained 90–99 paving relief inspected at DX12 vanilla closest day and midnight. No heavy seams.",
+      "rule": "6b3ea237f348c2c4bfdd1d0d45a8b04533dc562fb81e9b11e032a5843a5ab2ff",
+      "date": "2026-12-26T07:17:09+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Relief.png": "155e32bde7ba2e1df9c8894575517b54e27c69546bc52763f62c193d70e05020",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Materials.png": "366ea7e54c2086fe3b40028a342706f2453c44c7ab53d83253fad2e6ed6e6252",
+        "project/tools/art/companions/BUILDING_CSC_TAILORS_TAILOR.json": "0861a2c04266efeb9ae0cf8137d48912f1c49c53f1db3ced981c65df5eb3d0b3",
+        "Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds": "6cd48bd05bcee7e2ca8f26ea5f344f97f472aeaa4293ddd81fabcbb427ad9765"
+      },
+      "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds"
+      }
+    },
+    "shell": {
+      "state": "checked",
+      "note": "Intact and damaged elevations checked from all sides in Blender and DX12 at game angle. Five shutters on intact wall panels. Angled damaged front bay remains open.",
+      "rule": "bf46dd38b5a96ff4a017c282d5fa4ab67a43dc823db09ce8d9d89def8aae8b51",
+      "date": "2026-12-26T07:16:17+00:00",
+      "files": {
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx": "661a88ace7e7818c6436d4de4a5ce10af503750ac0df24c319201a57928a76a0",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/States.png": "9c98417d2e8da3c7ded04fd1115b040bb4a989731d0f352d4eb6ff1e0c56d79e"
+      }
+    },
+    "lighting": {
+      "state": "checked",
+      "note": "Native E reference calibration passed. Both appearances in DX12 daylight and midnight. Dark pillaged state. CON and PIL share the unlit shell. Three new upper panes and wall spill, two dark downstairs. Five shutter UVs in the dark reserve.",
+      "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
+      "date": "2026-12-26T07:16:17+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/CSC_TAILORS_Tailor-window-calibration.json": "5122f66d2c543f6ecb8cb81638fd2de1ec1caa325d192b26a66c8e856f8250c3",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Lighting.png": "27e35d76706eb43f19c9a16c53ab1fe36e7afa60c40c843f93bf785c03f0b408",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Windows.png": "e5d8536b1ef8fdfb8f5643346a860b0ca23d6fdcff300c0f01beccab2d45dfab",
+        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "114f69092cc3bd7b82ed49b785795ffd8e7e43d2e93655e32969c2bb67f80893"
+      },
+      "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds"
+      }
+    },
+    "ao": {
+      "state": "checked",
+      "note": "Pair 19 rebuilt from Blender. Isolated UV2 bake of all meshes. Updated 767 fitting and tripod texels at native resolution, checked adjacent cells per mip. Original wall region remains within 1 byte at triangle centres.",
+      "rule": "49c8bd7f2e92a52f19e55be6a39aebd8209bf9705181029edb9cd149b59bf1b2",
+      "date": "2026-12-26T07:16:17+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/verify.log": "a905ae8a150c2f6aecb55d631c01fac08f47a1d6a20a4ddd25ad976e6fbe29a9",
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds": "5d7864411105bf4d5fa28ab67383550af3b1524df55b37596a2ff9d12251eda6"
+      },
+      "stale": {
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds"
+      }
+    },
+    "atlas": {
+      "state": "checked",
+      "note": "Rechecked both B cells, normal RGB and linear G M AO red against original maps, zero difference. Shared E calibration passed. Tailor fitting AO refreshed. Compared both paints with N, G and M before recording the companion fingerprints.",
+      "rule": "4864f883d3e49dfc5e5b8417d5150b5d431acb80c3f1a3840a808edcf57347b7",
+      "date": "2026-12-26T07:16:17+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/verify.log": "a905ae8a150c2f6aecb55d631c01fac08f47a1d6a20a4ddd25ad976e6fbe29a9",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Materials.png": "366ea7e54c2086fe3b40028a342706f2453c44c7ab53d83253fad2e6ed6e6252",
+        "project/tools/art/companions/BUILDING_CSC_TAILORS_TAILOR.json": "0861a2c04266efeb9ae0cf8137d48912f1c49c53f1db3ced981c65df5eb3d0b3",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS.dds": "4c51126a09379568a4a56e12f6736b79f2e974f006436560d5119d211d01bde9",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds": "03f571beca89c55691d274b36c90bc3631ebca6bf0ee392205a6a7849fdb3435",
+        "Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds": "6cd48bd05bcee7e2ca8f26ea5f344f97f472aeaa4293ddd81fabcbb427ad9765",
+        "Civ Supply Chains/Textures/CSC_Atlas_G_TAILORS.dds": "5dfa760096e06f800b239ed8fba5a25eea1b26b2d1606123df6dbb5f9d6ec142",
+        "Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds": "0eb7eef5b648981e34986bdc015417ac7e46ca4c9199079444ffbe7ffa32c2fe"
+      },
+      "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds"
+      }
+    },
+    "audits": {
+      "state": "checked",
+      "note": "Self-check. Zero native and strict Quarter findings against Tilebases 7b830701. Native checks and updated companion-map audits passed. AO-only update to the fitting.",
+      "rule": "35d24b0e5200972461ed4ec155e544dff1b494e75208b4913b34d09a03c6fd9d",
+      "date": "2026-12-26T07:16:18+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/CSC_TAILORS_Tailor.log": "b34dd7f25b194c5bf5ff78e9e4ff7f184e4c4c170c1e6a5036a1974b0582b038",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/quarter.log": "652be5baa8b9b3b8a451570bc1313967d10672c936c5ba2c5eaa76fa512734fe",
+        "project/tools/art/heroes/CSC_TAILORS_Tailor.json": "11325bb92295adbdd5382f00c0e16af8eca5a204c16fe4d1f85fe6c9e54601df"
+      },
+      "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp"
+      }
+    },
+    "handoff": {
+      "state": "checked",
+      "note": "Working Files Pair-19 reopened. Preserve current project ASTs, 26B 2D and separate shared apron masters. See TAILORS/Review/Tailor19. 27 December. Consolidated in Working Files under Tailor/Pair-19. Eight individual masters reopened. See TAILORS/HANDOFF.md, Review/Installed and Production. The existing game review scope still applies.",
+      "rule": "29ac1dba5789c33c7a4751f00e8703a686a14395d5d070ffc5d854216d7bd0f3",
+      "date": "2026-12-26T07:16:19+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/HANDOFF.md": "75787fca014b5f4153362738519dc26b56da85c15bd2972b593feb725052c542",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor.blend": "17f2c909581193434145c78fd4276c88bdba057629cdf7042aac9bfb6cedd004",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/README.md": "64ee69cb12df1897fb7482b992b4538b7553629a33da6612b35d6f391cedd1bf",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/HANDOFF.md": "15860141100374730c4d5a832d98c8169e0ff85fca50489de3b39641be75854a",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Installed/Verification.json": "7dfaf4d022d7cf5db4e1c298b171d9455292273e1fd98ceba426e69ca5607984",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor_Cart.blend": "5a9339742cc163183b9da0a9812226b1eff80e285bacdd124e34f25b77fc54f6",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor_CON+PIL.blend": "c8da67ab683eb965f158614edcab9bc431cf663c1b19e3c325bed6b2ccc7c148",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor_Cutting.blend": "5cafce3b5e6d40afcff69e5e4eabd6afe141933c89e9d3b92e379e14babcfbf2",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor_Fitting.blend": "70dad111631859b120807369508dd6980b5f9244efa0b4d5df0b5f15c9bad293",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor_Kiosk.blend": "0e6e40075639f64e418fa0b89bd5ea41e5e8881b3fec8d3a5b36c8f9f1c85b35",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/TailorBreakage.blend": "0b92d56a98ff9000b03ddf27fc9accbc08ceef31cbf3ba446a39cb1d32ccfea8",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/TailorStock.blend": "376a69b67ec1ae3ff9e78737e26d125fa169efae4a8d6e7257e7a8c7c8fd29ce"
+      },
+      "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp"
+      }
+    },
+    "service": {
+      "state": "checked",
+      "note": "Temple enabled Sacristan separately after Lighthouse. Both flags reverted after removing the flax farm. Service stock and cart clear in captures.",
+      "rule": "b7fa2b0576917255e036cd2bf5e7979306dd6bc0994239b05e0803c44eccf9ee",
+      "date": "2026-12-26T07:16:17+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/live-check.log": "4ae6ca49e21ec29cc9fbb5b2877affa9572174e0d16a0313eaad61af0a4372bc",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Service.png": "eea16858ca931c7df9f304e1d47872508594e309a45283d2451fabb2c2537f45",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Route1.png": "92dbc9f0656c6d28bb96dc2ec09de038a86909c0a419ac721c575b928b8fa9da",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Route2.png": "8d2408d4d95c982ceab3ee8ab931bd63df7ce3fc140d886a48eed367bfe0d424",
+        "Civ Supply Chains/Animations/CSC_TAILORS_Delivery.fgx": "08ff6dd3db1b3838fe90f61433247785206cdc22eb3f37c91d8629ce51fd62ab"
+      }
+    },
+    "effects": {
+      "state": "checked",
+      "note": "Matched visualizer Construction, Pillaged and Unbuilt plus real city individual and combined damage. Worked props and soft smoke return after SetPillaged(false). Burn smoke and supply/debris visibility inspected. No production queue timing claim.",
+      "rule": "00b8ac95b805c04c0a50396697c556a83303461204376bd14dc7a990ef19408f",
+      "date": "2026-12-26T07:16:17+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/States.png": "9c98417d2e8da3c7ded04fd1115b040bb4a989731d0f352d4eb6ff1e0c56d79e",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Repair.png": "88e02493bee80607a5bb326c049131c73865e338e2f1383449ab59e05f117413",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor.ast": "abf05b854bbba72517f3218588508d978ff03437f8da459e1b2d0325c39fd602",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast": "a2e6c689cb93be492255497db38f81a765b97f8ef9dd911e1efbdbe961ee6fe3"
+      }
+    },
+    "assembly": {
+      "state": "checked",
+      "note": "Reopened saved Blender masters and validated all weights and three UV layers. Inspected both ASTs and native counts. 2,363 / 2,547 with kiosk and cart. Both exceed advisory target.",
+      "rule": "ced326bd19352cda490b0df1333fcc8ab04045e729117107f8589641072bdbcf",
+      "date": "2026-12-26T07:16:18+00:00",
+      "files": {
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor.ast": "abf05b854bbba72517f3218588508d978ff03437f8da459e1b2d0325c39fd602",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast": "a2e6c689cb93be492255497db38f81a765b97f8ef9dd911e1efbdbe961ee6fe3",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Tailor.fgx": "d3629f3b7e19df7fa8a5490405fb86fab4b943ec0fb57b6e53d01e4a6e7c008b",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx": "661a88ace7e7818c6436d4de4a5ce10af503750ac0df24c319201a57928a76a0",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/CSC_TAILORS_Tailor.log": "b34dd7f25b194c5bf5ff78e9e4ff7f184e4c4c170c1e6a5036a1974b0582b038"
+      },
+      "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds"
+      }
+    },
+    "wiring": {
+      "state": "checked",
+      "note": "Quarter audit passed. Both real properties and mirrors matched for every city transition. Regenerated No Delivery 03–05, verified with stopped_deliveries.py.",
+      "rule": "f2abb12295558149022caa56b39f58ead08e43142bda09eb0ec0528defefc2f4",
+      "date": "2026-12-26T07:16:18+00:00",
+      "files": {
+        "Civ Supply Chains/XLPs/CSC_Tilebases.xlp": "ad7bb2b2d5c5ca69d23a13dae0fb26d4cd66c874c17643b5e6e644084edc564f",
+        "Civ Supply Chains/ArtDefs/CSC_Landmarks.artdef": "74fe156764db385cddc8def9f7476678a3e4f581bbc44449e2e6701c41931e8f",
+        "Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua": "08d3f1560ae958137e7411cb67252b2577fb7cb3ac91dcb11b449f93ca96154f",
+        "Civ Supply Chains/Data/CSC_Q_TAILORS.sql": "7fc8a6a9a5d685d58d82faa1be0e2a492c364a7c2c50f8f318617773ffd3ae95",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/quarter.log": "652be5baa8b9b3b8a451570bc1313967d10672c936c5ba2c5eaa76fa512734fe"
+      },
+      "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp"
+      }
+    },
+    "cook": {
+      "state": "checked",
+      "note": "DX12 production XLP from d2ab0263 with current workspace edits, hash 7b830701b6f883df235eb441068adee9ff0694d84c5c11be125c0869f812ff88. ArtDef.log confirms load. Temporary 3D files restored.",
+      "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
+      "date": "2026-12-26T07:16:18+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/output.log": "d07616665836c5d3fb464e56b8703cdda50d4b49fff128b0d275418a70a1f680",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/live-check.log": "4ae6ca49e21ec29cc9fbb5b2877affa9572174e0d16a0313eaad61af0a4372bc",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor.ast": "abf05b854bbba72517f3218588508d978ff03437f8da459e1b2d0325c39fd602",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast": "a2e6c689cb93be492255497db38f81a765b97f8ef9dd911e1efbdbe961ee6fe3"
+      },
+      "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp"
+      }
+    },
+    "game": {
+      "state": "checked",
+      "note": "DX12 real city. Off, Lighthouse, Temple, individual and joint damage, repair by clearing native pillage flags and service loss by removing flax farm. Real city slope, river, near and far, day and night, storage and delivery. No turn-based repair project run. Game3 checked final AO on both variants. See review README for timing, limitations and restoration.",
+      "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
+      "date": "2026-12-26T07:16:18+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Repair.png": "88e02493bee80607a5bb326c049131c73865e338e2f1383449ab59e05f117413",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Final.png": "0eeb5f2cbac5155215b19544195790d11f732f645cf5899d01b428a9f6a1ef41",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/live-check.log": "4ae6ca49e21ec29cc9fbb5b2877affa9572174e0d16a0313eaad61af0a4372bc",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Lighting.png": "27e35d76706eb43f19c9a16c53ab1fe36e7afa60c40c843f93bf785c03f0b408"
+      },
+      "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp"
+      }
+    },
+    "acceptance": {
+      "state": "waiting",
+      "note": "Awaiting review of the current pair. 26B icons and sprites installed earlier. 3D tested only. No commit or push.",
+      "rule": "1343f0594b6f14ab2cafe481d9115479ef5e302998c72e9e26d640ab6e0c6cd4",
+      "date": "2026-12-26T07:16:19+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Service.png": "eea16858ca931c7df9f304e1d47872508594e309a45283d2451fabb2c2537f45"
+      },
+      "stale": {
+        "paint": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds",
+        "relief": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_N_TAILORS.dds",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_TAILORS.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_TAILORS.dds",
+        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp"
+      }
+    }
+  },
+  "next": "Pair-19 under Working Files/3D Art/TAILORS/Tailor. Review/Tailor19 contains matched captures. Keep 26B art and AE placements. Review kiosk and cart budget. No publication."
+}

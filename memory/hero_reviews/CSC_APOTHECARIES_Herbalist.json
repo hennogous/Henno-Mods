@@ -101,53 +101,51 @@
     },
     "service": {
       "state": "partial",
-      "note": "Both parked carts and native donkey checked on edited 03 over 2041 frames. Original gait and head dip. Check visibility and slopes in game.",
+      "note": "Both parked carts and native donkey checked on edited 03 over 2041 frames. Original gait and head dip. Check visibility and slopes in game. • adbaac4c — Active and inactive in the live test city. All three carts and bright Storage L present on 06. Bench beside tower clears cart. Four door/route sweeps × 2041 frames inclusive with the Service scenes applicable to each base. No tree or barrel strikes. District Worked controls delivery. 26 Dec 2026. Retimed both legs and turned earlier on return. Both moving doors, jambs, parked carts and concealed reset clear. Turn reaches 35.8 out and 27.5 back. Native 2041 samples per 03-06 layout on level ground. Working Files/3D Art/Storage/Storage_L/Delivery/Pace-20261226. Live retest pending.",
       "rule": "b7fa2b0576917255e036cd2bf5e7979306dd6bc0994239b05e0803c44eccf9ee",
-      "date": "2026-12-23T17:00:45+00:00",
+      "date": "2026-12-26T06:26:47+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/clear.log": "bb387062427c702df89611bd97f2126ac7f13141acb9ad7c629cbbdb5d82e8c4",
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Delivery.fgx": "8fa81410b502fd01db42281d791a79c28ce875445647790d08403f88be14ba3e",
-        "Civ Supply Chains/Animations/CSC_APOTHECARIES_Delivery.fgx": "6c038c294a1601addb99153d10d54c17b343c0bdec1ff3eb30070adc281db2cb",
-        "Civ Supply Chains/Geometries/CSC_ALL_Delivery_Donkey.fgx": "98ad76611e97cd80587f2bbd87553c178a1cb1fc61a5db59d46ecea81b51ee29"
-      },
-      "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo",
-        "structure": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast"
+        "Civ Supply Chains/Animations/CSC_APOTHECARIES_Delivery.fgx": "7fda50703aee5f54db623f7f64be2a19a048cfebd421c0768841e375bdd512e6",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.fgx": "f5dcfc00c956f904a5090eabd6ff27990b96432b3832308db390c07f4d496bd0",
+        "Civ Supply Chains/Animations/CSC_ALL_Delivery_Donkey.fgx": "2d5242be75c9097d30af4bc3b905046cf15b37091f68cb78546156a08b3b99b7",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Delivery.ast": "b4c0cf6f2784a6bb51b00825714df04dc4af7a04ae98ddcd4a09e531afe7bb7a",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "9cdc841a6a93394ee9f06de42d595b87dfd44dc639c99b25823452a18e3d2191",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "cde7ac8498c431fa8bacbe582d01a677aba6887f1f63492a6f093be10d8e66a1",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast": "ae58ebc1f463d8b0e6e098b850810a24cdc3e99fe65c6866af329e5a265780d3",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_04.ast": "14f2e575f5a4a5aa0460f322a5e99c6b9b09f42990782dab7e82a3e64433430b",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast": "4c1d50827b1987cead6cfb71970e6ed3c284a6ab498faa6a695ae8f2470cf5eb",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_06.ast": "885f54137893e4db8bab3473ea4ee462649951a909d6e162120ecb83ca3f94e5"
       }
     },
     "paint": {
-      "state": "partial",
-      "note": "Approved retint preserved. Existing Standard roof and Service trim low painted contrast flags await visual signoff.",
-      "rule": "8cf22116eea827f30d052de0984069cb5eebac6b44273cf7563f24589e682d71",
-      "date": "2026-12-23T17:00:45+00:00",
+      "state": "checked",
+      "note": "ImageGen paintings registered to existing UVs for pan tiles, canopy, plaster, wood and herbs. Compared B-only views and standard and Service atlas against Firaxis campus, commercial and Watermill surfaces. Softer local relief and recesses, retint targets preserved. Await visual approval.",
+      "rule": "2e4a9a284771900fba087d4476c0d068f39783e7cacc20f6f100890e72ba5b58",
+      "date": "2026-12-24T16:45:44+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "7309899d9dca3abd43cde53f15f259efc8ba508f234b99342937efe4e0ca0e52",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "c6de6b6db34e9b6a69dee8e7f0fc2ceb435963d872ab395be21e89ed11dafde6",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/paint.log": "2e38c65f689b90b0ad525a21195cb637e81800185945cb2987064b1eb92793f5",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Standard.png": "ee0ac14f6fd1e03f094b434303eb9ee2dd9acf6519a181d3233ed7bc7afada09",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Service.png": "9af0de6d27c204b1686717d15f77c22cdf54ebe635c00eea641be35ca248804e"
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/Blender-Study.png": "10fc052ca01a6e99e8689e865d650e3b61e79d2679ac54b40d2479526ec03846",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/Blender-Study_2.png": "377c07185d9ad333f18e441edee1b1395e4b64ceb9016187aed04fbb69fed8e3",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Painted-06/Herbalist-Soft.png": "2c007e0627e34ad3a3b50807d872b15b0247ecf400c2050583fba0bcd7d1f6a2",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Painted-06/Swatches.png": "1e50e71e7fa0fccda850102f39e1d890a7c5e56f31d73e6fd9c4a2d09feb5cc4"
       },
-      "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo"
-      }
+      "painted_sources": [
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Painted-06/Herbalist-Soft.png",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Painted-06/Swatches.png"
+      ]
     },
     "relief": {
       "state": "partial",
-      "note": "Named N and G regions passed on 1K. Recheck relief at game zoom.",
-      "rule": "ae17c08343dcea9b31d240ccf5293fef966254a2b71ac891f541e86efa69d851",
-      "date": "2026-12-23T17:00:45+00:00",
+      "note": "Retained registered Painted-06 normals. Regenerated shared G against standard paint and N. No exposed metal, M stayed black. Hero and companion checks passed for both variants. Verified installed Windows and MacOS cook. Live daylight and night review still open.",
+      "rule": "6b3ea237f348c2c4bfdd1d0d45a8b04533dc562fb81e9b11e032a5843a5ab2ff",
+      "date": "2026-12-26T07:16:37+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "dd72d0ed775d6fcad894ba27d811f9d4684c50c4b529723d1aabadaffbc57e65",
-        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "1c204b6b2e44c6be39c70d699d2791bf4f90dedb0bc1aaac3f629c1541e6607b",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Storeys/packed.json": "9ebab77be47c5f3c4f23ecd2fa2e0d2a56c06bf64a2b1803e0e9ad121fdc4fa5"
-      },
-      "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo",
-        "structure": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json"
+        "Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds": "d48222c2a2a702fe237f9a5ced9dcfbbf30da5884fd992610988629c00ebc25f",
+        "project/tools/art/companions/BUILDING_CSC_APOTHECARIES_HERBALIST.json": "7d3bb0d804baf0ad8a5bfded772c46e8b77e1cb8aac57a0737195e39d2c014cb",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/recheck-Herbalist.log": "e3a3edb5b07e003b725f9083e0685e401eaaee8de73637ad82fc9583b781e79c",
+        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
+        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "76c4cb3ca2b7ddfb72c68bffa94dfc1673bc11108fdb50640a32c42dffa40e4e"
       }
     },
     "shell": {
@@ -163,130 +161,163 @@
     },
     "effects": {
       "state": "partial",
-      "note": "Both ASTs gate YardStock on Construction and RackBreakage on Pillaged. Stock clears the scaffold. No emission or construction burn. Existing debris and smoke retained. Check combined effects and repair in motion.",
-      "rule": "1a27a09f205dcc028e4819404701c0a61139f9140097ffade8b6accfd3dd086b",
-      "date": "2026-12-24T10:48:57+00:00",
+      "note": "Both ASTs gate YardStock on Construction and RackBreakage on Pillaged. Stock clears the scaffold. No emission or construction burn. Existing debris and smoke retained. Check combined effects and repair in motion. • adbaac4c — Same camera shows scaffold and custom materials in Construction, burnt shell and debris after pillage, room lights out and district delivery and barrels hidden on both whole-district states. Repair restored all three. Unbuilt was not independently exercised in this test.",
+      "rule": "00b8ac95b805c04c0a50396697c556a83303461204376bd14dc7a990ef19408f",
+      "date": "2026-12-25T05:28:18+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "1537611b27d328f525df3ab7942cca77eac195b001403909d970e8b07287b2e3",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "a607f1d88e18553555a70a7a8228073a91c10879c6b0d7da6edfe179b182d48f"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "9cdc841a6a93394ee9f06de42d595b87dfd44dc639c99b25823452a18e3d2191",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "cde7ac8498c431fa8bacbe582d01a677aba6887f1f63492a6f093be10d8e66a1",
+        "Civ Supply Chains/Assets/CSC_ALL_Barrel_Classical_Worked.ast": "f683ffdc29fbfd4e20e1a37199402bf01b3cfab743a7e2a50891dedcbcc4cbb5"
+      },
+      "stale": {
+        "service": "Re-timed the custom donkey approach. Recheck cooked movement, clearance and service transitions."
       }
     },
     "lighting": {
       "state": "partial",
-      "note": "Broad loft, gain 0.75. Filtered Y95 0.277 to 0.149. Foreground leaves remain dark. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change. Earlier evidence follows. Shared E and UV3 preserved. Both Worked paints checked at midnight on 03. Recheck shell.",
-      "rule": "0775ac6926cba51f04e228e81420216cf5610b177b4cc4224f9ed2c2501df024",
-      "date": "2026-12-24T14:42:42+00:00",
+      "note": "Broad loft, gain 0.75. Filtered Y95 0.277 to 0.149. Foreground leaves remain dark. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change. Earlier evidence follows. Shared E and UV3 preserved. Both Worked paints checked at midnight on 03. Recheck shell. E calibration passed. Warm windows at midnight, dark in damage and construction. Recheck after repaint. • adbaac4c — Checked shared E, active midnight and day and dark whole-district Construction/Pillaged night. No new inactive midnight capture in final install.",
+      "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
+      "date": "2026-12-25T05:28:18+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "24893b549fb5e4595d7b2cb8ba2157937da431b03da64e9e55d89bc7e9ae5b8a"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "9cdc841a6a93394ee9f06de42d595b87dfd44dc639c99b25823452a18e3d2191",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "cde7ac8498c431fa8bacbe582d01a677aba6887f1f63492a6f093be10d8e66a1",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758",
+        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "ec004ca46eee296442efc2fc2aaf164868198364d18cb048018cb759717ad493"
+      },
+      "stale": {
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds"
       }
     },
     "ao": {
       "state": "checked",
-      "note": "Preserved all 832 house and shell islands and added 65 independently padded face charts for the yard. Verified native coverage and decoded BC4 samples. Repeat bake from Working Files identical.",
+      "note": "Preserved all 832 house and shell islands and added 65 independently padded face charts for the yard. Verified native coverage and decoded BC4 samples. Repeat bake from Working Files identical. • adbaac4c — Consolidated storage and bespoke prop AO into AO2 free space with edge padding and remapped prop UV2. Three existing hero quadrants preserved. No new bake on unchanged hero meshes.",
       "rule": "49c8bd7f2e92a52f19e55be6a39aebd8209bf9705181029edb9cd149b59bf1b2",
-      "date": "2026-12-24T10:48:57+00:00",
+      "date": "2026-12-25T05:28:18+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "d169b1c31e24a69e608a1128186e4e3a40e617a93be09924a002ae29f5bc2c32",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist.cn6": "60c4d44e81666d5a5eba83e7042b45884f5188be1f9d76042c82fd8d8c2327d0",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/verify.log": "1fcb14a934d4bceac80728b1a467135c66de07631672fd0b41159a89b4c22cf5",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6": "da980314084afd42a22a165d3b2415348cbcdad4dde09ac3e1b9eb767d2c80b0",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Herbalist_States_A.png": "7e17a9945cb9f680215d5c269a0093fc386b77456c4f28ef46007b3c04a46e17"
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758"
+      },
+      "stale": {
+        "service": "Re-timed the custom donkey approach. Recheck cooked movement, clearance and service transitions."
       }
     },
     "atlas": {
       "state": "checked",
-      "note": "Both material variants use 1K sheets. Original filenames reserved for 1K runtime sources in 3D Art/Textures. Retain the 2K XCF. Separate E and donor materials. AO2 updated only inside the Herbalist cell and shared last mip. Verified the other three cells.",
+      "note": "Reopened 2k XCF with six registered 1k layers, 14 paths and preserved storage filters. B, B_2 and N repacked to 1k including storage. Lighting follow-up remains. • adbaac4c — Both paints and five utility DDS sheets match Working Files at 1024. Shared 512 E. Four materials with no pilot maps. Two bespoke cobble decals independent. Retint master retained.",
       "rule": "4864f883d3e49dfc5e5b8417d5150b5d431acb80c3f1a3840a808edcf57347b7",
-      "date": "2026-12-24T10:48:57+00:00",
+      "date": "2026-12-25T05:28:18+00:00",
       "files": {
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_Herbalist_Paint.mtl": "948c876a25abd26ae529951095af92720ec48deccac6a0fc846fbbb3f0a88e09",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_Herbalist_Paint_2.mtl": "a228cb20ffd1c2ffa92a29a307a8f8f66abccc5984393d08985ede4c40dd852f",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "7309899d9dca3abd43cde53f15f259efc8ba508f234b99342937efe4e0ca0e52",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "c6de6b6db34e9b6a69dee8e7f0fc2ceb435963d872ab395be21e89ed11dafde6",
-        "Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds": "5636b6b0ac0469ca6cf575e7ef731b0061f59456f444802cd7b8e6ad77aa62db",
-        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "dd72d0ed775d6fcad894ba27d811f9d4684c50c4b529723d1aabadaffbc57e65",
-        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "1c204b6b2e44c6be39c70d699d2791bf4f90dedb0bc1aaac3f629c1541e6607b",
-        "Civ Supply Chains/Textures/CSC_Atlas_AO_APOTHECARIES.dds": "3a109aa09cef77ef7267db931d0ffdbadbc74dc80d5d842cbef794b3cc8ffa00",
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "d169b1c31e24a69e608a1128186e4e3a40e617a93be09924a002ae29f5bc2c32"
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
+        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "5028481ce1d6308f0409f9c36890487f058e955a92968416312d0370fd1e621c",
+        "Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds": "6e6fafe522ff2a4b1ada96a4ffd37c3e5bcbb730e457fadcce23d308c3a072c3",
+        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
+        "Civ Supply Chains/Textures/CSC_Atlas_O_APOTHECARIES.dds": "a77381d56b44e1f70ee0313c00cf6c8c803039b15b6da35657670ef53b3c4833",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/CSC_Atlas_B_APOTHECARIES_2k.xcf": "cb4f77ddccddbe48a4439603f8b4a23b8ac40c7ed4753c1d041951489c5bda98"
       },
       "stale": {
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "service": "Re-timed the custom donkey approach. Recheck cooked movement, clearance and service transitions.",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds"
       }
     },
     "assembly": {
-      "state": "partial",
-      "note": "Retained all existing groups, materials and attachment placements. New YardStock and RackBreakage groups switch with both variants. Approved vertex exception. Confirm in game.",
+      "state": "checked",
+      "note": "Retained all existing groups, materials and attachment placements. New YardStock and RackBreakage groups switch with both variants. Approved vertex exception. Confirm in game. • adbaac4c — Saved AE layouts, duplicate Herbalist removed. Native group, split count, barrel and variant checks passed. See the closeout table in project/docs/art/apothecaries-quarter-art.md and Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout.",
       "rule": "ced326bd19352cda490b0df1333fcc8ab04045e729117107f8589641072bdbcf",
-      "date": "2026-12-24T10:48:57+00:00",
+      "date": "2026-12-25T05:28:19+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "1537611b27d328f525df3ab7942cca77eac195b001403909d970e8b07287b2e3",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "a607f1d88e18553555a70a7a8228073a91c10879c6b0d7da6edfe179b182d48f",
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.fgx": "f5dcfc00c956f904a5090eabd6ff27990b96432b3832308db390c07f4d496bd0",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist.cn6": "60c4d44e81666d5a5eba83e7042b45884f5188be1f9d76042c82fd8d8c2327d0"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "9cdc841a6a93394ee9f06de42d595b87dfd44dc639c99b25823452a18e3d2191",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "cde7ac8498c431fa8bacbe582d01a677aba6887f1f63492a6f093be10d8e66a1",
+        "Civ Supply Chains/Assets/CSC_ALL_Barrel_Classical_Worked.ast": "f683ffdc29fbfd4e20e1a37199402bf01b3cfab743a7e2a50891dedcbcc4cbb5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758"
       },
       "stale": {
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "service": "Re-timed the custom donkey approach. Recheck cooked movement, clearance and service transitions.",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds"
       }
     },
     "wiring": {
       "state": "checked",
-      "note": "Normal 02 for Herbalist, 03 for pair. Real Stage 3 property range and both hero variants. Check actual Service triggers.",
+      "note": "Normal 02 for Herbalist, 03 for pair. Real Stage 3 property range and both hero variants. Check actual Service triggers. • adbaac4c — No preview aliases. 31 registered assets. In the live city source and art mirror agree at 000 and 111. Direct SetPillaged left 000/111. Verify a normal player pillage event before sign-off. • 005bd7a0 — GameEvents.BuildingPillageStateChanged refreshes Service flags and district override. Confirmed 111→011→111 on Herbalist hit and repair, 111→000→111 on batch, plus individual damage. Verified all 12 Strategic View state links.",
       "rule": "f2abb12295558149022caa56b39f58ead08e43142bda09eb0ec0528defefc2f4",
-      "date": "2026-12-23T17:00:46+00:00",
+      "date": "2026-12-25T05:49:17+00:00",
       "files": {
-        "Civ Supply Chains/XLPs/CSC_Tilebases.xlp": "588a4d9be48ca4371f875dda58c960f284bb4f0a0d8e3d3ea8b16fcaa5601da3",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/quarter.log": "129c23df80831fb27b41fb1938c39a01eccae43280fc000befdc244ad316f0fd",
-        "Civ Supply Chains/ArtDefs/CSC_Landmarks.artdef": "59538b18add291caefdeb6521393d4425312ece37023b10debdd04f091114e01",
-        "Civ Supply Chains/ArtDefs/CSC_Buildings.artdef": "2b300ebac2fd2b70188c9df71cfab382a11b994512536e1c70c23a860347b58a",
-        "Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef": "9b9bb25f22a54c9fb0f95d0d5a474c9ef26553fbb1fe451d513cc30fd21cb64e"
+        "Civ Supply Chains/ArtDefs/CSC_Landmarks.artdef": "11de2868d8c0325820d458f237e6bcbcc34e7541266aa6b774a5b4523f94da35",
+        "Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua": "3accc6b0433e5a27a2138e5e5e6078e385e31d51aaef68291facc809b834889d",
+        "Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef": "7b5ed11d86ca4baa2bac119c03ad1a2d4772493768251094d5f76af348e6e4f1"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo",
-        "structure": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
-        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_CON+PIL_FINAL.blend",
-        "effects": "Separate YardStock for Construction and RackBreakage for Pillaged.",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
-        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef",
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef",
+        "service": "Re-timed the custom donkey approach. Recheck cooked movement, clearance and service transitions.",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds"
       }
     },
     "audits": {
-      "state": "partial",
-      "note": "Isolated main da15f5a3 with Herbalist yard update. Native structure, lining, states, UV2, roof, named N/G and both paint bindings passed. Same standard roof and Service trim flags. Worked 2189/2409 bespoke, Construction 2668, Pillaged 2076. Other findings are Apothecary barrel and Stage 4 in progress.",
+      "state": "checked",
+      "note": "Isolated main da15f5a3 with Herbalist yard update. Native structure, lining, states, UV2, roof, named N/G and both paint bindings passed. Same standard roof and Service trim flags. Worked 2189/2409 bespoke, Construction 2668, Pillaged 2076. Other findings are Apothecary barrel and Stage 4 in progress. • adbaac4c — Native per-hero installed package audit and strict base audit reported zero findings. 49 isolated tests passed on the commit tree. Approved budget exceptions retained.",
       "rule": "35d24b0e5200972461ed4ec155e544dff1b494e75208b4913b34d09a03c6fd9d",
-      "date": "2026-12-24T10:48:57+00:00",
+      "date": "2026-12-25T05:28:19+00:00",
       "files": {
-        "project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json": "c8b9d51b1dbb11e0cd1fae48c6c96f27f9ee49d46e3db95e8caa0a136495be04",
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.fgx": "f5dcfc00c956f904a5090eabd6ff27990b96432b3832308db390c07f4d496bd0",
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist_CON+PIL.fgx": "855fcf678d34c313b14ecdb4bffdc1c7c3ca44211858fac418408de211cdddbd",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "1537611b27d328f525df3ab7942cca77eac195b001403909d970e8b07287b2e3",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "a607f1d88e18553555a70a7a8228073a91c10879c6b0d7da6edfe179b182d48f",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "7309899d9dca3abd43cde53f15f259efc8ba508f234b99342937efe4e0ca0e52",
-        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "c6de6b6db34e9b6a69dee8e7f0fc2ceb435963d872ab395be21e89ed11dafde6",
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "d169b1c31e24a69e608a1128186e4e3a40e617a93be09924a002ae29f5bc2c32",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/native.log": "bdfaccde801ef7c60e6bcd31dbd1e61cea721ba72510b2a71cdc682e1b9bb03b",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/bases.log": "3597a08cc104667cad031398e7d2ab9512c4f1a64b7a126df071f894778560df"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "9cdc841a6a93394ee9f06de42d595b87dfd44dc639c99b25823452a18e3d2191",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "cde7ac8498c431fa8bacbe582d01a677aba6887f1f63492a6f093be10d8e66a1",
+        "project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json": "1ffbc06788d308983b00c72f89b364b15f92af6b9f66ba5f0dc03d1b6634e1b2"
       },
       "stale": {
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef",
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "service": "Re-timed the custom donkey approach. Recheck cooked movement, clearance and service transitions.",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "audits": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json"
       }
     },
     "cook": {
-      "state": "partial",
-      "note": "Isolated Tilebases cook passed. BLP SHA256 5283736c67a77789979390792f1c6c72d2e755f23cff18df204aab7d314874ef. Existing install predates yard changes. Live review held.",
+      "state": "checked",
+      "note": "Windows Tilebases XLP cook, B, B_2 and N parts and tilebases verified against the installed build. New 06 observed in game. • adbaac4c — Windows Tilebases SHA256 1f71150ef5854dd79f9936637599e46ad9159fc11fc9e2d55b3ddf214589f275 matches barrel/final and installed package. Built on main with unrelated local work present. Test launch 142.0 s, 116.6 s from hosting. • 005bd7a0 — Windows Tilebases SHA256 794cbe150d7d1bb73611970a86960936506f03d80cd5491ece51e0d9d322b9c4 matches installed. Three generated no-delivery variants. 52 isolated tests passed, zero Quarter findings.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-24T10:48:57+00:00",
+      "date": "2026-12-25T05:49:17+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/cooker.log": "235915fc7514a885899ab06ca0b3dc9964cdc17acb1c3476fcaae576e99fa6a5",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/installed.json": "7aaff7858deee480954bae820fc4d44f214f3c255ee784d2a8143e0273fe8b23",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/output.log": "14053da4483de222ef297baa5c4d307316080902820190e5bb9abfeb3bcf18ec"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "9cdc841a6a93394ee9f06de42d595b87dfd44dc639c99b25823452a18e3d2191",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "cde7ac8498c431fa8bacbe582d01a677aba6887f1f63492a6f093be10d8e66a1",
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
+        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "5028481ce1d6308f0409f9c36890487f058e955a92968416312d0370fd1e621c",
+        "Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds": "6e6fafe522ff2a4b1ada96a4ffd37c3e5bcbb730e457fadcce23d308c3a072c3",
+        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
+        "Civ Supply Chains/Textures/CSC_Atlas_O_APOTHECARIES.dds": "a77381d56b44e1f70ee0313c00cf6c8c803039b15b6da35657670ef53b3c4833",
+        "Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef": "7b5ed11d86ca4baa2bac119c03ad1a2d4772493768251094d5f76af348e6e4f1",
+        "Civ Supply Chains/ArtDefs/CSC_Landmarks.artdef": "11de2868d8c0325820d458f237e6bcbcc34e7541266aa6b774a5b4523f94da35",
+        "Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua": "3accc6b0433e5a27a2138e5e5e6078e385e31d51aaef68291facc809b834889d"
       },
       "stale": {
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef",
+        "cook": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
+        "service": "Re-timed the custom donkey approach. Recheck cooked movement, clearance and service transitions.",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "audits": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json"
       }
     },
     "preview": {
@@ -301,32 +332,33 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Yard/Pillaged.png": "911a4a2bc9d7d8fd907dcb369ee3beaa7dd752c8e470b91ea25df54fe7fd542e"
       },
       "stale": {
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "paint": "Repainted diffuse and rebuilt normal cells in the shared atlas, unchanged UVs. Classical 06 selected by three active Services.",
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "effects": "checklist requirement changed",
+        "service": "Re-timed the custom donkey approach. Recheck cooked movement, clearance and service transitions."
       }
     },
     "game": {
       "state": "partial",
-      "note": "Civ VI district preview at vanilla max zoom. 02 and paired 03, forced Service art for visual comparison. Service view predates final paving. Test gameplay criteria and damaged versions separately.",
+      "note": "DX11 vanilla maximum. 000, 110, 111, 110 and restored 111 verified, store changes on 06 only. Midnight, pillage and repair captures. Direct SetPillaged caused sources 000 with mirror 111 in damage capture. Restored 111. Earlier 04 sled/Garden_10 contact and delivery in shell states remain for review. • adbaac4c — Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout/second. Actual 000 and 111, repair, active midnight, 24 icon resolutions and isolated state previews at vanilla maximum. Stacked Strategic View damage on simultaneous manual pillage. Normal pillage refresh and terrain extremes still open. • 005bd7a0 — Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout/gated • 143.9 seconds to map. Confirmed stoppage on either or both endpoints in the live test city, donkey moving after repair. FireTuner sequential hits show one sprite, same-command damage still overlaps. Ordinary player pillage and terrain extremes not verified.",
       "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
-      "date": "2026-12-23T17:00:46+00:00",
+      "date": "2026-12-25T05:49:17+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Standard.png": "ee0ac14f6fd1e03f094b434303eb9ee2dd9acf6519a181d3233ed7bc7afada09",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Service.png": "9af0de6d27c204b1686717d15f77c22cdf54ebe635c00eea641be35ca248804e",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/Review/Placement/Night.png": "75b219a0bee0fd1621c861f0c6653c2de1a9bbfe0957dde603943cf50c3a09c9"
+        "Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef": "7b5ed11d86ca4baa2bac119c03ad1a2d4772493768251094d5f76af348e6e4f1",
+        "Civ Supply Chains/ArtDefs/CSC_Landmarks.artdef": "11de2868d8c0325820d458f237e6bcbcc34e7541266aa6b774a5b4523f94da35",
+        "Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua": "3accc6b0433e5a27a2138e5e5e6078e385e31d51aaef68291facc809b834889d"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo",
-        "structure": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
-        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_CON+PIL_FINAL.blend",
-        "effects": "Separate YardStock for Construction and RackBreakage for Pillaged.",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
-        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef",
-        "audits": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef",
+        "cook": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
+        "game": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
+        "service": "Re-timed the custom donkey approach. Recheck cooked movement, clearance and service transitions.",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "audits": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json"
       }
     },
     "handoff": {
@@ -341,30 +373,36 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6": "da980314084afd42a22a165d3b2415348cbcdad4dde09ac3e1b9eb767d2c80b0"
       },
       "stale": {
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "paint": "Repainted diffuse and rebuilt normal cells in the shared atlas, unchanged UVs. Classical 06 selected by three active Services.",
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "audits": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
+        "effects": "checklist requirement changed",
+        "assembly": "Consolidate Apoths four material bindings, AO, shared Worked barrel, delivery and saved layouts. Preserve approved art.",
+        "service": "Re-timed the custom donkey approach. Recheck cooked movement, clearance and service transitions.",
+        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef",
+        "cook": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
+        "game": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua"
       }
     },
     "acceptance": {
       "state": "waiting",
-      "note": "Keep retint. Vertex overrun approved. No final in-game approval for this revision.",
+      "note": "Keep retint. Vertex overrun approved. No final in-game approval for this revision. • adbaac4c — Art closeout committed locally. Awaiting visual sign-off and ordinary gameplay pillage check. No push.",
       "rule": "1343f0594b6f14ab2cafe481d9115479ef5e302998c72e9e26d640ab6e0c6cd4",
-      "date": "2026-12-23T17:00:46+00:00",
+      "date": "2026-12-25T05:28:20+00:00",
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast",
-        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Herbalist.geo",
-        "structure": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
-        "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CSC_APOTHECARIES_Herbalist_CON+PIL_FINAL.blend",
-        "effects": "Separate YardStock for Construction and RackBreakage for Pillaged.",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
-        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_Buildings.artdef",
-        "audits": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds",
-        "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/HANDOFF.md",
-        "lighting": "Calibrating occupied windows on the shared sheet to ordinary DIS_COM_Base_E openings at night. Preserve dark UVs and firebox."
+        "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef",
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "cook": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
+        "game": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
+        "service": "Re-timed the custom donkey approach. Recheck cooked movement, clearance and service transitions.",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds",
+        "audits": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json"
       }
     }
   },
-  "next": "Construction and Pillaged yard additions cooked in isolation. Keep approved retint and vertex exception. Alchemist WIP. After Stage 4 is ready install current main and review both heroes at vanilla zoom. Check stock, rack, burn and debris on slopes, repair, donkey head dip, live Shrine/Incense Bearer off/on/off, river, night, icon UI and SV."
+  "next": "Review G/M in daylight and at night at vanilla maximum zoom. Review Apoth-Closeout/gated, check ordinary player pillage and stacked damage in natural disasters if possible. Outstanding terrain, lighting and final acceptance remain. Recheck 26 Dec delivery timing in a cooked build."
 }

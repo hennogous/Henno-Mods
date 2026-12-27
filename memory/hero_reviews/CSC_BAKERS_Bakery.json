@@ -1,0 +1,193 @@
+{
+  "hero": "CSC_BAKERS_Bakery",
+  "checks": {
+    "yard": {
+      "state": "partial",
+      "note": "Removed floorboards and thresholds. Existing apron texture opaque at all 6400 sampled points across floor. Solid counters extend below grade. Confirm coverage in game.",
+      "rule": "d919f0efb3d86b415cda95f8a6b77ac881e6138f2dbc93d1e8aa33397acaabf5",
+      "date": "2026-12-26T18:30:16+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Codex/Bakery-Compact-1226/ae/Detail.png": "3346df4cc6ac49fa0ca0ec6aca0e7aa122c71ca922bb720f2364f3662f2fe881"
+      },
+      "stale": {
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.geo",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.fgx"
+      }
+    },
+    "wiring": {
+      "state": "partial",
+      "note": "Both historical ASTs, texture and icon hashes unchanged. Existing registration retained.",
+      "rule": "f2abb12295558149022caa56b39f58ead08e43142bda09eb0ec0528defefc2f4",
+      "date": "2026-12-26T18:30:31+00:00",
+      "files": {
+        "Civ Supply Chains/Assets/CSC_BAKERS_Bakery.ast": "c6e483e2d88a61c678bd3f6773467167c36c220e3639b62ab174a6132bc2d4a5",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast": "e35325f29e4e904e182176bfc176857c1aa52855a3fbb5b1932829ecbff6f270"
+      },
+      "stale": {
+        "paint": "Visible blank interior in game. Add perspective return and distant bread racks in the unused Bakers storage atlas space.",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.geo",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.fgx",
+        "shell": "Henno saw through the oven. Restore the missing chimney foot and fit the exposed hearth to the plinth perimeter in both historical damage states.",
+        "wiring": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast",
+        "effects": "Henno requests more debris. Restore old major roof span and refit the smaller debris to the collapsed fittings."
+      }
+    },
+    "cook": {
+      "state": "partial",
+      "note": "Bakery-Oven-1226/installed.json. Windows confirm and MacOS cooked packages match. Both installed strict Quarter audits zero findings. No native Bakery profile.",
+      "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
+      "date": "2026-12-26T21:15:09+00:00"
+    },
+    "audits": {
+      "state": "partial",
+      "note": "Strict Quarter audits passed both platforms. FGX roundtrip validated. WalkIn surface normals agree with face winding. No native Bakery profile.",
+      "rule": "35d24b0e5200972461ed4ec155e544dff1b494e75208b4913b34d09a03c6fd9d",
+      "date": "2026-12-26T18:30:16+00:00",
+      "stale": {
+        "paint": "Visible blank interior in game. Add perspective return and distant bread racks in the unused Bakers storage atlas space.",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.geo",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.fgx",
+        "shell": "Henno saw through the oven. Restore the missing chimney foot and fit the exposed hearth to the plinth perimeter in both historical damage states.",
+        "wiring": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast",
+        "effects": "Henno requests more debris. Restore old major roof span and refit the smaller debris to the collapsed fittings."
+      }
+    },
+    "preview": {
+      "state": "partial",
+      "note": "Self-check in Desktop/Codex/Bakery-Oven-1226. Matched low left, rear, overhead and gameplay views with backface culling, plus Service. Worked chimney confirmed intact. Terrain slopes pending.",
+      "rule": "7e251fa6ca3ea411599e661584b86948a40cb55fd3c5f484cf5f736137fb400f",
+      "date": "2026-12-26T21:15:09+00:00"
+    },
+    "handoff": {
+      "state": "partial",
+      "note": "BAKERS/Bakery/revision-16-oven contains reopened packed Blender scenes and shell export. Keep revision 13 Worked and revision 15 debris.",
+      "rule": "29ac1dba5789c33c7a4751f00e8703a686a14395d5d070ffc5d854216d7bd0f3",
+      "date": "2026-12-26T21:15:09+00:00"
+    },
+    "brief": {
+      "state": "checked",
+      "note": "Henno selected the walk-in continuous timber design. Keep the original oven, open front and side, stone jamb and curved display. Start the parallel awning below the long wall beam.",
+      "rule": "cdc907d7ef64abf62a269baf7d6a771a85c4440ae828d8e85a640fcdff2240c7",
+      "date": "2026-12-26T17:12:40+00:00"
+    },
+    "blockout": {
+      "state": "checked",
+      "note": "Continuous Timber approved 26 December. Final exported cloth at Z 31.93, beneath joists at 32.10 and beam at 33.17.",
+      "rule": "ff89c6f499ab93f687677a5cbfa095fb119b86954715cce4ee9d121dfc78e5f3",
+      "date": "2026-12-26T17:12:40+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Codex/Bakery-Production-1226/ae/Front.png": "6ffd7f2c7f289216168de121a592806759de2b4303e38dcf47c81f855451bc58"
+      }
+    },
+    "allocation": {
+      "state": "partial",
+      "note": "Revision 16 counts including active paving and decals are 2976 Construction and 2987 Pillaged, excluding separate attachments.",
+      "rule": "35bd58e2650df573183d029236c90af751a46d3bd3addaf4866d45fcb888ab3d",
+      "date": "2026-12-26T21:15:09+00:00"
+    },
+    "structure": {
+      "state": "partial",
+      "note": "Only the WalkIn mesh changed. The inner jamb and rear rail intersected the earlier cloth. Recessed both and shortened joist ends. Canvas top 33.02 under beam 33.17. Checked all nine stripe faces and valances against the model in Blender.",
+      "rule": "521b423ec922acfbb28de29ac669890e2ca0a1ae709f5cee5efedebacab56da2",
+      "date": "2026-12-26T18:30:15+00:00",
+      "files": {
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.fgx": "2f44633eaf201a0724173ae34904af705f705ac95bceab5e5bebed56a90363d9",
+        "C:/Users/Shadow/Desktop/Codex/Bakery-Compact-1226/ae/Joint.png": "666498d0959853ec2b751315729a9c28882a9cbdbae355d6eccc143587a9b991"
+      },
+      "stale": {
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.geo",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.fgx"
+      }
+    },
+    "service": {
+      "state": "partial",
+      "note": "Same canopy and counter on both ASTs. Cart unchanged. All 30 bakery loaves plus eight cart loaves remain.",
+      "rule": "b7fa2b0576917255e036cd2bf5e7979306dd6bc0994239b05e0803c44eccf9ee",
+      "date": "2026-12-26T18:30:16+00:00",
+      "stale": {
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.geo",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.fgx"
+      }
+    },
+    "paint": {
+      "state": "partial",
+      "note": "The wall facing the player in the screenshot is Bakery partition. Inside and Shelves are separate editable layers on both Bakers atlases. Two interior quads now use house material. No emissive contribution.",
+      "rule": "2e4a9a284771900fba087d4476c0d068f39783e7cacc20f6f100890e72ba5b58",
+      "date": "2026-12-26T20:10:30+00:00"
+    },
+    "relief": {
+      "state": "partial",
+      "note": "Retained individual bread meshes and normal detail. No zero-area UVs on WalkIn.",
+      "rule": "6b3ea237f348c2c4bfdd1d0d45a8b04533dc562fb81e9b11e032a5843a5ab2ff",
+      "date": "2026-12-26T18:30:32+00:00",
+      "stale": {
+        "paint": "Visible blank interior in game. Add perspective return and distant bread racks in the unused Bakers storage atlas space.",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.geo",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.fgx"
+      }
+    },
+    "ao": {
+      "state": "partial",
+      "note": "Existing UV2 ramp with assigned shading for rebuilt counter and trays. Compared native views. Live lighting pending.",
+      "rule": "49c8bd7f2e92a52f19e55be6a39aebd8209bf9705181029edb9cd149b59bf1b2",
+      "date": "2026-12-26T18:30:32+00:00",
+      "stale": {
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.geo",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.fgx",
+        "shell": "Henno saw through the oven. Restore the missing chimney foot and fit the exposed hearth to the plinth perimeter in both historical damage states."
+      }
+    },
+    "atlas": {
+      "state": "partial",
+      "note": "Storage quadrant Inside 864,864 size 144. Shelves 896,752 size 96. Checked 16 existing mesh bindings with 8 px guard before mapping. Top level and mip patch preserves all unrelated DDS bytes.",
+      "rule": "4864f883d3e49dfc5e5b8417d5150b5d431acb80c3f1a3840a808edcf57347b7",
+      "date": "2026-12-26T20:10:30+00:00",
+      "stale": {
+        "shell": "Henno saw through the oven. Restore the missing chimney foot and fit the exposed hearth to the plinth perimeter in both historical damage states."
+      }
+    },
+    "assembly": {
+      "state": "partial",
+      "note": "Reconstructed both native variants and checked the open bays. Roof and existing AE transforms preserved. Separate damage and modern geometry untouched.",
+      "rule": "ced326bd19352cda490b0df1333fcc8ab04045e729117107f8589641072bdbcf",
+      "date": "2026-12-26T18:30:16+00:00",
+      "stale": {
+        "paint": "Visible blank interior in game. Add perspective return and distant bread racks in the unused Bakers storage atlas space.",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.geo",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.fgx",
+        "shell": "Henno saw through the oven. Restore the missing chimney foot and fit the exposed hearth to the plinth perimeter in both historical damage states.",
+        "effects": "Henno requests more debris. Restore old major roof span and refit the smaller debris to the collapsed fittings."
+      }
+    },
+    "game": {
+      "state": "waiting",
+      "note": "Henno to test the compact version in game including paving on slopes.",
+      "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
+      "date": "2026-12-26T18:30:17+00:00",
+      "stale": {
+        "paint": "Visible blank interior in game. Add perspective return and distant bread racks in the unused Bakers storage atlas space.",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.geo",
+        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_BAKERS_Bakery.fgx",
+        "shell": "Henno saw through the oven. Restore the missing chimney foot and fit the exposed hearth to the plinth perimeter in both historical damage states.",
+        "wiring": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast",
+        "effects": "Henno requests more debris. Restore old major roof span and refit the smaller debris to the collapsed fittings."
+      }
+    },
+    "shell": {
+      "state": "partial",
+      "note": "Revision 16 restores three lower brick chimney faces, closes the building-side return and fits a solid hearth to the stone edge. Closed the exposed Construction arch back. Reimported FGX has no open boundary above terrain on base or above hearth on arch. Worked unchanged.",
+      "rule": "bf46dd38b5a96ff4a017c282d5fa4ab67a43dc823db09ce8d9d89def8aae8b51",
+      "date": "2026-12-26T21:15:09+00:00"
+    },
+    "effects": {
+      "state": "partial",
+      "note": "Revision 15. Seven fitted cards, three at 135, 139, 145 units and four at 69 to 81 around the oven and stall. Both ASTs Pillaged only. Existing 3D breakage, burn, supplies and AE placements retained. Smoke and slopes need game review.",
+      "rule": "00b8ac95b805c04c0a50396697c556a83303461204376bd14dc7a990ef19408f",
+      "date": "2026-12-26T20:59:59+00:00",
+      "stale": {
+        "shell": "Henno saw through the oven. Restore the missing chimney foot and fit the exposed hearth to the plinth perimeter in both historical damage states."
+      }
+    }
+  },
+  "next": "Henno to check oven on uneven ground, smoke and repair in game."
+}

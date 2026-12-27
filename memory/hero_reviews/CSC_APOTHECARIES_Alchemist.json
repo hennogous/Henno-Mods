@@ -56,16 +56,12 @@
       }
     },
     "allocation": {
-      "state": "checked",
-      "note": "Standing 2,077 plus bench 194 and apron 8 gives 2,279. Service adds 219 for 2,498 of 2,500. Shell 1,903 plus Bakery 588 and apron 8 gives Construction 2,499 or 3,103 including shared frames. Pillaged 1,911 plus shared debris 16. At least 99.95 percent overlap across six projections of each building.",
+      "state": "partial",
+      "note": "2,303 Standard and 2,522 Service. Construction 2,503. Service and Construction still 22 and 3 over target.",
       "rule": "35bd58e2650df573183d029236c90af751a46d3bd3addaf4866d45fcb888ab3d",
-      "date": "2026-12-24T13:53:29+00:00",
+      "date": "2026-12-26T06:03:13+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/hero.log": "2f8e92902ff7c0fe90ce0bc5f4c7e9fa8437cab6f71b75a5a304a118a4c5e6ea",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Undersides/bounds.txt": "9ed5aac8d9c2b7a48cdaadce688e7f0c1f90af422b954dc50f0c0d225012a8fb"
-      },
-      "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast"
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx": "9e021c5cb05357bfb80d0726c87e81361cbaf2a91bfc21e1a3b03ab90f73ac3b"
       }
     },
     "structure": {
@@ -80,297 +76,329 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/Undersides/CameraRange.png": "164eb088f0785953d8982a392614857304af4b93e9f0f6e75463e9b73b57f6d8"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast"
+        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx"
       }
     },
     "service": {
       "state": "checked",
-      "note": "Earlier real adjacent Campus and University activated Pharmacologist with incense and copper present. Supply removal turned off source and art mirror. Revised paving checked under cart in Blender. Prior direct University removal left source active. No gameplay or delivery changes.",
+      "note": "Earlier real adjacent Campus and University activated Pharmacologist with incense and copper present. Supply removal turned off source and art mirror. Revised paving checked under cart in Blender. Prior direct University removal left source active. No gameplay or delivery changes. • adbaac4c — Active and inactive in the live test city. All three carts and bright Storage L present on 06. Bench beside tower clears cart. Four door/route sweeps × 2041 frames inclusive with the Service scenes applicable to each base. No tree or barrel strikes. District Worked controls delivery.",
       "rule": "b7fa2b0576917255e036cd2bf5e7979306dd6bc0994239b05e0803c44eccf9ee",
-      "date": "2026-12-24T13:57:37+00:00",
+      "date": "2026-12-25T05:28:22+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Service.png": "fb926b6feab10a0b65fd238ca1214e5a30ef204751f9eb254aef687c1fa0b2bf",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/WholeStones/play1.png": "4af29c62d7fccd75a6075c61b77e0296ce9e959b81be3ad18cda69ad3fe5551f",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "1d3fb8f57fc5da4bb29bea0b1d6b49c695a8e4980552b2e1cec26466a747067f"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast": "f626acab8579290e34cfe021aab5c7d19f67c83c36321cfe9b13bb88d7ea1154",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "a820b15d27ab0775170b54b64b4264149525661cde1829a13b18e26cc6864f10",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_03.ast": "ae58ebc1f463d8b0e6e098b850810a24cdc3e99fe65c6866af329e5a265780d3",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_04.ast": "14f2e575f5a4a5aa0460f322a5e99c6b9b09f42990782dab7e82a3e64433430b",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast": "4c1d50827b1987cead6cfb71970e6ed3c284a6ab498faa6a695ae8f2470cf5eb",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_06.ast": "885f54137893e4db8bab3473ea4ee462649951a909d6e162120ecb83ca3f94e5",
+        "Civ Supply Chains/Assets/CSC_ALL_Barrel_Classical_Worked.ast": "f683ffdc29fbfd4e20e1a37199402bf01b3cfab743a7e2a50891dedcbcc4cbb5",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Delivery.ast": "b4c0cf6f2784a6bb51b00825714df04dc4af7a04ae98ddcd4a09e531afe7bb7a"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast"
+        "yard": "Fit the painted exposed edge strips in slot 2 and preserve the pitch of each paving type.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx"
       }
     },
     "paint": {
       "state": "checked",
-      "note": "Kept approved leather, samples, metal and translucent receivers. B, B_2, N, M, O, G and E unchanged. Both liquid levels remain visible.",
-      "rule": "8cf22116eea827f30d052de0984069cb5eebac6b44273cf7563f24589e682d71",
-      "date": "2026-12-24T13:53:29+00:00",
+      "note": "ImageGen paintings registered to existing UVs for roof, lime, brick, wood, glass, metal and stone. Compared B-only views and standard and Service atlas against Firaxis campus, commercial and Watermill surfaces. Softer local relief and recesses, retint targets preserved. Await visual approval.",
+      "rule": "2e4a9a284771900fba087d4476c0d068f39783e7cacc20f6f100890e72ba5b58",
+      "date": "2026-12-24T16:45:48+00:00",
       "files": {
-        "project/tools/art/alchemist/paint.py": "57eba9c49f835604f5dd9f495f5f35acb703e7388bc4cad92db625baa518543c",
-        "Civ Supply Chains/Textures/CSC_Atlas_O_APOTHECARIES.dds": "a77381d56b44e1f70ee0313c00cf6c8c803039b15b6da35657670ef53b3c4833",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Before-after.png": "15de532e2259909d759d630d46df6700f8b0575f6a2734aca623ebbd282e89c6"
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/Blender-Study.png": "10fc052ca01a6e99e8689e865d650e3b61e79d2679ac54b40d2479526ec03846",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/Blender-Study_2.png": "377c07185d9ad333f18e441edee1b1395e4b64ceb9016187aed04fbb69fed8e3",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Painted-06/Alchemist-Soft.png": "74194a7a6684fef29f29a00abc4e4b4b853e138fbf0b9c3477e046749a5ac46b",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Painted-06/Swatches.png": "1e50e71e7fa0fccda850102f39e1d890a7c5e56f31d73e6fd9c4a2d09feb5cc4"
       },
+      "painted_sources": [
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Painted-06/Alchemist-Soft.png",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/Painted-06/Swatches.png"
+      ],
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
-        "paint": "verified painted source required"
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx"
       }
     },
     "relief": {
-      "state": "checked",
-      "note": "Two light directions with and without normals. Course edges and mortar stay aligned. Native named-region B/B_2/N/G checks passed. Shared scan has separate findings.",
-      "rule": "ae17c08343dcea9b31d240ccf5293fef966254a2b71ac891f541e86efa69d851",
-      "date": "2026-12-24T13:57:37+00:00",
+      "state": "partial",
+      "note": "Retained registered Painted-06 normals. Regenerated shared G against standard paint and N. Kept brass, iron and copper, aligned the knob and removed metalness from violet glass. Hero and companion checks passed for both variants. Verified installed Windows and MacOS cook. Live daylight and night review still open.",
+      "rule": "6b3ea237f348c2c4bfdd1d0d45a8b04533dc562fb81e9b11e032a5843a5ab2ff",
+      "date": "2026-12-26T07:16:38+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/relief.png": "24a16a93fa90be360a450457ff5b8d7c0a8743002aa523e1b59389380484fa41",
-        "project/tools/blender/csc_model/textures/alchemist.json": "86d193390beef7f3ac5dcb589c01195bbe05fb90aa843b61a912448ffec85432"
-      },
-      "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
-        "paint": "verified painted source required"
+        "Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds": "d48222c2a2a702fe237f9a5ced9dcfbbf30da5884fd992610988629c00ebc25f",
+        "project/tools/art/companions/BUILDING_CSC_APOTHECARIES_ALCHEMIST.json": "d88bf7af0a01b545063a61831aa81997b431d8d7f7639cecb9bfc3f286c2c90c",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apothecaries-Painted-06/recheck-Alchemist.log": "263f0cb3cea73e785d128e9ca055cd6be93380326dcc8f7d7ed6b66b59e92032",
+        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
+        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "76c4cb3ca2b7ddfb72c68bffa94dfc1673bc11108fdb50640a32c42dffa40e4e"
       }
     },
     "shell": {
-      "state": "checked",
-      "note": "Reviewed Construction and Pillaged around the building from level to overhead with backface culling. Checked exposed walls, deck, roof opening, tower belt and boiler. The earlier smoke, scaffold and clear opening checks still apply. No upward-facing camera is required.",
+      "state": "partial",
+      "note": "HearthStock with coping, firebrick and planks, StillBreakage with fallen copper and roofing. Original shell, scaffold triangles and appearance preserved. Native split positions and UVs verified. Await in-game platform and scaffold contacts.",
       "rule": "bf46dd38b5a96ff4a017c282d5fa4ab67a43dc823db09ce8d9d89def8aae8b51",
-      "date": "2026-12-24T13:57:37+00:00",
+      "date": "2026-12-24T19:12:12+00:00",
       "files": {
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_CON+PIL.fgx": "3c95892f8cfafd88978dc750d80d2d140b4b33d5a8937f70a52ee5d605f494b8",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Undersides/clearance.log": "52901b33de88f47954ab9a56f5da530f91f4c6976f93ba027ce4b66932225281",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/Undersides/CameraRange.png": "164eb088f0785953d8982a392614857304af4b93e9f0f6e75463e9b73b57f6d8"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/_FINAL/CN6/CSC_APOTHECARIES_Alchemist_CON+PIL.cn6": "262a5ee4b9dd88fec43b3ed9b9ac2eaabdd1d87f5082b5cb176117566b99c187",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Platform-stock/Construction.png": "d258346552f90f983e2df89ec5c5c8d9065c1036ec8f912bf54aa9d0a3583d8b",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Platform-stock/Pillaged.png": "5ebb856ea993916668fc8793de100ca64f8569d07b2ebe22ab15e94c4858e203"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast"
+        "yard": "Fit the painted exposed edge strips in slot 2 and preserve the pitch of each paving type.",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx"
       }
     },
     "effects": {
-      "state": "checked",
-      "note": "Two Firaxis PROP_Scaffold_A children visible only in Construction. Rechecked scale against five other heroes after Henno flagged the first enlarged frames. Wing 0.76, tower 0.78. Lowered damage smoke to local z 97 inside the tower after the original source became exposed. Verified screened source and clear exit. No change to Worked chimney.",
-      "rule": "1a27a09f205dcc028e4819404701c0a61139f9140097ffade8b6accfd3dd086b",
-      "date": "2026-12-24T13:57:37+00:00",
+      "state": "partial",
+      "note": "Both variants checked for exclusive stock and breakage and DefaultBurnMaterial only on visible Pillaged geometry. 41 isolated tests pass. Need live burn, smoke and repair check. • adbaac4c — Same camera shows scaffold and custom materials in Construction, burnt shell and debris after pillage, room lights out and district delivery and barrels hidden on both whole-district states. Repair restored all three. Unbuilt was not independently exercised in this test.",
+      "rule": "00b8ac95b805c04c0a50396697c556a83303461204376bd14dc7a990ef19408f",
+      "date": "2026-12-25T05:28:22+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/States.png": "8f2450c0b53c4eb2bde830f1bd4e4e1a0bccc6d5279abad94bf8244ed9b57f34",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/TowerBreak/kit.log": "8e50e3d8724c0485f84b2eb655c0453e04e1286fcdbdb75de8fba301abae825f",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Neighbours.png": "f4774f6823e2d7512ee14c210579aaf1f9394970b18a5c34b3d288209fac21af",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/BakersConstruction.png": "6b33a7c80caf3a43bf2252cdc667cace0efd1c490f2e588e94c5ec975c792219",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast": "3fcfd0bd9538673957ac82cc3794989299f71e823e39d21008cca3d93c378d80",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "1d3fb8f57fc5da4bb29bea0b1d6b49c695a8e4980552b2e1cec26466a747067f"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast": "f626acab8579290e34cfe021aab5c7d19f67c83c36321cfe9b13bb88d7ea1154",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "a820b15d27ab0775170b54b64b4264149525661cde1829a13b18e26cc6864f10",
+        "Civ Supply Chains/Assets/CSC_ALL_Barrel_Classical_Worked.ast": "f683ffdc29fbfd4e20e1a37199402bf01b3cfab743a7e2a50891dedcbcc4cbb5"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
-        "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast"
+        "yard": "Fit the painted exposed edge strips in slot 2 and preserve the pitch of each paving type.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
+        "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx"
       }
     },
     "lighting": {
       "state": "partial",
-      "note": "Still house, gain 0.86. Filtered Y95 0.144 to 0.106 on the gable and side, 0.174 to 0.128 on the tower. Gable spill 113/31/3 and tower 125/18/5. Unchanged firebox. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change. Earlier evidence follows. Bakers CSC_Atlas_E_BAKERS and Firaxis DIS_COM_Base_E compared in Emissive.png. Whole elevation UV3 on glass, reveals, posts, plaster and stone. Filtered red values at pane, receiving frame and outer wall about 129/31/3 for gable and 144/18/5 for tower. Verified glow in cooked game, ember bed below still, cold shell, unlit props and preserved neighbour cells.",
-      "rule": "0775ac6926cba51f04e228e81420216cf5610b177b4cc4224f9ed2c2501df024",
-      "date": "2026-12-24T14:42:43+00:00",
+      "note": "Still house, gain 0.86. Filtered Y95 0.144 to 0.106 on the gable and side, 0.174 to 0.128 on the tower. Gable spill 113/31/3 and tower 125/18/5. Unchanged firebox. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change. Earlier evidence follows. Bakers CSC_Atlas_E_BAKERS and Firaxis DIS_COM_Base_E compared in Emissive.png. Whole elevation UV3 on glass, reveals, posts, plaster and stone. Filtered red values at pane, receiving frame and outer wall about 129/31/3 for gable and 144/18/5 for tower. Verified glow in cooked game, ember bed below still, cold shell, unlit props and preserved neighbour cells. E calibration passed. Warm windows at midnight, dark in damage and construction. Recheck after repaint. • adbaac4c — Checked shared E, active midnight and day and dark whole-district Construction/Pillaged night. No new inactive midnight capture in final install.",
+      "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
+      "date": "2026-12-25T05:28:22+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "24893b549fb5e4595d7b2cb8ba2157937da431b03da64e9e55d89bc7e9ae5b8a",
-        "project/tools/art/alchemist/prepare.py": "6c6f5e717d9aa8e9fb9b155585bb77b05a46ba012e240fde61fd6371b8fa6ad8",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Day-night.png": "dae7aed6d5106f5402fd44c9e45fe7c4b97ffd77d0397694fa8959d56587ecbf",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/BoilerNight.png": "dc34761093674bc5181cbc0ee0597d1a509735b0f4c8bddb37490c8cb6b915de",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Emissive.png": "5c40a5b1a3d700b5faaee11340b04dab4d56895342ae65175524e2ca8e8a3329",
-        "project/tools/art/audit_hero.py": "2074798d57285ad98fbed7aeaa728a1959702b2fa19094982a3f7016b6979812"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast": "f626acab8579290e34cfe021aab5c7d19f67c83c36321cfe9b13bb88d7ea1154",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "a820b15d27ab0775170b54b64b4264149525661cde1829a13b18e26cc6864f10",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758",
+        "Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds": "ec004ca46eee296442efc2fc2aaf164868198364d18cb048018cb759717ad493"
       },
       "stale": {
-        "lighting": "changed or missing project/tools/art/audit_hero.py"
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "yard": "Fit the painted exposed edge strips in slot 2 and preserve the pitch of each paving type.",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx"
       }
     },
     "ao": {
       "state": "checked",
-      "note": "Rebaked standing building, damaged shell, bench and cart. Verified 650 padded charts and neighbouring cells at each independent mip. Shared scaffolds retain their own materials.",
+      "note": "Rebaked standing building, damaged shell, bench and cart. Verified 650 padded charts and neighbouring cells at each independent mip. Shared scaffolds retain their own materials. • adbaac4c — Consolidated storage and bespoke prop AO into AO2 free space with edge padding and remapped prop UV2. Three existing hero quadrants preserved. No new bake on unchanged hero meshes.",
       "rule": "49c8bd7f2e92a52f19e55be6a39aebd8209bf9705181029edb9cd149b59bf1b2",
-      "date": "2026-12-24T13:57:37+00:00",
+      "date": "2026-12-25T05:28:22+00:00",
       "files": {
-        "project/tools/art/alchemist/bake.py": "ef1bc720d3225261e35c73af5d7b2ec7c386d71bff7c54fec01a6ef6354539f2",
-        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "12c573d35c3e068bd1bd739ec5b66c6ce77606bfe65421d25547ded5e08fde98",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/CSC_Atlas_AO2_APOTHECARIES.png": "4f6a020538c98465ddeafe5e658185cb0d5d487bcb878637ac65f497b059cfb6",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Undersides/bounds.txt": "9ed5aac8d9c2b7a48cdaadce688e7f0c1f90af422b954dc50f0c0d225012a8fb"
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast"
+        "yard": "Fit the painted exposed edge strips in slot 2 and preserve the pitch of each paving type.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx"
       }
     },
     "atlas": {
       "state": "checked",
-      "note": "GIMP reloaded two 2048 paint layers, both Storage layers and 14 paths. Verified neighbouring cells at every independent mip. Rebuilding the loft preserves the Alchemist. Shared linear opacity map on both appearances.",
+      "note": "Reopened 2k XCF with six registered 1k layers, 14 paths and preserved storage filters. B, B_2 and N repacked to 1k including storage. Lighting follow-up remains. • adbaac4c — Both paints and five utility DDS sheets match Working Files at 1024. Shared 512 E. Four materials with no pilot maps. Two bespoke cobble decals independent. Retint master retained.",
       "rule": "4864f883d3e49dfc5e5b8417d5150b5d431acb80c3f1a3840a808edcf57347b7",
-      "date": "2026-12-24T13:57:37+00:00",
+      "date": "2026-12-25T05:28:23+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/CSC_Atlas_B_APOTHECARIES_2k.xcf": "63bc7435a5cd61da4e662f2258fc2fa084b1b8cefa6a1d0201c916a6e606d732",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/CSC_Atlas_O_APOTHECARIES.png": "4633c7aada6325032afa50d5e62c28173d5c88d6ecac424df3b36a72577be2ea"
+        "Civ Supply Chains/Textures/CSC_Atlas_AO2_APOTHECARIES.dds": "5f9ca50ceb3dd6e4ee108b7eddc632d17a471281b91467db98ebf3cd34fdf565",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES.dds": "3a9fe927eb5b1c311f96cd0f5ce5ad66c2950128633ece7a076040bf8f525a5d",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_APOTHECARIES_2.dds": "7dbd1b5b5fb74811f54b1b8d4a0abafcbdade5e78e913cc58551339e15d0a41f",
+        "Civ Supply Chains/Textures/CSC_Atlas_G_APOTHECARIES.dds": "5028481ce1d6308f0409f9c36890487f058e955a92968416312d0370fd1e621c",
+        "Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds": "6e6fafe522ff2a4b1ada96a4ffd37c3e5bcbb730e457fadcce23d308c3a072c3",
+        "Civ Supply Chains/Textures/CSC_Atlas_N_APOTHECARIES.dds": "039fc4b8092400a740f1b68924eda8d96671f2b763c049045618779ad3ff222b",
+        "Civ Supply Chains/Textures/CSC_Atlas_O_APOTHECARIES.dds": "a77381d56b44e1f70ee0313c00cf6c8c803039b15b6da35657670ef53b3c4833",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Atlas/CSC_Atlas_B_APOTHECARIES_2k.xcf": "cb4f77ddccddbe48a4439603f8b4a23b8ac40c7ed4753c1d041951489c5bda98"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
-        "paint": "verified painted source required",
-        "lighting": "changed or missing project/tools/art/audit_hero.py"
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "yard": "Fit the painted exposed edge strips in slot 2 and preserve the pitch of each paving type.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds"
       }
     },
     "assembly": {
       "state": "checked",
-      "note": "Updated standing and damaged exports and bench and cart AO coordinates. Apron unchanged. Both saved ASTs preserve AE placements and material bindings.",
+      "note": "Updated standing and damaged exports and bench and cart AO coordinates. Apron unchanged. Both saved ASTs preserve AE placements and material bindings. • adbaac4c — Saved AE layouts, duplicate Herbalist removed. Native group, split count, barrel and variant checks passed. See the closeout table in project/docs/art/apothecaries-quarter-art.md and Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout.",
       "rule": "ced326bd19352cda490b0df1333fcc8ab04045e729117107f8589641072bdbcf",
-      "date": "2026-12-24T13:57:38+00:00",
+      "date": "2026-12-25T05:28:23+00:00",
       "files": {
-        "project/tools/art/alchemist/native.py": "e12c0ea6916513124b742169673912dd52ae9864f5a1121845a4341e41c5ac22",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast": "3fcfd0bd9538673957ac82cc3794989299f71e823e39d21008cca3d93c378d80",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "1d3fb8f57fc5da4bb29bea0b1d6b49c695a8e4980552b2e1cec26466a747067f"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast": "f626acab8579290e34cfe021aab5c7d19f67c83c36321cfe9b13bb88d7ea1154",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "a820b15d27ab0775170b54b64b4264149525661cde1829a13b18e26cc6864f10",
+        "Civ Supply Chains/Assets/CSC_ALL_Barrel_Classical_Worked.ast": "f683ffdc29fbfd4e20e1a37199402bf01b3cfab743a7e2a50891dedcbcc4cbb5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_E.mtl": "9bd0ce5fe11df2fb2e02ad8d911d07e02ff34c8f2db6242343ec5d6e87309f2b",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_E.mtl": "02dd58c52f4a24055d2045cc2c84f5253f23b63c05546dc64f28b786c328e2b3",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_NE.mtl": "753bd11abc267cc8b6c5ca8b90c110e694a69fbb6d427f12c89c72e21f505af5",
+        "Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl": "cb761596a557d8cfebc12816395bae3a76189aaa1fa458584686d665634fe758"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
-        "paint": "verified painted source required",
-        "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "lighting": "changed or missing project/tools/art/audit_hero.py"
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "yard": "Fit the painted exposed edge strips in slot 2 and preserve the pitch of each paving type.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
+        "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds"
       }
     },
     "wiring": {
       "state": "checked",
-      "note": "Stage 4 Science source, Lua mirror, range, real selection, 04/05 sets, XLP and project checked. Shared O DDS/TEX registered. No gameplay change.",
+      "note": "Shared apron only. All active variants resolve the same material, with legacy kit files preserved. Checked project items, AE index and SDK cook.",
       "rule": "f2abb12295558149022caa56b39f58ead08e43142bda09eb0ec0528defefc2f4",
-      "date": "2026-12-24T13:57:38+00:00",
+      "date": "2026-12-25T18:50:21+00:00",
       "files": {
-        "Civ Supply Chains/ArtDefs/CSC_Landmarks.artdef": "93547181e11f707aa089979e66c57a678003313a206525d96e7ccde362a70d6e",
-        "Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef": "87de193651ed8cf5c46334764544ddbde8fe9439c3951449e4a064fde2bb443d"
+        "Civ Supply Chains/Materials/CSC_ALL_Decals.mtl": "edb3ec06e4c63bb8788fb105be6c6ec50bd9c0f85d4ff579d8158517fe45cdb3",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast": "e66b2326b16796073357fdc01c29336f8cb48cbfad1d843d2a60b340f6a87007",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "df85cdc2381bb80f94d69d8e1fc405ac5bb4acfcd6744c67fc2ddf4a8b1fdb25",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx": "0df8b48391ab14ac13f5ab4ef36e556391ad8214cdf0d04f07f3d71f2abddc43"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
-        "paint": "verified painted source required",
-        "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "lighting": "changed or missing project/tools/art/audit_hero.py"
+        "yard": "Fit the painted exposed edge strips in slot 2 and preserve the pitch of each paving type.",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
+        "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds"
       }
     },
     "audits": {
-      "state": "partial",
-      "note": "Self-check. Zero native hero findings and 21 hero and progress tests passed after removing four underside-only probes. Three wider test failures concern Quarter fountains. Quarter findings concern the base 05 fountain, all-Services selection and Apothecary barrels. Prior broad texture scan flagged neighbouring paint and whole-sheet normal statistics. Alchemist named regions passed.",
+      "state": "checked",
+      "note": "Native FGX pitch, all three UV sets, opaque inner joins and transparent strip guard verified. Strict Quarter audit clean. Native hero audit clean with advisory counts retained.",
       "rule": "35d24b0e5200972461ed4ec155e544dff1b494e75208b4913b34d09a03c6fd9d",
-      "date": "2026-12-24T13:57:38+00:00",
+      "date": "2026-12-26T06:03:14+00:00",
       "files": {
-        "project/tools/art/heroes/CSC_APOTHECARIES_Alchemist.json": "06337385f3f0bb52ad60f6219ed1ecac642e31ea79b705ed09005a60ca53f221",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/quarter.log": "346dccac8234107dd98cadac15be9d1093934e613cb202cf235f01bdb989e441",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Undersides/test.log": "ff7144566ed4752260fed1a240a3a097936e8c34d7c650209577cee1aa9c811e",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/Undersides/camera-hero.log": "2f8e92902ff7c0fe90ce0bc5f4c7e9fa8437cab6f71b75a5a304a118a4c5e6ea",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/Undersides/camera-tests.log": "0af793524bac2643d00349304a2ad2675fc4fa2279c2c1928ce2ca67127a8663"
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx": "9e021c5cb05357bfb80d0726c87e81361cbaf2a91bfc21e1a3b03ab90f73ac3b",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast": "e66b2326b16796073357fdc01c29336f8cb48cbfad1d843d2a60b340f6a87007",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "df85cdc2381bb80f94d69d8e1fc405ac5bb4acfcd6744c67fc2ddf4a8b1fdb25",
+        "project/tools/art/aprons/verify.py": "c0d4a73577911afe3223f8ad0167799ae76e5c1099219660b00d098faf267edf"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
-        "paint": "verified painted source required",
-        "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "lighting": "changed or missing project/tools/art/audit_hero.py"
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds"
       }
     },
     "cook": {
-      "state": "partial",
-      "note": "Production and staged CSC_Tilebases matched byte for byte (fc07bdd261f3b4db). Install the current cook and matching AO2 and verify load at the combined review.",
+      "state": "checked",
+      "note": "SDK Tilebases XLP 4588AEBD81FB60879E54212F4605B6346679EB6805B0CEBAFA89FE987B0E046C. Shared B and H only for paving. Eleven matched mip levels. Desktop/Codex/CSC_ALL_Decals-04/Checks.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-24T13:57:38+00:00",
+      "date": "2026-12-26T06:03:13+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/Undersides/production/BLPs/Landmarks/CSC_Tilebases.blp": "fc07bdd261f3b4db174c626ab0ddd9a63ed55e0807fbb2104a0aa17428068c85",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Undersides/cooker.log": "f1ddc7aedc1ec7f55cf07e26919542788fd30d2eae1fca1f33b9b6613aaadc26"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast": "e66b2326b16796073357fdc01c29336f8cb48cbfad1d843d2a60b340f6a87007",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "df85cdc2381bb80f94d69d8e1fc405ac5bb4acfcd6744c67fc2ddf4a8b1fdb25",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx": "9e021c5cb05357bfb80d0726c87e81361cbaf2a91bfc21e1a3b03ab90f73ac3b",
+        "Civ Supply Chains/Textures/CSC_ALL_Decals_B.dds": "ae122a1c856dbc0b570032cf937174a175d2be458f4077db17dafffda5e31285",
+        "Civ Supply Chains/Textures/CSC_ALL_Decals_H.dds": "1f80c7f50dec2df56cd6e30442df0e53b989a71b9af71b7ce0dc07c3c1923ba1"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
-        "paint": "verified painted source required",
-        "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "lighting": "changed or missing project/tools/art/audit_hero.py"
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds"
       }
     },
     "preview": {
-      "state": "checked",
-      "note": "Rendered the native exports from 24 directions at 10 elevations from level to overhead. Reviewed selected views of Worked, Service, Construction and Pillaged in CameraRange.png. Ground clipped at grade, shared scaffolds plain. Prior in-game comparisons predate the repair.",
+      "state": "partial",
+      "note": "Desktop/Codex/CSC_ALL_Decals-04 matched standard views and Service checks from exported meshes. Self-check only. Damage and live terrain review separate.",
       "rule": "7e251fa6ca3ea411599e661584b86948a40cb55fd3c5f484cf5f736137fb400f",
-      "date": "2026-12-24T13:57:38+00:00",
+      "date": "2026-12-26T06:03:14+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Undersides/Elevations.png": "8d52852bf117aeb7f8645b14f8097e1748bbfc206350d36b15e1a33a19828550",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/Undersides/CameraRange.png": "164eb088f0785953d8982a392614857304af4b93e9f0f6e75463e9b73b57f6d8"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast": "e66b2326b16796073357fdc01c29336f8cb48cbfad1d843d2a60b340f6a87007",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "df85cdc2381bb80f94d69d8e1fc405ac5bb4acfcd6744c67fc2ddf4a8b1fdb25",
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx": "9e021c5cb05357bfb80d0726c87e81361cbaf2a91bfc21e1a3b03ab90f73ac3b",
+        "C:/Users/Shadow/Desktop/Codex/CSC_ALL_Decals-04/Sides.png": "60e7f10edb856fe60dc6b4f0fabb055c4a09843b16e01891890d12cd6ee9c38d",
+        "C:/Users/Shadow/Desktop/Codex/CSC_ALL_Decals-04/Variants.png": "af3550061af74c846ff38a723de6196d8d9feb41deb8449593626edc781f85af"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
-        "paint": "verified painted source required",
-        "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "lighting": "changed or missing project/tools/art/audit_hero.py"
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes."
       }
     },
     "game": {
-      "state": "waiting",
-      "note": "Henno requested one combined in-game review for all buildings. Earlier evidence predates the underside repairs. DX11 at 3840 x 2160 vanilla maximum zoom. Checked permanent paving in the five states, road approach, two layouts and night captures at the inland site. Earlier WallBellows game verified Service off, on, pillage, repair and off with supply removal. Art mirror remained set during pillage but damaged model displayed. Flat, hill and river samples captured, foreground partially obscures river hearth. Preferences and autosaves restored. Full route coverage remains open.",
+      "state": "partial",
+      "note": "DX11 vanilla maximum. 000, 110, 111, 110 and restored 111 verified, store changes on 06 only. Midnight, pillage and repair captures. Direct SetPillaged caused sources 000 with mirror 111 in damage capture. Restored 111. Service bench moves relative to standard in AE. • adbaac4c — Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout/second. Actual 000 and 111, repair, active midnight, 24 icon resolutions and isolated state previews at vanilla maximum. Stacked Strategic View damage on simultaneous manual pillage. Normal pillage refresh and terrain extremes still open. • 005bd7a0 — Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout/gated • 143.9 seconds to map. Confirmed stoppage on either or both endpoints in the live test city, donkey moving after repair. FireTuner sequential hits show one sprite, same-command damage still overlaps. Ordinary player pillage and terrain extremes not verified.",
       "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
-      "date": "2026-12-24T13:57:38+00:00",
+      "date": "2026-12-25T05:49:19+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/WholeStones/Game01/autosave-check.json": "9b905cb578a2b375c3f7abd90d65dbb925e203cb341aed367b3229da6200dd9f",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Alchemist/WholeStones/Game01/session-closed.json": "f79f0dbbec87f8b1b945945413297a8f75d5dcd36d9ce18f6a6588369b320c15",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Tower.png": "41b55eb96a3bedc39f1bbfc87bc0ca53d10f765e64f0ae208bec4a69194b64b1",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/BoilerNight.png": "dc34761093674bc5181cbc0ee0597d1a509735b0f4c8bddb37490c8cb6b915de",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Terrain.png": "03aa4d53459a71e7a90b4f292f4c344f28e49a762823eeeef8a8614bf18cafe0",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Service.png": "fb926b6feab10a0b65fd238ca1214e5a30ef204751f9eb254aef687c1fa0b2bf"
+        "Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef": "7b5ed11d86ca4baa2bac119c03ad1a2d4772493768251094d5f76af348e6e4f1",
+        "Civ Supply Chains/ArtDefs/CSC_Landmarks.artdef": "11de2868d8c0325820d458f237e6bcbcc34e7541266aa6b774a5b4523f94da35",
+        "Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua": "3accc6b0433e5a27a2138e5e5e6078e385e31d51aaef68291facc809b834889d"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
-        "paint": "verified painted source required",
-        "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "lighting": "changed or missing project/tools/art/audit_hero.py"
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
+        "cook": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.geo",
+        "game": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
+        "yard": "Fit the painted exposed edge strips in slot 2 and preserve the pitch of each paving type.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
+        "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
+        "audits": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.geo",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds"
       }
     },
     "handoff": {
-      "state": "checked",
-      "note": "Working Files/3D Art/APOTHECARIES/Alchemist. Updated four masters, CN6s, source data and shared AO2. All five masters reopened with zero validator errors. Review/Undersides contains comparisons and checks.",
+      "state": "partial",
+      "note": "Working Files/3D Art/Quarters/CSC_ALL_Decals-04. Packed Blender meshes reopened, previous files in review Checks/before. Keep original DDS sources for rebuilds.",
       "rule": "29ac1dba5789c33c7a4751f00e8703a686a14395d5d070ffc5d854216d7bd0f3",
-      "date": "2026-12-24T13:57:38+00:00",
+      "date": "2026-12-26T06:03:14+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/HANDOFF.md": "607e9ad12ebba9c28958333ad9b8d725bbc98785124a312a3be4cb9160d7381f",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/_FINAL/CSC_APOTHECARIES_Alchemist_FINAL.blend": "7fda85d22f4f4661eaac83aa64355ac868dd78614b62a50bc679f430ee854df4"
+        "project/tools/art/aprons/README.md": "87ccf4503790bb661952b8320a881534ead99801d245de9cc4533542779e0cee",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/Quarters/CSC_ALL_Decals-04/CSC_ALL_Decals.blend": "d714597c9c4cadb73972f0ca6bad22a781a561301fcd6bcea2b58570f933bbe3"
       },
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
-        "paint": "verified painted source required",
-        "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "lighting": "changed or missing project/tools/art/audit_hero.py"
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds"
       }
     },
     "acceptance": {
       "state": "waiting",
-      "note": "Henno approved 2,500 vertices and the WallBellows study for production. Awaiting review of the tower, road clearance and Bakery sections on the terrace and tower scaffold. No commit or push.",
+      "note": "Henno approved 2,500 vertices and the WallBellows study for production. Awaiting review of the tower, road clearance and Bakery sections on the terrace and tower scaffold. No commit or push. • adbaac4c — Art closeout committed locally. Awaiting visual sign-off and ordinary gameplay pillage check. No push.",
       "rule": "1343f0594b6f14ab2cafe481d9115479ef5e302998c72e9e26d640ab6e0c6cd4",
-      "date": "2026-12-24T13:57:38+00:00",
+      "date": "2026-12-25T05:28:24+00:00",
       "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast",
-        "paint": "verified painted source required",
-        "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast",
-        "lighting": "changed or missing project/tools/art/audit_hero.py"
+        "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
+        "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
+        "lighting": "changed or missing Civ Supply Chains/Textures/CSC_Quarter_Windows_E.dds",
+        "cook": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.geo",
+        "game": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
+        "yard": "Fit the painted exposed edge strips in slot 2 and preserve the pitch of each paving type.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
+        "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
+        "audits": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.geo",
+        "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
+        "handoff": "changed or missing project/tools/art/aprons/README.md",
+        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_Atlas_M_APOTHECARIES.dds"
       }
     },
     "yard": {
-      "state": "checked",
-      "note": "Extended the apron around the amber receiver. Fitted 311 whole and square cobbles, each with a bevel, using the Apothecary paint and relief. B and H alpha agree at every mip. Eight transparent edges with 10.87 texels of clear space or more. Maximum road alpha 88/255 under stones on both 04 and 05. No change to either road. All five states in both ASTs. Compared with and without paving in Blender and old and new in game.",
+      "state": "partial",
+      "note": "32 vertices, previously 40. One continuous ten-course painted edge beside the tower, plus a rotated edge under the receiver. Closed the gap beneath the bellows. Slot 2 packs two painted Stage 3 edges with soil sampled from the original Alchemist painting. Uniform pitch across each material. Blender review complete, live terrain pending.",
       "rule": "d919f0efb3d86b415cda95f8a6b77ac881e6138f2dbc93d1e8aa33397acaabf5",
-      "date": "2026-12-24T13:57:36+00:00",
+      "date": "2026-12-26T06:03:13+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Apron.png": "899c44eefcf78462ebb66f3e51fb3d68ccdf839a4b061bf6f2e322dc5bddddb1",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Roads.png": "b54af50274de301a266d47bddb673e99a51098f674be0d4f414bb2c274164e76",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Standard.png": "97df0de4574a5f60df81e700bf04d637911fae8a0ce7b2f54f8c49e147deac5a",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/All.png": "31337fddd4aa2cd2dad31d3b3d37dbe3daada31dac5413963f0c286195340bac",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/WholeStones/roadcheck.log": "5f9a8838025463cb545a7d1acbc5bd89651ca0f09f862047b00e53324d833336",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/WholeStones/repro.log": "c8b782d2f7c3b5ca2da4b1f052d380553c1c33401cdc9010c5dad18c82e7a867",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/Corner.png": "609c378f65befed4fa3ffca224414e5af41461d7bd5afa43dc44b10b18c2fbdb",
-        "project/tools/art/alchemist/paving.py": "49439bca192fb3a7cb136c2f4c6cdbd20e97b9cf24c42993554112b2bad9e7ad",
-        "Civ Supply Chains/Textures/CSC_APOTHECARIES_Alchemist_Cobbles_B.dds": "40740ecf8b426e922a9c71438ab136c8a8b1095eb304ef67f5ae32d7e485ab0e",
-        "Civ Supply Chains/Textures/CSC_APOTHECARIES_Alchemist_Cobbles_H.dds": "df04f04f768acc6769b039dcf2f30481f6256947d4fd79f0801c6b9e26eedfe2",
-        "Civ Supply Chains/Materials/CSC_APOTHECARIES_Alchemist_Cobbles.mtl": "ee541af90411f0f3623902c5678823ee7a9990a66e8c2af39613183741e8a527",
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx": "d0bb8dad5e68b5f890cf3645476de80c80081955aa8ce08693b158c09c6c2ce2",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/WholeStones/plan0.png": "64dd62db731a175af74b7e99b621e2d6c6885f666c229d622503ddd30974496e",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/WholeStones/plan1.png": "ca95ec1e2dff933e5232aba0cd5d309f0ad41784a492aa818280ebdbf98677fd",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/WholeStones/play0.png": "3ac848e8c1684ab1ff0f71d1efb15962e90e9d20f102eface912cd91cdee98d6",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/Review/WholeStones/play1.png": "4af29c62d7fccd75a6075c61b77e0296ce9e959b81be3ad18cda69ad3fe5551f"
-      },
-      "stale": {
-        "site": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Classical_Base_05.ast"
+        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx": "9e021c5cb05357bfb80d0726c87e81361cbaf2a91bfc21e1a3b03ab90f73ac3b",
+        "Civ Supply Chains/Textures/CSC_ALL_Decals_B.dds": "ae122a1c856dbc0b570032cf937174a175d2be458f4077db17dafffda5e31285",
+        "Civ Supply Chains/Textures/CSC_ALL_Decals_H.dds": "1f80c7f50dec2df56cd6e30442df0e53b989a71b9af71b7ce0dc07c3c1923ba1",
+        "project/tools/art/aprons/layout.py": "c34831b47cf131c0f90d79b02063206ccc6d7dd242663c279bfab620fb823c3b",
+        "project/tools/art/aprons/atlas.py": "c2919ea620c08d62500b3db51dd1f0c67398808058b2f068522e3e304538f557"
       }
     }
   },
-  "next": "Henno moved the standard table in AE. The Service table still has the earlier transform. Henno requested omitting the table from both the icon and the SV sprite. Henno approved the table-free icon. Wired cell 6 and eight DDS sizes, verified the icon cook and saved the XCF. The SV sprite uses the same table-free 2D AST as the icon. Editable master and six exports in Working Files. Henno requested the stair shadow fix and installation. Installed and verified cell 6 and all six table-free SV states with shadow cutoff at y=164. Live package preserves existing Bakers and Tailors pillage sprites. See Desktop/Codex/Alchemist/StrategicView-Stairs/installed.json and installed-routes.log. Preserve AE placements. Recheck changed base 05 and standard assembly before production. Hold 3D installation and in-game review for the combined pass, including AO2, river, delivery route, Service transitions and University removal."
+  "next": "Review G/M in daylight and at night at vanilla maximum zoom. Check exposed edges on live terrain at maximum zoom and during zoom transitions. Retain Apoth-Closeout/gated review and prior pillage, terrain, lighting and acceptance checks."
 }

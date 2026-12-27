@@ -1,0 +1,357 @@
+{
+  "hero": "CSC_TAILORS_Fashion_House",
+  "checks": {
+    "yard": {
+      "state": "partial",
+      "note": "Captured edited 09 matrices. Mirror meets arcade, outer post touches shrub, skirt meets small plant and screen touches arbor as saved. Kept shared path. Mirrored foliage uses positive AE rotations and uniform scale. Check on slopes and cooked wear.",
+      "rule": "d919f0efb3d86b415cda95f8a6b77ac881e6138f2dbc93d1e8aa33397acaabf5",
+      "date": "2026-12-26T15:47:35+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Plan.png": "c03b89012c5283b2ae436aaec9755b3f432e60f6facdbafbe474192d81030dab",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/approved.json": "2594bb3f088550c82fac427052ea1479a1a05c99dfd24953e618d50f98194795",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Standard/placements.json": "1f484bba458d030cd68da44229b716e4a23d780854d44857f86b99d9e84a258f",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Review/Views/CSC_TAILORS_Fashion_House_SV_Input.png": "f5c3018c45266d60080d06651cd276874ef26b15a6244c69824258136220ab71"
+      },
+      "stale": {
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+      }
+    },
+    "wiring": {
+      "state": "checked",
+      "note": "Henno requested installation in the mod for AE and game review. Promoted Pair 10 under existing Standard/Service names. Old assemblies and geometry suffixed _old. Both source and installed Landmark entries retained, Tourism property, Lua and range checked. AssetCloud repaired after AE refresh, verified every active dependency and XLP entry. See Install-10 backups.",
+      "rule": "f2abb12295558149022caa56b39f58ead08e43142bda09eb0ec0528defefc2f4",
+      "date": "2026-12-26T15:47:13+00:00",
+      "files": {
+        "project/tools/art/fashion_house/promote.py": "c7433b33342bcc65f24b978690fb72e86e232dfc99d17b4fd02a71a9a382976f",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Install-10/Before/installation.json": "9305457a09efa2eb10460bab4f9f7cc48bf6a8fc6ba470c84181585c95baea03",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House.ast": "35fbc6948d22f157c4a1efa320dc4a8b8af93c5e540c580884e44dedef580dab",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Fashion_House_2.ast": "6c5cff70579634db095c4823286c0380a7178ad434cc6cb879593b3004f2b193",
+        "Civ Supply Chains/XLPs/CSC_Tilebases.xlp": "506767ac775c03db5f85372c159d45475037138165dcf467cbbe025164a4d6de",
+        "Civ Supply Chains/Civ Supply Chains.civ6proj": "789d2bb018ee0dbd1e1cfc4ddf633a5dcf5d018724252dedce283f4f25436605"
+      },
+      "stale": {
+        "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj",
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "paint": "Restore the original shared fitting mirror finish on both palettes, preserving Pair 10 frames and placements.",
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md",
+        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json"
+      }
+    },
+    "cook": {
+      "state": "partial",
+      "note": "Mirror-11 in CSC-Fashion-House-Research-20261226. Verified 5 updated project DDS with no neighbouring allocations changed, 5 installed DDS, 12 cooked SHARED_DATA textures and two Tilebases. Audits zero hero and Quarter findings. No in-game check.",
+      "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
+      "date": "2026-12-26T19:28:54+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Mirror-11/Game.json": "8408c30cebfda924245b5984627f89c7ce7b9e89b1d3523e553ba02cee69347b",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Mirror-11/Project.json": "4fbcc9a7d11f6af4f56d5e49152823b93c75252a63e11605121481605faf6216"
+      }
+    },
+    "audits": {
+      "state": "checked",
+      "note": "Production profile installed. Production native hero and both platform Tailors Quarter audits report zero findings against cooked packages. Shared windows and 22 changed B/N/G allocations checked.",
+      "rule": "35d24b0e5200972461ed4ec155e544dff1b494e75208b4913b34d09a03c6fd9d",
+      "date": "2026-12-26T15:47:14+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Install-10/hero.log": "f602a62be81ba3e2c96b3fe25f0bbcc69fbdf665ecfa70b621bdf8036596a627",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Install-10/Windows/quarter.log": "652be5baa8b9b3b8a451570bc1313967d10672c936c5ba2c5eaa76fa512734fe",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Install-10/MacOS/quarter.log": "652be5baa8b9b3b8a451570bc1313967d10672c936c5ba2c5eaa76fa512734fe",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Install-10/coverage.json": "a08fdc8c06a516a45d240baad7f982955271f9a084d6988221b4f1302214180a",
+        "project/tools/art/heroes/CSC_TAILORS_Fashion_House.json": "76936e19d27211862688e50a1292f24c53cdbb1d8b82b84e1241be2d55c7840a"
+      },
+      "stale": {
+        "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj",
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "paint": "Restore the original shared fitting mirror finish on both palettes, preserving Pair 10 frames and placements.",
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md",
+        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json"
+      }
+    },
+    "preview": {
+      "state": "checked",
+      "note": "Pair 10 matched Blender self-check on flat Base 05/06, Worked, Night, Construction and Pillaged. Reviewed converted geometry from each staged AST separately in runtime paint. No game capture.",
+      "rule": "7e251fa6ca3ea411599e661584b86948a40cb55fd3c5f484cf5f736137fb400f",
+      "date": "2026-12-26T15:47:39+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Worked.png": "46881095dae47e2623c700a3b1e6d0bd725f9e6d20a67f5860abf01c40707747",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Quarter.png": "7302aeadac4775aae71c44203c4b57f6800ebd5eb227b2b97d1585fd62c0a5b3",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Night.png": "81de5d5bf79c4c07f902070b1e8f3b4f470714f1904e61e8fcedaea185c1ddd6",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Pillaged.png": "71fc4c7c6fbbede52e824d8dd4590e1802fc66026c4ea74b6376081cb7e4666f",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Construction.png": "bdd31e2116eaeee9b8a4c13ec6758c6e4fa11f4516c8a4e73fbbdf331d1d0300"
+      },
+      "stale": {
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "paint": "Restore the original shared fitting mirror finish on both palettes, preserving Pair 10 frames and placements.",
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md",
+        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json"
+      }
+    },
+    "handoff": {
+      "state": "partial",
+      "note": "2D only. Pair 10 current saved Standard, L3 light roof. Henno requested no ring garden in the icon. Removed only Hedge_05 to Hedge_24 from IconSource. Retained the arbor, full Strategic View garden and unchanged runtime placements. GIMP reopened icon with 15 contours and sprite with four form shadows. Self-checked Family, SV-controls, Shadows, States under Desktop/Codex/CSC-Fashion-House-Research-20261226/Art-10. Installed cell 6 across eight atlas sizes and six SV states. Verified 14 DDS, 23 working files and 4 local packages with backups, Windows and MacOS UI C24D0C66B39E and SV 4F5166FD2EFC. 3D handoff and live review remain open. 27 December. Consolidated in Working Files under Fashion House/Pair-10. Eight individual masters reopened. See TAILORS/HANDOFF.md, Review/Installed and Production. The existing game review scope still applies.",
+      "rule": "29ac1dba5789c33c7a4751f00e8703a686a14395d5d070ffc5d854216d7bd0f3",
+      "date": "2026-12-26T19:01:50+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/2D Art/Quarters/Tailors/CSC_TAILORS_Fashion_House_2D_Icon.xcf": "e01aa806aa0fd2bad0c7dc1147d6af447294a24b7c790bc3f4a3acd5ed6ebf19",
+        "C:/Users/Shadow/Desktop/Working Files/2D Art/Quarters/Tailors/StrategicView/CSC_TAILORS_SV_Fashion_House.xcf": "0df5e8f0ac328608032e25962207ec75c3e121518b8482e651183bdf8fcaf8eb",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Art-10/Game.json": "d9568e4871d9e44d581f611ffdcd7c3f623820cb702edf38fc2b2ae75da9deb4",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Fashion House/Pair-10/HANDOFF.md": "37d3dfbf2f45e770772640db6ca7acf80a15bfac93bc0b1c4bd0a4cf381cf844",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/HANDOFF.md": "15860141100374730c4d5a832d98c8169e0ff85fca50489de3b39641be75854a",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Installed/Verification.json": "7dfaf4d022d7cf5db4e1c298b171d9455292273e1fd98ceba426e69ca5607984",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Fashion House/Pair-10/Masters/CSC_TAILORS_Fashion_House.blend": "1ee439f7ff7006f0fe5d5aef25310920c0e032e8c359ae72ff961203ec0140ee",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Fashion House/Pair-10/Masters/CSC_TAILORS_Fashion_House_Arbor.blend": "4820ba144661d051d7001160c68567b1e230e339c9ed38df8b0c94eb27174d44",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Fashion House/Pair-10/Masters/CSC_TAILORS_Fashion_House_Coat.blend": "d4316173e2b88412134936ae6ce31752ba038ead56439ce33d3bc30bdaad287a",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Fashion House/Pair-10/Masters/CSC_TAILORS_Fashion_House_CON+PIL.blend": "b7836e9f61453d50779f579f2ffaca49c753024c8482dfe6d8883f79ff0d1bec",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Fashion House/Pair-10/Masters/CSC_TAILORS_Fashion_House_Gown.blend": "465e247930add5b14a0cd1e005dac81b12905d0af8023ec25d4424022d9c1b21",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Fashion House/Pair-10/Masters/CSC_TAILORS_Fashion_House_Mirror.blend": "a5922a12bcddd4b80f16bffa9e32ceb7730bf0005f699b1b5ec7d9c798cdd72f",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Fashion House/Pair-10/Masters/CSC_TAILORS_Fashion_House_Screen.blend": "ec9e20362402b8b791f810e036b397b46bcac9f03e109f6b1c59d2c92e857e33",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Fashion House/Pair-10/Masters/CSC_TAILORS_Fashion_House_Wardrobe.blend": "36f9c5dbaad615c4cea1cb5b80bedb9cef0fce4c3559404d28c62a99721d919f"
+      },
+      "stale": {
+        "paint": "Restore the original shared fitting mirror finish on both palettes, preserving Pair 10 frames and placements.",
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md",
+        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json"
+      }
+    },
+    "brief": {
+      "state": "checked",
+      "note": "Henno chose study 04 and now requests the alternate, stronger normals, a second outfit left of the path and smoke from the right chimney. Preserve the private fitting, gallery, atelier and roof. Fashion House remains the game name.",
+      "rule": "cdc907d7ef64abf62a269baf7d6a771a85c4440ae828d8e85a640fcdff2240c7",
+      "date": "2026-12-26T14:16:12+00:00",
+      "files": {
+        "project/docs/art/fashion-house-research.md": "50fc19c76832ace7155eae0688ba61906c9e474c43641be8a1313732e17afc43"
+      }
+    },
+    "references": {
+      "state": "checked",
+      "note": "Worked shelf clay, paint, B and N for DIS_COM_Market, Shop_B, DIS_CMP_Madrasa and University. Renaissance Granary scale. Local evidence and museum sources in research doc. Inspected both icon and roof palettes, current neighbours, existing gown and mirror, coach, garden and shared path. Self-check. Original palette references preserved in Install-10/Before. Production B and B_2 match reviewed Pair 10 with unchanged neighbours.",
+      "rule": "554f9192008db49a34c95c0e32421d322ebe1d32940cf12e192c96e04c0fef20",
+      "date": "2026-12-26T15:47:33+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/05-front.png": "673b19a5dc1d877b0c910320a48805d93c251a02933f2c375fe4ebb333c5215c",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/06-front.png": "17e3fc95403d57b735b24859973d7df766558b3652e3ba425e07a3be32c4f74f",
+        "Civ Supply Chains/Textures/CSC_TAILORS_256.dds": "8dd2958a5fbca45a953ec79fdc869fac2f7b516013bf238f02e4b1f347109706",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Install-10/Before/Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS.dds": "4c51126a09379568a4a56e12f6736b79f2e974f006436560d5119d211d01bde9",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS.dds": "3ee5b4e37b3e732eb82dfee628bdcb056cde32ec6257a43d93aa416c2d07be51",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Install-10/Before/Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds": "03f571beca89c55691d274b36c90bc3631ebca6bf0ee392205a6a7849fdb3435",
+        "Civ Supply Chains/Textures/CSC_Atlas_B_TAILORS_2.dds": "ac4618a7394f7031b473202fe8e8631201834de04d7a8cd8d410f03f22644e81"
+      },
+      "stale": {
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds"
+      }
+    },
+    "site": {
+      "state": "partial",
+      "note": "Flat Base 05 and 06 matched self-check. First coach remains by fountain, outside the prior Workshop motion sweep. Second at (195, -33, 0), yaw -152 avoids hedge, dyes and stands. Check 04, six river margins and slopes in game.",
+      "rule": "5b36afc119befc8cc76200d356bb6a51883f4bedf13e56035499e752ac72defc",
+      "date": "2026-12-26T15:34:43+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Quarter.png": "7302aeadac4775aae71c44203c4b57f6800ebd5eb227b2b97d1585fd62c0a5b3",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Service/check.log": "00b17be5e8d982e4fc2eb6da5ad8dc09a32697e2d6f731ec41cf3f0360946092",
+        "project/tools/art/fashion_house/court.py": "7d8d6583ced251bff06feefc68b68da62b658d91c9ae9920de57bf2a20ec5854"
+      }
+    },
+    "concept": {
+      "state": "checked",
+      "note": "Henno chose study 04 and approved his edited Arbor 09 with “looks good. let's go with this version”. Apply this layout to both appearances. Service retains two coaches, one carrying the wardrobe. No final game approval.",
+      "rule": "10a96ad209bb997124c9d62526f6ab951644fde12a86025e7ddd59d6ad764264",
+      "date": "2026-12-26T15:47:33+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Fashion House/Arbor-09/Fashion-House-09-Balcony-Arbor.blend": "8f03d17e6d66916b6d3e33b7ab68fd3175e0295a56211ab2e53b6bb4c4da124f",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Approved.png": "0926665ac495c590cdb0b174a9920d6c9749be798ee7cb0c7ee64deff100337a",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/approved.json": "2594bb3f088550c82fac427052ea1479a1a05c99dfd24953e618d50f98194795"
+      },
+      "stale": {
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds"
+      }
+    },
+    "blockout": {
+      "state": "checked",
+      "note": "04 body carried into 10. Threshold 4.5, break 38.35, wall head 70 and crest 105.9. Slightly taller for balcony depth. Plan and street checks preserve the saved study.",
+      "rule": "ff89c6f499ab93f687677a5cbfa095fb119b86954715cce4ee9d121dfc78e5f3",
+      "date": "2026-12-26T15:47:34+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Plan.png": "c03b89012c5283b2ae436aaec9755b3f432e60f6facdbafbe474192d81030dab",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Standard/Street.png": "854b9f24c7c8b4791b9d2c3864f6fb202e0049f3a1c98b156fef68794817d032",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Service/Street.png": "59f2a37ece66dbdf1ffae341bd01349fef25e4722556739606024dadf5843976"
+      },
+      "stale": {
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds"
+      }
+    },
+    "allocation": {
+      "state": "checked",
+      "note": "Pair 10 compact strips, garment folds and masonry supports. Gallery wine region shared with both faces of the arbor curtain. Original garden, path and coaches are shared separately.",
+      "rule": "35bd58e2650df573183d029236c90af751a46d3bd3addaf4866d45fcb888ab3d",
+      "date": "2026-12-26T15:47:13+00:00",
+      "files": {
+        "project/tools/art/fashion_house/README.md": "e1bd7e1b9d930dd34e2b744f57e6fb9a3e51e0504afd784df0bc3fd52a6a5d17",
+        "project/tools/art/fashion_house/lean.py": "92c9e97ee2b7831b7e627470a3aecc7977604a013bf8653312956d30897c55a1",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/maps/registration.json": "51243699150389f11997e72c673c9a3cb4b38d8038936b7041149ff32cfd8614"
+      },
+      "stale": {
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+      }
+    },
+    "structure": {
+      "state": "checked",
+      "note": "Self-check of native return and opening rays plus packed Blender files with backface culling, wall depth and -27/-25 foundations. Gable, lattice and two fits retained. No custom animation.",
+      "rule": "521b423ec922acfbb28de29ac669890e2ca0a1ae709f5cee5efedebacab56da2",
+      "date": "2026-12-26T15:47:34+00:00",
+      "files": {
+        "project/tools/art/fashion_house/model.py": "bb07826347ff2e4847af556cf1bdd180b40d0af3673c551de68f592e2cc3d835",
+        "project/tools/art/fashion_house/profile.json": "5d9f4c65ff900a1163f7b8145e0a6bc062927b904a1b362849f875588739c257",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Review/native.log": "3075f15ed9c18e7ad42b1b85289773a098b462bfe16e25f6c2ee5c41f3573789",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Standard/check.log": "dfba13debde9a26897805195b9cde1e3fad2a760520d515fb62aa0c6db239f38"
+      },
+      "stale": {
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+      }
+    },
+    "paint": {
+      "state": "partial",
+      "note": "Henno requested the previous mirror finish on both versions. Existing shared CSC_Props_Shared_01 B/N/G/M glass island from fixed fitting 01_1 reused in both Pair 10 palettes. Mirror-11/maps holds the current masters. Frame, geometry, placements, other paint and 2D unchanged. Earlier full-building reviews still need reconciliation.",
+      "rule": "2e4a9a284771900fba087d4476c0d068f39783e7cacc20f6f100890e72ba5b58",
+      "date": "2026-12-26T19:28:53+00:00",
+      "files": {
+        "project/tools/art/fashion_house/paint.py": "2d85bc185b01eb7f5d41eed05289f80314c3969dea73b07025be9b0647fafb90",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Mirror-11/maps/B.png": "366c1cbef7097c45a2e0e1ea6e33c3839fa9f6da6e9ffd884dfde12249288df7",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Mirror-11/maps/B_2.png": "b96edbe762e4106e77e2821223c7a91222c0bcebc67b0bf32e03e226736893e4"
+      }
+    },
+    "relief": {
+      "state": "partial",
+      "note": "Both source and exported glass samples match original silver 219/226/230, N 128/128/255, gloss 246, metalness 255. Verified all six compressed top-level pane blocks against original donor across both platforms. Profile and companion checks passed. Live highlights unconfirmed.",
+      "rule": "6b3ea237f348c2c4bfdd1d0d45a8b04533dc562fb81e9b11e032a5843a5ab2ff",
+      "date": "2026-12-26T19:28:54+00:00",
+      "files": {
+        "project/tools/art/companions/BUILDING_CSC_TAILORS_FASHION_HOUSE.json": "b29798a1e560451ac6d8dc963ba1460929160b9acf10c9e1504e951cac8d8b1a"
+      }
+    },
+    "lighting": {
+      "state": "partial",
+      "note": "Faint ground floor, brighter gallery. Shared E, pane and spill falloff and dark shell checks pass. Matched night preview, native window calibration complete. Cooked day and midnight pending.",
+      "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
+      "date": "2026-12-26T15:47:37+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Night.png": "81de5d5bf79c4c07f902070b1e8f3b4f470714f1904e61e8fcedaea185c1ddd6",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/maps/E.png": "265eb1b46783f365d1e75567c5da4c03b678a5b0a198b00bd13b9d3b3bbbb08d",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Review/audit/CSC_TAILORS_Fashion_House-window-calibration.json": "12a4f458a4c3da041bc93dbe82ce2a5f13d7e2361ab682715259382832c8da03"
+      },
+      "stale": {
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "paint": "Restore the original shared fitting mirror finish on both palettes, preserving Pair 10 frames and placements.",
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+      }
+    },
+    "ao": {
+      "state": "checked",
+      "note": "Joint UV2 packing, isolated 32-ray bakes and 422611 source samples. Checked padding, coverage, half-texel minimum area, nonshared centres and actual below-ground texels on continuous faces for both native structures.",
+      "rule": "49c8bd7f2e92a52f19e55be6a39aebd8209bf9705181029edb9cd149b59bf1b2",
+      "date": "2026-12-26T15:47:38+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/maps/AO.png": "b7ec413c3dbddd6e4321aebc67359fba0c5937e05d01019f99fe6458280427c3",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Review/bake.log": "5c927d2b222c3eed326183687d6d2ec8a33df0261cd0f33432da526de702982c",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Review/native.log": "3075f15ed9c18e7ad42b1b85289773a098b462bfe16e25f6c2ee5c41f3573789",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Review/verify.log": "b4c1b191c3ac480fe5a8671a222c6589f04737e3bedfe94c2b7450eb0885c9d4",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/export/Textures/CSC_Atlas_AO2_TAILORS.dds": "703523fd59a2c2510ebc7256abc0c80bba77e64659502fde53e2d0476251e635"
+      },
+      "stale": {
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+      }
+    },
+    "atlas": {
+      "state": "checked",
+      "note": "Staged 1024 southwest B and B_2, N, G, M and AO2 plus shared 512 E. All seven read back correctly and neighbours unchanged at every separable mip. Recheck against current donors on promotion.",
+      "rule": "4864f883d3e49dfc5e5b8417d5150b5d431acb80c3f1a3840a808edcf57347b7",
+      "date": "2026-12-26T15:47:38+00:00",
+      "files": {
+        "project/tools/art/fashion_house/native_pair.py": "dd9f96b14ccf9f1e0570838035d3e36f7295a1fed7f9e56422ff3b5681a4e650",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Review/native.log": "3075f15ed9c18e7ad42b1b85289773a098b462bfe16e25f6c2ee5c41f3573789",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/export/Textures/CSC_Quarter_Windows_E.dds": "ea113655b0bc76cbc9226db6891df903762f9a840218de6bdc851965cf0133a6",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/maps/B_source.png": "b360361d2fbc05706a8dc619ea150776279d28c910c92a5cec23c6e3a9ae0e7a",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/maps/B_2_source.png": "8fb62448b25ce615565ed85639baa43ca51ad1c50fcb856112fa937a89687e19"
+      },
+      "stale": {
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "paint": "Restore the original shared fitting mirror finish on both palettes, preserving Pair 10 frames and placements.",
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md",
+        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json"
+      }
+    },
+    "service": {
+      "state": "partial",
+      "note": "Standard positions verified in Service. Wardrobe and right coach share one terrain pivot. Both coach bodies clear the garden and base props. Verify live selection, route and culling.",
+      "rule": "b7fa2b0576917255e036cd2bf5e7979306dd6bc0994239b05e0803c44eccf9ee",
+      "date": "2026-12-26T15:47:35+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Service/check.log": "00b17be5e8d982e4fc2eb6da5ad8dc09a32697e2d6f731ec41cf3f0360946092",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Service/placements.json": "f5c994847b809837ee20fb63796b03a6df918136e50e43e506d16b9fbd882cb1",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Review/Views/CSC_TAILORS_Fashion_House_2_SV_Input.png": "93bdada9d9122cfc76a9b95eeb62bb4b12f1bb7cd94bc7799688c3ca361918af",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/export/Assets/CSC_TAILORS_Fashion_House_Loaded_Coach.ast": "f36218878caa1e36463f05d32198bfc4282271b609f71aae529cb93bd001c2ad"
+      },
+      "stale": {
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+      }
+    },
+    "shell": {
+      "state": "checked",
+      "note": "Matched shell front and back with open window returns and retained roof. Native architecture and AO checks pass. Shared shell 1734. Construction adds 302 + 70. Pillaged adds 196.",
+      "rule": "bf46dd38b5a96ff4a017c282d5fa4ab67a43dc823db09ce8d9d89def8aae8b51",
+      "date": "2026-12-26T15:47:36+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Construction.png": "bdd31e2116eaeee9b8a4c13ec6758c6e4fa11f4516c8a4e73fbbdf331d1d0300",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Pillaged.png": "71fc4c7c6fbbede52e824d8dd4590e1802fc66026c4ea74b6376081cb7e4666f",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Standard/Construction-Back.png": "07b4b876004734ff72d1f1b24e787af81c8ba1bb6d6c131986a3b51980d88374",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Standard/Pillaged-Back.png": "8ac834d87da55b6d0b4cd5921a3f4fac0d2b7742ef38991ca7d1b2edfdcb4a54",
+        "project/tools/art/fashion_house/shell.py": "c71a482d3e377592c188ef53d6ffbed16a28b9a05a24919f06853bda839b7500",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/shell.json": "93ebb23dc962d7191bca1f0dc2db21ed140bf7d2b0457179f7388ed18ef811d1"
+      },
+      "stale": {
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+      }
+    },
+    "effects": {
+      "state": "partial",
+      "note": "Worked smoke socket on right pot at local (-4,38,112.58) scale 0.56. Separate screened damage smoke, burn, fallen timber, tile, four ground and five fitting decals. Cooked repair, smoke and decal fit still open. Blender uses proxy smoke and no engine burn.",
+      "rule": "00b8ac95b805c04c0a50396697c556a83303461204376bd14dc7a990ef19408f",
+      "date": "2026-12-26T15:47:37+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Standard/effects.xml": "865aec053b84ab8144d26290731daa67c0e256483f16240224c455e8a225a819",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Service/effects.xml": "865aec053b84ab8144d26290731daa67c0e256483f16240224c455e8a225a819",
+        "project/tools/art/fashion_house/assembly.py": "e8e4c3b301e169410783a4282e307bf000c9a77487eb72cd047890b3415b6818",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/export/Assets/CSC_TAILORS_Fashion_House.ast": "35fbc6948d22f157c4a1efa320dc4a8b8af93c5e540c580884e44dedef580dab"
+      },
+      "stale": {
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md"
+      }
+    },
+    "assembly": {
+      "state": "checked",
+      "note": "Pair 10. Packed files reopened, texture bytes, weights and UVs verified. AST rebuild from converted FGX confirms garden, both palettes and loaded coach. Native custom 2128/2184, Construction 2106 and Pillaged 1930. Totals with shared props 4455/6385, 2122 and 1982. Production readback after promotion confirmed these counts. Both permanent scene copies repacked with Mirror 11. Reopened and checked the same transforms, meshes, UVs and weights plus the new map bytes. See Review/Installed.",
+      "rule": "ced326bd19352cda490b0df1333fcc8ab04045e729117107f8589641072bdbcf",
+      "date": "2026-12-26T15:47:39+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Fashion House/Pair-10/Standard/Fashion-House-10-Standard.blend": "01e33984271ec2795d1c7e432eaf5caee280cdb45f7a9e0680f93abff02ccaf3",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Fashion House/Pair-10/Service/Fashion-House-10-Service.blend": "9dbee5b110f7410b7d9b585d88fde0e844d01c14a560c78fa295db1671006ce6",
+        "project/tools/art/fashion_house/approved_pair.py": "a8b00fe06a292c00023a2120ce5dd409839d607b8690195a4b527d7d9b22cab2",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/Review/hero.log": "11ba12d2959e86d5426795bccaef204e8879e8a827fb00a110e5fa5c9d209bbb",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/CSC-Fashion-House-Research-20261226/Pair-10/export/Assets/CSC_TAILORS_Fashion_House_2.ast": "6c5cff70579634db095c4823286c0380a7178ad434cc6cb879593b3004f2b193"
+      },
+      "stale": {
+        "references": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_256.dds",
+        "paint": "Restore the original shared fitting mirror finish on both palettes, preserving Pair 10 frames and placements.",
+        "allocation": "changed or missing project/tools/art/fashion_house/README.md",
+        "relief": "changed or missing project/tools/blender/csc_model/textures/fashion_house.json"
+      }
+    }
+  },
+  "next": "Pair-10 including Mirror 11 under Working Files/3D Art/TAILORS/Fashion House. Both packed scenes and eight individual masters verified. Inspect both appearances in game including night, highlights and 2D. No publication."
+}

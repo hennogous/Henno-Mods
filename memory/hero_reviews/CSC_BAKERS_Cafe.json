@@ -1,0 +1,133 @@
+{
+  "hero": "CSC_BAKERS_Cafe",
+  "checks": {
+    "yard": {
+      "state": "partial",
+      "note": "Removed ring wall and one loose table. Fourteen 44 unit circles on same Tailor cell. Check grade and decal joins live.",
+      "rule": "d919f0efb3d86b415cda95f8a6b77ac881e6138f2dbc93d1e8aa33397acaabf5",
+      "date": "2026-12-26T20:00:16+00:00"
+    },
+    "wiring": {
+      "state": "partial",
+      "note": "Shared apron only. All active variants resolve the same material, with legacy kit files preserved. Checked project items, AE index and SDK cook.",
+      "rule": "f2abb12295558149022caa56b39f58ead08e43142bda09eb0ec0528defefc2f4",
+      "date": "2026-12-25T18:50:24+00:00",
+      "files": {
+        "Civ Supply Chains/Materials/CSC_ALL_Decals.mtl": "edb3ec06e4c63bb8788fb105be6c6ec50bd9c0f85d4ff579d8158517fe45cdb3",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe.ast": "ac550c62276225f797cbd3985538485bf9f4e98b80e3215142fa23a893911fe6",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast": "562e21d792d7793ff285726a7e474602187f50c9324fc7c73e20162548f1ec8f",
+        "Civ Supply Chains/Geometries/CSC_ALL_Stage_4_Cobble_Decals.fgx": "c3f9778a13c88063e9ce2a2a4512497a29630b34177f1db1005fa3e776d355c3"
+      },
+      "stale": {
+        "yard": "changed or missing project/tools/art/aprons/layout.py",
+        "brief": "Henno requests a study only. Square dark timber and glass terrace wrapping left front corner, booths, right access per plan, omit left window and one loose table group.",
+        "blockout": "Clarification from Henno move the entire extension outward so patrons can reach the corner booth.",
+        "structure": "Henno selected the outward pergola for production of standard and Service, matching 2D and local install.",
+        "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_ALL_Stage_4_Cobble_Decals.fgx",
+        "shell": "Henno requests more rubble on the terrace and suggests hiding the clean deck. Remove it in Construction and open up the Pillaged floor to the fitted ruins.",
+        "effects": "Henno requests more debris. Restore old major roof span and refit the smaller debris to the collapsed fittings."
+      }
+    },
+    "cook": {
+      "state": "partial",
+      "note": "Cafe-Deck-1226/installed.json. Both Tilebases verified. Strict Quarter audit zero findings both. Dedicated hero profile absent.",
+      "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
+      "date": "2026-12-26T21:08:31+00:00"
+    },
+    "audits": {
+      "state": "partial",
+      "note": "Native FGX readback matches all three UV sets. Opaque samples reused. Strict Bakers audit passed. No standalone hero profile. Apron review only.",
+      "rule": "35d24b0e5200972461ed4ec155e544dff1b494e75208b4913b34d09a03c6fd9d",
+      "date": "2026-12-25T18:50:24+00:00",
+      "files": {
+        "Civ Supply Chains/Geometries/CSC_ALL_Stage_4_Cobble_Decals.fgx": "c3f9778a13c88063e9ce2a2a4512497a29630b34177f1db1005fa3e776d355c3",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe.ast": "ac550c62276225f797cbd3985538485bf9f4e98b80e3215142fa23a893911fe6",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast": "562e21d792d7793ff285726a7e474602187f50c9324fc7c73e20162548f1ec8f",
+        "project/tools/art/aprons/verify.py": "dbd81f32a912aa374ece91c712541c6759bf82fecd44b72bcbd9ca4a45ef5a80"
+      },
+      "stale": {
+        "yard": "changed or missing project/tools/art/aprons/layout.py",
+        "audits": "changed or missing project/tools/art/aprons/verify.py",
+        "brief": "Henno requests a study only. Square dark timber and glass terrace wrapping left front corner, booths, right access per plan, omit left window and one loose table group.",
+        "blockout": "Clarification from Henno move the entire extension outward so patrons can reach the corner booth.",
+        "structure": "Henno selected the outward pergola for production of standard and Service, matching 2D and local install.",
+        "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_ALL_Stage_4_Cobble_Decals.fgx",
+        "shell": "Henno requests more rubble on the terrace and suggests hiding the clean deck. Remove it in Construction and open up the Pillaged floor to the fitted ruins.",
+        "effects": "Henno requests more debris. Restore old major roof span and refit the smaller debris to the collapsed fittings."
+      }
+    },
+    "preview": {
+      "state": "partial",
+      "note": "Self-check of native states at Desktop/Codex/Cafe-Deck-1226. Matched Standard, Service, Quarter and Terrace images. Checked floor removal, exposed debris and supplies against the previous frame. Decal projection approximate.",
+      "rule": "7e251fa6ca3ea411599e661584b86948a40cb55fd3c5f484cf5f736137fb400f",
+      "date": "2026-12-26T21:08:31+00:00"
+    },
+    "handoff": {
+      "state": "partial",
+      "note": "Packed Standard and Service Blender scenes reopened in Cafe/revision-05-deck. Use this for Construction and Pillaged. Revision 02 owns Worked.",
+      "rule": "29ac1dba5789c33c7a4751f00e8703a686a14395d5d070ffc5d854216d7bd0f3",
+      "date": "2026-12-26T21:08:32+00:00"
+    },
+    "brief": {
+      "state": "partial",
+      "note": "Henno sketched a square, dark wood and glass terrace around the front left corner with patron booths. One loose setting and the first lower window can go. He welcomes reshaping the ring wall. Study only.",
+      "rule": "cdc907d7ef64abf62a269baf7d6a771a85c4440ae828d8e85a640fcdff2240c7",
+      "date": "2026-12-26T18:56:21+00:00"
+    },
+    "site": {
+      "state": "partial",
+      "note": "Whole assembly shifted by +10 X +1 Y for road clearance at Henno request. Shift includes apron, damage kit copies and Service coach. Road.png and Plan.png in Desktop/Codex/Cafe-Production-1226/ae.",
+      "rule": "5b36afc119befc8cc76200d356bb6a51883f4bedf13e56035499e752ac72defc",
+      "date": "2026-12-26T20:00:15+00:00"
+    },
+    "blockout": {
+      "state": "partial",
+      "note": "Desktop/Codex/Cafe-Terrace-1226/Pergola-Outward. Entire wing moved left for a clear aisle. Small pane windows, open side, booth at a solid plaster wall without arch, two booths along the outer wall, trellised ivy and gathered cream canvas. Capped the ring wall joint. Reopened packed scene with no images missing. Materials provisional.",
+      "rule": "ff89c6f499ab93f687677a5cbfa095fb119b86954715cce4ee9d121dfc78e5f3",
+      "date": "2026-12-26T19:13:24+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Codex/Cafe-Terrace-1226/Pergola-Outward/Cafe Pergola.blend": "fe9a9fb0579a510d75866a6166c831fb86ea6231dbfacdedd98ce01a22039215"
+      }
+    },
+    "concept": {
+      "state": "partial",
+      "note": "Henno approved Pergola-Outward. I like it, let's go with this one. Preserve aisle, glazing, vine, cloth, booth against solid wall and garden return.",
+      "rule": "10a96ad209bb997124c9d62526f6ab951644fde12a86025e7ddd59d6ad764264",
+      "date": "2026-12-26T19:16:18+00:00"
+    },
+    "structure": {
+      "state": "partial",
+      "note": "Approved pergola. Standard and Service historical Café fixed 2524 vertices, 2966 with four chairs, reading and tea sets and cobbles. Shared scenery, tables and Service coach counted separately.",
+      "rule": "521b423ec922acfbb28de29ac669890e2ca0a1ae709f5cee5efedebacab56da2",
+      "date": "2026-12-26T20:00:16+00:00"
+    },
+    "shell": {
+      "state": "partial",
+      "note": "Revision 05 removes the deck and entry step from both unfinished states. The frame carries shared surviving supports. Only Pillaged shows the three remaining board sections. Worked, AE placements and the house shell stay unchanged.",
+      "rule": "bf46dd38b5a96ff4a017c282d5fa4ab67a43dc823db09ce8d9d89def8aae8b51",
+      "date": "2026-12-26T21:08:31+00:00"
+    },
+    "effects": {
+      "state": "partial",
+      "note": "Terrace decal moved under the opening. Added three fallen boards and seven stone and tile fragments. Reseated timbers and construction supplies. Kept the three broad roof prints and existing burn gates. In-game slope and smoke check pending.",
+      "rule": "00b8ac95b805c04c0a50396697c556a83303461204376bd14dc7a990ef19408f",
+      "date": "2026-12-26T21:08:31+00:00"
+    },
+    "allocation": {
+      "state": "partial",
+      "note": "2928 shell vertices across all groups plus 56 paving and 16 decal vertices. Active fixed counts including paving and visible decals are 2520 Construction and 2268 Pillaged. Separate attachments excluded.",
+      "rule": "35bd58e2650df573183d029236c90af751a46d3bd3addaf4866d45fcb888ab3d",
+      "date": "2026-12-26T21:08:31+00:00"
+    },
+    "lighting": {
+      "state": "partial",
+      "note": "Both historical shells use their own NE material, new props sample black on UV3, emissive disabled and burn only on Pillaged. Check at night in game.",
+      "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
+      "date": "2026-12-26T20:29:41+00:00",
+      "stale": {
+        "shell": "Henno requests more rubble on the terrace and suggests hiding the clean deck. Remove it in Construction and open up the Pillaged floor to the fitted ruins."
+      }
+    }
+  },
+  "next": "Henno to confirm terrace debris on slopes at game zoom, smoke and repair."
+}
