@@ -2,6 +2,20 @@
 
 ## Gallery 31 • Loom and flax
 
+The 27 December masters retain three dark ground-floor casements in both
+states. The long wall at local X 38 carries two at Y ±14. The rear casement
+is centred on the remaining wall beside the stair at X 15.5 and Y 30.
+All three use the existing upper window painting with the plaster margin
+trimmed to atlas pixels (410,161)–(486,223). Rebuild from the saved masters.
+
+The two rear loft windows sit at local X 9 and 27.5, Y 29.18 and Z 49.
+They share the six-pane surface painting. On `CSC_Quarter_Windows_E` r004,
+the rear bay at X 9 and the terrace use (5,132)–(123,188) in 512² pixels.
+The dimmer bay beside the chimney at X 27.5 uses (5,196)–(123,252), with
+its brighter panes on the opposite side. In Construction
+and Pillaged both rear bays retain their timber surrounds with no glass or
+light. Keep the three ground-floor windows unlit.
+
 Henno angled the loom in AE. The three sheaves now have their own
 `CSC_TAILORS_Textile_Workshop_Flax` attachment behind it. Two lean
 against the plaster and one rests on the projecting post. Keep the two

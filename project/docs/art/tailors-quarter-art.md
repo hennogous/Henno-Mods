@@ -20,7 +20,8 @@ saved assemblies, vertex counts, damaged walls and review procedure.
 **Gallery 29, 25 December 2026.** Henno chose option 05. The two public
 Workshop assemblies use pitched roofs, inset stairs and a drying terrace.
 Standard hangs five violet lengths. Service hangs five plain canvas sails
-using the sailrack's CSC_ALL_Props_01 material. The upper room has two lit windows.
+using the sailrack's CSC_ALL_Props_01 material. The upper room has three lit windows,
+two facing the rear and one facing the terrace.
 The downstairs opening stays clear. A narrow, patterned hanging folds
 over the terrace rail to the left of the entrance.
 

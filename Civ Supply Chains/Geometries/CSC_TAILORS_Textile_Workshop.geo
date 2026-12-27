@@ -16,12 +16,12 @@
         <Element>
           <m_Name text="Surface" />
           <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>952</m_nPrims>
+          <m_nPrims>980</m_nPrims>
         </Element>
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>952</m_nPrimitiveCount>
-      <m_nVertexCount>1470</m_nVertexCount>
+      <m_nPrimitiveCount>980</m_nPrimitiveCount>
+      <m_nVertexCount>1500</m_nVertexCount>
     </Element>
     <Element>
       <m_Name text="TerraceDyes" />

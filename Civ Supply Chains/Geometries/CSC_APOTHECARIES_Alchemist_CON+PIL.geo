@@ -16,12 +16,12 @@
         <Element>
           <m_Name text="Surface" />
           <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>1357</m_nPrims>
+          <m_nPrims>1365</m_nPrims>
         </Element>
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>1357</m_nPrimitiveCount>
-      <m_nVertexCount>1903</m_nVertexCount>
+      <m_nPrimitiveCount>1365</m_nPrimitiveCount>
+      <m_nVertexCount>1911</m_nVertexCount>
     </Element>
     <Element>
       <m_Name text="Scaffolding" />

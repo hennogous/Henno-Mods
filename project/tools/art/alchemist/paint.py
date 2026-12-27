@@ -7,7 +7,7 @@ from PIL import Image
 from scipy import ndimage as nd
 import numpy as np
 from surfaces import FIRE_BOX, RECT, ROOMS
-from building import FILL
+from building import FILL, RECEIVER_RADIUS_PX, RECEIVER_X
 
 
 def byte(x):
@@ -316,6 +316,35 @@ def build(out):
     (out / "alchemist.json").write_text(json.dumps(profile, indent=2))
 
 
+def patch_receivers(raw):
+    """Write only the two liquid gradients in the shared RGBA8 window DDS."""
+    assert raw[88:96] == bytes([32, 0, 0, 0, 255, 0, 0, 0])
+    cell = np.zeros((128, 128, 3), dtype=np.uint8)
+    h = (113 - (np.arange(128) + 0.5)) / RECEIVER_RADIUS_PX
+    for key, rgb in (("amber", [152, 76, 15]), ("aqua", [17, 122, 116])):
+        fill = FILL[key]
+        glow = np.interp(
+            h, [0, .25, fill - .22, fill, fill + .09, fill + .29, fill + .63],
+            [.18, .54, .76, 1, .42, .09, 0],
+        )
+        # Two successive 50% reductions from the first study, in linear sRGB.
+        c = byte(glow[:, None] * rgb) / 255.0
+        linear = np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4) * .25
+        encoded = np.where(linear <= .0031308, linear * 12.92, 1.055 * linear ** (1 / 2.4) - .055)
+        x = RECEIVER_X[key] - 384
+        cell[:, x - 23:x + 23] = byte(encoded * 255)[:, None, :]
+    offset = 128
+    # Stop at the last separate cell before the shared atlas tail.
+    for mip in range(8):
+        size = 512 >> mip
+        width = size // 4
+        level = np.frombuffer(raw, np.uint8, size * size * 4, offset).reshape(size, size, 4)
+        if mip:
+            cell = byte(cell.reshape(width, 2, width, 2, 3).mean(axis=(1, 3)))
+        level[:width, 3 * width:, :3] = cell
+        offset += size * size * 4
+
+
 def patch(slot, img, out):
     base = (
         "CSC_Quarter_Windows_E"
@@ -357,6 +386,8 @@ def patch(slot, img, out):
         offset += n * n * channels
         n //= 2
     assert offset == len(raw)
+    if slot == "E":
+        patch_receivers(raw)
     path.write_bytes(raw)
 
 

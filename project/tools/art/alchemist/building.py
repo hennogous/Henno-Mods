@@ -304,6 +304,10 @@ def tower(s, shell):
 
 
 FILL = {"amber": 1.18, "aqua": 0.91}
+# Centre columns of the two gradients in the top-right 128 px cell of
+# CSC_Quarter_Windows_E. The bottom of each receiver is at row 113.
+RECEIVER_X = {"amber": 416, "aqua": 480}
+RECEIVER_RADIUS_PX = 39.2
 
 
 def glass(s, x, y, z, r, key):
@@ -327,6 +331,7 @@ def glass(s, x, y, z, r, key):
         s.disk(x, y, z + r * 2.52, 0.39 * r, key, 5)
         s.charts[-1]["uv"][:] = [0.46, 0.695] + s.charts[-1]["uv"] * [0.39, 0.075]
         return
+    first = len(s.charts)
     level = FILL[key]
     radius = (
         1 - 0.2 * (level - 1) / 0.54
@@ -357,6 +362,15 @@ def glass(s, x, y, z, r, key):
     uv[:, 1] = 1 - np.repeat(np.array([0, 0.38, 1, 1.54, 1.92, 2.4, 2.52]) / 2.52, 9)
     s.disk(x, y, z + level * r, r * radius, key, 8)
     s.charts[-1]["uv"][:] = [0.46, 0.695] + s.charts[-1]["uv"] * [0.39, 0.075]
+    # Project both the glass and the liquid disk by height. Small samples
+    # exit above and keep the unlit UV3 reserve, including on the bench.
+    bottom = s.point([x, y, z])[2]
+    height = s.point([x, y, z + r])[2] - bottom
+    for chart in s.charts[first:]:
+        h = (chart["xyz"][:, 2] - bottom) / height
+        chart["room_uv"] = np.column_stack(
+            (np.full_like(h, RECEIVER_X[key]), 113 - h * RECEIVER_RADIUS_PX)
+        )
 
 
 def bellows(s):

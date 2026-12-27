@@ -16,12 +16,12 @@
         <Element>
           <m_Name text="Surface" />
           <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>1041</m_nPrims>
+          <m_nPrims>1101</m_nPrims>
         </Element>
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>1041</m_nPrimitiveCount>
-      <m_nVertexCount>1547</m_nVertexCount>
+      <m_nPrimitiveCount>1101</m_nPrimitiveCount>
+      <m_nVertexCount>1619</m_nVertexCount>
     </Element>
     <Element>
       <m_Name text="WorkshopStock" />

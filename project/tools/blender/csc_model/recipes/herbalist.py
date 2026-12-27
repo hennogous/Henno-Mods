@@ -212,7 +212,7 @@ def ground_storey(g):
     tier(
         g,
         [loop(34, 31, 8, 11), loop(33, 30, 8, 45)],
-        [H.PLASTER, T.OAK, T.ARCHES, H.PLASTER, T.ARCHES, T.OAK, H.PLASTER, T.OAK],
+        [H.PLASTER, T.OAK, T.ARCHES, T.OAK, H.PLASTER, T.OAK, H.PLASTER, T.OAK],
         omit=(6,),
     )
     tier(g, [loop(33, 30, 8, 45), loop(34, 31, 9, 46), loop(33, 30, 8, 48)], T.OAK)

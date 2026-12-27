@@ -26,6 +26,16 @@ Keep the glow on the surrounding wall. The `ROOMS` entries in `surfaces.py` regi
 
 Both paint materials use `CSC_Atlas_O_APOTHECARIES`, a linear R8 opacity map. Read the red channel when extracting a PNG from the DDS. The two large receivers share the fill heights in `building.FILL` with the paint generator. Each has a flat liquid surface beneath a translucent shoulder. Keep the small bottles on the opaque part of each swatch and the other atlas cells white.
 
+The amber and aqua receivers own the 128-square cell at (384, 0) in
+`CSC_Quarter_Windows_E`. Both sides of the waterline use the same height
+projection. The glass and the flat liquid disk sample columns 416 and 480
+respectively for amber and aqua. The recipe in `paint.patch_receivers`
+uses one quarter of the linear emission of the first in-game study. To refresh just
+these strips, pass the current DDS as a bytearray to that function and
+save the result. Keep the rest of the painted sheet intact. Check the
+two peak channels and receiver UV3 coverage with `audit_hero.py`, then
+compare midnight and daylight at vanilla maximum zoom in DX11.
+
 The standard scene uses 2,279 bespoke vertices, including eight for the apron. The cart adds 219, bringing the Service version to 2,498 of the approved 2,500. Preserve the continuous UV strips around narrow frame members and the inside returns visible in the damaged shell. Inspect both scenes with backface culling on across the [checklist camera range](../heroes/workflow.md#what-to-verify). Keep the rear plaster facing out and the interior surfaces visible through broken openings. The hero sightlines check the rear wall, post returns, broken deck, tower belt and open boiler.
 
 The terrace joins the receivers to the hearth under the still. Keep the firebox on the long diagonal. The eight-vertex apron follows the bend of roads 04 and 05 into the feathered verge, keeping the dirt track clear. The paving wraps around the amber receiver and continues past the diagonal tower steps. Adjust the half-stone intervals in `paving.py` to change this edge. The eight mesh vertices only bound the projection. The generator checks the transparent border. The current export has at least 10 texels of clear space, and the 311 stones reach a maximum road alpha of 88/255 at a sampling interval of 0.14 tile units on both layouts. When adjusting it, check the stone footprints against the alpha of the Ancient and Classical road strips on both bases. The round chimney behind the still shares the hearth masonry. Align the Worked smoke point in both ASTs to the cap and the native shaft probe to the surviving stack. The copper arm feeds both receivers. Keep the lower boiler and brass band over the hearth wherever the building or its shell is shown. Construction and Pillaged share an open rim with an inward-facing copper lining and recessed floor. The head, pipes, receivers, bellows and shelf appear only with the complete still. The shared shell uses 1,903 vertices. The tower opening cuts through both ceiling layers, exposing a lined curb, surviving joist, broken ends and the upper room. The damage smoke starts inside this room at local height 97. Check the smoke sightline and the vertical opening in both appearances after edits.
