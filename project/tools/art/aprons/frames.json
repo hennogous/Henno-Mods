@@ -1,0 +1,123 @@
+{
+  "Apothecary": {
+    "geometry": "CSC_APOTHECARIES_Apothecary_Cobbles",
+    "model": "CSC_APOTHECARIES_Apothecary_Cobbles",
+    "mesh": "Apron",
+    "group": "Surface",
+    "frame": [
+      [
+        129.5074442,
+        94.0926643,
+        -0.0
+      ],
+      [
+        47.0463367,
+        -64.7537191,
+        -0.0
+      ],
+      [
+        -223.361453,
+        -61.0693113,
+        24.15
+      ]
+    ]
+  },
+  "Alchemist": {
+    "geometry": "CSC_APOTHECARIES_Alchemist_Apron",
+    "model": "CSC_APOTHECARIES_Alchemist_Apron",
+    "mesh": "Apron",
+    "group": "Surface",
+    "frame": [
+      [
+        144.889896,
+        -80.3137798,
+        -0.0
+      ],
+      [
+        -80.3137815,
+        -144.889881,
+        0.0
+      ],
+      [
+        92.6119358,
+        136.1287054,
+        24.15
+      ]
+    ]
+  },
+  "Bakery": {
+    "geometry": "CSC_ALL_Stage_3_Cobble_Decals",
+    "model": "CSC_ALL_Stage_3_Cobble_Decals",
+    "mesh": "CSC_ALL_Stage_3_Cobble",
+    "group": "CSC_ALL_Stage_3_Cobbles_02_Decal",
+    "frame": [
+      [
+        108.1096988,
+        148.8902045,
+        0.0
+      ],
+      [
+        148.8902019,
+        -108.1096988,
+        -0.0
+      ],
+      [
+        -298.4999506,
+        -65.3902526,
+        18.4962139
+      ]
+    ]
+  },
+  "Cafe": {
+    "geometry": "CSC_ALL_Stage_4_Cobble_Decals",
+    "model": "CSC_ALL_Stage_4_Cobble_Decals_Rig",
+    "mesh": "CSC_ALL_Stage_4_Cobble_Decals",
+    "group": "CSC_ALL_Stage_4_Cobble_Decals",
+    "frame": [
+      [
+        232.0,
+        0.0,
+        0.0
+      ],
+      [
+        -0.0,
+        -232.0,
+        0.0
+      ],
+      [
+        32.0,
+        190.0,
+        0.0
+      ]
+    ]
+  },
+  "Fashion_House": {
+    "geometry": "CSC_ALL_Stage_4_Garden_Path",
+    "model": "CSC_TAILORS_Fashion_House_Entrance_Path",
+    "mesh": "CSC_TAILORS_Fashion_House_Entrance_Path",
+    "group": "CSC_TAILORS_Fashion_House_Garden_Path_Decal",
+    "frame": [
+      [
+        22.4045101,
+        -22.848157,
+        -0.0
+      ],
+      [
+        -51.5000001,
+        -50.500001,
+        -0.0
+      ],
+      [
+        150.2977449,
+        53.9240795,
+        24.055
+      ]
+    ]
+  },
+  "Tailor": {
+    "geometry": "CSC_TAILORS_Tailor_Cobbles_Decal",
+    "model": "CSC_TAILORS_Tailor_Cobbles_Decal",
+    "mesh": "TailorCourt",
+    "group": "Surface"
+  }
+}

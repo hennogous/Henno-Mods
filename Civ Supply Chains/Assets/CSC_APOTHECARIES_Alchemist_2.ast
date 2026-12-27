@@ -810,7 +810,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Cobbles" />
+                  <m_ObjectName text="CSC_ALL_Decals" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -828,7 +828,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Cobbles" />
+                  <m_ObjectName text="CSC_ALL_Decals" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -846,7 +846,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Cobbles" />
+                  <m_ObjectName text="CSC_ALL_Decals" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -864,7 +864,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Cobbles" />
+                  <m_ObjectName text="CSC_ALL_Decals" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>
@@ -882,7 +882,7 @@
             <m_Values>
               <m_Values>
                 <Element class="AssetObjects..ObjectValue">
-                  <m_ObjectName text="CSC_APOTHECARIES_Alchemist_Cobbles" />
+                  <m_ObjectName text="CSC_ALL_Decals" />
                   <m_eObjectType>MATERIAL</m_eObjectType>
                   <m_ParamName text="Material" />
                 </Element>

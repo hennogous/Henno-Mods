@@ -1081,21 +1081,6 @@
     <Content Include="Geometries\CSC_APOTHECARIES_Alchemist_Pharmacologist.geo">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Materials\CSC_APOTHECARIES_Alchemist_Cobbles.mtl">
-      <SubType>Content</SubType>
-    </Content>
-    <Content Include="Textures\CSC_APOTHECARIES_Alchemist_Cobbles_B.dds">
-      <SubType>Content</SubType>
-    </Content>
-    <Content Include="Textures\CSC_APOTHECARIES_Alchemist_Cobbles_B.tex">
-      <SubType>Content</SubType>
-    </Content>
-    <Content Include="Textures\CSC_APOTHECARIES_Alchemist_Cobbles_H.dds">
-      <SubType>Content</SubType>
-    </Content>
-    <Content Include="Textures\CSC_APOTHECARIES_Alchemist_Cobbles_H.tex">
-      <SubType>Content</SubType>
-    </Content>
     <Content Include="Materials\CSC_APOTHECARIES_E.mtl">
       <SubType>Content</SubType>
     </Content>
@@ -1173,6 +1158,11 @@
     <Content Include="Geometries\CSC_BAKERS_Mill_Statue.geo">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="Materials\CSC_ALL_Decals.mtl"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_ALL_Decals_B.dds"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_ALL_Decals_B.tex"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_ALL_Decals_H.dds"><SubType>Content</SubType></Content>
+    <Content Include="Textures\CSC_ALL_Decals_H.tex"><SubType>Content</SubType></Content>
     <Content Include="Materials\CSC_ALL_Court.mtl">
       <SubType>Content</SubType>
     </Content>
