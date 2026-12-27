@@ -24,6 +24,95 @@ class GrandErasTests(unittest.TestCase):
             self.assertEqual(action["files"], ["ModSupport/" + name + ".sql"])
             self.assertGreater(int(action["properties"]["LoadOrder"]), 15000)
 
+        criteria = {c["attributes"]["id"]: c["children"] for c in manifest["blocks"]["actionCriteria"]}
+        self.assertEqual(criteria["NoGrandEras"], [
+            dict(criteria["ModSupport_6T"][0], attributes={"inverse": "1"})
+        ])
+        for name in ("CSC_Eurekas", "CSC_EngineeringEureka"):
+            self.assertEqual(actions[name]["criteria"], ["NoGrandEras"])
+        self.assertGreater(int(actions["CSC_Eurekas"]["properties"]["LoadOrder"]),
+                           int(actions["CSC_Q_ALL_Definitions"]["properties"]["LoadOrder"]))
+
+    def test_base_eurekas(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE Boosts (TechnologyType, Boost, BoostClass, BuildingType, NumItems DEFAULT 0,
+                                 TriggerDescription, TriggerLongDescription);
+            INSERT INTO Boosts VALUES
+                ('TECH_ENGINEERING', 50, 'BOOST_TRIGGER_CONSTRUCT_BUILDING', 'BUILDING_WALLS', 0, 'old', 'old'),
+                ('TECH_APPRENTICESHIP', 40, 'BOOST_TRIGGER_HAVE_X_IMPROVEMENTS', NULL, 3, 'mines', 'mines');
+        """)
+        patch = (ROOT / "Civ Supply Chains/Data/CSC_Eurekas.sql").read_text(encoding="utf-8-sig")
+        db.executescript(patch)
+        rows = effective_text(text_actions(ROOT), set())
+        self.assertEqual(db.execute("""
+            SELECT TechnologyType, Boost, BoostClass, BuildingType, NumItems FROM Boosts ORDER BY TechnologyType
+        """).fetchall(), [
+            ("TECH_APPRENTICESHIP", 40, "BOOST_TRIGGER_HAVE_X_IMPROVEMENTS", None, 3),
+            ("TECH_CONSTRUCTION", 40, "BOOST_TRIGGER_CONSTRUCT_BUILDING", "BUILDING_WALLS", 0),
+            ("TECH_ENGINEERING", 50, "BOOST_TRIGGER_NONE_LATE_GAME_CRITICAL_TECH", None, 2),
+        ])
+        for tech, objective in [("CONSTRUCTION", "Build Ancient Walls."), ("ENGINEERING", "Build 2 Quarters.")]:
+            trigger, story = db.execute("SELECT TriggerDescription, TriggerLongDescription FROM Boosts "
+                                        "WHERE TechnologyType=?", ("TECH_" + tech,)).fetchone()
+            self.assertEqual(rows[trigger], objective)
+            self.assertTrue(rows[story])
+
+        # A third party may supply either objective before CSC runs.
+        db.execute("UPDATE Boosts SET BoostClass='other', TriggerDescription='custom'")
+        db.executescript(patch)
+        self.assertEqual(db.execute("SELECT TriggerDescription FROM Boosts").fetchall(), [("custom",)] * 3)
+
+    def test_engineering_counts_completed_sites(self):
+        from lupa import LuaRuntime
+        script = (ROOT / "Civ Supply Chains/Lua_UI/CSC_EngineeringEureka.lua").read_text(encoding="utf-8-sig")
+        lua = LuaRuntime()
+        lua.execute("""
+            local function rows(list)
+                return function()
+                    local i = 0
+                    return function() i = i + 1 return list[i] end
+                end
+            end
+            boost = {TechnologyType='TECH_ENGINEERING', TriggerDescription='mines', NumItems=2}
+            GameInfo = {
+                Technologies={TECH_ENGINEERING={Index=42}}, Boosts=rows({boost}),
+                Districts=rows({{Index=1, DistrictType='DISTRICT_CSC_BAKERS_QUARTER'},
+                                {Index=2, DistrictType='DISTRICT_CAMPUS'}})
+            }
+            Events = {DistrictBuildProgressChanged={Add=function(f) progress=f end}}
+            function site(kind, done)
+                return {GetType=function() return kind end, IsComplete=function() return done end}
+            end
+            function city(list)
+                return {GetDistricts=function() return {
+                    GetNumDistricts=function() return #list end,
+                    GetDistrictByIndex=function(_, i) return list[i+1] end} end}
+            end
+            second = {site(1, false)}
+            cities = {city({site(1, true), site(2, true)}), city(second)}
+            grants = 0
+            local techs = {
+                HasTech=function() return researched end,
+                HasBoostBeenTriggered=function() return grants > 0 end,
+                TriggerBoost=function(_, index, source) assert(index == 42 and source == 0) grants = grants + 1 end
+            }
+            Players = {[0]={GetTechs=function() return techs end,
+                            GetCities=function() return {Members=function() return ipairs(cities) end} end}}
+            function tick() progress(0, 3, 2, 1, 1, 1, 0, 0, 100) end
+        """)
+        lua.execute(script)
+        self.assertIsNone(lua.globals().progress)
+        lua.execute("boost.TriggerDescription='LOC_CSC_ENGINEERING_TRIGGER'")
+        lua.execute(script)
+        lua.execute("tick() tick()")
+        self.assertEqual(lua.globals().grants, 0)
+        lua.execute("second[1]=site(1,true) researched=true tick()")
+        self.assertEqual(lua.globals().grants, 0)
+        lua.execute("researched=false tick() tick()")
+        self.assertEqual(lua.globals().grants, 1)
+
     def test_localized_service_names(self):
         actions = text_actions(ROOT)
         for ge, garden, mc in product((False, True), repeat=3):

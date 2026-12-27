@@ -176,6 +176,21 @@
       {
         "tag": "Criteria",
         "attributes": {
+          "id": "NoGrandEras"
+        },
+        "children": [
+          {
+            "tag": "ModInUse",
+            "attributes": {
+              "inverse": "1"
+            },
+            "text": "3ec8a6fb-2a3f-425f-bff5-b00146b7d5b0"
+          }
+        ]
+      },
+      {
+        "tag": "Criteria",
+        "attributes": {
           "id": "ModSupport_LGD"
         },
         "children": [
@@ -667,6 +682,19 @@
         }
       },
       {
+        "type": "UpdateDatabase",
+        "id": "CSC_Eurekas",
+        "properties": {
+          "LoadOrder": "200"
+        },
+        "criteria": [
+          "NoGrandEras"
+        ],
+        "files": [
+          "Data/CSC_Eurekas.sql"
+        ]
+      },
+      {
         "type": "UpdateText",
         "id": "CSC_CommonText",
         "properties": {
@@ -1098,6 +1126,19 @@
         },
         "files": [
           "Lua_UI/Adjacencies/CSC_AdjacencyGameplay.lua"
+        ]
+      },
+      {
+        "type": "AddGameplayScripts",
+        "id": "CSC_EngineeringEureka",
+        "properties": {
+          "LoadOrder": "501"
+        },
+        "criteria": [
+          "NoGrandEras"
+        ],
+        "files": [
+          "Lua_UI/CSC_EngineeringEureka.lua"
         ]
       },
       {

@@ -2,6 +2,20 @@
 output: Civ Supply Chains/Text/CSC_ALL_TEXT.sql
 language: en_US
 
+### Eurekas
+
+## LOC_CSC_ENGINEERING_TRIGGER
+Build 2 Quarters.
+
+## LOC_CSC_ENGINEERING_STORY
+Your artisans have learned to lay out roads and drains to serve entire Quarters. Your engineers are ready to plan larger works.
+
+## LOC_CSC_CONSTRUCTION_TRIGGER
+Build Ancient Walls.
+
+## LOC_CSC_CONSTRUCTION_STORY
+Building your city's walls has taught your masons how to lay foundations that can bear the weight of much larger structures.
+
 ### Shared Class Names
 
 ## LOC_CLASS_CSC_BASE_NAME

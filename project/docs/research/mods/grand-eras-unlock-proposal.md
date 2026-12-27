@@ -32,9 +32,31 @@ Same-tree prerequisites give research order only. Science and Culture can develo
 - [Gameplay patch](../../../../Civ%20Supply%20Chains/ModSupport/ModSupport_6T.sql) changes five building prerequisites and five requirement arguments. All affected effects and art properties continue to use their existing requirement sets. The extra Dockmaster rows copy only the Classical naval Production attachments and effects for the new Post-Classical era.
 - 6T clears research descriptions. Its CivicSpecialUnlockables and TechSpecialUnlockables expose the Service buildings' existing icons, tooltips and Civilopedia pages. Joining the registered buildings picks up the optional Horticulturist. Ordinary buildings appear through their own research fields.
 - [Text patch](../../../localization/ModSupport_6T_TEXT.md) replaces five English unlock names and adds the Eureka text. Base, Garden, Monopolies and combined text variants reference the same names. Customer descriptions and Civilopedia entries use them too. No inverse mod criterion is needed. Edit the Markdown sources and regenerate the SQL.
-- Removing the vanilla Water Mill can remove its Construction Eureka before 6T moves it to Spinning Wheel. Fill the missing objective with two Textile Workshops or convert the surviving vanilla Water Mill objective. Preserve a surviving third-party objective. 6T still assigns Ancient Walls to Construction. The missing Construction boost in CSC alone predates this patch and remains separate.
+- Removing the vanilla Water Mill can remove its Construction Eureka before 6T moves it to Spinning Wheel. Fill the missing objective with two Textile Workshops or convert the surviving vanilla Water Mill objective. Preserve a surviving third-party objective. 6T still assigns Ancient Walls to Construction.
 
-## Verification
+## Eureka ownership
+
+| Technology | CSC alone | CSC with Grand Eras |
+|---|---|---|
+| Engineering | Build 2 Quarters | Build 3 Mines |
+| Construction | Build Ancient Walls | Build Ancient Walls |
+| Apprenticeship (Paper in Grand Eras) | Build 3 Mines | Build an Aqueduct |
+| Spinning Wheel | Absent | Build 2 Textile Workshops |
+
+Deleting the Water Mill cascades through the foreign key on Boosts.BuildingType. Without Grand Eras, [CSC_Eurekas.sql](../../../../Civ%20Supply%20Chains/Data/CSC_Eurekas.sql) fills the empty Construction slot after the Quarter definitions and repurposes the vanilla Engineering objective. The native district trigger only accepts one district type. [CSC_EngineeringEureka.lua](../../../../Civ%20Supply%20Chains/Lua_UI/CSC_EngineeringEureka.lua) therefore checks the player's completed Quarters when a Quarter finishes. Two of the same kind in different cities qualify. The game records the reward and applies its own boost percentage.
+
+Both actions require NoGrandEras. Grand Eras needs the original Engineering row to move Ancient Walls to Construction at load order 12000. The [shared text](../../../localization/CSC_ALL_TEXT.md) uses distinct keys so it cannot change the wording of those moved objectives.
+
+## Eureka verification, 28 December 2026
+
+Two DX11 Gathering Storm configurations used the same Tiny Continents seeds as the integration checks below. FireTuner placed districts, buildings and improvements on eligible plots and read each player's boost state and research progress. The test read the objective and story through the UI's Locale.Lookup.
+
+- CSC alone awarded Construction for Ancient Walls. One Tailors' Quarter, a Campus and a 10% complete Apothecaries' Quarter left Engineering at zero. Adding a finished Bakers' Quarter awarded Engineering once. Another player earned it with two Apothecaries' Quarters in different cities. The third Mine awarded Apprenticeship.
+- With Grand Eras, neither base action loaded. Two finished Quarters gave no Engineering progress. Ancient Walls awarded Construction, the third Mine awarded Engineering, an Aqueduct awarded Paper and the second Textile Workshop awarded Spinning Wheel. All 164 rows in Boosts matched the previous Grand Eras integration snapshot, including the trigger and story keys.
+
+The final CSC-only run verified that Engineering and Construction notifications both carried BOOST_SOURCE_TRIGGER (0), which selects the objective's own story. Both configurations passed gameplay database validation. These checks cover completed construction in fresh games. City transfers, existing saves, multiplayer and visual popup layout were outside the test.
+
+## Service and tree verification, 27 December 2026
 
 A fresh SDK build from main plus this patch loaded in two DX11 Gathering Storm sessions. Both used Continents, Tiny, game seed 18122601 and map seed 18122602. FireTuner established the following in a disposable game with 6T, Leugi's Garden and Monopolies and Corporations.
 

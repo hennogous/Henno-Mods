@@ -4,9 +4,13 @@
 --------------------------------------------------------------
 
 INSERT OR REPLACE INTO LocalizedText
-        (   Language,   Tag,                           Text   )
-VALUES  (   'en_US',    'LOC_CLASS_CSC_BASE_NAME',     '[ICON_CSC_BASE] Base Materials'   ),
-        (   'en_US',    'LOC_CLASS_CSC_SPEC_NAME',     '[ICON_CSC_SPEC] Specialty Materials'   ),
-        (   'en_US',    'LOC_CLASS_CSC_SALES_NAME',    '[ICON_CSC_SALES] Sales'   ),
-        (   'en_US',    'LOC_RESOURCE_WINE_NAME',      'Grapes'   ),
-        (   'en_US',    'LOC_CSC_AI_PLACEMENT_NAME',   'Supply Chain Planning'   );
+        (   Language,   Tag,                              Text   )
+VALUES  (   'en_US',    'LOC_CSC_ENGINEERING_TRIGGER',    'Build 2 Quarters.'   ),
+        (   'en_US',    'LOC_CSC_ENGINEERING_STORY',      'Your artisans have learned to lay out roads and drains to serve entire Quarters. Your engineers are ready to plan larger works.'   ),
+        (   'en_US',    'LOC_CSC_CONSTRUCTION_TRIGGER',   'Build Ancient Walls.'   ),
+        (   'en_US',    'LOC_CSC_CONSTRUCTION_STORY',     'Building your city''s walls has taught your masons how to lay foundations that can bear the weight of much larger structures.'   ),
+        (   'en_US',    'LOC_CLASS_CSC_BASE_NAME',        '[ICON_CSC_BASE] Base Materials'   ),
+        (   'en_US',    'LOC_CLASS_CSC_SPEC_NAME',        '[ICON_CSC_SPEC] Specialty Materials'   ),
+        (   'en_US',    'LOC_CLASS_CSC_SALES_NAME',       '[ICON_CSC_SALES] Sales'   ),
+        (   'en_US',    'LOC_RESOURCE_WINE_NAME',         'Grapes'   ),
+        (   'en_US',    'LOC_CSC_AI_PLACEMENT_NAME',      'Supply Chain Planning'   );
