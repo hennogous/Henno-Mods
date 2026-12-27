@@ -1,4 +1,4 @@
--- Correct native policy badge totals, then add rules owned by CSC.
+-- Correct native policy badge totals and breakdowns, then add CSC rules.
 include('CSC_StockAdjacencyBonusSupport');
 include('CSC_AdjacencyPresentation');
 local A=CSC_Adjacency;

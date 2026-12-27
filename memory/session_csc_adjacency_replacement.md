@@ -195,3 +195,4 @@ Food for affected summaries without duplication on corrected versions.
 80Lua51 real-RMA aggregation/formatter fixtures + mixedGold/Food/Culture PASS;
 actions JSON roundtrip PASS. No Workshop edits/gameplay changes/runtime deploy.
 See durable csc-adjacencies.md. Existing WIP preserved.
+14 December: placement tooltip now updates native source-category numbers with the same active policy multiplier as badges. CSC source lines are appended afterwards. Existing policy suite extended across all native cards/uniques, multiple categories, foreign cards, stacking, requirement text and localized fractional/grouped numbers. No live-game changes.

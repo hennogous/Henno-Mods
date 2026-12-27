@@ -197,6 +197,10 @@ def lua_checks(db, policy_rules):
         function setPolicy(policyType,playerID)
             activePolicies[(playerID or 0)..':'..GameInfo.Policies[policyType].Index]=true;
         end
+        Locale.ToNumber=function(value,pattern)
+            if pattern=='#,###' then return '1,000' end;
+            return string.format(pattern:sub(1,1)=='+' and '%+g' or '%g',value);
+        end
     ''')
     include('CSC_AdjacencyGameplay')
     cases = 0
@@ -253,13 +257,15 @@ def lua_checks(db, policy_rules):
             same_yield = {'DISTRICT_HOLY_SITE':'YIELD_FAITH', 'DISTRICT_CAMPUS':'YIELD_SCIENCE',
                           'DISTRICT_THEATER':'YIELD_CULTURE'}.get(native_kind) == rule['YieldType']
             native_total = 16 if same_yield else 8
+            native_tooltip = 'Native ' + str(yield_index)
             assert icons == g.GetYieldString(rule['YieldType'], native_total + 2 * count), (rule['ID'], icons, count)
             assert required is None
             if count:
                 sentence = g.CSC_Adjacency.PreviewLine(lua.table_from(rule), 2 * count, count)
                 assert tooltip.count(sentence) == 1, (tooltip, sentence)
+                assert tooltip == native_tooltip + '[NEWLINE]' + sentence, (rule['ID'], tooltip)
             else:
-                assert tooltip == 'Native ' + str(yield_index)
+                assert tooltip == native_tooltip
             lua.execute('activePolicies={}')
             icons, _, _ = g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)
             assert icons == g.GetYieldString(rule['YieldType'], 8 + count)
@@ -290,17 +296,69 @@ def lua_checks(db, policy_rules):
         for target in [district] + replacements:
             g.prepare(target, 'DISTRICT_CSC_BAKERS_QUARTER', 0)
             g.nativeYields[g.GameInfo.Yields[kind].Index] = 3
-            assert g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)[0] == g.GetYieldString(kind, 3)
+            yield_name = g.GameInfo.Yields[kind].Name
+            yield_icon = g.GameInfo.Yields[kind].IconString
+            native_tooltip = f'+3 {yield_icon} {yield_name} from source 7.'
+            adjusted_tooltip = f'+6 {yield_icon} {yield_name} from source 7.'
+            g.center.GetAdjacencyBonusTooltip = lambda *_: (native_tooltip, None)
+            icons, tooltip, _ = g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)
+            assert icons == g.GetYieldString(kind, 3) and tooltip == native_tooltip
             g.setPolicy(policy, 1)  # A foreign player's policy must not affect this badge.
-            assert g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)[0] == g.GetYieldString(kind, 3)
+            icons, tooltip, _ = g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)
+            assert icons == g.GetYieldString(kind, 3) and tooltip == native_tooltip
             g.setPolicy(policy, 0)
-            assert g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)[0] == g.GetYieldString(kind, 6), (policy, target)
+            icons, tooltip, _ = g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)
+            assert icons == g.GetYieldString(kind, 6), (policy, target)
+            assert tooltip == adjusted_tooltip, (policy, target, tooltip)
             lua.execute('activePolicies={}')
-            assert g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)[0] == g.GetYieldString(kind, 3)
+            icons, tooltip, _ = g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)
+            assert icons == g.GetYieldString(kind, 3) and tooltip == native_tooltip
             cases += 1
+    # Harbor screenshot regression: native Gold and the CSC Production return
+    # must both be accounted for in their existing source categories.
+    g.prepare('DISTRICT_HARBOR', 'DISTRICT_CSC_TAILORS_QUARTER', 1)
+    lua.execute("nativeYields[2]=2; setPolicy('POLICY_NAVAL_INFRASTRUCTURE')")
+    g.center.GetAdjacencyBonusTooltip = lambda *_: ('+2 [ICON_Gold] Gold from the adjacent sea resources.', 'Required')
+    icons, tooltip, required = g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)
+    assert icons == '[ICON_Production]+2[NEWLINE][ICON_Gold]+4', icons
+    assert tooltip.startswith('+4 [ICON_Gold] Gold from the adjacent sea resources.[NEWLINE]'), tooltip
+    assert '[ICON_Production]' in tooltip and tooltip.count('[NEWLINE]') == 1, tooltip
+    assert required == 'Required'
+    # Native localized numbers may use grouping and decimal separators. Only
+    # amounts beside this yield's icon change, including fractional sources.
+    g.prepare('DISTRICT_HARBOR', 'DISTRICT_CSC_TAILORS_QUARTER', 0)
+    lua.execute("nativeYields[2]=1234.75; setPolicy('POLICY_NAVAL_INFRASTRUCTURE')")
+    g.center.GetAdjacencyBonusTooltip = lambda *_: (
+        '+1,234.5 [ICON_Gold] Gold from source 7.[NEWLINE]+0.25 [ICON_Gold] Gold from source 2.', None)
+    icons, tooltip, _ = g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)
+    assert icons == '[ICON_Gold]+2469.5', icons
+    assert tooltip == '+2469 [ICON_Gold] Gold from source 7.[NEWLINE]+0.5 [ICON_Gold] Gold from source 2.', tooltip
+    number_formatter = g.Locale.ToNumber
+    lua.execute("""
+        Locale.ToNumber=function(value,pattern)
+            if pattern=='0.0' then return '1,5' end;
+            if pattern=='#,###' then return '1.000' end;
+            return (string.format('%+g',value):gsub('%.',','));
+        end;
+    """)
+    g.center.GetAdjacencyBonusTooltip = lambda *_: (
+        '+1.234,5 [ICON_Gold] Gold from source 7.[NEWLINE]+0,25 [ICON_Gold] Gold from source 2.', None)
+    _, tooltip, _ = g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)
+    assert tooltip == '+2469 [ICON_Gold] Gold from source 7.[NEWLINE]+0,5 [ICON_Gold] Gold from source 2.', tooltip
+    g.Locale.ToNumber = number_formatter
     g.prepare('DISTRICT_INDUSTRIAL_ZONE', 'DISTRICT_CSC_BAKERS_QUARTER', 0)
     lua.execute("nativeYields[1]=3; nativeYields[2]=2; setPolicy('POLICY_FIVE_YEAR_PLAN'); setPolicy('POLICY_COLLECTIVISM')")
-    assert g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)[0] == '[ICON_Production]+9[NEWLINE][ICON_Gold]+2'
+    lua.execute("""
+        center.GetAdjacencyBonusTooltip=function(_,_,_,_,yieldIndex)
+            if yieldIndex==1 then
+                return '+2 [ICON_Production] Production from Mines 1 and 2.[NEWLINE]+1 [ICON_Production] Production from districts.',nil;
+            end;
+            return '+2 [ICON_Gold] Gold from a separate source.',nil;
+        end;
+    """)
+    icons, tooltip, _ = g.GetAdjacentYieldBonusString(g.center.district, g.city, g.center)
+    assert icons == '[ICON_Production]+9[NEWLINE][ICON_Gold]+2'
+    assert tooltip == '+6 [ICON_Production] Production from Mines 1 and 2.[NEWLINE]+3 [ICON_Production] Production from districts.[NEWLINE]+2 [ICON_Gold] Gold from a separate source.', tooltip
     # Restore the mixed CSC fixture for the checks below.
     g.prepare('DISTRICT_COMMERCIAL_HUB', 'DISTRICT_CSC_BAKERS_QUARTER', 2)
     lua.execute("Map.GetAdjacentPlot(center.x,center.y,2).district=GameInfo.Districts.DISTRICT_CSC_TAILORS_QUARTER.Index; setPolicy('POLICY_ECONOMIC_UNION')")

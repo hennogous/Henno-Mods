@@ -186,7 +186,7 @@ through an optional fourth argument. It adds them to the native adjacency before
 formatting one icon/amount per yield. Correction, 16 November: the native
 `GetAdjacencyYield` badge query returns base adjacency, so the shared formatter
 now applies active vanilla policy percentages to that native amount first; CSC
-additions already contain their policy returns and are added afterwards. No localized strings are parsed. Quarter base and policy
+additions already contain their policy returns and are added afterwards. Numeric totals remain independent of tooltip text. Quarter base and policy
 contributions share one source-detail sentence. Non-yield providers stay separate;
 ordinary native-only callers and Housing previews retain their existing behavior.
 The retired district tooltip appendix remains absent.
@@ -436,7 +436,8 @@ replacements. Unknown compound or owner requirements are excluded. Static
 configuration is cached; the receiving player's active policies are checked on
 every badge draw. Policy percentages add together before CSC's already-adjusted
 flat contributions are added. This covers native-only districts as well as CSC
-customers, without changing gameplay yields or the native source-breakdown text.
+customers. Gameplay yields are unchanged. The source-breakdown amounts now use
+those same policy percentages while retaining their existing categories.
 For example, Town Charters shows +4 Gold and +2 Food for base +2 Gold and one
 adjacent Bakers Quarter. Five-Year Plan plus Collectivism shows +9 Production
 from base +3, retaining unrelated yields.
@@ -448,6 +449,23 @@ native-only districts, mixed native/CSC yields, stacked percentages and Housing.
 This is source/offline validation; a ModBuddy rebuild and in-game check remain
 pending. No installed game files or gameplay modifiers were changed.
 
+
+### Policy-adjusted placement tooltip categories - 14 December 2026
+
+The placement tooltip now scales the amount next to each native yield icon by
+the same active-policy multiplier used for the badge. For example, Naval
+Infrastructure changes the existing sea-resource line from +2 Gold to +4 Gold.
+Source names, counts, ordering and placement requirement text stay as supplied
+by the engine. Locale number formatting handles grouping and decimal separators.
+CSC sentences are appended after this adjustment, since their source amounts
+already include the corresponding policy return.
+
+The policy suite checks all 12 vanilla direct adjacency effects and direct unique
+district replacements, policy activation/removal, foreign-player isolation,
+multiple source categories, stacked percentages, mixed native/CSC yields,
+fractional amounts, grouping and decimal-comma formatting. The Harbor screenshot
+case accounts for +4 native Gold and +2 CSC Production in the existing categories.
+This is source/offline validation; a rebuild and in-game review remain pending.
 
 ### Extended Policy Cards / Better Report Screen estimates - 16 November 2026
 

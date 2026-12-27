@@ -7,7 +7,7 @@ include( "Civ6Common" );		-- GetYieldString()
 include( "MapEnums" );
 
 
--- Badge-only correction: the native adjacency query returns base adjacency,
+-- The native adjacency query and source tooltip return base adjacency,
 -- while district yield output includes active policy percentages. Cache only
 -- database definitions; query policy state on every redraw so swapping cards or
 -- viewing another player's city cannot retain a previous player's multiplier.
@@ -110,7 +110,7 @@ end
 local function PolicyAdjustedAdjacency(amount, districtType, yieldType, playerID)
     local player = Players[playerID];
     local culture = player and player:GetCulture();
-    if not culture then return amount; end
+    if not culture or amount == 0 then return amount, 1; end
     local baseType = districtType;
     if GameInfo.DistrictReplaces then
         for replacement in GameInfo.DistrictReplaces() do
@@ -129,7 +129,27 @@ local function PolicyAdjustedAdjacency(amount, districtType, yieldType, playerID
         end
     end
     -- Policy adjacency percentages stack additively, not multiplicatively.
-    return amount * (100 + percent) / 100;
+    local multiplier = (100 + percent) / 100;
+    return amount * multiplier, multiplier;
+end
+
+local function PolicyAdjustedTooltip(tooltip, multiplier, icon)
+    if multiplier == 1 or tooltip == '' then return tooltip; end
+    -- Native source lines put their signed amount immediately before the yield
+    -- icon. Change only that amount, keeping source names and tile counts intact.
+    -- CSC sentences are appended later and already contain their policy bonus.
+    local decimal = Locale.ToNumber(1.5, '0.0'):match('1(.-)5') or '.';
+    local grouping = Locale.ToNumber(1000, '#,###'):match('1(.-)000') or '';
+    local function escaped(value) return (value:gsub('(%W)', '%%%1')); end
+    local pattern = '([+-]?%d[%d%.,' .. escaped(grouping) .. ']*)(%s*' .. escaped(icon) .. ')';
+    return (tooltip:gsub(pattern, function(number, suffix)
+        local normalized = number;
+        if grouping ~= '' then normalized = normalized:gsub(escaped(grouping), ''); end
+        if decimal ~= '.' then normalized = normalized:gsub(escaped(decimal), '.'); end
+        local amount = tonumber(normalized);
+        if not amount then return number .. suffix; end
+        return Locale.ToNumber(amount * multiplier, '+#,###.###;-#,###.###') .. suffix;
+    end));
 end
 
 -- ===========================================================================
@@ -342,7 +362,9 @@ function GetAdjacentYieldBonusString( eDistrict:number, pkCity:table, plot:table
 			local yieldType:string = GameInfo.Yields[iBonusYield].YieldType;
 			-- CSC supplies numeric additions here so cancellation and negative totals
 			-- are resolved before the shared icon formatter renders the final amount.
-			iBonus = PolicyAdjustedAdjacency(iBonus, district.DistrictType, yieldType, pkCity:GetOwner());
+			local policyMultiplier:number;
+			iBonus, policyMultiplier = PolicyAdjustedAdjacency(iBonus, district.DistrictType, yieldType, pkCity:GetOwner());
+			tooltipText = PolicyAdjustedTooltip(tooltipText, policyMultiplier, GameInfo.Yields[iBonusYield].IconString);
 			iBonus = iBonus + (additionalYields and additionalYields[yieldType] or 0);
 			if (iBonus > 0 or (additionalYields ~= nil and iBonus ~= 0)) then
 				local yieldString:string = GetYieldString( yieldType, iBonus );
