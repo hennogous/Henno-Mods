@@ -3,6 +3,8 @@
 Henno wants the upper pillage flame behind the district emblem. Both side
 flames stay in front. The Quarter path in `sv_postprocess.py` separates the
 bundled plates before fitting them. The 256px building path stays unchanged.
+Rebuilt only the visible and revealed pillaged states for Bakers and Tailors
+from their completed sprites to retain the original fog grain.
 
 The Apothecaries district now uses the remastered caduceus with a navy rim
 and brown contour. The UI-to-SV brightness shift varies by district. Compare
