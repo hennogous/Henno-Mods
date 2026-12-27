@@ -20,7 +20,7 @@ existing smoke, sails, delivery animations and Pillaged effects intact.
 | DL_CSC_Tailor_Sales | Right outdoor counter | 3.05 | 2.40 |
 | DL_CSC_Fashion_Sales | Front left outdoor counter | 2.85 | 2.25 |
 | DL_CSC_Dispensary | Apothecary counter | 3.10 | 2.35 |
-| DL_CSC_Herbalist_Awning | Baskets under the striped canopy | 3.10 | 2.35 |
+| DL_CSC_Herbalist_Awning | Baskets under the striped canopy | 3.875 | 2.9375 |
 
 Use the AE radius values above with Night, light map weighting, attenuation
 2.5 and RGB (255, 161, 67). These lights shine through walls. Check the
