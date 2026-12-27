@@ -62,9 +62,20 @@ local flow = {
     CreateLinearWaves = function(self, waves) self.waves = waves end,
     SetVisible = function(self, visible) self.visible = visible end,
 }
+-- DrawPreparedOverlay requires a tint layer even when only checking flows.
+local tint = {
+    ClearAll = function() end,
+    HighlightColoredHexes = function() end,
+    SetChannelOn = function() end,
+    SetVisible = function() end,
+}
 UILens = {
+    ClearLayerHexes = function() end,
     CreateLensLayerHash = function() return nil end,
-    GetOverlay = function(name) if name == "CSC_QuarterLens_Flow" then return flow end end,
+    GetOverlay = function(name)
+        if name == "CSC_QuarterLens_Tint" then return tint end
+        if name == "CSC_QuarterLens_Flow" then return flow end
+    end,
 }
 ExposedMembers = {}
 local s, key = CSC_QuarterLensSupport, "APOTHECARIES"
@@ -76,8 +87,12 @@ assert(scans == 1, "Service subjects must be collected in one scan")
 s.DrawPreparedOverlay("Lens", data)
 assert(flow.visible and #flow.waves == 3, "expected Honey input and two Armory sales")
 local paths = {}
+-- The links carry the economic yield. Unfocused waves use translucent white.
+for _, link in ipairs(data.links) do
+    assert(link.yieldType == "YIELD_SCIENCE", "expected Science delivery")
+end
 for _, wave in ipairs(flow.waves) do
-    assert(wave.speed > 0 and wave.color == 42, "expected animated Science delivery")
+    assert(wave.speed > 0 and wave.color == 0x80ffffff, "expected animated delivery")
     paths[wave.pos1 .. ":" .. wave.pos2] = true
 end
 assert(paths[honey.index .. ":" .. q.index], "missing Honey input")

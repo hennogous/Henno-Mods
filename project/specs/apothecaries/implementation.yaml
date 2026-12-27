@@ -168,13 +168,13 @@ build_wiring:
       id: CSC_APOTHECARIES_TEXT
       type: UpdateText
       file: Text/CSC_APOTHECARIES_TEXT.sql
-      load_order: 102
+      load_order: 103
       criteria: []
     monopolies_localization_generated:
       id: CSC_APOTHECARIES_MC_MODE_TEXT
       type: UpdateText
       file: Text/CSC_APOTHECARIES_MC_MODE_TEXT.sql
-      load_order: 103
+      load_order: 104
       criteria:
       - Monopolies_Mode
     city_lights_gameplay:
