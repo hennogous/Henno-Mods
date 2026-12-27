@@ -42,6 +42,7 @@
     <Folder Include="Assets\" />
     <Folder Include="Data" />
     <Folder Include="Geometries\" />
+    <Folder Include="Lights\" />
     <Folder Include="Lua_UI\AI\" />
     <Folder Include="Lua_UI\ArtProperties" />
     <Folder Include="Lua_UI\Lenses" />
@@ -585,6 +586,34 @@
     <Content Include="Geometries\CSC_TAILORS_Fashion_House_Wardrobe.geo"><SubType>Content</SubType></Content>
     <Content Include="Materials\CSC_TAILORS_Fashion_House_Paint.mtl"><SubType>Content</SubType></Content>
     <Content Include="Materials\CSC_TAILORS_Fashion_House_Paint_2.mtl"><SubType>Content</SubType></Content>
+    <Content Include="XLPs\CSC_Lights.xlp"><SubType>Content</SubType></Content>
+    <Content Include="Lights\DL_CSC_Bakers_Loft.lit"><SubType>Content</SubType></Content>
+    <Content Include="Lights\DL_CSC_Bakery_Awning.lit"><SubType>Content</SubType></Content>
+    <Content Include="Lights\DL_CSC_Cafe_Pergola.lit"><SubType>Content</SubType></Content>
+    <Content Include="Lights\DL_CSC_Cafe_Coffee.lit"><SubType>Content</SubType></Content>
+    <Content Include="Lights\DL_CSC_Delivery.lit"><SubType>Content</SubType></Content>
+    <Content Include="Lights\DL_CSC_Dispensary.lit"><SubType>Content</SubType></Content>
+    <Content Include="Lights\DL_CSC_Fashion_Sales.lit"><SubType>Content</SubType></Content>
+    <Content Include="Lights\DL_CSC_Herbalist_Awning.lit"><SubType>Content</SubType></Content>
+    <Content Include="Lights\DL_CSC_Storage_Entry.lit"><SubType>Content</SubType></Content>
+    <Content Include="Lights\DL_CSC_Tailor_Sales.lit"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery.fgx"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery.geo"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Apothecary.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Apothecary_2.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Herbalist.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Herbalist_2.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Storage_L.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_BAKERS_Bakery.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_BAKERS_Bakery_2.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_BAKERS_Cafe.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_BAKERS_Cafe_2.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_BAKERS_Storage_L.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_BAKERS_Storage_L_2.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_BAKERS_Storage_L_No_Delivery.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_BAKERS_Storage_L_No_Delivery_2.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_TAILORS_Storage_L.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_TAILORS_Storage_L_2.ast"><SubType>Content</SubType></Content>
     <Content Include="XLPs\CSC_Tilebases.xlp">
       <SubType>Content</SubType>
     </Content>

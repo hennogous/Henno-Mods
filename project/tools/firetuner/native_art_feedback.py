@@ -27,7 +27,7 @@ from full_game_controller.session import NativeSession
 from full_game_controller.windows_process import HeldProcess, native_inventory
 
 GAME = "Sid Meier's Civilization VI"
-BINARY = Path('C:/Program Files (x86)/Steam/steamapps/common') / GAME / 'Base/Binaries/Win64Steam/CivilizationVI_DX12.exe'
+BINARY = Path('C:/Program Files (x86)/Steam/steamapps/common') / GAME / 'Base/Binaries/Win64Steam/CivilizationVI.exe'
 USER = Path.home() / 'Documents/My Games' / GAME
 SHOTS = USER / 'Screenshots'
 PANEL = 'TunerAssetPreviewPanel'

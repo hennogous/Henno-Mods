@@ -9,7 +9,47 @@
 	<m_ClassName text="Light"/>
 	<m_PackageName text="CSC_Lights"/>
 	<m_Entries>
-		</m_Entries>
+		<Element>
+			<m_EntryID text="DL_CSC_Bakers_Loft"/>
+			<m_ObjectName text="DL_CSC_Bakers_Loft"/>
+		</Element>
+		<Element>
+			<m_EntryID text="DL_CSC_Storage_Entry"/>
+			<m_ObjectName text="DL_CSC_Storage_Entry"/>
+		</Element>
+		<Element>
+			<m_EntryID text="DL_CSC_Cafe_Pergola"/>
+			<m_ObjectName text="DL_CSC_Cafe_Pergola"/>
+		</Element>
+		<Element>
+			<m_EntryID text="DL_CSC_Tailor_Sales"/>
+			<m_ObjectName text="DL_CSC_Tailor_Sales"/>
+		</Element>
+		<Element>
+			<m_EntryID text="DL_CSC_Fashion_Sales"/>
+			<m_ObjectName text="DL_CSC_Fashion_Sales"/>
+		</Element>
+		<Element>
+			<m_EntryID text="DL_CSC_Dispensary"/>
+			<m_ObjectName text="DL_CSC_Dispensary"/>
+		</Element>
+		<Element>
+			<m_EntryID text="DL_CSC_Delivery"/>
+			<m_ObjectName text="DL_CSC_Delivery"/>
+		</Element>
+		<Element>
+			<m_EntryID text="DL_CSC_Bakery_Awning"/>
+			<m_ObjectName text="DL_CSC_Bakery_Awning"/>
+		</Element>
+		<Element>
+			<m_EntryID text="DL_CSC_Herbalist_Awning"/>
+			<m_ObjectName text="DL_CSC_Herbalist_Awning"/>
+		</Element>
+		<Element>
+			<m_EntryID text="DL_CSC_Cafe_Coffee" />
+			<m_ObjectName text="DL_CSC_Cafe_Coffee" />
+		</Element>
+	</m_Entries>
 	<m_AllowedPlatforms>
 		<Element>WINDOWS</Element>
 		<Element>MACOS</Element>
