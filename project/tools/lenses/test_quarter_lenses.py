@@ -179,17 +179,16 @@ def main():
         lua.execute("Cities={GetPlotPurchaseCity=function(plot) return plot.purchaseCity end}")
         lua.globals().UI.GetColorValue = lambda key: colors[key]
         lua.execute('''
-            outlines={}; missingTint=true -- Existing suites also cover older cooked-art fallback.
+            outlines={}; missingTint=false
             function GetTestOverlay(name)
                 if missingArt then return nil end
                 local isTint=name:match('_Tint$') or name:match('Shade$')
                 if missingTint and name:match('_Tint$') then return nil end
-                if missingFill and name:match('_Fill$') then return nil end
-                if missingLegacy and name=='CSC_QuarterPlacement' then return nil end
+                assert(not name:match('_Fill$') and name~='CSC_QuarterLens' and name~='CSC_QuarterPlacement')
                 if not outlines[name] then outlines[name]={channels={},colors={},styles={},visible=false,
                     ClearPlotChannel=function(self) assert(not name:match('_Ready$')); self.channels={} end,
-                    ClearAll=function(self) assert(name:match('_Ready$') or name:match('_Fill$') or isTint or name:match('_Services$')); self.channels={}; self.styles={}; self.tints={}; self.clears=(self.clears or 0)+1 end,
-                    CreateSprites=function(self,plots,style,channel) assert(name:match('_Ready$') or name:match('_Fill$') or name:match('_Services$')); self.channels[channel]=plots; self.styles[channel]=style; self.creates=(self.creates or 0)+1 end,
+                    ClearAll=function(self) assert(name:match('_Ready$') or isTint or name:match('_Services$')); self.channels={}; self.styles={}; self.tints={}; self.clears=(self.clears or 0)+1 end,
+                    CreateSprites=function(self,plots,style,channel) assert(name:match('_Ready$') or name:match('_Services$')); self.channels[channel]=plots; self.styles[channel]=style; self.creates=(self.creates or 0)+1 end,
                     HighlightColoredHexes=function(self,plots,color,channel) assert(isTint and channel==0); self.tints[color]=plots; self.creates=(self.creates or 0)+1 end,
                     SetChannelOn=function(self,ch) assert(isTint and ch==0); self.enabledChannel=ch end,
                     ResetAllWaves=function(self) assert(name:match('_Flow$')); self.waves={}; self.resets=(self.resets or 0)+1 end,
@@ -301,7 +300,8 @@ def main():
     # More Lenses consumes RGBA columns from gameplay Colors. UpdateColors targets
     # a different colour-manager schema and silently leaves these rows unavailable.
     types = {"CSC_SupplyChainsLensPanel.lua": "ImportFiles", "CSC_Lens_Colors.sql": "UpdateDatabase", "CSC_Lens_Text.sql": "UpdateText",
-             "CSC_QuarterFlowTrial.lua": "ImportFiles", "CSC_QuarterFlowTrial.xml": "AddUserInterfaces"}
+             "CSC_QuarterLensSupport.lua": "ImportFiles"}
+    assert "CSC_QuarterFlowTrial" not in json.dumps(source)
     for file, action_type in types.items():
         path = f"Lua_UI/Lenses/{file}"
         actions = [row for row in source["blocks"]["inGameActions"] if path in row.get("files", [])]
@@ -423,14 +423,13 @@ def main():
                 name=f'COLOR_CSC_LENS_{key}_QUARTER{suffix}'
                 assert rgb_hex(name) == value and palette[name][3] == alpha
             art = ET.parse(MOD/'ArtDefs/CSC_QuarterResourceBorders.artdef')
-            for style_suffix, color_suffix in ((f'Ready_{key}_QUARTER','_OUTLINE'),
-                    (f'Fill_{key}_QUARTER_Unready','_EMPTY'),(f'Fill_{key}_QUARTER_Ready','')):
+            for state in ('Ready', 'Dim', 'Faint'):
                 style=next(row for row in art.findall('m_RootCollections/Element/Element')
-                           if row.find('m_Name').get('text') == 'CSC_Lens_'+style_suffix)
+                           if row.find('m_Name').get('text') == f'CSC_Lens_{state}_{key}_QUARTER')
                 tint=next(row for row in style.findall('m_ChildCollections/Element/Element/m_Fields/m_Values/Element')
                           if row.find('m_ParamName').get('text') == 'TintColor')
                 assert tuple(int(tint.find('m_'+c).text) for c in ('r','g','b')) == tuple(
-                    round(v*255) for v in palette[f'COLOR_CSC_LENS_{key}_QUARTER{color_suffix}'][:3])
+                    round(v*255) for v in palette[f'COLOR_CSC_LENS_{key}_QUARTER_OUTLINE'][:3])
         for kind,value in {'PRODUCTION':'894000','GOLD':'fdec5d','FOOD':'468419',
                            'CULTURE':'bb44bd','SCIENCE':'0873e1','FAITH':'a7bede'}.items():
             assert rgb_hex(f'COLOR_CSC_LENS_FLOW_{kind}') == value
@@ -539,22 +538,14 @@ def test_ready_styling(runtime, colors):
         local entries=s.GetPlotEntries('TAILORS',false)
         for _,owner in ipairs({'Lens','Placement'}) do
             assert(s.DrawOverlay(owner,entries))
-            local fill=outlines['CSC_Quarter'..owner]
+            local fill=outlines['CSC_Quarter'..owner..'_Tint']
             local pattern=outlines['CSC_Quarter'..owner..'_Ready']
-            if owner=='Lens' then
-                assert(not fill.visible and next(nativeHexes.Hex_Coloring_Appeal_Level)==nil)
-            else assert(not fill.visible and next(fill.channels)==nil) end
-            do
-                local textured=outlines['CSC_Quarter'..owner..'_Fill']
-                local faint=owner=='Lens' and '_Unready' or '_Faint'
-                local solid=owner=='Lens' and '_Ready' or '_Dim'
-                assert(textured.visible and table.count(textured.channels)==5)
-                assert(textured.styles[0]=='CSC_Lens_Fill_BASE'..faint and textured.channels[0][1]==2)
-                assert(textured.styles[1]=='CSC_Lens_Fill_BASE'..solid and textured.channels[1][1]==0)
-                assert(textured.styles[2]=='CSC_Lens_Fill_SPEC'..solid and textured.channels[2][1]==1)
-                assert(textured.styles[3]=='CSC_Lens_Fill_SALE'..faint and textured.channels[3][1]==3)
-                assert(textured.styles[4]=='CSC_Lens_Fill_SALE'..solid and textured.channels[4][1]==4)
+            assert(fill.visible and fill.enabledChannel==0)
+            local painted={}
+            for _,plots in pairs(fill.tints) do
+                for _,plot in ipairs(plots) do painted[plot]=true end
             end
+            assert(table.count(painted)==5)
             local edge=owner=='Lens' and 'CSC_Lens_Ready_' or 'CSC_Lens_Dim_'
             assert(pattern.visible and table.count(pattern.channels)==3)
             assert(pattern.styleCount==nil and pattern.borderColors==nil)
@@ -574,31 +565,27 @@ def test_ready_styling(runtime, colors):
         assert(outlines.CSC_QuarterLens_Ready.visible)
         assert(nativeHexes.Hex_Coloring_Appeal_Level[UI.GetColorValue('COLOR_CSC_LENS_IGNORE')]==nil)
         assert(next(nativeHexes.Hex_Coloring_Appeal_Level)==nil)
-        assert(outlines.CSC_QuarterLens_Fill.styles[0]=='CSC_Lens_Fill_BASE_Unready')
-        assert(#outlines.CSC_QuarterLens_Fill.channels[0]==2)
+        assert(#outlines.CSC_QuarterLens_Tint.tints[UI.GetColorValue('COLOR_CSC_LENS_BASE_UNIMPROVED')]==2)
         assert(s.DrawOverlay('Placement',s.GetPlotEntries('TAILORS',false)))
-        assert(outlines.CSC_QuarterPlacement_Fill.visible and outlines.CSC_QuarterPlacement_Ready.visible)
+        assert(outlines.CSC_QuarterPlacement_Tint.visible and outlines.CSC_QuarterPlacement_Ready.visible)
         s.ClearOverlay('Placement'); assert(not outlines.CSC_QuarterPlacement_Ready.visible)
         s.ClearOverlay('Lens')
-        assert(not outlines.CSC_QuarterLens.visible)
-        assert(not outlines.CSC_QuarterLens_Fill.visible)
-        missingArt=true; assert(s.DrawOverlay('Lens',entries)); s.ClearOverlay('Lens')
+        assert(not outlines.CSC_QuarterLens_Tint.visible)
+        missingArt=true; assert(not s.DrawOverlay('Lens',entries)); s.ClearOverlay('Lens')
         assert(next(nativeHexes.Hex_Coloring_Appeal_Level)==nil)
     """)
     art = ET.parse(MOD / "ArtDefs/CSC_QuarterResourceBorders.artdef")
     layers = next(row for row in art.findall('m_RootCollections/Element') if row.find('m_CollectionName').get('text')=='Layers')
     assert {row.find('m_Name').get('text') for row in layers.findall('Element')} == {
         'CSC_Quarter'+owner+suffix for owner in ('Lens','Placement')
-        for suffix in ('','_Ready','_Fill','_Tint')} | {
-        'CSC_QuarterLens'+suffix for suffix in ('_Flow','_FlowChevrons','_FlowTrade','_FlowConveyorWaves',
-                                              '_Shade')}
+        for suffix in ('_Ready','_Tint')} | {'CSC_QuarterLens_Flow','CSC_QuarterLens_Shade'}
     for row in layers.findall('Element'):
-        if row.find('m_Name').get('text').endswith(('_Ready','_Fill')):
+        if row.find('m_Name').get('text').endswith('_Ready'):
             params = {x.find('m_ParamName').get('text'):x for x in row.findall('m_Fields/m_Values/Element')}
             assert params['Type'].find('m_Value').get('text') == 'SpriteOverlay'
             assert params['Material'].find('m_Value').get('text') == ''
             name = row.find('m_Name').get('text')
-            priority = 16 if name == 'CSC_QuarterLens_Ready' else 15 if name == 'CSC_QuarterLens_Fill' else 0
+            priority = 16 if name == 'CSC_QuarterLens_Ready' else 0
             assert int(params['Priority'].find('m_fValue').text) == priority
             assert params['Pass'].find('m_nValue').text == '0'
     for kind in ('BASE','SPEC','SALE','QUARTER','GOODS'):
@@ -617,22 +604,11 @@ def test_ready_styling(runtime, colors):
     for state, alpha in (('Dim',102),('Faint',76)):
         edge = Image.open(MOD/f'Textures/CSC_Lens_HexOutline{state}.dds').getchannel('A')
         assert edge.getpixel((40,256)) == alpha and edge.getpixel((256,256)) == 0
-    # Opacity is part of the DDS, independent of Appeal's forced alpha. Both
-    # readiness masks use the same geometry and stay clear of the bright edge.
-    for state, alpha in (('Unready',51),('Ready',153),('BaseUnready',round(.30*255)),('FocusReady',77),('FocusUnready',26)):
-        fill = Image.open(MOD/f'Textures/CSC_Lens_HexFill_{state}.dds')
-        assert fill.getpixel((256,256)) == (255,255,255,alpha)
-        assert fill.getpixel((40,256))[3] == 0 and fill.getpixel((10,256))[3] == 0
-        if state == 'BaseUnready': continue
-        for kind, suffix in {'BASE':'BASE_IMPROVED','SPEC':'SPEC_IMPROVED','SALE':'SALE_DISTRICT','QUARTER':'QUARTER','GOODS':'GOODS'}.items():
-            style = next(row for row in art.findall('.//m_ChildCollections/Element/Element')
-                         if row.find('m_Name').get('text') == f'CSC_Lens_Fill_{kind}_{state}')
-            fields = {row.find('m_ParamName').get('text'):row for row in style.findall('m_Fields/m_Values/Element')}
-            mask = 'BaseUnready' if kind=='BASE' and state=='Unready' else state
-            assert fields['StaticTexture'].find('m_EntryName').get('text') == f'CSC_Lens_HexFill_{mask}'
-            assert fields['GeomType'].find('m_Value').get('text') == 'HEX_GEO'
-            expected = colors['COLOR_CSC_LENS_'+suffix]
-            assert tuple(int(fields['TintColor'].find('m_'+c).text) for c in ('r','g','b')) == tuple((expected>>s)&255 for s in (0,8,16))
+    xlp = ET.parse(MOD/'XLPs/CSC_LensPatterns.xlp')
+    wanted = {'CSC_Lens_HexOutline' + suffix for suffix in ('', 'Dim', 'Faint')} | {'CSC_Lens_ConveyorWave'}
+    assert {row.get('text') for row in xlp.findall('.//m_EntryID')} == wanted
+    assert {row.get('text') for row in art.findall('.//m_EntryName')} == wanted
+    assert {p.stem for p in (MOD/'Textures').glob('CSC_Lens_*.dds')} == wanted
     panel = ET.parse(LENSES/'CSC_SupplyChainsLensPanel.xml')
     assert not panel.findall(".//*[@ID='LegendTint']")
     legend = panel.find(".//Grid[@ID='LegendPanel']")
@@ -666,14 +642,14 @@ def test_static_sprite_lifecycle(runtime):
             return s.DrawOverlay(owner or 'Lens',entries)
         end
         local _,stats=draw()
-        assert(stats.fillRebuilt and stats.outlinesRebuilt)
-        local fill=outlines.CSC_QuarterLens_Fill
+        assert(stats.tintRebuilt and stats.outlinesRebuilt)
+        local fill=outlines.CSC_QuarterLens_Tint
         local edge=outlines.CSC_QuarterLens_Ready
         local fc,ec,fv,ev=fill.creates,edge.creates,fill.visibilityCalls,edge.visibilityCalls
         local nc=nativeClears
         for i=1,20 do
             local _,same=draw()
-            assert(not same.fillRebuilt and not same.outlinesRebuilt and not same.backgroundRepainted)
+            assert(not same.tintRebuilt and not same.outlinesRebuilt and not same.backgroundRepainted)
         end
         assert(fill.creates==fc and edge.creates==ec)
         assert(fill.visibilityCalls==fv and edge.visibilityCalls==ev)
@@ -682,19 +658,19 @@ def test_static_sprite_lifecycle(runtime):
         -- Reordering equal input must not recreate native instances either.
         local entries=s.GetPlotEntries('TAILORS',false)
         local _,same=s.DrawOverlay('Lens',{entries[2],entries[1]})
-        assert(not same.fillRebuilt and not same.outlinesRebuilt)
+        assert(not same.tintRebuilt and not same.outlinesRebuilt)
         local _,settled=s.DrawOverlay('Lens',entries,true)
-        assert(settled.backgroundRepainted and not settled.fillRebuilt and not settled.outlinesRebuilt)
+        assert(settled.backgroundRepainted and not settled.tintRebuilt and not settled.outlinesRebuilt)
         assert(nativeClears==nc+1)
         -- Equal category counts, different plots: replace fills, retain edges.
         world[1].pillaged=true; world[2].improvement=0
         local _,changed=draw()
-        assert(changed.fillRebuilt and not changed.outlinesRebuilt)
+        assert(changed.tintRebuilt and not changed.outlinesRebuilt)
         assert(fill.clears==2 and edge.clears==1)
-        assert(fill.styles[0]=='CSC_Lens_Fill_BASE_Unready' and fill.channels[0][1]==0)
-        assert(fill.styles[1]=='CSC_Lens_Fill_BASE_Ready' and fill.channels[1][1]==1)
+        assert(fill.tints[UI.GetColorValue('COLOR_CSC_LENS_BASE_UNIMPROVED')][1]==0)
+        assert(fill.tints[UI.GetColorValue('COLOR_CSC_LENS_BASE_IMPROVED')][1]==1)
         draw('Placement')
-        local placementFill=outlines.CSC_QuarterPlacement_Fill
+        local placementFill=outlines.CSC_QuarterPlacement_Tint
         local placementEdge=outlines.CSC_QuarterPlacement_Ready
         local pc,pe,pv=placementFill.clears,placementEdge.clears,placementFill.visibilityCalls
         for i=1,20 do draw('Placement') end
@@ -702,7 +678,7 @@ def test_static_sprite_lifecycle(runtime):
         s.ClearOverlay('Placement')
         assert(not placementFill.visible and not placementEdge.visible and fill.visible)
         local _,independent=draw()
-        assert(not independent.fillRebuilt and not independent.outlinesRebuilt)
+        assert(not independent.tintRebuilt and not independent.outlinesRebuilt)
         -- Removing/changing the selected Quarter clears old sprites once.
         draw('Lens','BAKERS'); assert(not fill.visible and not edge.visible)
         local clears=fill.clears
@@ -711,22 +687,15 @@ def test_static_sprite_lifecycle(runtime):
         s.ClearOverlay('Lens',true)
         assert(not fill.visible and not edge.visible)
         local _,reopened=draw()
-        assert(reopened.fillRebuilt and reopened.outlinesRebuilt)
+        assert(reopened.tintRebuilt and reopened.outlinesRebuilt)
         -- Art temporarily absent invalidates cache, so its return rebuilds.
         missingArt=true; draw(); missingArt=false
         local _,restored=draw()
-        assert(restored.fillRebuilt and restored.outlinesRebuilt)
-        -- New placement art works independently of its legacy BorderOverlay.
-        missingLegacy=true
-        local painted,textured=draw('Placement')
-        assert(painted and textured.textureFillAvailable and placementFill.visible)
-        missingLegacy=false; missingFill=true
-        local fallback,legacy=draw('Placement')
-        assert(fallback and not legacy.textureFillAvailable and legacy.backend=='BorderOverlay (fallback)')
-        assert(outlines.CSC_QuarterPlacement.visible)
-        missingFill=false
-        draw('Placement')
-        assert(placementFill.visible and not outlines.CSC_QuarterPlacement.visible)
+        assert(restored.tintRebuilt and restored.outlinesRebuilt)
+        missingTint=true
+        assert(not draw('Placement'))
+        missingTint=false
+        assert(draw('Placement') and placementFill.visible)
     """)
     print('Passed static sprite lifecycle: no clear/create/hide on unchanged refreshes, exact-plot readiness swaps, Quarter switches, independent owners, close/reopen and art restoration.')
 
@@ -762,7 +731,6 @@ def test_direct_rgba(runtime, colors):
             assert(tint.tints[color('COLOR_CSC_LENS_BASE_UNIMPROVED',51)][1]==1)
             assert(tint.tints[color('COLOR_CSC_LENS_SPEC_IMPROVED',102)][1]==2)
             assert(tint.tints[UI.GetColorValue('COLOR_CSC_LENS_SALE_UNREADY')][1]==3)
-            assert(not outlines['CSC_Quarter'..owner..'_Fill'].visible)
             assert(outlines['CSC_Quarter'..owner..'_Ready'].visible)
             local clears,creates,visible=tint.clears,tint.creates,tint.visibilityCalls
             for i=1,20 do
@@ -784,8 +752,8 @@ def test_direct_rgba(runtime, colors):
         s.DrawOverlay('Lens',s.GetPlotEntries('TAILORS',false))
         assert(tint.visible)
         missingTint=true
-        local _,fallback=s.DrawOverlay('Placement',s.GetPlotEntries('TAILORS',false))
-        assert(not fallback.tintAvailable and outlines.CSC_QuarterPlacement_Fill.visible)
+        local ok,stats=s.DrawOverlay('Placement',s.GetPlotEntries('TAILORS',false))
+        assert(not ok and not stats.tintAvailable)
     """)
     art=ET.parse(MOD/'ArtDefs/CSC_QuarterResourceBorders.artdef')
     for name, priority in (('Lens_Tint',15),('Placement_Tint',15),('Lens_Shade',14)):
@@ -795,7 +763,7 @@ def test_direct_rgba(runtime, colors):
         assert params['Material'].find('m_Value').get('text')==''
         assert params['Pass'].find('m_nValue').text=='0'
         assert int(params['Priority'].find('m_fValue').text)==priority
-    print('Passed direct RGBA fills: both native owners, separate 20/60 alpha buckets, channel 0 enabled, unchanged assignment cache, pillage, independent exits and old-art sprite fallback.')
+    print('Passed direct RGBA fills: both native owners, separate 20/60 alpha buckets, channel 0 enabled, unchanged assignment cache, pillage, independent exits and missing-art cleanup.')
 
 
 def install_more_lenses_listeners(lua, root, deferred=False):
@@ -865,10 +833,10 @@ def test_placement(game, runtime, colors, more_lenses=None, deferred=False):
     """Exercise native PlotInfo; placement must never touch lens/framework state."""
     art = ET.parse(MOD / "ArtDefs/CSC_QuarterResourceBorders.artdef")
     entry = next(row for row in art.findall("m_RootCollections/Element/Element")
-                 if row.find("m_Name").get("text") == "CSC_QuarterPlacement")
+                 if row.find("m_Name").get("text") == "CSC_QuarterPlacement_Tint")
     fields = {row.find("m_ParamName").get("text"): row for row in entry.findall("m_Fields/m_Values/Element")}
-    assert fields["Type"].find("m_Value").get("text") == "BorderOverlay"
-    assert fields["Material"].find("m_Value").get("text") == "MapSearchBorder"
+    assert fields["Type"].find("m_Value").get("text") == "HexHighlightOverlay"
+    assert fields["Material"].find("m_Value").get("text") == ""
     assert fields["Visible"].find("m_bValue").text == "false"
     assert all(row.text == "false" for row in art.findall(".//m_ReplaceMergedCollectionElements"))
     project = ET.parse(MOD / "Civ Supply Chains.civ6proj")
@@ -958,16 +926,6 @@ def test_placement(game, runtime, colors, more_lenses=None, deferred=False):
             local result={}
             local tint=outlines.CSC_QuarterPlacement_Tint
             if tint and tint.visible then return tint.tints[color] or result end
-            local overlay=outlines.CSC_QuarterPlacement_Fill
-            local colors={BASE={'BASE_UNIMPROVED','BASE_IMPROVED'},SPEC={'SPEC_UNIMPROVED','SPEC_IMPROVED'},SALE={'SALE_UNREADY','SALE_DISTRICT'},QUARTER={'QUARTER_EMPTY','QUARTER'}}
-            for channel,plots in pairs(overlay.channels) do
-                local kind,state=overlay.styles[channel]:match('CSC_Lens_Fill_([%u_]+)_(%a+)$')
-                local ready=state=='Dim'
-                local suffix=colors[kind] and colors[kind][ready and 2 or 1] or kind..(ready and '' or '_EMPTY')
-                if PlacementColor('COLOR_CSC_LENS_'..suffix,ready and 102 or 51)==color then
-                    for _,index in ipairs(plots) do result[#result+1]=index end
-                end
-            end
             return result
         end
         assert(LuaEvents.StrategicView_MapPlacement_AddDistrictPlacementShadowHexes.Count()==1)
@@ -983,7 +941,7 @@ def test_placement(game, runtime, colors, more_lenses=None, deferred=False):
         original={0}; LuaEvents.StrategicView_MapPlacement_AddDistrictPlacementShadowHexes(original)
         assert(#original==1 and original[1]==0)
         assert(#areas.Map_Hex_Mask==3) -- Include the Harbor's 20% yellow fill.
-        fill=outlines.CSC_QuarterPlacement_Tint or outlines.CSC_QuarterPlacement_Fill
+        fill=outlines.CSC_QuarterPlacement_Tint
         assert(fill.visible and fill.highlights==nil and fill.borders==nil)
         assert(OutlineContains('Placement',1))
         assert(OutlineContains('Placement',2)) -- Harbor uses the faint fill without a customer building.
@@ -1075,7 +1033,7 @@ def test_placement(game, runtime, colors, more_lenses=None, deferred=False):
         assert(fill.visible and outlines.CSC_QuarterPlacement_Ready.visible)
         chosen=GameInfo.Districts.DISTRICT_CAMPUS.Index
         LuaEvents.StrategicView_MapPlacement_AddDistrictPlacementShadowHexes({0})
-        assert(not fill.visible and table.count(fill.channels)==0 and #areas.Map_Hex_Mask==1)
+        assert(not fill.visible and table.count(fill.tints)==0 and #areas.Map_Hex_Mask==1)
         -- Cancellation, confirmation, Wonder placement and direct modal takeover.
         chosen=GameInfo.Districts.DISTRICT_CSC_BAKERS_QUARTER.Index
         world[2].resource=GameInfo.Resources.RESOURCE_WHEAT.Index; world[2].pillaged=false
@@ -1091,7 +1049,7 @@ def test_placement(game, runtime, colors, more_lenses=None, deferred=False):
             areas.Hex_Coloring_Appeal_Level={[999]={3}}
             areas.Empire_Details={2}; areas.Yield_Icons={1}
             mode=nextMode; Events.InterfaceModeChanged(InterfaceModeTypes.DISTRICT_PLACEMENT,mode)
-            assert(not fill.visible and table.count(fill.channels)==0 and #areas.Map_Hex_Mask==0)
+            assert(not fill.visible and table.count(fill.tints)==0 and #areas.Map_Hex_Mask==0)
             assert(areas.Hex_Coloring_Appeal_Level[999][1]==3 and areas.Empire_Details[1]==2 and areas.Yield_Icons[1]==1)
         end
         mode=InterfaceModeTypes.DISTRICT_PLACEMENT
@@ -1130,7 +1088,7 @@ def test_placement(game, runtime, colors, more_lenses=None, deferred=False):
         -- Shutdown clears only the placement overlay and unregisters its hooks.
         LuaEvents.StrategicView_MapPlacement_AddDistrictPlacementShadowHexes({0})
         shutdown()
-        assert(not fill.visible and table.count(fill.channels)==0)
+        assert(not fill.visible and table.count(fill.tints)==0)
         assert(LuaEvents.StrategicView_MapPlacement_AddDistrictPlacementShadowHexes.Count()==0)
         assert(LuaEvents.StrategicView_MapPlacement_ClearDistrictPlacementShadowHexes.Count()==0)
         assert(Events.InterfaceModeChanged.Count()==0)

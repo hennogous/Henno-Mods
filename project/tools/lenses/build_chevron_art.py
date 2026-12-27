@@ -1,4 +1,4 @@
-"""Build direct hex-highlight layers, edge sprites and texture fallbacks.
+"""Build direct hex-highlight layers, edge sprites and conveyor waves.
 
 Uses the shipped Placement_ValidFill_Sprite Texture/HEX_GEO schema. No geometry,
 AE assemblies, installed content or gameplay rules are changed.
@@ -73,16 +73,10 @@ def outputs():
     db.execute("CREATE TABLE Colors(Type TEXT PRIMARY KEY, Red REAL, Green REAL, Blue REAL, Alpha REAL)")
     db.executescript(palette)
     colors = {row[0]: row[1:] for row in db.execute("SELECT * FROM Colors")}
-    fill_colors = {
-        "BASE": ("BASE_UNIMPROVED", "BASE_IMPROVED"),
-        "SPEC": ("SPEC_UNIMPROVED", "SPEC_IMPROVED"),
-        "SALE": ("SALE_UNREADY", "SALE_DISTRICT"),
-        "GOODS": ("GOODS_UNREADY", "GOODS"),
-        "QUARTER": ("QUARTER_EMPTY", "QUARTER"),
-    }
+    kinds = ["BASE", "SPEC", "SALE", "GOODS", "QUARTER"]
     for color, in db.execute("SELECT ColorType FROM CSC_LensQuarterColors ORDER BY QuarterKey"):
         kind = color.removeprefix("COLOR_CSC_LENS_")
-        fill_colors[kind] = (kind + "_EMPTY", kind)
+        kinds.append(kind)
     db.close()
     def rgba(suffix):
         return colors["COLOR_CSC_LENS_" + suffix]
@@ -128,7 +122,6 @@ def outputs():
     wave_quad_length, wave_offset = 48, 16
     conveyor_wave = chevron_mask(128, 256, wave_quad_length, wave_offset)
     wave_textures = {"ConveyorWaves": ("CSC_Lens_ConveyorWave", conveyor_wave)}
-    flow_styles = ("Chevrons", "Trade", *wave_textures)
 
     # A white alpha mask: palette tint is declared once per style below. Keeping
     # the square mask uncut lets native HEX_GEO do the clipping, as in Firaxis art.
@@ -148,27 +141,6 @@ def outputs():
         mask = outline.copy()
         mask.putalpha(outline.getchannel("A").point(lambda alpha: round(alpha * opacity)))
         outline_textures["CSC_Lens_HexOutline" + state] = mask
-    # Appeal's native coloured-hex dispatcher forces alpha to 0x80. Manual
-    # fallback sprites therefore bake the palette's alpha into their masks.
-    # Keep the fill inside the edge mask so sprite ordering cannot dull it.
-    def fill_mask(alpha):
-        fill = Image.new("RGBA", (512 * scale, 512 * scale), (255, 255, 255, 0))
-        ImageDraw.Draw(fill).polygon([(round(x * scale), round(y * scale)) for x, y in inset],
-                                     fill=(255, 255, 255, alpha))
-        return fill.resize((512, 512), Image.Resampling.LANCZOS)
-
-    fill_textures = {"Dim": fill_mask(102), "FocusReady": fill_mask(77), "FocusUnready": fill_mask(26)}
-    fill_masks = {}
-    for kind, suffixes in fill_colors.items():
-        for index, state in enumerate(("Unready", "Ready")):
-            alpha = round(rgba(suffixes[index])[3] * 255)
-            shared_alpha = round(rgba(fill_colors["QUARTER"][index])[3] * 255)
-            # Most categories share a mask. Base's 30% unready fill needs its
-            # own; RGB-only sprite TintColor cannot change texture opacity.
-            mask = state if alpha == shared_alpha else kind.title() + state
-            fill_masks[kind, state] = mask
-            if mask not in fill_textures:
-                fill_textures[mask] = fill_mask(alpha)
     texture = ET.Element("AssetObjects..TextureInstance")
     settings = ET.SubElement(texture, "m_ExportSettings")
     for key, value in {"ePixelformat": "PF_R8G8B8A8_UNORM", "eFilterType": "FT_LANCZOS6",
@@ -196,17 +168,10 @@ def outputs():
         row = ET.SubElement(xlp.find("m_Entries"), "Element")
         node(row, "m_EntryID", name)
         node(row, "m_ObjectName", name)
-    row = ET.SubElement(xlp.find("m_Entries"), "Element")
-    node(row, "m_EntryID", "CSC_Lens_FlowArrow")
-    node(row, "m_ObjectName", "CSC_Lens_FlowArrow")
     for name in [name for name, _ in wave_textures.values()]:
         row = ET.SubElement(xlp.find("m_Entries"), "Element")
         node(row, "m_EntryID", name)
         node(row, "m_ObjectName", name)
-    for state in fill_textures:
-        row = ET.SubElement(xlp.find("m_Entries"), "Element")
-        node(row, "m_EntryID", "CSC_Lens_HexFill_" + state)
-        node(row, "m_ObjectName", "CSC_Lens_HexFill_" + state)
     platforms = ET.SubElement(xlp, "m_AllowedPlatforms")
     ET.SubElement(platforms, "Element").text = "WINDOWS"
 
@@ -214,13 +179,13 @@ def outputs():
     art = ET.parse(artpath).getroot()
     collections = art.find("m_RootCollections")
     layers = next(row for row in collections if row.find("m_CollectionName").get("text") == "Layers")
-    # Use the same layer type as Firaxis PlacementValidOverlay; the former
-    # spline BorderOverlay did not draw in native review. Owners stay separate.
+    # Reuse the native layer schema. Only the six active layers are emitted.
+    template = next(row for row in layers.findall("Element")
+                    if row.find("m_Name").get("text") == "CSC_QuarterLens_Ready")
     for row in list(layers.findall("Element")):
-        if row.find("m_Name").get("text") not in ("CSC_QuarterLens", "CSC_QuarterPlacement"):
-            layers.remove(row)
+        layers.remove(row)
     for owner in ("Lens", "Placement"):
-        layer = copy.deepcopy(layers.find("Element"))
+        layer = copy.deepcopy(template)
         layer.find("m_Name").set("text", "CSC_Quarter" + owner + "_Ready")
         for row in layer.findall("m_Fields/m_Values/Element"):
             name = row.find("m_ParamName").get("text")
@@ -231,12 +196,6 @@ def outputs():
             elif name == "Priority": row.find("m_fValue").text = "16" if owner == "Lens" else "0"
             elif name == "ShowOnMap": row.find("m_bValue").text = "false"
         layers.append(layer)
-        fill_layer = copy.deepcopy(layer)
-        fill_layer.find("m_Name").set("text", "CSC_Quarter" + owner + "_Fill")
-        for row in fill_layer.findall("m_Fields/m_Values/Element"):
-            if row.find("m_ParamName").get("text") == "Priority":
-                row.find("m_fValue").text = "15" if owner == "Lens" else "0"
-        layers.append(fill_layer)
         tint_layer = copy.deepcopy(layer)
         tint_layer.find("m_Name").set("text", "CSC_Quarter" + owner + "_Tint")
         for row in tint_layer.findall("m_Fields/m_Values/Element"):
@@ -260,33 +219,14 @@ def outputs():
             elif name == "Pass": row.find("m_nValue").text = "1"
             # Draw lens flows in the same full-colour pass as the tile overlays.
             elif name == "Priority": row.find("m_fValue").text = "20"
-            elif name == "Material": row.find("m_Value").set("text", "CSC_Lens_FlowArrow")
+            elif name == "Material": row.find("m_Value").set("text", "CSC_Lens_ConveyorWaves")
         layers.append(flow)
-        for style in flow_styles:
-            path = copy.deepcopy(flow)
-            path.find("m_Name").set("text", "CSC_Quarter" + owner + "_Flow" + style)
-            for row in path.findall("m_Fields/m_Values/Element"):
-                name = row.find("m_ParamName").get("text")
-                if name == "Type": row.find("m_Value").set("text", "PathOverlay")
-                elif name == "Pass": row.find("m_nValue").text = "1"
-                elif name == "Material": row.find("m_Value").set("text", "CSC_Lens_Path" + style)
-                elif name == "Visible": row.find("m_bValue").text = "false"
-            if style in wave_textures:
-                # New identity avoids calling wave methods on an old cooked
-                # PathOverlay when only Lua has been rebuilt.
-                values = {r.find("m_ParamName").get("text"): r for r in path.findall("m_Fields/m_Values/Element")}
-                values["Type"].find("m_Value").set("text", "PressureOverlay")
-                values["Pass"].find("m_nValue").text = "1"
-                values["Material"].find("m_Value").set("text", "CSC_Lens_" + style)
-            layers.append(path)
     for row in list(collections):
         if row.find("m_CollectionName").get("text") == "Overlays": collections.remove(row)
     overlays = ET.SubElement(collections, "Element")
     node(overlays, "m_CollectionName", "Overlays")
     ET.SubElement(overlays, "m_ReplaceMergedCollectionElements").text = "false"
-    # The shipped arrow texture is absent from the older SDK. Our pinned
-    # extractor recovered it unchanged, including all eight mip levels. Package
-    # that source privately, so a private material can change width 20 -> 14.
+    # The pressure wave renders the white conveyor at the shared plot edge.
     arrow_style = ET.SubElement(overlays, "Element")
     ET.SubElement(ET.SubElement(arrow_style, "m_Fields"), "m_Values")
     arrow_collection = ET.SubElement(ET.SubElement(arrow_style, "m_ChildCollections"), "Element")
@@ -294,59 +234,20 @@ def outputs():
     ET.SubElement(arrow_collection, "m_ReplaceMergedCollectionElements").text = "false"
     arrow_entry = ET.SubElement(arrow_collection, "Element")
     arrow_values = ET.SubElement(ET.SubElement(arrow_entry, "m_Fields"), "m_Values")
-    field(arrow_values, "BLPEntryValue", "SplineTexture", m_EntryName="CSC_Lens_FlowArrow",
+    field(arrow_values, "BLPEntryValue", "SplineTexture", m_EntryName="CSC_Lens_ConveyorWave",
           m_XLPClass="OverlayTexture", m_XLPPath="CSC_LensPatterns.xlp",
           m_BLPPackage="Overlay/CSC_LensPatterns", m_LibraryName="OverlayTexture")
-    field(arrow_values, "RGBValue", "Color", m_r=76, m_g=255, m_b=0)
-    field(arrow_values, "IntValue", "Color_Alpha", m_nValue=128)
+    field(arrow_values, "RGBValue", "Color", m_r=255, m_g=255, m_b=255)
+    field(arrow_values, "IntValue", "Color_Alpha", m_nValue=255)
     for name, value in {"MidFOWSaturation":.5,"MidFOWBrightness":1,
-                        "SplineWidth":14,"SplineSegmentLength":15,"SplineScrollSpeed":.1,
+                        "SplineWidth":18,"SplineSegmentLength":wave_quad_length,"SplineScrollSpeed":.11,
                         "FOWStateAlpha_Hidden":0,"FOWStateAlpha_Revealed":1,"FOWStateAlpha_Visible":1}.items():
         field(arrow_values, "FloatValue", name, m_fValue=value)
     ET.SubElement(arrow_entry, "m_ChildCollections")
     for element in (arrow_entry, arrow_style):
-        node(element, "m_Name", "CSC_Lens_FlowArrow")
+        node(element, "m_Name", "CSC_Lens_ConveyorWaves")
         ET.SubElement(element, "m_AppendMergedParameterCollections").text = "false"
-    # The comparison uses the same terrain-following PathOverlay as Firaxis's
-    # trade route display. Filled art replaces the old thin floating UI strokes.
-    # Private copies keep the game's real trade routes and normal CSC waves intact.
-    for kind in flow_styles:
-        path_style = copy.deepcopy(arrow_style)
-        path_name = "CSC_Lens_Path" + kind
-        path_style.find("m_Name").set("text", path_name)
-        path_entry = path_style.find("m_ChildCollections/Element/Element")
-        path_entry.find("m_Name").set("text", path_name)
-        values = {r.find("m_ParamName").get("text"):r for r in path_entry.findall("m_Fields/m_Values/Element")}
-        values["SplineWidth"].find("m_fValue").text = "18"
-        values["SplineSegmentLength"].find("m_fValue").text = "32"
-        values["SplineScrollSpeed"].find("m_fValue").text = "0.13"
-        values["Color_Alpha"].find("m_nValue").text = "224"
-        for channel in ("m_r", "m_g", "m_b"): values["Color"].find(channel).text = "255"
-        if kind == "Trade":
-            native = values["SplineTexture"]
-            native.find("m_EntryName").set("text", "TradeRoutePrimary")
-            native.find("m_XLPPath").set("text", "Overlay.xlp")
-            native.find("m_BLPPackage").set("text", "Overlay")
-        elif kind in wave_textures:
-            # Native PressureOverlay supplies the chevrons' quartic endpoint
-            # fade. Its texture V runs along travel; PathOverlay uses U instead.
-            path_style.find("m_Name").set("text", "CSC_Lens_" + kind)
-            path_entry.find("m_Name").set("text", "CSC_Lens_" + kind)
-            values["SplineTexture"].find("m_EntryName").set("text", wave_textures[kind][0])
-            # The long transparent quad shifts its visible slat forward16;
-            # the visible slat is 5.36 units long at an 8-unit stride.
-            values["SplineSegmentLength"].find("m_fValue").text = str(wave_quad_length)
-            values["SplineScrollSpeed"].find("m_fValue").text = "0.11"
-            # PressureOverlay reads per-wave colour, not this Border-only alpha.
-            values["Color_Alpha"].find("m_nValue").text = "255"
-        overlays.append(path_style)
-    arrow_texture = copy.deepcopy(texture)
-    arrow_texture.find("m_Width").text = "128"
-    arrow_texture.find("m_Height").text = "64"
-    arrow_texture.find("m_NumMipMaps").text = "7"
-    arrow_texture.find("m_Name").set("text", "CSC_Lens_FlowArrow")
-    arrow_texture.find("m_DataFiles/Element/m_RelativePath").set("text", "CSC_Lens_FlowArrow.dds")
-    for kind in fill_colors:
+    for kind in kinds:
         rgb = rgba(kind + "_OUTLINE")[:3]
         style = ET.SubElement(overlays, "Element")
         ET.SubElement(ET.SubElement(style, "m_Fields"), "m_Values")
@@ -378,29 +279,11 @@ def outputs():
             outline_entry.find("m_Name").set("text", name)
             outline_entry.find(".//m_EntryName").set("text", "CSC_Lens_HexOutline" + state)
             overlays.append(outline_style)
-        states = {"Unready": fill_masks[kind, "Unready"], "Ready": fill_masks[kind, "Ready"],
-                  "Faint": "Unready", "Dim": "Dim",
-                  "FocusReady": "FocusReady", "FocusUnready": "FocusUnready"}
-        for state, mask in states.items():
-            fill_style = copy.deepcopy(style)
-            name = "CSC_Lens_Fill_" + kind + "_" + state
-            fill_style.find("m_Name").set("text", name)
-            fill_entry = fill_style.find("m_ChildCollections/Element/Element")
-            fill_entry.find("m_Name").set("text", name)
-            fill_values = {r.find("m_ParamName").get("text"): r for r in fill_entry.findall("m_Fields/m_Values/Element")}
-            fill_values["StaticTexture"].find("m_EntryName").set("text", "CSC_Lens_HexFill_" + mask)
-            rgb = rgba(fill_colors[kind][state == "Ready"])[:3]
-            for channel, value in zip(("m_r", "m_g", "m_b"), rgb):
-                fill_values["TintColor"].find(channel).text = str(round(float(value) * 255))
-            overlays.append(fill_style)
     result = {
-        MOD / "Textures/CSC_Lens_FlowArrow.tex": xml_bytes(arrow_texture),
         MOD / "XLPs/CSC_LensPatterns.xlp": xml_bytes(xlp),
         artpath: xml_bytes(art),
     }
-    overlay_masks = dict(outline_textures)
-    overlay_masks.update({"CSC_Lens_HexFill_" + state: fill for state, fill in fill_textures.items()})
-    for name, mask in overlay_masks.items():
+    for name, mask in outline_textures.items():
         metadata = copy.deepcopy(texture)
         metadata.find("m_Name").set("text", name)
         metadata.find("m_DataFiles/Element/m_RelativePath").set("text", name + ".dds")
@@ -442,7 +325,7 @@ def main():
             # Do not rewrite identical assets, especially ArtDefs that ModBuddy
             # or Asset Editor may currently have memory-mapped for a build.
             path.write_bytes(data)
-    print("Overlay art matches palette and native texture schema." if args.check else "Built hex-edge and opacity-fill sprite layers, plus retained prototype textures.")
+    print("Overlay art matches palette and native texture schema." if args.check else "Built native highlights, outlines and conveyor waves.")
 
 
 if __name__ == "__main__":

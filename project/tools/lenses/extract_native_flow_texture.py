@@ -38,7 +38,7 @@ def extract(package):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--game', type=Path, required=True)
-    parser.add_argument('--output', type=Path, default=ROOT/'Civ Supply Chains/Textures/CSC_Lens_FlowArrow.dds')
+    parser.add_argument('--output', type=Path, required=True, help='Reference DDS outside the mod')
     args = parser.parse_args()
     result = extract(args.game/'Base/Platforms/Windows/BLPs/Overlay.blp')
     args.output.write_bytes(result)

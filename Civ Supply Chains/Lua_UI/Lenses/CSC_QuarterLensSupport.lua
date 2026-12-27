@@ -665,7 +665,6 @@ local function DrawFlows(owner, key, links, focus)
     local overlay = UILens.GetOverlay("CSC_Quarter" .. owner .. "_Flow")
     local signature, waves = {key or ""}, {}
     for _, link in ipairs(links) do
-        local color = UI.GetColorValue(S.FlowYieldColors[link.yieldType])
         local peakAlpha
         if focus then
             local focused
@@ -678,15 +677,14 @@ local function DrawFlows(owner, key, links, focus)
                     and (link.kind == "BASE" or focus.stage == 4)
             end
             peakAlpha = focused and 204 or 26
-            color = WithAlpha(color, peakAlpha)
         end
         table.insert(signature, link.source .. ":" .. link.target .. ":" .. link.kind .. ":" .. link.yieldType
-            .. ":" .. tostring(color) .. ":" .. tostring(peakAlpha or ""))
+            .. ":" .. tostring(peakAlpha or ""))
         -- Native in-game review confirms positive-speed arrows travel from
         -- pos1 to pos2. Anchor the effect on the semantic source tile itself.
         table.insert(waves, {pos1 = link.source, pos2 = link.target,
-            color = color,
-            speed = 2, type = "CIVILIZATION_UNKNOWN", peakAlpha = peakAlpha})
+            color = (peakAlpha or 128) * 0x1000000 + 0xffffff,
+            speed = 3, type = "CIVILIZATION_UNKNOWN", peakAlpha = peakAlpha})
     end
     local nextSignature = table.concat(signature, "|")
     local available = overlay ~= nil
@@ -697,14 +695,10 @@ local function DrawFlows(owner, key, links, focus)
         end
         S.FlowSignatures[owner] = nextSignature
         S.FlowOverlayAvailable = available
-        if LuaEvents and LuaEvents.CSC_QuarterFlowTrial_Update then
-            LuaEvents.CSC_QuarterFlowTrial_Update(owner, waves)
-        end
     end
     -- Repeated UI refreshes must not continually restart an unchanged effect.
-    local trial = ExposedMembers and ExposedMembers.CSC_QuarterFlowTrial
-    if overlay then overlay:SetVisible(#waves > 0 and not (trial and trial.Enabled and trial.Ready)) end
-    return #waves, available
+    if overlay then overlay:SetVisible(#waves > 0) end
+    return available and #waves or 0, available
 end
 
 function S.ClearOverlay(owner, preserveSharedFill)
@@ -713,15 +707,10 @@ function S.ClearOverlay(owner, preserveSharedFill)
         if not preserveSharedFill then UILens.ClearLayerHexes(UILens.CreateLensLayerHash("Hex_Coloring_Appeal_Level")) end
         S.NativeLensFillOwned = false
     end
-    local fill = UILens.GetOverlay("CSC_Quarter" .. owner)
-    if fill then fill:ClearPlotChannel(); fill:SetVisible(false) end
     local ready = UILens.GetOverlay("CSC_Quarter" .. owner .. "_Ready")
     if ready then ready:ClearAll(); ready:SetVisible(false) end
-    local textureFill = UILens.GetOverlay("CSC_Quarter" .. owner .. "_Fill")
-    if textureFill then textureFill:ClearAll(); textureFill:SetVisible(false) end
     local tint = UILens.GetOverlay("CSC_Quarter" .. owner .. "_Tint")
     if tint then tint:ClearAll(); tint:SetVisible(false) end
-    S.SpriteSignatures[owner .. "_Fill"] = nil
     S.SpriteSignatures[owner .. "_Ready"] = nil
     S.SpriteSignatures[owner .. "_Tint"] = nil
     if owner == "Lens" then
@@ -730,10 +719,9 @@ function S.ClearOverlay(owner, preserveSharedFill)
         S.BackgroundShadeSignature, S.FocusShadeSignature = nil, nil
         local flow = UILens.GetOverlay("CSC_QuarterLens_Flow")
         if flow then flow:ResetAllWaves(); flow:SetVisible(false) end
-        if LuaEvents and LuaEvents.CSC_QuarterFlowTrial_Update then LuaEvents.CSC_QuarterFlowTrial_Update(owner, {}) end
         PublishServicePins(owner, nil, {})
         S.FlowSignatures[owner], S.FlowOverlayAvailable = nil, nil
-        S.ActiveLensData, S.ActiveLensMarkers, S.NativeFillSignature = nil, nil, nil
+        S.ActiveLensData, S.ActiveLensMarkers = nil, nil
     end
 end
 
@@ -865,10 +853,8 @@ function S.DrawPreparedOverlay(owner, data, forceBackground, selection)
     local function spriteKind(kind)
         return kind == "QUARTER" and quarter and quarter.quarterStyle or kind
     end
-    local fill = UILens.GetOverlay("CSC_Quarter" .. owner)
-    local textureFill = UILens.GetOverlay("CSC_Quarter" .. owner .. "_Fill")
     local tint = UILens.GetOverlay("CSC_Quarter" .. owner .. "_Tint")
-    if owner == "Placement" and fill == nil and textureFill == nil and tint == nil then S.ClearOverlay(owner); return false end
+    if not tint then S.ClearOverlay(owner); return false, {tintAvailable = false} end
     local isLens = owner == "Lens"
     local links, markers = data.links or {}, data.markers or {}
     local focus
@@ -886,98 +872,32 @@ function S.DrawPreparedOverlay(owner, data, forceBackground, selection)
         for _, link in ipairs(data.links) do links[#links + 1] = link end
         for _, link in ipairs(focus.additionalLinks) do links[#links + 1] = link end
     end
-    if fill then fill:ClearPlotChannel(); fill:SetVisible(false) end
-    local colors, patterns, dimPatterns = {}, {}, {}
+    local patterns, dimPatterns = {}, {}
     for _, kind in ipairs(overlayKinds) do patterns[kind], dimPatterns[kind] = {}, {} end
-    local texturedPlots, tintPlots = {}, {}
+    local tintPlots, palette = {}, {}
     for _, entry in ipairs(entries) do
         local kind, color = entry.outlineStyle, entry.color
         local dim = focus and kind and not focus.plots[entry.index]
-        local state = entry.ready and "Ready" or "Unready"
         if kind then
             local group = dim and dimPatterns or patterns
             table.insert(group[kind], entry.index)
             if dim then
-                state = entry.ready and "FocusReady" or "FocusUnready"
                 color = WithAlpha(color, entry.ready and 77 or 26)
             elseif not isLens then
-                state = entry.ready and "Dim" or "Faint"
                 color = WithAlpha(color, entry.ready and 102 or 51)
             end
-        end
-        if tint and kind then
             tintPlots[color] = tintPlots[color] or {}
             table.insert(tintPlots[color], entry.index)
-        elseif textureFill and kind then
-            local style = "CSC_Lens_Fill_" .. spriteKind(kind) .. "_" .. state
-            texturedPlots[style] = texturedPlots[style] or {}
-            table.insert(texturedPlots[style], entry.index)
-        elseif kind and color ~= nil then
-            colors[color] = colors[color] or {}
-            table.insert(colors[color], entry.index)
         end
     end
-    -- Native BorderOverlay colours are stored in allocated style slots. A
-    -- non-nil overlay object alone does not prove those slots exist. Reserve 0
-    -- and use positive fill channels, like XP2 PowerCityPlots; allocate every
-    -- slot with the native InitializeStyles(count, materialHash) API first.
-    local count = 0
-    for _ in pairs(colors) do count = count + 1 end
-    local nativeFill = isLens and UILens.CreateLensLayerHash("Hex_Coloring_Appeal_Level") or nil
-    local nativeSignature, repaintNative = nil, false
-    if nativeFill then
-        -- Keep unchanged background assignments too. Activation explicitly
-        -- forces one settled repaint after deferred native/More painters.
-        local parts = {}
-        for color, plots in pairs(colors) do
-            table.sort(plots)
-            table.insert(parts, tostring(color) .. "=" .. table.concat(plots, ","))
-        end
-        table.sort(parts)
-        nativeSignature = table.concat(parts, "|")
-        repaintNative = forceBackground == true or not S.NativeLensFillOwned or S.NativeFillSignature ~= nativeSignature
-        if repaintNative then UILens.ClearLayerHexes(nativeFill) end
+    -- The stock Appeal layer can be painted after activation. Clear its
+    -- fixed-alpha fill once per activation and on the deferred repaint.
+    local repaintNative = isLens and (forceBackground == true or not S.NativeLensFillOwned)
+    if repaintNative then
+        UILens.ClearLayerHexes(UILens.CreateLensLayerHash("Hex_Coloring_Appeal_Level"))
         S.NativeLensFillOwned = true
-    elseif fill then
-        fill:InitializeStyles(count + 1, UILens.CreateLensLayerHash("MapSearchBorder"))
-        fill:ShowHighlights(true)
-        fill:ShowBorders(false)
     end
-    local channel = 1
-    local palette = {}
-    for color, plots in pairs(colors) do
-        if nativeFill then
-            if repaintNative then UILens.SetLayerHexesColoredArea(nativeFill, Game.GetLocalPlayer(), plots, color) end
-        elseif fill then
-            fill:SetHighlightColor(channel, color)
-            fill:SetPlotChannel(plots, channel)
-        end
-        table.insert(palette, tostring(color) .. "=" .. tostring(#plots))
-        channel = channel + 1
-    end
-    if nativeFill then S.NativeFillSignature = nativeSignature end
-    if not nativeFill and fill then fill:SetVisible(count > 0) end
-    -- The native Appeal dispatcher strips supplied alpha and forces 0x80.
-    -- Direct native hex highlights supply category RGBA. Keep the texture
-    -- path as a missing-new-art fallback.
     local shadedCount = isLens and DrawBackgroundShade(data, focus and dimPatterns) or 0
-    local texturedCount, textureChannel, fillRebuilt = 0, 0, false
-    local fillGroups = {}
-    if textureFill then
-        for _, kind in ipairs(overlayKinds) do
-            for _, state in ipairs({"Unready", "Ready", "Faint", "Dim", "FocusReady", "FocusUnready"}) do
-                local style = "CSC_Lens_Fill_" .. spriteKind(kind) .. "_" .. state
-                local plots = texturedPlots[style]
-                if plots then
-                    table.insert(fillGroups, {plots = plots, style = style, channel = textureChannel})
-                    table.insert(palette, style .. "=" .. tostring(#plots))
-                    texturedCount = texturedCount + #plots
-                    textureChannel = textureChannel + 1
-                end
-            end
-        end
-    end
-    texturedCount, fillRebuilt = DrawSpriteGroups(owner, "_Fill", textureFill, fillGroups)
     local tintCount, tintRebuilt = DrawTintGroups(owner .. "_Tint", tint, tintPlots)
     for color, plots in pairs(tintPlots) do
         table.insert(palette, "directRGBA:" .. tostring(color) .. "=" .. tostring(#plots))
@@ -1010,19 +930,17 @@ function S.DrawPreparedOverlay(owner, data, forceBackground, selection)
         -- Publish last because removing a focused pin can repaint synchronously.
         S.PublishPreparedServicePins(data)
     end
-    return count > 0 or texturedCount > 0 or tintCount > 0 or shadedCount > 0 or (ready ~= nil and outlined > 0) or flows > 0, {
-        channels = count, styles = nativeFill and 0 or count + 1,
+    return tintCount > 0 or shadedCount > 0 or outlined > 0 or flows > 0, {
+        channels = #palette, styles = 0,
         outlines = ready and outlined or 0,
         flows = flows, flowAvailable = flowAvailable, flowSignature = S.FlowSignatures[owner],
         services = serviceCount, servicesAvailable = isLens, servicesRebuilt = false,
         readyAvailable = ready ~= nil, readyMaterial = readyMaterial, readyStyles = ready and #outlineGroups or 0,
-        textureFillAvailable = textureFill ~= nil, textureFillPlots = texturedCount,
-        fillRebuilt = fillRebuilt, outlinesRebuilt = outlinesRebuilt,
+        outlinesRebuilt = outlinesRebuilt,
         tintAvailable = tint ~= nil, tintPlots = tintCount, tintRebuilt = tintRebuilt,
         backgroundRepainted = repaintNative,
         palette = table.concat(palette, ","),
-        backend = tint and "HexHighlightOverlay" or textureFill and "textured hexes"
-            or (nativeFill and "native coloured hexes (fallback: fixed alpha)" or "BorderOverlay (fallback)"),
+        backend = "HexHighlightOverlay",
     }
 end
 

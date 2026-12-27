@@ -5,8 +5,7 @@ include("CSC_QuarterLensSupport")
 
 local S = CSC_QuarterLensSupport
 -- Private direct RGBA hexes use the same readiness palette as manual lenses,
--- without changing any lens layer or More Lenses state. Older cooked art falls
--- back to texture sprites, then the legacy independent BorderOverlay.
+-- without changing any lens layer or More Lenses state.
 local placementOverlayName = "CSC_QuarterPlacement_Tint"
 local hasHighlights = false
 local stockAdd = OnAddDistrictPlacementShadowHexes
@@ -30,7 +29,7 @@ function OnAddDistrictPlacementShadowHexes(hexes)
         and city ~= nil then
         quarter = S.GetQuarter(UI.GetInterfaceModeParameter(CityOperationTypes.PARAM_DISTRICT_TYPE))
     end
-    local overlay = quarter and (UILens.GetOverlay(placementOverlayName) or UILens.GetOverlay("CSC_QuarterPlacement_Fill") or UILens.GetOverlay("CSC_QuarterPlacement"))
+    local overlay = quarter and UILens.GetOverlay(placementOverlayName)
     -- Missing cooked art leaves native placement fully usable.
     if overlay == nil then
         local hadHighlights = ClearQuarterHighlights()

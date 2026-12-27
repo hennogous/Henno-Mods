@@ -213,27 +213,14 @@ def test_supply_chains_panel(runtime, colors, more_lenses=None, install_more=Non
             world[3].district=GameInfo.Districts.DISTRICT_WONDER.Index
             world[3].wonder=GameInfo.Buildings.BUILDING_BOLSHOI_THEATRE.Index; world[3].complete=true
             function manualVisible()
-                local fill=outlines.CSC_QuarterLens_Fill
                 local tint=outlines.CSC_QuarterLens_Tint
                 return CSC_QuarterLensSupport.NativeLensFillOwned and layers.Hex_Coloring_Appeal_Level
-                    and ((tint and tint.visible) or (fill and fill.visible) or next(nativeAreas.Hex_Coloring_Appeal_Level or {})~=nil)
+                    and tint and tint.visible
             end
             function fillContains(color,index)
-                for _,p in ipairs((nativeAreas.Hex_Coloring_Appeal_Level or {})[color] or {}) do if p==index then return true end end
                 local tint=outlines.CSC_QuarterLens_Tint
                 if tint and tint.visible then
                     for _,p in ipairs(tint.tints[color] or {}) do if p==index then return true end end
-                end
-                local fill=outlines.CSC_QuarterLens_Fill
-                if fill and fill.visible then
-                    local suffixes={BASE={'BASE_UNIMPROVED','BASE_IMPROVED'},SPEC={'SPEC_UNIMPROVED','SPEC_IMPROVED'},SALE={'SALE_UNREADY','SALE_DISTRICT'},QUARTER={'QUARTER_EMPTY','QUARTER'}}
-                    for channel,style in pairs(fill.styles) do
-                        local kind,state=style:match('CSC_Lens_Fill_([%u_]+)_(%a+)$')
-                        local suffix=suffixes[kind] and suffixes[kind][state=='Ready' and 2 or 1] or kind..(state=='Ready' and '' or '_EMPTY')
-                        if UI.GetColorValue('COLOR_CSC_LENS_'..suffix)==color then
-                            for _,plot in ipairs(fill.channels[channel]) do if plot==index then return true end end
-                        end
-                    end
                 end
                 return false
             end
@@ -320,7 +307,7 @@ def test_supply_chains_panel(runtime, colors, more_lenses=None, install_more=Non
             assert(legends[4].LegendColor.texture=='Controls_KeySwatchHex')
             assert(legends[3].LegendColor.color==UI.GetColorValue('COLOR_CSC_LENS_BASE_OUTLINE'))
             assert(fillContains(UI.GetColorValue('COLOR_CSC_LENS_BASE_IMPROVED'),0))
-            assert(layers.Hex_Coloring_Appeal_Level and not outlines.CSC_QuarterLens.visible)
+            assert(layers.Hex_Coloring_Appeal_Level and outlines.CSC_QuarterLens_Tint.visible)
             assert(OutlineContains('Lens',0))
             assert(not empireRadio.checked and not optionalRadio.checked and Controls.SupplyChainsLensEntry.checked)
             local tailorsGoods=CSC_QuarterLensSupport.Quarters.TAILORS.goodsSet
@@ -734,4 +721,4 @@ def test_supply_chains_panel(runtime, colors, more_lenses=None, install_more=Non
             assert(LuaEvents.CSC_SupplyChainsLens_OpenPanel.Count()==0 and LuaEvents.CSC_SupplyChainsLens_Refresh.Count()==0)
             for _,name in ipairs(setActiveCalls) do assert(name=='Default' or name=='Appeal') end
         ''')
-        print('Passed standalone lens panel ' + ('with actual More Lenses callbacks' if with_more else 'without More Lenses') + ': texture-alpha fills despite native alpha clamp, direct modal switching, deferred carrier repaint, takeover preserves new colours, Q+1/Q+2, uppercase/submenu, quiet logging and cleanup.')
+        print('Passed standalone lens panel ' + ('with actual More Lenses callbacks' if with_more else 'without More Lenses') + ': direct RGBA tints and native shade, direct modal switching, deferred carrier repaint, takeover preserves new colours, Q+1/Q+2, uppercase/submenu, quiet logging and cleanup.')

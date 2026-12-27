@@ -1036,7 +1036,6 @@
           "Lua_UI/Adjacencies/CSC_AdjacencyUI.lua",
           "Lua_UI/Lenses/CSC_QuarterLensSupport.lua",
           "Lua_UI/Lenses/PlotInfo_CSC_QuarterPlacement.lua",
-          "Lua_UI/Lenses/CSC_QuarterFlowTrial.lua",
           "Lua_UI/Notifications_Suk_MCUIS/CSC_ServicePresentation.lua",
           "Lua_UI/Lenses/CSC_QuarterServicePins.lua",
           "Lua_UI/Lenses/CSC_BakersPlacementTerrain.lua",
@@ -1195,17 +1194,6 @@
         },
         "files": [
           "Lua_UI/Surgeon/CSC_Surgeon.lua"
-        ]
-      },
-      {
-        "type": "AddUserInterfaces",
-        "id": "CSC_QuarterFlowTrial",
-        "properties": {
-          "Context": "InGame",
-          "LoadOrder": "502"
-        },
-        "files": [
-          "Lua_UI/Lenses/CSC_QuarterFlowTrial.xml"
         ]
       },
       {

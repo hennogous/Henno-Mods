@@ -1,11 +1,14 @@
 # CSC Quarter lenses and placement overlay
 
-_Updated 31 October 2026. Manual Supply Chains lenses are now standalone CSC UI.
-There is no More Lenses requirement or registration, and no replacement of its
-minimap or modal legend scripts. Offline UI/regression checks, native ArtDef cook
-and review manifest build pass. Manual native fills are confirmed in-game;
-Tailors’ texture fills are confirmed; the Bakers’ stationary-flicker correction
-and latest 60% ready fills need native review._
+## Current art, 27 December 2026
+
+The two views use native RGBA highlights and three shared hex outlines.
+Only the manual lens draws supply links. Its `CSC_QuarterLens_Flow`
+PressureOverlay uses `CSC_Lens_ConveyorWaves` with white chevrons at speed 3,
+peak alpha 128, focused 204 and dimmed 26. The fourth and final texture in
+`CSC_LensPatterns.xlp` is `CSC_Lens_ConveyorWave`. The trial UI, comparison
+paths, arrow, sprite fills and BorderOverlay fallbacks have been removed.
+Rebuild the overlays with `project/tools/lenses/build_chevron_art.py`.
 
 ## Manual Supply Chains menu
 
@@ -52,25 +55,17 @@ if another script has not changed it in the meantime.
 
 ### Activation and compatibility
 
-Manual activation uses More Lenses' proven carrier, `UILens.SetActive("Appeal")`.
-Only unrelated grey plots use `UILens.SetLayerHexesColoredArea` on
-`Hex_Coloring_Appeal_Level`. The native Appeal dispatcher discards caller alpha
-and forces 0x80: changing palette alpha alone cannot distinguish readiness.
+Manual activation uses the Appeal carrier via `UILens.SetActive("Appeal")`.
+The private Shade layer darkens unrelated plots. Clear the stock Appeal fill
+on activation and after deferred callbacks so it cannot override readiness alpha.
 Category fills now use private `CSC_QuarterLens_Tint` /
 `CSC_QuarterPlacement_Tint` HexHighlightOverlay layers and direct RGBA through
 `HighlightColoredHexes`, with channel 0 explicitly enabled. The caller supplies
 20% unready / 60% ready alpha; final native appearance still needs visual review.
-The previous `_Fill` SpriteOverlay layers retain matching masks as fallback art.
-Eight palette-tinted styles cover Base, Specialty, Sales and Quarter readiness.
-See the native evidence in [overlay rendering options](csc-overlay-rendering-options.md#appeal-ignores-supplied-opacity).
-The previous independent `CSC_QuarterLens` BorderOverlay stayed blank in native
-QA despite valid plot counts, packed colours and explicit style allocation. Its
-ArtDef remains packaged but it is hidden and no longer supplies manual fills.
-Ready plots use `CSC_QuarterLens_Ready`, a SpriteOverlay drawing thin hex-edge
-artwork through the native placement Texture/HEX_GEO path. Placement has its own fill SpriteOverlay using the same texture masks. Both the borrowed MapSearchBorder and the private spline
-material attempts remained invisible in native review despite nonzero assignment
-counts. Those ready spline layers are retired; the new sprite edge still needs
-native visual confirmation.
+Only the hex outlines use SpriteOverlay. Each view has its own `_Ready`
+layer. The three transparent-centred textures distinguish a normal edge,
+a placement edge and an edge outside the focused chain. See the [overlay
+evidence](csc-overlay-rendering-options.md#appeal-ignores-supplied-opacity).
 
 CSC owns the heading, legend, menu and shortcuts; no More Lenses registration or
 UI replacement is required. When More Lenses is present, activation requests its
@@ -257,7 +252,7 @@ Unimproved Base uses 30% opacity; other unready sites use 20%, and ready sites u
 
 Quarter fill, edge and legend all use the selected Quarter's identity hue.
 The art generator executes the palette SQL to resolve its derived colours,
-then emits matching Quarter edge styles and both fallback fill states.
+then emits matching Quarter edge styles.
 
 `CSC_QuarterLensSupport.lua` classifies plots for both surfaces. Material membership
 comes from `CSC_QuarterMaterialAdjacencyConfig.SourceTag` plus `TypeTags` and
@@ -315,9 +310,9 @@ and RectDims 20/20 follow native PlacementValidOverlay/Placement_ValidFill_Sprit
 `S.DrawOverlay` and `S.ClearOverlay` own separate fill/outline pairs for Lens and
 Placement. Both clear on exits; one owner never clears another.
 
-Static sprite groups are cached by exact plot indices, style and channel.
-Unchanged GameCore/UI refreshes do not clear, recreate or hide the native fill
-and outline sprites. A readiness change replaces only the affected sprite layer;
+Static outlines are cached by exact plot indices, style and channel.
+Unchanged GameCore/UI refreshes preserve the native tints and outlines.
+A readiness change replaces only the affected assignments.
 Quarter switches and close/reopen invalidate the relevant assignments. Native
 grey background assignments are also retained when unchanged, with an explicit
 settled activation repaint after deferred Firaxis/More Lenses callbacks.
@@ -325,21 +320,8 @@ Fill/outline diagnostics were retired in the 4 November log cleanup. Caching
 addresses repeated teardown/recreation found after Henno reported stationary
 flickering in Bakers' while Tailors' remained fine; native confirmation is pending.
 
-Both views use the shared `CSC_Lens_HexFill_Unready` and
-`CSC_Lens_HexFill_Ready` masks, generated from the same palette's alpha values.
-Their centre pixels have alpha 51 and 153 (20% and 60%). Base unready styles
-use a separate `CSC_Lens_HexFill_BaseUnready` mask with 30% alpha (76/255),
-so the sprite fallback matches the direct RGBA fill. They stop
-inside the outline ring so render order cannot soften its opaque colour.
-If the new fill layer is unavailable, Lua falls back to native coloured hexes.
-Routine fallback diagnostics are silent. A full art rebuild/restart is required
-to review the corrected opacity; a Lua-only update cannot supply new artwork.
-Placement owns `CSC_QuarterPlacement_Tint` independently of the manual tint layer.
-Both native tint layers cache exact colour/plot assignments. The `_Fill` sprite
-layers use the same palette as fallback art; the previous BorderOverlay remains
-the final placement fallback.
-If its direct tint art is unavailable, the sprite path remains usable;
-standard district placement and the native legal/purchase overlay are preserved.
+Manual and placement tints cache exact colour and plot assignments independently.
+Missing tint art leaves stock placement available. Only outlines use hex sprites.
 
 The eight legend entries contain plain text without text icons: Quarter without
 Buildings, Quarter with Buildings, unimproved
@@ -373,7 +355,7 @@ as well as the return code. `Civ Supply Chains.Art.xml` registers the new packag
 
 ## Loading
 
-### Directional connection prototype
+### Historical directional connection prototype (superseded)
 
 Both views now add independent `CSC_QuarterLens_Flow` /
 `CSC_QuarterPlacement_Flow` layers. These are native PressureOverlay layers,
@@ -492,22 +474,13 @@ interpolates at two units/second. While positive, the primary overlay stage uses
 mask1 (Pass0 only); at zero it uses mask3 (Pass0 and Pass1). Our old Pass1 flows
 therefore changed stages mid-animation. Pressure clocks are per-layer, and
 ResetAllWaves clears only the addressed layer's records, not a shared clock.
-V7 puts both conveyor and fallback flows in Pass0, priority20 above fills15/15.5.
+The conveyor runs in Pass0 at priority 20, above the native tint at 15.
 Activation is immediate; the V6 delay is removed (the human log showed it
 starting without finishing in the logic-only context). The temporary rebuild
 counts and clock traces were removed in the 4 November logging cleanup. Static native evidence and cook
 checks pass; native visual confirmation remains pending.
 
-Use `LuaEvents.CSC_QuarterFlowTrial_SetStyle("trade")` or `("chevrons")` in a UI
-console after opening a lens; either enables that style. `Enable(false)` restores
-normal CSC pressure arrows; `SetStyle("conveyor")` restores the new default.
-The conveyor is enabled on initial load. Four private path layers and two private
-`_FlowConveyorWaves` layers keep all three styles/owners separate from stock
-TradeRoutes. The new identity avoids wave calls on the former cooked PathOverlay.
-Missing new art
-preserves the normal effect; unchanged path assignments retain animation state.
-See [native API evidence, materials and review steps](csc-overlay-rendering-options.md#supply-chain-path-rendering-trial-v3).
-A full art rebuild/restart is required for the V7 pass changes.
+The comparison console events and trial UI were retired on 27 December. See the [rendering history](csc-overlay-rendering-options.md#supply-chain-path-rendering-trial-v3).
 
 ### Functional Service pins � current, 1 November 2026
 
@@ -679,8 +652,7 @@ Source actions are in `project/modbuddy/CivSupplyChains.actions.json`:
 - `CSC_SupplyChainsLensPanel`: adds its XML to `InGame`, order 501.
 - `CSC_LensColors`: gameplay palette SQL, order 501.
 - `CSC_LensText`: localization SQL, order 501.
-- `CSC_QuarterOverlaySupport`: imports shared support, Service presentation, pin/trial Lua and PlotInfo wrapper, order 490.
-- `CSC_QuarterFlowTrial`: adds the passive comparison UI to InGame, order 502.
+- `CSC_QuarterOverlaySupport` imports the shared support, Service presentation, pin Lua and PlotInfo wrapper at order 490.
 - `CSC_QuarterServicePins`: adds its WorldAnchor UI to InGame, order 503.
 - `CSC_QuarterPlacementOverlay`: replaces only the PlotInfo context, order 505.
 

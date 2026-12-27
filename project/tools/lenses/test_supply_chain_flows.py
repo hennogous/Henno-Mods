@@ -167,7 +167,7 @@ def test_supply_chain_flows(runtime, game=None):
             only(q.index,customer.index,'SALE',case[5])
             s.DrawOverlay('Lens',s.GetPlotEntries(currentKey,false))
             local wave=outlines.CSC_QuarterLens_Flow.waves[1]
-            assert(wave.color==UI.GetColorValue(s.FlowYieldColors[case[5]]))
+            assert(wave.color==0x80ffffff)
             s.ClearOverlay('Lens')
         end
         for _,name in ipairs({'BUILDING_BOLSHOI_THEATRE','BUILDING_BROADWAY','BUILDING_SYDNEY_OPERA_HOUSE'}) do
@@ -177,7 +177,7 @@ def test_supply_chain_flows(runtime, game=None):
             customer.wonder=index(name)
             only(q.index,customer.index,'SALE','YIELD_CULTURE')
             s.DrawOverlay('Lens',s.GetPlotEntries(currentKey,false))
-            assert(outlines.CSC_QuarterLens_Flow.waves[1].color==UI.GetColorValue('COLOR_CSC_LENS_FLOW_CULTURE'))
+            assert(outlines.CSC_QuarterLens_Flow.waves[1].color==0x80ffffff)
             s.ClearOverlay('Lens')
         end
 
@@ -212,7 +212,7 @@ def test_supply_chain_flows(runtime, game=None):
         local creates=effect.creates
         s.FlowYieldColors.YIELD_FOOD='COLOR_CSC_LENS_FLOW_CULTURE'
         s.DrawOverlay('Lens',s.GetPlotEntries(currentKey,false))
-        assert(effect.creates==creates+1 and effect.waves[1].color==UI.GetColorValue('COLOR_CSC_LENS_FLOW_CULTURE'))
+        assert(effect.creates==creates and effect.waves[1].color==0x80ffffff)
         s.FlowYieldColors.YIELD_FOOD='COLOR_CSC_LENS_FLOW_FOOD'
         s.ClearOverlay('Lens')
         -- Missing/unknown mapping leaves static sites alone, and makes no
@@ -233,11 +233,11 @@ def test_supply_chain_flows(runtime, game=None):
             assert(flow.visible and #flow.waves==2)
             local gotInput,gotOutput=false,false
             for _,wave in ipairs(flow.waves) do
-                assert(wave.speed==2 and wave.type=='CIVILIZATION_UNKNOWN')
+                assert(wave.speed==3 and wave.type=='CIVILIZATION_UNKNOWN')
                 if wave.pos1==base.index and wave.pos2==q.index then
-                    gotInput=true; assert(wave.color==UI.GetColorValue('COLOR_CSC_LENS_FLOW_CULTURE'))
+                    gotInput=true; assert(wave.color==0x80ffffff)
                 elseif wave.pos1==q.index and wave.pos2==customer.index then
-                    gotOutput=true; assert(wave.color==UI.GetColorValue('COLOR_CSC_LENS_FLOW_PRODUCTION'))
+                    gotOutput=true; assert(wave.color==0x80ffffff)
                 end
             end
             assert(gotInput and gotOutput)
@@ -262,7 +262,7 @@ def test_supply_chain_flows(runtime, game=None):
         assert(s.FlowSignatures.Lens==nil and s.FlowSignatures.Placement==nil)
         -- Placement filters and missing art cannot invent a ghost Quarter.
         assert(#s.GetFlowLinks('TAILORS',{entries[1]})==0)
-        missingArt=true; assert(s.DrawOverlay('Lens',entries)); s.ClearOverlay('Lens')
+        missingArt=true; assert(not s.DrawOverlay('Lens',entries)); s.ClearOverlay('Lens')
     ''')
     lua.execute('''
         local s=CSC_QuarterLensSupport
@@ -372,13 +372,10 @@ def test_supply_chain_flows(runtime, game=None):
                 }
                 if n==4 then expected[spec.index..':'..q.index]=204 end
                 if otherCustomer then expected[q.index..':'..otherCustomer.index]=26 end
-                local materialColor=UI.GetColorValue(key=='BAKERS' and 'COLOR_CSC_LENS_FLOW_FOOD' or 'COLOR_CSC_LENS_FLOW_CULTURE')
                 for _,wave in ipairs(outlines[prefix..'_Flow'].waves) do
                     local edge=wave.pos1..':'..wave.pos2
                     assert(wave.peakAlpha==expected[edge],anchor..' '..edge)
-                    if wave.pos2==q.index or wave.pos2==remoteQuarter.index then
-                        assert(wave.color%0x1000000==materialColor%0x1000000,anchor..' '..edge)
-                    end
+                    assert(wave.color==expected[edge]*0x1000000+0xffffff,anchor..' '..edge)
                     expected[edge]=nil
                 end
                 assert(next(expected)==nil,anchor)
@@ -426,7 +423,7 @@ def test_supply_chain_flows(runtime, game=None):
         layer = next(row for row in layers.findall('Element') if row.find('m_Name').get('text') == 'CSC_Quarter'+owner+'_Flow')
         params = {row.find('m_ParamName').get('text'): row for row in layer.findall('m_Fields/m_Values/Element')}
         assert params['Type'].find('m_Value').get('text') == 'PressureOverlay'
-        assert params['Material'].find('m_Value').get('text') == 'CSC_Lens_FlowArrow'
+        assert params['Material'].find('m_Value').get('text') == 'CSC_Lens_ConveyorWaves'
         assert params['Pass'].find('m_nValue').text == '1'
         assert float(params['Priority'].find('m_fValue').text) == 20
         tint = next(row for row in layers.findall('Element') if row.find('m_Name').get('text') == 'CSC_Quarter'+owner+'_Tint')
@@ -441,170 +438,15 @@ def test_supply_chain_flows(runtime, game=None):
         pointer = (game/'DLC/PiratesScenario/UI/Replacements/MinimapPanel_PiratesScenario.lua').read_text(encoding='utf-8-sig')
         assert re.search(r'pos1\s*=\s*targetPlotIndex', pointer)
         assert re.search(r'pos2\s*=\s*unitPlotIndex', pointer)
-    print('Passed directional supply chains: Stage 2/4 buyers, matching Stage 2/3/4 producers/customers, uniques/Garden/Wonders, owner/range/completion/pillage/visibility/location gates, native arrow API/layer contract, cached refresh and owner cleanup.')
-    # The private material changes width only; its recovered native artwork
-    # retains every original RGBA mip. Do not accept the SDK's error texture.
     style = next(row for row in art.findall('m_RootCollections/Element/Element')
-                 if row.find('m_Name').get('text') == 'CSC_Lens_FlowArrow')
+                 if row.find('m_Name').get('text') == 'CSC_Lens_ConveyorWaves')
     params = {row.find('m_ParamName').get('text'):row for row in
               style.findall('m_ChildCollections/Element/Element/m_Fields/m_Values/Element')}
-    assert float(params['SplineWidth'].find('m_fValue').text) == 20*.7
-    assert float(params['SplineSegmentLength'].find('m_fValue').text) == 15
-    assert params['SplineTexture'].find('m_EntryName').get('text') == 'CSC_Lens_FlowArrow'
-    import hashlib
-    texture = (mod/'Textures/CSC_Lens_FlowArrow.dds').read_bytes()
-    assert hashlib.sha256(texture[128:128+128*64*4]).hexdigest() == '88d68d9eeb71829da550ed1f66ba2f8da49bd99500022735f3ce0fbcbd6cbe5c'
-    if game:
-        from extract_native_flow_texture import extract
-        assert extract(game/'Base/Platforms/Windows/BLPs/Overlay.blp') == texture
-
-    # Exercise the default conveyor and retained native-art comparison together.
-    # Rendering remains native; these assertions validate ownership/data/API use.
-    lua.execute('''
-        local function events()
-            return setmetatable({}, {__index=function(self,key)
-                local listeners={}
-                local event={Add=function(f) listeners[f]=true end,Remove=function(f) listeners[f]=nil end}
-                setmetatable(event,{__call=function(_,...) for f in pairs(listeners) do f(...) end end})
-                rawset(self,key,event);return event
-            end})
-        end
-        LuaEvents=events();Events=events();ExposedMembers={}
-        ContextPtr={SetShutdown=function(_,f) shutdown=f end,
-            SetUpdate=function(_,f) flowUpdate=f end,ClearUpdate=function() flowUpdate=nil end}
-        local get=UILens.GetOverlay
-        pathOverlays={}
-        UILens.GetOverlay=function(name)
-            assert(name~='TradeRoutes','Must not borrow the native trade-route layer')
-            local isWave=name:match('_FlowConveyor%a+$')
-            if name:match('_FlowChevrons$') or name:match('_FlowTrade$') or isWave then
-                if missingPaths then return nil end
-                if not pathOverlays[name] then
-                    pathOverlays[name]={paths={},waves={},clears=0,creates=0,
-                        SetVisible=function(self,b) self.visible=b end,
-                        ClearAllPaths=function(self) self.paths={};self.clears=self.clears+1 end,
-                        ResetAllWaves=function(self)
-                            assert(isWave)
-                            self.waves={};self.clears=self.clears+1
-                        end,
-                        CreateLinearWaves=function(self,waves)
-                            assert(isWave)
-                            self.waves=waves;self.creates=self.creates+1
-                        end,
-                        CreatePathAlongSpline=function(self,plots,color)
-                            assert(#plots==2 and type(plots[1])=='number' and type(color)=='number')
-                            self.creates=self.creates+1
-                            table.insert(self.paths,{plots=plots,color=color})
-                        end}
-                end
-                return pathOverlays[name]
-            end
-            return get(name)
-        end
-    ''')
-    lua.execute((mod/'Lua_UI/Lenses/CSC_QuarterFlowTrial.lua').read_text(encoding='utf-8'))
-    lua.execute('''
-        local s=CSC_QuarterLensSupport
-        missingArt=false;s.ClearOverlay('Lens');s.ClearOverlay('Placement')
-        flowWorld('BAKERS');stage(2);material(base,'BASE')
-        venue(customer,'DISTRICT_CITY_CENTER','BUILDING_GRANARY')
-        local entries=s.GetPlotEntries('BAKERS',false)
-        s.DrawOverlay('Lens',entries)
-        local native=outlines.CSC_QuarterLens_Flow
-        local nativeCreates=native.creates
-        local conveyor=pathOverlays.CSC_QuarterLens_FlowConveyorWaves
-        assert(ExposedMembers.CSC_QuarterFlowTrial.Enabled and ExposedMembers.CSC_QuarterFlowTrial.Style=='conveyor')
-        assert(conveyor.visible and #conveyor.waves==2 and not native.visible)
-        for i,wave in ipairs(conveyor.waves) do
-            assert(wave.pos1==native.waves[i].pos1 and wave.pos2==native.waves[i].pos2)
-            assert(wave.color % 0x1000000 == 0xffffff)
-            assert(math.floor(wave.color / 0x1000000)==128 and wave.speed==3)
-        end
-        local conveyorCreates,conveyorClears=conveyor.creates,conveyor.clears
-        s.DrawOverlay('Lens',entries)
-        assert(conveyor.creates==conveyorCreates and conveyor.clears==conveyorClears)
-        s.DrawOverlay('Placement',entries)
-        local placedConveyor=pathOverlays.CSC_QuarterPlacement_FlowConveyorWaves
-        assert(placedConveyor==nil and conveyor.visible)
-        s.ClearOverlay('Placement');assert(conveyor.visible)
-        LuaEvents.CSC_QuarterFlowTrial_Enable(false)
-        assert(native.visible and not conveyor.visible and #conveyor.waves==0)
-        LuaEvents.CSC_QuarterFlowTrial_SetStyle('chevrons')
-        local chevrons=pathOverlays.CSC_QuarterLens_FlowChevrons
-        assert(ExposedMembers.CSC_QuarterFlowTrial.Ready and not native.visible)
-        assert(chevrons.visible and #chevrons.paths==2)
-        for i,path in ipairs(chevrons.paths) do
-            local wave=native.waves[i]
-            assert(path.plots[1]==wave.pos1 and path.plots[2]==wave.pos2 and path.color==wave.color)
-        end
-        local creates,clears=chevrons.creates,chevrons.clears
-        s.DrawOverlay('Lens',entries);LuaEvents.CSC_QuarterFlowTrial_Enable(true)
-        assert(chevrons.creates==creates and chevrons.clears==clears)
-        LuaEvents.CSC_QuarterFlowTrial_SetStyle('trade')
-        local trade=pathOverlays.CSC_QuarterLens_FlowTrade
-        assert(trade.visible and #trade.paths==2 and not chevrons.visible and #chevrons.paths==0)
-        assert(ExposedMembers.CSC_QuarterFlowTrial.Style=='trade' and not native.visible)
-        s.DrawOverlay('Placement',entries)
-        assert(pathOverlays.CSC_QuarterPlacement_FlowTrade==nil and trade.visible)
-        s.ClearOverlay('Placement')
-        assert(trade.visible)
-        LuaEvents.CSC_QuarterFlowTrial_SetStyle('invalid')
-        assert(ExposedMembers.CSC_QuarterFlowTrial.Style=='trade' and trade.visible)
-        LuaEvents.CSC_QuarterFlowTrial_Enable(false)
-        assert(native.visible and not trade.visible and native.creates==nativeCreates)
-        LuaEvents.CSC_QuarterFlowTrial_SetStyle('chevrons')
-        assert(chevrons.visible and not native.visible)
-        missingPaths=true;LuaEvents.CSC_QuarterFlowTrial_Enable(true)
-        assert(not ExposedMembers.CSC_QuarterFlowTrial.Ready and native.visible)
-        s.DrawOverlay('Lens',entries);assert(native.visible)
-        missingPaths=false;LuaEvents.CSC_QuarterFlowTrial_Enable(true)
-        assert(ExposedMembers.CSC_QuarterFlowTrial.Ready and not native.visible)
-        s.ClearOverlay('Lens');assert(not chevrons.visible and #chevrons.paths==0)
-        -- Native PathOverlay owns shortest-path wrapping, rather than drawing
-        -- a long zero-height UI line across the map seam.
-        LuaEvents.CSC_QuarterFlowTrial_Update('Lens',{{pos1=0,pos2=6,color=1}})
-        assert(chevrons.paths[1].plots[1]==0 and chevrons.paths[1].plots[2]==6)
-        LuaEvents.CSC_QuarterFlowTrial_SetStyle('conveyor')
-        LuaEvents.CSC_QuarterFlowTrial_Update('Lens',{{pos1=0,pos2=6,color=-1,type='CIVILIZATION_UNKNOWN'}})
-        assert(conveyor.waves[1].color==0x80ffffff)
-        assert(conveyor.waves[1].pos1==0 and conveyor.waves[1].pos2==6)
-        LuaEvents.CSC_QuarterFlowTrial_Update('Lens',{{pos1=0,pos2=6,color=-1,peakAlpha=204}})
-        assert(conveyor.waves[1].color==0xccffffff)
-        LuaEvents.CSC_QuarterFlowTrial_Update('Lens',{{pos1=0,pos2=6,color=-1,peakAlpha=26}})
-        assert(conveyor.waves[1].color==0x1affffff)
-        -- Religion workaround removed: no timer/context callback can gate
-        -- rendering in a logic-only context, including repeated activations.
-        assert(flowUpdate==nil and conveyor.visible)
-        Events.LocalPlayerChanged();assert(not chevrons.visible and #chevrons.paths==0)
-        assert(flowUpdate==nil)
-        assert(not conveyor.visible and #conveyor.waves==0)
-        shutdown();assert(ExposedMembers.CSC_QuarterFlowTrial==nil and flowUpdate==nil)
-        LuaEvents.CSC_QuarterFlowTrial_SetStyle('trade')
-        assert(ExposedMembers.CSC_QuarterFlowTrial==nil)
-    ''')
-    trial_xml=ET.parse(mod/'Lua_UI/Lenses/CSC_QuarterFlowTrial.xml').getroot()
-    assert not trial_xml.findall('.//Line') and trial_xml.get('ConsumeMouse') == '0'
-    for kind in ('Chevrons','Trade','Conveyor'):
-        wave = kind.startswith('Conveyor')
-        layer = 'ConveyorWaves' if kind=='Conveyor' else kind
-        material='CSC_Lens_'+layer if wave else 'CSC_Lens_Path'+kind
-        for owner in ('Lens',):
-            row=next(r for r in layers.findall('Element') if r.find('m_Name').get('text')=='CSC_Quarter'+owner+'_Flow'+layer)
-            params={r.find('m_ParamName').get('text'):r for r in row.findall('m_Fields/m_Values/Element')}
-            assert params['Type'].find('m_Value').get('text')==('PressureOverlay' if wave else 'PathOverlay')
-            assert params['Pass'].find('m_nValue').text=='1'
-            assert float(params['Priority'].find('m_fValue').text)==20
-            assert params['Material'].find('m_Value').get('text')==material
-            assert params['ShowOnMap'].find('m_bValue').text=='false'
-        row=next(r for r in art.findall('m_RootCollections/Element/Element') if r.find('m_Name').get('text')==material)
-        params={r.find('m_ParamName').get('text'):r for r in row.findall('m_ChildCollections/Element/Element/m_Fields/m_Values/Element')}
-        assert float(params['SplineWidth'].find('m_fValue').text)==18
-        assert float(params['SplineScrollSpeed'].find('m_fValue').text)==(.11 if wave else .13)
-        assert float(params['SplineSegmentLength'].find('m_fValue').text)==(48 if wave else 32)
-        assert int(params['Color_Alpha'].find('m_nValue').text)==(255 if wave else 224)
-        texture=params['SplineTexture'].find('m_EntryName').get('text')
-        assert texture==('CSC_Lens_'+kind+'Wave' if wave else
-                         {'Trade':'TradeRoutePrimary','Chevrons':'CSC_Lens_FlowArrow'}[kind])
+    assert float(params['SplineWidth'].find('m_fValue').text) == 18
+    assert float(params['SplineSegmentLength'].find('m_fValue').text) == 48
+    assert float(params['SplineScrollSpeed'].find('m_fValue').text) == .11
+    assert params['SplineTexture'].find('m_EntryName').get('text') == 'CSC_Lens_ConveyorWave'
+    assert 'CSC_QuarterFlowTrial' not in (mod/'Civ Supply Chains.civ6proj').read_text()
     from PIL import Image
     wave_texture=Image.open(mod/'Textures/CSC_Lens_ConveyorWave.dds').convert('RGBA')
     assert wave_texture.size==(128,256)
@@ -627,4 +469,4 @@ def test_supply_chain_flows(runtime, game=None):
     assert 1.65<(side_v-tip_v)*48<1.8 # Shallow point; V=0 faces source -> target.
     shadows=[pixel for pixel in wave_texture.getdata() if pixel[0]==0 and 0<pixel[3]]
     assert len(shadows)>100 and max(pixel[3] for pixel in shadows)<=72
-    print('Passed native fading conveyor and path comparisons: wave backend, shadowed white chevrons/50% peak, correct texture travel axis/67:33 stroke gaps, preserved endpoints/comparison yield RGB, caches, owner isolation, missing-art fallback and shutdown.')
+    print('Passed white conveyor waves, peak alpha, travel direction, stroke spacing and shadows.')
