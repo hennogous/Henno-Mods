@@ -6,6 +6,20 @@
 
 **Design docs:** https://hennogous.github.io/Henno-Mods/ (canonical, living document) | **GitHub:** hennogous/Henno-Mods
 
+## Architecture reviews
+
+For substantial architecture decisions in Henno Mods, use Second Opinion's
+`ask_copilot` tool for an independent review through GitHub Copilot. Henno
+authorizes Gemini 4 Neon (`gemini-4-neon`) for these reviews without asking
+each time. Use another Copilot model when Henno requests it.
+
+Give the reviewer a self-contained question, the relevant constraints and
+only the project context needed. Check its findings against the code and
+evidence. Summarize the recommendation and any material disagreements.
+Include the reported model, elapsed time, AI credits, input and output tokens,
+with cache and reasoning counts where available. If the tool is unavailable,
+say so and continue the review independently.
+
 ## AI knowledge base
 
 Start at `project/docs/civ6-ai/index.md`, its short `STATUS.md`, and the installed
