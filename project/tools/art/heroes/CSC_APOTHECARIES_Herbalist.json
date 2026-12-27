@@ -2,6 +2,8 @@
   "building": "BUILDING_CSC_APOTHECARIES_HERBALIST",
   "quarter": "APOTHECARIES",
   "quarter_atlas": true,
+  "roof_gloss_min": 0.4,
+  "metalness": {},
   "state_ao": "CSC_Atlas_AO2_APOTHECARIES",
   "service": "CSC_APOTHECARIES_STAGE_2_EFFECT_FAITH_ACTIVE",
   "brief": "project/docs/art/apothecaries-quarter-art.md#herbalist-architecture-and-state-review",

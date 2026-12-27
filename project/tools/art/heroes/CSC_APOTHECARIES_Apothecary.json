@@ -3,6 +3,11 @@
   "quarter": "APOTHECARIES",
   "brief": "project/tools/art/heroes/CSC_APOTHECARIES_Apothecary.md",
   "quarter_atlas": true,
+  "roof_gloss_min": 0.4,
+  "metalness": {
+    "metal": ["brass"],
+    "fittings": ["receiving doors and window", "staff entry", "medicine drawers"]
+  },
   "state_ao": "CSC_Atlas_AO2_APOTHECARIES",
   "service": "CSC_APOTHECARIES_STAGE_3_EFFECT_HEALING_ACTIVE",
   "paint": "CSC_APOTHECARIES_E",

@@ -3,6 +3,8 @@
   "quarter": "APOTHECARIES",
   "vertex_budget": 2500,
   "quarter_atlas": true,
+  "roof_gloss_min": 0.4,
+  "metalness": {"metal": ["brass", "iron", "copper"], "fittings": ["door"]},
   "state_ao": "CSC_Atlas_AO2_APOTHECARIES",
   "service": "CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE_ACTIVE",
   "brief": "project/tools/art/heroes/CSC_APOTHECARIES_Alchemist.md",
