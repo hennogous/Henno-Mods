@@ -1,5 +1,6 @@
 ---
 title: Goldsmiths' Quarter
+draft: true
 ---
 
 # 7. Goldsmiths' Quarter

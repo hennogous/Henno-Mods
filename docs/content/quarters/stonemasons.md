@@ -1,5 +1,6 @@
 ---
 title: Stonemasons' Quarter
+draft: true
 ---
 
 # 4. Stonemasons' Quarter

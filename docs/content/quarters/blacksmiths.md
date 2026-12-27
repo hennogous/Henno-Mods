@@ -1,5 +1,6 @@
 ---
 title: Blacksmiths' Quarter
+draft: true
 ---
 
 # 6. Blacksmiths' Quarter
