@@ -24,7 +24,7 @@ Maintenance
 Supply Chains
 
 ## LOC_HUD_CSC_SUPPLY_CHAINS_LENS_TOOLTIP
-Choose a Quarter to highlight its materials, [ICON_CSC_GOODS] Goods Providers and customers. Hold Q and press 1 for Bakers' or 2 for Tailors'. Improved materials and functioning sites have a stronger fill. Click a Quarter or Service icon to focus its supply chain. Click it again to restore the full lens.
+Choose a Quarter to highlight its materials, [ICON_CSC_GOODS] Goods Providers and customers. Hold Q and press 1 for Bakers', 2 for Tailors' or 3 for Apothecaries'. Improved materials and functioning sites have a stronger fill. Click a Quarter or Service icon to focus its supply chain. Click it again to restore the full lens.
 
 ## LOC_HUD_CSC_BAKERS_LENS
 Bakers' Quarter

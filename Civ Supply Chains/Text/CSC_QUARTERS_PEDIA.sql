@@ -170,16 +170,38 @@ VALUES
 -- CivilopediaPageLayoutChapters
 --------------------------------------------------------------
 INSERT OR REPLACE INTO CivilopediaPageLayoutChapters
-        (   PageLayoutId,   ChapterId,    SortIndex   )
-VALUES  (   'District',     'CSCBASE',    7   ),
-        (   'District',     'CSCSPEC',    8   ),
-        (   'District',     'CSCGOODS',   9   ),
-        (   'District',     'CSCSALES',   10   ),
-        (   'District',     'CSCHAIN',    11   ),
-        (   'District',     'HISTORY',    12   ),
-        (   'Building',     'CSCHAIN',    9   ),
-        (   'Resource',     'CSCQUAR',    9   ),
-        (   'Project',      'CSCSPEC',    9   );
+        (   PageLayoutId,    ChapterId,    SortIndex   )
+VALUES  (   'District',      'CSCBASE',    7   ),
+        (   'District',      'CSCSPEC',    8   ),
+        (   'District',      'CSCGOODS',   9   ),
+        (   'District',      'CSCSALES',   10   ),
+        (   'District',      'CSCHAIN',    11   ),
+        (   'District',      'HISTORY',    12   ),
+        (   'Building',      'CSCHAIN',    9   ),
+        (   'Improvement',   'CSCHAIN',    9   ),
+        (   'Resource',      'CSCQUAR',    9   ),
+        (   'Project',       'CSCSPEC',    9   );
+
+-- Run after CSC_MaterialTransactions has reconciled optional resource packs.
+-- Match each supplier to a legal resource in its own material class, including
+-- Industry and Corporation when their mode registers them.
+-- Native chapter overrides let all eligible pages share the same localized prose.
+INSERT OR REPLACE INTO CivilopediaPageChapterHeaders
+        (   SectionId,   PageId,   ChapterId,   Header   )
+SELECT DISTINCT 'IMPROVEMENTS', h.ImprovementType, 'CSCHAIN', 'LOC_CSC_PEDIA_MATERIAL_IMPROVEMENT_TITLE'
+FROM CSC_MaterialTransactionInputHosts h
+JOIN CSC_MaterialTransactions t USING (TransactionId)
+JOIN Improvements i ON i.ImprovementType = h.ImprovementType
+JOIN Improvement_ValidResources v ON v.ImprovementType = h.ImprovementType
+JOIN TypeTags tags ON tags.Type = v.ResourceType AND tags.Tag = t.MaterialClass
+WHERE t.QuarterKey IN ('BAKERS', 'TAILORS', 'APOTHECARIES');
+
+INSERT OR IGNORE INTO CivilopediaPageChapterParagraphs
+        (   SectionId,   PageId,   ChapterId,   Paragraph,   SortIndex   )
+SELECT SectionId, PageId, ChapterId, 'LOC_CSC_PEDIA_MATERIAL_IMPROVEMENT_PARA_1', 1
+FROM CivilopediaPageChapterHeaders
+WHERE SectionId = 'IMPROVEMENTS' AND ChapterId = 'CSCHAIN'
+  AND Header = 'LOC_CSC_PEDIA_MATERIAL_IMPROVEMENT_TITLE';
 
 --------------------------------------------------------------
 -- CivilopediaPageSearchTerms

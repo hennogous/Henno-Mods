@@ -15,8 +15,8 @@ VALUES  (   'LOC_NOTIFICATION_HENNO_NEW_CITY_QUARTER_ABILITY_MESSAGE',         '
         (   'LOC_NOTIFICATION_HENNO_DECREASED_CITY_QUARTER_ABILITY_MESSAGE',   'en_US',    "Service Level Decreased"   ),
         (   'LOC_NOTIFICATION_HENNO_DECREASED_CITY_QUARTER_ABILITY_SUMMARY',   'en_US',    'A supply chain ending in {1_CityName} has been disrupted, reducing the local {2_Ability}. '   ),
 
-        (   'LOC_NOTIFICATION_HENNO_REMOVED_CITY_QUARTER_ABILITY_MESSAGE',     'en_US',    "Service Closed"   ),
-        (   'LOC_NOTIFICATION_HENNO_REMOVED_CITY_QUARTER_ABILITY_SUMMARY',     'en_US',    'A supply chain ending in {1_CityName} has broken down, closing the local {2_Ability}. '   ),
+        (   'LOC_NOTIFICATION_HENNO_REMOVED_CITY_QUARTER_ABILITY_MESSAGE',     'en_US',    "Service Interrupted"   ),
+        (   'LOC_NOTIFICATION_HENNO_REMOVED_CITY_QUARTER_ABILITY_SUMMARY',     'en_US',    'Supply interrupted in {1_CityName}. {2_Ability}. '   ),
 
         (   'LOC_HENNO_CITY_ABILITY_CHANGE_INCREASE',                          'en_US',    "more"   ),
         (   'LOC_HENNO_CITY_ABILITY_CHANGE_DECREASE',                          'en_US',    "fewer"   ),

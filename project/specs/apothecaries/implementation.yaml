@@ -572,13 +572,13 @@ implementation_rules:
   curated_integrated_prose requires editorial integration across all participating Quarters.'
 - Never treat a Bakers source_anchor as prose to reskin when its authorship_mode requires original or curated writing.
 - No Bakers-only pattern may be used.
+- "Transactions lead with what the page subject receives, then what it provides in return. Reverse the perspective on customer and district pages."
 - LP.BUILDING.ENGINE_RENDERED_STATS_OMITTED applies to every production-building description independently, including M&C,
   compatibility and combined overrides, suffixed tags, raw literal patches and examples. Never repeat the owning building's
   CitizenSlots, Building_CitizenYieldChanges or intrinsic local/regional Amenities in authored text. Keep service destination-slot
   effects, notifications, Civilopedia explanations and cross-city transaction effects explicit. The shared localization generator/check
   and pattern validator enforce this across all Quarter sources, not only the base Apothecaries descriptions.
-- Adjacent-building transactions are not gated by adjacent material supply; only Stage 2 material-supplier transactions use
-  material availability as part of the transaction itself.
+- Adjacent buildings can trade without improved materials. Stage 2 buys from Base improvements and Stage 4 buys from Specialty improvements.
 - Art bridge properties share the complete owner requirement set of the related Service, including unlock, material supply,
   and at least one eligible adjacent Service customer.
 - runtime_scenarios are user-owned later acceptance tests; the implementation agent records them but is not required to launch
@@ -933,7 +933,6 @@ phases:
     - GP.BUILDING.LOCAL_EXCHANGE
     - GP.REPLACEMENT.DIRECT_ONE_LEVEL
     localization_patterns:
-    - LP.CUSTOMER.BILATERAL_BULLET
     - LP.STAGE2.CUSTOMER.NO_CITY_SUFFIX
     - LP.LOCAL.DOWNSTREAM_EXCHANGE_BULLET
     - LP.PEDIA.CUSTOMER_APPEND
@@ -1020,6 +1019,8 @@ phases:
     static_assertions:
     - Separate Armory and Market transactions pay Science to the customer and Production and Gold to the seller at 0.1 per
       customer citizen. Use Q8 and 0.101.
+    - Include the Apothecary's Science once in the shared Market and Sukiennice transaction sentence in CSC_QUARTERS_TEXT.md.
+      Keep the Surgeon on the Armory page.
     runtime_scenarios:
     - Place both sites in one city, change its population and remove one site.
     implementation_binding:
@@ -1062,7 +1063,7 @@ phases:
     - GP.TRADE.SUPPLIED_ROUTE
     - GP.TRADE.CITY_YIELD_PRESENTATION
     localization_patterns:
-    - LP.TRADE.DOMESTIC_DEMAND_FIRST_BULLET
+    - LP.TRADE.ROUTE
     outputs:
     - core
     - gold
@@ -1203,7 +1204,7 @@ phases:
     - GP.TRADE.SUPPLIED_ROUTE
     - GP.TRADE.CITY_YIELD_PRESENTATION
     localization_patterns:
-    - LP.TRADE.DOMESTIC_BULLET
+    - LP.TRADE.ROUTE
     outputs:
     - core
     - gold

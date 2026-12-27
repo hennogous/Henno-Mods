@@ -710,7 +710,6 @@
         "files": [
           "Data/CSC_Q_BAKERS_GOLD.sql",
           "Data/CSC_Q_TAILORS_GOLD.sql",
-          "Text/CSC_QUARTERS_PEDIA.sql",
           "Data/CSC_Q_APOTHECARIES_GOLD.sql"
         ]
       },
@@ -1613,6 +1612,16 @@
         },
         "files": [
           "ModSupport/ModSupport_RHAI5_UI.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "CSC_QuarterPedia",
+        "properties": {
+          "LoadOrder": "800015"
+        },
+        "files": [
+          "Text/CSC_QUARTERS_PEDIA.sql"
         ]
       },
       {

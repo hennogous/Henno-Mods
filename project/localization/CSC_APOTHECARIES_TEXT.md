@@ -10,7 +10,7 @@ Apothecaries' Quarter
 ## LOC_DISTRICT_CSC_APOTHECARIES_QUARTER_DESCRIPTION
 A district in your city specializing in the preparation and sale of medicines.
 
-- +1 [ICON_Production] Production from every 2 adjacent river segments.
+- +1 [ICON_Production] Production from every 2 adjacent River segments.
 - +1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Holy Site, and +1 [ICON_Faith] Faith in return.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Commercial Hub, Encampment and Campus, and +1 [ICON_Science] Science in return.
@@ -19,53 +19,48 @@ A district in your city specializing in the preparation and sale of medicines.
 Herbalist
 
 ## LOC_BUILDING_CSC_APOTHECARIES_HERBALIST_DESCRIPTION
-- +1 [ICON_Science] Science from each adjacent [ICON_CSC_BASE] Base Materials improvement, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
-- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Apothecary and Alchemist, in exchange for +1 [ICON_Science] Science.
+- +1 [ICON_Science] Science from each adjacent [ICON_CSC_BASE] Base Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Apothecary and Alchemist, providing +1 [ICON_Science] Science to each in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent Shrine, and +1 [ICON_Faith] Faith in return.
-
-At Mysticism, a supplied Herbalist establishes an {LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_NAME} service in an adjacent Holy Site with a Shrine.
+- At Mysticism, a Shrine adjacent to a supplied Herbalist establishes an {LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_NAME} service: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Herbalist, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 
 ## LOC_BUILDING_CSC_APOTHECARIES_APOTHECARY_NAME
 Apothecary
 
 ## LOC_BUILDING_CSC_APOTHECARIES_APOTHECARY_DESCRIPTION
-- +1 [ICON_Science] Science from the local Herbalist, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
-- +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen from each adjacent Armory or Market, in exchange for +0.1 [ICON_Science] Science per [ICON_Citizen] Citizen to the customer city.
-- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming [ICON_TradeRoute] Trade Route, in exchange for a +1 [ICON_Science] Science bonus to the [ICON_TradeRoute] Trade Route, if locally supplied and the origin city itself does not have an Apothecaries' Quarter. +1 [ICON_Amenities] Amenity to the origin city.
-
-At Gunpowder, a supplied Apothecary establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_NAME} service in an adjacent Encampment with an Armory.
+- +1 [ICON_Science] Science from the local Herbalist, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold from each adjacent Armory or Market per [ICON_Citizen] Citizen in its city, and +0.1 [ICON_Science] Science per [ICON_Citizen] Citizen to that city in return.
+- At Gunpowder, an Armory adjacent to a supplied Apothecary establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_NAME} service in the Encampment: Friendly units in the city territory gain +10 HP healing per turn and +1 [ICON_GreatGeneral] Great General point to the city from each supplied Apothecary adjacent to the Surgeon, and +1 [ICON_Citizen] Citizen slot in the Encampment.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, and +1 [ICON_Science] Science and +1 [ICON_Amenities] Amenity to the origin city in return, if the Apothecary is locally supplied and the origin city does not have an Apothecaries' Quarter.
 
 ## LOC_BUILDING_CSC_APOTHECARIES_ALCHEMIST_NAME
 Alchemist
 
 ## LOC_BUILDING_CSC_APOTHECARIES_ALCHEMIST_DESCRIPTION
-- +1 [ICON_Science] Science from each adjacent [ICON_CSC_SPEC] Specialty Materials improvement.
-- +1 [ICON_Science] Science from the local Herbalist, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
-- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold per 5 [ICON_Citizen] Citizens from each adjacent University, in exchange for +1 [ICON_Science] Science per 5 [ICON_Citizen] Citizens to the customer building. Both sides use the customer city's population.
-- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming [ICON_TradeRoute] Trade Route, in exchange for a +1 [ICON_Science] Science bonus to the [ICON_TradeRoute] Trade Route, if locally supplied and the origin city itself does not have an Apothecaries' Quarter. +1 [ICON_Amenities] Amenity to the origin city.
-
-At Chemistry, an Alchemist supplied with both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_NAME} service in an adjacent Campus with a University.
+- +1 [ICON_Science] Science from the local Herbalist, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +1 [ICON_Science] Science from each adjacent [ICON_CSC_SPEC] Specialty Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent University for every 5 [ICON_Citizen] Citizens in its city, and +1 [ICON_Science] Science in return.
+- At Chemistry, a University adjacent to a supplied Alchemist establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_NAME} service in the Campus: +10% [ICON_Science] Science and +1 [ICON_GreatScientist] Great Scientist point from each adjacent supplied Alchemist, +1 [ICON_Citizen] Citizen slot in the Campus.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, and +1 [ICON_Science] Science and +1 [ICON_Amenities] Amenity to the origin city in return, if the Alchemist is locally supplied and the origin city does not have an Apothecaries' Quarter.
 
 ## LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_NAME
 Incense Bearer
 
 ## LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_DESCRIPTION
-At Mysticism, a Shrine adjacent to a supplied Herbalist establishes an {LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_NAME} service in the Holy Site.
-
-+10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Herbalist, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
+At Mysticism, a Shrine adjacent to a supplied Herbalist establishes an {LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_NAME} service: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Herbalist, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 
 ## LOC_CSC_APOTHECARIES_STAGE_2_CIVIC
-- A Shrine adjacent to a supplied Herbalist establishes an {LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_NAME} service in the Holy Site. +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Herbalist, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
+- A Shrine adjacent to a supplied Herbalist establishes an {LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_NAME} service: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Herbalist, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 
 ## LOC_CSC_APOTHECARIES_STAGE_2_CIVIC_APPEND
 text-prefix: [NEWLINE][NEWLINE]
 
-- A Shrine adjacent to a supplied Herbalist establishes an {LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_NAME} service in the Holy Site. +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Herbalist, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
+- A Shrine adjacent to a supplied Herbalist establishes an {LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_NAME} service: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Herbalist, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 
 ## LOC_CSC_APOTHECARIES_STAGE_2_EFFECT
-+1 [ICON_Faith] Faith from each adjacent Herbalist, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
++1 [ICON_Faith] Faith from each adjacent Herbalist, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Mysticism, a Shrine adjacent to a supplied Herbalist establishes an {LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_NAME} service in the Holy Site. +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Herbalist, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
+At Mysticism, a Shrine adjacent to a supplied Herbalist establishes an {LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_NAME} service: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Herbalist, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 
 ## LOC_CSC_APOTHECARIES_STAGE_2_EFFECT_DESCRIPTION
 - {LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_NAME}: {1_TotalAmount}% [ICON_Faith] Faith and {2_TotalStack} [ICON_GreatProphet] Great Prophet {3_TotalStackCount : plural 1?point; other?points;}.
@@ -87,37 +82,33 @@ a new {LOC_BUILDING_CSC_APOTHECARIES_STAGE_2_SERVICE_NAME} service: {1_NewAmount
 Surgeon
 
 ## LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_DESCRIPTION
-At Gunpowder, an Armory adjacent to a supplied Apothecary establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_NAME} service in the Encampment.
-
-+10 HP healing per turn for friendly units in this city’s territory and +1 [ICON_GreatGeneral] Great General point from each adjacent supplied Apothecary, and +1 [ICON_Citizen] Citizen slot in the Encampment.
+At Gunpowder, an Armory adjacent to a supplied Apothecary establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_NAME} service in the Encampment: Friendly units in the city territory gain +10 HP healing per turn and +1 [ICON_GreatGeneral] Great General point to the city from each supplied Apothecary adjacent to the Surgeon, and +1 [ICON_Citizen] Citizen slot in the Encampment.
 
 ## LOC_CSC_APOTHECARIES_STAGE_3_TECH
-- An Armory adjacent to a supplied Apothecary establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_NAME} service in the Encampment. +10 HP healing per turn for friendly units in this city’s territory and +1 [ICON_GreatGeneral] Great General point from each adjacent supplied Apothecary, and +1 [ICON_Citizen] Citizen slot in the Encampment.
+- An Armory adjacent to a supplied Apothecary establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_NAME} service in the Encampment: Friendly units in the city territory gain +10 HP healing per turn and +1 [ICON_GreatGeneral] Great General point to the city from each supplied Apothecary adjacent to the Surgeon, and +1 [ICON_Citizen] Citizen slot in the Encampment.
 
 ## LOC_CSC_APOTHECARIES_STAGE_3_TECH_APPEND
 text-prefix: [NEWLINE][NEWLINE]
 
-- An Armory adjacent to a supplied Apothecary establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_NAME} service in the Encampment. +10 HP healing per turn for friendly units in this city’s territory and +1 [ICON_GreatGeneral] Great General point from each adjacent supplied Apothecary, and +1 [ICON_Citizen] Citizen slot in the Encampment.
+- An Armory adjacent to a supplied Apothecary establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_NAME} service in the Encampment: Friendly units in the city territory gain +10 HP healing per turn and +1 [ICON_GreatGeneral] Great General point to the city from each supplied Apothecary adjacent to the Surgeon, and +1 [ICON_Citizen] Citizen slot in the Encampment.
 
 ## LOC_CSC_APOTHECARIES_STAGE_3_MARKET_EFFECT
-+0.1 [ICON_Science] Science per [ICON_Citizen] Citizen to the city from each adjacent Apothecary, in exchange for +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen to the Apothecary city.
++0.1 [ICON_Science] Science from each adjacent Apothecary per [ICON_Citizen] Citizen in this city, and +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen in return.
 
 ## LOC_CSC_APOTHECARIES_STAGE_3_MARKET_EFFECT_APPEND
 text-prefix: [NEWLINE][NEWLINE]
 
-+0.1 [ICON_Science] Science per [ICON_Citizen] Citizen to the city from each adjacent Apothecary, in exchange for +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen to the Apothecary city.
+{LOC_CSC_APOTHECARIES_STAGE_3_MARKET_EFFECT}
 
 ## LOC_CSC_APOTHECARIES_STAGE_3_ARMORY_EFFECT
-+0.1 [ICON_Science] Science per [ICON_Citizen] Citizen to the city from each adjacent Apothecary, in exchange for +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen to the Apothecary city.
++0.1 [ICON_Science] Science from each adjacent Apothecary per [ICON_Citizen] Citizen in this city, and +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen in return.
 
-At Gunpowder, an Armory adjacent to a supplied Apothecary establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_NAME} service in the Encampment. +10 HP healing per turn for friendly units in this city’s territory and +1 [ICON_GreatGeneral] Great General point from each adjacent supplied Apothecary, and +1 [ICON_Citizen] Citizen slot in the Encampment.
+At Gunpowder, an Armory adjacent to a supplied Apothecary establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_NAME} service in the Encampment: Friendly units in the city territory gain +10 HP healing per turn and +1 [ICON_GreatGeneral] Great General point to the city from each supplied Apothecary adjacent to the Surgeon, and +1 [ICON_Citizen] Citizen slot in the Encampment.
 
 ## LOC_CSC_APOTHECARIES_STAGE_3_ARMORY_EFFECT_APPEND
 text-prefix: [NEWLINE][NEWLINE]
 
-+0.1 [ICON_Science] Science per [ICON_Citizen] Citizen to the city from each adjacent Apothecary, in exchange for +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen to the Apothecary city.
-
-At Gunpowder, an Armory adjacent to a supplied Apothecary establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_NAME} service in the Encampment. +10 HP healing per turn for friendly units in this city’s territory and +1 [ICON_GreatGeneral] Great General point from each adjacent supplied Apothecary, and +1 [ICON_Citizen] Citizen slot in the Encampment.
+{LOC_CSC_APOTHECARIES_STAGE_3_ARMORY_EFFECT}
 
 ## LOC_CSC_APOTHECARIES_STAGE_3_EFFECT_DESCRIPTION
 - {LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_NAME}: {1_TotalAmount} HP healing per turn for friendly units in this city’s territory and {2_TotalStack} [ICON_GreatGeneral] Great General {3_TotalStackCount : plural 1?point; other?points;}.
@@ -139,29 +130,25 @@ a new {LOC_BUILDING_CSC_APOTHECARIES_STAGE_3_SERVICE_NAME} service: {1_NewAmount
 Pharmacologist
 
 ## LOC_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_DESCRIPTION
-At Chemistry, a University adjacent to a supplied Alchemist establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_NAME} service in the Campus.
-
-+10% [ICON_Science] Science and +1 [ICON_GreatScientist] Great Scientist point from each adjacent supplied Alchemist, and +1 [ICON_Citizen] Citizen slot in the Campus.
+At Chemistry, a University adjacent to a supplied Alchemist establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_NAME} service in the Campus: +10% [ICON_Science] Science and +1 [ICON_GreatScientist] Great Scientist point from each adjacent supplied Alchemist, +1 [ICON_Citizen] Citizen slot in the Campus.
 
 ## LOC_CSC_APOTHECARIES_STAGE_4_TECH
-- A University adjacent to a supplied Alchemist establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_NAME} service in the Campus. +10% [ICON_Science] Science and +1 [ICON_GreatScientist] Great Scientist point from each adjacent supplied Alchemist, and +1 [ICON_Citizen] Citizen slot in the Campus.
+- A University adjacent to a supplied Alchemist establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_NAME} service in the Campus: +10% [ICON_Science] Science and +1 [ICON_GreatScientist] Great Scientist point from each adjacent supplied Alchemist, +1 [ICON_Citizen] Citizen slot in the Campus.
 
 ## LOC_CSC_APOTHECARIES_STAGE_4_TECH_APPEND
 text-prefix: [NEWLINE][NEWLINE]
 
-- A University adjacent to a supplied Alchemist establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_NAME} service in the Campus. +10% [ICON_Science] Science and +1 [ICON_GreatScientist] Great Scientist point from each adjacent supplied Alchemist, and +1 [ICON_Citizen] Citizen slot in the Campus.
+- A University adjacent to a supplied Alchemist establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_NAME} service in the Campus: +10% [ICON_Science] Science and +1 [ICON_GreatScientist] Great Scientist point from each adjacent supplied Alchemist, +1 [ICON_Citizen] Citizen slot in the Campus.
 
 ## LOC_CSC_APOTHECARIES_STAGE_4_UNIVERSITY_EFFECT
-+1 [ICON_Science] Science per 5 [ICON_Citizen] Citizens in this city from each adjacent Alchemist, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold per 5 [ICON_Citizen] Citizens to the Alchemist.
++1 [ICON_Science] Science from each adjacent Alchemist for every 5 [ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Chemistry, a University adjacent to a supplied Alchemist establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_NAME} service in the Campus. +10% [ICON_Science] Science and +1 [ICON_GreatScientist] Great Scientist point from each adjacent supplied Alchemist, and +1 [ICON_Citizen] Citizen slot in the Campus.
+At Chemistry, a University adjacent to a supplied Alchemist establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_NAME} service in the Campus: +10% [ICON_Science] Science and +1 [ICON_GreatScientist] Great Scientist point from each adjacent supplied Alchemist, +1 [ICON_Citizen] Citizen slot in the Campus.
 
 ## LOC_CSC_APOTHECARIES_STAGE_4_UNIVERSITY_EFFECT_APPEND
 text-prefix: [NEWLINE][NEWLINE]
 
-+1 [ICON_Science] Science per 5 [ICON_Citizen] Citizens in this city from each adjacent Alchemist, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold per 5 [ICON_Citizen] Citizens to the Alchemist.
-
-At Chemistry, a University adjacent to a supplied Alchemist establishes a {LOC_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_NAME} service in the Campus. +10% [ICON_Science] Science and +1 [ICON_GreatScientist] Great Scientist point from each adjacent supplied Alchemist, and +1 [ICON_Citizen] Citizen slot in the Campus.
+{LOC_CSC_APOTHECARIES_STAGE_4_UNIVERSITY_EFFECT}
 
 ## LOC_CSC_APOTHECARIES_STAGE_4_EFFECT_DESCRIPTION
 - {LOC_BUILDING_CSC_APOTHECARIES_STAGE_4_SERVICE_NAME}: {1_TotalAmount}% [ICON_Science] Science and {2_TotalStack} [ICON_GreatScientist] Great Scientist {3_TotalStackCount : plural 1?point; other?points;}.
@@ -352,19 +339,16 @@ mode: raw
 ```sql
 CREATE TEMP TABLE CSC_ApothecaryPartners (Prefix TEXT PRIMARY KEY, Overview TEXT);
 INSERT INTO CSC_ApothecaryPartners (Prefix, Overview) VALUES
-    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_HOLY_SITE_CHAPTER_CSCHAIN_', 'An adjacent Apothecaries’ Quarter receives +1 [ICON_Gold] Gold and provides +1 [ICON_Faith] Faith in return. A Shrine can establish an Incense Bearer at Mysticism.'),
-    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_LAVRA_CHAPTER_CSCHAIN_', 'An adjacent Apothecaries’ Quarter receives +1 [ICON_Gold] Gold and provides +1 [ICON_Faith] Faith in return. A Shrine can establish an Incense Bearer at Mysticism.'),
-    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_COMMERCIAL_HUB_CHAPTER_CSCHAIN_', 'An adjacent Apothecaries’ Quarter receives +1 [ICON_Gold] Gold and provides +1 [ICON_Science] Science in return. Its Apothecary sells medicines to the Market.'),
-    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_SUGUBA_CHAPTER_CSCHAIN_', 'An adjacent Apothecaries’ Quarter receives +1 [ICON_Gold] Gold and provides +1 [ICON_Science] Science in return. Its Apothecary sells medicines to the Market.'),
-    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_ENCAMPMENT_CHAPTER_CSCHAIN_', 'An adjacent Apothecaries’ Quarter receives +1 [ICON_Gold] Gold and provides +1 [ICON_Science] Science in return. An Armory can establish a Surgeon at Gunpowder.'),
-    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_IKANDA_CHAPTER_CSCHAIN_', 'An adjacent Apothecaries’ Quarter receives +1 [ICON_Gold] Gold and provides +1 [ICON_Science] Science in return. An Armory can establish a Surgeon at Gunpowder.'),
-    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_THANH_CHAPTER_CSCHAIN_', 'An adjacent Apothecaries’ Quarter receives +1 [ICON_Gold] Gold and provides +1 [ICON_Science] Science in return. An Armory can establish a Surgeon at Gunpowder.'),
-    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CAMPUS_CHAPTER_CSCHAIN_', 'An adjacent Apothecaries’ Quarter receives +1 [ICON_Gold] Gold and provides +1 [ICON_Science] Science in return. A University can establish a Pharmacologist at Chemistry.'),
-    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_SEOWON_CHAPTER_CSCHAIN_', 'An adjacent Apothecaries’ Quarter receives +1 [ICON_Gold] Gold and provides +1 [ICON_Science] Science in return. A University can establish a Pharmacologist at Chemistry.'),
-    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_OBSERVATORY_CHAPTER_CSCHAIN_', 'An adjacent Apothecaries’ Quarter receives +1 [ICON_Gold] Gold and provides +1 [ICON_Science] Science in return. A University can establish a Pharmacologist at Chemistry.'),
-    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARKET_CHAPTER_CSCHAIN_', 'Traders buy medicines from each adjacent Apothecary. {LOC_CSC_APOTHECARIES_STAGE_3_MARKET_EFFECT}'),
-    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_SUKIENNICE_CHAPTER_CSCHAIN_', 'Traders buy medicines from each adjacent Apothecary. {LOC_CSC_APOTHECARIES_STAGE_3_MARKET_EFFECT}'),
-    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_GRAND_BAZAAR_CHAPTER_CSCHAIN_', 'Traders buy medicines from each adjacent Apothecary. {LOC_CSC_APOTHECARIES_STAGE_3_MARKET_EFFECT}'),
+    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_HOLY_SITE_CHAPTER_CSCHAIN_', '+1 [ICON_Faith] Faith from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A Shrine can establish an Incense Bearer at Mysticism.'),
+    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_LAVRA_CHAPTER_CSCHAIN_', '+1 [ICON_Faith] Faith from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A Shrine can establish an Incense Bearer at Mysticism.'),
+    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_COMMERCIAL_HUB_CHAPTER_CSCHAIN_', '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. The Market buys medicines from the Apothecary.'),
+    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_SUGUBA_CHAPTER_CSCHAIN_', '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. The Market buys medicines from the Apothecary.'),
+    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_ENCAMPMENT_CHAPTER_CSCHAIN_', '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. An Armory can establish a Surgeon at Gunpowder.'),
+    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_IKANDA_CHAPTER_CSCHAIN_', '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. An Armory can establish a Surgeon at Gunpowder.'),
+    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_THANH_CHAPTER_CSCHAIN_', '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. An Armory can establish a Surgeon at Gunpowder.'),
+    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CAMPUS_CHAPTER_CSCHAIN_', '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A University can establish a Pharmacologist at Chemistry.'),
+    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_SEOWON_CHAPTER_CSCHAIN_', '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A University can establish a Pharmacologist at Chemistry.'),
+    ('LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_OBSERVATORY_CHAPTER_CSCHAIN_', '+1 [ICON_Science] Science from each adjacent Apothecaries'' Quarter, and +1 [ICON_Gold] Gold in return. A University can establish a Pharmacologist at Chemistry.'),
     ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_ARMORY_CHAPTER_CSCHAIN_', 'The garrison relies on supplies from local shops. {LOC_CSC_APOTHECARIES_STAGE_3_ARMORY_EFFECT}'),
     ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_SHRINE_CHAPTER_CSCHAIN_', 'The Herbalist prepares incense for worship. {LOC_CSC_APOTHECARIES_STAGE_2_EFFECT}'),
     ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_UNIVERSITY_CHAPTER_CSCHAIN_', 'Students compare preparations supplied by the Alchemist. {LOC_CSC_APOTHECARIES_STAGE_4_UNIVERSITY_EFFECT}'),

@@ -4,7 +4,7 @@ status: implementing
 locked_sources:
 - path: docs/content/quarters/apothecaries.md
   role: canonical_design
-  sha256: c32073acbf06bf6eb04c32b984b2098ecd97bf7abea6571c1ec32297380cea64
+  sha256: dd5006b91ed21315ab9945b0faede368681f8a837026da5ca9ac0e3ba258a0a9
 - path: Civ Supply Chains/Data/CSC_Q_BAKERS.sql
   role: gameplay_reference_core
   sha256: 2fedce5a9bb4a94171d631eee056f632cc5d3db7fd2f2ab963c8c4fdb6bfd3b2
@@ -19,7 +19,7 @@ locked_sources:
   sha256: a094f999d54d1250ac15284dde611a13b3ae4af6c7e94515548e3dbc13f53b16
 - path: project/localization/CSC_BAKERS_TEXT.md
   role: localization_reference
-  sha256: 7630b34165513dedef35200bba0e191508be542658543e2b8e0df08a6aed3b6e
+  sha256: 8d2d0f8ba77ada493b21208e22cdf502d2e9de2e1cd2c9b9388f5ba8d7683bf7
 contract_approvals:
   design_transcription:
     path: project/specs/apothecaries/design.yaml

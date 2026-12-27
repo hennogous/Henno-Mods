@@ -10,7 +10,7 @@ Bakers' Quarter
 ## LOC_DISTRICT_CSC_BAKERS_QUARTER_DESCRIPTION
 A district in your city specializing in baking.
 
-- +1 [ICON_Production] Production from every 2 adjacent river segments once the Water Mill is built, or +1 [ICON_Production] Production if built on Hills terrain once the Wind Mill is built.
+- +1 [ICON_Production] Production from every 2 adjacent River segments once the Water Mill is built, or +1 [ICON_Production] Production if built on Hills terrain once the Wind Mill is built.
 - +1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] City Center and Commercial Hub, and +1 [ICON_Food] Food in return.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Entertainment Complex and Water Park, and +1 [ICON_Culture] Culture in return.
@@ -69,74 +69,66 @@ This quarter is not adjacent to a river.
 Water Mill
 
 ## LOC_BUILDING_CSC_BAKERS_WATER_MILL_DESCRIPTION
-- +1 [ICON_Food] Food from each adjacent [ICON_CSC_BASE] Base Materials improvement, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
-- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Bakery and Café, in exchange for +1 [ICON_Food] Food.
-- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from an adjacent Granary, in exchange for +1 [ICON_Food] Food.
-
-At Feudalism, a supplied Water Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in an adjacent City Center with a Granary.
+- +1 [ICON_Production] Production from every 2 adjacent river edges to the Water Mill, or +1 [ICON_Production] Production from being built on Hills terrain to the Wind Mill.
+- +1 [ICON_Food] Food from each adjacent [ICON_CSC_BASE] Base Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Bakery and Café, providing +1 [ICON_Food] Food to each in return.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from an adjacent Granary, and +1 [ICON_Food] Food in return.
+- At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: +10% growth in the city and +1 [ICON_GreatEngineer] Great Engineer point per turn.
 
 ## LOC_BUILDING_CSC_BAKERS_WIND_MILL_NAME
 Wind Mill
 
 ## LOC_BUILDING_CSC_BAKERS_WIND_MILL_DESCRIPTION
-- +1 [ICON_Food] Food from each adjacent [ICON_CSC_BASE] Base Materials improvement, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
-- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Bakery and Café, in exchange for +1 [ICON_Food] Food.
-- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from an adjacent Granary, in exchange for +1 [ICON_Food] Food.
-
-At Feudalism, a supplied Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in an adjacent City Center with a Granary.
+- +1 [ICON_Production] Production from every 2 adjacent river edges to the Water Mill, or +1 [ICON_Production] Production from being built on Hills terrain to the Wind Mill.
+- +1 [ICON_Food] Food from each adjacent [ICON_CSC_BASE] Base Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Bakery and Café, providing +1 [ICON_Food] Food to each in return.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from an adjacent Granary, and +1 [ICON_Food] Food in return.
+- At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: +10% growth in the city and +1 [ICON_GreatEngineer] Great Engineer point per turn.
 
 ## LOC_BUILDING_CSC_BAKERS_BAKERY_NAME
 Bakery
 
 ## LOC_BUILDING_CSC_BAKERS_BAKERY_DESCRIPTION
-- +1 [ICON_Food] Food from the local Water Mill or Wind Mill, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
-- +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen from each adjacent Market, in exchange for +0.1 [ICON_Food] Food per [ICON_Citizen] Citizen to the Market city.
-- +1 [ICON_Food] Food and +1 [ICON_Amenities] Amenity bonus to trade routes to the city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold to the Bakery in return, if it is locally supplied and the origin city does not have a Bakers' Quarter.
-
-At Medieval Faires, a supplied Bakery establishes an {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service in an adjacent Commercial Hub with a Market.
+- +1 [ICON_Food] Food from the local Water Mill or Wind Mill, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold from each adjacent Market per [ICON_Citizen] Citizen in its city, and +0.1 [ICON_Food] Food per [ICON_Citizen] Citizen to that city in return.
+- At Medieval Faires, a Market adjacent to a supplied Bakery establishes an {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service in the Commercial Hub: +2 [ICON_Housing] Housing and +1 [ICON_GreatMerchant] Great Merchant point from each adjacent supplied Bakery, and +1 [ICON_Citizen] Citizen slot in the Commercial Hub.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, and +1 [ICON_Food] Food and +1 [ICON_Amenities] Amenity to the origin city in return, if the Bakery is locally supplied and the origin city does not have a Bakers' Quarter.
 
 ## LOC_BUILDING_CSC_BAKERS_CAFE_NAME
 Café
 
 ## LOC_BUILDING_CSC_BAKERS_CAFE_DESCRIPTION
-- +1 [ICON_Food] Food from the local Water Mill or Wind Mill, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
-- +1 [ICON_Food] Food from each adjacent [ICON_CSC_SPEC] Specialty Materials improvement, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
-- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold for every 5 [ICON_Citizen] Citizens in the city from each adjacent Zoo and Ferris Wheel, in exchange for +1 [ICON_Culture] Culture.
-- +1 [ICON_Food] Food and +1 [ICON_Amenities] Amenity bonus to trade routes to the city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold to the Café in return, if it is locally supplied and the origin city does not have a Bakers' Quarter.
-
-At Urbanization, a supplied Café can establish services in adjacent Entertainment Complexes with Zoos and Water Parks with Ferris Wheels.
+- +1 [ICON_Food] Food from the local Water Mill or Wind Mill, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +1 [ICON_Food] Food from each adjacent [ICON_CSC_SPEC] Specialty Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent Zoo or Ferris Wheel for every 5 [ICON_Citizen] Citizens in its city, and +1 [ICON_Culture] Culture in return.
+- At Urbanization:
+- a Zoo adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex.
+- a Ferris Wheel adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in the Water Park: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Water Park.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, and +1 [ICON_Food] Food and +1 [ICON_Amenities] Amenity to the origin city in return, if the Café is locally supplied and the origin city does not have a Bakers' Quarter.
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME
 Storekeeper
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_DESCRIPTION
-A Service established in the City Center at Feudalism when a supplied Water Mill or Wind Mill supports an adjacent Granary.
-
-+10% growth and +1 [ICON_GreatEngineer] Great Engineer point.
+At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: +10% growth in the city and +1 [ICON_GreatEngineer] Great Engineer point per turn.
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME
 Innkeeper
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_DESCRIPTION
-A Service established in the Commercial Hub at Medieval Faires when a supplied Bakery serves an adjacent Market.
-
-+2 [ICON_Housing] Housing and +1 [ICON_GreatMerchant] Great Merchant point from each adjacent supplied Bakery.
+At Medieval Faires, a Market adjacent to a supplied Bakery establishes an {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service in the Commercial Hub: +2 [ICON_Housing] Housing and +1 [ICON_GreatMerchant] Great Merchant point from each adjacent supplied Bakery, and +1 [ICON_Citizen] Citizen slot in the Commercial Hub.
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME
 Groundskeeper
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_DESCRIPTION
-A Service established in the Entertainment Complex at Urbanization when a supplied Café serves an adjacent Zoo.
-
-+2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café..
+At Urbanization, a Zoo adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex.
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME
 Ride Technician
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_DESCRIPTION
-A Service established in the Water Park at Urbanization when a supplied Café serves an adjacent Ferris Wheel.
-
-+2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café.
+At Urbanization, a Ferris Wheel adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in the Water Park: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Water Park.
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WATER
 - {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME}: {1_TotalAmount}% growth and {2_TotalStack} [ICON_GreatEngineer] Great Engineer {3_TotalStackCount : plural 1?point; other?points;}.
@@ -146,13 +138,13 @@ A Service established in the Water Park at Urbanization when a supplied Café se
 a new {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: {1_NewAmount}% growth and {2_NewStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WATER_INCREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: {1_IncreaseAmount}% growth and {2_IncreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service increased: {1_IncreaseAmount}% growth and {2_IncreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WATER_DECREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: {1_DecreaseAmount}% growth and {2_DecreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service decreased: {1_DecreaseAmount}% growth and {2_DecreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WATER_REMOVED
-{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: {1_LostAmount}% growth and {2_LostStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} effects deactivated: {1_LostAmount}% growth and {2_LostStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}. The established service remains
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WIND
 - {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME}: {1_TotalAmount}% growth and {2_TotalStack} [ICON_GreatEngineer] Great Engineer {3_TotalStackCount : plural 1?point; other?points;}.
@@ -162,23 +154,23 @@ a new {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: {1_NewAmount}% gro
 a new {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: {1_NewAmount}% growth and {2_NewStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WIND_INCREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: {1_IncreaseAmount}% growth and {2_IncreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service increased: {1_IncreaseAmount}% growth and {2_IncreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WIND_DECREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: {1_DecreaseAmount}% growth and {2_DecreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service decreased: {1_DecreaseAmount}% growth and {2_DecreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WIND_REMOVED
-{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: {1_LostAmount}% growth and {2_LostStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} effects deactivated: {1_LostAmount}% growth and {2_LostStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}. The established service remains
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT
-+1 [ICON_Food] Food from an adjacent Water Mill or Wind Mill, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
++1 [ICON_Food] Food from an adjacent Water Mill or Wind Mill, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: +10% growth and +1 [ICON_GreatEngineer] Great Engineer point.
+At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: +10% growth in the city and +1 [ICON_GreatEngineer] Great Engineer point per turn.
 
 ## LOC_CSC_BAKERS_STAGE_2_CIVIC
 text-prefix: [NEWLINE][NEWLINE]
 
-- A Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: +10% growth and +1 [ICON_GreatEngineer] Great Engineer point.
+- A Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: +10% growth in the city and +1 [ICON_GreatEngineer] Great Engineer point per turn.
 
 ## LOC_CSC_BAKERS_STAGE_3_EFFECT_DESCRIPTION
 - {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME}: {1_TotalAmount} [ICON_Housing] Housing and {2_TotalStack} [ICON_GreatMerchant] Great Merchant {3_TotalStackCount : plural 1?point; other?points;}.
@@ -188,13 +180,13 @@ text-prefix: [NEWLINE][NEWLINE]
 a new {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service: {1_NewAmount} [ICON_Housing] Housing, {2_NewStack} [ICON_GreatMerchant] Great Merchant {3_StackCount : plural 1?point; other?points;} and +1 [ICON_Citizen] Citizen slot in the Commercial Hub
 
 ## LOC_CSC_BAKERS_STAGE_3_EFFECT_DESCRIPTION_INCREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service: {1_IncreaseAmount} [ICON_Housing] Housing and {2_IncreasedStack} [ICON_GreatMerchant] Great Merchant {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service increased: {1_IncreaseAmount} [ICON_Housing] Housing and {2_IncreasedStack} [ICON_GreatMerchant] Great Merchant {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_3_EFFECT_DESCRIPTION_DECREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service: {1_DecreaseAmount} [ICON_Housing] Housing and {2_DecreasedStack} [ICON_GreatMerchant] Great Merchant {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service decreased: {1_DecreaseAmount} [ICON_Housing] Housing and {2_DecreasedStack} [ICON_GreatMerchant] Great Merchant {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_3_EFFECT_DESCRIPTION_REMOVED
-{LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service: {1_LostAmount} [ICON_Housing] Housing and {2_LostStack} [ICON_GreatMerchant] Great Merchant {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} effects deactivated: {1_LostAmount} [ICON_Housing] Housing and {2_LostStack} [ICON_GreatMerchant] Great Merchant {3_StackCount : plural 1?point; other?points;}. The established service and its [ICON_Citizen] Citizen slot remain
 
 <!--
 ## LOC_CSC_BAKERS_STAGE_3_SERVICE
@@ -206,12 +198,12 @@ At Medieval Faires, a Market adjacent to a supplied Bakery establishes an {LOC_B
 ## LOC_CSC_BAKERS_STAGE_3_EFFECT
 text-prefix: [NEWLINE][NEWLINE]
 
-+0.1 [ICON_Food] Food per [ICON_Citizen] Citizen to the city from each adjacent Bakery, in exchange for +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen to the Bakery city.
++0.1 [ICON_Food] Food from each adjacent Bakery per [ICON_Citizen] Citizen in this city, and +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen in return.
 
-At Medieval Faires, a Market adjacent to a supplied Bakery establishes an {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service: +2 [ICON_Housing] Housing and +1 [ICON_GreatMerchant] Great Merchant point from each adjacent supplied Bakery, and +1 [ICON_Citizen] Citizen slot in the Commercial Hub.
+At Medieval Faires, a Market adjacent to a supplied Bakery establishes an {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service in the Commercial Hub: +2 [ICON_Housing] Housing and +1 [ICON_GreatMerchant] Great Merchant point from each adjacent supplied Bakery, and +1 [ICON_Citizen] Citizen slot in the Commercial Hub.
 
 ## LOC_CSC_BAKERS_STAGE_3_CIVIC
-- A Market adjacent to a supplied Bakery establishes an {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service: +2 [ICON_Housing] Housing and +1 [ICON_GreatMerchant] Great Merchant point from each adjacent supplied Bakery, and +1 [ICON_Citizen] Citizen slot in the Commercial Hub.
+- A Market adjacent to a supplied Bakery establishes an {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service in the Commercial Hub: +2 [ICON_Housing] Housing and +1 [ICON_GreatMerchant] Great Merchant point from each adjacent supplied Bakery, and +1 [ICON_Citizen] Citizen slot in the Commercial Hub.
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_DESCRIPTION_ENTER
 - {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME}: {1_TotalAmount} [ICON_Tourism] Tourism and {2_TotalStack} [ICON_GreatEngineer] Great Engineer {3_TotalStackCount : plural 1?point; other?points;}.
@@ -221,13 +213,13 @@ At Medieval Faires, a Market adjacent to a supplied Bakery establishes an {LOC_B
 a new {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service: {1_NewAmount} [ICON_Tourism] Tourism, {2_NewStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;} and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_DESCRIPTION_ENTER_INCREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service: {1_IncreaseAmount} [ICON_Tourism] Tourism and {2_IncreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service increased: {1_IncreaseAmount} [ICON_Tourism] Tourism and {2_IncreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_DESCRIPTION_ENTER_DECREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service: {1_DecreaseAmount} [ICON_Tourism] Tourism and {2_DecreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service decreased: {1_DecreaseAmount} [ICON_Tourism] Tourism and {2_DecreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_DESCRIPTION_ENTER_REMOVED
-{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service: {1_LostAmount} [ICON_Tourism] Tourism and {2_LostStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} effects deactivated: {1_LostAmount} [ICON_Tourism] Tourism and {2_LostStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}. The established service and its [ICON_Citizen] Citizen slot remain
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_DESCRIPTION_WATER
 - {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME}: {1_TotalAmount} [ICON_Tourism] Tourism and {2_TotalStack} [ICON_GreatEngineer] Great Engineer {3_TotalStackCount : plural 1?point; other?points;}.
@@ -237,25 +229,25 @@ a new {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service: {1_NewAmount
 a new {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service: {1_NewAmount} [ICON_Tourism] Tourism, {2_NewStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;} and +1 [ICON_Citizen] Citizen slot in the Water Park
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_DESCRIPTION_WATER_INCREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service: {1_IncreaseAmount} [ICON_Tourism] Tourism and {2_IncreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service increased: {1_IncreaseAmount} [ICON_Tourism] Tourism and {2_IncreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_DESCRIPTION_WATER_DECREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service: {1_DecreaseAmount} [ICON_Tourism] Tourism and {2_DecreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service decreased: {1_DecreaseAmount} [ICON_Tourism] Tourism and {2_DecreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_DESCRIPTION_WATER_REMOVED
-{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service: {1_LostAmount} [ICON_Tourism] Tourism and {2_LostStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} effects deactivated: {1_LostAmount} [ICON_Tourism] Tourism and {2_LostStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}. The established service and its [ICON_Citizen] Citizen slot remain
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_ENTER
 text-prefix: [NEWLINE][NEWLINE]
 
-+1 [ICON_Culture] Culture for every 5 [ICON_Citizen] Citizens in the city from each adjacent Café, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold to the Café.
++1 [ICON_Culture] Culture from each adjacent Café for every 5 [ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Urbanization, a Zoo adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex.
+At Urbanization, a Zoo adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex.
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_WATER
-+1 [ICON_Culture] Culture for every 5 [ICON_Citizen] Citizens in the city from each adjacent Café, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold to the Café.
++1 [ICON_Culture] Culture from each adjacent Café for every 5 [ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Urbanization, a Ferris Wheel adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Water Park.
+At Urbanization, a Ferris Wheel adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in the Water Park: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Water Park.
 
 <!--
 ## LOC_CSC_BAKERS_STAGE_4_SERVICE_ENTER
@@ -270,7 +262,8 @@ text-prefix: [NEWLINE]
 -->
 
 ## LOC_CSC_BAKERS_STAGE_4_CIVIC
-- If adjacent to a supplied Café, a Zoo a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service, and a Ferris Wheel establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the district.
+- A Zoo adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex.
+- A Ferris Wheel adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in the Water Park: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Water Park.
 
 <!--
 ## LOC_CSC_BAKERS_STAGE_4_REQUIREMENT
@@ -353,19 +346,11 @@ The Bakery is an institution with a rich history, deeply tied to the rise of urb
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_BAKERY_CHAPTER_HISTORY_PARA_2
 With the advent of the Market, the role of the Bakery expanded beyond simple production. The Market provided a dedicated space for commerce, allowing bakers to sell their goods directly to the public rather than just to their immediate neighbors. This commercial link became even more pronounced with the development of Medieval Faires, which were large, periodic gatherings that attracted merchants and customers from a wide area. For the baker, a fair was a prime opportunity to sell a variety of breads and other baked goods, and to engage in larger-scale trade. This connection between the Bakery and the Market, particularly during special events like fairs, demonstrates how specialized crafts integrated into and helped to fuel the broader medieval economy.
 
-## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARKET_CHAPTER_CSCHAIN_TITLE
-Supply Chains
-
-## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARKET_CHAPTER_CSCHAIN_PARA_1
-The Market is where the general population can purchase freshly baked goods from the Bakery every day, ensuring that the economic chain is completed and your citizens are well-fed.
-
-At Medieval Faires, an adjacent supplied Bakery can establish an {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service here.
-
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_CAFE_CHAPTER_CSCHAIN_TITLE
 Supply Chains
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_CAFE_CHAPTER_CSCHAIN_PARA_1
-The Café is the final, exclusive step in the Bakers' Quarter supply chain. It procures its flour from the local Water Mill or Wind Mill, but its true distinction comes from its use of rare [ICON_CSC_SPEC] Specialty Materials like coffee, sugar, cocoa, and spices. These are sourced from adjacent improvements and transformed into fine baked goods and rich drinks for the select customers who also frequent an adjacent Entertainment Complex or Water Park.
+The Café requires a Mill. A Bakery is optional. It procures its flour from the local Water Mill or Wind Mill, but its true distinction comes from its use of rare [ICON_CSC_SPEC] Specialty Materials like coffee, sugar, cocoa, and spices. These are sourced from adjacent improvements and transformed into fine baked goods and rich drinks for the select customers who also frequent an adjacent Entertainment Complex or Water Park.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_CAFE_CHAPTER_HISTORY_TITLE
 Historical Context
@@ -410,6 +395,16 @@ Supply Chains
 Some visitors to the Zoo also enjoy refreshments from the adjacent Café.
 
 At Urbanization, an adjacent supplied Café can establish a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in this district.
+
+## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_THERMAL_BATH_CHAPTER_CSCHAIN_TITLE
+Supply Chains
+
+## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_THERMAL_BATH_CHAPTER_CSCHAIN_PARA_1
+Between dips in the pools, visitors to the Thermal Bath gather over coffee and pastries from the adjacent Café.
+
++1 [ICON_Culture] Culture from each adjacent Café for every 5 [ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+
+At Urbanization, a Thermal Bath adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex.
 
 ## LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_WATER_ENTERTAINMENT_COMPLEX_CHAPTER_CSCHAIN_TITLE
 Supply Chains

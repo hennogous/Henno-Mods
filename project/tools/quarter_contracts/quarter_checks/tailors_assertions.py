@@ -459,8 +459,8 @@ def _validate_resource_pedia_contract(root: Path) -> list[str]:
         "The Commercial Hub brings staple provisions and finished cloth into the same busy exchange",
         "Vestments, hangings and ceremonial cloth",
         "Costumes, drapery and fashionable display",
-        "An adjacent Bakers'' Quarter gains +1 [ICON_Gold] Gold",
-        "An adjacent Tailors'' Quarter gains +1 [ICON_Gold] Gold",
+        "+1 [ICON_Food] Food from each adjacent Bakers'' Quarter, and +1 [ICON_Gold] Gold in return.",
+        "+1 [ICON_Culture] Culture from each adjacent Tailors'' Quarter, and +1 [ICON_Gold] Gold in return.",
         "INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)",
         "LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_COMMERCIAL_HUB_CHAPTER_CSCHAIN_PARA_1",
     )
@@ -639,11 +639,11 @@ def _validate_city_lights_contract(
     )
     tailors_quarter_lines = (
         "+1 [ICON_Production] Production from each adjacent [ICON_CSC_GOODS] Rural Community, and +1 [ICON_Culture] Culture in return.",
-        "+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Commercial Hub, Holy Site, Theater Square and Urban Borough, and +1 [ICON_Culture] Culture in return.",
+        "+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Urban Borough, and +1 [ICON_Culture] Culture in return.",
     )
     bakers_quarter_lines = (
         "+1 [ICON_Production] Production from each adjacent [ICON_CSC_GOODS] Rural Community, and +1 [ICON_Food] Food in return.",
-        "+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] City Center, Commercial Hub and Urban Borough, and +1 [ICON_Food] Food in return.",
+        "+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Urban Borough, and +1 [ICON_Food] Food in return.",
     )
     invalid_city_lights_description_keys = (
         "LOC_DISTRICT_COREEXPANSIONA_VENICE_DESCRIPTION",
@@ -755,16 +755,16 @@ def _validate_city_lights_contract(
                 f"Tailors City Lights district-description line {exact}",
             )
         ordered_tailors_bonuses = (
-            "Production from every 2 adjacent river segments.",
+            "Production from every 2 adjacent River segments.",
             "Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.",
-            "[ICON_CSC_GOODS] Rural Community, and +1 [ICON_Culture] Culture in return.",
             "[ICON_CSC_SALES] Harbor, and +1 [ICON_Production] Production in return.",
-            "[ICON_CSC_SALES] Commercial Hub, Holy Site, Theater Square and Urban Borough, and +1 [ICON_Culture] Culture in return.",
+            "[ICON_CSC_SALES] Commercial Hub, Holy Site and Theater Square, and +1 [ICON_Culture] Culture in return.",
+            *tailors_quarter_lines,
         )
         ordered_positions = [tailors_description.find(text) for text in ordered_tailors_bonuses]
         if any(position < 0 for position in ordered_positions) or ordered_positions != sorted(ordered_positions):
             failures.append(
-                "Tailors City Lights district description must follow canonical UI order: river, materials, Rural Community, Stage 2 sales, combined Stage 3/4/Urban sales"
+                "Tailors City Lights district description must follow the design order with City Lights bonuses last"
             )
 
         bakers_description = _scalar(
@@ -779,16 +779,16 @@ def _validate_city_lights_contract(
                 f"Bakers City Lights district-description line {exact}",
             )
         ordered_bakers_bonuses = (
-            "Production from every 2 adjacent river segments once the Water Mill is built",
+            "Production from every 2 adjacent River segments once the Water Mill is built",
             "Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.",
-            "[ICON_CSC_GOODS] Rural Community, and +1 [ICON_Food] Food in return.",
-            "[ICON_CSC_SALES] City Center, Commercial Hub and Urban Borough, and +1 [ICON_Food] Food in return.",
+            "[ICON_CSC_SALES] City Center and Commercial Hub, and +1 [ICON_Food] Food in return.",
             "[ICON_CSC_SALES] Entertainment Complex and Water Park, and +1 [ICON_Culture] Culture in return.",
+            *bakers_quarter_lines,
         )
         ordered_positions = [bakers_description.find(text) for text in ordered_bakers_bonuses]
         if any(position < 0 for position in ordered_positions) or ordered_positions != sorted(ordered_positions):
             failures.append(
-                "Bakers City Lights district description must follow canonical UI order: terrain/river, materials, Rural Community, combined Stage 2/Urban sales, Stage 3/4 sales"
+                "Bakers City Lights district description must follow the design order with City Lights bonuses last"
             )
 
         quarter_pedia_tags = (
@@ -946,13 +946,9 @@ def _validate_textile_workshop_description(description: str) -> list[str]:
         failures.append(
             "Textile Workshop description must order Base input, local Tailor/Fashion House sales, then adjacent Lighthouse sales"
         )
-    service_sentence = (
-        "At Naval Tradition, a supplied Textile Workshop establishes a "
-        "{LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME} service "
-        "in an adjacent Harbor with a Lighthouse."
-    )
+    service_sentence = "- At Naval Tradition, a Lighthouse adjacent to a supplied Textile Workshop establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME} service in the Harbor: +20% [ICON_Production] Production toward Renaissance Era or earlier naval units and +1 [ICON_GreatAdmiral] Great Admiral point from each adjacent supplied Textile Workshop, and +1 [ICON_Citizen] Citizen slot in the Harbor."
     if service_sentence not in description.splitlines():
-        failures.append("Textile Workshop description must identify the Dockmaster as a service")
+        failures.append("Textile Workshop must give the Lighthouse unlock and Dockmaster effects from tailors.md")
     return failures
 
 
@@ -1112,10 +1108,9 @@ def _stage2_assertions(root: Path, connection: sqlite3.Connection) -> list[str]:
     monopolies_source = (root / "project/localization/CSC_TAILORS_MC_MODE_TEXT.md").read_text(encoding="utf-8")
     failures.extend(_validate_textile_workshop_pedia(source))
     for exact in (
-        "+1 [ICON_Culture] Culture from each adjacent [ICON_CSC_BASE] Base Materials improvement, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.",
-        "At Naval Tradition, a supplied Textile Workshop establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME} service in an adjacent Harbor with a Lighthouse.",
+        "+1 [ICON_Culture] Culture from each adjacent [ICON_CSC_BASE] Base Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.",
         "+1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent Lighthouse, and +1 [ICON_Production] Production in return.",
-        "+20% [ICON_Production] Production toward Renaissance Era or earlier naval units and +1 [ICON_GreatAdmiral] Great Admiral point from each adjacent supplied Textile Workshop.",
+        "+20% [ICON_Production] Production toward Renaissance Era or earlier naval units and +1 [ICON_GreatAdmiral] Great Admiral point from each adjacent supplied Textile Workshop, and +1 [ICON_Citizen] Citizen slot in the Harbor.",
         "The established service and its [ICON_Citizen] Citizen slot remain",
         "## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_CHAPTER_CSCHAIN_TITLE\nSupply Chains",
         "## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_CHAPTER_HISTORY_TITLE\nHistorical Context",
@@ -1190,7 +1185,7 @@ def _stage2_assertions(root: Path, connection: sqlite3.Connection) -> list[str]:
     notification_text_source = (
         root / "project/localization/CSC_UI_Text.md"
     ).read_text(encoding="utf-8-sig")
-    if "closing the local {2_Ability}. " not in notification_text_source:
+    if "Supply interrupted in {1_CityName}. {2_Ability}. " not in notification_text_source:
         failures.append(
             "shared removed-service notification summary must own the single terminal period after {2_Ability}"
         )
@@ -1386,35 +1381,21 @@ def _validate_trade_route_yield_presentation(
 
 def _validate_tailor_description(authored: str) -> list[str]:
     failures: list[str] = []
-    forbidden = (
-        "[ICON_Citizen] Citizen slot",
-        "[ICON_Citizen] Citizens in the Quarter",
-        "[ICON_Amenities] Amenity to the city",
-    )
-    for token in forbidden:
-        if token in authored:
-            failures.append("Tailor description repeats engine-rendered building stats: " + token)
-    trade_bullet = (
-        "- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming "
-        "[ICON_TradeRoute] Trade Route, in exchange for a +1 [ICON_Culture] Culture bonus "
-        "to the [ICON_TradeRoute] Trade Route, if the origin city itself does not have a "
-        "Tailors' Quarter. +1 [ICON_Amenities] Amenity to the origin city."
-    )
-    if trade_bullet not in authored.splitlines():
-        failures.append("Tailor trade bullet must lead with its demand yields, then the route bonus and origin Amenity")
-    service_sentence = (
-        "At Divine Right, a supplied Tailor establishes a "
-        "{LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service "
-        "in an adjacent Holy Site with a Temple."
-    )
-    if service_sentence not in authored.splitlines():
-        failures.append("Tailor description must identify the Sacristan as a service")
+    # The host Service slot belongs in this paragraph. Only intrinsic stats
+    # are duplicated by the native building panel.
+    forbidden = ("[ICON_Citizen] Citizen slot", "[ICON_Citizen] Citizens in the Quarter",
+                 "[ICON_Amenities] Amenity to the city")
+    for line in authored.splitlines():
+        if not line.startswith("- At Divine Right,") and any(t in line for t in forbidden):
+            failures.append("Tailor description repeats engine-rendered building stats")
     ordered = (
-        "local Textile Workshop",
+        "from the local Textile Workshop",
         "each adjacent Temple or Market",
-        "each incoming [ICON_TradeRoute] Trade Route",
-        "At Divine Right",
+        "- At Divine Right, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.",
+        "- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, and +1 [ICON_Culture] Culture and +1 [ICON_Amenities] Amenity to the origin city in return, if the Tailor is locally supplied and the origin city does not have a Tailors' Quarter.",
     )
+    if "Trade Routes and Services require" in authored:
+        failures.append("Explain supply in the general Civilopedia only")
     positions = [authored.find(token) for token in ordered]
     if any(position < 0 for position in positions) or positions != sorted(positions):
         failures.append("Tailor description does not contain every authored Stage 3 relationship in contract order")

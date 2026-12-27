@@ -66,10 +66,11 @@ building-yield presentation.
 CSC amounts are flat city/building modifier payouts. BTS adds them after native
 international route multipliers, matching the real effects. This changes CSC's
 additional exchange amounts; vanilla routes retain their normal native yields
-and modifiers. The contract's route pattern is now `GP.TRADE.SUPPLIED_ROUTE`;
-older `LP.TRADE.DOMESTIC_*` localization-pattern IDs describe the existing bullet
-format and do not impose a route-nationality gate. Player-facing descriptions
-already refer to Trade Routes generally and need no wording change.
+and modifiers. The gameplay contract uses `GP.TRADE.SUPPLIED_ROUTE`.
+Both sales stages use `LP.TRADE.ROUTE`. The last line gives the destination's
+Production and Gold, the origin's yield and Amenity in return, the locally
+supplied building and the origin restriction.
+Domestic and international routes can qualify.
 
 ## 24 October 2026 native diagnosis
 

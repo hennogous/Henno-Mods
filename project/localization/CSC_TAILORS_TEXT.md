@@ -10,7 +10,7 @@ Tailors' Quarter
 ## LOC_DISTRICT_CSC_TAILORS_QUARTER_DESCRIPTION
 A district in your city specializing in tailoring.
 
-- +1 [ICON_Production] Production from every 2 adjacent river segments.
+- +1 [ICON_Production] Production from every 2 adjacent River segments.
 - +1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Harbor, and +1 [ICON_Production] Production in return.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Commercial Hub, Holy Site and Theater Square, and +1 [ICON_Culture] Culture in return.
@@ -19,74 +19,73 @@ A district in your city specializing in tailoring.
 Textile Workshop
 
 ## LOC_BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP_DESCRIPTION
-- +1 [ICON_Culture] Culture from each adjacent [ICON_CSC_BASE] Base Materials improvement, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
-- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Tailor and Fashion House, in exchange for +1 [ICON_Culture] Culture.
+- +1 [ICON_Culture] Culture from each adjacent [ICON_CSC_BASE] Base Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Tailor and Fashion House, providing +1 [ICON_Culture] Culture to each in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent Lighthouse, and +1 [ICON_Production] Production in return.
-
-At Naval Tradition, a supplied Textile Workshop establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME} service in an adjacent Harbor with a Lighthouse.
+- At Naval Tradition, a Lighthouse adjacent to a supplied Textile Workshop establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME} service in the Harbor: +20% [ICON_Production] Production toward Renaissance Era or earlier naval units and +1 [ICON_GreatAdmiral] Great Admiral point from each adjacent supplied Textile Workshop, and +1 [ICON_Citizen] Citizen slot in the Harbor.
 
 ## LOC_BUILDING_CSC_TAILORS_TAILOR_NAME
 Tailor
 
 ## LOC_BUILDING_CSC_TAILORS_TAILOR_DESCRIPTION
-- +1 [ICON_Culture] Culture from the local Textile Workshop, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
-- +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen from each adjacent Temple or Market, in exchange for +0.1 [ICON_Culture] Culture per [ICON_Citizen] Citizen to the customer city.
-- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming [ICON_TradeRoute] Trade Route, in exchange for a +1 [ICON_Culture] Culture bonus to the [ICON_TradeRoute] Trade Route, if the origin city itself does not have a Tailors' Quarter. +1 [ICON_Amenities] Amenity to the origin city.
-
-At Divine Right, a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in an adjacent Holy Site with a Temple.
+- +1 [ICON_Culture] Culture from the local Textile Workshop, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold from each adjacent Temple or Market per [ICON_Citizen] Citizen in its city, and +0.1 [ICON_Culture] Culture per [ICON_Citizen] Citizen to that city in return.
+- At Divine Right, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, and +1 [ICON_Culture] Culture and +1 [ICON_Amenities] Amenity to the origin city in return, if the Tailor is locally supplied and the origin city does not have a Tailors' Quarter.
 
 ## LOC_BUILDING_CSC_TAILORS_FASHION_HOUSE_NAME
 Fashion House
 
 ## LOC_BUILDING_CSC_TAILORS_FASHION_HOUSE_DESCRIPTION
-- +1 [ICON_Culture] Culture from each adjacent [ICON_CSC_SPEC] Specialty Materials improvement.
-- +1 [ICON_Culture] Culture from the local Textile Workshop, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
-- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold per 5 [ICON_Citizen] Citizens from each adjacent Amphitheater, Bolshoi Theatre, Broadway or Sydney Opera House, in exchange for +1 [ICON_Culture] Culture per 5 [ICON_Citizen] Citizens to the customer building. Both sides use the customer city's population.
-- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming [ICON_TradeRoute] Trade Route, in exchange for a +1 [ICON_Culture] Culture bonus to the [ICON_TradeRoute] Trade Route, if the origin city itself does not have a Tailors' Quarter. +1 [ICON_Amenities] Amenity to the origin city.
-
-At Opera and Ballet, a Fashion House supplied with both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_NAME} service in an adjacent Theater Square with an Amphitheater, or a venue-specific performance service on an adjacent Wonder: {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BOLSHOI_NAME} at Bolshoi Theatre, {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BROADWAY_NAME} at Broadway, {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_SYDNEY_NAME} at Sydney Opera House.
+- +1 [ICON_Culture] Culture from the local Textile Workshop, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +1 [ICON_Culture] Culture from each adjacent [ICON_CSC_SPEC] Specialty Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent Amphitheater, Bolshoi Theatre, Broadway or Sydney Opera House for every 5 [ICON_Citizen] Citizens in its city, and +1 [ICON_Culture] Culture in return.
+- At Opera and Ballet:
+- an Amphitheater adjacent to a supplied Fashion House establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_NAME} service in the Theater Square: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House, and +1 [ICON_Citizen] Citizen slot in the Theater Square.
+- Bolshoi Theatre adjacent to a supplied Fashion House establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BOLSHOI_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House.
+- Broadway adjacent to a supplied Fashion House establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BROADWAY_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House.
+- Sydney Opera House adjacent to a supplied Fashion House establishes an {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_SYDNEY_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, and +1 [ICON_Culture] Culture and +1 [ICON_Amenities] Amenity to the origin city in return, if the Fashion House is locally supplied and the origin city does not have a Tailors' Quarter.
 
 ## LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME
 Dockmaster
 
 ## LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_DESCRIPTION
-A Service established in the Harbor at Naval Tradition when a supplied Textile Workshop serves an adjacent Lighthouse.
-
-+20% [ICON_Production] Production toward Renaissance Era or earlier naval units and +1 [ICON_GreatAdmiral] Great Admiral point from each adjacent supplied Textile Workshop.
+At Naval Tradition, a Lighthouse adjacent to a supplied Textile Workshop establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME} service in the Harbor: +20% [ICON_Production] Production toward Renaissance Era or earlier naval units and +1 [ICON_GreatAdmiral] Great Admiral point from each adjacent supplied Textile Workshop, and +1 [ICON_Citizen] Citizen slot in the Harbor.
 
 ## LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME
 Sacristan
 
 ## LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_DESCRIPTION
-A Service established in the Holy Site at Divine Right when a supplied Tailor serves an adjacent Temple. +10% [ICON_Faith] Faith, +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
+At Divine Right, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 
 ## LOC_CSC_TAILORS_STAGE_3_MARKET_EFFECT
-+0.1 [ICON_Culture] Culture per [ICON_Citizen] Citizen to the city from each adjacent Tailor, in exchange for +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen to the Tailor city.
++0.1 [ICON_Culture] Culture from each adjacent Tailor per [ICON_Citizen] Citizen in this city, and +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen in return.
 
 ## LOC_CSC_TAILORS_STAGE_3_MARKET_EFFECT_APPEND
 text-prefix: [NEWLINE][NEWLINE]
 
-+0.1 [ICON_Culture] Culture per [ICON_Citizen] Citizen to the city from each adjacent Tailor, in exchange for +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen to the Tailor city.
++0.1 [ICON_Culture] Culture from each adjacent Tailor per [ICON_Citizen] Citizen in this city, and +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen in return.
 
 ## LOC_CSC_TAILORS_STAGE_3_TEMPLE_EFFECT
-+0.1 [ICON_Culture] Culture per [ICON_Citizen] Citizen to the city from each adjacent Tailor, in exchange for +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen to the Tailor city.
++0.1 [ICON_Culture] Culture from each adjacent Tailor per [ICON_Citizen] Citizen in this city, and +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen in return.
 
-At Divine Right, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME}: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
+At Divine Right, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 
 ## LOC_CSC_TAILORS_STAGE_3_TEMPLE_EFFECT_APPEND
 text-prefix: [NEWLINE][NEWLINE]
 
-+0.1 [ICON_Culture] Culture per [ICON_Citizen] Citizen to the city from each adjacent Tailor, in exchange for +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen to the Tailor city.
++0.1 [ICON_Culture] Culture from each adjacent Tailor per [ICON_Citizen] Citizen in this city, and +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen in return.
 
-At Divine Right, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME}: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
+At Divine Right, a Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 
 ## LOC_CSC_TAILORS_STAGE_3_CIVIC
-- A Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME}: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
+- A Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 
 ## LOC_CSC_TAILORS_STAGE_3_CIVIC_APPEND
 text-prefix: [NEWLINE][NEWLINE]
 
-- A Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME}: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
+- A Temple adjacent to a supplied Tailor establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service in the Holy Site: +10% [ICON_Faith] Faith and +1 [ICON_GreatProphet] Great Prophet point from each adjacent supplied Tailor, and +1 [ICON_Citizen] Citizen slot in the Holy Site.
 
 ## LOC_CSC_TAILORS_STAGE_3_EFFECT_DESCRIPTION
 - {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME}: {1_TotalAmount}% [ICON_Faith] Faith and {2_TotalStack} [ICON_GreatProphet] Great Prophet {3_TotalStackCount : plural 1?point; other?points;}.
@@ -108,14 +107,12 @@ a new {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} service: {1_NewAmount}% [I
 Stage Manager
 
 ## LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_DESCRIPTION
-A Service established in a Theater Square with an Amphitheater at Opera and Ballet when an adjacent Fashion House is supplied with both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials.
-
-+2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House. +1 [ICON_Citizen] Citizen slot in the Theater Square.
+At Opera and Ballet, an Amphitheater adjacent to a supplied Fashion House establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_NAME} service in the Theater Square: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House, and +1 [ICON_Citizen] Citizen slot in the Theater Square.
 
 ## LOC_CSC_TAILORS_STAGE_4_AMPHITHEATER_EFFECT
-+1 [ICON_Culture] Culture per 5 [ICON_Citizen] Citizens from each adjacent Fashion House, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold per 5 [ICON_Citizen] Citizens to the Fashion House. Both sides use this city's population.
++1 [ICON_Culture] Culture from each adjacent Fashion House for every 5 [ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Opera and Ballet, an adjacent Fashion House supplied with both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_NAME} service here.
+At Opera and Ballet, an Amphitheater adjacent to a supplied Fashion House establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_NAME} service in the Theater Square: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House, and +1 [ICON_Citizen] Citizen slot in the Theater Square.
 
 ## LOC_CSC_TAILORS_STAGE_4_AMPHITHEATER_EFFECT_APPEND
 text-prefix: [NEWLINE][NEWLINE]
@@ -123,7 +120,10 @@ text-prefix: [NEWLINE][NEWLINE]
 {LOC_CSC_TAILORS_STAGE_4_AMPHITHEATER_EFFECT}
 
 ## LOC_CSC_TAILORS_STAGE_4_CIVIC
-- An Amphitheater or one of the named Wonders adjacent to a Fashion House supplied with both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials establishes a performance service: {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_NAME} in the Theater Square, {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BOLSHOI_NAME} at Bolshoi Theatre, {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BROADWAY_NAME} at Broadway, {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_SYDNEY_NAME} at Sydney Opera House. Each provides +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House. Only the Theater Square service provides +1 [ICON_Citizen] Citizen slot.
+- An Amphitheater adjacent to a supplied Fashion House establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_NAME} service in the Theater Square: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House, and +1 [ICON_Citizen] Citizen slot in the Theater Square.
+- Bolshoi Theatre adjacent to a supplied Fashion House establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BOLSHOI_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House.
+- Broadway adjacent to a supplied Fashion House establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BROADWAY_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House.
+- Sydney Opera House adjacent to a supplied Fashion House establishes an {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_SYDNEY_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House.
 
 ## LOC_CSC_TAILORS_STAGE_4_CIVIC_APPEND
 text-prefix: [NEWLINE][NEWLINE]
@@ -198,25 +198,25 @@ a new {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_SYDNEY_NAME} service: {1_NewAmou
 Services:
 
 ## LOC_CSC_TAILORS_STAGE_2_EFFECT
-+1 [ICON_Production] Production from an adjacent Textile Workshop, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold to the Textile Workshop.
++1 [ICON_Production] Production from each adjacent Textile Workshop, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Naval Tradition, a Lighthouse adjacent to a supplied Textile Workshop establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME}: +20% [ICON_Production] Production toward Renaissance Era or earlier naval units and +1 [ICON_GreatAdmiral] Great Admiral point from each adjacent supplied Textile Workshop, and +1 [ICON_Citizen] Citizen slot in the Harbor.
+At Naval Tradition, a Lighthouse adjacent to a supplied Textile Workshop establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME} service in the Harbor: +20% [ICON_Production] Production toward Renaissance Era or earlier naval units and +1 [ICON_GreatAdmiral] Great Admiral point from each adjacent supplied Textile Workshop, and +1 [ICON_Citizen] Citizen slot in the Harbor.
 
 ## LOC_CSC_TAILORS_STAGE_2_CIVIC
 
-- A Lighthouse adjacent to a supplied Textile Workshop establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME}: +20% [ICON_Production] Production toward Renaissance Era or earlier naval units and +1 [ICON_GreatAdmiral] Great Admiral point from each adjacent supplied Textile Workshop, and +1 [ICON_Citizen] Citizen slot in the Harbor.
+- A Lighthouse adjacent to a supplied Textile Workshop establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME} service in the Harbor: +20% [ICON_Production] Production toward Renaissance Era or earlier naval units and +1 [ICON_GreatAdmiral] Great Admiral point from each adjacent supplied Textile Workshop, and +1 [ICON_Citizen] Citizen slot in the Harbor.
 
 ## LOC_CSC_TAILORS_STAGE_2_CIVIC_APPEND
 text-prefix: [NEWLINE][NEWLINE]
 
-- A Lighthouse adjacent to a supplied Textile Workshop establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME}: +20% [ICON_Production] Production toward Renaissance Era or earlier naval units and +1 [ICON_GreatAdmiral] Great Admiral point from each adjacent supplied Textile Workshop, and +1 [ICON_Citizen] Citizen slot in the Harbor.
+- A Lighthouse adjacent to a supplied Textile Workshop establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME} service in the Harbor: +20% [ICON_Production] Production toward Renaissance Era or earlier naval units and +1 [ICON_GreatAdmiral] Great Admiral point from each adjacent supplied Textile Workshop, and +1 [ICON_Citizen] Citizen slot in the Harbor.
 
 ## LOC_CSC_TAILORS_STAGE_2_EFFECT_DESCRIPTION
 - {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME}: {1_TotalAmount}% [ICON_Production] Production toward Renaissance Era or earlier naval units and {2_TotalStack} [ICON_GreatAdmiral] Great Admiral {3_TotalStackCount : plural 1?point; other?points;}.
 - Supply Chain: {3_TotalStackCount} supplied {3_TotalStackCount : plural 1?Textile Workshop; other?Textile Workshops;} [ICON_ARROW] adjacent Lighthouse.
 
 ## LOC_CSC_TAILORS_STAGE_2_EFFECT_DESCRIPTION_NEW
-a new {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME} service: {1_NewAmount}% [ICON_Production] Production toward Renaissance Era or earlier naval units and {2_NewStack} [ICON_GreatAdmiral] Great Admiral {3_StackCount : plural 1?point; other?points;}
+a new {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME} service: {1_NewAmount}% [ICON_Production] Production toward Renaissance Era or earlier naval units and {2_NewStack} [ICON_GreatAdmiral] Great Admiral {3_StackCount : plural 1?point; other?points;} and +1 [ICON_Citizen] Citizen slot in the Harbor
 
 ## LOC_CSC_TAILORS_STAGE_2_EFFECT_DESCRIPTION_INCREASED
 {LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_NAME} service increased: {1_IncreaseAmount}% [ICON_Production] Production toward Renaissance Era or earlier naval units and {2_IncreasedStack} [ICON_GreatAdmiral] Great Admiral {3_StackCount : plural 1?point; other?points;}
@@ -271,6 +271,14 @@ Before cloth could be cut into a garment, raw fibre had to be cleaned, spun into
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP_CHAPTER_HISTORY_PARA_2
 That output served more than clothing. Towns needed plain fabric for daily wear and finer cloth for ceremonial and fashionable dress, while ports depended on strong canvas for sails, awnings and coverings. Merchants carried fibre in from fields and flocks and sent woven goods onward through markets and harbors. The textile workshop stood between those worlds, turning rural materials into something that could be worn at home or carried across the sea.
 
+## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_LIGHTHOUSE_CHAPTER_CSCHAIN_TITLE
+Supply Chains
+
+## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_LIGHTHOUSE_CHAPTER_CSCHAIN_PARA_1
+In the Harbor below the Lighthouse, sailmakers cut and stitch canvas from the adjacent Textile Workshop into sails for the city's ships.
+
+{LOC_CSC_TAILORS_STAGE_2_EFFECT}
+
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_CHAPTER_CSCHAIN_TITLE
 Supply Chains
 
@@ -289,7 +297,7 @@ Busy harbors required more than quays and warehouses. Dockmasters allocated bert
 Supply Chains
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_TAILORS_TAILOR_CHAPTER_CSCHAIN_PARA_1
-Cloth arriving from the local Textile Workshop becomes fitted garments, work clothes and ceremonial dress in the Tailor's hands. Nearby Temples and Markets draw those finished goods into religious and commercial life, while domestic trade routes carry the Quarter's craft to cities without workshops of their own.
+Cloth arriving from the local Textile Workshop becomes fitted garments, work clothes and ceremonial dress in the Tailor's hands. Nearby Temples and Markets draw those finished goods into religious and commercial life, while trade routes carry garments to cities without a Tailors' Quarter.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_TAILORS_TAILOR_CHAPTER_HISTORY_TITLE
 Historical Context
@@ -318,7 +326,7 @@ Sacristans cared for vestments, sacred furnishings, records and the daily materi
 Supply Chains
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_TAILORS_FASHION_HOUSE_CHAPTER_CSCHAIN_PARA_1
-The Fashion House brings the Textile Workshop's cloth together with improved [ICON_CSC_SPEC] Specialty Materials: dyes give it colour, silk lends lustre and fine metalwork finishes the garment. Designers, cutters and embroiderers turn these supplies into distinctive dress for the audiences and performers of nearby Amphitheaters, the Bolshoi Theatre, Broadway and Sydney Opera House. Demand grows with the population of each customer city, while domestic trade routes carry fashionable goods to cities without a Tailors' Quarter of their own.
+The Fashion House brings the Textile Workshop's cloth together with improved [ICON_CSC_SPEC] Specialty Materials: dyes give it colour, silk lends lustre and fine metalwork finishes the garment. Designers, cutters and embroiderers turn these supplies into distinctive dress for the audiences and performers of nearby Amphitheaters, the Bolshoi Theatre, Broadway and Sydney Opera House. Demand grows with the population of each customer city, while trade routes carry fashionable goods to cities without a Tailors' Quarter of their own.
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_TAILORS_FASHION_HOUSE_CHAPTER_HISTORY_TITLE
 Historical Context
@@ -350,14 +358,12 @@ Theater depended on someone who could turn the work of many crafts into a perfor
 Ballet Dancer
 
 ## LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BOLSHOI_DESCRIPTION
-A Service established on Bolshoi Theatre at Opera and Ballet when an adjacent Fashion House is supplied with both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials.
-
-+2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House. This Wonder service has no Citizen slot.
+At Opera and Ballet, Bolshoi Theatre adjacent to a supplied Fashion House establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BOLSHOI_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House.
 
 ## LOC_CSC_TAILORS_STAGE_4_BOLSHOI_EFFECT
-+1 [ICON_Culture] Culture per 5 [ICON_Citizen] Citizens from each adjacent Fashion House, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold per 5 [ICON_Citizen] Citizens to the Fashion House. Both sides use this city's population.
++1 [ICON_Culture] Culture from each adjacent Fashion House for every 5 [ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Opera and Ballet, an adjacent Fashion House supplied with both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BOLSHOI_NAME} service on this Wonder.
+At Opera and Ballet, Bolshoi Theatre adjacent to a supplied Fashion House establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BOLSHOI_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House.
 
 ## LOC_CSC_TAILORS_STAGE_4_BOLSHOI_EFFECT_APPEND
 text-prefix: [NEWLINE][NEWLINE]
@@ -368,14 +374,12 @@ text-prefix: [NEWLINE][NEWLINE]
 Musical Actor
 
 ## LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BROADWAY_DESCRIPTION
-A Service established on Broadway at Opera and Ballet when an adjacent Fashion House is supplied with both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials.
-
-+2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House. This Wonder service has no Citizen slot.
+At Opera and Ballet, Broadway adjacent to a supplied Fashion House establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BROADWAY_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House.
 
 ## LOC_CSC_TAILORS_STAGE_4_BROADWAY_EFFECT
-+1 [ICON_Culture] Culture per 5 [ICON_Citizen] Citizens from each adjacent Fashion House, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold per 5 [ICON_Citizen] Citizens to the Fashion House. Both sides use this city's population.
++1 [ICON_Culture] Culture from each adjacent Fashion House for every 5 [ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Opera and Ballet, an adjacent Fashion House supplied with both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BROADWAY_NAME} service on this Wonder.
+At Opera and Ballet, Broadway adjacent to a supplied Fashion House establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BROADWAY_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House.
 
 ## LOC_CSC_TAILORS_STAGE_4_BROADWAY_EFFECT_APPEND
 text-prefix: [NEWLINE][NEWLINE]
@@ -386,14 +390,12 @@ text-prefix: [NEWLINE][NEWLINE]
 Opera Singer
 
 ## LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_SYDNEY_DESCRIPTION
-A Service established on Sydney Opera House at Opera and Ballet when an adjacent Fashion House is supplied with both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials.
-
-+2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House. This Wonder service has no Citizen slot.
+At Opera and Ballet, Sydney Opera House adjacent to a supplied Fashion House establishes an {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_SYDNEY_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House.
 
 ## LOC_CSC_TAILORS_STAGE_4_SYDNEY_EFFECT
-+1 [ICON_Culture] Culture per 5 [ICON_Citizen] Citizens from each adjacent Fashion House, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold per 5 [ICON_Citizen] Citizens to the Fashion House. Both sides use this city's population.
++1 [ICON_Culture] Culture from each adjacent Fashion House for every 5 [ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Opera and Ballet, an adjacent Fashion House supplied with both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_SYDNEY_NAME} service on this Wonder.
+At Opera and Ballet, Sydney Opera House adjacent to a supplied Fashion House establishes an {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_SYDNEY_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Fashion House.
 
 ## LOC_CSC_TAILORS_STAGE_4_SYDNEY_EFFECT_APPEND
 text-prefix: [NEWLINE][NEWLINE]
@@ -452,22 +454,24 @@ Musical theater brought acting, song and dance into the same performance. As son
 mode: raw
 
 ```sql
-CREATE TEMP TABLE TAILORS_STAGE4_CUSTOMERS (BuildingType TEXT, ServiceNameTag TEXT, Overview TEXT);
-INSERT INTO TAILORS_STAGE4_CUSTOMERS (BuildingType, ServiceNameTag, Overview) VALUES
-    ('BUILDING_AMPHITHEATER', 'LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_NAME', 'The Amphitheater gives fashionable dress a public setting: the Fashion House supplies performers and patrons, connecting the textile trades to the city''s cultural life.'),
-    ('BUILDING_MARAE', 'LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_NAME', 'The Marae brings the Fashion House''s craft into a gathering place where performance, ceremony and community give clothing its public meaning.'),
-    ('BUILDING_BOLSHOI_THEATRE', 'LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BOLSHOI_NAME', 'The Bolshoi Theatre draws on the Fashion House for the costumes and ceremonial dress that join textile craft to the spectacle of opera and ballet.'),
-    ('BUILDING_BROADWAY', 'LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BROADWAY_NAME', 'Broadway brings the Fashion House into the lively exchange between theatrical costume, celebrated performers and the fashions of the street.'),
-    ('BUILDING_SYDNEY_OPERA_HOUSE', 'LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_SYDNEY_NAME', 'Sydney Opera House gives the Fashion House a prominent venue for performance dress, linking specialist craft to a city''s cultural identity.');
+-- Wonders use the Building layout but look up chapters in the WONDERS section.
+CREATE TEMP TABLE TAILORS_STAGE4_CUSTOMERS (PagePrefix TEXT PRIMARY KEY, EffectTag TEXT, Overview TEXT);
+INSERT INTO TAILORS_STAGE4_CUSTOMERS (PagePrefix, EffectTag, Overview) VALUES
+    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_AMPHITHEATER', 'LOC_CSC_TAILORS_STAGE_4_AMPHITHEATER_EFFECT', 'The Amphitheater gives fashionable dress a public setting: the Fashion House supplies performers and patrons, connecting the textile trades to the city''s cultural life.'),
+    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARAE', 'LOC_CSC_TAILORS_STAGE_4_AMPHITHEATER_EFFECT', 'The Marae brings the Fashion House''s craft into a gathering place where performance, ceremony and community give clothing its public meaning.'),
+    ('LOC_PEDIA_WONDERS_PAGE_BUILDING_BOLSHOI_THEATRE', 'LOC_CSC_TAILORS_STAGE_4_BOLSHOI_EFFECT', 'The Bolshoi Theatre draws on the Fashion House for the costumes and ceremonial dress that join textile craft to the spectacle of opera and ballet.'),
+    ('LOC_PEDIA_WONDERS_PAGE_BUILDING_BROADWAY', 'LOC_CSC_TAILORS_STAGE_4_BROADWAY_EFFECT', 'Broadway brings the Fashion House into the lively exchange between theatrical costume, celebrated performers and the fashions of the street.'),
+    ('LOC_PEDIA_WONDERS_PAGE_BUILDING_SYDNEY_OPERA_HOUSE', 'LOC_CSC_TAILORS_STAGE_4_SYDNEY_EFFECT', 'Sydney Opera House gives the Fashion House a prominent venue for performance dress, linking specialist craft to a city''s cultural identity.');
 
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
-SELECT 'en_US', 'LOC_PEDIA_BUILDINGS_PAGE_' || BuildingType || '_CHAPTER_CSCHAIN_TITLE', 'Supply Chains'
+SELECT 'en_US', PagePrefix || '_CHAPTER_CSCHAIN_TITLE', 'Supply Chains'
 FROM TAILORS_STAGE4_CUSTOMERS;
 
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
-SELECT 'en_US', 'LOC_PEDIA_BUILDINGS_PAGE_' || BuildingType || '_CHAPTER_CSCHAIN_PARA_1',
-    Overview || '[NEWLINE][NEWLINE]+1 [ICON_Culture] Culture per 5 [ICON_Citizen] Citizens from each adjacent Fashion House, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold per 5 [ICON_Citizen] Citizens to the Fashion House. Both sides use this city''s population.[NEWLINE][NEWLINE]At Opera and Ballet, an adjacent Fashion House supplied with both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials can establish a {' || ServiceNameTag || '} service here.'
-FROM TAILORS_STAGE4_CUSTOMERS;
+SELECT 'en_US', PagePrefix || '_CHAPTER_CSCHAIN_PARA_1',
+    Overview || '[NEWLINE][NEWLINE]' || L.Text
+FROM TAILORS_STAGE4_CUSTOMERS
+JOIN LocalizedText L ON L.Tag = EffectTag AND L.Language = 'en_US';
 DROP TABLE TAILORS_STAGE4_CUSTOMERS;
 ```
 
@@ -488,17 +492,17 @@ CREATE TEMP TABLE TAILORS_SALES_DISTRICTS (
 
 INSERT INTO TAILORS_RESOURCES (ResourceName, ResourceCategory, DisplayName) VALUES
     ('RESOURCE_COTTON', 'CLASS_CSC_TAILORS_BASE', 'Cotton'),
-    ('RESOURCE_SHEEP', 'CLASS_CSC_TAILORS_BASE', 'Sheep'),
+    ('RESOURCE_SHEEP', 'CLASS_CSC_TAILORS_BASE', COALESCE((SELECT Text FROM LocalizedText WHERE Language = 'en_US' AND Tag = 'LOC_RESOURCE_SHEEP_NAME'), 'Sheep')),
     ('RESOURCE_CSC_FLAX', 'CLASS_CSC_TAILORS_BASE', 'Flax'),
     ('RESOURCE_DYES', 'CLASS_CSC_TAILORS_SPEC', 'Dyes'),
     ('RESOURCE_SILK', 'CLASS_CSC_TAILORS_SPEC', 'Silk'),
     ('RESOURCE_SILVER', 'CLASS_CSC_TAILORS_SPEC', 'Silver');
 
 INSERT INTO TAILORS_SALES_DISTRICTS (DistrictType, Overview) VALUES
-    ('DISTRICT_HARBOR', 'Bales of cloth move naturally through the Harbor, where dockside demand and overseas trade draw the work of nearby textile makers toward the waterfront.[NEWLINE][NEWLINE]An adjacent Tailors'' Quarter gains +1 [ICON_Gold] Gold, and the Harbor gains +1 [ICON_Production] Production in return.'),
-    ('DISTRICT_COMMERCIAL_HUB', 'The Commercial Hub brings staple provisions and finished cloth into the same busy exchange, giving bakers and tailors a common place to reach the city''s buyers.[NEWLINE][NEWLINE]An adjacent Bakers'' Quarter gains +1 [ICON_Gold] Gold and the Commercial Hub gains +1 [ICON_Food] Food in return; an adjacent Tailors'' Quarter gains +1 [ICON_Gold] Gold and the Commercial Hub gains +1 [ICON_Culture] Culture in return.'),
-    ('DISTRICT_HOLY_SITE', 'Vestments, hangings and ceremonial cloth tie the work of the Tailors'' Quarter to the ritual and visual life of the Holy Site.[NEWLINE][NEWLINE]An adjacent Tailors'' Quarter gains +1 [ICON_Gold] Gold, and the Holy Site gains +1 [ICON_Culture] Culture in return.'),
-    ('DISTRICT_THEATER', 'Costumes, drapery and fashionable display make the Tailors'' Quarter a natural partner to the stages and audiences of the Theater Square.[NEWLINE][NEWLINE]An adjacent Tailors'' Quarter gains +1 [ICON_Gold] Gold, and the Theater Square gains +1 [ICON_Culture] Culture in return.');
+    ('DISTRICT_HARBOR', 'Bales of cloth move naturally through the Harbor, where dockside demand and overseas trade draw the work of nearby textile makers toward the waterfront.[NEWLINE][NEWLINE]+1 [ICON_Production] Production from each adjacent Tailors'' Quarter, and +1 [ICON_Gold] Gold in return.'),
+    ('DISTRICT_COMMERCIAL_HUB', 'The Commercial Hub brings staple provisions and finished cloth into the same busy exchange, giving bakers and tailors a common place to reach the city''s buyers.[NEWLINE][NEWLINE]+1 [ICON_Food] Food from each adjacent Bakers'' Quarter, and +1 [ICON_Gold] Gold in return.[NEWLINE]+1 [ICON_Culture] Culture from each adjacent Tailors'' Quarter, and +1 [ICON_Gold] Gold in return.'),
+    ('DISTRICT_HOLY_SITE', 'Vestments, hangings and ceremonial cloth tie the work of the Tailors'' Quarter to the ritual and visual life of the Holy Site.[NEWLINE][NEWLINE]+1 [ICON_Culture] Culture from each adjacent Tailors'' Quarter, and +1 [ICON_Gold] Gold in return.'),
+    ('DISTRICT_THEATER', 'Costumes, drapery and fashionable display make the Tailors'' Quarter a natural partner to the stages and audiences of the Theater Square.[NEWLINE][NEWLINE]+1 [ICON_Culture] Culture from each adjacent Tailors'' Quarter, and +1 [ICON_Gold] Gold in return.');
 
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
 SELECT 'en_US',
@@ -555,54 +559,27 @@ SELECT 'en_US',
 FROM TAILORS_SALES_DISTRICTS
 WHERE DistrictType = 'DISTRICT_COMMERCIAL_HUB';
 
--- Stage 3 customer-building pages use one integrated Supply Chains section.
-CREATE TEMP TABLE TAILORS_STAGE3_CUSTOMERS (
-    BuildingType TEXT,
-    BaseBuildingType TEXT
-);
-
-INSERT INTO TAILORS_STAGE3_CUSTOMERS (BuildingType, BaseBuildingType) VALUES
-    ('BUILDING_MARKET', 'BUILDING_MARKET'),
-    ('BUILDING_SUKIENNICE', 'BUILDING_MARKET'),
-    ('BUILDING_GRAND_BAZAAR', 'BUILDING_MARKET'),
-    ('BUILDING_TEMPLE', 'BUILDING_TEMPLE'),
-    ('BUILDING_STAVE_CHURCH', 'BUILDING_TEMPLE'),
-    ('BUILDING_PRASAT', 'BUILDING_TEMPLE');
-
-INSERT OR IGNORE INTO LocalizedText (Language, Tag, Text)
-VALUES ('en_US', 'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARKET_CHAPTER_CSCHAIN_TITLE', 'Supply Chains'),
-       ('en_US', 'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_TEMPLE_CHAPTER_CSCHAIN_TITLE', 'Supply Chains');
-
+-- The shared Market chapter lives in CSC_QUARTERS_TEXT. Keep Temple effects here.
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
-VALUES ('en_US', 'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARKET_CHAPTER_CSCHAIN_PARA_1',
-        'Markets bring staple provisions and finished cloth into the same daily exchange. Fresh goods from adjacent Bakeries feed the population, while garments from adjacent Tailors answer household, professional and ceremonial demand.[NEWLINE][NEWLINE]Each adjacent Tailor grants +0.1 [ICON_Culture] Culture per [ICON_Citizen] Citizen to the Market city, in exchange for +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen to the Tailor city.'),
+VALUES ('en_US', 'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_TEMPLE_CHAPTER_CSCHAIN_TITLE', 'Supply Chains'),
        ('en_US', 'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_TEMPLE_CHAPTER_CSCHAIN_PARA_1',
-        'Temples draw on the Tailor for vestments, hangings and other ceremonial cloth, joining material craft to the city''s religious life.[NEWLINE][NEWLINE]Each adjacent Tailor grants +0.1 [ICON_Culture] Culture per [ICON_Citizen] Citizen to the Temple city, in exchange for +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold per [ICON_Citizen] Citizen to the Tailor city.[NEWLINE][NEWLINE]At Divine Right, an adjacent supplied Tailor can establish a {LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME} here.');
+        'Temples draw on the Tailor for vestments, hangings and other ceremonial cloth, joining material craft to the city''s religious life.[NEWLINE][NEWLINE]{LOC_CSC_TAILORS_STAGE_3_TEMPLE_EFFECT}');
 
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
-SELECT 'en_US', 'LOC_PEDIA_BUILDINGS_PAGE_' || CivUniqueBuildingType || '_CHAPTER_CSCHAIN_TITLE', 'Supply Chains'
-FROM (
-    SELECT BuildingType AS CivUniqueBuildingType
-    FROM TAILORS_STAGE3_CUSTOMERS
-    WHERE BuildingType <> BaseBuildingType
+SELECT Language, REPLACE(Tag, 'BUILDING_TEMPLE_', Replacement || '_'), Text
+FROM LocalizedText
+CROSS JOIN (SELECT 'BUILDING_STAVE_CHURCH' AS Replacement UNION ALL SELECT 'BUILDING_PRASAT')
+WHERE Language = 'en_US' AND Tag IN (
+    'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_TEMPLE_CHAPTER_CSCHAIN_TITLE',
+    'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_TEMPLE_CHAPTER_CSCHAIN_PARA_1'
 );
-
-INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
-SELECT 'en_US', 'LOC_PEDIA_BUILDINGS_PAGE_' || BuildingType || '_CHAPTER_CSCHAIN_PARA_1',
-    CASE BaseBuildingType
-        WHEN 'BUILDING_MARKET' THEN (SELECT Text FROM LocalizedText WHERE Language='en_US' AND Tag='LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARKET_CHAPTER_CSCHAIN_PARA_1')
-        WHEN 'BUILDING_TEMPLE' THEN (SELECT Text FROM LocalizedText WHERE Language='en_US' AND Tag='LOC_PEDIA_BUILDINGS_PAGE_BUILDING_TEMPLE_CHAPTER_CSCHAIN_PARA_1')
-    END
-FROM TAILORS_STAGE3_CUSTOMERS
-WHERE BuildingType <> BaseBuildingType;
 
 DROP TABLE TAILORS_RESOURCES;
 DROP TABLE TAILORS_SALES_DISTRICTS;
-DROP TABLE TAILORS_STAGE3_CUSTOMERS;
 
 -- Keep the Theater Square's existing Quarter overview and add one service pointer.
 UPDATE LocalizedText
-SET Text = Text || '[NEWLINE][NEWLINE]At Opera and Ballet, an Amphitheater served by an adjacent Fashion House supplied with both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials can establish a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_NAME} service.'
+SET Text = Text || '[NEWLINE][NEWLINE]At Opera and Ballet, an Amphitheater adjacent to a supplied Fashion House establishes a {LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_NAME} service in the Theater Square.'
 WHERE Language = 'en_US' AND Tag = 'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_THEATER_CHAPTER_CSCHAIN_PARA_1';
 
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)

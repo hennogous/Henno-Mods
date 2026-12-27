@@ -165,12 +165,15 @@ py -3 project/tools/quarter_contracts/validate_localization_patterns.py `
 Rendering rejects missing and extra slots. Exact matching normalizes only line
 wrapping, repeated whitespace, and Markdown's interchangeable `-`/`*` bullet
 marker; wording, punctuation, icon tokens, and transaction direction remain
-significant. Building-description pattern sequences are checked in this order:
-material/input, local exchange, downstream output, customer output, trade output, then service
-text. Citizen slots, specialist yields, and intrinsic local/regional Amenities
-are omitted from authored building descriptions because Civ VI renders those
-database fields automatically below the description. Transaction effects on a
-different city, such as a trade-route origin Amenity, remain explicit.
+significant. For the default catalog, the validator runs the generated text
+actions in load order across M&C, Garden and City Lights combinations.
+It compares the effective producer and district gameplay lines with the
+public Quarter pages, resolving Service names and mapping icons. Keep
+the page subject's receipts first and its return second. Reverse the exchange
+on the partner page. Follow customer sales with Services, then trade routes. Supply requirements belong in the general Civilopedia.
+
+Civ VI displays the owning building's Citizen slots, specialist yields and
+intrinsic Amenities. Keep Service host slots and the origin Amenity explicit.
 
 The omission applies to every production-building variant: base, M&C,
 compatibility and combined overrides, suffixed tags, grouped targets, raw literal

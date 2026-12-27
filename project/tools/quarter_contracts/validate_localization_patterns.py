@@ -16,8 +16,10 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "project/tools/localization"))
 import loc_md_to_sql as LOCALIZATION
+from quarter_checks.design_text import validate_design_text
 
 # Keep catalog consumers and generation on the same executable omission rule.
 validate_engine_rendered_building_stats_omitted = (
@@ -276,6 +278,8 @@ def main(argv: list[str] | None = None) -> int:
         catalog = load_catalog(args.catalog.resolve())
         failures = validate_catalog(catalog, args.catalog)
         failures.extend(validate_localization_sources())
+        if args.catalog.resolve() == DEFAULT_CATALOG.resolve():
+            failures.extend(validate_design_text(ROOT))
         if failures:
             for failure in failures:
                 print(f"ERROR: {failure}")
@@ -301,7 +305,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
             )
         else:
-            print(f"PASS: localization pattern catalog ({len(catalog['patterns'])} patterns) and building-description source variants")
+            print(f"PASS: localization pattern catalog ({len(catalog['patterns'])} patterns) and Quarter descriptions against design pages")
         return 0
     except (OSError, PatternError, LOCALIZATION.LocError, json.JSONDecodeError, yaml.YAMLError) as failure:
         print(f"ERROR: {failure}")

@@ -12,7 +12,7 @@ VALUES  (   'en_US',    'LOC_CSC_LENS_QUARTER_ADJACENCY',              'Adjacenc
         (   'en_US',    'LOC_CSC_LENS_QUARTER_AMENITIES',              '{1_Amount} Amenities'   ),
         (   'en_US',    'LOC_CSC_LENS_QUARTER_MAINTENANCE',            'Maintenance'   ),
         (   'en_US',    'LOC_HUD_CSC_SUPPLY_CHAINS_LENS',              'Supply Chains'   ),
-        (   'en_US',    'LOC_HUD_CSC_SUPPLY_CHAINS_LENS_TOOLTIP',      'Choose a Quarter to highlight its materials, [ICON_CSC_GOODS] Goods Providers and customers. Hold Q and press 1 for Bakers'' or 2 for Tailors''. Improved materials and functioning sites have a stronger fill. Click a Quarter or Service icon to focus its supply chain. Click it again to restore the full lens.'   ),
+        (   'en_US',    'LOC_HUD_CSC_SUPPLY_CHAINS_LENS_TOOLTIP',      'Choose a Quarter to highlight its materials, [ICON_CSC_GOODS] Goods Providers and customers. Hold Q and press 1 for Bakers'', 2 for Tailors'' or 3 for Apothecaries''. Improved materials and functioning sites have a stronger fill. Click a Quarter or Service icon to focus its supply chain. Click it again to restore the full lens.'   ),
         (   'en_US',    'LOC_HUD_CSC_BAKERS_LENS',                     'Bakers'' Quarter'   ),
         (   'en_US',    'LOC_HUD_CSC_BAKERS_LENS_TOOLTIP',             'Shows Bakers'' Quarters in green, [ICON_CSC_BASE] Base materials in brown, [ICON_CSC_SPEC] Specialty materials in orange and [ICON_CSC_SALES] customers in yellow. City Lights [ICON_CSC_GOODS] Goods Providers appear in light grey when available. Hold Q and press 1 to open this lens.'   ),
         (   'en_US',    'LOC_TOOLTIP_CSC_LENS_BAKERS_QUARTER',         'Bakers'' Quarter'   ),

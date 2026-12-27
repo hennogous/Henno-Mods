@@ -329,7 +329,8 @@ def validate_engine_rendered_building_stats_omitted(description: str) -> list[st
     for line in description.replace("[NEWLINE]", "\n").splitlines():
         for slot in re.finditer(r"(?:\[ICON_Citizen\]\s*)?Citizen slots?\b", line, re.I):
             sentence = re.split(r"[.!?]", line[:slot.start()])[-1]
-            destination = re.match(r"\s+in\s+(?:the\s+)?([^.,;]+)", line[slot.end():], re.I)
+            # "in return" closes an exchange and does not name a receiving district.
+            destination = re.match(r"\s+in\s+(?!return\b)(?:the\s+)?([^.,;]+)", line[slot.end():], re.I)
             # Service grants in another district are not the owning building's stats.
             if re.search(r"\bservice\b|_SERVICE(?:_|\})", sentence, re.I):
                 continue

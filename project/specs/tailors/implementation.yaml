@@ -299,9 +299,10 @@ implementation_rules:
   - "Every referenced LP.* pattern's authorship_mode is binding: strict_template wording is substituted, deterministic_composition is generated from implementation data, structured_original_prose preserves architecture but must be freshly written, and curated_integrated_prose requires editorial integration across all participating Quarters."
   - "Never treat a Bakers source_anchor as prose to reskin when its authorship_mode requires original or curated writing."
   - "No Bakers-only pattern may be used."
+  - "Transactions lead with what the page subject receives, then what it provides in return. Reverse the perspective on customer and district pages."
   - "LP.BUILDING.ENGINE_RENDERED_STATS_OMITTED applies to every production-building description independently, including M&C, compatibility and combined overrides, suffixed tags, raw literal patches and examples. Never repeat the owning building's CitizenSlots, Building_CitizenYieldChanges or intrinsic local/regional Amenities in authored text. Keep service destination-slot effects, notifications, Civilopedia explanations and cross-city transaction effects explicit. The shared localization generator/check and pattern validator enforce this across all Quarter sources, not only the base Tailors descriptions."
   - "No Tailors gameplay output may be written until its phase is approved in control.yaml."
-  - "Adjacent-building transactions are not gated by adjacent material supply; only Stage 2 material-supplier transactions use material availability as part of the transaction itself."
+  - "Adjacent buildings can trade without improved materials. Stage 2 buys from Base improvements and Stage 4 buys from Specialty improvements."
   - "Art bridge properties share the complete owner requirement set of the related Service, including unlock, material supply, and at least one eligible adjacent Service customer."
   - "runtime_scenarios are user-owned later acceptance tests; the implementation agent records them but is not required to launch Civ VI or execute them before handoff."
 
@@ -504,10 +505,11 @@ phases:
           - buildings.D.STAGE2.effects.D.STAGE2.INTERMEDIARY_GOODS_CUSTOMER
           - buildings.D.STAGE2.effects.D.STAGE2.LOCAL_CUSTOMERS
         gameplay_patterns: [GP.BUILDING.CUSTOMER_TRANSACTION, GP.BUILDING.LOCAL_EXCHANGE, GP.REPLACEMENT.DIRECT_ONE_LEVEL]
-        localization_patterns: [LP.CUSTOMER.BILATERAL_BULLET, LP.STAGE2.CUSTOMER.NO_CITY_SUFFIX, LP.LOCAL.DOWNSTREAM_EXCHANGE_BULLET, LP.PEDIA.CUSTOMER_APPEND]
+        localization_patterns: [LP.STAGE2.CUSTOMER.NO_CITY_SUFFIX, LP.LOCAL.DOWNSTREAM_EXCHANGE_BULLET, LP.PEDIA.CUSTOMER_APPEND]
         outputs: [core, gold, localization_source]
         static_assertions:
           - "Lighthouse and local Stage 3/4 exchanges implement both directions."
+          - "The Lighthouse Supply Chains chapter connects sailmaking to the Textile Workshop and includes the Lighthouse exchange and Dockmaster at Naval Tradition."
           - "As in the Bakery-to-Mill exchange, the Tailor owns its Production and Gold modifiers targeting the local Textile Workshop, while the Workshop owns its Culture modifier targeting the Tailor. No city-has-Tailor owner gate substitutes for sender attachment."
           - "Fashion House Production and Gold returns use the same sender-owned pattern, but their BuildingModifiers rows are inserted only when the Fashion House Buildings row exists."
           - "Lighthouse replacements inherit building-yield effects, while direct BuildingModifiers and text append rows are expanded exactly once."
@@ -533,7 +535,7 @@ phases:
         static_assertions:
           - "Art source, mirror and interval identifiers follow GP.ART.PROPERTY_BRIDGE, with explicit effect_content=PRODUCTION and the suffixes _ART and _ACTIVE. Customer-only property names are forbidden."
           - "Requires Naval Tradition, supplied BASE, adjacent Harbor, functioning Lighthouse."
-          - "The Textile Workshop description says it establishes a Dockmaster service in an adjacent Harbor with a Lighthouse at Naval Tradition; the word 'service' follows the localized Dockmaster name."
+          - "At Naval Tradition, a Lighthouse adjacent to a supplied Textile Workshop establishes a Dockmaster service in the Harbor. Follow with the documented effects in the same bullet."
           - "Effect is +20% Production to naval units through Renaissance, +1 slot, and +1 Admiral point."
           - "ICON_BUILDING_CSC_TAILORS_STAGE_2_SERVICE uses the shared Quarter atlas stage-2-service index 8."
           - "Because Naval Tradition has no base description, its Tailors append has no text-prefix and begins with its first visible character; it says the Production and Great Admiral point are from each adjacent supplied Textile Workshop."
@@ -610,9 +612,9 @@ phases:
         static_assertions:
           - "Unlock=Guilds, prerequisite Textile Workshop, Cost=160, Maintenance=2."
           - "One slot; specialists +2 Culture/+1 Gold; city +1 Amenity."
-          - "The completed Tailor description omits its Citizen slot, specialist yields, and intrinsic city Amenity because Civ VI renders those database fields below the authored description; it contains the remaining Stage 3 relationships in shared order: local Textile Workshop exchange; adjacent Temple/Market population exchange; trade-route exchange; Sacristan service establishment. Transaction effects granted to another city, including the trade-route origin Amenity, remain explicit."
+          - "The completed Tailor description omits its Citizen slot, specialist yields, and intrinsic city Amenity because Civ VI renders those database fields below the authored description; it contains the remaining Stage 3 relationships in shared order: local Textile Workshop exchange; adjacent Temple/Market population exchange; Sacristan service establishment; trade-route exchange. Transaction effects granted to another city, including the trade-route origin Amenity, remain explicit."
           - "The Tailor description says a supplied Tailor establishes a Sacristan service in an adjacent Holy Site with a Temple at Divine Right; the word 'service' follows the localized Sacristan name."
-          - "Like the Bakery, the Tailor's trade-route bullet leads with the Tailor's +1 Production and +1 Gold demand yields from each incoming Trade Route, then states the +1 Culture bonus to that route in exchange, the no-Tailors'-Quarter origin condition, and the +1 Amenity to the origin city."
+          - "Both sales stages follow tailors.md. State Production and Gold received from each incoming route, Culture and Amenity to the origin in return, local supply and the origin restriction in one sentence."
           - "The Tailor Civilopedia page matches the Bakery's format: exactly one Supply Chains title/paragraph followed by one Historical Context title with two history paragraphs, and no Civilopedia Description chapter."
           - "Tailor Supply Chains prose follows cloth from the local Textile Workshop into finished garments for adjacent Temples and Markets; its history covers the specialized urban tailoring trade and its expansion through guild, religious, and market demand."
           - "ICON_BUILDING_CSC_TAILORS_TAILOR uses the Tailors atlas index 5, and Icons/CSC_TAILORS_ICONS.sql is Content loaded by the shared UpdateIcons action."
@@ -698,11 +700,12 @@ phases:
       - id: I.STAGE3_TRADE
         design_refs: [buildings.D.STAGE3.effects.D.STAGE3.TRADE]
         gameplay_patterns: [GP.TRADE.SUPPLIED_ROUTE, GP.TRADE.CITY_YIELD_PRESENTATION]
-        localization_patterns: [LP.TRADE.DOMESTIC_DEMAND_FIRST_BULLET]
+        localization_patterns: [LP.TRADE.ROUTE]
         outputs: [core, gold, localization_source, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk]
         static_assertions:
           - "Each eligible route grants +1 Culture and +1 Amenity to the origin and +1 Production and +1 Gold to the supplied destination Quarter. The origin must lack a Tailors’ Quarter."
-          - "The Tailor building description presents its incoming Trade Route transaction in recipient-first order: Quarter +1 Production/+1 Gold, then route +1 Culture, followed by the origin condition and Amenity."
+          - "The Temple, Stave Church and Prasat use the Temple exchange and Sacristan. The shared Market and Sukiennice chapter in CSC_QUARTERS_TEXT.md includes the Tailor's Culture in its single transaction sentence and only the Bakery's Innkeeper service."
+          - "The incoming route bullet follows the Service, with no separate material requirement sentence."
           - "The Tailor contributes one complete route transaction and stacks additively with the Fashion House transaction."
           - "Each eligible route to a distinct supplied Tailor destination pays its full +1 Culture and +1 Amenity. The 1/2/4/8/16 import bits and their generated CSC_TradeRouteYieldPresentation rows sum the route count; the base +1 Culture modifier has one explicit registry row and Sukritact's city-yield tooltip moves exactly that active amount from Modifiers to Outgoing Trade Routes without modifier-name inference."
         trade_route_yield_presentation:
@@ -741,7 +744,7 @@ phases:
         static_assertions:
           - "Unlock=Humanism, prerequisite Textile Workshop, Cost=250, Maintenance=3."
           - "One slot; specialists +1 Culture/+2 Gold; +1 Amenity within 6."
-          - "The completed Fashion House description omits its Citizen slot, specialist yields, and intrinsic regional Amenity because Civ VI renders those database fields below the authored description; it contains the remaining Stage 4 relationships in shared order: Specialty Material inputs; local Textile Workshop exchange; Amphitheater/Wonder population exchange; trade-route exchange; Stage Manager establishment. Transaction effects granted to another city, including the trade-route origin Amenity, remain explicit."
+          - "The completed Fashion House description omits its Citizen slot, specialist yields, and intrinsic regional Amenity because Civ VI renders those database fields below the authored description; it contains the remaining Stage 4 relationships in shared order: local Textile Workshop exchange; Specialty Material inputs; Amphitheater/Wonder population exchange; each performance Service; trade-route exchange. Transaction effects granted to another city, including the trade-route origin Amenity, remain explicit."
           - "Industry and Corporation Specialty Material sub-bullets appear only through the Monopolies_Mode text action; the always-loaded Fashion House description contains only the standard-improvement line."
           - "The M&C Fashion House text and any combined compatibility override retain the omission of owning-building Citizen slots, specialist yields and intrinsic Amenities. Validate each variant after its conditional UpdateText actions run in load order."
           - "The Fashion House Civilopedia page matches the CafÃ©'s format and breadth: exactly one Supply Chains title/paragraph followed by one Historical Context title with three history paragraphs, and no Civilopedia Description chapter."
@@ -828,7 +831,7 @@ phases:
           - "Each Supply Chains entry follows the service-page structure: the Fashion House draws on workshop cloth and improved Base and Specialty Materials, creates performance dress for the relevant destination, then after one paragraph break explains employment in the named profession and its contribution to Tourism and Great Artist development. Only the Theater Square service exposes an assignable Citizen slot."
           - "The Historical Context entries describe stage management, ballet dancing, musical acting, and operatic singing respectively, connecting each profession to performance dress and its venue."
           - "The Fashion House owns MOD_CSC_TAILORS_STAGE_4_ART_PROPERTY, which exposes CSC_TAILORS_STAGE_4_EFFECT_TOURISM under the exact complete Stage Manager effect gate. The shared Lua art mirror publishes its binary art flag. Physical art selection is integrated separately; the completed district base uses the conjunction of all three Stage 2/3/4 flags, without a parallel art-only gameplay gate."
-          - "The Theater Square, Amphitheater, and direct one-level replacements keep one integrated Supply Chains section with the Stage Manager pointer; Bolshoi Theatre, Broadway, and Sydney Opera House each receive equivalent named-Wonder prose without replacement expansion."
+          - "The Theater Square, Amphitheater and direct one-level replacements keep one integrated Supply Chains section with the Stage Manager pointer. Bolshoi Theatre, Broadway and Sydney Opera House each use the WONDERS section for the title and prose with their own Service, without replacement expansion."
           - "Opera and Ballet description composition uses the bare service text only for NULL/empty base descriptions and a `[NEWLINE][NEWLINE]`-prefixed variant when visible base text exists."
         replacement_binding:
           theater_destination_requirement: engine_inherited
@@ -884,7 +887,7 @@ phases:
       - id: I.STAGE4_TRADE
         design_refs: [buildings.D.STAGE4.effects.D.STAGE4.TRADE]
         gameplay_patterns: [GP.TRADE.SUPPLIED_ROUTE, GP.TRADE.CITY_YIELD_PRESENTATION]
-        localization_patterns: [LP.TRADE.DOMESTIC_BULLET]
+        localization_patterns: [LP.TRADE.ROUTE]
         outputs: [core, gold, localization_source, trade_route_yield_presentation_suk, trade_route_yield_tooltip_suk, trade_route_state_ui, trade_route_state_context, trade_route_state_gameplay, trade_route_preview_bts, trade_route_preview_unit_panel]
         static_assertions:
           - "Each eligible route grants +1 Culture and +1 Amenity to the origin and +1 Production and +1 Gold to the supplied destination Quarter. The origin must lack a Tailors’ Quarter."
@@ -928,9 +931,9 @@ phases:
           - "Rural Community prose presents the district family as a goods and workforce provider; Urban Borough prose presents the district family as an urban sales target. Each uses an evocative sentence followed by a separate precise adjacency-and-return sentence and does not hard-code the current Quarter roster."
           - "Rural descriptions append exactly `[NEWLINE][NEWLINE]Yield bonus from Quarters, and +1 [ICON_Production] Production in return.`"
           - "Urban descriptions append exactly `[NEWLINE][NEWLINE]Yield bonus from Quarters, and +1 [ICON_Gold] Gold in return.`"
-          - "Bakers and Tailors composed district descriptions follow the shared canonical UI order even though tailors.md and bakers.md keep their optional interactions together: terrain/river, Materials, Rural Community when City Lights is active, then sales districts grouped by stage and returned yield."
-          - "For Bakers, Urban Borough joins the Stage 2 City Center/Commercial Hub Food-return bullet; the Culture-return Entertainment Complex/Water Park/Garden group remains separate. For Tailors, Harbor remains the distinct Stage 2 Production-return bullet, while Urban Borough joins the Stage 3/4 Commercial Hub/Holy Site/Theater Square Culture-return bullet."
-          - "The City Lights UpdateText patch inserts each Rural Community bullet immediately after Materials and merges Urban Borough into its matching returned-yield sales group; it never appends either interaction at the end merely because the public docs group City Lights content there."
+          - "Keep the standard district lines in documented order, then show City Lights only while active."
+          - "Keep the Rural Community and Urban Borough returns separate from base sales."
+          - "Append Rural Community first and Urban Borough second, once each."
           - "Description patches follow City Lights' actual Description-key aliases: Venice 01 reuses LOC_DISTRICT_COREEXPANSIONA_DESCRIPTION and Venice 02 reuses LOC_DISTRICT_COREEXPANSIONB_DESCRIPTION; no invented Venice description keys are targeted."
           - "The City Lights gameplay and text actions both require ModSupport_CL, and both generated files are packaged as Content."
         runtime_scenarios:

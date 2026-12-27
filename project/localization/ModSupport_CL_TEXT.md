@@ -10,55 +10,22 @@ mode: raw
 
 ```sql
 UPDATE LocalizedText
-SET Text = REPLACE(
-    REPLACE(
-        Text,
-        '+1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.',
-        '+1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.[NEWLINE]+1 [ICON_Production] Production from each adjacent [ICON_CSC_GOODS] Rural Community, and +1 [ICON_Food] Food in return.'
-    ),
-    '+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] City Center and Commercial Hub, and +1 [ICON_Food] Food in return.',
-    '+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] City Center, Commercial Hub and Urban Borough, and +1 [ICON_Food] Food in return.'
-)
+SET Text = Text || '[NEWLINE]+1 [ICON_Production] Production from each adjacent [ICON_CSC_GOODS] Rural Community, and +1 [ICON_Food] Food in return.[NEWLINE]+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Urban Borough, and +1 [ICON_Food] Food in return.'
 WHERE Tag = 'LOC_DISTRICT_CSC_BAKERS_QUARTER_DESCRIPTION'
   AND Language = 'en_US'
-  AND instr(Text, 'Specialty Materials resource from this supply chain') > 0
-  AND instr(Text, 'City Center and Commercial Hub') > 0
-  AND instr(Text, 'adjacent Rural Community') = 0
-  AND instr(Text, 'adjacent Urban Borough') = 0;
+  AND instr(Text, '[ICON_CSC_GOODS] Rural Community') = 0;
 
 UPDATE LocalizedText
-SET Text = REPLACE(
-    REPLACE(
-        Text,
-        '+1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.',
-        '+1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.[NEWLINE]+1 [ICON_Production] Production from each adjacent [ICON_CSC_GOODS] Rural Community, and +1 [ICON_Culture] Culture in return.'
-    ),
-    '+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Commercial Hub, Holy Site and Theater Square, and +1 [ICON_Culture] Culture in return.',
-    '+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Commercial Hub, Holy Site, Theater Square and Urban Borough, and +1 [ICON_Culture] Culture in return.'
-)
+SET Text = Text || '[NEWLINE]+1 [ICON_Production] Production from each adjacent [ICON_CSC_GOODS] Rural Community, and +1 [ICON_Culture] Culture in return.[NEWLINE]+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Urban Borough, and +1 [ICON_Culture] Culture in return.'
 WHERE Tag = 'LOC_DISTRICT_CSC_TAILORS_QUARTER_DESCRIPTION'
   AND Language = 'en_US'
-  AND instr(Text, 'Specialty Materials resource from this supply chain') > 0
-  AND instr(Text, 'Commercial Hub, Holy Site and Theater Square') > 0
-  AND instr(Text, 'adjacent Rural Community') = 0
-  AND instr(Text, 'adjacent Urban Borough') = 0;
+  AND instr(Text, '[ICON_CSC_GOODS] Rural Community') = 0;
 
 UPDATE LocalizedText
-SET Text = REPLACE(
-    REPLACE(
-        Text,
-        '+1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.',
-        '+1 [ICON_Production] Production from each adjacent [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials resource from this supply chain.[NEWLINE]+1 [ICON_Production] Production from each adjacent [ICON_CSC_GOODS] Rural Community, and +1 [ICON_Science] Science in return.'
-    ),
-    '+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Commercial Hub, Encampment and Campus, and +1 [ICON_Science] Science in return.',
-    '+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Commercial Hub, Encampment, Campus and Urban Borough, and +1 [ICON_Science] Science in return.'
-)
+SET Text = Text || '[NEWLINE]+1 [ICON_Production] Production from each adjacent [ICON_CSC_GOODS] Rural Community, and +1 [ICON_Science] Science in return.[NEWLINE]+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Urban Borough, and +1 [ICON_Science] Science in return.'
 WHERE Tag = 'LOC_DISTRICT_CSC_APOTHECARIES_QUARTER_DESCRIPTION'
   AND Language = 'en_US'
-  AND instr(Text, 'Specialty Materials resource from this supply chain') > 0
-  AND instr(Text, 'Commercial Hub, Encampment and Campus') > 0
-  AND instr(Text, 'adjacent Rural Community') = 0
-  AND instr(Text, 'adjacent Urban Borough') = 0;
+  AND instr(Text, '[ICON_CSC_GOODS] Rural Community') = 0;
 ```
 
 ## Raw SQL 1
@@ -107,8 +74,8 @@ SELECT
     'en_US',
     'LOC_PEDIA_DISTRICTS_PAGE_' || DistrictType || '_CHAPTER_CSCHAIN_PARA_1',
     CASE DistrictRole
-        WHEN 'RURAL' THEN 'Rural Communities supply nearby Quarters with raw goods and a dependable workforce, linking the city''s fields and outlying settlements to its workshops.[NEWLINE][NEWLINE]When adjacent to a Quarter, a Rural Community provides +1 [ICON_Production] Production and receives that Quarter''s yield bonus in return.'
-        WHEN 'URBAN' THEN 'Urban Boroughs gather households, shops and passing customers into dense markets where the finished goods of nearby Quarters find ready buyers.[NEWLINE][NEWLINE]When adjacent to a Quarter, an Urban Borough provides +1 [ICON_Gold] Gold and receives that Quarter''s yield bonus in return.'
+        WHEN 'RURAL' THEN 'Rural Communities supply nearby Quarters with raw goods and a dependable workforce, linking the city''s fields and outlying settlements to its workshops.[NEWLINE][NEWLINE]A Rural Community receives the main yield bonus from each adjacent Quarter and provides +1 [ICON_Production] Production in return.'
+        WHEN 'URBAN' THEN 'Urban Boroughs gather households, shops and passing customers into dense markets where the finished goods of nearby Quarters find ready buyers.[NEWLINE][NEWLINE]An Urban Borough receives the main yield bonus from each adjacent Quarter and provides +1 [ICON_Gold] Gold in return.'
     END
 FROM CSC_CL_SUPPLY_CHAIN_PEDIA;
 

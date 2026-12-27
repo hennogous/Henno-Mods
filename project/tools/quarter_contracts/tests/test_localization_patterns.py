@@ -51,9 +51,8 @@ class LocalizationPatternCatalogTests(unittest.TestCase):
             bullet_marker="-",
         )
         expected = (
-            "- +1 [ICON_Food] Food from each adjacent [ICON_CSC_BASE] Base "
-            "Materials improvement, in exchange for +1 [ICON_Production] "
-            "Production and +1 [ICON_Gold] Gold."
+            "- +1 [ICON_Food] Food from each adjacent [ICON_CSC_BASE] Base Materials improvement, "
+            "and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return."
         )
         self.assertEqual(rendered, expected)
         bakers = (
@@ -127,28 +126,28 @@ class LocalizationPatternCatalogTests(unittest.TestCase):
                 self.catalog,
                 "LP.LOCAL.EXCHANGE_BULLET",
                 slots,
-                "- +1 [ICON_Food] Food from the local Bakery, and +1 "
-                "[ICON_Production] Production in return.",
+                "- +1 [ICON_Production] Production to the local Bakery, "
+                "in return for +1 [ICON_Food] Food.",
             )
         )
 
     def test_building_description_order_is_enforced(self) -> None:
         correct = [
-            "LP.MATERIAL.BULLET",
             "LP.BUILDING.ENGINE_RENDERED_STATS_OMITTED",
             "LP.LOCAL.EXCHANGE_BULLET",
-            "LP.LOCAL.DOWNSTREAM_EXCHANGE_BULLET",
+            "LP.MATERIAL.BULLET",
+            "LP.MC.SUB_BULLET",
             "LP.CUSTOMER.BILATERAL_BULLET",
-            "LP.TRADE.DOMESTIC_BULLET",
             "LP.SERVICE.INTRO",
+            "LP.TRADE.ROUTE",
         ]
         self.assertEqual(PATTERNS.validate_description_order(self.catalog, correct), [])
 
         failures = PATTERNS.validate_description_order(
             self.catalog,
-            ["LP.LOCAL.EXCHANGE_BULLET", "LP.MATERIAL.BULLET"],
+            ["LP.MATERIAL.BULLET", "LP.LOCAL.EXCHANGE_BULLET"],
         )
-        self.assertTrue(any("material_input" in failure for failure in failures))
+        self.assertTrue(any("local_exchange" in failure for failure in failures))
 
         failures = PATTERNS.validate_description_order(
             self.catalog,
@@ -195,8 +194,8 @@ class LocalizationPatternCatalogTests(unittest.TestCase):
             3,
         )
         transaction = (
-            "- +1 [ICON_Culture] Culture bonus to trade routes to the city. "
-            "+1 [ICON_Amenities] Amenity to the origin city."
+            "- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, "
+            "and +1 [ICON_Culture] Culture and +1 [ICON_Amenities] Amenity to the origin city in return."
         )
         self.assertEqual(
             PATTERNS.validate_engine_rendered_building_stats_omitted(transaction),

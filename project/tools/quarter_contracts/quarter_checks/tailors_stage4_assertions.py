@@ -148,16 +148,29 @@ def validate(root, db, implementation):
         text_db.executescript((root/'Civ Supply Chains/Text/CSC_TAILORS_TEXT.sql').read_text(encoding='utf-8-sig'))
         texts=dict(text_db.execute("SELECT Tag,Text FROM LocalizedText WHERE Language='en_US'"))
         desc=texts.get('LOC_'+fashion+'_DESCRIPTION','')
-        positions=[desc.find(token) for token in ('Specialty Materials improvement','local Textile Workshop','per 5 [ICON_Citizen] Citizens','incoming [ICON_TradeRoute]','At Opera and Ballet')]
+        positions=[desc.find(token) for token in ('from the local Textile Workshop','Specialty Materials improvement','for every 5 [ICON_Citizen] Citizens in its city','At Opera and Ballet:', 'from each incoming trade route')]
         expect(all(i>=0 for i in positions) and positions==sorted(positions),True,'Fashion House description order')
-        expect(any(token in desc for token in ('Citizen slot','[ICON_Amenities] Amenity within','Industry','Corporation')),False,'engine stats and M&C omitted from base description')
+        expect(desc.count('Citizen slot'),1,'only the Theater Square Service has a slot')
+        expect('Citizen slot in the Theater Square.' in desc,True,'Stage Manager slot destination')
+        # Check the player-facing article after substituting the Service name.
+        singer = 'LOC_' + service + '_SYDNEY_NAME'
+        for tag, text in texts.items():
+            rendered = text.replace('{' + singer + '}', texts.get(singer, ''))
+            if 'a Opera Singer' in rendered or 'Theatre Square' in rendered:
+                failures.append(f"{tag} must use 'an Opera Singer' and 'Theater Square'")
+        expect(any(token in desc for token in ('[ICON_Amenities] Amenity within','Industry','Corporation','Trade Routes and Services require')),False,'engine stats, general supply and M&C omitted from base description')
         for target,history_count in [(fashion,3),(service,1),*[(v['service_building_type'],1) for v in variants]]:
             prefix='LOC_PEDIA_BUILDINGS_PAGE_'+target+'_CHAPTER_'
             expect({tag[len(prefix):] for tag in texts if tag.startswith(prefix)},{'CSCHAIN_TITLE','CSCHAIN_PARA_1','HISTORY_TITLE',*[f'HISTORY_PARA_{i}' for i in range(1,history_count+1)]},target+' Cafe-style Pedia chapter structure')
             expect(texts.get(prefix+'HISTORY_TITLE'),'Historical Context',target+' Historical Context title')
+        wonder_services = {v['host_wonder_type']: v['service_building_type'] for v in variants}
         for target in effects['D.STAGE4.POP_CUSTOMERS']['customers']+['BUILDING_MARAE']:
-            paragraph=texts.get('LOC_PEDIA_BUILDINGS_PAGE_'+target+'_CHAPTER_CSCHAIN_PARA_1','')
-            expect(all(term in paragraph for term in ('Fashion House','population', 'LOC_'+next((v['service_building_type'] for v in variants if v['host_wonder_type']==target),service)+'_NAME')),True,target+' integrated customer Pedia')
+            section = 'WONDERS' if target in wonder_services else 'BUILDINGS'
+            prefix = f'LOC_PEDIA_{section}_PAGE_{target}_CHAPTER_CSCHAIN_'
+            expect(texts.get(prefix+'TITLE'), 'Supply Chains', target+' customer chapter')
+            paragraph = texts.get(prefix+'PARA_1', '')
+            name = 'LOC_' + wonder_services.get(target, service) + '_NAME'
+            expect(all(term in paragraph for term in ('from each adjacent Fashion House for every 5 [ICON_Citizen] Citizens in this city', name)),True,target+' integrated customer Pedia')
         for target in ['DISTRICT_THEATER','DISTRICT_ACROPOLIS']:
             expect('LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_NAME' in texts.get('LOC_PEDIA_DISTRICTS_PAGE_'+target+'_CHAPTER_CSCHAIN_PARA_1',''),True,target+' service pointer')
         for suffix, expected_name in [('', 'Stage Manager'), ('_BOLSHOI', 'Ballet Dancer'), ('_BROADWAY', 'Musical Actor'), ('_SYDNEY', 'Opera Singer')]:

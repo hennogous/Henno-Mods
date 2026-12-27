@@ -121,17 +121,17 @@ Stage 1: Materials extraction
 What does supplied mean?
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_MATERIALS_CHAPTER_SUPPLIED_PARA_1
-- [ICON_Bullet] Some effects of this mod have a requirement for a building in a Quarter to be "supplied", which means having an adjacent improved copy of a resource that has been mapped to the required type of Materials for the Quarter.
-- [ICON_Bullet] E.g. a "supplied Bakery" is a Bakery that has an improved Wheat Farm adjacent to it. Since the Water Mill / Wind Mill is a prerequisite for constructing the Bakery, this will result in a fully functioning chain from Wheat Farm, to Mill, to Bakery.
+- [ICON_Bullet] Stages 2 and 3 need an adjacent improved [ICON_CSC_BASE] Base Material for supply. Stage 4 also needs an adjacent improved [ICON_CSC_SPEC] Specialty Material.
+- [ICON_Bullet] A Wheat Farm beside the Quarter supplies a Bakery. Add an improved Coffee resource to supply a Café too.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_MATERIALS_CHAPTER_DEMAND_TITLE
 Demand for Materials
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_MATERIALS_CHAPTER_DEMAND_PARA_1
-- [ICON_Bullet] Demand for [ICON_CSC_BASE] Base Materials result in a +1 [ICON_Production] Production and +1 [ICON_Gold] Gold bonus from each adjacent stage 2 building to [ICON_CSC_BASE] Base Materials improvements
-- [ICON_Bullet] M&C: +2 [ICON_Production] Production and +2 [ICON_Gold] Gold to an Industry, and +3 [ICON_Production] Production and +3 [ICON_Gold] Gold to a Corporation
-- [ICON_Bullet] Demand for [ICON_CSC_SPEC] Specialty Materials result in a +1 [ICON_Production] Production and +1 [ICON_Gold] Gold bonus from each adjacent stage 4 building to [ICON_CSC_SPEC] Specialty Materials improvements
-- [ICON_Bullet] M&C: +2 [ICON_Production] Production and +2 [ICON_Gold] Gold to an Industry, and +3 [ICON_Production] Production and +3 [ICON_Gold] Gold to a Corporation
+- [ICON_Bullet] [ICON_CSC_BASE] Base Materials improvements receive +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent stage 2 building and provide +1 of the Quarter's main yield in return.
+- [ICON_Bullet] In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
+- [ICON_Bullet] [ICON_CSC_SPEC] Specialty Materials improvements receive +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent stage 4 building and provide +1 of the Quarter's main yield in return.
+- [ICON_Bullet] In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_MATERIALS_CHAPTER_MONOPOLIES_TITLE
 Monopolies & Corporations
@@ -181,10 +181,10 @@ Adjacency bonuses
 - [ICON_Bullet] An exception to this is the district where intermediary goods will later be sold, which receives a more thematic yield in return, as intermediary goods often have a different secondary use and narrative from how they are used by later stages in the Quarter supply chain.
 - [ICON_Bullet] The Commercial Hub provides an adjacency to all Quarters, as the Market is a valid customer for all stage 3 buildings, regardless of the Quarter's industry.
 - [ICON_Bullet] For players using Albro's excellent City Lights mod, the supply chain system integrates with the urban vs. rural mechanics, as follows:
-- [ICON_Bullet] [ICON_CSC_GOODS] Rural Communities provide a +1 [ICON_Production] Production adjacency bonus to Quarters instead of +1 [ICON_Gold] Gold in exchange for +1 of the main yield of the Quarter, representing availability of a rural workforce.
-- [ICON_Bullet] [ICON_CSC_SALES] Urban Boroughs are treated as a point of sale (stage 5) for all Quarters, and hence provide an adjacency bonus of +1 [ICON_Gold] Gold, in exchange for +1 of the main yield of the Quarter in return.
+- [ICON_Bullet] [ICON_CSC_GOODS] Rural Communities receive +1 of the Quarter's main yield from each adjacent Quarter and provide +1 [ICON_Production] Production in return.
+- [ICON_Bullet] [ICON_CSC_SALES] Urban Boroughs receive +1 of the Quarter's main yield from each adjacent Quarter and provide +1 [ICON_Gold] Gold in return.
 - [ICON_Bullet] +1 [ICON_Production] Production from an adjacent Quarter that produces goods that are required by the industry in the Quarter, in exchange for a +1 [ICON_Gold] Gold adjacency bonus in return.
-- [ICON_Bullet] +1 [ICON_Production] Production bonus from every 2 adjacent river segments, representing improved logistics.
+- [ICON_Bullet] +1 [ICON_Production] Production per 2 river edges. Bakers’ Quarters need a Water Mill for this bonus. A Wind Mill grants +1 [ICON_Production] Production on Hills instead.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_RELATIONSHIPS_TITLE
 Building transactions
@@ -193,7 +193,7 @@ Building transactions
 Transactions between actors (suppliers, processors and customers) in the supply chain are then used as the basis for more detailed relationships, and are generally implemented as yields on adjacent buildings that are part of the transaction.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_RELATIONSHIPS_PARA_2
-Transactions between adjacent buildings do not depend on whether the Quarter currently has adjacent improved Material resources. The adjacency and the required functioning supplier/customer buildings establish the sale itself. The exception is a Stage 2 transaction with a Material supplier, where the adjacent improved resource is one of the actors in the transaction.
+Adjacent buildings can trade without improved materials. Services and Trade Route bonuses require supply.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTERMEDIARY_CHAPTER_CONTENT_TITLE
 Stage 2: Intermediary goods
@@ -208,14 +208,14 @@ Procures various [ICON_CSC_BASE] Base Materials from stage 1 suppliers and proce
 Material inputs
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTERMEDIARY_CHAPTER_INPUTS_PARA_1
-- [ICON_Bullet] Procures [ICON_CSC_BASE] Base Materials that belong to its supply chain as an input, by adding +1 [ICON_Production] Production (demand) and +1 [ICON_Gold] Gold (payment) to each adjacent [ICON_CSC_BASE] Base Materials improvement.
-- [ICON_Bullet] M&C: Increased to +2 [ICON_Production] Production and +2 [ICON_Gold] Gold to an Industry improvement, and +3 [ICON_Production] Production and +3 [ICON_Gold] Gold to a Corporation.
+- [ICON_Bullet] +1 of the Quarter's main yield from each adjacent [ICON_CSC_BASE] Base Materials improvement in this supply chain, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- [ICON_Bullet] In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTERMEDIARY_CHAPTER_PROCESSING_TITLE
 Processing and yields
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTERMEDIARY_CHAPTER_PROCESSING_PARA_1
-- [ICON_Bullet] Processes the procured [ICON_CSC_BASE] Base Materials into intermediary goods by generating +1 main yield of the Quarter (supply) for each adjacent [ICON_CSC_BASE] Base Materials improvement, with a fixed maintenance cost of -2 [ICON_Gold] Gold.
+- [ICON_Bullet] The stage 2 building processes these materials into intermediary goods. Maintenance costs 2 [ICON_Gold] Gold per turn.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTERMEDIARY_CHAPTER_SALES_TITLE
 Customers and Services
@@ -225,8 +225,8 @@ Sales transactions of intermediary goods are represented by:
 
 - [ICON_Bullet] +1 [ICON_Production] Production (demand) and +1 [ICON_Gold] Gold (payment) to the stage 2 building, in return for +1 main yield of the Quarter (supply) to the local stage 3 and stage 4 buildings in the Quarter.
 - [ICON_Bullet] +1 [ICON_Production] Production (demand) and +1 [ICON_Gold] Gold (payment) to the stage 2 building, in return for +1 of a thematic yield (supply) to an adjacent building (or its unique replacers) that has a relationship with the industry's intermediary goods during that era.
-- [ICON_Bullet] With an appropriate Medieval Era (or later) technology / civic, this transaction enables the establishment of a Service building in the adjacent customer district, if the Quarter has an adjacent source of [ICON_CSC_BASE] Base Materials.
-- [ICON_Bullet] The Service grants a [ICON_Citizen] Citizen slot in the customer district and applies an appropriate local or city-wide effect representing the value created by the supplied goods.
+- [ICON_Bullet] A supplied building can establish a Service in an adjacent customer district once you unlock the required technology or civic.
+- [ICON_Bullet] The host gains +1 [ICON_Citizen] Citizen slot, except in the City Center.
 - [ICON_Bullet] The Service also provides +1 of an appropriate Great Person point per turn.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_CONSUMER_CHAPTER_CONTENT_TITLE
@@ -243,7 +243,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
 Intermediary goods inputs
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_CONSUMER_CHAPTER_INPUTS_PARA_1
-- [ICON_Bullet] Purchases intermediary goods from its supply chain as an input, by adding +1 [ICON_Production] Production (demand) and +1 [ICON_Gold] Gold (payment) to the local stage 2 building in the Quarter.
+- [ICON_Bullet] +1 of the Quarter's main yield from the local stage 2 building, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_CONSUMER_CHAPTER_PROCESSING_TITLE
 Processing and specialists
@@ -251,7 +251,7 @@ Processing and specialists
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_CONSUMER_CHAPTER_PROCESSING_PARA_1
 Processes intermediary goods into consumer goods in two ways:
 
-- [ICON_Bullet] Generating +1 main yield of the Quarter (supply), at a maintenance cost of -2 [ICON_Gold] Gold.
+- [ICON_Bullet] Processing the intermediary goods supplied by the stage 2 building at a cost of 2 [ICON_Gold] Gold per turn in maintenance.
 - [ICON_Bullet] Adding +1 [ICON_Citizen] Citizen slot, and granting +2 of the main yield of the Quarter (supply) to [ICON_Citizen] Citizens in the Quarter.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_CONSUMER_CHAPTER_SALES_TITLE
@@ -264,8 +264,8 @@ Sales transactions of consumer goods to the city population is represented by:
 - [ICON_Bullet] The Market is always a valid customer for any stage 3 building, regardless of which Quarter they belong to, and hence this transaction is relevant to all Quarters.
 - [ICON_Bullet] A scaling yield of +0.1 [ICON_Production] Production (demand) and +0.1 [ICON_Gold] Gold (payment) per [ICON_Citizen] Citizen in the City to the stage 3 building, in return for +0.1 of the main yield of the Quarter (supply) to an adjacent building (or its unique replacers) that has a relationship with the industry's consumer goods during that era.
 - [ICON_Bullet] As each Quarter has their own specific set of customer districts and building over and above the Commercial Hub, this transaction is different for each stage 3 building, depending on the Quarter.
-- [ICON_Bullet] With an appropriate Renaissance Era (or later) technology / civic, this transaction enables the establishment of a Service building in the adjacent district, if the Quarter has an adjacent improved source of [ICON_CSC_BASE] Base Materials.
-- [ICON_Bullet] The Service grants a [ICON_Citizen] Citizen slot in the customer district and applies an appropriate effect representing the value created by recurring sales to that destination.
+- [ICON_Bullet] With the required technology or civic, a supplied producer establishes a Service at its designated customer.
+- [ICON_Bullet] The customer district gains +1 [ICON_Citizen] Citizen slot and the Service’s local benefit.
 - [ICON_Bullet] The Service also provides +1 of an appropriate Great Person point per turn.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SPECIALTY_CHAPTER_CONTENT_TITLE
@@ -285,9 +285,9 @@ Intermediary goods and Specialty Materials
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SPECIALTY_CHAPTER_INPUTS_PARA_1
 Purchases inputs from two sources:
 
-- [ICON_Bullet] Purchases intermediary goods from its supply chain as an input, by adding +1 [ICON_Production] Production (demand) and +1 [ICON_Gold] Gold (payment) to the local stage 2 building in the Quarter.
-- [ICON_Bullet] Procures [ICON_CSC_SPEC] Specialty Materials that belong to its supply chain as an input, by adding +1 [ICON_Production] Production (demand) and +1 [ICON_Gold] Gold (payment) to each adjacent [ICON_CSC_SPEC] Specialty Materials improvement.
-- [ICON_Bullet] M&C: Increased to +2 [ICON_Production] Production and +2 [ICON_Gold] Gold to an Industry improvement, and +3 [ICON_Production] Production and +3 [ICON_Gold] Gold to a Corporation.
+- [ICON_Bullet] +1 of the Quarter's main yield from the local stage 2 building, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- [ICON_Bullet] +1 of the Quarter's main yield from each adjacent [ICON_CSC_SPEC] Specialty Materials improvement in this supply chain, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- [ICON_Bullet] In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SPECIALTY_CHAPTER_PROCESSING_TITLE
 Processing and specialists
@@ -295,8 +295,8 @@ Processing and specialists
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SPECIALTY_CHAPTER_PROCESSING_PARA_1
 Processes intermediary goods and [ICON_CSC_SPEC] Specialty Materials into Specialty goods by:
 
-- [ICON_Bullet] Generating +1 main yield of the Quarter (supply) for each adjacent [ICON_CSC_SPEC] Specialty Materials improvement, with a fixed maintenance cost of -3 [ICON_Gold] Gold.
-- [ICON_Bullet] Adding +1 [ICON_Citizen] Citizen slot, and granting +1 of the main yield of the Quarter and +1 of another thematic yield (supply) to [ICON_Citizen] Citizens in the Quarter.
+- [ICON_Bullet] Combining inputs from the stage 2 building and nearby [ICON_CSC_SPEC] Specialty Materials improvements at a cost of 3 [ICON_Gold] Gold per turn in maintenance.
+- [ICON_Bullet] Adds +1 [ICON_Citizen] Citizen slot in the Quarter. Specialists gain +1 of its main yield and a secondary yield that varies by building.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SPECIALTY_CHAPTER_SALES_TITLE
 Customers and Services
@@ -305,8 +305,8 @@ Customers and Services
 Sales transactions of Specialty goods to select customers are represented by:
 
 - [ICON_Bullet] A scaling yield of +1 [ICON_Production] Production (demand) and +1 [ICON_Gold] Gold (payment) for every 5 [ICON_Citizen] Citizens in the City, in return for +1 of the main yield of the Quarter or an appropriate thematic yield (supply) to an adjacent customer building (or its unique replacers) that has a relationship with the industry's Specialty goods during that era.
-- [ICON_Bullet] With an appropriate Industrial Era (or later) technology / civic, this transaction enables the establishment of a Service building in the adjacent customer district, if the Quarter has adjacent sources of both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials.
-- [ICON_Bullet] The service grants a [ICON_Citizen] Citizen slot in the customer district and applies the final value created by the completed chain, such as tourism from leisure destinations served by a supplied Café.
+- [ICON_Bullet] Services require the appropriate unlock and adjacent improved [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials.
+- [ICON_Bullet] The host gains +1 [ICON_Citizen] Citizen slot. Wonders receive no slot.
 - [ICON_Bullet] The Service also provides +1 of an appropriate Great Person point per turn.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SALES_CHAPTER_CONTENT_TITLE
@@ -319,35 +319,31 @@ Goods sales are stage 5 of the supply chain: intermediary goods, consumer goods 
 The Commercial Hub provides an adjacency to all Quarters, as the Market is a valid customer for all stage 3 buildings, regardless of the Quarter's industry. Each Quarter also has its own set of customer districts and buildings with a thematic relationship to its goods.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SALES_CHAPTER_CONTENT_PARA_3
-Transactions between adjacent buildings do not depend on whether the Quarter currently has adjacent improved Material resources. The adjacency and the required functioning supplier/customer buildings establish the sale itself. The exception is a Stage 2 transaction with a Material supplier, where the adjacent improved resource is one of the actors in the transaction.
+Adjacent buildings can trade without improved materials. Services and Trade Route bonuses require supply.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SALES_CHAPTER_POPULATION_TITLE
 Population and market size
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SALES_CHAPTER_POPULATION_PARA_1
-Whenever there is a scaling yield based on city population from a transaction between adjacent buildings from different cities, it is the customer's city population that is used as the multiplier, since that determines the market size and hence the value of the transaction.
+Both sides of a sale use the customer city’s population. Count each customer separately.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SALES_CHAPTER_CONSUMERTRADE_TITLE
 Trade routes: Consumer goods
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SALES_CHAPTER_CONSUMERTRADE_PARA_1
-- [ICON_Bullet] +1 bonus of the main yield of the Quarter (supply) to [ICON_TradeRoute] Trade Routes with the City as destination. +1 [ICON_Production] Production and +1 [ICON_Gold] Gold to the Quarter in return, if the Quarter has an adjacent source of [ICON_CSC_BASE] Base Materials and the origin City does not have a similar Quarter.
-- [ICON_Bullet] This ensures that there is always a way to sell the Quarter's consumer goods, even if it's not located adjacent to a Market or other customer building.
-- [ICON_Bullet] This acquired access to consumer goods provides +1 [ICON_Amenities] Amenity in the origin city.
+- [ICON_Bullet] +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming [ICON_TradeRoute] Trade Route, and +1 of the Quarter's main yield and +1 [ICON_Amenities] Amenity to the origin city in return, if the consumer goods building is locally supplied and the origin city does not have a Quarter of this type.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SALES_CHAPTER_SPECIALTYTRADE_TITLE
 Trade routes: Specialty goods
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SALES_CHAPTER_SPECIALTYTRADE_PARA_1
-- [ICON_Bullet] +1 bonus of the main yield of the Quarter (supply) to [ICON_TradeRoute] Trade Routes with the City as destination. +1 [ICON_Production] Production and +1 [ICON_Gold] Gold to the Quarter in return, if the Quarter has adjacent sources of both [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials and the origin City does not have a similar Quarter.
-- [ICON_Bullet] This ensures that there is always a way to sell the Quarter's specialty goods, even if it's not located adjacent to a Market or other customer building.
-- [ICON_Bullet] This acquired access to specialty goods for the upper class provides +1 [ICON_Amenities] Amenity in all cities within 6 tiles of the origin city.
+- [ICON_Bullet] +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming [ICON_TradeRoute] Trade Route, and +1 of the Quarter's main yield and +1 [ICON_Amenities] Amenity to the origin city in return, if the specialty goods building is locally supplied and the origin city does not have a Quarter of this type.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SERVICES_CHAPTER_CONTENT_TITLE
 Services
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SERVICES_CHAPTER_CONTENT_PARA_1
-Services are the capstones of well-planned supply chains and represent how a stable goods economy enables a service economy. Services are implemented as an invisible building granted in the adjacent customer district once the appropriate supplier, customer, era unlock, and material-supply requirements are all met.
+A Service appears automatically in the customer district or Wonder when the adjacent supplier has the required materials and you unlock the relevant technology or civic.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SERVICES_CHAPTER_EXAMPLES_TITLE
 Customers and occupations
@@ -362,10 +358,39 @@ The customer building defines the destination and theme of the Service, while th
 Service effects
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SERVICES_CHAPTER_EFFECTS_PARA_1
-Gameplay-wise, Services normally grant a [ICON_Citizen] Citizen slot in specialist-capable host districts and apply the value created by the completed supply chain: growth, housing, tourism, or another thematic effect. This keeps the chain readable: goods create recurring customers, recurring customers create local occupations, and those occupations expand the city's specialist capacity where the game supports it.
+Each Service adds one [ICON_Citizen] Citizen slot to its host, except in City Centers and Wonders. Additional suppliers can increase the benefits without adding slots.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SERVICES_CHAPTER_ART_TITLE
 The visible impact of Services
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SERVICES_CHAPTER_ART_PARA_1
 Alternate Quarter-building art follows the same activation conditions as the related Service: the appropriate era unlock, the required adjacent improved Material supply, and an eligible adjacent customer. It illustrates the visible impact of the industry that enabled the Service, or the changed activity around the Quarter once that Service relationship is in place; it is not a visual indicator for every ordinary adjacent-building transaction.
+
+## LOC_CSC_PEDIA_MATERIAL_IMPROVEMENT_TITLE
+Supply Chains
+
+## LOC_CSC_PEDIA_MATERIAL_IMPROVEMENT_PARA_1
+A supply chain begins with the raw material produced here. Whatever the improvement, the resource on the tile determines which Quarters can use it. Craftspeople add value at each step as they turn raw materials into finished goods.
+
+## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARKET_CHAPTER_CSCHAIN_TITLE
+Supply Chains
+
+## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARKET_CHAPTER_CSCHAIN_PARA_1
+The Bakery's supply chain ends at the Market, where the people of the city gather to buy their daily bread. As the city's meeting place, the Market also offers every other producer of Consumer Goods an opportunity to sell its wares, from the Tailor's garments to the Apothecary's remedies.
+
+For each [ICON_Citizen] Citizen in this city, the Market receives +0.1 [ICON_Food] Food from each adjacent Bakery, +0.1 [ICON_Culture] Culture from each adjacent Tailor and +0.1 [ICON_Science] Science from each adjacent Apothecary, providing +0.1 [ICON_Production] Production and +0.1 [ICON_Gold] Gold to each in return.
+
+At Medieval Faires, a Market adjacent to a supplied Bakery establishes an {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME} service in the Commercial Hub.
+
+## Shared Market chapter for the Sukiennice
+mode: raw
+
+```sql
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+SELECT Language, REPLACE(Tag, 'BUILDING_MARKET_', 'BUILDING_SUKIENNICE_'), Text
+FROM LocalizedText
+WHERE Language = 'en_US' AND Tag IN (
+    'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARKET_CHAPTER_CSCHAIN_TITLE',
+    'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARKET_CHAPTER_CSCHAIN_PARA_1'
+);
+```

@@ -10,10 +10,10 @@ UPDATE LocalizedText
 SET Text = REPLACE(REPLACE(
     Text,
     '+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Entertainment Complex and Water Park, and +1 [ICON_Culture] Culture in return.',
-    '+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Entertainment Complex, Water Park and Garden, and +1 [ICON_Culture] Culture in return.'
+    '+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Entertainment Complex, Water Park and Garden district (Leugi), and +1 [ICON_Culture] Culture in return.'
 ),
     '+1 [ICON_Gold] Gold from each adjacent Entertainment Complex and Water Park, and +1 [ICON_Culture] Culture in return.',
-    '+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Entertainment Complex, Water Park and Garden, and +1 [ICON_Culture] Culture in return.'
+    '+1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Entertainment Complex, Water Park and Garden district (Leugi), and +1 [ICON_Culture] Culture in return.'
 )
 WHERE Tag = 'LOC_DISTRICT_CSC_BAKERS_QUARTER_DESCRIPTION'
   AND Language = 'en_US'
@@ -24,35 +24,42 @@ WHERE Tag = 'LOC_DISTRICT_CSC_BAKERS_QUARTER_DESCRIPTION'
 +{1_num} [ICON_Gold] from the adjacent {1_num : plural 1?Garden; other?Gardens;}.
 
 ## LOC_BUILDING_CSC_BAKERS_CAFE_DESCRIPTION_GARDEN
-- +1 [ICON_Food] Food from the local Water Mill or Wind Mill, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
-- +1 [ICON_Food] Food from each adjacent [ICON_CSC_SPEC] Specialty Materials improvement, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold.
-- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold for every 5 [ICON_Citizen] Citizens in the city from each adjacent Zoo, Ferris Wheel and Garden, in exchange for +1 [ICON_Culture] Culture.
-- +1 [ICON_Food] Food and +1 [ICON_Amenities] Amenity bonus to trade routes to the city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold to the Quarter in return, if the Café is locally supplied and the origin city does not have a Bakers' Quarter.
-
-At Urbanization, a supplied Café can establish services in adjacent Entertainment Complexes with Zoos, Water Parks with Ferris Wheels and Gardens with Conservatories.
+- +1 [ICON_Food] Food from the local Water Mill or Wind Mill, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +1 [ICON_Food] Food from each adjacent [ICON_CSC_SPEC] Specialty Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each adjacent Zoo, Ferris Wheel or Conservatory (Leugi's Garden District) for every 5 [ICON_Citizen] Citizens in its city, and +1 [ICON_Culture] Culture in return.
+- At Urbanization:
+- a Zoo adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex.
+- a Ferris Wheel adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in the Water Park: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Water Park.
+- a Conservatory adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service in the Garden: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Garden (Leugi).
+- +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming trade route, and +1 [ICON_Food] Food and +1 [ICON_Amenities] Amenity to the origin city in return, if the Café is locally supplied and the origin city does not have a Bakers' Quarter.
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME
 Horticulturist
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_DESCRIPTION
-A Service established in the Garden at Urbanization when a supplied Café serves an adjacent Conservatory, adding tourism and staffing the Garden.
+At Urbanization, a Conservatory adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service in the Garden: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Garden (Leugi).
 
-+2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café.
+## LOC_CSC_BAKERS_STAGE_4_REQUIREMENT
+text-prefix: [NEWLINE][NEWLINE]
+
+At Urbanization:
 
 ## LOC_CSC_BAKERS_STAGE_4_SERVICE_GARDEN
 text-prefix: [NEWLINE]
 
-{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, plus +1 [ICON_Citizen] Citizen slot if the Garden has a Conservatory.
+a Conservatory adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service in the Garden: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Garden (Leugi).
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_GARDEN
 text-prefix: [NEWLINE][NEWLINE]
 
-+1 [ICON_Culture] Culture for every 5 [ICON_Citizen] Citizens in the city from each adjacent Café, in exchange for +1 [ICON_Production] Production and +1 [ICON_Gold] Gold to the Café.
++1 [ICON_Culture] Culture from each adjacent Café for every 5 [ICON_Citizen] Citizens in this city, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Urbanization, a Conservatory adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, plus +1 [ICON_Citizen] Citizen slot in the Garden.
+At Urbanization, a Conservatory adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service in the Garden: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Garden (Leugi).
 
 ## LOC_CSC_BAKERS_STAGE_4_CIVIC
-- If adjacent to a supplied Café, a Zoo  establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service, a Ferris Wheel establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service, and a Garden with a Conservatory establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service: +2 [ICON_Tourism] Tourism from each adjacent supplied Café, plus +1 [ICON_Citizen] Citizen slot in the district. {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME}s and {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME}s gain +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, while {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME}s gain +1 [ICON_GreatArtist] Great Artist point.
+- A Zoo adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_ENTER_NAME} service in the Entertainment Complex: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Entertainment Complex.
+- A Ferris Wheel adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in the Water Park: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Water Park.
+- A Conservatory adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service in the Garden: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatArtist] Great Artist point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Garden (Leugi).
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_DESCRIPTION_GARDEN
 - {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME}: {1_TotalAmount} [ICON_Tourism] Tourism and {2_TotalStack} [ICON_GreatArtist] Great Artist {3_TotalStackCount : plural 1?point; other?points;}.
@@ -62,13 +69,13 @@ At Urbanization, a Conservatory adjacent to a supplied Café establishes a {LOC_
 a new {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service: {1_NewAmount} [ICON_Tourism] Tourism, {2_NewStack} [ICON_GreatArtist] Great Artist {3_StackCount : plural 1?point; other?points;} and +1 [ICON_Citizen] Citizen slot in the Garden
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_DESCRIPTION_GARDEN_INCREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service: {1_IncreaseAmount} [ICON_Tourism] Tourism and {2_IncreasedStack} [ICON_GreatArtist] Great Artist {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service increased: {1_IncreaseAmount} [ICON_Tourism] Tourism and {2_IncreasedStack} [ICON_GreatArtist] Great Artist {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_DESCRIPTION_GARDEN_DECREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service: {1_DecreaseAmount} [ICON_Tourism] Tourism and {2_DecreasedStack} [ICON_GreatArtist] Great Artist {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service decreased: {1_DecreaseAmount} [ICON_Tourism] Tourism and {2_DecreasedStack} [ICON_GreatArtist] Great Artist {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_4_EFFECT_DESCRIPTION_GARDEN_REMOVED
-{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} service: {1_LostAmount} [ICON_Tourism] Tourism and {2_LostStack} [ICON_GreatArtist] Great Artist {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN_NAME} effects deactivated: {1_LostAmount} [ICON_Tourism] Tourism and {2_LostStack} [ICON_GreatArtist] Great Artist {3_StackCount : plural 1?point; other?points;}. The established service and its [ICON_Citizen] Citizen slot remain
 
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_BAKERS_CAFE_CHAPTER_HISTORY_PARA_3
 The sales interaction of a Café with the local Zoo, Ferris Wheel, or Garden is a reflection of the rise of leisure culture and the "day out." As cities grew and the middle class expanded, public entertainment venues became popular destinations. A Café adjacent to these attractions would have been a natural fit, offering a place for people to relax and socialize as part of their visit. This connection demonstrates how the Café was not just a place for intellectual discussion, but a vital part of a burgeoning urban entertainment industry, catering to a public seeking new forms of recreation and social engagement.

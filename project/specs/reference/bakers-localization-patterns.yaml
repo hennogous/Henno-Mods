@@ -20,9 +20,9 @@ global_rules:
   - "Markdown is the editable source; generated SQL is never edited by hand."
   - "Descriptions state only implemented behavior."
   - "Gameplay bullets follow design order."
-  - "District bilateral adjacency uses ', and ... in return'."
-  - "Local-building and cross-city building transactions use ', in exchange for ...'; same-city adjacent-customer transactions use ', and ... in return'."
-  - "Adjacency transactions say `from each adjacent` by default so their stackability is explicit. Use `an adjacent` only when gameplay guarantees at most one participant or the owning implementation contract declares a non-stacking exception."
+  - "Use docs/content/quarters/<quarter>.md for the English gameplay bullets, including direction, punctuation and order. Only translate icon tokens and Service names, omit engine fields, and apply active mode and mod conditions."
+  - "Lead every exchange with what the page subject receives, then what it gives in return. Reverse the perspective on the counterpart page. Benefits are additive."
+  - "Trade comes last. Lead with the destination payment, then the origin benefits. Local supply belongs inside this sentence. Explain improved-material requirements only in the general Civilopedia."
   - "Gold-only generated rows remain in the Gold localization output when the generator supports a split."
   - "Use existing icon tokens and Civ VI typography exactly."
   - "Every visible mention of Base Materials, Specialty Materials, Sales Districts and Goods Providers is immediately preceded by its matching ICON_CSC_BASE, ICON_CSC_SPEC, ICON_CSC_SALES or ICON_CSC_GOODS texticon. This includes prose, descriptions, lens labels and resource role labels, in any case or grammatical number. Native Civilopedia chapter headings stay plain and must never contain texticons. Shared-noun Base and Specialty Materials references require both icons. SQL search needles and comments are not visible text."
@@ -42,19 +42,21 @@ authorship_modes:
 district_description_order:
   - terrain_or_river
   - materials
-  - rural_communities_if_city_lights
   - stage2_sales_if_return_differs
   - stage3_sales
   - stage4_sales_if_return_differs
+  - rural_communities_if_city_lights
+  - urban_boroughs_if_city_lights
   - other_quarter_outputs
 
 building_description_order:
-  - material_input
+  - terrain
   - local_exchange
+  - material_input
   - downstream_output
   - customer_output
-  - trade_output
   - service
+  - trade_output
 
 patterns:
   - id: LP.DISTRICT.SUMMARY
@@ -86,10 +88,16 @@ patterns:
       and +{return_amount} {return_icon} {ReturnYield} in return.
     required_slots: [source_amount, source_icon, SourceYield, target, return_amount, return_icon, ReturnYield]
     invariant:
-      - "The composed Quarter description follows district_description_order exactly, giving an input/process/output flow: terrain or river; materials; conditional Rural Communities; then sales districts by stage and returned yield; then any other Quarter outputs."
-      - "Group sales districts in one bullet exactly when they return the same yield. Keep Stage 2 separate when its returned yield differs from Stages 3 and 4; combine Stages 3 and 4 when their returned yield matches; give Stage 4 its own bullet when that return differs from Stage 3."
-      - "When City Lights is active, insert Rural Communities immediately after Materials and merge Urban Boroughs into the Stage 3 or Stage 4 sales bullet whose returned yield matches, normally Stage 3. Never leave Urban Boroughs as a separate bullet when a matching return-yield group exists."
-      - "Public design docs may keep optional-mod interactions together in a `with City Lights` subsection for readability; the conditional UpdateText implementation must still compose the in-game description in canonical semantic order."
+      - "Keep the base sales groups from the Quarter page. With City Lights append the Rural Community and Urban Borough lines in that order. Include the Garden only with Leugi's Garden District."
+
+  - id: LP.STAGE2.MILL_TERRAIN
+    classification: exact_bakers_structure
+    applies_to: building_description
+    authorship_mode: deterministic_composition
+    authorship_guidance: ["Only the two Mills use the shared river and Hills sentence before the material input."]
+    source_anchor: LOC_BUILDING_CSC_BAKERS_WATER_MILL_DESCRIPTION
+    order_group: terrain
+    invariant: ["Use the complete first gameplay line in the Bakers Stage 2 section."]
 
   - id: LP.MATERIAL.BULLET
     classification: exact_bakers_parameterized
@@ -100,21 +108,18 @@ patterns:
     order_group: material_input
     template: >
       * +{received} from each adjacent {material_class} Materials improvement,
-      in exchange for +{provided}.
+      and +{provided} in return.
     required_slots: [received, material_class, provided]
 
   - id: LP.MC.SUB_BULLET
-    classification: design_extension_no_bakers_analogue
+    classification: exact_bakers_parameterized
     applies_to: building_description
     authorship_mode: strict_template
-    authorship_guidance: ["Use the exact Industry/Corporation sub-bullet; no flavour prose belongs on this surface."]
+    authorship_guidance: ["Immediately after the material transaction in Monopolies_Mode only."]
+    source_anchor: LOC_BUILDING_CSC_BAKERS_WATER_MILL_DESCRIPTION
     order_group: material_input
-    template: >
-      * +{industry_total} {yield_list} from an Industry, and +{corporation_total}
-      {yield_list} from a Corporation.
-    required_slots: [industry_total, yield_list, corporation_total]
-    invariant:
-      - "This line is supplied by an UpdateText action gated by Monopolies_Mode; it must not appear in always-loaded text."
+    template: "* All three yields increase to +{industry_total} for an Industry or +{corporation_total} for a Corporation."
+    required_slots: [industry_total, corporation_total]
 
   - id: LP.STAGE2.CUSTOMER.NO_CITY_SUFFIX
     classification: exact_bakers_parameterized
@@ -122,33 +127,32 @@ patterns:
     authorship_mode: strict_template
     authorship_guidance: ["Apply this as a strict wording constraint to the applicable customer transaction."]
     source_anchor: LOC_BUILDING_CSC_BAKERS_WATER_MILL_DESCRIPTION
+    order_group: customer_output
     template: >
       * +{received} from each adjacent {customer}, and +{provided} in return.
     required_slots: [received, customer, provided]
     invariant:
-      - "When the source and adjacent customer are necessarily in one city, use the exact `from each adjacent {customer}, and +{provided} in return` construction rather than a destination-city suffix."
-      - "Reserve destination-city wording for cross-city transactions such as Stage 3 or Stage 4 population and trade returns."
-      - "`Each adjacent` is the default and makes stacking explicit; a singular article requires a contracted non-stacking exception."
+      - "Use each adjacent for the Lighthouse and Shrine. Use an adjacent Granary for the Mills. The Granary starts with Food, the Lighthouse with Production and the Shrine with Faith."
 
   - id: LP.SERVICE.STACKING_CIVIC
     classification: exact_bakers_parameterized
     applies_to: civic_description
     authorship_mode: strict_template
-    authorship_guidance: ["Keep the open-line placement and `from each adjacent supplied` stacking phrase exact."]
+    authorship_guidance: ["Follow the documented stacking clause for each Service. Preserve the conditional leading paragraph break."]
     source_anchor: LOC_CSC_BAKERS_STAGE_3_CIVIC
     invariant:
       - "The civic append begins after an open line using the shared text-prefix convention."
-      - "Where independently adjacent supplied buildings stack an effect, write 'from each adjacent supplied {source_building}' after the full effect bundle."
+      - "Use the exact documented effect bundle, including the Surgeon healing and adjacency clause."
 
   - id: LP.LOCAL.EXCHANGE_BULLET
     classification: exact_bakers_parameterized
     applies_to: building_description
     authorship_mode: strict_template
     authorship_guidance: ["Substitute only the local participant and implemented yield bundles."]
-    source_anchor: LOC_BUILDING_CSC_BAKERS_WATER_MILL_DESCRIPTION
+    source_anchor: LOC_BUILDING_CSC_BAKERS_BAKERY_DESCRIPTION
     order_group: local_exchange
     template: >
-      * +{received} from the local {target}, in exchange for +{provided}.
+      * +{received} from the local {target}, and +{provided} in return.
     required_slots: [received, target, provided]
 
   - id: LP.LOCAL.DOWNSTREAM_EXCHANGE_BULLET
@@ -159,22 +163,21 @@ patterns:
     source_anchor: LOC_BUILDING_CSC_BAKERS_WATER_MILL_DESCRIPTION
     order_group: downstream_output
     template: >
-      * +{received} from the local {target}, in exchange for +{provided}.
+      * +{received} from the local {target}, providing +{provided} to each in return.
     required_slots: [received, target, provided]
 
   - id: LP.CUSTOMER.BILATERAL_BULLET
     classification: exact_bakers_parameterized
     applies_to: building_description
     authorship_mode: strict_template
-    authorship_guidance: ["Keep the explicit stackable `each adjacent` cardinality, cross-city recipient wording, and exchange direction exact; substitute only declared slots."]
+    authorship_guidance: ["The seller receives Production and Gold. Use the customer city's population for both sides. Stage 3 returns the yield per Citizen to that city. Stage 4 returns the yield to the customer building for every five Citizens."]
     source_anchor: LOC_BUILDING_CSC_BAKERS_BAKERY_DESCRIPTION
     order_group: customer_output
-    template: >
-      * +{received} from each adjacent {customer}, in exchange for +{provided} to the
-      {customer_city}.
-    required_slots: [received, customer, provided, customer_city]
+    template: "* +{received} from each adjacent {customer} {rate} in its city, and +{provided} in return."
+    required_slots: [received, customer, rate, provided]
     invariant:
-      - "Use `each adjacent` unless the owning implementation contract explicitly declares that multiple qualifying adjacent customers cannot stack."
+      - "On the customer page reverse the yields, use the adjacent producer as the source and count Citizens in this city. Bare and append variants must agree."
+      - "Use the Temple exchange and Sacristan for the Temple and its replacements. The Market exchange has no Sacristan."
 
   - id: LP.BUILDING.ENGINE_RENDERED_STATS_OMITTED
     classification: design_extension_no_bakers_analogue
@@ -194,52 +197,35 @@ patterns:
     classification: exact_bakers_parameterized
     applies_to: building_description
     authorship_mode: strict_template
-    authorship_guidance: ["Use the exact unlock/source/service/destination sentence frame with only grammatical article changes."]
+    authorship_guidance: ["The adjacent customer establishes the Service. Include its effects and any host slot. For multiple venues use one At {unlock} header followed by each documented host clause in order."]
     source_anchor: LOC_BUILDING_CSC_BAKERS_WATER_MILL_DESCRIPTION
     order_group: service
-    template: >
-      At {unlock}, a supplied {source_building} establishes {service_article}
-      {service_name} in {destination_condition}.
-    required_slots: [unlock, source_building, service_article, service_name, destination_condition]
+    template: "At {unlock}, {customer} adjacent to a supplied {source_building} establishes {service}: {effects}."
+    required_slots: [unlock, customer, source_building, service, effects]
     invariant:
-      - "Use 'supplied' only when the implemented material requirements are met."
+      - "Choose a or an for the spoken Service name after localization, including an Opera Singer. Use Civ VI's English names for each venue, including Theater Square and Bolshoi Theatre."
 
   - id: LP.SERVICE.EFFECT
-    classification: exact_bakers_parameterized
+    classification: exact_bakers_structure
     applies_to: service_description
-    authorship_mode: strict_template
-    authorship_guidance: ["The normal Service description is dry gameplay text: preserve the two-sentence requirement/effect format and exact mechanics."]
+    authorship_mode: deterministic_composition
+    authorship_guidance: ["Use the same unlock, host, producer, localized Service name and effects as the corresponding producer line. For a venue list include only the selected host after the unlock."]
     source_anchor: LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_DESCRIPTION
-    template: >
-      A Service established in {destination} at {unlock} when a supplied
-      {source_building} {relationship} {customer_condition}. {effects}
-    required_slots: [destination, unlock, source_building, relationship, customer_condition, effects]
+    invariant:
+      - "City Centers and Wonders receive no slot. Where present, state the single host slot after all stacking effects."
 
-  - id: LP.TRADE.DOMESTIC_BULLET
-    classification: exact_bakers_parameterized_with_tailors_amenity_suffix
-    applies_to: building_description
-    authorship_mode: strict_template
-    authorship_guidance: ["Preserve destination bonus, Quarter return, no-origin-Quarter condition, and origin Amenity in the declared order."]
-    source_anchor: LOC_BUILDING_CSC_BAKERS_CAFE_DESCRIPTION
-    order_group: trade_output
-    template: >
-      * +{destination_bonus} bonus to trade routes to the city,
-      in exchange for +{quarter_return} to the Quarter, if the origin city does not
-      have a {quarter_name}. +{origin_amenity} to the origin city.
-    required_slots: [destination_bonus, quarter_return, quarter_name, origin_amenity]
-
-  - id: LP.TRADE.DOMESTIC_DEMAND_FIRST_BULLET
+  - id: LP.TRADE.ROUTE
     classification: exact_bakers_parameterized
     applies_to: building_description
     authorship_mode: strict_template
-    authorship_guidance: ["Lead with yields received by the building from each incoming Trade Route, then the route bonus, no-origin-Quarter condition, and origin Amenity."]
+    authorship_guidance: ["Use the same payment-first sentence on both sales stages. Include the correct article in origin_quarter."]
     source_anchor: LOC_BUILDING_CSC_BAKERS_BAKERY_DESCRIPTION
     order_group: trade_output
     template: >
-      * +{quarter_return} from each incoming [ICON_TradeRoute] Trade Route,
-      in exchange for a +{destination_bonus} bonus to the [ICON_TradeRoute] Trade Route,
-      if the origin city itself does not have a {quarter_name}. +{origin_amenity} to the origin city.
-    required_slots: [quarter_return, destination_bonus, quarter_name, origin_amenity]
+      * +{payment} from each incoming trade route, and +{bonus} and +{amenity}
+      to the origin city in return, if the {building} is locally supplied and the
+      origin city does not have {origin_quarter}.
+    required_slots: [payment, bonus, amenity, building, origin_quarter]
 
   - id: LP.PEDIA.DISTRICT_CHAPTERS
     classification: exact_bakers_structure
@@ -254,6 +240,16 @@ patterns:
       - "Supply-chain chapters describe the implemented stage roles."
       - "Use the exact unadorned title text Base Materials, Specialty Materials, Goods Providers, Sales Districts, and Historical Context; never put icon tokens in pedia section headers."
       - "Every Base or Specialty Materials entry in the final LocalizedText starts with exactly one [ICON_BULLET] followed by the mapped resource or feature icon and its label. Include the first entry and conditional additions. Separate entries with one [NEWLINE]. Markdown list markers alone are stripped during generation."
+
+  - id: LP.PEDIA.MATERIAL_IMPROVEMENT
+    classification: design_extension_no_bakers_analogue
+    applies_to: pedia
+    authorship_mode: structured_original_prose
+    authorship_guidance:
+      - "Use one short shared paragraph. Raw materials begin the chain, the tile resource determines which Quarters can use it, and each stage adds value. Keep individual yields, requirements and lists on their own pages."
+    invariant:
+      - "Use LOC_CSC_PEDIA_MATERIAL_IMPROVEMENT_PARA_1 from CSC_QUARTERS_TEXT.md on each eligible page."
+      - "Only cover improvements supplying materials used by Bakers', Tailors' or Apothecaries' Quarters. Include optional resource mappings and exact Industry and Corporation inputs only when active. Never repeat the paragraph for multiple resources or Quarters."
 
   - id: LP.PEDIA.RESOURCE_REVERSE_APPEND
     classification: exact_bakers_structure
@@ -287,6 +283,7 @@ patterns:
       - "Each Quarter contribution has one evocative relationship sentence and one separate mechanically precise sentence. Shared commercial districts are curated as a flowing combined section."
       - "A high-participation shared district such as the Commercial Hub or a future Encampment is an explicit exception to fragment appends: one compatibility or integration source owns and rewrites the complete, flowing section, naming every currently active Quarter interaction without repetitive boilerplate."
       - "Conditional sales districts receive their Supply Chains title and prose only from a text action gated by the same mod criteria as their gameplay interaction."
+      - "District pages state the district benefit from each adjacent Quarter before the Gold or Production provided in return. Apply the same rule to district replacements and optional districts."
       - "A conditional district family shared by many Quarters, such as City Lights Rural Communities or Urban Boroughs, receives exactly one integrated Supply Chains title and one integrated prose entry per district page, never one chapter or paragraph per Quarter."
       - "The shared district-page prose explains the district family's aggregate supply-chain role and return exchange without hard-coding the current Quarter roster; each participating Quarter page separately lists the district under Goods Providers or Sales Districts."
 
@@ -317,7 +314,7 @@ patterns:
     invariant:
       - "Every visible Service building page has exactly two CSC-authored chapters, in order: Supply Chains and Historical Context; do not add a duplicate Description chapter."
       - "The Supply Chains paragraph first names the upstream producer, its material inputs, the goods it makes, and the customer or destination receiving that flow."
-      - "After exactly one `[NEWLINE][NEWLINE]`, the second paragraph uses `This gives a Citizen the opportunity to take up employment as a <Service> in the <district>...` and expresses the implemented effect in-world."
+      - "After exactly one `[NEWLINE][NEWLINE]`, the second paragraph uses `This gives a Citizen the opportunity to take up employment as a <Service> in the <district>...` and expresses the implemented effect in-world. Use an where the spoken name requires it and at for a Wonder venue."
       - "The Historical Context paragraph explains the real occupation and how its work connects the upstream goods flow to the service's destination and gameplay theme."
       - "Dry prerequisites, unlock timing, and exact numerical effects remain in the normal building Description and are not duplicated as a Civilopedia Description chapter."
 
@@ -333,8 +330,12 @@ patterns:
       - "Patch every affected vanilla customer building or Wonder with its Tailors interaction."
       - "The append text is generated from the same implementation requirement as gameplay."
       - "A customer or destination page has one shared Supply Chains section integrating all Quarter relationships; it never receives one separate section per Quarter."
+      - "CSC_QUARTERS_TEXT.md owns the Market chapter and copies it to the Sukiennice. Quarter files must never append or replace Market prose. The Grand Bazaar replaces the Bank."
+      - "Use one Supply Chains title and one PARA_1 with three paragraphs. Keep the Bakery's final sale and the Market's role as the city's meeting place in the opening. Extend the single per-Citizen sentence with each new Market seller and its yield, then state Production and Gold once for all sellers. Close with the supplied Bakery and the Innkeeper at Medieval Faires."
       - "When the customer enables a Service, the same integrated section concisely names the supplied producer and unlock and says the Service can be established there. Player-facing text must never direct readers to another Civilopedia page for requirements, effects or details; state relevant information directly and retain the service name as the normal link."
       - "Base types and direct one-level replacements receive equivalent prose wherever localization does not inherit automatically; named Wonders are updated only when explicitly listed by the design."
+      - "Every external customer needs both CSCHAIN_TITLE and CSCHAIN_PARA_1 in its native section. Use LOC_PEDIA_BUILDINGS_PAGE_ for buildings and their replacements, and LOC_PEDIA_WONDERS_PAGE_ for Wonders even though both use the Building layout. Keep the Service building's own page under BUILDINGS."
+      - "Name the actual venue in the chapter. The Thermal Bath receives Culture from the Café and can establish a Groundskeeper at Urbanization. It must not tell players they need a Zoo."
 
   - id: LP.CIVIC.APPEND
     classification: exact_bakers_structure
@@ -357,7 +358,7 @@ patterns:
     invariant:
       - "Only include if the shared service notification subsystem will surface the service."
       - "MCUIS effect labels and notification labels use the canonical Service name alone, without an at/on/in venue qualifier. The separate Preview supply-chain line retains the actual customer destination; service descriptions and Civilopedia prose may identify the host venue."
-      - "For a Service with an intrinsic Citizen slot, NEW explicitly states the slot count and destination district. A persistent Service's REMOVED fragment states that its established building and Citizen slot remain while gated effects deactivate. INCREASED and DECREASED describe only the stackable effect change; they must not imply another slot, a multiplied slot or a removed slot. Zero-slot Wonder services must not claim a Citizen slot."
+      - "For a Service with an intrinsic Citizen slot, NEW explicitly states the slot count and destination district. A persistent Service's REMOVED fragment states that its established building and Citizen slot remain while gated effects deactivate. INCREASED and DECREASED describe only the stackable effect change; they must not imply another slot, a multiplied slot or a removed slot. Zero-slot City Center and Wonder services must not claim a Citizen slot."
       - "The aggregate MCUIS Preview supply-chain line displays the total contributing-source count and pluralizes the source noun from `{3_TotalStackCount}`. Omit the count only when gameplay mechanically limits the service to one source and the owning implementation contract explicitly declares that non-stacking exception."
       - "The first dynamic amount placeholder is pre-signed by the UI; present it directly (for example, '{1_NewAmount}%'), without a literal sign or directional qualifier."
       - "NEW, INCREASED, DECREASED, and REMOVED state fragments contain no terminal period, exclamation mark, or question mark because the shared notification summary owns and appends the single final period after `{2_Ability}`. Internal sentence punctuation is allowed when a fragment contains more than one sentence."

@@ -90,12 +90,51 @@ The example at `project/localization/examples/CSC_MC_MODE_TEXT.md` writes only t
 
 ## Building stats supplied by the engine
 
-Production-building descriptions omit the owning building's `CitizenSlots`,
-`Building_CitizenYieldChanges` and intrinsic local/regional Amenities. Civ VI
-already displays those fields below the authored text. Keep the actual database
-effects; remove only their redundant authored lines. Order the remaining text as
-material/input, local exchange, downstream output, customer output, trade output,
-then Services.
+Follow the [shared sentence patterns](../../specs/reference/bakers-localization-patterns.yaml).
+Civ VI displays each building's Citizen slots, specialist yields and intrinsic Amenities.
+Omit those lines from the building description. Keep the trade origin Amenity explicit.
+
+Use the English gameplay bullets from each page in `docs/content/quarters/`.
+Keep their wording, punctuation and order. The generator converts Markdown
+bullets into game lines. Use the matching Civ VI icons and Service name tags.
+
+1. Start each exchange with what the page subject receives, followed by
+   what it provides in return. The Herbalist receives Science from an
+   improvement. The improvement receives Production and Gold from the Herbalist.
+   Put Industry and Corporation totals immediately after that exchange.
+2. On each customer page, reverse the seller's perspective and use the
+   customer's population for both sides. Show only that customer's Service.
+   The Temple and its replacements get the Sacristan. The Market does not.
+3. Put trade last. Give the building's Production and Gold first, then the
+   origin yield and Amenity, local supply condition and origin restriction.
+   Explain the material requirements in the general Supply Chains Civilopedia.
+4. Append the two City Lights lines when active. Only include the Garden and
+   Conservatory when their compatibility patch is active.
+
+The Market and Sukiennice share one Civilopedia entry in
+`project/localization/CSC_QUARTERS_TEXT.md`. When adding a Quarter, extend
+the list of receipts in the middle sentence with its adjacent producer and
+yield. State the common payment once. Keep the opening and the Innkeeper
+paragraph together with that sentence in `PARA_1`. Leave each Quarter's
+individual customer effects in its own building description text.
+
+Run `python project/tools/quarter_contracts/validate_localization_patterns.py`
+after generating SQL. It compares all ten producers and three districts with
+the public pages across the eight combinations of these three options.
+It also checks the shared Market entry against the registered Market sales.
+For each external customer, include both the Supply Chains title and first
+paragraph under its Civilopedia section. Wonders use `LOC_PEDIA_WONDERS_PAGE_`
+even though they share the Building layout. Keep the linked Service's own
+page under `LOC_PEDIA_BUILDINGS_PAGE_`. When a new base customer has unique
+replacements, include them in the customer catalogue in `quarter_checks/design_text.py`.
+
+Improvements supplying Bakers', Tailors' or Apothecaries' materials share
+one short passage in `CSC_QUARTERS_TEXT.md`. This list is deliberately limited
+to these three Quarters, even when other Quarters register transactions.
+`CSC_QUARTERS_PEDIA.md` assigns it through the game's chapter headers and
+paragraphs after `CSC_MaterialTransactions` registers the active suppliers.
+Keep that load order so late resource mappings are included. No separate
+text entry is needed for each resource, improvement or Quarter.
 
 This rule applies independently to every variant: base, M&C, compatibility and
 combined overrides, including suffixed description tags and example sources.
