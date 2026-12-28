@@ -18,6 +18,9 @@ const files = [
   "quarters/apothecaries",
   "Extras/materials",
   "Extras/compatibility",
+  "Extras/tailors-atlas",
+  "Extras/tailors-ledger",
+  "Extras/tailors-cards",
   "Extras/tailors-story",
   "Extras/tailors-map",
   "Extras/tailors-sales",
@@ -36,15 +39,22 @@ const documents = files.map((file) => {
 // Use the same embedded game art as the schematics. Only export images the pages use.
 const badges = new Map(),
   yields = new Map()
+export let tailorsDesign
 export const images = new Map()
 for (const key of ["bakers", "tailors", "apothecaries"]) {
   const doc = load(fs.readFileSync("assets/static/schematics/" + key + "/index.html", "utf8"))
-  const { icons } = JSON.parse(doc("#design").text())
-  // Share the original artwork with the three Tailors’ examples. A separate
+  const design = JSON.parse(doc("#design").text())
+  const { icons } = design
+  // Share the original artwork with all Tailors’ views. A separate
   // directory avoids collisions with the inline yield icons and mod resources.
   if (key === "tailors") {
+    tailorsDesign = { rules: design.rules, materials: design.materials }
     for (const [name, uri] of Object.entries(icons)) {
-      if (name === name.toUpperCase() && !["COTTON", "SILK"].includes(name)) continue
+      if (
+        name === name.toUpperCase() &&
+        !["COTTON", "SHEEP", "DYES", "SILK", "SILVER"].includes(name)
+      )
+        continue
       image("tailors/" + name.toLowerCase(), uri)
     }
   }

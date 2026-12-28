@@ -5,6 +5,7 @@ import "@fontsource-variable/source-serif-4"
 import "@fontsource-variable/source-sans-3"
 import "../style.css"
 import TailorsGuide from "../tailors/Guide.astro"
+import Overview from "../tailors/Overview.astro"
 export function getStaticPaths() {
   const routes = pages.map((p, i) => ({ params: { slug: p.id || undefined }, props: { p, i } }))
   const items = pages.filter((p) => p.group === "Extras")
@@ -34,6 +35,7 @@ export function getStaticPaths() {
 }
 const { p, i } = Astro.props
 const guide = p.key.startsWith("tailors-") ? p.key.slice(8) : null
+const overview = ["atlas", "ledger", "cards"].includes(guide)
 const groups = { design: "Design", quarters: "Quarters", Extras: "Extras" }
 const home = pages[0].url
 const accent = guide
@@ -104,35 +106,50 @@ const accent = guide
           <nav aria-label={label}>
             <div class="cap">{label}</div>
             {pages
-              .filter((x) => x.group === group)
+              .filter(
+                (x) => x.group === group && !["tailors-ledger", "tailors-cards"].includes(x.key),
+              )
               .map((x) => (
-                <a href={x.url} aria-current={x.id === p.id ? "page" : undefined}>
+                <a
+                  href={x.url}
+                  aria-current={
+                    x.id === p.id || (overview && x.key === "tailors-atlas") ? "page" : undefined
+                  }
+                >
                   {x.icon && <img src={x.icon} alt="" />}
-                  {x.id === "quarters" ? "Quarter overview" : x.id ? x.title : "Overview"}
+                  {x.key === "tailors-atlas"
+                    ? "Tailors’ overview"
+                    : x.id === "quarters"
+                      ? "Quarter overview"
+                      : x.id
+                        ? x.title
+                        : "Overview"}
                 </a>
               ))}
           </nav>
         ))}
       </aside>
       <main>
-        <div class="intro">
-          {guide && <img class="crest" src={base + "images/tailors.png"} alt="" />}
-          {p.icon && <img class="crest" src={p.icon} alt="" />}
-          <div>
-            <div class="cap">
-              {groups[p.group]} <span> / </span> {guide ? "Tailors’ Quarter" : "Civilization VI"}
+        {!overview && (
+          <div class="intro">
+            {guide && <img class="crest" src={base + "images/tailors.png"} alt="" />}
+            {p.icon && <img class="crest" src={p.icon} alt="" />}
+            <div>
+              <div class="cap">
+                {groups[p.group]} <span> / </span> {guide ? "Tailors’ Quarter" : "Civilization VI"}
+              </div>
+              <h1 id={p.titleAnchor}>{p.title}</h1>
             </div>
-            <h1 id={p.titleAnchor}>{p.title}</h1>
+            {p.icon && (
+              <button id="enlarge">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+                </svg>
+                Expand diagram
+              </button>
+            )}
           </div>
-          {p.icon && (
-            <button id="enlarge">
-              <svg viewBox="0 0 24 24">
-                <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
-              </svg>
-              Expand diagram
-            </button>
-          )}
-        </div>
+        )}
         {p.sections.length > 0 && (
           <nav class="tabs" aria-label="On this page">
             <a class="active" href="#top">
@@ -143,8 +160,8 @@ const accent = guide
             ))}
           </nav>
         )}
-        <article set:html={p.html} />
-        {guide && <TailorsGuide view={guide} />}
+        {overview ? <Overview view={guide} /> : <article set:html={p.html} />}
+        {guide && !overview && <TailorsGuide view={guide} />}
         <footer>
           {pages[i - 1] && <a href={pages[i - 1].url}>← {pages[i - 1].title}</a>}
           {pages[i + 1] && (

@@ -1,0 +1,169 @@
+---
+import { base } from "../../settings.mjs"
+import { placement, topics, art, pins, routes, y, pair } from "./overview.mjs"
+import { cards, ledger } from "./tableau.mjs"
+import { atlas } from "./atlas.mjs"
+import "./overview.css"
+const { view } = Astro.props
+const detail = topics()
+const styles = { atlas: "City atlas", ledger: "Trade ledger", cards: "Building cards" }
+const display = { atlas, ledger, cards }[view]
+const root = base + "Extras/tailors-"
+---
+
+<article class="overview" data-format={view}>
+  <div class="view-head">
+    <button
+      class="inspect-rule"
+      type="button"
+      aria-label="Quarter design rules"
+      data-topic="quarter"
+    >
+      <img src={base + "images/tailors.png"} alt="" />
+    </button>
+    <div>
+      <div class="cap">Tailors’ Quarter · Culture</div>
+      <h1>{styles[view]}</h1>
+    </div>
+    <nav aria-label="Quarter overviews">
+      {Object.entries(styles).map(([v, label]) => (
+        <a href={root + v + "/"} aria-current={view === v ? "page" : undefined}>
+          {label}
+        </a>
+      ))}
+    </nav>
+  </div>
+  <div class="board">
+    <Fragment set:html={placement()} />
+    <Fragment set:html={display()} />
+    {view !== "ledger" && (
+      <div class="flow-note">
+        <Fragment
+          set:html={pins(
+            "base",
+            `Material improvement ${pair()} ⇄ Buyer ${y("+1", "culture")}`,
+            "w f",
+          )}
+        />
+        <Fragment
+          set:html={pins(
+            "local",
+            `Workshop ${pair()} ⇄ Tailor &amp; Fashion House ${y("+1", "culture")} each`,
+            "w t f",
+          )}
+        />
+      </div>
+    )}
+    <Fragment set:html={routes()} />
+    <div class="conditions">
+      <button class="inspect-rule" data-topic="local">
+        Tailor and Fashion House each require the Workshop.
+      </button>
+      <button class="inspect-rule" data-topic="special">
+        <strong>Services &amp; routes</strong> need improved Base Materials. The Fashion House also
+        needs improved Specialty Materials.
+      </button>
+    </div>
+  </div>
+  <div class="caption">
+    <span>
+      {view === "atlas"
+        ? "Illustrative locations. The Dockmaster boosts Renaissance Era or earlier naval units. "
+        : ""}
+      {view !== "ledger"
+        ? "⇄ shows seller gains on the left and customer gains on the right. "
+        : ""}
+      Select a component for its rules.
+    </span>
+    <a href={base + "quarters/tailors/"}>Original schematic ↗</a>
+  </div>
+  <nav class="deep" aria-label="Explore the examples">
+    <b>Explore further</b>
+    {Object.entries({
+      story: "Follow the cloth",
+      map: "Plan a Quarter",
+      sales: "Compare sales",
+    }).map(([k, label]) => (
+      <a href={root + k + "/"}>{label} →</a>
+    ))}
+  </nav>
+  <dialog aria-labelledby="rule-title" class="rule-dialog">
+    <div class="rule-head">
+      <span class="rule-badge"></span>
+      <section>
+        <h2 id="rule-title"></h2>
+        <small></small>
+      </section>
+      <button type="button" aria-label="Close rules">
+        ×
+      </button>
+    </div>
+    <section class="rule-body"></section>
+  </dialog>
+  {Object.entries(detail).map(([id, t]) => (
+    <template id={"rule-" + id} data-title={t.title} data-subtitle={t.subtitle}>
+      <span set:html={art(t.key)} />
+      <div>
+        <Fragment set:html={t.body} />
+        <div class="also">
+          {t.more.map((k) => (
+            <button type="button" data-topic={k}>
+              {detail[k].title}
+            </button>
+          ))}
+        </div>
+      </div>
+    </template>
+  ))}
+</article>
+<script>
+  const area = document.querySelector<HTMLElement>(".overview")
+  if (area) {
+    const modal = area.querySelector<HTMLDialogElement>(".rule-dialog")!
+    const close = modal.querySelector("button")!
+    const board = area.querySelector<HTMLElement>(".board")!
+    const cells = Array.from(board.querySelectorAll<HTMLElement>("[data-lines]"))
+    function trace(target: EventTarget | null) {
+      const groups = (target as Element | null)?.closest<HTMLElement>("[data-lines]")?.dataset.lines
+      for (const cell of cells) {
+        const match =
+          !!groups &&
+          !!cell.dataset.lines &&
+          groups.split(" ").some((id) => cell.dataset.lines!.split(" ").includes(id))
+        cell.classList.toggle("faded", !!groups && !!cell.dataset.lines && !match)
+      }
+    }
+    board.addEventListener("pointerover", (e) => {
+      if (e.pointerType === "mouse") trace(e.target)
+    })
+    board.addEventListener("pointerleave", () => trace(null))
+    board.addEventListener("focusin", (e) => trace(e.target))
+    board.addEventListener("focusout", () => trace(null))
+    close.onclick = () => modal.close()
+    area.addEventListener("click", (event) => {
+      const id = (event.target as Element).closest<HTMLElement>("[data-topic]")?.dataset.topic
+      if (!id) return
+      const template = area.querySelector<HTMLTemplateElement>("#rule-" + id)!
+      const [icon, content] = template.content.children
+      modal.querySelector(".rule-badge")!.replaceChildren(icon.cloneNode(true))
+      modal.querySelector("h2")!.textContent = template.dataset.title!
+      modal.querySelector("small")!.textContent = template.dataset.subtitle!
+      modal.querySelector(".rule-body")!.replaceChildren(content.cloneNode(true))
+      trace(null)
+      if (!modal.open) modal.showModal()
+      modal.scrollTop = 0
+      close.focus({ preventScroll: true })
+    })
+    modal.addEventListener("click", (event) => {
+      if (event.target !== modal) return
+      const box = modal.getBoundingClientRect()
+      if (
+        event.clientX < box.left ||
+        event.clientX > box.right ||
+        event.clientY < box.top ||
+        event.clientY > box.bottom
+      )
+        modal.close()
+    })
+  }
+</script>
