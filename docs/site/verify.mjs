@@ -54,6 +54,35 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   assert.equal($("link[rel=canonical]").attr("href"), urlFor(path))
   assert(!/\{\{\w+\}\}|\[\[/.test($("article").text()), file + " has unresolved Markdown")
   checkLinks($, file)
+  if (/^Extras\/tailors-(atlas|ledger|cards)\/$/.test(path)) {
+    // The full cast must be visible in the overview itself, outside the detail dialogs.
+    for (const id of [
+      "workshop",
+      "tailor",
+      "fashion",
+      "routes",
+      "base",
+      "special",
+      "lighthouse",
+      "market",
+      "temple",
+      "amphitheater",
+      "bolshoi",
+      "broadway",
+      "sydney",
+      "dock",
+      "sacristan",
+      "manager",
+      "dancer",
+      "actor",
+      "singer",
+    ]) {
+      assert($(`.board [data-topic="${id}"]`).length, file + " missing " + id)
+      assert.equal($("#rule-" + id).length, 1, file + " missing rules for " + id)
+    }
+    assert.equal($(".view-head nav a").length, 3)
+    assert.equal($(".deep a").length, 3)
+  }
   const expected =
     path === "design/supply-chain-framework/" ? 6 : /^quarters\/.+\/$/.test(path) ? 1 : 0
   assert.equal($("iframe").length, expected, file)
