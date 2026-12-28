@@ -1,0 +1,60 @@
+{
+  "hero": "CSC_BAKERS_Water_Mill",
+  "checks": {
+    "ao": {
+      "state": "partial",
+      "note": "28 Dec 2026. Worked sack display only. Shared 01 r049, static contacts at radius 10, 128 rays per texel plus isolated self AO. Atlas pack round trip, mapped AO self-check and native UV2 parity passed. Raw visibility and recipe in the shared atlas. See project/docs/art/bakers-flour-integration.md.",
+      "rule": "49c8bd7f2e92a52f19e55be6a39aebd8209bf9705181029edb9cd149b59bf1b2",
+      "date": "2026-12-28T16:13:24+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/BAKERS/Water Mill/CSC_BAKERS_Water_Mill.blend": "28ae8e4fa9e1d0cd41146b4ee4a321cad672cae7b7885a70d1cb427a72c1b833",
+        "Civ Supply Chains/Textures/CSC_Props_Shared_01_AO.dds": "4d40dceec8b10ebea1733c933363ca199666134eb55739fc1f1aa11a24addb77",
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Water_Mill.fgx": "058b670361bdfd88a784215d64fa285572ffd9b9e18e5d4dbe6878e9f0035866",
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Water_Mill.geo": "bde01b697cfb3d08ed8610b4898d9fde7c439ad0851af168d0fd5761d0e59c87"
+      }
+    },
+    "assembly": {
+      "state": "partial",
+      "note": "12 distinct fixed sacks in both variants. Coincident 08 retired. Service keeps Variant_2 and two existing cart attachments. Worked only. All five AST states and native skeleton verified. Desktop/Codex/Mill-sacks-48/assembly-checks.json.",
+      "rule": "ced326bd19352cda490b0df1333fcc8ab04045e729117107f8589641072bdbcf",
+      "date": "2026-12-28T16:13:24+00:00",
+      "files": {
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Water_Mill.fgx": "058b670361bdfd88a784215d64fa285572ffd9b9e18e5d4dbe6878e9f0035866",
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Water_Mill.geo": "bde01b697cfb3d08ed8610b4898d9fde7c439ad0851af168d0fd5761d0e59c87",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill.ast": "086eb40310e1738f99ff3be275b9a840a59ed6be76ea56e85869e9c08ff01488",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill_2.ast": "c697b70385944135936e414eef9e6a5b352aa6f908e718ba7c6118b86675864d"
+      }
+    },
+    "cook": {
+      "state": "checked",
+      "note": "28 Dec 2026. Both MSBuild cooks succeeded with zero warnings and errors. Bakers strict audit returned zero findings. Installed and workspace Tilebases kept separate to preserve unrelated edits. Shared AO payload identical.",
+      "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
+      "date": "2026-12-28T16:13:24+00:00",
+      "files": {
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Water_Mill.fgx": "058b670361bdfd88a784215d64fa285572ffd9b9e18e5d4dbe6878e9f0035866",
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Water_Mill.geo": "bde01b697cfb3d08ed8610b4898d9fde7c439ad0851af168d0fd5761d0e59c87",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill.ast": "086eb40310e1738f99ff3be275b9a840a59ed6be76ea56e85869e9c08ff01488",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill_2.ast": "c697b70385944135936e414eef9e6a5b352aa6f908e718ba7c6118b86675864d",
+        "Civ Supply Chains/Textures/CSC_Props_Shared_01_AO.dds": "4d40dceec8b10ebea1733c933363ca199666134eb55739fc1f1aa11a24addb77",
+        "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "9c531e1d56f5870961ee84a6741850be65d6fa9903c13c8b0b0e5f20ef2ee49a",
+        "Cooked/BLPs/SHARED_DATA/TEXTURE_CSC_Props_Shared_01_AO": "14e275d679819fbff91e1f3a0c9c0eb14f54dc496ab770582dff1f8061a44476"
+      }
+    },
+    "game": {
+      "state": "partial",
+      "note": "28 Dec 2026 DX11 daytime self-check at maximum vanilla zoom, Enhanced Camera off. Desktop/Codex/Mill-sacks-48/game/River-*.png. Fixed stock present in standard and Service, absent when pillaged and back on repair. Other states checked via assembly resolver.",
+      "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
+      "date": "2026-12-28T16:17:50+00:00",
+      "files": {
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Water_Mill.fgx": "058b670361bdfd88a784215d64fa285572ffd9b9e18e5d4dbe6878e9f0035866",
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Water_Mill.geo": "bde01b697cfb3d08ed8610b4898d9fde7c439ad0851af168d0fd5761d0e59c87",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill.ast": "086eb40310e1738f99ff3be275b9a840a59ed6be76ea56e85869e9c08ff01488",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill_2.ast": "c697b70385944135936e414eef9e6a5b352aa6f908e718ba7c6118b86675864d",
+        "Civ Supply Chains/Textures/CSC_Props_Shared_01_AO.dds": "4d40dceec8b10ebea1733c933363ca199666134eb55739fc1f1aa11a24addb77",
+        "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "9c531e1d56f5870961ee84a6741850be65d6fa9903c13c8b0b0e5f20ef2ee49a",
+        "Cooked/BLPs/SHARED_DATA/TEXTURE_CSC_Props_Shared_01_AO": "14e275d679819fbff91e1f3a0c9c0eb14f54dc496ab770582dff1f8061a44476"
+      }
+    }
+  },
+  "next": "Review the Worked flour displays in Desktop/Codex/Mill-sacks-48/game with Henno. Preserve earlier holds, lamp placements, damage states and movement. No wider asset approval."
+}

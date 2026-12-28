@@ -606,6 +606,22 @@
 			<m_ObjectName text="CSC_TAILORS_Tailor_Kiosk"/>
 		</Element>
 		<Element>
+			<m_EntryID text="CSC_TAILORS_Lantern"/>
+			<m_ObjectName text="CSC_TAILORS_Lantern"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_BAKERS_Water_Mill_Lantern"/>
+			<m_ObjectName text="CSC_BAKERS_Water_Mill_Lantern"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Wall_Lantern"/>
+			<m_ObjectName text="CSC_TAILORS_Wall_Lantern"/>
+		</Element>
+		<Element>
+			<m_EntryID text="CSC_TAILORS_Lamppost"/>
+			<m_ObjectName text="CSC_TAILORS_Lamppost"/>
+		</Element>
+		<Element>
 			<m_EntryID text="CSC_TAILORS_Tailor_Kiosk_2"/>
 			<m_ObjectName text="CSC_TAILORS_Tailor_Kiosk_2"/>
 		</Element>

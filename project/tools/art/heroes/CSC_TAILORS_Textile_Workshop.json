@@ -520,6 +520,7 @@
     "CSC_ALL_Organic_Patch_L": 1
   },
   "props": {
+    "CSC_TAILORS_Wall_Lantern": 1,
     "CSC_TAILORS_Textile_Workshop_Loom": 1,
     "CSC_TAILORS_Textile_Workshop_Rack": 1,
     "CSC_ALL_Textile_Bale": 4,

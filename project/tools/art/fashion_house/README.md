@@ -1,5 +1,14 @@
 # Fashion House · Pair 10
 
+The current Standard and Service ASTs suspend `CSC_TAILORS_Lantern`
+from the balcony above the front door. Preserve the shared
+`DLBONE_CSC_Fashion_Sales` attachment for both the mesh and the point.
+In house coordinates the glass centre is (0, −8.55, 27.00).
+The stem reaches Z 35.35 and seats 0.35 into the underside of the balcony.
+The light matches the Tailor entrance
+at radius 7.00 and intensity 2.00. The prop uses the Tailor paint material and shared
+amber window mask. The wall bracket version now serves the Tailor and storage.
+
 **Coach update, 27 December.** This historical pair uses the original
 coach scale. The [revision 03 coach and wardrobe](../../../docs/art/fashion-house-coach.md)
 already include that scale. Keep the saved 1.2 placement. Preserve the current

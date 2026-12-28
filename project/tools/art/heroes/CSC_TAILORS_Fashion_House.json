@@ -743,15 +743,34 @@
     }
   },
   "props": {
+    "CSC_TAILORS_Lantern": 1,
     "CSC_TAILORS_Fashion_House_Gown": 1,
     "CSC_TAILORS_Fashion_House_Mirror": 1,
     "CSC_TAILORS_Fashion_House_Screen": 1,
     "CSC_TAILORS_Fashion_House_Coat": 1,
     "CSC_TAILORS_Fashion_House_Arbor": 1,
-    "CSC_TAILORS_Fitting_Shrub_Long_Flowered_White": 4,
-    "CSC_TAILORS_Fitting_Shrub_Long": 4,
-    "CSC_TAILORS_Fitting_Shrub_Long_Flowered_Color": 4,
-    "CSC_TAILORS_Fitting_Shrub_Round_Single_Flowered_White": 8
+    "CSC_TAILORS_Fitting_Shrub_Long_Flowered_White": 3,
+    "CSC_TAILORS_Fitting_Shrub_Long": 3,
+    "CSC_TAILORS_Fitting_Shrub_Long_Flowered_Color": 3,
+    "CSC_TAILORS_Fitting_Shrub_Round_Single_Flowered_White": 6
+  },
+  "service_placements": {
+    "CSC_TAILORS_Fashion_House_Gown": {
+      "standard": [177.01838, 10.38263, 0, 0.932357, 1],
+      "service": [176.67875, 11.94148, 0, 0.932357, 1]
+    },
+    "CSC_TAILORS_Fashion_House_Mirror": {
+      "standard": [143.25705, 51.46221, 0, -0.227557, 0.908058],
+      "service": [142.78494, 48.90130, 0, -0.227557, 0.908058]
+    },
+    "CSC_TAILORS_Fashion_House_Arbor": {
+      "standard": [201.44133, 21.29543, 0, 0.585036, 1],
+      "service": [199.98960, 20.51019, 0, 0.585036, 1]
+    },
+    "CSC_TAILORS_Fitting_Shrub_Round_Single_Flowered_White": {
+      "standard": [130.80009, -2.49717, -0.35, 1.762782, 0.34],
+      "service": [132.02604, -1.72367, -0.35, 1.762782, 0.34]
+    }
   },
   "wear_states": [
     "Worked",

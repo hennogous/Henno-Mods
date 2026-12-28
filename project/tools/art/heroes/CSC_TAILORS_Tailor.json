@@ -109,13 +109,13 @@
     "Worked": {
       "hanging sample above the counter": [
         [
-          39,
-          -14,
+          34.60615242,
+          -11.9619376,
           18
         ],
         [
-          0,
-          -1,
+          0.5,
+          -0.8660254,
           0
         ],
         8.24
@@ -502,6 +502,7 @@
     "CSC_TAILORS_Tailor_Cutting": 1,
     "CSC_TAILORS_Tailor_Fitting": 1,
     "CSC_TAILORS_Tailor_Kiosk": 1,
+    "CSC_TAILORS_Wall_Lantern": 1,
     "CSC_ALL_Oval_Table": 1
   },
   "construction_supplies": [

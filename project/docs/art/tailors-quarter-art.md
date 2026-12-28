@@ -154,9 +154,12 @@ and the service cart occupies the short road in front on the right.
 |---|---|---|---|
 | 02 | Workshop alone | 02, M | Well, no sled |
 | 03 | Tailor left | 03, L | Well, textile sled |
-| 04 | Fashion House right | 04, L | Fountain, textile sled |
-| 05 | Both | 05, L | Fountain, textile sled |
-| 06 | Both, all Services | 05, L_2 | Fountain, textile sled |
+| 04 | Fashion House right | 04, L | Plain fountain, textile sled |
+| 05 | Both | 05, L | Needle sculpture, lamppost, textile sled |
+| 06 | Both, all Services | 05, L_2 | Needle sculpture, lamppost, textile sled |
+
+The [lamppost](quarter-emissive-atlases.md) appears with the sculpture.
+The unloading lantern is the only light on the L storage building.
 
 The archived kit FGX has 1,155 building vertices and 414 fixed equipment
 vertices. The standing building spans about 125 × 104 along the district

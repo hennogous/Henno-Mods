@@ -125,6 +125,10 @@
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary.ast": "c45bf1a52466eb1683fab2d2eff1064c196dc12e12314f126cdc609bf2012ec4",
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "dfee7f77fc947352663abfa76b2aa34afb04fb4354369ccb97d81e24150bf65d",
         "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_Bench.ast": "466b0b205a61dd685cac7ae3de79aba2d5b21ee7ffb89c52d04e1e1e11fa3102"
+      },
+      "stale": {
+        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast"
       }
     },
     "audits": {
@@ -143,8 +147,8 @@
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "audits": "changed or missing project/tools/art/aprons/verify.py",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "assembly": "Share the standard independently pivoted bench between the normal and Surgeon layouts. Retain the cart, roof, ground wear and debris."
+        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast"
       }
     },
     "preview": {
@@ -162,7 +166,7 @@
       "stale": {
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
         "preview": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast"
       }
     },
@@ -196,24 +200,20 @@
         "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Cobbles.fgx",
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "assembly": "Share the standard independently pivoted bench between the normal and Surgeon layouts. Retain the cart, roof, ground wear and debris."
+        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast"
       }
     },
     "cook": {
       "state": "checked",
-      "note": "27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
+      "note": "Both SDK cooks passed. Verified AST and Tilebases deployments in workspace and installed mod. No Quarter audit findings. Shared lamp leaves direct and bespoke budgets unchanged. Earlier evidence for the previous installation follows. 27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-27T18:32:48+00:00",
+      "date": "2026-12-28T15:12:41+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary.ast": "c45bf1a52466eb1683fab2d2eff1064c196dc12e12314f126cdc609bf2012ec4",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "4001a8f10fca52b630b2a6e8e6d8dc71b80c9812450cf31ff5666668b2acdbb6",
-        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp": "15590360aaec4d58fe4d614a96cb004eb23825159096f1f2be958fcd7f6dd287",
-        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp": "21c217badfd0060df8da0d07b0e6faa9c8da97d268fe94ac49f5797426edb5f2"
-      },
-      "stale": {
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
-        "assembly": "Share the standard independently pivoted bench between the normal and Surgeon layouts. Retain the cart, roof, ground wear and debris."
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-41/lanterns-manifest.json": "fdd6e8af7536673f59d4f282345a485a1917841a4ff5726ab4ff7c89a21d0e28",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-42/river-manifest.json": "4e1f0704ca01653937553082c7cf06c16417559a1e8191aaf3b523af91ca5b9b",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-43/flow-manifest.json": "d37ae642f37423405e1e3849c8a2e0715be1b94ccd355a7a4ea632f8caa7e00b",
+        "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "7f535f59c22b8707f837f141f2120ce46bb1009e16b5a2fb5c6cadd0b031a291"
       }
     },
     "structure": {
@@ -266,12 +266,14 @@
     },
     "lighting": {
       "state": "partial",
-      "note": "27 Dec r004. Lit dormer between wooden slats. Both side UV3 spans shifted left. Existing master lacks Export and Review scenes. Dimmer windows. Native and lighting audits passed. Blender self-checks in Desktop/Codex/hero-windows-1227/dimmer. Earlier evidence follows. 27 Dec. Shared r003 window paint. Compared Firaxis Commercial and Campus lights and retained the lower-right historical Bakers quadrant at all mips. Native and calibration checks passed. Blender self-check at Desktop/Codex/hero-windows-1227/emissive. Cook and gameplay review pending. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. One light on the counter and flasks in the dispensary arch. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. Dispensary, gain 0.82. Filtered Y95 0.207 to 0.135. Upper panes retain dark bars. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change. Earlier evidence follows. Shared E and UV3 preserved. Both Worked paints checked at midnight on 03. Recheck shell. E calibration passed. Warm windows at midnight, dark in damage and construction. Recheck after repaint. • adbaac4c — Checked shared E, active midnight and day and dark whole-district Construction/Pillaged night. No new inactive midnight capture in final install.",
+      "note": "Arch edge at dispensary and terrace table. Standard and Service use the shared radius 7 intensity 2 Night point with an emissive lantern. Blender contact self-check passed. Earlier evidence for the previous installation follows. 27 Dec r004. Lit dormer between wooden slats. Both side UV3 spans shifted left. Existing master lacks Export and Review scenes. Dimmer windows. Native and lighting audits passed. Blender self-checks in Desktop/Codex/hero-windows-1227/dimmer. Earlier evidence follows. 27 Dec. Shared r003 window paint. Compared Firaxis Commercial and Campus lights and retained the lower-right historical Bakers quadrant at all mips. Native and calibration checks passed. Blender self-check at Desktop/Codex/hero-windows-1227/emissive. Cook and gameplay review pending. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. One light on the counter and flasks in the dispensary arch. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. Dispensary, gain 0.82. Filtered Y95 0.207 to 0.135. Upper panes retain dark bars. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change. Earlier evidence follows. Shared E and UV3 preserved. Both Worked paints checked at midnight on 03. Recheck shell. E calibration passed. Warm windows at midnight, dark in damage and construction. Recheck after repaint. • adbaac4c — Checked shared E, active midnight and day and dark whole-district Construction/Pillaged night. No new inactive midnight capture in final install.",
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
-      "date": "2026-12-27T15:55:37+00:00",
+      "date": "2026-12-28T14:58:33+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_ALL_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4",
-        "Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary.fgx": "e9d297e8fdaf8fd541a441a9413ed60a697a3d4d5d9f16fa59e37b83288ff53e"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary.ast": "82fa1a9c5970b4d0f106a5b7317615cd209ec49dcf892c90471488328078ccf3",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast": "e3f580b112b1b707764cfece4cc1cf0215085ee8d40e866350960147adbec801",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Wall_Lantern.ast": "c26988776c26ea11b6fb5bb5b2f44933d8c642945b441a934014b7c884981597",
+        "Civ Supply Chains/Lights/DL_CSC_Tailor_Sales.lit": "c84c25aa5aa932262cce1c4270018c74fbca3b96d1f90a716af466c0bf279c3e"
       }
     },
     "ao": {
@@ -313,7 +315,7 @@
       },
       "stale": {
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Cobbles.fgx",
@@ -322,18 +324,18 @@
     },
     "game": {
       "state": "partial",
-      "note": "27 Dec 2026. Henno approved the shelter-live lighting settings. DX11 self-check in Desktop/Codex/Bakers-Loft-20261227/service-live (A-*). Real city, forced Service art, vanilla max zoom. Standard and Service midnight, shops, producer, district, stacked damage, both repair orders and Service daylight. Dispensary and window light switch with damage. Native SetPillaged, no turn-based repair or disaster. Review covers the shelter cook only. Earlier evidence and holds. DX11 vanilla maximum. 000, 110, 111, 110 and restored 111 verified, store changes on 06 only. Midnight, pillage and repair captures. Direct SetPillaged caused sources 000 with mirror 111 in damage capture. Restored 111. Pantry barrel also visible Unbuilt and Unworked in both variants. • adbaac4c — Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout/second. Actual 000 and 111, repair, active midnight, 24 icon resolutions and isolated state previews at vanilla maximum. Stacked Strategic View damage on simultaneous manual pillage. Normal pillage refresh and terrain extremes still open. • 005bd7a0 — Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout/gated • 143.9 seconds to map. Confirmed stoppage on either or both endpoints in the live test city, donkey moving after repair. FireTuner sequential hits show one sprite, same-command damage still overlaps. Ordinary player pillage and terrain extremes not verified.",
+      "note": "DX11 maximum vanilla zoom. Standard and forced Service by night, Service by day. Pillage and repair of all three buildings checked. Self-check only. Earlier evidence for the previous installation follows. 27 Dec 2026. Henno approved the shelter-live lighting settings. DX11 self-check in Desktop/Codex/Bakers-Loft-20261227/service-live (A-*). Real city, forced Service art, vanilla max zoom. Standard and Service midnight, shops, producer, district, stacked damage, both repair orders and Service daylight. Dispensary and window light switch with damage. Native SetPillaged, no turn-based repair or disaster. Review covers the shelter cook only. Earlier evidence and holds. DX11 vanilla maximum. 000, 110, 111, 110 and restored 111 verified, store changes on 06 only. Midnight, pillage and repair captures. Direct SetPillaged caused sources 000 with mirror 111 in damage capture. Restored 111. Pantry barrel also visible Unbuilt and Unworked in both variants. • adbaac4c — Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout/second. Actual 000 and 111, repair, active midnight, 24 icon resolutions and isolated state previews at vanilla maximum. Stacked Strategic View damage on simultaneous manual pillage. Normal pillage refresh and terrain extremes still open. • 005bd7a0 — Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout/gated • 143.9 seconds to map. Confirmed stoppage on either or both endpoints in the live test city, donkey moving after repair. FireTuner sequential hits show one sprite, same-command damage still overlaps. Ordinary player pillage and terrain extremes not verified.",
       "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
-      "date": "2026-12-27T15:38:54+00:00",
+      "date": "2026-12-28T14:58:34+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/A-active-view.png": "795009799252962e9ea21a1a5785f70c000f0eacc3f8faa2b3af4e5cb87752ed",
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/A-all-view.png": "f54e9dc6d138680a6bb9593a8367b9a2a5b7342756ddd86a311665ddccc957db",
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/A-restored-view.png": "10f2c6b8fdbba1c0bb2e51854aac1aad1df4fb89c5ef564e689e7de582b1fb16"
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-41/game/A-Standard-vanilla.png": "12732047ca871b6f724c135fd78ac8015d4a9eac3bab876124e2160ed5d4f6f4",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-41/game/A-Service-vanilla.png": "f28f9ca9df6e427b530ae8a43e27d56134d3e96b0eb46673579b4e37a97a854b",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-41/game/A-Day-vanilla.png": "cf22e6f125205c626327914a7a89d933ee2bd22a0f8c9f5ccffb5aeddb72d245",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-41/game/A-Pillaged-vanilla.png": "9f4ca8769f5cb49e90ceda149f3efc7ae40591db7d3956a2d0dfd55cd1c10319",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-41/game/A-Restored-vanilla.png": "76d307520886e823adf2509b33f4f7c5a6ce2b262b21678c8c249b6a037ca91f"
       },
       "stale": {
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
-        "assembly": "Share the standard independently pivoted bench between the normal and Surgeon layouts. Retain the cart, roof, ground wear and debris."
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp"
       }
     },
     "handoff": {
@@ -351,9 +353,9 @@
         "audits": "changed or missing project/tools/art/aprons/verify.py",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
         "handoff": "changed or missing project/tools/art/aprons/README.md",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
-        "assembly": "Share the standard independently pivoted bench between the normal and Surgeon layouts. Retain the cart, roof, ground wear and debris."
+        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast"
       }
     },
     "acceptance": {
@@ -364,12 +366,12 @@
       "stale": {
         "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Apothecary_Cobbles.fgx",
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
+        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
         "game": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast",
-        "assembly": "Share the standard independently pivoted bench between the normal and Surgeon layouts. Retain the cart, roof, ground wear and debris.",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast",
         "audits": "changed or missing project/tools/art/aprons/verify.py",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Apothecary_2.ast",
         "handoff": "changed or missing project/tools/art/aprons/README.md",
@@ -378,5 +380,5 @@
       }
     }
   },
-  "next": "Review G/M in daylight and at night at vanilla maximum zoom. Check exposed edges on live terrain at maximum zoom and during zoom transitions. Retain Apoth-Closeout/gated review and prior pillage, terrain, lighting and acceptance checks. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain. Check the shared standard bench on the Surgeon appearance at distance during the next live review."
+  "next": "Review the new lamps with Henno at vanilla maximum zoom. See Desktop/Codex/Quarters-lamps-41/game and Quarters-lamps-43/game for evidence. Preserve previous holds. Review G/M in daylight and at night at vanilla maximum zoom. Check exposed edges on live terrain at maximum zoom and during zoom transitions. Retain Apoth-Closeout/gated review and prior pillage, terrain, lighting and acceptance checks. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain. Check the shared standard bench on the Surgeon appearance at distance during the next live review."
 }

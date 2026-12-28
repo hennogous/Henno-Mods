@@ -19,6 +19,7 @@
   "attached_wear": {"CSC_ALL_Curved_Path": 1},
   "optional_culling": ["CSC_ALL_Curved_Path"],
   "props": {
+    "CSC_TAILORS_Wall_Lantern": 1,
     "DIS_COM_Crate": 1,
     "CSC_ALL_Barrel_Classical_Worked": 1,
     "CSC_APOTHECARIES_Herbalist_Mortar": 1,

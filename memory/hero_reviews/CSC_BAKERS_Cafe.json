@@ -5,7 +5,10 @@
       "state": "partial",
       "note": "Removed ring wall and one loose table. Fourteen 44 unit circles on same Tailor cell. Check grade and decal joins live.",
       "rule": "d919f0efb3d86b415cda95f8a6b77ac881e6138f2dbc93d1e8aa33397acaabf5",
-      "date": "2026-12-26T20:00:16+00:00"
+      "date": "2026-12-26T20:00:16+00:00",
+      "stale": {
+        "blockout": "changed or missing C:/Users/Shadow/Desktop/Codex/Cafe-Terrace-1226/Pergola-Outward/Cafe Pergola.blend"
+      }
     },
     "wiring": {
       "state": "partial",
@@ -21,25 +24,25 @@
       "stale": {
         "yard": "changed or missing project/tools/art/aprons/layout.py",
         "brief": "Henno requests a study only. Square dark timber and glass terrace wrapping left front corner, booths, right access per plan, omit left window and one loose table group.",
-        "blockout": "Clarification from Henno move the entire extension outward so patrons can reach the corner booth.",
+        "blockout": "changed or missing C:/Users/Shadow/Desktop/Codex/Cafe-Terrace-1226/Pergola-Outward/Cafe Pergola.blend",
         "structure": "Henno selected the outward pergola for production of standard and Service, matching 2D and local install.",
         "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_ALL_Stage_4_Cobble_Decals.fgx",
         "shell": "Henno requests more rubble on the terrace and suggests hiding the clean deck. Remove it in Construction and open up the Pillaged floor to the fitted ruins.",
         "effects": "Henno requests more debris. Restore old major roof span and refit the smaller debris to the collapsed fittings.",
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast",
+        "lighting": "Move the street-side lantern to Hennos red mark on the Quarters-lamps-43 river screenshot. Preserve all prior holds.",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
       }
     },
     "cook": {
       "state": "checked",
-      "note": "27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
+      "note": "Both SDK cooks and deployment checks passed. Bakers Quarter audit returned zero findings. Previous check. Both SDK cooks passed. Verified AST and Tilebases deployments in workspace and installed mod. No Quarter audit findings. Shared lamp leaves direct and bespoke budgets unchanged. Earlier evidence for the previous installation follows. 27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-27T18:32:49+00:00",
+      "date": "2026-12-28T15:41:28+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe.ast": "0fcb237b494b646d0ba080ed448d79b04742d802e84e7aa4f0b84a027847dab7",
-        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast": "2f69e636fc4540caeb7e9cb54fb4b020415d073db78100129011f0bec30ecac7",
-        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp": "15590360aaec4d58fe4d614a96cb004eb23825159096f1f2be958fcd7f6dd287",
-        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp": "21c217badfd0060df8da0d07b0e6faa9c8da97d268fe94ac49f5797426edb5f2"
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-44/marks-manifest.json": "f27ca549b383d5d36c860c8ecc3301cd2503ab930c5c4e21d37d8af0d1e4c0c1",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-45/marks-manifest.json": "94229a7b99822492feea555b83249d01e9a0d359f4d0c77912a9b61933c0cdb4",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-46/marks-manifest.json": "5185a8ef4f52a7eb2c16d8236dfbf2a0fac93dbd1b48b69b630209d79e9303d8",
+        "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "28a8e71988366870fdef77e50cd9e02b53a58f20bfd4397d2f8134ad4f3ee16a"
       }
     },
     "audits": {
@@ -57,12 +60,12 @@
         "yard": "changed or missing project/tools/art/aprons/layout.py",
         "audits": "changed or missing project/tools/art/aprons/verify.py",
         "brief": "Henno requests a study only. Square dark timber and glass terrace wrapping left front corner, booths, right access per plan, omit left window and one loose table group.",
-        "blockout": "Clarification from Henno move the entire extension outward so patrons can reach the corner booth.",
+        "blockout": "changed or missing C:/Users/Shadow/Desktop/Codex/Cafe-Terrace-1226/Pergola-Outward/Cafe Pergola.blend",
         "structure": "Henno selected the outward pergola for production of standard and Service, matching 2D and local install.",
         "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_ALL_Stage_4_Cobble_Decals.fgx",
         "shell": "Henno requests more rubble on the terrace and suggests hiding the clean deck. Remove it in Construction and open up the Pillaged floor to the fitted ruins.",
         "effects": "Henno requests more debris. Restore old major roof span and refit the smaller debris to the collapsed fittings.",
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast",
+        "lighting": "Move the street-side lantern to Hennos red mark on the Quarters-lamps-43 river screenshot. Preserve all prior holds.",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
       }
     },
@@ -72,8 +75,9 @@
       "rule": "7e251fa6ca3ea411599e661584b86948a40cb55fd3c5f484cf5f736137fb400f",
       "date": "2026-12-26T21:08:31+00:00",
       "stale": {
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast",
-        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
+        "lighting": "Move the street-side lantern to Hennos red mark on the Quarters-lamps-43 river screenshot. Preserve all prior holds.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast",
+        "blockout": "changed or missing C:/Users/Shadow/Desktop/Codex/Cafe-Terrace-1226/Pergola-Outward/Cafe Pergola.blend"
       }
     },
     "handoff": {
@@ -82,8 +86,10 @@
       "rule": "29ac1dba5789c33c7a4751f00e8703a686a14395d5d070ffc5d854216d7bd0f3",
       "date": "2026-12-26T21:08:32+00:00",
       "stale": {
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast",
-        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
+        "lighting": "Move the street-side lantern to Hennos red mark on the Quarters-lamps-43 river screenshot. Preserve all prior holds.",
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast",
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
+        "blockout": "changed or missing C:/Users/Shadow/Desktop/Codex/Cafe-Terrace-1226/Pergola-Outward/Cafe Pergola.blend"
       }
     },
     "brief": {
@@ -105,6 +111,9 @@
       "date": "2026-12-26T19:13:24+00:00",
       "files": {
         "C:/Users/Shadow/Desktop/Codex/Cafe-Terrace-1226/Pergola-Outward/Cafe Pergola.blend": "fe9a9fb0579a510d75866a6166c831fb86ea6231dbfacdedd98ce01a22039215"
+      },
+      "stale": {
+        "blockout": "changed or missing C:/Users/Shadow/Desktop/Codex/Cafe-Terrace-1226/Pergola-Outward/Cafe Pergola.blend"
       }
     },
     "concept": {
@@ -117,13 +126,19 @@
       "state": "partial",
       "note": "Approved pergola. Standard and Service historical Café fixed 2524 vertices, 2966 with four chairs, reading and tea sets and cobbles. Shared scenery, tables and Service coach counted separately.",
       "rule": "521b423ec922acfbb28de29ac669890e2ca0a1ae709f5cee5efedebacab56da2",
-      "date": "2026-12-26T20:00:16+00:00"
+      "date": "2026-12-26T20:00:16+00:00",
+      "stale": {
+        "blockout": "changed or missing C:/Users/Shadow/Desktop/Codex/Cafe-Terrace-1226/Pergola-Outward/Cafe Pergola.blend"
+      }
     },
     "shell": {
       "state": "partial",
       "note": "Revision 05 removes the deck and entry step from both unfinished states. The frame carries shared surviving supports. Only Pillaged shows the three remaining board sections. Worked, AE placements and the house shell stay unchanged.",
       "rule": "bf46dd38b5a96ff4a017c282d5fa4ab67a43dc823db09ce8d9d89def8aae8b51",
-      "date": "2026-12-26T21:08:31+00:00"
+      "date": "2026-12-26T21:08:31+00:00",
+      "stale": {
+        "blockout": "changed or missing C:/Users/Shadow/Desktop/Codex/Cafe-Terrace-1226/Pergola-Outward/Cafe Pergola.blend"
+      }
     },
     "effects": {
       "state": "partial",
@@ -131,41 +146,42 @@
       "rule": "00b8ac95b805c04c0a50396697c556a83303461204376bd14dc7a990ef19408f",
       "date": "2026-12-26T21:08:31+00:00",
       "stale": {
-        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast",
+        "blockout": "changed or missing C:/Users/Shadow/Desktop/Codex/Cafe-Terrace-1226/Pergola-Outward/Cafe Pergola.blend"
       }
     },
     "allocation": {
       "state": "partial",
       "note": "2928 shell vertices across all groups plus 56 paving and 16 decal vertices. Active fixed counts including paving and visible decals are 2520 Construction and 2268 Pillaged. Separate attachments excluded.",
       "rule": "35bd58e2650df573183d029236c90af751a46d3bd3addaf4866d45fcb888ab3d",
-      "date": "2026-12-26T21:08:31+00:00"
+      "date": "2026-12-26T21:08:31+00:00",
+      "stale": {
+        "blockout": "changed or missing C:/Users/Shadow/Desktop/Codex/Cafe-Terrace-1226/Pergola-Outward/Cafe Pergola.blend"
+      }
     },
     "lighting": {
       "state": "partial",
-      "note": "27 Dec 2026. Added the right shelter point facing the coffee can, radius 2.65 and intensity 1.95, plus small smoke on the right chimney. Windows and MacOS cooked. Standard and Service bindings verified. See Desktop/Codex/Bakers-Loft-20261227/shelter and shelter/calibration/lighting.json. DX11 standard Worked reviewed at vanilla maximum zoom, 00:00 and 13:00 in sibling shelter-live. Coffee can and cups lit with little spill. Right chimney smoking. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. Black UV3 on the eight double-sided pergola panes and one point over the booths. The main arches retain their painted glow. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. DX12 preview only, 27 Dec. Eight double-sided pergola panes use black UV3 in the trial. A single night point over the booths gives a local warm patch through darker glass. Main windows retained. Native roundtrip checked 64 UV3 changes only. Matched 13:00 and midnight on Worked, standard Base 05. See Desktop/Codex/Bakers-Loft-20261227/cafe-live1 and details. Strict Quarter audit clean. No dedicated Cafe audit profile. Existing historical NE damage shells unchanged. Service, damage states and repair still need review.",
+      "note": "Wall lamp moved onto the front face next to the door. The pergola lamp is unchanged. Standard and Service both use the same positions and 7/2 settings. Blender check confirmed contact only at the plates. Previous check. Roof beam hanger at the pergola and wall plate over the coffee can. Standard and Service use the shared radius 7 intensity 2 Night point with an emissive lantern. Blender contact self-check passed. Earlier evidence for the previous installation follows. 27 Dec 2026. Added the right shelter point facing the coffee can, radius 2.65 and intensity 1.95, plus small smoke on the right chimney. Windows and MacOS cooked. Standard and Service bindings verified. See Desktop/Codex/Bakers-Loft-20261227/shelter and shelter/calibration/lighting.json. DX11 standard Worked reviewed at vanilla maximum zoom, 00:00 and 13:00 in sibling shelter-live. Coffee can and cups lit with little spill. Right chimney smoking. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. Black UV3 on the eight double-sided pergola panes and one point over the booths. The main arches retain their painted glow. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. DX12 preview only, 27 Dec. Eight double-sided pergola panes use black UV3 in the trial. A single night point over the booths gives a local warm patch through darker glass. Main windows retained. Native roundtrip checked 64 UV3 changes only. Matched 13:00 and midnight on Worked, standard Base 05. See Desktop/Codex/Bakers-Loft-20261227/cafe-live1 and details. Strict Quarter audit clean. No dedicated Cafe audit profile. Existing historical NE damage shells unchanged. Service, damage states and repair still need review.",
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
-      "date": "2026-12-27T15:09:55+00:00",
+      "date": "2026-12-28T15:41:27+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe.ast": "fd5cc2cf7d57bda52b67d105109c790f0d6d8037c7f47294945d018fe546e4c6",
-        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast": "9c26a39d27bdd1ad0375f4da53746649d866f955c4a9e0285b7131f949be9391",
-        "Civ Supply Chains/Lights/DL_CSC_Cafe_Coffee.lit": "6a4a4719e35a9ddd8f9bb34b0bef9b2bcf74a2a75526b79f35e8d102a83cf4fd"
-      },
-      "stale": {
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
+        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe.ast": "a73d1447698197a8fa7db3cdabace31389653915e6404d2f850cbd59fe652cb1",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast": "733d283427b40d30cc0d91cec8f09cefa5897d2e72c0221fbbf785ba9c2d3312",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Wall_Lantern.ast": "c26988776c26ea11b6fb5bb5b2f44933d8c642945b441a934014b7c884981597",
+        "Civ Supply Chains/Lights/DL_CSC_Tailor_Sales.lit": "c84c25aa5aa932262cce1c4270018c74fbca3b96d1f90a716af466c0bf279c3e"
       }
     },
     "game": {
       "state": "partial",
-      "note": "27 Dec 2026. Henno approved the shelter-live lighting settings. DX11 self-check in Desktop/Codex/Bakers-Loft-20261227/service-live (B-*). Real city, forced Service art, vanilla max zoom. Standard and Service midnight, shops, producer, district, stacked damage, both repair orders and Service daylight. Coffee counter and pergola light, windows and right smoke return after repair. Native SetPillaged, no turn-based repair or disaster. Review covers the shelter cook only.",
+      "note": "DX11 maximum vanilla zoom, river plot 1437. Standard and forced Service by night, Service by day. Damage and repair checked. Self-check only. Previous check. DX11 maximum vanilla zoom. Standard and forced Service by night, Service by day. Pillage and repair of all three buildings checked. Self-check only. Earlier evidence for the previous installation follows. 27 Dec 2026. Henno approved the shelter-live lighting settings. DX11 self-check in Desktop/Codex/Bakers-Loft-20261227/service-live (B-*). Real city, forced Service art, vanilla max zoom. Standard and Service midnight, shops, producer, district, stacked damage, both repair orders and Service daylight. Coffee counter and pergola light, windows and right smoke return after repair. Native SetPillaged, no turn-based repair or disaster. Review covers the shelter cook only.",
       "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
-      "date": "2026-12-27T15:38:54+00:00",
+      "date": "2026-12-28T15:41:28+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/B-active-view.png": "5434246affb1d64d1d418d743ef5b5109a15affaa3772d3fc975e841ffc8c773",
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/B-all-view.png": "b8e34090dbc4e964a34d3b4d41111a32327286b35884f9447bdefe5f47509ff7",
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/B-restored-view.png": "d06b02ad3fd0998c6a8b06dbb89dc09ae754180f41f03cbefc60839590b0f1be"
-      },
-      "stale": {
-        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-46/game/River-Standard-bank.png": "63abac1c0f174d112a1ca21622cae2ebf98f23cdfba064eede8815940a978473",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-46/game/River-Service-bank.png": "26100658bfb8a26367b0df3f553c6a2b79cfff0f62047a828fed3ae5553a7d12",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-46/game/River-Day-bank.png": "45775f415fb43f8276afc304f47a319b8c764a5b435504e774a7edb7ec25851b",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-46/game/River-Pillaged-bank.png": "b250d09fe742ddb818a5046799977ed2a6a5aed89c3c325d4fc4ddddf2e60d84",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-46/game/River-Restored-bank.png": "51eb13a0454ed2691e7e752a5925fdfa16b8a1f9ef18ce161c78f5ff560ba5fc"
       }
     },
     "service": {
@@ -178,9 +194,10 @@
         "Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast": "819a2dec214a28f97d96ea8ec247e150a170124f3921bc48baf4e41fe4672bb2"
       },
       "stale": {
-        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast"
+        "service": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Cafe_2.ast",
+        "blockout": "changed or missing C:/Users/Shadow/Desktop/Codex/Cafe-Terrace-1226/Pergola-Outward/Cafe Pergola.blend"
       }
     }
   },
-  "next": "Keep the terrace debris, slope, smoke and repair checks open. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. Check coach 03 at the saved 1.2 in the next live Service review."
+  "next": "Review the three marked lamp placements in Desktop/Codex/Quarters-lamps-46/game with Henno. Preserve previous holds. Keep the terrace debris, slope, smoke and repair checks open. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. Check coach 03 at the saved 1.2 in the next live Service review."
 }

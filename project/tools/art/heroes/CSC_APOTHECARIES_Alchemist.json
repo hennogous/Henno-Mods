@@ -98,6 +98,7 @@
     "PROP_Scaffold_A": 2
   },
   "props": {
+    "CSC_TAILORS_Wall_Lantern": 1,
     "CSC_APOTHECARIES_Alchemist_Bench": 1
   },
   "delivery": "CSC_APOTHECARIES_Alchemist_Pharmacologist",

@@ -16,12 +16,12 @@
         <Element>
           <m_Name text="Surface" />
           <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>1163</m_nPrims>
+          <m_nPrims>1221</m_nPrims>
         </Element>
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>1163</m_nPrimitiveCount>
-      <m_nVertexCount>1502</m_nVertexCount>
+      <m_nPrimitiveCount>1221</m_nPrimitiveCount>
+      <m_nVertexCount>1586</m_nVertexCount>
     </Element>
     <Element>
       <m_Name text="TailorStock" />

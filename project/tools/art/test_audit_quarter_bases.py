@@ -17,6 +17,37 @@ BASE = 'CSC_APOTHECARIES_Herbalist'
 
 
 class QuarterAuditTests(unittest.TestCase):
+    def test_fashion_house_checks_the_moving_shrub_and_its_fixed_neighbours(self):
+        base = "CSC_TAILORS_Fashion_House"
+        profile = bases.profiles()[base]
+        for label in ("Hedge_21", "Hedge_24"):
+            with self.subTest(label=label):
+                def changed(name):
+                    root = asset(name)
+                    if name == base + "_2":
+                        point = next(p for p in bases.points(root) if bases.text(p) == label)
+                        point.find("m_position/x").text = "0"
+                    return root
+
+                issues = list(bases.hero_pair_issues(MOD, base, profile, changed, []))
+                self.assertTrue(any("changes a standard placement" in i for i in issues))
+                self.assertEqual(any("expected one saved pose" in i for i in issues),
+                                 label == "Hedge_21")
+
+    def test_decals_never_host_attachment_points(self):
+        # The cooker rejects even empty AE placeholders on decal geometry,
+        # but MSBuild can still report zero errors. Resolve instance aliases.
+        decals = {geo.stem for geo in (MOD / "Geometries").glob("*.geo")
+                  if bases.text(bases.xml(geo), "m_ClassName") == "DecalGeometry"}
+        self.assertIn("CSC_ALL_Classical_Base_05_Road_Decals", decals)
+        for path in (MOD / "Assets").glob("*.ast"):
+            root = bases.xml(path)
+            owners = {bases.text(m) for m in bases.models(root)
+                      if bases.text(m, "m_GeoName") in decals}
+            for point in bases.points(root):
+                self.assertNotIn(bases.text(point, "m_ModelInstanceName"), owners,
+                                 f"{path.stem} / {bases.text(point)}")
+
     def test_modern_rows_keep_the_matching_service_variant_while_parked(self):
         landmarks = bases.xml(MOD / "ArtDefs/CSC_Landmarks.artdef")
         tilebases = bases.xml(MOD / "XLPs/CSC_Tilebases.xlp")
