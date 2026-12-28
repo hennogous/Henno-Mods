@@ -1,0 +1,88 @@
+import assert from "node:assert/strict"
+import fs from "node:fs"
+import { load } from "cheerio"
+import { base, site } from "./settings.mjs"
+import { pages } from "./src/content.mjs"
+
+const read = (file) => fs.readFileSync("dist/" + file, "utf8")
+const urlFor = (path) => site + base + path
+const index = JSON.parse(read("search.json"))
+assert.deepEqual(
+  index.map((p) => p.url),
+  pages.map((p) => p.url),
+)
+const sitemap = load(read("sitemap.xml"), { xml: true })
+const rss = load(read("index.xml"), { xml: true })
+assert.deepEqual(
+  sitemap("loc")
+    .toArray()
+    .map((el) => sitemap(el).text()),
+  pages.map((p) => site + p.url),
+)
+assert.deepEqual(
+  rss("item link")
+    .toArray()
+    .map((el) => rss(el).text()),
+  pages.map((p) => site + p.url),
+)
+
+function checkLinks($, file) {
+  for (const el of $("[src],[href]").toArray()) {
+    const link = $(el).attr("src") ?? $(el).attr("href")
+    const url = new URL(link, urlFor(file))
+    if (url.origin !== site) continue
+    assert(url.pathname.startsWith(base), file + " escapes the project path: " + link)
+    const path = decodeURIComponent(url.pathname.slice(base.length))
+    const dest = url.pathname.endsWith("/") ? path + "index.html" : path
+    assert(fs.statSync("dist/" + dest).isFile(), file + " has a missing link: " + link)
+    if (link.startsWith("#"))
+      assert(
+        $("[id]")
+          .toArray()
+          .some((node) => node.attribs.id === decodeURIComponent(link.slice(1))),
+        file + " has a missing heading: " + link,
+      )
+  }
+}
+const diagrams = new Set()
+for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
+  const file = path + "index.html"
+  const $ = load(read(file))
+  assert.equal($("h1").length, 1, file)
+  assert.equal($("link[rel=canonical]").attr("href"), urlFor(path))
+  assert(!/\{\{\w+\}\}|\[\[/.test($("article").text()), file + " has unresolved Markdown")
+  checkLinks($, file)
+  const expected =
+    path === "design/supply-chain-framework/" ? 6 : /^quarters\/.+\/$/.test(path) ? 1 : 0
+  assert.equal($("iframe").length, expected, file)
+  $("iframe").each((_, el) => {
+    const src = $(el).attr("src")
+    assert.equal($(el).siblings(".controls").find("a").attr("href"), src)
+    const frame = src.slice(base.length) + "index.html"
+    checkLinks(load(read(frame)), frame)
+    diagrams.add(frame)
+  })
+}
+for (const name of ["Base", "Spec", "Sales", "Goods"])
+  assert(fs.existsSync("dist/images/CSC_TextIcons_" + name + ".png"))
+for (const draft of [
+  "ai",
+  "Extras/ideas",
+  "reference/ideas",
+  "quarters/blacksmiths",
+  "quarters/stonemasons",
+  "quarters/brewers",
+  "quarters/goldsmiths",
+  "quarters/carpenters",
+]) {
+  for (const file of [draft + "/index.html", draft + ".html"])
+    assert(!fs.existsSync("dist/" + file), "Draft in build: " + file)
+}
+assert.equal(diagrams.size, 9)
+console.log(
+  "Verified",
+  pages.length,
+  "articles, Extras, search, RSS, sitemap, local links and",
+  diagrams.size,
+  "diagrams.",
+)

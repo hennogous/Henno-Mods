@@ -1,0 +1,65 @@
+import fs from "node:fs"
+import path from "node:path"
+import { pages, images } from "./src/content.mjs"
+import { base, site } from "./settings.mjs"
+
+function emit(file, data) {
+  const dest = path.join("dist", file)
+  fs.mkdirSync(path.dirname(dest), { recursive: true })
+  fs.writeFileSync(dest, data)
+}
+for (const [file, data] of images) emit("images/" + file, data)
+emit("search.json", JSON.stringify(pages.map(({ url, title, text }) => ({ url, title, text }))))
+const xml = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+const header = '<?xml version="1.0" encoding="UTF-8"?>'
+emit(
+  "sitemap.xml",
+  header +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    pages.map((p) => "<url><loc>" + site + p.url + "</loc></url>").join("") +
+    "</urlset>",
+)
+emit(
+  "index.xml",
+  header +
+    '<rss version="2.0"><channel><title>Civ Supply Chains</title><link>' +
+    site +
+    base +
+    "</link><description>Civilization VI design docs</description>" +
+    pages
+      .map(
+        (p) =>
+          "<item><title>" +
+          xml(p.title) +
+          "</title><link>" +
+          site +
+          p.url +
+          "</link><guid>" +
+          site +
+          p.url +
+          "</guid><description>" +
+          xml(p.text) +
+          "</description></item>",
+      )
+      .join("") +
+    "</channel></rss>",
+)
+
+// Keep Quartz .html bookmarks, query strings and heading fragments on Pages.
+function redirect(file, url) {
+  emit(
+    file,
+    `<!doctype html><html lang="en"><meta charset="utf-8"><title>Civ Supply Chains</title>
+<link rel="canonical" href="${site + url}">
+<script>location.replace(${JSON.stringify(url)}+location.search+location.hash)</script>
+<meta http-equiv="refresh" content="0;url=${url}"><a href="${url}">Continue to the design docs</a></html>`,
+  )
+}
+for (const p of pages) {
+  if (p.id && !["quarters", "design"].includes(p.id)) redirect(p.id + ".html", p.url)
+  if (p.group === "Extras") {
+    redirect("reference/" + p.key + "/index.html", p.url)
+    redirect("reference/" + p.key + ".html", p.url)
+  }
+}
+redirect("reference/index.html", base + "Extras/")

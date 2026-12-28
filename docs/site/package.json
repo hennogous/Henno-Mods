@@ -1,0 +1,22 @@
+{
+  "name": "csc-player-docs",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "astro build && node finish.mjs && node verify.mjs",
+    "preview": "astro preview --host 127.0.0.1 --port 4381"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-sans-3": "^6.0.1",
+    "@fontsource-variable/source-serif-4": "^6.0.2",
+    "astro": "^7.5.3",
+    "marked": "^18.4.4",
+    "github-slugger": "^2.0.0",
+    "yaml": "^2.8.1",
+    "cheerio": "^1.1.2"
+  }
+}
