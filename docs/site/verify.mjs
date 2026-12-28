@@ -83,6 +83,35 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     assert.equal($(".view-head nav a").length, 3)
     assert.equal($(".deep a").length, 3)
   }
+  if (path === "Extras/tailors-schematic/") {
+    assert.equal($("aside a[aria-current]").length, 1)
+    assert.equal($(".schematic svg").attr("viewBox"), "0 0 2318 1725")
+    assert.equal(
+      $(
+        ".schematic a,.schematic button,.schematic [tabindex],.schematic [role=button],.schematic script",
+      ).length,
+      0,
+    )
+    assert.equal($(".schematic .panel.policy").length, 3)
+    for (const k of [
+      "workshop",
+      "tailor",
+      "fashion",
+      "lighthouse",
+      "market",
+      "temple",
+      "amphitheater",
+      "bolshoi",
+      "broadway",
+      "sydney",
+      "naval",
+      "divine",
+      "opera",
+      "trader",
+    ]) {
+      assert($(`.schematic image[href$="/${k}.png"]`).length, "Missing schematic art for " + k)
+    }
+  }
   if (path === "Extras/tailors-design/") {
     const panels = $("[data-panel]")
       .toArray()

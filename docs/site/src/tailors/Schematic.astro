@@ -1,0 +1,218 @@
+---
+import { illustration } from "./schematic.mjs"
+
+const panels = {
+  frame: ["#365a78", "#223f5b", "#142b44"],
+  inset: ["#112d49", "#0b2138", "#183953"],
+  policy: ["#674a82", "#45305e", "#302242"],
+  civic: ["#65442e", "#482e25", "#2c1b19"],
+  optional: ["#1a344b", "#142a41", "#0d2032"],
+}
+const arrows = { sale: "#e1e9ed", trade: "#a6d9f9", mode: "#e5bd70", service: "#efb7fd" }
+---
+
+<div class="schematic">
+  <div class="cap">
+    Extras <span>/</span> Tailors’ Quarter
+  </div>
+  <h1>Tailors’ schematic</h1>
+  <figure>
+    <svg
+      role="img"
+      aria-labelledby="tailors-title tailors-description"
+      viewBox="0 0 2318 1725"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <title id="tailors-title">Tailors’ Quarter supply chain</title>
+      <desc id="tailors-description">
+        Base materials supply the Textile Workshop, which sells cloth to the Tailor and Fashion
+        House. The Fashion House also buys specialty materials. Adjacent customers include the
+        Lighthouse, Market, Temple, Amphitheater, Bolshoi Theatre, Broadway and Sydney Opera House.
+        The yields on each end of a building exchange go to that end. The letter n is the population
+        of the customer’s city. Each n divided by five counts only full groups of five.
+      </desc>
+      <defs>
+        <radialGradient id="field" cx="50%" cy="43%" r="68%">
+          <stop stop-color="#214969" />
+          <stop offset="80%" stop-color="#0d243c" />
+          <stop offset="100%" stop-color="#071527" />
+        </radialGradient>
+        <radialGradient id="quarter" cx="53%" cy="54%" r="65%">
+          <stop stop-color="#383355" />
+          <stop offset="78%" stop-color="#282743" />
+          <stop offset="100%" stop-color="#1b1c36" />
+        </radialGradient>
+        {Object.entries(panels).map(([id, colors]) => (
+          <linearGradient id={id} x2="0" y2="100%">
+            {colors.map((color, i) => (
+              <stop offset={[0, 0.38, 1][i]} stop-color={color} />
+            ))}
+          </linearGradient>
+        ))}
+        <linearGradient id="brass" x2="0" y2="100%">
+          <stop stop-color="#ffe4a0" />
+          <stop offset="45%" stop-color="#b58a54" />
+          <stop offset="85%" stop-color="#886139" />
+          <stop offset="100%" stop-color="#d5aa68" />
+        </linearGradient>
+        {Object.entries(arrows).map(([key, color]) => (
+          <marker
+            id={"pin-" + key}
+            orient="auto-start-reverse"
+            markerWidth="18"
+            markerHeight="18"
+            markerUnits="userSpaceOnUse"
+            refX="17"
+            refY="9"
+          >
+            <path d="M0 0L18 9L0 18L4 9Z" fill={color} />
+          </marker>
+        ))}
+      </defs>
+      <Fragment set:html={illustration()} />
+    </svg>
+  </figure>
+</div>
+<style>
+  :global(main):has(.schematic) {
+    max-width: 1220px;
+    padding-top: 16px;
+    padding-inline: clamp(16px, 2.4vw, 36px);
+  }
+  .schematic {
+    max-width: clamp(920px, calc(134dvh - 211px), 1150px);
+    margin-inline: auto;
+  }
+  .schematic .cap span {
+    margin: 0 6px;
+    opacity: 0.5;
+  }
+  .schematic h1 {
+    font-size: clamp(25px, 2.2vw, 34px);
+    line-height: 1.15;
+    margin: 3px 0 16px;
+  }
+  .schematic figure {
+    margin: 0;
+    overflow: auto;
+    box-shadow: 0 3px 13px #050d1c28;
+    border-radius: 6px;
+    border: 1px solid #977545;
+    background: #0d243c;
+  }
+  .schematic svg {
+    display: block;
+    width: 100%;
+    pointer-events: none;
+    user-select: none;
+  }
+</style>
+<style is:global>
+  .schematic svg image[href$="/industry.png"],
+  .schematic svg image[href$="/corporation.png"] {
+    clip-path: circle(49%);
+  }
+  .schematic svg text {
+    font-family: "Source Sans 3 Variable", sans-serif;
+    font-weight: 650;
+    fill: #edf5fb;
+    paint-order: stroke;
+    stroke: #0b1528;
+    stroke-width: 1.4px;
+    stroke-linejoin: round;
+  }
+  .schematic svg text:not(.value) {
+    text-anchor: middle;
+  }
+  .schematic svg .value {
+    fill: #fff6dd;
+    font-weight: 690;
+    font-variant-numeric: tabular-nums;
+  }
+  .schematic svg .headline {
+    font-family: "Source Serif 4 Variable", serif;
+    font-variant: small-caps;
+    fill: #ffe9b6;
+    font-weight: 630;
+  }
+  .schematic svg .subtitle {
+    fill: #f4d693;
+    font-weight: 620;
+  }
+  .schematic svg .muted {
+    fill: #b5ccde;
+    font-weight: 550;
+  }
+  .schematic svg .panel {
+    stroke: url(#brass);
+    stroke-width: 3px;
+    filter: drop-shadow(0 4px 5px #03091399);
+  }
+  .schematic svg .panel.inset {
+    stroke: #56758d;
+    stroke-width: 2px;
+  }
+  .schematic svg .panel.optional {
+    stroke: #bd9862;
+    stroke-dasharray: 8 7;
+    stroke-width: 2px;
+  }
+  .schematic svg .panel.policy {
+    stroke: #100f21;
+    stroke-width: 6px;
+  }
+  .schematic svg .outer,
+  .schematic svg .rim,
+  .schematic svg .rule {
+    stroke: #94adbe;
+    stroke-width: 1.6px;
+    fill: none;
+    stroke-opacity: 0.55;
+  }
+  .schematic svg .outer,
+  .schematic svg .rim.civic {
+    stroke: #d9af66;
+    stroke-opacity: 0.88;
+  }
+  .schematic svg .rim.policy {
+    stroke: #d9b2ee;
+    stroke-width: 3px;
+    stroke-opacity: 0.9;
+  }
+  .schematic svg .medal {
+    fill: #181932;
+    stroke: #b68d56;
+    stroke-width: 3;
+  }
+  .schematic svg .line {
+    fill: none;
+    stroke-width: 3.5;
+    stroke: #e1e9ed;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .schematic svg .trade,
+  .schematic svg .service,
+  .schematic svg .mode {
+    stroke-dasharray: 3 10;
+    stroke-width: 4;
+  }
+  .schematic svg .trade {
+    stroke: #a6d9f9;
+  }
+  .schematic svg .service {
+    stroke: #efb7fd;
+  }
+  .schematic svg .mode {
+    stroke: #e5bd70;
+  }
+  .schematic svg .production {
+    fill: #ffa54b;
+  }
+  .schematic svg .culture {
+    fill: #d899ff;
+  }
+  .schematic svg .gold {
+    fill: #ffe280;
+  }
+</style>
