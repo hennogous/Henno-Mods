@@ -480,6 +480,10 @@
     <Content Include="Assets\CSC_TAILORS_Tailor_2.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Tailor_Cart.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Tailor_Kiosk.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_TAILORS_Lantern.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_BAKERS_Water_Mill_Lantern.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_TAILORS_Wall_Lantern.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_TAILORS_Lamppost.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Tailor_Kiosk_2.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Tailor_Cutting.ast"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_TAILORS_Tailor_Fitting.ast"><SubType>Content</SubType></Content>
@@ -487,8 +491,14 @@
     <Content Include="Geometries\CSC_TAILORS_Tailor.geo"><SubType>Content</SubType></Content>
     <Content Include="Geometries\CSC_TAILORS_Tailor_Cart.fgx"><SubType>Content</SubType></Content>
     <Content Include="Geometries\CSC_TAILORS_Tailor_Kiosk.fgx"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_TAILORS_Lantern.fgx"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_TAILORS_Wall_Lantern.fgx"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_TAILORS_Lamppost.fgx"><SubType>Content</SubType></Content>
     <Content Include="Geometries\CSC_TAILORS_Tailor_Cart.geo"><SubType>Content</SubType></Content>
     <Content Include="Geometries\CSC_TAILORS_Tailor_Kiosk.geo"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_TAILORS_Lantern.geo"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_TAILORS_Wall_Lantern.geo"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_TAILORS_Lamppost.geo"><SubType>Content</SubType></Content>
     <Content Include="Geometries\CSC_TAILORS_Tailor_CON+PIL.fgx"><SubType>Content</SubType></Content>
     <Content Include="Geometries\CSC_TAILORS_Tailor_CON+PIL.geo"><SubType>Content</SubType></Content>
     <Content Include="Geometries\CSC_TAILORS_Tailor_Cutting.fgx"><SubType>Content</SubType></Content>
@@ -578,6 +588,7 @@
     <Content Include="Lights\DL_CSC_Herbalist_Awning.lit"><SubType>Content</SubType></Content>
     <Content Include="Lights\DL_CSC_Storage_Entry.lit"><SubType>Content</SubType></Content>
     <Content Include="Lights\DL_CSC_Tailor_Sales.lit"><SubType>Content</SubType></Content>
+    <Content Include="Lights\DL_CSC_Water_Flour.lit"><SubType>Content</SubType></Content>
     <Content Include="Geometries\CSC_BAKERS_Bakery.fgx"><SubType>Content</SubType></Content>
     <Content Include="Geometries\CSC_BAKERS_Bakery.geo"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_APOTHECARIES_Apothecary.ast"><SubType>Content</SubType></Content>

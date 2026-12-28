@@ -81,12 +81,12 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "lighting": "Move lantern from sales area to front door. Check at maximum vanilla zoom in DX11.",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "yard": "Use a small counter lamp on the existing kiosk. Retain the saved AE placements.",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
-        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "structure": "Rotate only the hanging plum garment about its vertical pin by 30 degrees toward the sales lantern and halve sales intensity. No shape, UV or attachment changes.",
         "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
         "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
@@ -105,19 +105,16 @@
       }
     },
     "structure": {
-      "state": "checked",
-      "note": "Pair 19. Five new painted windows share the supporting planar wall geometry and original AO. Matched side, rear and daytime views. Existing open oriel kept.",
+      "state": "partial",
+      "note": "Pair-19. Rotated 22 counter shirt vertices from local -10 to +20 degrees about the brass pin at (33,-21.18). No changes to the pin, other clothing, lantern, UV sets or shell. Both paint variants share this mesh. Blender and FGX checks passed. No shirt overlap with surrounding shop. Preserved stone-24 on both shells, ten masonry joins and seven window mappings checked.",
       "rule": "521b423ec922acfbb28de29ac669890e2ca0a1ae709f5cee5efedebacab56da2",
-      "date": "2026-12-26T07:16:16+00:00",
+      "date": "2026-12-28T12:08:34+00:00",
       "files": {
-        "Civ Supply Chains/Geometries/CSC_TAILORS_Tailor.fgx": "d3629f3b7e19df7fa8a5490405fb86fab4b943ec0fb57b6e53d01e4a6e7c008b",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor.blend": "17f2c909581193434145c78fd4276c88bdba057629cdf7042aac9bfb6cedd004",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/permanent.log": "fed1f37fd0877640a6252f468a6227562e820426a56b18c80d5b5b3921814b9b"
-      },
-      "stale": {
-        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
-        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Tailor.fgx": "21dfbd89c8cffedc6a8d67b757f934212fb9e6e1624d90f1658fec897b5ba069",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx": "9c74e426fb878949bcf794a34213a5506bea926fccd3891bbdac4b7ca543e898",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor.blend": "3c4d833a6f36d29f76e3db1e8213b1952fb791064d717732d00a5d67e0674870",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor_CON+PIL.blend": "4008f6e083ffaca359f372d4580d016ede3cc430709341cfd4c3acb1cdbe9b86",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailor-shirt-28/verify.log": "44640b8711d080b653b783fbf049c8ad2cec27e81358b24a2ee079388bab5b18"
       }
     },
     "yard": {
@@ -133,8 +130,8 @@
       },
       "stale": {
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
-        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "yard": "Use a small counter lamp on the existing kiosk. Retain the saved AE placements.",
+        "structure": "Rotate only the hanging plum garment about its vertical pin by 30 degrees toward the sales lantern and halve sales intensity. No shape, UV or attachment changes.",
         "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
@@ -187,7 +184,7 @@
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "structure": "Rotate only the hanging plum garment about its vertical pin by 30 degrees toward the sales lantern and halve sales intensity. No shape, UV or attachment changes.",
         "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
@@ -202,22 +199,25 @@
       },
       "stale": {
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
-        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "yard": "Use a small counter lamp on the existing kiosk. Retain the saved AE placements.",
+        "structure": "Rotate only the hanging plum garment about its vertical pin by 30 degrees toward the sales lantern and halve sales intensity. No shape, UV or attachment changes.",
         "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
         "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "lighting": {
       "state": "partial",
-      "note": "27 Dec r004. Dimmer windows. Native and lighting audits passed. Blender self-checks in Desktop/Codex/hero-windows-1227/dimmer. Earlier evidence follows. 27 Dec. Shared r003 window paint. Compared Firaxis Commercial and Campus lights and retained the lower-right historical Bakers quadrant at all mips. Native and calibration checks passed. Blender self-check at Desktop/Codex/hero-windows-1227/emissive. Cook and gameplay review pending. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. Warm light on the right outdoor counter. Upper windows retain dark bars. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. Native E reference calibration passed. Both appearances in DX12 daylight and midnight. Dark pillaged state. CON and PIL share the unlit shell. Three new upper panes and wall spill, two dark downstairs. Five shutter UVs in the dark reserve.",
+      "note": "Wall bracket on the front beam over the door. Local centre (-6.5,-22.3,29.165), mounting plate at Z 37. The kiosk stays unlit. Standard and Service. Self-check on exported meshes in Blender found contact only on mounting hardware. Tailors L storage reuses the 7/2 wall lamp at (-31,-44.45,22) on the left corner post in place of its downstairs interior light.",
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
-      "date": "2026-12-27T15:55:39+00:00",
+      "date": "2026-12-28T13:12:55+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_ALL_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4"
-      },
-      "stale": {
-        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor.ast": "d74d631e1cb7c18702c70c4991dee35d16a114bb3c031f1206ea8497683ad059",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast": "c02819909391c79b499610651c93f65f67fd18aa5c8301675942dff656370be8",
+        "Civ Supply Chains/Lights/DL_CSC_Tailor_Sales.lit": "c84c25aa5aa932262cce1c4270018c74fbca3b96d1f90a716af466c0bf279c3e",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Wall_Lantern.ast": "c26988776c26ea11b6fb5bb5b2f44933d8c642945b441a934014b7c884981597",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Wall_Lantern.fgx": "2663442f8465c2ba8001639f3256feaed6cfb11be44c9ac69fdefe66229e17ab",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Wall_Lantern.geo": "23ea9fec594676a4b6b5d87c8b734783421b9157e8ed6cf98438544e22b0ace6",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-doors-35/Delivery-0-vanilla.png": "c87f5fa211a1c171bf483c8afa616a3ab26e82710596323ee06de24b48d34698"
       }
     },
     "ao": {
@@ -232,8 +232,8 @@
       "stale": {
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
-        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "yard": "Use a small counter lamp on the existing kiosk. Retain the saved AE placements.",
+        "structure": "Rotate only the hanging plum garment about its vertical pin by 30 degrees toward the sales lantern and halve sales intensity. No shape, UV or attachment changes.",
         "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
         "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
@@ -256,41 +256,29 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "lighting": "Move lantern from sales area to front door. Check at maximum vanilla zoom in DX11.",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
-        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "yard": "Use a small counter lamp on the existing kiosk. Retain the saved AE placements.",
+        "structure": "Rotate only the hanging plum garment about its vertical pin by 30 degrees toward the sales lantern and halve sales intensity. No shape, UV or attachment changes.",
         "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
         "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "audits": {
-      "state": "checked",
-      "note": "Self-check. Zero native and strict Quarter findings against Tilebases 7b830701. Native checks and updated companion-map audits passed. AO-only update to the fitting.",
+      "state": "partial",
+      "note": "Self-check. Updated the sample sightline around its pin. Same sleeve UV and 8.238 hit distance on both sides of the edit, original tolerance. Existing nine sub-half-texel AO triangles per shell remain. See Review/Tailor-stone-lantern-25/ao-proof.json. Same three separate Fashion House findings remain.",
       "rule": "35d24b0e5200972461ed4ec155e544dff1b494e75208b4913b34d09a03c6fd9d",
-      "date": "2026-12-26T07:16:18+00:00",
+      "date": "2026-12-28T12:08:34+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/CSC_TAILORS_Tailor.log": "b34dd7f25b194c5bf5ff78e9e4ff7f184e4c4c170c1e6a5036a1974b0582b038",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Evidence/Tailor19/Checks/quarter.log": "652be5baa8b9b3b8a451570bc1313967d10672c936c5ba2c5eaa76fa512734fe",
-        "project/tools/art/heroes/CSC_TAILORS_Tailor.json": "11325bb92295adbdd5382f00c0e16af8eca5a204c16fe4d1f85fe6c9e54601df"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailor-shirt-28/hero.log": "e11a4e293a9b62a4b6aa7324f8e68a560bbac0735d97ca4eda99686d371852c0",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailor-shirt-28/quarter.log": "fae7bfb7337a934e1cd04290aab4f2db41f56d776b2c14be0c24a102696a20f4",
+        "project/tools/art/heroes/CSC_TAILORS_Tailor.json": "8a2e5a540c5d9e450c34c08f78ee89e7a2637f06b1e90b287c8f37d968ea5e24"
       },
       "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
-        "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
-        "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
-        "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
-        "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
-        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
-        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
-        "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
-        "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Tailor.json",
-        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
+        "lighting": "Move lantern from sales area to front door. Check at maximum vanilla zoom in DX11.",
+        "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Tailor.json"
       }
     },
     "handoff": {
@@ -315,16 +303,16 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "lighting": "Move lantern from sales area to front door. Check at maximum vanilla zoom in DX11.",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "yard": "Use a small counter lamp on the existing kiosk. Retain the saved AE placements.",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp",
-        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
+        "structure": "Rotate only the hanging plum garment about its vertical pin by 30 degrees toward the sales lantern and halve sales intensity. No shape, UV or attachment changes.",
         "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
         "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Tailor.json",
         "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor_CON+PIL.blend",
@@ -345,8 +333,8 @@
       },
       "stale": {
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
-        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "yard": "Use a small counter lamp on the existing kiosk. Retain the saved AE placements.",
+        "structure": "Rotate only the hanging plum garment about its vertical pin by 30 degrees toward the sales lantern and halve sales intensity. No shape, UV or attachment changes.",
         "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
@@ -363,9 +351,9 @@
       },
       "stale": {
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "yard": "Use a small counter lamp on the existing kiosk. Retain the saved AE placements.",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
-        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "structure": "Rotate only the hanging plum garment about its vertical pin by 30 degrees toward the sales lantern and halve sales intensity. No shape, UV or attachment changes.",
         "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
         "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
@@ -385,14 +373,14 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "lighting": "Move lantern from sales area to front door. Check at maximum vanilla zoom in DX11.",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "yard": "Use a small counter lamp on the existing kiosk. Retain the saved AE placements.",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
-        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "structure": "Rotate only the hanging plum garment about its vertical pin by 30 degrees toward the sales lantern and halve sales intensity. No shape, UV or attachment changes.",
         "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
         "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
@@ -412,45 +400,41 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "lighting": "Move lantern from sales area to front door. Check at maximum vanilla zoom in DX11.",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "yard": "Use a small counter lamp on the existing kiosk. Retain the saved AE placements.",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
-        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "structure": "Rotate only the hanging plum garment about its vertical pin by 30 degrees toward the sales lantern and halve sales intensity. No shape, UV or attachment changes.",
         "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
         "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast"
       }
     },
     "cook": {
-      "state": "checked",
-      "note": "27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
+      "state": "partial",
+      "note": "Both SDK cooks passed. Verified AST and Tilebases deployments against separate workspace and live sources. Preserved AE differences. Same existing Fashion House placement and Tailor AO findings. See Review/Tailors-doors-35.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-27T18:32:50+00:00",
+      "date": "2026-12-28T13:12:55+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor.ast": "a8fe5a104f69a4dfc38ada95075bf204695be6c5acab33f9ddeb0cafc3aae74b",
-        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast": "f204d8c035303796831060551597a0bfe161695e87b21f28b98dc59ae0680a2d",
-        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp": "15590360aaec4d58fe4d614a96cb004eb23825159096f1f2be958fcd7f6dd287",
-        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp": "21c217badfd0060df8da0d07b0e6faa9c8da97d268fe94ac49f5797426edb5f2"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-doors-35/doors-manifest.json": "4c2f6fb53872e65b338e32f648f1abff630d7c58d3907158827afb364d2f6568",
+        "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "1bb9f80d447009008f2906b9b24830292e3c1270668abbeadea48b04fbda5cfd"
       }
     },
     "game": {
       "state": "partial",
-      "note": "27 Dec 2026. Henno approved the shelter-live lighting settings. DX11 self-check in Desktop/Codex/Bakers-Loft-20261227/service-live (T-*). Real city, forced Service art, vanilla max zoom. Standard and Service midnight, shops, producer, district, stacked damage, both repair orders and Service daylight. Sales counter and windows darken and return with repair. Native SetPillaged, no turn-based repair or disaster. Review covers the shelter cook only. Earlier evidence and holds. DX12 real city. Off, Lighthouse, Temple, individual and joint damage, repair by clearing native pillage flags and service loss by removing flax farm. Real city slope, river, near and far, day and night, storage and delivery. No turn-based repair project run. Game3 checked final AO on both variants. See review README for timing, limitations and restoration.",
+      "note": "DX11 vanilla maximum zoom, plot 1257. Both appearances captured by day and night with forced Service properties. Verified both shop lamps disappear on pillage and return on repair. Observed the donkey at the illuminated platform. See Review/Tailors-doors-35.",
       "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
-      "date": "2026-12-27T15:38:56+00:00",
+      "date": "2026-12-28T13:12:55+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-active-view.png": "769072e9e59fcae13694b6a1122b87c6843fded04020aee3fad1d331d53a2187",
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-all-view.png": "b36f7f27652e78bd7711f3f28b328af4ce40871cf3aa8eda6dcd38fe21f87058",
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-restored-view.png": "7b9e1e864e9ac0753cdd7df61d17242fcaa0bb099068f8d381f7c0ee44fbee67"
-      },
-      "stale": {
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
-        "references": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2_old.ast",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp"
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-doors-35/Standard-vanilla.png": "8b5272a1d0f3105629fdeb29c6fd314c2889951d4c58f767d83c68524834a513",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-doors-35/Day-vanilla.png": "3dde620d0442b60900d7ac518d92811e7fbf58572b489499f5490684be628291",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-doors-35/Service-vanilla.png": "193d8abcf853086f9ff14c6211dec939bec556a66ea445fe863206d2c813455b",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-doors-35/ServiceDay-vanilla.png": "2bab5d391447c71314dbdeb3ab0a2d08ab7c09943d11604f7229f2e47e1d6c69",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-doors-35/Pillaged-vanilla.png": "c2f5b5af9a9aab29ce1e210649077faa32527990cd6b1e58c26ba6107fecc03a",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-doors-35/Restored-vanilla.png": "42a093e8ec6495c3e605eb5d215894824e3c6775e4debe0917de689c202f7d84"
       }
     },
     "acceptance": {
@@ -464,16 +448,16 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
-        "lighting": "Henno requested dimmer Tailors and Apothecaries windows, distinct Workshop rear lights and a lit Apothecary dormer.",
+        "lighting": "Move lantern from sales area to front door. Check at maximum vanilla zoom in DX11.",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "yard": "Use a small counter lamp on the existing kiosk. Retain the saved AE placements.",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp",
-        "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
+        "structure": "Rotate only the hanging plum garment about its vertical pin by 30 degrees toward the sales lantern and halve sales intensity. No shape, UV or attachment changes.",
         "shell": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Tailor_CON+PIL.fgx",
         "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Tailor.json",
         "handoff": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Tailor/Pair-19/Masters/CSC_TAILORS_Tailor_CON+PIL.blend",
@@ -481,5 +465,5 @@
       }
     }
   },
-  "next": "Pair-19 under Working Files/3D Art/TAILORS/Tailor. Review/Tailor19 contains matched captures. Keep 26B art and AE placements. Review kiosk and cart budget. No publication. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. 27 Dec window edits in the current masters and native models. Sales casement on both sides beside the stock shelf. The separately tested shell has shutters on both sides. See Desktop/Codex/hero-windows-1227/renders. Native hero and emissive checks passed. Check the cooked windows in game with Service and damage. Prior holds remain. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain."
+  "next": "Pair-19 with upright stone-24 on both shells, shirt +20 degrees, 26B art, painted windows and saved AE placements. Wall bracket on the front beam over the door. Local centre (-6.5,-22.3,29.165), mounting plate at Z 37. The kiosk stays unlit. Keep the shared 7.00 radius and 2.00 intensity. Review the placements with Henno. Keep existing holds, 2D and broader gameplay, terrain and publication checks open. See TAILORS/Review/Tailors-doors-35 and Desktop/Codex/Tailors-doors-35/game for DX11 session, pre-test mod preferences including Enhanced Camera and autosave backup."
 }

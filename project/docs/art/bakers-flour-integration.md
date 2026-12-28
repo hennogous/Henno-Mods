@@ -1,6 +1,37 @@
 # Bakers flour integration and vertex savings
 
-Integrated on 7 October 2026 from `Bakers_Flour_FINAL`.
+## Mill displays, 28 December 2026
+
+The historical Wind and Water Mills now own their fixed sack displays. Their
+standard and Service ASTs show the flour groups only in Worked. Unworked,
+Unbuilt, Construction and Pillaged hide them. The generic flour props and
+the other buildings that use them retain their original states and UVs.
+
+| Model | Standard | Service |
+|---|---|---|
+| Wind Mill | `CSC_Fixed_Wind_Flour` has 11 sacks | Switch to `CSC_Fixed_Wind_Flour_Shared` with the three matching positions and the two relocated open sacks. The other 11 closed sacks remain AE attachments. |
+| Water Mill | `CSC_Fixed_Water_Flour` has 12 distinct sacks. Old meshes 06 and 08 coincided exactly. | Keep the standard group, enable the original `CSC_Fixed_Mill_Flour_Variant_2` and retain the two cart attachments. |
+
+Keep the Wind Mill groups mutually exclusive. Both are rigid on `Bone` and
+the animated sails retain their own binding. Export both groups even when
+previewing one layout in Blender. AE still owns the other attachments.
+
+Shared 01 r049 keeps the original UV1 and isolated sack AO. Its new UV2 cells
+combine that self shading with contact rays against the static mill and
+neighbouring fixed sacks in each layout. Moving parts, carts and removable
+attachments do not cast baked shadows. Only the sacks receive the bake so
+no shadow is left behind on a bare floor when Worked ends.
+
+The Bakers quadrant uses the last 128-square Stage 2 opening and previously
+empty space in rows 832–1023 below Stage 4. See `atlas/quarter-ao-manifest.json`
+in the shared prop library for each cell. `atlas/sources/Mill_Contacts_r049`
+holds the raw visibility, placement keys and tonal recipe. Only the isolated
+open sack at Wind point 7 shares its patch between layouts. After a placement
+change, rebake the affected contacts and repack the registered cells.
+
+## Original integration, 7 October 2026
+
+Integrated from `Bakers_Flour_FINAL`.
 
 ## Runtime integration
 

@@ -1,37 +1,84 @@
 # Quarter emissive atlases and reusable interiors
 
-## Worked night lighting, 27 December 2026
+## Worked night lighting, 28 December 2026
 
-The full historical Bakers have six positive point lights. Tailors and
-Apothecaries each have five. The two storage points illuminate the loft and the ground-floor
-arch. Keep the second point downstairs when editing the crane. The loading
-bay light stays fixed while the donkey moves. Each building's WORKED_A
-timeline owns its own points, including on Service variants. Leave the
-existing smoke, sails, delivery animations and Pillaged effects intact.
+The complete historical Bakers and Apothecaries each have six positive
+point lights. Tailors have five. Each Quarter has one unloading lantern
+and one lamppost attached to its sculpture. The Herbalist keeps a separate
+loading bay light. All points stay fixed during deliveries. Use WORKED_A
+for both Standard and Service appearances, with the Water Mill bindings below. Preserve the existing smoke,
+sails, delivery animations and Pillaged effects.
 
 | Asset | In-game placement | Radius | Intensity |
 |---|---|---:|---:|
-| DL_CSC_Bakers_Loft | All three L storage lofts | 3.20 | 2.20 |
-| DL_CSC_Storage_Entry | All three L storage arches | 3.05 | 2.70 |
-| DL_CSC_Delivery | Inside the Wind Mill, Textile Workshop and Herbalist loading bays | 3.05 | 3.05 |
-| DL_CSC_Bakery_Awning | Bread display at the road edge of the awning | 3.55 | 1.85 |
-| DL_CSC_Cafe_Pergola | Extension booths | 3.72 | 4.10 |
-| DL_CSC_Cafe_Coffee | Coffee can under the right shelter | 2.65 | 1.95 |
-| DL_CSC_Tailor_Sales | Right outdoor counter | 3.05 | 2.40 |
-| DL_CSC_Fashion_Sales | Front left outdoor counter | 2.85 | 2.25 |
-| DL_CSC_Dispensary | Apothecary counter | 3.10 | 2.35 |
-| DL_CSC_Herbalist_Awning | Baskets under the striped canopy | 3.875 | 2.9375 |
+| DL_CSC_Tailor_Sales | Shared lanterns and sculpture lampposts below, except the Fashion House and Water Mill | 7.00 | 2.00 |
+| DL_CSC_Fashion_Sales | Fashion House balcony above the front door | 7.00 | 2.00 |
+| DL_CSC_Water_Flour | Water Mill wall beside the arch, facing the sacks | 7.00 | 2.00 |
+| DL_CSC_Delivery | Inside the Herbalist loading bay | 3.05 | 3.05 |
 
-Use the AE radius values above with Night, light map weighting, attenuation
-2.5 and RGB (255, 161, 67). These lights shine through walls. Check the
+Use the AE radius values above with Night, attenuation 2.5 and RGB
+(255, 161, 67). Apply light map weighting except on the Water Mill. These lights shine through walls. Check the
 road, opposite walls and roof after any placement change. The ASTs hold
 the exact attachment offsets. Cook both CSC_Lights and CSC_Tilebases.
 Include the shared texture payload when the atlas changes.
 
+Both Tailor variants mount `CSC_TAILORS_Wall_Lantern` above the door.
+The kiosk stays unlit. The mesh origin lies at the centre
+of the four panes. Move the lantern and its light together in AE. The panes use
+the painted amber window on `CSC_ALL_E` through UV3. The cap, hanger
+and base sample black. Only Worked enables emission and the point light.
+
+On both Fashion House variants the existing `DLBONE_CSC_Fashion_Sales`
+attachment carries `CSC_TAILORS_Lantern` beneath the front balcony.
+The same amber glass and brass textures serve both lantern types.
+
+On both L storage variants in all three Quarters, `DLBONE_CSC_Storage_Entry` carries
+the wall lantern and one instance of the Tailor light. The plate sits on
+the upper timber post above the unloading platform on the left wall.
+The glass centre is (−38.55, −29.40, 35.80) in storage model coordinates,
+with AE yaw +90°.
+
+L storage uses only its exterior unloading lantern. Well and plain fountain
+layouts have no plaza light, including the no-delivery variants.
+
+The Mill, Caduceus and Needle fountain assets each own the freestanding
+`CSC_TAILORS_Lamppost` and its point on their respective lamp attachment. The glass centre is at
+(25, −13, 30.5) in district model coordinates. The sculpture, lamp and
+light travel together on 05 and 05 without deliveries. They also appear on
+06 for Tailors and Apothecaries, and 08, 10 and 11 for Bakers. Keep the
+shared plain fountain unchanged. Editable source lives in
+`3D Art/TAILORS/Props/Lamppost` under Working Files.
+
+Both Textile Workshop variants use the original `DLBONE_CSC_Delivery`
+attachment for the wall lantern and its light on the right front shelter
+post. The donkey passage has no separate point light.
+
 The Bakery roof chimney and the Café's right chimney use the small chimney
 smoke effect on WORKED_A, with attachment scale 0.68. Keep the Bakery's
-outdoor oven smoke separate. The loading points sit 0.66 AE units deeper
-than the first permanent setup along each doorway's inward direction.
+outdoor oven smoke separate. Mount the Bakery lantern on the timber where
+the striped awning meets the building corner. The Café wall lantern sits
+between the front door and the coffee stall. The pergola keeps the hanging
+lantern on a roof beam. The Wind Mill reuses the delivery attachment for
+its wall lantern over the flour sacks.
+
+The Water Mill mounts `CSC_BAKERS_Water_Mill_Lantern` beside the arch
+on the wall facing the sacks. It reuses the Wind Mill wall lantern
+geometry. Its local light point is at the
+glass centre. The Worked and both river flow slots use the same timeline
+in `Landmark_WaterMill`. Keep the separate wheel animations intact.
+Check on a river. Forcing this building onto dry land can put it over
+the sculpture instead of at the edge of the district.
+
+The 28 December DX11 riverbank check on plot 1437 showed the glowing
+lantern but dark sacks with the shared light and Standard_Landmark.
+The dedicated light, Water Mill bindings and timeline timing were tested
+together. The sacks lit up in Standard and Service, went dark on pillage
+and lit again after repair. The check did not isolate which setting mattered.
+
+The Herbalist's front awning post lights the mortar and shelter storage.
+The Apothecary lantern covers the dispensary and side table. The Alchemist
+lantern sits next to the tower door above the bellows and workbench area.
+Keep the bench placement from the saved AE assets in both variants.
 
 Keep the Bakery's ground-floor glazing and the eight double-sided Café
 extension panes on black UV3 at (0.0625, 0.9375) when re-exporting.

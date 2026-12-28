@@ -1,5 +1,14 @@
 # Textile Workshop
 
+## Shelter lantern
+
+Both Workshop variants mount `CSC_TAILORS_Wall_Lantern` on the outward
+face of the right front post beside the loom. The glass centre is
+(−5.88, −76, 27.6) in Gallery 31 local coordinates. The plate sits on
+the post at X −3.2. Keep the lantern and `DL_CSC_Tailor_Sales` together
+on `DLBONE_CSC_Delivery` at AE yaw +22°. This replaces the passage light
+and leaves the moving donkey and sled independent of the lantern.
+
 ## Service cart load, 27 December 2026
 
 Keep the outer AE cart placement. The cart AST now has two Worked models.

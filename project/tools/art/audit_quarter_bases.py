@@ -32,8 +32,9 @@ EFFECTS = {
 
 
 def xml(path):
+    # Firaxis descriptors use both single and double colons without a namespace.
     return ET.fromstring(
-        path.read_bytes().replace(b"AssetObjects::", b"AssetObjects..")
+        re.sub(rb"AssetObjects:+", b"AssetObjects..", path.read_bytes())
     )
 
 
@@ -406,6 +407,7 @@ def hero_pair_issues(mod, base, spec, asset, rows):
         yield from hero_state_issues(mod, ast, asset, base, spec)
         painted_variants = {n + "_2" for n in spec.get("painted_props", [])}
         triggers = {t.get("text") for t in ast.iter("m_AttachmentPointName")}
+        measured = Counter()
 
         def placement(p):
             label, prop = text(p), entry(p)
@@ -422,8 +424,8 @@ def hero_pair_issues(mod, base, spec, asset, rows):
             if name == base + "_2" and prop in painted_variants:
                 prop = prop.removesuffix("_2")
                 label = label.removesuffix("_2")
-            # A parked delivery can occupy the standard bench site. Match each
-            # measured pose before normalising that specific location and yaw.
+            # Only one copy of a repeated prop may move between the two layouts.
+            # Match it by pose, since AE can renumber the other copies on save.
             poses = spec.get("service_placements", {}).get(prop)
             if poses:
                 target = poses["service" if name != base else "standard"]
@@ -433,9 +435,9 @@ def hero_pair_issues(mod, base, spec, asset, rows):
                 if (math.dist(position(p), target[:3]) <= .001
                         and abs(float(p.findtext("m_orientation/z")) - target[3]) <= .00001
                         and (len(target) == 4 or abs(scale - target[4]) <= .00001)):
+                    measured[prop] += 1
                     return (label, prop, scale if len(target) == 4 else None,
                             tuple(float(p.findtext("m_orientation/" + a, "0")) for a in "xy"))
-                return (name, label, prop, "unexpected pose")
             # AE rounds to six decimals on save, including rotations and
             # scales. Compare the deltas below to avoid rounding boundaries.
             return (label, prop, *position(p), float(p.findtext("m_scale", "1")),
@@ -446,6 +448,9 @@ def hero_pair_issues(mod, base, spec, asset, rows):
                                   if entry(p) != spec["delivery"] and entry(p) not in spec.get("service_additions", {}) and
                                   entry(p) not in spec.get("standard_wear", {}) and
                                   (entry(p) or text(p) in triggers or not text(p).startswith("newAttachmentPoint_"))])
+        for prop in spec.get("service_placements", {}):
+            if measured[prop] != 1:
+                yield f"{name} expected one saved pose for {prop}, found {measured[prop]}"
         path = mod / "Materials" / (hero_paint(spec, name.removeprefix(base)) + ".mtl")
         if path.is_file():
             textures.append([text(field(xml(path), k), "m_ObjectName")

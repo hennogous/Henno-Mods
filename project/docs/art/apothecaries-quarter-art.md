@@ -283,9 +283,9 @@ four decal maps, eight icon sizes and 24 Strategic View sprites.
 These are exported vertices per visible instance from the native hero
 audit, including hero attachments and decals in the scene columns. Exclude
 the district, storage, base-mounted door and donkey. Both appearances
-share the Construction and Pillaged totals. The Alchemist bench moves to
-the side of the tower to clear the Pharmacologist cart. Its review profile
-records both positions and rotations.
+share the Construction and Pillaged totals. The current AE layouts place the Alchemist
+bench at the same position and rotation in both variants. The earlier
+Service view with the bench around the tower predates that edit.
 
 Use the same TurnPine on Classical 03–06. The old 04 Garden_10 clipped
 the sled at frames 191–212. The delivery, donkey and crate of herbs each

@@ -9,11 +9,11 @@
 				<m_ParamName text="Color" />
 			</Element>
 			<Element class="AssetObjects..FloatValue">
-				<m_fValue>2.850000</m_fValue>
+				<m_fValue>7.000000</m_fValue>
 				<m_ParamName text="Radius" />
 			</Element>
 			<Element class="AssetObjects..FloatValue">
-				<m_fValue>2.250000</m_fValue>
+				<m_fValue>2.000000</m_fValue>
 				<m_ParamName text="Intensity" />
 			</Element>
 			<Element class="AssetObjects..FloatValue">

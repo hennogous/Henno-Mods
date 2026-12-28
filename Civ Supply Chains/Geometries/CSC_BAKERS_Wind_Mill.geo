@@ -49,6 +49,32 @@
 <m_nPrimitiveCount>592</m_nPrimitiveCount>
 <m_nVertexCount>1050</m_nVertexCount>
 </Element>
+<Element>
+<m_Name text="CSC_Fixed_Wind_Flour"/>
+<m_Groups>
+<Element>
+<m_Name text="CSC_ALL_Props_01"/>
+<m_nFirstPrim>0</m_nFirstPrim>
+<m_nPrims>1994</m_nPrims>
+</Element>
+</m_Groups>
+<m_nBoundBoneCount>1</m_nBoundBoneCount>
+<m_nPrimitiveCount>1994</m_nPrimitiveCount>
+<m_nVertexCount>1486</m_nVertexCount>
+</Element>
+<Element>
+<m_Name text="CSC_Fixed_Wind_Flour_Shared"/>
+<m_Groups>
+<Element>
+<m_Name text="CSC_ALL_Props_01"/>
+<m_nFirstPrim>0</m_nFirstPrim>
+<m_nPrims>926</m_nPrims>
+</Element>
+</m_Groups>
+<m_nBoundBoneCount>1</m_nBoundBoneCount>
+<m_nPrimitiveCount>926</m_nPrimitiveCount>
+<m_nVertexCount>646</m_nVertexCount>
+</Element>
 </m_Meshes>
 <m_Bones>
 <Element text="CSC_BAKERS_Wind_Mill_Tower"/>

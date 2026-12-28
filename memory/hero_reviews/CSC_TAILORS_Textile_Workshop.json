@@ -78,7 +78,7 @@
       },
       "stale": {
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "lighting": "Relocate the passage light to a wall lantern on the right front post of the shelter, both variants.",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
         "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
@@ -191,20 +191,15 @@
     },
     "game": {
       "state": "partial",
-      "note": "27 Dec 2026. Henno approved the shelter-live lighting settings. DX11 self-check in Desktop/Codex/Bakers-Loft-20261227/service-live (T-*). Real city, forced Service art, vanilla max zoom. Standard and Service midnight, shops, producer, district, stacked damage, both repair orders and Service daylight. Workshop passage shuts down. Delivery returns after both repairs. Native SetPillaged, no turn-based repair or disaster. Review covers the shelter cook only. Earlier evidence and holds. DX12 real city. Off, Lighthouse, Temple, individual and joint damage, repair by clearing native pillage flags and service loss by removing flax farm. Real city slope, river, near and far, day and night, storage and delivery. No turn-based repair project run. Game3 checked final AO on both variants. See review README for timing, limitations and restoration.",
+      "note": "DX11 vanilla maximum zoom, turn 1 plot 1257. Standard and forced Service by night, Service by day. Native Workshop pillage and repair checked. Self-check in Review/Tailors-workshop-37. Earlier evidence for the previous installation follows. 27 Dec 2026. Henno approved the shelter-live lighting settings. DX11 self-check in Desktop/Codex/Bakers-Loft-20261227/service-live (T-*). Real city, forced Service art, vanilla max zoom. Standard and Service midnight, shops, producer, district, stacked damage, both repair orders and Service daylight. Workshop passage shuts down. Delivery returns after both repairs. Native SetPillaged, no turn-based repair or disaster. Review covers the shelter cook only. Earlier evidence and holds. DX12 real city. Off, Lighthouse, Temple, individual and joint damage, repair by clearing native pillage flags and service loss by removing flax farm. Real city slope, river, near and far, day and night, storage and delivery. No turn-based repair project run. Game3 checked final AO on both variants. See review README for timing, limitations and restoration.",
       "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
-      "date": "2026-12-27T15:38:56+00:00",
+      "date": "2026-12-28T13:43:44+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-active-view.png": "769072e9e59fcae13694b6a1122b87c6843fded04020aee3fad1d331d53a2187",
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-all-view.png": "b36f7f27652e78bd7711f3f28b328af4ce40871cf3aa8eda6dcd38fe21f87058",
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/T-restored-view.png": "7b9e1e864e9ac0753cdd7df61d17242fcaa0bb099068f8d381f7c0ee44fbee67"
-      },
-      "stale": {
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
-        "structure": "changed or missing Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
-        "blockout": "changed or missing project/tools/art/textile/profile.json",
-        "assembly": "Keep the saved AE placements while combining fixed attachments on their existing support."
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-workshop-37/Standard-workshop.png": "ee4f03c1b635e50f53790ed3d0cf08152cce3af50bc36ebd6f0c06f1b6d77c12",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-workshop-37/Service-workshop.png": "f1a54d71bc11147e452a1a5d1a230eafc32ac57154c751fb65c6fb6f88319477",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-workshop-37/ServiceDay-workshop.png": "45aac10b501690e6ee51fd88d0af44dc46f091a41cb29372d9238c4c80d42daa",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-workshop-37/Pillaged-workshop.png": "9d2001c3eb4dbb796ae51306373679d6dfe151eda3f6c18fcbfdad065d06203e",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-workshop-37/Restored-workshop.png": "8e17e8f3caf60fa55e7df83ddc02f0ba4f302024efb5256d8e231482e934c235"
       }
     },
     "relief": {
@@ -248,19 +243,17 @@
     },
     "lighting": {
       "state": "partial",
-      "note": "27 Dec r004. Separate six-pane lights. Chimney bay dimmer with upper left highlights. Dimmer windows. Native and lighting audits passed. Blender self-checks in Desktop/Codex/hero-windows-1227/dimmer. Earlier evidence follows. 27 Dec. Shared r003 window paint. Compared Firaxis Commercial and Campus lights and retained the lower-right historical Bakers quadrant at all mips. Native and calibration checks passed. Blender self-check at Desktop/Codex/hero-windows-1227/emissive. Cook and gameplay review pending. Earlier evidence follows. 27 Dec 2026. Moved the point 0.66 inward along the passage, intensity 3.05. Windows and MacOS cooked. Standard and Service bindings verified. See Desktop/Codex/Bakers-Loft-20261227/shelter and shelter/calibration/lighting.json. DX11 standard Worked reviewed at vanilla maximum zoom, 00:00 and 13:00 in sibling shelter-live. The load catches the passage light. Road stays dark. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. The delivery bay point lights the departing load at the passage. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. Native E reference calibration passed. Both appearances in DX12 daylight and midnight. Dark pillaged state. CON and PIL share the unlit shell.Upper casements lit, terrace dark.",
+      "note": "Moved the point from the passage to the right front post of the shelter. Both variants carry the wall lantern and DL_CSC_Tailor_Sales at local (-5.88,-76,27.6), radius 7.00 and intensity 2.00. Blender self-check on exported meshes confirmed contact only at the plate and clearance to loom, rack and flax. Earlier evidence for the previous installation follows. 27 Dec r004. Separate six-pane lights. Chimney bay dimmer with upper left highlights. Dimmer windows. Native and lighting audits passed. Blender self-checks in Desktop/Codex/hero-windows-1227/dimmer. Earlier evidence follows. 27 Dec. Shared r003 window paint. Compared Firaxis Commercial and Campus lights and retained the lower-right historical Bakers quadrant at all mips. Native and calibration checks passed. Blender self-check at Desktop/Codex/hero-windows-1227/emissive. Cook and gameplay review pending. Earlier evidence follows. 27 Dec 2026. Moved the point 0.66 inward along the passage, intensity 3.05. Windows and MacOS cooked. Standard and Service bindings verified. See Desktop/Codex/Bakers-Loft-20261227/shelter and shelter/calibration/lighting.json. DX11 standard Worked reviewed at vanilla maximum zoom, 00:00 and 13:00 in sibling shelter-live. The load catches the passage light. Road stays dark. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. The delivery bay point lights the departing load at the passage. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. Native E reference calibration passed. Both appearances in DX12 daylight and midnight. Dark pillaged state. CON and PIL share the unlit shell.Upper casements lit, terrace dark.",
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
-      "date": "2026-12-27T15:55:39+00:00",
+      "date": "2026-12-28T13:43:43+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_ALL_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4",
-        "Civ Supply Chains/Geometries/CSC_TAILORS_Textile_Workshop.fgx": "0fb57d5e8c0da05478752712308e3d473a0c1125dec4c298c09bc69f465a5f86",
-        "Civ Supply Chains/Lights/DL_CSC_Delivery.lit": "44a5641b64b4cab8d26f0504e2d3c26f7ba236f71ddb175bdff05ca29ed4ae92",
-        "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast": "b1dcdf9e80f277e8441728eba459d3f418cc9ad3f7c7844b9ecc2f2a321998ce",
-        "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast": "70fcfbe96ac3c465c9470e0c63f42f220f950e65fc527b2f630198469560d3a7"
-      },
-      "stale": {
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
-        "blockout": "changed or missing project/tools/art/textile/profile.json"
+        "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast": "f36116eb71ea92b8c6f671a5a88472c0cb9b3ab21535eff0ba0cb1d526d45bef",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast": "4a0371c5cdd38c46134915b1c8ad3fec8df8cce0b9d318894b4facab47f9100a",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Wall_Lantern.ast": "c26988776c26ea11b6fb5bb5b2f44933d8c642945b441a934014b7c884981597",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Wall_Lantern.fgx": "2663442f8465c2ba8001639f3256feaed6cfb11be44c9ac69fdefe66229e17ab",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Wall_Lantern.geo": "23ea9fec594676a4b6b5d87c8b734783421b9157e8ed6cf98438544e22b0ace6",
+        "Civ Supply Chains/Lights/DL_CSC_Tailor_Sales.lit": "c84c25aa5aa932262cce1c4270018c74fbca3b96d1f90a716af466c0bf279c3e",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-workshop-37/Service-workshop.png": "f1a54d71bc11147e452a1a5d1a230eafc32ac57154c751fb65c6fb6f88319477"
       }
     },
     "ao": {
@@ -301,7 +294,7 @@
       "stale": {
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "lighting": "Relocate the passage light to a wall lantern on the right front post of the shelter, both variants.",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
@@ -320,6 +313,9 @@
       "files": {
         "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_Cart.ast": "9fd35380b94fa3fa0b1fed9ac4dde99b676a8802407bc187642be731b31eb379",
         "Civ Supply Chains/Geometries/CSC_TAILORS_SailRollStack_Cart.fgx": "82a8ae6c4e21d60c47b95ade2239e702a9e3643c502fa042fad416ec2365aaec"
+      },
+      "stale": {
+        "lighting": "Relocate the passage light to a wall lantern on the right front post of the shelter, both variants."
       }
     },
     "audits": {
@@ -336,7 +332,7 @@
       "stale": {
         "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "lighting": "Relocate the passage light to a wall lantern on the right front post of the shelter, both variants.",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
         "assembly": "Keep the saved AE placements while combining fixed attachments on their existing support.",
@@ -360,7 +356,7 @@
       "stale": {
         "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "lighting": "Relocate the passage light to a wall lantern on the right front post of the shelter, both variants.",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
         "assembly": "Keep the saved AE placements while combining fixed attachments on their existing support.",
@@ -371,20 +367,13 @@
       }
     },
     "cook": {
-      "state": "checked",
-      "note": "27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
+      "state": "partial",
+      "note": "Both SDK cooks passed. Verified AST and Tilebases deployments in workspace and installed mod. No hero findings. Same three existing Fashion House findings in the Quarter audit. Shared lamp leaves the direct and bespoke budgets unchanged. See Review/Tailors-workshop-37. Earlier evidence for the previous installation follows. 27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-27T18:32:50+00:00",
+      "date": "2026-12-28T13:43:43+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast": "bd078849bacb54ccaddf4a73484e37727435514b36fefaa1d166092740c2942b",
-        "Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast": "8bd5f8bc11b79af3da7bc3d24b7ddea9a57a913a97d28d3e881a45625594e0f8",
-        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp": "15590360aaec4d58fe4d614a96cb004eb23825159096f1f2be958fcd7f6dd287",
-        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp": "21c217badfd0060df8da0d07b0e6faa9c8da97d268fe94ac49f5797426edb5f2"
-      },
-      "stale": {
-        "blockout": "changed or missing project/tools/art/textile/profile.json",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
-        "assembly": "Keep the saved AE placements while combining fixed attachments on their existing support."
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-workshop-37/workshop-manifest.json": "e8e11366168f3c643689102436286da7ceff55a38b8e0c15c8765b2854e45e23",
+        "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "f206afbc251dbaccbf669636accd5593457dfb7b88f57d484d1b54e6a1311320"
       }
     },
     "handoff": {
@@ -413,7 +402,7 @@
       "stale": {
         "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "lighting": "Relocate the passage light to a wall lantern on the right front post of the shelter, both variants.",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
         "assembly": "Keep the saved AE placements while combining fixed attachments on their existing support.",
@@ -437,7 +426,7 @@
       "stale": {
         "wiring": "changed or missing Civ Supply Chains/Civ Supply Chains.civ6proj",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
-        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
+        "lighting": "Relocate the passage light to a wall lantern on the right front post of the shelter, both variants.",
         "yard": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop.ast",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Textile_Workshop_2.ast",
         "assembly": "Keep the saved AE placements while combining fixed attachments on their existing support.",
@@ -451,5 +440,5 @@
       }
     }
   },
-  "next": "Gallery-31 under Working Files/3D Art/TAILORS/Textile Workshop includes rotated house, split loom, flax and delivery. Keep 32B icon and Gallery 31 SV. Check loom, cart and both 2D treatments in game. No publication. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. 27 Dec window edits in the current masters and native models. Two casements on the long wall to the left in rear view and one centred beside the stair. See Desktop/Codex/hero-windows-1227/renders. Native hero and emissive checks passed. Check the cooked windows in game with Service and damage. Prior holds remain. Gallery 31 includes the new rear loft casement beside the chimney. Review the two lit bays and open damaged surrounds. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain. Check the loaded cart against a slope and on pillage."
+  "next": "Keep the right front shelter lantern and its single 7/2 night point on both Workshop variants. Review the light with Henno. See TAILORS/Review/Tailors-workshop-37 and Desktop/Codex/Tailors-workshop-37/game for the DX11 session, native captures and autosave backup. Retain the r004 windows, Gallery 31 loom, cart, donkey route, earlier holds and outstanding slope, 2D and broader gameplay checks. No publication."
 }

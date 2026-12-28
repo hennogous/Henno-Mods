@@ -3,12 +3,14 @@
   "checks": {
     "assembly": {
       "state": "partial",
-      "note": "27 Dec 2026. Service damage repair only. Added standard CON+PIL and PIL_Decals instances to the Service AST with CSC_BAKERS_NE_2 and CSC_BAKERS_E_2 materials. Everything outside the inserted models matches shelter/patch byte-for-byte, including the cart, lighting, smoke and sail animation. Seven visible pillaged meshes, four construction. Preserved pre-existing Unbuilt visibility.",
+      "note": "11 sacks in standard. Service switches to five fixed sacks plus the existing 11 closed attachments. Worked only. All five AST states and native skeleton verified. Desktop/Codex/Mill-sacks-48/assembly-checks.json. Previous check. 27 Dec 2026. Service damage repair only. Added standard CON+PIL and PIL_Decals instances to the Service AST with CSC_BAKERS_NE_2 and CSC_BAKERS_E_2 materials. Everything outside the inserted models matches shelter/patch byte-for-byte, including the cart, lighting, smoke and sail animation. Seven visible pillaged meshes, four construction. Preserved pre-existing Unbuilt visibility.",
       "rule": "ced326bd19352cda490b0df1333fcc8ab04045e729117107f8589641072bdbcf",
-      "date": "2026-12-27T15:49:25+00:00",
+      "date": "2026-12-28T16:13:23+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_BAKERS_Wind_Mill.ast": "1c8d28c3e3fc0e0d82a653907be627f2c6b6848bc630570852e8abf9afe882e7",
-        "Civ Supply Chains/Assets/CSC_BAKERS_Wind_Mill_2.ast": "a54a3fea7b34cf79a133eb2029f5cbc9a1166981826cea024d33809bf1ba2441"
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Wind_Mill.fgx": "08106f1e05590395819d2ecdf588e8cafe2dcb4ecf94b5ea6ed7572b38a33b02",
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Wind_Mill.geo": "d80923080d3f97b85fd90fb009a1dc73f513c5ecf4eaeeb1888425c6b4598d8d",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Wind_Mill.ast": "6894a6ca62f5a2d3d13982fe95d46bed429bd45382df29c90b1e9d777c4a21de",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Wind_Mill_2.ast": "b3d830dcb9ee0105551dcfb4813d1e477bc14a2f7f4d76493e6f6195b332495e"
       }
     },
     "audits": {
@@ -19,30 +21,71 @@
       "files": {
         "Civ Supply Chains/Geometries/CSC_BAKERS_Wind_Mill_CON+PIL.fgx": "63540a353044dd4ed0e6736cb646d57464e32a806dcb5ca60be9083da0ede4b2",
         "Civ Supply Chains/Geometries/CSC_BAKERS_Wind_Mill_PIL_Decals.fgx": "a30c1d682b23576ebba6371c585b9d46c4d6be179ed3c718b4f1c6b1ddb65f74"
+      },
+      "stale": {
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill_2.ast",
+        "assembly": "Fixed flour display contact AO and Worked visibility",
+        "ao": "Fixed flour display contact AO and Worked visibility"
       }
     },
     "cook": {
       "state": "checked",
-      "note": "27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
+      "note": "28 Dec 2026. Both MSBuild cooks succeeded with zero warnings and errors. Bakers strict audit returned zero findings. Installed and workspace Tilebases kept separate to preserve unrelated edits. Shared AO payload identical. Previous check. Both SDK cooks and deployment checks passed. Bakers Quarter audit returned zero findings. Previous check. Both SDK cooks passed. Verified AST and Tilebases deployments in workspace and installed mod. No Quarter audit findings. Shared lamp leaves direct and bespoke budgets unchanged. Earlier evidence for the previous installation follows. 27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-27T18:32:49+00:00",
+      "date": "2026-12-28T16:13:24+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_BAKERS_Wind_Mill.ast": "1c8d28c3e3fc0e0d82a653907be627f2c6b6848bc630570852e8abf9afe882e7",
-        "Civ Supply Chains/Assets/CSC_BAKERS_Wind_Mill_2.ast": "a54a3fea7b34cf79a133eb2029f5cbc9a1166981826cea024d33809bf1ba2441",
-        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp": "15590360aaec4d58fe4d614a96cb004eb23825159096f1f2be958fcd7f6dd287",
-        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp": "21c217badfd0060df8da0d07b0e6faa9c8da97d268fe94ac49f5797426edb5f2"
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Wind_Mill.fgx": "08106f1e05590395819d2ecdf588e8cafe2dcb4ecf94b5ea6ed7572b38a33b02",
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Wind_Mill.geo": "d80923080d3f97b85fd90fb009a1dc73f513c5ecf4eaeeb1888425c6b4598d8d",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Wind_Mill.ast": "6894a6ca62f5a2d3d13982fe95d46bed429bd45382df29c90b1e9d777c4a21de",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Wind_Mill_2.ast": "b3d830dcb9ee0105551dcfb4813d1e477bc14a2f7f4d76493e6f6195b332495e",
+        "Civ Supply Chains/Textures/CSC_Props_Shared_01_AO.dds": "4d40dceec8b10ebea1733c933363ca199666134eb55739fc1f1aa11a24addb77",
+        "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "9c531e1d56f5870961ee84a6741850be65d6fa9903c13c8b0b0e5f20ef2ee49a",
+        "Cooked/BLPs/SHARED_DATA/TEXTURE_CSC_Props_Shared_01_AO": "14e275d679819fbff91e1f3a0c9c0eb14f54dc496ab770582dff1f8061a44476"
       }
     },
     "game": {
       "state": "partial",
-      "note": "DX11 plot 1137 on 27 Dec. Verified all three forced Service flags active during native Wind Mill pillage. Ruined shell, smoke and debris visible with lights and sails off. Compared standard then Service while pillaged. Repaired in place and observed the returning donkey and turning sails at midnight. Daylight damage checked. No in-game construction check or turn-based repair.",
+      "note": "28 Dec 2026 DX11 daytime self-check at maximum vanilla zoom, Enhanced Camera off. Desktop/Codex/Mill-sacks-48/game/Wind-*.png. Fixed stock present in standard and Service, absent when pillaged and back on repair. Other states checked via assembly resolver. Previous check. DX11 maximum vanilla zoom, river plot 1437. Standard and forced Service by night, Service by day. Damage and repair checked. Self-check only. Previous check. DX11 maximum vanilla zoom. Standard and forced Service by night, Service by day. Pillage and repair of all three buildings checked. Self-check only. Earlier evidence for the previous installation follows. DX11 plot 1137 on 27 Dec. Verified all three forced Service flags active during native Wind Mill pillage. Ruined shell, smoke and debris visible with lights and sails off. Compared standard then Service while pillaged. Repaired in place and observed the returning donkey and turning sails at midnight. Daylight damage checked. No in-game construction check or turn-based repair.",
       "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
-      "date": "2026-12-27T15:52:40+00:00",
+      "date": "2026-12-28T16:17:50+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/mill-fix-review/live/Pillaged-crop.png": "b911362c495a7e6b18a2b2b0215f46d4392a9d45b897ffdd581122aa94769960",
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/mill-fix-review/live/Repaired-crop.png": "dd3d56e1d5af3db550ffb5eefa1e527647535ca8b2cf6991fdd1bfead192d654"
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Wind_Mill.fgx": "08106f1e05590395819d2ecdf588e8cafe2dcb4ecf94b5ea6ed7572b38a33b02",
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Wind_Mill.geo": "d80923080d3f97b85fd90fb009a1dc73f513c5ecf4eaeeb1888425c6b4598d8d",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Wind_Mill.ast": "6894a6ca62f5a2d3d13982fe95d46bed429bd45382df29c90b1e9d777c4a21de",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Wind_Mill_2.ast": "b3d830dcb9ee0105551dcfb4813d1e477bc14a2f7f4d76493e6f6195b332495e",
+        "Civ Supply Chains/Textures/CSC_Props_Shared_01_AO.dds": "4d40dceec8b10ebea1733c933363ca199666134eb55739fc1f1aa11a24addb77",
+        "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "9c531e1d56f5870961ee84a6741850be65d6fa9903c13c8b0b0e5f20ef2ee49a",
+        "Cooked/BLPs/SHARED_DATA/TEXTURE_CSC_Props_Shared_01_AO": "14e275d679819fbff91e1f3a0c9c0eb14f54dc496ab770582dff1f8061a44476"
+      }
+    },
+    "lighting": {
+      "state": "partial",
+      "note": "The Water Mill now carries the wall lantern on the arch-side wall beside the flour sacks. The Wind Mill is unchanged. The Water Mill retains its dedicated unweighted light and both river flow slots. Standard and Service both use the same positions and 7/2 settings. Blender check confirmed contact only at the plates. Previous check. The delivery point now shares the flour sack lantern. Water Mill uses a hanging lantern from the front beam with a dedicated Night point, river flow slots and light map weighting disabled. Standard and Service use the shared radius 7 intensity 2 Night point with an emissive lantern. Blender contact self-check passed.",
+      "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
+      "date": "2026-12-28T15:41:29+00:00",
+      "files": {
+        "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill.ast": "c1ffd0ecaa70bf79fa9d5e2c4098853a54dc4313cc68e063e0658f9ac7aa0066",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill_2.ast": "7d26587d88ac88c0bbb11d9199c464ba11e6e3fbd07e1eed5d7ae2f74baf0d35",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Wall_Lantern.ast": "c26988776c26ea11b6fb5bb5b2f44933d8c642945b441a934014b7c884981597",
+        "Civ Supply Chains/Lights/DL_CSC_Water_Flour.lit": "33aaeaf8f43489ee4affdbacb621bb36a1860d045b1cacf85d657a82f74561a0",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill_Lantern.ast": "c3193e25e26f62fb2835efaedd77cd7d3b2f3026aa117690199149bfa416524c"
+      },
+      "stale": {
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill_2.ast"
+      }
+    },
+    "ao": {
+      "state": "partial",
+      "note": "28 Dec 2026. Worked sack display only. Shared 01 r049, static contacts at radius 10, 128 rays per texel plus isolated self AO. Atlas pack round trip, mapped AO self-check and native UV2 parity passed. Raw visibility and recipe in the shared atlas. See project/docs/art/bakers-flour-integration.md.",
+      "rule": "49c8bd7f2e92a52f19e55be6a39aebd8209bf9705181029edb9cd149b59bf1b2",
+      "date": "2026-12-28T16:13:23+00:00",
+      "files": {
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/BAKERS/Wind Mill/CSC_BAKERS_Wind_Mill.blend": "b885436485a0c7bc1cbe771816935b0be17c8a5c32870ee49345414d6a996ec2",
+        "Civ Supply Chains/Textures/CSC_Props_Shared_01_AO.dds": "4d40dceec8b10ebea1733c933363ca199666134eb55739fc1f1aa11a24addb77",
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Wind_Mill.fgx": "08106f1e05590395819d2ecdf588e8cafe2dcb4ecf94b5ea6ed7572b38a33b02",
+        "Civ Supply Chains/Geometries/CSC_BAKERS_Wind_Mill.geo": "d80923080d3f97b85fd90fb009a1dc73f513c5ecf4eaeeb1888425c6b4598d8d"
       }
     }
   },
-  "next": "Service damage fix verified. Retain the approved lights, props and animation. Broader asset review remains outside this repair."
+  "next": "Review the Worked flour displays in Desktop/Codex/Mill-sacks-48/game with Henno. Preserve earlier holds, lamp placements, damage states and movement. No wider asset approval."
 }

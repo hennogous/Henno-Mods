@@ -194,17 +194,14 @@
     },
     "lighting": {
       "state": "partial",
-      "note": "27 Dec 2026. Herbalist awning only. Intensity 2.35 to 2.9375 and radius 3.10 to 3.875, both +25%. No change to loading bay. Both platform light libraries and tracked cook match. DX11 midnight max zoom, plot 1257. Standard and forced Service looked over, then direct pillage and repair. See Desktop/Codex/Herbalist-awning-25-20261227/live. This check covers the light on the installed tilebases only. Earlier evidence follows. 27 Dec r004. Dimmer windows. Native and lighting audits passed. Blender self-checks in Desktop/Codex/hero-windows-1227/dimmer. Earlier evidence follows. 27 Dec. Shared r003 window paint. Compared Firaxis Commercial and Campus lights and retained the lower-right historical Bakers quadrant at all mips. Native and calibration checks passed. Blender self-check at Desktop/Codex/hero-windows-1227/emissive. Cook and gameplay review pending. Earlier evidence follows. 27 Dec 2026. Moved the point 0.66 behind the west doors, intensity 3.05. Kept the awning light independent. Windows and MacOS cooked. Standard and Service bindings verified. See Desktop/Codex/Bakers-Loft-20261227/shelter and shelter/calibration/lighting.json. DX11 standard Worked reviewed at vanilla maximum zoom, 00:00 and 13:00 in sibling shelter-live. Faint light behind the departing donkey. West door largely edge-on. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. Warm baskets under the striped canopy, separate west loading bay light. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. Broad loft, gain 0.75. Filtered Y95 0.277 to 0.149. Foreground leaves remain dark. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change. Earlier evidence follows. Shared E and UV3 preserved. Both Worked paints checked at midnight on 03. Recheck shell. E calibration passed. Warm windows at midnight, dark in damage and construction. Recheck after repaint. • adbaac4c — Checked shared E, active midnight and day and dark whole-district Construction/Pillaged night. No new inactive midnight capture in final install.",
+      "note": "Awning post above the mortar and shelter storage. Keep the independent loading point. Standard and Service use the shared radius 7 intensity 2 Night point with an emissive lantern. Blender contact self-check passed. Earlier evidence for the previous installation follows. 27 Dec 2026. Herbalist awning only. Intensity 2.35 to 2.9375 and radius 3.10 to 3.875, both +25%. No change to loading bay. Both platform light libraries and tracked cook match. DX11 midnight max zoom, plot 1257. Standard and forced Service looked over, then direct pillage and repair. See Desktop/Codex/Herbalist-awning-25-20261227/live. This check covers the light on the installed tilebases only. Earlier evidence follows. 27 Dec r004. Dimmer windows. Native and lighting audits passed. Blender self-checks in Desktop/Codex/hero-windows-1227/dimmer. Earlier evidence follows. 27 Dec. Shared r003 window paint. Compared Firaxis Commercial and Campus lights and retained the lower-right historical Bakers quadrant at all mips. Native and calibration checks passed. Blender self-check at Desktop/Codex/hero-windows-1227/emissive. Cook and gameplay review pending. Earlier evidence follows. 27 Dec 2026. Moved the point 0.66 behind the west doors, intensity 3.05. Kept the awning light independent. Windows and MacOS cooked. Standard and Service bindings verified. See Desktop/Codex/Bakers-Loft-20261227/shelter and shelter/calibration/lighting.json. DX11 standard Worked reviewed at vanilla maximum zoom, 00:00 and 13:00 in sibling shelter-live. Faint light behind the departing donkey. West door largely edge-on. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. Warm baskets under the striped canopy, separate west loading bay light. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. Broad loft, gain 0.75. Filtered Y95 0.277 to 0.149. Foreground leaves remain dark. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change. Earlier evidence follows. Shared E and UV3 preserved. Both Worked paints checked at midnight on 03. Recheck shell. E calibration passed. Warm windows at midnight, dark in damage and construction. Recheck after repaint. • adbaac4c — Checked shared E, active midnight and day and dark whole-district Construction/Pillaged night. No new inactive midnight capture in final install.",
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
-      "date": "2026-12-27T19:52:21+00:00",
+      "date": "2026-12-28T14:58:32+00:00",
       "files": {
-        "Civ Supply Chains/Textures/CSC_ALL_E.dds": "6804d9a52a183f60e390be11bcf325fa69e73d0b1833a5b8c881240af42743a4",
-        "Civ Supply Chains/Lights/DL_CSC_Delivery.lit": "44a5641b64b4cab8d26f0504e2d3c26f7ba236f71ddb175bdff05ca29ed4ae92",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "6014870d4dc69375e763dcf3c3d0976f061edae5c1f28afa7542688b2ca3c01b",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "03fd4e08acf60df8675ebd165a05e7333db4644536f69c9fe88156577ab901df",
-        "Civ Supply Chains/Lights/DL_CSC_Herbalist_Awning.lit": "19aedad8cf15b4baef08dc5de46aca5410d0d2347221f6296ca56be7bd00e9c1",
-        "C:/Users/Shadow/Desktop/Codex/Herbalist-awning-25-20261227/live/Standard-crop.png": "eb998c5e624a6138ebf512ab233e6caa33299e30d700a8cae5093956e1e8f3fa",
-        "C:/Users/Shadow/Desktop/Codex/Herbalist-awning-25-20261227/live/Service-crop.png": "0ba957b758ace6b4435dcd47eae48dfb4d1e5498bbc99538ff7b733db47abbf6"
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "86e38278f216599db1b8601a0bf0a9b1970bc07e37c040cacfc14e3046e89b33",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "473730925f87e85cf8d4a46d395bfa838f2ee12fcaa45b7e4e0fabab1c1f05fd",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Wall_Lantern.ast": "c26988776c26ea11b6fb5bb5b2f44933d8c642945b441a934014b7c884981597",
+        "Civ Supply Chains/Lights/DL_CSC_Tailor_Sales.lit": "c84c25aa5aa932262cce1c4270018c74fbca3b96d1f90a716af466c0bf279c3e"
       }
     },
     "ao": {
@@ -247,7 +244,7 @@
       },
       "stale": {
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
-        "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
+        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "structure": "Restore the plastered rear awning corner to oak in both meshes. Keep the rear ground wall blank.",
@@ -272,7 +269,7 @@
       },
       "stale": {
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
-        "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
+        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
@@ -295,7 +292,7 @@
       },
       "stale": {
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
-        "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
+        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
         "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
@@ -320,7 +317,7 @@
       "stale": {
         "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
-        "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
+        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "audits": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
@@ -334,21 +331,14 @@
     },
     "cook": {
       "state": "checked",
-      "note": "27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
+      "note": "Both SDK cooks passed. Verified AST and Tilebases deployments in workspace and installed mod. No Quarter audit findings. Shared lamp leaves direct and bespoke budgets unchanged. Earlier evidence for the previous installation follows. 27 Dec full SDK release installed. Verified all 955 files including Windows and MacOS. Both Quarter audits passed. See Desktop/Codex/CSC-full-20261227/installation.json and qualification.log. In-game review remains open.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-27T18:32:48+00:00",
+      "date": "2026-12-28T15:12:41+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist.ast": "6014870d4dc69375e763dcf3c3d0976f061edae5c1f28afa7542688b2ca3c01b",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast": "03fd4e08acf60df8675ebd165a05e7333db4644536f69c9fe88156577ab901df",
-        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/Windows/BLPs/Landmarks/CSC_Tilebases.blp": "15590360aaec4d58fe4d614a96cb004eb23825159096f1f2be958fcd7f6dd287",
-        "C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp": "21c217badfd0060df8da0d07b0e6faa9c8da97d268fe94ac49f5797426edb5f2"
-      },
-      "stale": {
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
-        "ao": "changed or missing Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
-        "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances."
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-41/lanterns-manifest.json": "fdd6e8af7536673f59d4f282345a485a1917841a4ff5726ab4ff7c89a21d0e28",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-42/river-manifest.json": "4e1f0704ca01653937553082c7cf06c16417559a1e8191aaf3b523af91ca5b9b",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-43/flow-manifest.json": "d37ae642f37423405e1e3849c8a2e0715be1b94ccd355a7a4ea632f8caa7e00b",
+        "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "7f535f59c22b8707f837f141f2120ce46bb1009e16b5a2fb5c6cadd0b031a291"
       }
     },
     "preview": {
@@ -365,7 +355,7 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
-        "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
+        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
         "ao": "changed or missing Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
@@ -375,20 +365,18 @@
     },
     "game": {
       "state": "partial",
-      "note": "27 Dec 2026. Henno approved the shelter-live lighting settings. DX11 self-check in Desktop/Codex/Bakers-Loft-20261227/service-live (A-*). Real city, forced Service art, vanilla max zoom. Standard and Service midnight, shops, producer, district, stacked damage, both repair orders and Service daylight. Awning glow and loading bay shut down. Delivery returns on repair. Native SetPillaged, no turn-based repair or disaster. Review covers the shelter cook only. Earlier evidence and holds. DX11 vanilla maximum. 000, 110, 111, 110 and restored 111 verified, store changes on 06 only. Midnight, pillage and repair captures. Direct SetPillaged caused sources 000 with mirror 111 in damage capture. Restored 111. Earlier 04 sled/Garden_10 contact and delivery in shell states remain for review. • adbaac4c — Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout/second. Actual 000 and 111, repair, active midnight, 24 icon resolutions and isolated state previews at vanilla maximum. Stacked Strategic View damage on simultaneous manual pillage. Normal pillage refresh and terrain extremes still open. • 005bd7a0 — Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout/gated • 143.9 seconds to map. Confirmed stoppage on either or both endpoints in the live test city, donkey moving after repair. FireTuner sequential hits show one sprite, same-command damage still overlaps. Ordinary player pillage and terrain extremes not verified.",
+      "note": "DX11 maximum vanilla zoom. Standard and forced Service by night, Service by day. Pillage and repair of all three buildings checked. Self-check only. Earlier evidence for the previous installation follows. 27 Dec 2026. Henno approved the shelter-live lighting settings. DX11 self-check in Desktop/Codex/Bakers-Loft-20261227/service-live (A-*). Real city, forced Service art, vanilla max zoom. Standard and Service midnight, shops, producer, district, stacked damage, both repair orders and Service daylight. Awning glow and loading bay shut down. Delivery returns on repair. Native SetPillaged, no turn-based repair or disaster. Review covers the shelter cook only. Earlier evidence and holds. DX11 vanilla maximum. 000, 110, 111, 110 and restored 111 verified, store changes on 06 only. Midnight, pillage and repair captures. Direct SetPillaged caused sources 000 with mirror 111 in damage capture. Restored 111. Earlier 04 sled/Garden_10 contact and delivery in shell states remain for review. • adbaac4c — Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout/second. Actual 000 and 111, repair, active midnight, 24 icon resolutions and isolated state previews at vanilla maximum. Stacked Strategic View damage on simultaneous manual pillage. Normal pillage refresh and terrain extremes still open. • 005bd7a0 — Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Apoth-Closeout/gated • 143.9 seconds to map. Confirmed stoppage on either or both endpoints in the live test city, donkey moving after repair. FireTuner sequential hits show one sprite, same-command damage still overlaps. Ordinary player pillage and terrain extremes not verified.",
       "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
-      "date": "2026-12-27T15:38:54+00:00",
+      "date": "2026-12-28T14:58:33+00:00",
       "files": {
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/A-active-view.png": "795009799252962e9ea21a1a5785f70c000f0eacc3f8faa2b3af4e5cb87752ed",
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/A-all-view.png": "f54e9dc6d138680a6bb9593a8367b9a2a5b7342756ddd86a311665ddccc957db",
-        "C:/Users/Shadow/Desktop/Codex/Bakers-Loft-20261227/service-live/A-restored-view.png": "10f2c6b8fdbba1c0bb2e51854aac1aad1df4fb89c5ef564e689e7de582b1fb16"
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-41/game/A-Standard-vanilla.png": "12732047ca871b6f724c135fd78ac8015d4a9eac3bab876124e2160ed5d4f6f4",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-41/game/A-Service-vanilla.png": "f28f9ca9df6e427b530ae8a43e27d56134d3e96b0eb46673579b4e37a97a854b",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-41/game/A-Day-vanilla.png": "cf22e6f125205c626327914a7a89d933ee2bd22a0f8c9f5ccffb5aeddb72d245",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-41/game/A-Pillaged-vanilla.png": "9f4ca8769f5cb49e90ceda149f3efc7ae40591db7d3956a2d0dfd55cd1c10319",
+        "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-41/game/A-Restored-vanilla.png": "76d307520886e823adf2509b33f4f7c5a6ce2b262b21678c8c249b6a037ca91f"
       },
       "stale": {
-        "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
-        "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds",
-        "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
-        "ao": "changed or missing Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl"
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp"
       }
     },
     "handoff": {
@@ -405,7 +393,7 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
-        "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
+        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
         "ao": "changed or missing Civ Supply Chains/Materials/CSC_APOTHECARIES_2_NE.mtl",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "audits": "changed or missing project/tools/art/heroes/CSC_APOTHECARIES_Herbalist.json",
@@ -413,7 +401,7 @@
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
         "game": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
         "structure": "Restore the plastered rear awning corner to oak in both meshes. Keep the rear ground wall blank.",
         "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Herbalist/_FINAL/CN6/CSC_APOTHECARIES_Herbalist_CON+PIL.cn6",
@@ -428,8 +416,8 @@
       "stale": {
         "wiring": "changed or missing Civ Supply Chains/ArtDefs/CSC_GamePropertyRanges.artdef",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_G.dds",
-        "lighting": "Henno requested 25% more intensity and radius only on the shared Herbalist awning point. Check night spill on both appearances.",
-        "cook": "changed or missing C:/Users/Shadow/Documents/My Games/Sid Meier's Civilization VI/Mods/Civ Supply Chains/Platforms/MacOS/BLPs/Landmarks/CSC_Tilebases.blp",
+        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
         "game": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Herbalist_2.ast",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
@@ -444,5 +432,5 @@
       }
     }
   },
-  "next": "Review G/M in daylight and at night at vanilla maximum zoom. Review Apoth-Closeout/gated, check ordinary player pillage and stacked damage in natural disasters if possible. Outstanding terrain, lighting and final acceptance remain. Recheck 26 Dec delivery timing in a cooked build. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. Review the lit bay from the west with the gates open. 27 Dec window edits in the current masters and native models. Blank rear plaster and matching vertical oak on both rear corners. See Desktop/Codex/hero-windows-1227/renders. Native hero and emissive checks passed. Check the cooked windows in game with Service and damage. Prior holds remain. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain. The 25% awning increase was checked on the installed tilebases. Retain the wider art review holds."
+  "next": "Review the new lamps with Henno at vanilla maximum zoom. See Desktop/Codex/Quarters-lamps-41/game and Quarters-lamps-43/game for evidence. Preserve previous holds. Review G/M in daylight and at night at vanilla maximum zoom. Review Apoth-Closeout/gated, check ordinary player pillage and stacked damage in natural disasters if possible. Outstanding terrain, lighting and final acceptance remain. Recheck 26 Dec delivery timing in a cooked build. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. Review the lit bay from the west with the gates open. 27 Dec window edits in the current masters and native models. Blank rear plaster and matching vertical oak on both rear corners. See Desktop/Codex/hero-windows-1227/renders. Native hero and emissive checks passed. Check the cooked windows in game with Service and damage. Prior holds remain. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain. The 25% awning increase was checked on the installed tilebases. Retain the wider art review holds."
 }

@@ -18,11 +18,35 @@ the six windows are shuttered and the projecting front bay stays open.
 The walls retain their original AO coordinates across the flush inserts.
 Each painted face adds eight native vertices per shell with no new material.
 
-The standing house costs 1,941 vertices. With fitting, cutting cloth,
-kiosk and paving, Standard costs 2,379 and Sacristan costs 2,563 including
-the 184-vertex cart. The kiosk and cart account for the excess over the
-2,200 advisory limit. Preserve their independent terrain pivots. Construction
-costs 2,212 and Pillaged costs 1,682. Shared props are separate.
+Both shells use the smaller stone courses from Tailor-stone-24. The main
+walls use about 4.34 atlas pixels per unit horizontally and 4.11 vertically.
+At local X −59 the west wall meets the gable at Z 34. Above Z 36 the gable
+uses another upright section of the painting. A faint edge remains close up.
+Check the west elevation with culling on. Pair-19/verify.py checks ten joins
+and the orientation of the upper courses against the native readback.
+
+The stone seams add 84 vertices per shell. The native audit flags nine
+triangles below half an AO texel on each shell. They subdivide four existing
+triangles. Comparing every new face to its original triangle showed less
+than 0.001 texel of UV2 drift. Keep the existing AO bake. See
+`Review/Tailor-stone-lantern-25/ao-proof.json` under the Tailors art folder.
+
+The standing house costs 2,025 vertices. With fitting, cutting cloth,
+kiosk and paving, Standard costs 2,463 and Sacristan costs 2,647 including
+the 184-vertex cart. Preserve the independent kiosk and cart terrain pivots.
+Construction costs 2,296 and Pillaged costs 1,766. The advisory limit is
+2,200. Shared props, including the door lantern, are separate.
+
+The lantern mounts on the beam above the front door. `DLBONE_CSC_Tailor_Sales`
+carries the 128-vertex, 64-triangle `CSC_TAILORS_Wall_Lantern` and the night
+point light at intensity 2.00 and radius 7.00. Its centre is
+(−6.5, −22.3, 29.165) in local coordinates. The plate sits at Z 37 on the
+beam at Y −19.9. The unlit kiosk remains a separate 254-vertex prop.
+
+The plum sample hangs from the fixed brass pin at local (33, −21.18).
+Its sleeve line runs at +20° from local X, a 30° turn toward the counter
+from the original −10°. Both versions share this mesh. The counter
+sightline in the hero profile follows the same spot on the turned sleeve.
 
 Rebuild from a copy of Pair-19 using Blender on masters.py with
 `-- OUT OUT/export rebuild`, then host Python on `native.py OUT/export`.

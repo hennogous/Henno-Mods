@@ -26,6 +26,10 @@
 			<m_ObjectName text="DL_CSC_Tailor_Sales"/>
 		</Element>
 		<Element>
+			<m_EntryID text="DL_CSC_Water_Flour"/>
+			<m_ObjectName text="DL_CSC_Water_Flour"/>
+		</Element>
+		<Element>
 			<m_EntryID text="DL_CSC_Fashion_Sales"/>
 			<m_ObjectName text="DL_CSC_Fashion_Sales"/>
 		</Element>
