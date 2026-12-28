@@ -1,0 +1,162 @@
+---
+import { pages } from "../content.mjs"
+import { site, base } from "../../settings.mjs"
+import "@fontsource-variable/source-serif-4"
+import "@fontsource-variable/source-sans-3"
+import "../style.css"
+export function getStaticPaths() {
+  const routes = pages.map((p, i) => ({ params: { slug: p.id || undefined }, props: { p, i } }))
+  const items = pages.filter((p) => p.group === "Extras")
+  const html =
+    "<ul>" +
+    items.map((p) => '<li><a href="' + p.url + '">' + p.title + "</a></li>").join("") +
+    "</ul>"
+  return [
+    ...routes,
+    {
+      params: { slug: "Extras" },
+      props: {
+        i: -1,
+        p: {
+          id: "Extras",
+          key: "Extras",
+          group: "Extras",
+          title: "Extras",
+          sections: [],
+          url: pages[0].url + "Extras/",
+          html,
+          text: "Materials and compatibility",
+        },
+      },
+    },
+  ]
+}
+const { p, i } = Astro.props
+const groups = { design: "Design", quarters: "Quarters", Extras: "Extras" }
+const home = pages[0].url
+const accent =
+  { bakers: "#57751e", tailors: "#88378e", apothecaries: "#166887" }[p.key] || "#176360"
+---
+
+<!doctype html>
+<html lang="en" style={"--accent:" + accent}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{p.id ? p.title+' · Civ Supply Chains' : p.title}</title>
+    <link rel="canonical" href={site + p.url} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Civ Supply Chains"
+      href={base + "index.xml"}
+    />
+    <link rel="icon" href={base + "images/bakers.png"} />
+    <meta name="description" content={p.text.slice(0, 170)} />
+    <script is:inline>
+      document.documentElement.setAttribute(
+        "saved-theme",
+        localStorage.getItem("theme") ||
+          (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+      )
+    </script>
+  </head>
+  <body id="top">
+    <header>
+      <button id="menu" aria-label="Toggle chapters" aria-expanded="false">
+        ☰
+      </button>
+      <a class="brand" href={home}>
+        <svg
+          viewBox="0 0 42 46"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M21 2 39 12.5V33.5L21 44 3 33.5V12.5Z" />
+          <path d="M21 38V19m0 14L10 26m11 7 11-7M21 26 10 19m11 7 11-7" />
+          <path fill="currentColor" d="m21 10 3 5-3 5-3-5Z" />
+        </svg>
+        Civ Supply Chains
+      </a>
+      <span class="tag">Design docs</span>
+      <button id="search" aria-label="Search design docs">
+        <svg viewBox="0 0 24 24">
+          <circle cx="10" cy="10" r="7" />
+          <path d="m15 15 6 6" />
+        </svg>
+        <span>Search docs</span>
+        <kbd>/</kbd>
+      </button>
+      <button id="theme" aria-label="Toggle light and dark themes">
+        <svg viewBox="0 0 24 24">
+          <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+        </svg>
+      </button>
+    </header>
+    <div id="layout">
+      <aside>
+        {Object.entries(groups).map(([group, label]) => (
+          <nav aria-label={label}>
+            <div class="cap">{label}</div>
+            {pages
+              .filter((x) => x.group === group)
+              .map((x) => (
+                <a href={x.url} aria-current={x.id === p.id ? "page" : undefined}>
+                  {x.icon && <img src={x.icon} alt="" />}
+                  {x.id === "quarters" ? "Quarter overview" : x.id ? x.title : "Overview"}
+                </a>
+              ))}
+          </nav>
+        ))}
+      </aside>
+      <main>
+        <div class="intro">
+          {p.icon && <img class="crest" src={p.icon} alt="" />}
+          <div>
+            <div class="cap">
+              {groups[p.group]} <span> / </span> Civilization VI
+            </div>
+            <h1 id={p.titleAnchor}>{p.title}</h1>
+          </div>
+          {p.icon && (
+            <button id="enlarge">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+              </svg>
+              Expand diagram
+            </button>
+          )}
+        </div>
+        {p.sections.length > 0 && (
+          <nav class="tabs" aria-label="On this page">
+            <a class="active" href="#top">
+              Overview
+            </a>
+            {p.sections.map((s) => (
+              <a href={"#" + s.anchor}>{s.label}</a>
+            ))}
+          </nav>
+        )}
+        <article set:html={p.html} />
+        <footer>
+          {pages[i - 1] && <a href={pages[i - 1].url}>← {pages[i - 1].title}</a>}
+          {pages[i + 1] && (
+            <a class="next" href={pages[i + 1].url}>
+              {pages[i + 1].title} →
+            </a>
+          )}
+        </footer>
+      </main>
+    </div>
+    <dialog id="finder">
+      <div>
+        <input aria-label="Search docs" placeholder="Search design docs…" type="search" />
+        <button aria-label="Close search">×</button>
+      </div>
+      <section></section>
+    </dialog>
+    <script src="../client.js"></script>
+  </body>
+</html>
