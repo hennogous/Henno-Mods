@@ -321,22 +321,20 @@ function render() {
   group(
     bakers ? "first" : "quarter",
     () => {
-      for (const [key, x, icon, condition] of [
-        ["water", bakers ? 425 : 635, "grass", "per 2 river segments"],
-        ["wind", 635, "hills", "on Hills"],
+      for (const [key, x, y, icon, condition] of [
+        ["water", 447, 406, "grass", "per 2 river segments"],
+        ["wind", 635, 516, "hills", "on Hills"],
       ]) {
         if (!bakers && key === "wind") continue
         if (mill !== "both" && mill !== key) continue
-        hit(x - 95, 452, 190, 135)
-        text(x, 481, bakers ? labels[key] : "River", 22, muted)
-        ic(x - 37, 516, icon, 62, key === "water" ? "River" : "Hills")
+        hit(x - 95, y - 64, 190, 135)
+        text(x, y - 35, bakers ? labels[key] : "River", 22, muted)
+        ic(x - 37, y, icon, 62, key === "water" ? "River" : "Hills")
         if (key === "water")
           v +=
-            '<path transform="translate(' +
-            (x - 425) +
-            ' 0)" d="M398 498L378 511L397 521L378 534" stroke="#52bfff" stroke-width="6" stroke-linejoin="round" fill="none"/>'
-        yld(x + 34, 516, 1, "production")
-        text(x, 576, condition, 18, muted, 600)
+            `<path transform="translate(${x - 37} ${y})" d="M10 -18L-10 -5L9 5L-10 18" stroke="#52bfff" stroke-width="6" stroke-linejoin="round" fill="none"/>`
+        yld(x + 34, y, 1, "production")
+        text(x, y + 60, condition, 18, muted, 600)
       }
     },
     "terrain",
