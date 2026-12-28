@@ -7,7 +7,10 @@ import "../style.css"
 import TailorsGuide from "../tailors/Guide.astro"
 import Overview from "../tailors/Overview.astro"
 export function getStaticPaths() {
-  const routes = pages.map((p, i) => ({ params: { slug: p.id || undefined }, props: { p, i } }))
+  // The full-width Quarter guide owns its own route, but stays in navigation and search.
+  const routes = pages
+    .map((p, i) => ({ params: { slug: p.id || undefined }, props: { p, i } }))
+    .filter(({ props }) => props.p.id !== "Extras/tailors-design")
   const items = pages.filter((p) => p.group === "Extras")
   const html =
     "<ul>" +
