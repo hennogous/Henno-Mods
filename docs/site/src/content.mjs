@@ -18,6 +18,7 @@ const files = [
   "quarters/apothecaries",
   "Extras/materials",
   "Extras/compatibility",
+  "Extras/tailors-schematic",
   "Extras/tailors-design",
   "Extras/tailors-atlas",
   "Extras/tailors-ledger",
