@@ -1,6 +1,6 @@
 // The overview and the annotated summary share one layout. Focused figures
 // show the same exchanges at a larger scale, with the current stage in red.
-const { icons } = frameworkData
+const { icons, rules } = frameworkData
 for (const [id, label] of [
   ["main", "A"],
   ["thematic", "X"],
@@ -33,96 +33,26 @@ root.style.setProperty("--heading", "#8d3138")
 const simple = view === "overview",
   overview = simple || view === "details"
 const sections = {
-  quarter: [
-    "Quarter",
-    "Stages 2, 3 and 4",
-    "Each Quarter occupies a district slot. It unlocks at Craftsmanship, costs 1 Gold per turn and can be built once per city. Build stage 2 first. Stages 3 and 4 then open independently.",
-  ],
-  adjacency: [
-    "Adjacency",
-    "Placement bonuses",
-    "Each adjacent material grants +1 Production even before improvement. Each sales district grants +1 Gold to the Quarter and gets +1 of the relevant yield in return. Unique districts count as the ones they replace.",
-  ],
-  river: [
-    "River segments",
-    "Placement bonus",
-    "Every two adjacent river segments give +1 Production. Bakers need a Water Mill for this bonus. A Wind Mill gives +1 Production on Hills instead.",
-  ],
-  base: [
-    "Base materials",
-    "Stage 1",
-    "An adjacent improved Base Material supplies stages 2 and 3. Stage 4 needs it as well as an improved Specialty Material. The improvement sells to stage 2.",
-  ],
-  spec: [
-    "Specialty materials",
-    "Stage 1",
-    "The improvement sells directly to stage 4. To support a Service or an incoming trade route, stage 4 needs adjacent improved materials of both types.",
-  ],
-  mc: [
-    "Monopolies & Corporations",
-    "Improvement yields",
-    "Each eligible improvement gets Production and Gold from its customer. The customer gets the main yield. Industry and Corporation bonuses apply to all three amounts. Resource adjacency stays at +1 Production.",
-  ],
-  first: [
-    "Intermediary goods",
-    "Stage 2",
-    "This building buys Base Materials and supplies stages 3 and 4 independently. It can also sell to adjacent customers. Maintenance costs 2 Gold per turn. A Water Mill or Wind Mill can supply only one Granary.",
-  ],
-  second: [
-    "Consumer goods",
-    "Stage 3",
-    "Requires the local stage 2 building. Maintenance costs 2 Gold per turn. Adds a Citizen slot and grants +2 of the main yield to Citizens working in the Quarter. The Market always buys consumer goods. Other customers depend on the industry.",
-  ],
-  third: [
-    "Specialty goods",
-    "Stage 4",
-    "Requires stage 2. Stage 3 is optional. This building buys intermediary goods and Specialty Materials. It adds a Citizen slot and costs 3 Gold per turn. Its customers may include Wonders.",
-  ],
-  sales2: [
-    "Intermediary goods customer",
-    "Stage 5",
-    "Each adjacent customer gives the stage 2 seller +1 Production and +1 Gold, and receives +1 of its designated yield. This exchange works without local material supply.",
-  ],
-  market: [
-    "Market",
-    "Commercial Hub",
-    "Every Market can buy consumer goods. The seller gets +0.1 Production and +0.1 Gold per Citizen in the customer city. That city receives +0.1 of the main yield per Citizen.",
-  ],
-  sales3: [
-    "Consumer goods customer",
-    "Stage 5",
-    "Eligible buildings include the Temple for Tailors and the Armory for Apothecaries. Both sides use the customer city’s population. Count each customer separately.",
-  ],
-  sales4: [
-    "Specialty goods customer",
-    "Stage 5",
-    "For each full group of five Citizens in its city, the customer gives the seller +1 Production and +1 Gold and receives +1 of its designated yield. Count each customer separately.",
-  ],
-  routes: [
-    "Incoming trade routes",
-    "Stages 3 and 4",
-    "Each locally supplied seller gains +1 Production and +1 Gold per incoming route. The origin city gets +1 of the main yield and +1 Amenity if it has no Quarter of this type. A customer building is unnecessary. Stage 3 needs improved Base Materials. Stage 4 needs both improved material types.",
-  ],
-  specialists: [
-    "Specialists",
-    "Citizens in the Quarter",
-    "Stages 3 and 4 each add a Citizen slot. Stage 3 grants +2 of the main yield. Stage 4 grants +1 of the main yield and +1 of a thematic yield. Individual industries can vary.",
-  ],
-  service: [
-    "Services",
-    "Technology or civic unlock",
-    "A supplied seller and a qualifying adjacent customer establish a Service at the required unlock. It grants a thematic benefit and +1 Great Person point of the relevant type. It also adds a Citizen slot except at the City Center or a Wonder. Ordinary building sales can happen without a Service.",
-  ],
-  lights: [
-    "City Lights",
-    "Optional districts",
-    "A Rural Community gives the Quarter +1 Production. An Urban Borough gives it +1 Gold. Each receives +1 of the Quarter’s main yield.",
-  ],
-  supplier: [
-    "Supplier Quarter",
-    "District adjacency",
-    "An adjacent Quarter that supplies necessary goods gives this Quarter +1 Production and receives +1 Gold in return.",
-  ],
+  quarter: ["Quarter", "Stages 2, 3 and 4"],
+  adjacency: ["Adjacency", "Placement bonuses"],
+  river: ["River segments", "Placement bonus"],
+  base: ["Base materials", "Stage 1"],
+  spec: ["Specialty materials", "Stage 1"],
+  mc: ["Monopolies & Corporations", "Improvement yields"],
+  first: ["Intermediary goods", "Stage 2"],
+  second: ["Consumer goods", "Stage 3"],
+  third: ["Specialty goods", "Stage 4"],
+  sales2: ["Intermediary goods customer", "Stage 5"],
+  market: ["Market", "Commercial Hub"],
+  sales3: ["Consumer goods customer", "Stage 5"],
+  sales4: ["Specialty goods customer", "Stage 5"],
+  routes: ["Incoming trade routes", "Stages 3 and 4"],
+  specialists: ["Specialists", "Citizens in the Quarter"],
+  service2: ["Services", "Stage 2 · Technology or civic unlock"],
+  service3: ["Services", "Stage 3 · Technology or civic unlock"],
+  service4: ["Services", "Stage 4 · Technology or civic unlock"],
+  lights: ["City Lights", "Optional districts"],
+  supplier: ["Supplier Quarter", "District adjacency"],
   exchange: [
     "Transaction",
     "Demand, payment and supply",
@@ -285,7 +215,7 @@ function customer(id, x, y, w = 248, h = 154) {
   })
 }
 function service(id, seller, x, y, points) {
-  connect(id + "Service", "service", [seller, id], () => {
+  connect(id + "Service", "service" + stage[seller], [seller, id], () => {
     box(x - 99, y - 44, 198, 88, "#f6ebf4", plum, 3, 18, "4 6")
     linesAt(x, y, ["Tech or civic", "unlocks Service"], 19, plum)
     arrow(points, plum, true, 4)
@@ -584,7 +514,11 @@ function show(id) {
   const [name, subtitle, description] = sections[id]
   $("name").textContent = name
   $("subtitle").textContent = subtitle
-  let html = "<p>" + description + "</p>"
+  const refs = rules[id === "market" ? "sales3" : id]
+  const headings = ["routes", "specialists"].includes(id) ? ["Stage 3", "Stage 4"] : []
+  let html = refs
+    ? "<h3>Design rules</h3>" + designRules(refs, headings)
+    : "<p>" + description + "</p>"
   if (["base", "spec", "mc"].includes(id) && !simple) {
     for (const k of ["base", "spec"]) {
       if ((id !== "mc" && k !== id) || !map.querySelector('[data-part="' + k + 'Input"]')) continue
@@ -619,7 +553,7 @@ function show(id) {
       (simple ? "" : '<button id="example"></button>') +
       "</div>"
   }
-  if (!["legend", "service"].includes(id))
+  if (id !== "legend" && !id.startsWith("service"))
     html += "<h3>Reading the diagram</h3><p>" + sections.legend[2] + "</p>"
   $("body").innerHTML = html
   const slider = $("pop")

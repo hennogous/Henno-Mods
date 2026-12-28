@@ -17,21 +17,38 @@
       "+1 {{production}} Production from each adjacent {{base}} Base or {{spec}} Specialty Materials resource from this supply chain.",
       "+1 {{gold}} Gold from each adjacent {{sales}} Holy Site, and +1 {{faith}} Faith in return.",
       "+1 {{gold}} Gold from each adjacent {{sales}} Commercial Hub, Encampment and Campus, and +1 {{science}} Science in return.",
-      "With City Lights, +1 {{production}} Production from each adjacent {{goods}} Rural Community, and +1 {{science}} Science in return.",
-      "With City Lights, +1 {{gold}} Gold from each adjacent {{sales}} Urban Borough, and +1 {{science}} Science in return."
+      {
+        "text": "with City Lights:",
+        "children": [
+          "+1 {{production}} Production from each adjacent {{goods}} Rural Community, and +1 {{science}} Science in return.",
+          "+1 {{gold}} Gold from each adjacent {{sales}} Urban Borough, and +1 {{science}} Science in return."
+        ]
+      }
     ],
     "materials": [
-      "{{base}} Base Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Herbalist, and +1 {{science}} Science in return.",
-      "All three yields increase to +2 for an Industry or +3 for a Corporation.",
-      "{{spec}} Specialty Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Alchemist, and +1 {{science}} Science in return.",
-      "All three yields increase to +2 for an Industry or +3 for a Corporation."
+      {
+        "text": "{{base}} Base Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Herbalist, and +1 {{science}} Science in return.",
+        "children": [
+          "All three yields increase to +2 for an Industry or +3 for a Corporation."
+        ]
+      },
+      {
+        "text": "{{spec}} Specialty Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Alchemist, and +1 {{science}} Science in return.",
+        "children": [
+          "All three yields increase to +2 for an Industry or +3 for a Corporation."
+        ]
+      }
     ],
     "first": [
       "Unlocks at Irrigation",
       "Costs 80 {{production}} Production",
       "Maintenance cost: 2 {{gold}} Gold",
-      "+1 {{science}} Science from each adjacent {{base}} Base Materials improvement, and +1 {{production}} Production and +1 {{gold}} Gold in return.",
-      "All three yields increase to +2 for an Industry or +3 for a Corporation.",
+      {
+        "text": "+1 {{science}} Science from each adjacent {{base}} Base Materials improvement, and +1 {{production}} Production and +1 {{gold}} Gold in return.",
+        "children": [
+          "All three yields increase to +2 for an Industry or +3 for a Corporation."
+        ]
+      },
       "+1 {{production}} Production and +1 {{gold}} Gold from the local Apothecary and Alchemist, providing +1 {{science}} Science to each in return.",
       "+1 {{production}} Production and +1 {{gold}} Gold from each adjacent Shrine, and +1 {{faith}} Faith in return.",
       "At Mysticism, a Shrine adjacent to a supplied Herbalist establishes an Incense Bearer service in the Holy Site: +10% {{faith}} Faith and +1 {{prophet}} Great Prophet point from each adjacent supplied Herbalist, and +1 {{citizen}} Citizen slot in the Holy Site."
@@ -54,8 +71,12 @@
       "Costs 250 {{production}} Production",
       "Maintenance cost: 3 {{gold}} Gold",
       "+1 {{science}} Science from the local Herbalist, and +1 {{production}} Production and +1 {{gold}} Gold in return.",
-      "+1 {{science}} Science from each adjacent {{spec}} Specialty Materials improvement, and +1 {{production}} Production and +1 {{gold}} Gold in return.",
-      "All three yields increase to +2 for an Industry or +3 for a Corporation.",
+      {
+        "text": "+1 {{science}} Science from each adjacent {{spec}} Specialty Materials improvement, and +1 {{production}} Production and +1 {{gold}} Gold in return.",
+        "children": [
+          "All three yields increase to +2 for an Industry or +3 for a Corporation."
+        ]
+      },
       "+1 {{citizen}} Citizen slot, and +1 {{science}} Science and +2 {{gold}} Gold to {{citizen}} Citizens in the Quarter.",
       "+1 {{amenity}} Amenity in all cities within 6 tiles.",
       "+1 {{production}} Production and +1 {{gold}} Gold from each adjacent University for every 5 {{citizen}} Citizens in its city, and +1 {{science}} Science in return.",

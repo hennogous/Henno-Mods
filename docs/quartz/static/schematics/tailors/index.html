@@ -17,21 +17,38 @@
       "+1 {{production}} Production from each adjacent {{base}} Base or {{spec}} Specialty Materials resource from this supply chain.",
       "+1 {{gold}} Gold from each adjacent {{sales}} Harbor, and +1 {{production}} Production in return.",
       "+1 {{gold}} Gold from each adjacent {{sales}} Commercial Hub, Holy Site and Theater Square, and +1 {{culture}} Culture in return.",
-      "With City Lights, +1 {{production}} Production from each adjacent {{goods}} Rural Community, and +1 {{culture}} Culture in return.",
-      "With City Lights, +1 {{gold}} Gold from each adjacent {{sales}} Urban Borough, and +1 {{culture}} Culture in return."
+      {
+        "text": "with City Lights:",
+        "children": [
+          "+1 {{production}} Production from each adjacent {{goods}} Rural Community, and +1 {{culture}} Culture in return.",
+          "+1 {{gold}} Gold from each adjacent {{sales}} Urban Borough, and +1 {{culture}} Culture in return."
+        ]
+      }
     ],
     "materials": [
-      "{{base}} Base Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Textile Workshop, and +1 {{culture}} Culture in return.",
-      "All three yields increase to +2 for an Industry or +3 for a Corporation.",
-      "{{spec}} Specialty Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Fashion House, and +1 {{culture}} Culture in return.",
-      "All three yields increase to +2 for an Industry or +3 for a Corporation."
+      {
+        "text": "{{base}} Base Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Textile Workshop, and +1 {{culture}} Culture in return.",
+        "children": [
+          "All three yields increase to +2 for an Industry or +3 for a Corporation."
+        ]
+      },
+      {
+        "text": "{{spec}} Specialty Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent Fashion House, and +1 {{culture}} Culture in return.",
+        "children": [
+          "All three yields increase to +2 for an Industry or +3 for a Corporation."
+        ]
+      }
     ],
     "first": [
       "Unlocks at Construction",
       "Costs 80 {{production}} Production",
       "Maintenance cost: 2 {{gold}} Gold",
-      "+1 {{culture}} Culture from each adjacent {{base}} Base Materials improvement, and +1 {{production}} Production and +1 {{gold}} Gold in return.",
-      "All three yields increase to +2 for an Industry or +3 for a Corporation.",
+      {
+        "text": "+1 {{culture}} Culture from each adjacent {{base}} Base Materials improvement, and +1 {{production}} Production and +1 {{gold}} Gold in return.",
+        "children": [
+          "All three yields increase to +2 for an Industry or +3 for a Corporation."
+        ]
+      },
       "+1 {{production}} Production and +1 {{gold}} Gold from the local Tailor and Fashion House, providing +1 {{culture}} Culture to each in return.",
       "+1 {{production}} Production and +1 {{gold}} Gold from each adjacent Lighthouse, and +1 {{production}} Production in return.",
       "At Naval Tradition, a Lighthouse adjacent to a supplied Textile Workshop establishes a Dockmaster service in the Harbor: +20% {{production}} Production toward Renaissance Era or earlier naval units and +1 {{admiral}} Great Admiral point from each adjacent supplied Textile Workshop, and +1 {{citizen}} Citizen slot in the Harbor."
@@ -54,15 +71,24 @@
       "Costs 250 {{production}} Production",
       "Maintenance cost: 3 {{gold}} Gold",
       "+1 {{culture}} Culture from the local Textile Workshop, and +1 {{production}} Production and +1 {{gold}} Gold in return.",
-      "+1 {{culture}} Culture from each adjacent {{spec}} Specialty Materials improvement, and +1 {{production}} Production and +1 {{gold}} Gold in return.",
-      "All three yields increase to +2 for an Industry or +3 for a Corporation.",
+      {
+        "text": "+1 {{culture}} Culture from each adjacent {{spec}} Specialty Materials improvement, and +1 {{production}} Production and +1 {{gold}} Gold in return.",
+        "children": [
+          "All three yields increase to +2 for an Industry or +3 for a Corporation."
+        ]
+      },
       "+1 {{citizen}} Citizen slot, and +1 {{culture}} Culture and +2 {{gold}} Gold to {{citizen}} Citizens in the Quarter.",
       "+1 {{amenity}} Amenity in all cities within 6 tiles.",
       "+1 {{production}} Production and +1 {{gold}} Gold from each adjacent Amphitheater, Bolshoi Theatre, Broadway or Sydney Opera House for every 5 {{citizen}} Citizens in its city, and +1 {{culture}} Culture in return.",
-      "At Opera and Ballet, an Amphitheater adjacent to a supplied Fashion House establishes a Stage Manager service in the Theater Square: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House, and +1 {{citizen}} Citizen slot in the Theater Square.",
-      "At Opera and Ballet, Bolshoi Theatre adjacent to a supplied Fashion House establishes a Ballet Dancer service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House.",
-      "At Opera and Ballet, Broadway adjacent to a supplied Fashion House establishes a Musical Actor service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House.",
-      "At Opera and Ballet, Sydney Opera House adjacent to a supplied Fashion House establishes an Opera Singer service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House.",
+      {
+        "text": "At Opera and Ballet:",
+        "children": [
+          "an Amphitheater adjacent to a supplied Fashion House establishes a Stage Manager service in the Theater Square: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House, and +1 {{citizen}} Citizen slot in the Theater Square.",
+          "Bolshoi Theatre adjacent to a supplied Fashion House establishes a Ballet Dancer service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House.",
+          "Broadway adjacent to a supplied Fashion House establishes a Musical Actor service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House.",
+          "Sydney Opera House adjacent to a supplied Fashion House establishes an Opera Singer service: +2 {{tourism}} Tourism and +1 {{artist}} Great Artist point from each adjacent supplied Fashion House."
+        ]
+      },
       "+1 {{production}} Production and +1 {{gold}} Gold from each incoming trade route, and +1 {{culture}} Culture and +1 {{amenity}} Amenity to the origin city in return, if the Fashion House is locally supplied and the origin city does not have a Tailors' Quarter."
     ]
   },

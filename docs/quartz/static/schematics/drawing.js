@@ -250,6 +250,32 @@ map.addEventListener("keydown", (e) => {
 })
 const img = (k, c = "y") =>
   '<img class="' + c + '" src="' + icons[k] + '" alt="' + (labels[k] || "") + '">'
+
+// Keep the Markdown hierarchy when showing a whole building or a single exchange.
+const textIcons = { base: "Base", spec: "Spec", sales: "Sales", goods: "Goods" }
+function ruleText(text) {
+  return esc(text).replace(/\{\{(\w+)\}\}/g, (_, key) => {
+    if (textIcons[key])
+      return `<img class="y" src="../../../images/CSC_TextIcons_${textIcons[key]}.png" alt="">`
+    return icons[key] ? img(key) : ""
+  })
+}
+function ruleItem(rule) {
+  const nested = rule.children ? "<ul>" + rule.children.map(ruleItem).join("") + "</ul>" : ""
+  return "<li>" + ruleText(rule.text ?? rule) + nested + "</li>"
+}
+function designRules(refs, headings = []) {
+  let html = ""
+  if (refs[0]?.paragraph) {
+    html += "<p data-source>" + ruleText(refs[0].paragraph) + "</p>"
+    refs = refs.slice(1)
+  }
+  const list = (items) =>
+    '<ul class="design-rules" data-source>' + items.map(ruleItem).join("") + "</ul>"
+  if (!headings.length) return html + list(refs)
+  return html + refs.map((rule, i) => "<h4>" + esc(headings[i]) + "</h4>" + list([rule])).join("")
+}
+
 dialog.addEventListener("close", () => {
   selected = ""
   map.querySelectorAll(".chosen").forEach((el) => el.classList.remove("chosen"))
