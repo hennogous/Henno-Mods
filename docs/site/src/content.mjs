@@ -18,6 +18,7 @@ const files = [
   "quarters/apothecaries",
   "Extras/materials",
   "Extras/compatibility",
+  "Extras/tailors-design",
   "Extras/tailors-atlas",
   "Extras/tailors-ledger",
   "Extras/tailors-cards",
@@ -50,12 +51,8 @@ for (const key of ["bakers", "tailors", "apothecaries"]) {
   if (key === "tailors") {
     tailorsDesign = { rules: design.rules, materials: design.materials }
     for (const [name, uri] of Object.entries(icons)) {
-      if (
-        name === name.toUpperCase() &&
-        !["COTTON", "SHEEP", "DYES", "SILK", "SILVER"].includes(name)
-      )
-        continue
-      image("tailors/" + name.toLowerCase(), uri)
+      // Resource Gold and the Gold yield have different artwork.
+      image("tailors/" + (name === "GOLD" ? "resource-gold" : name.toLowerCase()), uri)
     }
   }
   badges.set(key, icons.quarter)

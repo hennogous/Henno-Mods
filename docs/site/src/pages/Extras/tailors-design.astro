@@ -1,0 +1,103 @@
+---
+import "@fontsource-variable/source-serif-4"
+import "@fontsource-variable/source-sans-3"
+import "../../tailors/studio/guide.css"
+import { base, site } from "../../../settings.mjs"
+import { pages } from "../../content.mjs"
+import { makers, buyers, go, icon } from "../../tailors/studio/model.mjs"
+import { board } from "../../tailors/studio/board.mjs"
+import { catalog, story } from "../../tailors/studio/stories.mjs"
+import { card, quarter, journey, materials, ledger } from "../../tailors/studio/cards.mjs"
+const full = pages.find((p) => p.id === "quarters/tailors").html
+const views = [
+  ["ledger", ledger()],
+  ["stories", catalog()],
+  ["quarter", quarter()],
+  ["story-cloth", journey(false)],
+  ["story-routes", journey(true)],
+  ["story-cultivate", materials(false)],
+  ["story-silk", materials(true)],
+  ...makers.map((m, i) => [m.key, card(m, i)]),
+  ...buyers.map((b) => ["story-" + b.key, story(b)]),
+]
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tailors’ Quarter guide · Civ Supply Chains</title>
+    <link rel="canonical" href={site + base + "Extras/tailors-design/"} />
+    <script is:inline>
+      document.documentElement.dataset.ui =
+        new URLSearchParams(location.search).get("ui") === "civ6" ? "civ6" : "journal"
+      document.documentElement.dataset.theme =
+        localStorage.getItem("theme") ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    </script>
+  </head>
+  <body>
+    <header>
+      <div class="mast">
+        <a href={base + "quarters/tailors/"}>
+          ‹ <span>Design docs</span>
+        </a>
+        <h1>
+          <Fragment set:html={icon("quarter")} /> Tailors’ Quarter
+        </h1>
+        <div class="skins" aria-label="Visual style">
+          <button data-skin="journal">Journal</button>
+          <button data-skin="civ6">Civ VI</button>
+        </div>
+      </div>
+      <nav aria-label="Quarter views">
+        {[
+          ["board", "Schematic"],
+          ["ledger", "Exchange ledger"],
+          ["stories", "Stories"],
+          ["text", "Design text"],
+        ].map(([key, title]) => (
+          <button data-go={key}>{title}</button>
+        ))}
+      </nav>
+    </header>
+    <main tabindex="-1">
+      <section data-panel="board">
+        <div class="tools">
+          <span>Select a building for its card, or follow a customer’s story.</span>
+          <span>
+            <b>━</b> Demand &amp; payment &nbsp; <b>━</b> Supply
+          </span>
+          <button id="fit" aria-pressed="false">
+            Fit diagram
+          </button>
+        </div>
+        <div class="jump">
+          <button data-pan="0">Harbor</button>
+          <button data-pan="1">Workshop</button>
+          <button data-pan="2">Fashion House</button>
+          <button data-pan="3">Venues</button>
+        </div>
+        <Fragment set:html={board()} />
+      </section>
+      <div class="detail" hidden>
+        <div class="crumb">
+          <button id="back">‹ Back</button>
+          <span></span>
+          <Fragment set:html={go("board", "Schematic")} />
+        </div>
+        {views.map(([key, html]) => (
+          <section hidden data-panel={key} set:html={html} />
+        ))}
+        <article hidden data-panel="text">
+          <h2>Tailors’ Quarter</h2>
+          <Fragment set:html={full.slice(full.indexOf('<div class="table">'))} />
+        </article>
+      </div>
+    </main>
+    <script>
+      import "../../tailors/studio/guide.js"
+    </script>
+  </body>
+</html>

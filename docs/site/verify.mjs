@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import fs from "node:fs"
 import { load } from "cheerio"
 import { base, site } from "./settings.mjs"
-import { pages } from "./src/content.mjs"
+import { pages, tailorsDesign } from "./src/content.mjs"
 import { evaluate } from "./src/tailors/map.js"
 import { sale } from "./src/tailors/shared.js"
 
@@ -82,6 +82,45 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     }
     assert.equal($(".view-head nav a").length, 3)
     assert.equal($(".deep a").length, 3)
+  }
+  if (path === "Extras/tailors-design/") {
+    const panels = $("[data-panel]")
+      .toArray()
+      .map((el) => el.attribs["data-panel"])
+    const aliases = {
+      routes: "story-routes",
+      base: "story-cultivate",
+      special: "story-silk",
+      workers: "quarter",
+    }
+    for (const el of $("[data-go]").toArray()) {
+      const k = el.attribs["data-go"]
+      assert(panels.includes(aliases[k] || k), "Missing guide view for " + k)
+      const section = el.attribs["data-section"]
+      if (section) assert.equal($("#" + section).length, 1)
+    }
+    assert.equal($("[data-panel=ledger] .deal").length, 13)
+    assert.equal($("[data-panel=stories] .destination").length, 6)
+    for (const key of ["lighthouse", "temple", "amphitheater", "bolshoi", "broadway", "sydney"]) {
+      const story = $("[data-panel=story-" + key + "]")
+      assert.equal(story.find("[data-scene=base]").length, tailorsDesign.materials.base.length)
+      assert.equal(
+        story.find("[data-scene=specialty]").length,
+        ["lighthouse", "temple"].includes(key) ? 0 : tailorsDesign.materials.specialty.length,
+      )
+      assert.equal(
+        story.find(".benefits [title='Citizen slot']").length,
+        ["lighthouse", "temple", "amphitheater"].includes(key) ? 1 : 0,
+      )
+      assert(!story.text().includes("undefined"))
+    }
+    // The original schematic supplies the structured rules and game art. Detect
+    // any drift between its rule set, the published Markdown and the reference tab.
+    const bullets = (x) => (typeof x === "string" ? [x] : [x.text, ...x.children.flatMap(bullets)])
+    const source = fs.readFileSync("../content/quarters/tailors.md", "utf8")
+    const rules = [...source.matchAll(/^\s*\* (.+)$/gm)].map((m) => m[1].trim())
+    assert.deepEqual(Object.values(tailorsDesign.rules).flat().flatMap(bullets), rules)
+    assert.equal($("article li").length, rules.length)
   }
   const expected =
     path === "design/supply-chain-framework/" ? 6 : /^quarters\/.+\/$/.test(path) ? 1 : 0
