@@ -63,13 +63,13 @@ const sections = {
   base: [
     "Base materials",
     materials.base[0][0],
-    rules.materials.slice(0, 2),
+    [rules.materials[0]],
     ["first", "mc", upstream],
   ],
   specialty: [
     "Specialty materials",
     materials.specialty[0][0],
-    rules.materials.slice(2),
+    [rules.materials[1]],
     ["third", "mc"],
   ],
   mc: ["Monopolies & Corporations", "", rules.materials, ["base", "specialty"]],
@@ -90,7 +90,7 @@ const sections = {
   specialists: [
     "Quarter specialists",
     "citizen",
-    [rules.second[5], rules.third[7]],
+    [rules.second[5], rules.third[6]],
     ["second", "third"],
   ],
   routes: [
@@ -102,16 +102,18 @@ const sections = {
   unlock: [
     unlock,
     bakers ? "urban" : tailors ? "opera" : "chemistry",
-    rules.third.slice(10, -1),
+    [rules.third.at(-2)],
     [...right.map((k) => customers[k][3]), "third"],
   ],
-  lights: ["City Lights", "quarter", rules.quarter.slice(-2), ["quarter"]],
+  lights: ["City Lights", "quarter", rules.quarter.slice(-1), ["quarter"]],
 }
 const serviceSupplier = new Map()
 for (const [id, [name, district, host, job, title, stage, index]] of Object.entries(customers)) {
   const source = rules[["first", "second", "third"][stage - 2]]
-  const building = source[stage === 4 ? 9 : stage === 3 ? 7 : source.length - 2]
-  const rule = stage === 4 ? source[10 + index] : source.at(stage === 2 ? -1 : -2)
+  // The sale and its Service precede the incoming route rule in stages 3 and 4.
+  const building = source.at(stage === 2 ? -2 : -3)
+  const service = source.at(stage === 2 ? -1 : -2)
+  const rule = service.children ? `At ${unlock}, ${service.children[index]}` : service
   const owner = ["first", "second", "third"][stage - 2]
   const adjacency = rules.quarter[stage === 2 || (bakers && id === "market") ? 6 : 7]
   sections[id] = [
@@ -837,10 +839,6 @@ for (const [id, [name, district, host, job, title, stage]] of Object.entries(cus
     extras.garden = host
   }
 }
-const prose = (i) =>
-  esc(i.trim().replace(/^\* /, ""))
-    .replace(/\{\{(\w+)\}\}/g, (_, k) => (icons[k] ? img(k) : ""))
-    .replace(/\s+/g, " ")
 const jumpTo = (id) => '<button data-go="' + id + '">' + sections[id][0] + "</button>"
 const btn = (k, x, s, pressed = state[k] === x) =>
   '<button data-opt="' + k + '" data-val="' + x + '" aria-pressed="' + pressed + '">' + s + "</button>"
@@ -975,10 +973,7 @@ function show(id, keep = false) {
     html += "<p>Each building adds one slot. These yields go to Citizens working in the Quarter.</p>"
   html += "<h3>Design rules</h3>"
   const headings = customer ? [customer[1], customer[0], customer[4]].filter(Boolean) : []
-  refs.forEach((rule, i) => {
-    if (headings[i]) html += "<h4>" + headings[i] + "</h4>"
-    html += "<p data-source>" + prose(rule) + "</p>"
-  })
+  html += designRules(refs, headings)
   html += calculator
   const note = supplyNote(id)
   if (note) html += '<aside class="rule">' + esc(note) + "</aside>"

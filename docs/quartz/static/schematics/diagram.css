@@ -108,7 +108,21 @@ svg [role="button"] {
   font-size: 0.91em;
   font-weight: 650;
 }
-#body h4 + p {
+.design-rules {
+  margin: 7px 0 13px;
+}
+.design-rules,
+.design-rules ul {
+  padding-inline-start: 1.25em;
+}
+.design-rules li + li,
+.design-rules ul {
+  margin-top: 0.35em;
+}
+.design-rules li::marker {
+  color: var(--heading);
+}
+#body h4 + .design-rules {
   margin: 3px 0 13px;
 }
 @media (prefers-reduced-motion: reduce) {
