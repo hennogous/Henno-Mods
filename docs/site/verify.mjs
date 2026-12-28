@@ -83,15 +83,29 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     assert.equal($(".view-head nav a").length, 3)
     assert.equal($(".deep a").length, 3)
   }
-  if (path === "Extras/tailors-schematic/") {
+  if (path === "Extras/tailors-schematic/" || path === "Extras/tailors-civilopedia/") {
     assert.equal($("aside a[aria-current]").length, 1)
-    assert.equal($(".schematic svg").attr("viewBox"), "0 0 2318 1725")
+    assert.equal($(".schematic figure svg").attr("viewBox"), "0 0 2318 1725")
     assert.equal(
       $(
         ".schematic a,.schematic button,.schematic [tabindex],.schematic [role=button],.schematic script",
       ).length,
       0,
     )
+    if (path === "Extras/tailors-civilopedia/") {
+      const original = load(read("Extras/tailors-schematic/index.html"))
+      const marks = (doc) =>
+        doc(
+          ".schematic figure text, .schematic figure image, .schematic figure .line, .schematic figure .band",
+        )
+          .toArray()
+          .map((el) => doc.html(el))
+      assert.deepEqual(
+        marks($),
+        marks(original),
+        "Civilopedia and schematic must share every label, icon and exchange",
+      )
+    }
     assert.equal($(".schematic .panel.policy").length, 3)
     for (const k of [
       "workshop",

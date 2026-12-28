@@ -150,8 +150,8 @@ function quarter() {
       })
       .join("")
   return (
-    `<rect x="530" y="445" width="1257" height="911" rx="76" fill="url(#quarter)" stroke="#9081b5" stroke-width="4"/>
- <rect x="541" y="456" width="1235" height="889" rx="67" fill="none" stroke="#aba3d5" stroke-width="1.5" opacity=".6"/>` +
+    `<rect class="quarter-fill" x="530" y="445" width="1257" height="911" rx="76" fill="url(#quarter)" stroke="#9081b5" stroke-width="4"/>
+ <rect class="quarter-edge" x="541" y="456" width="1235" height="889" rx="67" fill="none" stroke="#aba3d5" stroke-width="1.5" opacity=".6"/>` +
     producer(0, 855, 545) +
     producer(1, 855, 990) +
     producer(2, 1456, 545) +
@@ -328,7 +328,7 @@ export function illustration() {
     .map(([x, y]) => label(x, y, "Adjacent", 25, "muted"))
     .join("")
   return (
-    `<rect width="2318" height="1725" fill="url(#field)"/><path d="${rim(12, 12, 2294, 1701, 22)}" class="outer"/>` +
+    `<path d="${rim(12, 12, 2294, 1701, 22)}" class="outer"/>` +
     quarter() +
     inputs() +
     west() +

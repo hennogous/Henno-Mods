@@ -1,0 +1,208 @@
+/* The Civilopedia comparison retains the docs' navigation and controls.
+   The paper is a small tiled grain, independent of screen resolution. */
+.civilopedia {
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.38' numOctaves='4' stitchTiles='stitch' seed='8'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='.32'/%3E%3C/svg%3E");
+  --vellum: #d8cab1;
+}
+.civilopedia header {
+  background: linear-gradient(#253f58, #122c44 50%, #0a1c30);
+  border-bottom: 3px ridge #cea568;
+  box-shadow: 0 2px 6px #10071980;
+}
+.civilopedia aside {
+  background:
+    linear-gradient(90deg, #1d0c0f80, transparent 11%, transparent 93%, #17070899),
+    linear-gradient(#421c20, #2e1014 44%, #230e10);
+  border-right: 4px ridge #a78657;
+  color: #f8eaca;
+  scrollbar-color: #866750 #281013;
+}
+.civilopedia aside a {
+  color: #dcd0ba;
+  border-radius: 1px;
+}
+.civilopedia aside .cap {
+  font: 640 17px/1.35 var(--serif);
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: #ffeabc;
+  text-transform: none;
+  text-shadow: 0 1px 3px #14070b;
+}
+.civilopedia aside .cap::after {
+  background: linear-gradient(90deg, #bb9462aa, transparent);
+}
+.civilopedia aside a:hover {
+  background: #ffdf9620;
+}
+.civilopedia aside a[aria-current] {
+  color: #ffedc5;
+  background: linear-gradient(#654435, #482b24 55%, #543728);
+  box-shadow:
+    0 0 0 1px #130a09,
+    inset 0 0 0 1px #bd9362,
+    inset 0 0 0 3px #2c1614;
+}
+.civilopedia #layout {
+  background:
+    var(--paper-grain),
+    linear-gradient(90deg, #ac947155, transparent 38%, transparent 97%, #92775655), var(--vellum);
+  background-blend-mode: soft-light, normal, normal;
+}
+[saved-theme="dark"] .civilopedia #layout {
+  background: #1b222a;
+}
+.civilopedia footer {
+  border-color: #614e3859;
+  color: #56312c;
+  font-weight: 600;
+}
+.civilopedia footer a {
+  color: inherit;
+}
+[saved-theme="dark"] .civilopedia footer {
+  color: #dfcca2;
+  border-color: #e5c78555;
+}
+.civilopedia .schematic {
+  box-shadow:
+    0 4px 14px #20150e44,
+    inset 0 0 24px #63492855;
+  background:
+    var(--paper-grain), radial-gradient(ellipse at 47% 40%, #e0d4bc, #c9baa1 85%, #b5a389);
+  background-blend-mode: soft-light, normal;
+  outline: 1px solid #6f5c46;
+}
+.civilopedia .folio-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  align-items: center;
+  justify-items: center;
+  isolation: isolate;
+}
+.civilopedia .folio-heading svg,
+.civilopedia .folio-heading h1 {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.civilopedia .folio-heading svg {
+  width: 100%;
+  height: clamp(48px, 6.6vw, 74px);
+  opacity: 0.89;
+}
+.civilopedia .folio-heading h1 {
+  margin: 0;
+  z-index: 1;
+  padding-top: 0.13em;
+  font: 720 clamp(23px, 2.4vw, 36px)/1.15 var(--serif);
+  font-variant: small-caps;
+  color: #1b1b1b;
+  text-shadow:
+    0 1px 2px #fff3d4,
+    0 0 9px #f4e3be;
+  letter-spacing: 0.018em;
+}
+.civilopedia .schematic svg text {
+  fill: #1b1b1b;
+  stroke: none;
+  font-weight: 605;
+}
+.civilopedia .schematic svg .value {
+  font-weight: 680;
+  fill: #241b13;
+}
+.civilopedia .schematic svg .headline {
+  font-weight: 720;
+  fill: #241813;
+}
+.civilopedia .schematic svg .subtitle {
+  font-weight: 680;
+  fill: #493322;
+}
+.civilopedia .schematic svg .muted {
+  fill: #4a3e30;
+}
+.civilopedia .schematic svg .panel {
+  stroke: none;
+  filter: none;
+  fill: #fcf1d7;
+  fill-opacity: 0.24;
+}
+.civilopedia .schematic svg .panel.optional {
+  fill-opacity: 0.15;
+  stroke: #7b654a;
+}
+.civilopedia .schematic svg .panel.inset {
+  fill: #88704b;
+  fill-opacity: 0.115;
+  stroke: #62523f99;
+}
+.civilopedia .schematic svg .outer,
+.civilopedia .schematic svg .rim,
+.civilopedia .schematic svg .rule {
+  stroke: #4d4234;
+  stroke-opacity: 0.58;
+  stroke-width: 2.5;
+}
+.civilopedia .schematic svg .outer {
+  stroke-opacity: 0.46;
+}
+.civilopedia .schematic svg .rim {
+  stroke-width: 3.3;
+}
+.civilopedia .schematic svg .rule {
+  stroke-width: 1.9;
+}
+.civilopedia .schematic svg .rim.civic {
+  stroke: #724245;
+  stroke-opacity: 0.72;
+  stroke-width: 3;
+}
+.civilopedia .schematic svg .panel.policy {
+  stroke: #4d4031;
+  stroke-width: 4;
+  fill: #ffefcf;
+  fill-opacity: 0.54;
+}
+.civilopedia .schematic svg .rim.policy {
+  stroke: #534332;
+  stroke-opacity: 0.8;
+}
+.civilopedia .schematic svg .medal {
+  fill: #6c5e4622;
+  stroke: #57473788;
+  stroke-width: 4;
+}
+.civilopedia .schematic svg .quarter-fill {
+  fill: #91826c;
+  fill-opacity: 0.17;
+  stroke: #554733ac;
+  stroke-width: 3;
+}
+.civilopedia .schematic svg .quarter-edge {
+  stroke: #54412a77;
+}
+.civilopedia .schematic svg .sale {
+  stroke: #433727;
+}
+.civilopedia .schematic svg .service {
+  stroke: #753753;
+}
+.civilopedia .schematic svg .trade {
+  stroke: #335d68;
+}
+.civilopedia .schematic svg .mode {
+  stroke: #805521;
+}
+.civilopedia .schematic svg .culture {
+  fill: #85448c;
+}
+.civilopedia .schematic svg .production {
+  fill: #a9521d;
+}
+.civilopedia .schematic svg .gold {
+  fill: #b58312;
+  stroke: #886315;
+  stroke-width: 1.3;
+}

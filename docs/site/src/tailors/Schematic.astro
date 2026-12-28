@@ -1,6 +1,7 @@
 ---
 import { illustration } from "./schematic.mjs"
-
+import CivilopediaHeader from "./CivilopediaHeader.astro"
+const { pedia = false } = Astro.props
 const panels = {
   frame: ["#365a78", "#223f5b", "#142b44"],
   inset: ["#112d49", "#0b2138", "#183953"],
@@ -8,14 +9,22 @@ const panels = {
   civic: ["#65442e", "#482e25", "#2c1b19"],
   optional: ["#1a344b", "#142a41", "#0d2032"],
 }
-const arrows = { sale: "#e1e9ed", trade: "#a6d9f9", mode: "#e5bd70", service: "#efb7fd" }
+const arrows = pedia
+  ? { sale: "#433727", trade: "#335d68", mode: "#805521", service: "#753753" }
+  : { sale: "#e1e9ed", trade: "#a6d9f9", mode: "#e5bd70", service: "#efb7fd" }
 ---
 
 <div class="schematic">
-  <div class="cap">
-    Extras <span>/</span> Tailors’ Quarter
-  </div>
-  <h1>Tailors’ schematic</h1>
+  {pedia ? (
+    <CivilopediaHeader />
+  ) : (
+    <>
+      <div class="cap">
+        Extras <span>/</span> Tailors’ Quarter
+      </div>
+      <h1>Tailors’ schematic</h1>
+    </>
+  )}
   <figure>
     <svg
       role="img"
@@ -69,6 +78,7 @@ const arrows = { sale: "#e1e9ed", trade: "#a6d9f9", mode: "#e5bd70", service: "#
           </marker>
         ))}
       </defs>
+      {!pedia && <rect width="2318" height="1725" fill="url(#field)" />}
       <Fragment set:html={illustration()} />
     </svg>
   </figure>
@@ -95,6 +105,8 @@ const arrows = { sale: "#e1e9ed", trade: "#a6d9f9", mode: "#e5bd70", service: "#
   .schematic figure {
     margin: 0;
     overflow: auto;
+  }
+  :global(body:not(.civilopedia)) .schematic figure {
     box-shadow: 0 3px 13px #050d1c28;
     border-radius: 6px;
     border: 1px solid #977545;
