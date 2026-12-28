@@ -39,7 +39,8 @@ export function getStaticPaths() {
 }
 const { p, i } = Astro.props
 const guide = p.key.startsWith("tailors-") ? p.key.slice(8) : null
-const schematic = guide === "schematic"
+const pedia = guide === "civilopedia"
+const schematic = guide === "schematic" || pedia
 const overview = ["atlas", "ledger", "cards"].includes(guide)
 const groups = { design: "Design", quarters: "Quarters", Extras: "Extras" }
 const home = pages[0].url
@@ -71,7 +72,7 @@ const accent = guide
       )
     </script>
   </head>
-  <body id="top">
+  <body id="top" class:list={{ civilopedia: pedia }}>
     <header>
       <button id="menu" aria-label="Toggle chapters" aria-expanded="false">
         ☰
@@ -166,7 +167,7 @@ const accent = guide
           </nav>
         )}
         {schematic ? (
-          <Schematic />
+          <Schematic pedia={pedia} />
         ) : overview ? (
           <Overview view={guide} />
         ) : (
