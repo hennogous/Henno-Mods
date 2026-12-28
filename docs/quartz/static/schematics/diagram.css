@@ -255,6 +255,51 @@ dialog header span {
 #body h4 {
   color: var(--heading);
 }
+.dark dialog {
+  color-scheme: dark;
+  --heading: color-mix(in srgb, var(--accent) 45%, white);
+  color: #ebebec;
+  background: #212125;
+  border-color: #49494f;
+  box-shadow: 0 12px 70px #0008;
+}
+.dark dialog::backdrop {
+  background: #08080bb3;
+}
+.dark dialog header {
+  background: #29292e;
+  border-color: #424248;
+}
+.dark #subtitle,
+.dark #body small {
+  color: #c1c1c9;
+}
+.dark #body footer {
+  border-color: #424248;
+}
+.dark dialog .rule {
+  background: color-mix(in srgb, var(--accent) 12%, #252529);
+}
+.dark #body .grid {
+  background: #322e25;
+}
+.dark #body .grid small {
+  color: #e6c477;
+}
+.dark dialog input {
+  accent-color: var(--heading);
+}
+.dark dialog button {
+  color: #ebebec;
+  background: #303035;
+  border-color: #55555d;
+}
+.dark dialog button:hover,
+.dark dialog button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 28%, #242429);
+  border-color: var(--heading);
+}
+
 /* Keep the diagram legible on the same dark surface as the article. */
 .dark #map text {
   fill: #ecebef;

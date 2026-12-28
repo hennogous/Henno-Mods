@@ -1,6 +1,16 @@
 import { PageLayout, SharedLayout } from "./quartz/cfg"
 import * as Component from "./quartz/components"
 
+// Quartz serializes this comparator for the browser, so it must be self-contained.
+const playerExplorer = Component.Explorer({
+  sortFn: (a, b) => {
+    const extras = Number(a.slugSegment === "Extras") - Number(b.slugSegment === "Extras")
+    if (extras) return extras
+    if (a.isFolder !== b.isFolder) return a.isFolder ? -1 : 1
+    return a.displayName.localeCompare(b.displayName, undefined, { numeric: true, sensitivity: "base" })
+  },
+})
+
 // components shared across all pages
 export const sharedPageComponents: SharedLayout = {
   head: Component.Head(),
@@ -38,7 +48,7 @@ export const defaultContentPageLayout: PageLayout = {
         { Component: Component.ReaderMode() },
       ],
     }),
-    Component.Explorer(),
+    playerExplorer,
   ],
   right: [
     Component.Graph(),
@@ -62,7 +72,7 @@ export const defaultListPageLayout: PageLayout = {
         { Component: Component.Darkmode() },
       ],
     }),
-    Component.Explorer(),
+    playerExplorer,
   ],
   right: [],
 }

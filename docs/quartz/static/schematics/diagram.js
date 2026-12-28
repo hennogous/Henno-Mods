@@ -107,7 +107,7 @@ const sections = {
   ],
   lights: ["City Lights", "quarter", rules.quarter.slice(-2), ["quarter"]],
 }
-const service = []
+const serviceSupplier = new Map()
 for (const [id, [name, district, host, job, title, stage, index]] of Object.entries(customers)) {
   const source = rules[["first", "second", "third"][stage - 2]]
   const building = source[stage === 4 ? 9 : stage === 3 ? 7 : source.length - 2]
@@ -121,7 +121,7 @@ for (const [id, [name, district, host, job, title, stage, index]] of Object.entr
     [owner, ...(job ? [job] : [])],
   ]
   if (job) {
-    service.push(job)
+    serviceSupplier.set(job, owner)
     sections[job] = [title, job, [rule], [id, owner, stage === 4 ? "specialty" : "base"]]
   }
 }
@@ -331,8 +331,7 @@ function render() {
         text(x, y - 35, bakers ? labels[key] : "River", 22, muted)
         ic(x - 37, y, icon, 62, key === "water" ? "River" : "Hills")
         if (key === "water")
-          v +=
-            `<path transform="translate(${x - 37} ${y})" d="M10 -18L-10 -5L9 5L-10 18" stroke="#52bfff" stroke-width="6" stroke-linejoin="round" fill="none"/>`
+          v += `<path transform="translate(${x - 37} ${y})" d="M10 -18L-10 -5L9 5L-10 18" stroke="#52bfff" stroke-width="6" stroke-linejoin="round" fill="none"/>`
         yld(x + 34, y, 1, "production")
         text(x, y + 60, condition, 18, muted, 600)
       }
@@ -535,18 +534,12 @@ function render() {
       text(288, 1350, "Innkeeper", 15, ink, 500)
     })
     group("unlock", () => civic(2121, 802, "urban", [unlock]))
-    group("grounds", () => {
-      hit(1964, 680, 315, 120)
-      dotted(2121, 798, 680)
-      yld(2048, 727, 2, "tourism")
-      yld(2200, 727, 1, "citizen")
-      text(2201, 765, customers.zoo[4], 17, ink, 500)
-    })
+    group("unlock", () => dotted(2121, 798, 734), "upperUnlock")
     group("unlock", () => dotted(2121, 928, 1000), "lowerUnlock")
     group(
       "zoo",
       () => {
-        box(1961, 415, 319, 259, paper, gray, 3, 25)
+        box(1961, 415, 319, 314, paper, gray, 3, 25)
         ic(2024, 612, "complex", 77)
         text(2162, 605, "Entertainment", 23)
         text(2162, 638, "Complex", 23)
@@ -589,7 +582,11 @@ function render() {
       box(1986, 1380, 269, 52, "#eee", "#bbb", 2, 14, "9 8")
       text(2120, 1415, "Conservatory", 21, "#777")
     })
-    for (const [id, y] of [["wheel", 1274], ["garden", 1552]]) {
+    for (const [id, y] of [
+      ["zoo", 684],
+      ["wheel", 1274],
+      ["garden", 1552],
+    ]) {
       const [, , , serviceId, title] = customers[id]
       group(serviceId, () => {
         hit(1968, y - 32, 305, 66)
@@ -831,6 +828,7 @@ for (const [id, [name, district, host, job, title, stage]] of Object.entries(cus
   if (stage === 4) row.push("thirdSale", "unlock")
   if (job) row.push(job)
   if (!host) row.push("wonderUnlock")
+  if (id === "zoo") row.push("upperUnlock")
   if (id === "wheel" || id === "garden") row.push("lowerUnlock")
   links.push(row)
   if (job && host) extras[job] = host
@@ -868,12 +866,32 @@ const tier = (k) =>
   " to the " +
   (k === "base" ? first : third) +
   ".</p>"
+function supplyNote(id) {
+  const supplier =
+    serviceSupplier.get(id) ?? (id === "unlock" ? "third" : id === upstream ? "first" : id)
+  const base = "an adjacent improved Base Material"
+  const specialty = "an adjacent improved Specialty Material"
+  const notes = {
+    first:
+      `The ${first} needs ${base} for supply.` + (bakers ? " A Mill can supply only one Granary." : ""),
+    second: `The ${second} needs ${base} for supply.`,
+    third: `The ${third} needs both ${base} and ${specialty} for supply.`,
+  }
+  if (id === "routes") return notes.second + " " + notes.third
+  if (!notes[supplier]) return ""
+  const context =
+    serviceSupplier.has(id) || id === "unlock"
+      ? ""
+      : " Ordinary adjacent building exchanges do not require material supply."
+  return notes[supplier] + context
+}
+
 function show(id, keep = false) {
   const pos = keep ? dialog.scrollTop : 0
   clearTrace()
   selected = id
   const [title, key, refs, more] = sections[id]
-  $("badge").innerHTML = key ? img(key, service.includes(id) ? "service" : "") : ""
+  $("badge").innerHTML = key ? img(key, serviceSupplier.has(id) ? "service" : "") : ""
   $("name").textContent = title
   const customer = customers[id]
   $("subtitle").textContent = customer?.[1] || ""
@@ -944,28 +962,11 @@ function show(id, keep = false) {
       btn("example", true, "Use example on diagram") +
       btn("example", false, "Show formulas") +
       "</div></div>"
-    calculator +=
-      "<small>n is the population of the customer’s city. Each full group of five Citizens counts once on both sides of a " +
-      third +
-      " sale. The example uses the same population for all customer cities.</small>"
-  }
-  if (service.includes(id) || ["routes", "first", "second", "third", "unlock", upstream].includes(id)) {
-    const supply =
-      "The " +
-      first +
-      " and the " +
-      second +
-      " need an adjacent improved Base Material for supply. The " +
-      third +
-      " needs both an adjacent improved Base Material and an adjacent improved Specialty Material."
-    html +=
-      '<div class="rule">' +
-      supply +
-      " Ordinary adjacent building exchanges do not require material supply." +
-      (bakers && ["first", "granary", "store"].includes(id)
-        ? " A Mill can supply only one Granary."
-        : "") +
-      "</div>"
+    const scaling =
+      customer[5] === 4
+        ? "Both sides count only full groups of five Citizens."
+        : "Each Citizen counts toward both sides of the sale."
+    calculator += `<small>n is the population of the customer’s city. ${scaling} The example uses the same population for all customer cities.</small>`
   }
   if (id === "local")
     html +=
@@ -978,7 +979,10 @@ function show(id, keep = false) {
     if (headings[i]) html += "<h4>" + headings[i] + "</h4>"
     html += "<p data-source>" + prose(rule) + "</p>"
   })
-  html += calculator + "<footer>" + more.map(jumpTo).join("") + "</footer>"
+  html += calculator
+  const note = supplyNote(id)
+  if (note) html += '<aside class="rule">' + esc(note) + "</aside>"
+  html += "<footer>" + more.map(jumpTo).join("") + "</footer>"
   $("body").innerHTML = html
   if ($("pop")) {
     function update() {
