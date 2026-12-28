@@ -4,6 +4,7 @@ import { site, base } from "../../settings.mjs"
 import "@fontsource-variable/source-serif-4"
 import "@fontsource-variable/source-sans-3"
 import "../style.css"
+import TailorsGuide from "../tailors/Guide.astro"
 export function getStaticPaths() {
   const routes = pages.map((p, i) => ({ params: { slug: p.id || undefined }, props: { p, i } }))
   const items = pages.filter((p) => p.group === "Extras")
@@ -32,10 +33,12 @@ export function getStaticPaths() {
   ]
 }
 const { p, i } = Astro.props
+const guide = p.key.startsWith("tailors-") ? p.key.slice(8) : null
 const groups = { design: "Design", quarters: "Quarters", Extras: "Extras" }
 const home = pages[0].url
-const accent =
-  { bakers: "#57751e", tailors: "#88378e", apothecaries: "#166887" }[p.key] || "#176360"
+const accent = guide
+  ? "#88378e"
+  : { bakers: "#57751e", tailors: "#88378e", apothecaries: "#166887" }[p.key] || "#176360"
 ---
 
 <!doctype html>
@@ -113,10 +116,11 @@ const accent =
       </aside>
       <main>
         <div class="intro">
+          {guide && <img class="crest" src={base + "images/tailors.png"} alt="" />}
           {p.icon && <img class="crest" src={p.icon} alt="" />}
           <div>
             <div class="cap">
-              {groups[p.group]} <span> / </span> Civilization VI
+              {groups[p.group]} <span> / </span> {guide ? "Tailors’ Quarter" : "Civilization VI"}
             </div>
             <h1 id={p.titleAnchor}>{p.title}</h1>
           </div>
@@ -140,6 +144,7 @@ const accent =
           </nav>
         )}
         <article set:html={p.html} />
+        {guide && <TailorsGuide view={guide} />}
         <footer>
           {pages[i - 1] && <a href={pages[i - 1].url}>← {pages[i - 1].title}</a>}
           {pages[i + 1] && (

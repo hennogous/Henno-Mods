@@ -18,6 +18,9 @@ const files = [
   "quarters/apothecaries",
   "Extras/materials",
   "Extras/compatibility",
+  "Extras/tailors-story",
+  "Extras/tailors-map",
+  "Extras/tailors-sales",
 ]
 const slug = (file) => file.replace(/(^|\/)index$/, "")
 const link = (file) => base + (slug(file) ? slug(file) + "/" : "")
@@ -37,6 +40,14 @@ export const images = new Map()
 for (const key of ["bakers", "tailors", "apothecaries"]) {
   const doc = load(fs.readFileSync("assets/static/schematics/" + key + "/index.html", "utf8"))
   const { icons } = JSON.parse(doc("#design").text())
+  // Share the original artwork with the three Tailors’ examples. A separate
+  // directory avoids collisions with the inline yield icons and mod resources.
+  if (key === "tailors") {
+    for (const [name, uri] of Object.entries(icons)) {
+      if (name === name.toUpperCase() && !["COTTON", "SILK"].includes(name)) continue
+      image("tailors/" + name.toLowerCase(), uri)
+    }
+  }
   badges.set(key, icons.quarter)
   for (const [name, uri] of Object.entries(icons)) if (!yields.has(name)) yields.set(name, uri)
 }
