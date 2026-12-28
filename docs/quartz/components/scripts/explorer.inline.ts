@@ -228,7 +228,9 @@ async function setupExplorer(currentSlug: FullSlug) {
       // try to scroll to the active element if it exists
       const activeElement = explorerUl.querySelector(".active")
       if (activeElement) {
-        activeElement.scrollIntoView({ behavior: "smooth" })
+        // Keep the article and its diagram controls in view when the active
+        // sidebar link is already visible on a direct page load.
+        activeElement.scrollIntoView({ behavior: "smooth", block: "nearest" })
       }
     }
 
