@@ -534,21 +534,15 @@ function render() {
       yld(288, 1314, 1, "citizen")
       text(288, 1350, "Innkeeper", 15, ink, 500)
     })
-    for (const y of [195, 1037]) group("unlock", () => civic(2121, y, "urban", ["Urbanization"]))
-    for (const [key, name, start, end] of [
-      ["grounds", "Groundskeeper", 320, 411],
-      ["ride", "Ride Technician", 1034, 950],
-      ["hort", "Horticulturist", 1162, 1256],
-    ]) {
-      group(key, () => {
-        const y = Math.min(start, end) + 36
-        hit(1975, y - 32, 298, 78)
-        dotted(2121, start, end)
-        yld(2048, y, 2, "tourism")
-        yld(2201, y, 1, "citizen")
-        text(2201, y + 34, name, 16, ink, 500)
-      })
-    }
+    group("unlock", () => civic(2121, 802, "urban", [unlock]))
+    group("grounds", () => {
+      hit(1964, 680, 315, 120)
+      dotted(2121, 798, 680)
+      yld(2048, 727, 2, "tourism")
+      yld(2200, 727, 1, "citizen")
+      text(2201, 765, customers.zoo[4], 17, ink, 500)
+    })
+    group("unlock", () => dotted(2121, 928, 1000), "lowerUnlock")
     group(
       "zoo",
       () => {
@@ -568,33 +562,42 @@ function render() {
     group(
       "wheel",
       () => {
-        box(1961, 692, 319, 254, paper, gray, 3, 25)
-        ic(2037, 749, "park", 77)
-        text(2167, 759, "Water Park", 24)
+        box(1961, 1005, 319, 314, paper, gray, 3, 25)
+        ic(2037, 1196, "park", 77)
+        text(2167, 1205, "Water Park", 24)
       },
       "park",
       "Water Park",
     )
     group("wheel", () => {
-      box(1986, 807, 269, 113, "#f1f1f1", gray, 2.8, 15)
-      ic(2059, 862, "wheel", 89)
-      text(2168, 856, "Ferris", 25)
-      text(2168, 890, "Wheel", 25)
+      box(1986, 1027, 269, 113, "#f1f1f1", gray, 2.8, 15)
+      ic(2059, 1083, "wheel", 89)
+      text(2168, 1077, "Ferris", 25)
+      text(2168, 1111, "Wheel", 25)
     })
     group(
       "garden",
       () => {
-        box(1961, 1260, 319, 164, "#f6f6f6", gray, 2, 20, "9 8")
-        text(2120, 1296, "Optional from", 18, muted, 500)
-        text(2120, 1322, "Leugi’s Garden District", 18, muted)
+        box(1961, 1358, 319, 239, "#f6f6f6", gray, 2, 20, "9 8")
+        text(2120, 1473, "Optional from", 18, muted, 500)
+        text(2120, 1501, "Leugi’s Garden District", 18, muted)
       },
       "gardenDistrict",
       "Garden District",
     )
     group("garden", () => {
-      box(1986, 1348, 269, 52, "#eee", "#bbb", 2, 14, "9 8")
-      text(2120, 1383, "Conservatory", 21, "#777")
+      box(1986, 1380, 269, 52, "#eee", "#bbb", 2, 14, "9 8")
+      text(2120, 1415, "Conservatory", 21, "#777")
     })
+    for (const [id, y] of [["wheel", 1274], ["garden", 1552]]) {
+      const [, , , serviceId, title] = customers[id]
+      group(serviceId, () => {
+        hit(1968, y - 32, 305, 66)
+        yld(2011, y, 2, "tourism", 20)
+        text(2121, y + 6, title, 17, muted)
+        yld(2232, y, 1, "citizen", 20)
+      })
+    }
   } else {
     const firstJob = customers[upstream][3],
       lowerJob = customers[lower][3]
@@ -746,7 +749,7 @@ function render() {
     "leisureSale",
   )
 
-  const levels = bakers ? [493, 863, 1374] : tailors ? [493, 1073, 1271, 1469] : [493]
+  const levels = bakers ? [493, 1083, 1406] : tailors ? [493, 1073, 1271, 1469] : [493]
   right.forEach((id, i) => {
     const y = levels[i]
     group(
@@ -828,6 +831,7 @@ for (const [id, [name, district, host, job, title, stage]] of Object.entries(cus
   if (stage === 4) row.push("thirdSale", "unlock")
   if (job) row.push(job)
   if (!host) row.push("wonderUnlock")
+  if (id === "wheel" || id === "garden") row.push("lowerUnlock")
   links.push(row)
   if (job && host) extras[job] = host
   if (id === "garden") {
