@@ -1,0 +1,57 @@
+---
+import { base } from "../../settings.mjs"
+import { initial, render } from "./views.js"
+import "./guide.css"
+const { view } = Astro.props
+---
+
+<section class="guide" data-guide={view}>
+  <div class="stage" set:html={render(view, initial(view))} />
+  <div class="guide-links">
+    <a href={base + "quarters/tailors/"}>Full Tailors’ schematic ↗</a>
+    <a href={base + "design/supply-chain-framework/"}>Supply Chain Framework ↗</a>
+  </div>
+</section>
+<script>
+  import { initial, render } from "./views.js"
+  const guide = document.querySelector<HTMLElement>("[data-guide]")
+  if (guide) {
+    const view = guide.dataset.guide!
+    const state = initial(view)
+    const stage = guide.querySelector<HTMLElement>(".stage")!
+    function refresh(focusId: string, slider = false) {
+      const next = document.createElement("template")
+      next.innerHTML = render(view, state)
+      // Do not detach the range input during a drag. It owns pointer capture.
+      if (slider) {
+        for (const selector of [".compare", "output", ".receipts"]) {
+          stage.querySelector(selector)!.replaceWith(next.content.querySelector(selector)!)
+        }
+        return
+      }
+      stage.replaceChildren(next.content)
+      const target = stage.querySelector<HTMLElement>("#" + focusId)
+      target?.focus({ preventScroll: true })
+    }
+    stage.addEventListener("click", (event) => {
+      const button = (event.target as Element).closest("button")
+      if (!button) return
+      const { field, value } = button.dataset
+      if (!field || value === undefined) return
+      if (field === "preset") {
+        state.tiles = value.split("").map(Number)
+        state.selected = -1
+      } else if (field === "tile") {
+        const index = Number(value)
+        state.selected = index
+        state.tiles[index] = (state.tiles[index] + 1) % 3
+      } else state[field] = Number(value)
+      refresh(button.id)
+    })
+    stage.addEventListener("input", (event) => {
+      const input = event.target as HTMLInputElement
+      state.population = input.valueAsNumber
+      refresh(input.id, true)
+    })
+  }
+</script>

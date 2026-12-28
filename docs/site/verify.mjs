@@ -3,6 +3,8 @@ import fs from "node:fs"
 import { load } from "cheerio"
 import { base, site } from "./settings.mjs"
 import { pages } from "./src/content.mjs"
+import { evaluate } from "./src/tailors/map.js"
+import { sale } from "./src/tailors/shared.js"
 
 const read = (file) => fs.readFileSync("dist/" + file, "utf8")
 const urlFor = (path) => site + base + path
@@ -79,6 +81,26 @@ for (const draft of [
     assert(!fs.existsSync("dist/" + file), "Draft in build: " + file)
 }
 assert.equal(diagrams.size, 9)
+// Every neighboring resource gives adjacency, even before improvement.
+// Losing just Silk must leave the Workshop and Tailor supplied.
+const full = [2, 2, 2, 2, 2, 2]
+const bareSilk = evaluate([2, 1, 2, 2, 2, 2])
+assert.deepEqual(evaluate(full).services, [true, true, true])
+assert.deepEqual(bareSilk.services, [true, true, false])
+assert.deepEqual(evaluate([1, 2, 2, 2, 2, 2]).services, [false, false, false])
+assert.equal(bareSilk.production, 2)
+assert.equal(bareSilk.gold, 4)
+assert.deepEqual(evaluate([2, 2, 1, 1, 1, 1]).services, [false, false, false])
+for (const [citizens, consumer, specialty] of [
+  [4, 0.4, 0],
+  [5, 0.5, 1],
+  [9, 0.9, 1],
+  [10, 1, 2],
+  [12, 1.2, 2],
+]) {
+  assert.equal(sale(citizens, false), consumer)
+  assert.equal(sale(citizens, true), specialty)
+}
 console.log(
   "Verified",
   pages.length,
