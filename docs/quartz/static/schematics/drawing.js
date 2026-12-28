@@ -261,8 +261,10 @@ function ruleText(text) {
   })
 }
 function ruleItem(rule) {
+  const text = rule.text ?? rule
+  const maintenance = /maintenance/i.test(text) && text.includes("{{gold}}")
   const nested = rule.children ? "<ul>" + rule.children.map(ruleItem).join("") + "</ul>" : ""
-  return "<li>" + ruleText(rule.text ?? rule) + nested + "</li>"
+  return (maintenance ? '<li class="maintenance">' : "<li>") + ruleText(text) + nested + "</li>"
 }
 function designRules(refs, headings = []) {
   let html = ""

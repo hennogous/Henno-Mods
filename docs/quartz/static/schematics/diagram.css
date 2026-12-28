@@ -122,6 +122,9 @@ svg [role="button"] {
 .design-rules li::marker {
   color: var(--heading);
 }
+.design-rules li.maintenance + li {
+  margin-top: 1.35em;
+}
 #body h4 + .design-rules {
   margin: 3px 0 13px;
 }
