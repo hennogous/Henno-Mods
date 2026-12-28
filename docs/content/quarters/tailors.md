@@ -2,9 +2,7 @@
 title: Tailors' Quarter
 ---
 
-# 2. Tailors' Quarter
-
-![Tailors' Quarter](../images/Civ%20Modding%20Projects%20-%20Tailors'%20Quarter.jpg)
+<div class="quarter-schematic"><iframe title="Interactive Tailors’ Quarter supply chain" src="static/schematics/tailors/" allowfullscreen></iframe><a href="static/schematics/tailors/" target="_blank" rel="noopener" data-no-popover>Open the full diagram in a new tab ↗</a></div>
 
 | | Standard game | Mods |
 |---|---|---|

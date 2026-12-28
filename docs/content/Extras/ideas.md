@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Ideas & Parking Lot
 ---
 

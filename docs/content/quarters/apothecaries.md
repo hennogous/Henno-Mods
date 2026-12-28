@@ -2,11 +2,9 @@
 title: Apothecaries' Quarter
 ---
 
-# 3. Apothecaries' Quarter
-
 The Herbalist prepares ingredients from nearby materials. The Apothecary turns them into medicines for the city and its soldiers, while the Alchemist combines them with specialty materials for research.
 
-![Apothecaries' Quarter](../images/Civ%20Modding%20Projects%20-%20Apothecaries'%20Quarter.jpg)
+<div class="quarter-schematic"><iframe title="Interactive Apothecaries’ Quarter supply chain" src="static/schematics/apothecaries/" allowfullscreen></iframe><a href="static/schematics/apothecaries/" target="_blank" rel="noopener" data-no-popover>Open the full diagram in a new tab ↗</a></div>
 
 | | Standard game | Mods |
 |---|---|---|

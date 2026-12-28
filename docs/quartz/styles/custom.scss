@@ -9,7 +9,7 @@
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 2318 / 1725;
+    aspect-ratio: var(--diagram-ratio, 2318 / 1725);
     border: 0;
     border-radius: 8px;
   }
