@@ -2,8 +2,6 @@
 title: Supply Chain Framework
 ---
 
-# Supply Chain Framework
-
 Each industry supply chain follows a structured progression with 5 distinct stages:
 
 1. Materials extraction
@@ -16,7 +14,7 @@ Don't panic.
 
 Everything you see in this picture will make sense in a while, and this structure is the basis for understanding the mechanics of the entire mod. While there are some thematic variations in how this framework is implemented, it's about 80% consistent across the 8 Quarters.
 
-![Supply Chain Framework](../images/Civ%20Modding%20Projects%20-%20Supply%20Chain%20Framework.jpg)
+<div class="quarter-schematic" style="--diagram-ratio: 1600 / 1160"><iframe title="Interactive Supply Chain Framework" src="static/schematics/framework/" allowfullscreen></iframe><a href="static/schematics/framework/" target="_blank" rel="noopener" data-no-popover>Open the full diagram in a new tab ↗</a></div>
 
 ## High-level gameplay design
 
@@ -60,7 +58,7 @@ The ratio between Demand, Supply and Payment is used to represent some economic 
 * {{spec}} Specialty Materials improvements: +1 {{production}} Production and +1 {{gold}} Gold from each adjacent stage 4 building, and +1 of the Quarter's main yield in return.
    * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 
-![Stage 1](../images/Civ%20Modding%20Projects%20-%20Stage%201.jpg)
+<div class="quarter-schematic" style="--diagram-ratio: 1460 / 860"><iframe title="Interactive Stage 1" src="static/schematics/framework-materials/" allowfullscreen></iframe><a href="static/schematics/framework-materials/" target="_blank" rel="noopener" data-no-popover>Open the full diagram in a new tab ↗</a></div>
 
 ## Stage 2-4: Quarters
 
@@ -104,7 +102,7 @@ Procures various {{base}} Base Materials from stage 1 suppliers and processes th
 * Low construction and maintenance cost
 * Provide flat yields from transactions with other supply chain actors, and are designed to support smaller cities by exploiting resources on the map, benefiting wide play.
 
-![Stage 2](../images/Civ%20Modding%20Projects%20-%20Stage%202.jpg)
+<div class="quarter-schematic" style="--diagram-ratio: 1520 / 980"><iframe title="Interactive Stage 2" src="static/schematics/framework-intermediary/" allowfullscreen></iframe><a href="static/schematics/framework-intermediary/" target="_blank" rel="noopener" data-no-popover>Open the full diagram in a new tab ↗</a></div>
 
 * +1 of the Quarter's main yield from each adjacent {{base}} Base Materials improvement in this supply chain, and +1 {{production}} Production and +1 {{gold}} Gold in return.
    * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
@@ -127,7 +125,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
 * Medium construction and maintenance cost.
 * These buildings provide the dual benefit of a minor flat yield, as well as a yield that scales with each Citizen in the city, good for growing cities.
 
-![Stage 3](../images/Civ%20Modding%20Projects%20-%20Stage%203.jpg)
+<div class="quarter-schematic" style="--diagram-ratio: 1520 / 1000"><iframe title="Interactive Stage 3" src="static/schematics/framework-consumer/" allowfullscreen></iframe><a href="static/schematics/framework-consumer/" target="_blank" rel="noopener" data-no-popover>Open the full diagram in a new tab ↗</a></div>
 
 * +1 of the Quarter's main yield from the local stage 2 building, and +1 {{production}} Production and +1 {{gold}} Gold in return.
 
@@ -157,7 +155,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various {
 * Scaling yields that support tall play and large cities.
 * High construction and maintenance cost.
 
-![Stage 4](../images/Civ%20Modding%20Projects%20-%20Stage%204.jpg)
+<div class="quarter-schematic" style="--diagram-ratio: 1520 / 1000"><iframe title="Interactive Stage 4" src="static/schematics/framework-specialty/" allowfullscreen></iframe><a href="static/schematics/framework-specialty/" target="_blank" rel="noopener" data-no-popover>Open the full diagram in a new tab ↗</a></div>
 
 * Purchases inputs from two sources:
    * +1 of the Quarter's main yield from the local stage 2 building, and +1 {{production}} Production and +1 {{gold}} Gold in return.
@@ -197,4 +195,4 @@ Alternate Quarter-building art follows the same activation conditions as the rel
 
 Incorporating all of the details from the 5 supply chain stages as well as the 5 social classes, leads to a supply chain framework that looks like this. While there are some thematic variations in how this framework is implemented, it's about 80% consistent across the 8 Quarters.
 
-![Supply Chain Framework details](../images/Civ%20Modding%20Projects%20-%20Supply%20Chain%20Framework%20details.jpg)
+<div class="quarter-schematic" style="--diagram-ratio: 1600 / 1160"><iframe title="Interactive Supply Chain Framework details" src="static/schematics/framework-details/" allowfullscreen></iframe><a href="static/schematics/framework-details/" target="_blank" rel="noopener" data-no-popover>Open the full diagram in a new tab ↗</a></div>

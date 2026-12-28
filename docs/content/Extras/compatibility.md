@@ -1,8 +1,6 @@
 ---
-title: Compatibility & Optional Integrations
+title: Compatibility
 ---
-
-# Compatibility & Optional Integrations
 
 ## UI Mods
 

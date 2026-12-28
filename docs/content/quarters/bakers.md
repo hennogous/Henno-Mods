@@ -2,8 +2,6 @@
 title: Bakers' Quarter
 ---
 
-# 1. Bakers' Quarter
-
 <div class="quarter-schematic"><iframe title="Interactive Bakers’ Quarter supply chain" src="static/schematics/bakers/" allowfullscreen></iframe><a href="static/schematics/bakers/" target="_blank" rel="noopener" data-no-popover>Open the full diagram in a new tab ↗</a></div>
 
 | | Standard game | Mods |
