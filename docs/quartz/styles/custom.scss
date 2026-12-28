@@ -1,18 +1,15 @@
 @use "./base.scss";
 
-// put your custom CSS here!
-
-// Match the diagram's 1600 by 1150 view and toolbar at the article width.
-// The narrow layout also offers six rows of touch shortcuts below the map.
+// Keep the frame flush with the SVG at every article width.
 .quarter-schematic {
-  container-type: inline-size;
   margin: 1rem 0;
   text-align: right;
 
   iframe {
     display: block;
     width: 100%;
-    height: calc(71.875cqw + 56px);
+    height: auto;
+    aspect-ratio: 2318 / 1725;
     border: 0;
     border-radius: 8px;
   }
@@ -21,11 +18,5 @@
     display: inline-block;
     margin-top: 0.4rem;
     font-size: 0.95rem;
-  }
-
-  @container (max-width: 650px) {
-    iframe {
-      height: calc(71.875cqw + 466px);
-    }
   }
 }
