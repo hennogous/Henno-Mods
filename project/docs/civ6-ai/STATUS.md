@@ -1,10 +1,16 @@
 # Current CSC AI status
 
+**28 December — [Grand Eras, Online speed through T250](grand-eras-online-20261228.md).**
+Across two matched CSC pairs, Lite earned 6,285 Service turns versus 108
+with guidance off. Turns averaged 13.19 versus 9.01 seconds. Without CSC,
+Grand Eras averaged 4.44 seconds versus vanilla's 4.27 on one matched map.
+The next performance question is why CSC with guidance off already takes
+so much longer. Only six intact Lite Quarters had both classes working.
+
 **28 December — [Three Standard-speed pairs through T500](standard-lite-20261228.md).**
 Standalone Lite produced 23,239 Service turns versus 1,253 for stock. Mean
 matched turn time rose from 9.61 to 12.90 seconds. Only five intact Lite
-Quarters had both material classes working at T500. Grand Eras is being
-measured separately on Online speed.
+Quarters had both material classes working at T500.
 
 **26 December — [Lite-only packaging](full-archive.md).** Full is archived.
 The latest four-map endpoint comparison found 52 positive Service source
