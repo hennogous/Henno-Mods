@@ -5,6 +5,7 @@ import { base, site } from "./settings.mjs"
 import { pages, tailorsDesign } from "./src/content.mjs"
 import { evaluate } from "./src/tailors/map.js"
 import { sale } from "./src/tailors/shared.js"
+import { connections } from "./src/tailors/schematic-hover.js"
 
 const read = (file) => fs.readFileSync("dist/" + file, "utf8")
 const urlFor = (path) => site + base + path
@@ -93,6 +94,35 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       0,
     )
     if (path === "Extras/tailors-civilopedia/") {
+      const parts = new Set(
+        $(".schematic [data-part]")
+          .toArray()
+          .map((el) => el.attribs["data-part"]),
+      )
+      for (const id of parts) {
+        const linked = connections(id)
+        assert(linked.has(id), "No hover relationship for " + id)
+        for (const target of linked) assert(parts.has(target), id + " points at missing " + target)
+      }
+      assert.equal(
+        $(".schematic figure .value, .schematic figure .line, .schematic figure .band").filter(
+          (_, el) => !$(el).closest("[data-part]").length,
+        ).length,
+        0,
+      )
+      for (const [source, include, exclude] of [
+        ["tailor", "tailorWorkers", "fashionWorkers"],
+        ["fashion", "fashionTrade", "tailorTrade"],
+        ["market", "marketSale", "hubBonus"],
+        ["hub", "hubBonus", "marketSale"],
+        ["opera", "stage", "sacristan"],
+        ["sydney", "fashionSale", "bolshoiSale"],
+        ["broadway", "lowerStem", "stage"],
+        ["workshop", "dock", "templeSale"],
+      ]) {
+        assert(connections(source).has(include), source + " should highlight " + include)
+        assert(!connections(source).has(exclude), source + " should dim " + exclude)
+      }
       const original = load(read("Extras/tailors-schematic/index.html"))
       const marks = (doc) =>
         doc(

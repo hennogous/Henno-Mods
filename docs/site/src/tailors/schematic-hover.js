@@ -1,0 +1,71 @@
+// Each row is one exchange and its labels. Only expand rows containing the
+// hovered part itself. For instance, the Market must not light up the Temple
+// just because the Tailor sells to both.
+const exchanges = [
+  "base baseSupply workshop",
+  "special specialSupply fashion",
+  "mode baseMode base",
+  "mode specialMode special",
+  "quarter baseBorder base",
+  "quarter specialBorder special",
+  "quarter river",
+  "quarter harborBonus harbor",
+  "quarter hubBonus hub",
+  "quarter holyBonus holy",
+  "quarter theaterBonus theater",
+  "quarter ruralBonus rural lights",
+  "quarter boroughBonus borough lights",
+  "workshop tailorLocal tailor",
+  "workshop fashionLocal fashion",
+  "tailor tailorTrade routes",
+  "fashion fashionTrade routes",
+  "tailor tailorWorkers specialists",
+  "fashion fashionWorkers specialists",
+  "workshop lighthouseSale lighthouse naval dock",
+  "tailor marketSale market",
+  "tailor templeSale temple divine sacristan",
+  "fashion fashionSale amphitheaterSale amphitheater opera stage",
+  "fashion fashionSale wonderStem bolshoiSale bolshoi opera wonderUnlock",
+  "fashion fashionSale wonderStem lowerStem broadwaySale broadway opera wonderUnlock",
+  "fashion fashionSale wonderStem lowerStem sydneySale sydney opera wonderUnlock",
+].map((row) => row.split(" "))
+
+// The improvement multipliers affect material exchanges only. A Service
+// can also point to the district where its Citizen slot is added.
+const context = {
+  mode: ["baseSupply", "workshop", "specialSupply", "fashion"],
+  baseMode: ["baseSupply", "workshop"],
+  specialMode: ["specialSupply", "fashion"],
+  dock: ["harbor"],
+  sacristan: ["holy"],
+  stage: ["theater"],
+}
+
+export function connections(key) {
+  const keep = new Set(context[key])
+  for (const row of exchanges) if (row.includes(key)) for (const id of row) keep.add(id)
+  return keep
+}
+
+export function watchSchematic(svg) {
+  const parts = svg.querySelectorAll("[data-part]")
+  let active = ""
+  function show(key = "") {
+    if (active === key) return
+    active = key
+    const keep = connections(key)
+    svg.classList.toggle("tracing", !!key)
+    for (const part of parts) {
+      const id = part.dataset.part
+      part.classList.toggle("related", keep.has(id))
+      part.classList.toggle("source", key === id)
+    }
+  }
+  // Pointer events are deliberately transient. A tap never pins a selection.
+  svg.addEventListener("pointerover", (event) => {
+    if (event.pointerType === "touch") return
+    show(event.target.closest("[data-part]")?.dataset.part)
+  })
+  for (const type of ["pointerleave", "pointercancel"]) svg.addEventListener(type, () => show())
+  window.addEventListener("blur", () => show())
+}

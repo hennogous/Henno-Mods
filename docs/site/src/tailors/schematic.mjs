@@ -8,6 +8,14 @@ const label = (x, y, s, size = 26, style = "") =>
 const icon = (x, y, k, d) =>
   `<image x="${x - d / 2}" y="${y - d / 2}" width="${d}" height="${d}" href="${base}images/tailors/${k}.png"/>`
 const translate = (x, y, s) => `<g transform="translate(${x} ${y})">${s}</g>`
+// A part keeps a label, its icons and the relevant line together. Transparent
+// padding bridges the spaces between small marks without changing the drawing.
+function part(id, body, area) {
+  const pad = area
+    ? `<rect x="${area[0]}" y="${area[1]}" width="${area[2]}" height="${area[3]}" fill="transparent"/>`
+    : ""
+  return `<g data-part="${id}">${pad}${body}</g>`
+}
 function amount(x, y, n, k, size = 27) {
   const value = typeof n === "number" && n < 0 ? "−" + -n : "+" + n
   const offset = ((value.length * 0.54 - 0.98) * size) / 2
@@ -22,7 +30,7 @@ const pair = (x, y, n = 1, size = 27) =>
 const band = (x, y, angle, k, len = 102) =>
   `<path transform="translate(${x} ${y}) rotate(${angle}) scale(${len / 100} 1)" class="band ${k}" d="M0 0L79 -5L79 -12L100 0L79 12L79 5Z"/>`
 function path(d, style = "sale", both = true) {
-  return `<path class="line ${style}" d="${d}" ${both ? 'marker-start="url(#pin-' + style + ')"' : ""} marker-end="url(#pin-${style})"/>`
+  return `<path d="${d}" stroke="transparent" stroke-width="24" fill="none"/><path class="line ${style}" d="${d}" ${both ? 'marker-start="url(#pin-' + style + ')"' : ""} marker-end="url(#pin-${style})"/>`
 }
 const rule = (x, y, w) => `<path class="rule" d="M${x} ${y}h${w}"/>`
 // Curved inner corners echo the inset rim of the Government policy cards.
@@ -70,30 +78,49 @@ function materials(special) {
 }
 function inputs() {
   return (
-    materials(false) +
-    materials(true) +
-    panel(1074, 59, 182, 260, "optional") +
-    label(1165, 98, "Optional from", 21, "muted") +
-    label(1165, 127, "Monopolies &amp;", 22) +
-    label(1165, 155, "Corporations", 22) +
-    icon(1134, 208, "industry", 53) +
-    icon(1134, 266, "corporation", 53) +
-    label(1200, 217, "×2", 29) +
-    label(1200, 275, "×3", 29) +
-    path("M1074 239H965", "mode", false) +
-    path("M1256 239H1353", "mode", false) +
+    part("base", materials(false)) +
+    part("special", materials(true)) +
+    part(
+      "mode",
+      panel(1074, 59, 182, 260, "optional") +
+        label(1165, 98, "Optional from", 21, "muted") +
+        label(1165, 127, "Monopolies &amp;", 22) +
+        label(1165, 155, "Corporations", 22) +
+        icon(1134, 208, "industry", 53) +
+        icon(1134, 266, "corporation", 53) +
+        label(1200, 217, "×2", 29) +
+        label(1200, 275, "×3", 29),
+    ) +
+    part("baseMode", path("M1074 239H965", "mode", false)) +
+    part("specialMode", path("M1256 239H1353", "mode", false)) +
     [855, 1456]
-      .map((x) => path(`M${x} 324V539`) + pair(x + 55, 376) + amount(x + 55, 500, 1, "culture"))
+      .map((x) =>
+        part(
+          x === 855 ? "baseSupply" : "specialSupply",
+          path(`M${x} 324V539`) + pair(x + 55, 376) + amount(x + 55, 500, 1, "culture"),
+          [x - 12, 324, 113, 215],
+        ),
+      )
       .join("") +
-    band(658, 337, 90, "production", 86) +
-    amount(595, 380, 1, "production") +
-    band(1654, 337, 90, "production", 86) +
-    amount(1717, 380, 1, "production") +
-    label(447, 369, "River", 26, "subtitle") +
-    icon(403, 411, "grass", 70) +
-    '<path d="M414 391L393 406L414 417L393 432" stroke="#52caff" stroke-width="7" stroke-linejoin="round" fill="none"/>' +
-    amount(485, 411, 1, "production") +
-    label(447, 478, "per 2 segments", 22, "muted")
+    part(
+      "baseBorder",
+      band(658, 337, 90, "production", 86) + amount(595, 380, 1, "production"),
+      [554, 332, 125, 94],
+    ) +
+    part(
+      "specialBorder",
+      band(1654, 337, 90, "production", 86) + amount(1717, 380, 1, "production"),
+      [1633, 332, 125, 94],
+    ) +
+    part(
+      "river",
+      label(447, 369, "River", 26, "subtitle") +
+        icon(403, 411, "grass", 70) +
+        '<path d="M414 391L393 406L414 417L393 432" stroke="#52caff" stroke-width="7" stroke-linejoin="round" fill="none"/>' +
+        amount(485, 411, 1, "production") +
+        label(447, 478, "per 2 segments", 22, "muted"),
+      [358, 342, 171, 140],
+    )
   )
 }
 function producer(i, x, y) {
@@ -114,55 +141,77 @@ function producer(i, x, y) {
 }
 function quarter() {
   const local =
-    path("M976 681H1335") +
-    pair(1041, 630) +
-    amount(1278, 646, 1, "culture") +
-    path("M855 822V984") +
-    pair(792, 861) +
-    amount(792, 948, 1, "culture")
+    part(
+      "fashionLocal",
+      path("M976 681H1335") + pair(1041, 630) + amount(1278, 646, 1, "culture"),
+      [976, 588, 358, 104],
+    ) +
+    part(
+      "tailorLocal",
+      path("M855 822V984") + pair(792, 861) + amount(792, 948, 1, "culture"),
+      [744, 821, 123, 164],
+    )
   const trade =
-    panel(1080, 812, 153, 156, "inset") +
-    icon(1156, 857, "trader", 67) +
-    label(1156, 915, "Trade routes", 22) +
-    label(1156, 943, "to the city", 22) +
-    path("M1234 813L1335 752", "trade") +
-    pair(1278, 726, 1, 24) +
-    path("M1080 964L977 1018", "trade") +
-    pair(1030, 1057, 1, 24) +
-    [
-      [1283, 840],
-      [1029, 926],
-    ]
-      .map(([x, y]) => amount(x, y - 16, 1, "culture", 24) + amount(x, y + 16, 1, "amenity", 24))
-      .join("")
+    part(
+      "routes",
+      panel(1080, 812, 153, 156, "inset") +
+        icon(1156, 857, "trader", 67) +
+        label(1156, 915, "Trade routes", 22) +
+        label(1156, 943, "to the city", 22),
+    ) +
+    part(
+      "fashionTrade",
+      path("M1234 813L1335 752", "trade") +
+        pair(1278, 726, 1, 24) +
+        amount(1283, 824, 1, "culture", 24) +
+        amount(1283, 856, 1, "amenity", 24),
+      [1236, 700, 98, 176],
+    ) +
+    part(
+      "tailorTrade",
+      path("M1080 964L977 1018", "trade") +
+        pair(1030, 1057, 1, 24) +
+        amount(1029, 910, 1, "culture", 24) +
+        amount(1029, 942, 1, "amenity", 24),
+      [980, 890, 96, 199],
+    )
   const workers =
-    panel(1062, 1052, 189, 211, "inset") +
-    icon(1156, 1090, "citizen", 43) +
-    label(1156, 1139, "Specialists", 23, "subtitle") +
+    part(
+      "specialists",
+      panel(1062, 1052, 189, 211, "inset") +
+        icon(1156, 1090, "citizen", 43) +
+        label(1156, 1139, "Specialists", 23, "subtitle"),
+    ) +
     [1, 2]
       .map((i) => {
         const y = i === 1 ? 1175 : 1224
-        return (
+        return part(
+          makers[i].key + "Workers",
           icon(1094, y, makers[i].key, 42) +
-          amount(1150, y, 3 - i, "culture", 22) +
-          amount(1212, y, i, "gold", 22)
+            amount(1150, y, 3 - i, "culture", 22) +
+            amount(1212, y, i, "gold", 22),
+          [1063, y - 24, 187, 48],
         )
       })
       .join("")
   return (
     `<rect class="quarter-fill" x="530" y="445" width="1257" height="911" rx="76" fill="url(#quarter)" stroke="#9081b5" stroke-width="4"/>
  <rect class="quarter-edge" x="541" y="456" width="1235" height="889" rx="67" fill="none" stroke="#aba3d5" stroke-width="1.5" opacity=".6"/>` +
-    producer(0, 855, 545) +
-    producer(1, 855, 990) +
-    producer(2, 1456, 545) +
+    part(makers[0].key, producer(0, 855, 545)) +
+    part(makers[1].key, producer(1, 855, 990)) +
+    part(makers[2].key, producer(2, 1456, 545)) +
     local +
     trade +
     workers +
-    icon(1457, 985, "quarter", 190) +
-    label(1457, 1136, "Tailors’", 45, "headline") +
-    label(1457, 1190, "Quarter", 45, "headline") +
-    label(1420, 1260, "Main yield focus", 26, "muted") +
-    icon(1558, 1250, "culture", 43)
+    part(
+      "quarter",
+      icon(1457, 985, "quarter", 190) +
+        label(1457, 1136, "Tailors’", 45, "headline") +
+        label(1457, 1190, "Quarter", 45, "headline") +
+        label(1420, 1260, "Main yield focus", 26, "muted") +
+        icon(1558, 1250, "culture", 43),
+      [1308, 884, 300, 408],
+    )
   )
 }
 
@@ -177,19 +226,23 @@ function district(b, x, y, reverse = false) {
     label(x + 197, by + 9, b.title, b.key === "amphitheater" ? 24 : 27)
   const names = reverse ? b.host.split(" ") : [b.host]
   return (
-    panel(x, y, 319, reverse ? 260 : 254) +
-    building +
-    icon(x + 65, dy, b.district, 77) +
-    names
-      .map((s, i) => label(x + 205, dy + (reverse ? -6 + i * 30 : 9), s, 26, "subtitle"))
-      .join("")
+    part(b.district, panel(x, y, 319, reverse ? 260 : 254)) +
+    part(b.key, building) +
+    part(
+      b.district,
+      icon(x + 65, dy, b.district, 77) +
+        names
+          .map((s, i) => label(x + 205, dy + (reverse ? -6 + i * 30 : 9), s, 26, "subtitle"))
+          .join(""),
+    )
   )
 }
 function civic(x, y, key, lines) {
-  return (
+  return part(
+    key,
     panel(x - 90, y, 180, lines.length === 1 ? 122 : 147, "civic") +
-    icon(x, y + 42, key, 58) +
-    lines.map((s, i) => label(x, y + 100 + i * 28, s, 25, "headline")).join("")
+      icon(x, y + 42, key, 58) +
+      lines.map((s, i) => label(x, y + 100 + i * 28, s, 25, "headline")).join(""),
   )
 }
 function west() {
@@ -197,32 +250,44 @@ function west() {
   const harbor =
     civic(221, 321, "naval", ["Naval", "Tradition"]) +
     district(light, 63, 600) +
-    path("M221 471V620", "service", false) +
-    amount(123, 510, "20%", "production", 25) +
-    label(125, 548, "Naval units", 21, "muted") +
-    label(117, 576, "through Renaissance", 19, "muted") +
-    amount(275, 510, 1, "admiral", 24) +
-    amount(349, 510, 1, "citizen", 24) +
-    label(309, 553, light.job[1], 22, "subtitle") +
-    path("M360 681H734") +
-    amount(452, 645, 1, "production") +
-    pair(656, 630)
+    part(
+      "dock",
+      path("M221 471V620", "service", false) +
+        amount(123, 510, "20%", "production", 25) +
+        label(125, 548, "Naval units", 21, "muted") +
+        label(117, 576, "through Renaissance", 19, "muted") +
+        amount(275, 510, 1, "admiral", 24) +
+        amount(349, 510, 1, "citizen", 24) +
+        label(309, 553, light.job[1], 22, "subtitle"),
+      [39, 481, 352, 109],
+    ) +
+    part(
+      "lighthouseSale",
+      path("M360 681H734") + amount(452, 645, 1, "production") + pair(656, 630),
+      [386, 592, 348, 104],
+    )
   const sales =
     district(market, 63, 1004, true) +
-    path("M360 1178H734") +
-    amount(452, 1217, "0.1n", "culture", 25) +
-    pair(645, 1229, "0.1n", 25)
+    part(
+      "marketSale",
+      path("M360 1178H734") +
+        amount(452, 1217, "0.1n", "culture", 25) +
+        pair(645, 1229, "0.1n", 25),
+      [385, 1166, 350, 105],
+    )
   return (
     harbor +
     sales +
     [786, 1065]
       .map((y, i) => {
         const k = i === 0 ? "production" : "culture"
-        return (
+        return part(
+          i ? "hubBonus" : "harborBonus",
           band(507, y - 14, 180, k) +
-          band(405, y + 14, 0, "gold") +
-          amount(454, y - 53, 1, k) +
-          amount(454, y + 53, 1, "gold")
+            band(405, y + 14, 0, "gold") +
+            amount(454, y - 53, 1, k) +
+            amount(454, y + 53, 1, "gold"),
+          [389, y - 77, 130, 154],
         )
       })
       .join("")
@@ -231,31 +296,51 @@ function west() {
 function south() {
   const temple = buyers[2]
   const holy =
-    panel(687, 1500, 566, 150) +
-    panel(721, 1519, 267, 113, "inset") +
-    icon(780, 1575, temple.key, 86) +
-    label(899, 1585, temple.title, 28) +
-    icon(1040, 1575, temple.district, 79) +
-    label(1158, 1585, temple.host, 27, "subtitle") +
-    path("M855 1267V1515") +
-    pair(775, 1312, "0.1n", 25) +
-    amount(775, 1460, "0.1n", "culture", 25) +
+    part("holy", panel(687, 1500, 566, 150)) +
+    part(
+      "temple",
+      panel(721, 1519, 267, 113, "inset") +
+        icon(780, 1575, temple.key, 86) +
+        label(899, 1585, temple.title, 28),
+    ) +
+    part(
+      "holy",
+      icon(1040, 1575, temple.district, 79) + label(1158, 1585, temple.host, 27, "subtitle"),
+    ) +
+    part(
+      "templeSale",
+      path("M855 1267V1515") +
+        pair(775, 1312, "0.1n", 25) +
+        amount(775, 1460, "0.1n", "culture", 25),
+      [700, 1266, 167, 232],
+    ) +
     civic(266, 1512, "divine", ["Divine Right"]) +
-    path("M359 1575H716", "service", false) +
-    amount(467, 1533, "10%", "faith") +
-    amount(596, 1533, 1, "prophet") +
-    amount(443, 1615, 1, "citizen", 25) +
-    label(568, 1623, temple.job[1], 25, "subtitle")
+    part(
+      "sacristan",
+      path("M359 1575H716", "service", false) +
+        amount(467, 1533, "10%", "faith") +
+        amount(596, 1533, 1, "prophet") +
+        amount(443, 1615, 1, "citizen", 25) +
+        label(568, 1623, temple.job[1], 25, "subtitle"),
+      [365, 1500, 320, 151],
+    )
   const lights =
-    panel(1280, 1501, 353, 143, "optional") +
-    label(1456, 1625, "Optional from City Lights", 21, "muted") +
+    part(
+      "lights",
+      panel(1280, 1501, 353, 143, "optional") +
+        label(1456, 1625, "Optional from City Lights", 21, "muted"),
+    ) +
     ["Rural Community", "Urban Borough"]
       .map((s, i) => {
         const x = i === 0 ? 1370 : 1545
-        return s
-          .split(" ")
-          .map((word, j) => label(x, 1549 + j * 31, word, 23))
-          .join("")
+        return part(
+          i ? "borough" : "rural",
+          s
+            .split(" ")
+            .map((word, j) => label(x, 1549 + j * 31, word, 23))
+            .join(""),
+          [x - 84, 1507, 168, 88],
+        )
       })
       .join("") +
     '<path class="rule" d="M1456 1522v65"/>'
@@ -265,11 +350,13 @@ function south() {
     [1098, 1370, 1545]
       .map((x) => {
         const k = x === 1370 ? "production" : "gold"
-        return (
+        return part(
+          x === 1098 ? "holyBonus" : x === 1370 ? "ruralBonus" : "boroughBonus",
           band(x - 13, 1385, 90, "culture", 85) +
-          band(x + 13, 1470, -90, k, 85) +
-          amount(x - 55, 1429, 1, "culture", 22) +
-          amount(x + 55, 1429, 1, k, 22)
+            band(x + 13, 1470, -90, k, 85) +
+            amount(x - 55, 1429, 1, "culture", 22) +
+            amount(x + 55, 1429, 1, k, 22),
+          [x - 85, 1374, 170, 113],
         )
       })
       .join("")
@@ -280,40 +367,73 @@ function east() {
   const square =
     district(amph, 1961, 415) +
     civic(2121, 802, "opera", ["Opera and", "Ballet"]) +
-    path("M2121 798V676", "service", false) +
-    path("M2121 952V1012", "service", false) +
-    amount(2008, 721, 2, "tourism", 23) +
-    amount(2077, 721, 1, "artist", 23) +
-    amount(2202, 721, 1, "citizen", 23) +
-    label(2210, 764, amph.job[1], 21, "subtitle") +
-    band(1824, 669, 0, "culture", 106) +
-    band(1930, 700, 180, "gold", 106) +
-    amount(1873, 629, 1, "culture") +
-    amount(1873, 744, 1, "gold")
+    part("stage", path("M2121 798V676", "service", false)) +
+    part("wonderUnlock", path("M2121 952V1012", "service", false)) +
+    part(
+      "stage",
+      amount(2008, 721, 2, "tourism", 23) +
+        amount(2077, 721, 1, "artist", 23) +
+        amount(2202, 721, 1, "citizen", 23) +
+        label(2210, 764, amph.job[1], 21, "subtitle"),
+      [1960, 682, 345, 110],
+    ) +
+    part(
+      "theaterBonus",
+      band(1824, 669, 0, "culture", 106) +
+        band(1930, 700, 180, "gold", 106) +
+        amount(1873, 629, 1, "culture") +
+        amount(1873, 744, 1, "gold"),
+      [1802, 603, 150, 167],
+    )
   const wonders = buyers
     .slice(4)
     .map((b, i) => {
       const y = 1018 + i * 198
       const lines = i === 2 ? ["Sydney", "Opera House"] : [b.title]
-      return (
+      return part(
+        b.key,
         panel(1961, y, 319, 175) +
-        icon(2020, y + 56, b.key, 81) +
-        lines.map((s, j) => label(2164, y + (i === 2 ? 49 : 66) + j * 30, s, 25)).join("") +
-        rule(1980, y + 107, 281) +
-        amount(2004, y + 139, 2, "tourism", 21) +
-        amount(2066, y + 139, 1, "artist", 21) +
-        label(2181, y + 147, b.job[1], 21, "subtitle")
+          icon(2020, y + 56, b.key, 81) +
+          lines.map((s, j) => label(2164, y + (i === 2 ? 49 : 66) + j * 30, s, 25)).join("") +
+          rule(1980, y + 107, 281) +
+          amount(2004, y + 139, 2, "tourism", 21) +
+          amount(2066, y + 139, 1, "artist", 21) +
+          label(2181, y + 147, b.job[1], 21, "subtitle"),
       )
     })
     .join("")
   const sales =
-    pair(1644, 631, "(n/5)", 24) +
-    path("M1680 681H1577", "sale", false) +
+    part(
+      "fashionSale",
+      pair(1644, 631, "(n/5)", 24) + path("M1680 681H1577", "sale", false),
+      [1578, 590, 121, 99],
+    ) +
+    // Draw the shared stem once. Otherwise a dimmed branch could paint
+    // over a highlighted one on the way down to a different venue.
+    part(
+      "wonderStem",
+      '<path class="line sale" d="M1680 681H1689Q1717 681 1717 709V1045" fill="none"/>',
+      [1705, 698, 25, 345],
+    ) +
+    part(
+      "lowerStem",
+      '<path class="line sale" d="M1717 1045V1243" fill="none"/>',
+      [1705, 1046, 25, 196],
+    ) +
     [493, 1073, 1271, 1469]
       .map((y, i) => {
-        const r = i === 0 ? -28 : 28
-        const d = `M1680 681H1689Q1717 681 1717 ${681 + r}V${y - r}Q1717 ${y} 1745 ${y}H${i === 0 ? 1983 : 1957}`
-        return path(d, "sale", false) + amount(1873, y + (i ? 39 : -35), "(n/5)", "culture", 25)
+        const start = [
+          "M1680 681H1689Q1717 681 1717 653V521",
+          "M1717 1045",
+          "M1717 1243",
+          "M1717 1243V1441",
+        ][i]
+        const d = `${start}Q1717 ${y} 1745 ${y}H${i === 0 ? 1983 : 1957}`
+        return part(
+          buyers[i + 3].key + "Sale",
+          path(d, "sale", false) + amount(1873, y + (i ? 39 : -35), "(n/5)", "culture", 25),
+          [1746, y + (i ? -10 : -55), 210, 72],
+        )
       })
       .join("")
   return square + wonders + sales
