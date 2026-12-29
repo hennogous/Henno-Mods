@@ -1,5 +1,71 @@
 # CSC performance and autoplay handoffs, 29 December 2026
 
+**Optimise the shared adjacency refresh first.** On this late-game map it
+took 9.41–9.42 seconds per simulated turn with guidance off and 13.31–14.57
+with Lite. The benchmark readers took 0.135 and 0.197 seconds respectively.
+The same expensive refresh serves ordinary players and both AI profiles.
+
+## Five replays of T220–230
+
+Times are seconds. Each row has eight clean intervals, six uninterrupted
+and two returning to the human seat. Load measures reloading the T220 save.
+
+| Replay in run order | Load | Clean mean | Uninterrupted | Into a return | Worst |
+|---|---:|---:|---:|---:|---:|
+| Stock, observers | 173.8 | 17.48 | 13.77 | 28.62 | 31.93 |
+| Stock, clock only | 175.9 | 17.24 | 13.47 | 28.55 | 31.79 |
+| Stock, clock and single-pass notifications | 163.9 | 20.31 | 16.57 | 31.54 | 33.66 |
+| Lite, clock only, concurrent art deployment | 268.6 | 31.39 | 27.61 | 42.73 | 52.26 |
+| Lite, observers | 259.5 | 27.30 | 23.41 | 38.99 | 47.00 |
+
+At T230 all 317 shared stock records matched across three runs and all
+604 shared Lite records matched across two. The seven AI seats had 68
+cities and 54 placed Quarters in stock, 72 cities and 69 placed Quarters
+in Lite. Each profile was replayed from its own developed world.
+
+### Direct time inside handlers per simulated turn
+
+| Handler | Stock, observers | Stock, clock | Stock, one pass | Lite, clock | Lite, observers |
+|---|---:|---:|---:|---:|---:|
+| Adjacency, all events | 9.412 | 9.423 | 11.378 | 14.569 | 13.305 |
+| Of which resource events | 4.028 | 4.112 | 4.889 | 5.734 | 5.240 |
+| Customer population returns | 0.870 | 0.858 | 1.050 | 1.278 | 1.202 |
+| Local notification refresh | 0.898 | 0.851 | 0.105 | 0.522 | 0.499 |
+| Named Lite handlers | — | — | — | 1.449 | 1.060 |
+| Extra benchmark readers | 0.135 | — | — | — | 0.197 |
+
+**Instrumentation.** The ten Service scans took 1.275 seconds in stock
+and 1.835 in Lite. The Quarter watcher and T225 census together took
+another 0.075 and 0.139 seconds over the whole window. The stock replay
+with observers averaged 0.24 seconds longer. The Lite replay with
+observers ran 4.09 seconds faster, including faster execution of identical
+gameplay handlers. For estimating recorder overhead, the direct timings
+are more useful than subtracting two noisy runs. The recurring handoff
+spike persists with the readers removed.
+
+**Notifications.** In seven calls the single-pass reader reduced time
+from 8.507 to 1.054 seconds (88%). The slowest call fell from 1.529 to
+0.231 seconds. Total turn time rose by 3.07 seconds. Unchanged adjacency
+and customer returns also took 21–22% longer despite identical callback
+counts. Verify notification content and repeat the wall-time comparison
+before quoting a player-facing saving.
+
+**Lite.** The regular turn-start review used 0.978–1.361 seconds per
+turn. This is most of the measured Lite Lua time. Further investigation
+of native modifier evaluation and empire size would be needed to allocate
+the rest of the difference between the two developed games.
+
+**Adjacency.** Over ten turns the stock and Lite replays received 2,066
+and 2,032 resource events respectively. Both five-turn blocks showed
+the burst in stock (1,039 and 1,027). Across the two observer runs,
+feature changes alone cost 0.98 and 1.40 seconds per turn, district
+progress 1.14 and 1.32, and building events 0.96 and 1.51. By contrast
+the existing unit filter handled over 4,600 callbacks in each replay
+in roughly 0.015 seconds per turn. The five-turn aggregates cannot
+locate individual resource events within a handoff.
+
+## Full-game context
+
 The [Grand Eras benchmark](grand-eras-online-20261228.md) measures two different kinds of turns. When Civ returns control to the human seat, a CSC turn can take nearly twice as long as neighbouring turns. The published means include those returns. Excluding them reduces the stock mean by 1.58 seconds and Lite by 2.00 seconds. The extra wait associated with Lite falls from 4.18 to 3.75 seconds.
 
 This distinction matters to players. Returning control can trigger ordinary CSC interface work that a human encounters during play. Calling the entire difference benchmark overhead would hide a possible player-facing cost. The uninterrupted intervals still include the passive observers and game controller.
@@ -30,21 +96,96 @@ The [Standard series](standard-lite-20261228.md) supplies a useful cross-check. 
 
 The earlier stretch T251–374 had 20 of 20 non-census returns slower than their neighbours, with a median excess of 14.00 seconds. In continuous autoplay T377–499 the same positions on the clock were slower in 9 of 20 cases and the median difference was −0.29 seconds. The stock game kept its five-turn blocks and recorded 20 of 20 with a median excess of 15.64 seconds in that late stretch. The reload and change of return seat limit exact attribution, but the spike follows the real handoff schedule.
 
-## Where to measure first
+## Why a resource event costs so much
 
-1. **Local notifications.** The shipped [notification refresh](../../../Civ%20Supply%20Chains/Lua_UI/Notifications_Suk_MCUIS/CSC_UI_Notifications.lua) runs on local turn begin and local infrastructure changes. It asks for every live modifier and its definition separately for each local city. The [Service presentation reader](../../../Civ%20Supply%20Chains/Lua_UI/Notifications_Suk_MCUIS/CSC_ServicePresentation.lua) already groups subjects by owner, city and effect in one pass. In an offline 10-city fixture with 10,000 synthetic modifier IDs the existing handler read 100,000 definitions. A diagnostic copy using that reader read 10,000 and passed the saved-cache and two Wonder notification tests. Check elapsed time during actual returns before shipping. Keep the index local to one refresh so pillage, removal and capture stay current.
+[CSC_AdjacencyGameplay.lua](../../../Civ%20Supply%20Chains/Lua_UI/Adjacencies/CSC_AdjacencyGameplay.lua)
+registers the same refresh function for resource changes, feature changes,
+district progress, building changes and many other events. It discards the
+event's coordinates. Each refresh walks every major player's cities, finds
+and sorts qualifying districts, evaluates their rules, then checks the
+previous list for stale properties. The recursion guard prevents nested
+refreshes. Consecutive events still pay for separate passes.
+
+The loaded `CSC_AdjacencyRules` table was identical in the two profiles.
+Of 72 rules, 62 read adjacent districts, six read adjacent resources, three
+read river crossings and one reads the terrain of the district tile.
+All six resource rules serve the three Quarters. No rule explicitly reads
+a feature, improvement or route. An event count describes what Civ sent
+to Lua. It does not count actual deposits destroyed or real losses to
+the economy.
+
+**First optimisation to test.** Check the loaded rule dependencies before
+dispatching an event. For a resource change with valid coordinates, update
+the affected neighbouring Quarters' resource rules. Preserve visibility,
+ownership and cross-city checks. Skip unrelated feature, improvement and
+route events only after checking coincident changes to other inputs.
+Keep a deterministic full reconciliation for ambiguous events, ownership
+changes, stale properties and rules with wider scope. Test a resource
+reveal, harvest, district replacement, capture and reload against the
+original property values and yields. A local visibility event must never
+be the authority for a multiplayer gameplay write.
+
+## Other candidates and offline evidence
+
+1. **Local notifications.** The shipped [notification refresh](../../../Civ%20Supply%20Chains/Lua_UI/Notifications_Suk_MCUIS/CSC_UI_Notifications.lua) runs on local turn begin and local infrastructure changes. It asks for every live modifier and its definition separately for each local city. The [Service presentation reader](../../../Civ%20Supply%20Chains/Lua_UI/Notifications_Suk_MCUIS/CSC_ServicePresentation.lua) already groups subjects by owner, city and effect in one pass. In an offline 10-city fixture with 10,000 synthetic modifier IDs the existing handler read 100,000 definitions. A diagnostic copy using that reader read 10,000 and passed the saved-cache and two Wonder notification tests. Keep the index local to one refresh so pillage, removal and capture stay current.
 2. **Customer returns.** [The population handler](../../../Civ%20Supply%20Chains/Lua_UI/CustomerPopulationReturns/CSC_CustomerPopulationReturns.lua) rebuilds the entire world on a city event and at each player start, plus the game turn start. With the local gameplay catalogue and 80 synthetic cities, one unchanged city refresh made 3,360 property reads, 1,131 building checks, 824 district checks and 264 sorts with zero property writes. This is a work count from a separate fixture. Cache the ordered catalogue keys and sort the city list once per pass first. Both ordinary exchange stages require a common owner, so a later owner-level refresh is worth testing with cross-city, capture and removal cases.
-3. **District adjacency.** [The gameplay listener](../../../Civ%20Supply%20Chains/Lua_UI/Adjacencies/CSC_AdjacencyGameplay.lua) revisits all major players' districts on local changes and each player turn. The Grand Eras logs show 72 initialized rules. Each applicable rule can reconstruct the same adjacent plot list and reread the same property keys. Measure refreshes by event, then test reuse within one pass. Keep reconciliation for stale properties and effects across borders.
-4. **Other callbacks.** Wonder reconciliation visits every city and venue. Art callbacks refresh a player's cities on unit operations and production events. Trade snapshots also depend on local player availability. Time these together with the other handlers before choosing which to change.
+3. **Other callbacks.** Wonder reconciliation visits every city and venue. Art callbacks refresh a player's cities on unit operations and production events. Trade snapshots also depend on local player availability.
 
-## How to isolate the remaining observer cost
+## What Civ attached during loading
+
+The T220 loads show 88 City Centers including minor civilisations. Each
+had 555 CSC modifier instances. Of those, 165 encode Stage 3 rates,
+260 encode Stage 4 stacks, 120 support trade and ten support adjacency.
+That is 48,840 attachments, including 37,400 for those two transaction
+families alone. The stock load had 62,804 distinct modifier IDs and both
+Lite loads had 68,184, including 3,787 with the `CSC_AI_` prefix.
+
+These are distinct IDs on `Attaching Modifier` lines through T219 in
+`GameEffects.log`, joined to `DistrictModifiers` and
+`CSC_BuildingTransactionBindings` in the loaded gameplay database.
+They include inactive instances. They explain why repeated UI scans
+are expensive. Their share of native processing time remains unknown.
+
+## What the replay timers include
 
 The Service observer walks the global modifier list once each turn. The Quarter watcher scans districts and adjacent suppliers. The full census runs every 25 turns. [Older diagnostic replays](standalone-lite-investment-matrix.md) measured the Service observer alone at 0.125–0.134 seconds per turn on a different build and map. The December 28 runs had no per-observer timer. Their aggregate logs cannot isolate these callbacks.
 
-Replay the same archived T220–230 window on seed 261226163 for stock and Lite. Pair the original observers with a clock-only run per profile. Both sides retain identical popup clocks and callback timers. Compare the same clean intervals, the return intervals, the T225 census and endpoint city facts. Include a separate stock run with the single-pass notification reader. The matched difference estimates the added recorders' cost. It excludes shared measurement work such as controller polling and clock logging. Treat inclusive callback times as timings of code paths that can overlap.
+Each profile used its own archived T220 checkpoint of seed 261226163
+on CSC `8a806744` with Grand Eras v31, Standard Continents, eight seats,
+Online speed. Stock means CSC with guidance disabled. Stock ran with
+the observers first, then without. Lite ran in the opposite order.
+The extra stock run changed just the notification reader in a diagnostic
+copy with observers disabled. Every run used the game controller, popup
+clock, two five-turn blocks, the same handler timers and a final census
+after reaching T230. The source save hashes start with `13a88140321a`
+for stock and `c2dddd7c3436` for Lite.
+
+Wall times use matching clean T to T+1 intervals. Handler timings use
+the full ten simulated turns, including transitions into and out of
+autoplay. The diagnostic wrappers measure elapsed time inside named
+handlers using `Automation.GetTime` and dump totals at T225 and T230.
+These inclusive measurements can overlap. They exclude the time spent
+appending samples and omit anonymous listeners and subsequent native AI
+work. The reader totals cover the Service scan, Quarter watcher and
+periodic T225 census. Shared clock, logging and controller overhead
+remain in both runs. Dividing a callback mean by a clean turn mean
+would mix different sets of turns.
+
+The fourth run received six updated lantern art packages while loading.
+The guard caught this on exit. All Lua, SQL and other files matched
+the pin. The original build and the six new art files were preserved
+and verified against the separate art deployment manifest. The final
+run used the clean pinned packages again. Treat the Lite wall-time
+comparison as indicative, especially the load times.
 
 ## Reproduction
 
 Use [handoff_timing.py](../../tools/native_ai/late_placement/handoff_timing.py) with the two session directories for each pair. The script reads only the original `measured.json` files. Supply `--first 201` for late Online turns, or `--last 499` for Standard. The local roots are `Desktop/Codex/csc-ge-online-20261228` and `Desktop/Codex/csc-standalone-standard-20261226`. The latter retains both segments under `261226179/lite` and `261226179/lite-resumed`. Use raw clocks for the overlapping T377–387 comparison.
 
-The diagnostic packages under `Desktop/Codex/csc-core-performance-20261229` are separate from the installed build, shipping content and original benchmark pins. Their Lua parsed offline. No change to CSC gameplay or AI guidance was needed for this analysis.
+Run [core_replay_results.py](../../tools/native_ai/late_placement/core_replay_results.py)
+with the local `Desktop/Codex/csc-core-performance-20261229` directory as
+its argument. It checks save identity, game and restoration receipts,
+timing coverage and endpoint row counts. The optional Quarter watcher
+adds one calculated ADJACENCY row per Quarter. The script retains the
+full hashes and compares every shared field separately. The diagnostic
+packages and the single-pass experiment are separate from shipping CSC.

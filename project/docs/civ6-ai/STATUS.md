@@ -1,10 +1,10 @@
 # Current CSC AI status
 
-**29 December — [What the five-turn benchmark counts](core-performance-20261229.md).**
-Restricting the two Grand Eras pairs to uninterrupted intervals brings stock
-from 9.01 to 7.43 seconds and Lite from 13.19 to 11.19. Most of the gap
-remains. Time the local notification scan, global economy refreshes and
-benchmark observers separately before attributing the difference to guidance.
+**29 December — [Five performance replays](core-performance-20261229.md).**
+At T220–230 shared adjacency refreshes cost 9.4 s per simulated turn with
+guidance off and 13.3–14.6 s with Lite. The benchmark readers cost 0.14–0.20 s.
+Test local resource updates and rule-aware event filtering first. A diagnostic
+single-pass notification scan cut handler time 88%. Shipping code is unchanged.
 
 **28 December — [Grand Eras, Online speed through T250](grand-eras-online-20261228.md).**
 Across two matched CSC pairs, Lite earned 6,285 Service turns versus 108
