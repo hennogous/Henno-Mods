@@ -1,10 +1,23 @@
 # Current CSC AI status
 
-**29 December — [What the five-turn benchmark counts](core-performance-20261229.md).**
-Restricting the two Grand Eras pairs to uninterrupted intervals brings stock
-from 9.01 to 7.43 seconds and Lite from 13.19 to 11.19. Most of the gap
-remains. Time the local notification scan, global economy refreshes and
-benchmark observers separately before attributing the difference to guidance.
+**29 December — [Service notifications](core-performance-20261229.md#notification-refresh).**
+One scan per refresh reduced notification processing by 89–92%.
+All five gameplay replays, 36 live callbacks and 160 simulated cache
+comparisons matched. The improvement showed up at autoplay handoffs.
+Clean Lite turns were roughly flat and stock turns were slower.
+
+**29 December — [Customer population returns](core-performance-20261229.md#customer-population-returns).**
+Owner-scoped updates cut the handler cost by 84–89% on top of the adjacency
+change. Both Lite replays saved about 0.9 seconds per turn. All five runs
+matched the recorded outcomes, including 314 Lite Service link-turns, with
+zero discrepancies in 1,384,554 payout property checks.
+
+**29 December — [Local adjacency updates](core-performance-20261229.md).**
+All five T220–230 replays matched the original gameplay records, including
+314 Lite Service link-turns. Adjacency time dropped 77–83%. With observers,
+clean turn means fell from 17.48 to 11.66 seconds for stock CSC and
+27.30 to 18.13 for Lite. Uninterrupted Lite turns fell 24%.
+No AI tuning or gameplay values changed.
 
 **28 December — [Grand Eras, Online speed through T250](grand-eras-online-20261228.md).**
 Across two matched CSC pairs, Lite earned 6,285 Service turns versus 108

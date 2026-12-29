@@ -110,7 +110,9 @@ class QARegressionTests(unittest.TestCase):
         from lupa import LuaRuntime
         lua = LuaRuntime(unpack_returned_tuples=True)
         lua.execute((ROOT / 'project/tools/quarter_contracts/tests/fixtures/notification_cache_world.lua').read_text())
-        source = (ROOT / 'Civ Supply Chains/Lua_UI/Notifications_Suk_MCUIS/CSC_UI_Notifications.lua').read_text()
+        ui = ROOT / 'Civ Supply Chains/Lua_UI/Notifications_Suk_MCUIS'
+        lua.execute((ui / 'CSC_ServicePresentation.lua').read_text())
+        source = (ui / 'CSC_UI_Notifications.lua').read_text()
         source = source.replace('ReadAbilityCache(sCSC_CitiesAbilitiesStringKey)', 'ReadCustomData(sCSC_CitiesAbilitiesStringKey)')
         lua.execute(re.sub(r'\s*:\s*(?:number|table|string|boolean)\b', '', source))
         with self.assertRaises(Exception):
@@ -120,6 +122,8 @@ class QARegressionTests(unittest.TestCase):
         source = (ROOT / 'Civ Supply Chains/Lua_UI/Adjacencies/CSC_AdjacencyGameplay.lua').read_text(encoding='utf-8')
         self.assertEqual(validate_ownership_event(source), [])
         self.assertTrue(validate_ownership_event(source.replace("'CityTileOwnershipChanged'", "'PlotOwnershipChanged'")))
+        self.assertTrue(validate_ownership_event(source.replace(
+            'Events[name].Add(CSC_RefreshAdjacencies)', 'Events[name].Add(buildingChanged)')))
 
 
 if __name__ == '__main__':
