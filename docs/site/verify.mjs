@@ -111,7 +111,44 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       for (const id of buildings) {
         assert.equal($(`.schematic [data-part="${id}"]`).length, 1)
         assert.equal($(`#card-${id}[data-building="${id}"] #name-${id}`).length, 1)
-        assert($(`#card-${id} .exchange[data-partner]`).length)
+        const card = $("#card-" + id)
+        assert(card.find(".exchange[data-partner]").length)
+        assert.equal(card.find(".transactions h3").text(), "Transaction Ledger")
+        assert.equal(card.find(".card-title .card-map use").attr("href"), "#entry-landscape")
+        assert.equal(
+          card.find(".facts .portrait img").attr("src"),
+          base + "images/tailors/portraits/" + id + ".webp",
+        )
+        assert.equal(card.find(".portrait use").attr("href"), "#entry-portrait")
+        const heads = card
+          .find(".chapter h3")
+          .toArray()
+          .map((el) => $(el).text())
+        const producer = ["workshop", "tailor", "fashion"].includes(id)
+        assert.deepEqual(
+          heads,
+          producer
+            ? ["Description", "Supply Chains", "Historical Context"]
+            : ["Description", "Supply Chains"],
+        )
+        assert(card.find(".chapter li").length > 0 && card.find(".chapter p").length > 0)
+        assert(!/\[ICON_|\[NEWLINE\]|\{LOC_|\{\{|undefined/.test(card.text()))
+        for (const img of card.find("img").toArray()) {
+          const src = $(img).attr("src")
+          assert(fs.existsSync("dist/" + src.slice(base.length)), src)
+        }
+      }
+      assert.equal($("#entry-landscape").length, 1)
+      for (const [id, rules] of [
+        ["workshop", "first"],
+        ["tailor", "second"],
+        ["fashion", "third"],
+      ]) {
+        const count = tailorsDesign.rules[rules].reduce(
+          (n, r) => n + 1 + (r.children?.length ?? 0),
+          0,
+        )
+        assert.equal($("#card-" + id + " .chapter li").length, count)
       }
       assert.equal($(".schematic .job-name").length, 6)
       assert.equal($(".schematic .civic-name").length, 5)
