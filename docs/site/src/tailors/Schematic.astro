@@ -1,5 +1,6 @@
 ---
-import { illustration } from "./schematic.mjs"
+import { base } from "../../settings.mjs"
+import { illustration, resourceList } from "./schematic.mjs"
 import BuildingCards from "./BuildingCards.astro"
 import CivilopediaHeader from "./CivilopediaHeader.astro"
 const { pedia = false } = Astro.props
@@ -86,18 +87,43 @@ const arrows = pedia
         ))}
       </defs>
       {!pedia && <rect width="2318" height="1725" fill="url(#field)" />}
-      <Fragment set:html={illustration()} />
+      <Fragment set:html={illustration(pedia)} />
     </svg>
+    {pedia && (
+      <figcaption>
+        <div class="resource-key">
+          {["base", "specialty"].map((group) => (
+            <div>
+              <strong>{group === "base" ? "Base materials" : "Specialty materials"}</strong>
+              {resourceList(group).map(({ key, name, title, mod, animal }) => (
+                <div title={title}>
+                  <img
+                    src={base + "images/tailors/" + key + ".png"}
+                    alt=""
+                    width="24"
+                    height="24"
+                  />
+                  {name}
+                  {animal ? "*" : ""}
+                  <small>{mod || "Standard"}</small>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+        * Llamas and Cashmere require <em>Include animal resources</em>.
+      </figcaption>
+    )}
   </figure>
 </div>
 {pedia && <BuildingCards />}
 <style>
-  :global(main):has(.schematic) {
+  :global(body:not(.civilopedia) main):has(.schematic) {
     max-width: 1220px;
     padding-top: 16px;
     padding-inline: clamp(16px, 2.4vw, 36px);
   }
-  .schematic {
+  :global(body:not(.civilopedia)) .schematic {
     max-width: clamp(920px, calc(134dvh - 211px), 1150px);
     margin-inline: auto;
   }
@@ -105,7 +131,7 @@ const arrows = pedia
     margin: 0 6px;
     opacity: 0.5;
   }
-  .schematic h1 {
+  :global(body:not(.civilopedia)) .schematic h1 {
     font-size: clamp(25px, 2.2vw, 34px);
     line-height: 1.15;
     margin: 3px 0 16px;
@@ -128,8 +154,8 @@ const arrows = pedia
   }
 </style>
 <style is:global>
-  .schematic svg image[href$="/industry.png"],
-  .schematic svg image[href$="/corporation.png"] {
+  body:not(.civilopedia) .schematic svg image[href$="/industry.png"],
+  body:not(.civilopedia) .schematic svg image[href$="/corporation.png"] {
     clip-path: circle(49%);
   }
   .schematic svg text {

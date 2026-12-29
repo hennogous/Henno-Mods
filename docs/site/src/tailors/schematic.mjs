@@ -1,3 +1,4 @@
+import { tailorsDesign } from "../content.mjs"
 import { base } from "../../settings.mjs"
 import { makers, buyers } from "./overview.mjs"
 
@@ -45,9 +46,9 @@ function panel(x, y, w, h, kind = "frame") {
     `<rect class="panel ${kind}" width="${w}" height="${h}" rx="${simple ? 9 : 14}" fill="url(#${kind})"/>${simple ? "" : `<path class="rim ${kind}" d="${rim(7, 7, w - 14, h - 14, 10)}"/>`}`,
   )
 }
-function materials(special) {
-  const x = special ? 1356 : 502,
-    w = special ? 545 : 460,
+function materials(special, pedia) {
+  const x = special ? 1356 : pedia ? 318 : 502,
+    w = pedia ? 644 : special ? 545 : 460,
     split = special ? 1554 : 765
   const rx = special ? 1726 : 632,
     ix = special ? 1456 : 862
@@ -70,16 +71,61 @@ function materials(special) {
     label(x + w / 2, 104, special ? "Specialty materials" : "Base materials", 30, "headline") +
     rule(x + 16, 118, w - 32) +
     `<path class="rule" d="M${split} 129V298"/>` +
-    label(rx, 149, "Resources", 23, "subtitle") +
+    (pedia
+      ? resourceRows(special)
+      : label(rx, 149, "Resources", 23, "subtitle") + cluster(rx, items, 74)) +
     label(ix, 149, "Improvements", 23, "subtitle") +
-    cluster(rx, items, 74) +
     cluster(ix, imps, 70)
   )
 }
-function inputs() {
+// The Civilopedia uses the same class, mod and animal-setting data as the design cards.
+// The two Gold entries have distinct artwork. Neither uses the Gold yield icon.
+const sources = {
+  CSC: "Civ Supply Chains",
+  R2: "Resourceful 2",
+  SR: "Sukritact’s Resources",
+  LAR: "Latin American Resources",
+  CH: "Cannabis and Hemp",
+}
+export function resourceList(group) {
+  return tailorsDesign.materials[group].map(([id, name, mod, animal]) => ({
+    id,
+    name,
+    mod,
+    animal,
+    key: id === "GOLD" ? "resource-gold" : id.toLowerCase(),
+    title: [name, sources[mod] || "Standard game", animal && "Requires Include animal resources"]
+      .filter(Boolean)
+      .join(" · "),
+  }))
+}
+function resourceRows(special) {
+  const resources = resourceList(special ? "specialty" : "base")
+  const x = special ? 1554 : 318
+  function row(modded) {
+    const entries = resources.filter(({ mod }) => Boolean(mod) === modded)
+    const y = modded ? 254 : 173
+    return (
+      label(x + 76, y + 8, modded ? "Mods" : "Standard", 25, "subtitle") +
+      entries
+        .map(({ id, key, title, mod, animal }, i) => {
+          const cx = x + 284 + (i - (entries.length - 1) / 2) * 73
+          return (
+            `<g data-resource="${id}" role="img" aria-label="${title}"><title>${title}</title>` +
+            icon(cx, y, key, 66) +
+            (modded ? label(cx, 303, mod + (animal ? "*" : ""), 21, "muted") : "") +
+            "</g>"
+          )
+        })
+        .join("")
+    )
+  }
+  return row(false) + rule(x + 22, 211, 402) + row(true)
+}
+function inputs(pedia) {
   return (
-    part("base", materials(false)) +
-    part("special", materials(true)) +
+    part("base", materials(false, pedia)) +
+    part("special", materials(true, pedia)) +
     part(
       "mode",
       panel(1074, 59, 182, 260, "optional") +
@@ -115,8 +161,10 @@ function inputs() {
     part(
       "river",
       label(447, 369, "River", 26, "subtitle") +
-        icon(403, 411, "grass", 70) +
-        '<path d="M414 391L393 406L414 417L393 432" stroke="#52caff" stroke-width="7" stroke-linejoin="round" fill="none"/>' +
+        (pedia
+          ? icon(403, 411, "river", 76)
+          : icon(403, 411, "grass", 70) +
+            '<path d="M414 391L393 406L414 417L393 432" stroke="#52caff" stroke-width="7" stroke-linejoin="round" fill="none"/>') +
         amount(485, 411, 1, "production") +
         label(447, 478, "per 2 segments", 22, "muted"),
       [358, 342, 171, 140],
@@ -441,7 +489,7 @@ function east() {
       .join("")
   return square + wonders + sales
 }
-export function illustration() {
+export function illustration(pedia = false) {
   const caption = [
     [1166, 407],
     [444, 935],
@@ -451,9 +499,9 @@ export function illustration() {
     .map(([x, y]) => label(x, y, "Adjacent", 25, "muted"))
     .join("")
   return (
-    `<path d="${rim(12, 12, 2294, 1701, 22)}" class="outer"/>` +
+    (pedia ? "" : `<path d="${rim(12, 12, 2294, 1701, 22)}" class="outer"/>`) +
     quarter() +
-    inputs() +
+    inputs(pedia) +
     west() +
     south() +
     east() +
