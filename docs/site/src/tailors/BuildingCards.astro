@@ -3,6 +3,7 @@ import { base } from "../../settings.mjs"
 import { buyers, makers, transfers, names, icon, y, pair } from "./studio/model.mjs"
 import { chapters } from "./pedia.mjs"
 
+import EntryLandscape from "./EntryLandscape.astro"
 import "./building-cards.css"
 
 // When the yield name is already in the sentence, read it only once.
@@ -57,6 +58,7 @@ const cards = [...makers, ...buyers].map((entry) => {
 })
 ---
 
+<EntryLandscape />
 {cards.map(({ key, title, producer, host, i, services, rows }) => (
   <dialog
     class:list={["building-card", { customer: !producer }]}
@@ -66,11 +68,18 @@ const cards = [...makers, ...buyers].map((entry) => {
   >
     <article class="entry">
       <div class="card-title">
+        <svg class="card-map" viewBox="0 0 1000 76" preserveAspectRatio="none" aria-hidden="true">
+          <use href="#entry-landscape" />
+        </svg>
         <div>
           <h2 id={"name-" + key}>{title}</h2>
           {!producer && <span>{host}</span>}
         </div>
-        <button type="button" aria-label="Close card"></button>
+        <button type="button" aria-label="Close card">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 4L16 16M16 4L4 16" />
+          </svg>
+        </button>
       </div>
       <div class="card-page">
         <div class="chapters">
@@ -120,7 +129,7 @@ const cards = [...makers, ...buyers].map((entry) => {
               <h3>Requirements</h3>
               <div class="stat-group prereqs">
                 <h4>District</h4>
-                <div class="item">
+                <div class="item concept">
                   <Fragment set:html={icon("quarter")} />
                   {host}
                 </div>
@@ -137,7 +146,7 @@ const cards = [...makers, ...buyers].map((entry) => {
                 {i > 0 && (
                   <Fragment>
                     <h4>Building</h4>
-                    <div class="item">
+                    <div class="item concept">
                       <Fragment set:html={icon("workshop")} />
                       Textile Workshop
                     </div>

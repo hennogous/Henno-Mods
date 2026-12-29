@@ -120,6 +120,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
           base + "images/tailors/portraits/" + id + ".webp",
         )
         assert.equal(card.find(".card-page + .compass").length, 1)
+        assert.equal(card.find(".card-map use").attr("href"), "#entry-landscape")
         const heads = card
           .find(".chapter h3")
           .toArray()
@@ -138,6 +139,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
           assert(fs.existsSync("dist/" + src.slice(base.length)), src)
         }
       }
+      assert.equal($("#entry-landscape").length, 1)
       assert.equal($("aside nav details[open] > summary").length, 3)
       for (const [id, rules] of [
         ["workshop", "first"],
