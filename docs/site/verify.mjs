@@ -373,6 +373,10 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       assert.equal($("#card-market .job-icon").length, 1)
     }
     if (id === "apothecaries") {
+      const sale = $(".schematic [data-part=universitySale] .line.sale")
+      assert.match(sale.attr("d"), /^M\d+ 681H\d+$/)
+      const university = $(".schematic [data-part=university] image")
+      assert.equal(Number(university.attr("y")) + Number(university.attr("height")) / 2, 681)
       assert.equal($("#card-shrine .transactions img[src$='/faith.png']").length, 1)
       assert.equal($("#card-market .transactions img[src$='/science.png']").length, 1)
       assert.equal($("#card-market .job-icon").length, 0)
