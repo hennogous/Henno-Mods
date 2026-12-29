@@ -185,11 +185,24 @@ def check_alerts(log, receipt, timed):
                 gained=gained, lost=lost, removed=removed)
 
 
+def post_clock(folder):
+    """Elapsed time to the next controller request, including polling and UI work."""
+    log = (folder / 'Lua.log').read_text(encoding='utf-8-sig', errors='replace')
+    ticks = re.findall(r'CSC_GUIDANCE_CLOCK (225|230) ([0-9.]+)', log)
+    journal = (folder / 'controller-journal.ndjson').read_text(encoding='utf-8-sig')
+    requests = [(e['label'][-3:], e['started_unix']) for e in map(json.loads, journal.splitlines())
+                if e['event'] == 'command-begin' and e['label'].startswith('profile-dump-')]
+    if any([t for t, _ in rows] != ['225', '230'] for rows in (ticks, requests)):
+        raise ValueError(f'Check handoff markers in {folder}')
+    return {t: stamp - float(start) for (t, start), (_, stamp) in zip(ticks, requests)}
+
+
 def compare(original, candidate, name):
     from compare_population_replays import result
     from core_replay_results import read_arm
     row = result(original, candidate, name)
     timers = [read_arm(folder / name)['timers'] for folder in (original, candidate)]
+    row['post_clock'] = [post_clock(folder / name) for folder in (original, candidate)]
     row['notifications'] = [dict(per_turn=t['per_turn']['notifications'],
                                  calls=t['calls']['notifications'],
                                  peak=t['max_callback']['notifications']) for t in timers]

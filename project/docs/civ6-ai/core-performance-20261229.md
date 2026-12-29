@@ -1,9 +1,84 @@
 # CSC performance and autoplay handoffs, 29 December 2026
 
-**The two optimisations together brought the observed Lite run from 27.30
-to 17.22 seconds per clean turn.** Uninterrupted turns fell from 23.41 to
-17.08 seconds. The adjacency update cut time in that handler by 77–83%.
-The subsequent population update cut its own processing time by 84–89%.
+**The three changes brought the observed Lite run from 27.30 to 17.08
+seconds per clean turn.** Uninterrupted turns fell from 23.41 to 16.87
+seconds. The adjacency and population changes account for most of those
+savings. The notification change mainly helps when control returns to a
+local player.
+
+## Notification refresh
+
+The [notification reader](../../../Civ%20Supply%20Chains/Lua_UI/Notifications_Suk_MCUIS/CSC_UI_Notifications.lua)
+in `49b08bd3` performs one live modifier scan per refresh with cities.
+Previously each city repeated that scan. The shared Service presentation
+reader counts every applicable subject, including multiple sellers with
+the same district. Notifications still use the local owner's current
+cities and the same saved stack counts. Only resolved display effects
+qualify. The index expires at the end of the callback so a repair in the
+same turn is visible. No event registration, payout or AI policy changed.
+
+The five T220–230 comparisons use the [population build](#customer-population-returns)
+as baseline. Each stock and Lite package changed only the notification
+script, including its diagnostic wrapper. The earlier experimental
+single-pass control was byte-identical across all 887 files. Seconds
+before → after. Handler cost is spread over ten simulated turns, while
+the clean mean covers eight matched clock intervals.
+
+| Replay | Handler per turn | Slowest refresh | Mean clean turn | Uninterrupted | T230 clock to next request |
+|---|---:|---:|---:|---:|---:|
+| Stock, observers | 0.891 → 0.093 | 1.55 → 0.17 | 10.88 → 11.74 | 10.56 → 11.56 | 16.98 → 4.72 |
+| Stock, clock | 0.848 → 0.087 | 1.50 → 0.20 | 10.74 → 11.79 | 10.32 → 11.48 | 15.08 → 5.09 |
+| Stock, unchanged control | 0.087 → 0.084 | 0.17 → 0.17 | 10.60 → 10.95 | 10.40 → 10.75 | 5.43 → 4.56 |
+| Lite, clock | 0.542 → 0.046 | 1.94 → 0.16 | 16.67 → 16.73 | 16.46 → 16.52 | 17.97 → 5.19 |
+| Lite, observers | 0.594 → 0.067 | 2.09 → 0.35 | 17.22 → 17.08 | 17.08 → 16.87 | 15.40 → 4.90 |
+
+Notification time fell 89–92% at identical call counts (seven stock,
+six Lite). In Lite the three timed refreshes with a local player occurred
+after the T225 and T230 clock markers. The other three had no local
+player. At T225 the delay to the controller's profile request fell from
+14.21–14.37 to 4.41–4.66 seconds in Lite. Both handoff measurements
+include polling, native work and other UI activity. They do not measure
+how soon a human could click. Ordinary Lite turns were essentially flat.
+The stock runs took 0.86–1.05 seconds longer per clean turn, including
+16–18% more time in unchanged adjacency code. The control also slowed
+by 0.35 seconds. These runs establish a faster refresh but leave the
+overall stock slowdown unexplained.
+
+### Notification and gameplay checks
+
+- The [replay audit](../../tools/native_ai/late_placement/notification_replay_audit.py)
+  compared all 36 live callbacks, including load, in the four updated
+  runs. The reference queried subjects again for the active attachments
+  after each timed call. It had no access to the real sender or writer.
+  Stack maps, payloads and cache writes agreed. No local stack changed,
+  so there were no natural messages or writes. The Lite local player
+  retained two stacks through both handoffs.
+- After each T230 census the audit independently enumerated registered
+  modifiers. It exercised five prior-cache states for each of eight
+  players, with zero differences in 160 comparisons. Each Lite replay
+  produced 31 first appearances, zero repeats on hashed reload, 31 gains,
+  31 decreases and 83 simulated removals. A gain from zero counts as a
+  first appearance. Stock had no active effects and tested 79 removals
+  per replay. These are dry runs using actual cities and localized text.
+  Only the ordinary live path can display alerts. Visual rendering was
+  outside this check.
+- Offline tests checked signed amounts, plural counts, coordinates, all
+  four message types, owner collisions, multiple sellers, capture and a
+  single traversal of 10,000 definitions. The ownership validator now
+  checks the subscription to the full adjacency refresh across event
+  groups. It previously inspected only the first group.
+- All five endpoint censuses, both observed T225 censuses and the recorded
+  Service histories matched, including 314 Lite Service link-turns.
+  Adjacency checks matched and 1,384,554 payout checks found no stale
+  properties. All five sessions restored the same 899-file user package
+  and preferences. The first run's console could not print a reply
+  terminator after the final audit. Its saved clocks and verified exit
+  receipts were intact and were processed offline.
+
+Run `notification_replay_audit.py` with the local
+`Desktop/Codex/csc-returns-performance-20261229` and
+`Desktop/Codex/csc-notifications-performance-20261229` directories, in that
+order. The temporary profiling and comparison code stays out of the mod.
 
 ## Customer population returns
 
@@ -186,8 +261,8 @@ spike persists with the readers removed.
 from 8.507 to 1.054 seconds (88%). The slowest call fell from 1.529 to
 0.231 seconds. Total turn time rose by 3.07 seconds. Unchanged adjacency
 and customer returns also took 21–22% longer despite identical callback
-counts. Verify notification content and repeat the wall-time comparison
-before quoting a player-facing saving.
+counts. The [follow-up](#notification-refresh) separates notification
+cost from the post-clock handoff and checks message content.
 
 **Lite.** The regular turn-start review used 0.978–1.361 seconds per
 turn. This is most of the measured Lite Lua time. Further investigation
@@ -264,7 +339,7 @@ reveal, harvest, district replacement, capture and reload against the
 original property values and yields. A local visibility event must never
 be the authority for a multiplayer gameplay write.
 
-## Other candidates and offline evidence
+## Original candidates and offline evidence
 
 1. **Local notifications.** The shipped [notification refresh](../../../Civ%20Supply%20Chains/Lua_UI/Notifications_Suk_MCUIS/CSC_UI_Notifications.lua) runs on local turn begin and local infrastructure changes. It asks for every live modifier and its definition separately for each local city. The [Service presentation reader](../../../Civ%20Supply%20Chains/Lua_UI/Notifications_Suk_MCUIS/CSC_ServicePresentation.lua) already groups subjects by owner, city and effect in one pass. In an offline 10-city fixture with 10,000 synthetic modifier IDs the existing handler read 100,000 definitions. A diagnostic copy using that reader read 10,000 and passed the saved-cache and two Wonder notification tests. Keep the index local to one refresh so pillage, removal and capture stay current.
 2. **Customer returns.** [The population handler](../../../Civ%20Supply%20Chains/Lua_UI/CustomerPopulationReturns/CSC_CustomerPopulationReturns.lua) rebuilds the entire world on a city event and at each player start, plus the game turn start. With the local gameplay catalogue and 80 synthetic cities, one unchanged city refresh made 3,360 property reads, 1,131 building checks, 824 district checks and 264 sorts with zero property writes. This is a work count from a separate fixture. Cache the ordered catalogue keys and sort the city list once per pass first. Both ordinary exchange stages require a common owner, so a later owner-level refresh is worth testing with cross-city, capture and removal cases.
