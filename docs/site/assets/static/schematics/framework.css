@@ -80,6 +80,10 @@ svg {
 #map [data-part] {
   cursor: default;
 }
+#map a[data-part] {
+  cursor: pointer;
+  text-decoration: none;
+}
 #map [data-part]:focus-visible {
   outline: 3px solid var(--trace);
 }

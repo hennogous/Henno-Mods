@@ -13,9 +13,9 @@ In this mod, I'm trying to create the version of Civ that I've always wanted to 
 
 In a sense, the mod is inspired by the Industry and Corporations concept in the Monopolies & Corporations (M&C) game mode, which is optional but recommended when playing with this mod. The mod however reworks some concepts and goes to a deeper level of complexity by introducing structured supply chains in Quarter districts for 8 industries:
 
-* Baking (implemented)
-* Textiles (implemented)
-* Medicine (implemented)
+* [[quarters/bakers|Baking]] (implemented)
+* [[quarters/tailors|Textiles]] (implemented)
+* [[quarters/apothecaries|Medicine]] (implemented)
 * Masonry (upcoming)
 * Woodworking (upcoming)
 * Metalworking (upcoming)
