@@ -10,7 +10,13 @@ const panels = {
   optional: ["#1a344b", "#142a41", "#0d2032"],
 }
 const arrows = pedia
-  ? { sale: "var(--sale)", trade: "var(--trade)", mode: "var(--mode)", service: "var(--service)" }
+  ? {
+      sale: "var(--sale)",
+      trade: "var(--trade)",
+      mode: "var(--mode)",
+      service: "var(--service)",
+      trace: "var(--trace-ink)",
+    }
   : { sale: "#e1e9ed", trade: "#a6d9f9", mode: "#e5bd70", service: "#efb7fd" }
 ---
 
@@ -228,3 +234,8 @@ const arrows = pedia
     fill: #ffe280;
   }
 </style>
+<script>
+  import { watchSchematic } from "./schematic-hover.js"
+  const diagram = document.querySelector<SVGSVGElement>(".civilopedia .schematic figure svg")
+  if (diagram) watchSchematic(diagram)
+</script>

@@ -315,3 +315,52 @@
 [saved-theme="dark"] .civilopedia .schematic figure image {
   filter: drop-shadow(0 0 2px #f6e8cb88);
 }
+
+/* Only the Civilopedia drawing responds to hover. Retain the normal
+   pointer and avoid changing the geometry of the text or the hit areas. */
+.civilopedia .schematic figure svg[role="img"] {
+  pointer-events: auto;
+  cursor: default;
+  --trace-ink: #075664;
+  --trace-halo: #fff1c8;
+}
+[saved-theme="dark"] .civilopedia .schematic figure svg[role="img"] {
+  --trace-ink: #96ecf7;
+  --trace-halo: #141322;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .civilopedia .schematic figure [data-part],
+  .civilopedia .schematic figure svg > text {
+    transition: opacity 145ms ease;
+  }
+}
+.civilopedia .schematic .related .line.sale {
+  stroke: var(--trace-ink);
+}
+.civilopedia .schematic .related .sale[marker-start] {
+  marker-start: url(#pin-trace);
+}
+.civilopedia .schematic .related .sale[marker-end] {
+  marker-end: url(#pin-trace);
+}
+.civilopedia .schematic .tracing [data-part]:not(.related),
+.civilopedia .schematic .tracing > text {
+  opacity: 0.52;
+}
+.civilopedia .schematic .tracing .related .line {
+  stroke-width: 5.2;
+}
+.civilopedia .schematic .tracing .related .value {
+  fill: var(--trace-ink);
+  stroke: var(--trace-halo);
+  stroke-width: 3px;
+  paint-order: stroke;
+}
+.civilopedia .schematic figure svg.tracing .source .panel,
+.civilopedia .schematic figure svg.tracing .source .rim {
+  stroke: var(--trace-ink);
+  stroke-width: 3.5px;
+}
+.civilopedia .schematic figure svg .source text:not(.value) {
+  fill: var(--trace-ink);
+}
