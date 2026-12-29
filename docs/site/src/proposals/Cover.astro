@@ -1,0 +1,23 @@
+---
+import day from "./plaza.webp"
+import night from "./lamplight.webp"
+import coast from "./coast.webp"
+const { edition, icon } = Astro.props
+const image = edition === "nightfall" ? night : edition === "pattern-book" ? coast : day
+---
+<div class="scene" aria-hidden="true">
+  <img src={image.src} width={image.width} height={image.height} alt="" fetchpriority="high" />
+  {edition === "field-journal" && (
+    <svg viewBox="0 0 360 128" class="thread" fill="none" stroke="currentColor">
+      <path d="M-25 91C92 155 253 35 301 62C340 84 310 134 276 102C244 72 298 35 334 45C347 49 360 54 379 46" stroke-width="2.5"/>
+      <path d="M328 55L206 119L322 49Q335 42 335 48Q336 52 328 55Z" fill="var(--cover)" stroke-width="2"/>
+      <path d="M317 57L329 50" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+  )}
+</div>
+{edition !== "civilopedia" && (
+  <div class="chapter-mark" aria-hidden="true">
+    <img src={icon} width="38" height="38" alt="" />
+    <span>Quarters</span><i></i><span>02</span>
+  </div>
+)}

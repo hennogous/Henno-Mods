@@ -1,4 +1,8 @@
 ---
+import { editions } from "../proposals/editions.mjs"
+import Cover from "../proposals/Cover.astro"
+import Switch from "../proposals/Switch.astro"
+import proposalCSS from "../proposals/proposals.css?url"
 import Favicon from "../Favicon.astro"
 import { pages, framework } from "../content.mjs"
 import { site, base } from "../../settings.mjs"
@@ -13,6 +17,11 @@ import { quarterArticle } from "../quarters/quarter-article.mjs"
 import Schematic from "../quarters/Schematic.astro"
 export function getStaticPaths() {
   const routes = pages.map((p, i) => ({ params: { slug: p.id || undefined }, props: { p, i } }))
+  const i = pages.findIndex((p) => p.id === "quarters/tailors")
+  const proposals = editions.map((edition) => ({
+    params: { slug: "proposals/" + edition.key },
+    props: { p: pages[i], i, edition },
+  }))
   const items = pages.filter((p) => p.group === "Extras")
   const html =
     "<ul>" +
@@ -20,6 +29,7 @@ export function getStaticPaths() {
     "</ul>"
   return [
     ...routes,
+    ...proposals,
     {
       params: { slug: "Extras" },
       props: {
@@ -38,7 +48,7 @@ export function getStaticPaths() {
     },
   ]
 }
-const { p, i } = Astro.props
+const { p, i, edition } = Astro.props
 const schematic = p.icon ? model(p.key) : null
 const article = schematic ? quarterArticle(schematic, p.html) : null
 const groups = { design: "Design", quarters: "Quarters", Extras: "Extras" }
@@ -54,12 +64,12 @@ const accent = { bakers: "#57751e", tailors: "#88378e", apothecaries: "#166887" 
 ---
 
 <!doctype html>
-<html lang="en" style={"--accent:" + accent}>
+<html lang="en" data-edition={edition?.key} data-default-theme={edition?.theme} style={"--accent:" + accent}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>{p.id ? p.title+' · Civ Supply Chains' : p.title}</title>
+    <title>{edition ? edition.title + " · " : ""}{p.id ? p.title+' · Civ Supply Chains' : p.title}</title>
     <link rel="canonical" href={site + p.url} />
     <link
       rel="alternate"
@@ -68,11 +78,18 @@ const accent = { bakers: "#57751e", tailors: "#88378e", apothecaries: "#166887" 
       href={base + "index.xml"}
     />
     <Favicon />
+    {edition && (
+      <Fragment>
+        <meta name="robots" content="noindex" />
+        <link rel="stylesheet" href={proposalCSS} />
+      </Fragment>
+    )}
     <meta name="description" content={p.text.slice(0, 170)} />
     <script is:inline>
+      const { edition, defaultTheme } = document.documentElement.dataset
       document.documentElement.setAttribute(
         "saved-theme",
-        localStorage.getItem("theme") ||
+        localStorage.getItem(edition ? "theme-" + edition : "theme") || defaultTheme ||
           (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
       )
     </script>
@@ -102,7 +119,7 @@ const accent = { bakers: "#57751e", tailors: "#88378e", apothecaries: "#166887" 
         <img src={base + "images/supply-chains.svg"} width="42" height="42" alt="" />
         Civ Supply Chains
       </a>
-      <span class="tag">Design docs</span>
+      {edition ? <Switch edition={edition.key} /> : <span class="tag">Design docs</span>}
       <button id="search" aria-label="Search design docs">
         <svg viewBox="0 0 24 24">
           <circle cx="10" cy="10" r="7" />
@@ -132,7 +149,7 @@ const accent = { bakers: "#57751e", tailors: "#88378e", apothecaries: "#166887" 
                 .map((x) =>
                   x.id === framework ? (
                     <div class="framework-nav">
-                      <a href={x.url} aria-current={x.id === p.id ? "page" : undefined}>
+                      <a href={x.url} aria-current={!edition && x.id === p.id ? "page" : undefined}>
                         {x.title}
                       </a>
                       <details open={p.id === framework || p.id.startsWith(framework + "/")}>
@@ -167,7 +184,7 @@ const accent = { bakers: "#57751e", tailors: "#88378e", apothecaries: "#166887" 
                       </details>
                     </div>
                   ) : (
-                    <a href={x.url} aria-current={x.id === p.id ? "page" : undefined}>
+                    <a href={x.url} aria-current={!edition && x.id === p.id ? "page" : undefined}>
                       {x.icon && <img src={x.icon} alt="" />}
                       {x.id ? x.title : "Overview"}
                     </a>
@@ -176,11 +193,24 @@ const accent = { bakers: "#57751e", tailors: "#88378e", apothecaries: "#166887" 
             </details>
           </nav>
         ))}
+        <nav aria-label="Proposals">
+          <details open>
+            <summary class="cap">Proposals</summary>
+            {editions.map((e) => (
+              <a href={e.url} aria-current={edition?.key === e.key ? "page" : undefined}>
+                <span class="swatch" style={"--swatch:" + e.color} aria-hidden="true"></span>
+                {e.title}
+              </a>
+            ))}
+          </details>
+        </nav>
       </aside>
       <main>
         <div class="page-heading">
           {schematic ? (
-            <CivilopediaHeader title={p.title} titleAnchor={p.titleAnchor} />
+            <CivilopediaHeader title={p.title} titleAnchor={p.titleAnchor}>
+              {edition && <Cover edition={edition.key} icon={p.icon} />}
+            </CivilopediaHeader>
           ) : (
             <div class="intro">
               <h1 class="folio-heading" id={p.titleAnchor}>

@@ -1,0 +1,29 @@
+---
+import { editions } from "./editions.mjs"
+const { edition } = Astro.props
+---
+<nav class="editions" aria-label="Proposals">
+  {editions.map((e, i) => (
+    <a href={e.url} aria-label={e.title} aria-current={e.key === edition ? "page" : undefined}>
+      <span>0{i + 1}</span><b>{e.title}</b>
+    </a>
+  ))}
+</nav>
+<script>
+  // Compare the same tab, including links to a heading within the article.
+  const editions = document.querySelectorAll<HTMLAnchorElement>(".editions a")
+  function compare() {
+    const target = document.getElementById(location.hash.slice(1))
+    for (const link of editions)
+      link.hash = target?.closest("#full-text") ? location.hash : ""
+  }
+  compare()
+  addEventListener("hashchange", compare)
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.body.classList.contains("opened")) {
+      const menu = document.getElementById("menu")!
+      menu.click()
+      menu.focus()
+    }
+  })
+</script>
