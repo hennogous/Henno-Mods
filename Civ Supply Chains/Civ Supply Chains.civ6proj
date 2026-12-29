@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="12.0" DefaultTargets="Default" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Default</Configuration>
@@ -57,6 +57,7 @@
     <Folder Include="Icons" />
     <Folder Include="Lua_UI" />
     <Folder Include="Lua_UI\TradeRoutes" />
+    <Folder Include="ParticleEffects\" />
     <Folder Include="Replacements" />
     <Folder Include="Settings" />
     <Folder Include="Text" />
@@ -488,144 +489,414 @@
     <Content Include="XLPs\CSC_Icons.xlp">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Assets\CSC_TAILORS_Tailor.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Tailor_2.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Tailor_Cart.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Tailor_Kiosk.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Lantern.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_BAKERS_Water_Mill_Lantern.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Wall_Lantern.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Lamppost.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Tailor_Kiosk_2.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Tailor_Cutting.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Tailor_Fitting.ast"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Tailor.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Tailor.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Tailor_Cart.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Tailor_Kiosk.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Lantern.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Wall_Lantern.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Lamppost.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Tailor_Cart.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Tailor_Kiosk.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Lantern.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Wall_Lantern.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Lamppost.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Tailor_CON+PIL.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Tailor_CON+PIL.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Tailor_Cutting.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Tailor_Cutting.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Tailor_Fitting.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Tailor_Fitting.geo"><SubType>Content</SubType></Content>
-    <Content Include="Materials\CSC_TAILORS_Tailor_Paint.mtl"><SubType>Content</SubType></Content>
-    <Content Include="Materials\CSC_TAILORS_Tailor_Paint_2.mtl"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Tailor_Cobbles_Decal.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Tailor_Cobbles_Decal.geo"><SubType>Content</SubType></Content>
-    <Content Include="Animations\CSC_TAILORS_Delivery.anm"><SubType>Content</SubType></Content>
-    <Content Include="Animations\CSC_TAILORS_Delivery.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Textile_Workshop.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Textile_Workshop_2.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Textile_Workshop_Cart.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Textile_Workshop_Loom.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Textile_Workshop_Flax.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Textile_Workshop_Rack.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Textile_Workshop_SailRack.ast"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_CON+PIL.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_CON+PIL.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Cart.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Cart.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Loom.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Flax.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Loom.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Flax.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Rack.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Rack.geo"><SubType>Content</SubType></Content>
-    <Content Include="Materials\CSC_TAILORS_Textile_Workshop_Paint.mtl"><SubType>Content</SubType></Content>
-    <Content Include="Materials\CSC_TAILORS_Textile_Workshop_Paint_2.mtl"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_TAILORS_AO.dds"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_TAILORS_AO.tex"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_TAILORS_B.dds"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_TAILORS_B.tex"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_TAILORS_Alt_B.dds"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_TAILORS_Alt_B.tex"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_TAILORS_G.dds"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_TAILORS_G.tex"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_TAILORS_M.dds"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_TAILORS_M.tex"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_TAILORS_N.dds"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_TAILORS_N.tex"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fashion_House.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fashion_House_2.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fashion_House_Arbor.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fashion_House_Coat.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fashion_House_Gown.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fashion_House_Loaded_Coach.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fashion_House_Mirror.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fashion_House_Screen.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fitting_Leafy_Bush.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fitting_Shrub_Long.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fitting_Shrub_Long_Flowered_Color.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fitting_Shrub_Long_Flowered_White.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fitting_Shrub_Round_Single_Flowered_White.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fitting_Shrub_semi_circle_C_Flowered_White.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Fitting_Vine.ast"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Arbor.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Arbor.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Coat.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Coat.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House_CON+PIL.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House_CON+PIL.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Gown.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Gown.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Mirror.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Mirror.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Screen.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Screen.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Wardrobe.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Wardrobe.geo"><SubType>Content</SubType></Content>
-    <Content Include="Materials\CSC_TAILORS_Fashion_House_Paint.mtl"><SubType>Content</SubType></Content>
-    <Content Include="Materials\CSC_TAILORS_Fashion_House_Paint_2.mtl"><SubType>Content</SubType></Content>
-    <Content Include="XLPs\CSC_Lights.xlp"><SubType>Content</SubType></Content>
-    <Content Include="Lights\DL_CSC_Bakers_Loft.lit"><SubType>Content</SubType></Content>
-    <Content Include="Lights\DL_CSC_Bakery_Awning.lit"><SubType>Content</SubType></Content>
-    <Content Include="Lights\DL_CSC_Cafe_Pergola.lit"><SubType>Content</SubType></Content>
-    <Content Include="Lights\DL_CSC_Cafe_Coffee.lit"><SubType>Content</SubType></Content>
-    <Content Include="Lights\DL_CSC_Delivery.lit"><SubType>Content</SubType></Content>
-    <Content Include="Lights\DL_CSC_Dispensary.lit"><SubType>Content</SubType></Content>
-    <Content Include="Lights\DL_CSC_Fashion_Sales.lit"><SubType>Content</SubType></Content>
-    <Content Include="Lights\DL_CSC_Herbalist_Awning.lit"><SubType>Content</SubType></Content>
-    <Content Include="Lights\DL_CSC_Storage_Entry.lit"><SubType>Content</SubType></Content>
-    <Content Include="Lights\DL_CSC_Tailor_Sales.lit"><SubType>Content</SubType></Content>
-    <Content Include="Lights\DL_CSC_Water_Flour.lit"><SubType>Content</SubType></Content>
-    <Content Include="Lights\DL_CSC_Wind_Flour.lit"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_BAKERS_Bakery.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_BAKERS_Bakery.geo"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_APOTHECARIES_Apothecary.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_APOTHECARIES_Apothecary_2.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_APOTHECARIES_Herbalist.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_APOTHECARIES_Herbalist_2.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_APOTHECARIES_Storage_L.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_BAKERS_Bakery.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_BAKERS_Bakery_2.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_BAKERS_Cafe.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_BAKERS_Cafe_2.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_BAKERS_Storage_L.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_BAKERS_Storage_L_2.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Storage_L.ast"><SubType>Content</SubType></Content>
-    <Content Include="Assets\CSC_TAILORS_Storage_L_2.ast"><SubType>Content</SubType></Content>
+    <Content Include="Assets\CSC_TAILORS_Tailor.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Tailor_2.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Tailor_Cart.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Tailor_Kiosk.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Lantern.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_BAKERS_Water_Mill_Lantern.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Wall_Lantern.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Lamppost.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Tailor_Kiosk_2.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Tailor_Cutting.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Tailor_Fitting.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Tailor.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Tailor.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Tailor_Cart.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Tailor_Kiosk.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Lantern.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Wall_Lantern.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Lamppost.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Tailor_Cart.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Tailor_Kiosk.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Lantern.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Wall_Lantern.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Lamppost.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Tailor_CON+PIL.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Tailor_CON+PIL.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Tailor_Cutting.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Tailor_Cutting.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Tailor_Fitting.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Tailor_Fitting.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Materials\CSC_TAILORS_Tailor_Paint.mtl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Materials\CSC_TAILORS_Tailor_Paint_2.mtl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Tailor_Cobbles_Decal.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Tailor_Cobbles_Decal.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Animations\CSC_TAILORS_Delivery.anm">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Animations\CSC_TAILORS_Delivery.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Textile_Workshop.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Textile_Workshop_2.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Textile_Workshop_Cart.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Textile_Workshop_Loom.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Textile_Workshop_Flax.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Textile_Workshop_Rack.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Textile_Workshop_SailRack.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_CON+PIL.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_CON+PIL.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Cart.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Cart.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Loom.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Flax.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Loom.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Flax.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Rack.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Textile_Workshop_Rack.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Materials\CSC_TAILORS_Textile_Workshop_Paint.mtl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Materials\CSC_TAILORS_Textile_Workshop_Paint_2.mtl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_TAILORS_AO.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_TAILORS_AO.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_TAILORS_B.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_TAILORS_B.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_TAILORS_Alt_B.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_TAILORS_Alt_B.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_TAILORS_G.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_TAILORS_G.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_TAILORS_M.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_TAILORS_M.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_TAILORS_N.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_TAILORS_N.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fashion_House.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fashion_House_2.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fashion_House_Arbor.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fashion_House_Coat.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fashion_House_Gown.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fashion_House_Loaded_Coach.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fashion_House_Mirror.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fashion_House_Screen.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fitting_Leafy_Bush.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fitting_Shrub_Long.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fitting_Shrub_Long_Flowered_Color.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fitting_Shrub_Long_Flowered_White.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fitting_Shrub_Round_Single_Flowered_White.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fitting_Shrub_semi_circle_C_Flowered_White.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Fitting_Vine.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Arbor.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Arbor.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Coat.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Coat.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House_CON+PIL.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House_CON+PIL.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Gown.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Gown.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Mirror.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Mirror.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Screen.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Screen.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Wardrobe.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_TAILORS_Fashion_House_Wardrobe.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Materials\CSC_TAILORS_Fashion_House_Paint.mtl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Materials\CSC_TAILORS_Fashion_House_Paint_2.mtl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="XLPs\CSC_Lights.xlp">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Lights\DL_CSC_Bakers_Loft.lit">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Lights\DL_CSC_Bakery_Awning.lit">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Lights\DL_CSC_Cafe_Pergola.lit">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Lights\DL_CSC_Cafe_Coffee.lit">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Lights\DL_CSC_Delivery.lit">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Lights\DL_CSC_Dispensary.lit">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Lights\DL_CSC_Fashion_Sales.lit">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Lights\DL_CSC_Herbalist_Awning.lit">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Lights\DL_CSC_Storage_Entry.lit">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Lights\DL_CSC_Tailor_Sales.lit">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Lights\DL_CSC_Water_Flour.lit">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Lights\DL_CSC_Wind_Flour.lit">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Apothecary.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Apothecary_2.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Herbalist.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Herbalist_2.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_APOTHECARIES_Storage_L.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_BAKERS_Bakery.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_BAKERS_Bakery_2.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_BAKERS_Cafe.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_BAKERS_Cafe_2.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_BAKERS_Storage_L.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_BAKERS_Storage_L_2.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Storage_L.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\CSC_TAILORS_Storage_L_2.ast">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="XLPs\CSC_Tilebases.xlp">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Assets\FX_CSC_Lamp.ast"><SubType>Content</SubType></Content>
-    <Content Include="ParticleEffects\FX_CSC_Lamp.ptl"><SubType>Content</SubType></Content>
-    <Content Include="ParticleEffects\FX_CSC_Lamp.psb"><SubType>Content</SubType></Content>
-    <Content Include="Assets\FX_CSC_Mill.ast"><SubType>Content</SubType></Content>
-    <Content Include="ParticleEffects\FX_CSC_Mill.ptl"><SubType>Content</SubType></Content>
-    <Content Include="ParticleEffects\FX_CSC_Mill.psb"><SubType>Content</SubType></Content>
+    <Content Include="Assets\FX_CSC_Lamp.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ParticleEffects\FX_CSC_Lamp.ptl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ParticleEffects\FX_CSC_Lamp.psb">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Assets\FX_CSC_Mill.ast">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ParticleEffects\FX_CSC_Mill.ptl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="ParticleEffects\FX_CSC_Mill.psb">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="XLPs\CSC_VFX.xlp">
       <SubType>Content</SubType>
     </Content>
@@ -1261,19 +1532,45 @@
     <Content Include="Geometries\CSC_BAKERS_Mill_Statue.geo">
       <SubType>Content</SubType>
     </Content>
-    <Content Include="Geometries\CSC_BAKERS_Bakery_Apron.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_BAKERS_Bakery_Apron.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_BAKERS_Bakery_CON+PIL.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_BAKERS_Bakery_CON+PIL.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_BAKERS_Bakery_PIL_Decals.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_BAKERS_Bakery_WalkIn_PIL_Decals.fgx"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_BAKERS_Bakery_PIL_Decals.geo"><SubType>Content</SubType></Content>
-    <Content Include="Geometries\CSC_BAKERS_Bakery_WalkIn_PIL_Decals.geo"><SubType>Content</SubType></Content>
-    <Content Include="Materials\CSC_ALL_Decals.mtl"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_ALL_Decals_B.dds"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_ALL_Decals_B.tex"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_ALL_Decals_H.dds"><SubType>Content</SubType></Content>
-    <Content Include="Textures\CSC_ALL_Decals_H.tex"><SubType>Content</SubType></Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_Apron.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_Apron.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_CON+PIL.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_CON+PIL.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_PIL_Decals.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_WalkIn_PIL_Decals.fgx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_PIL_Decals.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Geometries\CSC_BAKERS_Bakery_WalkIn_PIL_Decals.geo">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Materials\CSC_ALL_Decals.mtl">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_ALL_Decals_B.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_ALL_Decals_B.tex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_ALL_Decals_H.dds">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="Textures\CSC_ALL_Decals_H.tex">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="Materials\CSC_ALL_Court.mtl">
       <SubType>Content</SubType>
     </Content>
