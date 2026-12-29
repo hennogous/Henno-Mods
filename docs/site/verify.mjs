@@ -49,7 +49,7 @@ function checkLinks($, file) {
 }
 assert.deepEqual(
   pages.filter((p) => p.group === "Extras").map((p) => p.key),
-  ["glossary", "compatibility", "tailors-story", "tailors-map", "tailors-sales"],
+  ["glossary", "compatibility"],
 )
 assert.equal(
   pages.findIndex((p) => p.id === "design/materials"),
@@ -180,8 +180,10 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   checkLinks($, file)
   assert.equal($("aside nav > details[open] > summary").length, 3)
   const extras = $("aside nav[aria-label=Extras] a")
-  assert.equal(extras.length, 5)
-  assert.equal(extras.first().attr("href"), base + "Extras/glossary/")
+  assert.deepEqual(
+    extras.toArray().map((el) => el.attribs.href),
+    [base + "Extras/glossary/", base + "Extras/compatibility/"],
+  )
   const links = JSON.parse($(".schematic figure svg").attr("data-graph") || "null")
   const connections = (id, opts) => related(links, id, opts)
   if (path === "quarters/tailors/") {
@@ -671,6 +673,10 @@ for (const draft of [
   "ai",
   "Extras/ideas",
   "reference/ideas",
+  ...["story", "map", "sales"].flatMap((view) => [
+    "Extras/tailors-" + view,
+    "reference/tailors-" + view,
+  ]),
   "quarters/blacksmiths",
   "quarters/stonemasons",
   "quarters/brewers",
