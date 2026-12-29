@@ -392,6 +392,22 @@ export function illustration(q, links) {
       amount(x + 94, y, 1, "citizen", 25)
     )
   }
+  // Keep the shared effects in one hover target on the civic connector.
+  // The missing segment returns when the Yields layer is switched off.
+  function sharedUnlock(key, from, to, person, citizen) {
+    const y = (from + to) / 2
+    const gap = Math.sign(to - from) * 23
+    const spacing = citizen ? 82 : 41
+    return part(
+      key,
+      path(`M2121 ${from}V${y - gap}M2121 ${y + gap}V${to}`, "service", false) +
+        `<path class="line service yield-bridge" d="M2121 ${y - gap}V${y + gap}"/>` +
+        amount(2121 - spacing, y, 2, "tourism", 25) +
+        amount(citizen ? 2121 : 2121 + spacing, y, 1, person, 25) +
+        (citizen ? amount(2121 + spacing, y, 1, "citizen", 25) : ""),
+      [1980, y - 25, 282, 50],
+    )
+  }
   function innkeeper() {
     return (
       civic(221, 1465, "faires", ["Medieval", "Faires"]) +
@@ -566,27 +582,27 @@ export function illustration(q, links) {
   // Urbanization points to the pair of venues above it and separately to
   // the Garden. Each sale branches from the same Café transaction.
   function leisure() {
+    const venueTop = [535, 867]
+    const splitY = venueTop[1] + 76 - 28
     const venues = buyers
       .slice(2, 4)
       .map((b, i) => {
-        const y = 535 + i * 366,
+        const y = venueTop[i],
           by = y + 76,
           dy = districtY(y)
         const names = i === 0 ? ["Entertainment", "Complex"] : [b.host]
         const lines = names
           .map((s, j) => label(2164, dy + (i === 0 ? -6 + j * 30 : 9), s, 25, "subtitle"))
           .join("")
-        const start = i === 0 ? "M1680 681H1689Q1717 681 1717 653V639" : "M1717 949"
+        const start = i === 0 ? "M1680 681H1689Q1717 681 1717 653V639" : `M1717 ${splitY}`
         return (
-          part(b.district, panel(1961, y, 319, 333)) +
+          part(b.district, panel(1961, y, 319, 300)) +
           customerBox(b, 1987, by) +
           part(b.district, icon(2026, dy, b.district, 77) + lines) +
           part(
             b.job[0],
-            rule(1980, y + 244, 281) +
-              serviceName(2121, y + 274, b.job, 25) +
-              benefits(2121, y + 303, 2, "tourism", "engineer"),
-            [1970, y + 244, 300, 82],
+            rule(1980, y + 244, 281) + serviceName(2121, y + 280, b.job, 25),
+            [1970, y + 244, 300, 56],
           ) +
           adjacencyLayer(sideBonus(b.district + "Bonus", 1877, dy, "culture", true)) +
           part(
@@ -599,7 +615,7 @@ export function illustration(q, links) {
       .join("")
     const garden = buyers[4]
     // Centre the Conservatory on the shared Café sales stem. The civic
-    // connector makes the turn, with the Service on its horizontal leg.
+    // connector turns toward the Garden below the Horticulturist's effects.
     const saleX = 1717
     const gardenX = saleX - 291
     const bottom =
@@ -613,22 +629,23 @@ export function illustration(q, links) {
       adjacencyLayer(bottomBonus("gardenBonus", gardenX, "culture", "gold")) +
       part(
         garden.job[0],
-        path(`M2121 1437V1547Q2121 1575 2093 1575H${saleX + 137}`, "service", false) +
-          serviceName(1994, 1546, garden.job) +
-          benefits(1994, 1615, 2, "tourism", "artist"),
-        [1878, 1500, 248, 151],
+        '<path class="line service" d="M2121 1411V1430"/>' +
+          serviceName(2121, 1464, garden.job) +
+          benefits(2121, 1494, 2, "tourism", "artist") +
+          path(`M2121 1516V1547Q2121 1575 2093 1575H${saleX + 137}`, "service", false),
+        [1980, 1411, 282, 105],
       ) +
       customerBox(garden, saleX - 267 / 2, 1575) +
       part(
         garden.key + "Sale",
-        path(`M${saleX} 949V1515`, "sale", false) +
+        path(`M${saleX} ${splitY}V1515`, "sale", false) +
           amount(saleX - 86, 1460, "(n/5)", "culture", 25),
       )
     return (
       venues +
       bottom +
-      civic(2121, 1311, "urban", ["Urbanization"]) +
-      part("leisureUnlock", path("M2121 1307V1238", "service", false)) +
+      civic(2121, 1285, "urban", ["Urbanization"]) +
+      sharedUnlock("leisureUnlock", 1281, venueTop[1] + 304, "engineer", true) +
       part(
         "cafeSale",
         pair(1644, 631, "(n/5)", 24) + path("M1680 681H1577", "sale", false),
@@ -636,8 +653,8 @@ export function illustration(q, links) {
       ) +
       part(
         "wonderStem",
-        '<path class="line sale" d="M1680 681H1689Q1717 681 1717 709V949"/>',
-        [1705, 698, 25, 251],
+        `<path class="line sale" d="M1680 681H1689Q1717 681 1717 709V${splitY}"/>`,
+        [1705, 698, 25, splitY - 698],
       )
     )
   }
@@ -645,10 +662,13 @@ export function illustration(q, links) {
     if (mills) return leisure()
     if (apoth) return campus()
     const amph = buyers[3]
+    const wonderTop = [1060, 1240, 1420]
+    const saleRows = wonderTop.map((y) => y + 50)
+    const [upper, lower] = saleRows.map((y) => y - 28)
     const square =
       district(amph, 1961, 415) +
       civic(2121, 802, "opera", ["Opera and", "Ballet"]) +
-      part("wonderUnlock", path("M2121 952V1012", "service", false)) +
+      sharedUnlock("wonderUnlock", 952, wonderTop[0] - 6, "artist", false) +
       part(
         "stage",
         path("M2121 700V676", "service", false) +
@@ -661,16 +681,14 @@ export function illustration(q, links) {
     const wonders = buyers
       .slice(4)
       .map((b, i) => {
-        const y = 1018 + i * 198
+        const y = wonderTop[i]
         const lines = i === 2 ? ["Sydney", "Opera House"] : [b.title]
         return part(
           b.key,
-          panel(1961, y, 319, 175) +
+          panel(1961, y, 319, 150) +
             buildingRow(1961 + 319 / 2, y + 50, b, 76, 25, lines) +
             rule(1980, y + 93, 281) +
-            serviceName(2121, y + 123, b.job, 25) +
-            amount(2080, y + 151, 2, "tourism", 24) +
-            amount(2162, y + 151, 1, "artist", 24),
+            serviceName(2121, y + 130, b.job, 25),
         )
       })
       .join("")
@@ -684,21 +702,21 @@ export function illustration(q, links) {
       // over a highlighted one on the way down to a different venue.
       part(
         "wonderStem",
-        '<path class="line sale" d="M1680 681H1689Q1717 681 1717 709V1045" fill="none"/>',
-        [1705, 698, 25, 345],
+        `<path class="line sale" d="M1680 681H1689Q1717 681 1717 709V${upper}" fill="none"/>`,
+        [1705, 698, 25, upper - 698],
       ) +
       part(
         "lowerStem",
-        '<path class="line sale" d="M1717 1045V1243" fill="none"/>',
-        [1705, 1046, 25, 196],
+        `<path class="line sale" d="M1717 ${upper}V${lower}" fill="none"/>`,
+        [1705, upper, 25, lower - upper],
       ) +
-      [493, 1073, 1271, 1469]
+      [493, ...saleRows]
         .map((y, i) => {
           const start = [
             "M1680 681H1689Q1717 681 1717 653V521",
-            "M1717 1045",
-            "M1717 1243",
-            "M1717 1243V1441",
+            `M1717 ${upper}`,
+            `M1717 ${lower}`,
+            `M1717 ${lower}V${y - 28}`,
           ][i]
           const d = `${start}Q1717 ${y} 1745 ${y}H${i === 0 ? 1983 : 1957}`
           return part(

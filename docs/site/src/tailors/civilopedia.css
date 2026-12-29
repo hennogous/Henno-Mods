@@ -680,20 +680,14 @@
 .civilopedia .hide-yields [data-part="dock"] .job-name {
   transform: translateY(32px);
 }
-.civilopedia .hide-yields [data-part="stage"] .job-name {
+.civilopedia .hide-yields :is([data-part="stage"], [data-part="hort"]) .job-name {
   transform: translateY(18px);
 }
-.civilopedia
-  .hide-yields
-  :is(
-    [data-part="bolshoi"],
-    [data-part="broadway"],
-    [data-part="sydney"],
-    [data-part="grounds"],
-    [data-part="ride"]
-  )
-  .job-name {
-  transform: translateY(19px);
+.civilopedia .schematic .yield-bridge {
+  display: none;
+}
+.civilopedia .schematic .hide-yields .yield-bridge {
+  display: inline;
 }
 @media (max-width: 520px) {
   .civilopedia .folio-heading {

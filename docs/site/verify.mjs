@@ -402,11 +402,17 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       )
     }
     assert.equal($(".schematic .job-name").length, 6)
+    const shared = $(".schematic [data-part=wonderUnlock]")
+    assert.equal(shared.find(".yield-bridge").length, 1)
+    assert.deepEqual(shared.find(".value").toArray().map((el) => $(el).text()), ["+2", "+1"])
+    assert.equal(shared.find('image[href$="/tourism.png"], image[href$="/artist.png"]').length, 2)
     for (const id of ["bolshoi", "broadway", "sydney"]) {
       const wonder = $('.schematic [data-part="' + id + '"]')
       const service = wonder.find(".job-name")
       assert.equal(service.length, 1)
-      assert.equal(service.nextAll(".yield-layer").length, 2)
+      assert.equal(wonder.find(".yield-layer").length, 0)
+      assert(connections(id).has("wonderUnlock"))
+      assert(connections("wonderUnlock").has(id))
     }
     assert.equal($(".schematic .civic-name").length, 5)
     assert.equal($("#card-fashion .job-icon").length, 4)
@@ -664,16 +670,25 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         assert.equal(branch.has("hort"), key === "conservatory")
         assert.equal(branch.has("leisureUnlock"), key !== "conservatory")
       }
+      const shared = $(".schematic [data-part=leisureUnlock]")
+      assert.equal(shared.find(".yield-bridge").length, 1)
+      assert.deepEqual(shared.find(".value").toArray().map((el) => $(el).text()), ["+2", "+1", "+1"])
+      for (const key of ["tourism", "engineer", "citizen"])
+        assert.equal(shared.find(`image[href$="/${key}.png"]`).length, 1)
       for (const service of ["grounds", "ride"]) {
         const job = $('.schematic [data-part="' + service + '"]')
         assert.equal(job.find(".rule + .job-name").length, 1)
-        assert.equal(job.find(".job-name ~ .yield-layer").length, 3)
+        assert.equal(job.find(".yield-layer").length, 0)
+        assert(connections(service).has("leisureUnlock"))
+        assert(connections("leisureUnlock").has(service))
       }
       const hort = $(".schematic [data-part=hort]")
-      assert.match(hort.find("path.service").attr("d"), /^M\d+ \d+V\d+Q.+H\d+$/)
+      assert.match(hort.find("path.service").last().attr("d"), /^M2121 \d+V\d+Q.+H\d+$/)
+      assert.match(hort.find(".job-name > g").attr("transform"), /^translate\(2121 /)
+      assert.equal(hort.find('image[href$="/artist.png"]').length, 1)
       assert.equal(
         $(".schematic [data-part=conservatorySale] .line.sale").attr("d"),
-        "M1717 949V1515",
+        "M1717 915V1515",
       )
       assert.equal(hort.find(".job-name").text(), "Horticulturist")
       assert.equal(hort.find(".value").length, 3)
