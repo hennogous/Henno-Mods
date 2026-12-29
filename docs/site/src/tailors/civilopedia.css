@@ -242,7 +242,9 @@
   --subtitle: #493322;
   --muted: #4a3e30;
   --rule: #4d4234;
-  --civic: #70304f;
+  /* Normal-state title bands in CivicPanel_ChooserButton and ResearchPanel_ChooserButton. */
+  --civic: #553869;
+  --technology: #294365;
   --material-wash: #96591e26;
   --district-wash: #9c9fa52e;
   --building-wash: #66697135;
@@ -360,6 +362,9 @@
 .civilopedia .schematic svg .panel.civic {
   display: none;
 }
+.civilopedia .schematic :is([data-part="gunpowder"], [data-part="chemistry"]) {
+  --civic: var(--technology);
+}
 .civilopedia .schematic svg .rim.civic {
   fill: var(--civic);
   stroke: var(--civic);
@@ -445,7 +450,9 @@
   --subtitle: #ebcf9b;
   --muted: #cccbcb;
   --rule: #d3b27e;
-  --civic: #83405e;
+  /* Use the brighter upper edge of the same two bands against the dark canvas. */
+  --civic: #5c416f;
+  --technology: #274b72;
   --material-wash: #c2814133;
   --district-wash: #bec2c82b;
   --building-wash: #16191d55;
