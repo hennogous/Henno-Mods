@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { DatabaseSync } from "node:sqlite"
-import { list, inline } from "./overview.mjs"
+import { art, list, inline } from "./overview.mjs"
 
 // Build only. Let the mod's localization SQL assemble the same customer
 // chapters it creates in game, including the shared Market and wonder pages.
@@ -50,7 +50,16 @@ const pageIDs = {
   sydney: "SYDNEY_OPERA_HOUSE",
 }
 
-export function chapters(key, host, producer) {
+// The Pedia lists these separately in Traits and Requirements. Match only
+// standalone facts, never Citizen slots or Amenities earned by an exchange.
+function inSidebar(rule) {
+  return (
+    typeof rule === "string" &&
+    /^(Unlocks at |Requires |Costs |Maintenance cost: |\+1 \{\{(?:citizen|amenity)\}\} )/.test(rule)
+  )
+}
+
+export function chapters(key, host, producer, services) {
   const section = host === "Wonder" ? "WONDERS" : "BUILDINGS"
   const prefix = "LOC_PEDIA_" + section + "_PAGE_BUILDING_" + pageIDs[key] + "_CHAPTER_"
   function chapter(id) {
@@ -67,13 +76,23 @@ export function chapters(key, host, producer) {
   // The shared Market chapter covers other Quarters too. Keep it intact.
   // Other buyers have the exact gameplay bullets appended to the chapter.
   const rules = producer
-    ? producer.rules
+    ? producer.rules.filter((rule) => !inSidebar(rule))
     : key === "market"
       ? [resolve("LOC_CSC_TAILORS_STAGE_3_MARKET_EFFECT")]
       : supply.paragraphs.splice(1)
   if (!rules.length) throw Error("Missing gameplay description for " + key)
+  // Keep the number with its icon when the line wraps.
+  let description = list(rules).replace(/(\+\d+(?:\.\d+)?%?) (?=<img )/g, "$1&nbsp;")
+  for (const {
+    job: [key, name],
+  } of services) {
+    description = description.replace(
+      name,
+      () => '<strong class="concept">' + art(key, "y-icon") + " " + name + "</strong>",
+    )
+  }
   return [
-    { heading: "Description", body: list(rules) },
+    { heading: "Description", body: description },
     ...[supply, history].filter(Boolean).map(({ heading, paragraphs }) => ({
       heading,
       body: paragraphs.map((p) => "<p>" + inline(p) + "</p>").join(""),

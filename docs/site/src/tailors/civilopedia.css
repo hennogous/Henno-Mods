@@ -1,46 +1,98 @@
-/* The Civilopedia comparison retains the docs' navigation and controls.
-   The paper is a small tiled grain, independent of screen resolution. */
+/* CivilopediaScreen.xml and Civ6_Styles.xml. Keep the docs navigation,
+   with the game's expandable group overlays and state-specific button slices. */
 .civilopedia {
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.38' numOctaves='4' stitchTiles='stitch' seed='8'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='.32'/%3E%3C/svg%3E");
+  --paper-grain: url("./ui/Parchment_PatternBright.webp");
 }
 .civilopedia header {
-  background: linear-gradient(#253f58, #122c44 50%, #0a1c30);
+  background: url("./ui/Controls_SubHeader2.webp") center / 100% 100%;
   border-bottom: 3px ridge #cea568;
   box-shadow: 0 2px 6px #10071980;
 }
+.civilopedia header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  border-image: url("./ui/Controls_WindowTitle.webp") 39 55 0 / 100% 55px 0;
+}
+@media (max-width: 700px) {
+  .civilopedia header::before {
+    border-image-width: 100% 30px 0;
+  }
+  .civilopedia header {
+    padding-inline: 14px;
+  }
+}
 .civilopedia aside {
-  background:
-    linear-gradient(90deg, #1d0c0f80, transparent 11%, transparent 93%, #17070899),
-    linear-gradient(#421c20, #2e1014 44%, #230e10);
-  border-right: 4px ridge #a78657;
-  color: #f8eaca;
-  scrollbar-color: #866750 #281013;
+  background: #2e1014;
+  border: none;
+  border-image: url("./ui/Civilopedia_Banner.webp") 7 fill / 8px;
+  color: #bfb9ab;
+  padding: 10px 11px;
+  scrollbar-color: #786e5d #2e1014;
+  scrollbar-width: thin;
 }
-.civilopedia aside a {
-  color: #dcd0ba;
-  border-radius: 1px;
+.civilopedia aside nav + nav {
+  margin-top: 6px;
 }
-.civilopedia aside .cap {
-  font: 640 17px/1.35 var(--serif);
-  font-variant: small-caps;
-  letter-spacing: 0.06em;
-  color: #ffeabc;
+.civilopedia aside :is(a, summary.cap) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 2px 0;
+  padding: 5px 12px;
+  font:
+    510 16px/1.2 "Source Sans 3 Variable",
+    sans-serif;
   text-transform: none;
-  text-shadow: 0 1px 3px #14070b;
+  letter-spacing: normal;
+  border-radius: 0;
+  background: none;
+  border-image: url("./ui/Controls_ButtonControl_Brown_Normal.webp") 11 fill / 12px;
+  color: inherit;
+  cursor: pointer;
 }
-.civilopedia aside .cap::after {
-  background: linear-gradient(90deg, #bb9462aa, transparent);
-}
-.civilopedia aside a:hover {
-  background: #ffdf9620;
+.civilopedia aside :is(a, summary.cap):is(:hover, :focus-visible) {
+  border-image-source: url("./ui/Controls_ButtonControl_Brown_Hover.webp");
+  color: #fff1d2;
 }
 .civilopedia aside a[aria-current] {
+  border-image-source: url("./ui/Controls_ButtonControl_Brown_Selected.webp");
   color: #ffedc5;
-  background: linear-gradient(#654435, #482b24 55%, #543728);
-  box-shadow:
-    0 0 0 1px #130a09,
-    inset 0 0 0 1px #bd9362,
-    inset 0 0 0 3px #2c1614;
+  box-shadow: none;
+  font-weight: 650;
+}
+.civilopedia aside summary.cap {
+  position: relative;
+  padding-inline: 16px 10px;
+  min-height: 38px;
+  list-style: none;
+  font-weight: 620;
+  color: #e4d7b8;
+}
+.civilopedia summary::-webkit-details-marker {
+  display: none;
+}
+.civilopedia aside summary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-image: url("./ui/Controls_OptionFrame.webp") 13 16 / 14px 17px;
+}
+.civilopedia aside summary.cap::after {
+  margin-left: auto;
+  flex: 0 0 22px;
+  height: 22px;
+  background: url("./ui/Controls_ExpandButton.webp") top;
+}
+.civilopedia aside details[open] summary.cap::after {
+  background-position: bottom;
+}
+.civilopedia aside img {
+  width: 23px;
+  height: 23px;
 }
 .civilopedia main {
   position: relative;
@@ -50,20 +102,24 @@
   display: flex;
   flex-direction: column;
 }
-/* Nine-slice engraving keeps the radius of the cut corners independent
-   of both the width of the drawing and the height of the page. */
-.civilopedia main::before {
+/* Leave two center pixels for the stretchable span in each nine-slice. */
+.civilopedia main::before,
+.building-card .entry::before,
+.building-card .stat-box::before {
   content: "";
   position: absolute;
-  inset: 8px;
+  inset: 0;
   pointer-events: none;
-  border: 16px solid transparent;
-  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M13 .75H35A12.25 12.25 0 0 0 47.25 13V35A12.25 12.25 0 0 0 35 47.25H13A12.25 12.25 0 0 0 .75 35V13A12.25 12.25 0 0 0 13 .75Z' fill='none' stroke='%23564027' stroke-width='1.5'/%3E%3C/svg%3E")
-    16;
-  opacity: 0.67;
+  border-image: url("./ui/Civilopedia_StatsFrame.webp") 16 fill / 17px;
+  opacity: 0.5;
 }
-[saved-theme="dark"] .civilopedia main::before {
-  filter: brightness(2.6);
+.civilopedia main::before,
+.building-card .entry::before {
+  inset: 8px;
+}
+[saved-theme="dark"] .civilopedia main::before,
+[saved-theme="dark"] .building-card :is(.entry, .stat-box)::before {
+  filter: invert(1) sepia(0.5);
 }
 .civilopedia .schematic {
   width: 100%;
@@ -150,9 +206,7 @@
 }
 .civilopedia :is(main, .building-card) {
   box-shadow: inset 0 0 24px #63492855;
-  background:
-    var(--paper-grain), radial-gradient(ellipse at 47% 40%, #e0d4bc, #c9baa1 85%, #b5a389);
-  background-blend-mode: soft-light, normal;
+  background: #c9baa1 var(--paper-grain);
   outline: 1px solid #6f5c46;
   outline-offset: -1px;
 }

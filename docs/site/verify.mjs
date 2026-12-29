@@ -114,12 +114,12 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         const card = $("#card-" + id)
         assert(card.find(".exchange[data-partner]").length)
         assert.equal(card.find(".transactions h3").text(), "Transaction Ledger")
-        assert.equal(card.find(".card-title .card-map use").attr("href"), "#entry-landscape")
+        assert.equal(card.find(".card-page > .transactions:last-child").length, 1)
         assert.equal(
           card.find(".facts .portrait img").attr("src"),
           base + "images/tailors/portraits/" + id + ".webp",
         )
-        assert.equal(card.find(".portrait use").attr("href"), "#entry-portrait")
+        assert.equal(card.find(".card-page + .compass").length, 1)
         const heads = card
           .find(".chapter h3")
           .toArray()
@@ -138,7 +138,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
           assert(fs.existsSync("dist/" + src.slice(base.length)), src)
         }
       }
-      assert.equal($("#entry-landscape").length, 1)
+      assert.equal($("aside nav details[open] > summary").length, 3)
       for (const [id, rules] of [
         ["workshop", "first"],
         ["tailor", "second"],
@@ -148,7 +148,36 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
           (n, r) => n + 1 + (r.children?.length ?? 0),
           0,
         )
-        assert.equal($("#card-" + id + " .chapter li").length, count)
+        const card = $("#card-" + id)
+        const workshop = id === "workshop"
+        assert.equal(card.find(".chapter li").length, count - (workshop ? 3 : 6))
+        assert(
+          !/Unlocks at |Requires a Textile Workshop|Maintenance cost|Costs \d+|Citizen slot, and |Amenity in (the city|all cities)/.test(
+            card.find(".chapter").first().text(),
+          ),
+        )
+        assert.deepEqual(
+          card
+            .find(".facts h3")
+            .toArray()
+            .map((el) => $(el).text()),
+          [...(workshop ? [] : ["Traits"]), "Requirements", "Local Supply"],
+        )
+        assert.equal(card.find(".facts li").length, workshop ? 0 : 2)
+        assert.equal(card.find(".prereqs .item").length, workshop ? 2 : 3)
+        assert.equal(card.find(".costs h4").length, 3)
+        const values = card
+          .find(".costs .yield-token")
+          .toArray()
+          .map((el) => Number($(el).text()))
+        assert.deepEqual(
+          values,
+          { workshop: [80, 320, 2], tailor: [160, 640, 2], fashion: [250, 1000, 3] }[id],
+        )
+        assert.equal(
+          card.find(".prereqs .item").eq(1).text().trim(),
+          { workshop: "Construction", tailor: "Guilds", fashion: "Humanism" }[id],
+        )
       }
       assert.equal($(".schematic .job-name").length, 6)
       assert.equal($(".schematic .civic-name").length, 5)
