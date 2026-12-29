@@ -1,5 +1,6 @@
 import { tailorsDesign } from "../content.mjs"
 import { base } from "../../settings.mjs"
+import { transactionParts } from "./schematic-hover.js"
 import { makers, buyers } from "./overview.mjs"
 
 // Use the 2318 × 1725 coordinate system of the original Tailors’ drawing.
@@ -15,7 +16,8 @@ function part(id, body, area) {
   const pad = area
     ? `<rect x="${area[0]}" y="${area[1]}" width="${area[2]}" height="${area[3]}" fill="transparent"/>`
     : ""
-  return `<g data-part="${id}">${pad}${body}</g>`
+  const layer = transactionParts.has(id) ? ' class="transaction-layer"' : ""
+  return `<g data-part="${id}"${layer}>${pad}${body}</g>`
 }
 const adjacencyLayer = (body) => `<g class="adjacency-layer">${body}</g>`
 const yieldLayer = (body) => `<g class="yield-layer">${body}</g>`

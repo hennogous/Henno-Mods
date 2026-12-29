@@ -95,16 +95,27 @@ dialog.building-card {
   position: absolute;
   inset: 0;
   z-index: -1;
-  /* Stretch the middle of the map, preserving the original edge flourishes. */
-  border-image: url("./ui/Civilopedia_PageHeader.webp") 0 36 fill / 0 clamp(32px, 5vw, 54px);
-  opacity: 0.9;
+  /* Keep the map's curls out of the stretchable middle of the banner. */
+  border-image: url("./ui/Civilopedia_PageHeader-HD.webp") 0 64 fill / 0 clamp(24px, 3vw, 36px);
+  mask-image:
+    linear-gradient(to right, transparent, black 2.8%, black 97.2%, transparent),
+    linear-gradient(to bottom, transparent, black 22%, black 96%, transparent);
+  mask-composite: intersect;
+  opacity: 0.6;
+}
+.building-card .card-title::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--hairline);
 }
 [saved-theme="dark"] .building-card .card-title {
   color: #ffebc1;
   text-shadow: 0 1px 5px #0b111a;
 }
 [saved-theme="dark"] .building-card .card-title::before {
-  opacity: 0.55;
+  opacity: 0.47;
 }
 .building-card .card-title > div {
   grid-column: 2;
@@ -310,17 +321,18 @@ dialog.building-card {
   font: 650 20px/1.2 var(--serif);
   letter-spacing: 0.03em;
   color: var(--headline);
-  --ruling: linear-gradient(
-    to right,
-    transparent,
-    var(--hairline) 9%,
-    var(--hairline) 91%,
-    transparent
-  );
-  background:
-    var(--ruling) top/100% 1px no-repeat,
-    var(--ruling) bottom/100% 1px no-repeat,
-    var(--wash);
+  position: relative;
+  isolation: isolate;
+}
+/* Fade the wash and its rules together without fading the heading text. */
+.building-card :is(.transactions, .chapter) h3::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--wash);
+  border-block: 1px solid var(--hairline);
+  mask-image: linear-gradient(to right, transparent, black 16%, black 84%, transparent);
 }
 
 /* Keep the footer mark quiet and let the divider fade into the page. */

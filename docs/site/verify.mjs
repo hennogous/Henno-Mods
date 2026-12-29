@@ -107,18 +107,30 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         "sydney",
       ]
       assert.equal($("dialog.building-card").length, buildings.length + 1)
-      assert.equal($(".layers input:checked").length, 2)
+      assert.deepEqual(
+        $(".layers input:checked")
+          .toArray()
+          .map((el) => el.attribs.name),
+        ["transactions", "adjacencies", "yields"],
+      )
       for (const [selector, layer] of [
         [".value", ".yield-layer"],
         [".band", ".adjacency-layer"],
+        [".line.sale, .line.trade, .line.mode", ".transaction-layer"],
       ]) {
-        for (const el of $(".schematic figure " + selector).toArray())
+        for (const el of $(".schematic figure").find(selector).toArray())
           assert($(el).closest(layer).length)
       }
       assert.equal($(".adjacency-layer .sale, .yield-layer .band").length, 0)
-      assert(!connections("quarter", false).has("hub"))
-      assert(!connections("tailor", true, false).has("specialists"))
-      assert(connections("tailor", false, false).has("market"))
+      assert(!connections("quarter", { adjacencies: false }).has("hub"))
+      assert(!connections("tailor", { yields: false }).has("specialists"))
+      assert(connections("tailor", { adjacencies: false, yields: false }).has("market"))
+      const noSales = { transactions: false }
+      assert(!connections("tailor", noSales).has("market"))
+      assert(!connections("fashion", noSales).has("fashionSale"))
+      assert(connections("fashion", noSales).has("stage"))
+      assert(connections("quarter", noSales).has("hub"))
+      assert.equal($(".transaction-layer .line.service, .transaction-layer .band").length, 0)
       assert.equal(
         $(".building-card .card-title + .card-scroll > .card-page").length,
         buildings.length + 1,
