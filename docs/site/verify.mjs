@@ -163,8 +163,19 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   assert(!tabIcons.includes($(".brand img").attr("src")))
   assert.equal($("#theme .sun,#theme .moon").length, 2)
   assert.equal($(".page-heading h1").length, 1, file)
-  if ($(".tabs:not(.quarter-views)").length)
-    assert.equal($(".page-heading .tabs a").first().attr("href"), "#top")
+  assert.equal($('.tabs:not(.quarter-views) a[href="#top"]').length, 0, file)
+  if (path.startsWith("quarters/")) {
+    const id = path.split("/")[1]
+    const jobs = $(".schematic .job-name")
+    assert.equal(jobs.length, { bakers: 5, tailors: 6, apothecaries: 3 }[id], file)
+    for (const job of jobs.toArray()) {
+      const images = $(job).find(".service-pair image")
+      assert.equal(images.length, 2, file)
+      assert.match(images.first().attr("href"), /CSC_ServiceMedallion.*\.webp$/)
+      const icon = images.last().attr("href")
+      assert($(`.building-card .job-icon[src="${icon}"]`).length, icon)
+    }
+  }
   if (path === "") {
     for (const [industry, id] of Object.entries({
       Baking: "bakers",
@@ -184,7 +195,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       $(".tabs a")
         .toArray()
         .map((el) => $(el).text().trim()),
-      ["Overview", "Setup & multiplayer", "Gameplay", "UI", "AI"],
+      ["Setup & multiplayer", "Gameplay", "UI", "AI"],
     )
   }
   if (path === "design/materials/") {

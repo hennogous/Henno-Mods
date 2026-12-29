@@ -551,7 +551,12 @@
   font-variant: normal;
   font-weight: 680;
 }
-.civilopedia .schematic svg text.job-name {
+.civilopedia .schematic .service-pair {
+  transform-box: fill-box;
+  transform: translateX(-50%);
+}
+.civilopedia .schematic svg .service-pair text {
+  text-anchor: start;
   font-family: var(--serif);
   font-variant: small-caps;
   font-weight: 680;

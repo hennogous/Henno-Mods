@@ -217,9 +217,6 @@ const accent = guide
           ) : (
             p.sections.length > 0 && (
               <nav class="tabs" aria-label="On this page">
-                <a class="active" href="#top">
-                  Overview
-                </a>
                 {p.sections.map((s) => (
                   <a href={"#" + s.anchor}>{s.label}</a>
                 ))}

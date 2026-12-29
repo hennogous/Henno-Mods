@@ -1,3 +1,5 @@
+import medallion from "./ui/CSC_ServiceMedallion.webp?url"
+
 // Use the 2318 × 1725 coordinate system of the original Tailors’ drawing.
 export function illustration(q, links) {
   const { buyers, makers, resourceList, focus, mills } = q
@@ -9,6 +11,15 @@ export function illustration(q, links) {
   const icon = (x, y, k, d) =>
     `<image x="${x - d / 2}" y="${y - d / 2}" width="${d}" height="${d}" href="${q.src(k)}"/>`
   const translate = (x, y, s) => `<g transform="translate(${x} ${y})">${s}</g>`
+  // Match the lens badge in the building cards. Centre the whole pair using
+  // its rendered SVG bounds, including the actual width of the serif name.
+  function serviceName(x, y, [key, name], size = 26) {
+    const badge =
+      `<image href="${medallion}" width="36" height="36" y="-26" aria-hidden="true"/>` +
+      icon(18, -8.5, key, 24)
+    const pair = `<g class="service-pair">${badge}${label(41, 0, name, size, "subtitle")}</g>`
+    return `<g class="job-name">${translate(x, y, pair)}</g>`
+  }
   // A part keeps a label, its icons and the relevant line together. Transparent
   // padding bridges the spaces between small marks without changing the drawing.
   function part(id, body, area) {
@@ -387,7 +398,7 @@ export function illustration(q, links) {
       part(
         "inn",
         path("M221 1310V1240", "service", false) +
-          label(221, 1352, "Innkeeper", 27, "subtitle job-name") +
+          serviceName(221, 1352, buyers[1].job, 27) +
           benefits(221, 1395, 2, "housing", "merchant") +
           '<path class="line service" d="M221 1422V1461"/>',
         [65, 1270, 319, 192],
@@ -411,8 +422,8 @@ export function illustration(q, links) {
         light.job[0],
         '<path class="line service" d="M221 ' +
           (apoth || mills ? 447 : 471) +
-          'V485"/>' +
-          label(221, 509, light.job[1], 26, "subtitle job-name") +
+          'V479"/>' +
+          serviceName(221, 509, light.job) +
           (mills
             ? yieldLayer(label(177, 547, "+10% growth", 25)) + amount(302, 539, 1, "engineer", 25)
             : apoth
@@ -480,7 +491,7 @@ export function illustration(q, links) {
         part(
           southBuyer.job[0],
           path("M359 1575H716", "service", false) +
-            label(530, 1546, southBuyer.job[1], 26, "subtitle job-name") +
+            serviceName(530, 1546, southBuyer.job) +
             (apoth
               ? yieldLayer(label(445, 1623, "+10 HP", 25)) +
                 amount(540, 1615, 1, "general", 25) +
@@ -536,8 +547,8 @@ export function illustration(q, links) {
       civic(2121, top + 387, "chemistry", ["Chemistry"]) +
       part(
         "pharmacologist",
-        path(`M2121 ${top + 291}v-30`, "service", false) +
-          label(2121, top + 316, university.job[1], 26, "subtitle job-name") +
+        path(`M2121 ${top + 285}v-24`, "service", false) +
+          serviceName(2121, top + 316, university.job) +
           benefits(2121, top + 346, "10%", "science", "scientist") +
           `<path class="line service" d="M2121 ${top + 367}v16"/>`,
         [1960, top + 267, 345, 115],
@@ -573,7 +584,7 @@ export function illustration(q, links) {
           part(
             b.job[0],
             rule(1980, y + 244, 281) +
-              label(2121, y + 273, b.job[1], 25, "subtitle job-name") +
+              serviceName(2121, y + 274, b.job, 25) +
               benefits(2121, y + 303, 2, "tourism", "engineer"),
             [1970, y + 244, 300, 82],
           ) +
@@ -603,7 +614,7 @@ export function illustration(q, links) {
       part(
         garden.job[0],
         path(`M2121 1437V1547Q2121 1575 2093 1575H${saleX + 137}`, "service", false) +
-          label(1994, 1546, garden.job[1], 26, "subtitle job-name") +
+          serviceName(1994, 1546, garden.job) +
           benefits(1994, 1615, 2, "tourism", "artist"),
         [1878, 1500, 248, 151],
       ) +
@@ -640,8 +651,8 @@ export function illustration(q, links) {
       part("wonderUnlock", path("M2121 952V1012", "service", false)) +
       part(
         "stage",
-        path("M2121 706V676", "service", false) +
-          label(2121, 731, amph.job[1], 26, "subtitle job-name") +
+        path("M2121 700V676", "service", false) +
+          serviceName(2121, 731, amph.job) +
           benefits(2121, 761, 2, "tourism", "artist") +
           '<path class="line service" d="M2121 782V798"/>',
         [1960, 682, 345, 115],
@@ -657,9 +668,9 @@ export function illustration(q, links) {
           panel(1961, y, 319, 175) +
             buildingRow(1961 + 319 / 2, y + 50, b, 76, 25, lines) +
             rule(1980, y + 93, 281) +
-            label(2121, y + 119, b.job[1], 25, "subtitle job-name") +
-            amount(2080, y + 146, 2, "tourism", 24) +
-            amount(2162, y + 146, 1, "artist", 24),
+            serviceName(2121, y + 123, b.job, 25) +
+            amount(2080, y + 151, 2, "tourism", 24) +
+            amount(2162, y + 151, 1, "artist", 24),
         )
       })
       .join("")
