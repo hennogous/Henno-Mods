@@ -78,8 +78,12 @@ do
     -- when a mod update removes a clue or changes its position in SQL order.
     -- The caller withdraws losing terms before publishing replacements.
     function siteGates.set(center,id,value)
+        -- Even the saved bookkeeping shares the City Center's property
+        -- channel with native modifiers. A retained term already owns all
+        -- its points. Only a transition should publish the named flag.
+        if center:GetProperty(id)==value then return end
         local code = codes[id]
-        if code and center:GetProperty(id)~=value then
+        if code then
             local key = 'CSC_AL_CODE_'..DB.MakeHash(id)
             changeGates(center,code,value==1 and 1 or -1)
             center:SetProperty(key,value==1 and code or nil)
@@ -871,7 +875,9 @@ function pairPolicy.update(city,center,player,profile,cue,turn,ownerKey)
         center:SetProperty(ownerKey,player)
     end
     slot[key]=nextRules
-    center:SetProperty(key..'_ACTIVE',#nextRules>0 and 1 or nil)
+    -- Check the saved marker too so a plan change still repairs old saves.
+    local active=#nextRules>0 and 1 or nil
+    if center:GetProperty(key..'_ACTIVE')~=active then center:SetProperty(key..'_ACTIVE',active) end
 end
 
 -- Native production preferences. A normal city review supplies
@@ -1083,7 +1089,9 @@ for mod in GameInfo.Modifiers() do
 end
 local key='CSC_AI_LIGHT_CUSTOMER_HASH'
 local function clearCustomer(city,center)
-    local id=ids[center:GetProperty(key)]
+    local saved=center:GetProperty(key)
+    if saved==nil then return end
+    local id=ids[saved]
     if id then siteGates.set(center,id,0) end
     center:SetProperty(key,nil)
 end
@@ -1661,7 +1669,9 @@ local function setGuards(city,center,wanted)
         local hash=DB.MakeHash(rule)
         if center:GetProperty(slot..i)~=hash then center:SetProperty(slot..i,hash) end
     end
-    if #wanted>0 then center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',city:GetOwner()) end
+    if #wanted>0 and center:GetProperty('CSC_AI_LOCAL_CUE_OWNER')~=city:GetOwner() then
+        center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',city:GetOwner())
+    end
     if count~=#wanted then center:SetProperty(slot..'COUNT',#wanted) end
 end
 function servicePolicy.clearProtection(city,center) setGuards(city,center,{}) end
@@ -3822,11 +3832,11 @@ local function publishCustomerPattern(city,center,pid,host,pattern,target,turn)
             city:SetProperty(id..'_BOUND',1)
         end
         siteGates.set(center,id,1)
-        center:SetProperty(patternKey..i,hashes[i])
+        if center:GetProperty(patternKey..i)~=hashes[i] then center:SetProperty(patternKey..i,hashes[i]) end
     end
-    center:SetProperty(patternKey..'COUNT',#wanted>0 and #wanted or nil)
+    if count~=#wanted then center:SetProperty(patternKey..'COUNT',#wanted>0 and #wanted or nil) end
     if #wanted>0 then
-        center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',pid)
+        if center:GetProperty('CSC_AI_LOCAL_CUE_OWNER')~=pid then center:SetProperty('CSC_AI_LOCAL_CUE_OWNER',pid) end
         print(pattern.gain<0 and 'CSC_LITE_EXACT_SUPPLIER_GUARD' or 'CSC_LITE_SERVICE_SITE_PATTERN',
             turn,pid,city:GetID(),host.DistrictType,target,
             pattern.gain,table.concat(wanted,','))

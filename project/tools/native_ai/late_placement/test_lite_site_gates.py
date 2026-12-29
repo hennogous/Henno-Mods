@@ -94,8 +94,10 @@ class SharedClues(unittest.TestCase):
         # These lines all pass through (0,0). Re-publishing is idempotent.
         choices = [307*i for i in range(7)] + [-1001,-2002]
         for i in choices:
-            for _ in range(2):
-                self.gates.set(self.city,self.ids[i],1)
+            self.gates.set(self.city,self.ids[i],1)
+            writes = self.city.count()
+            self.gates.set(self.city,self.ids[i],1)
+            self.assertEqual(self.city.count(), writes)
         self.assertEqual(self.city.props['CSC_AL_C0_0_0'],7)
         self.check_active(choices)
         while choices:
