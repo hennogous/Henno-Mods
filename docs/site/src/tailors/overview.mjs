@@ -117,13 +117,15 @@ export function placement() {
  </div>`
 }
 const escape = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-function list(items) {
-  const inline = (s) =>
-    escape(s).replace(/\{\{(\w+)\}\}/g, (_, k) =>
-      ["base", "spec", "sales", "goods"].includes(k)
-        ? `<img class="y-icon" alt="" src="${base}images/CSC_TextIcons_${k[0].toUpperCase() + k.slice(1)}.png">`
+export const inline = (s) =>
+  escape(s).replace(/\{\{(\w+)\}\}/g, (_, k) =>
+    ["base", "spec", "sales", "goods"].includes(k)
+      ? `<img class="y-icon" alt="" src="${base}images/CSC_TextIcons_${k[0].toUpperCase() + k.slice(1)}.png">`
+      : ["food", "science"].includes(k)
+        ? `<img class="y-icon" alt="" src="${base}images/${k}.png">`
         : art(k, "y-icon"),
-    )
+  )
+export function list(items) {
   return (
     "<ul>" +
     items
