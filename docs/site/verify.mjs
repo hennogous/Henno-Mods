@@ -384,7 +384,16 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     const source = fs.readFileSync("../content/quarters/" + id + ".md", "utf8")
     const rules = [...source.matchAll(/^\s*\* (.+)$/gm)].map((m) => m[1].trim())
     assert.deepEqual(Object.values(design.rules).flat().flatMap(bullets), rules)
-    assert.equal($(".reference > ul li").length, rules.length)
+    const sections = $(".reference > .rule-section")
+    assert.equal(sections.length, 4)
+    for (const [i, section] of sections.toArray().entries()) {
+      const panel = $(section).children(".stat-box")
+      assert.equal(panel.find("h3").text(), "Traits")
+      assert.equal(panel.find("dt").length, i === 1 && id !== "bakers" ? 3 : 4)
+      assert.equal(panel.find("dt").last().text(), "Maintenance cost")
+      assert($(section).find(".rule-text > ul > li").length > 0)
+    }
+    assert.equal($(".reference > ul li,.rule-section li,.rule-section dt").length, rules.length)
     const group = catalogue("#" + id).closest(".quarter-materials")
     assert.equal($(".quarter-materials").length, 1)
     assert.equal($(".reference table,.resource-key").length, 0)

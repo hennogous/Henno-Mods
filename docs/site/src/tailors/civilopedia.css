@@ -1,6 +1,16 @@
 /* Civilopedia navigation and page surfaces.
    The paper is a small tiled grain, independent of screen resolution. */
+:root {
+  --paper-light: radial-gradient(ellipse at 47% 40%, #e0d4bc, #c9baa1 85%, #b5a389);
+  --paper-shadow: inset 0 0 24px #63492855;
+}
+:root[saved-theme="dark"] {
+  --paper-light: radial-gradient(ellipse at 48% 42%, #30353d, #202731 78%, #191f29);
+  --paper-shadow: inset 0 0 22px #090e17a8;
+}
 .civilopedia {
+  background-color: var(--paper-base);
+  isolation: isolate;
   --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.38' numOctaves='4' stitchTiles='stitch' seed='8'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='.32'/%3E%3C/svg%3E");
 }
 .civilopedia header {
@@ -96,9 +106,6 @@
   color: var(--muted);
   margin: 0 4px 5px;
 }
-.civilopedia .schematic figure {
-  overflow: visible;
-}
 .civilopedia .schematic figure svg {
   margin-block: -1% -1.5%;
 }
@@ -127,16 +134,29 @@
   color: #dfcca2;
   border-color: #e5c78555;
 }
-.civilopedia :is(main, .building-card .entry, .page-heading) {
-  --paper-shadow: inset 0 0 24px #63492855;
-  background:
-    var(--paper-grain), radial-gradient(ellipse at 47% 40%, #e0d4bc, #c9baa1 85%, #b5a389);
-  background-blend-mode: soft-light, normal;
-  background-attachment: var(--paper-attachment, fixed);
+/* A viewport-sized paper layer stays in place as text scrolls.
+   Match the sticky heading to the same texture origin and gradient size. */
+.civilopedia::before {
+  content: "";
+  position: fixed;
+  inset: var(--bar) 0 0 var(--rail);
+  pointer-events: none;
+  z-index: -1;
+  will-change: transform;
 }
-.civilopedia main {
-  outline: 1px solid #6f5c46;
-  outline-offset: -1px;
+.civilopedia::before,
+.civilopedia .page-heading,
+.civilopedia .building-card .entry {
+  background:
+    var(--paper-grain),
+    var(--paper-light) var(--paper-base);
+  background-blend-mode: soft-light, normal;
+}
+.civilopedia::before,
+.civilopedia .page-heading {
+  background-size:
+    auto,
+    100% calc(100lvh - var(--bar));
 }
 .civilopedia .folio-heading {
   display: flex;
@@ -387,14 +407,6 @@
   --production: #ffac5c;
   --gold: #ffdc72;
   --gold-edge: #fcd477;
-}
-[saved-theme="dark"] .civilopedia :is(main, .building-card .entry, .page-heading) {
-  background:
-    var(--paper-grain), radial-gradient(ellipse at 48% 42%, #30353d, #202731 78%, #191f29);
-  background-blend-mode: soft-light, normal;
-  background-attachment: var(--paper-attachment, fixed);
-  outline-color: #927a54;
-  --paper-shadow: inset 0 0 22px #090e17a8;
 }
 [saved-theme="dark"] .civilopedia .schematic svg .panel.optional {
   stroke: #b19d7f;
@@ -692,14 +704,13 @@
    Paint the edge shadow once across both, above the scrolling content. */
 .civilopedia main::after {
   content: "";
-  position: absolute;
-  inset: 0;
+  position: fixed;
+  inset: var(--bar) 0 0 var(--rail);
   z-index: 4;
   pointer-events: none;
   box-shadow: var(--paper-shadow);
 }
 .civilopedia .building-card .entry {
-  --paper-attachment: scroll;
   box-shadow: var(--paper-shadow);
 }
 .civilopedia .page-heading :is(.intro, .schematic-heading) {
@@ -763,8 +774,9 @@
   margin-block: 24px;
 }
 @media (max-width: 700px) {
-  .civilopedia .drawing {
-    overflow: auto;
+  .civilopedia .drawing.enlarged {
+    overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: thin;
   }
   .civilopedia .drawing.enlarged svg {

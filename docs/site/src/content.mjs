@@ -83,6 +83,43 @@ const tabNames = {
   "stage-4---specialty-goods-building": "Stage 4",
 }
 
+// The leading facts end at maintenance. Quarter adjacency rules follow
+// a divider, while building rules continue in the same Markdown list.
+function layoutTraits($) {
+  $("li.maintenance").each((_, end) => {
+    const list = $(end).parent()
+    const facts = $(end).prevAll("li").toArray().reverse().concat(end)
+    const panel = $('<div class="stat-box"><h3>Traits</h3><dl></dl></div>')
+    for (const fact of facts) {
+      const row = $(fact)
+      const html = (row.children("p").first().html() ?? row.html()).trim()
+      const match = html.match(
+        /^(Main yield focus:|Base cost:|Maintenance cost:|Costs|Requires|(?:Water Mill |Wind Mill )?Unlocks at)\s+(.+)$/i,
+      )
+      if (!match) throw Error("Unknown Quarter trait: " + row.text())
+      const [, label, value] = match
+      const term = label === "Costs" ? "Cost" : label.replace(/:$/, "")
+      panel.find("dl").append(`<div><dt>${term}</dt><dd>${value}</dd></div>`)
+      row.remove()
+    }
+
+    const layout = $('<div class="rule-section"><div class="rule-text"></div></div>')
+    layout.prepend(panel)
+    const rules = layout.find(".rule-text")
+    const first = list.prev().is("p") && list.prev().prev().is("h2") ? list.prev() : list
+    first.before(layout)
+    if (!first.is("ul")) rules.append(first)
+    if (list.children("li").length) {
+      rules.append(list)
+    } else {
+      const divider = list.next("hr")
+      rules.append(divider.next("ul"))
+      divider.remove()
+      list.remove()
+    }
+  })
+}
+
 export const pages = documents.map(({ file, title, markdown }) => {
   const id = slug(file),
     key = file.split("/").pop(),
@@ -130,6 +167,7 @@ export const pages = documents.map(({ file, title, markdown }) => {
       .filter((_, el) => $(el).text().startsWith("Italicized materials"))
       .remove()
     table.remove()
+    layoutTraits($)
   }
   $(".quarter-schematic").each((_, el) => {
     const frame = $(el).find("iframe"),

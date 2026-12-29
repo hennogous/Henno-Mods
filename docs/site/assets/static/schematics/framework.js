@@ -119,9 +119,14 @@ function node(id, x, y, w = 182, h = 174) {
   })
   links.push(["quarter", id])
 }
-function material(id, x, y, w = 274, h = 148) {
+// Align the improvement with its buyer. In the complete drawings the
+// resource and its adjacency sit on the outer side of that transaction.
+function material(id, improvementX, y, w = 274, h = 148) {
   const active = view === "materials",
-    isBase = id === "base"
+    isBase = id === "base",
+    side = isBase ? -1 : 1,
+    x = overview ? improvementX + side * 60 : improvementX,
+    resourceX = x + side * 73
   group(id, () => {
     ticket(x - w / 2, y - h / 2, w, h, active ? "material current" : "material")
     text(
@@ -132,12 +137,20 @@ function material(id, x, y, w = 274, h = 148) {
       active ? "white" : ink,
     )
     if (overview) {
-      text(x - 74, y - 6, "Resources", 17, ochre)
-      text(x + 68, y - 6, "Improvements", 17, ochre)
-      ic(x - 75, y + 34, isBase ? "COTTON" : "DYES", 62)
+      text(resourceX, y - 6, "Resources", 17, ochre)
+      text(improvementX, y - 6, "Improvements", 17, ochre)
+      ic(resourceX, y + 34, isBase ? "COTTON" : "DYES", 62)
     } else text(x, y - 5, "Improvements", 19, active ? "white" : muted)
-    ic(x + (overview ? 68 : 0), y + 36, isBase ? "plantation" : "mine", 57)
+    ic(improvementX, y + 36, isBase ? "plantation" : "mine", 57)
   })
+  if (overview) {
+    connect(id + "Border", "adjacency", [id, "quarter"], () => {
+      const start = y + h / 2 + 12
+      band(resourceX, start, 90, orange, 72)
+      amount(resourceX + side * 46, start + 36, 1, "production", 18)
+    })
+    modeLine(id, [817 + side * 76, y], [x - side * (w / 2 + 4), y])
+  }
 }
 function mode(x, y) {
   group("mc", () => {
@@ -305,22 +318,13 @@ function full(rate, five) {
     },
     "stage1",
   )
-  material("base", 573, 104, 266)
-  material("spec", 1060, 104, 266)
+  const firstX = 598,
+    thirdX = 1035
+  material("base", firstX, 104, 266)
+  material("spec", thirdX, 104, 266)
   mode(817, 104)
-  modeLine("base", [742, 103], [709, 103])
-  modeLine("spec", [893, 103], [924, 103])
   legend(1414, 57)
-  text(804, 244, "Adjacent", 23, "#999")
-  for (const [id, x] of [
-    ["base", 476],
-    ["spec", 1156],
-  ]) {
-    connect(id + "Border", "adjacency", [id, "quarter"], () => {
-      band(x, 187, 90, orange, 72)
-      amount(id === "spec" ? x + 45 : x - 49, 224, 1, "production", 18)
-    })
-  }
+  text(817, 244, "Adjacent", 23, "#999")
   group("river", () => {
     ic(301, 238, "river", 64)
     if (!simple) {
@@ -329,12 +333,12 @@ function full(rate, five) {
     }
   })
   links.push(["quarter", "river"], ["stage1", "base", "spec"])
-  node("first", 598, 433, 192, 182)
-  node("third", 1035, 433, 192, 182)
-  node("second", 598, 734, 192, 182)
-  vertical("base", "first", 598, 182, 338)
-  vertical("spec", "third", 1035, 182, 338)
-  vertical("first", "second", 598, 528, 639, 1, -1)
+  node("first", firstX, 433, 192, 182)
+  node("third", thirdX, 433, 192, 182)
+  node("second", firstX, 734, 192, 182)
+  vertical("base", "first", firstX, 182, 338)
+  vertical("spec", "third", thirdX, 182, 338)
+  vertical("first", "second", firstX, 528, 639, 1, -1)
   sale("first", "third", 698, 935, 433)
   customer("sales2", 145, 455, 242, 190)
   customer("market", 145, 752, 242, 190)

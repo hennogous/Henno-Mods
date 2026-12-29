@@ -11,14 +11,16 @@
   <!-- The notification ring breaks into three short segments at lower left. -->
   <circle cx="50" cy="50" r="44" fill="none" stroke="#d4d9e7" stroke-width="7.5"
           pathLength="360" stroke-dasharray="260 11 19 11 19 11 19 10" transform="rotate(185 50 50)"/>
-  <g stroke="#343841" stroke-width="2" stroke-linejoin="round">
-    <path d="M18 33 46 21 82 30 58 43Z" fill="url(#lid)"/>
-    <path d="m18 33 40 10v37L18 68Z" fill="url(#wood)"/>
-    <path d="M58 43 82 30v34L58 80Z" fill="#525763"/>
-    <path d="m31 36 27-12M44 40l27-13M31 38v33m13-30v34M70 37v33" fill="none"/>
-  </g>
-  <g fill="none" stroke-linejoin="round">
-    <path d="M21 36 55 45V76L21 66Zm1 30 32-21" stroke="#e1e2e4" stroke-width="5"/>
-    <path d="M61 45 80 34V63L61 75Zm0 0 18 18" stroke="#bfc2c8" stroke-width="4"/>
+  <g transform="translate(50 50) scale(.8 .9) translate(-50 -50)">
+    <g stroke="#343841" stroke-width="2" stroke-linejoin="round">
+      <path d="M18 33 46 21 82 30 58 43Z" fill="url(#lid)"/>
+      <path d="m18 33 40 10v37L18 68Z" fill="url(#wood)"/>
+      <path d="M58 43 82 30v34L58 80Z" fill="#525763"/>
+      <path d="m31 36 27-12M44 40l27-13M31 38v33m13-30v34M70 37v33" fill="none"/>
+    </g>
+    <g fill="none" stroke-linejoin="round">
+      <path d="M21 36 55 45V76L21 66Zm1 30 32-21" stroke="#e1e2e4" stroke-width="5"/>
+      <path d="M61 45 80 34V63L61 75Zm0 0 18 18" stroke="#bfc2c8" stroke-width="4"/>
+    </g>
   </g>
 </svg>
