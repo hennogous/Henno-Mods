@@ -170,12 +170,38 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     const id = path.split("/")[1]
     const jobs = $(".schematic .job-name")
     assert.equal(jobs.length, { bakers: 5, tailors: 6, apothecaries: 3 }[id], file)
+    assert.equal($("dialog[data-service]").length, jobs.length, file)
     for (const job of jobs.toArray()) {
       const images = $(job).find(".service-pair image")
       assert.equal(images.length, 2, file)
       assert.match(images.first().attr("href"), /CSC_ServiceMedallion.*\.webp$/)
       const icon = images.last().attr("href")
-      assert($(`.building-card .job-icon[src="${icon}"]`).length, icon)
+      const key = $(job).find(".service-pair").attr("data-service")
+      const card = $(`dialog#card-service-${key}[data-service="${key}"]`)
+      assert.equal(card.length, 1, icon)
+      assert.equal(card.find("h2").text(), $(job).text())
+      assert.equal(card.find(".portrait .job-icon").attr("src"), icon)
+      assert($(`.service-list a[href="#card-service-${key}"] img[src="${icon}"]`).length, icon)
+      assert.deepEqual(
+        card.find(".chapter h3").toArray().map((h) => $(h).text()),
+        ["Description", "Supply Chains", "Historical Context"],
+      )
+      assert(card.find(".chapter").first().text().includes($(job).text()))
+      assert(card.find(".chapter").eq(1).find("p").length >= 2)
+      assert(card.find(".chapter").last().find("p").text().length > 0)
+      assert(card.find(".facts a.item").length >= 2)
+      assert.equal(card.find(".transactions").length, 0)
+    }
+    for (const [resource, label] of [
+      ["SHEEP", "Wool (Sheep)"],
+      ["CATTLE", "Dairy (Cattle)"],
+      ["WINE", "Grapes (Wine)"],
+    ]) {
+      const item = $(`.schematic [data-resource="${resource}"]`)
+      if (!item.length) continue
+      assert(item.attr("aria-label").startsWith(label), label)
+      assert($("#card-quarter .facts").text().includes(label), label)
+      assert($(".quarter-materials").text().includes(label), label)
     }
   }
   if (path === "") {
@@ -263,7 +289,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       "broadway",
       "sydney",
     ]
-    assert.equal($("dialog.building-card").length, buildings.length + 1)
+    assert.equal($("dialog[data-building]").length, buildings.length + 1)
     assert.deepEqual(
       $(".layers input:checked")
         .toArray()
@@ -289,7 +315,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     assert(connections("quarter", noSales).has("hub"))
     assert.equal($(".transaction-layer .line.service, .transaction-layer .band").length, 0)
     assert.equal(
-      $(".building-card .card-title + .card-scroll > .card-page").length,
+      $("dialog[data-building] .card-title + .card-scroll > .card-page").length,
       buildings.length + 1,
     )
     const quarter = $("#card-quarter")
@@ -313,14 +339,6 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     for (const maker of ["workshop", "tailor", "fashion"]) {
       assert(quarter.find('a[href="#card-' + maker + '"]').length)
       assert($("#card-" + maker).find('a[href="#card-quarter"] img').length)
-    }
-    for (const link of $(".building-card a").toArray()) {
-      const href = $(link).attr("href")
-      assert(
-        href.startsWith("#card-") &&
-          $(href).is("dialog.building-card") &&
-          !$(link).closest(href).length,
-      )
     }
     for (const id of buildings) {
       assert.equal($(`.schematic [data-part="${id}"]`).length, 1)
@@ -597,7 +615,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       $(".schematic [data-resource]").length,
       Object.values(design.materials).flat().length,
     )
-    assert.equal($(".building-card").length, { tailors: 11, apothecaries: 8, bakers: 10 }[id])
+    assert.equal($("dialog[data-building]").length, { tailors: 11, apothecaries: 8, bakers: 10 }[id])
     assert.equal(
       $(".schematic figcaption").text().trim(),
       "Hover to focus. Click for more details.",
@@ -659,11 +677,16 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       assert.equal(note.find("img").length, 2)
     }
     for (const el of $(".building-card").toArray()) {
-      const key = $(el).attr("data-building")
-      assert(parts.has(key), key)
+      const building = $(el).attr("data-building")
+      const key = $(el).attr("id")
+      if (building) assert(parts.has(building), building)
       assert(!/\[ICON_|\[NEWLINE\]|\{LOC_|\{\{|undefined|NaN/.test($(el).text()), key)
-      if (key !== "quarter") assert($(el).find(".transactions .exchange[data-partner]").length, key)
-      for (const a of $(el).find("a").toArray()) assert($(a).attr("href") !== "#card-" + key)
+      if (building && building !== "quarter")
+        assert($(el).find(".transactions .exchange[data-partner]").length, key)
+      for (const a of $(el).find("a").toArray()) {
+        const href = $(a).attr("href")
+        assert(href.startsWith("#card-") && href !== "#" + key && $(href).is("dialog.building-card"), href)
+      }
     }
     if (id === "bakers") {
       assert(connections("water").has("river") && !connections("wind").has("river"))

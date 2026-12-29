@@ -91,7 +91,7 @@ function venue(index, x, top, w) {
 export function atlas() {
   return `<div class="map-scroll" tabindex="0" aria-label="Illustrated Tailors’ Quarter. Scroll sideways on small screens."><div class="town">
  ${landscape()}
- ${at(158, 58, 208, pins("base", resources() + `<span><b>Base</b><small>Cotton · Sheep</small></span>`, "w t f"), "field")}
+ ${at(158, 58, 208, pins("base", resources() + `<span><b>Base</b><small>Cotton · Wool (Sheep)</small></span>`, "w t f"), "field")}
  ${at(588, 57, 286, pins("special", resources(true) + `<span><b>Specialty</b><small>Dyes · Silk · Silver</small></span>`, "f"), "field")}
  ${makers
    .map((m, i) =>

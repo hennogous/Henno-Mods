@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 86" preserveAspectRatio="none">
+  <defs>
+    <g id="quarter" stroke-linejoin="round">
+      <path d="M0-12 10.4-6V6L0 12-10.4 6V-6Z" fill="#584026" stroke="#ffe2a0" stroke-width="1.7"/>
+      <path d="M-6 4V0L-3-3 0 0V4M-1-2V-4L2-7 6-4V4H2V-1" fill="#ffe5aa"/>
+    </g>
+    <g id="field" stroke="#ffe2a0" stroke-width="1.2">
+      <path d="M0-7 6-3.5V3.5L0 7-6 3.5V-3.5Z" fill="#584026"/>
+      <path d="M-4 0 0-4M-3 3 3-3M0 4 4 0" fill="none"/>
+    </g>
+    <g id="stop" stroke="#5d4023" stroke-width="1.4" fill="#ffe2a0">
+      <circle r="4.3"/>
+      <circle r="1.5" stroke="none" fill="#5d4023"/>
+    </g>
+    <path id="roads" d="M76 78Q103 61 133 63T184 46L218 26Q233 19 252 30T297 53L337 70M184 46Q168 25 139 28T96 15M574 33Q597 52 623 54T673 35Q694 21 716 30L760 58Q778 70 801 55T857 51M673 35Q690 67 727 81"/>
+  </defs>
+  <g fill="none" stroke-linecap="round">
+    <use href="#roads" stroke="#fce2a1" stroke-width="3.5" opacity=".7"/>
+    <use href="#roads" stroke="#432c1b" stroke-width="2.4" stroke-dasharray="1 5"/>
+  </g>
+  <use href="#field" x="135" y="28"/>
+  <use href="#stop" x="127" y="63"/>
+  <use href="#quarter" x="184" y="46"/>
+  <use href="#stop" x="231" y="23"/>
+  <use href="#field" x="297" y="53"/>
+  <use href="#field" x="623" y="54"/>
+  <use href="#quarter" x="673" y="35"/>
+  <use href="#stop" x="704" y="69"/>
+  <use href="#stop" x="776" y="63"/>
+  <use href="#field" x="822" y="47"/>
+</svg>

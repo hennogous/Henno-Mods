@@ -154,7 +154,7 @@ function update() {
         .querySelector("span")
         .firstChild.textContent.replace("*", "")
         .toLowerCase()
-        .replace("sheep", "wool")
+        .replace(" (sheep)", "")
         .replace("llamas", "llama wool")
     for (const el of find('.party[data-go="' + key + '"],.chip[data-go="' + key + '"]')) {
       el.querySelector("img").src = picked.querySelector("img").src

@@ -6,7 +6,7 @@ title: Tailors' Quarter
 
 | | Standard game | Mods |
 |---|---|---|
-| {{base}} Base Materials | Cotton, *Sheep* | Bamboo (R2), Flax (CSC), Hemp (CH), *Llamas* (LAR) |
+| {{base}} Base Materials | Cotton, *Wool (Sheep)* | Bamboo (R2), Flax (CSC), Hemp (CH), *Llamas* (LAR) |
 | {{spec}} Specialty Materials | Dyes, Silk, Silver | *Cashmere* (R2), Gold (R2 / SR) |
 
 Italicized materials require **Include animal resources**.

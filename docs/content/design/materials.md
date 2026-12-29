@@ -8,12 +8,12 @@ Many resources from the standard game (including Rise & Fall, Gathering Storm an
 
 Supply chains also use resources from popular mods. Enable **Remove unused modded resources** to keep only the resources from those mods that supply a Quarter. Select a mod code below to see its source.
 
-Materials marked with **\*** require **Include animal resources**. This setting is off by default. When enabled, Cattle appear as Dairy and Sheep as Wool.
+Materials marked with **\*** require **Include animal resources**. This setting is off by default. Names in parentheses give the original resource names from the standard game.
 
 | Quarter | Base materials (Standard) | Base materials (Mods) | Specialty materials (Standard) | Specialty materials (Mods) |
 |---------|--------------------------|----------------------|-------------------------------|---------------------------|
-| **Bakers'** | Bananas, *Cattle*, Maize, Rice, Wheat | Barley (R2), Flax (CSC), Quinoa (LAR), Sorghum (R2) | Cocoa, Coffee, Grapes (Wine), *Honey*, Olives, Salt, Spices, Sugar, Tea | Berries (R2), Dates (R2), Poppies (R2), Saffron (R2), Strawberry (R2), Sugar Maple (R2), Tomato (R2) |
-| **Tailors'** | Cotton, *Sheep* | Bamboo (R2), Flax (CSC), Hemp (CH), *Llamas* (LAR) | Dyes, Silk, Silver | *Cashmere* (R2), Gold (R2/SR) |
+| **Bakers'** | Bananas, *Dairy (Cattle)*, Maize, Rice, Wheat | Barley (R2), Flax (CSC), Quinoa (LAR), Sorghum (R2) | Cocoa, Coffee, Grapes (Wine), *Honey*, Olives, Salt, Spices, Sugar, Tea | Berries (R2), Dates (R2), Poppies (R2), Saffron (R2), Strawberry (R2), Sugar Maple (R2), Tomato (R2) |
+| **Tailors'** | Cotton, *Wool (Sheep)* | Bamboo (R2), Flax (CSC), Hemp (CH), *Llamas* (LAR) | Dyes, Silk, Silver | *Cashmere* (R2), Gold (R2/SR) |
 | **Apothecaries'** | Cocoa, Coffee, *Honey*, Incense, Olives, Spices, Tea, Tobacco | Algae (R2), Aloe (R2), Cannabis (CH), Coca (LAR), *Coral* (R2/SO), Hemp (CH), Kelp (SO), Medicinal Herbs (R2), Mushrooms (R2), Poppies (R2), Sandalwood (R2), Seashells (R2), *Sponge* (R2), Yerba Mate (LAR) | Copper, Iron, Mercury, Silver | Gold (R2/SR) |
 
 ---

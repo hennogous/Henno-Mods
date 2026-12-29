@@ -2,7 +2,7 @@
 import { pedia } from "./pedia.mjs"
 const { q } = Astro.props
 const { buyers, makers, producers, transfers, names, icon, resourceList, first } = q
-const { chapters, quarterFacts } = pedia(q)
+const { chapters, quarterFacts, serviceChapters } = pedia(q)
 const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1)
 const y = (n: string, k: string) =>
   `<span class="yield-token" title="${capitalize(k)}">${n}${icon(k, "y-icon")}<span class="visually-hidden"> ${capitalize(k)}</span></span>`
@@ -64,6 +64,7 @@ const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }
   return {
     key,
     title,
+    service: null,
     producer,
     host: key === "quarter" ? "" : (customer?.host ?? names.quarter),
     i,
@@ -71,13 +72,24 @@ const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }
     rows,
   }
 })
+const serviceCards = buyers.filter((b) => b.job).map((service) => ({
+  key: "service-" + service.job[0],
+  title: service.job[1],
+  service,
+  producer: null,
+  host: service.district ? service.host : service.title,
+  i: service.i,
+  services: [service],
+  rows: [],
+}))
 ---
 
-{cards.map(({ key, title, producer, host, i, services, rows }) => (
+{[...cards, ...serviceCards].map(({ key, title, producer, host, i, service, services, rows }) => (
   <dialog
     class="building-card"
     id={"card-" + key}
-    data-building={key}
+    data-building={service ? undefined : key}
+    data-service={service?.job[0]}
     aria-labelledby={"name-" + key}
   >
     <article class="entry">
@@ -101,7 +113,11 @@ const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }
         <div class="card-page">
           <div class="facts">
             <div class="portrait">
-              <img src={q.portrait(key)} alt="" width="256" height="256" />
+              {service ? (
+                <Fragment set:html={icon(service.job[0], "medallion")} />
+              ) : (
+                <img src={q.portrait(key)} alt="" width="256" height="256" />
+              )}
             </div>
             {producer && i > 0 && (
               <div class="stat-box">
@@ -127,7 +143,34 @@ const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }
                 </div>
               </div>
             )}
-            {key === "quarter" ? (
+            {service ? (
+              <div class="stat-box">
+                <h3>Requirements</h3>
+                <div class="stat-group">
+                  <h4>{["Gunpowder", "Chemistry"].includes(makers[i].civic) ? "Technology" : "Civic"}</h4>
+                  <div>{makers[i].civic}</div>
+                </div>
+                <div class="stat-group">
+                  <h4>{service.district ? "Customer building" : "Wonder"}</h4>
+                  <a class="item" href={"#card-" + service.key}>
+                    <Fragment set:html={icon(service.key)} />
+                    {service.title}
+                  </a>
+                </div>
+                <div class="stat-group">
+                  <h4>Adjacent supplier</h4>
+                  {producers.filter((m) => m.i === i).map((m, j) => (
+                    <Fragment>
+                      {j > 0 && <small>or</small>}
+                      <a class="item concept" href={"#card-" + m.key}>
+                        <Fragment set:html={icon(m.key)} />
+                        {m.title}
+                      </a>
+                    </Fragment>
+                  ))}
+                </div>
+              </div>
+            ) : key === "quarter" ? (
               <Fragment>
                 <div class="stat-box">
                   <h3>Requirements</h3>
@@ -248,7 +291,7 @@ const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }
                 <h3>Local Supply</h3>
                 <div class="stat-group">
                   <div>
-                    {!producer && (
+                    {!producer && !service && (
                       <Fragment>
                         The{" "}
                         {producers
@@ -264,7 +307,7 @@ const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }
                         needs an adjacent improved{" "}
                       </Fragment>
                     )}
-                    {producer && "Adjacent improved "}Base Material
+                    {(producer || service) && "Adjacent improved "}Base Material
                     {i === 2 && " and an adjacent improved Specialty Material"}.
                   </div>
                   <small>
@@ -277,7 +320,7 @@ const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }
             )}
           </div>
           <div class="chapters">
-            {chapters(key, host, producer, services).map(({ heading, body }) => (
+            {(service ? serviceChapters(service) : chapters(key, host, producer, services)).map(({ heading, body }) => (
               <div class="chapter">
                 <h3>{heading}</h3>
                 <div set:html={body} />
@@ -367,12 +410,17 @@ const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }
     card.showModal()
     contents(card).scrollTop = scroll
   }
-  for (const card of document.querySelectorAll<HTMLDialogElement>("dialog[data-building]")) {
-    const triggers = figure?.querySelectorAll<SVGGElement>(
-      '[data-part="' + card.dataset.building + '"]',
+  for (const card of document.querySelectorAll<HTMLDialogElement>("dialog.building-card")) {
+    const selector = card.dataset.service
+      ? `[data-service="${card.dataset.service}"]`
+      : `[data-part="${card.dataset.building}"]`
+    // A Wonder and its Service share one hover group but have sibling buttons.
+    const triggers = Array.from(
+      figure?.querySelectorAll<SVGGElement>(selector) ?? [],
+      (part) => part.querySelector<SVGGElement>("[data-wonder]") ?? part,
     )
     // The district background and its seal open the same card. Tab to the seal once.
-    if (!triggers?.length) continue
+    if (!triggers.length) continue
     const trigger = triggers[triggers.length - 1]
     trigger.setAttribute("role", "button")
     trigger.setAttribute("aria-label", "View " + card.querySelector("h2")!.textContent + " card")

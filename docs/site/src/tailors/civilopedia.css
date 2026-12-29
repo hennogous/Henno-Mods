@@ -481,7 +481,7 @@
   filter: drop-shadow(0 0 2px #f6e8cb88);
 }
 
-/* Enable hover on the Civilopedia drawing. Buildings and the Quarter open cards. */
+/* Enable hover on the drawing. Buildings, Services and the Quarter open cards. */
 .civilopedia .schematic figure svg[role="group"] {
   pointer-events: auto;
   cursor: default;
@@ -552,6 +552,7 @@
   font-weight: 680;
 }
 .civilopedia .schematic .service-pair {
+  pointer-events: bounding-box;
   transform-box: fill-box;
   transform: translateX(-50%);
 }

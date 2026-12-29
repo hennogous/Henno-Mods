@@ -120,6 +120,17 @@ dialog.building-card {
     border-image: var(--header-map) 0 64 12 fill / 0 clamp(24px, 3vw, 36px) 0;
   }
 }
+/* Keep the trade routes separate from the map and clear of long titles. */
+.building-card .card-title > div::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("./ui/supply-routes.svg") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent 4%, black 15% 30%, transparent 38% 62%, black 70% 85%, transparent 96%);
+  opacity: 0.29;
+}
 .building-card .card-title::after {
   content: "";
   position: absolute;
@@ -628,11 +639,17 @@ dialog.building-card {
   margin-top: 1em;
 }
 /* Match the Quarter lens pin's 256/383 artwork and 6px vertical offset. */
+:is(.building-card, .rule-services) .job-icon {
+  background: url("./ui/CSC_ServiceMedallion.webp") center / contain no-repeat;
+}
+.building-card .portrait .job-icon {
+  width: 68%;
+  padding: 10.2% 11.25% 12.3%;
+}
 :is(.building-card .chapter, .rule-services) .job-icon {
   width: 4.5em;
   height: 4.5em;
   margin: -0.24em -0.12em 0 -0.3em;
-  background: url("./ui/CSC_ServiceMedallion.webp") center / contain no-repeat;
   padding: 0.675em 0.745em 0.815em;
 }
 @media (max-width: 520px) {
@@ -644,6 +661,10 @@ dialog.building-card {
   }
 }
 @media (max-width: 850px) {
+  .building-card .card-title > div::after {
+    background-size: max(100%, 560px) 100%;
+    opacity: 0.24;
+  }
   /* Blend two proportional crops of the panorama so the coast and mountains
      stay visible around the title. Exclude the same 12 bottom rows as desktop. */
   .building-card .card-title::before,

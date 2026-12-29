@@ -6,7 +6,7 @@ title: Bakers' Quarter
 
 | | Standard game | Mods |
 |---|---|---|
-| {{base}} Base Materials | Bananas, *Cattle*, Maize, Rice, Wheat | Barley (R2), Flax (CSC), Quinoa (LAR), Sorghum (R2) |
+| {{base}} Base Materials | Bananas, *Dairy (Cattle)*, Maize, Rice, Wheat | Barley (R2), Flax (CSC), Quinoa (LAR), Sorghum (R2) |
 | {{spec}} Specialty Materials | Cocoa, Coffee, Grapes (Wine), *Honey*, Olives, Salt, Spices, Sugar, Tea | Berries (R2), Dates (R2), Poppies (R2), Saffron (R2), Strawberry (R2), Sugar Maple (R2), Tomato (R2) |
 
 Italicized materials require **Include animal resources**.

@@ -21,7 +21,7 @@ const materials = tailorsDesign.materials
 const scenes = {
   Cotton:
     "By sunrise the pickers have filled a cart with cotton. By noon the spinners have found the end of the first thread.",
-  Sheep:
+  "Wool (Sheep)":
     "The shearers have left a fleece at the workshop door. A weaver teases out a handful and holds it up to the light.",
   Flax: "The flax has soaked long enough. A worker breaks the stalks and combs out the pale fibres.",
   Bamboo: "Strips of bamboo dry in the courtyard. The finest fibres go to the weaver.",

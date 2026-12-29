@@ -13,8 +13,15 @@ function englishText() {
     for (const name of ["QUARTERS", "BAKERS", "TAILORS", "APOTHECARIES"]) {
       db.exec(readFileSync("../../Civ Supply Chains/Text/CSC_" + name + "_TEXT.sql", "utf8"))
     }
-    const rows = db.prepare("SELECT Tag, Text FROM LocalizedText WHERE Language = 'en_US'").all()
-    return new Map(rows.map((r) => [r.Tag, r.Text]))
+    const rows = db.prepare("SELECT Tag, Text FROM LocalizedText WHERE Language = 'en_US'")
+    const text = new Map(rows.all().map((r) => [r.Tag, r.Text]))
+    // Include the optional Horticulturist without applying Garden overrides
+    // to the vanilla Quarter, Café or civic entries.
+    db.exec(readFileSync("../../Civ Supply Chains/ModSupport/ModSupport_LGD_TEXT.sql", "utf8"))
+    for (const { Tag, Text } of rows.all()) {
+      if (Tag.includes("_STAGE_4_SERVICE_GARDEN_")) text.set(Tag, Text)
+    }
+    return text
   } finally {
     db.close()
   }
@@ -192,7 +199,7 @@ export function pedia(q) {
     ]
   }
 
-  function serviceBody(services) {
+  function serviceBody(services, linkCards = false) {
     const key = makers[services[0].i].key
     const rule = makers[services[0].i].rules.find((r) => /^At /.test(r.text ?? r))
     if (!rule) throw Error("Missing Service rule for " + key)
@@ -206,28 +213,60 @@ export function pedia(q) {
       const service = services.find((b) => text.includes(b.job[1]))
       if (!service) throw Error("Missing Service icon for " + text)
       const [icon, name] = service.job
+      const href = "#card-service-" + icon
+      const linkedName = linkCards ? `<a href="${href}">${name}</a>` : name
       const line = inline(text[0].toUpperCase() + text.slice(1)).replace(
         name,
-        '<strong class="concept">' + name + "</strong>",
+        '<strong class="concept">' + linkedName + "</strong>",
       )
-      return "<li>" + art(icon, "medallion") + "<span>" + keepAmounts(line) + "</span></li>"
+      const badge = art(icon, "medallion")
+      const linkedBadge = linkCards
+        ? `<a href="${href}" aria-label="${name}" tabindex="-1">${badge}</a>`
+        : badge
+      return "<li>" + linkedBadge + "<span>" + keepAmounts(line) + "</span></li>"
     })
     return "<p>At " + inline(civic) + ':</p><ul class="service-list">' + rows.join("") + "</ul>"
+  }
+
+  function chapter(prefix, id, narrative = false) {
+    const paragraphs = []
+    const stem = prefix + id + "_PARA_"
+    for (let i = 1; english.has(stem + i); i++) {
+      paragraphs.push(...resolve(stem + i, narrative).split(/(?:\[NEWLINE\])+/))
+    }
+    if (!paragraphs.length) throw Error("Missing chapter " + stem)
+    return { heading: resolve(prefix + id + "_TITLE"), paragraphs }
+  }
+
+  function serviceChapters(customer) {
+    const suffix = {
+      zoo: "_ENTER",
+      wheel: "_WATER",
+      conservatory: "_GARDEN",
+      bolshoi: "_BOLSHOI",
+      broadway: "_BROADWAY",
+      sydney: "_SYDNEY",
+    }[customer.key] ?? ""
+    const id = `BUILDING_CSC_${code}_STAGE_${customer.i + 2}_SERVICE${suffix}`
+    const prefix = "LOC_PEDIA_BUILDINGS_PAGE_" + id + "_CHAPTER_"
+    if (resolve("LOC_" + id + "_NAME") !== customer.job[1]) throw Error("Service mismatch for " + id)
+    return [
+      {
+        heading: "Description",
+        paragraphs: resolve("LOC_" + id + "_DESCRIPTION").split(/(?:\[NEWLINE\])+/),
+      },
+      chapter(prefix, "CSCHAIN"),
+      chapter(prefix, "HISTORY"),
+    ].map(({ heading, paragraphs }) => ({
+      heading,
+      body: paragraphs.map((p) => "<p>" + references(keepAmounts(inline(p))) + "</p>").join(""),
+    }))
   }
 
   function chapters(key, host, producer, services) {
     if (key === "quarter") return quarterChapters()
     const section = host === "Wonder" ? "WONDERS" : "BUILDINGS"
     const prefix = "LOC_PEDIA_" + section + "_PAGE_BUILDING_" + pageIDs[key] + "_CHAPTER_"
-    function chapter(id) {
-      const paragraphs = []
-      const stem = prefix + id + "_PARA_"
-      for (let i = 1; english.has(stem + i); i++) {
-        paragraphs.push(...resolve(stem + i, !producer).split(/(?:\[NEWLINE\])+/))
-      }
-      if (!paragraphs.length) throw Error("Missing chapter " + stem)
-      return { heading: resolve(prefix + id + "_TITLE"), paragraphs }
-    }
     const supply =
       key === "conservatory"
         ? {
@@ -236,8 +275,8 @@ export function pedia(q) {
               "The Conservatory completes the Garden side of the Bakers' Quarter service chain, much as the Zoo and Ferris Wheel complete the Entertainment and Water Park sides.",
             ],
           }
-        : chapter("CSCHAIN")
-    const history = producer ? chapter("HISTORY") : null
+        : chapter(prefix, "CSCHAIN", !producer)
+    const history = producer ? chapter(prefix, "HISTORY") : null
     // Customer effects also appear in older Supply Chains paragraphs. Resolve
     // the actual exchange separately so each release shows it exactly once.
     if (!producer) supply.paragraphs = supply.paragraphs.slice(0, 1)
@@ -253,7 +292,7 @@ export function pedia(q) {
         ]
     const result = [{ heading: "Description", body: keepAmounts(list(ordinary)) }]
     if (services.length) {
-      const body = serviceBody(services)
+      const body = serviceBody(services, true)
       result.push({ heading: "Services", body })
     }
     for (const { heading, paragraphs } of [supply, history].filter(Boolean)) {
@@ -261,5 +300,5 @@ export function pedia(q) {
     }
     return result.map(({ heading, body }) => ({ heading, body: references(body, key) }))
   }
-  return { chapters, quarterFacts, serviceBody }
+  return { chapters, quarterFacts, serviceBody, serviceChapters }
 }

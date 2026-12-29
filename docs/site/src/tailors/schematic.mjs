@@ -17,7 +17,7 @@ export function illustration(q, links) {
     const badge =
       `<image href="${medallion}" width="36" height="36" y="-26" aria-hidden="true"/>` +
       icon(18, -8.5, key, 24)
-    const pair = `<g class="service-pair">${badge}${label(41, 0, name, size, "subtitle")}</g>`
+    const pair = `<g class="service-pair" data-service="${key}">${badge}${label(41, 0, name, size, "subtitle")}</g>`
     return `<g class="job-name">${translate(x, y, pair)}</g>`
   }
   // A part keeps a label, its icons and the relevant line together. Transparent
@@ -50,6 +50,9 @@ export function illustration(q, links) {
     return `<path d="${d}" stroke="transparent" stroke-width="24" fill="none"/><path class="line ${style}" d="${d}" ${both ? 'marker-start="url(#pin-' + style + ')"' : ""} marker-end="url(#pin-${style})"/>`
   }
   const rule = (x, y, w) => `<path class="rule" d="M${x} ${y}h${w}"/>`
+  // Centre a 36-unit badge between the divider and the panel's inset rim.
+  const serviceHeight = 12 + 36 + 12 + 7
+  const serviceRow = (y, job) => rule(1980, y, 281) + serviceName(2121, y + 38, job, 25)
   // Curved inner corners echo the inset rim of the Government policy cards.
   function rim(x, y, w, h, r) {
     return `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 0 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 0 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 0 -${r} -${r}v-${h - 2 * r}a${r} ${r} 0 0 0 ${r} -${r}Z`
@@ -600,13 +603,13 @@ export function illustration(q, links) {
           .join("")
         const start = i === 0 ? "M1680 681H1689Q1717 681 1717 653V639" : `M1717 ${splitY}`
         return (
-          part(b.district, panel(1961, y, 319, 300)) +
+          part(b.district, panel(1961, y, 319, 244 + serviceHeight)) +
           customerBox(b, 1987, by) +
           part(b.district, icon(2026, dy, b.district, 77) + lines) +
           part(
             b.job[0],
-            rule(1980, y + 244, 281) + serviceName(2121, y + 280, b.job, 25),
-            [1970, y + 244, 300, 56],
+            serviceRow(y + 244, b.job),
+            [1970, y + 244, 300, serviceHeight],
           ) +
           adjacencyLayer(sideBonus(b.district + "Bonus", 1877, dy, "culture", true)) +
           part(
@@ -649,7 +652,7 @@ export function illustration(q, links) {
       venues +
       bottom +
       civic(2121, 1285, "urban", ["Urbanization"]) +
-      sharedUnlock("leisureUnlock", 1281, venueTop[1] + 304, "engineer", true) +
+      sharedUnlock("leisureUnlock", 1281, venueTop[1] + 244 + serviceHeight + 4, "engineer", true) +
       part(
         "cafeSale",
         pair(1644, 631, "(n/5)", 24) + path("M1680 681H1577", "sale", false),
@@ -689,10 +692,11 @@ export function illustration(q, links) {
         const lines = i === 2 ? ["Sydney", "Opera House"] : [b.title]
         return part(
           b.key,
-          panel(1961, y, 319, 150) +
+          '<g data-wonder>' +
+            panel(1961, y, 319, 93 + serviceHeight) +
             buildingRow(1961 + 319 / 2, y + 50, b, 76, 25, lines) +
-            rule(1980, y + 93, 281) +
-            serviceName(2121, y + 130, b.job, 25),
+            "</g>" +
+            serviceRow(y + 93, b.job),
         )
       })
       .join("")
@@ -733,10 +737,12 @@ export function illustration(q, links) {
     return square + wonders + sales
   }
 
+  // Align each side label with its adjacency arrows. The Ferris Wheel
+  // transaction crosses the middle gap, so label that pair from below.
   const caption = [
     [1166, 407],
-    [444, 935],
-    [1870, mills ? 870 : apoth ? 935 : 1004],
+    [456, 940],
+    [1877, mills ? 1208 : 940],
     [mills ? 1166 : 959, 1401],
   ]
     .map(([x, y]) => label(x, y, "Adjacent", 25, "muted"))
