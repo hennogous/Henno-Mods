@@ -209,6 +209,9 @@
   --muted: #4a3e30;
   --rule: #4d4234;
   --civic: #70304f;
+  --material-wash: #96591e26;
+  --district-wash: #9c9fa52e;
+  --building-wash: #66697135;
   --culture: #85448c;
   --production: #a9521d;
   --gold: #b58312;
@@ -256,6 +259,29 @@
 }
 .civilopedia .schematic svg .rule {
   stroke-width: 1.9;
+}
+/* Keep the paper visible through each cut-in frame. */
+.civilopedia .schematic svg :is([data-part="base"], [data-part="special"]) .rim.frame {
+  fill: var(--material-wash);
+}
+.civilopedia
+  .schematic
+  svg
+  :is([data-part="harbor"], [data-part="hub"], [data-part="theater"], [data-part="holy"])
+  .rim.frame {
+  fill: var(--district-wash);
+}
+.civilopedia
+  .schematic
+  svg
+  :is(
+    [data-part="lighthouse"],
+    [data-part="market"],
+    [data-part="amphitheater"],
+    [data-part="temple"]
+  )
+  .panel.inset {
+  fill: var(--building-wash);
 }
 .civilopedia .schematic svg .panel.civic {
   display: none;
@@ -334,6 +360,9 @@
   --muted: #cccbcb;
   --rule: #d3b27e;
   --civic: #83405e;
+  --material-wash: #c2814133;
+  --district-wash: #bec2c82b;
+  --building-wash: #16191d55;
   --sale: #ebdfc8;
   --service: #f2acc9;
   --trade: #91d4de;
@@ -545,7 +574,8 @@
   height: 17px;
   margin: 0;
 }
-/* Hide whole adjacency groups, including the transparent hover targets. */
+/* Hide the arrows, their amounts and their transparent hover targets together. */
+.civilopedia .hide-transactions .transaction-layer,
 .civilopedia .hide-adjacencies .adjacency-layer,
 .civilopedia .hide-yields .yield-layer {
   display: none;

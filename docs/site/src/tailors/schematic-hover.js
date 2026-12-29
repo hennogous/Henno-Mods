@@ -30,6 +30,31 @@ const exchanges = [
   "fashion fashionSale wonderStem lowerStem sydneySale sydney opera wonderUnlock",
 ].map((row) => row.split(" "))
 
+// Each transaction includes both directions, the attached amounts, and its hit area.
+// A sale to several venues shares one stem and splits into four branches.
+export const transactionParts = new Set([
+  "baseSupply",
+  "specialSupply",
+  "baseMode",
+  "specialMode",
+  "mode",
+  "routes",
+  "tailorLocal",
+  "fashionLocal",
+  "tailorTrade",
+  "fashionTrade",
+  "lighthouseSale",
+  "marketSale",
+  "templeSale",
+  "fashionSale",
+  "wonderStem",
+  "lowerStem",
+  "amphitheaterSale",
+  "bolshoiSale",
+  "broadwaySale",
+  "sydneySale",
+])
+
 // The improvement multipliers affect material exchanges only. A Service
 // can also point to the district where its Citizen slot is added.
 const context = {
@@ -41,13 +66,24 @@ const context = {
   stage: ["theater"],
 }
 
-// The Quarter rows describe district adjacency, independent of building sales.
-export function connections(key, adjacencies = true, yields = true) {
+// Services remain visible when their sales arrows are switched off.
+const serviceLinks = new Set(["dock", "sacristan", "stage", "wonderUnlock"])
+export function connections(key, { transactions = true, adjacencies = true, yields = true } = {}) {
+  if (!transactions && transactionParts.has(key)) return new Set()
   const keep = new Set(context[key])
   for (const row of exchanges) {
+    if (!row.includes(key)) continue
     if (!adjacencies && row[0] === "quarter") continue
     if (!yields && row.includes("specialists")) continue
-    if (row.includes(key)) for (const id of row) keep.add(id)
+    if (
+      !transactions &&
+      row.some((id) => transactionParts.has(id)) &&
+      !row.some((id) => serviceLinks.has(id))
+    )
+      continue
+    for (const id of row) {
+      if (transactions || !transactionParts.has(id)) keep.add(id)
+    }
   }
   return keep
 }
@@ -55,15 +91,16 @@ export function connections(key, adjacencies = true, yields = true) {
 export function watchSchematic(svg) {
   const parts = svg.querySelectorAll("[data-part]")
   const settings = svg.closest(".schematic").querySelector(".layers")
-  const visible = (name) => !svg.classList.contains("hide-" + name)
+  const layers = { transactions: true, adjacencies: true, yields: true }
   settings?.addEventListener("change", ({ target }) => {
+    layers[target.name] = target.checked
     svg.classList.toggle("hide-" + target.name, !target.checked)
     show()
   })
   let active = ""
   function show(key = "") {
     if (active === key) return
-    const keep = connections(key, visible("adjacencies"), visible("yields"))
+    const keep = connections(key, layers)
     // With adjacencies off, a lone district has no visible connections.
     if (!keep.size) key = ""
     active = key
