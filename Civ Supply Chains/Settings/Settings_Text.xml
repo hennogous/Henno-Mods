@@ -26,7 +26,7 @@
         </Replace>
 
         <Replace Tag="LOC_CSC_INCLUDE_ANIMAL_RESOURCES_DESCRIPTION" Language="en_US">
-            <Text>Include Cattle (Dairy), Honey and supported animal resources from other mods. Sheep always qualify and are renamed Wool when enabled.</Text>
+            <Text>Include Cattle (Dairy), Sheep (Wool), Honey and supported animal resources from other mods in supply chains.</Text>
         </Replace>
 
         <Replace Tag="LOC_CSC_REMOVE_UNUSED_MODDED_RESOURCES_NAME" Language="en_US">

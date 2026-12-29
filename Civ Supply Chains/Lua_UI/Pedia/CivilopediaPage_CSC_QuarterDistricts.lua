@@ -81,3 +81,25 @@ function GetChapterBody(sectionId, pageId, chapterId)
     end
     return { table.concat(lines, "[NEWLINE]") }
 end
+
+-- The native Building layout (also used by wonders) passes Buildings.Description
+-- directly to AddChapter before reading its registered chapters. Substitute
+-- just our text keys here, leaving the full production tooltip, the vanilla
+-- description and any other mod's additions untouched.
+local addChapter = AddChapter
+function AddChapter(header, paragraphs)
+    if header == "LOC_UI_PEDIA_DESCRIPTION" and type(paragraphs) == "string"
+        and paragraphs:find("_TAILORS_", 1, true) then
+        local section, page = GetCurrentPage()
+        if (section == "BUILDINGS" or section == "WONDERS")
+            and GetChapterHeader(section, page, "CSCSERVICES") then
+            paragraphs = paragraphs:gsub("LOC_[%w_]+", function(tag)
+                if tag:find("_TAILORS_", 1, true) and Locale.HasTextKey(tag .. "_PEDIA") then
+                    return tag .. "_PEDIA"
+                end
+                return tag
+            end)
+        end
+    end
+    return addChapter(header, paragraphs)
+end

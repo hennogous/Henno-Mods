@@ -280,8 +280,6 @@ Supply Chains
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_LIGHTHOUSE_CHAPTER_CSCHAIN_PARA_1
 In the Harbor below the Lighthouse, sailmakers cut and stitch canvas from the adjacent Textile Workshop into sails for the city's ships.
 
-{LOC_CSC_TAILORS_STAGE_2_EFFECT}
-
 ## LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_CHAPTER_CSCHAIN_TITLE
 Supply Chains
 
@@ -458,23 +456,21 @@ mode: raw
 
 ```sql
 -- Wonders use the Building layout but look up chapters in the WONDERS section.
-CREATE TEMP TABLE TAILORS_STAGE4_CUSTOMERS (PagePrefix TEXT PRIMARY KEY, EffectTag TEXT, Overview TEXT);
-INSERT INTO TAILORS_STAGE4_CUSTOMERS (PagePrefix, EffectTag, Overview) VALUES
-    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_AMPHITHEATER', 'LOC_CSC_TAILORS_STAGE_4_AMPHITHEATER_EFFECT', 'The Amphitheater gives fashionable dress a public setting: the Fashion House supplies performers and patrons, connecting the textile trades to the city''s cultural life.'),
-    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARAE', 'LOC_CSC_TAILORS_STAGE_4_AMPHITHEATER_EFFECT', 'The Marae brings the Fashion House''s craft into a gathering place where performance, ceremony and community give clothing its public meaning.'),
-    ('LOC_PEDIA_WONDERS_PAGE_BUILDING_BOLSHOI_THEATRE', 'LOC_CSC_TAILORS_STAGE_4_BOLSHOI_EFFECT', 'The Bolshoi Theatre draws on the Fashion House for the costumes and ceremonial dress that join textile craft to the spectacle of opera and ballet.'),
-    ('LOC_PEDIA_WONDERS_PAGE_BUILDING_BROADWAY', 'LOC_CSC_TAILORS_STAGE_4_BROADWAY_EFFECT', 'Broadway brings the Fashion House into the lively exchange between theatrical costume, celebrated performers and the fashions of the street.'),
-    ('LOC_PEDIA_WONDERS_PAGE_BUILDING_SYDNEY_OPERA_HOUSE', 'LOC_CSC_TAILORS_STAGE_4_SYDNEY_EFFECT', 'Sydney Opera House gives the Fashion House a prominent venue for performance dress, linking specialist craft to a city''s cultural identity.');
+CREATE TEMP TABLE TAILORS_STAGE4_CUSTOMERS (PagePrefix TEXT PRIMARY KEY, Overview TEXT);
+INSERT INTO TAILORS_STAGE4_CUSTOMERS (PagePrefix, Overview) VALUES
+    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_AMPHITHEATER', 'The Amphitheater gives fashionable dress a public setting: the Fashion House supplies performers and patrons, connecting the textile trades to the city''s cultural life.'),
+    ('LOC_PEDIA_BUILDINGS_PAGE_BUILDING_MARAE', 'The Marae brings the Fashion House''s craft into a gathering place where performance, ceremony and community give clothing its public meaning.'),
+    ('LOC_PEDIA_WONDERS_PAGE_BUILDING_BOLSHOI_THEATRE', 'The Bolshoi Theatre draws on the Fashion House for the costumes and ceremonial dress that join textile craft to the spectacle of opera and ballet.'),
+    ('LOC_PEDIA_WONDERS_PAGE_BUILDING_BROADWAY', 'Broadway brings the Fashion House into the lively exchange between theatrical costume, celebrated performers and the fashions of the street.'),
+    ('LOC_PEDIA_WONDERS_PAGE_BUILDING_SYDNEY_OPERA_HOUSE', 'Sydney Opera House gives the Fashion House a prominent venue for performance dress, linking specialist craft to a city''s cultural identity.');
 
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
 SELECT 'en_US', PagePrefix || '_CHAPTER_CSCHAIN_TITLE', 'Supply Chains'
 FROM TAILORS_STAGE4_CUSTOMERS;
 
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
-SELECT 'en_US', PagePrefix || '_CHAPTER_CSCHAIN_PARA_1',
-    Overview || '[NEWLINE][NEWLINE]' || L.Text
-FROM TAILORS_STAGE4_CUSTOMERS
-JOIN LocalizedText L ON L.Tag = EffectTag AND L.Language = 'en_US';
+SELECT 'en_US', PagePrefix || '_CHAPTER_CSCHAIN_PARA_1', Overview
+FROM TAILORS_STAGE4_CUSTOMERS;
 DROP TABLE TAILORS_STAGE4_CUSTOMERS;
 ```
 
@@ -495,7 +491,6 @@ CREATE TEMP TABLE TAILORS_SALES_DISTRICTS (
 
 INSERT INTO TAILORS_RESOURCES (ResourceName, ResourceCategory, DisplayName) VALUES
     ('RESOURCE_COTTON', 'CLASS_CSC_TAILORS_BASE', 'Cotton'),
-    ('RESOURCE_SHEEP', 'CLASS_CSC_TAILORS_BASE', COALESCE((SELECT Text FROM LocalizedText WHERE Language = 'en_US' AND Tag = 'LOC_RESOURCE_SHEEP_NAME'), 'Sheep')),
     ('RESOURCE_CSC_FLAX', 'CLASS_CSC_TAILORS_BASE', 'Flax'),
     ('RESOURCE_DYES', 'CLASS_CSC_TAILORS_SPEC', 'Dyes'),
     ('RESOURCE_SILK', 'CLASS_CSC_TAILORS_SPEC', 'Silk'),
@@ -566,7 +561,7 @@ WHERE DistrictType = 'DISTRICT_COMMERCIAL_HUB';
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
 VALUES ('en_US', 'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_TEMPLE_CHAPTER_CSCHAIN_TITLE', 'Supply Chains'),
        ('en_US', 'LOC_PEDIA_BUILDINGS_PAGE_BUILDING_TEMPLE_CHAPTER_CSCHAIN_PARA_1',
-        'Temples draw on the Tailor for vestments, hangings and other ceremonial cloth, joining material craft to the city''s religious life.[NEWLINE][NEWLINE]{LOC_CSC_TAILORS_STAGE_3_TEMPLE_EFFECT}');
+        'Temples draw on the Tailor for vestments, hangings and other ceremonial cloth, joining material craft to the city''s religious life.');
 
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
 SELECT Language, REPLACE(Tag, 'BUILDING_TEMPLE_', Replacement || '_'), Text
@@ -591,4 +586,84 @@ FROM LocalizedText WHERE Tag = 'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_THEATER_CHAPTE
 INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
 SELECT Language, 'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_ACROPOLIS_CHAPTER_CSCHAIN_PARA_1', Text
 FROM LocalizedText WHERE Tag = 'LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_THEATER_CHAPTER_CSCHAIN_PARA_1';
+```
+
+## Building Civilopedia Services
+mode: raw
+
+```sql
+-- Keep the full descriptions for production, purchase and map tooltips.
+-- Only the Pedia reads the shorter variants. Reuse the same service text
+-- and unlock tokens, including the 6T override for the Sacristan.
+CREATE TEMP TABLE TAILORS_PEDIA_SERVICES (
+    PageId TEXT PRIMARY KEY, DescriptionTag TEXT, Unlock TEXT, ServiceTag TEXT
+);
+
+INSERT INTO TAILORS_PEDIA_SERVICES (PageId, DescriptionTag, Unlock, ServiceTag) VALUES
+    ('CSC_TAILORS_TEXTILE_WORKSHOP', 'LOC_BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP_DESCRIPTION', 'Naval Tradition', 'LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_DESCRIPTION'),
+    ('CSC_TAILORS_TAILOR', 'LOC_BUILDING_CSC_TAILORS_TAILOR_DESCRIPTION', '{LOC_CSC_TAILORS_STAGE_3_UNLOCK_NAME}', 'LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_DESCRIPTION'),
+    ('LIGHTHOUSE', 'LOC_CSC_TAILORS_STAGE_2_EFFECT', 'Naval Tradition', 'LOC_BUILDING_CSC_TAILORS_STAGE_2_SERVICE_DESCRIPTION'),
+    ('TEMPLE', 'LOC_CSC_TAILORS_STAGE_3_TEMPLE_EFFECT', '{LOC_CSC_TAILORS_STAGE_3_UNLOCK_NAME}', 'LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_DESCRIPTION'),
+    ('AMPHITHEATER', 'LOC_CSC_TAILORS_STAGE_4_AMPHITHEATER_EFFECT', 'Opera and Ballet', 'LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_DESCRIPTION'),
+    ('BOLSHOI_THEATRE', 'LOC_CSC_TAILORS_STAGE_4_BOLSHOI_EFFECT', 'Opera and Ballet', 'LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BOLSHOI_DESCRIPTION'),
+    ('BROADWAY', 'LOC_CSC_TAILORS_STAGE_4_BROADWAY_EFFECT', 'Opera and Ballet', 'LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_BROADWAY_DESCRIPTION'),
+    ('SYDNEY_OPERA_HOUSE', 'LOC_CSC_TAILORS_STAGE_4_SYDNEY_EFFECT', 'Opera and Ballet', 'LOC_BUILDING_CSC_TAILORS_STAGE_4_SERVICE_SYDNEY_DESCRIPTION');
+
+-- A single Service appears on both sides of the transaction. Only its
+-- own venue gets a chapter, never another venue's benefits or Citizen slot.
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+SELECT 'en_US', D.Tag || '_PEDIA',
+    REPLACE(D.Text, CASE WHEN D.Tag GLOB 'LOC_BUILDING_*' THEN '[NEWLINE]' ELSE '[NEWLINE][NEWLINE]' END || S.Text, '')
+FROM TAILORS_PEDIA_SERVICES P
+JOIN LocalizedText D ON D.Language = 'en_US' AND D.Tag = P.DescriptionTag
+JOIN LocalizedText S ON S.Language = 'en_US' AND S.Tag = P.ServiceTag;
+
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+SELECT 'en_US', 'LOC_PEDIA_PAGE_BUILDING_' || PageId || '_CHAPTER_CSCSERVICES_PARA_1',
+    'At ' || Unlock || ':[NEWLINE]' || UPPER(SUBSTR(Rule, 1, 1)) || SUBSTR(Rule, 2)
+FROM (
+    SELECT P.PageId, P.Unlock, REPLACE(S.Text, 'At ' || P.Unlock || ', ', '') AS Rule
+    FROM TAILORS_PEDIA_SERVICES P
+    JOIN LocalizedText S ON S.Language = 'en_US' AND S.Tag = P.ServiceTag
+);
+
+-- The Fashion House grants all four Services at the same civic.
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+SELECT 'en_US', 'LOC_PEDIA_PAGE_BUILDING_CSC_TAILORS_FASHION_HOUSE_CHAPTER_CSCSERVICES_PARA_1',
+    'At Opera and Ballet:[NEWLINE]' || REPLACE(Text, '[NEWLINE]', '[NEWLINE][NEWLINE]')
+FROM LocalizedText WHERE Language = 'en_US' AND Tag = 'LOC_CSC_TAILORS_STAGE_4_CIVIC';
+
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+SELECT 'en_US', D.Tag || '_PEDIA',
+    REPLACE(D.Text, '[NEWLINE]At Opera and Ballet:[NEWLINE]' || LOWER(SUBSTR(C.Text, 1, 1)) || SUBSTR(C.Text, 2), '')
+FROM LocalizedText D JOIN LocalizedText C ON C.Language = D.Language
+WHERE D.Language = 'en_US' AND D.Tag = 'LOC_BUILDING_CSC_TAILORS_FASHION_HOUSE_DESCRIPTION'
+  AND C.Tag = 'LOC_CSC_TAILORS_STAGE_4_CIVIC';
+
+-- Buildings with a base-game description get the exchange as an appendix.
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+SELECT 'en_US', P.DescriptionTag || '_APPEND_PEDIA', '[NEWLINE][NEWLINE]' || T.Text
+FROM TAILORS_PEDIA_SERVICES P JOIN LocalizedText T ON T.Tag = P.DescriptionTag || '_PEDIA'
+WHERE T.Language = 'en_US' AND P.DescriptionTag GLOB 'LOC_CSC_*' AND P.PageId <> 'LIGHTHOUSE';
+
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+SELECT 'en_US', REPLACE(T.Tag, R.BasePage, R.Replacement), T.Text
+FROM LocalizedText T CROSS JOIN (
+    SELECT 'BUILDING_TEMPLE' AS BasePage, 'BUILDING_PRASAT' AS Replacement
+    UNION ALL SELECT 'BUILDING_TEMPLE', 'BUILDING_STAVE_CHURCH'
+    UNION ALL SELECT 'BUILDING_AMPHITHEATER', 'BUILDING_MARAE'
+) R
+WHERE T.Language = 'en_US' AND T.Tag = 'LOC_PEDIA_PAGE_' || R.BasePage || '_CHAPTER_CSCSERVICES_PARA_1';
+
+INSERT OR REPLACE INTO LocalizedText (Language, Tag, Text)
+SELECT 'en_US', 'LOC_PEDIA_PAGE_BUILDING_' || PageId || '_CHAPTER_CSCSERVICES_TITLE', 'Services'
+FROM (
+    SELECT PageId FROM TAILORS_PEDIA_SERVICES
+    UNION ALL SELECT 'CSC_TAILORS_FASHION_HOUSE'
+    UNION ALL SELECT 'PRASAT'
+    UNION ALL SELECT 'STAVE_CHURCH'
+    UNION ALL SELECT 'MARAE'
+);
+
+DROP TABLE TAILORS_PEDIA_SERVICES;
 ```

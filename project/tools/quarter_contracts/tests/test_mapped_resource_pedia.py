@@ -47,6 +47,10 @@ class MappedResourcePediaTests(unittest.TestCase):
             "file": "Civ Supply Chains/mapping.sql", "criteria": ["NovelMod"],
         }]}))
 
+    def test_shipped_material_mappings_match_design_and_pedia(self) -> None:
+        # Replay the real action criteria, including the animal resource toggle.
+        self.assertEqual(ASSERTIONS._validate_mapped_resource_pedia(ROOT), [])
+
     def test_gold_lists_match_surviving_gameplay_resource(self) -> None:
         """Replay the actual conflict action and text actions in manifest order."""
         import json

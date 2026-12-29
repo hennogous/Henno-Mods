@@ -769,19 +769,6 @@
       },
       {
         "type": "UpdateText",
-        "id": "CSC_A_RESOURCES_TEXT",
-        "properties": {
-          "LoadOrder": "102"
-        },
-        "criteria": [
-          "CSC_A_RESOURCES"
-        ],
-        "files": [
-          "Text/CSC_A_RESOURCES_TEXT.sql"
-        ]
-      },
-      {
-        "type": "UpdateText",
         "id": "CSC_TAILORS_TEXT",
         "properties": {
           "LoadOrder": "102"
@@ -814,6 +801,19 @@
         ],
         "files": [
           "ModSupport/ModSupport_R2_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateText",
+        "id": "CSC_A_RESOURCES_TEXT",
+        "properties": {
+          "LoadOrder": "103"
+        },
+        "criteria": [
+          "CSC_A_RESOURCES"
+        ],
+        "files": [
+          "Text/CSC_A_RESOURCES_TEXT.sql"
         ]
       },
       {

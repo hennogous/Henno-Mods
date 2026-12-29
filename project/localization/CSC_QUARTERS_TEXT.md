@@ -13,15 +13,6 @@ Taxes & Politics and the closing social-classes/image reference. Moved trade-rou
 sales and the shared population rule to Stage 5; retained stage-specific adjacent
 sales and Service unlocks with their producing building. Added native Pedia
 chapter headings, bullets and existing text icons. Other wording is kept faithful.
-
-Review before release: this is a design-source draft, not a fresh gameplay audit.
-The source contains two historical cross-city Gold notes, reproduced here for
-review rather than presented as current gameplay limitations:
-* *At the moment, both the main yield (supply) and the {{gold}} Gold yield (payment) will be given to the customer city, but in the future I want to change this to use the customer's city population to give {{gold}} Gold back to the seller's city so that it follows the standard transaction pattern of payment belonging to the seller.*
-* *At the moment, both the main yield and the {{gold}} Gold yield will be given to the customer city, but in the future I want to change this to use the customer's city population to give {{gold}} Gold back to the seller's city.*
-Current customer-population return logic already implements seller-city returns.
-Trade-route material gates, Production/Gold returns, Amenity promises, generic
-river bonuses and upkeep values also need reconciliation with each Quarter.
 -->
 
 ## LOC_PEDIA_CONCEPTS_PAGEGROUP_CSC_SUPPLY_CHAINS_NAME
@@ -31,21 +22,24 @@ Civ Supply Chains
 Introduction
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTRODUCTION_CHAPTER_CONTENT_PARA_1
-Sid Meier's Civilization VI has always been good at plotting out the overall arc of an empire's history, from Antiquity to the Information Age. But, to me, it's sometimes fallen short in telling the smaller stories that add all the immersive flavour along the way. For instance: improving a wheat resource on a tile gives all of the benefits of that decision at once, with the effect only visible as growth in the city. There are very few tools for the player to tell the story of what happens to the crops produced on that wheat farm, the effect on the local economy, until it ultimately leads to growth in the city. This is where games like the Anno series have a more complex, and in my opinion stronger, economic gameplay.
+Sid Meier's Civilization VI has always been good at plotting out the overall arc of an empire's history, from Antiquity to the Information Age. What it lacks though, is a good vocabulary to tell the smaller stories that add all the immersive flavour along the way.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTRODUCTION_CHAPTER_CONTENT_PARA_2
-In this mod, I'm trying to create the version of Civ that I've always wanted to play: all of the just-one-more-turn feeling of Civ, expanded with a toolbox for telling many more small stories. A local forest turning into ships for exploring the globe, and even string instruments in the Bolshoi Theater. Or a cotton plantation and some gold thread driving a thriving textiles industry leading to some very well-dressed and influential diplomats!
+For instance: improving a wheat resource on a tile gives all of the benefits of that decision at once, with the effect only visible as growth in the city. There are very few tools for the player to tell the story of what happens to the crops produced on that wheat farm, the effect on the local economy, until it ultimately leads to growth in the city. This is where games like the Anno series have a more complex, and in my opinion stronger, economic gameplay.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTRODUCTION_CHAPTER_CONTENT_PARA_3
+This mod grows the just-one-more-turn feeling of Civ with a toolbox for telling many more small stories. A local forest turning into ships for exploring the globe, and even string instruments in the Bolshoi Theater. Or a cotton plantation and some gold thread driving a thriving textiles industry leading to some very well-dressed opera singers!
+
+## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTRODUCTION_CHAPTER_CONTENT_PARA_4
 In a sense, the mod is inspired by the Industry and Corporations concept in the Monopolies & Corporations (M&C) game mode, which is optional but recommended when playing with this mod. The mod however reworks some concepts and goes to a deeper level of complexity by introducing structured supply chains in Quarter districts for 8 industries:
-- [ICON_Bullet] Baking
-- [ICON_Bullet] Textiles
-- [ICON_Bullet] Medicine
-- [ICON_Bullet] Masonry
-- [ICON_Bullet] Woodworking
-- [ICON_Bullet] Metalworking
-- [ICON_Bullet] Jewelry
-- [ICON_Bullet] Brewing
+- [ICON_Bullet] Baking (implemented)
+- [ICON_Bullet] Textiles (implemented)
+- [ICON_Bullet] Medicine (implemented)
+- [ICON_Bullet] Masonry (upcoming)
+- [ICON_Bullet] Woodworking (upcoming)
+- [ICON_Bullet] Metalworking (upcoming)
+- [ICON_Bullet] Jewelry (upcoming)
+- [ICON_Bullet] Brewing (upcoming)
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_FRAMEWORK_CHAPTER_CONTENT_TITLE
 Supply Chain Framework

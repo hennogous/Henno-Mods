@@ -2,7 +2,7 @@ schema_version: 1
 quarter: tailors
 status: transcribed
 canonical_source: docs/content/quarters/tailors.md
-canonical_source_sha256: 37b12fe5cc09c7e779ece087f1d6867169bb37fc8a32ece6a2696b8f38cb8636
+canonical_source_sha256: 7a657800f12dccda81fa7a4007a81ae7924ea0c151a105e447f94f694125c7d9
 transcription_rule: >
   This file is a machine-readable transcription only. It must not resolve engine
   questions, select Bakers patterns, add replacement support, or reinterpret prose.
@@ -22,7 +22,7 @@ materials:
   base:
     standard:
       - {resource: RESOURCE_COTTON, source_label: Cotton}
-      - {resource: RESOURCE_SHEEP, source_label: Sheep, animal_resource: true}
+      - {resource: RESOURCE_SHEEP, source_label: Sheep, animal_resource: true, separate_input: true}
     csc:
       - {resource: RESOURCE_CSC_FLAX, source_label: Flax}
     optional:

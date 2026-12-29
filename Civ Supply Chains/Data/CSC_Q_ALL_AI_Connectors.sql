@@ -210,8 +210,8 @@ JOIN QuarterSizes s ON s.QuarterKey = b.QuarterKey
 GROUP BY q.DistrictType, b.ResourceClassType, c.ClassSize, s.BaseSize
 -- A broad class is a useful proxy only if it contains multiple mapped Base
 -- types and covers at least half the Quarter's Base catalogue. A minimum
--- one-in-six class share admits Flax/Sheep for Tailors on the standalone
--- map while rejecting the luxury class for a single Cotton mapping. These
+-- one-in-six class share admits Flax and Sheep together for Tailors when
+-- animal resources are enabled. A single Cotton mapping fails the count. These
 -- fractions describe eligible resource types, not actual world abundance.
 HAVING COUNT(*) >= 2 AND 2 * COUNT(*) >= s.BaseSize AND 6 * COUNT(*) >= c.ClassSize;
 

@@ -867,7 +867,6 @@ def _foundation_assertions(root: Path, connection: sqlite3.Connection) -> list[s
             ("RESOURCE_COTTON", "CLASS_CSC_TAILORS_BASE"),
             ("RESOURCE_CSC_FLAX", "CLASS_CSC_TAILORS_BASE"),
             ("RESOURCE_DYES", "CLASS_CSC_TAILORS_SPEC"),
-            ("RESOURCE_SHEEP", "CLASS_CSC_TAILORS_BASE"),
             ("RESOURCE_SILK", "CLASS_CSC_TAILORS_SPEC"),
             ("RESOURCE_SILVER", "CLASS_CSC_TAILORS_SPEC"),
         ],

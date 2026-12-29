@@ -82,7 +82,6 @@ VALUES  (   'CLASS_CSC_TAILORS_BASE',               'RESOURCE_CLASS'   ),
 INSERT OR IGNORE INTO TypeTags
         (   Type,                        Tag   )
 VALUES  (   'RESOURCE_COTTON',           'CLASS_CSC_TAILORS_BASE'   ),
-        (   'RESOURCE_SHEEP',            'CLASS_CSC_TAILORS_BASE'   ),
         (   'RESOURCE_CSC_FLAX',         'CLASS_CSC_TAILORS_BASE'   ),
         (   'RESOURCE_DYES',             'CLASS_CSC_TAILORS_SPEC'   ),
         (   'RESOURCE_SILK',             'CLASS_CSC_TAILORS_SPEC'   ),

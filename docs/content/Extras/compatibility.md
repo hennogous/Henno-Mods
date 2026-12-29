@@ -28,11 +28,11 @@ The [[design/materials|Materials]] page shows every resource used by the three p
 
 **Combining resource packs.** When two packs add the same resource, CSC keeps one version. CSC prefers Gold from Sukritact’s Resources, Coral from Sukritact’s Oceans and Potatoes from Latin American Resources over the Resourceful 2 equivalents.
 
-**Map settings** are on by default.
+**Map settings**
 
-* **Include animal resources** adds Cattle and Honey to the appropriate chains, along with Llamas, Cashmere, Coral and Sponge where available. Cattle appear as Dairy and Sheep as Wool. Sheep still supply Tailors with the setting off.
-* **Remove unused modded resources** removes selected resources from supported packs. Turn it off to keep those resources for other uses. The duplicate rules above still apply.
-* **Additional Quarter resources** adds suitable deposits during map generation and leaves existing deposits in place. It scales with resource abundance, including [Truly Abundant Resources](https://steamcommunity.com/sharedfiles/filedetails/?id=901009089). It currently improves placement options for Tailors while preserving existing Bakers’ sites. It does not add deposits specifically for Apothecaries or change an existing save.
+* **Include animal resources** is off by default. Enable it to supply Bakers with Cattle (Dairy) and Honey, Tailors with Sheep (Wool), and Apothecaries with Honey. It also enables Llamas, Cashmere, Coral and Sponge where available.
+* **Remove unused modded resources** (on by default) removes selected resources from supported packs. Turn it off to keep those resources for other uses. The duplicate rules above still apply.
+* **Additional Quarter resources** (on by default) adds suitable deposits during map generation and leaves existing deposits in place. It scales with resource abundance, including [Truly Abundant Resources](https://steamcommunity.com/sharedfiles/filedetails/?id=901009089). It currently improves placement options for Tailors while preserving existing Bakers’ sites. It does not add deposits specifically for Apothecaries or change an existing save.
 
 ### Monopolies & Corporations
 

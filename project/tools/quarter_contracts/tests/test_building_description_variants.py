@@ -232,15 +232,39 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                     })
                     self.assertEqual(sale, rendered.removeprefix("* "))
 
+    def test_sheep_require_opt_in_on_both_pedia_pages(self):
+        import xml.etree.ElementTree as ET
+
+        settings = ET.parse(ROOT / "Civ Supply Chains/Settings/Settings.xml")
+        option = settings.find(".//Row[@ConfigurationId='CSC_INCLUDE_ANIMAL_RESOURCES']")
+        self.assertEqual(option.get("DefaultValue"), "0")
+        actions = [(set(), "INSERT INTO LocalizedText VALUES ('en_US','LOC_RESOURCE_SHEEP_NAME','Sheep');"),
+                   *text_actions(ROOT)]
+        for enabled in (False, True):
+            with self.subTest(enabled=enabled):
+                texts = effective_text(actions, {"CSC_A_RESOURCES"} if enabled else set())
+                self.assertEqual(texts["LOC_RESOURCE_SHEEP_NAME"], "Wool" if enabled else "Sheep")
+                base = texts["LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CSC_TAILORS_QUARTER_CHAPTER_CSCBASE_PARA_1"]
+                self.assertEqual(base.count("[ICON_RESOURCE_SHEEP]"), int(enabled))
+                if enabled:
+                    self.assertIn("[ICON_RESOURCE_SHEEP] Wool", base)
+                chapter = "LOC_PEDIA_RESOURCES_PAGE_RESOURCE_SHEEP_CHAPTER_CSCQUAR_"
+                self.assertEqual(chapter + "TITLE" in texts, enabled)
+                self.assertEqual("[ICON_TAILORS]" in texts.get(chapter + "PARA_1", ""), enabled)
+
     def test_temple_and_replacements_keep_their_own_exchange(self):
         texts = effective_text(text_actions(ROOT), set())
-        effect = "LOC_CSC_TAILORS_STAGE_3_TEMPLE_EFFECT"
+        exchange = texts["LOC_CSC_TAILORS_STAGE_3_TEMPLE_EFFECT_PEDIA"]
+        self.assertIn("Culture from each adjacent Tailor", exchange)
+        self.assertNotIn("Market", exchange)
         for building in ("TEMPLE", "STAVE_CHURCH", "PRASAT"):
             with self.subTest(building=building):
                 page = texts[f"LOC_PEDIA_BUILDINGS_PAGE_BUILDING_{building}_CHAPTER_CSCHAIN_PARA_1"]
-                self.assertIn("{" + effect + "}", page)
+                self.assertIn("vestments", page)
+                self.assertNotIn("TEMPLE_EFFECT", page)
                 self.assertNotIn("MARKET_EFFECT", page)
-                self.assertIn("LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME", texts[effect])
+                service = texts[f"LOC_PEDIA_PAGE_BUILDING_{building}_CHAPTER_CSCSERVICES_PARA_1"]
+                self.assertIn("LOC_BUILDING_CSC_TAILORS_STAGE_3_SERVICE_NAME", service)
 
     def test_lighthouse_and_thermal_bath_explain_their_own_sales_and_services(self):
         texts = effective_text(text_actions(ROOT), set())
@@ -250,7 +274,10 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
         ):
             with self.subTest(building=building):
                 page = texts[f"LOC_PEDIA_BUILDINGS_PAGE_BUILDING_{building}_CHAPTER_CSCHAIN_PARA_1"]
-                page = page.replace("{LOC_CSC_TAILORS_STAGE_2_EFFECT}", texts["LOC_CSC_TAILORS_STAGE_2_EFFECT"])
+                if building == "LIGHTHOUSE":
+                    self.assertNotIn("STAGE_2_EFFECT", page)
+                    page = (texts["LOC_CSC_TAILORS_STAGE_2_EFFECT_PEDIA"] + "[NEWLINE]"
+                            + texts["LOC_PEDIA_PAGE_BUILDING_LIGHTHOUSE_CHAPTER_CSCSERVICES_PARA_1"])
                 for tag, name in texts.items():
                     if tag.endswith("_NAME") and "_SERVICE" in tag:
                         page = page.replace("{" + tag + "}", name)

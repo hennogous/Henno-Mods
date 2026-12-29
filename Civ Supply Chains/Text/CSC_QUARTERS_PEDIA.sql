@@ -170,17 +170,18 @@ VALUES
 -- CivilopediaPageLayoutChapters
 --------------------------------------------------------------
 INSERT OR REPLACE INTO CivilopediaPageLayoutChapters
-        (   PageLayoutId,    ChapterId,    SortIndex   )
-VALUES  (   'District',      'CSCBASE',    7   ),
-        (   'District',      'CSCSPEC',    8   ),
-        (   'District',      'CSCGOODS',   9   ),
-        (   'District',      'CSCSALES',   10   ),
-        (   'District',      'CSCHAIN',    11   ),
-        (   'District',      'HISTORY',    12   ),
-        (   'Building',      'CSCHAIN',    9   ),
-        (   'Improvement',   'CSCHAIN',    9   ),
-        (   'Resource',      'CSCQUAR',    9   ),
-        (   'Project',       'CSCSPEC',    9   );
+        (   PageLayoutId,    ChapterId,       SortIndex   )
+VALUES  (   'District',      'CSCBASE',       7   ),
+        (   'District',      'CSCSPEC',       8   ),
+        (   'District',      'CSCGOODS',      9   ),
+        (   'District',      'CSCSALES',      10   ),
+        (   'District',      'CSCHAIN',       11   ),
+        (   'District',      'HISTORY',       12   ),
+        (   'Building',      'CSCSERVICES',   8   ),
+        (   'Building',      'CSCHAIN',       9   ),
+        (   'Improvement',   'CSCHAIN',       9   ),
+        (   'Resource',      'CSCQUAR',       9   ),
+        (   'Project',       'CSCSPEC',       9   );
 
 -- Run after CSC_MaterialTransactions has reconciled optional resource packs.
 -- Match each supplier to a legal resource in its own material class, including

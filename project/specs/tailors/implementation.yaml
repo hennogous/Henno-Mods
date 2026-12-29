@@ -324,6 +324,15 @@ replacement_policy:
     - "Every replacement-sensitive requirement states which surface is inherited and which is explicitly expanded."
 
 preserved_inputs:
+  - id: MS.A.RESOURCE_SHEEP
+    pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
+    file: Civ Supply Chains/Data/CSC_A_RESOURCES.sql
+    resource: RESOURCE_SHEEP
+    class: CLASS_CSC_TAILORS_BASE
+    localization_source: project/localization/CSC_A_RESOURCES_TEXT.md
+    localization_generated: Civ Supply Chains/Text/CSC_A_RESOURCES_TEXT.sql
+    localization_action: CSC_A_RESOURCES_TEXT
+    criteria: [CSC_A_RESOURCES]
   - id: MS.CH.HEMP
     pattern: GP.MODSUPPORT.RESOURCE_CLASS_MAPPING
     file: Civ Supply Chains/ModSupport/ModSupport_CH.sql
@@ -401,7 +410,7 @@ phases:
         localization_patterns: [LP.PEDIA.DISTRICT_CHAPTERS]
         outputs: [core, localization_source]
         static_assertions:
-          - "Core maps Cotton, Sheep, Flax to BASE."
+          - "Core maps Cotton and Flax to BASE. Include animal resources adds Sheep (Wool)."
           - "Core maps Dyes, Silk, Silver to SPEC."
           - "Optional resources are not duplicated in core."
         runtime_scenarios:
