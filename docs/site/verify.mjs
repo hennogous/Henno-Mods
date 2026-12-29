@@ -435,6 +435,14 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       assert(keep.has(key), "Missing hover relationship for " + key)
       for (const other of keep) assert(parts.has(other), key + " points at missing " + other)
     }
+    const materialRows = $('.exchange[data-partner="base"], .exchange[data-partner="special"]')
+    assert.equal(materialRows.length, id === "bakers" ? 3 : 2)
+    assert.equal($(".multiplier").length, materialRows.length)
+    for (const row of materialRows.toArray()) {
+      const note = $(row).children(".multiplier")
+      assert.match(note.text(), /Industry ×2.*Corporation ×3/s)
+      assert.equal(note.find("img").length, 2)
+    }
     for (const el of $(".building-card").toArray()) {
       const key = $(el).attr("data-building")
       assert(parts.has(key), key)

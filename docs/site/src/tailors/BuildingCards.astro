@@ -351,19 +351,19 @@ const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }
                     </small>
                   </div>
                   <span set:html={there} />
+                  {(partners.includes("base") || partners.includes("special")) && (
+                    <small class="multiplier">
+                      <span>Yields on both sides</span>
+                      <span>
+                        <Fragment set:html={icon("industry")} /> Industry ×2
+                      </span>
+                      <span>
+                        <Fragment set:html={icon("corporation")} /> Corporation ×3
+                      </span>
+                    </small>
+                  )}
                 </div>
               ))}
-              {producer && i !== 1 && (
-                <small class="multiplier">
-                  Material yields on both sides
-                  <span>
-                    <Fragment set:html={icon("industry")} /> Industry ×2
-                  </span>
-                  <span>
-                    <Fragment set:html={icon("corporation")} /> Corporation ×3
-                  </span>
-                </small>
-              )}
               <small class="ordinary">Building sales work without local supply.</small>
             </div>
           )}

@@ -405,7 +405,6 @@ dialog.building-card {
   padding: 5px 0;
 }
 .building-card .exchange.headings {
-  background: var(--wash);
   font-size: 14px;
   font-weight: 650;
   color: var(--subtitle);
@@ -453,13 +452,15 @@ dialog.building-card {
   gap: 6px;
   flex-wrap: wrap;
 }
-.building-card .multiplier {
-  padding-top: 7px;
-  column-gap: 12px;
+.building-card .exchange .multiplier {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  gap: 2px 12px;
+  font-size: 13px;
 }
 .building-card .multiplier img {
-  width: 25px;
-  height: 25px;
+  width: 20px;
+  height: 20px;
 }
 .building-card .ordinary {
   text-align: center;
@@ -546,6 +547,9 @@ dialog.building-card {
     padding: 0 5px;
     text-align: center;
     gap: 3px;
+  }
+  .building-card .multiplier span:first-child {
+    flex-basis: 100%;
   }
   .building-card .exchange > span {
     display: grid;
