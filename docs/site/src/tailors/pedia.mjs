@@ -143,7 +143,7 @@ export function pedia(q) {
     civic: unlock.replace("Unlocks at ", ""),
     cost: keepAmounts(inline(cost.replace("Base cost: ", ""))),
     construction:
-      "In each city, the first Quarter builds at normal speed. The second gets 33% less Production and the third gets 50% less, regardless of era or build order. The listed cost and purchase prices stay the same.",
+      "On Standard speed, each additional Quarter in the same city takes about 30 more Production to build than the previous one. The listed cost and purchase prices stay the same.",
     maintenance: keepAmounts(inline(maintenance.replace("Maintenance cost: ", ""))),
   }
 

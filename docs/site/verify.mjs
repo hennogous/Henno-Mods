@@ -474,7 +474,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       assert(normal.length > 0)
       if (i === 0) {
         const construction = $("#card-quarter .costs small").text().trim()
-        assert.match(construction, /33%.*50%/)
+        assert.match(construction, /Standard speed.*same city.*about 30 more Production/)
         assert.equal(panel.children("small").text(), construction)
         continue
       }
