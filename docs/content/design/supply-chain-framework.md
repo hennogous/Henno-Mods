@@ -4,11 +4,11 @@ title: Supply Chain Framework
 
 Each industry supply chain follows a structured progression with 5 distinct stages:
 
-1. Materials extraction
-2. Intermediate goods processing
-3. Consumer goods production
-4. Specialty goods production
-5. Goods sales
+1. [[materials-extraction|Materials extraction]]
+2. [[stage-2|Intermediate goods processing]]
+3. [[stage-3|Consumer goods production]]
+4. [[stage-4|Specialty goods production]]
+5. [[transactions|Goods sales]]
 
 Don't panic.
 
@@ -20,15 +20,15 @@ Everything you see in this picture will make sense in a while, and this structur
 
 * In order to simplify gameplay with this mod later on, especially for the AI, a lot of strategic decisions have been frontloaded into the placement of Quarters. This is the main reason for the extensive use of adjacencies to guide players to place their Quarters adjacent to resources that feed the supply chain (stage 1), as well as the districts with which each Quarter later interacts.
    * Adjacencies from specific resources employ a custom adjacency system that allows for more granular control of adjacencies.
-* This adjacency-driven configuration then sets up the more detailed transactions (more on these below) between supply chain actors that unfold as the player progresses through the build trees of the respective districts, as well as the tech / civic trees. Decisions in the middle part of the gameplay of the mod (stages 2-5) are therefore mostly driven by opportunity cost, prioritisation of further investment in Quarters, along with specialist management, rather than detailed micro-management of transactions for each Quarter in a potentially wide empire.
+* This adjacency-driven configuration then sets up the more detailed [[transactions|transactions]] between supply chain actors that unfold as the player progresses through the build trees of the respective districts, as well as the tech / civic trees. Decisions in the middle part of the gameplay of the mod (stages 2-5) are therefore mostly driven by opportunity cost, prioritisation of further investment in Quarters, along with specialist management, rather than detailed micro-management of transactions for each Quarter in a potentially wide empire.
 
 ## Transactions
 
 The mod introduces the concept of a transaction as an atomic pattern for the yields provided by an interaction between adjacent actors in a supply chain, and is an abstract modelling of the concepts of Supply, Demand and Payment.
 
-**Seller** — A building or improvement that produces and sells goods or Materials.
+<span id="core-concepts"></span>**Seller** — A building or improvement that produces and sells goods or Materials.
 
-**Customer** — A building that purchases goods or Materials, either as an end-consumer or to process them further before acting as a Seller of its output.
+**Customer** (also called the **Buyer**) — A building that purchases goods or Materials, either as an end-consumer or to process them further before acting as a Seller of its output.
 
 **Demand** is driven by the Customer, and flows backward in the supply chain. Implemented as a {{production}} Production yield bonus to the Seller, representing increased effort to meet demand.
 
@@ -44,7 +44,7 @@ The ratio between Demand, Supply and Payment is used to represent some economic 
 
 * Stage 1 of supply chains consist of standard game improvements (e.g. Wheat Farms, Cotton Plantations and Lumber Mills) that extract Materials from resources or features on the map, and sell them as inputs to stage 2 and 4 buildings.
 * Materials mapped to supply chains are classified as either {{base}} Base Materials or {{spec}} Specialty Materials.
-* Standard game bonus resources in scope have mostly been classified as {{base}} Base Materials, while standard game luxury resources can be either a {{base}} Base Material or a {{spec}} Specialty Material, depending on their role in the specific supply chain (see the Materials table for a mapping of resources to industries later on).
+* Standard game bonus resources in scope have mostly been classified as {{base}} Base Materials, while standard game luxury resources can be either a {{base}} Base Material or a {{spec}} Specialty Material, depending on their role in the specific supply chain (see [[design/materials|Materials]] for the resources each Quarter uses).
    * Some resources may be a {{base}} Base Material in one supply chain, and a {{spec}} Specialty Material in another.
    * Standard game luxuries retain their standard {{amenity}} Amenity effects, with Quarters offering supplementary local / regional amenities to provide further happiness management options.
 * When the Monopolies & Corporations game mode is enabled, a mod setting becomes available that removes city-wide bonuses from Industry and Corporations improvements, as these bonuses are replaced by the effects of the Quarters.
@@ -179,7 +179,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various {
 
 ## Services
 
-The Services mentioned above are the capstones of well-planned supply chains and represent how a stable goods economy enables a service economy. Services are implemented as an invisible building granted in the adjacent customer district once the appropriate supplier, customer, era unlock, and material-supply requirements are all met.
+Services are the capstones of well-planned supply chains and represent how a stable goods economy enables a service economy. Services are implemented as an invisible building granted in the adjacent customer district once the appropriate supplier, customer, era unlock, and material-supply requirements are all met.
 
 The customer building defines the destination and theme of the Service, while the supplied Quarter defines the industry that makes it viable. For example, a supplied Café can support:
 
@@ -193,6 +193,6 @@ Alternate Quarter-building art follows the same activation conditions as the rel
 
 ---
 
-Incorporating all of the details from the 5 supply chain stages as well as the 5 social classes, leads to a supply chain framework that looks like this. While there are some thematic variations in how this framework is implemented, it's about 80% consistent across the 8 Quarters.
+This diagram brings the five supply chain stages together. It shows what each participant receives, from the first improved resource to the customers who support local [[social-classes|Service Providers]].
 
 <div class="quarter-schematic" style="--diagram-ratio: 1600 / 1160"><iframe title="Interactive Supply Chain Framework details" src="static/schematics/framework-details/" allowfullscreen></iframe><a href="static/schematics/framework-details/" target="_blank" rel="noopener" data-no-popover>Open the full diagram in a new tab ↗</a></div>

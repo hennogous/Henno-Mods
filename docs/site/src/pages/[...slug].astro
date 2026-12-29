@@ -1,5 +1,5 @@
 ---
-import { pages } from "../content.mjs"
+import { pages, framework } from "../content.mjs"
 import { site, base } from "../../settings.mjs"
 import "@fontsource-variable/source-serif-4"
 import "@fontsource-variable/source-sans-3"
@@ -8,6 +8,8 @@ import "../tailors/civilopedia.css"
 import TailorsGuide from "../tailors/Guide.astro"
 import CivilopediaHeader from "../tailors/CivilopediaHeader.astro"
 import Materials from "../Materials.astro"
+import { model } from "../tailors/quarters.mjs"
+import { quarterArticle } from "../tailors/quarter-article.mjs"
 import Schematic from "../tailors/Schematic.astro"
 export function getStaticPaths() {
   const routes = pages.map((p, i) => ({ params: { slug: p.id || undefined }, props: { p, i } }))
@@ -38,9 +40,11 @@ export function getStaticPaths() {
 }
 const { p, i } = Astro.props
 const guide = p.key.startsWith("tailors-") ? p.key.slice(8) : null
-const schematic = !!p.icon
+const schematic = p.icon ? model(p.key) : null
 const groups = { design: "Design", quarters: "Quarters", Extras: "Extras" }
 const home = pages[0].url
+const chapters = pages.filter((x) => x.parent === framework)
+const oldAnchors = Object.fromEntries(chapters.map((c) => [c.titleAnchor, c.url]))
 const accent = guide
   ? "#88378e"
   : { bakers: "#57751e", tailors: "#88378e", apothecaries: "#166887" }[p.key] || "#176360"
@@ -69,6 +73,10 @@ const accent = guide
           (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
       )
     </script>
+    {p.id === framework && <script is:inline define:vars={{ oldAnchors }}>
+      const anchor = location.hash.slice(1)
+      if (Object.hasOwn(oldAnchors, anchor)) location.replace(oldAnchors[anchor] + location.search)
+    </script>}
     <style is:inline>
       /* Match the paper before the main stylesheets arrive. */
       :root {
@@ -117,13 +125,33 @@ const accent = guide
             <details open>
               <summary class="cap">{label}</summary>
               {pages
-                .filter((x) => x.group === group)
-                .map((x) => (
-                  <a href={x.url} aria-current={x.id === p.id ? "page" : undefined}>
-                    {x.icon && <img src={x.icon} alt="" />}
-                    {x.id ? x.title : "Overview"}
-                  </a>
-                ))}
+                .filter((x) => x.group === group && !x.parent)
+                .map((x) =>
+                  x.id === framework ? (
+                    <div class="framework-nav">
+                      <a href={x.url} aria-current={x.id === p.id ? "page" : undefined}>
+                        {x.title}
+                      </a>
+                      <details open={p.parent === framework || p.id === framework}>
+                        <summary aria-label="Supply Chain Framework chapters"></summary>
+                        <ul>
+                          {chapters.map((c) => (
+                            <li>
+                              <a href={c.url} aria-current={p.id === c.id ? "page" : undefined}>
+                                {c.navTitle || c.title}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    </div>
+                  ) : (
+                    <a href={x.url} aria-current={x.id === p.id ? "page" : undefined}>
+                      {x.icon && <img src={x.icon} alt="" />}
+                      {x.id ? x.title : "Overview"}
+                    </a>
+                  ),
+                )}
             </details>
           </nav>
         ))}
@@ -150,12 +178,14 @@ const accent = guide
             </nav>
           )}
         </div>
-        {schematic && <Schematic quarter={p.key} />}
+        {schematic && <Schematic q={schematic} />}
         <article class="reference">
           {(schematic || p.key === "materials") && (
             <Materials quarter={schematic ? p.key : undefined} />
           )}
-          {p.key !== "materials" && <Fragment set:html={p.html} />}
+          {p.key !== "materials" && (
+            <Fragment set:html={schematic ? quarterArticle(schematic, p.html) : p.html} />
+          )}
         </article>
         {guide && <TailorsGuide view={guide} />}
         <footer>

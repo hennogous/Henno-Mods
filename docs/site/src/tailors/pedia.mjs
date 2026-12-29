@@ -190,6 +190,29 @@ export function pedia(q) {
     ]
   }
 
+  function serviceBody(services) {
+    const key = makers[services[0].i].key
+    const rule = makers[services[0].i].rules.find((r) => /^At /.test(r.text ?? r))
+    if (!rule) throw Error("Missing Service rule for " + key)
+    const civic = makers[services[0].i].civic
+    const bullets = (rule.children ?? [rule.slice(("At " + civic + ", ").length)]).filter((text) =>
+      services.some((b) => text.includes(b.job[1])),
+    )
+    if (bullets.length !== services.length || !(rule.text ?? rule).startsWith("At " + civic))
+      throw Error("Unexpected Service rules for " + key)
+    const rows = bullets.map((text) => {
+      const service = services.find((b) => text.includes(b.job[1]))
+      if (!service) throw Error("Missing Service icon for " + text)
+      const [icon, name] = service.job
+      const line = inline(text[0].toUpperCase() + text.slice(1)).replace(
+        name,
+        '<strong class="concept">' + name + "</strong>",
+      )
+      return "<li>" + art(icon, "medallion") + "<span>" + keepAmounts(line) + "</span></li>"
+    })
+    return "<p>At " + inline(civic) + ':</p><ul class="service-list">' + rows.join("") + "</ul>"
+  }
+
   function chapters(key, host, producer, services) {
     if (key === "quarter") return quarterChapters()
     const section = host === "Wonder" ? "WONDERS" : "BUILDINGS"
@@ -228,26 +251,7 @@ export function pedia(q) {
         ]
     const result = [{ heading: "Description", body: keepAmounts(list(ordinary)) }]
     if (services.length) {
-      const rule = makers[services[0].i].rules.find((r) => /^At /.test(r.text ?? r))
-      if (!rule) throw Error("Missing Service rule for " + key)
-      const civic = makers[services[0].i].civic
-      const bullets = (rule.children ?? [rule.slice(("At " + civic + ", ").length)]).filter(
-        (text) => services.some((b) => text.includes(b.job[1])),
-      )
-      if (bullets.length !== services.length || !(rule.text ?? rule).startsWith("At " + civic))
-        throw Error("Unexpected Service rules for " + key)
-      const rows = bullets.map((text) => {
-        const service = services.find((b) => text.includes(b.job[1]))
-        if (!service) throw Error("Missing Service icon for " + text)
-        const [icon, name] = service.job
-        const line = inline(text[0].toUpperCase() + text.slice(1)).replace(
-          name,
-          '<strong class="concept">' + name + "</strong>",
-        )
-        return "<li>" + art(icon, "medallion") + "<span>" + keepAmounts(line) + "</span></li>"
-      })
-      const body =
-        "<p>At " + inline(civic) + ':</p><ul class="service-list">' + rows.join("") + "</ul>"
+      const body = serviceBody(services)
       result.push({ heading: "Services", body })
     }
     for (const { heading, paragraphs } of [supply, history].filter(Boolean)) {
@@ -255,5 +259,5 @@ export function pedia(q) {
     }
     return result.map(({ heading, body }) => ({ heading, body: references(body, key) }))
   }
-  return { chapters, quarterFacts }
+  return { chapters, quarterFacts, serviceBody }
 }

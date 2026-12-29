@@ -1,0 +1,75 @@
+import { load } from "cheerio"
+import { pedia } from "./pedia.mjs"
+
+// The leading facts end at maintenance. Quarter adjacency rules follow
+// a divider, while building rules continue in the same Markdown list.
+export function quarterArticle(q, html) {
+  const $ = load(html, null, false)
+  const { serviceBody } = pedia(q)
+  $("li.maintenance").each((i, end) => {
+    const list = $(end).parent()
+    const facts = $(end).prevAll("li").toArray().reverse().concat(end)
+    const panel = $('<div class="stat-box"><h3>Traits</h3><dl></dl></div>')
+    for (const fact of facts) {
+      const row = $(fact)
+      const html = (row.children("p").first().html() ?? row.html()).trim()
+      const match = html.match(
+        /^(Main yield focus:|Base cost:|Maintenance cost:|Costs|Requires|(?:Water Mill |Wind Mill )?Unlocks at)\s+(.+)$/i,
+      )
+      if (!match) throw Error("Unknown Quarter trait: " + row.text())
+      const [, label, value] = match
+      if (label === "Requires") {
+        const options = value
+          .replace(/^an? /, "")
+          .replace(/ in the Quarter$/, "")
+          .split(" or ")
+        const icons = options.map((name) => {
+          const required = q.first.find((b) => b.title === name)
+          if (!required) throw Error("Missing prerequisite icon for " + name)
+          const src = q.src(required.key)
+          return `<span><img src="${src}" width="26" height="26" alt="">${name}</span>`
+        })
+        panel
+          .find("dl")
+          .append(
+            `<div class="prerequisite"><dt>Required building</dt><dd>${icons.join("<small>or</small>")}</dd></div>`,
+          )
+        row.remove()
+        continue
+      }
+      const term = label === "Costs" ? "Cost" : label.replace(/:$/, "")
+      panel.find("dl").append(`<div><dt>${term}</dt><dd>${value}</dd></div>`)
+      row.remove()
+    }
+
+    const layout = $('<div class="rule-section"><div class="rule-text"></div></div>')
+    layout.prepend(panel)
+    const rules = layout.find(".rule-text")
+    const first = list.prev().is("p") && list.prev().prev().is("h2") ? list.prev() : list
+    first.before(layout)
+    if (!first.is("ul")) rules.append(first)
+    if (list.children("li").length) {
+      rules.append(list)
+    } else {
+      const divider = list.next("hr")
+      rules.append(divider.next("ul"))
+      divider.remove()
+      list.remove()
+    }
+
+    // Leave ordinary exchanges, including incoming trade, in their original list.
+    // The card and article render the same rules, with card links only in the dialog.
+    const services = q.buyers.filter((b) => b.job && b.i === i - 1)
+    if (services.length) {
+      const unlock = rules
+        .children("ul")
+        .children("li")
+        .filter((_, el) => $(el).text().trimStart().startsWith("At "))
+      if (unlock.length !== 1)
+        throw Error("Expected one Service unlock for " + q.id + " stage " + (i + 1))
+      unlock.remove()
+      rules.append('<div class="rule-services">' + serviceBody(services) + "</div>")
+    }
+  })
+  return $.html()
+}

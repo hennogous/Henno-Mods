@@ -1,6 +1,6 @@
 import fs from "node:fs"
 import path from "node:path"
-import { pages, images } from "./src/content.mjs"
+import { pages, images, framework } from "./src/content.mjs"
 import { base, site } from "./settings.mjs"
 
 function emit(file, data) {
@@ -69,6 +69,10 @@ for (const p of pages) {
     redirect("reference/" + p.key + "/index.html", p.url)
     redirect("reference/" + p.key + ".html", p.url)
   }
+}
+for (const key of ["transactions", "social-classes"]) {
+  for (const suffix of [".html", "/index.html"])
+    redirect("design/" + key + suffix, base + framework + "/" + key + "/")
 }
 redirect("reference/index.html", base + "Extras/")
 // Materials now includes the retired Quarter overview's introduction.
