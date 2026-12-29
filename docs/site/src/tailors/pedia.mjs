@@ -103,9 +103,17 @@ function quarterChapters() {
   const history = "LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CSC_TAILORS_QUARTER_CHAPTER_HISTORY"
   const description = resolve("LOC_DISTRICT_CSC_TAILORS_QUARTER_DESCRIPTION").split("[NEWLINE]")[0]
   return [
-    { heading: "Description", body: "<p>" + inline(description) + "</p>" },
     {
-      heading: "Placement",
+      heading: "Description",
+      body:
+        "<p>" +
+        inline(description) +
+        "</p>" +
+        keepAmounts(list(adjacencies)) +
+        "<p>Unique districts count as the districts they replace.</p>",
+    },
+    {
+      heading: "Hints",
       body: references(
         list([
           "Each city can build one Tailors’ Quarter. It uses a district slot.",
@@ -114,12 +122,6 @@ function quarterChapters() {
         ]),
         "quarter",
       ),
-    },
-    {
-      heading: "Adjacency Bonuses",
-      body:
-        keepAmounts(list(adjacencies)) +
-        "<p>Unique districts count as the districts they replace.</p>",
     },
     {
       heading: resolve(history + "_TITLE"),
