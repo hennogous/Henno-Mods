@@ -1,16 +1,13 @@
 const $ = (id) => document.getElementById(id),
-  map = $("map"),
-  dialog = $("detail"),
-  canvas = $("canvas")
+  map = $("map")
 const ochre = "#aa7d08",
   plum = "#922b83",
   ink = "#1c1c1c",
   muted = "#595959",
   gray = "#afafaf",
   paper = "#f8f8f8"
-let state,
-  selected = "",
-  v = ""
+let v = ""
+const usedIcons = new Set()
 
 const esc = (s) =>
   String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
@@ -79,7 +76,7 @@ function text(x, y, s, size = 19, color = ink, weight = 650, anchor = "middle") 
     "</text>"
 }
 function ic(x, y, id, d, label) {
-  if (!icons[id]) throw Error(id)
+  usedIcons.add(id)
   v +=
     '<use href="#i' +
     id +
@@ -95,20 +92,14 @@ function ic(x, y, id, d, label) {
     esc(label || labels[id] || id) +
     "</title></use>"
 }
-// The same details can be reached from a building, its district or an arrow.
-// A separate visual identity keeps those three hover targets independent.
 function group(id, fn, part = id, tip = sections[id][0]) {
   v +=
     '<g data-part="' +
     part +
     '" data-id="' +
     id +
-    '" role="' +
-    (dialog ? "button" : "group") +
-    '" tabindex="0" aria-label="' +
+    '" role="group" tabindex="0" aria-label="' +
     esc(tip) +
-    '" class="' +
-    (id === selected ? "chosen" : "") +
     '"><title>' +
     esc(tip) +
     "</title>"
@@ -216,7 +207,7 @@ function clearTrace() {
     .forEach((el) => el.classList.remove("related", "primary"))
 }
 function trace() {
-  const key = dialog?.open ? "" : hovered || focusPart
+  const key = hovered || focusPart
   if (key === active) return
   active = key
   const visible = new Set([key])
@@ -234,7 +225,7 @@ function part(el) {
   return el.closest?.("[data-part]")?.dataset.part || ""
 }
 map.addEventListener("pointerover", (e) => {
-  if (e.pointerType === "touch" || dialog?.open) return
+  if (e.pointerType === "touch") return
   hovered = part(e.target)
   trace()
 })
@@ -256,62 +247,6 @@ map.addEventListener("focusout", () => {
 map.addEventListener("keydown", (e) => {
   if (e.key === "Escape") clearTrace()
 })
-const img = (k, c = "y") =>
-  '<img class="' + c + '" src="' + icons[k] + '" alt="' + (labels[k] || "") + '">'
-
-// Keep the Markdown hierarchy when showing a whole building or a single exchange.
-const textIcons = { base: "base", spec: "specialty", sales: "sales", goods: "goods" }
-function ruleText(text) {
-  return esc(text).replace(/\{\{(\w+)\}\}/g, (_, key) => {
-    if (textIcons[key])
-      return `<img class="y" src="../../../images/materials/${textIcons[key]}.svg" alt="">`
-    return icons[key] ? img(key) : ""
-  })
-}
-function ruleItem(rule) {
-  const text = rule.text ?? rule
-  const maintenance = /maintenance/i.test(text) && text.includes("{{gold}}")
-  const nested = rule.children ? "<ul>" + rule.children.map(ruleItem).join("") + "</ul>" : ""
-  return (maintenance ? '<li class="maintenance">' : "<li>") + ruleText(text) + nested + "</li>"
-}
-function designRules(refs, headings = []) {
-  let html = ""
-  if (refs[0]?.paragraph) {
-    html += "<p data-source>" + ruleText(refs[0].paragraph) + "</p>"
-    refs = refs.slice(1)
-  }
-  const list = (items) =>
-    '<ul class="design-rules" data-source>' + items.map(ruleItem).join("") + "</ul>"
-  if (!headings.length) return html + list(refs)
-  return html + refs.map((rule, i) => "<h4>" + esc(headings[i]) + "</h4>" + list([rule])).join("")
-}
-
-// Only the original standalone Quarter drawings have details.
-if (dialog) {
-  dialog.addEventListener("close", () => {
-    selected = ""
-    map.querySelectorAll(".chosen").forEach((el) => el.classList.remove("chosen"))
-  })
-  $("close").onclick = () => dialog.close()
-  dialog.onclick = (e) => {
-    if (e.target === dialog) {
-      let r = dialog.getBoundingClientRect()
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
-        dialog.close()
-    }
-  }
-  map.onclick = (e) => {
-    const el = e.target.closest("[data-id]")
-    if (el) show(el.dataset.id)
-  }
-  map.onkeydown = (e) => {
-    if (["Enter", " "].includes(e.key) && e.target.dataset.id) {
-      e.preventDefault()
-      show(e.target.dataset.id)
-    }
-  }
-}
-
 // Let the article's paper show through embedded Framework diagrams.
 const root = document.documentElement
 function matchPage() {

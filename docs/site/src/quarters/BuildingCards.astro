@@ -116,7 +116,7 @@ const serviceCards = buyers.filter((b) => b.job).map((service) => ({
               {service ? (
                 <Fragment set:html={icon(service.job[0], "medallion")} />
               ) : (
-                <img src={q.portrait(key)} alt="" width="256" height="256" />
+                <img loading="lazy" src={q.portrait(key)} alt="" width="256" height="256" />
               )}
             </div>
             {producer && i > 0 && (
@@ -177,7 +177,7 @@ const serviceCards = buyers.filter((b) => b.job).map((service) => ({
                   <div class="stat-group">
                     <h4>Civic</h4>
                     <div class="item">
-                      <img src={q.unlockArt(quarterFacts.civic)} alt="" />
+                      <img loading="lazy" src={q.unlockArt(quarterFacts.civic)} alt="" />
                       {quarterFacts.civic}
                     </div>
                   </div>
@@ -226,7 +226,7 @@ const serviceCards = buyers.filter((b) => b.job).map((service) => ({
                   </a>
                   <h4>{producer.technologyRequired ? "Technology" : "Civic"}</h4>
                   <div class="item">
-                    <img src={q.unlockArt(producer.unlock)} alt="" width="50" height="50" />
+                    <img loading="lazy" src={q.unlockArt(producer.unlock)} alt="" width="50" height="50" />
                     {producer.unlock}
                   </div>
                   {q.mills && i === 0 && (

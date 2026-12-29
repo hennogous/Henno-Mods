@@ -70,21 +70,24 @@ const sections = tabs.map((t) => document.getElementById(decodeURIComponent(t.ha
 // The title can wrap on small screens. Keep linked sections below both bars.
 const heading = $(".page-heading")
 let offset = 0
+let activeIndex = -1
 function activeTab() {
   if (!tabs.length) return
   const atEnd = scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 1
   const current = atEnd
     ? sections.length - 1
     : sections.findLastIndex((h) => h.getBoundingClientRect().top <= offset + 8)
-  tabs.forEach((tab, i) => {
-    if (i === current && !tab.classList.contains("active")) {
-      const rail = tab.parentElement
-      const x = tab.getBoundingClientRect().left - rail.getBoundingClientRect().left
-      if (x < 0 || x + tab.offsetWidth > rail.clientWidth)
-        rail.scrollLeft += x + (tab.offsetWidth - rail.clientWidth) / 2
-    }
-    tab.classList.toggle("active", i === current)
-  })
+  if (current === activeIndex) return
+  const tab = tabs[current]
+  if (tab) {
+    const rail = tab.parentElement
+    const x = tab.getBoundingClientRect().left - rail.getBoundingClientRect().left
+    if (x < 0 || x + tab.offsetWidth > rail.clientWidth)
+      rail.scrollLeft += x + (tab.offsetWidth - rail.clientWidth) / 2
+  }
+  tabs[activeIndex]?.classList.remove("active")
+  tab?.classList.add("active")
+  activeIndex = current
 }
 function measureHeading() {
   offset = $("header").offsetHeight + heading.offsetHeight + 10
@@ -93,7 +96,7 @@ function measureHeading() {
 }
 measureHeading()
 new ResizeObserver(measureHeading).observe(heading)
-addEventListener("scroll", activeTab, { passive: true })
+if (tabs.length) addEventListener("scroll", activeTab, { passive: true })
 const dlg = $("#finder"),
   query = $("#finder input"),
   results = $("#finder section")

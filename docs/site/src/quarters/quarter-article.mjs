@@ -49,7 +49,7 @@ export function quarterArticle(q, html) {
       i === 0 ? ["quarter"] : q.producers.filter((b) => b.i === i - 1).map((b) => b.key)
     const pictures = portraits.map(
       (key) =>
-        `<div class="portrait"><img src="${q.portrait(key)}" width="256" height="256" alt="${q.names[key]}"></div>`,
+        `<div class="portrait"><img loading="lazy" src="${q.portrait(key)}" width="256" height="256" alt="${q.names[key]}"></div>`,
     )
     const factsColumn = $('<div class="rule-facts"></div>')
     factsColumn.append('<div class="portraits">' + pictures.join("") + "</div>", panel)

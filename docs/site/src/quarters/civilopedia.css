@@ -568,7 +568,7 @@
 }
 /* The two 48px sources have opaque cream backdrops. Follow the artwork
    instead of a circular crop on the schematic and the building cards. */
-.civilopedia :is(image[href$="/industry.png"], img[src$="/industry.png"]) {
+.civilopedia :is(image[href$="/industry.webp"], img[src$="/industry.webp"]) {
   clip-path: polygon(
       49% 10%,
       82% 32%,
@@ -583,7 +583,7 @@
     )
     fill-box;
 }
-.civilopedia :is(image[href$="/corporation.png"], img[src$="/corporation.png"]) {
+.civilopedia :is(image[href$="/corporation.webp"], img[src$="/corporation.webp"]) {
   clip-path: polygon(
       51% 7%,
       69% 19%,

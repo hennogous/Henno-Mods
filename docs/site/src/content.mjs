@@ -5,7 +5,7 @@ import { decorate } from "./icons.mjs"
 import { quarterDesign } from "./quarters/design.mjs"
 import { marked } from "marked"
 import { parse } from "yaml"
-import { base } from "../settings.mjs"
+import { base, iconUrl } from "../settings.mjs"
 
 // Explicit navigation order doubles as a publication allowlist. Never glob private notes.
 const sources = [
@@ -82,7 +82,7 @@ export const designs = Object.fromEntries(
     }),
 )
 export const tailorsDesign = designs.tailors
-const badges = new Map(Object.keys(designs).map((id) => [id, base + "images/" + id + ".png"]))
+const badges = new Map(Object.keys(designs).map((id) => [id, iconUrl(id)]))
 export const textIcons = Object.fromEntries(
   Object.entries({ base: "base", spec: "specialty", sales: "sales", goods: "goods" }).map(
     ([key, file]) => [key, base + "images/materials/" + file + ".svg"],
@@ -133,7 +133,7 @@ export const pages = documents.map(({ file, title, markdown, navTitle, anchor, p
     $,
     key,
     (k) =>
-      '<img class="yield" src="' + (textIcons[k] ?? base + "images/" + k + ".png") + '" alt="">',
+      '<img class="yield" src="' + (textIcons[k] ?? iconUrl(k)) + '" alt="">',
   )
   // A Markdown tip is a side note, so it stays out of the heading navigation.
   $("blockquote").each((_, el) => {

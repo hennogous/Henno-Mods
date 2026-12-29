@@ -1,6 +1,6 @@
 // The overview and the annotated summary share one layout. Focused figures
 // show the same exchanges at a larger scale, with the current stage picked out in brass.
-const { icons } = frameworkData
+const icons = {}
 for (const [id, label] of [
   ["main", "A"],
   ["thematic", "X"],
@@ -35,7 +35,6 @@ map.setAttribute(
     (overview ? " Select a stage to open its chapter." : ""),
 )
 document.title = title + " · Civ Supply Chains"
-icons.river = "../../../images/tailors/river.png"
 labels.river = "River"
 const sections = {
   quarter: ["Quarter", "Stages 2, 3 and 4"],
@@ -562,19 +561,8 @@ function linkStages() {
 function render() {
   clearTrace()
   links.length = 0
-  v =
-    "<defs>" +
-    Object.entries(icons)
-      .map(
-        ([k, url]) =>
-          '<symbol id="i' +
-          k +
-          '" viewBox="0 0 100 100"><image href="' +
-          url +
-          '" width="100" height="100"/></symbol>',
-      )
-      .join("")
-  v += "</defs>"
+  usedIcons.clear()
+  v = ""
   const rate = "0.1n",
     five = "(n/5)"
   if (overview) full(rate, five)
@@ -582,7 +570,13 @@ function render() {
   else if (view === "intermediary") firstView()
   else if (view === "consumer") secondView(rate)
   else thirdView(five)
-  map.innerHTML = v
+  // Only request the symbols used by this stage. Shared icons use the
+  // same URLs as the Quarter diagrams and the Materials page.
+  const symbols = Array.from(usedIcons, (key) => {
+    const url = icons[key] ?? "../../../images/icons/" + key.toLowerCase() + ".webp"
+    return `<symbol id="i${key}" viewBox="0 0 100 100"><image href="${url}" width="100" height="100"/></symbol>`
+  })
+  map.innerHTML = "<defs>" + symbols.join("") + "</defs>" + v
   if (overview) linkStages()
 }
 

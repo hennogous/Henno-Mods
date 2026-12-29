@@ -1,6 +1,6 @@
 ---
 import { load } from "cheerio"
-import { base } from "../settings.mjs"
+import { base, iconUrl } from "../settings.mjs"
 import { designs, pages } from "./content.mjs"
 
 const { quarter } = Astro.props
@@ -25,7 +25,7 @@ const sources = $("li")
 const quarters = Object.entries(designs)
   .filter(([id]) => !quarter || id === quarter)
   .map(([id, { quarterName, cells }]) => ({
-    id, cells, label: quarterName, link: base + "quarters/" + id + "/", crest: imageRoot + id + ".png",
+    id, cells, label: quarterName, link: base + "quarters/" + id + "/", crest: iconUrl(id),
   }))
 ---
 
@@ -57,7 +57,7 @@ const quarters = Object.entries(designs)
                     <li>
                       <span class="artwork">
                         {figures.map((file) => (
-                          <img src={imageRoot + id + "/" + file + ".png"} width="32" height="32" alt="" />
+                          <img loading="lazy" src={iconUrl(file)} width="32" height="32" alt="" />
                         ))}
                       </span>
                       <span>

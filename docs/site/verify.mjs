@@ -506,7 +506,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         .map((el) => $(el).text()),
       ["+2", "+1"],
     )
-    assert.equal(shared.find('image[href$="/tourism.png"], image[href$="/artist.png"]').length, 2)
+    assert.equal(shared.find('image[href$="/tourism.webp"], image[href$="/artist.webp"]').length, 2)
     for (const id of ["bolshoi", "broadway", "sydney"]) {
       const wonder = $('.schematic [data-part="' + id + '"]')
       const service = wonder.find(".job-name")
@@ -557,8 +557,8 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       assert(!connections(source).has(exclude), source + " should dim " + exclude)
     }
     assert.equal($(".folio-heading svg,.schematic .outer").length, 0)
-    assert.equal($('.schematic [data-part=river] image[href$="/river.png"]').length, 1)
-    assert(fs.existsSync("dist/images/tailors/river.png"))
+    assert.equal($('.schematic [data-part=river] image[href$="/river.webp"]').length, 1)
+    assert(fs.existsSync("dist/images/icons/river.webp"))
     for (const [part, group] of [
       ["base", "base"],
       ["special", "specialty"],
@@ -572,7 +572,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         assert.equal(resource.find("text").text(), animal ? "*" : "")
         const file = resource.find("image").attr("href")
         const key = id === "GOLD" ? "resource-gold" : id.toLowerCase()
-        assert.equal(file, base + "images/tailors/" + key + ".png")
+        assert.equal(file, base + "images/icons/" + key + ".webp")
         assert(fs.existsSync("dist/" + file.slice(base.length)))
       }
     }
@@ -593,15 +593,14 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       "opera",
       "trader",
     ]) {
-      assert($(`.schematic image[href$="/${k}.png"]`).length, "Missing schematic art for " + k)
+      assert($(`.schematic image[href$="/${k}.webp"]`).length, "Missing schematic art for " + k)
     }
   }
   const id = path.split("/")[1]
-  if (/^tailors-(story|map|sales)$/.test(id)) {
-    assert.equal($(".guide").attr("data-guide"), id.slice(8))
-    assert($(".guide .stage button").length)
-  }
   if (designs[id]) {
+    for (const img of $('img[src*="/portraits/"]').toArray()) {
+      assert.equal($(img).attr("loading"), "lazy", $(img).attr("src"))
+    }
     const design = designs[id]
     const bullets = (r) =>
       typeof r === "string" ? [r] : r.paragraph ? [] : [r.text, ...r.children.flatMap(bullets)]
@@ -814,7 +813,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         ["+2", "+1", "+1"],
       )
       for (const key of ["tourism", "engineer", "citizen"])
-        assert.equal(shared.find(`image[href$="/${key}.png"]`).length, 1)
+        assert.equal(shared.find(`image[href$="/${key}.webp"]`).length, 1)
       for (const service of ["grounds", "ride"]) {
         const job = $('.schematic [data-part="' + service + '"]')
         assert.equal(job.find(".rule + .job-name").length, 1)
@@ -825,7 +824,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       const hort = $(".schematic [data-part=hort]")
       assert.match(hort.find("path.service").last().attr("d"), /^M2121 \d+V\d+Q.+H\d+$/)
       assert.match(hort.find(".job-name > g").attr("transform"), /^translate\(2121 /)
-      assert.equal(hort.find('image[href$="/artist.png"]').length, 1)
+      assert.equal(hort.find('image[href$="/artist.webp"]').length, 1)
       assert.equal(
         $(".schematic [data-part=conservatorySale] .line.sale").attr("d"),
         "M1717 915V1515",
@@ -842,8 +841,8 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       assert.match(sale.attr("d"), /^M\d+ 681H\d+$/)
       const university = $(".schematic [data-part=university] image")
       assert.equal(Number(university.attr("y")) + Number(university.attr("height")) / 2, 681)
-      assert.equal($("#card-shrine .transactions img[src$='/faith.png']").length, 1)
-      assert.equal($("#card-market .transactions img[src$='/science.png']").length, 1)
+      assert.equal($("#card-shrine .transactions img[src$='/faith.webp']").length, 1)
+      assert.equal($("#card-market .transactions img[src$='/science.webp']").length, 1)
       assert.equal($("#card-market .job-icon").length, 0)
     }
   }

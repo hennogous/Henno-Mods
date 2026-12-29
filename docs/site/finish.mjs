@@ -1,22 +1,47 @@
 import fs from "node:fs"
-import { load } from "cheerio"
 import path from "node:path"
+import { load } from "cheerio"
+import sharp from "sharp"
 import { pages, designs, framework } from "./src/content.mjs"
-import { base, site } from "./settings.mjs"
+import { base, iconUrl, site } from "./settings.mjs"
 
 function emit(file, data) {
   const dest = path.join("dist", file)
   fs.mkdirSync(path.dirname(dest), { recursive: true })
   fs.writeFileSync(dest, data)
 }
-// Standalone Framework figures use the same local fonts as Astro.
+// Use Astro's exact font URLs so embedded diagrams share the page's font cache.
+const sheet = "static/schematics/framework.css"
+let css = fs.readFileSync("assets/" + sheet, "utf8")
+const bundles = fs.readdirSync("dist/_astro")
 for (const font of ["source-sans-3", "source-serif-4"]) {
-  const name = font + "-latin-wght-normal.woff2"
-  emit(
-    "static/schematics/" + name,
-    fs.readFileSync("node_modules/@fontsource-variable/" + font + "/files/" + name),
-  )
+  const stem = font + "-latin-wght-normal."
+  const bundled = bundles.find((name) => name.startsWith(stem) && name.endsWith(".woff2"))
+  if (!bundled || !css.includes("./" + stem + "woff2")) throw Error("Missing font for " + font)
+  css = css.replace("./" + stem + "woff2", base + "_astro/" + bundled)
 }
+emit(sheet, css)
+
+// Identical art across Quarters gets one cacheable URL. Catch accidental
+// reuse of an icon name before publishing a different Quarter's artwork.
+const icons = new Map()
+for (const id of Object.keys(designs)) {
+  const dir = "assets/images/" + id + "/"
+  for (const file of fs.readdirSync(dir)) {
+    if (!file.endsWith(".png")) continue
+    const key = file === "quarter.png" ? id : file.slice(0, -4)
+    const data = fs.readFileSync(dir + file)
+    if (icons.has(key) && !icons.get(key).equals(data)) throw Error("Conflicting icon " + dir + file)
+    icons.set(key, data)
+  }
+}
+await Promise.all(
+  Array.from(icons, async ([key, data]) => {
+    const webp = await sharp(data).webp({ lossless: true, effort: 5 }).toBuffer()
+    emit(iconUrl(key).slice(base.length), webp)
+  }),
+)
+
 // Keep the existing public icon URLs, with one authored copy per Quarter.
 for (const id of Object.keys(designs)) {
   emit("images/" + id + ".png", fs.readFileSync("assets/images/" + id + "/quarter.png"))

@@ -1,5 +1,5 @@
 import { designs } from "../content.mjs"
-import { base } from "../../settings.mjs"
+import { base, iconUrl } from "../../settings.mjs"
 
 // Visual order, artwork keys, and district labels belong to the drawing.
 // Look up stages, exchanges, Services and traits in the design contract.
@@ -217,7 +217,7 @@ export function model(id) {
       })),
   ])
   const images = base + "images/"
-  const src = (k) => images + (k === "river" ? "tailors" : id) + "/" + k + ".png"
+  const src = (k) => iconUrl(k === "quarter" ? id : k)
   const portrait = (key) =>
     images + (key === "market" ? "tailors" : id) + "/portraits/" + key + ".webp"
   const figures = {

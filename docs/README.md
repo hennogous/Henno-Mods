@@ -13,7 +13,7 @@ npm run build
 npm run preview
 ```
 
-The build reads the repository directly. It renders static HTML, copies the icon artwork, writes redirects, search and feeds, then verifies the output. GitHub Pages serves only the generated site directory. It needs no database at runtime.
+The build reads the repository directly. It renders static HTML, generates shared lossless WebP icons, writes redirects, search and feeds, then verifies the output. GitHub Pages serves only the generated site directory. It needs no database at runtime.
 
 ## Reviewing design changes
 
@@ -28,3 +28,7 @@ python -m unittest discover -s project/tools/quarter_contracts/tests
 ```
 
 Shared rendering lives in [site/src/quarters](site/src/quarters/). The Markdown supplies the exact wording. The YAML transcriptions provide structured fields such as costs, specialist yields, Service bonuses and population intervals. Drawing coordinates and the artwork chosen for each district are presentation decisions. New gameplay shapes need a layout review. Retired interactive tools are kept in source.
+
+## Icon artwork
+
+Keep the original PNGs in each Quarter’s folder under `site/assets/images/`. The build gives each `quarter.png` its own URL and shares other icons by filename across diagrams, cards and articles. If two files with the same name differ, give the distinct artwork its own name and update its references. The build checks for conflicts. The original PNG URLs remain available for older links.
