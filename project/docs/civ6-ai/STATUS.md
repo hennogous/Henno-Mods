@@ -1,5 +1,11 @@
 # Current CSC AI status
 
+**29 December — [Customer population returns](core-performance-20261229.md#customer-population-returns).**
+Owner-scoped updates cut the handler cost by 84–89% on top of the adjacency
+change. Both Lite replays saved about 0.9 seconds per turn. All five runs
+matched the recorded outcomes, including 314 Lite Service link-turns, with
+zero discrepancies in 1,384,554 payout property checks.
+
 **29 December — [Local adjacency updates](core-performance-20261229.md).**
 All five T220–230 replays matched the original gameplay records, including
 314 Lite Service link-turns. Adjacency time dropped 77–83%. With observers,

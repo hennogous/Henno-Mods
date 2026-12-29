@@ -1,11 +1,80 @@
 # CSC performance and autoplay handoffs, 29 December 2026
 
-**The local adjacency update cut handler time by 77–83%.** Five matched
-replays produced the same recorded gameplay as their originals. The Lite
-run with observers averaged 18.13 seconds per clean turn, down from 27.30.
-For uninterrupted turns it went from 23.41 to 17.88 seconds.
+**The two optimisations together brought the observed Lite run from 27.30
+to 17.22 seconds per clean turn.** Uninterrupted turns fell from 23.41 to
+17.08 seconds. The adjacency update cut time in that handler by 77–83%.
+The subsequent population update cut its own processing time by 84–89%.
 
-## After the optimisation
+## Customer population returns
+
+The [new listener](../../../Civ%20Supply%20Chains/Lua_UI/CustomerPopulationReturns/CSC_CustomerPopulationReturns.lua)
+in `f9da2592` was the only file changed in each of the three 887-file
+diagnostic packages. The baseline already included the adjacency update.
+All five replays used the same T220 saves, Grand Eras v31, seed 261226163,
+timers, observer settings and run order. Each comparison uses eight clean
+intervals including six uninterrupted intervals. Seconds before → after.
+
+| Replay | Population returns per turn | Mean clean turn | Uninterrupted | T220 load |
+|---|---:|---:|---:|---:|
+| Stock, observers | 0.859 → 0.097 | 11.66 → 10.88 | 11.32 → 10.56 | 142 → 133 |
+| Stock, clock | 0.835 → 0.093 | 11.21 → 10.74 | 10.92 → 10.32 | 133 → 131 |
+| Stock, single-pass notifications | 0.853 → 0.097 | 11.25 → 10.60 | 11.08 → 10.40 | 122 → 131 |
+| Lite, clock | 1.116 → 0.167 | 17.64 → 16.67 | 17.35 → 16.46 | 163 → 166 |
+| Lite, observers | 1.159 → 0.185 | 18.13 → 17.22 | 17.88 → 17.08 | 184 → 174 |
+
+The average across all 40 matched intervals fell from 13.97 to 13.22
+seconds. Reload times moved in both directions. The evidence supports a
+turn-time improvement on this late-game map. Fresh game loads and live
+two-client sessions were outside the replay.
+
+### Why the change works
+
+Stage 3 and Stage 4 both require a common owner. A new customer building
+can affect sellers in several neighbouring cities. Ordinary player, city,
+building and district events now recompute the affected owner's cities.
+The first synchronized refresh, game turn starts, city lifecycle events,
+building and district removals and ambiguous owners still reconcile all
+living players. Every city in scope publishes zeroes for lost exchanges.
+Transactions without a working seller skip the customer lookup. The
+listener sorts the fixed property names once and city keys once per pass.
+No live city or payout state is cached between calls.
+
+Neon recommended owner scoping, indexing active transactions and sampling
+mid-turn. We kept full reconciliation for transfers and removals to cover
+both owners even if an event omits an identity. We retained the original
+event subscriptions and avoided object-type filtering. Callback counts
+matched exactly for every event type, totalling 1,115 per stock replay
+and 1,220 per Lite replay. Rounding, bit encoding and SQL are unchanged.
+
+### Payout and gameplay checks
+
+- The [read-only reference](../../tools/transactions/population_replay_audit.py)
+  uses the pinned original full-world calculation. It substitutes comparisons
+  for writes, checking both city and centre plot, including every bit even
+  when the raw amount matches. Across 20 samples there were **zero mismatches
+  in 1,384,554 property reads**. Each run checked a building change and a
+  population change at T220 and T225, plus paused snapshots at T225 and
+  T230. The T225 event check can occur before the UI turn clock and add work
+  to the incoming handoff. The reference checks run outside the timed handler.
+- The Lite T230 checks covered 94 cities, 43 nonzero Stage 3 rate entries
+  and 11 nonzero Stage 4 stack entries. Stock covered 91 cities, eight rates
+  and six stacks. These are output properties, not counts of Services.
+- Every T230 census, both recorded T225 censuses, adjacency audits including
+  native yield totals, Quarter observations and all 314 Lite Service link-turns
+  matched. The comparison covers the original observed fields and the sampled
+  payouts. The normal gameplay listener does not contain the reference checks.
+- 63 offline tests passed across the registered transactions, Stage 3 and 4
+  contracts, Fashion House, multiplayer hardening and four new
+  [event tests](../../tools/transactions/test_population_events.py).
+  They include sparse owners, unique replacements, ownership transfers,
+  damage, repair and clearing the last seller.
+
+Run [compare_population_replays.py](../../tools/native_ai/late_placement/compare_population_replays.py)
+with `csc-adjacency-performance-20261229` and `csc-returns-performance-20261229`
+under `Desktop/Codex`. Each session restored the original 899-file installation
+and preferences. The new listener is in source for the next normal build.
+
+## After the adjacency optimisation
 
 The [implementation](../../../Civ%20Supply%20Chains/Lua_UI/Adjacencies/CSC_AdjacencyGameplay.lua)
 in `3f712604` was the only file changed across the 887 files of each
