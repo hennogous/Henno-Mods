@@ -1,0 +1,47 @@
+T 0 87 78 B Pottery|Customer:Granary for the Storekeeper
+T 0 87 136 S Mining|Materials:Mines
+T 0 87 193 S Animal Husbandry|Materials:Camps and Pastures
+T 0 390 78 A Calendar|Building:Herbalist|Materials:Plantations
+T 0 390 136 S Masonry|Path:Ancient Walls boost Construction
+T 1 696 78 B Currency|Customer:Market for the Innkeeper
+T 1 849 20 T Celestial Navigation|Customer:Lighthouse for the Dockmaster
+T 1 849 78 B Engineering|Building:Water Mill on a river|Eureka:Build 3 Mines|Path:Aqueduct for the Paper Eureka
+T 1 999 136 T Construction|Building:Textile Workshop|Eureka:Build Ancient Walls
+T 2 1306 136 B Machinery|Building:Wind Mill
+T 2 1609 78 A Education|Customer:University for the Pharmacologist
+T 3 1916 78 S Paper|Eureka:Build an Aqueduct|Materials:Industry with Monopolies and Corporations
+T 3 2068 20 T Mechanics|Path:Required for Spinning Wheel
+C 2 1572 208 A Monasticism|Building:Apothecary
+T 3 2219 20 T Spinning Wheel|Eureka:Build 2 Textile Workshops
+T 3 2219 78 A Requisitions|Customer:Armory for the Surgeon|Path:Required for Metal Casting
+T 3 2219 193 A Gunpowder|Path:Required for Metal Casting
+T 4 2525 136 A Metal Casting|Service:Surgeon at the Armory
+T 3 2068 136 A Alchemy|Building:Alchemist
+T 5 3134 20 B Biology|Customer:Zoo for the Groundskeeper
+T 5 3286 136 S Economics|Materials:Corporation with Monopolies and Corporations
+T 5 3437 20 A Medicine|Service:Pharmacologist at the University|Customer:Conservatory for the Horticulturist*
+C 0 272 146 S Craftsmanship|Districts:Bakers’, Tailors’ and Apothecaries’ Quarters
+C 0 272 208 A Mysticism|Customer:Shrine for the Incense Bearer
+C 0 457 208 A Consecration|Service:Incense Bearer at the Shrine
+C 1 830 146 T Drama and Poetry|Customer:Amphitheater for the Stage Manager
+C 1 1015 146 A Recorded History|Policy:Natural Philosophy
+C 1 1015 208 T Theology|Customer:Temple for the Sacristan|Policy:Scripture
+C 2 1572 22 T Naval Tradition|Service:Dockmaster at the Lighthouse|Policy:Naval Infrastructure|Path:Required for Merchant Leagues
+C 2 1572 84 B Civil Service|Path:Required for Merchant Leagues
+C 2 1572 146 B Feudalism|Service:Storekeeper at the Granary|Path:Required for Merchant Leagues
+C 3 1945 84 B Merchant Leagues|Building:Bakery
+C 3 1945 146 T Estates|Building:Tailor
+C 3 1945 208 T Divine Right|Path:Required for Patronage alongside Estates
+C 3 2130 84 B Medieval Faires|Service:Innkeeper at the Market
+C 3 2130 146 S Guilds|Policy:Town Charters
+C 3 2130 208 T Patronage|Service:Sacristan at the Temple|Policy:Aesthetics
+C 4 2503 146 T Humanism|Building:Fashion House
+C 4 2688 84 B The Enlightenment|Building:Café
+C 5 3060 22 T Opera and Ballet|Service:Stage Manager at the Amphitheater|Service:Ballet Dancer at the Bolshoi Theatre|Service:Musical Actor at Broadway|Service:Opera Singer at the Sydney Opera House|Customer:Bolshoi Theatre
+C 6 3618 22 B Natural History|Customer:Ferris Wheel for the Ride Technician
+C 6 3803 22 B Conservation|Service:Groundskeeper at the Zoo|Service:Ride Technician at the Ferris Wheel|Service:Horticulturist at the Conservatory*
+C 6 3803 146 T Mass Media|Customer:Broadway for the Musical Actor
+C 7 4176 146 A Class Struggle|Policy:Five-Year Plan
+C 7 4361 84 T Professional Sports|Policy:Sports Media
+C 7 4361 146 S Consumerism|Policy:Economic Union
+C 7 4361 208 T Cultural Heritage|Customer:Sydney Opera House for the Opera Singer

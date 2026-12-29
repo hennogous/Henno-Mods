@@ -15,14 +15,16 @@ All three Quarters open at Craftsmanship. A player can claim a site early, estab
 | Tailor | Estates | Temple | Sacristan at Patronage |
 | Fashion House | Humanism | Amphitheater, Bolshoi, Broadway, Sydney | Stage Manager and all three Wonder Services at Opera and Ballet |
 | Herbalist | Calendar | Shrine | Incense Bearer at Consecration |
-| Apothecary | Alchemy | Armory | Surgeon at Metal Casting |
-| Alchemist | Printing | University | Pharmacologist at Medicine |
+| Apothecary | Monasticism | Armory | Surgeon at Metal Casting |
+| Alchemist | Alchemy | University | Pharmacologist at Medicine |
 
 In the normal trees, Feudalism leads through Merchant Leagues to Medieval Faires. The river site gets an earlier Mill, while Machinery brings wind power in early Post-Classical. Conservation follows Natural History, giving the Ferris Wheel time to open. Biology and Medicine open the Zoo and Conservatory on the separate Science tree.
 
 Estates represents household orders for clothing. Patronage brings ceremonial commissions and requires both Estates and Divine Right. Theology is also on this path. Inland Tailors can pursue these orders without Naval Tradition. The separate coastal market for sailcloth opens before Spinning Wheel. The three Wonder Services still wait for their own adjacent hosts, even if the player already has Opera and Ballet.
 
-Calendar opens Plantations. Consecration requires both Craftsmanship and Mysticism, which opens the Shrine. Alchemy supports the trade in prepared medicines. Metal Casting is the first shared successor to Gunpowder and Requisitions, which unlocks the Armory. Printing represents the circulation of reproducible recipes and keeps regional Amenities in the Renaissance. Medicine represents university research into the effects of preparations.
+Calendar opens Plantations. Consecration requires both Craftsmanship and Mysticism, which opens the Shrine. After the Herbalist, Culture and Science offer independent paths. Post-Classical Monasticism connects the Apothecary to monastic gardens and infirmaries. Requisitions unlocks the Armory. Metal Casting, the first shared successor to Gunpowder and Requisitions, unlocks the Surgeon.
+
+Medieval Alchemy opens the Alchemist and brings regional Amenities forward one era from Renaissance Printing. The building costs and material requirements stay the same. The Pharmacologist still needs Medicine and an adjacent University.
 
 Same-tree prerequisites give research order only. Science and Culture can develop independently, and Tech and Civic Shuffle changes the graph.
 
@@ -46,6 +48,12 @@ Same-tree prerequisites give research order only. Science and Culture can develo
 Deleting the Water Mill cascades through the foreign key on Boosts.BuildingType. Without Grand Eras, [CSC_Eurekas.sql](../../../../Civ%20Supply%20Chains/Data/CSC_Eurekas.sql) fills the empty Construction slot after the Quarter definitions and repurposes the vanilla Engineering objective. The native district trigger only accepts one district type. [CSC_EngineeringEureka.lua](../../../../Civ%20Supply%20Chains/Lua_UI/CSC_EngineeringEureka.lua) therefore checks the player's completed Quarters when a Quarter finishes. Two of the same kind in different cities qualify. The game records the reward and applies its own boost percentage.
 
 Both actions require NoGrandEras. Grand Eras needs the original Engineering row to move Ancient Walls to Construction at load order 12000. The [shared text](../../../localization/CSC_ALL_TEXT.md) uses distinct keys so it cannot change the wording of those moved objectives.
+
+## Apothecaries’ research update, 29 December 2026
+
+The GE text action overrides the Supply Chains paragraphs for the Herbalist, Apothecary and Alchemist. CSC alone retains Guilds and The Enlightenment. The [interactive atlas source](../../../tools/grand_eras_atlas/build.py) opens on Apothecaries. Rebuild it with the original tree PNGs or reuse the images embedded in an earlier atlas.
+
+The SDK rebuild installed both GE files. Replaying the installed patch on an in-memory copy of the 28 December GE database changed only the two expected building prerequisites, preserved all 164 boost rows and passed foreign key checks. The eight localization combinations passed. Both atlas markers and the Quarter flow passed at widths of 320, 390, 1024 and 1440 pixels. The live sessions below predate these two research changes.
 
 ## Eureka verification, 28 December 2026
 

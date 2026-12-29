@@ -124,6 +124,11 @@ class GrandErasTests(unittest.TestCase):
                 self.assertEqual("Industry" in rows[cafe], mc)
                 self.assertEqual("Conservatory" in rows[cafe], garden)
                 self.assertEqual("LOC_CSC_6T_SPINNING_WHEEL_TRIGGER" in rows, ge)
+                chapter = "LOC_PEDIA_BUILDINGS_PAGE_BUILDING_CSC_APOTHECARIES_{}_CHAPTER_CSCHAIN_PARA_1"
+                for building, node in [("Apothecary", "Monasticism"), ("Alchemist", "Alchemy")]:
+                    unlock = f"{node} unlocks the {building}"
+                    self.assertEqual(unlock in rows[chapter.format("HERBALIST")], ge)
+                    self.assertEqual(unlock in rows[chapter.format(building.upper())], ge)
                 for tag, old, new in [
                     (cafe, "Urbanization", "Conservation"),
                     ("LOC_BUILDING_CSC_TAILORS_TAILOR_DESCRIPTION", "Divine Right", "Patronage"),
@@ -171,11 +176,15 @@ class GrandErasTests(unittest.TestCase):
             ("BAKERS_BAKERY", None, "CIVIC_6T_MERCHANT_LEAGUES"),
             ("TAILORS_TAILOR", None, "CIVIC_6T_ESTATES"),
             ("APOTHECARIES_HERBALIST", "TECH_6T_CALENDAR", None),
-            ("APOTHECARIES_APOTHECARY", "TECH_6T_ALCHEMY", None),
-            ("APOTHECARIES_ALCHEMIST", "TECH_PRINTING", None),
+            ("APOTHECARIES_APOTHECARY", None, "CIVIC_6T_MONASTICISM"),
+            ("APOTHECARIES_ALCHEMIST", "TECH_6T_ALCHEMY", None),
         ]:
             self.assertEqual(db.execute("SELECT PrereqTech,PrereqCivic FROM Buildings WHERE BuildingType=?",
                                         ("BUILDING_CSC_" + name,)).fetchall(), [(tech, civic)])
+        for building in ("APOTHECARY", "ALCHEMIST"):
+            self.assertEqual(db.execute("SELECT PrereqBuilding FROM BuildingPrereqs WHERE Building=?",
+                                        ("BUILDING_CSC_APOTHECARIES_" + building,)).fetchall(),
+                             [("BUILDING_CSC_APOTHECARIES_HERBALIST",)])
         for requirement, node, count in [
             ("STAGE_4_EFFECT_TECH_OR_CIVIC", "CIVIC_CONSERVATION", 2 + db.execute(
                 "SELECT COUNT(*) FROM Buildings WHERE BuildingType='BUILDING_CSC_BAKERS_STAGE_4_SERVICE_GARDEN'"

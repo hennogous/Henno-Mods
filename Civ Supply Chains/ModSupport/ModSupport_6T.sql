@@ -6,8 +6,8 @@
 UPDATE Buildings SET PrereqCivic = 'CIVIC_6T_MERCHANT_LEAGUES' WHERE BuildingType = 'BUILDING_CSC_BAKERS_BAKERY';
 UPDATE Buildings SET PrereqCivic = 'CIVIC_6T_ESTATES' WHERE BuildingType = 'BUILDING_CSC_TAILORS_TAILOR';
 UPDATE Buildings SET PrereqTech = 'TECH_6T_CALENDAR' WHERE BuildingType = 'BUILDING_CSC_APOTHECARIES_HERBALIST';
-UPDATE Buildings SET PrereqTech = 'TECH_6T_ALCHEMY', PrereqCivic = NULL WHERE BuildingType = 'BUILDING_CSC_APOTHECARIES_APOTHECARY';
-UPDATE Buildings SET PrereqTech = 'TECH_PRINTING', PrereqCivic = NULL WHERE BuildingType = 'BUILDING_CSC_APOTHECARIES_ALCHEMIST';
+UPDATE Buildings SET PrereqTech = NULL, PrereqCivic = 'CIVIC_6T_MONASTICISM' WHERE BuildingType = 'BUILDING_CSC_APOTHECARIES_APOTHECARY';
+UPDATE Buildings SET PrereqTech = 'TECH_6T_ALCHEMY', PrereqCivic = NULL WHERE BuildingType = 'BUILDING_CSC_APOTHECARIES_ALCHEMIST';
 
 -- The shared Service checks also gate the corresponding art properties.
 -- Conservation covers all Café customers, including Leugi's Conservatory.

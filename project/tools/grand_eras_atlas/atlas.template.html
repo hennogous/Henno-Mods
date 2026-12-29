@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grand Eras · Civ Supply Chains</title>
+<meta name="theme-color" content="#102f36">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#193337;--teal:#165356;--gold:#e7c783;--muted:#526967;--line:#dbd8cb;--white:#fffef9;--B:#a04a12;--T:#793e87;--A:#006852;--S:#35597f}
+body{margin:0;color:var(--ink);background:#f4f2e9;font:15px/1.35 "Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{background:none;border:0;padding:0;touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible,.pan:focus-visible{outline:3px solid #d79128;outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}
+button,[role=button]{-webkit-tap-highlight-color:transparent}
+svg{display:inline-block;width:19px;height:19px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif;font-weight:normal}
+[hidden]{display:none!important}
+.wrap{max-width:1730px;margin:auto;padding-inline:clamp(16px,3vw,60px)}
+.flex,.sp,.chip,.control,.seg,.logo,.meta,.tool,.treehead,.mark,.seg button,.key,.tag{display:flex;align-items:center}
+.sp,.treehead{justify-content:space-between}
+.flex,.tool,.sp,.seg button{gap:9px}
+header{background:linear-gradient(115deg,#102c35,#19444a 85%,#18464a);color:#fffdf1;border-bottom:3px solid #c5a669}
+header .wrap{min-height:94px;padding-block:16px;flex-wrap:wrap}
+.logo{gap:16px}.logo svg{width:50px;height:57px;color:var(--gold);stroke-width:1.8}
+.eyebrow,.caption,.tag,.mini{font-size:11px;font-weight:750;letter-spacing:1.45px;text-transform:uppercase}
+.eyebrow{color:var(--gold);margin-bottom:4px}h1{font-size:clamp(26px,2.4vw,36px);line-height:1.1;letter-spacing:-.7px}
+.search{width:clamp(244px,26vw,420px);height:42px;border:1px solid #ffffff50;background:#ffffff0b;border-radius:7px;display:flex;align-items:center;gap:8px;padding:0 12px;color:#fdf8e8;position:relative;z-index:6}
+.search input{border:0;background:transparent;outline:0;flex:1;min-width:0;font-size:15px}.search input::placeholder{color:#d6e0d9}.search:focus-within{border-color:var(--gold)}.search input:focus-visible{outline:0}
+#results{position:absolute;top:calc(100% + 6px);right:0;width:min(470px,calc(100vw - 32px));padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--white);box-shadow:0 14px 40px #0e222c38;color:var(--ink);max-height:54vh;overflow:auto}
+#results button{width:100%;text-align:left;padding:10px;border-radius:5px;display:flex;align-items:center;gap:10px}#results button:hover,#results button:focus{background:#e8f1ed}#results small{display:block;color:var(--muted);margin-top:3px}#results p{padding:10px}
+.reset{color:#e6eee9;display:flex;align-items:center;gap:6px;padding:9px}
+.filters{background:#fffdf7;border-bottom:1px solid var(--line)}
+.filterbody{padding-block:14px;display:grid;grid-template-columns:1fr auto;grid-template-areas:'q p' 'l l';align-items:center;row-gap:11px}
+.qrow{grid-area:q}.lrow{grid-area:l}.presets{grid-area:p}.qrow,.lrow,.presets,.choices{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.caption{color:var(--muted);letter-spacing:1.2px}.qrow .caption,.lrow .caption{width:82px}
+.chip,.control,.seg{border:1px solid #d2d7cd;border-radius:7px;background:#fffefa;gap:7px;font-size:14px;font-weight:600;line-height:1.2;min-height:35px;padding:7px 11px}
+.chip{color:#667672}.chip[aria-pressed=true]{color:var(--on,#174e4c);background:var(--tint,#e6f0eb);border-color:var(--edge,#a5c5b8)}
+.tick{display:grid;place-items:center;width:15px;height:15px;border:1px solid #9faeab;border-radius:4px;background:white;color:transparent;font-size:12px;font-weight:bold}
+[aria-pressed=true] .tick{color:white;background:var(--on,#205959);border-color:transparent}
+.chip .cnt{font-size:12px;font-weight:500;opacity:.86;font-variant-numeric:tabular-nums}
+.qchip .tick{border-radius:50%;border:1.5px solid var(--on)}
+.presets button{padding:6px 9px;border-radius:5px;font-size:13px;font-weight:650;color:var(--teal)}
+.presets button[aria-pressed=true]{background:#e1eae4}.presets{gap:3px}
+.seg{gap:0;padding:3px;background:#e4e6dc;border-color:#d6d9cd}
+.seg button{font-weight:600;padding:7px 12px;border-radius:5px;justify-content:center;min-height:31px;color:#495f5b;gap:6px}
+.seg [aria-pressed=true]{background:var(--teal);color:white;box-shadow:0 1px 3px #16282630}
+#layerCount{font-size:13px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:auto}
+.legendline{display:flex;gap:11px;align-items:center;flex-wrap:wrap}
+.bar{margin:18px 0 13px;flex-wrap:wrap}.bar .tool{gap:8px}.bar .control{background:#fffef9;min-height:39px}
+.control[aria-pressed=true]{color:var(--teal);border-color:#93afa7}
+.control[aria-pressed=false]{background:#efebe0;color:#6b756f}
+.zoom{display:flex;align-items:center;overflow:hidden;padding:0;gap:0;height:39px}.zoom button{min-width:37px;height:100%;display:grid;place-items:center}.zoom button:focus-visible{outline-offset:-3px}
+.zoom #fit{font-size:13px;min-width:52px;font-weight:700;font-variant-numeric:tabular-nums;border-inline:1px solid #e6e2d7}
+#eras{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;padding:3px 1px 4px;overflow:auto;scrollbar-width:thin}
+.era{text-align:center;border-radius:7px;background:#e7e7dc;color:#445b59;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:5px;padding:9px 5px 7px;min-width:98px;white-space:nowrap;font-size:14px;font-weight:600;position:relative}
+.era[aria-pressed=true]{background:var(--teal);color:#fffef8}.era.empty:not([aria-pressed=true]){color:#727e79;background:#ebeae2}
+.dots{display:flex;gap:3px;align-items:center;height:6px}.dots i{display:block;width:6px;height:6px;border-radius:50%;background:#738e87}.era[aria-pressed=true] i{background:var(--gold)}
+.era:focus-visible{outline-offset:-2px}
+.stagebar{display:flex;align-items:center;gap:10px;padding:16px 0 14px}
+.stagebar h2{font-size:26px;letter-spacing:-.3px}.stagebar .caption{margin-left:4px;color:#697973}
+.turn{width:32px;height:32px;display:grid;place-items:center;border:1px solid #cccfc4;border-radius:50%;background:#fffef8}
+.stagebar .hint{margin-left:auto;color:var(--muted);font-size:13px}
+#boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.board{background:var(--white);overflow:hidden;border-radius:11px;border:1px solid #d3d2c4;box-shadow:0 3px 7px #122e3310;min-width:0}
+.treehead{padding:12px 17px;color:#fff}.treehead h3{font-size:21px}.treehead .meta{gap:10px}.treehead svg{width:23px;height:23px}.treehead span{font-size:13px;color:#fffeffe0}
+#T .treehead{background:#21516a}#C .treehead{background:#584664}
+.pan{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#918a72 #e4dcc7;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom;outline-offset:-3px}
+.track{position:relative;user-select:none;isolation:isolate;overflow:hidden;background:#d3c5a9;container-type:inline-size}
+.mapimg{display:block;position:absolute;top:0;height:100%;max-width:none;pointer-events:none}
+.mark{position:absolute;z-index:1;justify-content:center;outline:2.5px solid var(--color);outline-offset:0;border-radius:5px;box-shadow:0 0 0 4px #fff8e9,0 1px 5px 5px #33251134;cursor:pointer;background:transparent}
+.mark:focus-visible,.mark.hot,.mark:hover{z-index:4;outline:3px solid var(--color);box-shadow:0 0 0 5px white,0 1px 12px 6px #142c38aa;background:#fff6bd39}
+.num{display:inline-grid;place-items:center;color:white;flex:none;background:var(--color);font-size:12px;font-weight:750;letter-spacing:.15px;line-height:1;border-radius:50%;width:26px;height:26px;font-variant-numeric:tabular-nums}
+.mark .num{position:absolute;left:0;top:0;transform:translate(-55%,-54%);border:1.6px solid #fff9eb;width:var(--dia);height:var(--dia);font-size:calc(var(--dia)*.47);box-shadow:0 1px 4px #12252039}
+.short{position:absolute;background:var(--color);color:#fff;border-radius:0 0 4px 4px;line-height:1.17;top:calc(100% + 1px);letter-spacing:0;font-size:var(--label);padding:1px 5px 2px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650}
+.pannable{cursor:grab}.pan.drag,.pan.drag *{cursor:grabbing!important;user-select:none}
+.list{padding:1px 16px 5px}
+.entry{display:grid;grid-template-columns:27px minmax(110px,29%) minmax(0,1fr) 15px;align-items:center;gap:9px;text-align:left;width:100%;padding:12px 0;border-bottom:1px solid #e2e4da}
+.entry:last-child{border-bottom:0}.entry strong{font-size:15px;font-weight:650;line-height:1.25}
+.entry>svg{opacity:.54;width:15px}.entry.hot,.entry:hover{background:#f2f1e5}
+.items{display:grid;gap:5px}.item{display:flex;align-items:baseline;gap:8px;font-size:14px;line-height:1.35}
+.tag{color:var(--color);font-weight:750;letter-spacing:.55px;font-size:10px;width:74px;flex-shrink:0}
+.emptymsg{color:#526763;font-size:14px;padding:21px 5px;text-align:center}.emptymsg button{color:var(--teal);text-decoration:underline;font-weight:600;margin-left:6px}
+#boards.full{display:flex;flex-direction:column;gap:15px}#boards.full .board{width:100%}
+.full .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}.full .list .emptymsg{grid-column:1/-1}
+.full .treehead{padding-block:9px}
+#guide{display:flex;align-items:start;gap:11px;padding:14px 18px;font-size:14px;line-height:1.55;border-left:3px solid #b7924f;margin:18px 0 0;background:#ebe8dd}
+#guide svg{margin-top:2px;color:#796131}
+footer{padding:18px 0 30px;color:#5a6e68;font-size:13px}footer p{max-width:990px}
+
+.dots{gap:2px}.dots i{width:5px;height:5px}
+.full .list{display:block}
+#bothKeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+#bothKeys section{background:var(--white);border-radius:8px;overflow:hidden}
+#bothKeys h3{padding:10px 16px 3px;font-size:19px}
+@media(max-width:900px){#bothKeys{grid-template-columns:1fr}}
+@media(max-width:710px){.filterbody.closed{padding-block:0}.filterbody:not(.closed) #layerCount{display:none}.lrow .choices{margin-bottom:1px}#layerCount{margin-block:auto}.bar .seg button{padding-inline:7px}.bar .seg{flex:1;justify-content:space-between}.bar .seg button{flex:auto}.bar .seg button:not(#flowTab){font-size:12px}.bar.flowmode .seg{flex:none}.filters .presets{min-height:32px}.bar:not(.flowmode) .tool{margin-left:auto}}
+body.flow .qchip[aria-pressed=false] .tick{background:var(--on);opacity:.7}
+body.flow .qchip[aria-pressed=true]{color:white;background:var(--on)}
+body.flow .qchip[aria-pressed=true] .tick{border-color:white}
+body.flow #quarters [data-key=S],body.flow #eras,body.flow .stagebar,body.flow #boards,body.flow #bothKeys,body.flow #overlay,body.flow .zoom,body.flow .mapsettings,body:not(.flow) #timeline{display:none}
+body.flow .qrow .caption{width:82px}
+#timeline{--q:var(--T);--faint:#f6eff6;--left:108px}
+.flowhead{padding:4px 0 15px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.flowhead h2{color:var(--q);font-size:27px;font-weight:bold;letter-spacing:-.6px}
+.flowhead h2 small{color:var(--muted);font:500 14px "Segoe UI",sans-serif;letter-spacing:0;margin-left:12px}
+.fkey{display:flex;align-items:center;gap:16px;font-size:13px;font-weight:600;flex-wrap:wrap}
+.fkey span{display:flex;align-items:center;gap:6px}
+.fkey i{width:14px;height:11px;display:block;background:var(--q);border:1px solid var(--q);border-radius:3px}
+.fkey .serv{background:var(--faint)}.fkey .client{background:white;border:1px dashed #516667}.fkey .extra{background:#e2eced;border-color:#bbc9cb}
+.flowpaper{border:1px solid #d6d5c9;border-radius:11px;overflow:hidden;background:var(--white);box-shadow:0 3px 7px #122e3310}
+.foundation{display:flex;gap:15px;align-items:center;padding:11px 15px;font-size:14px;background:var(--faint)}
+.foundation button{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:650;flex-shrink:0;text-align:left;color:var(--q);border-radius:5px;padding:7px 10px;background:white;border:1px solid #0001}
+.foundation button svg{width:17px}
+.foundation span{line-height:1.45}
+.traces{display:grid;grid-template-columns:var(--left) repeat(8,minmax(0,1fr));position:relative}
+.flabel,.fcell{border-bottom:1px solid #d7d8cc;min-width:0}
+.flabel{background:#f1f0e7;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;padding:12px}
+.flabel b{color:var(--q);font:700 16px Georgia,serif}.flabel span{font-size:12px;color:var(--muted);line-height:1.3}
+.fcell{padding:10px 10px;display:flex;flex-direction:column;justify-content:center;gap:11px;border-left:1px solid #e6e3d8;position:relative}
+.fcell.even{background:#f8f7ef}.fcell:empty:after{content:"";width:4px;height:4px;border-radius:50%;background:#c9cabe;align-self:center}
+.fcell:has(.host){justify-content:space-between}
+.fcell:has(.host):not(:has(.lead)){justify-content:flex-end}
+.fcell:has(.lead):not(:has(.host)){justify-content:flex-start}
+.cap{background:var(--ink);color:#fffdf3;font-size:13px;letter-spacing:.1px;font-weight:600;padding:11px 2px;display:grid;place-items:center;min-width:0;border-left:1px solid #fff2}
+.cap:hover{background:#30636a}.cap:first-child{color:#e2c17c;font-size:11px;letter-spacing:1px}
+.minirow{padding:0 0 3px;gap:2px;min-width:0;background:#e6e1d4}
+.minimap{display:block;position:relative;overflow:hidden;isolation:isolate;width:100%;margin-top:2px;background-color:#cbc1af}
+.minimap img{max-width:none;position:absolute;top:0;height:100%;pointer-events:none}
+.minimap i{position:absolute;background:var(--q);border-radius:2px;box-shadow:0 0 0 1px #fff9dd,0 1px 3px #142b42}
+.minimap i.ext{background:#35597f}
+.minimap:hover{outline:2px solid var(--q);outline-offset:-2px;z-index:3;filter:brightness(1.09)}
+.minihead{display:grid;grid-template-rows:1fr 1fr;color:#fff;font-size:12px;font-weight:600}
+.minihead div{display:flex;align-items:center;gap:6px;padding:0 10px}.minihead div:first-child{background:#21516a}.minihead div+div{background:#584664}.minihead svg{width:16px}
+.fcard{font-size:14px;position:relative;z-index:2;display:block;width:100%;padding:8px;text-align:left;border-radius:6px;color:var(--ink);background:#eff4f4;border:1px solid #d1dede;line-height:1.22;box-shadow:0 1px 2px #172f3814;overflow-wrap:anywhere}
+.fcard strong{display:block;font-weight:650}.fcard small{display:block;font-size:12px;line-height:1.26;margin-top:4px}
+.fcard small svg{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
+.fcard.lead{background:var(--q);border-color:var(--q);color:white}
+.fcard.svc{background:var(--faint);border:1px solid var(--q);color:var(--q)}
+.fcard.host{background:var(--white);border:1px dashed #7e928f;color:#3e5757;font-size:13px}
+.fcard.host small{color:#516460}.fcard.hot,.fcard:hover,.foundation button:hover{box-shadow:0 0 0 2px #dfa03e,0 2px 6px #19333733;z-index:3}
+.fcard .flag{display:block;margin-bottom:3px;font-size:10px;text-transform:uppercase;letter-spacing:.65px;font-weight:750;color:#557176}
+.flowedges{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.fcard em{font-size:11px;display:block;margin-top:4px;font-style:normal;font-weight:500;opacity:.86}
+#flowNote{padding:12px 16px;font-size:13px;line-height:1.45;color:#45605f}
+#trail{display:none}
+@media(min-width:1001px) and (max-width:1260px){
+ #timeline{--left:92px}.fcell{padding-inline:7px}.fcard{padding:6px;font-size:13px}.fcard small{font-size:11px}.flabel{padding:8px}.cap{font-size:12px}.minihead div{padding:0 4px;gap:3px}
+}
+@media(max-width:1000px){
+ .traces{grid-template-columns:84px repeat(3,minmax(0,1fr))}
+ .cap{font-size:14px}.flabel{text-align:center;align-items:center;padding:6px 3px}.flabel b{font-size:14px}.flabel span{font-size:12px}
+ .fcell{gap:6px;padding:8px}.fcard{font-size:14px}.fcell:has(.lead),.fcell:has(.host){justify-content:center}
+ .fkey{gap:13px}.foundation{flex-wrap:wrap;gap:8px}.flowhead h2{font-size:23px}
+ .flowhead h2 small{font-size:12px}.flowhead{gap:8px}
+ .fcell.aux{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:span 3}
+ .fcell.aux:empty{display:flex}.fcell.aux .fcard{height:100%}
+}
+@media(max-width:710px){
+ body.flow .qrow .choices{grid-template-columns:repeat(3,1fr)}
+ body.flow .bar .seg{flex:1}
+ .traces{grid-template-columns:61px repeat(3,minmax(0,1fr))}
+ .fcell{padding:6px 3px;min-height:42px}
+ .fcard,.fcard.host{padding:5px 4px;font-size:12px}.fcard small{font-size:10.7px}.fcard small svg{width:11px;height:11px;margin-right:2px}.fcard em{font-size:10px}
+ .flabel b{font:650 11.5px "Segoe UI",sans-serif;overflow-wrap:anywhere}.flabel span{font-size:10px}.cap{font-size:12px;line-height:1.2}
+ .fkey{gap:10px;font-size:11px}.fkey span{gap:4px}.fkey i{width:11px;height:10px}
+ .flowhead h2{font-size:21px}.flowhead{padding-bottom:10px}.flowhead h2 small{display:none}
+ .foundation{font-size:12px;padding:9px;gap:6px}.foundation button{font-size:13px;padding:5px 7px}.fcard .flag{font-size:9px;letter-spacing:.2px}
+ .fcell.aux{gap:4px}.bar .seg button{font-size:12px;padding-inline:5px}
+ .fcard small,.fcard strong{hyphens:auto}
+}
+
+.tiny .mark .num{display:none}.tiny .mark{outline-width:1px;box-shadow:0 0 0 2px #fff9eb;border-radius:2px;background:var(--color)}
+body.flow .qchip .tick{color:transparent}body.flow .qchip[aria-pressed=true] .tick{background:white}
+body.flow .qchip[aria-pressed=false]{color:var(--ink)}.qchip .tick{font-size:0}.fcell.aux{justify-content:flex-start}
+.cap:first-child{padding-left:0}
+@media(min-width:1001px){
+ .fcell:not(.aux){min-height:86px}
+ .fcell.aux{gap:6px;padding-block:12px}.fcell.aux .fcard{padding-block:6px}
+ .fcell:has(.lead):not(:has(.host)){justify-content:center}
+}
+@media(max-width:710px){.qrow .choices{margin-bottom:2px}.foundation{gap:6px}.fcard em{line-height:1.2}.fcell:has(.lead),.fcell:has(.host){justify-content:center}.traces .cap{font-size:11.5px}.fcard strong{font-size:11.8px}.fcard.support{font-size:11px}}
+
+#top{white-space:nowrap;flex-shrink:0}.lrow .chip[aria-pressed=false]{text-decoration:none;color:#566968}
+.fcard.svc strong span{display:block}.fcard.svc strong span+span{margin-top:3px}
+.fcard em.or{font-weight:750;letter-spacing:1px;color:#edddbd}
+@media(max-width:710px){.lrow .chip[aria-pressed=false]{background:#eeeae1;border-color:#dbd8cb;color:#535d58}.lrow .chip[aria-pressed=true]{background:#22605d;color:#fff}.lrow .chip{font-size:12px}.fcard small{line-height:1.28}.fkey{gap:10px}.fcard.lead{padding:5px 3px}}
+dialog{width:min(510px,94vw);max-height:88dvh;border:0;border-radius:14px;background:var(--white);padding:0;color:var(--ink);box-shadow:0 12px 70px #0006}
+dialog::backdrop{background:#0b2028a8}dialog header{padding:21px 23px;color:white}dialog h2{font-size:26px;margin-top:5px}
+dialog .inner{padding:19px 23px 24px}dialog .item{font-size:16px;padding:5px 0}
+dialog .tag{font-size:11px;width:86px}dialog .num{border:1px solid white;width:36px;height:36px;font-size:15px}
+.x{align-self:flex-start;border-radius:50%;display:grid;place-items:center;background:#fff2;width:32px;height:32px}
+.sub{margin:14px 0 0;padding-top:15px;border-top:1px solid var(--line);font-size:15px;color:#425853}.sub .caption{margin-bottom:10px}
+.near{display:flex;flex-wrap:wrap;gap:7px}.near button{padding:6px 9px;border-radius:6px;border:1px solid var(--line);font-weight:600;display:flex;align-items:center;gap:6px;background:#fff}.near .num{width:24px;height:24px;font-size:11px}
+details{position:relative}summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.pop{position:absolute;background:var(--white);padding:13px;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 24px #17242922;z-index:5;right:0;top:calc(100% + 6px);min-width:254px}
+.pop label{display:flex;align-items:center;gap:8px;padding:7px 1px;font-size:14px;cursor:pointer}.pop input{width:17px;height:17px;accent-color:var(--teal)}
+.pop hr{border:0;border-bottom:1px solid var(--line)}
+#mobileFilters{display:none}
+@media(hover:hover){.control:not(.zoom):hover,.chip:hover,.presets button:hover,.turn:not(:disabled):hover,.near button:hover,.zoom button:hover{border-color:#798d87;background:#e4ece5;color:#133f40}.era:not([aria-pressed=true]):hover{background:#d4dfd9}.reset:hover{color:var(--gold)}}
+@media(max-width:1270px){.lrow .choices{flex:1}#layerCount{display:none}.entry{grid-template-columns:26px 1fr 16px;gap:4px 10px}.entry .num{grid-row:1/3;align-self:start}.entry>svg{grid-column:3;grid-row:1/3}.entry .items{grid-column:2}.entry strong{font-size:16px}.qrow .caption,.lrow .caption{width:67px}.chip{padding:7px 9px}}
+@media(max-width:1050px){.filterbody{grid-template-areas:'q q' 'l l' 'p p';gap:9px}.presets{padding-left:73px}#layerCount{display:block}.era{font-size:13px}.hint{display:none}.stagebar .caption{margin-left:auto}.choices{gap:6px}#boards{gap:12px}.treehead{padding:10px 12px}}
+@media(max-width:900px){#boards{display:flex;flex-direction:column;gap:16px}.board{width:100%}.full .list{display:block}.entry{grid-template-columns:27px minmax(110px,29%) minmax(0,1fr) 15px;gap:9px}.entry .items{grid-column:auto}.entry .num,.entry>svg{grid-row:auto;grid-column:auto;align-self:center}.stagebar{padding:11px 0}.bar{margin-top:11px}.wrap{padding-inline:15px}.logo{gap:10px}.logo svg{width:36px;height:44px}.filters{padding-block:3px}header .wrap{min-height:77px;padding-block:12px}.search{width:230px}.reset{font-size:13px}}
+@media(max-width:710px){.wrap{padding-inline:12px}.filterbody{grid-template-areas:'q q' 'l l' 'p p';gap:7px;padding-block:7px}
+header .wrap{display:grid;grid-template-columns:1fr auto;gap:10px;padding-block:11px}.toptools{display:contents}.reset{grid-column:2;grid-row:1}.search{grid-column:1/3;width:100%;height:37px}.search input{font-size:16px}#results{width:100%}
+.eyebrow{font-size:10px}h1{font-size:24px}
+#mobileFilters{display:flex;align-items:center;gap:7px;margin-left:auto;font-weight:600;font-size:14px;justify-content:center;min-height:34px}
+.qrow,.lrow{display:block}.filterbody .caption{display:none}.qrow .choices{display:grid;grid-template-columns:auto auto auto auto;gap:4px}.chip{font-size:13px;gap:5px;min-height:36px;justify-content:center;padding:6px 5px}
+.chip .tick{width:13px;height:13px;font-size:10px}.qchip .tick{color:transparent;width:10px;height:10px}.lrow .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.lrow .tick{display:none}.lrow .chip[aria-pressed=true]{border-color:#66918a;background:#dcece6;color:#124c47}.lrow .chip[aria-pressed=false]{text-decoration:line-through;color:#707776}.chip .cnt{display:none}
+.presets{padding:0}.presets button{font-size:12px}.filterbody.closed .lrow,.filterbody.closed .qrow,.filterbody.closed .presets>button:not(#mobileFilters){display:none}
+#layerCount{margin:0 auto 0 2px;font-size:12px;order:-1}.bar .tool{gap:5px}.bar{gap:5px;margin:9px 0 7px}.seg button{padding:6px 8px;gap:4px;font-size:13px}.bar .control{font-size:13px;padding:5px 8px}.bar .control.zoom{padding:0}.zoom button{min-width:32px}.zoom #fit{min-width:42px}
+.optional,.seg svg{display:none}.bar svg{width:17px;height:17px}.bar .seg,.bar .control{min-height:37px}
+#eras{gap:5px}.era{min-width:94px}.stagebar h2{font-size:22px}.stagebar{gap:7px}.stagebar .caption{font-size:10px;letter-spacing:.7px}.turn{width:32px;height:32px}.treehead h3{font-size:18px}.treehead .meta{gap:7px}.treehead span{font-size:12px}
+.entry{grid-template-columns:26px 1fr 16px;gap:5px 9px}.entry .num{grid-row:1/3;align-self:start}.entry>svg{grid-column:3;grid-row:1/3}.entry .items{grid-column:2/4}.entry strong{font-size:16px}.list{padding-inline:12px}.item{gap:5px}.tag{width:69px}.entry .item{padding-right:7px}
+#guide{padding:12px}#guide svg{display:none}footer{flex-wrap:wrap}.pop{right:0}.mark{outline-width:2px;box-shadow:0 0 0 3px #fff8e9}.mark .num{border-width:1px}.entry>svg{grid-row:1}.legendline{gap:6px}}
+@media(max-width:405px){.chip{font-size:12px;gap:3px}.qchip .tick{width:8px;height:8px}.seg button{padding-inline:6px;font-size:12px}.stagebar h2{font-size:20px}#layerCount{font-size:11px}.presets button{padding:4px 5px}.stagebar .caption{font-size:9px}.bar .control{padding-inline:6px}}
+@media(max-width:355px){.qrow .choices{grid-template-columns:1fr 1fr}.lrow .choices{grid-template-columns:repeat(3,1fr)}.bar .control{padding-inline:4px}.zoom button{min-width:29px}.stagebar .caption{display:none}}
+@media(max-width:710px){.lrow .chip[aria-pressed=false]{text-decoration:none;background:#fffefa;color:#526762}.lrow .chip[aria-pressed=true]{background:#22605d;color:#fff}.lrow .chip{font-size:12px}.fcard[data-node="22"].svc strong{font-size:11px;letter-spacing:-.3px}.fcard strong,.fcard small{hyphens:manual}}
+@media(max-width:370px){.fcard[data-node="22"].svc strong{font-size:10px;letter-spacing:-.35px}.lrow .chip{font-size:11.5px}}
+
+</style></head>
+<body>
+<header><div class="wrap sp">
+<div class="logo"><svg viewBox="0 0 56 60" aria-hidden="true"><path d="M28 2 52 15V43L28 57 4 43V15Z M28 9 46 19V39L28 50 10 39V19Z" stroke-width="1.25"/><path d="M28 44V23m0 0q-6-4 0-10 6 6 0 10Zm0 6q-8 0-9-9 9 2 9 9Zm0 0q8 0 9-9-9 2-9 9Zm0 9q-9-1-10-10 8 1 10 10Zm0 0q9-1 10-10-8 1-10 10Z"/></svg><div><div class="eyebrow">Civ Supply Chains</div><h1>Grand Eras atlas</h1></div></div>
+<div class="flex toptools"><div class="search"><i data-icon="search"></i><input id="query" type="search" autocomplete="off" placeholder="Find research or unlocks" aria-label="Search all mapped research and unlocks" aria-controls="results"><div id="results" hidden></div></div><button id="reset" class="reset"><i data-icon="reset"></i>Reset</button></div>
+</div></header>
+<div class="filters"><div class="wrap filterbody" id="filters">
+<div class="qrow"><span class="caption">Quarters</span><div class="choices" id="quarters"></div></div>
+<div class="lrow" id="layerpanel"><span class="caption">Layers</span><div class="choices" id="layers"></div><span id="layerCount" aria-live="polite"></span></div>
+<div class="presets"><button data-preset="all">All layers</button><button data-preset="core" title="Districts, buildings and Services">Core unlocks</button><button data-preset="none">Clear</button><button id="mobileFilters" aria-expanded="true" aria-controls="quarters layerpanel"></button></div>
+</div></div>
+<main class="wrap">
+<div class="bar sp">
+<div class="seg" aria-label="View"><button id="flowTab"><i data-icon="flow"></i>Quarter flow</button><button id="single"><i data-icon="grid"></i>By era</button><button id="full"><i data-icon="map"></i>Full trees</button></div>
+<div class="tool">
+<button id="overlay" class="control" title="Show or hide all map annotations"><i data-icon="eye"></i><span class="optional">Markers</span></button>
+<div class="control zoom"><button id="minus" aria-label="Zoom out"><i data-icon="minus"></i></button><button id="fit" title="Reset zoom" aria-label="Reset zoom">100%</button><button id="plus" aria-label="Zoom in"><i data-icon="plus"></i></button></div>
+<details id="settings"><summary class="control" aria-label="Display options"><i data-icon="tune"></i><span class="optional">Options</span></summary><div class="pop">
+<div class="mapsettings"><div class="caption">Map display</div>
+<label><input type="checkbox" id="labels" checked>Short labels</label>
+<label><input type="checkbox" id="lists" checked>Unlock lists</label>
+<hr></div><div class="caption">Optional content</div>
+<label><input type="checkbox" id="garden" checked>Leugi’s Garden</label>
+<label><input type="checkbox" id="mc" checked>Monopolies and Corporations</label>
+</div></details>
+</div></div>
+<section id="timeline" aria-label="Quarter flow across eras"></section><nav id="eras" aria-label="Era"></nav>
+<div class="stagebar"><button id="prev" class="turn" aria-label="Previous era"><i data-icon="prev"></i></button><button id="next" class="turn" aria-label="Next era"><i data-icon="next"></i></button><h2 id="eraName"></h2><span class="caption" id="stats"></span><span class="hint" id="hint"></span></div>
+<div id="boards"></div><div id="bothKeys" hidden></div>
+<aside id="guide"><i data-icon="info"></i><div id="note"></div></aside>
+<footer class="sp"><p>JNR’s Grand Eras · CSC with Gathering Storm. Colors identify the main Quarter. A Service requires a supplied producer beside its customer. The background trees are the original GE screenshots.</p><button id="top" class="control">Back to top <i data-icon="up"></i></button></footer>
+</main>
+<dialog id="detail" aria-labelledby="nodeTitle"><header class="sp"><div class="flex"><span class="num" id="nodeNum"></span><div><div class="eyebrow" id="nodeMeta"></div><h2 id="nodeTitle"></h2></div></div><button class="x" id="close" aria-label="Close details"><i data-icon="x"></i></button></header><div class="inner" id="description"></div></dialog>
+<img id="imgT" hidden alt="" src="data:image/png;base64,__TECH__"><img id="imgC" hidden alt="" src="data:image/png;base64,__CIV__"><script id="index" type="text/plain">__INDEX__</script>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id), all=(s,p=document)=>[...p.querySelectorAll(s)];
+const icons={flow:"M2 9h6v6H2zM16 3h6v6h-6zM16 15h6v6h-6zM8 12h4m4-6h-4v12h4",
+search:'M17 17l5 5M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
+reset:'M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6',
+grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',
+eye:'M2 12Q12-4 22 12 12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+off:'M3 3l18 18M9 5Q17 3 22 12l-3 4M5 8l-3 4q6 10 14 6M10 10l4 4',
+minus:'M5 12h14',plus:'M5 12h14M12 5v14',tune:'M3 7h3m5 0h10M3 17h9m5 0h4M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M17 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
+prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',up:'M5 15l7-7 7 7',x:'M5 5l14 14M19 5L5 19',
+T:'M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10',C:'M12 6Q8 3 2 4v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15',
+info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6M12 7v.5',filter:'M3 5h18l-7 8v6l-4 2v-8z'};
+function ico(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'}
+all('[data-icon]').forEach(x=>x.outerHTML=ico(x.dataset.icon));
+const trees=['T','C'],title={T:'Technology',C:'Civics'},heights={T:6000*695/17419,C:6000*695/16229},
+ cuts={T:[0,590,1198,1807,2414,3023,3631,4240,4849,5456,6000],C:[0,694,1254,1812,2370,2928,3484,4042,4599,5343,6000]},
+ eras=['Ancient','Classical','Post-Classical','Medieval','Renaissance','Industrial','Modern','Atomic','Information','Future'],
+ quarters={B:'Bakers',T:'Tailors',A:'Apothecaries',S:'Shared'},
+ layers={Districts:'Districts',Building:'Buildings',Service:'Services',Customer:'Customers',Eureka:'Eurekas',Materials:'Materials',Policy:'Policies',Path:'Prerequisites'},
+ core=['Districts','Building','Service'],colors={B:'#a04a12',T:'#793e87',A:'#006852',S:'#35597f'};
+const notes=[
+'Craftsmanship opens all three Quarters. Consecration also requires Mysticism, which makes the Shrine available.',
+'Build Ancient Walls for Construction, then two Textile Workshops to boost Spinning Wheel. Engineering still needs 3 Mines.',
+'The Wind Mill is the alternative to a riverside Water Mill. Either Mill supports the Bakery and Café. Monasticism unlocks the Apothecary.',
+'Alchemy unlocks the Alchemist. Build 2 Textile Workshops to boost Spinning Wheel in place of the Water Mills shown in the screenshot.',
+'Metal Casting follows Requisitions and Gunpowder. A supplied Apothecary can now establish a Surgeon at an adjacent Armory.',
+'Opera and Ballet opens all four Fashion House Services. Broadway and the Sydney Opera House arrive in later eras.',
+'Conservation opens the Café Services. Look for an adjacent Zoo or Ferris Wheel, or a Conservatory with Leugi’s Garden.',
+'Cultural Heritage unlocks the Sydney Opera House, the last Wonder customer for the Fashion House.',
+'No additional CSC research is mapped in the Information Era.',
+'No additional CSC research is mapped in the Future Era.'];
+const rows=$('index').textContent.trim().split(/\r?\n/).map((s,i)=>{
+ let [head,...items]=s.split('|'),[t,e,x,y,q,...words]=head.split(' '),id=i+1,name=words.join(' ');
+ return {id,t,e:+e,x:+x,y:+y,q,name,num:String(id).padStart(2,'0'),items:items.map(v=>{
+ const [k,raw]=v.split(':'),garden=raw.includes('*'),mc=raw.includes('Monopolies'),text=raw.replace('*','').replace(' with Monopolies and Corporations','');
+ const owner=garden||id===29&&k==='Path'?'B':(k==='Materials'||id===8&&k==='Path'||id===28&&k==='Policy'?'S':q);
+ return {k,text,owner,garden,mc};
+ })};
+});
+const get=id=>rows[id-1];
+const connections=[
+ [23,8,10,9,4],[8,10,32,39],[9,33,38],[4,14,19],[8,1,31],[10,1,31],[32,6,35],[39,20,42],[39,41,42],[39,22,42],
+ [9,7,29],[33,28,37],[38,26,40],[38,40,43,47],[4,24,25],[14,16,18],[19,11,22],[5,9],[8,12],[9,13,15],
+ [16,17,18],[23,24,25],[29,30,31,32],[33,34,37],[32,35],[36,46],[27,44],[29,46],[37,45]];
+const infos={
+ 1:'An adjacent Granary becomes the Mill’s customer at Feudalism.',
+ 4:'The Herbalist is the first Apothecaries’ building. Both the Apothecary and the Alchemist can follow it directly.',
+ 8:'A riverside Bakers’ Quarter can use the Water Mill. Machinery opens the alternative Wind Mill.',
+ 9:'The Textile Workshop supports both the Tailor and the Fashion House. Two Workshops in different cities boost Spinning Wheel.',
+ 10:'The Wind Mill works without river access and gains Production on Hills.',
+ 12:'Grand Eras renames Apprenticeship to Paper. An Aqueduct triggers the Eureka.',
+ 14:'Monasticism unlocks the Apothecary after the Herbalist. Requisitions unlocks the Armory, its customer for the Surgeon Service.',
+ 15:'Build 2 Textile Workshops to boost Spinning Wheel in place of the Water Mills shown in the screenshot.',
+ 18:'A supplied Apothecary beside an Armory establishes a Surgeon once Metal Casting is researched.',
+ 19:'Alchemy unlocks the Alchemist after the Herbalist. Its Pharmacologist Service waits for Medicine.',
+ 22:'Pair a supplied Alchemist with an adjacent University for the Pharmacologist.',
+ 23:'Choose a Quarter site beside its future customers. Improved materials are still needed to run the chain.',
+ 25:'Pair a supplied Herbalist with a Shrine. Consecration requires both Craftsmanship and Mysticism.',
+ 29:'A supplied Textile Workshop serves a Lighthouse. Dockmaster Production includes Post-Classical naval units.',
+ 31:'A supplied Water Mill or Wind Mill can serve an adjacent Granary.',
+ 32:'Build either Mill first. Merchant Leagues requires Feudalism, Naval Tradition and Civil Service.',
+ 33:'Build a Textile Workshop first. Patronage follows Estates and Divine Right.',
+ 35:'A supplied Bakery serves an adjacent Market. Medieval Faires follows Merchant Leagues.',
+ 37:'A supplied Tailor beside a Temple establishes the Sacristan. Patronage requires Estates and Divine Right.',
+ 38:'A Textile Workshop supports the Fashion House directly. The Tailor is optional.',
+ 39:'Either Mill supports the Café directly. The Bakery is optional.',
+ 40:'All four Services require a supplied Fashion House beside the relevant customer. Broadway and the Sydney Opera House open later.',
+ 42:'Each eligible customer must be adjacent to a supplied Café.',
+ 43:'Broadway needs a supplied Fashion House beside it for the Musical Actor.',
+ 47:'Place a supplied Fashion House beside the Sydney Opera House for the Opera Singer.'};
+const defaults=()=>({e:3,full:false,z:1,overlay:true,q:new Set(Object.keys(quarters)),l:new Set(core),labels:true,lists:true,garden:true,mc:true});
+let state=defaults(),visible=[],panOwner=null,unlockTimer,resizeTimer,ignoreClick=false;
+const press=(el,on)=>el.setAttribute('aria-pressed',String(on));
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const baseItems=r=>r.items.filter(a=>(state.garden||!a.garden)&&(state.mc||!a.mc));
+const filtered=r=>baseItems(r).filter(a=>state.q.has(a.owner)&&state.l.has(a.k));
+const tint=(r,items)=>items.find(a=>a.owner===r.q)?.owner||items[0]?.owner||r.q;
+const number=(r,q=r.q)=>'<span class="num" style="--color:'+colors[q]+'">'+r.num+'</span>';
+function itemsHtml(arr){
+ return arr.map(a=>'<div class="item"><span class="tag" style="--color:'+colors[a.owner]+'">'+a.k+'</span><span>'+esc(a.text)+(a.garden?' · Garden':a.mc?' · M&amp;C':'')+'</span></div>').join('');
+}
+function short(a,r){
+ if(!a)return '';
+ const parts={Service:a.text.split(' at ')[0],Customer:a.text.split(' for ')[0],Path:a.text.replace('Required for ','→ ').replace(' alongside Estates',''),Districts:'3 Quarters',Eureka:a.text.replace('Build ','').replace('an Aqueduct','Aqueduct'),Building:a.text.replace(' on a river','')};
+ return parts[a.k]||a.text;
+}
+for(const [type,dict,parent] of [['q',quarters,'quarters'],['l',layers,'layers']]){
+ for(const [k,v] of Object.entries(dict)){
+  let b=document.createElement('button');b.className='chip '+(type==='q'?'qchip':'');b.dataset.key=k;
+  if(type==='q')b.style.cssText='--on:'+colors[k]+';--edge:'+colors[k]+'69;--tint:'+colors[k]+'12';
+  b.innerHTML='<span class="tick" aria-hidden="true">✓</span>'+v+(type==='l'?'<span class="cnt" aria-hidden="true"></span>':'');
+  b.onclick=()=>{if(flow&&type==='q'){which=k;savedQuarters=null;update();return}let set=state[type];if(set.has(k))set.delete(k);else set.add(k);state.overlay=true;update(true)};
+  $(parent).appendChild(b)
+ }
+}
+for(const t of trees){
+ const b=document.createElement('section');b.id=t;b.className='board';
+ b.innerHTML='<div class="treehead"><div class="meta">'+ico(t)+'<h3>'+title[t]+' tree</h3></div><span id="count'+t+'"></span></div><div class="pan" tabindex="0" aria-label="'+title[t]+' tree map"><div class="track"><img class="mapimg" draggable="false" alt="Grand Eras '+title[t]+' tree"><div class="marks"></div></div></div><div class="list" id="list'+t+'"></div>';
+ $('boards').appendChild(b);b.querySelector('img').src=$('img'+t).src;
+}
+for(let e=0;e<eras.length;e++){
+ let b=document.createElement('button');b.className='era';b.innerHTML=eras[e]+'<span class="dots"></span>';b.onclick=()=>go(e);$('eras').appendChild(b)
+}
+const pan=t=>$(t).querySelector('.pan'), track=t=>$(t).querySelector('.track');
+function eraRail(){
+ all('.era').forEach((b,e)=>{
+  const n=visible.filter(r=>r.e===e).length;
+  press(b,state.e===e);b.classList.toggle('empty',!n);
+  b.title=eras[e]+' · '+n+' matching nodes';b.setAttribute('aria-label',b.title);
+  b.lastChild.innerHTML='<i></i>'.repeat(Math.min(12,n));
+ });
+ const nav=$('eras'),b=nav.children[state.e];
+ if(b.offsetLeft-nav.offsetLeft<nav.scrollLeft+2||b.offsetLeft-nav.offsetLeft+b.offsetWidth>nav.scrollLeft+nav.clientWidth-2)
+ nav.scrollLeft=b.offsetLeft-nav.offsetLeft-(nav.clientWidth-b.offsetWidth)/2;
+}
+function arrangeKeys(){
+ const keys=$('bothKeys');
+ keys.hidden=!state.full||!state.lists;
+ for(let t of trees){
+  const list=$('list'+t);
+  if(!state.full){if(list.parentNode!==$(t))$(t).append(list);continue}
+  if(!$('keys'+t)){const sec=document.createElement('section');sec.id='keys'+t;sec.innerHTML='<h3></h3>';keys.append(sec)}
+  $('keys'+t).append(list)
+ }
+}
+function eraText(){
+ const e=state.e;
+ if(state.full)for(let t of trees)$('keys'+t).firstChild.textContent=title[t]+' · '+eras[e];
+ $('prev').disabled=e===0;$('next').disabled=e===eras.length-1;
+ $('eraName').textContent=eras[e]+' Era';
+ let n=visible.filter(r=>r.e===e).length;
+ $('stats').textContent=n+(n===1?' node':' nodes');
+ $('hint').textContent=state.full||state.z>1?'Drag to pan · Select a marker for details':'Select a marker or entry for details';
+ $('note').textContent=notes[e]+(e===5&&state.garden?' Medicine also opens the Conservatory with Leugi’s Garden.':'');
+ if(!state.garden&&e===6)$('note').textContent='Conservation opens the Café Services at the Zoo and Ferris Wheel.';
+ for(const t of trees){
+  const cur=visible.filter(r=>r.t===t&&r.e===e),l=$('list'+t);
+  $('count'+t).textContent=(state.full?eras[e]+' · ':'')+cur.length+(cur.length===1?' marker':' markers');
+  l.hidden=!state.lists;
+  if(!cur.length){
+   const has=rows.some(r=>r.t===t&&r.e===e);
+   l.innerHTML='<div class="emptymsg">'+(has?'No matches in this era. <button data-all>Show all layers</button>':'No CSC entries in this era.')+'</div>';continue
+  }
+  l.innerHTML=cur.map(r=>{
+   const a=filtered(r);return '<button class="entry" data-id="'+r.id+'">'+number(r,tint(r,a))+'<strong>'+r.name+'</strong><div class="items">'+itemsHtml(a)+'</div>'+ico('next')+'</button>'
+  }).join('')
+ }
+ eraRail()
+}
+
+function filters(){
+ document.body.classList.toggle('flow',flow);$('flowTab').closest('.bar').classList.toggle('flowmode',flow);
+ press($('flowTab'),flow);
+ document.querySelector('.qrow .caption').textContent=flow?'Quarter':'Quarters';
+ for(const [id,set] of [['quarters',state.q],['layers',state.l]]){
+  for(const b of $(id).children){
+   let k=b.dataset.key;
+   press(b,flow&&id==='quarters'?k===which:set.has(k));
+   if(id==='layers')b.lastChild.textContent=rows.flatMap(baseItems).filter(a=>state.q.has(a.owner)&&a.k===k).length;
+  }
+ }
+ for(const b of all('[data-preset]')){
+  let preset=b.dataset.preset;
+  press(b,preset==='all'?state.l.size===8:preset==='none'?!state.l.size:state.l.size===3&&core.every(k=>state.l.has(k)))
+ }
+ $('layerCount').textContent=visible.length+' / 47 nodes';
+ $('mobileFilters').innerHTML=ico('filter')+($('filters').classList.contains('closed')?'Show':'Hide')+' filters';
+ press($('single'),!flow&&!state.full);press($('full'),!flow&&state.full);press($('overlay'),state.overlay);
+ $('overlay').innerHTML=ico(state.overlay?'eye':'off')+'<span class="optional">'+(state.overlay?'Markers':'Hidden')+'</span>';
+ $('overlay').setAttribute('aria-label',state.overlay?'Hide markers':'Show markers');
+ $('fit').textContent=Math.round(state.z*100)+'%';$('minus').disabled=state.z<=(state.full?.25:1);$('plus').disabled=state.z>=3;
+ for(let k of ['lists','labels','garden','mc'])$(k).checked=state[k];
+ $('boards').classList.toggle('full',state.full)
+}
+function markers(t){
+ const el=track(t),start=+el.dataset.start,scale=+el.dataset.scale;
+ el.classList.toggle('tiny',scale<.49);const w=t==='T'?124:151,h=t==='T'?27:29.3;
+ el.style.setProperty('--dia',Math.min(32,Math.max(17,21*scale))+'px');
+ el.style.setProperty('--label',Math.min(15,Math.max(10,10.8*scale))+'px');
+ el.querySelector('.marks').innerHTML=(!state.overlay?'':visible.filter(r=>r.t===t&&(state.full||r.e===state.e)).map(r=>{
+  let arr=filtered(r),q=tint(r,arr),cat=arr[0].k;
+  const desc=r.name+' · '+arr.map(a=>a.k+' / '+a.text).join(' · ');
+  const n=arr.filter(a=>a.k===cat).length;
+  let label=n>1?n+' Services':short(arr[0],r);
+  if(r.id===15)label='2 Textile Workshops';
+  const show=state.labels&&scale>=(t==='T'?.92:.87);
+  let x=(r.x-1-start)*scale,y=(r.y-1.6)*scale;
+  return '<button class="mark" data-id="'+r.id+'" title="'+esc(desc)+'" aria-label="'+esc(desc)+'" style="--color:'+colors[q]+';left:'+x+'px;top:'+y+'px;width:'+(w+2)*scale+'px;height:'+(h+3.8)*scale+'px">'+number(r,q)+(show?'<span class="short">'+esc(label)+'</span>':'')+'</button>'
+ }).join(''))
+}
+function redraw(t,center){
+ const p=pan(t),el=track(t),img=el.firstChild;
+ const start=state.full?0:cuts[t][state.e],end=state.full?6000:cuts[t][state.e+1];
+ let scale=state.z*(state.full?Math.max(.93,Math.min(1.65,p.clientWidth/1000)):p.clientWidth/(end-start));
+ if(state.full)scale=Math.max(scale,p.clientWidth/6000);
+ el.dataset.scale=scale;el.dataset.start=start;
+ el.style.width=((end-start)*scale)+'px';el.style.height=heights[t]*scale+'px';
+ img.style.left=(-start*scale)+'px';img.style.width=6000*scale+'px';
+ markers(t);p.classList.toggle('pannable',el.clientWidth>p.clientWidth+1);
+ centerAt(t,center)
+}
+function focusPos(t){
+ const el=track(t),p=pan(t);
+ return +el.dataset.start+(p.scrollLeft+p.clientWidth/2)/+el.dataset.scale
+}
+function centerAt(t,pos){
+ const p=pan(t),el=track(t);
+ if(!Number.isFinite(pos))pos=(cuts[t][state.e]+cuts[t][state.e+1])/2;
+ p.scrollLeft=(pos-el.dataset.start)*el.dataset.scale-p.clientWidth/2;
+}
+function update(keep=false){
+ visible=rows.filter(r=>filtered(r).length);
+ filters();if(flow){flowView();return}
+ arrangeKeys();eraText();
+ for(let t of trees)if(keep)markers(t);else redraw(t)
+}
+function go(e){
+ if(e<0||e>9)return;release();state.e=e;update()
+}
+function release(){clearTimeout(unlockTimer);panOwner=null}
+function fromPan(t){
+ if(!state.full||panOwner!==t)return;
+ const pos=focusPos(t),c=cuts[t],e=Math.max(0,c.findIndex(v=>v>pos)-1);
+ const other=t==='C'?'T':'C',u=cuts[other];
+ centerAt(other,u[e]+(u[e+1]-u[e])*(pos-c[e])/(c[e+1]-c[e]));
+ if(state.e!==e){state.e=e;eraText()}
+ clearTimeout(unlockTimer);unlockTimer=setTimeout(release,180)
+}
+for(const t of trees){
+ const p=pan(t);
+ let drag=null;
+ function own(){clearTimeout(unlockTimer);panOwner=t}
+ p.addEventListener('pointerdown',e=>{
+  ignoreClick=false;own();
+  if(e.pointerType==='mouse'&&e.button===0&&p.scrollWidth>p.clientWidth&&e.clientY<p.getBoundingClientRect().top+p.clientHeight)drag={x:e.clientX,left:p.scrollLeft,active:false};
+ });
+ p.addEventListener('pointermove',e=>{
+  if(!drag||!e.buttons)return;
+  if(!drag.active&&Math.abs(e.clientX-drag.x)<5)return;
+  if(!drag.active){p.setPointerCapture(e.pointerId);p.classList.add('drag');drag.active=true}
+  own();p.scrollLeft=drag.left+drag.x-e.clientX
+ });
+ function end(){if(drag?.active){ignoreClick=true;setTimeout(()=>ignoreClick=false,100)}drag=null;p.classList.remove('drag')}
+ p.addEventListener('pointerup',end);p.addEventListener('pointercancel',end);
+ p.addEventListener('touchmove',own,{passive:true});
+ p.addEventListener('wheel',own,{passive:true});
+ p.addEventListener('keydown',own);
+ p.addEventListener('scroll',()=>fromPan(t),{passive:true})
+}
+function zoom(z){
+ let centers=trees.map(focusPos);release();state.z=Math.min(3,Math.max(state.full?.25:1,z));filters();eraText();trees.forEach((t,i)=>redraw(t,centers[i]))
+}
+function preset(mode){
+ state.l=new Set(mode==='core'?core:mode==='all'?Object.keys(layers):[]);
+ state.overlay=true;update(true)
+}
+$('prev').onclick=()=>go(state.e-1);$('next').onclick=()=>go(state.e+1);
+$('full').onclick=()=>{chooseMode(false,true)};
+$('single').onclick=()=>{chooseMode(false,false)};
+$('plus').onclick=()=>zoom(state.z+.25);$('minus').onclick=()=>zoom(state.z-.25);$('fit').onclick=()=>zoom(1);
+$('overlay').onclick=()=>{state.overlay=!state.overlay;update(true)};
+$('mobileFilters').onclick=()=>{let b=$('filters').classList.toggle('closed');$('mobileFilters').setAttribute('aria-expanded',!b);filters()};
+all('[data-preset]').forEach(b=>b.onclick=()=>preset(b.dataset.preset));
+for(const k of ['lists','labels','garden','mc'])$(k).onchange=()=>{state[k]=$(k).checked;update(true)};
+$('reset').onclick=()=>{state=defaults();flow=true;which=defaultQuarter;savedQuarters=null;$('query').value='';$('results').hidden=true;$('settings').open=false;$('filters').classList.remove('closed');$('mobileFilters').setAttribute('aria-expanded',true);go(3)};
+$('top').onclick=()=>window.scrollTo(0,0);
+function details(id,kind,fromFlow=false){
+ const r=get(id),a=fromFlow?fdata().filter(v=>v.r===r&&v.k===kind).flatMap(v=>v.a):filtered(r),q=tint(r,a);
+ $('nodeTitle').textContent=r.name;
+ $('nodeMeta').textContent=title[r.t]+'  /  '+eras[r.e];
+ $('nodeNum').textContent=r.num;$('nodeNum').style.setProperty('--color',colors[q]);
+ const related=[...new Set(connections.filter(group=>group.includes(id)&&
+  (state.garden||!group.includes(42)||!group.includes(22))).flat())]
+  .filter(i=>i!==id&&baseItems(get(i)).length).sort((a,b)=>get(a).e-get(b).e);
+ let body='<div class="items">'+itemsHtml(a)+'</div>';
+ if(infos[id])body+='<p class="sub">'+infos[id]+'</p>';
+ if(fromFlow)body+='<div class="sub"><button data-jump="'+id+'" class="control">Locate on the '+title[r.t].toLowerCase()+' tree '+ico('next')+'</button></div>';
+ else if(baseItems(r).length>a.length)body+='<div class="sub"><button class="control" data-show="'+id+'">Show hidden layers for this node</button></div>';
+ if(related.length)body+='<div class="sub"><div class="caption">Related research</div><div class="near">'+related.map(i=>'<button data-jump="'+i+'" title="'+title[get(i).t]+' · '+eras[get(i).e]+'">'+number(get(i))+get(i).name+'</button>').join('')+'</div></div>';
+ $('description').innerHTML=body;
+ const d=$('detail');if(!d.open)d.showModal();d.scrollTop=0;$('close').focus({preventScroll:true})
+}
+function jump(id){
+ const r=get(id);
+ if(flow){flow=false;state.q=new Set([which,'S']);savedQuarters=null}
+ for(let a of baseItems(r)){state.q.add(a.owner);state.l.add(a.k)}
+ state.overlay=true;$('query').value='';$('results').hidden=true;
+ go(r.e);centerAt(r.t,r.x+65);
+ const m=document.querySelector('.mark[data-id="'+id+'"]');
+ if(m){if($('detail').open)$('detail').close();m.scrollIntoView({block:'nearest',inline:'nearest'});m.classList.add('hot');setTimeout(()=>m.classList.remove('hot'),1800)}
+ details(id)
+}
+$('close').onclick=()=>$('detail').close();
+$('detail').onclick=e=>{
+ if(e.target===$('detail')){
+ const b=e.target.getBoundingClientRect();
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('detail').close()
+ }
+};
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#settings'))$('settings').open=false;
+ if(!e.target.closest('.search'))$('results').hidden=true;
+ const b=e.target.closest('button');
+ if(!b)return;
+ if(b.dataset.id&&!ignoreClick)details(+b.dataset.id);
+ if(b.dataset.jump||b.dataset.show)jump(+(b.dataset.jump||b.dataset.show));
+ if(b.hasAttribute('data-all')){state.q=defaults().q;state.garden=state.mc=true;preset('all')}
+});
+for(let ev of ['mouseover','mouseout','focusin','focusout'])document.addEventListener(ev,e=>{
+ let el=e.target.closest('[data-id]');if(!el)return;
+ all('[data-id="'+el.dataset.id+'"]').forEach(b=>b.classList.toggle('hot',ev==='mouseover'||ev==='focusin'))
+});
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'');
+function find(){
+ const q=norm($('query').value.trim()),res=$('results');
+ if(!q){res.hidden=true;return}
+ const results=[];
+ for(let r of rows){
+  const a=baseItems(r);
+  if(!a.length)continue;
+  const matching=a.filter(v=>norm(v.k+' '+v.text+' '+(v.garden?'Garden':'')+(v.mc?'Monopolies and Corporations':'')).includes(q));
+  const direct=norm(r.name).includes(q)||q.replace(/^#/,'')===r.num;
+  if(!direct&&!matching.length)continue;
+  results.push([direct?0:1,'<button data-jump="'+r.id+'">'+number(r)+'<span><strong>'+r.name+'</strong> · '+eras[r.e]+'<small>'+title[r.t]+' / '+esc((matching[0]||a[0]).text)+'</small></span></button>'])
+ }
+ res.innerHTML=results.sort((a,b)=>a[0]-b[0]).map(r=>r[1]).join('')||'<p>No matching research. Try a building or Service.</p>';
+ res.hidden=false
+}
+$('query').oninput=find;$('query').onfocus=find;
+
+document.addEventListener('keydown',e=>{
+ if($('detail').open)return;
+ if(e.key==='Escape'){$('results').hidden=true;$('settings').open=false;if(e.target.closest('.search'))$('query').blur();return}
+ if(e.target.closest('.search')){
+  if(!$('results').hidden){
+   if(e.key==='Enter'&&e.target===$('query')){$('results').querySelector('button')?.click();e.preventDefault()}
+   if(['ArrowDown','ArrowUp'].includes(e.key)){const opts=all('button',$('results'));let i=opts.indexOf(e.target);e.preventDefault();opts[(i+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length]?.focus()}
+  }
+  return
+ }
+ if(e.target.closest('input,button,summary,.pan')||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='/'){e.preventDefault();$('query').focus()}
+ if(!flow&&e.key==='ArrowRight')go(state.e+1);
+ if(!flow&&e.key==='ArrowLeft')go(state.e-1)
+});
+let lastWidth=innerWidth;
+window.addEventListener('resize',()=>{if(innerWidth===lastWidth)return;lastWidth=innerWidth;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>go(state.e),90)});
+const defaultQuarter='A';
+let flow=true,which=defaultQuarter,savedQuarters=null;
+const plan={
+ B:{g:[[8,10,31,1],[32,35,6],[39,42,20,41,22]],subs:['Either Mill','After a Mill','After a Mill'],path:[29,30,31,8],boost:[8,12],policy:[36,46],text:'Build either Mill. The Bakery and Café each need a Mill and can be built in either order.',note:'The Café opens at The Enlightenment. Its Services wait for Conservation, even if a Zoo is already in place.'},
+ T:{g:[[9,29,7],[33,37,28],[38,40,26,43,47]],subs:['Workshop','After Workshop','After Workshop'],path:[5,13,34],boost:[9,15],policy:[28,29,36,37,45,46],text:'The Textile Workshop opens two branches. The Tailor and Fashion House can be built in either order.',note:'Opera and Ballet unlocks four Services. The Musical Actor waits for Broadway and the Opera Singer waits for the Sydney Opera House.'},
+ A:{g:[[4,25,24],[14,18,16],[19,22,11]],subs:['Herbalist','After Herbalist','After Herbalist'],path:[16,17],boost:[],policy:[27,28,36,44,46],text:'After the Herbalist, pursue Monasticism for the Apothecary or Alchemy for the Alchemist. You can build both in either order.',note:'Metal Casting requires both Requisitions and Gunpowder. The Armory can be ready before the Surgeon.'}
+};
+const crop={B:[2,3,4,12,21],T:[2,3,4,12,21],A:[2,3,4,12,21]};
+function fdata(){
+ let f=plan[which],out=[];
+ for(let r of rows)for(let a of baseItems(r)){
+  let {k}=a,stage=0;
+  if(k==='Districts')stage=1;
+  else if(['Building','Customer','Service'].includes(k)){
+   const idx=f.g.findIndex(g=>g.includes(r.id));
+   if(a.owner!==which||idx<0)continue;
+   stage=idx+2
+  }else if(!({Materials:crop[which],Policy:f.policy,Eureka:f.boost,Path:f.path})[k].includes(r.id))continue;
+  const old=out.find(it=>it.r.id===r.id&&it.k===k);
+  if(old)old.a.push(a);else out.push({r,k,stage,a:[a]})
+ }
+ return out
+}
+function flowCard(it){
+ const {r,k,a,stage}=it;
+ const ss=k==='Service',group=k==='Customer'?'host':k==='Building'?'lead':ss?'svc':'support';
+ let label=a.map(v=>short(v,r)).join(' · ');
+ if(a.length>1)label=a.length+' Services';
+ if(k==='Path')label=a[0].text.replace('Required for ','To ').replace(' alongside Estates','');
+ if(k==='Eureka')label=a[0].text;
+ let more=a[0].garden?'Garden':a[0].mc?'M&amp;C':'';
+ if(r.id===43)more='Musical Actor';if(r.id===47)more='Opera Singer';
+ if(r.id===26)more='Stage Manager';if(r.id===40&&k==='Customer')more='Ballet Dancer';
+ if(r.id===8&&k==='Building')more='River access';
+ if(r.id===10&&k==='Building')more='Alternative';
+ return '<button class="fcard '+group+'" data-node="'+r.id+'" data-stage="'+stage+'" data-kind="'+k+'" title="'+r.name+' · '+esc(a.map(o=>o.text).join(' / '))+'">'+(!stage?'<span class="flag">'+k+'</span>':'')+'<strong>'+(a.length>1&&innerWidth>=1350?a.map(v=>'<span>'+esc(short(v,r))+'</span>').join(''):esc(label).replace('Pharmacologist','Pharmaco&shy;logist').replace('Groundskeeper','Grounds&shy;keeper').replace('Horticulturist','Horti&shy;culturist'))+'</strong><small>'+ico(r.t)+r.name+'</small>'+(more?'<em>'+more+'</em>':'')+'</button>'
+}
+function flowView(){
+ const f=plan[which],q=quarters[which],board=$('timeline'),items=fdata(),show=items.filter(it=>state.l.has(it.k)),phone=innerWidth<=1000;
+ board.style.setProperty('--q',colors[which]);board.style.setProperty('--faint',({B:'#fff0df',A:'#e1f3ea',T:'#f5eafa'})[which]);
+ const uniq=[...new Set(show.map(it=>it.r.id))];
+ for(const b of $('layers').children)b.lastChild.textContent=items.filter(it=>it.k===b.dataset.key).reduce((s,it)=>s+it.a.length,0);
+ $('layerCount').textContent=uniq.length+' / '+new Set(items.map(it=>it.r.id)).size+' nodes';
+ const cols=eras.slice(0,8),extras=show.some(it=>!it.stage);
+ let content='<div class="flowhead"><h2>'+q+'’ Quarter<small>Ancient to Atomic</small></h2><div class="fkey"><span><i></i>Building</span><span><i class="serv"></i>Service</span><span><i class="client"></i>Customer</span>'+(extras?'<span><i class="extra"></i>Support</span>':'')+'</div></div>';
+ content+='<div class="flowpaper"><div class="foundation">'+(state.l.has('Districts')?'<button data-node="23" data-kind="Districts">'+ico('C')+'Ancient · Craftsmanship</button>':'')+'<span>'+f.text+'</span></div>';
+ const cell=(s,e)=>{
+ const entries=show.filter(it=>it.r.e===e&&it.stage===s).sort((a,b)=>['Building','Service','Customer'].indexOf(a.k)-['Building','Service','Customer'].indexOf(b.k));
+ return '<div class="fcell '+(s===0?'aux ':'')+((phone?s:e)%2?'even':'')+'">'+entries.map(flowCard).join('')+'</div>'
+ };
+ const eraBtn=(e,cl)=>'<button data-era="'+e+'" class="'+cl+'" title="Open both trees in the '+eras[e]+' Era">'+(cl==='cap'?eras[e]:'<b>'+(e===4&&innerWidth<=710?'Renais.':eras[e])+'</b>')+'</button>';
+ const supportLabel='<div class="flabel"><b>Support</b><span>Other research</span></div>';
+ const stageLabel=s=>'<div class="flabel"><b>Stage '+s+'</b><span>'+f.subs[s-2]+'</span></div>';
+ const grid=()=>' <div class="traces">';
+ if(!phone){
+  content+=grid()+'<div class="cap">ERA</div>'+cols.map((_,e)=>eraBtn(e,'cap')).join('');
+  content+='<div class="minihead"><div>'+ico('T')+'Tech</div><div>'+ico('C')+'Civics</div></div>';
+  for(let e=0;e<8;e++){
+   content+='<div class="minirow">';
+   for(let t of trees){
+    let l=cuts[t][e],w=cuts[t][e+1]-l;
+    content+='<button class="minimap" data-era="'+e+'" aria-label="Open '+eras[e]+' '+title[t]+' tree" title="Open '+eras[e]+' '+title[t]+' tree" style="aspect-ratio:600/245"><img alt="" src="" data-map="'+t+'" style="left:'+(-100*l/w)+'%;width:'+600000/w+'%">'+uniq.map(get).filter(r=>r.e===e&&r.t===t).map(r=>'<i class="'+(show.some(it=>it.r===r&&it.stage)?'':'ext')+'" style="left:'+(100*(r.x-l)/w)+'%;top:'+(100*r.y/heights[t])+'%;width:'+(100*(t==='T'?124:151)/w)+'%;height:12%"></i>').join('')+'</button>';
+   }
+   content+='</div>';
+  }
+  for(let s=2;s<=4;s++)if(show.some(it=>it.stage===s))content+=stageLabel(s)+cols.map((_,e)=>cell(s,e)).join('');
+  if(extras)content+=supportLabel+cols.map((_,e)=>cell(0,e)).join('');
+  content+='</div>';
+ }else{
+  if(show.some(it=>it.stage>1)){
+   content+=grid()+'<div class="cap">ERA</div>'+[2,3,4].map(s=>'<div class="cap">Stage '+s+'</div>').join('');
+   for(let e=0;e<8;e++)content+=eraBtn(e,'flabel')+[2,3,4].map(s=>cell(s,e)).join('');
+   content+='</div>'
+  }
+  if(extras){
+   content+='<div class="traces"><div class="cap" style="grid-column:span 4">SUPPORTING RESEARCH</div>';
+   for(let e=0;e<8;e++)if(show.some(it=>!it.stage&&it.r.e===e))content+=eraBtn(e,'flabel')+cell(0,e);
+   content+='</div>'
+  }
+ }
+ if(!show.length)content+='<div class="emptymsg">No matching layers. <button data-all>Show all layers</button></div>';
+ content+='<div id="flowNote">'+f.note+'</div></div>';
+ board.innerHTML=content;
+ for(let el of all('[data-map]',board))el.src=$('img'+el.dataset.map).src;
+ $('note').textContent='Select an era to open its two trees, or select a card to view its research. The chart follows research eras. Science and Culture can advance at different rates.';
+ drawEdges(phone)
+}
+function drawEdges(phone){
+ const g=$('timeline').querySelector('.traces');if(!g)return;
+ const rect=g.getBoundingClientRect();let lines='';
+ const coords=el=>{const b=el.getBoundingClientRect();return {x:b.x-rect.x+b.width/2,y:b.y-rect.y+b.height/2,l:b.left-rect.x,t:b.top-rect.y,r:b.right-rect.x,b:b.bottom-rect.y}};
+ function path(d,dashed=false){
+ lines+='<path d="'+d+'" stroke="'+(dashed?'#728780':'var(--q)')+'" stroke-width="'+(dashed?1.3:2)+'" '+(dashed?'stroke-dasharray="3 4"':'marker-end="url(#arrow)"')+'/>';
+ }
+ const groups=[2,3,4].map(s=>{let find=cl=>all('.'+cl+'[data-stage="'+s+'"]',g).map(coords);return{main:find('lead'),services:find('svc'),hosts:find('host')}});
+ for(const {main,services,hosts} of groups){
+  let a=main.at(-1),b=services[0];
+  if(a&&b){
+   if(phone&&hosts.some(h=>h.t>=a.b&&h.t<b.t)){
+    let x=a.r+3;
+    path('M'+a.r+' '+a.y+'H'+x+'V'+(b.t-5)+'H'+b.x+'V'+(b.t-1))
+   }else if(phone||Math.abs(a.x-b.x)<3)path('M'+a.x+' '+a.b+'V'+(b.t-1));
+   else path('M'+a.r+' '+a.y+'H'+((a.r+b.l)/2)+'V'+b.y+'H'+(b.l-2));
+  }
+  if(main.length===2){
+   let a=main[0],b=main[1];
+   if(phone)path('M'+a.r+' '+a.y+'H'+(b.r+3)+'V'+b.y+'H'+b.r,true);
+   else path('M'+a.r+' '+a.y+'H'+((a.r+b.l)/2)+'V'+b.y+'H'+b.l,true)
+  }
+  if(!phone&&b&&hosts.length){
+   let heights=hosts.map(h=>h.t),low=Math.min(...heights)-5;
+   for(let h of hosts)path('M'+h.x+' '+h.t+'V'+low+'H'+b.x+'V'+b.b,true)
+  }
+ }
+ const first=groups[0].main.at(-1);
+ if(first&&phone)for(let j of [1,2]){
+  const other=groups[j].main[0];if(!other)continue;
+  const x=first.r+3,y=other.t-4;
+  path('M'+first.r+' '+first.y+'H'+x+'V'+y+'H'+other.x+'V'+(other.t-1));
+ }
+ if(first&&!phone)for(let j of [1,2]){
+  const other=groups[j].main[0];if(!other)continue;
+  const x=first.r+(innerWidth<=1260?7:9);
+  path('M'+first.r+' '+first.y+'H'+x+'V'+other.y+'H'+(other.l-2))
+ }
+ const svg='<svg aria-hidden="true" class="flowedges" viewBox="0 0 '+rect.width+' '+rect.height+'"><defs><marker id="arrow" markerWidth="3" markerHeight="3" viewBox="0 0 4 4" refX="3.8" refY="2" orient="auto"><path d="M0 0L4 2L0 4Z" fill="var(--q)" stroke="none"/></marker></defs>'+lines+'</svg>';
+ g.insertAdjacentHTML('beforeend',svg)
+}
+function chooseMode(isFlow,full=false){
+ if(isFlow&&!flow){savedQuarters=new Set(state.q);const keys=[...state.q].filter(k=>k!=='S');if(keys.length===1)which=keys[0]}
+ if(!isFlow&&flow){state.q=savedQuarters||new Set([which,'S']);savedQuarters=null}
+ flow=isFlow;state.full=full;state.z=1;state.overlay=true;go(state.e)
+}
+$('flowTab').onclick=()=>chooseMode(true);
+$('timeline').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.era!==undefined){state.e=+b.dataset.era;savedQuarters=null;chooseMode(false);return}
+ if(b.dataset.node){details(+b.dataset.node,b.dataset.kind,true)}
+};
+
+update();
+</script></body></html>
