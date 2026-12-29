@@ -240,6 +240,12 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         )
       }
       assert.equal($(".schematic .job-name").length, 6)
+      for (const id of ["bolshoi", "broadway", "sydney"]) {
+        const wonder = $('.schematic [data-part="' + id + '"]')
+        const service = wonder.find(".job-name")
+        assert.equal(service.length, 1)
+        assert.equal(service.nextAll(".yield-layer").length, 2)
+      }
       assert.equal($(".schematic .civic-name").length, 5)
       assert.equal($("#card-fashion .job-icon").length, 4)
       assert.equal($("#card-fashion [data-partner~=amphitheater][data-partner~=sydney]").length, 1)

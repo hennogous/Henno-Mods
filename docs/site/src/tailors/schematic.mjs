@@ -455,12 +455,12 @@ function east() {
       return part(
         b.key,
         panel(1961, y, 319, 175) +
-          icon(2020, y + 56, b.key, 81) +
-          lines.map((s, j) => label(2164, y + (i === 2 ? 49 : 66) + j * 30, s, 25)).join("") +
-          rule(1980, y + 107, 281) +
-          amount(2004, y + 139, 2, "tourism", 21) +
-          amount(2066, y + 139, 1, "artist", 21) +
-          label(2181, y + 147, b.job[1], 21, "subtitle job-name"),
+          icon(2020, y + 50, b.key, 76) +
+          lines.map((s, j) => label(2164, y + (i === 2 ? 44 : 59) + j * 29, s, 25)).join("") +
+          rule(1980, y + 93, 281) +
+          label(2121, y + 119, b.job[1], 25, "subtitle job-name") +
+          amount(2080, y + 146, 2, "tourism", 24) +
+          amount(2162, y + 146, 1, "artist", 24),
       )
     })
     .join("")
