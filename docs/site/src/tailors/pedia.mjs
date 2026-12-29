@@ -142,6 +142,8 @@ export function pedia(q) {
     focus: inline(focus.replace("Main yield focus: ", "")),
     civic: unlock.replace("Unlocks at ", ""),
     cost: keepAmounts(inline(cost.replace("Base cost: ", ""))),
+    construction:
+      "In each city, the first Quarter builds at normal speed. The second gets 33% less Production and the third gets 50% less, regardless of era or build order. The listed cost and purchase prices stay the same.",
     maintenance: keepAmounts(inline(maintenance.replace("Maintenance cost: ", ""))),
   }
 

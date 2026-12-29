@@ -153,9 +153,6 @@
 .civilopedia .schematic figure svg {
   margin-block: -1% -1.5%;
 }
-.civilopedia .schematic .zoom {
-  display: none;
-}
 @media (max-width: 700px) {
   .civilopedia .schematic figure svg {
     margin: 8px 0;
@@ -674,7 +671,13 @@
 }
 .civilopedia
   .hide-yields
-  :is([data-part="bolshoi"], [data-part="broadway"], [data-part="sydney"])
+  :is(
+    [data-part="bolshoi"],
+    [data-part="broadway"],
+    [data-part="sydney"],
+    [data-part="grounds"],
+    [data-part="ride"]
+  )
   .job-name {
   transform: translateY(19px);
 }
@@ -840,25 +843,6 @@ main:has(#full-text:target, #full-text :target) :is(#schematic, .layers) {
   margin-block: 24px;
 }
 @media (max-width: 700px) {
-  .civilopedia .drawing.enlarged {
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: thin;
-  }
-  .civilopedia .drawing.enlarged svg {
-    min-width: 935px;
-  }
-  .civilopedia .schematic .zoom {
-    display: block;
-    margin: 4px auto 16px;
-    padding: 7px 15px;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    color: var(--link);
-    background: var(--light);
-    font-weight: 600;
-    cursor: pointer;
-  }
   .civilopedia .tabs {
     flex-wrap: nowrap;
     overflow-x: auto;

@@ -5,7 +5,7 @@ import { pedia } from "./pedia.mjs"
 // a divider, while building rules continue in the same Markdown list.
 export function quarterArticle(q, html) {
   const $ = load(html, null, false)
-  const { serviceBody } = pedia(q)
+  const { serviceBody, quarterFacts } = pedia(q)
   $("li.maintenance").each((i, end) => {
     const list = $(end).parent()
     const facts = $(end).prevAll("li").toArray().reverse().concat(end)
@@ -41,6 +41,8 @@ export function quarterArticle(q, html) {
       panel.find("dl").append(`<div><dt>${term}</dt><dd>${value}</dd></div>`)
       row.remove()
     }
+
+    if (i === 0) panel.append($("<small>").text(quarterFacts.construction))
 
     const layout = $('<div class="rule-section"><div class="rule-text"></div></div>')
     const portraits =
@@ -79,5 +81,11 @@ export function quarterArticle(q, html) {
       rules.append('<div class="rule-services">' + serviceBody(services) + "</div>")
     }
   })
-  return $.html()
+  // Let Astro insert the illustrated catalogue under the existing Markdown heading.
+  const materials = $('h2[id="1-materials"]')
+  if (materials.length !== 1) throw Error("Missing Materials heading for " + q.id)
+  return {
+    intro: $.html(materials.prevAll().addBack()),
+    details: $.html(materials.nextAll()),
+  }
 }

@@ -99,14 +99,6 @@ const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }
       </div>
       <div class="card-scroll" tabindex="0" role="region" aria-labelledby={"name-" + key}>
         <div class="card-page">
-          <div class="chapters">
-            {chapters(key, host, producer, services).map(({ heading, body }) => (
-              <div class="chapter">
-                <h3>{heading}</h3>
-                <div set:html={body} />
-              </div>
-            ))}
-          </div>
           <div class="facts">
             <div class="portrait">
               <img src={q.portrait(key)} alt="" width="256" height="256" />
@@ -151,10 +143,7 @@ const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }
                     <div>
                       Base Cost: <Fragment set:html={quarterFacts.cost} />
                     </div>
-                    <small>
-                      Each successive Quarter in the city costs more. Costs do not scale with the
-                      era.
-                    </small>
+                    <small>{quarterFacts.construction}</small>
                     <h4>Maintenance Cost</h4>
                     <div set:html={quarterFacts.maintenance} />
                   </div>
@@ -286,6 +275,14 @@ const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }
                 </div>
               </div>
             )}
+          </div>
+          <div class="chapters">
+            {chapters(key, host, producer, services).map(({ heading, body }) => (
+              <div class="chapter">
+                <h3>{heading}</h3>
+                <div set:html={body} />
+              </div>
+            ))}
           </div>
           {rows.length > 0 && (
             <div class="transactions">

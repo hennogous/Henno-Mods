@@ -95,12 +95,13 @@ dialog.building-card {
 }
 .building-card .card-title::before {
   content: "";
+}
+.building-card .card-title::before,
+.building-card .card-title > div::before {
+  --header-map: url("./ui/Civilopedia_PageHeader-HD.webp");
   position: absolute;
   inset: 0;
   z-index: -1;
-  /* The artwork has rounded lower corners. Omit the bottom strip and
-     keep the side curls out of the stretchable middle of the map. */
-  border-image: url("./ui/Civilopedia_PageHeader-HD.webp") 0 64 12 fill / 0 clamp(24px, 3vw, 36px) 0;
   mask-image:
     linear-gradient(
       to right,
@@ -113,6 +114,12 @@ dialog.building-card {
   mask-composite: intersect;
   opacity: 0.6;
 }
+@media (width > 850px) {
+  .building-card .card-title::before {
+    /* Keep the side curls and omit the rounded bottom of the map. */
+    border-image: var(--header-map) 0 64 12 fill / 0 clamp(24px, 3vw, 36px) 0;
+  }
+}
 .building-card .card-title::after {
   content: "";
   position: absolute;
@@ -124,7 +131,8 @@ dialog.building-card {
   color: #ffebc1;
   text-shadow: 0 1px 5px #0b111a;
 }
-[saved-theme="dark"] .building-card .card-title::before {
+[saved-theme="dark"] .building-card .card-title::before,
+[saved-theme="dark"] .building-card .card-title > div::before {
   opacity: 0.47;
 }
 .building-card .card-title > div {
@@ -319,6 +327,12 @@ dialog.building-card {
 }
 .rule-section dl > div:last-child {
   padding-bottom: 0;
+}
+.rule-facts .stat-box > small {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  line-height: 1.35;
 }
 .rule-section dl > .prerequisite {
   flex-wrap: wrap;
@@ -627,9 +641,22 @@ dialog.building-card {
   }
 }
 @media (max-width: 850px) {
+  /* Blend two proportional crops of the panorama so the coast and mountains
+     stay visible around the title. Exclude the same 12 bottom rows as desktop. */
+  .building-card .card-title::before,
+  .building-card .card-title > div::before {
+    background: var(--header-map) 80% top / auto calc(100% * 145 / 133) no-repeat;
+  }
+  .building-card .card-title > div::before {
+    content: "";
+    background-position-x: 19%;
+    mask-image:
+      linear-gradient(to right, transparent 4px, black max(17px, 2.8%), black 35%, transparent 52%),
+      linear-gradient(to bottom, transparent, black 22%);
+  }
   .building-card .card-page {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "chapters" "facts" "ledger";
+    grid-template-areas: "facts" "chapters" "ledger";
     grid-template-rows: auto;
     padding: 14px;
   }
@@ -658,8 +685,7 @@ dialog.building-card {
     width: 160px;
   }
   .building-card .card-title {
-    grid-template-columns: 38px 1fr 38px;
-
+    grid-template-columns: 38px minmax(0, 1fr) 38px;
     padding: 10px 31px;
     font-size: 14px;
   }
