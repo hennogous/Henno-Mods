@@ -10,7 +10,7 @@ Each industry supply chain follows a structured progression with 5 distinct stag
 4. [[stage-4|Specialty goods production]]
 5. [[services|Services]]
 
-Don't panic.
+*Don't panic.*
 
 Everything you see in the schematic below will make sense in a while, and this structure is the basis for understanding the mechanics of the entire mod. While there are some thematic variations in how this framework is implemented, it's about 80% consistent across the 8 Quarters.
 
@@ -137,7 +137,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
 
    * +0.1 {{production}} Production and +0.1 {{gold}} Gold from each adjacent Market or other eligible customer building per {{citizen}} Citizen in its city, and +0.1 of the Quarter's main yield per {{citizen}} Citizen to that city in return.
       * Unique buildings count as the buildings they replace at every stage.
-      * Both sides of the sale use the customer city's population. Count each customer separately.
+      * Both sides of the sale use the *customer city's population*. Count each customer separately.
       * At the required technology or civic, the designated customer establishes a Service if the stage 3 building is supplied.
       * The Service grants its benefit and adds one {{citizen}} Citizen slot to the customer district.
       * The Service also provides +1 Great Person point per turn of the relevant type.
@@ -169,7 +169,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various {
 * Stage 4 buildings sell specialty goods to select customers, including certain Wonders. Each customer receives the Quarter's main yield or a yield specific to its use of the goods.
 
    * +1 {{production}} Production and +1 {{gold}} Gold from each adjacent customer building or Wonder for every 5 {{citizen}} Citizens in its city, and +1 of the customer's designated yield in return.
-      * Both sides of the sale use the customer city's population. Count each customer separately.
+      * Both sides of the sale use the *customer city's population*. Count each customer separately.
       * At the required technology or civic, the designated customer establishes a Service if the stage 4 building is supplied with both {{base}} Base and {{spec}} Specialty Materials.
       * The Service grants its benefit and adds one {{citizen}} Citizen slot unless the host is a Wonder.
       * The Service also provides +1 Great Person point per turn of the relevant type.

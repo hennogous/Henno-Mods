@@ -29,7 +29,7 @@ The development of Quarters and their respective supply chains is a key enabler 
 
 **3. Nobility**
 * The local nobility and upper class, acting as patrons and investors in local industries.
-* Keep an eye out for the upcoming Taxes And Politics mod that will implement this social class and much more!
+* Keep an eye out for the upcoming Taxes & Politics mod that will implement this social class and much more!
 
 **2. Governors**
 * Emissaries of the king / emperor
