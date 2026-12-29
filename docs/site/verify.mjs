@@ -49,7 +49,7 @@ function checkLinks($, file) {
 }
 assert.deepEqual(
   pages.filter((p) => p.group === "Extras").map((p) => p.key),
-  ["compatibility", "tailors-story", "tailors-map", "tailors-sales"],
+  ["glossary", "compatibility", "tailors-story", "tailors-map", "tailors-sales"],
 )
 assert.equal(
   pages.findIndex((p) => p.id === "design/materials"),
@@ -65,6 +65,10 @@ for (const old of ["quarters", "Extras/materials", "reference/materials"]) {
     const redirect = load(read(old + suffix))
     assert.equal(redirect("link[rel=canonical]").attr("href"), urlFor("design/materials/"))
   }
+}
+for (const suffix of [".html", "/index.html"]) {
+  const page = load(read("design/glossary" + suffix))
+  assert.equal(page("link[rel=canonical]").attr("href"), urlFor("Extras/glossary/"))
 }
 const catalogue = load(read("design/materials/index.html"))
 for (const view of ["schematic", "civilopedia", "design", "atlas", "ledger", "cards"]) {
@@ -164,7 +168,9 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   assert(!/\{\{\w+\}\}|\[\[/.test($("article").text()), file + " has unresolved Markdown")
   checkLinks($, file)
   assert.equal($("aside nav > details[open] > summary").length, 3)
-  assert.equal($("aside nav[aria-label=Extras] a").length, 4)
+  const extras = $("aside nav[aria-label=Extras] a")
+  assert.equal(extras.length, 5)
+  assert.equal(extras.first().attr("href"), base + "Extras/glossary/")
   const links = JSON.parse($(".schematic figure svg").attr("data-graph") || "null")
   const connections = (id, opts) => related(links, id, opts)
   if (path === "quarters/tailors/") {
@@ -603,7 +609,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       ),
       base + path,
     )
-  if (path === "design/glossary/") assert($("article p > strong").length >= 25)
+  if (path === "Extras/glossary/") assert($("article p > strong").length >= 25)
   const expected = [
     "",
     "materials-extraction/",

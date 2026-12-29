@@ -79,6 +79,8 @@ for (const key of ["transactions", "social-classes"]) {
   for (const suffix of [".html", "/index.html"])
     redirect("design/" + key + suffix, base + framework + "/" + key + "/")
 }
+for (const suffix of [".html", "/index.html"])
+  redirect("design/glossary" + suffix, base + "Extras/glossary/")
 redirect("reference/index.html", base + "Extras/")
 // Materials now includes the retired Quarter overview's introduction.
 for (const old of ["quarters", "Extras/materials", "reference/materials"]) {
