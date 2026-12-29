@@ -1,9 +1,17 @@
 const $ = (s) => document.querySelector(s),
   root = document.documentElement
-$("#theme").onclick = () => {
+const theme = $("#theme")
+function updateThemeLabel() {
+  const next = root.getAttribute("saved-theme") === "dark" ? "light" : "dark"
+  theme.title = "Switch to " + next + " mode"
+  theme.setAttribute("aria-label", theme.title)
+}
+updateThemeLabel()
+theme.onclick = () => {
   const t = root.getAttribute("saved-theme") === "dark" ? "light" : "dark"
   localStorage.setItem("theme", t)
   root.setAttribute("saved-theme", t)
+  updateThemeLabel()
 }
 $("#menu").onclick = () =>
   $("#menu").setAttribute("aria-expanded", document.body.classList.toggle("opened"))
@@ -21,16 +29,8 @@ for (const btn of document.querySelectorAll(".expand")) {
   }
   const frame = box.querySelector("iframe")
   function bind() {
-    const d = frame.contentDocument,
-      popup = d.querySelector("dialog")
-    if (!popup || frame.dataset.bound) return
-    frame.dataset.bound = "yes"
-    new MutationObserver(() => {
-      if (popup.open) box.style.setProperty("--original-height", frame.clientHeight + "px")
-      box.classList.toggle("reading", popup.open)
-    }).observe(popup, { attributes: true, attributeFilter: ["open"] })
-    d.addEventListener("keydown", (k) => {
-      if (k.key === "Escape" && box.classList.contains("full") && !popup.open) btn.click()
+    frame.contentDocument?.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && box.classList.contains("full")) btn.click()
     })
   }
   frame.addEventListener("load", bind)

@@ -1,6 +1,6 @@
 import { base } from "../../settings.mjs"
 import { picture, serviceInfo } from "./shared.js"
-import { tailorsDesign } from "../content.mjs"
+import { tailorsDesign, textIcons } from "../content.mjs"
 
 const { rules, materials } = tailorsDesign
 export const makers = [
@@ -119,8 +119,8 @@ export function placement() {
 const escape = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
 export const inline = (s) =>
   escape(s).replace(/\{\{(\w+)\}\}/g, (_, k) =>
-    ["base", "spec", "sales", "goods"].includes(k)
-      ? `<img class="y-icon" alt="" src="${base}images/CSC_TextIcons_${k[0].toUpperCase() + k.slice(1)}.png">`
+    textIcons[k]
+      ? `<img class="y-icon" alt="" src="${textIcons[k]}">`
       : ["food", "science"].includes(k)
         ? `<img class="y-icon" alt="" src="${base}images/${k}.png">`
         : art(k, "y-icon"),

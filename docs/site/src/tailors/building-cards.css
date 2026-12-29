@@ -95,11 +95,18 @@ dialog.building-card {
   position: absolute;
   inset: 0;
   z-index: -1;
-  /* Keep the map's curls out of the stretchable middle of the banner. */
-  border-image: url("./ui/Civilopedia_PageHeader-HD.webp") 0 64 fill / 0 clamp(24px, 3vw, 36px);
+  /* The artwork has rounded lower corners. Omit the bottom strip and
+     keep the side curls out of the stretchable middle of the map. */
+  border-image: url("./ui/Civilopedia_PageHeader-HD.webp") 0 64 12 fill / 0 clamp(24px, 3vw, 36px) 0;
   mask-image:
-    linear-gradient(to right, transparent, black 2.8%, black 97.2%, transparent),
-    linear-gradient(to bottom, transparent, black 22%, black 96%, transparent);
+    linear-gradient(
+      to right,
+      transparent 4px,
+      black max(17px, 2.8%),
+      black min(97.2%, 100% - 17px),
+      transparent calc(100% - 4px)
+    ),
+    linear-gradient(to bottom, transparent, black 22%);
   mask-composite: intersect;
   opacity: 0.6;
 }

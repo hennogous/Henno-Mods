@@ -8,7 +8,7 @@ function emit(file, data) {
   fs.mkdirSync(path.dirname(dest), { recursive: true })
   fs.writeFileSync(dest, data)
 }
-// Standalone Framework figures use the same local fonts and card art as Astro.
+// Standalone Framework figures use the same local fonts as Astro.
 for (const font of ["source-sans-3", "source-serif-4"]) {
   const name = font + "-latin-wght-normal.woff2"
   emit(
@@ -16,8 +16,6 @@ for (const font of ["source-sans-3", "source-serif-4"]) {
     fs.readFileSync("node_modules/@fontsource-variable/" + font + "/files/" + name),
   )
 }
-for (const name of ["Civilopedia_PageHeader-HD", "Controls_Compass"])
-  emit("static/schematics/" + name + ".webp", fs.readFileSync("src/tailors/ui/" + name + ".webp"))
 for (const [file, data] of images) emit("images/" + file, data)
 emit("search.json", JSON.stringify(pages.map(({ url, title, text }) => ({ url, title, text }))))
 const xml = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
@@ -66,13 +64,17 @@ function redirect(file, url) {
   )
 }
 for (const p of pages) {
-  if (p.id && !["quarters", "design"].includes(p.id)) redirect(p.id + ".html", p.url)
+  if (p.id && p.id !== "design") redirect(p.id + ".html", p.url)
   if (p.group === "Extras") {
     redirect("reference/" + p.key + "/index.html", p.url)
     redirect("reference/" + p.key + ".html", p.url)
   }
 }
 redirect("reference/index.html", base + "Extras/")
+// Materials now includes the retired Quarter overview's introduction.
+for (const old of ["quarters", "Extras/materials", "reference/materials"]) {
+  for (const suffix of [".html", "/index.html"]) redirect(old + suffix, base + "design/materials/")
+}
 for (const view of ["schematic", "civilopedia", "design", "atlas", "ledger", "cards"]) {
   for (const folder of ["Extras", "reference"]) {
     const path = folder + "/tailors-" + view

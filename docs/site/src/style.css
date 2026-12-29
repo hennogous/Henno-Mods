@@ -87,9 +87,8 @@ header {
   color: inherit;
   letter-spacing: -0.7px;
 }
-.brand svg {
-  height: 39px;
-  color: #dfbd78;
+.brand img {
+  filter: drop-shadow(0 1px 2px #0007);
 }
 .tag,
 .cap {
@@ -123,6 +122,10 @@ kbd {
 }
 #theme {
   padding: 7px;
+}
+[saved-theme="light"] #theme .sun,
+[saved-theme="dark"] #theme .moon {
+  display: none;
 }
 [saved-theme="dark"] #theme {
   color: #ebc77f;
@@ -445,8 +448,9 @@ dialog small {
     font-size: 18px;
     gap: 6px;
   }
-  .brand svg {
-    height: 28px;
+  .brand img {
+    width: 31px;
+    height: 31px;
   }
   #search {
     width: auto;
@@ -499,24 +503,6 @@ dialog small {
   }
   .full {
     padding-top: 60px;
-  }
-  body:has(.reading) {
-    overflow: hidden;
-  }
-  .reading iframe {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    z-index: 16;
-  }
-  .reading:before {
-    content: "";
-    height: var(--original-height);
-    display: block;
-  }
-  .reading.full:before {
-    width: 900px;
   }
   .tabs {
     gap: 0 12px;

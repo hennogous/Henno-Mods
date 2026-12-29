@@ -1,6 +1,6 @@
 // The overview and the annotated summary share one layout. Focused figures
 // show the same exchanges at a larger scale, with the current stage picked out in brass.
-const { icons, rules } = frameworkData
+const { icons } = frameworkData
 for (const [id, label] of [
   ["main", "A"],
   ["thematic", "X"],
@@ -26,7 +26,7 @@ const requested = $("map").dataset.view
 const view = Object.hasOwn(figures, requested) ? requested : "overview"
 const [title, width, height] = figures[view]
 map.setAttribute("viewBox", "0 0 " + width + " " + height)
-map.setAttribute("aria-label", title + ". Select a component to see its rules.")
+map.setAttribute("aria-label", title + ". Hover or focus a component to highlight its connections.")
 document.title = title + " · Civ Supply Chains"
 icons.river = "../../../images/tailors/river.png"
 labels.river = "River"
@@ -53,20 +53,11 @@ const sections = {
   service4: ["Services", "Stage 4 · Technology or civic unlock"],
   lights: ["City Lights", "Optional districts"],
   supplier: ["Supplier Quarter", "District adjacency"],
-  exchange: [
-    "Transaction",
-    "Demand, payment and supply",
-    "The seller receives Production for demand and Gold for payment. The customer receives the value of the goods, usually the Quarter’s main yield. Adjacent buildings can trade without improved materials.",
-  ],
-  legend: [
-    "Reading the diagram",
-    "Symbols",
-    "A is the main yield of the Quarter. X represents a thematic or customer-specific yield. The letter n is the population of the customer’s city. Parentheses around n/5 mean count only complete groups of five. Thick arrows show district adjacency. Thin arrows show sales in both directions.",
-  ],
+  exchange: ["Transaction"],
+  legend: ["Reading the diagram"],
 }
 const links = [],
   extras = {}
-state = { base: 1, spec: 1, pop: 12, example: false }
 const focusId = {
   materials: "base",
   intermediary: "first",
@@ -89,8 +80,8 @@ function ticket(x, y, w, h, kind) {
   const r = 11
   v += `<path class="face ${kind}" d="M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 0 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 0 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 0 -${r} -${r}v-${h - 2 * r}a${r} ${r} 0 0 0 ${r} -${r}Z"/>`
 }
-function marker(x, y, n, active = true) {
-  v += `<circle class="stage-medal ${active ? "active" : ""}" cx="${x}" cy="${y}" r="20"/>`
+function marker(x, y, n) {
+  v += `<circle class="stage-medal" cx="${x}" cy="${y}" r="20"/>`
   text(x, y + 8, n, 24, "white", 700)
 }
 function area(x, y, w, h, tx, ty) {
@@ -118,8 +109,8 @@ function node(id, x, y, w = 182, h = 174) {
       "face producer" + (active ? " current" : ""),
     )
     ticket(x - w / 2 + 6, y - h / 2 + 6, w - 12, h - 12, "producer-rim")
-    marker(x, y - h / 2 + 29, stage[id], active || overview)
-    linesAt(x, y + (stats ? -1 : 23), names[id], w < 170 ? 19 : 23, active ? "white" : ink)
+    marker(x, y - h / 2 + 40, stage[id])
+    linesAt(x, y + (stats ? 6 : 25), names[id], w < 170 ? 19 : 23, active ? "white" : ink)
     if (stats) {
       const yy = y + h / 2 - 26
       if (id !== "first") yld(x - 37, yy, 1, "citizen", 19)
@@ -189,13 +180,18 @@ function elbow(points) {
     ink +
     '"/>'
 }
+// Customer returns share the centreline of the matching adjacency pair.
+// Focused figures give the district a different gap from the complete chain.
+const returnX = overview
+  ? { sales2: 312.5, market: 312.5, sales4: 1281.5 }
+  : { sales2: 384, market: 354.5, sales4: 1096 }
 function sale(a, b, x, end, y, n = 1, k = "main") {
   const dir = Math.sign(end - x),
-    pad = overview && b === "sales4" ? 48 : String(n).length > 2 ? 72 : 48
+    pad = overview && b === "sales4" ? 41 : String(n).length > 2 ? 72 : 48
   connect(a + b, b.startsWith("sales") || b === "market" ? b : "exchange", [a, b], () => {
     both([x, y], [end, y])
     amount(x + dir * pad, y - 43, n, "production gold")
-    amount(end - dir * (b === "market" ? (overview ? 45 : 54) : pad), y - 29, n, k)
+    amount(returnX[b] ?? end - dir * pad, y - 29, n, k)
   })
 }
 function customer(id, x, y, w = 248, h = 154) {
@@ -279,20 +275,24 @@ function legend(x, y, adjacent = true) {
     }
   })
 }
-function horizontalBonus(id, x, y, dir, what) {
+// Both bands and their labels share the centre of the gap between panels.
+// Match the Quarter drawings' arrow proportions, including the space at each end.
+function horizontalBonus(id, y, dir, what) {
+  const x = returnX[id]
   connect(id + "Bonus", "adjacency", ["quarter", id], () => {
-    band(x + dir * 5, y - 12, dir > 0 ? 0 : 180, muted, 80)
-    band(x + dir * 85, y + 11, dir > 0 ? 180 : 0, yellow, 80)
-    amount(x + dir * 45, y - 42, 1, what, 18)
-    amount(x + dir * 45, y + 46, 1, "gold", 18)
+    band(x - dir * 36, y - 10, dir > 0 ? 0 : 180, muted, 72)
+    band(x + dir * 36, y + 10, dir > 0 ? 180 : 0, yellow, 72)
+    amount(x, y - 37, 1, what, 18)
+    amount(x, y + 37, 1, "gold", 18)
   })
 }
-function bottomBonus(id, x, k) {
+function bottomBonus(id, x, k, y = 958) {
   connect(id + x, "adjacency", ["quarter", id], () => {
-    band(x - 10, 924, 90, id === "supplier" ? yellow : muted, 78)
-    band(x + 10, 1002, -90, k === "gold" ? yellow : orange, 78)
-    amount(x - 48, 964, 1, id === "supplier" ? "gold" : "main", 17)
-    amount(x + 48, 964, 1, k, 17)
+    const supplier = id === "supplier"
+    band(x - 10, y - 34, 90, supplier ? yellow : muted, 68)
+    band(x + 10, y + 34, -90, k === "gold" ? yellow : orange, 68)
+    amount(x - 43, y, 1, supplier ? "gold" : "main", 18)
+    amount(x + 43, y, 1, k, 18)
   })
 }
 function full(rate, five) {
@@ -332,8 +332,8 @@ function full(rate, five) {
   node("first", 598, 433, 192, 182)
   node("third", 1035, 433, 192, 182)
   node("second", 598, 734, 192, 182)
-  vertical("base", "first", 598, 182, 338, state.base)
-  vertical("spec", "third", 1035, 182, 338, state.spec)
+  vertical("base", "first", 598, 182, 338)
+  vertical("spec", "third", 1035, 182, 338)
   vertical("first", "second", 598, 528, 639, 1, -1)
   sale("first", "third", 698, 935, 433)
   customer("sales2", 145, 455, 242, 190)
@@ -342,9 +342,9 @@ function full(rate, five) {
   sale("first", "sales2", 498, 270, 433, 1, "thematic")
   sale("second", "market", 498, 270, 734, rate)
   sale("third", "sales4", 1135, 1330, 433, five, "thematic")
-  horizontalBonus("sales2", 353, 518, -1, "thematic")
-  horizontalBonus("market", 353, 815, -1, "main")
-  horizontalBonus("sales4", 1236, 518, 1, "thematic")
+  horizontalBonus("sales2", 517, -1, "thematic")
+  horizontalBonus("market", 813, -1, "main")
+  horizontalBonus("sales4", 517, 1, "thematic")
   service("sales2", "first", 145, 271, [
     [145, 319],
     [145, 356],
@@ -358,19 +358,19 @@ function full(rate, five) {
     ["third", [931, 490], [893, 534], 906, 462, 949, 567],
   ])
   specialists(821, 797)
-  customer("sales3", 513, 1070, 280, 134)
+  customer("sales3", 535, 1070, 280, 134)
   connect("secondSale", "sales3", ["second", "sales3"], () => {
     elbow([
       [497, 779],
-      [447, 779],
-      [447, 999],
+      [455, 779],
+      [455, 999],
     ])
-    amount(397, 839, rate, "production gold", 18)
-    amount(389, 962, rate, "main", 18)
+    amount(411, 839, rate, "production gold", 18)
+    amount(411, 951.5, rate, "main", 18)
   })
   service("sales3", "second", 148, 1070, [
     [251, 1070],
-    [369, 1070],
+    [391, 1070],
   ])
   group("lights", () => {
     box(709, 1016, 306, 111, paper, gray, 2, 18, "6 7")
@@ -382,7 +382,7 @@ function full(rate, five) {
     ticket(1076, 1016, 208, 111, "district")
     linesAt(1180, 1070, ["Supplier", "Quarter"], 22)
   })
-  bottomBonus("sales3", 583, "gold")
+  bottomBonus("sales3", 535, "gold", 951.5)
   bottomBonus("lights", 786, "production")
   bottomBonus("lights", 940, "gold")
   bottomBonus("supplier", 1180, "production")
@@ -414,8 +414,8 @@ function materialsView() {
   modeLine("spec", [852, 169], [937, 169])
   node("first", 430, 620)
   node("third", 1080, 620)
-  vertical("base", "first", 430, 281, 529, state.base)
-  vertical("spec", "third", 1080, 281, 529, state.spec)
+  vertical("base", "first", 430, 281, 529)
+  vertical("spec", "third", 1080, 281, 529)
   text(730, 400, "Adjacent", 26, "#999")
   group("legend", () => {
     ic(646, 673, "main", 31)
@@ -430,7 +430,7 @@ function firstView() {
   node("first", 667, 539, 218, 212)
   node("second", 667, 790, 158, 142)
   node("third", 1070, 539, 158, 142)
-  vertical("base", "first", 667, 223, 428, state.base)
+  vertical("base", "first", 667, 223, 428)
   vertical("first", "second", 667, 650, 715, 1, -1)
   sale("first", "third", 780, 986, 539)
   customer("sales2", 204, 558, 284, 190)
@@ -443,13 +443,13 @@ function firstView() {
   legend(1372, 48, false)
 }
 function secondView(rate) {
-  area(408, 60, 743, 670, 958, 139)
+  area(408, 60, 743, 630, 958, 139)
   node("first", 698, 204, 174, 152)
   node("second", 698, 527, 214, 220)
   vertical("first", "second", 698, 284, 412, 1, -1)
-  customer("market", 167, 546, 268, 202)
+  customer("market", 167, 549, 268, 164)
   sale("second", "market", 587, 305, 527, rate)
-  horizontalBonus("market", 401, 633, -1, "main")
+  horizontalBonus("market", 601, -1, "main")
   route(983, 312, [["second", [808, 438], [909, 363], 825, 346, 911, 457]])
   specialists(987, 601, "second")
   customer("sales3", 626, 883, 319, 166)
@@ -459,19 +459,14 @@ function secondView(rate) {
       [536, 578],
       [536, 795],
     ])
-    amount(458, 615, rate, "production gold")
-    amount(455, 759, rate, "main")
+    amount(474, 615, rate, "production gold")
+    amount(474, 745, rate, "main")
   })
   service("sales3", "second", 234, 883, [
     [337, 883],
     [462, 883],
   ])
-  connect("sales3Bonus", "adjacency", ["sales3", "quarter"], () => {
-    band(706, 739, 90, muted, 54)
-    band(726, 793, -90, yellow, 54)
-    amount(650, 768, 1, "main")
-    amount(783, 768, 1, "gold")
-  })
+  bottomBonus("sales3", 626, "gold", 745)
   legend(1346, 97)
 }
 function thirdView(five) {
@@ -481,7 +476,7 @@ function thirdView(five) {
   modeLine("spec", [386, 119], [492, 119])
   node("first", 248, 510, 166, 154)
   node("third", 640, 510, 214, 220)
-  vertical("spec", "third", 640, 215, 396, state.spec)
+  vertical("spec", "third", 640, 215, 396)
   sale("first", "third", 335, 528, 510)
   customer("sales4", 1316, 531, 322, 198)
   sale("third", "sales4", 751, 1151, 510, five, "thematic")
@@ -510,8 +505,8 @@ function render() {
       )
       .join("")
   v += "</defs>"
-  const rate = state.example ? state.pop / 10 : "0.1n",
-    five = state.example ? Math.floor(state.pop / 5) : "(n/5)"
+  const rate = "0.1n",
+    five = "(n/5)"
   if (overview) full(rate, five)
   else if (view === "materials") materialsView()
   else if (view === "intermediary") firstView()
@@ -519,105 +514,5 @@ function render() {
   else thirdView(five)
   map.innerHTML = v
 }
-function show(id) {
-  selected = id
-  clearTrace()
-  const [name, subtitle, description] = sections[id]
-  $("name").textContent = name
-  $("subtitle").textContent = subtitle
-  const refs = rules[id === "market" ? "sales3" : id]
-  const headings = ["routes", "specialists"].includes(id) ? ["Stage 3", "Stage 4"] : []
-  let html = refs
-    ? "<h3>Design rules</h3>" + designRules(refs, headings)
-    : "<p>" + description + "</p>"
-  if (["base", "spec", "mc"].includes(id) && !simple) {
-    for (const k of ["base", "spec"]) {
-      if ((id !== "mc" && k !== id) || !map.querySelector('[data-part="' + k + 'Input"]')) continue
-      html +=
-        "<h3>" +
-        sections[k][0] +
-        '</h3><div class="inline">' +
-        ["Standard", "Industry", "Corporation"]
-          .map(
-            (s, i) =>
-              '<button data-kind="' +
-              k +
-              '" data-tier="' +
-              (i + 1) +
-              '" aria-pressed="' +
-              (state[k] === i + 1) +
-              '">' +
-              s +
-              " ×" +
-              (i + 1) +
-              "</button>",
-          )
-          .join("") +
-        "</div>"
-    }
-  }
-  if (["sales3", "market", "sales4"].includes(id)) {
-    html +=
-      '<div class="rule"><label for="pop">Customer city · <span id="pn"></span></label><input id="pop" type="range" min="1" max="50" value="' +
-      state.pop +
-      '"><p id="amount"></p>' +
-      (simple ? "" : '<button id="example"></button>') +
-      "</div>"
-  }
-  if (id !== "legend" && !id.startsWith("service"))
-    html += "<h3>Reading the diagram</h3><p>" + sections.legend[2] + "</p>"
-  $("body").innerHTML = html
-  const slider = $("pop")
-  if (slider) {
-    const update = () => {
-      state.pop = +slider.value
-      const n = id === "sales4" ? Math.floor(state.pop / 5) : state.pop / 10
-      $("pn").textContent = state.pop + (state.pop === 1 ? " Citizen" : " Citizens")
-      $("amount").textContent =
-        "Seller gains +" +
-        n +
-        " Production and +" +
-        n +
-        " Gold. Customer receives +" +
-        n +
-        " of the " +
-        (id === "sales4" ? "designated" : "main") +
-        " yield."
-      if ($("example"))
-        $("example").textContent = state.example ? "Show formulas" : "Use example on diagram"
-      if (state.example) render()
-    }
-    slider.oninput = update
-    if ($("example"))
-      $("example").onclick = () => {
-        state.example = !state.example
-        render()
-        update()
-      }
-    update()
-  }
-  if (!dialog.open) {
-    dialog.showModal()
-    const frame = window.frameElement
-    if (frame && frame.clientWidth > 640 && !frame.closest(".full")) {
-      const bounds = frame.getBoundingClientRect()
-      const popup = dialog.getBoundingClientRect()
-      const top =
-        frame.ownerDocument.querySelector(".page-heading")?.getBoundingClientRect().bottom || 0
-      if (bounds.top + popup.top < top || bounds.top + popup.bottom > parent.innerHeight)
-        frame.scrollIntoView({ block: "center" })
-    }
-  }
-  dialog.scrollTop = 0
-}
-$("body").addEventListener("click", (e) => {
-  const { kind, tier } = e.target.dataset
-  if (!kind) return
-  state[kind] = +tier
-  render()
-  show(selected)
-  $("body")
-    .querySelector('[data-kind="' + kind + '"][data-tier="' + tier + '"]')
-    .focus({ preventScroll: true })
-})
+
 render()

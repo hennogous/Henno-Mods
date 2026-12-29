@@ -34,7 +34,7 @@ When playing with the Taxes & Politics mod, the automatic payment (Gold) element
 
 ## Compatible Resource Mods
 
-See [[materials|Materials Table]] for the full mapping of resources from compatible mods:
+See [[design/materials|Materials]] for the full mapping of resources from compatible mods:
 
 - CIVITAS Resources (CR)
 - Latin American Resources (LAR)

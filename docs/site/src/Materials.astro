@@ -1,9 +1,13 @@
 ---
 import { load } from "cheerio"
 import { base } from "../settings.mjs"
-import { designs } from "./content.mjs"
+import { designs, pages } from "./content.mjs"
 
-const { page } = Astro.props
+const { quarter } = Astro.props
+const page = pages.find((p) => p.key === "materials")
+const Heading = quarter ? "h2" : "h3"
+const Subheading = quarter ? "h3" : "h4"
+const sourcePage = quarter ? page.url : ""
 const $ = load(page.html, null, false)
 const imageRoot = base + "images/"
 const extras = imageRoot + "materials/"
@@ -59,33 +63,32 @@ const quarters = $("tbody tr")
       cells,
     }
   })
+  .filter((row) => !quarter || row.id === quarter)
 ---
 
-<article class="reference materials-book">
-  <p>
-    Standard includes the base game, Rise &amp; Fall, Gathering Storm and the New Frontier Pass.
-    Select a mod code for details.
-  </p>
-  <p class="animal">
-    Materials marked with <b>*</b> require <strong>Include animal resources</strong>. This setting
-    renames Cattle to Dairy and Sheep to Wool. Sheep qualify either way.
-  </p>
+<div class="materials-book">
+  {!quarter &&
+    $("p")
+      .toArray()
+      .map((p) => <p set:html={$(p).html()} />)}
   {quarters.map(({ id, label, link, crest, cells }) => (
-    <section class="quarter-materials">
-      <h2 id={id}>
-        <img width="54" height="54" src={crest} alt="" />
-        {link ? <a href={link}>{label} Quarter</a> : label + " Quarter"}
-      </h2>
+    <section class="quarter-materials" aria-label={quarter ? "Materials" : undefined}>
+      {!quarter && (
+        <h2 id={id}>
+          <img width="54" height="54" src={crest} alt="" />
+          {link ? <a href={link}>{label} Quarter</a> : label + " Quarter"}
+        </h2>
+      )}
       <div class="groups">
         {["Base", "Specialty"].map((kind, i) => (
           <div class="family">
-            <h3>
-              <img src={imageRoot + "CSC_TextIcons_" + (i ? "Spec" : "Base") + ".png"} alt="" />
+            <Heading>
+              <img src={extras + kind.toLowerCase() + ".svg"} alt="" />
               {kind} materials
-            </h3>
+            </Heading>
             {["Standard", "Mods"].map((category, j) => (
               <div class="selection">
-                <h4>{category}</h4>
+                <Subheading>{category}</Subheading>
                 <ul>
                   {cells[i * 2 + j].map(({ name, animal, mods, figures }) => (
                     <li>
@@ -103,7 +106,7 @@ const quarters = $("tbody tr")
                               <Fragment>
                                 {k > 0 && " / "}
                                 <a
-                                  href={"#source-" + code}
+                                  href={sourcePage + "#source-" + code}
                                   title={sources.find((s) => s.code === code).title}
                                 >
                                   {code}
@@ -123,19 +126,28 @@ const quarters = $("tbody tr")
       </div>
     </section>
   ))}
-  <h2 id="compatible-resource-mods">Compatible Resource Mods</h2>
-  <dl>
-    {sources.map(({ code, title, credit }) => (
-      <div id={"source-" + code}>
-        <dt>{code}</dt>
-        <dd>
-          {title}
-          {credit && <span>{credit}</span>}
-        </dd>
-      </div>
-    ))}
-  </dl>
-</article>
+  {quarter ? (
+    <p class="animal">
+      <b>*</b> Requires <em>Include animal resources</em>.{" "}
+      <a href={page.url + "#" + quarter}>Materials and sources</a>
+    </p>
+  ) : (
+    <Fragment>
+      <h2 id="compatible-resource-mods">Compatible Resource Mods</h2>
+      <dl>
+        {sources.map(({ code, title, credit }) => (
+          <div id={"source-" + code}>
+            <dt>{code}</dt>
+            <dd>
+              {title}
+              {credit && <span>{credit}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Fragment>
+  )}
+</div>
 
 <style>
   .materials-book {
@@ -157,7 +169,17 @@ const quarters = $("tbody tr")
   .quarter-materials {
     margin: 32px 0;
   }
-  .quarter-materials h2 {
+  .quarter-materials[aria-label] {
+    margin: 0 0 10px;
+  }
+  .materials-book > h2 {
+    text-align: center;
+    font-size: clamp(22px, 2vw, 28px);
+    padding: 10px 0;
+    color: var(--headline);
+    background: linear-gradient(to right, transparent, #50391313 30% 70%, transparent);
+  }
+  .quarter-materials > h2 {
     margin: 0 0 9px;
     font-size: clamp(21px, 2vw, 27px);
     letter-spacing: 0.01em;
@@ -167,7 +189,7 @@ const quarters = $("tbody tr")
     color: var(--headline);
     font-variant: small-caps;
   }
-  .quarter-materials h2:after {
+  .quarter-materials > h2:after {
     content: "";
     flex: 1;
     height: 4px;
@@ -199,7 +221,7 @@ const quarters = $("tbody tr")
   .family + .family {
     border-left: 1px solid var(--fine);
   }
-  .family h3 {
+  .family > :is(h2, h3) {
     margin: 0 -15px;
     padding: 10px 15px;
     display: flex;
@@ -210,15 +232,16 @@ const quarters = $("tbody tr")
     color: var(--headline);
     background: var(--wash);
   }
-  .family h3 img {
-    width: 24px;
-    height: 24px;
+  .family > :is(h2, h3) img {
+    width: 1.15em;
+    height: 1.15em;
   }
   .selection + .selection {
     border-top: 1px solid var(--fine);
     margin-top: 10px;
   }
-  h4 {
+  .selection > :is(h3, h4) {
+    font-family: inherit;
     margin: 10px 0 6px;
     letter-spacing: 0.08em;
     font-size: 13px;
@@ -302,7 +325,7 @@ const quarters = $("tbody tr")
       border-left: 0;
       border-top: 1px solid var(--fine);
     }
-    .quarter-materials h2 img {
+    .quarter-materials > h2 img {
       height: 44px;
       width: 44px;
     }

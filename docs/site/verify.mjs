@@ -49,8 +49,24 @@ function checkLinks($, file) {
 }
 assert.deepEqual(
   pages.filter((p) => p.group === "Extras").map((p) => p.key),
-  ["materials", "compatibility", "tailors-story", "tailors-map", "tailors-sales"],
+  ["compatibility", "tailors-story", "tailors-map", "tailors-sales"],
 )
+assert.equal(
+  pages.findIndex((p) => p.id === "design/materials"),
+  pages.findIndex((p) => p.id === "design/social-classes") + 1,
+)
+assert.equal(pages.find((p) => p.id === "design/materials").title, "Materials")
+assert.deepEqual(
+  pages.filter((p) => p.group === "quarters").map((p) => p.key),
+  Object.keys(designs),
+)
+for (const old of ["quarters", "Extras/materials", "reference/materials"]) {
+  for (const suffix of [".html", "/index.html"]) {
+    const redirect = load(read(old + suffix))
+    assert.equal(redirect("link[rel=canonical]").attr("href"), urlFor("design/materials/"))
+  }
+}
+const catalogue = load(read("design/materials/index.html"))
 for (const view of ["schematic", "civilopedia", "design", "atlas", "ledger", "cards"]) {
   for (const folder of ["Extras", "reference"]) {
     for (const suffix of [".html", "/index.html"]) {
@@ -65,11 +81,13 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   const file = path + "index.html"
   const $ = load(read(file))
   assert.equal($("h1").length, 1, file)
+  assert.equal($(".brand img").attr("src"), base + "images/supply-chains.svg")
+  assert.equal($("#theme .sun,#theme .moon").length, 2)
   assert.equal($(".page-heading h1").length, 1, file)
   if ($(".tabs").length) assert.equal($(".page-heading .tabs a").first().attr("href"), "#top")
-  if (path === "Extras/materials/") {
+  if (path === "design/materials/") {
     const rows = fs
-      .readFileSync("../content/Extras/materials.md", "utf8")
+      .readFileSync("../content/design/materials.md", "utf8")
       .split(/\r?\n/)
       .filter((line) => line.startsWith("| **"))
     const counts = rows.flatMap((row) =>
@@ -104,19 +122,12 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       new Set(linked),
     )
   }
-  if (path === "quarters/") {
-    assert.deepEqual(
-      $(".reference tbody tr td:first-child")
-        .toArray()
-        .map((el) => $(el).text().split("'")[0].toLowerCase()),
-      Object.keys(designs),
-    )
-  }
+  assert.equal($('img[src*="CSC_TextIcons_"]').length, 0)
   assert.equal($("link[rel=canonical]").attr("href"), urlFor(path))
   assert(!/\{\{\w+\}\}|\[\[/.test($("article").text()), file + " has unresolved Markdown")
   checkLinks($, file)
   assert.equal($("aside nav details[open] > summary").length, 3)
-  assert.equal($("aside nav[aria-label=Extras] a").length, 5)
+  assert.equal($("aside nav[aria-label=Extras] a").length, 4)
   const links = JSON.parse($(".schematic figure svg").attr("data-graph") || "null")
   const connections = (id, opts) => related(links, id, opts)
   if (path === "quarters/tailors/") {
@@ -341,10 +352,6 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         assert(fs.existsSync("dist/" + file.slice(base.length)))
       }
     }
-    assert.equal(
-      $(".resource-key img").length,
-      Object.values(tailorsDesign.materials).flat().length,
-    )
     assert.equal($(".schematic .panel.policy").length, 3)
     for (const k of [
       "workshop",
@@ -377,7 +384,25 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     const source = fs.readFileSync("../content/quarters/" + id + ".md", "utf8")
     const rules = [...source.matchAll(/^\s*\* (.+)$/gm)].map((m) => m[1].trim())
     assert.deepEqual(Object.values(design.rules).flat().flatMap(bullets), rules)
-    assert.equal($(".reference li").length, rules.length)
+    assert.equal($(".reference > ul li").length, rules.length)
+    const group = catalogue("#" + id).closest(".quarter-materials")
+    assert.equal($(".quarter-materials").length, 1)
+    assert.equal($(".reference table,.resource-key").length, 0)
+    assert.equal($(".quarter-materials .selection").length, 4)
+    assert.equal($(".quarter-materials .groups").text(), group.find(".groups").text())
+    assert.deepEqual(
+      $(".quarter-materials img")
+        .toArray()
+        .map((el) => el.attribs.src),
+      group
+        .find(".groups img")
+        .toArray()
+        .map((el) => el.attribs.src),
+    )
+    for (const a of $(".quarter-materials small a").toArray()) {
+      assert.equal(a.attribs.href, base + "design/materials/#source-" + $(a).text())
+      assert.equal(catalogue("#source-" + $(a).text()).length, 1)
+    }
     assert.equal($(".schematic figure svg").attr("viewBox"), "0 0 2318 1725")
     assert.equal(
       $(".schematic [data-resource]").length,
@@ -442,12 +467,13 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     const frame = src.slice(base.length) + "index.html"
     const diagram = load(read(frame))
     assert.equal(diagram("link[rel=stylesheet]").attr("href"), "../framework.css")
+    assert.equal(diagram("dialog").length, 0)
     checkLinks(diagram, frame)
     diagrams.add(frame)
   })
 }
-for (const name of ["Base", "Spec", "Sales", "Goods"])
-  assert(fs.existsSync("dist/images/CSC_TextIcons_" + name + ".png"))
+for (const name of ["base", "specialty", "sales", "goods"])
+  assert(fs.existsSync("dist/images/materials/" + name + ".svg"))
 for (const draft of [
   "ai",
   "Extras/ideas",

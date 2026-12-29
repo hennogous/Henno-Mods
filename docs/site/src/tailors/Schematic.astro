@@ -1,12 +1,11 @@
 ---
-import { base } from "../../settings.mjs"
 import { model } from "./quarters.mjs"
 import { graph } from "./schematic-hover.js"
 import { illustration } from "./schematic.mjs"
 import BuildingCards from "./BuildingCards.astro"
 const { quarter } = Astro.props
 const q = model(quarter)
-const { resourceList, quarterName, src } = q
+const { quarterName } = q
 const links = graph(q)
 const arrows = {
   sale: "var(--sale)",
@@ -57,22 +56,6 @@ const arrows = {
       <button type="button" class="zoom" aria-controls="drawing" aria-pressed="false">
         Enlarge schematic
       </button>
-      <div class="resource-key">
-        {["base", "specialty"].map((group) => (
-          <div>
-            <strong>{group === "base" ? "Base materials" : "Specialty materials"}</strong>
-            {resourceList(group).map(({ key, name, title, animal }) => (
-              <div title={title}>
-                <img src={src(key)} alt="" width="24" height="24" />
-                {name}
-                {animal ? "*" : ""}
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-      * Requires <em>Include animal resources</em>.{" "}
-      <a href={base + "Extras/materials/#" + quarter}>Materials and sources</a>
     </figcaption>
   </figure>
 </div>
