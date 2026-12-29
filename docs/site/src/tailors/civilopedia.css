@@ -267,7 +267,15 @@
 .civilopedia
   .schematic
   svg
-  :is([data-part="harbor"], [data-part="hub"], [data-part="theater"], [data-part="holy"])
+  :is(
+    [data-part="harbor"],
+    [data-part="hub"],
+    [data-part="theater"],
+    [data-part="holy"],
+    [data-part="bolshoi"],
+    [data-part="broadway"],
+    [data-part="sydney"]
+  )
   .rim.frame {
   fill: var(--district-wash);
 }
@@ -603,7 +611,7 @@
   .hide-yields
   :is([data-part="bolshoi"], [data-part="broadway"], [data-part="sydney"])
   .job-name {
-  transform: translateX(-60px);
+  transform: translateY(19px);
 }
 @media (max-width: 520px) {
   .civilopedia .schematic .folio-heading {
