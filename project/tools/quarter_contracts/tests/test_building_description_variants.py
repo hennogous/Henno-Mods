@@ -402,6 +402,13 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                     self.assertTrue(any(clause.casefold() in t.casefold() for k, t in texts.items()
                                         if k.endswith(("_CIVIC", "_TECH"))))
 
+    def test_generated_sql_matches_both_checkout_path_styles(self):
+        from unittest.mock import patch
+        source = LOC.parse_source(ROOT / "project/localization/CSC_TAILORS_TEXT.md")
+        for path in ("project/localization/CSC_TAILORS_TEXT.md", r"project\localization\CSC_TAILORS_TEXT.md"):
+            with patch.object(LOC, "rel", return_value=path):
+                self.assertEqual(LOC.render_sql(source), source.output.read_text(encoding="utf-8"))
+
     def test_quarter_metadata_and_mill_terminology(self):
         for quarter in BUILDINGS:
             page = (ROOT / "design/quarters" / (quarter.lower() + ".md")).read_text(encoding="utf-8")

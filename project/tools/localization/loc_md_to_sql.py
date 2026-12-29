@@ -8,7 +8,7 @@ import importlib.util
 import re
 import sys
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Iterable
 
 
@@ -403,7 +403,8 @@ def render_sql(source: SourceFile) -> str:
             raise LocError(f"{rel(source.path)}:{entry.line}: " + "; ".join(failures))
     out: list[str] = [
         f"-- {source.title}",
-        f"-- Generated from {rel(source.path)} by project/tools/localization/loc_md_to_sql.py",
+        # Keep ModBuddy's existing source comments byte-identical on Linux CI.
+        f"-- Generated from {PureWindowsPath(rel(source.path))} by project/tools/localization/loc_md_to_sql.py",
         "-- Edit the Markdown source, then regenerate this file.",
         "--------------------------------------------------------------",
         "",
