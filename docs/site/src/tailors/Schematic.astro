@@ -16,46 +16,39 @@ const arrows = {
 
 <div class="schematic" id="schematic" role="tabpanel" aria-labelledby="schematic-tab">
   <figure>
-    <div class="drawing" id="drawing">
-      <svg
-        role="group"
-        data-graph={JSON.stringify(links)}
-        aria-labelledby="chain-title chain-description"
-        viewBox="0 0 2318 1725"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <title id="chain-title">{quarterName} supply chain</title>
-        <desc id="chain-description">
-          Base materials supply the {q.makers[0].title}, which sells to the {q.makers[1].title} and{" "}
-          {q.makers[2].title}. The {q.makers[2].title} also buys specialty materials. Adjacent
-          customers include the {q.buyers.map((b) => b.title).join(", ")}. The yields on each end of
-          a building exchange go to that end. The letter n is the population of the customer’s city.
-          Each n divided by five counts only full groups of five.
-        </desc>
-        <defs>
-          {Object.entries(arrows).map(([key, color]) => (
-            <marker
-              id={"pin-" + key}
-              orient="auto-start-reverse"
-              markerWidth="18"
-              markerHeight="18"
-              markerUnits="userSpaceOnUse"
-              refX="17"
-              refY="9"
-            >
-              <path d="M0 0L18 9L0 18L4 9Z" fill={color} />
-            </marker>
-          ))}
-        </defs>
-        <Fragment set:html={illustration(q, links)} />
-      </svg>
-    </div>
-    <figcaption>
-      Hover to focus. Click for more details.
-      <button type="button" class="zoom" aria-controls="drawing" aria-pressed="false">
-        Enlarge schematic
-      </button>
-    </figcaption>
+    <svg
+      role="group"
+      data-graph={JSON.stringify(links)}
+      aria-labelledby="chain-title chain-description"
+      viewBox="0 0 2318 1725"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <title id="chain-title">{quarterName} supply chain</title>
+      <desc id="chain-description">
+        Base materials supply the {q.makers[0].title}, which sells to the {q.makers[1].title} and{" "}
+        {q.makers[2].title}. The {q.makers[2].title} also buys specialty materials. Adjacent
+        customers include the {q.buyers.map((b) => b.title).join(", ")}. The yields on each end of a
+        building exchange go to that end. The letter n is the population of the customer’s city.
+        Each n divided by five counts only full groups of five.
+      </desc>
+      <defs>
+        {Object.entries(arrows).map(([key, color]) => (
+          <marker
+            id={"pin-" + key}
+            orient="auto-start-reverse"
+            markerWidth="18"
+            markerHeight="18"
+            markerUnits="userSpaceOnUse"
+            refX="17"
+            refY="9"
+          >
+            <path d="M0 0L18 9L0 18L4 9Z" fill={color} />
+          </marker>
+        ))}
+      </defs>
+      <Fragment set:html={illustration(q, links)} />
+    </svg>
+    <figcaption>Hover to focus. Click for more details.</figcaption>
   </figure>
 </div>
 <BuildingCards q={q} />
@@ -179,17 +172,6 @@ const arrows = {
   import { watchSchematic } from "./schematic-hover.js"
   const diagram = document.querySelector<SVGSVGElement>(".civilopedia .schematic figure svg")
   if (diagram) watchSchematic(diagram)
-  const zoom = document.querySelector<HTMLButtonElement>(".schematic .zoom")
-  const drawing = document.getElementById("drawing")
-  if (drawing && zoom) {
-    zoom.addEventListener("click", () => {
-      const enlarged = drawing.classList.toggle("enlarged")
-      zoom.setAttribute("aria-pressed", String(enlarged))
-      zoom.textContent = enlarged ? "Fit schematic" : "Enlarge schematic"
-      drawing.scrollLeft = (drawing.scrollWidth - drawing.clientWidth) / 2
-      if (enlarged) drawing.scrollIntoView({ block: "center" })
-    })
-  }
 
   const layers = document.querySelector<HTMLDetailsElement>(".schematic-heading .layers")
   if (layers) {

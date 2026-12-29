@@ -521,6 +521,15 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       Object.values(design.materials).flat().length,
     )
     assert.equal($(".building-card").length, { tailors: 11, apothecaries: 8, bakers: 10 }[id])
+    assert.equal(
+      $(".schematic figcaption").text().trim(),
+      "Hover to focus. Click for more details.",
+    )
+    assert.equal($(".schematic button").length, 0)
+    assert.equal(
+      $(".building-card .card-page > .facts:first-child + .chapters").length,
+      $(".building-card").length,
+    )
     const views = $(".quarter-views [role=tab]")
     assert.deepEqual(
       views.toArray().map((el) => $(el).text().trim()),
