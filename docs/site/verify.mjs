@@ -116,12 +116,23 @@ for (const term of [
 ])
   assert(transactionText.includes(term))
 assert(!transactionText.includes("Back to"))
+const icons = load(read("404.html"))("link[rel=icon]")
+const tabIcons = icons.toArray().map((el) => el.attribs.href)
+assert.equal(icons.filter('[type="image/png"][sizes="32x32"]').length, 1)
+assert.equal(icons.filter('[type="image/svg+xml"][sizes="any"]').length, 1)
 const diagrams = new Set()
 for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   const file = path + "index.html"
   const $ = load(read(file))
   assert.equal($("h1").length, 1, file)
   assert.equal($(".brand img").attr("src"), base + "images/supply-chains.svg")
+  assert.deepEqual(
+    $("link[rel=icon]")
+      .toArray()
+      .map((el) => el.attribs.href),
+    tabIcons,
+  )
+  assert(!tabIcons.includes($(".brand img").attr("src")))
   assert.equal($("#theme .sun,#theme .moon").length, 2)
   assert.equal($(".page-heading h1").length, 1, file)
   if ($(".tabs:not(.quarter-views)").length)

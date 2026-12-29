@@ -1,0 +1,10 @@
+---
+import png from "./favicon.png"
+import icon from "./favicon.svg"
+
+// Import both assets so the browser gets new URLs whenever the artwork changes.
+// favicon.png is the 32px raster of favicon.svg for browsers without SVG tab icons.
+---
+
+<link rel="icon" type="image/png" sizes="32x32" href={png.src} />
+<link rel="icon" type="image/svg+xml" sizes="any" href={icon.src} />
