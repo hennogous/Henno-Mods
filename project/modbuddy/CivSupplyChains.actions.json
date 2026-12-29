@@ -682,19 +682,6 @@
         }
       },
       {
-        "type": "UpdateDatabase",
-        "id": "CSC_Eurekas",
-        "properties": {
-          "LoadOrder": "200"
-        },
-        "criteria": [
-          "NoGrandEras"
-        ],
-        "files": [
-          "Data/CSC_Eurekas.sql"
-        ]
-      },
-      {
         "type": "UpdateText",
         "id": "CSC_CommonText",
         "properties": {
@@ -1040,9 +1027,33 @@
         ]
       },
       {
+        "type": "UpdateDatabase",
+        "id": "CSC_Q_ALL_Construction",
+        "properties": {
+          "LoadOrder": "110"
+        },
+        "files": [
+          "Data/CSC_Q_ALL_Construction.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "CSC_Eurekas",
+        "properties": {
+          "LoadOrder": "200"
+        },
+        "criteria": [
+          "NoGrandEras"
+        ],
+        "files": [
+          "Data/CSC_Eurekas.sql"
+        ]
+      },
+      {
         "type": "ImportFiles",
         "id": "CSC_SharedModules",
         "files": [
+          "Lua_UI/ToolTipLoader_CSCQuarterConstruction.lua",
           "Lua_UI/Pedia/CivilopediaPage_CSC_QuarterDistricts.lua",
           "Lua_UI/Adjacencies/CSC_AdjacencyCore.lua",
           "Lua_UI/Adjacencies/CSC_AdjacencyPresentation.lua",
@@ -1130,6 +1141,16 @@
       },
       {
         "type": "AddGameplayScripts",
+        "id": "CSC_ArtProperties",
+        "properties": {
+          "LoadOrder": "501"
+        },
+        "files": [
+          "Lua_UI/ArtProperties/CSC_ArtProperties.lua"
+        ]
+      },
+      {
+        "type": "AddGameplayScripts",
         "id": "CSC_EngineeringEureka",
         "properties": {
           "LoadOrder": "501"
@@ -1139,16 +1160,6 @@
         ],
         "files": [
           "Lua_UI/CSC_EngineeringEureka.lua"
-        ]
-      },
-      {
-        "type": "AddGameplayScripts",
-        "id": "CSC_ArtProperties",
-        "properties": {
-          "LoadOrder": "501"
-        },
-        "files": [
-          "Lua_UI/ArtProperties/CSC_ArtProperties.lua"
         ]
       },
       {

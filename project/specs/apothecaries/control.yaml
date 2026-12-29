@@ -7,7 +7,8 @@ locked_sources:
   sha256: 6da8c550eaa8752b1be1a4ecba2f6f818db7d047f89f0249725d8444f8fede19
 - path: Civ Supply Chains/Data/CSC_Q_BAKERS.sql
   role: gameplay_reference_core
-  sha256: 2fedce5a9bb4a94171d631eee056f632cc5d3db7fd2f2ab963c8c4fdb6bfd3b2
+  # 29 Dec: city-local Quarter construction replaces empire-wide copy scaling.
+  sha256: dc9d6248b8fd70d85b3cc90a495b1139e9835d37c8da7af3b9b997fe44755fbc
 - path: Civ Supply Chains/Data/CSC_Q_BAKERS_GOLD.sql
   role: gameplay_reference_gold
   sha256: 7f7ebba6cdce3d80272b84cad585aa3901212a8ce420fc9f9bced112d8d87955

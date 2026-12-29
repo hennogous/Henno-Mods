@@ -141,15 +141,26 @@ Monopolies & Corporations
 - [ICON_Bullet] With this setting enabled, Industries and Corporations now serve as highly productive and profitable sources of [ICON_CSC_BASE] Base and [ICON_CSC_SPEC] Specialty Materials to Quarters instead.
 - [ICON_Bullet] [ICON_Tourism] Tourism from resource Monopolies remains unchanged by this mod, regardless of whether the resource is used by a Quarter or not.
 
+## LOC_CSC_QUARTER_FIRST_CONSTRUCTION
+No [ICON_Production] Production penalty from other Quarters in this city.
+
+## LOC_CSC_QUARTER_CONSTRUCTION_PENALTY
+{1_rate}% [ICON_Production] Production towards construction because this city has {2_count} other {2_count : plural 1?Quarter; other?Quarters;}. The listed cost stays the same.
+
+## LOC_CSC_QUARTER_CONSTRUCTION_TITLE
+Quarter construction
+
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_CONTENT_TITLE
 Quarters
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_CONTENT_PARA_1
 - [ICON_Bullet] Stages 2, 3 and 4 of supply chains are implemented as buildings inside of 8 new districts called Quarters, each dedicated to the goods supply chain of a specific industry, e.g. Baking or Textiles.
 - [ICON_Bullet] All Quarters unlock at Craftsmanship and have a maintenance cost of 1 [ICON_Gold] Gold.
-- [ICON_Bullet] Each Quarter can only be constructed once per city, and count toward district slots.
-- [ICON_Bullet] Each Quarter constructed in a city is more expensive than the previous one, but Quarter construction costs do not scale by game era.
-- [ICON_Bullet] This ensures Quarters are accessible for developing new settlements throughout the game, supporting diverse playstyles.
+- [ICON_Bullet] Each Quarter takes up a district slot. A city can build each type only once.
+
+## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_CONTENT_PARA_2
+- [ICON_Bullet] The first Quarter in each city builds at normal speed. The second receives -33% [ICON_Production] Production and the third receives -50%, in any order. Neither the game era nor Quarters in other cities affect construction.
+- [ICON_Bullet] The listed cost stays the same. On Standard speed, the first three Quarters take about 60, 90 and 120 [ICON_Production] Production before other bonuses. The penalty does not affect [ICON_Gold] Gold or [ICON_Faith] Faith purchases.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_QUARTERS_CHAPTER_YIELDS_TITLE
 Quarter yields and specialists

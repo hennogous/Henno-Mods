@@ -21,6 +21,10 @@ files:
     file: Data/CSC_Q_ALL_Common.sql
     load_order: 95
     criteria: []
+  construction:
+    file: Data/CSC_Q_ALL_Construction.sql
+    load_order: 110
+    criteria: []
   transactions:
     file: Data/CSC_Q_ALL_TransactionProcessor.sql
     load_order: 2500
@@ -42,7 +46,7 @@ files:
     load_order: 9999000
     criteria: []
 
-dependency_order: [adjacency_schema, adjacency_sources, schema, common, transactions, adjacencies, material_hosts, ai_connectors, route_reader]
+dependency_order: [adjacency_schema, adjacency_sources, schema, common, construction, transactions, adjacencies, material_hosts, ai_connectors, route_reader]
 
 # The compiler must see all authored terms, including optional venue/mode legs.
 declaration_tables:
