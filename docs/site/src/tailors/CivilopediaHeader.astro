@@ -1,9 +1,12 @@
 ---
 import "./civilopedia.css"
+const { title, titleAnchor } = Astro.props
 ---
 
 <div class="schematic-heading">
-  <h1 class="folio-heading">Tailors’ Quarter</h1>
+  <h1 class="folio-heading" id={titleAnchor}>
+    {title}
+  </h1>
   <details class="layers">
     <summary aria-label="Schematic layers" title="Schematic layers">
       <svg

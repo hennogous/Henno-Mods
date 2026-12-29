@@ -1,4 +1,4 @@
-/* The Civilopedia comparison retains the docs' navigation and controls.
+/* Civilopedia navigation and page surfaces.
    The paper is a small tiled grain, independent of screen resolution. */
 .civilopedia {
   --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.38' numOctaves='4' stitchTiles='stitch' seed='8'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='.32'/%3E%3C/svg%3E");
@@ -100,6 +100,7 @@
 .civilopedia .schematic figure svg {
   margin-block: -1% -1.5%;
 }
+.civilopedia .schematic .zoom,
 .civilopedia .resource-key {
   display: none;
 }
@@ -175,10 +176,11 @@
   outline: 1px solid #6f5c46;
   outline-offset: -1px;
 }
-.civilopedia .schematic .folio-heading {
+.civilopedia .folio-heading {
   display: flex;
   align-items: center;
   gap: 20px;
+  text-align: center;
   width: min(100% - 88px, 720px);
   margin: 0 auto;
   font: 720 clamp(23px, 2.3vw, 34px)/1.14 var(--serif);
@@ -268,6 +270,12 @@
   .schematic
   svg
   :is(
+    [data-part="complex"],
+    [data-part="park"],
+    [data-part="garden"],
+    [data-part="city"],
+    [data-part="campus"],
+    [data-part="encampment"],
     [data-part="harbor"],
     [data-part="hub"],
     [data-part="theater"],
@@ -283,6 +291,13 @@
   .schematic
   svg
   :is(
+    [data-part="shrine"],
+    [data-part="university"],
+    [data-part="armory"],
+    [data-part="granary"],
+    [data-part="zoo"],
+    [data-part="wheel"],
+    [data-part="conservatory"],
     [data-part="lighthouse"],
     [data-part="market"],
     [data-part="amphitheater"],
@@ -302,37 +317,49 @@
 }
 /* Keep the seal's mid-purple on the cards and its pink on the fine inner rule. */
 .civilopedia .schematic svg .panel.policy {
-  stroke: #280d3f;
+  stroke: var(--deep, #280d3f);
   stroke-width: 4;
-  fill: color-mix(in srgb, #52207b 90%, white);
+  fill: color-mix(in srgb, var(--tone, #52207b) 90%, white);
 }
 .civilopedia .schematic svg .rim.policy {
-  stroke: #ed79eb;
+  stroke: var(--glow, #ed79eb);
   stroke-opacity: 0.58;
 }
 .civilopedia .schematic svg .medal {
   fill: #ebd9ce;
-  stroke: #33124e;
+  stroke: var(--deep, #33124e);
   stroke-width: 3;
 }
 .civilopedia
   .schematic
   svg
-  :is([data-part="workshop"], [data-part="tailor"], [data-part="fashion"]) {
+  :is(
+    [data-part="workshop"],
+    [data-part="tailor"],
+    [data-part="fashion"],
+    [data-part="water"],
+    [data-part="wind"],
+    [data-part="bakery"],
+    [data-part="cafe"],
+    [data-part="herbalist"],
+    [data-part="apothecary"],
+    [data-part="alchemist"],
+    .mill-panel
+  ) {
   --headline: #fff3da;
   --value: #fff9ee;
-  --rule: #f0bfec;
-  --trace-ink: #ffb1fb;
-  --trace-halo: #280d3f;
+  --rule: var(--pale, #f0bfec);
+  --trace-ink: var(--pale, #ffb1fb);
+  --trace-halo: var(--deep, #280d3f);
 }
 .civilopedia .schematic svg .quarter-fill {
-  fill: color-mix(in srgb, #52207b 84%, white);
+  fill: color-mix(in srgb, var(--tone, #52207b) 84%, white);
   fill-opacity: 0.39;
-  stroke: #491562;
+  stroke: var(--deep, #491562);
   stroke-width: 3;
 }
 .civilopedia .schematic svg .quarter-edge {
-  stroke: #52207bba;
+  stroke: var(--tone, #52207bba);
 }
 .civilopedia .schematic svg .sale {
   stroke: var(--sale);
@@ -394,16 +421,16 @@
   stroke: #ceba9680;
 }
 [saved-theme="dark"] .civilopedia .schematic svg .panel.policy {
-  fill: color-mix(in srgb, #40195e 88%, white);
-  stroke: #ac76b9;
+  fill: color-mix(in srgb, var(--shadow, #40195e) 88%, white);
+  stroke: var(--glow, #ac76b9);
 }
 [saved-theme="dark"] .civilopedia .schematic svg .quarter-fill {
-  fill: color-mix(in srgb, #280d3f 90%, white);
+  fill: color-mix(in srgb, var(--deep, #280d3f) 90%, white);
   fill-opacity: 0.82;
-  stroke: #ae6dbd;
+  stroke: var(--glow, #ae6dbd);
 }
 [saved-theme="dark"] .civilopedia .schematic svg .quarter-edge {
-  stroke: #8d539c;
+  stroke: var(--glow, #8d539c);
 }
 /* Separate the small, dark in-game silhouettes from the page. */
 [saved-theme="dark"] .civilopedia .schematic figure image {
@@ -414,11 +441,11 @@
 .civilopedia .schematic figure svg[role="group"] {
   pointer-events: auto;
   cursor: default;
-  --trace-ink: #52207b;
+  --trace-ink: var(--tone, #52207b);
   --trace-halo: #fff1c8;
 }
 [saved-theme="dark"] .civilopedia .schematic figure svg[role="group"] {
-  --trace-ink: #ed79eb;
+  --trace-ink: var(--glow, #ed79eb);
   --trace-halo: #141322;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -547,7 +574,7 @@
 .civilopedia .layers[open] summary,
 .civilopedia .layers summary:hover {
   color: #ffe8ad;
-  background: #52207b;
+  background: var(--tone, #52207b);
 }
 .civilopedia .layer-menu {
   position: absolute;
@@ -598,7 +625,7 @@
 .civilopedia .hide-yields [data-part="mode"] image {
   transform: translateX(31px);
 }
-.civilopedia .hide-yields [data-part="river"] image {
+.civilopedia .hide-yields :is([data-part="river"], [data-part="hills"]) image {
   transform: translate(44px, 7px);
 }
 .civilopedia .hide-yields [data-part="dock"] .job-name {
@@ -614,9 +641,131 @@
   transform: translateY(19px);
 }
 @media (max-width: 520px) {
-  .civilopedia .schematic .folio-heading {
+  .civilopedia .folio-heading {
     gap: 5px;
     font-size: clamp(17px, 5.6vw, 23px);
     text-align: center;
+  }
+}
+.civilopedia[data-quarter="bakers"] .schematic {
+  --tone: #49631e;
+  --deep: #233710;
+  --shadow: #364e18;
+  --glow: #b0d969;
+  --pale: #e1ffa4;
+}
+.civilopedia[data-quarter="apothecaries"] .schematic {
+  --tone: #155971;
+  --deep: #0a2b3c;
+  --shadow: #11465e;
+  --glow: #62c8ed;
+  --pale: #b9f1ff;
+}
+.civilopedia .schematic svg .food {
+  fill: #508121;
+}
+.civilopedia .schematic svg .science {
+  fill: #177097;
+}
+.civilopedia .schematic svg .faith {
+  fill: #496188;
+}
+[saved-theme="dark"] .civilopedia .schematic svg .food {
+  fill: #b5db69;
+}
+[saved-theme="dark"] .civilopedia .schematic svg .science {
+  fill: #67d2ee;
+}
+[saved-theme="dark"] .civilopedia .schematic svg .faith {
+  fill: #baceff;
+}
+.civilopedia main {
+  --light: #d9cdb6;
+  --panel: #c3b294;
+  --link: #663246;
+  --line: #77604261;
+  --dim: #b7a481;
+  color: var(--ink);
+}
+[saved-theme="dark"] .civilopedia main {
+  --light: #262d36;
+  --panel: #363e49;
+  --link: #f0d496;
+  --line: #d3b27e65;
+  --dim: #414955;
+}
+.civilopedia main > :is(.intro, .reference, .tabs, .guide, footer) {
+  width: min(100%, 1000px);
+  min-width: 0;
+  margin-inline: auto;
+}
+.civilopedia main > .intro {
+  padding-block: 12px 22px;
+  justify-content: center;
+  text-align: center;
+}
+.civilopedia .intro .folio-heading {
+  width: 100%;
+  padding-inline: 6px;
+  justify-content: center;
+}
+.civilopedia .reference {
+  padding: 0 clamp(4px, 2vw, 28px) 28px;
+}
+.civilopedia .reference > :is(p, ul, ol) {
+  max-width: none;
+}
+.civilopedia .reference > h2 {
+  font-size: clamp(22px, 2vw, 28px);
+  text-align: center;
+  line-height: 1.3;
+  padding: 10px 0;
+  color: var(--headline);
+  background: linear-gradient(to right, transparent, #50391313 30% 70%, transparent);
+  border-block: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, var(--line) 20% 80%, transparent) 1;
+}
+.civilopedia .reference > h3 {
+  color: var(--subtitle);
+}
+.civilopedia .tabs {
+  padding-inline: 10px;
+  justify-content: safe center;
+  background-image: var(--paper-grain);
+  background-blend-mode: soft-light;
+}
+.civilopedia .schematic + .tabs {
+  margin-top: 16px;
+}
+.civilopedia .reference hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin-block: 24px;
+}
+@media (max-width: 700px) {
+  .civilopedia .drawing {
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .civilopedia .drawing.enlarged svg {
+    min-width: 935px;
+  }
+  .civilopedia .schematic .zoom {
+    display: block;
+    margin: 4px auto 16px;
+    padding: 7px 15px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--link);
+    background: var(--light);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .civilopedia .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .civilopedia .intro .folio-heading {
+    gap: 8px;
   }
 }

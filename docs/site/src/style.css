@@ -228,7 +228,6 @@ h3 {
 h3 {
   font-size: 24px;
 }
-#enlarge,
 .controls button {
   font-weight: 600;
   color: var(--link);
@@ -237,10 +236,6 @@ h3 {
   border-radius: 5px;
   font-size: 15px;
 }
-#enlarge {
-  margin-left: auto;
-}
-#enlarge:hover,
 .controls button:hover {
   background: var(--dim);
 }
@@ -460,8 +455,7 @@ dialog small {
     background: none;
   }
   #search span,
-  kbd,
-  #enlarge {
+  kbd {
     display: none;
   }
   h1 {
@@ -547,6 +541,8 @@ dialog small {
   }
   thead {
     position: absolute;
+    display: block;
+    width: 1px;
     clip-path: inset(100%);
     height: 1px;
     overflow: hidden;
@@ -572,10 +568,5 @@ dialog small {
   ul,
   ol {
     padding-left: 1.3em;
-  }
-}
-@media (min-width: 641px) {
-  main:has(#enlarge) .quarter-schematic:not(.full) .expand {
-    display: none;
   }
 }

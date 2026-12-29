@@ -36,7 +36,6 @@ for (const btn of document.querySelectorAll(".expand")) {
   frame.addEventListener("load", bind)
   bind()
 }
-if ($("#enlarge")) $("#enlarge").onclick = () => $(".expand").click()
 for (const table of document.querySelectorAll("article table")) {
   const labels = [...table.querySelectorAll("th")].map((t) => t.textContent)
   for (const row of table.tBodies[0].rows)

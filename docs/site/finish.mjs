@@ -63,3 +63,10 @@ for (const p of pages) {
   }
 }
 redirect("reference/index.html", base + "Extras/")
+for (const view of ["schematic", "civilopedia", "design", "atlas", "ledger", "cards"]) {
+  for (const folder of ["Extras", "reference"]) {
+    const path = folder + "/tailors-" + view
+    redirect(path + "/index.html", base + "quarters/tailors/")
+    redirect(path + ".html", base + "quarters/tailors/")
+  }
+}
