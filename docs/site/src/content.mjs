@@ -123,6 +123,20 @@ export const pages = documents.map(({ file, title, markdown, navTitle, anchor, p
       (_, k) => '<img class="yield" src="' + image(k, yields.get(k)) + '" alt="">',
     )
   const $ = load(marked.parse(body), null, false)
+  // A Markdown tip is a side note, so it stays out of the heading navigation.
+  $("blockquote").each((_, el) => {
+    const quote = $(el)
+    const first = quote.children().first()
+    const marker = /^\[!TIP\][ \t]*(?:\r?\n|$)/
+    if (!first.is("p") || !marker.test(first.html())) return
+    first.html(first.html().replace(marker, ""))
+    if (!first.html().trim()) first.remove()
+    const note = $(
+      '<div class="stat-box good-to-know" role="note"><div><strong>Good to know</strong> </div></div>',
+    )
+    note.children().append(quote.contents())
+    quote.replaceWith(note)
+  })
   // The layout owns the title. Keep old Quartz fragment links for duplicate H1s.
   const slugger = new GithubSlugger()
   const titleAnchor = anchor ?? ($("h1").length ? slugger.slug($("h1").first().text()) : undefined)

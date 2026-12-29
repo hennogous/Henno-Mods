@@ -36,6 +36,7 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 
 **Payment** for provided Supply is implemented as a {{gold}} Gold yield bonus to the Seller.
 
+> [!TIP]
 > When playing with the **Taxes & Politics mod**, this automatic payment element is replaced by a player-driven Taxation concept.
 
 The ratio between Demand, Supply and Payment is used to represent some economic principles, e.g. the relative value of consumer goods vs specialty goods.
