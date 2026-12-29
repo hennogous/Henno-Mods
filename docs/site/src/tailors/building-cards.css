@@ -271,7 +271,8 @@ dialog.building-card {
 }
 .rule-section {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(270px, 31%, 300px);
+  --facts-width: 240px;
+  grid-template-columns: minmax(0, 1fr) var(--facts-width);
   grid-template-areas: "rules traits";
   gap: clamp(20px, 3cqi, 32px);
   align-items: start;
@@ -279,25 +280,29 @@ dialog.building-card {
 }
 .rule-facts {
   grid-area: traits;
+  width: min(100%, var(--facts-width));
+  justify-self: center;
   grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 18px;
 }
+/* The two Bakers' mills share the same span as a single portrait. */
 .rule-facts .portraits {
-  padding-inline: 4%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
-}
-.rule-facts .portrait {
-  max-width: 208px;
-  min-width: 0;
-  margin-inline: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 .rule-section .stat-box {
-  font-size: 15px;
-  line-height: 1.3;
+  font-size: 14px;
+  line-height: 1.35;
+  padding: 10px 12px 14px;
+  gap: 4px;
+}
+.rule-section .stat-box h3 {
+  font-size: 17px;
+  padding-bottom: 5px;
+  margin-bottom: 0;
 }
 .rule-section .rule-text {
   grid-area: rules;
@@ -319,8 +324,8 @@ dialog.building-card {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 8px 0;
-  gap: 12px;
+  padding: 7px 0;
+  gap: 8px;
 }
 .rule-section dl > div + div {
   border-top: 1px solid var(--hairline);
@@ -330,7 +335,8 @@ dialog.building-card {
 }
 .rule-facts .stat-box > small {
   display: block;
-  margin-top: 10px;
+  margin-top: 8px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.35;
 }
@@ -368,9 +374,6 @@ dialog.building-card {
   font-variant-numeric: tabular-nums;
 }
 @container (max-width: 700px) {
-  .rule-facts .portrait {
-    max-width: 150px;
-  }
   .rule-section {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "traits" "rules";
