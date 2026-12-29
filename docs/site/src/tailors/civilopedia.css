@@ -49,9 +49,6 @@
     linear-gradient(90deg, #ac947155, transparent 38%, transparent 97%, #92775655), var(--vellum);
   background-blend-mode: soft-light, normal, normal;
 }
-[saved-theme="dark"] .civilopedia #layout {
-  background: #1b222a;
-}
 .civilopedia footer {
   border-color: #614e3859;
   color: #56312c;
@@ -103,25 +100,42 @@
     0 0 9px #f4e3be;
   letter-spacing: 0.018em;
 }
+.civilopedia .schematic {
+  --sale: #433727;
+  --service: #753753;
+  --trade: #335d68;
+  --mode: #805521;
+  --ink: #1b1b1b;
+  --value: #241b13;
+  --headline: #241813;
+  --subtitle: #493322;
+  --muted: #4a3e30;
+  --rule: #4d4234;
+  --civic: #724245;
+  --culture: #85448c;
+  --production: #a9521d;
+  --gold: #b58312;
+  --gold-edge: #886315;
+}
 .civilopedia .schematic svg text {
-  fill: #1b1b1b;
+  fill: var(--ink);
   stroke: none;
   font-weight: 605;
 }
 .civilopedia .schematic svg .value {
   font-weight: 680;
-  fill: #241b13;
+  fill: var(--value);
 }
 .civilopedia .schematic svg .headline {
   font-weight: 720;
-  fill: #241813;
+  fill: var(--headline);
 }
 .civilopedia .schematic svg .subtitle {
   font-weight: 680;
-  fill: #493322;
+  fill: var(--subtitle);
 }
 .civilopedia .schematic svg .muted {
-  fill: #4a3e30;
+  fill: var(--muted);
 }
 .civilopedia .schematic svg .panel {
   stroke: none;
@@ -141,7 +155,7 @@
 .civilopedia .schematic svg .outer,
 .civilopedia .schematic svg .rim,
 .civilopedia .schematic svg .rule {
-  stroke: #4d4234;
+  stroke: var(--rule);
   stroke-opacity: 0.58;
   stroke-width: 2.5;
 }
@@ -155,7 +169,7 @@
   stroke-width: 1.9;
 }
 .civilopedia .schematic svg .rim.civic {
-  stroke: #724245;
+  stroke: var(--civic);
   stroke-opacity: 0.72;
   stroke-width: 3;
 }
@@ -184,25 +198,120 @@
   stroke: #54412a77;
 }
 .civilopedia .schematic svg .sale {
-  stroke: #433727;
+  stroke: var(--sale);
 }
 .civilopedia .schematic svg .service {
-  stroke: #753753;
+  stroke: var(--service);
 }
 .civilopedia .schematic svg .trade {
-  stroke: #335d68;
+  stroke: var(--trade);
 }
 .civilopedia .schematic svg .mode {
-  stroke: #805521;
+  stroke: var(--mode);
 }
 .civilopedia .schematic svg .culture {
-  fill: #85448c;
+  fill: var(--culture);
 }
 .civilopedia .schematic svg .production {
-  fill: #a9521d;
+  fill: var(--production);
 }
 .civilopedia .schematic svg .gold {
-  fill: #b58312;
-  stroke: #886315;
+  fill: var(--gold);
+  stroke: var(--gold-edge);
   stroke-width: 1.3;
+}
+
+/* Night edition. The printed folio retains the grain and engraved frames.
+   Both ends of each exchange use the same ink as its line. */
+[saved-theme="dark"] .civilopedia #layout {
+  min-height: calc(100dvh - var(--bar));
+  background: radial-gradient(ellipse at 60% 28%, #24272c, #12161c 83%);
+}
+[saved-theme="dark"] .civilopedia .folio-heading {
+  --map-sky: #1c3444;
+  --map-coast: #937950;
+  --map-shore: #352f29;
+  --map-land: #41554e;
+  --map-hills: #6a5942;
+  --map-riverbank: #253f4c;
+  --map-river: #80afbb;
+  --map-shadow: #222630;
+  --map-rock: #938775;
+  --map-snow: #f0dfc0;
+  --map-curl: #e2bf80;
+  --map-rule: #c4a06a;
+}
+[saved-theme="dark"] .civilopedia .map-wash {
+  fill: url(#night-wash);
+}
+[saved-theme="dark"] .civilopedia .folio-heading h1 {
+  color: #ffebc1;
+  text-shadow:
+    0 2px 3px #070d15,
+    0 0 12px #080f18;
+}
+[saved-theme="dark"] .civilopedia .schematic {
+  --ink: #f6f0e2;
+  --value: #fff3da;
+  --headline: #ffe3aa;
+  --subtitle: #ebcf9b;
+  --muted: #cccbcb;
+  --rule: #d3b27e;
+  --civic: #e9b5b1;
+  --sale: #ebdfc8;
+  --service: #f2acc9;
+  --trade: #91d4de;
+  --mode: #e6ba7b;
+  --culture: #e3a9ff;
+  --production: #ffac5c;
+  --gold: #ffdc72;
+  --gold-edge: #fcd477;
+  background:
+    var(--paper-grain), radial-gradient(ellipse at 48% 42%, #30353d, #202731 78%, #191f29);
+  background-blend-mode: soft-light, normal;
+  outline-color: #927a54;
+  box-shadow:
+    inset 0 0 22px #090e17a8,
+    0 5px 16px #05080c66;
+}
+[saved-theme="dark"] .civilopedia .schematic svg .panel {
+  fill: #b4a893;
+  fill-opacity: 0.12;
+}
+[saved-theme="dark"] .civilopedia .schematic svg .panel.optional {
+  fill-opacity: 0.065;
+  stroke: #b19d7f;
+}
+[saved-theme="dark"] .civilopedia .schematic svg .panel.inset {
+  fill: #080e17;
+  fill-opacity: 0.28;
+  stroke: #ceba9680;
+}
+[saved-theme="dark"] .civilopedia .schematic svg .panel.civic {
+  fill: #6f3346;
+  fill-opacity: 0.48;
+}
+[saved-theme="dark"] .civilopedia .schematic svg .panel.policy {
+  fill: #59455d;
+  fill-opacity: 0.83;
+  stroke: #191523;
+}
+[saved-theme="dark"] .civilopedia .schematic svg .rim.policy {
+  stroke: #f2ce91;
+}
+[saved-theme="dark"] .civilopedia .schematic svg .quarter-fill {
+  fill: #6c5178;
+  fill-opacity: 0.24;
+  stroke: #ae92b8;
+}
+[saved-theme="dark"] .civilopedia .schematic svg .quarter-edge {
+  stroke: #ae92b8;
+}
+[saved-theme="dark"] .civilopedia .schematic svg .medal {
+  fill: #ead9b9;
+  stroke: #b29362;
+}
+/* Separate the small, dark in-game silhouettes from the page. */
+[saved-theme="dark"] .civilopedia .schematic figure image {
+  filter: drop-shadow(0 0 2px #f6e8cb88);
 }
