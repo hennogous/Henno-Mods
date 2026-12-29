@@ -133,8 +133,13 @@ def validate_customer_delivery(db):
 
 
 def validate_ownership_event(gameplay):
-    event_list = re.search(r'for _,name in ipairs\(\{(.*?)\}\)', gameplay, re.S)
-    names = re.findall(r"'([^']+)'", event_list[1]) if event_list else []
+    # Building and tile changes have their own loops. Ownership still needs
+    # the complete refresh, wherever its registration appears in the file.
+    groups = re.findall(
+        r'for _,name in ipairs\(\{([^{}]*)\}\) do\s*'
+        r'if Events\[name\] then Events\[name\]\.Add\((\w+)\)', gameplay)
+    names = {name for items, handler in groups if handler == 'CSC_RefreshAdjacencies'
+             for name in re.findall(r"'([^']+)'", items)}
     if 'CityTileOwnershipChanged' not in names or 'PlotOwnershipChanged' in names:
         return ['Ownership refresh must subscribe to CityTileOwnershipChanged']
     return []
@@ -156,9 +161,12 @@ def validate_qa_regressions(root: Path, db, phase):
             lua = LuaRuntime(unpack_returned_tuples=True)
             fixture = root / 'project/tools/quarter_contracts/tests/fixtures/notification_cache_world.lua'
             lua.execute(fixture.read_text())
-            source = (root / 'Civ Supply Chains/Lua_UI/Notifications_Suk_MCUIS/CSC_UI_Notifications.lua').read_text()
+            ui = root / 'Civ Supply Chains/Lua_UI/Notifications_Suk_MCUIS'
+            lua.execute((ui / 'CSC_ServicePresentation.lua').read_text())
+            source = (ui / 'CSC_UI_Notifications.lua').read_text()
             lua.execute(re.sub(r'\s*:\s*(?:number|table|string|boolean)\b', '', source))
             lua.globals().TestNotificationCache()
+            lua.globals().TestNotificationScan()
         except Exception as error:
             failures.append('Saved notification cache regression: ' + str(error))
     return failures

@@ -12,6 +12,8 @@ print('CivSupplyChains_Notifications_UI script loaded!!!')
 
 include("Civ6Common"); --  we include this so we can use the ReadCustomData() and WriteCustomData() functions
 
+include("CSC_ServicePresentation")
+
 function PrintTable(t, indent)
 	indent = indent or 0
 	local prefix = string.rep("  ", indent)
@@ -167,7 +169,11 @@ function OnRefreshCityQuarters()
 		local tCSC_CitiesAbilitiesCurrent = {} -- holds data for all Cities of the Player. Later cached in sCSC_CitiesAbilitiesStringKey custom data.
 		local bCSC_AbilitiesHaveChanged = false -- if we notice any changes compared to last cached state then we cache the new changes.
 	
-		-- we iterate through each City of the Player to check for their individual City Modifiers
+		-- All cities see the same live modifier list. Index it once on the first
+		-- city, so an observer or a player without cities does no world scan.
+		-- Discard this view after the event. A second event in the same turn
+		-- can already reflect a pillage, repair or change of ownership.
+		local ownerEffects
 		local playerCities = Players[iPlayerID]:GetCities();
 		for i, pCity in playerCities:Members() do
 			if pCity then
@@ -175,59 +181,19 @@ function OnRefreshCityQuarters()
 				local iCityX		:number = pCity:GetX();
 				local iCityY		:number = pCity:GetY();
 				local sCityName		:string = Locale.Lookup(pCity:GetName());
-				local tCityCurrentAbilityModifiers = {}; -- holds all current Ability modifiers in this city
-				
-				-- we iterate through all modifiers in the Game, and collect all 'active and henno-valid' ones in the city
-				local tModifiers = GameEffects.GetModifiers()
-				for _, iModifier in pairs(tModifiers) do
-					local sModifier = GameEffects.GetModifierDefinition(iModifier).Id
-					-- Now we check if the ModifierId is also listed as a City Modifier in 'mCSC_AbilityAttachModifiers' or 'mCSC_SpecialistAttachModifiers'
-					if mCSC_AbilityAttachModifiers[sModifier] then
-						
-						-- Is this Modifer Active and has Subjects?
-						if (GameEffects.GetModifierActive(iModifier)) and (GameEffects.GetModifierSubjectCount(iModifier) > 0) then
-							
-							-- now we iterate through the subjects of this modifier, bc they are the ones that hold the effect / grant modifier
-							local tSubjects = GameEffects.GetModifierSubjects(iModifier) or {}
-							for i,v in pairs(tSubjects) do
-								local sObjectTypeName = Locale.Lookup(GameEffects.GetObjectType(v) or "");
-								local sString = GameEffects.GetObjectString(v)
-								
-								if sString then
-									-- sString holds all neccessary data for this Subject, but we need to organzie it better for easier use
-									-- sString may look like this: "District: 262147, Owner: 0, SubType: 1, SubValue: -1237247573, City: 65536"
-									-- but we can't directly access a specific tag's info, like City (ID)
-									-- this method below dynamically puts every value in a table, inside info, named after the key before it that has ':' at the end, like 65536 inside 'City'
-									local info = {}
-									for key, value in string.gmatch(sString, "(%w+):%s*(-?%d+)") do
-										info[key] = tonumber(value)
-									end
-									
-									-- Since the attached modifers we're looking for are applied to Districts, we only check for those
-									-- And we also check if this Subject's CityID and OwnerID are the same as the current City's
-									if sObjectTypeName == 'District' and info.City == iCityID and info.Owner == iPlayerID  then
-										-- now we get the AttachedModifier and double check if it's in tCityCurrentAbilityModifiers
-										if mCSC_AbilityAttachModifiers[sModifier] then
-											local sAbilityEffectModifierId = mCSC_AbilityAttachModifiers[sModifier].AbilityEffectModifierId
-											if mCSC_AbilityEffectModifiers[sAbilityEffectModifierId] then
-												-- if this City doesn't already have this modifier, then add it as a new table in tCityCurrentAbilityModifiers with StackAmount 1
-												-- else just add +1 to StackAmount of same table												
-												if not tCityCurrentAbilityModifiers[sAbilityEffectModifierId] then
-													tCityCurrentAbilityModifiers[sAbilityEffectModifierId] = {}
-													tCityCurrentAbilityModifiers[sAbilityEffectModifierId].StackAmount = 1;
-												else
-													tCityCurrentAbilityModifiers[sAbilityEffectModifierId].StackAmount = tCityCurrentAbilityModifiers[sAbilityEffectModifierId].StackAmount + 1
-												end
-											end
-										end
-									end
-								end
-							end							
-						end
+				if ownerEffects == nil then
+					ownerEffects = CSC_ServicePresentation.CollectByOwner(iPlayerID)[iPlayerID] or {}
+				end
+
+				-- Multiple sellers can contribute to one district. The subject
+				-- count preserves those stacks. Save only the original cache
+				-- fields, excluding diagnostic anchors without a display effect.
+				local tCityCurrentAbilityModifiers = {}
+				for effectID, effect in pairs(ownerEffects[iCityID] or {}) do
+					if mCSC_AbilityEffectModifiers[effectID] then
+						tCityCurrentAbilityModifiers[effectID] = { StackAmount = effect.count }
 					end
 				end
-				
-				-- Add a new Table to tCSC_CitiesAbilitiesCurrent with same key as this City's ID and assign tCityCurrentAbilityModifiers as its value
 				tCSC_CitiesAbilitiesCurrent[iCityID] = tCityCurrentAbilityModifiers
 				
 				-- If we have cached data for this Player's Cities, we iterate over them
