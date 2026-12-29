@@ -274,7 +274,7 @@ dialog.building-card {
   width: clamp(48px, 7vw, 72px);
   aspect-ratio: 1;
   background:
-    url("./ui/lightbulb.svg") center 48% / 56% no-repeat,
+    url("./ui/lightbulb.svg") center calc(48% + 1px) / 56% no-repeat,
     var(--service-medallion);
 }
 .good-to-know > div > :first-child {
