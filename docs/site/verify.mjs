@@ -94,6 +94,36 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       0,
     )
     if (path === "Extras/tailors-civilopedia/") {
+      const buildings = [
+        "workshop",
+        "tailor",
+        "fashion",
+        "lighthouse",
+        "temple",
+        "market",
+        "amphitheater",
+        "bolshoi",
+        "broadway",
+        "sydney",
+      ]
+      assert.equal($("dialog.building-card").length, buildings.length)
+      assert.equal($(".building-card a, .building-card [data-go]").length, 0)
+      for (const id of buildings) {
+        assert.equal($(`.schematic [data-part="${id}"]`).length, 1)
+        assert.equal($(`#card-${id}[data-building="${id}"] #name-${id}`).length, 1)
+        assert($(`#card-${id} .exchange[data-partner]`).length)
+      }
+      assert.equal($(".schematic .job-name").length, 6)
+      assert.equal($(".schematic .civic-name").length, 5)
+      assert.equal($("#card-fashion .job-icon").length, 4)
+      assert.equal($("#card-fashion [data-partner~=amphitheater][data-partner~=sydney]").length, 1)
+      assert.equal($("#card-market .job-icon").length, 0)
+      assert.equal(
+        $(
+          ".schematic [data-part=quarter] .quarter-fill, .schematic [data-part=quarter] .quarter-edge",
+        ).length,
+        2,
+      )
       const parts = new Set(
         $(".schematic [data-part]")
           .toArray()
@@ -111,6 +141,8 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         0,
       )
       for (const [source, include, exclude] of [
+        ["hub", "quarter", "market"],
+        ["market", "marketSale", "quarter"],
         ["tailor", "tailorWorkers", "fashionWorkers"],
         ["fashion", "fashionTrade", "tailorTrade"],
         ["market", "marketSale", "hubBonus"],
@@ -136,6 +168,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         "Civilopedia and schematic must share every label, icon and exchange",
       )
     }
+    if (path === "Extras/tailors-schematic/") assert.equal($(".building-card").length, 0)
     assert.equal($(".schematic .panel.policy").length, 3)
     for (const k of [
       "workshop",

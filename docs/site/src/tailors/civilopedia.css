@@ -61,7 +61,7 @@
   color: #dfcca2;
   border-color: #e5c78555;
 }
-.civilopedia .schematic {
+.civilopedia :is(.schematic, .building-card) {
   box-shadow:
     0 4px 14px #20150e44,
     inset 0 0 24px #63492855;
@@ -100,7 +100,7 @@
     0 0 9px #f4e3be;
   letter-spacing: 0.018em;
 }
-.civilopedia .schematic {
+.civilopedia :is(.schematic, .building-card) {
   --sale: #433727;
   --service: #753753;
   --trade: #335d68;
@@ -250,7 +250,7 @@
     0 2px 3px #070d15,
     0 0 12px #080f18;
 }
-[saved-theme="dark"] .civilopedia .schematic {
+[saved-theme="dark"] .civilopedia :is(.schematic, .building-card) {
   --ink: #f6f0e2;
   --value: #fff3da;
   --headline: #ffe3aa;
@@ -316,15 +316,14 @@
   filter: drop-shadow(0 0 2px #f6e8cb88);
 }
 
-/* Only the Civilopedia drawing responds to hover. Retain the normal
-   pointer and avoid changing the geometry of the text or the hit areas. */
-.civilopedia .schematic figure svg[role="img"] {
+/* Enable hover on the Civilopedia drawing. Only buildings open cards. */
+.civilopedia .schematic figure svg[role="group"] {
   pointer-events: auto;
   cursor: default;
   --trace-ink: #075664;
   --trace-halo: #fff1c8;
 }
-[saved-theme="dark"] .civilopedia .schematic figure svg[role="img"] {
+[saved-theme="dark"] .civilopedia .schematic figure svg[role="group"] {
   --trace-ink: #96ecf7;
   --trace-halo: #141322;
 }
@@ -363,4 +362,31 @@
 }
 .civilopedia .schematic figure svg .source text:not(.value) {
   fill: var(--trace-ink);
+}
+.civilopedia .schematic figure svg.tracing .related .quarter-fill {
+  stroke: var(--trace-ink);
+  stroke-width: 4px;
+  fill-opacity: 0.3;
+}
+[saved-theme="dark"] .civilopedia .schematic figure svg.tracing .related .quarter-fill {
+  fill-opacity: 0.4;
+}
+.civilopedia .schematic figure [role="button"] {
+  cursor: pointer;
+}
+.civilopedia .schematic figure [role="button"]:focus-visible {
+  outline: 5px solid var(--trace-ink);
+  outline-offset: 6px;
+  opacity: 1;
+}
+/* The serif distinguishes CSC concepts from existing game elements. */
+.civilopedia .schematic svg text.civic-name {
+  font-family: "Source Sans 3 Variable", sans-serif;
+  font-variant: normal;
+  font-weight: 680;
+}
+.civilopedia .schematic svg text.job-name {
+  font-family: var(--serif);
+  font-variant: small-caps;
+  font-weight: 680;
 }

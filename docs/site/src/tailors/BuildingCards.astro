@@ -1,0 +1,258 @@
+---
+import { buyers, makers, transfers, names, icon, y, pair, civic } from "./studio/model.mjs"
+import "./building-cards.css"
+
+// When the yield name is already in the sentence, read it only once.
+const labeled = (amount: string, key: string) =>
+  `<span class="yield-token">${amount}${icon(key, "y-icon")}</span>`
+
+// Keep the open building on the left, even when it buys from several suppliers.
+function exchange(t: (typeof transfers)[number], key: string) {
+  const selling = key === t.from
+  const partner = selling ? t.to : t.from
+  const buyer = buyers.find((b) => b.key === t.to)
+  const rate = buyer ? makers[buyer.i].rate : 1
+  const proceeds = pair(rate)
+  const goods = y("+" + rate, t.receipt) + (t.scale === "route" ? y("+1", "amenity") : "")
+  const note = {
+    base: "Each adjacent improvement",
+    special: "Each adjacent improvement",
+    route: "Per incoming route from a city without a Tailors’ Quarter",
+    citizens: selling
+      ? "Each adjacent building · per Citizen in its city"
+      : "Adjacent · per Citizen in this city",
+    groups: selling
+      ? "Each adjacent venue · per full group of 5 Citizens in its city"
+      : "Adjacent · per full group of 5 Citizens in this city",
+    flat: t.to === "lighthouse" ? "Adjacent" : "In this Quarter",
+  }[t.scale]
+  return {
+    partners: [partner],
+    note,
+    here: selling ? proceeds : goods,
+    there: selling ? goods : proceeds,
+  }
+}
+const cards = [...makers, ...buyers].map((entry) => {
+  const { key, title } = entry
+  const producer = makers.find((m) => m.key === key)
+  const customer = buyers.find((b) => b.key === key)
+  const i = customer?.i ?? makers.indexOf(producer)
+  const services = buyers.filter((b) => b.job && (customer ? b === customer : b.i === i))
+  // Combine partners only when the conditions and both payments match.
+  const rows: ReturnType<typeof exchange>[] = []
+  for (const t of transfers) {
+    if (t.from !== key && t.to !== key) continue
+    const row = exchange(t, key)
+    const match = rows.find(
+      (r) => r.note === row.note && r.here === row.here && r.there === row.there,
+    )
+    if (match) match.partners.push(...row.partners)
+    else rows.push(row)
+  }
+  return { key, title, producer, host: customer?.host ?? names.quarter, i, services, rows }
+})
+---
+
+{cards.map(({ key, title, producer, host, i, services, rows }) => (
+  <dialog
+    class:list={["building-card", { customer: !producer }]}
+    id={"card-" + key}
+    data-building={key}
+    aria-labelledby={"name-" + key}
+  >
+    <div class="card-title">
+      <span class="portrait" set:html={icon(key)} />
+      <div>
+        <h2 id={"name-" + key}>{title}</h2>
+        <span>{host}</span>
+      </div>
+      <button type="button" aria-label="Close card">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M4 4L16 16M16 4L4 16" />
+        </svg>
+      </button>
+    </div>
+    <div class="card-page">
+      {producer && (
+        <div class="facts">
+          <h3>Requirements</h3>
+          <strong>{producer.unlock}</strong>
+          {i > 0 && (
+            <span>
+              <span class="concept">Textile Workshop</span> in this Quarter
+            </span>
+          )}
+          <div class="costs">
+            <span>
+              Cost <Fragment set:html={y(producer.cost, "production")} />
+            </span>
+            <span>
+              Maintenance <Fragment set:html={y("−" + producer.maintenance, "gold")} />
+            </span>
+          </div>
+          {i > 0 && (
+            <>
+              <h3>Effects</h3>
+              <span>
+                <Fragment set:html={y("+1", "amenity")} />{" "}
+                {i === 1 ? "in this city" : "in all cities within 6 tiles"}
+              </span>
+              <span>
+                <Fragment set:html={labeled("+1", "citizen")} /> Citizen slot
+              </span>
+              <span>
+                <Fragment
+                  set:html={y(i === 1 ? "+2" : "+1", "culture") + y(i === 1 ? "+1" : "+2", "gold")}
+                />{" "}
+                per Citizen working in the Quarter
+              </span>
+            </>
+          )}
+          <h3>Local supply</h3>
+          <span>
+            Adjacent improved {i === 2 ? "Base and Specialty Materials" : "Base Material"}
+          </span>
+          <small>
+            {i === 0 ? (
+              <Fragment>
+                Required for the <span class="concept">Dockmaster</span>.
+              </Fragment>
+            ) : (
+              "Required for Services and incoming trade bonuses."
+            )}
+          </small>
+        </div>
+      )}
+      <div class="transactions">
+        <h3>Exchanges</h3>
+        <div class="exchange headings">
+          <span>{title} receives</span>
+          <span>Trading partner</span>
+          <span>Partner receives</span>
+        </div>
+        {rows.map(({ partners, note, here, there }) => (
+          <div class="exchange" data-partner={partners.join(" ")}>
+            <span set:html={here} />
+            <div class:list={{ grouped: partners.length > 1 }}>
+              {partners.map((partner) => (
+                <strong
+                  class:list={{
+                    concept:
+                      makers.some((m) => m.key === partner) ||
+                      partner === "base" ||
+                      partner === "special",
+                  }}
+                >
+                  <Fragment set:html={icon(partner)} />
+                  {partner === "routes" ? "Origin city" : names[partner]}
+                </strong>
+              ))}
+              <small>{note}</small>
+            </div>
+            <span set:html={there} />
+          </div>
+        ))}
+        {producer && i !== 1 && (
+          <small class="multiplier">
+            Material yields on both sides
+            <span>
+              <Fragment set:html={icon("industry")} /> Industry ×2
+            </span>
+            <span>
+              <Fragment set:html={icon("corporation")} /> Corporation ×3
+            </span>
+          </small>
+        )}
+        <small class="ordinary">Building sales work without local supply.</small>
+      </div>
+      {services.length > 0 && (
+        <div class="jobs">
+          <h3>
+            <Fragment set:html={icon(civic[i])} />
+            {makers[i].civic}
+          </h3>
+          <div class="venues">
+            {services.map((b) => (
+              <div>
+                <Fragment set:html={icon(b.job[0])} />
+                <div>
+                  <strong>{b.job[1]}</strong>
+                  <small>{b.title}</small>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div class="rewards">
+            <span>
+              <Fragment
+                set:html={
+                  i === 0
+                    ? y("+20%", "production")
+                    : i === 1
+                      ? labeled("+10%", "faith")
+                      : labeled("+2", "tourism")
+                }
+              />{" "}
+              {i === 0
+                ? "toward naval units through the Renaissance Era"
+                : i === 1
+                  ? "Faith"
+                  : "Tourism"}{" "}
+              and <Fragment set:html={labeled("+1", services[0].job[5])} /> {services[0].job[6]}{" "}
+              point per adjacent supplied <span class="concept">{makers[i].title}</span>.
+            </span>
+            {services[0].district && (
+              <span>
+                <Fragment set:html={labeled("+1", "citizen")} /> Citizen slot in the{" "}
+                {services[0].host}
+                {i === 2 && (
+                  <Fragment>
+                    {" "}
+                    from the <span class="concept">Stage Manager</span>
+                  </Fragment>
+                )}
+                .
+              </span>
+            )}
+          </div>
+          {!producer && (
+            <small>
+              Supply requires{" "}
+              {i === 2 ? "improved Base and Specialty Materials" : "an improved Base Material"}{" "}
+              adjacent to the <span class="concept">{makers[i].title}</span>.
+            </small>
+          )}
+        </div>
+      )}
+    </div>
+  </dialog>
+))}
+<script>
+  const figure = document.querySelector(".civilopedia .schematic figure")
+  for (const card of document.querySelectorAll<HTMLDialogElement>("dialog[data-building]")) {
+    const trigger = figure?.querySelector<SVGGElement>(
+      '[data-part="' + card.dataset.building + '"]',
+    )
+    if (!trigger) continue
+    trigger.setAttribute("role", "button")
+    trigger.setAttribute("aria-label", "View " + card.querySelector("h2")!.textContent + " card")
+    trigger.setAttribute("aria-haspopup", "dialog")
+    trigger.setAttribute("aria-controls", card.id)
+    trigger.tabIndex = 0
+    const open = () => {
+      card.showModal()
+      card.scrollTop = 0
+    }
+    trigger.addEventListener("click", open)
+    trigger.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return
+      e.preventDefault()
+      if (!e.repeat) open()
+    })
+    card.querySelector("button")!.addEventListener("click", () => card.close())
+    card.addEventListener("click", (e) => {
+      if (e.target === card) card.close()
+    })
+  }
+</script>
