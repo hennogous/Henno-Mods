@@ -40,6 +40,8 @@ export function getStaticPaths() {
 const { p, i } = Astro.props
 const guide = p.key.startsWith("tailors-") ? p.key.slice(8) : null
 const pedia = guide === "civilopedia"
+const NavGroup = pedia ? "details" : "div"
+const GroupCaption = pedia ? "summary" : "div"
 const schematic = guide === "schematic" || pedia
 const overview = ["atlas", "ledger", "cards"].includes(guide)
 const groups = { design: "Design", quarters: "Quarters", Extras: "Extras" }
@@ -110,28 +112,30 @@ const accent = guide
       <aside>
         {Object.entries(groups).map(([group, label]) => (
           <nav aria-label={label}>
-            <div class="cap">{label}</div>
-            {pages
-              .filter(
-                (x) => x.group === group && !["tailors-ledger", "tailors-cards"].includes(x.key),
-              )
-              .map((x) => (
-                <a
-                  href={x.url}
-                  aria-current={
-                    x.id === p.id || (overview && x.key === "tailors-atlas") ? "page" : undefined
-                  }
-                >
-                  {x.icon && <img src={x.icon} alt="" />}
-                  {x.key === "tailors-atlas"
-                    ? "Tailors’ overview"
-                    : x.id === "quarters"
-                      ? "Quarter overview"
-                      : x.id
-                        ? x.title
-                        : "Overview"}
-                </a>
-              ))}
+            <NavGroup open={pedia || undefined}>
+              <GroupCaption class="cap">{label}</GroupCaption>
+              {pages
+                .filter(
+                  (x) => x.group === group && !["tailors-ledger", "tailors-cards"].includes(x.key),
+                )
+                .map((x) => (
+                  <a
+                    href={x.url}
+                    aria-current={
+                      x.id === p.id || (overview && x.key === "tailors-atlas") ? "page" : undefined
+                    }
+                  >
+                    {x.icon && <img src={x.icon} alt="" />}
+                    {x.key === "tailors-atlas"
+                      ? "Tailors’ overview"
+                      : x.id === "quarters"
+                        ? "Quarter overview"
+                        : x.id
+                          ? x.title
+                          : "Overview"}
+                  </a>
+                ))}
+            </NavGroup>
           </nav>
         ))}
       </aside>

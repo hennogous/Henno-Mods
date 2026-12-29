@@ -13,268 +13,239 @@ dialog.building-card {
   font-size: 16px;
   line-height: 1.24;
   overscroll-behavior: contain;
-  scrollbar-color: #9c805b #2b1d1b;
+  scrollbar-color: var(--hairline) transparent;
+  scrollbar-width: thin;
 }
 
 .building-card::backdrop {
   background: #09091599;
 }
+
+.building-card .entry {
+  position: relative;
+  margin: 0;
+  padding: 8px;
+}
 .building-card .card-title {
-  color: var(--headline);
+  color: var(--ink);
   text-align: center;
   font: 600 16px/1.2 var(--serif);
-  text-shadow:
-    0 1px 2px #fff3d4,
-    0 0 9px #f4e3be;
-  background: var(--paper-grain), #d8cab1;
-  background-blend-mode: soft-light;
-  border: solid transparent;
-  border-width: 9px 10px 0;
-  box-shadow: 0 2px 5px #29120f22;
-  isolation: isolate;
-  padding: 10px 17px 12px;
-  display: grid;
-  grid-template-columns: 42px 1fr 42px;
-  z-index: 1;
-}
-.building-card h2 {
-  margin: 0;
-  font: 680 clamp(22px, 3.2vw, 32px)/1.12 var(--serif);
-  font-variant: small-caps;
-  letter-spacing: 0.015em;
-  color: inherit;
-}
-.building-card .card-map {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  opacity: 0.91;
-  pointer-events: none;
-}
-[saved-theme="dark"] .civilopedia .building-card .card-title {
-  --map-sky: #1c3444;
-  --map-coast: #937950;
-  --map-shore: #352f29;
-  --map-land: #41554e;
-  --map-hills: #6a5942;
-  --map-riverbank: #253f4c;
-  --map-river: #80afbb;
-  --map-shadow: #222630;
-  --map-rock: #938775;
-  --map-snow: #f0dfc0;
-  --map-curl: #e2bf80;
-  --map-rule: #c4a06a;
-
-  --map-wash: url(#entry-night-wash);
-  background-color: #202731;
-  color: #ffebc1;
-  text-shadow:
-    0 2px 3px #070d15,
-    0 0 12px #080f18;
-}
-.building-card .card-title > div {
-  grid-column: 2;
-}
-.building-card button {
-  border-radius: 50%;
-  border: 3px ridge #ddba7b;
-  box-shadow:
-    0 1px 5px #15090a,
-    inset 0 0 5px #10080b;
-}
-.building-card .portrait {
-  --sea: #746c62;
-  --land: #aea18f;
-  --coast: #c4b8a4;
-  --engraving: #362f26;
-  display: grid;
-  place-items: center;
-  isolation: isolate;
-  margin: 0 auto;
-  width: 100%;
-  aspect-ratio: 260/250;
-}
-[saved-theme="dark"] .building-card .portrait {
-  --sea: #172936;
-  --land: #54525c;
-  --coast: #978c77;
-  --engraving: #ddbd82;
-}
-.building-card .portrait svg,
-.building-card .portrait img {
-  grid-area: 1/1;
-  width: 100%;
-  display: block;
-}
-.building-card .portrait svg {
-  opacity: 0.73;
-  filter: drop-shadow(0 3px 6px #24171959);
-}
-.building-card .portrait img {
-  position: relative;
-  width: 89%;
-  height: auto;
-  filter: drop-shadow(0 3px 5px #27180466);
-}
-.building-card button {
-  color: #fff0c4;
-  justify-self: end;
-  width: 38px;
-  height: 38px;
-  background: radial-gradient(ellipse at 42% 25%, #ac4133, #621316 65%, #37090a);
-}
-.building-card button:hover,
-.building-card button:focus-visible {
-  background: #8e2924;
-  outline: 2px solid #fff3bd;
-}
-.building-card .card-page {
-  display: grid;
-  position: static;
-  background: none;
-  padding: 18px 22px 24px;
-  grid-template-columns: minmax(0, 1fr) clamp(254px, 30vw, 300px);
-  grid-template-areas: "ledger facts" "chapters facts";
-  grid-template-rows: auto 1fr;
-  align-items: start;
-  gap: 18px 24px;
-}
-.building-card .transactions {
-  grid-area: ledger;
-}
-.building-card .chapters {
-  grid-area: chapters;
-}
-.building-card .facts {
-  grid-area: facts;
   position: sticky;
-  top: var(--pin, auto);
-  display: grid;
-  gap: 19px;
-}
-.building-card .stat-box {
-  display: grid;
-  gap: 6px;
-  position: relative;
+  top: 0;
   isolation: isolate;
-  padding: 12px 18px 17px;
+  z-index: 1;
+  background: var(--paper-grain);
+  padding: 9px 5px;
+  min-height: clamp(62px, 7vw, 80px);
+  display: grid;
+  align-items: center;
+  grid-template-columns: 44px 1fr 44px;
 }
-/* Civilopedia_StatsFrame is a half-opacity 34px frame with 17px slices.
-   Keep the corner and tint separate from the text and terrain artwork. */
-.building-card .stat-box::before {
+.building-card .card-title::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  border: 17px solid transparent;
-  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M14 1H22A13 13 0 0 0 35 14V22A13 13 0 0 0 22 35H14A13 13 0 0 0 1 22V14A13 13 0 0 0 14 1Z' fill='black' fill-opacity='.10' stroke='black' stroke-opacity='.36' stroke-width='2'/%3E%3C/svg%3E")
-    17 fill;
-  opacity: 0.5;
+  background: url("./ui/Civilopedia_PageHeader.webp") center / 100% 100% no-repeat;
 }
-[saved-theme="dark"] .building-card .stat-box::before {
-  filter: invert(1) sepia(0.5);
-  opacity: 0.7;
+[saved-theme="dark"] .building-card .card-title {
+  background-color: #202731;
+  background-blend-mode: soft-light;
+  text-shadow: 0 1px 4px #010910;
+}
+[saved-theme="dark"] .building-card .card-title::before {
+  opacity: 0.55;
+}
+.building-card .card-title > div {
+  grid-column: 2;
+}
+.building-card h2 {
+  margin: 0;
+  font: 680 clamp(22px, 3vw, 31px)/1.12 var(--serif);
+  font-variant: small-caps;
+  letter-spacing: 0.015em;
+}
+.building-card button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.building-card button::before {
+  content: "";
+  width: 34px;
+  height: 34px;
+  background: url("./ui/Controls_Close.webp") no-repeat;
+}
+.building-card button:is(:hover, :focus-visible)::before {
+  background-position: 0 -34px;
+}
+.building-card button:active::before {
+  background-position: 0 -68px;
+}
+.building-card .card-page {
+  display: grid;
+  padding: 20px 2.8% 0;
+  grid-template-columns: minmax(0, 1fr) 36%;
+  grid-template-areas: "chapters facts" "ledger facts";
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 20px 4%;
+}
+.building-card .chapters {
+  grid-area: chapters;
+}
+.building-card .transactions {
+  grid-area: ledger;
+}
+.building-card .facts {
+  grid-area: facts;
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: 20px;
+  font-weight: 620;
+  font-size: clamp(16px, 1.72vw, 18px);
+}
+.building-card .portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin: 0 auto;
+  aspect-ratio: 260 / 295;
+}
+.building-card .portrait::before {
+  content: "";
+  position: absolute;
+  inset: 0 -7.3%;
+  background: url("./ui/Civilopedia_PortraitSquare.webp") center/100% 100%;
+}
+.building-card .portrait img {
+  position: absolute;
+  display: block;
+  width: 98.46%;
+  height: auto;
+}
+.building-card .stat-box {
+  position: relative;
+  padding: 14px 5% 12px;
 }
 .building-card .stat-box h3 {
-  display: block;
-  text-align: center;
-  font:
-    550 20px/1.3 "Source Sans 3 Variable",
-    sans-serif;
+  font: inherit;
+  font-weight: 700;
   letter-spacing: 0;
-  color: var(--ink);
-  padding-bottom: 7px;
-  border-bottom: 2px solid #1d201b95;
-  margin: 0 0 3px;
+  text-align: center;
+  margin: 0 0 16px;
+  font-size: 1.28em;
 }
-[saved-theme="dark"] .building-card .stat-box h3 {
-  border-color: #dfc79199;
-}
-.building-card .prereqs {
+.building-card .stat-group {
+  position: relative;
+  padding: 11px 0;
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 5px;
+  gap: 9px;
+}
+.building-card .stat-group::before,
+.building-card .stat-group:last-child::after {
+  position: absolute;
+  content: "";
+  inset: 0 3% auto;
+  height: 2px;
+  background: var(--hairline);
+}
+.building-card .stat-group:last-child::after {
+  inset: auto 3% 0;
+}
+.building-card h4 {
+  margin: 0;
+  font: inherit;
+  font-size: 1.12em;
+}
+.building-card .stat-group ul {
+  padding-left: 1.6em;
+  margin: 0;
+}
+.building-card .stat-group li::marker {
+  color: #264c71;
+}
+[saved-theme="dark"] .building-card .stat-group li::marker {
+  color: #92c4e7;
 }
 .building-card .item {
   display: flex;
   align-items: center;
-  gap: 9px;
-  grid-column: 1/-1;
+  gap: 8px;
 }
 .building-card .item .art {
-  width: 30px;
-  height: 30px;
-}
-.building-card .item.civic {
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--hairline);
-  font-weight: 650;
-  color: var(--service);
+  width: 50px;
+  height: 50px;
 }
 .building-card .chapter {
-  line-height: 1.45;
-  font-size: 17px;
+  font-size: clamp(17px, 1.85vw, 19.5px);
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .building-card .chapter + .chapter {
-  margin-top: 22px;
+  margin-top: 20px;
 }
 .building-card .chapter p,
 .building-card .chapter ul {
-  margin: 9px 0 0;
+  margin: 12px 0 0;
 }
-.building-card .chapter ul {
-  padding-left: 1.18em;
+.building-card .chapter > div > ul {
+  list-style: none;
+  padding-left: 0;
 }
-.building-card .chapter li + li {
-  margin-top: 0.45em;
+.building-card .chapter li ul {
+  padding-left: 1.22em;
+  margin-top: 5px;
 }
 .building-card .chapter li::marker {
   color: var(--subtitle);
 }
-.building-card .chapter li.gap {
-  border-bottom: 1px solid var(--hairline);
-  padding-bottom: 10px;
-  margin-bottom: 10px;
+.building-card :is(.chapter, .stat-box) .y-icon {
+  width: 1.13em;
+  height: 1.13em;
 }
 .building-card .chapter .y-icon {
-  vertical-align: -0.17em;
+  vertical-align: -0.16em;
 }
-.building-card .transactions h3,
-.building-card .chapter h3 {
+.building-card :is(.transactions, .chapter) h3 {
+  position: relative;
+  margin: 0 0 13px;
+  font: 670 clamp(18px, 2vw, 21px)/1.2 var(--serif);
+  letter-spacing: 0.005em;
   text-align: center;
-  padding: 9px 0;
-  margin: 0 0 11px;
-  font: 650 20px/1.2 var(--serif);
-  letter-spacing: 0.03em;
-  color: var(--headline);
-  --ruling: linear-gradient(
-    to right,
-    transparent,
-    var(--hairline) 9%,
-    var(--hairline) 91%,
-    transparent
-  );
-  background:
-    var(--ruling) top/100% 1px no-repeat,
-    var(--ruling) bottom/100% 1px no-repeat;
+  padding: 10px 0;
+}
+.building-card :is(.transactions, .chapter) h3::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-image: url("./ui/Civilopedia_TopicHeader.webp") 20 63 fill / 21px 64px;
+}
+[saved-theme="dark"] .building-card :is(.transactions, .chapter) h3::before {
+  filter: invert(1) sepia(0.5);
+}
+/* PageContentFooter uses a 193×122 compass overlapping the rule by 5px. */
+.building-card .compass {
+  margin: 20px 10px 0;
+  height: 145px;
+  background: url("./ui/Controls_Compass.webp") center top no-repeat;
+  filter: brightness(0.46) sepia(0.17);
+  padding-top: 117px;
+}
+.building-card .compass::after {
+  display: block;
+  content: "";
+  height: 8px;
+  border-image: url("./ui/Controls_Div2.webp") 3 26 fill / 3px 27px;
+}
+[saved-theme="dark"] .building-card .compass {
+  filter: brightness(0.7) sepia(0.4);
 }
 .building-card small {
   font-size: 14px;
   color: var(--muted);
   line-height: 1.18;
-}
-.building-card .costs > span {
-  display: flex;
-  justify-content: space-between;
-}
-.building-card .costs {
-  padding-top: 8px;
-  border-top: 1px solid var(--hairline);
-  line-height: 1.45;
 }
 .building-card .yield-token {
   display: inline-flex;
@@ -337,8 +308,7 @@ dialog.building-card {
 .building-card .exchange small {
   text-wrap: balance;
 }
-.building-card .concept,
-.building-card .venues strong {
+.building-card .concept {
   font-family: var(--serif);
   font-variant: small-caps;
   font-weight: 690;
@@ -374,45 +344,44 @@ dialog.building-card {
   margin-top: 8px;
   font-style: italic;
 }
-.building-card .venues {
-  display: grid;
-  gap: 7px;
-  margin-top: 3px;
+
+.building-card .chapter .concept {
+  white-space: nowrap;
 }
-.building-card .job-icon {
+.building-card .chapter .job-icon {
+  width: 1.24em;
+  height: 1.24em;
   background: #78385d;
-  border-radius: 4px;
-  padding: 3px;
+  border-radius: 3px;
+  padding: 2px;
+  vertical-align: -0.24em;
 }
 @media (max-width: 850px) {
   .building-card .card-page {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "ledger" "facts" "chapters";
+    grid-template-areas: "chapters" "facts" "ledger";
     grid-template-rows: auto;
     padding: 14px;
   }
   .building-card .facts {
-    position: static;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 14px;
     align-items: start;
   }
   .building-card .portrait {
     align-self: center;
-    width: min(100%, 190px);
+    max-width: 190px;
   }
   .building-card .stat-box {
-    padding: 11px 13px;
+    padding: 13px 15px;
   }
-  .building-card .stat-box.jobs:last-child:nth-child(odd) {
+  .building-card .stat-box:last-child:nth-child(odd) {
     grid-column: 1/-1;
-  }
-  .building-card .venues {
-    grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
   }
 }
 @media (max-width: 520px) {
   .building-card .facts {
+    font-size: 16px;
     grid-template-columns: minmax(0, 1fr);
   }
   .building-card .portrait {
@@ -425,13 +394,7 @@ dialog.building-card {
     font-size: 15px;
   }
   .building-card .card-title {
-    grid-template-columns: 38px 1fr 38px;
-    border-width: 5px 5px 0;
-    padding: 10px;
     font-size: 14px;
-  }
-  .building-card .card-map {
-    opacity: 0.55;
   }
   .building-card .exchange {
     grid-template-columns: 21% 1fr 21%;
@@ -459,9 +422,5 @@ dialog.building-card {
   .building-card .art {
     width: 29px;
     height: 29px;
-  }
-
-  .building-card h3 {
-    font-size: 18px;
   }
 }
