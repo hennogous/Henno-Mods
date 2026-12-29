@@ -120,7 +120,8 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   assert.equal($(".brand img").attr("src"), base + "images/supply-chains.svg")
   assert.equal($("#theme .sun,#theme .moon").length, 2)
   assert.equal($(".page-heading h1").length, 1, file)
-  if ($(".tabs").length) assert.equal($(".page-heading .tabs a").first().attr("href"), "#top")
+  if ($(".tabs:not(.quarter-views)").length)
+    assert.equal($(".page-heading .tabs a").first().attr("href"), "#top")
   if (path === "design/materials/") {
     const rows = fs
       .readFileSync("../content/design/materials.md", "utf8")
@@ -423,7 +424,14 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     const sections = $(".reference > .rule-section")
     assert.equal(sections.length, 4)
     for (const [i, section] of sections.toArray().entries()) {
-      const panel = $(section).children(".stat-box")
+      const panel = $(section).find(".rule-facts > .stat-box")
+      const portraits = panel.prev(".portraits").find(".portrait img")
+      assert.equal(portraits.length, id === "bakers" && i === 1 ? 2 : 1)
+      for (const img of portraits.toArray()) {
+        const src = $(img).attr("src")
+        const key = src.split("/").pop().split(".")[0]
+        assert.equal($("#card-" + key + " .portrait img").attr("src"), src)
+      }
       assert.equal(panel.find("h3").text(), "Traits")
       assert.equal(panel.find("dt").length, i === 1 && id !== "bakers" ? 3 : 4)
       assert.equal(panel.find("dt").last().text(), "Maintenance cost")
@@ -496,7 +504,21 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       Object.values(design.materials).flat().length,
     )
     assert.equal($(".building-card").length, { tailors: 11, apothecaries: 8, bakers: 10 }[id])
+    const views = $(".quarter-views [role=tab]")
+    assert.deepEqual(
+      views.toArray().map((el) => $(el).text().trim()),
+      ["Schematic", "Full text"],
+    )
+    assert.equal(views.first().attr("aria-selected"), "true")
+    for (const view of views.toArray())
+      assert.equal($($(view).attr("href")).attr("aria-labelledby"), $(view).attr("id"))
+    assert.equal(
+      $("#full-text > :first-child .quarter-materials,#full-text > .quarter-materials:first-child")
+        .length,
+      1,
+    )
     assert.equal($(".layers input:checked").length, 3)
+    assert.equal($(".schematic circle.medal").length, id === "bakers" ? 4 : 3)
     assert.equal(
       $(".schematic .building-row").length,
       { tailors: 7, bakers: 7, apothecaries: 4 }[id],
@@ -539,6 +561,20 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     }
     if (id === "bakers") {
       assert(connections("water").has("river") && !connections("wind").has("river"))
+      for (const key of ["zoo", "wheel", "conservatory"]) {
+        const branch = connections(key)
+        assert(branch.has("urban") && branch.has("cafeSale"))
+        assert.equal(branch.has("hort"), key === "conservatory")
+        assert.equal(branch.has("leisureUnlock"), key !== "conservatory")
+      }
+      const hort = $(".schematic [data-part=hort]")
+      assert.match(hort.find("path.service").attr("d"), /^M\d+ \d+V\d+Q.+H\d+$/)
+      assert.equal(
+        $(".schematic [data-part=conservatorySale] .line.sale").attr("d"),
+        "M1717 949V1515",
+      )
+      assert.equal(hort.find(".job-name").text(), "Horticulturist")
+      assert.equal(hort.find(".value").length, 3)
       assert.equal($("#card-cafe .job-icon").length, 3)
       assert.equal($("#card-bakery .facts li").length, 1)
       assert.equal($("#card-bakery [data-partner='water wind']").length, 1)
@@ -581,7 +617,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   assert.equal($("iframe").length, expected, file)
   $("iframe").each((_, el) => {
     const src = $(el).attr("src")
-    assert.equal($(el).siblings(".controls").find("a").attr("href"), src)
+    assert.equal($(el).siblings("a,button,.controls").length, 0)
     const frame = src.slice(base.length) + "index.html"
     const diagram = load(read(frame))
     assert.equal(diagram("link[rel=stylesheet]").attr("href"), "../framework.css")

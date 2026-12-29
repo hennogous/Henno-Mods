@@ -156,6 +156,8 @@ export function model(id) {
   ])
   const images = base + "images/"
   const src = (k) => images + (k === "river" ? "tailors" : id) + "/" + k + ".png"
+  const portrait = (key) =>
+    images + (key === "market" ? "tailors" : id) + "/portraits/" + key + ".webp"
   const figures = {
     base: resourceList("base")[0].key,
     special: resourceList("specialty")[0].key,
@@ -190,6 +192,7 @@ export function model(id) {
     resourceList,
     icon,
     src,
+    portrait,
     unlockArt,
   }
 }

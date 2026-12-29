@@ -17,7 +17,12 @@ for (const font of ["source-sans-3", "source-serif-4"]) {
   )
 }
 for (const [file, data] of images) emit("images/" + file, data)
-emit("search.json", JSON.stringify(pages.map(({ url, title, text }) => ({ url, title, text }))))
+emit(
+  "search.json",
+  JSON.stringify(
+    pages.map(({ url, title, text, icon }) => ({ url, title, text, hasFullText: !!icon })),
+  ),
+)
 const xml = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
 const header = '<?xml version="1.0" encoding="UTF-8"?>'
 emit(

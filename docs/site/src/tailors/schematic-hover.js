@@ -45,13 +45,14 @@ export function graph({ id, first, makers, buyers, mills }) {
     if (b.i === 2 && id !== "apothecaries") {
       branches.push(specialty + "Sale")
       if (!b.district || b.key === "wheel" || b.key === "conservatory") branches.push("wonderStem")
-      if (["sydney", "broadway", "conservatory"].includes(b.key)) branches.push("lowerStem")
+      if (["sydney", "broadway"].includes(b.key)) branches.push("lowerStem")
     }
     transactions.push(...branches)
     row.push(...branches, b.key)
     if (b.job) {
       const service = !b.district ? "wonderUnlock" : b.key === "amphitheater" ? "stage" : b.job[0]
       row.push(unlocks[b.i], service)
+      if (mills && b.i === 2 && b.district !== "garden") row.push("leisureUnlock")
       services.push(service)
       if (b.district) context[service] = [b.district]
     }

@@ -1,5 +1,4 @@
 ---
-import { base } from "../../settings.mjs"
 import { pedia } from "./pedia.mjs"
 const { q } = Astro.props
 const { buyers, makers, producers, transfers, names, icon, resourceList, first } = q
@@ -110,19 +109,7 @@ const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }
           </div>
           <div class="facts">
             <div class="portrait">
-              <img
-                src={
-                  base +
-                  "images/" +
-                  (key === "market" ? "tailors" : q.id) +
-                  "/portraits/" +
-                  key +
-                  ".webp"
-                }
-                alt=""
-                width="256"
-                height="256"
-              />
+              <img src={q.portrait(key)} alt="" width="256" height="256" />
             </div>
             {producer && i > 0 && (
               <div class="stat-box">

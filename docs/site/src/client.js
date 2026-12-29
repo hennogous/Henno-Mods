@@ -19,24 +19,13 @@ $("main").onclick = () => {
   document.body.classList.remove("opened")
   $("#menu").setAttribute("aria-expanded", "false")
 }
-for (const btn of document.querySelectorAll(".expand")) {
-  const box = btn.closest(".quarter-schematic")
-  btn.onclick = () => {
-    const full = box.classList.toggle("full")
-    document.body.classList.toggle("lock", full)
-    btn.textContent = full ? "Close diagram ×" : "Expand diagram"
-    if (full) btn.focus({ preventScroll: true })
-  }
-  const frame = box.querySelector("iframe")
+for (const frame of document.querySelectorAll(".quarter-schematic iframe")) {
   function bind() {
     // The initial about:blank document can already report "complete".
     // Wait for the actual themed drawing before revealing the frame.
     const doc = frame.contentDocument
     if (doc?.readyState !== "complete" || !doc.querySelector("#map [data-part]")) return
     frame.dataset.ready = ""
-    doc.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && box.classList.contains("full")) btn.click()
-    })
   }
   frame.addEventListener("load", bind)
   bind()
@@ -46,7 +35,37 @@ for (const table of document.querySelectorAll("article table")) {
   for (const row of table.tBodies[0].rows)
     for (const cell of row.cells) cell.dataset.column = labels[cell.cellIndex]
 }
-const tabs = [...document.querySelectorAll(".tabs a")]
+// Keep the view in the URL so back/forward and old building fragments work.
+const views = [...document.querySelectorAll(".quarter-views a")]
+if (views.length) {
+  function syncView() {
+    // During initial navigation the URL can precede the browser's :target update.
+    const full = $("#full-text").contains(document.getElementById(location.hash.slice(1)))
+    for (const tab of views) {
+      const current = tab.hash === (full ? "#full-text" : "#schematic")
+      tab.setAttribute("aria-selected", String(current))
+      tab.tabIndex = current ? 0 : -1
+    }
+    if (full) $(".layers").open = false
+  }
+  syncView()
+  addEventListener("hashchange", syncView)
+  for (const tab of views)
+    tab.addEventListener("keydown", (event) => {
+      const next = {
+        Home: views[0],
+        End: views[1],
+        ArrowLeft: views.find((x) => x !== tab),
+        ArrowRight: views.find((x) => x !== tab),
+        " ": tab,
+      }[event.key]
+      if (!next) return
+      event.preventDefault()
+      next.click()
+      next.focus({ preventScroll: true })
+    })
+}
+const tabs = [...document.querySelectorAll(".tabs:not(.quarter-views) a")]
 const sections = tabs.map((t) => document.getElementById(decodeURIComponent(t.hash.slice(1))))
 // The title can wrap on small screens. Keep linked sections below both bars.
 const heading = $(".page-heading")
@@ -86,7 +105,11 @@ query.oninput = () => {
     const pos = d.text.toLowerCase().indexOf(term)
     if (pos < 0 && !d.title.toLowerCase().includes(term)) continue
     const a = document.createElement("a")
-    a.href = d.url
+    a.href =
+      d.url +
+      (d.hasFullText && term && pos >= 0 && !d.title.toLowerCase().includes(term)
+        ? "#full-text"
+        : "")
     a.innerText = d.title
     if (term && pos >= 0) {
       const s = document.createElement("small")
@@ -103,9 +126,12 @@ $("#search").onclick = async () => {
   entries ??= await fetch($(".brand").getAttribute("href") + "search.json").then((r) => r.json())
   query.oninput()
 }
+// A search result can switch panels in this same document.
+results.addEventListener("click", (event) => {
+  if (event.target.closest("a")) dlg.close()
+})
 $("#finder button").onclick = () => dlg.close()
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") $(".full .expand")?.click()
   if (e.key === "/" && !dlg.open) {
     e.preventDefault()
     $("#search").click()
