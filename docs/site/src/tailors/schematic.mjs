@@ -384,12 +384,19 @@ export function illustration(q, links) {
         lines.map((s, i) => label(x, y + 100 + i * 28, s, 25, "headline civic-name")).join(""),
     )
   }
-  // Leave the middle of vertical civic connectors clear for the Service.
+  // A +1 and its icon span 59 drawing units. Keep a 13-unit gap, allowing
+  // extra room for percentages and the Surgeon's text-only healing bonus.
   function benefits(x, y, n, yieldKey, person) {
+    const step = 72
+    const percent = String(n).endsWith("%")
+    // Percentage labels extend three units farther left than amount() estimates.
+    const extra = percent ? 17 : yieldKey ? 0 : 8
     return (
-      amount(x - 86, y, n, yieldKey, 25) +
-      amount(x + 11, y, 1, person, 25) +
-      amount(x + 94, y, 1, "citizen", 25)
+      (yieldKey
+        ? amount(x - step + (percent ? 3 : 0), y, n, yieldKey, 25)
+        : yieldLayer(label(x - step, y + 8, "+" + n, 25))) +
+      amount(x + extra, y, 1, person, 25) +
+      amount(x + extra + step, y, 1, "citizen", 25)
     )
   }
   // Keep the shared effects in one hover target on the civic connector.
@@ -397,14 +404,13 @@ export function illustration(q, links) {
   function sharedUnlock(key, from, to, person, citizen) {
     const y = (from + to) / 2
     const gap = Math.sign(to - from) * 23
-    const spacing = citizen ? 82 : 41
     return part(
       key,
       path(`M2121 ${from}V${y - gap}M2121 ${y + gap}V${to}`, "service", false) +
         `<path class="line service yield-bridge" d="M2121 ${y - gap}V${y + gap}"/>` +
-        amount(2121 - spacing, y, 2, "tourism", 25) +
-        amount(citizen ? 2121 : 2121 + spacing, y, 1, person, 25) +
-        (citizen ? amount(2121 + spacing, y, 1, "citizen", 25) : ""),
+        (citizen
+          ? benefits(2121, y, 2, "tourism", person)
+          : amount(2080, y, 2, "tourism", 25) + amount(2162, y, 1, person, 25)),
       [1980, y - 25, 282, 50],
     )
   }
@@ -509,9 +515,7 @@ export function illustration(q, links) {
           path("M359 1575H716", "service", false) +
             serviceName(530, 1546, southBuyer.job) +
             (apoth
-              ? yieldLayer(label(445, 1623, "+10 HP", 25)) +
-                amount(540, 1615, 1, "general", 25) +
-                amount(620, 1615, 1, "citizen", 25) +
+              ? benefits(530, 1615, "10 HP", null, "general") +
                 yieldLayer(label(530, 1657, "Friendly units in city territory", 21, "muted"))
               : benefits(530, 1615, "10%", "faith", "prophet")),
           [365, 1500, 320, 151],

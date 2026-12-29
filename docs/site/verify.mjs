@@ -164,6 +164,8 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   assert.equal($("#theme .sun,#theme .moon").length, 2)
   assert.equal($(".page-heading h1").length, 1, file)
   assert.equal($('.tabs:not(.quarter-views) a[href="#top"]').length, 0, file)
+  const sectionBar = $(".page-heading nav.tabs")
+  if (sectionBar.length) assert(sectionBar.find("a").length > 1, file)
   if (path.startsWith("quarters/")) {
     const id = path.split("/")[1]
     const jobs = $(".schematic .job-name")
@@ -177,6 +179,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     }
   }
   if (path === "") {
+    assert.equal(sectionBar.length, 0, file)
     for (const [industry, id] of Object.entries({
       Baking: "bakers",
       Textiles: "tailors",
