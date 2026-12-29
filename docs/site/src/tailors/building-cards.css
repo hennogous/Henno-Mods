@@ -1,0 +1,346 @@
+html:has(.building-card[open]) {
+  overflow: hidden;
+}
+dialog.building-card {
+  --hairline: color-mix(in srgb, var(--rule) 38%, transparent);
+  --wash: color-mix(in srgb, var(--rule) 8%, transparent);
+  width: min(840px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  border: 4px ridge #ccaa70;
+  border-radius: 3px;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.24;
+  overscroll-behavior: contain;
+  scrollbar-color: #9c805b #2b1d1b;
+}
+.building-card.customer {
+  width: min(588px, 96vw);
+}
+.building-card::backdrop {
+  background: #09091599;
+}
+.building-card .card-title {
+  color: #fff0c4;
+  text-align: center;
+  font: 550 16px/1.2 var(--serif);
+  text-shadow: 0 2px 3px #14070b;
+  background: var(--paper-grain), radial-gradient(ellipse at top, #663235, #381419 75%, #200b10);
+  background-blend-mode: soft-light, normal;
+  border-bottom: 3px ridge #c3a06a;
+  box-shadow:
+    inset 0 0 0 2px #29120f,
+    inset 0 0 0 3px #b08d54,
+    0 2px 6px #29120f55;
+  padding: 10px 18px;
+  display: grid;
+  grid-template-columns: 76px 1fr 76px;
+  z-index: 1;
+}
+.building-card h2 {
+  margin: 0;
+  font: 680 clamp(22px, 3.2vw, 32px)/1.12 var(--serif);
+  font-variant: small-caps;
+  letter-spacing: 0.015em;
+  color: #ffe4a9;
+}
+.building-card .portrait,
+.building-card button {
+  border-radius: 50%;
+  border: 3px ridge #ddba7b;
+  box-shadow:
+    0 1px 5px #15090a,
+    inset 0 0 5px #10080b;
+}
+.building-card .portrait {
+  aspect-ratio: 1;
+  background: radial-gradient(#fcf0ce, #a78f70);
+  padding: 4px;
+}
+.building-card .portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.building-card button {
+  justify-self: end;
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(#365471, #102339);
+}
+.building-card button:hover,
+.building-card button:focus-visible {
+  background: #496078;
+  outline: 2px solid #fff3bd;
+}
+.building-card .card-page {
+  display: grid;
+  position: static;
+  background: none;
+  padding: 16px;
+  grid-template-columns: 222px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px 18px;
+}
+.customer.building-card .card-page {
+  grid-template-columns: minmax(0, 1fr);
+}
+.building-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 5px;
+  font: 700 20px/1.2 var(--serif);
+  font-variant: small-caps;
+  letter-spacing: 0.025em;
+  color: var(--headline);
+}
+.building-card h3::before,
+.building-card h3::after {
+  content: "";
+  flex: 1;
+  height: 3px;
+  border-block: 1px solid var(--hairline);
+}
+.building-card small {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.18;
+}
+.building-card .facts {
+  align-self: stretch;
+  display: flex;
+  gap: 6px;
+  flex-direction: column;
+  padding: 12px;
+  background: var(--wash);
+  border: 1px solid var(--hairline);
+  outline: 1px solid var(--hairline);
+  outline-offset: -5px;
+}
+.building-card .facts h3 {
+  margin: 7px 0 0;
+}
+.building-card .facts h3:first-child {
+  margin: 0;
+}
+.building-card .costs > span {
+  display: flex;
+  justify-content: space-between;
+}
+.building-card .costs {
+  padding: 5px 0 8px;
+  border-bottom: 1px solid var(--hairline);
+}
+.building-card .yield-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--value);
+  white-space: nowrap;
+}
+.building-card .yield-token + .yield-token {
+  margin-left: 7px;
+}
+.building-card .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.building-card .y-icon {
+  width: 18px;
+  height: 18px;
+}
+.building-card .exchange {
+  display: grid;
+  grid-template-columns: 23% 1fr 23%;
+  align-items: center;
+  text-align: center;
+  border-bottom: 1px solid var(--hairline);
+  padding: 5px 0;
+}
+.building-card .exchange.headings {
+  background: var(--wash);
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--subtitle);
+}
+.building-card .exchange > div {
+  padding: 0 10px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  border-inline: 1px solid var(--hairline);
+}
+.building-card .exchange strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.building-card .exchange .grouped strong {
+  justify-self: stretch;
+  text-align: left;
+  padding-left: 9%;
+}
+.building-card .exchange .grouped img {
+  width: 27px;
+  height: 27px;
+}
+.building-card .exchange small {
+  text-wrap: balance;
+}
+.building-card .concept,
+.building-card .venues strong {
+  font-family: var(--serif);
+  font-variant: small-caps;
+  font-weight: 690;
+}
+.building-card.customer .card-title,
+.building-card.customer h2,
+.building-card .jobs h3 {
+  font-family: "Source Sans 3 Variable", sans-serif;
+  font-variant: normal;
+}
+.building-card .art {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+.building-card .multiplier,
+.building-card .multiplier span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.building-card .multiplier {
+  padding-top: 7px;
+  column-gap: 12px;
+}
+.building-card .multiplier img {
+  width: 25px;
+  height: 25px;
+  clip-path: circle(48%);
+}
+.building-card .ordinary {
+  text-align: center;
+  margin-top: 8px;
+  font-style: italic;
+}
+.building-card .jobs {
+  grid-column: 1/-1;
+  text-align: center;
+}
+.building-card .jobs h3 {
+  color: var(--service);
+}
+.building-card .venues {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-around;
+  gap: 10px;
+  padding: 8px;
+  background: var(--wash);
+  border-block: 1px solid var(--hairline);
+}
+.building-card .venues > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.building-card .job-icon {
+  background: #78385d;
+  border-radius: 4px;
+  padding: 3px;
+}
+.building-card .rewards {
+  display: grid;
+  gap: 4px;
+  margin: 9px auto 4px;
+  text-wrap: balance;
+}
+/* The Tailor has a longer list of effects and only one Service. */
+@media (min-width: 819px) {
+  #card-tailor .facts {
+    grid-row: span 2;
+  }
+  #card-tailor .jobs {
+    grid-column: 2;
+  }
+}
+@media (max-width: 818px) {
+  .building-card .card-page {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    gap: 12px;
+  }
+  .building-card .facts {
+    text-align: center;
+    gap: 4px;
+  }
+  .building-card .costs {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+  }
+  .building-card .costs > span {
+    gap: 5px;
+  }
+  .building-card .venues > div {
+    flex: 1 0 43%;
+    justify-content: center;
+  }
+}
+@media (max-width: 520px) {
+  dialog.building-card {
+    font-size: 15px;
+  }
+  .building-card .card-title {
+    grid-template-columns: 50px 1fr 50px;
+    padding: 10px;
+    font-size: 14px;
+  }
+  .building-card .exchange {
+    grid-template-columns: 21% 1fr 21%;
+  }
+  .building-card .exchange > div {
+    padding: 0 5px;
+    text-align: center;
+    gap: 3px;
+  }
+  .building-card .exchange .grouped strong {
+    padding: 0;
+  }
+  .building-card .exchange > span {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+  }
+  .building-card .exchange .yield-token + .yield-token {
+    margin: 0;
+  }
+  .building-card .exchange.headings,
+  .building-card small {
+    font-size: 13px;
+  }
+  .building-card .art {
+    width: 29px;
+    height: 29px;
+  }
+  .building-card .venues > div {
+    flex-direction: column;
+    text-align: center;
+  }
+  .building-card .facts h3,
+  .building-card h3 {
+    font-size: 18px;
+  }
+}

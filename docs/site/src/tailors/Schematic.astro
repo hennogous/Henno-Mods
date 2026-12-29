@@ -1,5 +1,6 @@
 ---
 import { illustration } from "./schematic.mjs"
+import BuildingCards from "./BuildingCards.astro"
 import CivilopediaHeader from "./CivilopediaHeader.astro"
 const { pedia = false } = Astro.props
 const panels = {
@@ -33,7 +34,7 @@ const arrows = pedia
   )}
   <figure>
     <svg
-      role="img"
+      role={pedia ? "group" : "img"}
       aria-labelledby="tailors-title tailors-description"
       viewBox="0 0 2318 1725"
       xmlns="http://www.w3.org/2000/svg"
@@ -89,6 +90,7 @@ const arrows = pedia
     </svg>
   </figure>
 </div>
+{pedia && <BuildingCards />}
 <style>
   :global(main):has(.schematic) {
     max-width: 1220px;

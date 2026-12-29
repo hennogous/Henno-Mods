@@ -195,8 +195,11 @@ function quarter() {
       })
       .join("")
   return (
-    `<rect class="quarter-fill" x="530" y="445" width="1257" height="911" rx="76" fill="url(#quarter)" stroke="#9081b5" stroke-width="4"/>
- <rect class="quarter-edge" x="541" y="456" width="1235" height="889" rx="67" fill="none" stroke="#aba3d5" stroke-width="1.5" opacity=".6"/>` +
+    part(
+      "quarter",
+      `<rect class="quarter-fill" x="530" y="445" width="1257" height="911" rx="76" fill="url(#quarter)" stroke="#9081b5" stroke-width="4"/>
+ <rect class="quarter-edge" x="541" y="456" width="1235" height="889" rx="67" fill="none" stroke="#aba3d5" stroke-width="1.5" opacity=".6"/>`,
+    ) +
     part(makers[0].key, producer(0, 855, 545)) +
     part(makers[1].key, producer(1, 855, 990)) +
     part(makers[2].key, producer(2, 1456, 545)) +
@@ -242,7 +245,7 @@ function civic(x, y, key, lines) {
     key,
     panel(x - 90, y, 180, lines.length === 1 ? 122 : 147, "civic") +
       icon(x, y + 42, key, 58) +
-      lines.map((s, i) => label(x, y + 100 + i * 28, s, 25, "headline")).join(""),
+      lines.map((s, i) => label(x, y + 100 + i * 28, s, 25, "headline civic-name")).join(""),
   )
 }
 function west() {
@@ -258,7 +261,7 @@ function west() {
         label(117, 576, "through Renaissance", 19, "muted") +
         amount(275, 510, 1, "admiral", 24) +
         amount(349, 510, 1, "citizen", 24) +
-        label(309, 553, light.job[1], 22, "subtitle"),
+        label(309, 553, light.job[1], 22, "subtitle job-name"),
       [39, 481, 352, 109],
     ) +
     part(
@@ -321,7 +324,7 @@ function south() {
         amount(467, 1533, "10%", "faith") +
         amount(596, 1533, 1, "prophet") +
         amount(443, 1615, 1, "citizen", 25) +
-        label(568, 1623, temple.job[1], 25, "subtitle"),
+        label(568, 1623, temple.job[1], 25, "subtitle job-name"),
       [365, 1500, 320, 151],
     )
   const lights =
@@ -374,7 +377,7 @@ function east() {
       amount(2008, 721, 2, "tourism", 23) +
         amount(2077, 721, 1, "artist", 23) +
         amount(2202, 721, 1, "citizen", 23) +
-        label(2210, 764, amph.job[1], 21, "subtitle"),
+        label(2210, 764, amph.job[1], 21, "subtitle job-name"),
       [1960, 682, 345, 110],
     ) +
     part(
@@ -398,7 +401,7 @@ function east() {
           rule(1980, y + 107, 281) +
           amount(2004, y + 139, 2, "tourism", 21) +
           amount(2066, y + 139, 1, "artist", 21) +
-          label(2181, y + 147, b.job[1], 21, "subtitle"),
+          label(2181, y + 147, b.job[1], 21, "subtitle job-name"),
       )
     })
     .join("")
