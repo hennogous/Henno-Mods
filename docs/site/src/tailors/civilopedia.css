@@ -292,20 +292,20 @@
   stroke-opacity: 1;
   stroke-width: 3;
 }
-/* The two deepest purples and the pink rim come from the Quarter seal. */
+/* Keep the seal's mid-purple on the cards and its pink on the fine inner rule. */
 .civilopedia .schematic svg .panel.policy {
   stroke: #280d3f;
   stroke-width: 4;
-  fill: color-mix(in srgb, #48195f 70%, white);
+  fill: color-mix(in srgb, #52207b 90%, white);
 }
 .civilopedia .schematic svg .rim.policy {
   stroke: #ed79eb;
-  stroke-opacity: 0.78;
+  stroke-opacity: 0.58;
 }
 .civilopedia .schematic svg .medal {
-  fill: #e0bce2;
-  stroke: #ed79eb;
-  stroke-width: 4;
+  fill: #ebd9ce;
+  stroke: #33124e;
+  stroke-width: 3;
 }
 .civilopedia
   .schematic
@@ -386,8 +386,8 @@
   stroke: #ceba9680;
 }
 [saved-theme="dark"] .civilopedia .schematic svg .panel.policy {
-  fill: color-mix(in srgb, #31114b 70%, white);
-  stroke: #a553b5;
+  fill: color-mix(in srgb, #40195e 88%, white);
+  stroke: #ac76b9;
 }
 [saved-theme="dark"] .civilopedia .schematic svg .quarter-fill {
   fill: color-mix(in srgb, #280d3f 90%, white);
