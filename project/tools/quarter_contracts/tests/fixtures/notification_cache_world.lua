@@ -5,7 +5,12 @@ DB = {MakeHash=function(value)
     local result=0; for i=1,#value do result=(result*31+string.byte(value,i))%2147483647; end
     return result;
 end};
-Locale={Lookup=function(value,...) return value; end};
+-- Retain interpolation arguments to verify signs, stack deltas and plural
+-- counts without requiring the game's localization database.
+Locale={Lookup=function(value,...)
+    if select('#',...)==0 then return value end
+    return table.concat({value,...},'|')
+end};
 local effect='TEST_EFFECT';
 GameInfo={CSC_AbilityAttachModifiers=function()
     local ids={'TEST_ATTACH','OTHER_SELLER','UNRESOLVED'}
@@ -26,7 +31,22 @@ local cache=nil;
 function ReadCustomData() return cache; end
 function WriteCustomData(key,value) cache=value; end
 local sent={};
-NotificationManager={SendNotification=function(player,kind,data) table.insert(sent,kind); end};
+local expected={
+    {'NEW','New|+4|+2|2'},
+    {'INCREASED','Increased|+2|+1|1'},
+    {'DECREASED','Decreased|-4|-2|2'},
+    {'REMOVED','Removed|-2|-1|1'},
+}
+NotificationManager={SendNotification=function(player,kind,data,x,y)
+    local event,amount=table.unpack(expected[#sent+1])
+    local prefix='LOC_NOTIFICATION_HENNO_'..event..'_CITY_QUARTER_ABILITY_'
+    assert(player==0 and kind==DB.MakeHash('NOTIFICATION_CSC_TEST_EFFECT_'..event))
+    assert(data[ParameterTypes.MESSAGE]==prefix..'MESSAGE')
+    assert(data[ParameterTypes.SUMMARY]==prefix..'SUMMARY|Test|'..amount)
+    local location=data[ParameterTypes.LOCATION]
+    assert(data.AlwaysUnique and x==1 and y==2 and location.x==x and location.y==y)
+    table.insert(sent,kind)
+end};
 local count=2;
 local city={GetID=function() return 7; end,GetX=function() return 1; end,GetY=function() return 2; end,GetName=function() return 'Test'; end};
 Players={[0]={GetCities=function() return {Members=function()

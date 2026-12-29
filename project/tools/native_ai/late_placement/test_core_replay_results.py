@@ -2,9 +2,20 @@
 import unittest
 
 from core_replay_results import census, contrast, fingerprints, parse_timers
+from notification_replay_audit import check_alerts
 
 
 class ReplayChecks(unittest.TestCase):
+    def test_notification_witness_checks_both_delivery_and_reloads(self):
+        log = 'CSC_ALERT_LIVE\t225\t0\t12\t3\t2\t1\t1\n'
+        receipt = 'CSC_ALERT_CENSUS\ttrue\t144,40,0,12,0,12,12,80'
+        self.assertEqual(check_alerts(log, receipt, 1)['sent'], 2)
+        for events, evidence in [('', receipt), (log[:-2] + '0', receipt),
+                                 (log, receipt.replace('12,0', '12,1')),
+                                 (log, receipt.replace('40,0', '40,1'))]:
+            with self.assertRaises(ValueError):
+                check_alerts(events, evidence, 1)
+
     def test_optional_watcher_rows_and_shared_facts(self):
         common = ['QUARTER\tBAKERS\t2\t5\t120\ttrue']
         rich = ['ADJACENCY\tBAKERS\t2\t5\t120\t1\t1\t1\t1'] + common
