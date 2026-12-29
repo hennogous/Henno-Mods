@@ -75,6 +75,8 @@ for (const p of pages) {
     redirect("reference/" + p.key + ".html", p.url)
   }
 }
+for (const suffix of [".html", "/index.html"])
+  redirect(framework + "/gameplay-design" + suffix, base + framework + "/transactions/")
 for (const key of ["transactions", "social-classes"]) {
   for (const suffix of [".html", "/index.html"])
     redirect("design/" + key + suffix, base + framework + "/" + key + "/")

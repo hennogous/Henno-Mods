@@ -45,8 +45,13 @@ const schematic = p.icon ? model(p.key) : null
 const article = schematic ? quarterArticle(schematic, p.html) : null
 const groups = { design: "Design", quarters: "Quarters", Extras: "Extras" }
 const home = pages[0].url
-const chapters = pages.filter((x) => x.parent === framework)
-const oldAnchors = Object.fromEntries(chapters.map((c) => [c.titleAnchor, c.url]))
+const chapters = pages.filter((x) => x.id.startsWith(framework + "/"))
+const oldAnchors = Object.fromEntries(
+  chapters.filter((c) => c.titleAnchor).map((c) => [c.titleAnchor, c.url]),
+)
+oldAnchors["high-level-gameplay-design"] = oldAnchors.transactions =
+  base + framework + "/transactions/"
+oldAnchors.services = base + framework + "/services/"
 const accent = guide
   ? "#88378e"
   : { bakers: "#57751e", tailors: "#88378e", apothecaries: "#166887" }[p.key] || "#176360"
@@ -134,16 +139,34 @@ const accent = guide
                       <a href={x.url} aria-current={x.id === p.id ? "page" : undefined}>
                         {x.title}
                       </a>
-                      <details open={p.parent === framework || p.id === framework}>
+                      <details open={p.id === framework || p.id.startsWith(framework + "/")}>
                         <summary aria-label="Supply Chain Framework chapters"></summary>
                         <ul>
-                          {chapters.map((c) => (
-                            <li>
-                              <a href={c.url} aria-current={p.id === c.id ? "page" : undefined}>
-                                {c.navTitle || c.title}
-                              </a>
-                            </li>
-                          ))}
+                          {chapters
+                            .filter((c) => c.parent === framework)
+                            .map((c) => (
+                              <li>
+                                <a href={c.url} aria-current={p.id === c.id ? "page" : undefined}>
+                                  {c.navTitle || c.title}
+                                </a>
+                                {chapters.some((child) => child.parent === c.id) && (
+                                  <ul>
+                                    {chapters
+                                      .filter((child) => child.parent === c.id)
+                                      .map((child) => (
+                                        <li>
+                                          <a
+                                            href={child.url}
+                                            aria-current={p.id === child.id ? "page" : undefined}
+                                          >
+                                            {child.navTitle || child.title}
+                                          </a>
+                                        </li>
+                                      ))}
+                                  </ul>
+                                )}
+                              </li>
+                            ))}
                         </ul>
                       </details>
                     </div>

@@ -63,16 +63,25 @@
 }
 .framework-nav ul {
   list-style: none;
-  margin: 0 0 6px 18px;
-  padding: 0 0 0 6px;
+  margin: 0 0 6px 12px;
+  padding: 0 0 0 4px;
   border-left: 1px solid #bb946260;
+}
+.framework-nav ul ul {
+  margin: 0 0 4px 12px;
+  padding-left: 3px;
+}
+.framework-nav ul ul a {
+  font-size: 14px;
+  padding-block: 4px;
 }
 .framework-nav li {
   margin: 0;
 }
 .framework-nav li a {
   font-size: 15px;
-  padding: 5px 6px 5px 10px;
+  padding: 5px 3px 5px 9px;
+  text-wrap: balance;
 }
 .civilopedia aside .cap {
   font: 640 17px/1.35 var(--serif);

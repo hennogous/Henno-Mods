@@ -32,8 +32,10 @@ build time. The six Framework diagrams share `framework-data.js` and support hov
 
 The Framework chapter pages come from the level 2 and 3 headings in
 `content/design/supply-chain-framework.md`. Keep that source together for
-the gameplay tests. The chapter routes and sidebar titles live in
-`site/src/content.mjs`. Social Classes has its own Markdown source and
+the gameplay tests. Level 3 pages appear under the preceding level 2 page
+in the sidebar. Chapter routes and abbreviated sidebar labels live in
+`site/src/content.mjs`. Update the route key when renaming a heading.
+Social Classes has its own Markdown source and
 appears last in the group. The landing page forwards old chapter bookmarks.
 
 `content/design/materials.md` supplies the illustrated lists on Materials and
