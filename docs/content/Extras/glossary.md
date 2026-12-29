@@ -40,11 +40,11 @@ A Cotton tile can help a Tailors’ Quarter before it has a Plantation. To see w
 
 **Specialty goods** — Products made at [[stage-4|stage 4]] for selected buildings and Wonders. Sales scale with each complete group of five Citizens in the customer’s city. Stage 4 requires stage 2 and can be built before stage 3.
 
-**Goods sales** — The fifth stage of the chain. A customer such as a Temple buys finished goods from a nearby Quarter. An eligible trade route can also carry goods to another city.
+**Goods sales** — A customer such as a Temple buys finished goods from a nearby Quarter. An eligible trade route can also carry goods to another city.
 
 ## Transactions
 
-**Transaction** — An exchange that gives yields to both sides. The [[transactions|Transactions]] chapter explains the three parts of a sale.
+**Transaction** — An exchange that gives yields to both sides. The [[transactions|Adjacencies & Transactions]] chapter explains the three parts of a sale.
 
 **Seller** — The improvement or building providing materials or goods. A Textile Workshop sells cloth to a Tailor.
 
@@ -68,7 +68,7 @@ A Cotton tile can help a Tailors’ Quarter before it has a Plantation. To see w
 
 **Citizen slot** — Space for one Specialist in a district. Assigning a Citizen to the slot earns the listed yields.
 
-**Service** — A benefit established when an eligible customer borders a locally supplied producer and you have the required technology or civic. For example, a Temple beside a supplied Tailor can establish a Sacristan at Divine Right. See [[services|Services]] for other examples.
+**Service** — A benefit established when an eligible customer borders a locally supplied producer and you have the required technology or civic. For example, a Temple beside a supplied Tailor can establish a Sacristan at Divine Right. See [[services|Stage 5: Services]] for other examples.
 
 **Service Provider** — The occupation created by a Service, such as a Sacristan or Dockmaster. The Service appears automatically when its conditions are met.
 

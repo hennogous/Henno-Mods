@@ -25,14 +25,13 @@ const link = (file) => base + (slug(file) ? slug(file) + "/" : "")
 // Each heading has a stable route, even when its display title changes.
 export const framework = "design/supply-chain-framework"
 const chapters = {
-  "high-level-gameplay-design": ["gameplay-design", "Gameplay design"],
-  transactions: ["transactions", "Transactions"],
-  "stage-1-materials-extraction": ["materials-extraction", "Materials extraction"],
-  "stage-2-4-quarters": ["quarters", "Quarters"],
+  "adjacencies--transactions": ["transactions"],
+  "stage-1-materials-extraction": ["materials-extraction"],
+  "stage-2-4-quarters": ["quarters"],
   "stage-2--intermediary-goods-building": ["stage-2", "Stage 2 · Intermediary goods"],
   "stage-3--consumer-goods-building": ["stage-3", "Stage 3 · Consumer goods"],
   "stage-4---specialty-goods-building": ["stage-4", "Stage 4 · Specialty goods"],
-  services: ["services", "Services"],
+  "stage-5-services": ["services"],
 }
 const documents = sources.flatMap((file) => {
   const source = fs.readFileSync("../content/" + file + ".md", "utf8").replace(/\r/g, "")
@@ -44,20 +43,27 @@ const documents = sources.flatMap((file) => {
   if (file === "design/social-classes")
     return { ...doc, file: framework + "/social-classes", parent: framework }
   if (file !== framework) return doc
-  const [intro, ...parts] = doc.markdown.split(/^#{2,3} (.+)$/m)
+  const [intro, ...parts] = doc.markdown.split(/^(#{2,3}) (.+)$/m)
   const result = [{ ...doc, markdown: intro }]
   const slugger = new GithubSlugger()
-  for (let i = 0; i < parts.length; i += 2) {
-    const anchor = slugger.slug(parts[i])
-    if (!chapters[anchor]) throw Error("Missing Framework route for " + parts[i])
+  // Nest ### pages under the preceding ## page without changing their public URLs.
+  let section
+  for (let i = 0; i < parts.length; i += 3) {
+    const nested = parts[i] === "###"
+    const heading = parts[i + 1]
+    const anchor = slugger.slug(heading)
+    if (!chapters[anchor]) throw Error("Missing Framework route for " + heading)
+    if (nested && !section) throw Error("Missing Framework parent for " + heading)
     const [path, navTitle] = chapters[anchor]
+    const chapter = framework + "/" + path
+    if (!nested) section = chapter
     result.push({
-      file: framework + "/" + path,
-      title: parts[i].replace("Stage 2-4:", "Stages 2–4:").replace("4 - ", "4 – "),
+      file: chapter,
+      title: heading.replace("Stage 2-4:", "Stages 2–4:").replace("4 - ", "4 – "),
       navTitle,
       anchor,
-      parent: framework,
-      markdown: parts[i + 1],
+      parent: nested ? section : framework,
+      markdown: parts[i + 2],
     })
   }
   return result

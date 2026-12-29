@@ -54,6 +54,7 @@ const sections = {
   lights: ["City Lights", "Optional districts"],
   supplier: ["Supplier Quarter", "District adjacency"],
   exchange: ["Transaction"],
+  stage5: ["Services", "Stage 5"],
   legend: ["Reading the diagram"],
 }
 const links = [],
@@ -392,15 +393,11 @@ function full(rate, five) {
   bottomBonus("lights", 786, "production")
   bottomBonus("lights", 940, "gold")
   bottomBonus("supplier", 1180, "production")
-  group(
-    "exchange",
-    () => {
-      marker(160, 921, 5)
-      text(160, 974, "Goods sales", 23)
-    },
-    "stage5",
-  )
-  links.push(["stage5", "market", "sales2", "sales3", "sales4", "routes"])
+  group("stage5", () => {
+    marker(160, 921, 5)
+    text(160, 974, "Services", 23)
+  })
+  for (const id of ["sales2", "sales3", "sales4"]) links.push(["stage5", id, id + "Service"])
 }
 function materialsView() {
   area(149, 432, 1162, 363, 730, 610)

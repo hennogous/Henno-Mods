@@ -80,11 +80,10 @@ for (const view of ["schematic", "civilopedia", "design", "atlas", "ledger", "ca
     }
   }
 }
-const children = pages.filter((p) => p.parent === framework)
+const children = pages.filter((p) => p.id.startsWith(framework + "/"))
 assert.deepEqual(
   children.map((p) => p.key),
   [
-    "gameplay-design",
     "transactions",
     "materials-extraction",
     "quarters",
@@ -102,9 +101,27 @@ for (const key of ["transactions", "social-classes"]) {
       base + framework + "/" + key + "/",
     )
 }
-assert.equal(pages.filter((p) => p.title === "Transactions").length, 1)
+for (const suffix of [".html", "/index.html"]) {
+  const page = load(read(framework + "/gameplay-design" + suffix))
+  assert.equal(page("link[rel=canonical]").attr("href"), urlFor(framework + "/transactions/"))
+}
+assert.deepEqual(
+  children.filter((p) => p.parent === framework + "/quarters").map((p) => p.key),
+  ["stage-2", "stage-3", "stage-4"],
+)
+for (const [key, title] of Object.entries({
+  transactions: "Adjacencies & Transactions",
+  "materials-extraction": "Stage 1: Materials extraction",
+  quarters: "Stages 2–4: Quarters",
+  services: "Stage 5: Services",
+})) {
+  const page = children.find((p) => p.key === key)
+  assert.equal(page.title, title)
+  assert.equal(page.navTitle ?? page.title, title)
+}
 const transactionText = children.find((p) => p.key === "transactions").text
 for (const term of [
+  "placement of Quarters",
   "Seller",
   "Buyer",
   "Customer",
@@ -636,6 +653,12 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       .toArray()
       .map((el) => el.attribs.href),
     children.map((p) => p.url),
+  )
+  assert.deepEqual(
+    $(".framework-nav li > ul > li > a")
+      .toArray()
+      .map((el) => el.attribs.href),
+    children.filter((p) => p.parent === framework + "/quarters").map((p) => p.url),
   )
   if (path.startsWith(framework + "/"))
     assert.equal(

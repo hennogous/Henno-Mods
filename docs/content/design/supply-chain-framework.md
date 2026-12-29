@@ -8,21 +8,21 @@ Each industry supply chain follows a structured progression with 5 distinct stag
 2. [[stage-2|Intermediate goods processing]]
 3. [[stage-3|Consumer goods production]]
 4. [[stage-4|Specialty goods production]]
-5. [[transactions|Goods sales]]
+5. [[services|Services]]
 
 Don't panic.
 
-Everything you see in this picture will make sense in a while, and this structure is the basis for understanding the mechanics of the entire mod. While there are some thematic variations in how this framework is implemented, it's about 80% consistent across the 8 Quarters.
+Everything you see in the schematic below will make sense in a while, and this structure is the basis for understanding the mechanics of the entire mod. While there are some thematic variations in how this framework is implemented, it's about 80% consistent across the 8 Quarters.
 
 <div class="quarter-schematic" style="--diagram-ratio: 1600 / 1160"><iframe title="Interactive Supply Chain Framework" src="static/schematics/framework/" allowfullscreen></iframe><a href="static/schematics/framework/" target="_blank" rel="noopener" data-no-popover>Open the full diagram in a new tab ↗</a></div>
 
-## High-level gameplay design
+## Adjacencies & Transactions
 
-* In order to simplify gameplay with this mod later on, especially for the AI, a lot of strategic decisions have been frontloaded into the placement of Quarters. This is the main reason for the extensive use of adjacencies to guide players to place their Quarters adjacent to resources that feed the supply chain (stage 1), as well as the districts with which each Quarter later interacts.
-   * Adjacencies from specific resources employ a custom adjacency system that allows for more granular control of adjacencies.
-* This adjacency-driven configuration then sets up the more detailed [[transactions|transactions]] between supply chain actors that unfold as the player progresses through the build trees of the respective districts, as well as the tech / civic trees. Decisions in the middle part of the gameplay of the mod (stages 2-5) are therefore mostly driven by opportunity cost, prioritisation of further investment in Quarters, along with specialist management, rather than detailed micro-management of transactions for each Quarter in a potentially wide empire.
+In order to simplify gameplay with this mod later on, especially for the AI, a lot of strategic decisions have been frontloaded into the placement of Quarters. This is the main reason for the extensive use of adjacencies to guide players to place their Quarters adjacent to resources that feed the supply chain (stage 1), as well as the districts with which each Quarter later interacts.
 
-## Transactions
+Adjacencies from specific resources employ a custom adjacency system that allows for more granular control of adjacencies.
+
+This adjacency-driven configuration then sets up the more detailed transactions between supply chain actors that unfold as the player progresses through the build trees of the respective districts, as well as the tech / civic trees. Decisions in the middle part of the gameplay of the mod (stages 2-5) are therefore mostly driven by opportunity cost, prioritisation of further investment in Quarters, along with specialist management, rather than detailed micro-management of transactions for each Quarter in a potentially wide empire.
 
 The mod introduces the concept of a transaction as an atomic pattern for the yields provided by an interaction between adjacent actors in a supply chain, and is an abstract modelling of the concepts of Supply, Demand and Payment.
 
@@ -177,7 +177,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various {
    * +1 {{production}} Production and +1 {{gold}} Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 {{amenity}} Amenity to the origin city in return, if the stage 4 building is locally supplied and the origin city does not have a Quarter of this type.
       * Trade routes allow sales even without an adjacent customer building.
 
-## Services
+## Stage 5: Services
 
 Services are the capstones of well-planned supply chains and represent how a stable goods economy enables a service economy. Services are implemented as an invisible building granted in the adjacent customer district once the appropriate supplier, customer, era unlock, and material-supply requirements are all met.
 
