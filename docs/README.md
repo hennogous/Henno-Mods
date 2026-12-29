@@ -28,7 +28,13 @@ art and structured rules. The build compares those rules against the published
 Markdown. `site/src/tailors/quarters.mjs` maps each Quarter’s producers,
 customers and unlocks to the shared schematic, hover paths and cards.
 `pedia.mjs` reads the English chapters from the mod’s localization SQL at
-build time. The six Framework diagrams share `framework-data.js`.
+build time. The six Framework diagrams share `framework-data.js` and support hover and keyboard highlighting.
+
+`content/design/materials.md` supplies the illustrated lists on Materials and
+all three Quarter pages. Keep the equivalent Markdown rows in each Quarter
+in sync for search and plain-text readers. Use `site/assets/images/materials/`
+for the scalable text icons. The eight-Quarter backups in `archive/` are
+outside the site build.
 
 The [Pages workflow](../.github/workflows/deploy.yml) builds `site/` on
 changes under `docs/` on main and publishes only `site/dist/`. The URL

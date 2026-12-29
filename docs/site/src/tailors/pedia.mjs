@@ -1,6 +1,6 @@
+import { textIcons } from "../content.mjs"
 import { readFileSync } from "node:fs"
 import { DatabaseSync } from "node:sqlite"
-import { base } from "../../settings.mjs"
 
 // Build only. Let the mod's localization SQL assemble the same customer
 // chapters it creates in game, including the shared Market and wonder pages.
@@ -86,9 +86,7 @@ export function pedia(q) {
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
       .replace(/\{\{(\w+)\}\}/g, (_, k) =>
-        ["base", "spec", "sales", "goods"].includes(k)
-          ? `<img class="y-icon" alt="" src="${base}images/CSC_TextIcons_${k[0].toUpperCase() + k.slice(1)}.png">`
-          : art(k, "y-icon"),
+        textIcons[k] ? `<img class="y-icon" alt="" src="${textIcons[k]}">` : art(k, "y-icon"),
       )
   function list(items) {
     return (

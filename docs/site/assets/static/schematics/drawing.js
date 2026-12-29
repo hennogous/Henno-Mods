@@ -12,7 +12,8 @@ let state,
   selected = "",
   v = ""
 
-const esc = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+const esc = (s) =>
+  String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
 const labels = {
   science: "Science",
   faith: "Faith",
@@ -102,7 +103,9 @@ function group(id, fn, part = id, tip = sections[id][0]) {
     part +
     '" data-id="' +
     id +
-    '" role="button" tabindex="0" aria-label="' +
+    '" role="' +
+    (dialog ? "button" : "group") +
+    '" tabindex="0" aria-label="' +
     esc(tip) +
     '" class="' +
     (id === selected ? "chosen" : "") +
@@ -124,7 +127,8 @@ function arrow(points, col = ink, dots = false, sw = 3.5) {
       next = points[i + 1]
     const length = ([u, w]) => Math.hypot(u - x, w - y)
     const r = Math.min(28, length(prev) / 2, length(next) / 2)
-    const inset = (p) => [x + ((p[0] - x) * r) / length(p), y + ((p[1] - y) * r) / length(p)].join(" ")
+    const inset = (p) =>
+      [x + ((p[0] - x) * r) / length(p), y + ((p[1] - y) * r) / length(p)].join(" ")
     d += " L" + inset(prev) + " Q" + x + " " + y + " " + inset(next)
   }
   d += " L" + a.join(" ")
@@ -188,7 +192,9 @@ function band(x, y, angle, c, len = 100) {
     angle +
     ") scale(" +
     len / 100 +
-    ' 1)" d="M0 0L82 -6L82 -12L100 0L82 12L82 6Z" fill="' +
+    " " +
+    Math.min(1, len / 100) +
+    ')" d="M0 0L79 -5L79 -12L100 0L79 12L79 5Z" fill="' +
     c +
     '" stroke="' +
     c +
@@ -205,10 +211,12 @@ function clearTrace() {
   hovered = focusPart = active = ""
   map.classList.remove("tracing")
   delete map.dataset.trace
-  map.querySelectorAll(".related,.primary").forEach((el) => el.classList.remove("related", "primary"))
+  map
+    .querySelectorAll(".related,.primary")
+    .forEach((el) => el.classList.remove("related", "primary"))
 }
 function trace() {
-  const key = dialog.open ? "" : hovered || focusPart
+  const key = dialog?.open ? "" : hovered || focusPart
   if (key === active) return
   active = key
   const visible = new Set([key])
@@ -226,7 +234,7 @@ function part(el) {
   return el.closest?.("[data-part]")?.dataset.part || ""
 }
 map.addEventListener("pointerover", (e) => {
-  if (e.pointerType === "touch" || dialog.open) return
+  if (e.pointerType === "touch" || dialog?.open) return
   hovered = part(e.target)
   trace()
 })
@@ -252,11 +260,11 @@ const img = (k, c = "y") =>
   '<img class="' + c + '" src="' + icons[k] + '" alt="' + (labels[k] || "") + '">'
 
 // Keep the Markdown hierarchy when showing a whole building or a single exchange.
-const textIcons = { base: "Base", spec: "Spec", sales: "Sales", goods: "Goods" }
+const textIcons = { base: "base", spec: "specialty", sales: "sales", goods: "goods" }
 function ruleText(text) {
   return esc(text).replace(/\{\{(\w+)\}\}/g, (_, key) => {
     if (textIcons[key])
-      return `<img class="y" src="../../../images/CSC_TextIcons_${textIcons[key]}.png" alt="">`
+      return `<img class="y" src="../../../images/materials/${textIcons[key]}.svg" alt="">`
     return icons[key] ? img(key) : ""
   })
 }
@@ -278,26 +286,29 @@ function designRules(refs, headings = []) {
   return html + refs.map((rule, i) => "<h4>" + esc(headings[i]) + "</h4>" + list([rule])).join("")
 }
 
-dialog.addEventListener("close", () => {
-  selected = ""
-  map.querySelectorAll(".chosen").forEach((el) => el.classList.remove("chosen"))
-})
-$("close").onclick = () => dialog.close()
-dialog.onclick = (e) => {
-  if (e.target === dialog) {
-    let r = dialog.getBoundingClientRect()
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
-      dialog.close()
+// Only the original standalone Quarter drawings have details.
+if (dialog) {
+  dialog.addEventListener("close", () => {
+    selected = ""
+    map.querySelectorAll(".chosen").forEach((el) => el.classList.remove("chosen"))
+  })
+  $("close").onclick = () => dialog.close()
+  dialog.onclick = (e) => {
+    if (e.target === dialog) {
+      let r = dialog.getBoundingClientRect()
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+        dialog.close()
+    }
   }
-}
-map.onclick = (e) => {
-  const el = e.target.closest("[data-id]")
-  if (el) show(el.dataset.id)
-}
-map.onkeydown = (e) => {
-  if (["Enter", " "].includes(e.key) && e.target.dataset.id) {
-    e.preventDefault()
-    show(e.target.dataset.id)
+  map.onclick = (e) => {
+    const el = e.target.closest("[data-id]")
+    if (el) show(el.dataset.id)
+  }
+  map.onkeydown = (e) => {
+    if (["Enter", " "].includes(e.key) && e.target.dataset.id) {
+      e.preventDefault()
+      show(e.target.dataset.id)
+    }
   }
 }
 

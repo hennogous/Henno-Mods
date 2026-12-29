@@ -12,11 +12,10 @@ const files = [
   "design/supply-chain-framework",
   "design/transactions",
   "design/social-classes",
-  "quarters/index",
+  "design/materials",
   "quarters/bakers",
   "quarters/tailors",
   "quarters/apothecaries",
-  "Extras/materials",
   "Extras/compatibility",
   "Extras/tailors-story",
   "Extras/tailors-map",
@@ -56,11 +55,12 @@ for (const key of ["bakers", "tailors", "apothecaries"]) {
   badges.set(key, icons.quarter)
   for (const [name, uri] of Object.entries(icons)) if (!yields.has(name)) yields.set(name, uri)
 }
-for (const key of ["Base", "Spec", "Sales", "Goods"]) {
-  const name = "CSC_TextIcons_" + key + ".png"
-  images.set(name, fs.readFileSync("../content/images/" + name))
-  yields.set(key.toLowerCase(), base + "images/" + name)
-}
+export const textIcons = Object.fromEntries(
+  Object.entries({ base: "base", spec: "specialty", sales: "sales", goods: "goods" }).map(
+    ([key, file]) => [key, base + "images/materials/" + file + ".svg"],
+  ),
+)
+for (const [key, url] of Object.entries(textIcons)) yields.set(key, url)
 function image(key, uri) {
   if (!uri) throw Error("Unknown icon " + key)
   if (uri.startsWith(base)) return uri
@@ -116,7 +116,21 @@ export const pages = documents.map(({ file, title, markdown }) => {
     .filter((_, el) => $(el).text().trimStart().startsWith("Maintenance cost:"))
     .addClass("maintenance")
   if (badges.has(key)) $(".quarter-schematic").remove()
-  const text = $.root().text().replace(/\s+/g, " ").trim()
+  const text = $.root()
+    .text()
+    .replace(/\s+/g, " ")
+    .replace("Italicized materials require", "Materials marked with * require")
+    .trim()
+  // Keep the plain Markdown rows searchable. Materials.astro renders the
+  // same four groups with illustrations in place of the old text table.
+  if (badges.has(key)) {
+    const table = $(".table").first()
+    table
+      .next("p")
+      .filter((_, el) => $(el).text().startsWith("Italicized materials"))
+      .remove()
+    table.remove()
+  }
   $(".quarter-schematic").each((_, el) => {
     const frame = $(el).find("iframe"),
       src = frame.attr("src")

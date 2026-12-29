@@ -1,10 +1,14 @@
 ---
-title: Materials Table
+title: Materials
 ---
 
-# Materials Table
+# Materials
 
-Many resources from the standard game (including Rise & Fall, Gathering Storm and the New Frontier Pass) have been mapped as either base materials or specialty materials for use in supply chains. Italicized materials require **Include animal resources**. This setting renames Cattle to Dairy and Sheep to Wool. Sheep qualify either way.
+Many resources from the standard game (including Rise & Fall, Gathering Storm and the New Frontier Pass) have been mapped as either {{base}} Base Materials or {{spec}} Specialty Materials for use in supply chains.
+
+Supply chains also use resources from popular mods. Enable **Remove unused modded resources** to keep only the resources from those mods that supply a Quarter. Select a mod code below to see its source.
+
+Materials marked with **\*** require **Include animal resources**. This setting renames Cattle to Dairy and Sheep to Wool. Sheep qualify either way.
 
 | Quarter | Base materials (Standard) | Base materials (Mods) | Specialty materials (Standard) | Specialty materials (Mods) |
 |---------|--------------------------|----------------------|-------------------------------|---------------------------|

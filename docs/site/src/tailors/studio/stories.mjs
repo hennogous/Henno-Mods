@@ -79,7 +79,7 @@ const scene = (kind) =>
   materials[kind]
     .map(([k, label], i) => `<span data-scene="${kind}" data-index="${i}">${scenes[label]} </span>`)
     .join("")
-export const sourceNote = `<small>* Requires Include animal resources. Sheep qualify either way. <a href="${base}Extras/materials/">Material sources ↗</a></small>`
+export const sourceNote = `<small>* Requires Include animal resources. Sheep qualify either way. <a href="${base}design/materials/">Material sources ↗</a></small>`
 export function destinations(list = buyers) {
   return `<div class="destinations">${list.map((b) => go("story-" + b.key, `${mark(b.key)}<span><small>${b.title} · ${b.job?.[1] || "Sale"}</small><strong>${tales[b.key][0]}</strong></span>${b.job ? icon(b.job[0]) : "›"}`, "destination m" + b.i)).join("")}</div>`
 }
