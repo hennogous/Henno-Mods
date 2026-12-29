@@ -277,17 +277,11 @@ dialog.building-card {
     url("./ui/lightbulb.svg") center 48% / 56% no-repeat,
     var(--service-medallion);
 }
-.good-to-know > div > strong:first-child {
-  color: var(--headline);
-  font: 650 1.12em/1.2 var(--serif);
+.good-to-know > div > :first-child {
+  margin-top: 0;
 }
-.good-to-know p {
-  margin: 0.25em 0 0;
-}
-@media (max-width: 520px) {
-  .good-to-know::after {
-    align-self: start;
-  }
+.good-to-know > div > :last-child {
+  margin-bottom: 0;
 }
 :is(.building-card, .rule-section) .stat-box h3 {
   display: block;

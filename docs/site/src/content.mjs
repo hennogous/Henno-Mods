@@ -131,9 +131,7 @@ export const pages = documents.map(({ file, title, markdown, navTitle, anchor, p
     if (!first.is("p") || !marker.test(first.html())) return
     first.html(first.html().replace(marker, ""))
     if (!first.html().trim()) first.remove()
-    const note = $(
-      '<div class="stat-box good-to-know" role="note"><div><strong>Good to know</strong> </div></div>',
-    )
+    const note = $('<div class="stat-box good-to-know" role="note"><div></div></div>')
     note.children().append(quote.contents())
     quote.replaceWith(note)
   })
