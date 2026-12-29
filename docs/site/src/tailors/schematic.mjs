@@ -268,9 +268,22 @@ function quarter() {
 
 // The customer sits inside its district. The narrow, coloured pair of arrows
 // is the district exchange, separate from the building sale.
+// Share each district's icon and text centre with its entire exchange.
+const districtY = (y, reverse = false) => y + (reverse ? 64 : 196)
+function sideBonus(id, x, y, yieldKey, east = false) {
+  const dx = east ? 51 : -51
+  return part(
+    id,
+    band(x - dx, y - 14, east ? 0 : 180, yieldKey) +
+      band(x + dx, y + 14, east ? 180 : 0, "gold") +
+      amount(x, y - 53, 1, yieldKey) +
+      amount(x, y + 53, 1, "gold"),
+    [x - 65, y - 77, 130, 154],
+  )
+}
 function district(b, x, y, reverse = false) {
   const by = reverse ? y + 174 : y + 80,
-    dy = reverse ? y + 64 : y + 196
+    dy = districtY(y, reverse)
   const building =
     panel(x + 26, by - 56, 267, 113, "inset") +
     icon(x + 72, by, b.key, 76) +
@@ -296,6 +309,14 @@ function civic(x, y, key, lines) {
       lines.map((s, i) => label(x, y + 100 + i * 28, s, 25, "headline civic-name")).join(""),
   )
 }
+// Leave the middle of vertical civic connectors clear for the Service.
+function benefits(x, y, n, yieldKey, person) {
+  return (
+    amount(x - 86, y, n, yieldKey, 25) +
+    amount(x + 11, y, 1, person, 25) +
+    amount(x + 94, y, 1, "citizen", 25)
+  )
+}
 function west() {
   const [light, market] = buyers
   const harbor =
@@ -303,14 +324,12 @@ function west() {
     district(light, 63, 600) +
     part(
       "dock",
-      path("M221 471V620", "service", false) +
-        amount(123, 510, "20%", "production", 25) +
-        label(125, 548, "Naval units", 21, "muted") +
-        label(117, 576, "through Renaissance", 19, "muted") +
-        amount(275, 510, 1, "admiral", 24) +
-        amount(349, 510, 1, "citizen", 24) +
-        label(309, 553, light.job[1], 22, "subtitle job-name"),
-      [39, 481, 352, 109],
+      '<path class="line service" d="M221 471V485"/>' +
+        label(221, 509, light.job[1], 26, "subtitle job-name") +
+        benefits(221, 537, "20%", "production", "admiral") +
+        label(221, 574, "Naval units through Renaissance", 20, "muted") +
+        path("M221 583V620", "service", false),
+      [39, 470, 352, 123],
     ) +
     part(
       "lighthouseSale",
@@ -329,19 +348,8 @@ function west() {
   return (
     harbor +
     sales +
-    [786, 1065]
-      .map((y, i) => {
-        const k = i === 0 ? "production" : "culture"
-        return part(
-          i ? "hubBonus" : "harborBonus",
-          band(507, y - 14, 180, k) +
-            band(405, y + 14, 0, "gold") +
-            amount(454, y - 53, 1, k) +
-            amount(454, y + 53, 1, "gold"),
-          [389, y - 77, 130, 154],
-        )
-      })
-      .join("")
+    sideBonus("harborBonus", 456, districtY(600), "production") +
+    sideBonus("hubBonus", 456, districtY(1004, true), "culture")
   )
 }
 function south() {
@@ -369,10 +377,8 @@ function south() {
     part(
       "sacristan",
       path("M359 1575H716", "service", false) +
-        amount(467, 1533, "10%", "faith") +
-        amount(596, 1533, 1, "prophet") +
-        amount(443, 1615, 1, "citizen", 25) +
-        label(568, 1623, temple.job[1], 25, "subtitle job-name"),
+        label(530, 1546, temple.job[1], 26, "subtitle job-name") +
+        benefits(530, 1615, "10%", "faith", "prophet"),
       [365, 1500, 320, 151],
     )
   const lights =
@@ -398,11 +404,11 @@ function south() {
   return (
     holy +
     lights +
-    [1098, 1370, 1545]
+    [1110, 1370, 1545]
       .map((x) => {
         const k = x === 1370 ? "production" : "gold"
         return part(
-          x === 1098 ? "holyBonus" : x === 1370 ? "ruralBonus" : "boroughBonus",
+          x === 1110 ? "holyBonus" : x === 1370 ? "ruralBonus" : "boroughBonus",
           band(x - 13, 1385, 90, "culture", 85) +
             band(x + 13, 1470, -90, k, 85) +
             amount(x - 55, 1429, 1, "culture", 22) +
@@ -418,24 +424,16 @@ function east() {
   const square =
     district(amph, 1961, 415) +
     civic(2121, 802, "opera", ["Opera and", "Ballet"]) +
-    part("stage", path("M2121 798V676", "service", false)) +
     part("wonderUnlock", path("M2121 952V1012", "service", false)) +
     part(
       "stage",
-      amount(2008, 721, 2, "tourism", 23) +
-        amount(2077, 721, 1, "artist", 23) +
-        amount(2202, 721, 1, "citizen", 23) +
-        label(2210, 764, amph.job[1], 21, "subtitle job-name"),
-      [1960, 682, 345, 110],
+      path("M2121 706V676", "service", false) +
+        label(2121, 731, amph.job[1], 26, "subtitle job-name") +
+        benefits(2121, 761, 2, "tourism", "artist") +
+        '<path class="line service" d="M2121 782V798"/>',
+      [1960, 682, 345, 115],
     ) +
-    part(
-      "theaterBonus",
-      band(1824, 669, 0, "culture", 106) +
-        band(1930, 700, 180, "gold", 106) +
-        amount(1873, 629, 1, "culture") +
-        amount(1873, 744, 1, "gold"),
-      [1802, 603, 150, 167],
-    )
+    sideBonus("theaterBonus", 1877, districtY(415), "culture", true)
   const wonders = buyers
     .slice(4)
     .map((b, i) => {

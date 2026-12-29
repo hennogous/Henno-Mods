@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { DatabaseSync } from "node:sqlite"
-import { art, list, inline } from "./overview.mjs"
+import { art, list, inline, makers, buyers } from "./overview.mjs"
 
 // Build only. Let the mod's localization SQL assemble the same customer
 // chapters it creates in game, including the shared Market and wonder pages.
@@ -59,6 +59,35 @@ function inSidebar(rule) {
   )
 }
 
+const buildings = [...makers, ...buyers]
+const customerEffects = {
+  lighthouse: "2",
+  market: "3_MARKET",
+  temple: "3_TEMPLE",
+  amphitheater: "4_AMPHITHEATER",
+  bolshoi: "4_BOLSHOI",
+  broadway: "4_BROADWAY",
+  sydney: "4_SYDNEY",
+}
+
+// Match complete proper names in text only. Never link to the current page,
+// or mistake "Tailors' Quarter" for the Tailor building.
+function references(html, current) {
+  for (const { key, title } of buildings) {
+    if (key === current) continue
+    const name = new RegExp("\\b" + title + "s?\\b(?!['’]\\s+Quarter)", "g")
+    html = html.replace(name, (match) => '<a href="#card-' + key + '">' + match + "</a>")
+  }
+  return html
+}
+
+function keepAmounts(html) {
+  return html.replace(
+    /(\+?\d+(?:\.\d+)?%?) (<img [^>]+>)/g,
+    '<span class="amount-icon">$1 $2</span>',
+  )
+}
+
 export function chapters(key, host, producer, services) {
   const section = host === "Wonder" ? "WONDERS" : "BUILDINGS"
   const prefix = "LOC_PEDIA_" + section + "_PAGE_BUILDING_" + pageIDs[key] + "_CHAPTER_"
@@ -73,32 +102,37 @@ export function chapters(key, host, producer, services) {
   }
   const supply = chapter("CSCHAIN")
   const history = producer ? chapter("HISTORY") : null
-  // The shared Market chapter covers other Quarters too. Keep it intact.
-  // Other buyers have the exact gameplay bullets appended to the chapter.
+  // Customer effects also appear in older Supply Chains paragraphs. Resolve
+  // the actual exchange separately so each release shows it exactly once.
+  if (!producer && key !== "market") supply.paragraphs = supply.paragraphs.slice(0, 1)
   const rules = producer
     ? producer.rules.filter((rule) => !inSidebar(rule))
-    : key === "market"
-      ? [resolve("LOC_CSC_TAILORS_STAGE_3_MARKET_EFFECT")]
-      : supply.paragraphs.splice(1)
-  if (!rules.length) throw Error("Missing gameplay description for " + key)
-  // Keep the number with its icon when the line wraps.
-  let description = list(rules).replace(
-    /(\+?\d+(?:\.\d+)?%?) (<img [^>]+>)/g,
-    '<span class="amount-icon">$1 $2</span>',
-  )
-  for (const {
-    job: [key, name],
-  } of services) {
-    description = description.replace(
-      name,
-      () => '<strong class="concept">' + art(key, "y-icon") + " " + name + "</strong>",
-    )
+    : resolve("LOC_CSC_TAILORS_STAGE_" + customerEffects[key] + "_EFFECT").split(/(?:\[NEWLINE\])+/)
+  const ordinary = rules.filter((rule) => !/^At /.test(rule.text ?? rule))
+  const result = [{ heading: "Description", body: keepAmounts(list(ordinary)) }]
+  if (services.length) {
+    const rule = rules.find((r) => /^At /.test(r.text ?? r))
+    if (!rule) throw Error("Missing Service rule for " + key)
+    const civic = makers[services[0].i].civic
+    const bullets = rule.children ?? [rule.slice(("At " + civic + ", ").length)]
+    if (bullets.length !== services.length || !(rule.text ?? rule).startsWith("At " + civic))
+      throw Error("Unexpected Service rules for " + key)
+    const rows = bullets.map((text) => {
+      const service = services.find((b) => text.includes(b.job[1]))
+      if (!service) throw Error("Missing Service icon for " + text)
+      const [icon, name] = service.job
+      const line = inline(text[0].toUpperCase() + text.slice(1)).replace(
+        name,
+        '<strong class="concept">' + name + "</strong>",
+      )
+      return "<li>" + art(icon, "medallion") + "<span>" + keepAmounts(line) + "</span></li>"
+    })
+    const body =
+      "<p>At " + inline(civic) + ':</p><ul class="service-list">' + rows.join("") + "</ul>"
+    result.push({ heading: "Services", body })
   }
-  return [
-    { heading: "Description", body: description },
-    ...[supply, history].filter(Boolean).map(({ heading, paragraphs }) => ({
-      heading,
-      body: paragraphs.map((p) => "<p>" + inline(p) + "</p>").join(""),
-    })),
-  ]
+  for (const { heading, paragraphs } of [supply, history].filter(Boolean)) {
+    result.push({ heading, body: paragraphs.map((p) => "<p>" + inline(p) + "</p>").join("") })
+  }
+  return result.map(({ heading, body }) => ({ heading, body: references(body, key) }))
 }

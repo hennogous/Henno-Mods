@@ -55,11 +55,9 @@
 }
 .civilopedia aside a[aria-current] {
   color: #ffedc5;
-  background: linear-gradient(#654435, #482b24 55%, #543728);
-  box-shadow:
-    0 0 0 1px #130a09,
-    inset 0 0 0 1px #bd9362,
-    inset 0 0 0 3px #2c1614;
+  background: linear-gradient(90deg, #edc68926, transparent);
+  box-shadow: inset 2px 0 #eac685;
+  font-weight: 630;
 }
 .civilopedia main {
   position: relative;
@@ -257,6 +255,10 @@
 .civilopedia .schematic svg .rule {
   stroke-width: 1.9;
 }
+.civilopedia .schematic svg .panel.civic {
+  fill: #924869;
+  fill-opacity: 0.22;
+}
 .civilopedia .schematic svg .rim.civic {
   stroke: var(--civic);
   stroke-opacity: 0.72;
@@ -341,8 +343,8 @@
   stroke: #ceba9680;
 }
 [saved-theme="dark"] .civilopedia .schematic svg .panel.civic {
-  fill: #6f3346;
-  fill-opacity: 0.48;
+  fill: #994c70;
+  fill-opacity: 0.45;
 }
 [saved-theme="dark"] .civilopedia .schematic svg .panel.policy {
   fill: #59455d;
