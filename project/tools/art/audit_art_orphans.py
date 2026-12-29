@@ -127,14 +127,16 @@ def run(out,make_report=True):
     # Protect sibling-project consumers; packaging is not proof of use but is
     # still required for a safe physical-file removal plan.
     sibling_roots=set();sibling_refs=collections.defaultdict(list)
-    sibling=ROOT/'TaxesPolitics'
+    # The companion checkout is optional. Older workspaces still have the project in-tree.
+    sibling=ROOT.parent/'Taxes And Politics'/'TaxesPolitics'
+    if not sibling.is_dir():sibling=ROOT/'TaxesPolitics'
     if sibling.exists():
         for p in sibling.rglob('*'):
             if p.suffix.lower() not in DESCRIPTORS|{'.xlp','.sql','.lua','.xml'}:continue
             if any(s in p.parts for s in ['bin','obj','.git']):continue
             text=p.read_text(encoding='utf-8-sig',errors='replace')
             for token in re.findall(r'''["']([^"'\r\n]+)["']''',text):
-                for dst in resolve(token):sibling_roots.add(dst);sibling_refs[dst].append(p.relative_to(ROOT).as_posix())
+                for dst in resolve(token):sibling_roots.add(dst);sibling_refs[dst].append(p.relative_to(sibling.parent).as_posix())
     protected,_=closure(sibling_roots)
     # Use the cache only as independent evidence, never as authoritative roots:
     # it can retain old files and references after an AE assembly edit.

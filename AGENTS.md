@@ -92,12 +92,9 @@ Quarters: Bakers, Tailors, Apothecaries, Stonemasons, Carpenters, Blacksmiths, G
 
 ## Directory Structure
 
-The local ModBuddy solution workspace is `C:\Users\Shadow\Documents\Firaxis ModBuddy\Civilization VI\Henno Mods`. It currently contains sibling ModBuddy projects:
+The local ModBuddy solution workspace is `C:\Users\Shadow\Documents\Firaxis ModBuddy\Civilization VI\Henno Mods`.
 
-| Folder | Project | Purpose |
-|---|---|---|
-| `Civ Supply Chains/` | Civ Supply Chains | Active CSC mod content. |
-| `TaxesPolitics/` | Taxes And Politics | Parked/future Taxes & Politics work, including the Specialty Products/Aristocrat prototype moved out of CSC. |
+Taxes & Politics has its own private repository, `hennogous/TaxesPolitics`, checked out beside this workspace at `..\Taxes And Politics`. Its solution is `Taxes And Politics.civ6sln` and the project folder is `TaxesPolitics`. Keep the companion design and prototype there.
 
 CSC mod content lives under `Civ Supply Chains/`:
 
@@ -175,7 +172,7 @@ Documentation outside the mod content tree is split by audience:
 - **Expanded building art**: CSC owns normal and alternate models, source-property rows in its Quarter SQL, the shared `Lua_UI/ArtProperties/CSC_ArtProperties.lua` mirror, `CSC_GamePropertyRanges.artdef`, and variants in `CSC_Landmarks.artdef`. Source modifiers reuse the complete Service requirement sets; Lua only mirrors their values. The separate Art Pack trial is retired. Build CSC normally in ModBuddy; see `project/docs/art/expanded-building-art.md`.
 - **Quarter architecture** follows the [building art plan](project/docs/art/quarter-building-art-plan.md#architectural-progression-for-new-quarter-buildings). Within historically plausible choices, prioritise recognition of function by shape at game zoom. Show refinement through the work, clientele and construction. Keep default buildings culturally ambiguous. Preserve approved models and placements.
 - **M&C integration file**: `Data/CSC_Q_BAKERS_MC_MODE.sql` — separate file, loaded only when M&C mode is active.
-- **Specialty Products boundary**: Product substrate/shims, Aristocrat hidden building/slots/grant scripts, Product GreatWorks UI handlers, Product icons/text, Specialty Product project rows, and the option that removes vanilla M&C Product projects are parked in the sibling `TaxesPolitics/` project. CSC keeps only Industry/Corporation improvement interactions plus the M&C remove-city-bonuses option.
+- **Specialty Products boundary**: Product substrate/shims, Aristocrat hidden building/slots/grant scripts, Product GreatWorks UI handlers, Product icons/text, Specialty Product project rows, and the option that removes vanilla M&C Product projects are parked in the separate Taxes & Politics repository. CSC keeps only Industry/Corporation improvement interactions plus the M&C remove-city-bonuses option.
 - **Art collaboration**: Henno directs the base kit and reviews concepts; the assistant is authorised to develop contextual concept images and build the agreed 3D prop scenes in Blender. Recolouring may be done by the assistant or Henno using the existing GIMP path templates. In-game review remains a shared checkpoint; follow the current task's scope.
 - **AE placement authority (13 October 2026)**. AE owns final assembly, placements and duplicates. Preserve AE edits on export. Alternates retain standard props and add Service props. Preserve existing kit debris placements. For custom heroes the agent fits and verifies debris against the actual damage. Final 2D inputs reconstruct the saved AST through `project/tools/blender/render_ae_asset.py`. See `project/docs/art/ae-owned-assembly-workflow.md` and the overriding CSC skill reference.
 

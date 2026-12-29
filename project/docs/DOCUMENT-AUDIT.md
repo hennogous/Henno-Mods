@@ -80,8 +80,8 @@ Paths below are the resulting locations. For moved files, the earlier location i
 | [quarters/REFERENCE-PATTERN-CATALOG.md](quarters/REFERENCE-PATTERN-CATALOG.md) | Quarter workflow | Current | All three Bakers pattern catalogs exist under project/specs/reference. The reusable/parameterized/optional/Bakers-only distinction remains applicable; current control.yaml owns phase approval state. |
 | [archive/QUARTER-PLAYBOOK-2026-06-26-outdated.md](archive/QUARTER-PLAYBOOK-2026-06-26-outdated.md) | Quarter workflow | Superseded | Already archived. Direct text-SQL editing, manual project actions and template-copy workflow have been replaced by Markdown localization, actions JSON and per-phase contracts. |
 | [research/mods/SKILL-REVIEW.md](research/mods/SKILL-REVIEW.md) | Reference-mod research | Historical | March review captures many useful leads, but Not in skill labels describe then-current coverage, not today. The project/docs/data link is unavailable. Individual APIs and workshop versions were not revalidated; verify original source before implementation. |
-| [related-projects/SPECIALTY_PRODUCTS.md](related-projects/SPECIALTY_PRODUCTS.md) | Related project boundary | Current | The parked Product substrate, Aristocrat and GreatWorks files exist in TaxesPolitics. Correctly separates that prototype from active CSC M&C improvement support. June runtime results remain historical evidence. |
-| [related-projects/taxes+politics.md](related-projects/taxes+politics.md) | Related project design | Parked proposal | Exploratory T&P conversation, not active CSC rules. Internal tensions remain (Governors liked by Guilds versus all-bloc penalty; differing Estate district exclusions). Preserve as input for future design reconciliation, not an accepted implementation contract. |
+| [TaxesPolitics/docs/SPECIALTY_PRODUCTS.md](https://github.com/hennogous/TaxesPolitics/blob/main/docs/SPECIALTY_PRODUCTS.md) | Related project boundary | Current | The parked Product substrate, Aristocrat and GreatWorks files exist in TaxesPolitics. Correctly separates that prototype from active CSC M&C improvement support. June runtime results remain historical evidence. |
+| [TaxesPolitics/docs/taxes+politics.md](https://github.com/hennogous/TaxesPolitics/blob/main/docs/taxes+politics.md) | Related project design | Parked proposal | Exploratory T&P conversation, not active CSC rules. Internal tensions remain (Governors liked by Guilds versus all-bloc penalty; differing Estate district exclusions). Preserve as input for future design reconciliation, not an accepted implementation contract. |
 | [workflows/commands-cheatsheet.md](workflows/commands-cheatsheet.md) | Tool commands | Needs refresh | Mixes an obsolete Mac OneDrive checkout with Windows commands and has an unterminated final path quote. SV command locations are outdated. Examples need a platform-specific rewrite before copy/paste use. |
 | [research/art/asset-editor-ironpython-automation.md](research/art/asset-editor-ironpython-automation.md) | Tool investigation | Provisional | Correctly distinguishes static discovery from a pending live Asset Editor test. CSC_DumpPreviewerKnobs.py exists. Keep as research; it does not establish a working automated AE workflow. |
 | [workflows/localization-markdown-workflow.md](workflows/localization-markdown-workflow.md) | Tool workflow | Current | Source folder, loc_md_to_sql.py and Markdown-to-SQL ownership match the repository. This audit checked the local workflow, not a new localization build or in-game rendering. |
@@ -103,7 +103,7 @@ Paths below are the resulting locations. For moved files, the earlier location i
 | `building_schema.md` | [research/art/building_schema.md](research/art/building_schema.md) |
 | `asset-editor-ironpython-automation.md` | [research/art/asset-editor-ironpython-automation.md](research/art/asset-editor-ironpython-automation.md) |
 | `community-extension-modding.md` | [research/mods/community-extension-modding.md](research/mods/community-extension-modding.md) |
-| `taxes+politics.md` | [related-projects/taxes+politics.md](related-projects/taxes+politics.md) |
+| `taxes+politics.md` | [TaxesPolitics/docs/taxes+politics.md](https://github.com/hennogous/TaxesPolitics/blob/main/docs/taxes+politics.md) |
 
 ## Missing evidence artifacts
 
@@ -150,4 +150,4 @@ After the audit, the remaining 24 topic documents were moved out of the docs roo
 | `MAB_MANUAL.md` | [integrations/MAB_MANUAL.md](integrations/MAB_MANUAL.md) |
 | `bakers-service-notification-ui.md` | [integrations/bakers-service-notification-ui.md](integrations/bakers-service-notification-ui.md) |
 | `ruivo-adjacency-processor.md` | [integrations/ruivo-adjacency-processor.md](integrations/ruivo-adjacency-processor.md) |
-| `SPECIALTY_PRODUCTS.md` | [related-projects/SPECIALTY_PRODUCTS.md](related-projects/SPECIALTY_PRODUCTS.md) |
+| `SPECIALTY_PRODUCTS.md` | [TaxesPolitics/docs/SPECIALTY_PRODUCTS.md](https://github.com/hennogous/TaxesPolitics/blob/main/docs/SPECIALTY_PRODUCTS.md) |
