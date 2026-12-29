@@ -243,9 +243,11 @@ function service(id, seller, x, y, points) {
 }
 function specialists(x, y, which) {
   group("specialists", () => {
-    box(x - 81, y - 74, 162, 148, "none", "none", 2, 9)
-    ic(x, y - 46, "citizen", 36)
-    text(x, y - 6, "Specialists", 20)
+    const height = simple ? 94 : 148
+    const top = y - height / 2
+    box(x - 81, top, 162, height, "none", "none", 2, 9)
+    ic(x, top + 28, "citizen", 36)
+    text(x, top + 68, "Specialists", 20)
     if (which !== "third") amount(x, y + (which ? 33 : 22), 2, "main")
     if (which !== "second") {
       amount(x - 33, y + (which ? 33 : 52), 1, "main")
@@ -326,7 +328,7 @@ function full(rate, five) {
   legend(1414, 57)
   text(817, 244, "Adjacent", 23, "#999")
   group("river", () => {
-    ic(301, 238, "river", 64)
+    ic(simple ? 339 : 301, simple ? 263 : 238, "river", 64)
     if (!simple) {
       text(300, 293, "2 segments", 18, muted)
       amount(300, 319, 1, "production", 18)

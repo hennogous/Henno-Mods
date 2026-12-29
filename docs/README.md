@@ -30,6 +30,12 @@ customers and unlocks to the shared schematic, hover paths and cards.
 `pedia.mjs` reads the English chapters from the mod’s localization SQL at
 build time. The six Framework diagrams share `framework-data.js` and support hover and keyboard highlighting.
 
+The Framework chapter pages come from the level 2 and 3 headings in
+`content/design/supply-chain-framework.md`. Keep that source together for
+the gameplay tests. The chapter routes and sidebar titles live in
+`site/src/content.mjs`. Social Classes has its own Markdown source and
+appears last in the group. The landing page forwards old chapter bookmarks.
+
 `content/design/materials.md` supplies the illustrated lists on Materials and
 all three Quarter pages. Keep the equivalent Markdown rows in each Quarter
 in sync for search and plain-text readers. Use `site/assets/images/materials/`

@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import fs from "node:fs"
 import { load } from "cheerio"
 import { base, site } from "./settings.mjs"
-import { pages, designs, tailorsDesign } from "./src/content.mjs"
+import { pages, designs, tailorsDesign, framework } from "./src/content.mjs"
 import { evaluate } from "./src/tailors/map.js"
 import { sale } from "./src/tailors/shared.js"
 import { connections as related } from "./src/tailors/schematic-hover.js"
@@ -53,7 +53,7 @@ assert.deepEqual(
 )
 assert.equal(
   pages.findIndex((p) => p.id === "design/materials"),
-  pages.findIndex((p) => p.id === "design/social-classes") + 1,
+  pages.findIndex((p) => p.id === framework + "/social-classes") + 1,
 )
 assert.equal(pages.find((p) => p.id === "design/materials").title, "Materials")
 assert.deepEqual(
@@ -76,6 +76,42 @@ for (const view of ["schematic", "civilopedia", "design", "atlas", "ledger", "ca
     }
   }
 }
+const children = pages.filter((p) => p.parent === framework)
+assert.deepEqual(
+  children.map((p) => p.key),
+  [
+    "gameplay-design",
+    "transactions",
+    "materials-extraction",
+    "quarters",
+    "stage-2",
+    "stage-3",
+    "stage-4",
+    "services",
+    "social-classes",
+  ],
+)
+for (const key of ["transactions", "social-classes"]) {
+  for (const suffix of [".html", "/index.html"])
+    assert.equal(
+      load(read("design/" + key + suffix))("a").attr("href"),
+      base + framework + "/" + key + "/",
+    )
+}
+assert.equal(pages.filter((p) => p.title === "Transactions").length, 1)
+const transactionText = children.find((p) => p.key === "transactions").text
+for (const term of [
+  "Seller",
+  "Buyer",
+  "Customer",
+  "Supply",
+  "Demand",
+  "Payment",
+  "Taxes & Politics",
+  "ratio",
+])
+  assert(transactionText.includes(term))
+assert(!transactionText.includes("Back to"))
 const diagrams = new Set()
 for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   const file = path + "index.html"
@@ -126,7 +162,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   assert.equal($("link[rel=canonical]").attr("href"), urlFor(path))
   assert(!/\{\{\w+\}\}|\[\[/.test($("article").text()), file + " has unresolved Markdown")
   checkLinks($, file)
-  assert.equal($("aside nav details[open] > summary").length, 3)
+  assert.equal($("aside nav > details[open] > summary").length, 3)
   assert.equal($("aside nav[aria-label=Extras] a").length, 4)
   const links = JSON.parse($(".schematic figure svg").attr("data-graph") || "null")
   const connections = (id, opts) => related(links, id, opts)
@@ -240,7 +276,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         assert(fs.existsSync("dist/" + src.slice(base.length)), src)
       }
     }
-    assert.equal($("aside nav details[open] > summary").length, 3)
+    assert.equal($("aside nav > details[open] > summary").length, 3)
     for (const [id, rules] of [
       ["workshop", "first"],
       ["tailor", "second"],
@@ -391,9 +427,51 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       assert.equal(panel.find("h3").text(), "Traits")
       assert.equal(panel.find("dt").length, i === 1 && id !== "bakers" ? 3 : 4)
       assert.equal(panel.find("dt").last().text(), "Maintenance cost")
-      assert($(section).find(".rule-text > ul > li").length > 0)
+      if (i >= 2) {
+        assert.equal(panel.find(".prerequisite dt").text(), "Required building")
+        const required = {
+          bakers: ["Water Mill", "Wind Mill"],
+          tailors: ["Textile Workshop"],
+          apothecaries: ["Herbalist"],
+        }[id]
+        assert.deepEqual(
+          panel
+            .find(".prerequisite dd span")
+            .toArray()
+            .map((el) => $(el).text()),
+          required,
+        )
+        assert.equal(panel.find(".prerequisite img").length, required.length)
+      }
+      const normal = $(section).find(".rule-text > ul > li")
+      assert(normal.length > 0)
+      if (i === 0) continue
+      const services = $(section).find(".rule-services")
+      assert.equal(services.length, 1)
+      assert.match(services.children("p").text(), /^At .+:$/)
+      assert(!normal.toArray().some((el) => $(el).text().trimStart().startsWith("At ")))
+      if (i >= 2) assert.match(normal.last().text(), /incoming trade route/)
+      const list = services.find(".service-list")
+      const card = $(".building-card .service-list").filter((_, el) => $(el).text() === list.text())
+      assert(card.length > 0, "Missing matching card for " + id + " stage " + (i + 1))
+      assert.equal(list.find("li").length, list.find("img.job-icon").length)
+      assert.deepEqual(
+        list
+          .find("img")
+          .toArray()
+          .map((el) => el.attribs.src),
+        card
+          .first()
+          .find("img")
+          .toArray()
+          .map((el) => el.attribs.src),
+      )
     }
-    assert.equal($(".reference > ul li,.rule-section li,.rule-section dt").length, rules.length)
+    assert.equal(
+      $(".reference > ul li,.rule-section li,.rule-section dt,.rule-services:has(li + li) > p")
+        .length,
+      rules.length,
+    )
     const group = catalogue("#" + id).closest(".quarter-materials")
     assert.equal($(".quarter-materials").length, 1)
     assert.equal($(".reference table,.resource-key").length, 0)
@@ -476,7 +554,30 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       assert.equal($("#card-market .job-icon").length, 0)
     }
   }
-  const expected = path === "design/supply-chain-framework/" ? 6 : 0
+  assert.deepEqual(
+    $(".framework-nav li a")
+      .toArray()
+      .map((el) => el.attribs.href),
+    children.map((p) => p.url),
+  )
+  if (path.startsWith(framework + "/"))
+    assert.equal(
+      $(".framework-nav details[open] a[aria-current],.framework-nav > a[aria-current]").attr(
+        "href",
+      ),
+      base + path,
+    )
+  if (path === "design/glossary/") assert($("article p > strong").length >= 25)
+  const expected = [
+    "",
+    "materials-extraction/",
+    "stage-2/",
+    "stage-3/",
+    "stage-4/",
+    "services/",
+  ].some((s) => path === framework + "/" + s)
+    ? 1
+    : 0
   assert.equal($("iframe").length, expected, file)
   $("iframe").each((_, el) => {
     const src = $(el).attr("src")

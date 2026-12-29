@@ -6,13 +6,13 @@ import { parse } from "yaml"
 import { base } from "../settings.mjs"
 
 // Explicit navigation order doubles as a publication allowlist. Never glob private notes.
-const files = [
+const sources = [
   "index",
   "design/index",
   "design/supply-chain-framework",
-  "design/transactions",
   "design/social-classes",
   "design/materials",
+  "design/glossary",
   "quarters/bakers",
   "quarters/tailors",
   "quarters/apothecaries",
@@ -23,14 +23,48 @@ const files = [
 ]
 const slug = (file) => file.replace(/(^|\/)index$/, "")
 const link = (file) => base + (slug(file) ? slug(file) + "/" : "")
-const documents = files.map((file) => {
+// Keep one Markdown source for the Framework and its gameplay contract tests.
+// Each heading has a stable route, even when its display title changes.
+export const framework = "design/supply-chain-framework"
+const chapters = {
+  "high-level-gameplay-design": ["gameplay-design", "Gameplay design"],
+  transactions: ["transactions", "Transactions"],
+  "stage-1-materials-extraction": ["materials-extraction", "Materials extraction"],
+  "stage-2-4-quarters": ["quarters", "Quarters"],
+  "stage-2--intermediary-goods-building": ["stage-2", "Stage 2 · Intermediary goods"],
+  "stage-3--consumer-goods-building": ["stage-3", "Stage 3 · Consumer goods"],
+  "stage-4---specialty-goods-building": ["stage-4", "Stage 4 · Specialty goods"],
+  services: ["services", "Services"],
+}
+const documents = sources.flatMap((file) => {
   const source = fs.readFileSync("../content/" + file + ".md", "utf8").replace(/\r/g, "")
   const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
   if (!match) throw Error("Missing frontmatter in " + file)
   const { title, draft } = parse(match[1])
   if (!title || draft) throw Error("Remove draft or untitled page from navigation: " + file)
-  return { file, title: title.replaceAll("'", "’"), markdown: match[2] }
+  const doc = { file, title: title.replaceAll("'", "’"), markdown: match[2] }
+  if (file === "design/social-classes")
+    return { ...doc, file: framework + "/social-classes", parent: framework }
+  if (file !== framework) return doc
+  const [intro, ...parts] = doc.markdown.split(/^#{2,3} (.+)$/m)
+  const result = [{ ...doc, markdown: intro }]
+  const slugger = new GithubSlugger()
+  for (let i = 0; i < parts.length; i += 2) {
+    const anchor = slugger.slug(parts[i])
+    if (!chapters[anchor]) throw Error("Missing Framework route for " + parts[i])
+    const [path, navTitle] = chapters[anchor]
+    result.push({
+      file: framework + "/" + path,
+      title: parts[i].replace("Stage 2-4:", "Stages 2–4:").replace("4 - ", "4 – "),
+      navTitle,
+      anchor,
+      parent: framework,
+      markdown: parts[i + 1],
+    })
+  }
+  return result
 })
+const files = documents.map((doc) => doc.file)
 
 // Use the same embedded game art as the schematics. Only export images the pages use.
 const badges = new Map(),
@@ -74,53 +108,7 @@ function wikiLink(_, key, label) {
   if (matches.length !== 1) throw Error("Missing or ambiguous wiki link " + key)
   return "[" + (label || key) + "](" + link(matches[0]) + ")"
 }
-const tabNames = {
-  "high-level-gameplay-design": "Design",
-  "stage-1-materials-extraction": "Materials",
-  "stage-2-4-quarters": "Quarters",
-  "stage-2--intermediary-goods-building": "Stage 2",
-  "stage-3--consumer-goods-building": "Stage 3",
-  "stage-4---specialty-goods-building": "Stage 4",
-}
-
-// The leading facts end at maintenance. Quarter adjacency rules follow
-// a divider, while building rules continue in the same Markdown list.
-function layoutTraits($) {
-  $("li.maintenance").each((_, end) => {
-    const list = $(end).parent()
-    const facts = $(end).prevAll("li").toArray().reverse().concat(end)
-    const panel = $('<div class="stat-box"><h3>Traits</h3><dl></dl></div>')
-    for (const fact of facts) {
-      const row = $(fact)
-      const html = (row.children("p").first().html() ?? row.html()).trim()
-      const match = html.match(
-        /^(Main yield focus:|Base cost:|Maintenance cost:|Costs|Requires|(?:Water Mill |Wind Mill )?Unlocks at)\s+(.+)$/i,
-      )
-      if (!match) throw Error("Unknown Quarter trait: " + row.text())
-      const [, label, value] = match
-      const term = label === "Costs" ? "Cost" : label.replace(/:$/, "")
-      panel.find("dl").append(`<div><dt>${term}</dt><dd>${value}</dd></div>`)
-      row.remove()
-    }
-
-    const layout = $('<div class="rule-section"><div class="rule-text"></div></div>')
-    layout.prepend(panel)
-    const rules = layout.find(".rule-text")
-    const first = list.prev().is("p") && list.prev().prev().is("h2") ? list.prev() : list
-    first.before(layout)
-    if (!first.is("ul")) rules.append(first)
-    if (list.children("li").length) {
-      rules.append(list)
-    } else {
-      const divider = list.next("hr")
-      rules.append(divider.next("ul"))
-      divider.remove()
-      list.remove()
-    }
-  })
-}
-
-export const pages = documents.map(({ file, title, markdown }) => {
+export const pages = documents.map(({ file, title, markdown, navTitle, anchor, parent }) => {
   const id = slug(file),
     key = file.split("/").pop(),
     sections = []
@@ -133,13 +121,13 @@ export const pages = documents.map(({ file, title, markdown }) => {
   const $ = load(marked.parse(body), null, false)
   // The layout owns the title. Keep old Quartz fragment links for duplicate H1s.
   const slugger = new GithubSlugger()
-  const titleAnchor = $("h1").length ? slugger.slug($("h1").first().text()) : undefined
+  const titleAnchor = anchor ?? ($("h1").length ? slugger.slug($("h1").first().text()) : undefined)
   $("h1").first().remove()
   $("h2,h3").each((_, el) => {
     const text = $(el).text(),
       anchor = slugger.slug(text)
     $(el).attr("id", anchor)
-    sections.push({ anchor, label: tabNames[anchor] || text.replace(/^\d+\. /, "") })
+    sections.push({ anchor, label: text.replace(/^\d+\. /, "") })
   })
   if (key === "materials") {
     const rows = $("tbody tr")
@@ -167,7 +155,6 @@ export const pages = documents.map(({ file, title, markdown }) => {
       .filter((_, el) => $(el).text().startsWith("Italicized materials"))
       .remove()
     table.remove()
-    layoutTraits($)
   }
   $(".quarter-schematic").each((_, el) => {
     const frame = $(el).find("iframe"),
@@ -188,6 +175,8 @@ export const pages = documents.map(({ file, title, markdown }) => {
     key,
     title,
     titleAnchor,
+    navTitle,
+    parent,
     sections,
     url: link(file),
     html: $.html(),

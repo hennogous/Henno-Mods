@@ -30,6 +30,50 @@
   color: #dcd0ba;
   border-radius: 1px;
 }
+.framework-nav {
+  position: relative;
+}
+.framework-nav > a {
+  padding-right: 32px;
+}
+.framework-nav summary {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 34px;
+  height: 38px;
+  cursor: pointer;
+  list-style: none;
+  display: grid;
+  place-items: center;
+}
+.framework-nav summary:hover {
+  background: #ffdf9620;
+}
+.framework-nav summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid #d5b478;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+.framework-nav details[open] summary::before {
+  transform: rotate(45deg);
+}
+.framework-nav ul {
+  list-style: none;
+  margin: 0 0 6px 18px;
+  padding: 0 0 0 6px;
+  border-left: 1px solid #bb946260;
+}
+.framework-nav li {
+  margin: 0;
+}
+.framework-nav li a {
+  font-size: 15px;
+  padding: 5px 6px 5px 10px;
+}
 .civilopedia aside .cap {
   font: 640 17px/1.35 var(--serif);
   font-variant: small-caps;

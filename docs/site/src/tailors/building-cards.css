@@ -303,6 +303,29 @@ dialog.building-card {
 .rule-section dl > div:last-child {
   padding-bottom: 0;
 }
+.rule-section dl > .prerequisite {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.rule-section .prerequisite dd {
+  margin-left: auto;
+  display: grid;
+  justify-items: start;
+}
+.prerequisite dd span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.prerequisite dd img {
+  object-fit: contain;
+}
+.prerequisite dd small {
+  margin-left: 31px;
+  color: var(--muted);
+  font-weight: 400;
+}
 .rule-section dt {
   color: var(--muted);
   flex-shrink: 0;
@@ -492,7 +515,8 @@ dialog.building-card {
   display: grid;
   gap: 2px;
   max-width: 100%;
-  text-align: left;
+  justify-items: center;
+  text-align: center;
 }
 .building-card .exchange .grouped img {
   width: 27px;
@@ -501,7 +525,7 @@ dialog.building-card {
 .building-card .exchange small {
   text-wrap: balance;
 }
-.building-card .concept {
+:is(.building-card, .rule-services) .concept {
   font-family: var(--serif);
   font-variant: small-caps;
   font-weight: 690;
@@ -535,24 +559,39 @@ dialog.building-card {
   font-style: italic;
 }
 
-.building-card .chapter :is(.amount-icon, .concept) {
+.rule-services {
+  margin-top: 1.55em;
+}
+.rule-services p {
+  margin: 0 0 0.75em;
+  font-weight: 600;
+}
+.rule-services ul.service-list {
+  margin: 0;
+}
+.rule-services .y-icon {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.17em;
+}
+:is(.building-card .chapter, .rule-services) :is(.amount-icon, .concept) {
   white-space: nowrap;
 }
-.building-card .chapter .service-list {
+:is(.building-card .chapter, .rule-services) .service-list {
   list-style: none;
   padding: 0;
 }
-.building-card .service-list li {
+:is(.building-card, .rule-services) .service-list li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: 0.65em;
 }
-.building-card .service-list li + li {
+:is(.building-card, .rule-services) .service-list li + li {
   margin-top: 1em;
 }
 /* Match the Quarter lens pin's 256/383 artwork and 6px vertical offset. */
-.building-card .chapter .job-icon {
+:is(.building-card .chapter, .rule-services) .job-icon {
   width: 4.5em;
   height: 4.5em;
   margin: -0.24em -0.12em 0 -0.3em;
@@ -560,10 +599,10 @@ dialog.building-card {
   padding: 0.675em 0.745em 0.815em;
 }
 @media (max-width: 520px) {
-  .building-card .chapter .job-icon {
+  :is(.building-card .chapter, .rule-services) .job-icon {
     font-size: 0.77em;
   }
-  .building-card .service-list li {
+  :is(.building-card, .rule-services) .service-list li {
     gap: 0.42em;
   }
 }

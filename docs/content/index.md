@@ -21,14 +21,3 @@ In a sense, the mod is inspired by the Industry and Corporations concept in the 
 * Brewing
 
 Want to skip the design discussion? Start with the [[design/materials|materials for each Quarter]]. Otherwise, fix a cup of tea, and let's talk!
-
----
-
-- [[design/index|Design Goals & Tenets]]
-- [[design/supply-chain-framework|Supply Chain Framework]]
-- [[design/social-classes|Social Classes]]
-- [[design/materials|Materials]]
-- [[quarters/bakers|Bakers’ Quarter]]
-- [[quarters/tailors|Tailors’ Quarter]]
-- [[quarters/apothecaries|Apothecaries’ Quarter]]
-- [[Extras/compatibility|Compatibility]]
