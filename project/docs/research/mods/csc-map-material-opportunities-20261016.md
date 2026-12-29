@@ -94,12 +94,12 @@ Bakers and Tailors resolve to the actual loaded CSC material tags, including Fla
 |---|---|---|
 | Bakers | runtime CLASS_CSC_BAKERS_BASE/SPEC | None |
 | Tailors | runtime CLASS_CSC_TAILORS_BASE/SPEC | None |
-| Apothecaries | [Apothecaries design](../../../../docs/content/quarters/apothecaries.md) | None |
-| Stonemasons | [Stonemasons design](../../../../docs/content/quarters/stonemasons.md) | Hills |
-| Carpenters | [Carpenters design](../../../../docs/content/quarters/carpenters.md) | Woods and Rainforest |
-| Blacksmiths | [Blacksmiths design](../../../../docs/content/quarters/blacksmiths.md) | Hills |
-| Goldsmiths | [Goldsmiths design](../../../../docs/content/quarters/goldsmiths.md) | None |
-| Brewers | [Brewers design](../../../../docs/content/quarters/brewers.md) | None |
+| Apothecaries | [Apothecaries design](../../../../design/quarters/apothecaries.md) | None |
+| Stonemasons | [Stonemasons design](../../../../design/quarters/stonemasons.md) | Hills |
+| Carpenters | [Carpenters design](../../../../design/quarters/carpenters.md) | Woods and Rainforest |
+| Blacksmiths | [Blacksmiths design](../../../../design/quarters/blacksmiths.md) | Hills |
+| Goldsmiths | [Goldsmiths design](../../../../design/quarters/goldsmiths.md) | None |
+| Brewers | [Brewers design](../../../../design/quarters/brewers.md) | None |
 
 Carpenters use Copper and Iron as well as Woods/Rainforest for base materials; Aluminium, Amber, Dyes, Silk and Silver are specialty materials. The overview table and incomplete SQL stub contain older lists.
 

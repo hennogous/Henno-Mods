@@ -116,9 +116,10 @@ Documentation outside the mod content tree is split by audience:
 
 | Folder | Purpose |
 |---|---|
-| `docs/` | Public-facing Quartz site: player-facing design docs, Quarter explanations, mechanics, concepts, screenshots, and polished narrative documentation. |
+| `design/` | Authoritative player and gameplay design Markdown. Changes flow downstream into reviewed contracts, implementation, localization and the website. |
+| `docs/site/` | Astro player site and GitHub Pages build. |
 | `project/docs/` | Internal/project docs: durable, human-readable reference for collaborators and future maintainers — implementation notes, MAB change logs, branch/PR notes, build/playtest procedures, art-pipeline notes, asset inventories, and non-public decisions. If a CSC collaborator should be able to use it without Hermes, it belongs here. |
-| `memory/` | Versioned agent/project memory: session carryover, working notes, feedback, local lessons, and historical context. Treat it as agent-facing scratch/reference; promote durable human-facing truth to `project/docs/` or public `docs/` when it matters. |
+| `memory/` | Versioned agent/project memory: session carryover, working notes, feedback, local lessons, and historical context. Treat it as agent-facing scratch/reference; promote durable human-facing truth to `project/docs/` or public `design/` when it matters. |
 
 ## Naming Conventions
 
@@ -328,7 +329,7 @@ Use the skills and docs according to audience:
 | `civ6-art` skill | Civ VI concepts, models, materials, icons, strategic view, overlays, export, Asset Editor, ArtDefs, XLP/BLP and cooking. |
 | `civ6-ai` skill | Reusable Civ VI AI engine knowledge, native decision traces, modding controls and the AI-N finding register. |
 | `civ-supply-chains` skill | Bill/Hermes operational context for CSC: local paths, workspace rules, what to read first, stable CSC gotchas, and pointers to canonical repo docs. |
-| `docs/` | Public-facing docs site for players/readers. |
+| `docs/` | Astro player site. Author public text in the root design/ folder. |
 | `project/docs/` | Internal human-readable project documentation for collaborators and future maintainers; if it should survive beyond agent session context, put/promote it here. |
 | `memory/` | Agent-facing session carryover, working notes, feedback, local lessons, and historical context; not the final home for durable collaborator-facing truth. |
 

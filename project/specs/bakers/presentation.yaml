@@ -1,0 +1,73 @@
+# Transcription of the published building and district facts in design/quarters/bakers.md.
+# Supplements materials.yaml for the player site. No gameplay phase approvals.
+identity:
+  main_yield: YIELD_FOOD
+district:
+  prerequisite: CIVIC_CRAFTSMANSHIP
+  cost: 60
+  maintenance_gold: 1
+buildings:
+  - stage: 2
+    name: Water Mill or Wind Mill
+    alternatives:
+      - {name: Water Mill, type: BUILDING_CSC_BAKERS_WATER_MILL, prerequisite: TECH_ENGINEERING}
+      - {name: Wind Mill, type: BUILDING_CSC_BAKERS_WIND_MILL, prerequisite: TECH_MACHINERY}
+    cost: 80
+    maintenance_gold: 2
+    effects:
+      - customers: [BUILDING_GRANARY]
+        customer_yields: {YIELD_FOOD: 1}
+        building_yields: {YIELD_PRODUCTION: 1, YIELD_GOLD: 1}
+      - unlock: CIVIC_FEUDALISM
+        service_name: Storekeeper
+        required_customer: BUILDING_GRANARY
+        effects:
+          city_growth_percent: 10
+          great_person_points: {GREAT_PERSON_CLASS_ENGINEER: 1}
+  - stage: 3
+    name: Bakery
+    type: BUILDING_CSC_BAKERS_BAKERY
+    prerequisite: CIVIC_GUILDS
+    cost: 160
+    maintenance_gold: 2
+    effects:
+      - citizen_slots: 1
+        citizen_yields: {YIELD_FOOD: 2}
+      - city_amenities: 1
+      - customers: [BUILDING_MARKET]
+        per_citizen_customer_yields: {YIELD_FOOD: 0.1}
+        per_citizen_building_yields: {YIELD_PRODUCTION: 0.1, YIELD_GOLD: 0.1}
+      - unlock: CIVIC_MEDIEVAL_FAIRES
+        service_name: Innkeeper
+        required_customer: BUILDING_MARKET
+        effects:
+          housing: 2
+          citizen_slots: 1
+          great_person_points: {GREAT_PERSON_CLASS_MERCHANT: 1}
+  - stage: 4
+    name: Café
+    type: BUILDING_CSC_BAKERS_CAFE
+    prerequisite: CIVIC_THE_ENLIGHTENMENT
+    cost: 250
+    maintenance_gold: 3
+    effects:
+      - citizen_slots: 1
+        citizen_yields: {YIELD_FOOD: 1, YIELD_CULTURE: 1}
+      - amenities: 1
+        radius: 6
+      - population_interval: 5
+        customers: [BUILDING_ZOO, BUILDING_FERRIS_WHEEL, BUILDING_LEU_CONSERVATORY]
+        customer_yields: {YIELD_CULTURE: 1}
+        building_yields: {YIELD_PRODUCTION: 1, YIELD_GOLD: 1}
+      - unlock: CIVIC_URBANIZATION
+        destinations:
+          - {required_customer: BUILDING_ZOO, service_name: Groundskeeper}
+          - {required_customer: BUILDING_FERRIS_WHEEL, service_name: Ride Technician}
+          - required_customer: BUILDING_LEU_CONSERVATORY
+            service_name: Horticulturist
+            condition: Leugi's Garden District
+            great_person_points: {GREAT_PERSON_CLASS_ARTIST: 1}
+        effects:
+          city_tourism_boost: 2
+          citizen_slots: 1
+          great_person_points: {GREAT_PERSON_CLASS_ENGINEER: 1}

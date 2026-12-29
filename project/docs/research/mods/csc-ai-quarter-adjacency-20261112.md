@@ -371,7 +371,7 @@ remains implementation work. Actual building-production bids are a separate
 consumer and must use the same central chain model. The current early heuristic
 must not be described as having delivered this intended forecast architecture.
 
-Design: [framework](../../../../docs/content/design/supply-chain-framework.md#stage-2-4-quarters),
-[design index](../../../../docs/content/design/index.md).
+Design: [framework](../../../../design/supply-chain-framework.md#stage-2-4-quarters),
+[design index](../../../../design/goals.md).
 Proofs: [late-write consumer](csc-ai-late-placement-20261105.md),
 [CE API and its input limitations](csc-ce-late-score-api-20261105.md).

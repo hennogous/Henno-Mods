@@ -1,0 +1,21 @@
+# Civ Supply Chains design
+
+These Markdown files are the authoritative design. Edit them first. The YAML contracts record a reviewed interpretation for the mod, localization and player site.
+
+| To edit | Open |
+| --- | --- |
+| Overview | [index.md](index.md) |
+| Goals and tenets | [goals.md](goals.md) |
+| Framework, transactions and Stages 1–5 | [supply-chain-framework.md](supply-chain-framework.md) |
+| Social Classes | [social-classes.md](social-classes.md) |
+| Materials introduction and mod credits | [materials.md](materials.md) |
+| Materials, district rules, buildings and Services | [Bakers](quarters/bakers.md) · [Tailors](quarters/tailors.md) · [Apothecaries](quarters/apothecaries.md) |
+| Extras | [Glossary](Extras/glossary.md) · [Compatibility](Extras/compatibility.md) |
+
+Write ordinary gameplay terms such as **+1 Production**, **+0.1 Food per Citizen** and **Base Materials**. Astro supplies the icons and diagrams. Keep numeric effects and their conditions in the bullets. Give both sides of each transaction, the recipient and the city whose population matters. Keep exceptions indented below the rule they modify.
+
+Each Quarter owns its materials table. Italics mark resources that require **Include animal resources**. Use a slash between mod codes for a material with several providers. The combined Materials page uses those same rows.
+
+A Quarter's introduction goes above the table. The table, section headings and everything below it are reviewed together because a sentence can change a placement rule. Keep the four numbered stages in order. When changing a rule, ask for a contract and implementation review. Changes to ordinary introductory prose can ship independently.
+
+The remaining five Quarter designs and the parked Extras stay unpublished. Only documents explicitly listed in [the site configuration](../docs/site/src/content.mjs) can become pages. [Build and validation instructions](../docs/README.md).

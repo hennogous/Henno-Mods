@@ -3,9 +3,9 @@ quarter: tailors
 status: implementing
 
 locked_sources:
-  - path: docs/content/quarters/tailors.md
+  - path: design/quarters/tailors.md
     role: canonical_design
-    sha256: 7a657800f12dccda81fa7a4007a81ae7924ea0c151a105e447f94f694125c7d9
+    sha256: 952c43a93e2b9ffefaa34efad95702183bb6f308647f0498d11e1008cbb0e4e7
   - path: Civ Supply Chains/Data/CSC_Q_BAKERS.sql
     role: gameplay_reference_core
     # Reviewed 17 November: shared SQL cleanup and seven-section reorganization; full database parity.

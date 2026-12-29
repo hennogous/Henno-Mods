@@ -13,4 +13,4 @@ Start with the [building art plan](art/quarter-building-art-plan.md) for the agr
 | [research/](research/README.md) | Native asset studies, experiments, historical reviews and investigations. |
 | [archive/](archive/README.md) | Superseded guidance and old environment/workflow snapshots. |
 
-Current player-facing design lives in the [public Quarter docs](../../docs/content/quarters/); implementation contracts and phase status live in [project/specs](../specs/). The docs root contains only this index and the audit. Status belongs to each document, while folders group documents by topic.
+Current player-facing design lives in the [public Quarter docs](../../design/quarters/); implementation contracts and phase status live in [project/specs](../specs/). The docs root contains only this index and the audit. Status belongs to each document, while folders group documents by topic.

@@ -16,6 +16,7 @@ import jsonschema
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from quarter_checks.source import design_digest
 from sql_architecture import load_contract as load_sql_contract, validate_pipeline
 
 
@@ -761,7 +762,7 @@ def validate_quarter(quarter: str, check_clean_start: bool) -> Validation:
 
     canonical_path = ROOT / str(design.get("canonical_source", ""))
     if canonical_path.is_file():
-        if not matches_source_hash(canonical_path, design.get("canonical_source_sha256", "")):
+        if design_digest(canonical_path) != design.get("canonical_source_sha256", ""):
             result.error("design canonical source hash is stale")
     else:
         result.error(f"missing canonical design source: {canonical_path}")
@@ -771,7 +772,10 @@ def validate_quarter(quarter: str, check_clean_start: bool) -> Validation:
         if not source_path.is_file():
             result.error(f"missing locked source: {locked.get('path')}")
             continue
-        if not matches_source_hash(source_path, locked.get("sha256", "")):
+        if locked.get("role") == "canonical_design":
+            if source_path != canonical_path or locked.get("sha256") != design.get("canonical_source_sha256"):
+                result.error("locked canonical design differs from the transcription")
+        elif not matches_source_hash(source_path, locked.get("sha256", "")):
             result.error(f"locked source changed: {locked.get('path')}")
 
     gameplay_patterns = {

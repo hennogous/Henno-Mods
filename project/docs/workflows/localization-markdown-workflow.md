@@ -94,7 +94,7 @@ Follow the [shared sentence patterns](../../specs/reference/bakers-localization-
 Civ VI displays each building's Citizen slots, specialist yields and intrinsic Amenities.
 Omit those lines from the building description. Keep the trade origin Amenity explicit.
 
-Use the English gameplay bullets from each page in `docs/content/quarters/`.
+Use the English gameplay bullets from each page in `design/quarters/`.
 Keep their wording, punctuation and order. The generator converts Markdown
 bullets into game lines. Use the matching Civ VI icons and Service name tags.
 

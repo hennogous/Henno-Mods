@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import importlib.util
 import unittest
+import sys
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(ROOT / "project/tools/quarter_contracts"))
 SCRIPT = Path(__file__).resolve().parents[1] / "quarter_checks/tailors_assertions.py"
 SPEC = importlib.util.spec_from_file_location("tailors_assertions", SCRIPT)
 assert SPEC and SPEC.loader

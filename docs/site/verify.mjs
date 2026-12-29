@@ -3,9 +3,81 @@ import fs from "node:fs"
 import { load } from "cheerio"
 import { base, site } from "./settings.mjs"
 import { pages, designs, tailorsDesign, framework } from "./src/content.mjs"
-import { evaluate } from "./src/tailors/map.js"
-import { sale } from "./src/tailors/shared.js"
-import { connections as related } from "./src/tailors/schematic-hover.js"
+import { model } from "./src/quarters/quarters.mjs"
+import { annotate } from "./src/icons.mjs"
+import { evaluate } from "./src/quarters/map.js"
+import { sale } from "./src/quarters/shared.js"
+import { connections as related } from "./src/quarters/schematic-hover.js"
+
+// These are independent checks of the public wording against the
+// transcription. Never infer a new spec value by parsing the article.
+function checkQuarter(q, markdown) {
+  const has = (part, fact) =>
+    assert(part.includes(fact), q.id + " design differs from contract: " + fact)
+  const [district, , ...stages] = markdown.split(/^## [1-4]\. /m)
+  const label = (name) => name[0].toUpperCase() + name.slice(1)
+  has(district, "Main yield focus: " + label(q.focus))
+  has(district, "Unlocks at " + q.district.unlock)
+  has(district, "Base cost: " + q.district.cost + " Production")
+  has(district, "Maintenance cost: " + q.district.maintenance_gold + " Gold")
+  for (const m of q.makers) {
+    const part = stages[m.i]
+    assert.equal(part.split("\n")[0], m.title)
+    has(part, "Costs " + m.cost + " Production")
+    has(part, "Maintenance cost: " + m.maintenance + " Gold")
+    has(part, "At " + m.civic)
+    if (m.unlock) has(part, "Unlocks at " + m.unlock)
+    else for (const mill of q.first) has(part, mill.title + " unlocks at " + mill.unlock)
+    const transaction = part
+      .split("\n")
+      .find(
+        (text) =>
+          /from (?:each|an) adjacent/.test(text) &&
+          q.buyers.some((b) => b.i === m.i && text.includes(b.title)),
+      )
+    assert(transaction, q.id + " missing customer exchange for " + m.title)
+    has(transaction, "+" + m.rate + " Production and +" + m.rate + " Gold")
+    has(transaction, "+" + m.rate + " " + label(m.to))
+    if (m.interval) has(transaction, "every " + m.interval + " Citizens")
+    if (m.slots) {
+      has(
+        part,
+        "+" +
+          m.slots +
+          " Citizen slot, and " +
+          m.specialists.map(([n, key]) => "+" + n + " " + label(key)).join(" and "),
+      )
+      has(
+        part,
+        "+" +
+          m.amenities +
+          " Amenity in " +
+          (m.radius ? "all cities within " + m.radius + " tiles" : "the city"),
+      )
+    }
+    for (const b of q.buyers.filter((b) => b.i === m.i)) {
+      has(transaction, b.title)
+      if (!b.job) continue
+      const line = part.split("\n").find((s) => s.includes(b.job[1] + " service"))
+      assert(line, "Missing " + b.job[1])
+      const { value, icon, points, person, slots } = b.benefit
+      has(line, "+" + value + (icon ? " " + label(icon) : ""))
+      has(line, "+" + points + " Great " + label(person) + " point")
+      if (slots) has(line, "+" + slots + " Citizen slot")
+      else assert(!line.includes("Citizen slot"))
+    }
+  }
+}
+
+assert.equal(annotate("+1 Gold"), "+1 {{gold}} Gold")
+assert.equal(annotate("Gold (R2/SR)", "table"), "Gold (R2/SR)")
+assert.equal(annotate("Base cost"), "Base cost")
+assert.equal(annotate("service in the City Center"), "service in the City Center")
+assert.equal(
+  annotate("from each adjacent City Center and Commercial Hub"),
+  "from each adjacent {{sales}} City Center and Commercial Hub",
+)
+assert.equal(annotate("+0.1 Food per Citizen"), "+0.1 {{food}} Food per {{citizen}} Citizen")
 
 const read = (file) => fs.readFileSync("dist/" + file, "utf8")
 const urlFor = (path) => site + base + path
@@ -135,8 +207,9 @@ for (const term of [
 assert(!transactionText.includes("Back to"))
 assert(!transactionText.includes("[!TIP]"))
 const transactions = load(read(framework + "/transactions/index.html"))
-const paymentNote = transactions('.reference .good-to-know.stat-box[role="note"]')
-  .filter((_, el) => transactions(el).text().includes("Taxes & Politics"))
+const paymentNote = transactions('.reference .good-to-know.stat-box[role="note"]').filter((_, el) =>
+  transactions(el).text().includes("Taxes & Politics"),
+)
 assert.equal(paymentNote.length, 1)
 assert.equal(paymentNote.prev("p").find("strong").first().text(), "Payment")
 assert.equal(paymentNote.find("p strong").text(), "Taxes & Politics mod")
@@ -190,7 +263,10 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       assert.equal(card.find(".portrait .job-icon").attr("src"), icon)
       assert($(`.service-list a[href="#card-service-${key}"] img[src="${icon}"]`).length, icon)
       assert.deepEqual(
-        card.find(".chapter h3").toArray().map((h) => $(h).text()),
+        card
+          .find(".chapter h3")
+          .toArray()
+          .map((h) => $(h).text()),
         ["Description", "Supply Chains", "Historical Context"],
       )
       assert(card.find(".chapter").first().text().includes($(job).text()))
@@ -235,16 +311,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     )
   }
   if (path === "design/materials/") {
-    const rows = fs
-      .readFileSync("../content/design/materials.md", "utf8")
-      .split(/\r?\n/)
-      .filter((line) => line.startsWith("| **"))
-    const counts = rows.flatMap((row) =>
-      row
-        .split("|")
-        .slice(2, 6)
-        .map((cell) => cell.split(",").length),
-    )
+    const counts = Object.values(designs).flatMap(({ cells }) => cells.map((items) => items.length))
     const quarters = Object.keys(designs)
     assert.deepEqual(
       $(".quarter-materials h2")
@@ -432,7 +499,13 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     assert.equal($(".schematic .job-name").length, 6)
     const shared = $(".schematic [data-part=wonderUnlock]")
     assert.equal(shared.find(".yield-bridge").length, 1)
-    assert.deepEqual(shared.find(".value").toArray().map((el) => $(el).text()), ["+2", "+1"])
+    assert.deepEqual(
+      shared
+        .find(".value")
+        .toArray()
+        .map((el) => $(el).text()),
+      ["+2", "+1"],
+    )
     assert.equal(shared.find('image[href$="/tourism.png"], image[href$="/artist.png"]').length, 2)
     for (const id of ["bolshoi", "broadway", "sydney"]) {
       const wonder = $('.schematic [data-part="' + id + '"]')
@@ -532,9 +605,20 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     const design = designs[id]
     const bullets = (r) =>
       typeof r === "string" ? [r] : r.paragraph ? [] : [r.text, ...r.children.flatMap(bullets)]
-    const source = fs.readFileSync("../content/quarters/" + id + ".md", "utf8")
+    const source = fs.readFileSync("../../design/quarters/" + id + ".md", "utf8").replace(/\r/g, "")
+    checkQuarter(model(id), source)
+    if (id === "tailors") {
+      const altered = source.replace(/every \d+ Citizens/, "every 99999 Citizens")
+      assert.throws(() => checkQuarter(model(id), altered), /differs from contract/)
+    }
     const rules = [...source.matchAll(/^\s*\* (.+)$/gm)].map((m) => m[1].trim())
-    assert.deepEqual(Object.values(design.rules).flat().flatMap(bullets), rules)
+    assert.deepEqual(
+      Object.values(design.rules)
+        .flat()
+        .flatMap(bullets)
+        .map((s) => s.replace(/\{\{\w+\}\} /g, "")),
+      rules,
+    )
     const sections = $(".reference > .rule-section")
     assert.equal(sections.length, 4)
     for (const [i, section] of sections.toArray().entries()) {
@@ -624,9 +708,15 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     )
     // Even the three-row Apothecaries' panel has room for 50-unit icons.
     for (const resource of $(".schematic [data-resource]").toArray()) {
-      assert(Number($(resource).find("image").attr("width")) >= 50, $(resource).attr("data-resource"))
+      assert(
+        Number($(resource).find("image").attr("width")) >= 50,
+        $(resource).attr("data-resource"),
+      )
     }
-    assert.equal($("dialog[data-building]").length, { tailors: 11, apothecaries: 8, bakers: 10 }[id])
+    assert.equal(
+      $("dialog[data-building]").length,
+      { tailors: 11, apothecaries: 8, bakers: 10 }[id],
+    )
     assert.equal(
       $(".schematic figcaption").text().trim(),
       "Hover to focus. Click for more details.",
@@ -700,7 +790,10 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         assert($(el).find(".transactions .exchange[data-partner]").length, key)
       for (const a of $(el).find("a").toArray()) {
         const href = $(a).attr("href")
-        assert(href.startsWith("#card-") && href !== "#" + key && $(href).is("dialog.building-card"), href)
+        assert(
+          href.startsWith("#card-") && href !== "#" + key && $(href).is("dialog.building-card"),
+          href,
+        )
       }
     }
     if (id === "bakers") {
@@ -713,7 +806,13 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       }
       const shared = $(".schematic [data-part=leisureUnlock]")
       assert.equal(shared.find(".yield-bridge").length, 1)
-      assert.deepEqual(shared.find(".value").toArray().map((el) => $(el).text()), ["+2", "+1", "+1"])
+      assert.deepEqual(
+        shared
+          .find(".value")
+          .toArray()
+          .map((el) => $(el).text()),
+        ["+2", "+1", "+1"],
+      )
       for (const key of ["tourism", "engineer", "citizen"])
         assert.equal(shared.find(`image[href$="/${key}.png"]`).length, 1)
       for (const service of ["grounds", "ride"]) {

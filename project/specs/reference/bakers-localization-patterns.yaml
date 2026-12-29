@@ -20,7 +20,7 @@ global_rules:
   - "Markdown is the editable source; generated SQL is never edited by hand."
   - "Descriptions state only implemented behavior."
   - "Gameplay bullets follow design order."
-  - "Use docs/content/quarters/<quarter>.md for the English gameplay bullets, including direction, punctuation and order. Only translate icon tokens and Service names, omit engine fields, and apply active mode and mod conditions."
+  - "Use design/quarters/<quarter>.md for the English gameplay bullets, including direction, punctuation and order. Add game icons, substitute Service names, omit engine fields, and apply active mode and mod conditions."
   - "Use Base cost for scaling district construction and Costs for fixed building construction. Show maintenance as a positive Maintenance cost in both cases. Use River segments for the terrain bonus and Garden (Leugi) and Conservatory (Leugi) for optional venues."
   - "Lead every exchange with what the page subject receives, then what it gives in return. Reverse the perspective on the counterpart page. Benefits are additive."
   - "Trade comes last. Lead with the destination payment, then the origin benefits. Local supply belongs inside this sentence. Explain improved-material requirements only in the general Civilopedia."

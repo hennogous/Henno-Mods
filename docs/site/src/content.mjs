@@ -1,6 +1,8 @@
 import fs from "node:fs"
 import { load } from "cheerio"
 import GithubSlugger from "github-slugger"
+import { decorate } from "./icons.mjs"
+import { quarterDesign } from "./quarters/design.mjs"
 import { marked } from "marked"
 import { parse } from "yaml"
 import { base } from "../settings.mjs"
@@ -34,7 +36,8 @@ const chapters = {
   "stage-5-services": ["services"],
 }
 const documents = sources.flatMap((file) => {
-  const source = fs.readFileSync("../content/" + file + ".md", "utf8").replace(/\r/g, "")
+  const name = file === "design/index" ? "goals" : file.replace(/^design\//, "")
+  const source = fs.readFileSync("../../design/" + name + ".md", "utf8").replace(/\r/g, "")
   const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
   if (!match) throw Error("Missing frontmatter in " + file)
   const { title, draft } = parse(match[1])
@@ -70,42 +73,49 @@ const documents = sources.flatMap((file) => {
 })
 const files = documents.map((doc) => doc.file)
 
-// Use the same embedded game art as the schematics. Only export images the pages use.
-const badges = new Map(),
-  yields = new Map()
-export const designs = {}
-export let tailorsDesign
-export const images = new Map()
-for (const key of ["bakers", "tailors", "apothecaries"]) {
-  const doc = load(fs.readFileSync("assets/static/schematics/" + key + "/index.html", "utf8"))
-  const design = JSON.parse(doc("#design").text())
-  const { icons } = design
-  designs[key] = {
-    key,
-    quarterName: design.quarterName,
-    rules: design.rules,
-    materials: design.materials,
-  }
-  if (key === "tailors") tailorsDesign = designs[key]
-  for (const [name, uri] of Object.entries(icons)) {
-    image(key + "/" + (name === "GOLD" ? "resource-gold" : name.toLowerCase()), uri)
-  }
-  badges.set(key, icons.quarter)
-  for (const [name, uri] of Object.entries(icons)) if (!yields.has(name)) yields.set(name, uri)
-}
+export const designs = Object.fromEntries(
+  documents
+    .filter(({ file }) => file.startsWith("quarters/"))
+    .map((doc) => {
+      const design = quarterDesign(doc)
+      return [design.key, design]
+    }),
+)
+export const tailorsDesign = designs.tailors
+const badges = new Map(Object.keys(designs).map((id) => [id, base + "images/" + id + ".png"]))
 export const textIcons = Object.fromEntries(
   Object.entries({ base: "base", spec: "specialty", sales: "sales", goods: "goods" }).map(
     ([key, file]) => [key, base + "images/materials/" + file + ".svg"],
   ),
 )
-for (const [key, url] of Object.entries(textIcons)) yields.set(key, url)
-function image(key, uri) {
-  if (!uri) throw Error("Unknown icon " + key)
-  if (uri.startsWith(base)) return uri
-  const [, ext, data] = uri.match(/^data:image\/(png|webp|jpeg);base64,(.+)$/)
-  const name = key + "." + ext
-  images.set(name, Buffer.from(data, "base64"))
-  return base + "images/" + name
+// Put a figure after the introduction or between the overview and
+// exchange lists. Keep paths, titles and aspect ratios out of the prose.
+const figures = {
+  "": ["", "Supply Chain Framework", "1600 / 1160"],
+  "materials-extraction": ["-materials", "Stage 1", "1460 / 860"],
+  "stage-2": ["-intermediary", "Stage 2", "1520 / 980"],
+  "stage-3": ["-consumer", "Stage 3", "1520 / 1000"],
+  "stage-4": ["-specialty", "Stage 4", "1520 / 1000"],
+  services: ["-details", "Supply Chain Framework details", "1600 / 1160"],
+}
+function withFigure(markdown, file) {
+  const part = file === framework ? "" : file.slice(framework.length + 1)
+  if (!file.startsWith(framework) || !Object.hasOwn(figures, part)) return markdown
+  const [suffix, title, size] = figures[part]
+  const frame =
+    '<div class="quarter-schematic" style="--diagram-ratio: ' +
+    size +
+    '"><iframe title="Interactive ' +
+    title +
+    '" src="' +
+    base +
+    "static/schematics/framework" +
+    suffix +
+    '/" allowfullscreen></iframe></div>'
+  if (!part.startsWith("stage-")) return markdown.trimEnd() + "\n\n" + frame
+  const start = markdown.indexOf("\n\n* ", markdown.indexOf("\n* ") + 1)
+  if (start < 0) throw Error("Missing exchange list on " + file)
+  return markdown.slice(0, start) + "\n\n" + frame + markdown.slice(start)
 }
 function wikiLink(_, key, label) {
   const matches = files.includes(key) ? [key] : files.filter((f) => f.endsWith("/" + key))
@@ -116,13 +126,15 @@ export const pages = documents.map(({ file, title, markdown, navTitle, anchor, p
   const id = slug(file),
     key = file.split("/").pop(),
     sections = []
-  const body = markdown
-    .replace(/\[\[([^|\]]+)(?:\|([^\]]+))?\]\]/g, wikiLink)
-    .replace(
-      /\{\{(\w+)\}\}/g,
-      (_, k) => '<img class="yield" src="' + image(k, yields.get(k)) + '" alt="">',
-    )
+  if (/\{\{\w+\}\}/.test(markdown)) throw Error("Use plain words for icons in " + file)
+  const body = withFigure(markdown, file).replace(/\[\[([^|\]]+)(?:\|([^\]]+))?\]\]/g, wikiLink)
   const $ = load(marked.parse(body), null, false)
+  decorate(
+    $,
+    key,
+    (k) =>
+      '<img class="yield" src="' + (textIcons[k] ?? base + "images/" + k + ".png") + '" alt="">',
+  )
   // A Markdown tip is a side note, so it stays out of the heading navigation.
   $("blockquote").each((_, el) => {
     const quote = $(el)
@@ -135,7 +147,7 @@ export const pages = documents.map(({ file, title, markdown, navTitle, anchor, p
     note.children().append(quote.contents())
     quote.replaceWith(note)
   })
-  // The layout owns the title. Keep old Quartz fragment links for duplicate H1s.
+  // The layout owns the title. Keep legacy fragment links for duplicate H1s.
   const slugger = new GithubSlugger()
   const titleAnchor = anchor ?? ($("h1").length ? slugger.slug($("h1").first().text()) : undefined)
   $("h1").first().remove()
@@ -149,20 +161,24 @@ export const pages = documents.map(({ file, title, markdown, navTitle, anchor, p
     sections.push({ anchor, label: text.replace(/^\d+\. /, "") })
   })
   if (key === "materials") {
-    const rows = $("tbody tr")
-      .toArray()
-      .map((row) => $(row).find("td").first().text().replaceAll("'", "’"))
+    const rows = Object.values(designs).map((d) => ({
+      anchor: d.key,
+      label: d.quarterName.replace(/ Quarter$/, ""),
+    }))
     sections[0].label = "Mod sources"
-    sections.unshift(...rows.map((label) => ({ label, anchor: label.slice(0, -1).toLowerCase() })))
+    sections.unshift(...rows)
   }
   $("table").wrap('<div class="table"></div>')
   $("li")
     .filter((_, el) => $(el).text().trimStart().startsWith("Maintenance cost:"))
     .addClass("maintenance")
-  if (badges.has(key)) $(".quarter-schematic").remove()
-  $(".quarter-schematic a").remove()
-  const text = $.root()
-    .text()
+  // Keep the combined catalogue searchable even though it has no second
+  // hand-maintained copy of the resource list in materials.md.
+  const catalogue = key === "materials"
+    ? Object.values(designs).map((d) =>
+        [d.quarterName, ...d.cells.flat().map((item) => item.name)].join(" ")).join(" ")
+    : ""
+  const text = ($.root().text() + " " + catalogue)
     .replace(/\s+/g, " ")
     .replace("Italicized materials require", "Materials marked with * require")
     .trim()
@@ -176,12 +192,6 @@ export const pages = documents.map(({ file, title, markdown, navTitle, anchor, p
       .remove()
     table.remove()
   }
-  $(".quarter-schematic").each((_, el) => {
-    const frame = $(el).find("iframe"),
-      src = frame.attr("src")
-    if (!/^static\/schematics\/[\w-]+\/$/.test(src)) throw Error("Unexpected schematic in " + file)
-    frame.attr("src", base + src)
-  })
   return {
     id,
     key,
@@ -193,7 +203,7 @@ export const pages = documents.map(({ file, title, markdown, navTitle, anchor, p
     url: link(file),
     html: $.html(),
     text,
-    icon: badges.has(key) ? image(key, badges.get(key)) : null,
+    icon: badges.get(key) ?? null,
     group: file.includes("/") ? file.split("/")[0] : "design",
   }
 })

@@ -1,68 +1,30 @@
-# Civ Supply Chains player documentation
+# Player site
 
-The [public site](https://hennogous.github.io/civsupplychains/) uses Astro.
-Edit Markdown in `content/`. The shared Civilopedia layout lives in `site/src/`.
-The retired Quartz sources below are outside the Pages build.
+Edit the [root design folder](../design/README.md) for player-facing content. The Astro project lives in [site](site/). Its Markdown allowlist also preserves existing URLs independently of source paths. The archive is historical.
 
-## Local preview
+## Preview
 
-Use Node 24. From this `docs/` directory, run the following commands.
+Use Node 24. From this folder, run the following commands.
 
 ```sh
-npm --prefix site ci
-npm run docs
+cd site
+npm ci
+npm run build
+npm run preview
 ```
 
-Open [the local site](http://127.0.0.1:4381/civsupplychains/). The preview serves
-the static build. Rebuild after edits with `npm --prefix site run build`.
-This also checks the generated pages, navigation, images, search index,
-feed, sitemap, draft exclusions and schematic links.
+The build reads the repository directly. It renders static HTML, copies the icon artwork, writes redirects, search and feeds, then verifies the output. GitHub Pages serves only the generated site directory. It needs no database at runtime.
 
-## Publishing
+## Reviewing design changes
 
-The page list in `site/src/content.mjs` defines publication and navigation
-order. Only add finished pages. The build rejects listed drafts. Keep the
-diagram rule data in sync with the Markdown when changing design rules.
-The three original Quarter files in `site/assets/static/schematics/` supply
-art and structured rules. The build compares those rules against the published
-Markdown. `site/src/tailors/quarters.mjs` maps each Quarter’s producers,
-customers and unlocks to the shared schematic, hover paths and cards.
-`pedia.mjs` reads the English chapters from the mod’s localization SQL at
-build time. The six Framework diagrams share `framework-data.js` and support hover and keyboard highlighting.
+1. Edit the design Markdown. Use [Tailors](../design/quarters/tailors.md) as the example. Astro decorates text nodes and derives the combined materials catalogue from Quarter tables.
+2. Compare the changes with [the contracts](../project/specs). Tailors and Apothecaries have full design contracts. Bakers has a materials contract and a scoped presentation transcription for its district, Mill alternatives and building facts. This does not confer phase approval.
+3. Reconcile the corresponding gameplay, localization and UI as appropriate. The existing [localization workflow](../project/docs/workflows/localization-markdown-workflow.md) still produces the game's text SQL. The site uses this SQL for Civilopedia entries. Public articles use plain words and keep their own prose.
+4. Review the mechanical source fingerprint using the function in [source.py](../project/tools/quarter_contracts/quarter_checks/source.py). Update the canonical source digest and its matching control entry only after reconciling changes. Phase approvals hash individual design subtrees separately. Never advance them to clear a failing check.
+5. Run the checks in [the deployment workflow](../.github/workflows/deploy.yml), then rebuild. A mismatch prevents publication. For the complete regression suite use Python 3.12 with PyYAML, jsonschema and Lupa and run the following from the repository root.
 
-The Framework chapter pages come from the level 2 and 3 headings in
-`content/design/supply-chain-framework.md`. Keep that source together for
-the gameplay tests. Level 3 pages appear under the preceding level 2 page
-in the sidebar. Chapter routes and abbreviated sidebar labels live in
-`site/src/content.mjs`. Update the route key when renaming a heading.
-Social Classes has its own Markdown source and
-appears last in the group. The landing page forwards old chapter bookmarks.
+```sh
+python -m unittest discover -s project/tools/quarter_contracts/tests
+```
 
-`content/design/materials.md` supplies the illustrated lists on Materials and
-all three Quarter pages. Keep the equivalent Markdown rows in each Quarter
-in sync for search and plain-text readers. Use `site/assets/images/materials/`
-for the scalable text icons. The eight-Quarter backups in `archive/` are
-outside the site build.
-
-The [Pages workflow](../.github/workflows/deploy.yml) builds `site/` on
-changes under `docs/` on main and publishes only `site/dist/`. The URL
-prefix lives in `site/settings.mjs`. Preserve old heading IDs and the
-case of `Extras` when changing routes.
-
-## Legacy Quartz v4
-
-> “[One] who works with the door open gets all kinds of interruptions, but [they] also occasionally gets clues as to what the world is and what might be important.” — Richard Hamming
-
-Quartz is a set of tools that helps you publish your [digital garden](https://jzhao.xyz/posts/networked-thought) and notes as a website for free.
-
-🔗 Read the documentation and get started: https://quartz.jzhao.xyz/
-
-[Join the Discord Community](https://discord.gg/cRFFHYye7t)
-
-## Sponsors
-
-<p align="center">
-  <a href="https://github.com/sponsors/jackyzha0">
-    <img src="https://cdn.jsdelivr.net/gh/jackyzha0/jackyzha0/sponsorkit/sponsors.svg" />
-  </a>
-</p>
+Shared rendering lives in [site/src/quarters](site/src/quarters/). The Markdown supplies the exact wording. The YAML transcriptions provide structured fields such as costs, specialist yields, Service bonuses and population intervals. Drawing coordinates and the artwork chosen for each district are presentation decisions. New gameplay shapes need a layout review. Retired interactive tools are kept in source.

@@ -77,7 +77,7 @@ def main():
         if not a.resume_current:r.config()
         shutil.copy2(Path(__file__).with_name('materials.json'),a.output/'materials.json')
         locked={}
-        for path in [*Path(__file__).parent.glob('*.py'),Path(__file__).with_name('dump.lua'),Path(__file__).with_name('materials.json'),* (ROOT/'docs/content/quarters').glob('*.md')]:locked[str(path)]=sha(path)
+        for path in [*Path(__file__).parent.glob('*.py'),Path(__file__).with_name('dump.lua'),Path(__file__).with_name('materials.json'),* (ROOT/'design/quarters').glob('*.md')]:locked[str(path)]=sha(path)
         tarroot=Path('C:/Program Files (x86)/Steam/steamapps/workshop/content/289070/901009089')
         for path in tarroot.rglob('*'):
             if path.is_file():locked[str(path)]=sha(path)

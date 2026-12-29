@@ -19,6 +19,11 @@ For full Quarter contracts, the foundation gate must be approved, implementing,
 ready for review, or accepted before their materials enter this check. Other
 unfinished Quarters' legacy mappings do not establish design expectations.
 
+The public site reads the same material declaration and the small
+[presentation transcription](presentation.yaml) for building and district facts.
+These remain downstream from [Bakers](../../../design/quarters/bakers.md).
+The source digest covers all rules from the materials table onwards.
+
 Run the focused regressions with:
 
 ```powershell

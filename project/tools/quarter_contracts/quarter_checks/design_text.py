@@ -12,9 +12,21 @@ BUILDINGS = {
     "TAILORS": (("TEXTILE_WORKSHOP",), ("TAILOR",), ("FASHION_HOUSE",)),
     "APOTHECARIES": (("HERBALIST",), ("APOTHECARY",), ("ALCHEMIST",)),
 }
-ICONS = {key.lower(): key for key in "Food Production Gold Science Culture Faith Tourism Citizen Housing".split()}
-ICONS.update({key.lower(): "Great" + key for key in "Engineer Artist Merchant Admiral General Prophet Scientist".split()})
-ICONS.update(base="CSC_BASE", spec="CSC_SPEC", amenity="Amenities", sales="CSC_SALES", goods="CSC_GOODS")
+# Check the game markup independently of Astro's icon renderer. Only the
+# mechanical bullets use this vocabulary, never resource tables or history.
+def game_icons(line):
+    def symbol(match):
+        name = match[0]
+        key = {"Base": "CSC_BASE", "Specialty": "CSC_SPEC", "Citizens": "Citizen",
+               "Amenity": "Amenities"}.get(name, name.replace(" ", ""))
+        return f"[ICON_{key}] {name}"
+
+    line = re.sub(r"\b(?:Food|Production|Gold|Science|Culture|Faith|Tourism|Citizens?|Housing|Amenity"
+                  r"|Great (?:Engineer|Artist|Merchant|Admiral|General|Prophet|Scientist)"
+                  r"|(?:Base|Specialty)(?= (?:or Specialty )?Materials?\b))\b", symbol, line)
+    return re.sub(r"(?<=from each adjacent )(Rural Community|Urban Borough|Sales District|City Center"
+                  r"|Commercial Hub|Harbor|Entertainment Complex|Holy Site)\b",
+                  lambda m: ("[ICON_CSC_GOODS] " if m[0] == "Rural Community" else "[ICON_CSC_SALES] ") + m[0], line)
 
 
 def document_lines(section):
@@ -24,11 +36,11 @@ def document_lines(section):
         if not line.lstrip().startswith("* "):
             continue
         line = line.strip()[2:]
-        if line.startswith(("+1 {{citizen}} Citizen slot", "+1 {{amenity}} Amenity")):
+        if line.startswith(("+1 Citizen slot", "+1 Amenity")):
             continue
         if not result and not line.startswith("+"):
             continue
-        result.append(re.sub(r"\{\{(\w+)\}\}", lambda m: "[ICON_" + ICONS[m[1]] + "]", line))
+        result.append(game_icons(line))
     return result
 
 
@@ -170,7 +182,7 @@ def validate_design_text(root: Path):
     sales, customers = customer_catalogue(root)
     pages = {}
     for quarter in BUILDINGS:
-        page = (root / "docs/content/quarters" / (quarter.lower() + ".md")).read_text(encoding="utf-8")
+        page = (root / "design/quarters" / (quarter.lower() + ".md")).read_text(encoding="utf-8")
         sections = re.split(r"(?m)^## [1-4]\. ", page)
         pages[quarter] = [document_lines(section) for section in sections]
 

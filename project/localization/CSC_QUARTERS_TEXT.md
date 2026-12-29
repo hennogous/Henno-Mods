@@ -4,8 +4,7 @@ language: en_US
 
 <!--
 First Pedia draft, 14 October 2026.
-Sources: docs/content/index.md, docs/content/design/supply-chain-framework.md,
-and docs/content/design/transactions.md. The fuller framework transaction definitions
+Sources: design/index.md and design/supply-chain-framework.md. The fuller framework transaction definitions
 are retained; Customer (Buyer) reconciles the two source terms.
 
 Editorial changes: removed images, image-dependent prose, web navigation,

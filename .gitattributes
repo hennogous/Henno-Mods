@@ -1,5 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+design/**/*.md text eol=lf
+docs/site/** text=auto eol=lf
 
 # Keep the pinned browser dependency byte-identical to its upstream checksum.
 project/tools/ai_knowledge/vendor/mermaid-11.4.0.min.js -text

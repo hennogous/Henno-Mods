@@ -253,7 +253,7 @@ def main():
         | {MOD / "Data/CSC_Q_ALL_Common.sql", ROOT / "project/modbuddy/CivSupplyChains.actions.json"}
         | {MOD / f"Lua_UI/Adjacencies/CSC_Adjacency{name}{extension}" for name, extension in (("Schema", ".sql"), ("Processor", ".sql"), ("Modifiers", ".sql"), ("Core", ".lua"))}
         | {MOD / rel for rel in ("Lua_UI/CustomerPopulationReturns/CSC_CustomerPopulationReturns.lua", "Lua_UI/TradeRoutes/CSC_TradeRouteInteractions.lua", "Lua_UI/TradeRoutes/CSC_TradeRouteInteractions_Gameplay.lua", "Lua_UI/TradeRoutes/CSC_BTS_TradeRoutePreviewSupport.lua", "Lua_UI/WonderServices/CSC_WonderServicePlacement.lua", "Lua_UI/ArtProperties/CSC_ArtProperties.lua")}
-        | set((ROOT / "docs/content/quarters").glob("*.md")))
+        | set((ROOT / "design/quarters").glob("*.md")))
     pins = [{"path": str(path.relative_to(ROOT)).replace("\\", "/"), "sha256_exact_bytes": digest(path)} for path in source_paths if path.is_file()]
     raw = {"schema": 1, "date": "2026-11-05", "scope": "Source/rules only; no native calls or world state",
         "database_path": str(args.database.resolve()), "database_sha256": digest(args.database),

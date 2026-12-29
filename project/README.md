@@ -11,9 +11,10 @@ Working docs, reference material, and tools that don't belong in the mod source 
 
 | Location | Audience / purpose |
 |---|---|
-| `../docs/` | Public-facing Quartz site: player-facing design docs, Quarter explanations, mechanics, concepts, screenshots, and polished narrative documentation. |
+| `../design/` | Authoritative player and gameplay design Markdown. Changes flow downstream into reviewed contracts, implementation, localization and the website. |
+| `../docs/site/` | Astro player site and GitHub Pages build. |
 | `docs/` | Internal/project documentation: durable, human-readable reference for collaborators and future maintainers: implementation notes, MAB change logs, branch/PR notes, build/playtest procedures, art-pipeline notes, asset inventories, and non-public decisions. If a CSC collaborator should be able to use it without Hermes, it belongs here. |
-| `../memory/` | Versioned agent/project memory: session carryover, working notes, feedback, local lessons, and historical context. Treat it as agent-facing scratch/reference; promote durable human-facing truth to `docs/` or public `../docs/` when it matters. |
+| `../memory/` | Versioned agent/project memory: session carryover, working notes, feedback, local lessons, and historical context. Treat it as agent-facing scratch/reference; promote durable human-facing truth to `docs/` or public `../design/` when it matters. |
 | Hermes `civ-supply-chains` skill | Agent operational context only: local paths, workspace rules, what Bill/Garfield should read first, and stable CSC gotchas. Do not use it as the only home for collaborator-facing project truth. |
 | `civ6-gameplay` skill | Reusable gameplay implementation, SQL, Lua, and mod structure. |
 | `civ6-art` skill | Reusable visual asset creation and integration. |

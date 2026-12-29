@@ -47,7 +47,7 @@ def main():
         paths=[root/'Civ Supply Chains/Data/CSC_Q_TAILORS.sql',
                root/'Civ Supply Chains/Lua_UI/Adjacencies/CSC_AdjacencyCore.lua',
                root/'Civ Supply Chains/Lua_UI/Adjacencies/CSC_AdjacencyGameplay.lua',
-               root/'docs/content/quarters/tailors.md',
+               root/'design/quarters/tailors.md',
                root/'project/tests/qa/material_stacking.lua',Path(__file__),
                Path(__file__).with_name('csc_qa.py')]
         metadata.write_text(json.dumps({str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},indent=2))

@@ -2,9 +2,9 @@ schema_version: 1
 quarter: apothecaries
 status: implementing
 locked_sources:
-- path: docs/content/quarters/apothecaries.md
+- path: design/quarters/apothecaries.md
   role: canonical_design
-  sha256: 6da8c550eaa8752b1be1a4ecba2f6f818db7d047f89f0249725d8444f8fede19
+  sha256: 974bc2d55b1638a1ddc0f9301f3d3f24fff4716f7a8f7134f900165a4707345d
 - path: Civ Supply Chains/Data/CSC_Q_BAKERS.sql
   role: gameplay_reference_core
   # 29 Dec: city-local Quarter construction replaces empire-wide copy scaling.

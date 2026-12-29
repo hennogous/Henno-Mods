@@ -13,7 +13,7 @@ is retained. This is a broad core-mechanics run, with the remaining coverage
 listed below; it is not full gameplay acceptance.
 
 The tested configuration was Gathering Storm, CSC alone, with Monopolies and
-Corporations enabled. Expectations come from `docs/content/quarters/tailors.md`
+Corporations enabled. Expectations come from `design/quarters/tailors.md`
 and the Tailors contracts. A disposable world provided controlled resources,
 districts and customer populations. Real city purchase and trade commands were
 used where specified. Forced setup does not establish construction eligibility.

@@ -9,15 +9,6 @@ const sourcePage = quarter ? page.url : ""
 const $ = load(page.html, null, false)
 const imageRoot = base + "images/"
 const extras = imageRoot + "materials/"
-// The public table lists built Quarters. Full mappings are in docs/archive.
-// Different mods can supply different artwork for one resource.
-const art = new Map([["Hills", imageRoot + "bakers/hills.png"]])
-for (const [quarter, design] of Object.entries(designs)) {
-  for (const [id, name, mod] of Object.values(design.materials).flat()) {
-    const file = id === "GOLD" ? "resource-gold" : id.toLowerCase()
-    art.set(name + mod, imageRoot + quarter + "/" + file + ".png")
-  }
-}
 const sources = $("li")
   .toArray()
   .map((li) => {
@@ -31,37 +22,11 @@ const sources = $("li")
         code === "CSC" ? "Adds Flax." : text.includes(" by ") ? "by " + text.split(" by ")[1] : "",
     }
   })
-function items(cell) {
-  return $(cell)
-    .html()
-    .split(", ")
-    .map((item) => {
-      const animal = item.includes("<em>")
-      const value = load(item, null, false).text().trim()
-      const codes = value.match(/ \(([A-Z0-9/]+)\)$/)
-      const name = codes ? value.slice(0, codes.index) : value
-      const mods = codes ? codes[1].split("/") : []
-      const figures = (mods.length ? mods : [""]).map(
-        (code) =>
-          art.get(name + code) ?? extras + name.toLowerCase().replaceAll(" ", "-") + ".webp",
-      )
-      return { name, animal, mods, figures }
-    })
-}
-const quarters = $("tbody tr")
-  .toArray()
-  .map((row, i) => {
-    const { anchor: id, label } = page.sections[i]
-    const cells = $(row).find("td").toArray().slice(1).map(items)
-    return {
-      id,
-      label,
-      link: designs[id] ? base + "quarters/" + id + "/" : null,
-      crest: designs[id] ? imageRoot + id + ".png" : extras + id + ".webp",
-      cells,
-    }
-  })
-  .filter((row) => !quarter || row.id === quarter)
+const quarters = Object.entries(designs)
+  .filter(([id]) => !quarter || id === quarter)
+  .map(([id, { quarterName, cells }]) => ({
+    id, cells, label: quarterName, link: base + "quarters/" + id + "/", crest: imageRoot + id + ".png",
+  }))
 ---
 
 <div class="materials-book">
@@ -74,7 +39,7 @@ const quarters = $("tbody tr")
       {!quarter && (
         <h2 id={id}>
           <img width="54" height="54" src={crest} alt="" />
-          {link ? <a href={link}>{label} Quarter</a> : label + " Quarter"}
+          <a href={link}>{label}</a>
         </h2>
       )}
       <div class="groups">
@@ -91,8 +56,8 @@ const quarters = $("tbody tr")
                   {cells[i * 2 + j].map(({ name, animal, mods, figures }) => (
                     <li>
                       <span class="artwork">
-                        {figures.map((src) => (
-                          <img src={src} width="32" height="32" alt="" />
+                        {figures.map((file) => (
+                          <img src={imageRoot + id + "/" + file + ".png"} width="32" height="32" alt="" />
                         ))}
                       </span>
                       <span>

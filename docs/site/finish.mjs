@@ -1,7 +1,7 @@
 import fs from "node:fs"
 import { load } from "cheerio"
 import path from "node:path"
-import { pages, images, framework } from "./src/content.mjs"
+import { pages, designs, framework } from "./src/content.mjs"
 import { base, site } from "./settings.mjs"
 
 function emit(file, data) {
@@ -17,7 +17,35 @@ for (const font of ["source-sans-3", "source-serif-4"]) {
     fs.readFileSync("node_modules/@fontsource-variable/" + font + "/files/" + name),
   )
 }
-for (const [file, data] of images) emit("images/" + file, data)
+// Keep the existing public icon URLs, with one authored copy per Quarter.
+for (const id of Object.keys(designs)) {
+  emit("images/" + id + ".png", fs.readFileSync("assets/images/" + id + "/quarter.png"))
+}
+for (const name of [
+  "admiral",
+  "amenity",
+  "artist",
+  "citizen",
+  "culture",
+  "engineer",
+  "faith",
+  "food",
+  "general",
+  "gold",
+  "housing",
+  "merchant",
+  "production",
+  "prophet",
+  "science",
+  "scientist",
+  "tourism",
+]) {
+  const file = name + ".png"
+  const source = Object.keys(designs)
+    .map((id) => "assets/images/" + id + "/" + file)
+    .find((path) => fs.existsSync(path))
+  emit("images/" + file, fs.readFileSync(source))
+}
 emit(
   "search.json",
   JSON.stringify(
@@ -70,7 +98,7 @@ for (const dir of fs.readdirSync("dist/static/schematics", { withFileTypes: true
   if (!html.includes(tabIcons)) emit(file, html.replace("</title>", "</title>" + tabIcons))
 }
 
-// Keep Quartz .html bookmarks, query strings and heading fragments on Pages.
+// Keep historical .html bookmarks, query strings and heading fragments on Pages.
 function redirect(file, url) {
   emit(
     file,
@@ -108,3 +136,6 @@ for (const view of ["schematic", "civilopedia", "design", "atlas", "ledger", "ca
     redirect(path + ".html", base + "quarters/tailors/")
   }
 }
+
+for (const id of Object.keys(designs))
+  redirect("static/schematics/" + id + "/index.html", base + "quarters/" + id + "/")

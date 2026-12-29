@@ -82,7 +82,7 @@ This document records the agreed production approach. Individual prop compositio
 
 ## Why a shared kit
 
-The [Supply Chain Framework](../../../docs/content/design/supply-chain-framework.md) uses recurring mechanics across the eight [Quarter designs](../../../docs/content/quarters/index.md). Shared building families can make those roles recognisable without opening a tooltip:
+The [Supply Chain Framework](../../../design/supply-chain-framework.md) uses recurring mechanics across the eight [Quarter designs](../../../design/quarters/index.md). Shared building families can make those roles recognisable without opening a tooltip:
 
 | Kit family | Supply-chain role | What the scene should communicate |
 |---|---|---|

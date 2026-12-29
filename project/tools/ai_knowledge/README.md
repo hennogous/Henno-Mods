@@ -6,8 +6,7 @@ Start at [CSC AI research](../../docs/civ6-ai/index.md).
 
 The files below preserve the former Quartz projection/build implementation for
 historical reproducibility. Do not run these commands or refresh its catalogue
-as part of ordinary findings, roadmap or skill updates. The current public CSC
-site uses its normal Quartz configuration and does not import this handbook.
+as part of ordinary findings, roadmap or skill updates. The public site now uses Astro. Reproducing this historical build requires a checkout from before the removal of Quartz.
 
 ---
 

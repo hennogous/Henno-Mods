@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "project/tools/quarter_contracts"))
 import loc_md_to_sql as LOC
 import validate_localization_patterns as PATTERNS
 from quarter_checks.design_text import (
-    BUILDINGS, ICONS, customer_catalogue, effective_text, resolve_unlocks, text_actions, validate_customer_pages, validate_market,
+    BUILDINGS, game_icons, customer_catalogue, effective_text, resolve_unlocks, text_actions, validate_customer_pages, validate_market,
 )
 
 
@@ -404,7 +404,7 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
 
     def test_quarter_metadata_and_mill_terminology(self):
         for quarter in BUILDINGS:
-            page = (ROOT / "docs/content/quarters" / (quarter.lower() + ".md")).read_text(encoding="utf-8")
+            page = (ROOT / "design/quarters" / (quarter.lower() + ".md")).read_text(encoding="utf-8")
             district, _, *buildings = re.split(r"(?m)^## [1-4]\. ", page)
             with self.subTest(quarter=quarter):
                 self.assertIn("* Base cost: ", district)
@@ -413,12 +413,12 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                 self.assertNotIn("Requires a Herbalist", page)
                 self.assertNotIn("Citizen slot, and an additional", page)
                 for section in [district, *buildings]:
-                    self.assertRegex(section, r"\* Maintenance cost: \d+ \{\{gold\}\} Gold")
+                    self.assertRegex(section, r"\* Maintenance cost: \d+ Gold")
                 for building in buildings:
-                    self.assertRegex(building, r"\* Costs \d+ \{\{production\}\} Production")
+                    self.assertRegex(building, r"\* Costs \d+ Production")
 
     def test_framework_exchange_bullets_match_the_civilopedia(self):
-        page = (ROOT / "docs/content/design/supply-chain-framework.md").read_text(encoding="utf-8")
+        page = (ROOT / "design/supply-chain-framework.md").read_text(encoding="utf-8")
         texts = effective_text(text_actions(ROOT), set())
         chapters = ["MATERIALS_CHAPTER_DEMAND", "QUARTERS_CHAPTER_ADJACENCIES"]
         for stage in ("INTERMEDIARY", "CONSUMER", "SPECIALTY"):
@@ -428,7 +428,7 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
             entry = texts["LOC_PEDIA_CONCEPTS_PAGE_CSC_" + chapter + "_PARA_1"]
             actual.extend(line.removeprefix("[ICON_Bullet] ") for line in entry.split("[NEWLINE]")
                           if "in return." in line)
-        expected = [re.sub(r"\{\{(\w+)\}\}", lambda m: "[ICON_" + ICONS[m[1]] + "]", line.strip()[2:])
+        expected = [game_icons(line.strip()[2:])
                     for line in page.splitlines() if line.strip().startswith("* ") and "in return." in line]
         self.assertTrue(all(" from " in line and line.endswith(" in return.") for line in actual))
         self.assertEqual(actual, expected)

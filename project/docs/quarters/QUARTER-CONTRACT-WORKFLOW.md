@@ -28,6 +28,12 @@ no engine decisions.
 references, records an exact design-subtree hash for each approved phase, gates
 implementation and handoff states, and records exceptions.
 
+The design source lock uses the normalized rules from the materials table
+onwards, including all sub-bullets and the Mill placement paragraph. See the
+[editing guide](../../../docs/README.md). Introduction and formatting edits
+can be reviewed independently of gameplay. All other reference locks retain
+their file hashes. The per-phase approvals still cover the exact YAML subtrees.
+
 The result has one source for intent, one source for implementation obligations,
 and one source for change control. Traceability is embedded in each requirement
 instead of being copied into a separate matrix.
