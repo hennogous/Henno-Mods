@@ -507,24 +507,29 @@ export function illustration(q, links) {
     )
   }
   function campus() {
-    const b = buyers[3]
+    // The University is the Alchemist's only customer. Align their centres
+    // and position the Campus, Service and unlock relative to that sale.
+    const saleY = 681
+    const top = saleY - 80
+    const university = buyers[3]
     return (
-      district(b, 1961, 415) +
-      civic(2121, 802, "chemistry", ["Chemistry"]) +
+      district(university, 1961, top) +
+      civic(2121, top + 387, "chemistry", ["Chemistry"]) +
       part(
         "pharmacologist",
-        path("M2121 706V676", "service", false) +
-          label(2121, 731, b.job[1], 26, "subtitle job-name") +
-          benefits(2121, 761, "10%", "science", "scientist") +
-          '<path class="line service" d="M2121 782V798"/>',
-        [1960, 682, 345, 115],
+        path(`M2121 ${top + 291}v-30`, "service", false) +
+          label(2121, top + 316, university.job[1], 26, "subtitle job-name") +
+          benefits(2121, top + 346, "10%", "science", "scientist") +
+          `<path class="line service" d="M2121 ${top + 367}v16"/>`,
+        [1960, top + 267, 345, 115],
       ) +
-      adjacencyLayer(sideBonus("campusBonus", 1877, districtY(415), focus, true)) +
+      adjacencyLayer(sideBonus("campusBonus", 1877, districtY(top), focus, true)) +
       part(
         "universitySale",
-        path("M1577 681H1689Q1717 681 1717 653V521Q1717 493 1745 493H1983") +
-          pair(1644, 631, "(n/5)", 24) +
-          amount(1873, 458, "(n/5)", focus, 25),
+        path(`M1577 ${saleY}H1983`) +
+          pair(1644, saleY - 50, "(n/5)", 24) +
+          amount(1873, saleY - 35, "(n/5)", focus, 25),
+        [1577, saleY - 90, 406, 102],
       )
     )
   }
@@ -665,7 +670,7 @@ export function illustration(q, links) {
   const caption = [
     [1166, 407],
     [444, 935],
-    [1870, mills ? 814 : apoth ? 760 : 1004],
+    [1870, mills ? 814 : apoth ? 935 : 1004],
     [959, 1401],
   ]
     .map(([x, y]) => label(x, y, "Adjacent", 25, "muted"))
