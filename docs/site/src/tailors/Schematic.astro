@@ -266,4 +266,21 @@ const arrows = pedia
   import { watchSchematic } from "./schematic-hover.js"
   const diagram = document.querySelector<SVGSVGElement>(".civilopedia .schematic figure svg")
   if (diagram) watchSchematic(diagram)
+
+  const layers = document.querySelector<HTMLDetailsElement>(".schematic-heading .layers")
+  if (layers) {
+    const summary = layers.querySelector("summary")!
+    document.addEventListener("click", (event) => {
+      if (!layers.contains(event.target as Node)) layers.open = false
+    })
+    layers.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        layers.open = false
+        summary.focus()
+      }
+    })
+    layers.addEventListener("focusout", (event) => {
+      if (event.relatedTarget && !layers.contains(event.relatedTarget as Node)) layers.open = false
+    })
+  }
 </script>

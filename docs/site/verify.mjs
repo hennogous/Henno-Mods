@@ -106,7 +106,37 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         "broadway",
         "sydney",
       ]
-      assert.equal($("dialog.building-card").length, buildings.length)
+      assert.equal($("dialog.building-card").length, buildings.length + 1)
+      assert.equal($(".layers input:checked").length, 2)
+      for (const [selector, layer] of [
+        [".value", ".yield-layer"],
+        [".band", ".adjacency-layer"],
+      ]) {
+        for (const el of $(".schematic figure " + selector).toArray())
+          assert($(el).closest(layer).length)
+      }
+      assert.equal($(".adjacency-layer .sale, .yield-layer .band").length, 0)
+      assert(!connections("quarter", false).has("hub"))
+      assert(!connections("tailor", true, false).has("specialists"))
+      assert(connections("tailor", false, false).has("market"))
+      assert.equal(
+        $(".building-card .card-title + .card-scroll > .card-page").length,
+        buildings.length + 1,
+      )
+      const quarter = $("#card-quarter")
+      assert.equal(quarter.find(".chapter h3").eq(1).text(), "Placement")
+      assert.equal(quarter.find(".chapter").eq(2).find("li").length, 7)
+      assert.match(quarter.text(), /Craftsmanship/)
+      assert.match(quarter.text(), /City Lights/)
+      assert(!/\[ICON_|\[NEWLINE\]|\{LOC_|\{\{|undefined/.test(quarter.text()))
+      for (const img of quarter.find("img").toArray()) {
+        const src = $(img).attr("src")
+        assert(fs.existsSync("dist/" + src.slice(base.length)), src)
+      }
+      for (const maker of ["workshop", "tailor", "fashion"]) {
+        assert(quarter.find('a[href="#card-' + maker + '"]').length)
+        assert($("#card-" + maker).find('a[href="#card-quarter"] img').length)
+      }
       for (const link of $(".building-card a").toArray()) {
         const href = $(link).attr("href")
         assert(
