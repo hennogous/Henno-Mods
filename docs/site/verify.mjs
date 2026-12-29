@@ -136,10 +136,18 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         buildings.length + 1,
       )
       const quarter = $("#card-quarter")
-      assert.equal(quarter.find(".chapter h3").eq(1).text(), "Placement")
-      assert.equal(quarter.find(".chapter").eq(2).find("li").length, 7)
+      assert.deepEqual(
+        quarter
+          .find(".chapter h3")
+          .toArray()
+          .map((el) => $(el).text()),
+        ["Description", "Hints", "Historical Context"],
+      )
+      const description = quarter.find(".chapter").first()
+      assert.equal(description.find("li").length, 7)
+      assert.match(description.text(), /City Lights/)
+      assert.match(quarter.find(".chapter").eq(1).text(), /district slot/)
       assert.match(quarter.text(), /Craftsmanship/)
-      assert.match(quarter.text(), /City Lights/)
       assert(!/\[ICON_|\[NEWLINE\]|\{LOC_|\{\{|undefined/.test(quarter.text()))
       for (const img of quarter.find("img").toArray()) {
         const src = $(img).attr("src")
