@@ -33,7 +33,7 @@ export function getStaticPaths() {
           sections: [],
           url: pages[0].url + "Extras/",
           html,
-          text: "Compatibility and tools",
+          text: items.map((p) => p.title).join(" · "),
         },
       },
     },

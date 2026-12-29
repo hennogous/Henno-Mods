@@ -17,9 +17,7 @@ const sources = [
   "quarters/apothecaries",
   "Extras/glossary",
   "Extras/compatibility",
-  "Extras/tailors-story",
-  "Extras/tailors-map",
-  "Extras/tailors-sales",
+  // Keep the Tailors story, map and sales tools in source for later.
 ]
 const slug = (file) => file.replace(/(^|\/)index$/, "")
 const link = (file) => base + (slug(file) ? slug(file) + "/" : "")
