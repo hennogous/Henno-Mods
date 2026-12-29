@@ -1,7 +1,7 @@
 # Civ Supply Chains player documentation
 
 The [public site](https://hennogous.github.io/Henno-Mods/) uses Astro.
-Edit Markdown in `content/` and diagrams in `site/assets/static/schematics/`.
+Edit Markdown in `content/`. The shared Civilopedia layout lives in `site/src/`.
 The retired Quartz sources below are outside the Pages build.
 
 ## Local preview
@@ -23,8 +23,12 @@ feed, sitemap, draft exclusions and schematic links.
 The page list in `site/src/content.mjs` defines publication and navigation
 order. Only add finished pages. The build rejects listed drafts. Keep the
 diagram rule data in sync with the Markdown when changing design rules.
-The three Quarter HTML files contain their own data. The six Framework
-diagrams share `framework-data.js`.
+The three original Quarter files in `site/assets/static/schematics/` supply
+art and structured rules. The build compares those rules against the published
+Markdown. `site/src/tailors/quarters.mjs` maps each Quarter’s producers,
+customers and unlocks to the shared schematic, hover paths and cards.
+`pedia.mjs` reads the English chapters from the mod’s localization SQL at
+build time. The six Framework diagrams share `framework-data.js`.
 
 The [Pages workflow](../.github/workflows/deploy.yml) builds `site/` on
 changes under `docs/` on main and publishes only `site/dist/`. The URL

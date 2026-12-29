@@ -301,13 +301,12 @@ map.onkeydown = (e) => {
   }
 }
 
-// Quartz exposes its active surface as --light in both themes. Re-read it on
-// toggles without requiring the article to reload the iframe.
+// Let the article's paper show through embedded Framework diagrams.
 const root = document.documentElement
-function matchQuartz() {
+function matchPage() {
   let outer
   try {
-    outer = window.parent !== window && window.parent.document.documentElement
+    if (window.parent !== window) outer = window.parent.document.documentElement
   } catch {}
   const sync = () => {
     const dark = outer
@@ -317,11 +316,13 @@ function matchQuartz() {
     root.classList.toggle("dark", dark)
     root.style.setProperty(
       "--page",
-      outer
-        ? getComputedStyle(outer).getPropertyValue("--light").trim() || "#faf8f8"
-        : dark
-          ? "#161618"
-          : "#faf8f8",
+      outer?.querySelector("body.civilopedia")
+        ? "transparent"
+        : outer
+          ? getComputedStyle(outer).getPropertyValue("--light").trim() || "#faf8f8"
+          : dark
+            ? "#161618"
+            : "#faf8f8",
     )
   }
   if (outer) {
@@ -331,4 +332,4 @@ function matchQuartz() {
   }
   sync()
 }
-matchQuartz()
+matchPage()

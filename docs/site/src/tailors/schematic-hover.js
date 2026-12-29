@@ -1,74 +1,71 @@
 // Each row is one exchange and its labels. Only expand rows containing the
 // hovered part itself. For instance, the Market must not light up the Temple
 // just because the Tailor sells to both.
-const exchanges = [
-  "base baseSupply workshop",
-  "special specialSupply fashion",
-  "mode baseMode base",
-  "mode specialMode special",
-  "quarter baseBorder base",
-  "quarter specialBorder special",
-  "quarter river",
-  "quarter harborBonus harbor",
-  "quarter hubBonus hub",
-  "quarter holyBonus holy",
-  "quarter theaterBonus theater",
-  "quarter ruralBonus rural lights",
-  "quarter boroughBonus borough lights",
-  "workshop tailorLocal tailor",
-  "workshop fashionLocal fashion",
-  "tailor tailorTrade routes",
-  "fashion fashionTrade routes",
-  "tailor tailorWorkers specialists",
-  "fashion fashionWorkers specialists",
-  "workshop lighthouseSale lighthouse naval dock",
-  "tailor marketSale market",
-  "tailor templeSale temple divine sacristan",
-  "fashion fashionSale amphitheaterSale amphitheater opera stage",
-  "fashion fashionSale wonderStem bolshoiSale bolshoi opera wonderUnlock",
-  "fashion fashionSale wonderStem lowerStem broadwaySale broadway opera wonderUnlock",
-  "fashion fashionSale wonderStem lowerStem sydneySale sydney opera wonderUnlock",
-].map((row) => row.split(" "))
-
-// Each transaction includes both directions, the attached amounts, and its hit area.
-// A sale to several venues shares one stem and splits into four branches.
-export const transactionParts = new Set([
-  "baseSupply",
-  "specialSupply",
-  "baseMode",
-  "specialMode",
-  "mode",
-  "routes",
-  "tailorLocal",
-  "fashionLocal",
-  "tailorTrade",
-  "fashionTrade",
-  "lighthouseSale",
-  "marketSale",
-  "templeSale",
-  "fashionSale",
-  "wonderStem",
-  "lowerStem",
-  "amphitheaterSale",
-  "bolshoiSale",
-  "broadwaySale",
-  "sydneySale",
-])
-
-// The improvement multipliers affect material exchanges only. A Service
-// can also point to the district where its Citizen slot is added.
-const context = {
-  mode: ["baseSupply", "workshop", "specialSupply", "fashion"],
-  baseMode: ["baseSupply", "workshop"],
-  specialMode: ["specialSupply", "fashion"],
-  dock: ["harbor"],
-  sacristan: ["holy"],
-  stage: ["theater"],
+// Build each branch from the same producers and customers as the cards.
+export function graph({ id, first, makers, buyers, mills }) {
+  const suppliers = first.map((m) => m.key)
+  if (mills) suppliers.push("mills")
+  const [, consumer, specialty] = makers.map((m) => m.key)
+  const exchanges = [
+    ["base", "baseSupply", ...suppliers],
+    ["special", "specialSupply", specialty],
+    ["mode", "baseMode", "base"],
+    ["mode", "specialMode", "special"],
+    ["quarter", "baseBorder", "base"],
+    ["quarter", "specialBorder", "special"],
+    ["quarter", "river", ...(mills ? ["water"] : [])],
+    ["quarter", "ruralBonus", "rural", "lights"],
+    ["quarter", "boroughBonus", "borough", "lights"],
+  ]
+  if (mills) exchanges.push(["quarter", "hills", "wind"])
+  const transactions = ["mode", "baseMode", "specialMode", "baseSupply", "specialSupply", "routes"]
+  for (const key of [consumer, specialty]) {
+    exchanges.push(
+      [...suppliers, key + "Local", key],
+      [key, key + "Trade", "routes"],
+      [key, key + "Workers", "specialists"],
+    )
+    transactions.push(key + "Local", key + "Trade")
+  }
+  const context = {
+    mode: ["baseSupply", ...suppliers, "specialSupply", specialty],
+    baseMode: ["baseSupply", ...suppliers],
+    specialMode: ["specialSupply", specialty],
+  }
+  const services = []
+  const unlocks = {
+    bakers: ["feudal", "faires", "urban"],
+    apothecaries: ["mysticism", "gunpowder", "chemistry"],
+    tailors: ["naval", "divine", "opera"],
+  }[id]
+  for (const b of buyers) {
+    if (b.district) exchanges.push(["quarter", b.district + "Bonus", b.district])
+    const row = b.i ? [makers[b.i].key] : [...suppliers]
+    const branches = [b.key + "Sale"]
+    if (b.i === 2 && id !== "apothecaries") {
+      branches.push(specialty + "Sale")
+      if (!b.district || b.key === "wheel" || b.key === "conservatory") branches.push("wonderStem")
+      if (["sydney", "broadway", "conservatory"].includes(b.key)) branches.push("lowerStem")
+    }
+    transactions.push(...branches)
+    row.push(...branches, b.key)
+    if (b.job) {
+      const service = !b.district ? "wonderUnlock" : b.key === "amphitheater" ? "stage" : b.job[0]
+      row.push(unlocks[b.i], service)
+      services.push(service)
+      if (b.district) context[service] = [b.district]
+    }
+    exchanges.push(row)
+  }
+  return { exchanges, transactions, services, context }
 }
-
-// Services remain visible when their sales arrows are switched off.
-const serviceLinks = new Set(["dock", "sacristan", "stage", "wonderUnlock"])
-export function connections(key, { transactions = true, adjacencies = true, yields = true } = {}) {
+export function connections(
+  { exchanges, transactions: parts, services, context },
+  key,
+  { transactions = true, adjacencies = true, yields = true } = {},
+) {
+  const transactionParts = new Set(parts)
+  const serviceLinks = new Set(services)
   if (!transactions && transactionParts.has(key)) return new Set()
   const keep = new Set(context[key])
   for (const row of exchanges) {
@@ -85,10 +82,13 @@ export function connections(key, { transactions = true, adjacencies = true, yiel
       if (transactions || !transactionParts.has(id)) keep.add(id)
     }
   }
+  if (key === "water") keep.delete("wind")
+  if (key === "wind") keep.delete("water")
   return keep
 }
 
 export function watchSchematic(svg) {
+  const links = JSON.parse(svg.dataset.graph)
   const parts = svg.querySelectorAll("[data-part]")
   const settings = svg.closest(".schematic").querySelector(".layers")
   const layers = { transactions: true, adjacencies: true, yields: true }
@@ -100,7 +100,7 @@ export function watchSchematic(svg) {
   let active = ""
   function show(key = "") {
     if (active === key) return
-    const keep = connections(key, layers)
+    const keep = connections(links, key, layers)
     // With adjacencies off, a lone district has no visible connections.
     if (!keep.size) key = ""
     active = key

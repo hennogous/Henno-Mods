@@ -1,8 +1,13 @@
 ---
 import { base } from "../../settings.mjs"
-import { buyers, makers, transfers, names, icon, y, pair } from "./studio/model.mjs"
-import { resourceList } from "./schematic.mjs"
-import { chapters, quarterFacts } from "./pedia.mjs"
+import { pedia } from "./pedia.mjs"
+const { q } = Astro.props
+const { buyers, makers, producers, transfers, names, icon, resourceList, first } = q
+const { chapters, quarterFacts } = pedia(q)
+const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1)
+const y = (n: string, k: string) =>
+  `<span class="yield-token" title="${capitalize(k)}">${n}${icon(k, "y-icon")}<span class="visually-hidden"> ${capitalize(k)}</span></span>`
+const pair = (n: number | string) => y("+" + n, "production") + y("+" + n, "gold")
 
 import "./building-cards.css"
 
@@ -21,14 +26,17 @@ function exchange(t: (typeof transfers)[number], key: string) {
   const note = {
     base: "Each adjacent improvement",
     special: "Each adjacent improvement",
-    route: "Per incoming route from a city without a Tailors’ Quarter",
+    route:
+      "Per eligible incoming route from a city without " +
+      (q.id === "apothecaries" ? "an " : "a ") +
+      names.quarter,
     citizens: selling
       ? "Each adjacent building · per Citizen in its city"
       : "Adjacent · per Citizen in this city",
     groups: selling
       ? "Each adjacent venue · per full group of 5 Citizens in its city"
       : "Adjacent · per full group of 5 Citizens in this city",
-    flat: t.to === "lighthouse" ? "Adjacent" : "In this Quarter",
+    flat: buyer ? "Adjacent" : "In this Quarter",
   }[t.scale]
   return {
     partners: [partner],
@@ -37,11 +45,11 @@ function exchange(t: (typeof transfers)[number], key: string) {
     there: selling ? goods : proceeds,
   }
 }
-const cards = [...makers, ...buyers, { key: "quarter", title: names.quarter }].map((entry) => {
+const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }].map((entry) => {
   const { key, title } = entry
-  const producer = makers.find((m) => m.key === key)
+  const producer = producers.find((m) => m.key === key)
   const customer = buyers.find((b) => b.key === key)
-  const i = customer?.i ?? makers.indexOf(producer)
+  const i = customer?.i ?? producer?.i
   const services = buyers.filter((b) => b.job && (customer ? b === customer : b.i === i))
   // Combine partners only when the conditions and both payments match.
   const rows: ReturnType<typeof exchange>[] = []
@@ -103,7 +111,14 @@ const cards = [...makers, ...buyers, { key: "quarter", title: names.quarter }].m
           <div class="facts">
             <div class="portrait">
               <img
-                src={base + "images/tailors/portraits/" + key + ".webp"}
+                src={
+                  base +
+                  "images/" +
+                  (key === "market" ? "tailors" : q.id) +
+                  "/portraits/" +
+                  key +
+                  ".webp"
+                }
                 alt=""
                 width="256"
                 height="256"
@@ -124,12 +139,11 @@ const cards = [...makers, ...buyers, { key: "quarter", title: names.quarter }].m
                 <div class="stat-group">
                   <h4>Citizen Yields (per citizen)</h4>
                   <ul>
-                    <li>
-                      <Fragment set:html={labeled(i === 1 ? "+2" : "+1", "culture")} /> Culture
-                    </li>
-                    <li>
-                      <Fragment set:html={labeled(i === 1 ? "+1" : "+2", "gold")} /> Gold
-                    </li>
+                    {producer.specialists.map(([n, k]) => (
+                      <li>
+                        <Fragment set:html={labeled("+" + n, k)} /> {capitalize(k)}
+                      </li>
+                    ))}
                   </ul>
                 </div>
               </div>
@@ -141,7 +155,7 @@ const cards = [...makers, ...buyers, { key: "quarter", title: names.quarter }].m
                   <div class="stat-group">
                     <h4>Civic</h4>
                     <div class="item">
-                      <img src={base + "images/tailors/" + quarterFacts.civic + ".webp"} alt="" />
+                      <img src={q.unlockArt(quarterFacts.civic)} alt="" />
                       {quarterFacts.civic}
                     </div>
                   </div>
@@ -193,21 +207,32 @@ const cards = [...makers, ...buyers, { key: "quarter", title: names.quarter }].m
                   </a>
                   <h4>{i === 0 ? "Technology" : "Civic"}</h4>
                   <div class="item">
-                    <img
-                      src={base + "images/tailors/" + producer.unlock + ".webp"}
-                      alt=""
-                      width="50"
-                      height="50"
-                    />
+                    <img src={q.unlockArt(producer.unlock)} alt="" width="50" height="50" />
                     {producer.unlock}
                   </div>
+                  {q.mills && i === 0 && (
+                    <Fragment>
+                      <h4>Placement</h4>
+                      <div>
+                        {key === "water"
+                          ? "Requires an adjacent River."
+                          : "With or without an adjacent River. Only Hills grant the terrain bonus."}
+                      </div>
+                      <small>Choose one Mill per Quarter.</small>
+                    </Fragment>
+                  )}
                   {i > 0 && (
                     <Fragment>
                       <h4>Building</h4>
-                      <a class="item concept" href="#card-workshop">
-                        <Fragment set:html={icon("workshop")} />
-                        Textile Workshop
-                      </a>
+                      {first.map((m, j) => (
+                        <Fragment>
+                          {j > 0 && <small>or</small>}
+                          <a class="item concept" href={"#card-" + m.key}>
+                            <Fragment set:html={icon(m.key)} />
+                            {m.title}
+                          </a>
+                        </Fragment>
+                      ))}
                     </Fragment>
                   )}
                 </div>
@@ -250,9 +275,16 @@ const cards = [...makers, ...buyers, { key: "quarter", title: names.quarter }].m
                     {!producer && (
                       <Fragment>
                         The{" "}
-                        <a class="concept" href={"#card-" + makers[i].key}>
-                          {makers[i].title}
-                        </a>{" "}
+                        {producers
+                          .filter((m) => m.i === i)
+                          .map((m, j) => (
+                            <Fragment>
+                              {j > 0 && " or "}
+                              <a class="concept" href={"#card-" + m.key}>
+                                {m.title}
+                              </a>
+                            </Fragment>
+                          ))}{" "}
                         needs an adjacent improved{" "}
                       </Fragment>
                     )}
@@ -281,27 +313,30 @@ const cards = [...makers, ...buyers, { key: "quarter", title: names.quarter }].m
                   <span set:html={here} />
                   <div class:list={{ grouped: partners.length > 1 }}>
                     <div class="partners">
-                      {partners.map((partner) => (
-                        <strong
-                          class:list={{
-                            concept:
-                              makers.some((m) => m.key === partner) ||
-                              partner === "base" ||
-                              partner === "special",
-                          }}
-                        >
-                          {cards.some((c) => c.key === partner) ? (
-                            <a href={"#card-" + partner}>
-                              <Fragment set:html={icon(partner)} />
-                              {names[partner]}
-                            </a>
-                          ) : (
-                            <Fragment>
-                              <Fragment set:html={icon(partner)} />
-                              {partner === "routes" ? "Origin city" : names[partner]}
-                            </Fragment>
-                          )}
-                        </strong>
+                      {partners.map((partner, j) => (
+                        <Fragment>
+                          {j > 0 && q.mills && partner === "wind" && <small>or</small>}
+                          <strong
+                            class:list={{
+                              concept:
+                                producers.some((m) => m.key === partner) ||
+                                partner === "base" ||
+                                partner === "special",
+                            }}
+                          >
+                            {cards.some((c) => c.key === partner) ? (
+                              <a href={"#card-" + partner}>
+                                <Fragment set:html={icon(partner)} />
+                                {names[partner]}
+                              </a>
+                            ) : (
+                              <Fragment>
+                                <Fragment set:html={icon(partner)} />
+                                {partner === "routes" ? "Origin city" : names[partner]}
+                              </Fragment>
+                            )}
+                          </strong>
+                        </Fragment>
                       ))}
                     </div>
                     <small>
