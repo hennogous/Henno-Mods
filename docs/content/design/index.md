@@ -2,6 +2,8 @@
 title: Design Goals & Tenets
 ---
 
+There are a number of principles and objectives I've tried to keep in mind when designing this mod.
+
 # Design Goals and Tenets
 
 ## Core Concept & Immersion
