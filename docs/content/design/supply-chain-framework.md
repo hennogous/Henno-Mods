@@ -65,9 +65,9 @@ The ratio between Demand, Supply and Payment is used to represent some economic 
 * Stages 2, 3 and 4 of supply chains are implemented as buildings inside of 8 new districts called Quarters, each dedicated to the goods supply chain of a specific industry, e.g. Baking or Textiles.
 * All Quarters unlock at Craftsmanship and have a maintenance cost of 1 {{gold}} Gold.
 * Each city can build one Quarter of each type. Each Quarter uses a district slot.
-* The first Quarter in each city builds at normal speed. The city applies 33% less {{production}} Production to its second Quarter and 50% less to its third, whichever order you build them in. The game era and Quarters in other cities have no effect.
-   * On Standard speed, the listed cost stays at 60 {{production}} Production. Before other bonuses, the city needs to generate about 60, 90 and 120 {{production}} Production to build its first, second and third Quarters respectively.
-   * The construction penalty leaves {{gold}} Gold and {{faith}} Faith purchase prices unchanged.
+* On Standard speed, the first Quarter in each city costs 60 {{production}} Production. Each additional Quarter in that city takes about 30 more {{production}} Production to build than the previous one, before other bonuses.
+   * Only the number of Quarters in that city matters. The game era, build order and Quarters in other cities have no effect.
+   * The city builds each additional Quarter more slowly. The listed cost stays the same, as do purchase prices in {{gold}} Gold or {{faith}} Faith.
 
 * While all Quarters gain {{production}} Production and {{gold}} Gold yields from their activities, each Quarter has a main yield focus, e.g. {{food}} Food for the Bakers' Quarter.
    * Buildings in the Quarter will provide this yield type as their main value proposition, although there is some thematic variance representing a part of the industry's evolution through the ages.
