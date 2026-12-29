@@ -8,7 +8,16 @@
 	</m_Version>
 	<m_ClassName text="VFX"/>
 	<m_PackageName text="CSC_VFX"/>
-	<m_Entries/>
+	<m_Entries>
+		<Element>
+			<m_EntryID text="FX_CSC_Lamp"/>
+			<m_ObjectName text="FX_CSC_Lamp"/>
+		</Element>
+		<Element>
+			<m_EntryID text="FX_CSC_Mill"/>
+			<m_ObjectName text="FX_CSC_Mill"/>
+		</Element>
+	</m_Entries>
 	<m_AllowedPlatforms>
 		<Element>WINDOWS</Element>
 		<Element>MACOS</Element>

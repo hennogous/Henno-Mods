@@ -178,14 +178,19 @@
     },
     "lighting": {
       "state": "partial",
-      "note": "Tower panel beside the entrance above the bellows. Both variants retain the saved workbench at (159.701, 1.800, 0), yaw 0.009020 radians. Confirmed in front of the tower in DX11. Standard and Service use the shared radius 7 intensity 2 Night point with an emissive lantern. Blender contact self-check passed. Earlier evidence for the previous installation follows. 27 Dec r004. Dimmer windows. Native and lighting audits passed. Blender self-checks in Desktop/Codex/hero-windows-1227/dimmer. Earlier evidence follows. 27 Dec. Shared r003 window paint. Compared Firaxis Commercial and Campus lights and retained the lower-right historical Bakers quadrant at all mips. Native and calibration checks passed. Blender self-check at Desktop/Codex/hero-windows-1227/emissive. Cook and gameplay review pending. Earlier evidence follows. 27 Dec 2026. Reduced receiver emission a second time to 25% of shift3 linear output. Current amber and aqua peak channels 77 and 62. Windows and MacOS cooked. Standard and Service bindings verified. See Desktop/Codex/Bakers-Loft-20261227/shelter and shelter/calibration/lighting.json. DX11 standard Worked reviewed at vanilla maximum zoom, 00:00 and 13:00 in sibling shelter-live. Fainter aqua and amber fills still distinct. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. Amber and aqua receivers use UV3, at half the linear emission of the shift3 trial. No receiver point light. Verify both waterlines after re-exports. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. Still house, gain 0.86. Filtered Y95 0.144 to 0.106 on the gable and side, 0.174 to 0.128 on the tower. Gable spill 113/31/3 and tower 125/18/5. Unchanged firebox. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change. Earlier evidence follows. Bakers CSC_Atlas_E_BAKERS and Firaxis DIS_COM_Base_E compared in Emissive.png. Whole elevation UV3 on glass, reveals, posts, plaster and stone. Filtered red values at pane, receiving frame and outer wall about 129/31/3 for gable and 144/18/5 for tower. Verified glow in cooked game, ember bed below still, cold shell, unlit props and preserved neighbour cells. E calibration passed. Warm windows at midnight, dark in damage and construction. Recheck after repaint. • adbaac4c — Checked shared E, active midnight and day and dark whole-district Construction/Pillaged night. No new inactive midnight capture in final install.",
+      "note": "29 December 2026. Installed FX_CSC_Lamp with staggered starts and no separate analytical lamp. Both platform cooks verified. DX11 captures in Desktop/Codex/Sculpture-oil-68/game predate the timing change. Henno will test timing in game. Earlier checks follow. DX11 self-check in Desktop/Codex/Oil-lanterns-65/game/Apoths-Standard and Apoths-Service at vanilla maximum zoom, midnight. Current mesh with trial flicker. Main analytical settings retained in source. Shared oil lantern. The wick retains the approved pivot. Blender contact check on the exported mesh passed in Desktop/Codex/Oil-lanterns-65/check, with identical attachment transforms in both variants. Earlier placement evidence follows. Tower panel beside the entrance above the bellows. Both variants retain the saved workbench at (159.701, 1.800, 0), yaw 0.009020 radians. Confirmed in front of the tower in DX11. Standard and Service use the shared radius 7 intensity 2 Night point with an emissive lantern. Blender contact self-check passed. Earlier evidence for the previous installation follows. 27 Dec r004. Dimmer windows. Native and lighting audits passed. Blender self-checks in Desktop/Codex/hero-windows-1227/dimmer. Earlier evidence follows. 27 Dec. Shared r003 window paint. Compared Firaxis Commercial and Campus lights and retained the lower-right historical Bakers quadrant at all mips. Native and calibration checks passed. Blender self-check at Desktop/Codex/hero-windows-1227/emissive. Cook and gameplay review pending. Earlier evidence follows. 27 Dec 2026. Reduced receiver emission a second time to 25% of shift3 linear output. Current amber and aqua peak channels 77 and 62. Windows and MacOS cooked. Standard and Service bindings verified. See Desktop/Codex/Bakers-Loft-20261227/shelter and shelter/calibration/lighting.json. DX11 standard Worked reviewed at vanilla maximum zoom, 00:00 and 13:00 in sibling shelter-live. Fainter aqua and amber fills still distinct. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. Amber and aqua receivers use UV3, at half the linear emission of the shift3 trial. No receiver point light. Verify both waterlines after re-exports. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live. Earlier evidence follows. Still house, gain 0.86. Filtered Y95 0.144 to 0.106 on the gable and side, 0.174 to 0.128 on the tower. Gable spill 113/31/3 and tower 125/18/5. Unchanged firebox. Ordinary Firaxis DIS_COM_Base_E shop rows 0.131-0.152, Bakers 0.168-0.173. Linear luminance, 1.5 px Gaussian, 95th percentile of amber pixels. Verified standard Worked at 13:00 and midnight on Classical 05 at vanilla max zoom. Desktop/Working Files/3D Art/APOTHECARIES/Review/2026-12-26/Quarter-Light-Review/Windows.png. Same UV3 and masks. Alternate and damage views not repeated for this gain change. Earlier evidence follows. Bakers CSC_Atlas_E_BAKERS and Firaxis DIS_COM_Base_E compared in Emissive.png. Whole elevation UV3 on glass, reveals, posts, plaster and stone. Filtered red values at pane, receiving frame and outer wall about 129/31/3 for gable and 144/18/5 for tower. Verified glow in cooked game, ember bed below still, cold shell, unlit props and preserved neighbour cells. E calibration passed. Warm windows at midnight, dark in damage and construction. Recheck after repaint. • adbaac4c — Checked shared E, active midnight and day and dark whole-district Construction/Pillaged night. No new inactive midnight capture in final install.",
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
-      "date": "2026-12-28T14:58:34+00:00",
+      "date": "2026-12-29T06:20:48+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast": "33313b80d3deab9e02c59aa2c4103363ea2c193b2666a102d50910416306d2f8",
-        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "03e0a7c45bb1613bbedfa978cc791c97e94b498bc80555eb2095f772fdb1a46f",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist.ast": "0564965e09f1237f4c642ab79514b255ad9b1f14f6b8623df3fc7749a3dd8103",
+        "Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast": "1cf1f50ef321f90500b321166ddc106fcfca6bd93380f2df5fe7a89de7bd4ad0",
         "Civ Supply Chains/Assets/CSC_TAILORS_Wall_Lantern.ast": "c26988776c26ea11b6fb5bb5b2f44933d8c642945b441a934014b7c884981597",
-        "Civ Supply Chains/Lights/DL_CSC_Tailor_Sales.lit": "c84c25aa5aa932262cce1c4270018c74fbca3b96d1f90a716af466c0bf279c3e"
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Wall_Lantern.fgx": "2105cf90a7be5fa7a6f733ade93827c572f05c4bac4c0f3513b1c93147395299",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Wall_Lantern.geo": "d6ffff4da10c7f4846c0cc9eb470fa117141c8b0b96abc3412b03339225b272a",
+        "Civ Supply Chains/Assets/FX_CSC_Lamp.ast": "c1c22bba3273d0f2785fe113a999d0b6506f34751cc868969aa43fb4dad41bef",
+        "Civ Supply Chains/ParticleEffects/FX_CSC_Lamp.ptl": "78a5280102c13d64d682993f72d60671b06211643214b519973ee65df8d99727",
+        "Civ Supply Chains/ParticleEffects/FX_CSC_Lamp.psb": "ab190187cc14c262b61df942a4abc3d0ad267684ee8a4fad244ccf566fdc6868",
+        "Civ Supply Chains/XLPs/CSC_VFX.xlp": "a92f992972b30a0bd78bbd5a71531e520189b2ce1f240859ca5d751ae222fe6d"
       }
     },
     "ao": {
@@ -229,7 +234,7 @@
       },
       "stale": {
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
-        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
         "allocation": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
@@ -254,7 +259,7 @@
       },
       "stale": {
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
-        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
         "service": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
         "effects": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
@@ -283,7 +288,7 @@
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_APOTHECARIES_M.dds",
         "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
-        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
         "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/_FINAL/CN6/CSC_APOTHECARIES_Alchemist_CON+PIL.cn6"
       }
     },
@@ -304,7 +309,7 @@
         "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
         "audits": "changed or missing project/tools/art/aprons/verify.py",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
-        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
         "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/_FINAL/CN6/CSC_APOTHECARIES_Alchemist_CON+PIL.cn6"
       }
     },
@@ -318,6 +323,10 @@
         "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-42/river-manifest.json": "4e1f0704ca01653937553082c7cf06c16417559a1e8191aaf3b523af91ca5b9b",
         "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-43/flow-manifest.json": "d37ae642f37423405e1e3849c8a2e0715be1b94ccd355a7a4ea632f8caa7e00b",
         "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "7f535f59c22b8707f837f141f2120ce46bb1009e16b5a2fb5c6cadd0b031a291"
+      },
+      "stale": {
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast"
       }
     },
     "preview": {
@@ -336,7 +345,7 @@
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
         "structure": "Henno requested rear window revisions on 27 Dec. Reuse existing paint. Check retained walls in both states.",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
-        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
         "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/_FINAL/CN6/CSC_APOTHECARIES_Alchemist_CON+PIL.cn6",
         "preview": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast"
       }
@@ -354,7 +363,8 @@
         "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-41/game/A-Restored-vanilla.png": "76d307520886e823adf2509b33f4f7c5a6ce2b262b21678c8c249b6a037ca91f"
       },
       "stale": {
-        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp"
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast"
       }
     },
     "handoff": {
@@ -373,7 +383,7 @@
         "audits": "changed or missing project/tools/art/aprons/verify.py",
         "handoff": "changed or missing project/tools/art/aprons/README.md",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
-        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
         "shell": "changed or missing C:/Users/Shadow/Desktop/Working Files/3D Art/APOTHECARIES/Alchemist/_FINAL/CN6/CSC_APOTHECARIES_Alchemist_CON+PIL.cn6",
         "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp"
       }
@@ -386,7 +396,7 @@
       "stale": {
         "wiring": "changed or missing Civ Supply Chains/Geometries/CSC_APOTHECARIES_Alchemist_Apron.fgx",
         "relief": "Rebuild gloss against Painted-06 and verify metalness. Preserve the storage cell and both roof palettes.",
-        "lighting": "Fit requested historical work lamps to Standard and Service and check in DX11 at maximum vanilla zoom. Preserve all earlier holds.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_APOTHECARIES_Alchemist_2.ast",
         "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
         "game": "changed or missing Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua",
         "yard": "changed or missing project/tools/art/aprons/layout.py",
@@ -419,5 +429,5 @@
       }
     }
   },
-  "next": "Review the new lamps with Henno at vanilla maximum zoom. See Desktop/Codex/Quarters-lamps-41/game and Quarters-lamps-43/game for evidence. Preserve previous holds. Review G/M in daylight and at night at vanilla maximum zoom. Check exposed edges on live terrain at maximum zoom and during zoom transitions. Retain Apoth-Closeout/gated review and prior pillage, terrain, lighting and acceptance checks. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. 27 Dec window edits in the current masters and native models. Ground casement on the rear wing. Retained the current equipment lighting UVs. See Desktop/Codex/hero-windows-1227/renders. Native hero and emissive checks passed. Check the cooked windows in game with Service and damage. Prior holds remain. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain. Check the restored tower scaffold and the plain coach at 1.2."
+  "next": "Review the staggered oil lantern flicker in both variants at maximum vanilla zoom. Check timing after re-entry. Preserve all prior holds. Review the new lamps with Henno at vanilla maximum zoom. See Desktop/Codex/Quarters-lamps-41/game and Quarters-lamps-43/game for evidence. Preserve previous holds. Review G/M in daylight and at night at vanilla maximum zoom. Check exposed edges on live terrain at maximum zoom and during zoom transitions. Retain Apoth-Closeout/gated review and prior pillage, terrain, lighting and acceptance checks. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. 27 Dec window edits in the current masters and native models. Ground casement on the rear wing. Retained the current equipment lighting UVs. See Desktop/Codex/hero-windows-1227/renders. Native hero and emissive checks passed. Check the cooked windows in game with Service and damage. Prior holds remain. r004 installed. Check the lit and unlit states in game, including Service and damage. Earlier holds remain. Check the restored tower scaffold and the plain coach at 1.2."
 }

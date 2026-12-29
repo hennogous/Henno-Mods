@@ -81,7 +81,7 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
-        "lighting": "Move lantern from sales area to front door. Check at maximum vanilla zoom in DX11.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
         "yard": "Use a small counter lamp on the existing kiosk. Retain the saved AE placements.",
@@ -207,17 +207,20 @@
     },
     "lighting": {
       "state": "partial",
-      "note": "Wall bracket on the front beam over the door. Local centre (-6.5,-22.3,29.165), mounting plate at Z 37. The kiosk stays unlit. Standard and Service. Self-check on exported meshes in Blender found contact only on mounting hardware. Tailors L storage reuses the 7/2 wall lamp at (-31,-44.45,22) on the left corner post in place of its downstairs interior light.",
+      "note": "29 December 2026. Installed FX_CSC_Lamp with staggered starts and no separate analytical lamp. Both platform cooks verified. DX11 captures in Desktop/Codex/Sculpture-oil-68/game predate the timing change. Henno will test timing in game. Earlier checks follow. DX11 self-check in Desktop/Codex/Oil-lanterns-65/game/Tailors-Standard and Tailors-Service at vanilla maximum zoom, midnight. Current mesh with trial flicker. Main analytical settings retained in source. Shared oil lantern. The wick retains the approved pivot. Blender contact check on the exported mesh passed in Desktop/Codex/Oil-lanterns-65/check, with identical attachment transforms in both variants. Earlier placement evidence follows. Wall bracket on the front beam over the door. Local centre (-6.5,-22.3,29.165), mounting plate at Z 37. The kiosk stays unlit. Standard and Service. Self-check on exported meshes in Blender found contact only on mounting hardware. Tailors L storage reuses the 7/2 wall lamp at (-31,-44.45,22) on the left corner post in place of its downstairs interior light.",
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
-      "date": "2026-12-28T13:12:55+00:00",
+      "date": "2026-12-29T06:20:50+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor.ast": "d74d631e1cb7c18702c70c4991dee35d16a114bb3c031f1206ea8497683ad059",
-        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast": "c02819909391c79b499610651c93f65f67fd18aa5c8301675942dff656370be8",
-        "Civ Supply Chains/Lights/DL_CSC_Tailor_Sales.lit": "c84c25aa5aa932262cce1c4270018c74fbca3b96d1f90a716af466c0bf279c3e",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor.ast": "a3a3d803d92ecaf9885b0297953bf4188fa0045dc92f2561051a478502ec77d1",
+        "Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast": "5262aa4f595b614d00c942410d97d8174c9bd1adf66fe4aa538f233b9a246ef6",
         "Civ Supply Chains/Assets/CSC_TAILORS_Wall_Lantern.ast": "c26988776c26ea11b6fb5bb5b2f44933d8c642945b441a934014b7c884981597",
-        "Civ Supply Chains/Geometries/CSC_TAILORS_Wall_Lantern.fgx": "2663442f8465c2ba8001639f3256feaed6cfb11be44c9ac69fdefe66229e17ab",
-        "Civ Supply Chains/Geometries/CSC_TAILORS_Wall_Lantern.geo": "23ea9fec594676a4b6b5d87c8b734783421b9157e8ed6cf98438544e22b0ace6",
-        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-doors-35/Delivery-0-vanilla.png": "c87f5fa211a1c171bf483c8afa616a3ab26e82710596323ee06de24b48d34698"
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Wall_Lantern.fgx": "2105cf90a7be5fa7a6f733ade93827c572f05c4bac4c0f3513b1c93147395299",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Wall_Lantern.geo": "d6ffff4da10c7f4846c0cc9eb470fa117141c8b0b96abc3412b03339225b272a",
+        "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-doors-35/Delivery-0-vanilla.png": "c87f5fa211a1c171bf483c8afa616a3ab26e82710596323ee06de24b48d34698",
+        "Civ Supply Chains/Assets/FX_CSC_Lamp.ast": "c1c22bba3273d0f2785fe113a999d0b6506f34751cc868969aa43fb4dad41bef",
+        "Civ Supply Chains/ParticleEffects/FX_CSC_Lamp.ptl": "78a5280102c13d64d682993f72d60671b06211643214b519973ee65df8d99727",
+        "Civ Supply Chains/ParticleEffects/FX_CSC_Lamp.psb": "ab190187cc14c262b61df942a4abc3d0ad267684ee8a4fad244ccf566fdc6868",
+        "Civ Supply Chains/XLPs/CSC_VFX.xlp": "a92f992972b30a0bd78bbd5a71531e520189b2ce1f240859ca5d751ae222fe6d"
       }
     },
     "ao": {
@@ -256,7 +259,7 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
-        "lighting": "Move lantern from sales area to front door. Check at maximum vanilla zoom in DX11.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
@@ -277,7 +280,7 @@
         "project/tools/art/heroes/CSC_TAILORS_Tailor.json": "8a2e5a540c5d9e450c34c08f78ee89e7a2637f06b1e90b287c8f37d968ea5e24"
       },
       "stale": {
-        "lighting": "Move lantern from sales area to front door. Check at maximum vanilla zoom in DX11.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "audits": "changed or missing project/tools/art/heroes/CSC_TAILORS_Tailor.json"
       }
     },
@@ -303,7 +306,7 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
-        "lighting": "Move lantern from sales area to front door. Check at maximum vanilla zoom in DX11.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
@@ -373,7 +376,7 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
-        "lighting": "Move lantern from sales area to front door. Check at maximum vanilla zoom in DX11.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "brief": "changed or missing project/docs/art/tailors-quarter-art.md",
@@ -400,7 +403,7 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
-        "lighting": "Move lantern from sales area to front door. Check at maximum vanilla zoom in DX11.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
@@ -421,6 +424,10 @@
       "files": {
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-doors-35/doors-manifest.json": "4c2f6fb53872e65b338e32f648f1abff630d7c58d3907158827afb364d2f6568",
         "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "1bb9f80d447009008f2906b9b24830292e3c1270668abbeadea48b04fbda5cfd"
+      },
+      "stale": {
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp"
       }
     },
     "game": {
@@ -435,6 +442,10 @@
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-doors-35/ServiceDay-vanilla.png": "2bab5d391447c71314dbdeb3ab0a2d08ab7c09943d11604f7229f2e47e1d6c69",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-doors-35/Pillaged-vanilla.png": "c2f5b5af9a9aab29ce1e210649077faa32527990cd6b1e58c26ba6107fecc03a",
         "C:/Users/Shadow/Desktop/Working Files/3D Art/TAILORS/Review/Tailors-doors-35/Restored-vanilla.png": "42a093e8ec6495c3e605eb5d215894824e3c6775e4debe0917de689c202f7d84"
+      },
+      "stale": {
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp"
       }
     },
     "acceptance": {
@@ -448,7 +459,7 @@
       "stale": {
         "paint": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_Alt_B.dds",
         "relief": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_N.dds",
-        "lighting": "Move lantern from sales area to front door. Check at maximum vanilla zoom in DX11.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_TAILORS_Tailor_2.ast",
         "ao": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_AO.dds",
         "atlas": "changed or missing Civ Supply Chains/Textures/CSC_TAILORS_M.dds",
         "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
@@ -465,5 +476,5 @@
       }
     }
   },
-  "next": "Pair-19 with upright stone-24 on both shells, shirt +20 degrees, 26B art, painted windows and saved AE placements. Wall bracket on the front beam over the door. Local centre (-6.5,-22.3,29.165), mounting plate at Z 37. The kiosk stays unlit. Keep the shared 7.00 radius and 2.00 intensity. Review the placements with Henno. Keep existing holds, 2D and broader gameplay, terrain and publication checks open. See TAILORS/Review/Tailors-doors-35 and Desktop/Codex/Tailors-doors-35/game for DX11 session, pre-test mod preferences including Enhanced Camera and autosave backup."
+  "next": "Review the staggered oil lantern flicker in both variants at maximum vanilla zoom. Check timing after re-entry. Preserve all prior holds. Pair-19 with upright stone-24 on both shells, shirt +20 degrees, 26B art, painted windows and saved AE placements. Wall bracket on the front beam over the door. Local centre (-6.5,-22.3,29.165), mounting plate at Z 37. The kiosk stays unlit. Keep the shared 7.00 radius and 2.00 intensity. Review the placements with Henno. Keep existing holds, 2D and broader gameplay, terrain and publication checks open. See TAILORS/Review/Tailors-doors-35 and Desktop/Codex/Tailors-doors-35/game for DX11 session, pre-test mod preferences including Enhanced Camera and autosave backup."
 }

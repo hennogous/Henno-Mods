@@ -1,56 +1,80 @@
 # Quarter emissive atlases and reusable interiors
 
-## Worked night lighting, 28 December 2026
+## Worked night lighting, 29 December 2026
 
-The complete historical Bakers and Apothecaries each have six positive
-point lights. Tailors have five. Each Quarter has one unloading lantern
-and one lamppost attached to its sculpture. The Herbalist keeps a separate
-loading bay light. All points stay fixed during deliveries. Use WORKED_A
-for both Standard and Service appearances, with the Water Mill bindings below. Preserve the existing smoke,
+The historical art uses six oil lanterns for a complete Bakers' Quarter
+and five each for Tailors and Apothecaries. These counts describe the
+fixtures. We haven't measured the GPU light count. Each Quarter
+has one unloading lantern and one lamppost attached to its sculpture.
+The other four Bakers lights are on the Bakery, both sides of the Café
+and **one** mill. The Wind and Water Mills are mutually exclusive in
+`CSC_Q_BAKERS.sql`. The Herbalist has only the awning light.
+All mounts stay fixed during deliveries. Preserve the existing smoke,
 sails, delivery animations and Pillaged effects.
 
-| Asset | In-game placement | Radius | Intensity |
-|---|---|---:|---:|
-| DL_CSC_Tailor_Sales | Shared lanterns and sculpture lampposts below, except the Fashion House and Water Mill | 7.00 | 2.00 |
-| DL_CSC_Fashion_Sales | Fashion House balcony above the front door | 7.00 | 2.00 |
-| DL_CSC_Water_Flour | Water Mill wall beside the arch, facing the sacks | 7.00 | 2.00 |
-| DL_CSC_Delivery | Inside the Herbalist loading bay | 3.05 | 3.05 |
+Each lantern uses a single looping `ASSET_FX` event on `WORKED_A`.
+Use `FX_CSC_Mill` for the two mills and `FX_CSC_Lamp` everywhere else,
+including all three sculpture posts. The DLBONE carries the mesh. Keep
+its companion FXBONE at the wick, with scale 0.46 and no attached asset.
+Do not add a simultaneous `LIGHT` event. The older analytical presets
+remain in CSC_Lights for reference. Their radius and intensity values
+do not control the particle effects.
 
-Use the AE radius values above with Night, attenuation 2.5 and RGB
-(255, 161, 67). Apply light map weighting except on the Water Mill. These lights shine through walls. Check the
-road, opposite walls and roof after any placement change. The ASTs hold
-the exact attachment offsets. Cook both CSC_Lights and CSC_Tilebases.
-Include the shared texture payload when the atlas changes.
+Keep the start delays in seconds identical across Standard and Service.
+Duration −1 loops the effect. Each start falls within its timeline.
+
+| Quarter | Fixtures in order of start | Start times (s) |
+|---|---|---|
+| Bakers | Either mill, Café pergola, storage, Bakery, sculpture, Café coffee stall | 0.023, 0.187, 0.348, 0.491, 0.659, 0.847 |
+| Tailors | Tailor, Textile Workshop, sculpture, Fashion House, storage | 0.059, 0.256, 0.453, 0.632, 0.813 |
+| Apothecaries | Herbalist, sculpture, Alchemist, storage, Apothecary | 0.103, 0.292, 0.512, 0.717, 0.901 |
+
+These are fixed delays. A second city uses the same offsets. The zero-delay
+version passed a DX11 visual check. The staggered timings survived both
+platform cooks. Check for sustained variation between the Café lanterns,
+especially after the district comes back into view.
+
+The two Fork particle binaries in `ParticleEffects` derive from the SDK's
+`FX_Light_Flicker.psb`. Cook CSC_VFX for particle changes and
+Landmarks/CSC_Tilebases for attachment, mesh or timing changes.
+Include the shared texture payload when the atlas changes. Light can reach
+through walls. Check the road, opposite walls and roof after moving a wick.
 
 Both Tailor variants mount `CSC_TAILORS_Wall_Lantern` above the door.
-The kiosk stays unlit. The mesh origin lies at the centre
-of the four panes. Move the lantern and its light together in AE. The panes use
-the painted amber window on `CSC_ALL_E` through UV3. The cap, hanger
-and base sample black. Only Worked enables emission and the point light.
+The kiosk stays unlit. The mesh origin lies at the wick. Move the lantern
+and its light together in AE. Only the small flame samples the amber window
+on `CSC_ALL_E` through UV3. The bronze reservoir, loop and bracket sample
+black. Only Worked enables emission and the flicker effect.
 
 On both Fashion House variants the existing `DLBONE_CSC_Fashion_Sales`
 attachment carries `CSC_TAILORS_Lantern` beneath the front balcony.
-The same amber glass and brass textures serve both lantern types.
+Both oil lanterns reuse the existing painted atlas. The hanging mesh has
+44 triangles and the wall-mounted mesh has 64 including the bracket.
+Their Blender and CN6 sources live in `3D Art/TAILORS/Props/Oil Lanterns`
+under Working Files. Face the flat side of the reservoir toward the wall
+so it clears the storage timber.
 
 On both L storage variants in all three Quarters, `DLBONE_CSC_Storage_Entry` carries
-the wall lantern and one instance of the Tailor light. The plate sits on
+the wall lantern. The plate sits on
 the upper timber post above the unloading platform on the left wall.
-The glass centre is (−38.55, −29.40, 35.80) in storage model coordinates,
+The wick is at (−38.55, −29.40, 35.80) in storage model coordinates,
 with AE yaw +90°.
 
 L storage uses only its exterior unloading lantern. Well and plain fountain
 layouts have no plaza light, including the no-delivery variants.
 
-The Mill, Caduceus and Needle fountain assets each own the freestanding
-`CSC_TAILORS_Lamppost` and its point on their respective lamp attachment. The glass centre is at
-(25, −13, 30.5) in district model coordinates. The sculpture, lamp and
+The Mill, Caduceus and Needle fountain assets each own a single oil lantern
+hanging from a timber post. The shared `CSC_TAILORS_Lamppost` mesh has 88
+triangles including the lantern. Its origin is the wick, at (25, −13, 30.5)
+in district model coordinates. The stone foot is centred near (35.43, −14.88)
+so the lantern hangs toward the sculpture. The sculpture, lamp and
 light travel together on 05 and 05 without deliveries. They also appear on
 06 for Tailors and Apothecaries, and 08, 10 and 11 for Bakers. Keep the
 shared plain fountain unchanged. Editable source lives in
-`3D Art/TAILORS/Props/Lamppost` under Working Files.
+`3D Art/TAILORS/Props/Oil Lanterns/CSC_TAILORS_Lamppost` under Working Files.
 
 Both Textile Workshop variants use the original `DLBONE_CSC_Delivery`
-attachment for the wall lantern and its light on the right front shelter
+attachment for the wall lantern on the right front shelter
 post. The donkey passage has no separate point light.
 
 The Bakery roof chimney and the Café's right chimney use the small chimney
@@ -58,18 +82,22 @@ smoke effect on WORKED_A, with attachment scale 0.68. Keep the Bakery's
 outdoor oven smoke separate. Mount the Bakery lantern on the timber where
 the striped awning meets the building corner. The Café wall lantern sits
 between the front door and the coffee stall. The pergola keeps the hanging
-lantern on a roof beam. The Wind Mill reuses the delivery attachment for
-its wall lantern over the flour sacks.
+lantern on a roof beam.
 
-The Water Mill mounts `CSC_BAKERS_Water_Mill_Lantern` beside the arch
-on the wall facing the sacks. It reuses the Wind Mill wall lantern
-geometry. Its local light point is at the
-glass centre. The Worked and both river flow slots use the same timeline
+Both mills mount the wall lantern beside the arch, facing the flour sacks.
+The Wind Mill uses the delivery attachment at (2.26, −203.36, 43.18)
+in model units, yaw 42°. The mill particle preset gives the flour sacks
+a wider pool of light. The Water Mill mounts
+`CSC_BAKERS_Water_Mill_Lantern` at (−67, −4.25, 46.95) on its raised
+riverfront shell. Both appearances use the same mount and the light stays
+at the wick.
+The Worked and both river flow slots use the same timeline
 in `Landmark_WaterMill`. Keep the separate wheel animations intact.
 Check on a river. Forcing this building onto dry land can put it over
 the sculpture instead of at the edge of the district.
 
-The 28 December DX11 riverbank check on plot 1437 showed the glowing
+During the earlier analytical light tests, the 28 December DX11
+riverbank check on plot 1437 showed the glowing
 lantern but dark sacks with the shared light and Standard_Landmark.
 The dedicated light, Water Mill bindings and timeline timing were tested
 together. The sacks lit up in Standard and Service, went dark on pillage

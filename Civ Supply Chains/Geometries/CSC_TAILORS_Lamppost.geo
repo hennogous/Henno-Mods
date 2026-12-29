@@ -16,12 +16,12 @@
         <Element>
           <m_Name text="Surface" />
           <m_nFirstPrim>0</m_nFirstPrim>
-          <m_nPrims>90</m_nPrims>
+          <m_nPrims>88</m_nPrims>
         </Element>
       </m_Groups>
       <m_nBoundBoneCount>1</m_nBoundBoneCount>
-      <m_nPrimitiveCount>90</m_nPrimitiveCount>
-      <m_nVertexCount>180</m_nVertexCount>
+      <m_nPrimitiveCount>88</m_nPrimitiveCount>
+      <m_nVertexCount>190</m_nVertexCount>
     </Element>
   </m_Meshes>
   <m_Bones>

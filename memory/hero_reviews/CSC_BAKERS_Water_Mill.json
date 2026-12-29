@@ -23,38 +23,62 @@
         "Civ Supply Chains/Geometries/CSC_BAKERS_Water_Mill.geo": "bde01b697cfb3d08ed8610b4898d9fde7c439ad0851af168d0fd5761d0e59c87",
         "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill.ast": "086eb40310e1738f99ff3be275b9a840a59ed6be76ea56e85869e9c08ff01488",
         "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill_2.ast": "c697b70385944135936e414eef9e6a5b352aa6f908e718ba7c6118b86675864d"
+      },
+      "stale": {
+        "lighting": "Shared work lantern mesh changed to low-poly oil lamp. Check both variants, preserve earlier holds.",
+        "assembly": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill_2.ast"
       }
     },
     "cook": {
       "state": "checked",
-      "note": "28 Dec 2026. Both MSBuild cooks succeeded with zero warnings and errors. Bakers strict audit returned zero findings. Installed and workspace Tilebases kept separate to preserve unrelated edits. Shared AO payload identical.",
+      "note": "SDK cook matched on Windows and Mac, strict Bakers audit clean. Both mill appearances and five visibility states verified.",
       "rule": "9dcdd47188be2aa830b85e4eda18577c9a09c47a34fc1a318109766aefbbcd18",
-      "date": "2026-12-28T16:13:24+00:00",
+      "date": "2026-12-28T18:51:13+00:00",
       "files": {
-        "Civ Supply Chains/Geometries/CSC_BAKERS_Water_Mill.fgx": "058b670361bdfd88a784215d64fa285572ffd9b9e18e5d4dbe6878e9f0035866",
-        "Civ Supply Chains/Geometries/CSC_BAKERS_Water_Mill.geo": "bde01b697cfb3d08ed8610b4898d9fde7c439ad0851af168d0fd5761d0e59c87",
         "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill.ast": "086eb40310e1738f99ff3be275b9a840a59ed6be76ea56e85869e9c08ff01488",
         "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill_2.ast": "c697b70385944135936e414eef9e6a5b352aa6f908e718ba7c6118b86675864d",
-        "Civ Supply Chains/Textures/CSC_Props_Shared_01_AO.dds": "4d40dceec8b10ebea1733c933363ca199666134eb55739fc1f1aa11a24addb77",
-        "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "9c531e1d56f5870961ee84a6741850be65d6fa9903c13c8b0b0e5f20ef2ee49a",
-        "Cooked/BLPs/SHARED_DATA/TEXTURE_CSC_Props_Shared_01_AO": "14e275d679819fbff91e1f3a0c9c0eb14f54dc496ab770582dff1f8061a44476"
+        "Cooked/BLPs/CSC_Lights.blp": "a5b54f3812016c1a67fa9208324713a320f860449dbc022b45507dedd9fd8c9b",
+        "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "ba651bb9d200f4ade7cc755e6bb5cdfa636ba308a0be940ced38e441502df15d"
+      },
+      "stale": {
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
+        "lighting": "Shared work lantern mesh changed to low-poly oil lamp. Check both variants, preserve earlier holds."
       }
     },
     "game": {
       "state": "partial",
-      "note": "28 Dec 2026 DX11 daytime self-check at maximum vanilla zoom, Enhanced Camera off. Desktop/Codex/Mill-sacks-48/game/River-*.png. Fixed stock present in standard and Service, absent when pillaged and back on repair. Other states checked via assembly resolver.",
+      "note": "DX11 at maximum vanilla zoom. Desktop/Codex/Mill-mounts-51/game/captures/River-Standard and -Service show the arch lamp lighting the sack bay. Previous damage and flour checks in Mill-sacks-48/game.",
       "rule": "98c937aba9a760c605eac77cd21aab50b89649cb8ff6bad24b885e8d5b62ed52",
-      "date": "2026-12-28T16:17:50+00:00",
+      "date": "2026-12-28T18:51:14+00:00",
       "files": {
-        "Civ Supply Chains/Geometries/CSC_BAKERS_Water_Mill.fgx": "058b670361bdfd88a784215d64fa285572ffd9b9e18e5d4dbe6878e9f0035866",
-        "Civ Supply Chains/Geometries/CSC_BAKERS_Water_Mill.geo": "bde01b697cfb3d08ed8610b4898d9fde7c439ad0851af168d0fd5761d0e59c87",
         "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill.ast": "086eb40310e1738f99ff3be275b9a840a59ed6be76ea56e85869e9c08ff01488",
         "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill_2.ast": "c697b70385944135936e414eef9e6a5b352aa6f908e718ba7c6118b86675864d",
-        "Civ Supply Chains/Textures/CSC_Props_Shared_01_AO.dds": "4d40dceec8b10ebea1733c933363ca199666134eb55739fc1f1aa11a24addb77",
-        "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "9c531e1d56f5870961ee84a6741850be65d6fa9903c13c8b0b0e5f20ef2ee49a",
-        "Cooked/BLPs/SHARED_DATA/TEXTURE_CSC_Props_Shared_01_AO": "14e275d679819fbff91e1f3a0c9c0eb14f54dc496ab770582dff1f8061a44476"
+        "Cooked/BLPs/CSC_Lights.blp": "a5b54f3812016c1a67fa9208324713a320f860449dbc022b45507dedd9fd8c9b",
+        "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "ba651bb9d200f4ade7cc755e6bb5cdfa636ba308a0be940ced38e441502df15d"
+      },
+      "stale": {
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
+        "game": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
+        "lighting": "Shared work lantern mesh changed to low-poly oil lamp. Check both variants, preserve earlier holds."
+      }
+    },
+    "lighting": {
+      "state": "partial",
+      "note": "29 December 2026. Installed FX_CSC_Mill with staggered starts and no separate analytical lamp. Both platform cooks verified. DX11 captures in Desktop/Codex/Sculpture-oil-68/game predate the timing change. Henno will test timing in game. Earlier checks follow. DX11 self-check in Desktop/Codex/Oil-lanterns-65/game/River-Standard and River-Service at vanilla maximum zoom, midnight. Current mesh with trial flicker. Main analytical settings retained in source. Shared oil lantern. The wick retains the approved pivot. Blender contact check on the exported mesh passed in Desktop/Codex/Oil-lanterns-65/check, with identical attachment transforms in both variants. Earlier placement evidence follows. Restored the original Water Mill mount and matched its arch corner on the Wind Mill. Radius 8.75 intensity 2. Blender overlap only on both plates. Separate mill bindings preserve each light map setting.",
+      "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
+      "date": "2026-12-29T06:20:49+00:00",
+      "files": {
+        "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill.ast": "086eb40310e1738f99ff3be275b9a840a59ed6be76ea56e85869e9c08ff01488",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill_2.ast": "c697b70385944135936e414eef9e6a5b352aa6f908e718ba7c6118b86675864d",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Wall_Lantern.fgx": "2105cf90a7be5fa7a6f733ade93827c572f05c4bac4c0f3513b1c93147395299",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Wall_Lantern.geo": "d6ffff4da10c7f4846c0cc9eb470fa117141c8b0b96abc3412b03339225b272a",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Water_Mill_Lantern.ast": "09f3752c1e5316cc251d80a409d999728713db7de255061f5ee718823ecdb876",
+        "Civ Supply Chains/Assets/FX_CSC_Mill.ast": "ce04de77ba1ccfee221c1959b7a95fca08896bdc08a4bc723708fb273bcf29a4",
+        "Civ Supply Chains/ParticleEffects/FX_CSC_Mill.ptl": "ec43ed4514ac634912ce28dc7d7fe7c872901bf53c67880c0ae08d7b3f1df9ba",
+        "Civ Supply Chains/ParticleEffects/FX_CSC_Mill.psb": "8f785bfcc04613b33ee46ce6099f4acb9a73a34cebececfac00d86bb62949044",
+        "Civ Supply Chains/XLPs/CSC_VFX.xlp": "a92f992972b30a0bd78bbd5a71531e520189b2ce1f240859ca5d751ae222fe6d"
       }
     }
   },
-  "next": "Review the Worked flour displays in Desktop/Codex/Mill-sacks-48/game with Henno. Preserve earlier holds, lamp placements, damage states and movement. No wider asset approval."
+  "next": "Review the staggered oil lantern flicker in both variants at maximum vanilla zoom. Check timing after re-entry. Preserve all prior holds. Review the 8.75 arch lighting with Henno. Preserve earlier holds, flour display groups, damage and animation."
 }

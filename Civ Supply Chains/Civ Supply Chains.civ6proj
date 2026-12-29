@@ -598,6 +598,7 @@
     <Content Include="Lights\DL_CSC_Storage_Entry.lit"><SubType>Content</SubType></Content>
     <Content Include="Lights\DL_CSC_Tailor_Sales.lit"><SubType>Content</SubType></Content>
     <Content Include="Lights\DL_CSC_Water_Flour.lit"><SubType>Content</SubType></Content>
+    <Content Include="Lights\DL_CSC_Wind_Flour.lit"><SubType>Content</SubType></Content>
     <Content Include="Geometries\CSC_BAKERS_Bakery.fgx"><SubType>Content</SubType></Content>
     <Content Include="Geometries\CSC_BAKERS_Bakery.geo"><SubType>Content</SubType></Content>
     <Content Include="Assets\CSC_APOTHECARIES_Apothecary.ast"><SubType>Content</SubType></Content>
@@ -616,6 +617,12 @@
     <Content Include="XLPs\CSC_Tilebases.xlp">
       <SubType>Content</SubType>
     </Content>
+    <Content Include="Assets\FX_CSC_Lamp.ast"><SubType>Content</SubType></Content>
+    <Content Include="ParticleEffects\FX_CSC_Lamp.ptl"><SubType>Content</SubType></Content>
+    <Content Include="ParticleEffects\FX_CSC_Lamp.psb"><SubType>Content</SubType></Content>
+    <Content Include="Assets\FX_CSC_Mill.ast"><SubType>Content</SubType></Content>
+    <Content Include="ParticleEffects\FX_CSC_Mill.ptl"><SubType>Content</SubType></Content>
+    <Content Include="ParticleEffects\FX_CSC_Mill.psb"><SubType>Content</SubType></Content>
     <Content Include="XLPs\CSC_VFX.xlp">
       <SubType>Content</SubType>
     </Content>

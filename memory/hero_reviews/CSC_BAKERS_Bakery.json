@@ -25,7 +25,7 @@
       },
       "stale": {
         "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
-        "lighting": "Move the street-side lantern to Hennos red mark on the Quarters-lamps-43 river screenshot. Preserve all prior holds."
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast"
       }
     },
     "cook": {
@@ -38,6 +38,10 @@
         "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-45/marks-manifest.json": "94229a7b99822492feea555b83249d01e9a0d359f4d0c77912a9b61933c0cdb4",
         "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-46/marks-manifest.json": "5185a8ef4f52a7eb2c16d8236dfbf2a0fac93dbd1b48b69b630209d79e9303d8",
         "Cooked/BLPs/Landmarks/CSC_Tilebases.blp": "28a8e71988366870fdef77e50cd9e02b53a58f20bfd4397d2f8134ad4f3ee16a"
+      },
+      "stale": {
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast"
       }
     },
     "audits": {
@@ -53,7 +57,7 @@
         "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp",
         "effects": "Henno requests more debris. Restore old major roof span and refit the smaller debris to the collapsed fittings.",
         "atlas": "Henno requests slightly darker wood around the loaves. Remap just the curved display to existing painted timber in Worked, both appearances.",
-        "lighting": "Move the street-side lantern to Hennos red mark on the Quarters-lamps-43 river screenshot. Preserve all prior holds.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast"
       }
     },
@@ -63,7 +67,7 @@
       "rule": "7e251fa6ca3ea411599e661584b86948a40cb55fd3c5f484cf5f736137fb400f",
       "date": "2026-12-27T11:46:58+00:00",
       "stale": {
-        "lighting": "Move the street-side lantern to Hennos red mark on the Quarters-lamps-43 river screenshot. Preserve all prior holds."
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast"
       }
     },
     "handoff": {
@@ -72,7 +76,7 @@
       "rule": "29ac1dba5789c33c7a4751f00e8703a686a14395d5d070ffc5d854216d7bd0f3",
       "date": "2026-12-27T11:46:58+00:00",
       "stale": {
-        "lighting": "Move the street-side lantern to Hennos red mark on the Quarters-lamps-43 river screenshot. Preserve all prior holds.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast",
         "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
         "wiring": "changed or missing Civ Supply Chains/XLPs/CSC_Tilebases.xlp"
@@ -157,7 +161,7 @@
       "rule": "4864f883d3e49dfc5e5b8417d5150b5d431acb80c3f1a3840a808edcf57347b7",
       "date": "2026-12-27T11:46:57+00:00",
       "stale": {
-        "lighting": "Move the street-side lantern to Hennos red mark on the Quarters-lamps-43 river screenshot. Preserve all prior holds."
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast"
       }
     },
     "assembly": {
@@ -170,7 +174,7 @@
         "Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast": "f3a5de8ac5db869e1144400fe75fbcf8e2f7da33148ee7195412467b02eeecb5"
       },
       "stale": {
-        "lighting": "Move the street-side lantern to Hennos red mark on the Quarters-lamps-43 river screenshot. Preserve all prior holds.",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast",
         "assembly": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast"
       }
     },
@@ -185,6 +189,10 @@
         "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-46/game/River-Day-bank.png": "45775f415fb43f8276afc304f47a319b8c764a5b435504e774a7edb7ec25851b",
         "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-46/game/River-Pillaged-bank.png": "b250d09fe742ddb818a5046799977ed2a6a5aed89c3c325d4fc4ddddf2e60d84",
         "C:/Users/Shadow/Desktop/Codex/Quarters-lamps-46/game/River-Restored-bank.png": "51eb13a0454ed2691e7e752a5925fdfa16b8a1f9ef18ce161c78f5ff560ba5fc"
+      },
+      "stale": {
+        "cook": "changed or missing Cooked/BLPs/Landmarks/CSC_Tilebases.blp",
+        "lighting": "changed or missing Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast"
       }
     },
     "shell": {
@@ -204,16 +212,21 @@
     },
     "lighting": {
       "state": "partial",
-      "note": "Wall lamp moved from the front of the bread counter to the timber at the building corner behind the awning. Standard and Service both use the same positions and 7/2 settings. Blender check confirmed contact only at the plates. Previous check. Outer face of the Bakery wooden corner post over the bread display. Standard and Service use the shared radius 7 intensity 2 Night point with an emissive lantern. Blender contact self-check passed. Earlier evidence for the previous installation follows. 27 Dec. Oven UV3 moved to CSC_ALL_E in the FGX, CN6 and Blender master. All 2,465 covered and padded texels match. Worked only in both variants. Native audits and isolated Windows and MacOS cooks passed. See Desktop/Codex/CSC-quarter-maps-20261227. Live confirmation pending. Earlier evidence follows. 27 Dec r004. Modern room rear, sides and floor cleared. CSC_Level_2_Modern still maps 12, 36 and 12 vertices into those cells. Exterior glazing and historical Bakers unchanged at every mip. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. Moved the single awning light to (-15.72,-6.69,2.44), radius 3.55. Glazing dark downstairs. The oven and upper storey stay lit. Bread catches light on the curved display. Subsequent AE ground wear edits postdate capture. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live.",
+      "note": "29 December 2026. Installed FX_CSC_Lamp with staggered starts and no separate analytical lamp. Both platform cooks verified. DX11 captures in Desktop/Codex/Sculpture-oil-68/game predate the timing change. Henno will test timing in game. Earlier checks follow. DX11 self-check in Desktop/Codex/Oil-lanterns-65/game/Wind-Standard and Wind-Service at vanilla maximum zoom, midnight. Current mesh with trial flicker. Main analytical settings retained in source. Shared oil lantern. The wick retains the approved pivot. Blender contact check on the exported mesh passed in Desktop/Codex/Oil-lanterns-65/check, with identical attachment transforms in both variants. Earlier placement evidence follows. Wall lamp moved from the front of the bread counter to the timber at the building corner behind the awning. Standard and Service both use the same positions and 7/2 settings. Blender check confirmed contact only at the plates. Previous check. Outer face of the Bakery wooden corner post over the bread display. Standard and Service use the shared radius 7 intensity 2 Night point with an emissive lantern. Blender contact self-check passed. Earlier evidence for the previous installation follows. 27 Dec. Oven UV3 moved to CSC_ALL_E in the FGX, CN6 and Blender master. All 2,465 covered and padded texels match. Worked only in both variants. Native audits and isolated Windows and MacOS cooks passed. See Desktop/Codex/CSC-quarter-maps-20261227. Live confirmation pending. Earlier evidence follows. 27 Dec r004. Modern room rear, sides and floor cleared. CSC_Level_2_Modern still maps 12, 36 and 12 vertices into those cells. Exterior glazing and historical Bakers unchanged at every mip. Earlier evidence follows. 27 Dec 2026. Henno approved permanent late-shift lighting with a Bakery adjustment and fainter bowls. Moved the single awning light to (-15.72,-6.69,2.44), radius 3.55. Glazing dark downstairs. The oven and upper storey stay lit. Bread catches light on the curved display. Subsequent AE ground wear edits postdate capture. DX11 standard Worked, 00:00 and 13:00, Base 05 at vanilla maximum zoom. Desktop/Codex/Bakers-Loft-20261227/permanent-live and permanent/calibration/lighting.json. Service and damage not repeated live.",
       "rule": "14495949713d483c011b9a6fb7ac930889334f32ccf2559ef166b893356952e0",
-      "date": "2026-12-28T15:41:26+00:00",
+      "date": "2026-12-29T06:20:48+00:00",
       "files": {
-        "Civ Supply Chains/Assets/CSC_BAKERS_Bakery.ast": "f27c4c6ed27aba10aa3d4009bc12b4a609c067f60324501dc177db76957a4a34",
-        "Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast": "49c5dfa1073b98a624c0e5e459a5f596fc39294cb3b51b9c3b9467ab7e9e9526",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Bakery.ast": "6439b4a90b25d1d8ce9a681abcde6b8e853a5995dd992ef46013cad9f14a91de",
+        "Civ Supply Chains/Assets/CSC_BAKERS_Bakery_2.ast": "82e1cce55c8938573ae5b234554629867ebd8290abc657e17a21229528e138af",
         "Civ Supply Chains/Assets/CSC_TAILORS_Wall_Lantern.ast": "c26988776c26ea11b6fb5bb5b2f44933d8c642945b441a934014b7c884981597",
-        "Civ Supply Chains/Lights/DL_CSC_Tailor_Sales.lit": "c84c25aa5aa932262cce1c4270018c74fbca3b96d1f90a716af466c0bf279c3e"
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Wall_Lantern.fgx": "2105cf90a7be5fa7a6f733ade93827c572f05c4bac4c0f3513b1c93147395299",
+        "Civ Supply Chains/Geometries/CSC_TAILORS_Wall_Lantern.geo": "d6ffff4da10c7f4846c0cc9eb470fa117141c8b0b96abc3412b03339225b272a",
+        "Civ Supply Chains/Assets/FX_CSC_Lamp.ast": "c1c22bba3273d0f2785fe113a999d0b6506f34751cc868969aa43fb4dad41bef",
+        "Civ Supply Chains/ParticleEffects/FX_CSC_Lamp.ptl": "78a5280102c13d64d682993f72d60671b06211643214b519973ee65df8d99727",
+        "Civ Supply Chains/ParticleEffects/FX_CSC_Lamp.psb": "ab190187cc14c262b61df942a4abc3d0ad267684ee8a4fad244ccf566fdc6868",
+        "Civ Supply Chains/XLPs/CSC_VFX.xlp": "a92f992972b30a0bd78bbd5a71531e520189b2ce1f240859ca5d751ae222fe6d"
       }
     }
   },
-  "next": "Review the three marked lamp placements in Desktop/Codex/Quarters-lamps-46/game with Henno. Preserve previous holds. Keep the revision 17 counter and the later AE ground wear. Check that wear in the full 27 Dec install. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. Keep 40–42 dark until the modern replacement is mapped. Recheck oven coals in both variants at night and after damage. Verify both historical Bakery models after the Modern era change."
+  "next": "Review the staggered oil lantern flicker in both variants at maximum vanilla zoom. Check timing after re-entry. Preserve all prior holds. Review the three marked lamp placements in Desktop/Codex/Quarters-lamps-46/game with Henno. Preserve previous holds. Keep the revision 17 counter and the later AE ground wear. Check that wear in the full 27 Dec install. Lighting promoted. Service and damage captures in service-live. Keep broader gameplay and terrain checks open. Keep 40–42 dark until the modern replacement is mapped. Recheck oven coals in both variants at night and after damage. Verify both historical Bakery models after the Modern era change."
 }
