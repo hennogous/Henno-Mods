@@ -73,6 +73,7 @@
   content: "";
   position: absolute;
   inset: 8px;
+  z-index: 4;
   pointer-events: none;
   border: 16px solid transparent;
   border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M13 .75H35A12.25 12.25 0 0 0 47.25 13V35A12.25 12.25 0 0 0 35 47.25H13A12.25 12.25 0 0 0 .75 35V13A12.25 12.25 0 0 0 13 .75Z' fill='none' stroke='%23564027' stroke-width='1.5'/%3E%3C/svg%3E")
@@ -85,7 +86,7 @@
 .civilopedia .schematic {
   width: 100%;
   /* Fit the drawing between the title and footer at desktop height. */
-  max-width: clamp(790px, calc((100dvh - 205px) * 1.39), 1270px);
+  max-width: clamp(790px, calc((100dvh - 226px) * 1.39), 1270px);
   margin: 0 auto auto;
 }
 .civilopedia figcaption {
@@ -129,6 +130,9 @@
     align-items: center;
     gap: 4px;
     padding: 3px 0;
+  }
+  .civilopedia .resource-key > div > div {
+    text-align: left;
   }
   .civilopedia .resource-key small {
     margin-left: auto;
@@ -224,6 +228,15 @@
   stroke: none;
   font-weight: 605;
 }
+.civilopedia .schematic svg .animal-mark {
+  paint-order: stroke;
+  stroke: var(--animal-halo, #e6d6ba);
+  stroke-width: 5px;
+  font-weight: 800;
+}
+[saved-theme="dark"] .civilopedia .schematic {
+  --animal-halo: #322c29;
+}
 .civilopedia .schematic svg .value {
   font-weight: 680;
   fill: var(--value);
@@ -261,6 +274,16 @@
 }
 .civilopedia .schematic svg .rule {
   stroke-width: 1.9;
+}
+/* Text is middle-anchored. Advance the name by half its own width so its
+   left edge stays a fixed distance from the icon as the font loads. */
+.civilopedia .schematic .building-name {
+  transform-box: fill-box;
+  transform: translateX(50%);
+}
+.civilopedia .schematic .building-row {
+  transform-box: fill-box;
+  transform: translateX(-50%);
 }
 /* Keep the paper visible through each cut-in frame. */
 .civilopedia .schematic svg :is([data-part="base"], [data-part="special"]) .rim.frame {
@@ -647,14 +670,14 @@
     text-align: center;
   }
 }
-.civilopedia[data-quarter="bakers"] .schematic {
+.civilopedia[data-quarter="bakers"] :is(.schematic, .page-heading) {
   --tone: #49631e;
   --deep: #233710;
   --shadow: #364e18;
   --glow: #b0d969;
   --pale: #e1ffa4;
 }
-.civilopedia[data-quarter="apothecaries"] .schematic {
+.civilopedia[data-quarter="apothecaries"] :is(.schematic, .page-heading) {
   --tone: #155971;
   --deep: #0a2b3c;
   --shadow: #11465e;
@@ -694,13 +717,34 @@
   --line: #d3b27e65;
   --dim: #414955;
 }
-.civilopedia main > :is(.intro, .reference, .tabs, .guide, footer) {
+.civilopedia main > :is(.reference, .guide, footer) {
   width: min(100%, 1000px);
   min-width: 0;
   margin-inline: auto;
 }
-.civilopedia main > .intro {
-  padding-block: 12px 22px;
+.civilopedia .page-heading {
+  position: sticky;
+  top: var(--bar);
+  z-index: 3;
+  margin: -18px -3px 0;
+  padding: 20px 3px 0;
+  background:
+    var(--paper-grain), linear-gradient(90deg, #cbbca4, #dbceb6 42%, #dbceb6 58%, #cbbca4);
+  background-blend-mode: soft-light;
+}
+[saved-theme="dark"] .civilopedia .page-heading {
+  background: var(--paper-grain), linear-gradient(90deg, #202731, #2b323b 45% 55%, #202731);
+  background-blend-mode: soft-light;
+}
+.civilopedia .page-heading :is(.intro, .schematic-heading) {
+  max-width: 1250px;
+  margin: 0 auto 9px;
+}
+.civilopedia main :is(h1, h2, h3, [id^="source-"], .quarter-schematic) {
+  scroll-margin-top: var(--heading-offset, 180px);
+}
+.civilopedia .page-heading .intro {
+  padding-block: 2px 3px;
   justify-content: center;
   text-align: center;
 }
@@ -728,14 +772,24 @@
 .civilopedia .reference > h3 {
   color: var(--subtitle);
 }
-.civilopedia .tabs {
+.civilopedia .page-heading .tabs {
+  position: static;
   padding-inline: 10px;
   justify-content: safe center;
-  background-image: var(--paper-grain);
-  background-blend-mode: soft-light;
+  background: linear-gradient(90deg, transparent, #50301422 11% 89%, transparent);
+  border-block: 1px solid var(--line);
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  gap: clamp(14px, 1.5vw, 25px);
 }
-.civilopedia .schematic + .tabs {
-  margin-top: 16px;
+[saved-theme="dark"] .civilopedia .page-heading .tabs {
+  background: linear-gradient(90deg, transparent, #03091052 11% 89%, transparent);
+}
+.civilopedia .page-heading .tabs a {
+  padding: 7px 0 6px;
+}
+.civilopedia .schematic {
+  margin-top: 5px;
 }
 .civilopedia .reference hr {
   border: 0;

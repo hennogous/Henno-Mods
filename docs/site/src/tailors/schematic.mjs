@@ -80,37 +80,29 @@ export function illustration(q, links) {
     const standard = resources.filter((e) => !e.mod),
       mods = resources.filter((e) => e.mod)
     const x = special ? 1554 : 318
-    // Crowded resource families get two mod rows with their own source labels.
+    // Split the largest mod sets across two rows. Source names remain in the tooltips.
     const dense = mods.length > 8
     function row(entries, y) {
       const spacing = Math.min(73, 315 / entries.length)
       return entries
-        .map(({ id, key, title, mod, animal }, i) => {
+        .map(({ id, key, title, animal }, i) => {
           const cx = x + 276 + (i - (entries.length - 1) / 2) * spacing
           const size = Math.min(spacing - 2, dense ? 39 : 66)
           return (
             `<g data-resource="${id}" role="img" aria-label="${title}"><title>${title}</title>` +
             icon(cx, y, key, size) +
-            (mod || animal
-              ? label(
-                  cx,
-                  y + size / 2 + (dense ? 14 : 16),
-                  mod + (animal ? "*" : ""),
-                  dense ? 18 : 20,
-                  "muted",
-                )
-              : "") +
+            (animal ? label(cx + size * 0.36, y - size * 0.34 + 13, "*", 32, "animal-mark") : "") +
             "</g>"
           )
         })
         .join("")
     }
     return (
-      label(x + 70, dense ? 155 : 181, "Standard", 24, "subtitle") +
-      row(standard, dense ? 145 : 166) +
-      rule(x + 22, dense ? 183 : 211, 402) +
-      label(x + 70, 262, "Mods", 25, "subtitle") +
-      (dense ? row(mods.slice(0, 8), 206) + row(mods.slice(8), 270) : row(mods, 254))
+      label(x + 70, dense ? 160 : 181, "Standard", 24, "subtitle") +
+      row(standard, dense ? 152 : 173) +
+      rule(x + 22, dense ? 182 : 215, 402) +
+      label(x + 70, dense ? 254 : 269, "Mods", 25, "subtitle") +
+      (dense ? row(mods.slice(0, 8), 214) + row(mods.slice(8), 271) : row(mods, 261))
     )
   }
   function inputs() {
@@ -214,13 +206,12 @@ export function illustration(q, links) {
           q.first
             .map((m, i) => {
               const y = i ? 157 : 57
-              return part(
-                m.key,
-                icon(-59, y, m.key, 87) +
-                  label(45, y - 5, i ? "Wind" : "Water", 27, "headline") +
-                  label(45, y + 25, "Mill", 27, "headline"),
-                [-108, y - 46, 216, 92],
-              )
+              return part(m.key, buildingRow(0, y, m, 87, 27, m.title.split(" "), "headline"), [
+                -108,
+                y - 46,
+                216,
+                92,
+              ])
             })
             .join(""),
       ) +
@@ -323,17 +314,45 @@ export function illustration(q, links) {
       [x - 65, y - 77, 130, 154],
     )
   }
+  // Lay out the pair from its left edge. SVG fill-box translates the whole
+  // row by half its rendered width, including the widest line of the name.
+  function buildingRow(cx, y, b, diameter, size, lines = [b.title], style = "") {
+    const gap = 14
+    const text = lines
+      .map((line, i) =>
+        label(diameter + gap, y + 9 + (i - (lines.length - 1) / 2) * 30, line, size, style),
+      )
+      .join("")
+    return translate(
+      cx,
+      0,
+      '<g class="building-row">' +
+        icon(diameter / 2, y, b.key, diameter) +
+        '<g class="building-name">' +
+        text +
+        "</g></g>",
+    )
+  }
+  function customerBox(b, x, y) {
+    return part(
+      b.key,
+      panel(x, y - 56, 267, 113, "inset") +
+        buildingRow(
+          x + 267 / 2,
+          y,
+          b,
+          76,
+          ["amphitheater", "conservatory"].includes(b.key) ? 24 : 27,
+        ),
+    )
+  }
   function district(b, x, y, reverse = false) {
     const by = reverse ? y + 174 : y + 80,
       dy = districtY(y, reverse)
-    const building =
-      panel(x + 26, by - 56, 267, 113, "inset") +
-      icon(x + 72, by, b.key, 76) +
-      label(x + 197, by + 9, b.title, b.key === "amphitheater" ? 24 : 27)
     const names = reverse ? b.host.split(" ") : [b.host]
     return (
       part(b.district, panel(x, y, 319, reverse ? 260 : 254)) +
-      part(b.key, building) +
+      customerBox(b, x + 26, by) +
       part(
         b.district,
         icon(x + 65, dy, b.district, 77) +
@@ -431,12 +450,7 @@ export function illustration(q, links) {
     const holy = mills
       ? innkeeper()
       : part(southBuyer.district, panel(687, 1500, 566, 150)) +
-        part(
-          southBuyer.key,
-          panel(721, 1519, 267, 113, "inset") +
-            icon(780, 1575, southBuyer.key, 86) +
-            label(899, 1585, southBuyer.title, 28),
-        ) +
+        customerBox(southBuyer, 721, 1575) +
         part(
           southBuyer.district,
           icon(1040, 1575, southBuyer.district, 79) +
@@ -548,12 +562,7 @@ export function illustration(q, links) {
           .join("")
         return (
           part(b.district, panel(1961, y, 319, 333)) +
-          part(
-            b.key,
-            panel(1987, by - 56, 267, 113, "inset") +
-              icon(2027, by, b.key, 72) +
-              label(2155, by + 9, b.title, 25),
-          ) +
+          customerBox(b, 1987, by) +
           part(
             b.job[0],
             label(2121, y + 168, b.job[1], 25, "subtitle job-name") +
@@ -621,8 +630,7 @@ export function illustration(q, links) {
         return part(
           b.key,
           panel(1961, y, 319, 175) +
-            icon(2020, y + 50, b.key, 76) +
-            lines.map((s, j) => label(2164, y + (i === 2 ? 44 : 59) + j * 29, s, 25)).join("") +
+            buildingRow(1961 + 319 / 2, y + 50, b, 76, 25, lines) +
             rule(1980, y + 93, 281) +
             label(2121, y + 119, b.job[1], 25, "subtitle job-name") +
             amount(2080, y + 146, 2, "tourism", 24) +

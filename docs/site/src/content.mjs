@@ -43,7 +43,12 @@ for (const key of ["bakers", "tailors", "apothecaries"]) {
   const doc = load(fs.readFileSync("assets/static/schematics/" + key + "/index.html", "utf8"))
   const design = JSON.parse(doc("#design").text())
   const { icons } = design
-  designs[key] = { key, quarterName: design.quarterName, rules: design.rules, materials: design.materials }
+  designs[key] = {
+    key,
+    quarterName: design.quarterName,
+    rules: design.rules,
+    materials: design.materials,
+  }
   if (key === "tailors") tailorsDesign = designs[key]
   for (const [name, uri] of Object.entries(icons)) {
     image(key + "/" + (name === "GOLD" ? "resource-gold" : name.toLowerCase()), uri)
@@ -99,6 +104,13 @@ export const pages = documents.map(({ file, title, markdown }) => {
     $(el).attr("id", anchor)
     sections.push({ anchor, label: tabNames[anchor] || text.replace(/^\d+\. /, "") })
   })
+  if (key === "materials") {
+    const rows = $("tbody tr")
+      .toArray()
+      .map((row) => $(row).find("td").first().text().replaceAll("'", "’"))
+    sections[0].label = "Mod sources"
+    sections.unshift(...rows.map((label) => ({ label, anchor: label.slice(0, -1).toLowerCase() })))
+  }
   $("table").wrap('<div class="table"></div>')
   $("li")
     .filter((_, el) => $(el).text().trimStart().startsWith("Maintenance cost:"))

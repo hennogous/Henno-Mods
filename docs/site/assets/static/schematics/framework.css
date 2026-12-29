@@ -1,0 +1,426 @@
+/* Same typography and paper palette as the Quarter pages. The figures
+   also open in their own tabs, so no styles depend on the parent document. */
+@font-face {
+  font-family: SourceSans;
+  src: url(./source-sans-3-latin-wght-normal.woff2) format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: SourceSerif;
+  src: url(./source-serif-4-latin-wght-normal.woff2) format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+:root {
+  --ink: #251e18;
+  --muted: #564839;
+  --line: #66543c99;
+  --wash: #75532915;
+  --canvas: #d9cdb6;
+  --district: #9ea1a630;
+  --building: #66697135;
+  --material: #96591e26;
+  --field: #44627a40;
+  --edge: #365365;
+  --producer: #345268;
+  --focus: #103752;
+  --brass: #e9c077;
+  --ribbon: #70304f;
+  --trace: #71304c;
+  --gold: #a27411;
+  --production: #ac501b;
+  --trade: #256274;
+  --mode: #81531e;
+  --service: #773554;
+}
+:root.dark {
+  color-scheme: dark;
+  --ink: #f6f0e2;
+  --muted: #e2cfab;
+  --line: #d3b27e90;
+  --wash: #e6c69012;
+  --canvas: #272e37;
+  --district: #bec2c82b;
+  --building: #16191d55;
+  --material: #c2814133;
+  --field: #25436197;
+  --edge: #8fb4c5;
+  --producer: #243c50;
+  --focus: #0d2b45;
+  --ribbon: #83405e;
+  --trace: #ffc18a;
+  --gold: #ffdc72;
+  --production: #ffac5c;
+  --trade: #91d4de;
+  --mode: #e6ba7b;
+  --service: #f2acc9;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    16px/1.42 SourceSans,
+    sans-serif;
+  background: var(--page, var(--canvas));
+}
+main {
+  max-width: 1700px;
+  margin: auto;
+}
+svg {
+  display: block;
+  width: 100%;
+  user-select: none;
+  text-rendering: geometricPrecision;
+}
+#map [data-part] {
+  cursor: pointer;
+}
+#map [data-part]:focus-visible {
+  outline: 3px solid var(--trace);
+}
+#map text {
+  fill: var(--ink);
+  font-weight: 620;
+}
+#map text:is([fill="#595959"], [fill="#999"], [fill="#aa7d08"]) {
+  fill: var(--muted);
+}
+#map .amount text {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#map .face {
+  fill: var(--wash);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+#map .backdrop {
+  fill: var(--field);
+  stroke: var(--edge);
+}
+#map .inner {
+  stroke: var(--edge);
+  opacity: 0.58;
+  pointer-events: none;
+}
+#map .district {
+  fill: var(--district);
+}
+#map .building {
+  fill: var(--building);
+}
+#map .material {
+  fill: var(--material);
+}
+#map .producer {
+  fill: var(--producer);
+  stroke: var(--edge);
+  stroke-width: 3;
+}
+#map .producer-rim {
+  fill: none;
+  stroke: #ead0a47d;
+  stroke-width: 1.75;
+  pointer-events: none;
+}
+#map .current {
+  fill: var(--focus);
+  stroke: var(--brass);
+  stroke-width: 5;
+}
+#map .unlock {
+  fill: var(--ribbon);
+  stroke: none;
+}
+#map .stage-medal {
+  fill: #192f45;
+  stroke: #d6b981;
+  stroke-width: 2;
+}
+#map .stage-medal.active {
+  fill: #74324b;
+  stroke: var(--brass);
+}
+#map :is(.backdrop, .producer, .material) ~ text:not([text-anchor="end"]),
+#map [data-part="stage1"] text,
+#map [data-part="stage5"] text {
+  font-family: SourceSerif, serif;
+  font-variant: small-caps;
+  font-weight: 700;
+}
+#map .material ~ text:not(:first-of-type) {
+  font-family: SourceSans, sans-serif;
+  font-variant: normal;
+}
+#map :is(.producer, .unlock, .current) ~ text,
+#map .producer ~ .amount text,
+#map .stage-medal + text {
+  fill: #fff6e2;
+}
+#map .stage-medal + text {
+  font-family: SourceSans, sans-serif;
+}
+#map .band {
+  fill: var(--edge);
+  stroke: var(--edge);
+}
+#map .band[fill="#f3cd00"] {
+  fill: var(--gold);
+  stroke: var(--gold);
+}
+#map .band[fill="#e68402"] {
+  fill: var(--production);
+  stroke: var(--production);
+}
+#map .flow {
+  stroke: var(--ink);
+}
+#map .tip {
+  fill: var(--ink);
+}
+#map .flow[stroke="#595959"] {
+  stroke: var(--trade);
+}
+#map .tip[fill="#595959"] {
+  fill: var(--trade);
+}
+#map .flow[stroke="#aa7d08"] {
+  stroke: var(--mode);
+}
+#map .tip[fill="#aa7d08"] {
+  fill: var(--mode);
+}
+#map .flow[stroke="#922b83"] {
+  stroke: var(--service);
+}
+#map .tip[fill="#922b83"] {
+  fill: var(--service);
+}
+#map .flow[stroke-dasharray] {
+  stroke-dasharray: 3 9;
+}
+#map .related .flow,
+#map .primary > .face:not(.producer-rim),
+#map .primary > .backdrop {
+  stroke: var(--trace);
+  stroke-width: 4;
+}
+#map .related .tip,
+#map .related .amount text {
+  fill: var(--trace);
+}
+#map .primary > .producer ~ .amount text {
+  fill: var(--brass);
+}
+#map.tracing > [data-part]:not(.related),
+#map.tracing > text {
+  opacity: 0.52;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #map > [data-part],
+  #map > text {
+    transition: opacity 145ms ease;
+  }
+}
+#map use[href="#iindustry"] {
+  clip-path: polygon(
+      49% 10%,
+      82% 32%,
+      94% 50%,
+      83% 56%,
+      83% 72%,
+      49% 90%,
+      15% 72%,
+      15% 56%,
+      4% 50%,
+      16% 32%
+    )
+    fill-box;
+}
+#map use[href="#icorporation"] {
+  clip-path: polygon(
+      51% 7%,
+      69% 19%,
+      69% 34%,
+      85% 44%,
+      85% 77%,
+      50% 94%,
+      17% 74%,
+      17% 54%,
+      32% 47%,
+      32% 20%
+    )
+    fill-box;
+}
+dialog {
+  padding: 0;
+  border: 0;
+  width: min(594px, 96vw);
+  max-height: 94dvh;
+  color: inherit;
+  background: var(--canvas);
+  box-shadow: 0 12px 25px #0e0a09aa;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+dialog::backdrop {
+  background: #09091599;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 9px;
+  --cut: transparent 10px, black 11px;
+  mask:
+    radial-gradient(circle at top left, var(--cut)) top left/51% 51% no-repeat,
+    radial-gradient(circle at top right, var(--cut)) top right/51% 51% no-repeat,
+    radial-gradient(circle at bottom left, var(--cut)) bottom left/51% 51% no-repeat,
+    radial-gradient(circle at bottom right, var(--cut)) bottom right/51% 51% no-repeat;
+}
+header {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  text-align: center;
+  padding: 9px 14px;
+  min-height: 70px;
+  isolation: isolate;
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+header:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-image: url(./Civilopedia_PageHeader-HD.webp) 0 64 fill / 0 30px;
+  opacity: 0.5;
+  mask-image: linear-gradient(to right, transparent, black 5% 95%, transparent);
+}
+.dark header:before {
+  opacity: 0.24;
+}
+#name {
+  font:
+    700 clamp(18px, 3.8vw, 25px)/1.12 SourceSerif,
+    serif;
+  font-variant: small-caps;
+}
+#subtitle {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+}
+#body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 14px 12px;
+}
+#body:after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 62px;
+  background: var(--ink);
+  mask: url(./Controls_Compass.webp) center/auto 100% no-repeat;
+  opacity: 0.32;
+  margin-top: 20px;
+}
+h3 {
+  font:
+    650 18px/1.35 SourceSerif,
+    serif;
+  text-align: center;
+  padding: 5px;
+  margin: 14px auto 10px;
+  border-block: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, var(--line) 15% 85%, transparent) 1;
+  background: linear-gradient(90deg, transparent, var(--wash) 20% 80%, transparent);
+}
+h4 {
+  margin: 12px 0 5px;
+}
+ul {
+  padding-left: 1.2em;
+  margin: 4px 0;
+}
+li + li {
+  margin-top: 0.4em;
+}
+li.maintenance + li {
+  margin-top: 1.25em;
+}
+p {
+  margin: 0.65em 0;
+}
+img.y {
+  width: 1.12em;
+  vertical-align: -0.2em;
+}
+button {
+  color: inherit;
+  background: var(--wash);
+  font:
+    600 15px SourceSans,
+    sans-serif;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+button:hover,
+button[aria-pressed="true"] {
+  color: #fff3dc;
+  background: #213e58;
+  border-color: #bc9659;
+}
+#close {
+  background: #76262c;
+  border: 1.5px solid #e8c994;
+  color: white;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 18px;
+  padding: 0;
+}
+#close:hover {
+  background: #9e3644;
+}
+.inline {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rule {
+  margin-top: 14px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  background: var(--wash);
+}
+.rule label {
+  font-weight: 650;
+}
+input {
+  width: 100%;
+  accent-color: var(--ribbon);
+}
+@media (max-width: 500px) {
+  #body {
+    padding-inline: 7px;
+  }
+  header {
+    padding-inline: 0;
+  }
+  body {
+    font-size: 15px;
+  }
+}

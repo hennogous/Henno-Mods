@@ -65,6 +65,29 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   const file = path + "index.html"
   const $ = load(read(file))
   assert.equal($("h1").length, 1, file)
+  assert.equal($(".page-heading h1").length, 1, file)
+  if ($(".tabs").length) assert.equal($(".page-heading .tabs a").first().attr("href"), "#top")
+  if (path === "Extras/materials/") {
+    const rows = fs
+      .readFileSync("../content/Extras/materials.md", "utf8")
+      .split(/\r?\n/)
+      .filter((line) => line.startsWith("| **"))
+    const counts = rows.flatMap((row) =>
+      row
+        .split("|")
+        .slice(2, 6)
+        .map((cell) => cell.split(",").length),
+    )
+    assert.equal($(".quarter-materials").length, 8)
+    assert.equal($(".quarter-materials .family").length, 16)
+    assert.deepEqual(
+      $(".selection")
+        .toArray()
+        .map((el) => $(el).find(".artwork:has(img)").length),
+      counts,
+    )
+    assert.equal($(".materials-book dl dt").length, 8)
+  }
   assert.equal($("link[rel=canonical]").attr("href"), urlFor(path))
   assert(!/\{\{\w+\}\}|\[\[/.test($("article").text()), file + " has unresolved Markdown")
   checkLinks($, file)
@@ -287,7 +310,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       for (const [id, name, mod, animal] of materials) {
         const resource = panel.find('[data-resource="' + id + '"]')
         assert(resource.attr("aria-label").startsWith(name))
-        assert.equal(resource.find("text").text(), mod + (animal ? "*" : ""))
+        assert.equal(resource.find("text").text(), animal ? "*" : "")
         const file = resource.find("image").attr("href")
         const key = id === "GOLD" ? "resource-gold" : id.toLowerCase()
         assert.equal(file, base + "images/tailors/" + key + ".png")
@@ -338,6 +361,11 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     )
     assert.equal($(".building-card").length, { tailors: 11, apothecaries: 8, bakers: 10 }[id])
     assert.equal($(".layers input:checked").length, 3)
+    assert.equal(
+      $(".schematic .building-row").length,
+      { tailors: 7, bakers: 7, apothecaries: 4 }[id],
+    )
+    assert(!$(".schematic [data-resource] text").text().replaceAll("*", ""))
     for (const [selector, layer] of [
       [".value", ".yield-layer"],
       [".band", ".adjacency-layer"],
@@ -388,7 +416,9 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     const src = $(el).attr("src")
     assert.equal($(el).siblings(".controls").find("a").attr("href"), src)
     const frame = src.slice(base.length) + "index.html"
-    checkLinks(load(read(frame)), frame)
+    const diagram = load(read(frame))
+    assert.equal(diagram("link[rel=stylesheet]").attr("href"), "../framework.css")
+    checkLinks(diagram, frame)
     diagrams.add(frame)
   })
 }

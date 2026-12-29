@@ -1,0 +1,315 @@
+---
+import { load } from "cheerio"
+import { base } from "../settings.mjs"
+import { designs } from "./content.mjs"
+
+const { page } = Astro.props
+const $ = load(page.html, null, false)
+const imageRoot = base + "images/"
+const extras = imageRoot + "materials/"
+// Keep the published table as the source for all eight Quarters, including
+// planned ones. Different mods can supply different artwork for one resource.
+const art = new Map([["Hills", imageRoot + "bakers/hills.png"]])
+for (const [quarter, design] of Object.entries(designs)) {
+  for (const [id, name, mod] of Object.values(design.materials).flat()) {
+    const file = id === "GOLD" ? "resource-gold" : id.toLowerCase()
+    art.set(name + mod, imageRoot + quarter + "/" + file + ".png")
+  }
+}
+const sources = $("li")
+  .toArray()
+  .map((li) => {
+    const code = $(li).find("strong").text()
+    const text = $(li).text().split(" — ")[1]
+    const title =
+      code === "CSC"
+        ? "Civ Supply Chains"
+        : code === "CH"
+          ? "Cannabis and Hemp"
+          : text.split(" by ")[0]
+    return {
+      code,
+      title,
+      credit:
+        code === "CSC" ? "Adds Flax." : text.includes(" by ") ? "by " + text.split(" by ")[1] : "",
+    }
+  })
+function items(cell) {
+  return $(cell)
+    .html()
+    .split(", ")
+    .map((item) => {
+      const animal = item.includes("<em>")
+      const value = load(item, null, false).text().trim()
+      const codes = value.match(/ \(([A-Z0-9/]+)\)$/)
+      const name = codes ? value.slice(0, codes.index) : value
+      const mods = codes ? codes[1].split("/") : []
+      const figures = (mods.length ? mods : [""]).map(
+        (code) =>
+          art.get(name + code) ?? extras + name.toLowerCase().replaceAll(" ", "-") + ".webp",
+      )
+      return { name, animal, mods, figures }
+    })
+}
+const quarters = $("tbody tr")
+  .toArray()
+  .map((row, i) => {
+    const { anchor: id, label } = page.sections[i]
+    const cells = $(row).find("td").toArray().slice(1).map(items)
+    return {
+      id,
+      label,
+      link: designs[id] ? base + "quarters/" + id + "/" : null,
+      crest: designs[id] ? imageRoot + id + ".png" : extras + id + ".webp",
+      cells,
+    }
+  })
+---
+
+<article class="reference materials-book">
+  <p>
+    Standard includes the base game, Rise &amp; Fall, Gathering Storm and the New Frontier Pass.
+    Select a mod code for details.
+  </p>
+  <p class="animal">
+    Materials marked with <b>*</b> require <strong>Include animal resources</strong>. This setting
+    renames Cattle to Dairy and Sheep to Wool. Sheep qualify either way.
+  </p>
+  {quarters.map(({ id, label, link, crest, cells }) => (
+    <section class="quarter-materials">
+      <h2 id={id}>
+        <img width="54" height="54" src={crest} alt="" />
+        {link ? <a href={link}>{label} Quarter</a> : label + " Quarter"}
+      </h2>
+      <div class="groups">
+        {["Base", "Specialty"].map((kind, i) => (
+          <div class="family">
+            <h3>
+              <img src={imageRoot + "CSC_TextIcons_" + (i ? "Spec" : "Base") + ".png"} alt="" />
+              {kind} materials
+            </h3>
+            {["Standard", "Mods"].map((category, j) => (
+              <div class="selection">
+                <h4>{category}</h4>
+                <ul>
+                  {cells[i * 2 + j].map(({ name, animal, mods, figures }) => (
+                    <li>
+                      <span class="artwork">
+                        {figures.map((src) => (
+                          <img src={src} width="32" height="32" alt="" />
+                        ))}
+                      </span>
+                      <span>
+                        {name}
+                        {animal && <sup>*</sup>}{" "}
+                        {mods.length > 0 && (
+                          <small>
+                            {mods.map((code, k) => (
+                              <Fragment>
+                                {k > 0 && " / "}
+                                <a
+                                  href={"#source-" + code}
+                                  title={sources.find((s) => s.code === code).title}
+                                >
+                                  {code}
+                                </a>
+                              </Fragment>
+                            ))}
+                          </small>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+  <h2 id="compatible-resource-mods">Compatible Resource Mods</h2>
+  <dl>
+    {sources.map(({ code, title, credit }) => (
+      <div id={"source-" + code}>
+        <dt>{code}</dt>
+        <dd>
+          {title}
+          {credit && <span>{credit}</span>}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</article>
+
+<style>
+  .materials-book {
+    --fine: color-mix(in srgb, var(--rule) 32%, transparent);
+    --wash: color-mix(in srgb, var(--rule) 7%, transparent);
+  }
+  .materials-book p {
+    margin: 0 auto 10px;
+    font-size: 16px;
+  }
+  .animal {
+    color: var(--muted);
+  }
+  .animal b,
+  sup {
+    color: var(--link);
+    font-weight: 750;
+  }
+  .quarter-materials {
+    margin: 32px 0;
+  }
+  .quarter-materials h2 {
+    margin: 0 0 9px;
+    font-size: clamp(21px, 2vw, 27px);
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--headline);
+    font-variant: small-caps;
+  }
+  .quarter-materials h2:after {
+    content: "";
+    flex: 1;
+    height: 4px;
+    border-block: 1px solid var(--fine);
+    mask-image: linear-gradient(90deg, black, transparent);
+  }
+  .quarter-materials h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .quarter-materials h2 a:hover {
+    color: var(--link);
+    text-decoration: underline;
+  }
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-block: 1px solid var(--fine);
+    background: var(--wash);
+  }
+  .family {
+    min-width: 0;
+    padding: 0 15px 15px;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+  .family + .family {
+    border-left: 1px solid var(--fine);
+  }
+  .family h3 {
+    margin: 0 -15px;
+    padding: 10px 15px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 20px;
+    letter-spacing: 0;
+    color: var(--headline);
+    background: var(--wash);
+  }
+  .family h3 img {
+    width: 24px;
+    height: 24px;
+  }
+  .selection + .selection {
+    border-top: 1px solid var(--fine);
+    margin-top: 10px;
+  }
+  h4 {
+    margin: 10px 0 6px;
+    letter-spacing: 0.08em;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--subtitle);
+    text-transform: uppercase;
+  }
+  ul {
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+    gap: 7px 8px;
+    align-content: start;
+  }
+  li {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    line-height: 1.13;
+    font-size: 15px;
+    margin: 0;
+    font-weight: 550;
+  }
+  .artwork {
+    display: flex;
+    flex: none;
+  }
+  .artwork img + img {
+    margin-left: -10px;
+  }
+  small {
+    font-size: 12px;
+    white-space: nowrap;
+    display: inline-block;
+  }
+  small a {
+    font-weight: 650;
+    text-decoration: underline dotted;
+    text-underline-offset: 2px;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+    margin: 0 0 15px;
+  }
+  dl div {
+    display: flex;
+    gap: 12px;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--fine);
+  }
+  dl div:target {
+    background: var(--wash);
+    outline: 1px solid var(--fine);
+  }
+  dt {
+    flex: none;
+    color: var(--link);
+    font-weight: 700;
+    width: 42px;
+  }
+  dd {
+    font-weight: 600;
+    margin: 0;
+  }
+  dd span {
+    display: block;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 400;
+  }
+  @media (max-width: 760px) {
+    .groups,
+    dl {
+      grid-template-columns: 1fr;
+    }
+    .family + .family {
+      border-left: 0;
+      border-top: 1px solid var(--fine);
+    }
+    .quarter-materials h2 img {
+      height: 44px;
+      width: 44px;
+    }
+  }
+</style>
