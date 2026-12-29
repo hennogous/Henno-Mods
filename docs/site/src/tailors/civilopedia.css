@@ -671,7 +671,13 @@
 }
 .civilopedia
   .hide-yields
-  :is([data-part="bolshoi"], [data-part="broadway"], [data-part="sydney"])
+  :is(
+    [data-part="bolshoi"],
+    [data-part="broadway"],
+    [data-part="sydney"],
+    [data-part="grounds"],
+    [data-part="ride"]
+  )
   .job-name {
   transform: translateY(19px);
 }

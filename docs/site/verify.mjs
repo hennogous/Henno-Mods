@@ -601,6 +601,11 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         assert.equal(branch.has("hort"), key === "conservatory")
         assert.equal(branch.has("leisureUnlock"), key !== "conservatory")
       }
+      for (const service of ["grounds", "ride"]) {
+        const job = $('.schematic [data-part="' + service + '"]')
+        assert.equal(job.find(".rule + .job-name").length, 1)
+        assert.equal(job.find(".job-name ~ .yield-layer").length, 3)
+      }
       const hort = $(".schematic [data-part=hort]")
       assert.match(hort.find("path.service").attr("d"), /^M\d+ \d+V\d+Q.+H\d+$/)
       assert.equal(

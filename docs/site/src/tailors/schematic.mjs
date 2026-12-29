@@ -560,7 +560,7 @@ export function illustration(q, links) {
       .map((b, i) => {
         const y = 535 + i * 366,
           by = y + 76,
-          dy = y + 271
+          dy = districtY(y)
         const names = i === 0 ? ["Entertainment", "Complex"] : [b.host]
         const lines = names
           .map((s, j) => label(2164, dy + (i === 0 ? -6 + j * 30 : 9), s, 25, "subtitle"))
@@ -569,18 +569,19 @@ export function illustration(q, links) {
         return (
           part(b.district, panel(1961, y, 319, 333)) +
           customerBox(b, 1987, by) +
+          part(b.district, icon(2026, dy, b.district, 77) + lines) +
           part(
             b.job[0],
-            label(2121, y + 168, b.job[1], 25, "subtitle job-name") +
-              benefits(2121, y + 201, 2, "tourism", "engineer"),
-            [1970, y + 135, 300, 92],
+            rule(1980, y + 244, 281) +
+              label(2121, y + 273, b.job[1], 25, "subtitle job-name") +
+              benefits(2121, y + 303, 2, "tourism", "engineer"),
+            [1970, y + 244, 300, 82],
           ) +
-          part(b.district, icon(2026, dy, b.district, 77) + lines) +
           adjacencyLayer(sideBonus(b.district + "Bonus", 1877, dy, "culture", true)) +
           part(
             b.key + "Sale",
             path(start + `Q1717 ${by} 1745 ${by}H1983`, "sale", false) +
-              amount(1873, by + (i ? 39 : -35), "(n/5)", "culture", 25),
+              amount(1873, by - 35, "(n/5)", "culture", 25),
           )
         )
       })
@@ -702,7 +703,7 @@ export function illustration(q, links) {
   const caption = [
     [1166, 407],
     [444, 935],
-    [1870, mills ? 921 : apoth ? 935 : 1004],
+    [1870, mills ? 870 : apoth ? 935 : 1004],
     [mills ? 1166 : 959, 1401],
   ]
     .map(([x, y]) => label(x, y, "Adjacent", 25, "muted"))
