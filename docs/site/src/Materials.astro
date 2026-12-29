@@ -7,8 +7,8 @@ const { page } = Astro.props
 const $ = load(page.html, null, false)
 const imageRoot = base + "images/"
 const extras = imageRoot + "materials/"
-// Keep the published table as the source for all eight Quarters, including
-// planned ones. Different mods can supply different artwork for one resource.
+// The public table lists built Quarters. Full mappings are in docs/archive.
+// Different mods can supply different artwork for one resource.
 const art = new Map([["Hills", imageRoot + "bakers/hills.png"]])
 for (const [quarter, design] of Object.entries(designs)) {
   for (const [id, name, mod] of Object.values(design.materials).flat()) {
@@ -21,12 +21,7 @@ const sources = $("li")
   .map((li) => {
     const code = $(li).find("strong").text()
     const text = $(li).text().split(" — ")[1]
-    const title =
-      code === "CSC"
-        ? "Civ Supply Chains"
-        : code === "CH"
-          ? "Cannabis and Hemp"
-          : text.split(" by ")[0]
+    const title = code === "CSC" ? "Civ Supply Chains" : text.split(" by ")[0]
     return {
       code,
       title,

@@ -78,15 +78,39 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         .slice(2, 6)
         .map((cell) => cell.split(",").length),
     )
-    assert.equal($(".quarter-materials").length, 8)
-    assert.equal($(".quarter-materials .family").length, 16)
+    const quarters = Object.keys(designs)
+    assert.deepEqual(
+      $(".quarter-materials h2")
+        .toArray()
+        .map((el) => el.attribs.id),
+      quarters,
+    )
+    assert.equal($(".quarter-materials .family").length, quarters.length * 2)
     assert.deepEqual(
       $(".selection")
         .toArray()
         .map((el) => $(el).find(".artwork:has(img)").length),
       counts,
     )
-    assert.equal($(".materials-book dl dt").length, 8)
+    const linked = $(".materials-book small a")
+      .toArray()
+      .map((el) => $(el).text())
+    assert.deepEqual(
+      new Set(
+        $(".materials-book dl dt")
+          .toArray()
+          .map((el) => $(el).text()),
+      ),
+      new Set(linked),
+    )
+  }
+  if (path === "quarters/") {
+    assert.deepEqual(
+      $(".reference tbody tr td:first-child")
+        .toArray()
+        .map((el) => $(el).text().split("'")[0].toLowerCase()),
+      Object.keys(designs),
+    )
   }
   assert.equal($("link[rel=canonical]").attr("href"), urlFor(path))
   assert(!/\{\{\w+\}\}|\[\[/.test($("article").text()), file + " has unresolved Markdown")
