@@ -132,7 +132,7 @@ def plain(t):
     return {k:plain(v)for k,v in entries}
 
 
-def run_world(db,source,population=10,scenario='all',unique=False,lgd=True):
+def make_world(db,population=10,unique=False,lgd=True):
     rows={n:[dict(r)for r in db.execute('SELECT * FROM '+n)]for n in [
         'Buildings','CSC_Stage3CustomerTransactions','CSC_BuildingTransactions','CSC_BuildingTransactionYields']
         if db.execute('SELECT 1 FROM sqlite_master WHERE name=?',(n,)).fetchone()}
@@ -141,7 +141,13 @@ def run_world(db,source,population=10,scenario='all',unique=False,lgd=True):
     rows['Districts']=[dict(DistrictType=d)for d in districts]
     keys={n:'TransactionId'for n in rows};keys.update(Buildings='BuildingType',Districts='DistrictType')
     vm=LuaRuntime();vm.execute('TABLES='+lua(rows)+';KEYS='+lua(keys)+f';POP={population};UNIQUE='+lua(unique)+';LGD='+lua(lgd))
-    vm.execute(WORLD);vm.execute(source);vm.globals().CSC_RefreshCustomerPopulationReturns()
+    vm.execute(WORLD)
+    return vm
+
+
+def run_world(db,source,population=10,scenario='all',unique=False,lgd=True):
+    vm=make_world(db,population,unique,lgd)
+    vm.execute(source);vm.globals().CSC_RefreshCustomerPopulationReturns()
     initial=plain(vm.globals().properties())
     vm.execute(SCENARIOS[scenario]);vm.globals().CSC_RefreshCustomerPopulationReturns()
     changed=plain(vm.globals().properties())
