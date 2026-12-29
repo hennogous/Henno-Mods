@@ -107,7 +107,14 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         "sydney",
       ]
       assert.equal($("dialog.building-card").length, buildings.length)
-      assert.equal($(".building-card a, .building-card [data-go]").length, 0)
+      for (const link of $(".building-card a").toArray()) {
+        const href = $(link).attr("href")
+        assert(
+          href.startsWith("#card-") &&
+            $(href).is("dialog.building-card") &&
+            !$(link).closest(href).length,
+        )
+      }
       for (const id of buildings) {
         assert.equal($(`.schematic [data-part="${id}"]`).length, 1)
         assert.equal($(`#card-${id}[data-building="${id}"] #name-${id}`).length, 1)
@@ -120,18 +127,25 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
           base + "images/tailors/portraits/" + id + ".webp",
         )
         assert.equal(card.find(".card-page + .compass").length, 1)
-        assert.equal(card.find(".card-map use").attr("href"), "#entry-landscape")
+        assert(card.find(".transactions a img").length)
         const heads = card
           .find(".chapter h3")
           .toArray()
           .map((el) => $(el).text())
         const producer = ["workshop", "tailor", "fashion"].includes(id)
-        assert.deepEqual(
-          heads,
-          producer
-            ? ["Description", "Supply Chains", "Historical Context"]
-            : ["Description", "Supply Chains"],
-        )
+        assert.deepEqual(heads, [
+          "Description",
+          ...(id === "market" ? [] : ["Services"]),
+          "Supply Chains",
+          ...(producer ? ["Historical Context"] : []),
+        ])
+        if (id !== "market") {
+          const chapter = card.find(".chapter").eq(1)
+          assert(/^At .+:$/.test(chapter.find("p").text()))
+          assert.equal(chapter.find("li").length, id === "fashion" ? 4 : 1)
+          assert.equal(chapter.find("li .job-icon").length, chapter.find("li").length)
+          assert(!card.find(".chapter").first().text().includes(" service"))
+        }
         assert(card.find(".chapter li").length > 0 && card.find(".chapter p").length > 0)
         assert(!/\[ICON_|\[NEWLINE\]|\{LOC_|\{\{|undefined/.test(card.text()))
         for (const img of card.find("img").toArray()) {
@@ -139,7 +153,6 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
           assert(fs.existsSync("dist/" + src.slice(base.length)), src)
         }
       }
-      assert.equal($("#entry-landscape").length, 1)
       assert.equal($("aside nav details[open] > summary").length, 3)
       for (const [id, rules] of [
         ["workshop", "first"],
@@ -152,7 +165,10 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         )
         const card = $("#card-" + id)
         const workshop = id === "workshop"
-        assert.equal(card.find(".chapter li").length, count - (workshop ? 3 : 6))
+        assert.equal(
+          card.find(".chapter li").length,
+          count - (workshop ? 3 : 6) - (id === "fashion" ? 1 : 0),
+        )
         assert(
           !/Unlocks at |Requires a Textile Workshop|Maintenance cost|Costs \d+|Citizen slot, and |Amenity in (the city|all cities)/.test(
             card.find(".chapter").first().text(),

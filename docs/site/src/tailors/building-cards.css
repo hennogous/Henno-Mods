@@ -7,8 +7,9 @@ dialog.building-card {
   width: min(1050px, 96vw);
   max-width: 96vw;
   max-height: 94dvh;
-  border: 4px ridge #ccaa70;
-  border-radius: 3px;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: 0 12px 55px #0e0a09aa;
   color: var(--ink);
   font-size: 16px;
   line-height: 1.24;
@@ -22,75 +23,135 @@ dialog.building-card {
 }
 
 .building-card .entry {
+  --inset: clamp(8px, 1.3vw, 16px);
   margin: 0;
+  padding: var(--inset);
+  position: relative;
+}
+/* Draw each concave corner in one pass. Stretched image slices left
+   faint horizontal seams across the old transparent panels. */
+.building-card :is(.entry, .stat-box)::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  --corner: transparent 11px, var(--hairline) 11.6px 12.6px, transparent 13.2px;
+  --line: linear-gradient(var(--hairline), var(--hairline));
+  background:
+    radial-gradient(circle at top left, var(--corner)) left top,
+    radial-gradient(circle at top right, var(--corner)) right top,
+    radial-gradient(circle at bottom left, var(--corner)) left bottom,
+    radial-gradient(circle at bottom right, var(--corner)) right bottom,
+    var(--line) center top,
+    var(--line) center bottom,
+    var(--line) left center,
+    var(--line) right center;
+  background-size:
+    13px 13px,
+    13px 13px,
+    13px 13px,
+    13px 13px,
+    calc(100% - 26px) 1px,
+    calc(100% - 26px) 1px,
+    1px calc(100% - 26px),
+    1px calc(100% - 26px);
+  background-repeat: no-repeat;
+}
+.building-card .entry::before {
+  inset: var(--inset);
+  z-index: 2;
 }
 .building-card .card-title {
-  position: sticky;
-  top: 0;
-  align-items: center;
   color: var(--headline);
   text-align: center;
   font: 600 16px/1.2 var(--serif);
-  text-shadow:
-    0 1px 2px #fff3d4,
-    0 0 9px #f4e3be;
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  z-index: 1;
   background: var(--paper-grain), #d8cab1;
   background-blend-mode: soft-light;
-  border: solid transparent;
-  border-width: 9px 10px 0;
-  box-shadow: 0 2px 5px #29120f22;
-  isolation: isolate;
-  padding: 10px 17px 12px;
+  padding: 13px 15px;
+  min-height: clamp(68px, 7vw, 86px);
   display: grid;
+  align-items: center;
   grid-template-columns: 42px 1fr 42px;
-  z-index: 1;
 }
-.building-card h2 {
-  margin: 0;
-  font: 680 clamp(22px, 3.2vw, 32px)/1.12 var(--serif);
-  font-variant: small-caps;
-  letter-spacing: 0.015em;
-  color: inherit;
-}
-.building-card .card-map {
+.building-card .card-title::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 3px 4px 0;
   z-index: -1;
-  opacity: 0.91;
-  pointer-events: none;
+  background: url("./ui/Civilopedia_PageHeader.webp") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+  opacity: 0.75;
 }
-[saved-theme="dark"] .civilopedia .building-card .card-title {
-  --map-sky: #1c3444;
-  --map-coast: #937950;
-  --map-shore: #352f29;
-  --map-land: #41554e;
-  --map-hills: #6a5942;
-  --map-riverbank: #253f4c;
-  --map-river: #80afbb;
-  --map-shadow: #222630;
-  --map-rock: #938775;
-  --map-snow: #f0dfc0;
-  --map-curl: #e2bf80;
-  --map-rule: #c4a06a;
-
-  --map-wash: url(#entry-night-wash);
+.building-card .card-title::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--hairline);
+}
+[saved-theme="dark"] .building-card .card-title {
   background-color: #202731;
   color: #ffebc1;
-  text-shadow:
-    0 2px 3px #070d15,
-    0 0 12px #080f18;
+  text-shadow: 0 1px 5px #0b111a;
+}
+[saved-theme="dark"] .building-card .card-title::before {
+  opacity: 0.44;
 }
 .building-card .card-title > div {
   grid-column: 2;
 }
-.building-card button {
+.building-card h2 {
+  margin: 0;
+  font: 680 clamp(22px, 3vw, 31px)/1.12 var(--serif);
+  font-variant: small-caps;
+  letter-spacing: 0.015em;
+  color: inherit;
+}
+.building-card .card-title button {
+  height: 36px;
+  width: 36px;
+  padding: 0;
+  color: #fff5da;
   border-radius: 50%;
-  border: 3px ridge #ddba7b;
+  border: 1.5px solid #e1c78d;
+  background: #772b30;
   box-shadow:
-    0 1px 5px #15090a,
-    inset 0 0 5px #10080b;
+    0 0 0 1px #462324,
+    0 1px 4px #21160c55;
+}
+.building-card .card-title button[hidden] {
+  display: none;
+}
+.building-card .card-title .close-card {
+  justify-self: end;
+}
+.building-card .card-title .back-card {
+  background: #374952;
+}
+.building-card .card-title button:hover {
+  filter: brightness(1.23);
+}
+.building-card .card-page a {
+  display: inline;
+  padding: 0;
+  color: var(--trade);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 48%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.14em;
+}
+.building-card .card-page a:is(:hover, :focus-visible) {
+  color: var(--service);
+  text-decoration-color: currentColor;
+}
+.building-card .card-page :is(a.item, .exchange a) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .building-card .portrait {
   position: relative;
@@ -120,18 +181,6 @@ dialog.building-card {
   width: 89%;
   height: auto;
   filter: drop-shadow(0 3px 5px #27180466);
-}
-.building-card button {
-  color: #fff0c4;
-  justify-self: end;
-  width: 38px;
-  height: 38px;
-  background: radial-gradient(ellipse at 42% 25%, #ac4133, #621316 65%, #37090a);
-}
-.building-card button:hover,
-.building-card button:focus-visible {
-  background: #8e2924;
-  outline: 2px solid #fff3bd;
 }
 .building-card .card-page {
   display: grid;
@@ -163,22 +212,6 @@ dialog.building-card {
   position: relative;
   isolation: isolate;
   padding: 12px 18px 17px;
-}
-/* Civilopedia_StatsFrame is a half-opacity 34px frame with 17px slices.
-   Keep the corner and tint separate from the text and terrain artwork. */
-.building-card .stat-box::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border: 17px solid transparent;
-  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M14 1H22A13 13 0 0 0 35 14V22A13 13 0 0 0 22 35H14A13 13 0 0 0 1 22V14A13 13 0 0 0 14 1Z' fill='black' fill-opacity='.10' stroke='black' stroke-opacity='.36' stroke-width='2'/%3E%3C/svg%3E")
-    17 fill;
-  opacity: 0.5;
-}
-[saved-theme="dark"] .building-card .stat-box::before {
-  filter: invert(1) sepia(0.5);
-  opacity: 0.7;
 }
 .building-card .stat-box h3 {
   display: block;
@@ -402,13 +435,34 @@ dialog.building-card {
 .building-card .chapter :is(.amount-icon, .concept) {
   white-space: nowrap;
 }
+.building-card .chapter .service-list {
+  list-style: none;
+  padding: 0;
+}
+.building-card .service-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.65em;
+}
+.building-card .service-list li + li {
+  margin-top: 1em;
+}
+/* Match the Quarter lens pin's 256/383 artwork and 6px vertical offset. */
 .building-card .chapter .job-icon {
-  width: 1.24em;
-  height: 1.24em;
-  background: #78385d;
-  border-radius: 3px;
-  padding: 2px;
-  vertical-align: -0.24em;
+  width: 4.5em;
+  height: 4.5em;
+  margin: -0.24em -0.12em 0 -0.3em;
+  background: url("./ui/CSC_ServiceMedallion.webp") center / contain no-repeat;
+  padding: 0.675em 0.745em 0.815em;
+}
+@media (max-width: 520px) {
+  .building-card .chapter .job-icon {
+    font-size: 0.77em;
+  }
+  .building-card .service-list li {
+    gap: 0.42em;
+  }
 }
 @media (max-width: 850px) {
   .building-card .card-page {
@@ -449,7 +503,7 @@ dialog.building-card {
   }
   .building-card .card-title {
     grid-template-columns: 38px 1fr 38px;
-    border-width: 5px 5px 0;
+
     padding: 10px;
     font-size: 14px;
   }
