@@ -82,7 +82,10 @@ export function chapters(key, host, producer, services) {
       : supply.paragraphs.splice(1)
   if (!rules.length) throw Error("Missing gameplay description for " + key)
   // Keep the number with its icon when the line wraps.
-  let description = list(rules).replace(/(\+\d+(?:\.\d+)?%?) (?=<img )/g, "$1&nbsp;")
+  let description = list(rules).replace(
+    /(\+?\d+(?:\.\d+)?%?) (<img [^>]+>)/g,
+    '<span class="amount-icon">$1 $2</span>',
+  )
   for (const {
     job: [key, name],
   } of services) {
