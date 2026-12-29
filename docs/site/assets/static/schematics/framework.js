@@ -24,14 +24,19 @@ const figures = {
 }
 const requested = $("map").dataset.view
 const view = Object.hasOwn(figures, requested) ? requested : "overview"
+const simple = view === "overview",
+  overview = simple || view === "details"
 const [title, width, height] = figures[view]
 map.setAttribute("viewBox", "0 0 " + width + " " + height)
-map.setAttribute("aria-label", title + ". Hover or focus a component to highlight its connections.")
+map.setAttribute(
+  "aria-label",
+  title +
+    ". Hover or focus a component to highlight its connections." +
+    (overview ? " Select a stage to open its chapter." : ""),
+)
 document.title = title + " · Civ Supply Chains"
 icons.river = "../../../images/tailors/river.png"
 labels.river = "River"
-const simple = view === "overview",
-  overview = simple || view === "details"
 const sections = {
   quarter: ["Quarter", "Stages 2, 3 and 4"],
   adjacency: ["Adjacency", "Placement bonuses"],
@@ -303,7 +308,7 @@ function horizontalBonus(id, y, dir, what) {
   })
 }
 function bottomBonus(id, x, k, y = 958) {
-  connect(id + x, "adjacency", ["quarter", id], () => {
+  connect(id === "lights" ? id + x : id + "Bonus", "adjacency", ["quarter", id], () => {
     const supplier = id === "supplier"
     band(x - 10, y - 34, 90, supplier ? yellow : muted, 68)
     band(x + 10, y + 34, -90, k === "gold" ? yellow : orange, 68)
@@ -344,13 +349,13 @@ function full(rate, five) {
   vertical("first", "second", firstX, 528, 639, 1, -1)
   sale("first", "third", 698, 935, 433)
   customer("sales2", 145, 455, 242, 190)
-  customer("market", 145, 752, 242, 190)
+  customer("market", 145, 756, 242, 156)
   customer("sales4", 1455, 455, 242, 190)
   sale("first", "sales2", 498, 270, 433, 1, "thematic")
   sale("second", "market", 498, 270, 734, rate)
   sale("third", "sales4", 1135, 1330, 433, five, "thematic")
   horizontalBonus("sales2", 517, -1, "thematic")
-  horizontalBonus("market", 813, -1, "main")
+  horizontalBonus("market", 806, -1, "main")
   horizontalBonus("sales4", 517, 1, "thematic")
   service("sales2", "first", 145, 271, [
     [145, 319],
@@ -492,6 +497,68 @@ function thirdView(five) {
   legend(1230, 50, false)
   text(756, 319, "Adjacent", 23, "#999")
 }
+// Only the two complete chains navigate. Shared trade and specialist icons
+// open Stage 3, where they first appear. Each branch follows its own buyer.
+const stagePages = {
+  1: ["materials-extraction", "Materials extraction"],
+  2: ["stage-2", "Intermediary goods"],
+  3: ["stage-3", "Consumer goods"],
+  4: ["stage-4", "Specialty goods"],
+  5: ["services", "Services"],
+}
+const chapterByPart = {
+  ...stage,
+  stage1: 1,
+  base: 1,
+  spec: 1,
+  mc: 1,
+  baseMode: 1,
+  specMode: 1,
+  baseBorder: 1,
+  specBorder: 1,
+  baseInput: 1,
+  specInput: 1,
+  firstsales2: 2,
+  sales2: 2,
+  sales2Bonus: 2,
+  firstInput: 3,
+  secondmarket: 3,
+  market: 3,
+  marketBonus: 3,
+  secondSale: 3,
+  sales3: 3,
+  sales3Bonus: 3,
+  secondTrade: 3,
+  routes: 3,
+  specialists: 3,
+  firstthird: 4,
+  thirdsales4: 4,
+  sales4: 4,
+  sales4Bonus: 4,
+  thirdTrade: 4,
+  stage5: 5,
+  sales2Service: 5,
+  sales3Service: 5,
+  sales4Service: 5,
+}
+function linkStages() {
+  for (const group of map.querySelectorAll("[data-part]")) {
+    const number = chapterByPart[group.dataset.part]
+    if (!number) continue
+    const [slug, label] = stagePages[number]
+    // Keep each link at the same SVG depth for highlighting and keyboard focus.
+    const link = document.createElementNS(map.namespaceURI, "a")
+    link.dataset.part = group.dataset.part
+    link.dataset.id = group.dataset.id
+    link.setAttribute("href", "../../../design/supply-chain-framework/" + slug + "/")
+    link.setAttribute("target", "_top")
+    const title = "Stage " + number + ": " + label
+    link.setAttribute("aria-label", group.getAttribute("aria-label") + " — " + title)
+    group.querySelector("title").textContent = title
+    link.append(...group.childNodes)
+    group.replaceWith(link)
+  }
+}
 function render() {
   clearTrace()
   links.length = 0
@@ -516,6 +583,7 @@ function render() {
   else if (view === "consumer") secondView(rate)
   else thirdView(five)
   map.innerHTML = v
+  if (overview) linkStages()
 }
 
 render()

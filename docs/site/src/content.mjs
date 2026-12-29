@@ -131,6 +131,9 @@ export const pages = documents.map(({ file, title, markdown, navTitle, anchor, p
     const text = $(el).text(),
       anchor = slugger.slug(text)
     $(el).attr("id", anchor)
+    // Compatibility has many individual mods. Keep the chapter bar at the
+    // four main sections while preserving direct links to the subheadings.
+    if (key === "compatibility" && el.tagName === "h3") return
     sections.push({ anchor, label: text.replace(/^\d+\. /, "") })
   })
   if (key === "materials") {

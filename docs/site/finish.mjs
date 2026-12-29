@@ -1,4 +1,5 @@
 import fs from "node:fs"
+import { load } from "cheerio"
 import path from "node:path"
 import { pages, images, framework } from "./src/content.mjs"
 import { base, site } from "./settings.mjs"
@@ -58,11 +59,23 @@ emit(
     "</channel></rss>",
 )
 
+// Redirects and standalone diagrams bypass Astro's layout. Reuse its
+// generated icon URLs, including the project base and both format fallbacks.
+const home = load(fs.readFileSync("dist/index.html", "utf8"))
+const tabIcons = home("link[rel=icon]").toString()
+for (const dir of fs.readdirSync("dist/static/schematics", { withFileTypes: true })) {
+  if (!dir.isDirectory()) continue
+  const file = "static/schematics/" + dir.name + "/index.html"
+  const html = fs.readFileSync("dist/" + file, "utf8")
+  if (!html.includes(tabIcons)) emit(file, html.replace("</title>", "</title>" + tabIcons))
+}
+
 // Keep Quartz .html bookmarks, query strings and heading fragments on Pages.
 function redirect(file, url) {
   emit(
     file,
     `<!doctype html><html lang="en"><meta charset="utf-8"><title>Civ Supply Chains</title>
+${tabIcons}
 <link rel="canonical" href="${site + url}">
 <script>location.replace(${JSON.stringify(url)}+location.search+location.hash)</script>
 <meta http-equiv="refresh" content="0;url=${url}"><a href="${url}">Continue to the design docs</a></html>`,

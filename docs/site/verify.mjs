@@ -137,6 +137,17 @@ const icons = load(read("404.html"))("link[rel=icon]")
 const tabIcons = icons.toArray().map((el) => el.attribs.href)
 assert.equal(icons.filter('[type="image/png"][sizes="32x32"]').length, 1)
 assert.equal(icons.filter('[type="image/svg+xml"][sizes="any"]').length, 1)
+for (const file of fs.readdirSync("dist", { recursive: true })) {
+  if (!file.endsWith(".html")) continue
+  const head = load(read(file).slice(0, 2048))
+  assert.deepEqual(
+    head("link[rel=icon]")
+      .toArray()
+      .map((el) => el.attribs.href),
+    tabIcons,
+    file,
+  )
+}
 const diagrams = new Set()
 for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   const file = path + "index.html"
@@ -154,6 +165,28 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   assert.equal($(".page-heading h1").length, 1, file)
   if ($(".tabs:not(.quarter-views)").length)
     assert.equal($(".page-heading .tabs a").first().attr("href"), "#top")
+  if (path === "") {
+    for (const [industry, id] of Object.entries({
+      Baking: "bakers",
+      Textiles: "tailors",
+      Medicine: "apothecaries",
+    })) {
+      assert.equal(
+        $(".reference li a")
+          .filter((_, el) => $(el).text() === industry)
+          .attr("href"),
+        base + "quarters/" + id + "/",
+      )
+    }
+  }
+  if (path === "Extras/compatibility/") {
+    assert.deepEqual(
+      $(".tabs a")
+        .toArray()
+        .map((el) => $(el).text().trim()),
+      ["Overview", "Setup & multiplayer", "Gameplay", "UI", "AI"],
+    )
+  }
   if (path === "design/materials/") {
     const rows = fs
       .readFileSync("../content/design/materials.md", "utf8")
