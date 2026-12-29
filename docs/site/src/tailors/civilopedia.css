@@ -124,6 +124,8 @@
 }
 .civilopedia main {
   position: relative;
+  /* Keep the frame and edge shadow above the sticky title but behind the mobile menu. */
+  isolation: isolate;
   max-width: none;
   min-height: calc(100dvh - var(--bar));
   --gutter: clamp(15px, 2.2vw, 40px);
