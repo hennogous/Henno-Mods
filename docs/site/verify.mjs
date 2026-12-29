@@ -155,17 +155,46 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         assert(connections(source).has(include), source + " should highlight " + include)
         assert(!connections(source).has(exclude), source + " should dim " + exclude)
       }
+      assert.equal($(".folio-heading svg,.schematic .outer").length, 0)
+      assert.equal($('.schematic [data-part=river] image[href$="/river.png"]').length, 1)
+      assert(fs.existsSync("dist/images/tailors/river.png"))
+      for (const [part, group] of [
+        ["base", "base"],
+        ["special", "specialty"],
+      ]) {
+        const panel = $('.schematic [data-part="' + part + '"]')
+        const materials = tailorsDesign.materials[group]
+        assert.equal(panel.find("[data-resource]").length, materials.length)
+        for (const [id, name, mod, animal] of materials) {
+          const resource = panel.find('[data-resource="' + id + '"]')
+          assert(resource.attr("aria-label").startsWith(name))
+          assert.equal(resource.find("text").text(), mod + (animal ? "*" : ""))
+          const file = resource.find("image").attr("href")
+          const key = id === "GOLD" ? "resource-gold" : id.toLowerCase()
+          assert.equal(file, base + "images/tailors/" + key + ".png")
+          assert(fs.existsSync("dist/" + file.slice(base.length)))
+        }
+      }
+      assert.equal(
+        $(".resource-key img").length,
+        Object.values(tailorsDesign.materials).flat().length,
+      )
       const original = load(read("Extras/tailors-schematic/index.html"))
       const marks = (doc) =>
         doc(
           ".schematic figure text, .schematic figure image, .schematic figure .line, .schematic figure .band",
         )
           .toArray()
+          .filter(
+            (el) =>
+              !doc(el).closest("[data-part=base],[data-part=special]").length &&
+              !doc(el).is("[data-part=river] > image"),
+          )
           .map((el) => doc.html(el))
       assert.deepEqual(
         marks($),
         marks(original),
-        "Civilopedia and schematic must share every label, icon and exchange",
+        "Civilopedia and schematic must share all exchanges and non-material labels and icons",
       )
     }
     if (path === "Extras/tailors-schematic/") assert.equal($(".building-card").length, 0)

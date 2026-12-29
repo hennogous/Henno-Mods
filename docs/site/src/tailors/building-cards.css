@@ -226,7 +226,6 @@ dialog.building-card {
 .building-card .multiplier img {
   width: 25px;
   height: 25px;
-  clip-path: circle(48%);
 }
 .building-card .ordinary {
   text-align: center;
