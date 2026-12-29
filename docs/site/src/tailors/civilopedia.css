@@ -165,11 +165,13 @@
   color: #dfcca2;
   border-color: #e5c78555;
 }
-.civilopedia :is(main, .building-card) {
+.civilopedia :is(main, .building-card .entry) {
   box-shadow: inset 0 0 24px #63492855;
   background:
     var(--paper-grain), radial-gradient(ellipse at 47% 40%, #e0d4bc, #c9baa1 85%, #b5a389);
   background-blend-mode: soft-light, normal;
+}
+.civilopedia main {
   outline: 1px solid #6f5c46;
   outline-offset: -1px;
 }
@@ -177,7 +179,7 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  width: min(92%, 720px);
+  width: min(100% - 88px, 720px);
   margin: 0 auto;
   font: 720 clamp(23px, 2.3vw, 34px)/1.14 var(--serif);
   font-variant: small-caps;
@@ -206,7 +208,7 @@
   --subtitle: #493322;
   --muted: #4a3e30;
   --rule: #4d4234;
-  --civic: #724245;
+  --civic: #70304f;
   --culture: #85448c;
   --production: #a9521d;
   --gold: #b58312;
@@ -256,37 +258,47 @@
   stroke-width: 1.9;
 }
 .civilopedia .schematic svg .panel.civic {
-  fill: #924869;
-  fill-opacity: 0.22;
+  display: none;
 }
 .civilopedia .schematic svg .rim.civic {
+  fill: var(--civic);
   stroke: var(--civic);
-  stroke-opacity: 0.72;
+  stroke-opacity: 1;
   stroke-width: 3;
 }
+/* The two deepest purples and the pink rim come from the Quarter seal. */
 .civilopedia .schematic svg .panel.policy {
-  stroke: #4d4031;
+  stroke: #280d3f;
   stroke-width: 4;
-  fill: #ffefcf;
-  fill-opacity: 0.54;
+  fill: #48195f;
 }
 .civilopedia .schematic svg .rim.policy {
-  stroke: #534332;
-  stroke-opacity: 0.8;
+  stroke: #ed79eb;
+  stroke-opacity: 0.78;
 }
 .civilopedia .schematic svg .medal {
-  fill: #6c5e4622;
-  stroke: #57473788;
+  fill: #e0bce2;
+  stroke: #ed79eb;
   stroke-width: 4;
 }
+.civilopedia
+  .schematic
+  svg
+  :is([data-part="workshop"], [data-part="tailor"], [data-part="fashion"]) {
+  --headline: #fff3da;
+  --value: #fff9ee;
+  --rule: #f0bfec;
+  --trace-ink: #ffb1fb;
+  --trace-halo: #280d3f;
+}
 .civilopedia .schematic svg .quarter-fill {
-  fill: #91826c;
-  fill-opacity: 0.17;
-  stroke: #554733ac;
+  fill: #52207b;
+  fill-opacity: 0.39;
+  stroke: #491562;
   stroke-width: 3;
 }
 .civilopedia .schematic svg .quarter-edge {
-  stroke: #54412a77;
+  stroke: #52207bba;
 }
 .civilopedia .schematic svg .sale {
   stroke: var(--sale);
@@ -321,7 +333,7 @@
   --subtitle: #ebcf9b;
   --muted: #cccbcb;
   --rule: #d3b27e;
-  --civic: #e9b5b1;
+  --civic: #83405e;
   --sale: #ebdfc8;
   --service: #f2acc9;
   --trade: #91d4de;
@@ -330,6 +342,8 @@
   --production: #ffac5c;
   --gold: #ffdc72;
   --gold-edge: #fcd477;
+}
+[saved-theme="dark"] .civilopedia :is(main, .building-card .entry) {
   background:
     var(--paper-grain), radial-gradient(ellipse at 48% 42%, #30353d, #202731 78%, #191f29);
   background-blend-mode: soft-light, normal;
@@ -342,49 +356,37 @@
 [saved-theme="dark"] .civilopedia .schematic svg .panel.inset {
   stroke: #ceba9680;
 }
-[saved-theme="dark"] .civilopedia .schematic svg .panel.civic {
-  fill: #994c70;
-  fill-opacity: 0.45;
-}
 [saved-theme="dark"] .civilopedia .schematic svg .panel.policy {
-  fill: #59455d;
-  fill-opacity: 0.83;
-  stroke: #191523;
-}
-[saved-theme="dark"] .civilopedia .schematic svg .rim.policy {
-  stroke: #f2ce91;
+  fill: #31114b;
+  stroke: #a553b5;
 }
 [saved-theme="dark"] .civilopedia .schematic svg .quarter-fill {
-  fill: #6c5178;
-  fill-opacity: 0.24;
-  stroke: #ae92b8;
+  fill: #280d3f;
+  fill-opacity: 0.82;
+  stroke: #ae6dbd;
 }
 [saved-theme="dark"] .civilopedia .schematic svg .quarter-edge {
-  stroke: #ae92b8;
-}
-[saved-theme="dark"] .civilopedia .schematic svg .medal {
-  fill: #ead9b9;
-  stroke: #b29362;
+  stroke: #8d539c;
 }
 /* Separate the small, dark in-game silhouettes from the page. */
 [saved-theme="dark"] .civilopedia .schematic figure image {
   filter: drop-shadow(0 0 2px #f6e8cb88);
 }
 
-/* Enable hover on the Civilopedia drawing. Only buildings open cards. */
+/* Enable hover on the Civilopedia drawing. Buildings and the Quarter open cards. */
 .civilopedia .schematic figure svg[role="group"] {
   pointer-events: auto;
   cursor: default;
-  --trace-ink: #075664;
+  --trace-ink: #52207b;
   --trace-halo: #fff1c8;
 }
 [saved-theme="dark"] .civilopedia .schematic figure svg[role="group"] {
-  --trace-ink: #96ecf7;
+  --trace-ink: #ed79eb;
   --trace-halo: #141322;
 }
 @media (prefers-reduced-motion: no-preference) {
   .civilopedia .schematic figure [data-part],
-  .civilopedia .schematic figure svg > text {
+  .civilopedia .schematic figure svg > .adjacency-layer > text {
     transition: opacity 145ms ease;
   }
 }
@@ -398,7 +400,7 @@
   marker-end: url(#pin-trace);
 }
 .civilopedia .schematic .tracing [data-part]:not(.related),
-.civilopedia .schematic .tracing > text {
+.civilopedia .schematic .tracing > .adjacency-layer > text {
   opacity: 0.52;
 }
 .civilopedia .schematic .tracing .related .line {
@@ -415,18 +417,18 @@
   stroke: var(--trace-ink);
   stroke-width: 3.5px;
 }
-.civilopedia .schematic figure svg .source text:not(.value) {
+.civilopedia .schematic figure svg .source text:not(.value, .civic-name) {
   fill: var(--trace-ink);
 }
 .civilopedia .schematic figure svg.tracing .related .quarter-fill {
   stroke: var(--trace-ink);
   stroke-width: 4px;
-  fill-opacity: 0.3;
+  fill-opacity: 0.42;
 }
 [saved-theme="dark"] .civilopedia .schematic figure svg.tracing .related .quarter-fill {
-  fill-opacity: 0.4;
+  fill-opacity: 0.95;
 }
-.civilopedia .schematic figure [role="button"] {
+.civilopedia .schematic figure :is([role="button"], [data-part="quarter"]) {
   cursor: pointer;
 }
 .civilopedia .schematic figure [role="button"]:focus-visible {
@@ -436,6 +438,7 @@
 }
 /* The serif distinguishes CSC concepts from existing game elements. */
 .civilopedia .schematic svg text.civic-name {
+  fill: white;
   font-family: "Source Sans 3 Variable", sans-serif;
   font-variant: normal;
   font-weight: 680;
@@ -476,4 +479,106 @@
       32% 20%
     )
     fill-box;
+}
+.civilopedia .schematic-heading {
+  position: relative;
+  min-height: 38px;
+  display: grid;
+  align-items: center;
+}
+.civilopedia .layers {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 2;
+}
+.civilopedia .layers summary {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  list-style: none;
+  width: 38px;
+  height: 38px;
+  color: var(--subtitle);
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+}
+.civilopedia .layers summary svg {
+  width: 21px;
+  height: 21px;
+}
+.civilopedia .layers[open] summary,
+.civilopedia .layers summary:hover {
+  color: #ffe8ad;
+  background: #52207b;
+}
+.civilopedia .layer-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 185px;
+  padding: 10px 14px;
+  border: 1px solid #c79962;
+  background: linear-gradient(#243b52, #102138);
+  box-shadow: 0 4px 14px #190c1990;
+  color: white;
+  font-size: 16px;
+  text-align: left;
+}
+.civilopedia .layer-menu strong {
+  display: block;
+  font-family: var(--serif);
+  color: #ffe8ad;
+  border-bottom: 1px solid #caac7766;
+  padding-bottom: 7px;
+}
+.civilopedia .layer-menu label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  cursor: pointer;
+}
+.civilopedia .layer-menu input {
+  accent-color: #edb3ea;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+/* Hide whole adjacency groups, including the transparent hover targets. */
+.civilopedia .hide-adjacencies .adjacency-layer,
+.civilopedia .hide-yields .yield-layer {
+  display: none;
+}
+/* Centre the remaining labels inside the space normally shared with amounts. */
+.civilopedia .hide-yields .producer-name {
+  transform: translateY(45px);
+}
+.civilopedia .hide-yields [data-part="workshop"] .producer-name {
+  transform: translateY(31px);
+}
+.civilopedia .hide-yields [data-part="mode"] image {
+  transform: translateX(31px);
+}
+.civilopedia .hide-yields [data-part="river"] image {
+  transform: translate(44px, 7px);
+}
+.civilopedia .hide-yields [data-part="dock"] .job-name {
+  transform: translateY(32px);
+}
+.civilopedia .hide-yields [data-part="stage"] .job-name {
+  transform: translateY(18px);
+}
+.civilopedia
+  .hide-yields
+  :is([data-part="bolshoi"], [data-part="broadway"], [data-part="sydney"])
+  .job-name {
+  transform: translateX(-60px);
+}
+@media (max-width: 520px) {
+  .civilopedia .schematic .folio-heading {
+    gap: 5px;
+    font-size: clamp(17px, 5.6vw, 23px);
+    text-align: center;
+  }
 }

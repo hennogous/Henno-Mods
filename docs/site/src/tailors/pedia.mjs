@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { DatabaseSync } from "node:sqlite"
+import { tailorsDesign } from "../content.mjs"
 import { art, list, inline, makers, buyers } from "./overview.mjs"
 
 // Build only. Let the mod's localization SQL assemble the same customer
@@ -78,7 +79,9 @@ function references(html, current) {
     const name = new RegExp("\\b" + title + "s?\\b(?!['’]\\s+Quarter)", "g")
     html = html.replace(name, (match) => '<a href="#card-' + key + '">' + match + "</a>")
   }
-  return html
+  return current === "quarter"
+    ? html
+    : html.replace(/\bTailors['’] Quarter\b/g, '<a href="#card-quarter">$&</a>')
 }
 
 function keepAmounts(html) {
@@ -88,7 +91,45 @@ function keepAmounts(html) {
   )
 }
 
+const [focus, unlock, cost, maintenance, ...adjacencies] = tailorsDesign.rules.quarter
+export const quarterFacts = {
+  focus: inline(focus.replace("Main yield focus: ", "")),
+  civic: unlock.replace("Unlocks at ", ""),
+  cost: keepAmounts(inline(cost.replace("Base cost: ", ""))),
+  maintenance: keepAmounts(inline(maintenance.replace("Maintenance cost: ", ""))),
+}
+
+function quarterChapters() {
+  const history = "LOC_PEDIA_DISTRICTS_PAGE_DISTRICT_CSC_TAILORS_QUARTER_CHAPTER_HISTORY"
+  const description = resolve("LOC_DISTRICT_CSC_TAILORS_QUARTER_DESCRIPTION").split("[NEWLINE]")[0]
+  return [
+    { heading: "Description", body: "<p>" + inline(description) + "</p>" },
+    {
+      heading: "Placement",
+      body: references(
+        list([
+          "Each city can build one Tailors’ Quarter. It uses a district slot.",
+          "Both improved and unimproved materials count for adjacency. For local supply, the Textile Workshop and Tailor need an adjacent improved Base Material. The Fashion House also needs an adjacent improved Specialty Material.",
+          "Place the Quarter next to customers to trade with their buildings. These sales work even without local supply.",
+        ]),
+        "quarter",
+      ),
+    },
+    {
+      heading: "Adjacency Bonuses",
+      body:
+        keepAmounts(list(adjacencies)) +
+        "<p>Unique districts count as the districts they replace.</p>",
+    },
+    {
+      heading: resolve(history + "_TITLE"),
+      body: [1, 2].map((n) => "<p>" + inline(resolve(history + "_PARA_" + n)) + "</p>").join(""),
+    },
+  ]
+}
+
 export function chapters(key, host, producer, services) {
+  if (key === "quarter") return quarterChapters()
   const section = host === "Wonder" ? "WONDERS" : "BUILDINGS"
   const prefix = "LOC_PEDIA_" + section + "_PAGE_BUILDING_" + pageIDs[key] + "_CHAPTER_"
   function chapter(id) {

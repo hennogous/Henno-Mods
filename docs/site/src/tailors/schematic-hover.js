@@ -41,19 +41,32 @@ const context = {
   stage: ["theater"],
 }
 
-export function connections(key) {
+// The Quarter rows describe district adjacency, independent of building sales.
+export function connections(key, adjacencies = true, yields = true) {
   const keep = new Set(context[key])
-  for (const row of exchanges) if (row.includes(key)) for (const id of row) keep.add(id)
+  for (const row of exchanges) {
+    if (!adjacencies && row[0] === "quarter") continue
+    if (!yields && row.includes("specialists")) continue
+    if (row.includes(key)) for (const id of row) keep.add(id)
+  }
   return keep
 }
 
 export function watchSchematic(svg) {
   const parts = svg.querySelectorAll("[data-part]")
+  const settings = svg.closest(".schematic").querySelector(".layers")
+  const visible = (name) => !svg.classList.contains("hide-" + name)
+  settings?.addEventListener("change", ({ target }) => {
+    svg.classList.toggle("hide-" + target.name, !target.checked)
+    show()
+  })
   let active = ""
   function show(key = "") {
     if (active === key) return
+    const keep = connections(key, visible("adjacencies"), visible("yields"))
+    // With adjacencies off, a lone district has no visible connections.
+    if (!keep.size) key = ""
     active = key
-    const keep = connections(key)
     svg.classList.toggle("tracing", !!key)
     for (const part of parts) {
       const id = part.dataset.part

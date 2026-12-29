@@ -17,13 +17,17 @@ function part(id, body, area) {
     : ""
   return `<g data-part="${id}">${pad}${body}</g>`
 }
+const adjacencyLayer = (body) => `<g class="adjacency-layer">${body}</g>`
+const yieldLayer = (body) => `<g class="yield-layer">${body}</g>`
 function amount(x, y, n, k, size = 27) {
   const value = typeof n === "number" && n < 0 ? "−" + -n : "+" + n
   const offset = ((value.length * 0.54 - 0.98) * size) / 2
-  return translate(
-    x,
-    y,
-    `<text x="${offset - 4}" y="${size * 0.34}" class="value" font-size="${size}" text-anchor="end">${value}</text>${icon(offset + size * 0.59, 0, k, size * 1.12)}`,
+  return yieldLayer(
+    translate(
+      x,
+      y,
+      `<text x="${offset - 4}" y="${size * 0.34}" class="value" font-size="${size}" text-anchor="end">${value}</text>${icon(offset + size * 0.59, 0, k, size * 1.12)}`,
+    ),
   )
 }
 const pair = (x, y, n = 1, size = 27) =>
@@ -134,8 +138,7 @@ function inputs(pedia) {
         label(1165, 155, "Corporations", 22) +
         icon(1134, 208, "industry", 53) +
         icon(1134, 266, "corporation", 53) +
-        label(1200, 217, "×2", 29) +
-        label(1200, 275, "×3", 29),
+        yieldLayer(label(1200, 217, "×2", 29) + label(1200, 275, "×3", 29)),
     ) +
     part("baseMode", path("M1074 239H965", "mode", false)) +
     part("specialMode", path("M1256 239H1353", "mode", false)) +
@@ -148,26 +151,28 @@ function inputs(pedia) {
         ),
       )
       .join("") +
-    part(
-      "baseBorder",
-      band(658, 337, 90, "production", 86) + amount(595, 380, 1, "production"),
-      [554, 332, 125, 94],
-    ) +
-    part(
-      "specialBorder",
-      band(1654, 337, 90, "production", 86) + amount(1717, 380, 1, "production"),
-      [1633, 332, 125, 94],
-    ) +
-    part(
-      "river",
-      label(447, 369, "River", 26, "subtitle") +
-        (pedia
-          ? icon(403, 411, "river", 76)
-          : icon(403, 411, "grass", 70) +
-            '<path d="M414 391L393 406L414 417L393 432" stroke="#52caff" stroke-width="7" stroke-linejoin="round" fill="none"/>') +
-        amount(485, 411, 1, "production") +
-        label(447, 478, "per 2 segments", 22, "muted"),
-      [358, 342, 171, 140],
+    adjacencyLayer(
+      part(
+        "baseBorder",
+        band(658, 337, 90, "production", 86) + amount(595, 380, 1, "production"),
+        [554, 332, 125, 94],
+      ) +
+        part(
+          "specialBorder",
+          band(1654, 337, 90, "production", 86) + amount(1717, 380, 1, "production"),
+          [1633, 332, 125, 94],
+        ) +
+        part(
+          "river",
+          label(447, 369, "River", 26, "subtitle") +
+            (pedia
+              ? icon(403, 411, "river", 76)
+              : icon(403, 411, "grass", 70) +
+                '<path d="M414 391L393 406L414 417L393 432" stroke="#52caff" stroke-width="7" stroke-linejoin="round" fill="none"/>') +
+            amount(485, 411, 1, "production") +
+            yieldLayer(label(447, 478, "per 2 segments", 22, "muted")),
+          [358, 342, 171, 140],
+        ),
     )
   )
 }
@@ -179,11 +184,12 @@ function producer(i, x, y) {
     x,
     y,
     panel(-115, 0, 230, 271, "policy") +
-      `<circle cx="0" cy="72" r="59" class="medal"/>` +
+      `<g class="producer-name"><circle cx="0" cy="72" r="59" class="medal"/>` +
       icon(0, 72, m.key, 105) +
       lines.map((name, j) => label(0, 161 + j * 33, name, size, "headline")).join("") +
+      "</g>" +
       (i ? amount(-46, 192, 1, "amenity") + amount(46, 192, 1, "citizen") : "") +
-      rule(-91, 211, 182) +
+      yieldLayer(rule(-91, 211, 182)) +
       amount(0, 238, -m.maintenance, "gold"),
   )
 }
@@ -253,14 +259,15 @@ function quarter() {
     part(makers[2].key, producer(2, 1456, 545)) +
     local +
     trade +
-    workers +
+    yieldLayer(workers) +
     part(
       "quarter",
       icon(1457, 985, "quarter", 190) +
         label(1457, 1136, "Tailors’", 45, "headline") +
         label(1457, 1190, "Quarter", 45, "headline") +
-        label(1420, 1260, "Main yield focus", 26, "muted") +
-        icon(1558, 1250, "culture", 43),
+        yieldLayer(
+          label(1420, 1260, "Main yield focus", 26, "muted") + icon(1558, 1250, "culture", 43),
+        ),
       [1308, 884, 300, 408],
     )
   )
@@ -327,7 +334,7 @@ function west() {
       '<path class="line service" d="M221 471V485"/>' +
         label(221, 509, light.job[1], 26, "subtitle job-name") +
         benefits(221, 537, "20%", "production", "admiral") +
-        label(221, 574, "Naval units through Renaissance", 20, "muted") +
+        yieldLayer(label(221, 574, "Naval units through Renaissance", 20, "muted")) +
         path("M221 583V620", "service", false),
       [39, 470, 352, 123],
     ) +
@@ -348,8 +355,10 @@ function west() {
   return (
     harbor +
     sales +
-    sideBonus("harborBonus", 456, districtY(600), "production") +
-    sideBonus("hubBonus", 456, districtY(1004, true), "culture")
+    adjacencyLayer(
+      sideBonus("harborBonus", 456, districtY(600), "production") +
+        sideBonus("hubBonus", 456, districtY(1004, true), "culture"),
+    )
   )
 }
 function south() {
@@ -403,20 +412,22 @@ function south() {
     '<path class="rule" d="M1456 1522v65"/>'
   return (
     holy +
-    lights +
-    [1110, 1370, 1545]
-      .map((x) => {
-        const k = x === 1370 ? "production" : "gold"
-        return part(
-          x === 1110 ? "holyBonus" : x === 1370 ? "ruralBonus" : "boroughBonus",
-          band(x - 13, 1385, 90, "culture", 85) +
-            band(x + 13, 1470, -90, k, 85) +
-            amount(x - 55, 1429, 1, "culture", 22) +
-            amount(x + 55, 1429, 1, k, 22),
-          [x - 85, 1374, 170, 113],
-        )
-      })
-      .join("")
+    adjacencyLayer(
+      lights +
+        [1110, 1370, 1545]
+          .map((x) => {
+            const k = x === 1370 ? "production" : "gold"
+            return part(
+              x === 1110 ? "holyBonus" : x === 1370 ? "ruralBonus" : "boroughBonus",
+              band(x - 13, 1385, 90, "culture", 85) +
+                band(x + 13, 1470, -90, k, 85) +
+                amount(x - 55, 1429, 1, "culture", 22) +
+                amount(x + 55, 1429, 1, k, 22),
+              [x - 85, 1374, 170, 113],
+            )
+          })
+          .join(""),
+    )
   )
 }
 function east() {
@@ -433,7 +444,7 @@ function east() {
         '<path class="line service" d="M2121 782V798"/>',
       [1960, 682, 345, 115],
     ) +
-    sideBonus("theaterBonus", 1877, districtY(415), "culture", true)
+    adjacencyLayer(sideBonus("theaterBonus", 1877, districtY(415), "culture", true))
   const wonders = buyers
     .slice(4)
     .map((b, i) => {
@@ -503,6 +514,6 @@ export function illustration(pedia = false) {
     west() +
     south() +
     east() +
-    caption
+    adjacencyLayer(caption)
   )
 }
