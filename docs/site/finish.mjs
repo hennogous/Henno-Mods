@@ -8,6 +8,16 @@ function emit(file, data) {
   fs.mkdirSync(path.dirname(dest), { recursive: true })
   fs.writeFileSync(dest, data)
 }
+// Standalone Framework figures use the same local fonts and card art as Astro.
+for (const font of ["source-sans-3", "source-serif-4"]) {
+  const name = font + "-latin-wght-normal.woff2"
+  emit(
+    "static/schematics/" + name,
+    fs.readFileSync("node_modules/@fontsource-variable/" + font + "/files/" + name),
+  )
+}
+for (const name of ["Civilopedia_PageHeader-HD", "Controls_Compass"])
+  emit("static/schematics/" + name + ".webp", fs.readFileSync("src/tailors/ui/" + name + ".webp"))
 for (const [file, data] of images) emit("images/" + file, data)
 emit("search.json", JSON.stringify(pages.map(({ url, title, text }) => ({ url, title, text }))))
 const xml = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")

@@ -43,14 +43,33 @@ for (const table of document.querySelectorAll("article table")) {
 }
 const tabs = [...document.querySelectorAll(".tabs a")]
 const sections = tabs.map((t) => document.getElementById(decodeURIComponent(t.hash.slice(1))))
-addEventListener(
-  "scroll",
-  () => {
-    let index = sections.findLastIndex((h) => h.getBoundingClientRect().top <= 160)
-    tabs.forEach((t, i) => t.classList.toggle("active", i === index))
-  },
-  { passive: true },
-)
+// The title can wrap on small screens. Keep linked sections below both bars.
+const heading = $(".page-heading")
+let offset = 0
+function activeTab() {
+  if (!tabs.length) return
+  const atEnd = scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 1
+  const current = atEnd
+    ? sections.length - 1
+    : sections.findLastIndex((h) => h.getBoundingClientRect().top <= offset + 8)
+  tabs.forEach((tab, i) => {
+    if (i === current && !tab.classList.contains("active")) {
+      const rail = tab.parentElement
+      const x = tab.getBoundingClientRect().left - rail.getBoundingClientRect().left
+      if (x < 0 || x + tab.offsetWidth > rail.clientWidth)
+        rail.scrollLeft += x + (tab.offsetWidth - rail.clientWidth) / 2
+    }
+    tab.classList.toggle("active", i === current)
+  })
+}
+function measureHeading() {
+  offset = $("header").offsetHeight + heading.offsetHeight + 10
+  root.style.setProperty("--heading-offset", offset + "px")
+  activeTab()
+}
+measureHeading()
+new ResizeObserver(measureHeading).observe(heading)
+addEventListener("scroll", activeTab, { passive: true })
 const dlg = $("#finder"),
   query = $("#finder input"),
   results = $("#finder section")

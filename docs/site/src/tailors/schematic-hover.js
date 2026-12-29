@@ -90,7 +90,7 @@ export function connections(
 export function watchSchematic(svg) {
   const links = JSON.parse(svg.dataset.graph)
   const parts = svg.querySelectorAll("[data-part]")
-  const settings = svg.closest(".schematic").querySelector(".layers")
+  const settings = svg.closest("main").querySelector(".layers")
   const layers = { transactions: true, adjacencies: true, yields: true }
   settings?.addEventListener("change", ({ target }) => {
     layers[target.name] = target.checked

@@ -6,6 +6,8 @@ import "@fontsource-variable/source-sans-3"
 import "../style.css"
 import "../tailors/civilopedia.css"
 import TailorsGuide from "../tailors/Guide.astro"
+import CivilopediaHeader from "../tailors/CivilopediaHeader.astro"
+import Materials from "../Materials.astro"
 import Schematic from "../tailors/Schematic.astro"
 export function getStaticPaths() {
   const routes = pages.map((p, i) => ({ params: { slug: p.id || undefined }, props: { p, i } }))
@@ -120,25 +122,33 @@ const accent = guide
         ))}
       </aside>
       <main>
-        {!schematic && (
-          <div class="intro">
-            <h1 class="folio-heading" id={p.titleAnchor}>
-              {p.title}
-            </h1>
-          </div>
+        <div class="page-heading">
+          {schematic ? (
+            <CivilopediaHeader title={p.title} titleAnchor={p.titleAnchor} />
+          ) : (
+            <div class="intro">
+              <h1 class="folio-heading" id={p.titleAnchor}>
+                {p.title}
+              </h1>
+            </div>
+          )}
+          {p.sections.length > 0 && (
+            <nav class="tabs" aria-label="On this page">
+              <a class="active" href="#top">
+                Overview
+              </a>
+              {p.sections.map((s) => (
+                <a href={"#" + s.anchor}>{s.label}</a>
+              ))}
+            </nav>
+          )}
+        </div>
+        {schematic && <Schematic quarter={p.key} />}
+        {p.key === "materials" ? (
+          <Materials page={p} />
+        ) : (
+          <article class="reference" set:html={p.html} />
         )}
-        {schematic && <Schematic quarter={p.key} titleAnchor={p.titleAnchor} />}
-        {p.sections.length > 0 && (
-          <nav class="tabs" aria-label="On this page">
-            <a class="active" href="#top">
-              Overview
-            </a>
-            {p.sections.map((s) => (
-              <a href={"#" + s.anchor}>{s.label}</a>
-            ))}
-          </nav>
-        )}
-        <article class="reference" set:html={p.html} />
         {guide && <TailorsGuide view={guide} />}
         <footer>
           {pages[i - 1] && <a href={pages[i - 1].url}>← {pages[i - 1].title}</a>}

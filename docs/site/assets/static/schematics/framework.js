@@ -1,5 +1,5 @@
 // The overview and the annotated summary share one layout. Focused figures
-// show the same exchanges at a larger scale, with the current stage in red.
+// show the same exchanges at a larger scale, with the current stage picked out in brass.
 const { icons, rules } = frameworkData
 for (const [id, label] of [
   ["main", "A"],
@@ -9,7 +9,7 @@ for (const [id, label] of [
   icons[id] =
     "data:image/svg+xml," +
     encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#6a6970" stroke="#ccc" stroke-width="4"/><text x="50" y="75" font-family="sans-serif" font-weight="700" font-size="71" text-anchor="middle" fill="white">' +
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#24425e" stroke="#cfb477" stroke-width="4"/><text x="50" y="75" font-family="sans-serif" font-weight="700" font-size="71" text-anchor="middle" fill="white">' +
         label +
         "</text></svg>",
     )
@@ -28,8 +28,8 @@ const [title, width, height] = figures[view]
 map.setAttribute("viewBox", "0 0 " + width + " " + height)
 map.setAttribute("aria-label", title + ". Select a component to see its rules.")
 document.title = title + " · Civ Supply Chains"
-root.style.setProperty("--accent", "#bd393e")
-root.style.setProperty("--heading", "#8d3138")
+icons.river = "../../../images/tailors/river.png"
+labels.river = "River"
 const simple = view === "overview",
   overview = simple || view === "details"
 const sections = {
@@ -67,9 +67,12 @@ const sections = {
 const links = [],
   extras = {}
 state = { base: 1, spec: 1, pop: 12, example: false }
-const focusId = { materials: "base", intermediary: "first", consumer: "second", specialty: "third" }[
-  view
-]
+const focusId = {
+  materials: "base",
+  intermediary: "first",
+  consumer: "second",
+  specialty: "third",
+}[view]
 const names = {
   first: ["Intermediary", "goods"],
   second: ["Consumer", "goods"],
@@ -81,20 +84,19 @@ function linesAt(x, y, rows, size = 21, color = ink) {
     text(x, y + (i - (rows.length - 1) / 2) * (size + 9) + size * 0.32, s, size, color),
   )
 }
-function marker(x, y, n, red = true) {
-  v +=
-    '<circle cx="' +
-    x +
-    '" cy="' +
-    y +
-    '" r="20" fill="' +
-    (red ? "#b91e26" : "#555") +
-    '" stroke="#ffffff" stroke-width="2"/>'
-  text(x, y + 8, n, 23, "white", 750)
+// Inset corners match the Quarter panels, including the Service tickets.
+function ticket(x, y, w, h, kind) {
+  const r = 11
+  v += `<path class="face ${kind}" d="M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 0 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 0 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 0 -${r} -${r}v-${h - 2 * r}a${r} ${r} 0 0 0 ${r} -${r}Z"/>`
+}
+function marker(x, y, n, active = true) {
+  v += `<circle class="stage-medal ${active ? "active" : ""}" cx="${x}" cy="${y}" r="20"/>`
+  text(x, y + 8, n, 24, "white", 700)
 }
 function area(x, y, w, h, tx, ty) {
   group("quarter", () => {
-    box(x, y, w, h, "#ededed", "#aaa", 8, 57, "12 10", "backdrop")
+    box(x, y, w, h, "none", "none", 3, 49, "", "backdrop")
+    box(x + 9, y + 9, w - 18, h - 18, "none", "none", 1.3, 40, "", "inner")
     hit(tx - 100, ty - 46, 200, 64)
     text(tx, ty, "Quarter", 37)
   })
@@ -108,13 +110,16 @@ function node(id, x, y, w = 182, h = 174) {
       y - h / 2,
       w,
       h,
-      active ? "#ba3d44" : "#e2e2e2",
-      active ? "#a31921" : "#929292",
-      5,
-      23,
+      "none",
+      "none",
+      3,
+      13,
+      "",
+      "face producer" + (active ? " current" : ""),
     )
+    ticket(x - w / 2 + 6, y - h / 2 + 6, w - 12, h - 12, "producer-rim")
     marker(x, y - h / 2 + 29, stage[id], active || overview)
-    linesAt(x, y + (stats ? -1 : 23), names[id], w < 170 ? 18 : 22, active ? "white" : ink)
+    linesAt(x, y + (stats ? -1 : 23), names[id], w < 170 ? 19 : 23, active ? "white" : ink)
     if (stats) {
       const yy = y + h / 2 - 26
       if (id !== "first") yld(x - 37, yy, 1, "citizen", 19)
@@ -127,7 +132,7 @@ function material(id, x, y, w = 274, h = 148) {
   const active = view === "materials",
     isBase = id === "base"
   group(id, () => {
-    box(x - w / 2, y - h / 2, w, h, active ? "#ba3d44" : beige, active ? "#a31921" : ochre, 3, 18)
+    ticket(x - w / 2, y - h / 2, w, h, active ? "material current" : "material")
     text(
       x,
       y - h / 2 + (active ? 52 : 32),
@@ -201,29 +206,35 @@ function customer(id, x, y, w = 248, h = 154) {
     market: ["Market"],
   }[id]
   group(id, () => {
-    box(x - w / 2, y - h / 2, w, h, paper, gray, 3, 20)
-    box(x - w / 2 + 14, y - h / 2 + 12, w - 28, h * 0.54, "#eee", gray, 2, 12)
+    ticket(x - w / 2, y - h / 2, w, h, "district")
+    box(x - w / 2 + 14, y - h / 2 + 12, w - 28, h * 0.54, "none", "none", 2, 9, "", "face building")
     if (id === "market") {
-      ic(x - 62, y - 22, "market", 64)
+      ic(x - 42, y - 22, "market", 64)
       ic(x - 66, y + h * 0.32, "hub", 47)
-      text(x + 33, y - 12, "Market", 22)
+      text(x + 38, y - 15, "Market", 22)
       text(x + 28, y + h * 0.36, "Commercial Hub", 17)
     } else {
       linesAt(x, y - h * 0.15, tag, 20)
-      text(x, y + h * 0.36, id === "sales4" ? "Sales district or Wonder" : "Sales district", 17, muted)
+      text(
+        x,
+        y + h * 0.36,
+        id === "sales4" ? "Sales district or Wonder" : "Sales district",
+        17,
+        muted,
+      )
     }
   })
 }
 function service(id, seller, x, y, points) {
   connect(id + "Service", "service" + stage[seller], [seller, id], () => {
-    box(x - 99, y - 44, 198, 88, "#f6ebf4", plum, 3, 18, "4 6")
+    ticket(x - 99, y - 44, 198, 88, "unlock")
     linesAt(x, y, ["Tech or civic", "unlocks Service"], 19, plum)
     arrow(points, plum, true, 4)
   })
 }
 function specialists(x, y, which) {
   group("specialists", () => {
-    box(x - 81, y - 74, 162, 148, "#fae9e9", "#ac6767", 2, 18, "4 6")
+    box(x - 81, y - 74, 162, 148, "none", "none", 2, 9)
     ic(x, y - 46, "citizen", 36)
     text(x, y - 6, "Specialists", 20)
     if (which !== "third") amount(x, y + (which ? 33 : 22), 2, "main")
@@ -236,7 +247,7 @@ function specialists(x, y, which) {
 }
 function route(x, y, paths) {
   group("routes", () => {
-    box(x - 71, y - 71, 142, 142, "#eee", gray, 3, 18, "4 5")
+    box(x - 71, y - 71, 142, 142, "none", "none", 2, 9)
     ic(x, y - 21, "trader", 65)
     linesAt(x, y + 35, ["Incoming", "trade routes"], 17)
   })
@@ -270,8 +281,8 @@ function legend(x, y, adjacent = true) {
 }
 function horizontalBonus(id, x, y, dir, what) {
   connect(id + "Bonus", "adjacency", ["quarter", id], () => {
-    band(x, y - 12, dir > 0 ? 0 : 180, muted, 90)
-    band(x + dir * 90, y + 11, dir > 0 ? 180 : 0, yellow, 90)
+    band(x + dir * 5, y - 12, dir > 0 ? 0 : 180, muted, 80)
+    band(x + dir * 85, y + 11, dir > 0 ? 180 : 0, yellow, 80)
     amount(x + dir * 45, y - 42, 1, what, 18)
     amount(x + dir * 45, y + 46, 1, "gold", 18)
   })
@@ -311,10 +322,10 @@ function full(rate, five) {
     })
   }
   group("river", () => {
-    v += '<path d="M360 346 Q360 276 427 276" fill="none" stroke="#0098cb" stroke-width="23"/>'
+    ic(301, 238, "river", 64)
     if (!simple) {
-      text(307, 298, "2×", 22, muted)
-      amount(308, 329, 1, "production", 18)
+      text(300, 293, "2 segments", 18, muted)
+      amount(300, 319, 1, "production", 18)
     }
   })
   links.push(["quarter", "river"], ["stage1", "base", "spec"])
@@ -331,9 +342,9 @@ function full(rate, five) {
   sale("first", "sales2", 498, 270, 433, 1, "thematic")
   sale("second", "market", 498, 270, 734, rate)
   sale("third", "sales4", 1135, 1330, 433, five, "thematic")
-  horizontalBonus("sales2", 353, 525, -1, "thematic")
-  horizontalBonus("market", 353, 820, -1, "main")
-  horizontalBonus("sales4", 1236, 525, 1, "thematic")
+  horizontalBonus("sales2", 353, 518, -1, "thematic")
+  horizontalBonus("market", 353, 815, -1, "main")
+  horizontalBonus("sales4", 1236, 518, 1, "thematic")
   service("sales2", "first", 145, 271, [
     [145, 319],
     [145, 356],
@@ -368,7 +379,7 @@ function full(rate, five) {
     text(862, 1112, "City Lights", 17, muted)
   })
   group("supplier", () => {
-    box(1076, 1016, 208, 111, paper, gray, 2, 18)
+    ticket(1076, 1016, 208, 111, "district")
     linesAt(1180, 1070, ["Supplier", "Quarter"], 22)
   })
   bottomBonus("sales3", 583, "gold")
@@ -585,7 +596,18 @@ function show(id) {
       }
     update()
   }
-  if (!dialog.open) dialog.showModal()
+  if (!dialog.open) {
+    dialog.showModal()
+    const frame = window.frameElement
+    if (frame && frame.clientWidth > 640 && !frame.closest(".full")) {
+      const bounds = frame.getBoundingClientRect()
+      const popup = dialog.getBoundingClientRect()
+      const top =
+        frame.ownerDocument.querySelector(".page-heading")?.getBoundingClientRect().bottom || 0
+      if (bounds.top + popup.top < top || bounds.top + popup.bottom > parent.innerHeight)
+        frame.scrollIntoView({ block: "center" })
+    }
+  }
   dialog.scrollTop = 0
 }
 $("body").addEventListener("click", (e) => {

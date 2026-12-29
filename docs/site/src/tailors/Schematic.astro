@@ -1,10 +1,10 @@
 ---
+import { base } from "../../settings.mjs"
 import { model } from "./quarters.mjs"
 import { graph } from "./schematic-hover.js"
 import { illustration } from "./schematic.mjs"
 import BuildingCards from "./BuildingCards.astro"
-import CivilopediaHeader from "./CivilopediaHeader.astro"
-const { quarter, titleAnchor } = Astro.props
+const { quarter } = Astro.props
 const q = model(quarter)
 const { resourceList, quarterName, src } = q
 const links = graph(q)
@@ -18,7 +18,6 @@ const arrows = {
 ---
 
 <div class="schematic">
-  <CivilopediaHeader title={quarterName} titleAnchor={titleAnchor} />
   <figure>
     <div class="drawing" id="drawing">
       <svg
@@ -62,18 +61,18 @@ const arrows = {
         {["base", "specialty"].map((group) => (
           <div>
             <strong>{group === "base" ? "Base materials" : "Specialty materials"}</strong>
-            {resourceList(group).map(({ key, name, title, mod, animal }) => (
+            {resourceList(group).map(({ key, name, title, animal }) => (
               <div title={title}>
                 <img src={src(key)} alt="" width="24" height="24" />
                 {name}
                 {animal ? "*" : ""}
-                <small>{mod || "Standard"}</small>
               </div>
             ))}
           </div>
         ))}
       </div>
-      * Marked resources require <em>Include animal resources</em>.
+      * Requires <em>Include animal resources</em>.{" "}
+      <a href={base + "Extras/materials/#" + quarter}>Materials and sources</a>
     </figcaption>
   </figure>
 </div>
