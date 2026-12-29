@@ -64,7 +64,10 @@ The ratio between Demand, Supply and Payment is used to represent some economic 
 
 * Stages 2, 3 and 4 of supply chains are implemented as buildings inside of 8 new districts called Quarters, each dedicated to the goods supply chain of a specific industry, e.g. Baking or Textiles.
 * All Quarters unlock at Craftsmanship and have a maintenance cost of 1 {{gold}} Gold.
-* Each Quarter can only be constructed once per city, and count toward district slots.
+* Each city can build one Quarter of each type. Each Quarter uses a district slot.
+* The first Quarter in each city builds at normal speed. The city applies 33% less {{production}} Production to its second Quarter and 50% less to its third, whichever order you build them in. The game era and Quarters in other cities have no effect.
+   * On Standard speed, the listed cost stays at 60 {{production}} Production. Before other bonuses, the city needs to generate about 60, 90 and 120 {{production}} Production to build its first, second and third Quarters respectively.
+   * The construction penalty leaves {{gold}} Gold and {{faith}} Faith purchase prices unchanged.
 
 * While all Quarters gain {{production}} Production and {{gold}} Gold yields from their activities, each Quarter has a main yield focus, e.g. {{food}} Food for the Bakers' Quarter.
    * Buildings in the Quarter will provide this yield type as their main value proposition, although there is some thematic variance representing a part of the industry's evolution through the ages.
@@ -90,9 +93,6 @@ The ratio between Demand, Supply and Payment is used to represent some economic 
 2. Transactions between actors (suppliers, processors and customers) in the supply chain are then used as the basis for more detailed relationships, and are generally implemented as yields on adjacent buildings that are part of the transaction.
 
    Adjacent buildings can trade without improved materials. Stage 2 buildings buy from adjacent Base Materials improvements. Stage 4 buildings buy from adjacent Specialty Materials improvements.
-
-* Each Quarter constructed in a city is more expensive than the previous one, but Quarter construction costs do not scale by game era.
-   * This ensures Quarters are accessible for developing new settlements throughout the game, supporting diverse playstyles.
 
 ### Stage 2 – Intermediary goods building
 

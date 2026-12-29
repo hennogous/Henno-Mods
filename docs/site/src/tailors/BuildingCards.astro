@@ -143,10 +143,7 @@ const cards = [...producers, ...buyers, { key: "quarter", title: names.quarter }
                     <div>
                       Base Cost: <Fragment set:html={quarterFacts.cost} />
                     </div>
-                    <small>
-                      Each successive Quarter in the city costs more. Costs do not scale with the
-                      era.
-                    </small>
+                    <small>{quarterFacts.construction}</small>
                     <h4>Maintenance Cost</h4>
                     <div set:html={quarterFacts.maintenance} />
                   </div>

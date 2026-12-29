@@ -328,6 +328,12 @@ dialog.building-card {
 .rule-section dl > div:last-child {
   padding-bottom: 0;
 }
+.rule-facts .stat-box > small {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  line-height: 1.35;
+}
 .rule-section dl > .prerequisite {
   flex-wrap: wrap;
   align-items: center;

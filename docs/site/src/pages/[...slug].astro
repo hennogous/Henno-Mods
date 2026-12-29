@@ -42,6 +42,7 @@ export function getStaticPaths() {
 const { p, i } = Astro.props
 const guide = p.key.startsWith("tailors-") ? p.key.slice(8) : null
 const schematic = p.icon ? model(p.key) : null
+const article = schematic ? quarterArticle(schematic, p.html) : null
 const groups = { design: "Design", quarters: "Quarters", Extras: "Extras" }
 const home = pages[0].url
 const chapters = pages.filter((x) => x.parent === framework)
@@ -210,11 +211,16 @@ const accent = guide
           role={schematic ? "tabpanel" : undefined}
           aria-labelledby={schematic ? "text-tab" : undefined}
         >
-          {(schematic || p.key === "materials") && (
-            <Materials quarter={schematic ? p.key : undefined} />
-          )}
-          {p.key !== "materials" && (
-            <Fragment set:html={schematic ? quarterArticle(schematic, p.html) : p.html} />
+          {article ? (
+            <Fragment>
+              <Fragment set:html={article.intro} />
+              <Materials quarter={p.key} />
+              <Fragment set:html={article.details} />
+            </Fragment>
+          ) : p.key === "materials" ? (
+            <Materials />
+          ) : (
+            <Fragment set:html={p.html} />
           )}
         </article>
         {guide && <TailorsGuide view={guide} />}

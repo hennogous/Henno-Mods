@@ -470,7 +470,12 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       }
       const normal = $(section).find(".rule-text > ul > li")
       assert(normal.length > 0)
-      if (i === 0) continue
+      if (i === 0) {
+        const construction = $("#card-quarter .costs small").text().trim()
+        assert.match(construction, /33%.*50%/)
+        assert.equal(panel.children("small").text(), construction)
+        continue
+      }
       const services = $(section).find(".rule-services")
       assert.equal(services.length, 1)
       assert.match(services.children("p").text(), /^At .+:$/)
@@ -538,11 +543,14 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     assert.equal(views.first().attr("aria-selected"), "true")
     for (const view of views.toArray())
       assert.equal($($(view).attr("href")).attr("aria-labelledby"), $(view).attr("id"))
-    assert.equal(
-      $("#full-text > :first-child .quarter-materials,#full-text > .quarter-materials:first-child")
-        .length,
-      1,
-    )
+    const book = $("#full-text > .materials-book")
+    assert.equal(book.prev().attr("id"), "1-materials")
+    assert(book.prev().prev().is(".rule-section"))
+    assert.equal(book.find(".family > h3").length, 2)
+    const exchanges = book.next("ul").children("li")
+    assert.equal(exchanges.length, 2)
+    assert.match(exchanges.first().text(), /Base Materials improvements/)
+    assert.match(exchanges.last().text(), /Specialty Materials improvements/)
     assert.equal($(".layers input:checked").length, 3)
     assert.equal($(".schematic circle.medal").length, id === "bakers" ? 4 : 3)
     assert.equal(

@@ -28,7 +28,7 @@ title: Design Goals & Tenets
 ## Balance & Pacing
 
 * Opportunity Cost: Quarters consume limited city district slots, balancing their significant yields.
-* Cost Scaling: TBD
+* Cost Scaling: Keep the first Quarter affordable in every city, even late in the game. A {{production}} Production penalty of 33% for the second Quarter and 50% for the third in the same city gives players a reason to spread industries across cities.
 * Progression Pacing: Integrate Quarter and building unlocks smoothly within the technology / civic progression and overall game flow.
 * Internal & External Balance: Strive for relative balance between the eight different Quarter types and ensure that investing in Quarters is a viable, but not dominant, strategy compared to focusing solely on standard game mechanics.
 

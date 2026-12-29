@@ -5,8 +5,6 @@ import { designs, pages } from "./content.mjs"
 
 const { quarter } = Astro.props
 const page = pages.find((p) => p.key === "materials")
-const Heading = quarter ? "h2" : "h3"
-const Subheading = quarter ? "h3" : "h4"
 const sourcePage = quarter ? page.url : ""
 const $ = load(page.html, null, false)
 const imageRoot = base + "images/"
@@ -82,13 +80,13 @@ const quarters = $("tbody tr")
       <div class="groups">
         {["Base", "Specialty"].map((kind, i) => (
           <div class="family">
-            <Heading>
+            <h3>
               <img src={extras + kind.toLowerCase() + ".svg"} alt="" />
               {kind} materials
-            </Heading>
+            </h3>
             {["Standard", "Mods"].map((category, j) => (
               <div class="selection">
-                <Subheading>{category}</Subheading>
+                <h4>{category}</h4>
                 <ul>
                   {cells[i * 2 + j].map(({ name, animal, mods, figures }) => (
                     <li>
@@ -221,7 +219,7 @@ const quarters = $("tbody tr")
   .family + .family {
     border-left: 1px solid var(--fine);
   }
-  .family > :is(h2, h3) {
+  .family > h3 {
     margin: 0 -15px;
     padding: 10px 15px;
     display: flex;
@@ -232,7 +230,7 @@ const quarters = $("tbody tr")
     color: var(--headline);
     background: var(--wash);
   }
-  .family > :is(h2, h3) img {
+  .family > h3 img {
     width: 1.15em;
     height: 1.15em;
   }
@@ -240,7 +238,7 @@ const quarters = $("tbody tr")
     border-top: 1px solid var(--fine);
     margin-top: 10px;
   }
-  .selection > :is(h3, h4) {
+  .selection > h4 {
     font-family: inherit;
     margin: 10px 0 6px;
     letter-spacing: 0.08em;
