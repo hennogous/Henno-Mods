@@ -140,11 +140,11 @@
 }
 .civilopedia .schematic {
   width: 100%;
-  /* Fit the drawing between the title and footer at desktop height. */
-  max-width: clamp(790px, calc((100dvh - 226px) * 1.39), 1270px);
+  /* Fit the drawing between the title and footer with room for its caption. */
+  max-width: clamp(790px, calc((100dvh - 267px) * 1.39), 1270px);
   margin: 0 auto auto;
 }
-.civilopedia figcaption {
+.civilopedia .schematic figcaption {
   font-size: 14px;
   text-align: center;
   color: var(--muted);
