@@ -1,5 +1,11 @@
 # Current CSC AI status
 
+**29 December — [What the five-turn benchmark counts](core-performance-20261229.md).**
+Restricting the two Grand Eras pairs to uninterrupted intervals brings stock
+from 9.01 to 7.43 seconds and Lite from 13.19 to 11.19. Most of the gap
+remains. Time the local notification scan, global economy refreshes and
+benchmark observers separately before attributing the difference to guidance.
+
 **28 December — [Grand Eras, Online speed through T250](grand-eras-online-20261228.md).**
 Across two matched CSC pairs, Lite earned 6,285 Service turns versus 108
 with guidance off. Turns averaged 13.19 versus 9.01 seconds. Without CSC,
