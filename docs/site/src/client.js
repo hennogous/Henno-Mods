@@ -29,7 +29,12 @@ for (const btn of document.querySelectorAll(".expand")) {
   }
   const frame = box.querySelector("iframe")
   function bind() {
-    frame.contentDocument?.addEventListener("keydown", (event) => {
+    // The initial about:blank document can already report "complete".
+    // Wait for the actual themed drawing before revealing the frame.
+    const doc = frame.contentDocument
+    if (doc?.readyState !== "complete" || !doc.querySelector("#map [data-part]")) return
+    frame.dataset.ready = ""
+    doc.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && box.classList.contains("full")) btn.click()
     })
   }

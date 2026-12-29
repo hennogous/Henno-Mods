@@ -10,6 +10,7 @@
   --link: var(--accent);
   --dim: color-mix(in srgb, var(--accent) 10%, var(--light));
   --bar: 66px;
+  --rail: clamp(242px, 19vw, 286px);
   --serif: "Source Serif 4 Variable", serif;
   color-scheme: light;
 }
@@ -135,7 +136,7 @@ kbd {
 }
 #layout {
   display: grid;
-  grid-template-columns: clamp(242px, 19vw, 286px) minmax(0, 1fr);
+  grid-template-columns: var(--rail) minmax(0, 1fr);
 }
 aside {
   position: sticky;
@@ -300,6 +301,10 @@ iframe {
   aspect-ratio: var(--diagram-ratio, 2318 / 1725);
   border: 0;
 }
+/* Reserve the figure's space, but never paint the initial blank iframe. */
+.quarter-schematic iframe:not([data-ready]) {
+  visibility: hidden;
+}
 .controls {
   display: flex;
   justify-content: end;
@@ -415,6 +420,7 @@ dialog small {
 @media (max-width: 940px) {
   :root {
     --bar: 56px;
+    --rail: 0px;
   }
   #layout {
     display: block;

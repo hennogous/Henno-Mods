@@ -51,6 +51,7 @@ const accent = guide
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>{p.id ? p.title+' · Civ Supply Chains' : p.title}</title>
     <link rel="canonical" href={site + p.url} />
     <link
@@ -68,6 +69,18 @@ const accent = guide
           (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
       )
     </script>
+    <style is:inline>
+      /* Match the paper before the main stylesheets arrive. */
+      :root {
+        --paper-base: #d9cdb6;
+        background-color: var(--paper-base);
+        color-scheme: light;
+      }
+      :root[saved-theme="dark"] {
+        --paper-base: #262d36;
+        color-scheme: dark;
+      }
+    </style>
   </head>
   <body id="top" class="civilopedia" data-quarter={p.key}>
     <header>

@@ -1,9 +1,12 @@
 html:has(.building-card[open]) {
   overflow: hidden;
 }
-dialog.building-card {
+dialog.building-card,
+.rule-section {
   --hairline: color-mix(in srgb, var(--rule) 38%, transparent);
   --wash: color-mix(in srgb, var(--rule) 8%, transparent);
+}
+dialog.building-card {
   width: min(936px, 96vw);
   max-width: 96vw;
   max-height: 94dvh;
@@ -38,7 +41,7 @@ dialog.building-card {
   position: relative;
 }
 /* Cut the paper itself away outside the four arcs of the frame. */
-.building-card :is(.entry, .stat-box) {
+:is(.building-card .entry, .building-card .stat-box, .rule-section .stat-box) {
   --cut: transparent 11px, black 12px;
   mask:
     radial-gradient(circle at top left, var(--cut)) top left / 51% 51% no-repeat,
@@ -48,7 +51,7 @@ dialog.building-card {
 }
 /* Draw each concave corner in one pass. Stretched image slices left
    faint horizontal seams across the old transparent panels. */
-.building-card :is(.entry, .stat-box)::before {
+:is(.building-card .entry, .building-card .stat-box, .rule-section .stat-box)::before {
   content: "";
   position: absolute;
   pointer-events: none;
@@ -229,7 +232,7 @@ dialog.building-card {
   grid-template-columns: minmax(0, 1fr);
   gap: 19px;
 }
-.building-card .stat-box {
+:is(.building-card, .rule-section) .stat-box {
   background: var(--wash);
   display: grid;
   gap: 6px;
@@ -237,7 +240,7 @@ dialog.building-card {
   isolation: isolate;
   padding: 12px 15px 16px;
 }
-.building-card .stat-box h3 {
+:is(.building-card, .rule-section) .stat-box h3 {
   display: block;
   text-align: center;
   font:
@@ -249,10 +252,74 @@ dialog.building-card {
   border-bottom: 2px solid #1d201b95;
   margin: 0 0 3px;
 }
-[saved-theme="dark"] .building-card .stat-box h3 {
+[saved-theme="dark"] :is(.building-card, .rule-section) .stat-box h3 {
   border-color: #dfc79199;
 }
 
+/* A Quarter or building keeps the same inset facts panel as its card.
+   A narrow reading column places the facts before the rules. */
+.reference:has(.rule-section) {
+  container-type: inline-size;
+}
+.rule-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(270px, 31%, 300px);
+  grid-template-areas: "rules traits";
+  gap: clamp(20px, 3cqi, 32px);
+  align-items: start;
+  margin-top: 20px;
+}
+.rule-section .stat-box {
+  grid-area: traits;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.rule-section .rule-text {
+  grid-area: rules;
+}
+.rule-text > :first-child {
+  margin-top: 0;
+}
+.rule-text > :last-child {
+  margin-bottom: 0;
+}
+.rule-text ul {
+  padding-left: 1.3em;
+}
+.rule-section dl,
+.rule-section dd {
+  margin: 0;
+}
+.rule-section dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 0;
+  gap: 12px;
+}
+.rule-section dl > div + div {
+  border-top: 1px solid var(--hairline);
+}
+.rule-section dl > div:last-child {
+  padding-bottom: 0;
+}
+.rule-section dt {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.rule-section dd {
+  text-align: right;
+  font-weight: 630;
+  text-wrap: balance;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 700px) {
+  .rule-section {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "traits" "rules";
+    gap: 16px;
+  }
+}
 .building-card .stat-group {
   display: grid;
   gap: 6px;
