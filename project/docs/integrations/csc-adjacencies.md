@@ -145,10 +145,18 @@ the AI's omitted conditions; native forecast and save behavior still need checki
   plot index and rule ID. Features, improvements and roads have no direct
   source in this rule set. Their accompanying deposit, ownership or district
   changes have separate events. The first update still reconciles the world.
-- Player and game turn starts, ownership changes, district addition/removal,
-  production, research, policies and city lifecycle retain full reconciliation.
-  Only a full pass replaces the previous district inventory. A failed lookup
-  or uncertain district transition falls back to it before local writes begin.
+- Player turn starts, production completion, research, civics and policy
+  events refresh the owner's empire, including exchanges across cities.
+  An ownership event checks the changed tile and its neighbours on both
+  sides of the border. First compare city IDs and district counts against
+  the last full inventory. Civ can expose a distant new foundation here
+  before the district event arrives. Any inventory discrepancy or ambiguous
+  location triggers a full refresh before local writes begin.
+- Game turn starts, district additions/removals, pillage, terrain changes,
+  city lifecycle and `BuildingConstructed` retain full reconciliation.
+  Construction can expose a changed return in a different empire. Only a
+  full pass replaces the previous inventory. The optional [event audit](../../tools/native_ai/late_placement/adjacency_event_audit.py)
+  checks each scoped callback immediately against a read-only global pass.
   A new source, nonlocal building gate or wider band disables the shortcut
   for the whole game until its dependencies are understood. Keep this default
   when adding future rules. See the [five matched replays](../civ6-ai/core-performance-20261229.md)

@@ -1,10 +1,173 @@
 # CSC performance and autoplay handoffs, 29 December 2026
 
-**The three changes brought the observed Lite run from 27.30 to 17.08
-seconds per clean turn.** Uninterrupted turns fell from 23.41 to 16.87
-seconds. The adjacency and population changes account for most of those
+**The four passes brought the observed Lite run from 27.30 to 15.42
+seconds per clean turn.** Uninterrupted turns fell from 23.41 to 15.15
+seconds. Adjacency and population changes account for most of those
 savings. The notification change mainly helps when control returns to a
 local player.
+
+## Second pass on core gameplay and Lite
+
+**All five runs reproduced their previous results.** Relative to the
+notification build, clean turns improved 8–10% for Lite and 12–15% with
+guidance off. The gains came from gameplay callbacks. The biggest remaining
+cost inside Lite is publishing the selected plan to Civ.
+
+Seconds before → after on the same T220 checkpoints. Each row has eight
+matched clean turns, six uninterrupted and two returning to the controller.
+Load times measure opening an existing save. Some loads improved, but the
+Lite observer run took ten seconds longer to load. Treat the difference
+between mean loads of 148.89 and 142.71 seconds as indicative.
+
+| Replay | Mean clean | Slowest clean | Uninterrupted | Load |
+|---|---:|---:|---:|---:|
+| Stock, observers | 11.74 → 9.99 | 13.04 → 10.70 | 11.56 → 9.80 | 153.52 → 142.56 |
+| Stock, clock | 11.79 → 10.36 | 13.13 → 12.20 | 11.48 → 10.28 | 132.53 → 121.95 |
+| Stock, alternate notification reader | 10.95 → 9.55 | 12.56 → 10.52 | 10.75 → 9.32 | 130.99 → 122.20 |
+| Lite, clock | 16.73 → 15.40 | 20.52 → 19.17 | 16.52 → 15.15 | 163.70 → 152.92 |
+| Lite, observers | 17.08 → 15.42 | 21.50 → 19.12 | 16.87 → 15.15 | 163.72 → 173.92 |
+
+Mean inclusive handler seconds per simulated turn across the five replays.
+Lite uses just the two runs with guidance enabled.
+
+| Handler | Before | After | Change |
+|---|---:|---:|---:|
+| District adjacency | 2.496 | 0.993 | −60% |
+| Wonder Services | 0.133 | 0.037 | −72% |
+| Building art | 0.120 | 0.039 | −67% |
+| AI Lite | 0.912 | 1.068 | +17% |
+
+In observed Lite, the adjacency work on player starts fell from 0.572 to
+0.038 s per turn, production completion from 0.703 to 0.189, tile changes
+from 0.374 to 0.097, research from 0.320 to 0.181 and policy changes from
+0.324 to 0.149. Construction stayed at about 0.32 s. Lite's own increase
+concentrated in its ten game-turn callbacks, 8.12 → 10.04 seconds total
+with observers and 8.51 → 9.67 without. We kept the redundant-write
+guards for their simpler mutation trace. The combined comparison cannot
+isolate their effect on elapsed time. The saved position, game activity
+and machine load all matter when interpreting native property timings.
+
+The three benchmark readers averaged 0.158 seconds per simulated stock
+turn and 0.168 for Lite. T230 clock to next controller request ranged
+from 4.49 to 5.08 seconds. See [timer scope](#what-the-replay-timers-include)
+for the difference between callback, handoff and wall time.
+
+### Validation
+
+The controller reused the archived Grand Eras v31 seed 261226163 saves
+and the notification-optimised pin based on `8a806744`. All 883 other
+files matched in each 887-file test build. The four replacement scripts
+match `abefc395` and `4b07106f` before instrumentation. The pin isolates
+these changes from subsequent content edits on main.
+
+- Five identical T230 censuses, both T225 observer censuses and every
+  Quarter and Service observation matched their corresponding previous
+  runs. The observed Lite game retained all 314 Service link-turns.
+- Zero differences across 91,176 checkpoint adjacency property reads,
+  the recorded yield totals and 1,384,554 customer payment property reads.
+  All 36 live notification refreshes and 160 simulated cache cases agreed.
+- Offline checks passed for 345 tests plus 383 policy gameplay/UI cases.
+  These include ownership, visibility, stale cleanup, damage, repair,
+  iteration order, cue recovery and read-only startup. Live coverage was
+  single-player. Two-client synchronization remains a separate test.
+- Each game exited normally. The controller restored the 907-file user
+  installation and original preferences after each run. Retained logs,
+  original saves, manifests and scripts allow another comparison.
+  Disposable package trees were removed after verification.
+
+Run [notification_replay_audit.py](../../tools/native_ai/late_placement/notification_replay_audit.py)
+with the `Desktop/Codex` directories `csc-notifications-performance-20261229`
+and `csc-core-second-pass-20261229`, in that order. Use
+[core_replay_results.py](../../tools/native_ai/late_placement/core_replay_results.py)
+on each root for all handler timings. The additional validation replay
+is under `csc-core-second-pass-20261229-events/liteClock`.
+
+### Where to refresh
+
+The [district writer](../../../Civ%20Supply%20Chains/Lua_UI/Adjacencies/CSC_AdjacencyGameplay.lua)
+revisits an empire on that player's turn start, production completion,
+research, civics and policy changes. A tile transfer revisits both sides
+of the border. Check the last full inventory first. It contains numeric
+owners, city IDs, district counts and plot-to-rule mappings. No live city
+handle or visibility result survives a callback. The first synchronized
+update after loading still runs worldwide. The game-turn refresh, structural
+events and unfamiliar rule types retain the full path.
+
+Two failed T224 experiments determined the boundary.
+
+- Limiting `BuildingConstructed` by owner left a Commercial Hub return
+  stale at plot 2330 during four callbacks. Keep the world pass here even
+  though ordinary `CityProductionCompleted` can use its owner.
+- Checking only the acquiring city and neighbouring plots missed 52 initial
+  zero values on plot 4024. A distant Apothecaries' Quarter already existed
+  before its district event. Comparing city membership and district counts
+  across owners catches this transition before the local pass.
+
+In a separate Lite replay, the [per-event comparison](../../tools/native_ai/late_placement/adjacency_event_audit.py)
+ran a full evaluation after every narrowed callback. It intercepted proposed
+writes, then restored the inventory. All **742 events and 7,503,633 reads**
+agreed. Coverage comprised 235 production completions, 190 player starts,
+132 tile changes, 93 policy changes, 60 research completions, 25 civics and
+seven government changes. The extra scan excludes that run from timings.
+
+Wonder Services now revisit one owner's cities together for ordinary
+construction, improvements, civics and player starts. Global sweeps still
+handle changes of ownership, removals, first use and game turns. An absent
+foreign owner during a scoped visit cannot clear another city's marker.
+Building art resolves fixed delivery building indices once. In an exploratory
+Lite trace, 7,433 unit operation callbacks produced zero art changes. All nine
+changes came through other paths. Keep damage, improvement, production and
+turn notifications, including the fallback for delayed SQL effects. The
+art trace came from the exploratory build with a separate adjacency audit
+error. The final test suite covers supplier and damage changes independently.
+
+### Lite and the native property cost
+
+Lite now avoids redundant writes of unchanged hints, slot hashes, owner
+IDs and active flags. It retains the existing review cadence, native
+clues, thresholds, tie breaks, save keys and withdrawal order. A diagnostic
+instrumented 125 city reviews. Of 1,910 measured city and center writes,
+1,907 changed a value. The 666 shared-gate writes took 3.13 seconds
+over ten turns. The 305 vocabulary writes took 1.85 seconds. In the
+same run 271 Quarter selections took about 0.05 seconds. These nested
+timers describe where to look next. That diagnostic used the experimental
+bindings below and the earlier border check.
+
+After the final T230 census, the controller wrote a disposable property
+12 times with changing values, then 12 times with an identical value,
+then cleared it. The game exited without saving. Mean milliseconds per
+call on the first city of each of eight majors were as follows.
+
+| Clock run | Center plot, changed | Center plot, repeated | City, changed | City, repeated |
+|---|---:|---:|---:|---:|
+| Stock | 6.81 | 4.99 | 1.43 | 1.23 |
+| Lite | 5.65 | 5.35 | 2.61 | 2.50 |
+
+These figures include the native work triggered by the call. City and
+plot properties have different readers. Moving state would require a
+migration and capture checks. Saving the codes used to
+withdraw obsolete clues cost about 0.049 seconds per simulated turn. Even eliminating that entire component would save little.
+
+### Native modifier capacity
+
+Two disposable SQL builds withheld 237 higher-range bindings from new
+City Centers. Existing instances survived reload. At T219 the stock
+checkpoint still attached 555 CSC modifiers per center across 88 cities
+(48,840 total). Four newly attached centers received 318 each (1,272).
+The stock diagnostic averaged 12.16 seconds versus 11.79 and took 142.89
+seconds to load versus 132.53. The original population of modifiers was
+still present. On the same six new Lite cities, changing a center property
+averaged 6.42 ms with fewer bindings versus 6.21 ms with all bindings.
+This sample gives no compelling reason to change payouts.
+
+At the current mix of 165 Bakers, 220 Tailors, 160 Apothecaries and
+ten shared attachments, eight comparable Quarters would average about
+1,463 attachments per City Center, or about 129,000 across 88 centers.
+This is a count projection. Runtime depends on which properties and
+subjects change. A future design could attach payouts on demand, but must
+preserve high-value stacks, cross-city payments and old saves. An old
+center retaining an original binding could receive a second payout from
+a new writer. Keep the existing SQL until those constraints are addressed.
 
 ## Notification refresh
 

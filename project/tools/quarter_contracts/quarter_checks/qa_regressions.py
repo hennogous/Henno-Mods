@@ -133,14 +133,15 @@ def validate_customer_delivery(db):
 
 
 def validate_ownership_event(gameplay):
-    # Building and tile changes have their own loops. Ownership still needs
-    # the complete refresh, wherever its registration appears in the file.
+    # Ownership may refresh every site or every neighbour on both sides
+    # of the tile. A refresh scoped only to the acquiring owner is unsafe.
     groups = re.findall(
         r'for _,name in ipairs\(\{([^{}]*)\}\) do\s*'
         r'if Events\[name\] then Events\[name\]\.Add\((\w+)\)', gameplay)
     names = {name for items, handler in groups if handler == 'CSC_RefreshAdjacencies'
              for name in re.findall(r"'([^']+)'", items)}
-    if 'CityTileOwnershipChanged' not in names or 'PlotOwnershipChanged' in names:
+    local_tile = 'Events.CityTileOwnershipChanged.Add(tileChanged)' in gameplay
+    if ('CityTileOwnershipChanged' not in names and not local_tile) or 'PlotOwnershipChanged' in names:
         return ['Ownership refresh must subscribe to CityTileOwnershipChanged']
     return []
 

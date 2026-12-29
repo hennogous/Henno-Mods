@@ -5,6 +5,8 @@ local A = CSC_Adjacency;
 local ready = false;
 local refreshing = false;
 local previousPlots = {};
+local previousOwners = {};
+local previousCities = {};
 local reconciled = false;
 
 -- Only specialise the sources whose dependencies we know. A future rule using
@@ -46,25 +48,34 @@ local function publish(sites)
     end
 end
 
-local function refresh()
-    local currentPlots = {};
-    local sites = {};
-    for _,player in ipairs(PlayerManager.GetAliveMajors()) do
-        for _,city in player:GetCities():Members() do
-            local districts = city:GetDistricts();
-            for index=0,districts:GetNumDistricts()-1 do
-                local district = districts:GetDistrictByIndex(index);
-                local definition = GameInfo.Districts[district:GetType()];
-                local rules = definition and A.ByDistrict[definition.DistrictType];
-                if rules then
-                    local plot = Map.GetPlot(district:GetX(),district:GetY());
-                    if plot then
-                        currentPlots[plot:GetIndex()] = rules;
-                        sites[#sites+1] = {Plot=plot, Rules=rules, District=district, City=city, PlayerID=player:GetID()};
-                    end
+local function collect(player, sites, plots, owners, cities)
+    local id = player:GetID();
+    if cities then cities[id] = {}; end
+    for _,city in player:GetCities():Members() do
+        local districts = city:GetDistricts();
+        local count = districts:GetNumDistricts();
+        if cities then cities[id][city:GetID()] = count; end
+        for index=0,count-1 do
+            local district = districts:GetDistrictByIndex(index);
+            local definition = GameInfo.Districts[district:GetType()];
+            local rules = definition and A.ByDistrict[definition.DistrictType];
+            if rules then
+                local plot = Map.GetPlot(district:GetX(),district:GetY());
+                if plot then
+                    local key = plot:GetIndex();
+                    plots[key] = rules;
+                    owners[key] = id;
+                    sites[#sites+1] = {Plot=plot, Rules=rules, District=district, City=city, PlayerID=id};
                 end
             end
         end
+    end
+end
+
+local function refresh()
+    local currentPlots,owners,sites,cities = {},{},{},{}
+    for _,player in ipairs(PlayerManager.GetAliveMajors()) do
+        collect(player,sites,currentPlots,owners,cities);
     end
     publish(sites);
     -- Remove stale properties after demolition, capture or district replacement.
@@ -83,11 +94,38 @@ local function refresh()
         end
     end
     previousPlots = currentPlots;
+    previousOwners = owners;
+    previousCities = cities;
     reconciled = true;
 end
 
 local function coordinate(n)
     return (type(n) == 'number' or type(n) == 'integer') and n >= 0 and n == math.floor(n);
+end
+
+-- A player's technology, policies and functioning Mills affect only that
+-- player's districts. Re-evaluate the whole empire on that player's events,
+-- including both ends of a cross-city exchange. Keep production completion
+-- synchronous even when the item type or building location is unavailable.
+-- District boundaries can be in flux during a capture or construction.
+-- Verify the footprint in both directions before writing any properties.
+local function refreshOwner(playerID)
+    if not localRules or not reconciled or not coordinate(playerID)
+            or not Players[playerID] then return refresh(); end
+    local sites,plots,owners = {},{},{}
+    for _,player in ipairs(PlayerManager.GetAliveMajors()) do
+        if player:GetID() == playerID then
+            collect(player,sites,plots,owners);
+            break;
+        end
+    end
+    for index,rules in pairs(plots) do
+        if previousPlots[index] ~= rules or previousOwners[index] ~= playerID then return refresh(); end
+    end
+    for index,owner in pairs(previousOwners) do
+        if owner == playerID and not plots[index] then return refresh(); end
+    end
+    publish(sites);
 end
 
 local function refreshNear(x,y,byDistrict)
@@ -107,7 +145,9 @@ local function refreshNear(x,y,byDistrict)
         local key = definition and definition.DistrictType;
         local rules = byDistrict[key];
         local previous = previousPlots[plot:GetIndex()];
-        if previous and previous ~= A.ByDistrict[key] then return refresh(); end
+        if previous and (previous ~= A.ByDistrict[key] or previousOwners[plot:GetIndex()] ~= plot:GetOwner()) then
+            return refresh();
+        end
         if rules then
             local owner = plot:GetOwner();
             local major = false;
@@ -159,6 +199,40 @@ local function buildingChanged(x,y)
     guarded(refreshNear,x,y,A.ByDistrict);
 end
 
+local function ownerChanged(playerID)
+    guarded(refreshOwner,playerID);
+end
+
+local function refreshBorder(playerID,cityID,x,y)
+    -- Ownership can arrive before the district event. At T224 a new
+    -- Apothecaries' Quarter already existed outside the changed tile's
+    -- ring. Check city and district counts across owners before limiting
+    -- this update. Leave additions, removals and captures to a full pass.
+    if not previousCities[playerID] or not previousCities[playerID][cityID] then
+        return refresh();
+    end
+    local remaining = 0;
+    for _,cities in pairs(previousCities) do
+        for _ in pairs(cities) do remaining = remaining + 1; end
+    end
+    for _,player in ipairs(PlayerManager.GetAliveMajors()) do
+        local cities = previousCities[player:GetID()];
+        if not cities then return refresh(); end
+        for _,city in player:GetCities():Members() do
+            if cities[city:GetID()] ~= city:GetDistricts():GetNumDistricts() then return refresh(); end
+            remaining = remaining - 1;
+        end
+    end
+    if remaining ~= 0 then return refresh(); end
+    -- Buying a tile or assigning it to another city can affect either side
+    -- of a border. Evaluate all neighbours, regardless of the new owner.
+    refreshNear(x,y,A.ByDistrict);
+end
+
+local function tileChanged(playerID,cityID,x,y)
+    guarded(refreshBorder,playerID,cityID,x,y);
+end
+
 local function progressChanged(playerID,districtID,cityID,x,y)
     -- Foundations can already count for their neighbours. Do not rely on
     -- the progress percentage to infer when a district first became real.
@@ -179,7 +253,7 @@ local function initialize()
 end
 
 -- A single tile event may arrive hundreds of times in one turn. Restrict its
--- fan-out while retaining every strategic, lifecycle and turn reconciliation.
+-- fan-out while retaining a full pass each game turn and on structural changes.
 for _,name in ipairs({'ResourceAddedToMap','ResourceRemovedFromMap','ResourceChanged'}) do
     if Events[name] then Events[name].Add(resourceChanged); end
 end
@@ -193,11 +267,16 @@ for _,name in ipairs({
 }) do
     if Events[name] then Events[name].Add(otherMapChange); end
 end
+if Events.CityTileOwnershipChanged then Events.CityTileOwnershipChanged.Add(tileChanged); end
+for _,name in ipairs({
+    'CityProductionCompleted','ResearchCompleted','CivicCompleted','GovernmentPolicyChanged',
+    'GovernmentPolicyObsoleted','GovernmentChanged'
+}) do
+    if Events[name] then Events[name].Add(ownerChanged); end
+end
 for _,name in ipairs({
     'DistrictAddedToMap','DistrictRemovedFromMap','DistrictPillaged','TerrainChanged',
-    'CityProductionCompleted','CityAddedToMap','CityRemovedFromMap','CityTransfered','CityTileOwnershipChanged',
-    'ResearchCompleted','CivicCompleted','GovernmentPolicyChanged',
-    'GovernmentPolicyObsoleted','GovernmentChanged'
+    'CityAddedToMap','CityRemovedFromMap','CityTransfered'
 }) do
     if Events[name] then Events[name].Add(CSC_RefreshAdjacencies); end
 end
@@ -213,9 +292,12 @@ end
 for _,name in ipairs({'UnitMoved','UnitAddedToMap','UnitRemovedFromMap','UnitPromoted','UnitUpgraded'}) do
     if Events[name] then Events[name].Add(refreshForUnits); end
 end
+-- BuildingConstructed can arrive while a different owner's district is
+-- already changing. At T224 the full reader cleared another Commercial
+-- Hub's return here, before the next map event. Keep that timing.
 if GameEvents and GameEvents.BuildingConstructed then GameEvents.BuildingConstructed.Add(CSC_RefreshAdjacencies); end
 -- Loading a view/rejoining is local to one client. Initialize read-only caches
 -- here; reconcile saved properties only from synchronized gameplay events.
-if GameEvents and GameEvents.PlayerTurnStarted then GameEvents.PlayerTurnStarted.Add(CSC_RefreshAdjacencies); end
+if GameEvents and GameEvents.PlayerTurnStarted then GameEvents.PlayerTurnStarted.Add(ownerChanged); end
 if GameEvents and GameEvents.OnGameTurnStarted then GameEvents.OnGameTurnStarted.Add(CSC_RefreshAdjacencies); end
 initialize();

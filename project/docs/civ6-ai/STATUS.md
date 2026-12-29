@@ -1,5 +1,12 @@
 # Current CSC AI status
 
+**29 December — [Core gameplay and Lite](core-performance-20261229.md#second-pass-on-core-gameplay-and-lite).**
+All five matched replays agreed, including 314 Lite Service link-turns.
+Observed Lite turns fell from 17.08 to 15.42 seconds. With the observers
+off they fell from 16.73 to 15.40. Adjacency, Wonder and art callbacks
+account for the saving. Lite's own handler cost rose by 0.16 seconds
+per turn on average. Keep native payouts and AI decisions unchanged.
+
 **29 December — [Service notifications](core-performance-20261229.md#notification-refresh).**
 One scan per refresh reduced notification processing by 89–92%.
 All five gameplay replays, 36 live callbacks and 160 simulated cache

@@ -9,6 +9,7 @@ if GameInfo.CSC_QuarterWonderServices then
 	table.sort(SERVICE_HOSTS, function(a, b) return a.HostType < b.HostType; end);
 end
 local m_IsReconciling = false;
+local m_HasSnapshot = false;
 local m_HostPlots = {};
 local m_CurrentHostPlots = {};
 local FASHION_HOUSE = GameInfo.Buildings["BUILDING_CSC_TAILORS_FASHION_HOUSE"];
@@ -103,21 +104,27 @@ local function ReconcilePair(city, pair)
 	city:GetBuildQueue():CreateBuilding(service.Index, hostPlot);
 end
 
-local function ReconcileAll()
+-- A Fashion House can supply a Wonder in another city of the same player.
+-- Revisit that player's whole empire, preserving other owners' established
+-- markers. Rebuild the world on first use and whenever ownership can change.
+local function Reconcile(owner)
 	if m_IsReconciling then return; end
 	-- A player count is not an ID range. Non-city players may also have no city
 	-- collection; neither case should prevent grants to another player.
 	if PlayerManager == nil or Players == nil then return; end
+	if not m_HasSnapshot or owner == nil or Players[owner] == nil then owner = nil; end
 	local alive = PlayerManager.GetAlive();
 	if alive == nil then return; end
 	local players = {};
 	local unavailable = {};
 	for _, player in ipairs(alive) do
-		local cities = player:GetCities();
-		if cities ~= nil then
-			table.insert(players, { Player = player, Cities = cities });
-		else
-			unavailable[player:GetID()] = true;
+		if owner == nil or player:GetID() == owner then
+			local cities = player:GetCities();
+			if cities ~= nil then
+				table.insert(players, { Player = player, Cities = cities });
+			else
+				unavailable[player:GetID()] = true;
+			end
 		end
 	end
 	table.sort(players, function(a, b) return a.Player:GetID() < b.Player:GetID(); end);
@@ -141,7 +148,7 @@ local function ReconcileAll()
 		for _, key in ipairs(oldKeys) do
 			local marker = m_HostPlots[key];
 			if m_CurrentHostPlots[key] == nil then
-				if unavailable[marker.Owner] then
+				if (owner ~= nil and marker.Owner ~= owner) or unavailable[marker.Owner] then
 					-- A temporarily unavailable city collection is not proof of razing;
 					-- retain its remembered marker until the owner can be inspected.
 					m_CurrentHostPlots[key] = marker;
@@ -153,14 +160,25 @@ local function ReconcileAll()
 		m_HostPlots = m_CurrentHostPlots;
 	end);
 	m_IsReconciling = false;
+	m_HasSnapshot = success;
 	if not success then print("CSC Wonder Services: reconciliation failed: " .. tostring(message)); end
 end
 
--- Exposed for focused gameplay tests and diagnostics.
+-- Use named adapters so an event's first coordinate or turn number can
+-- never masquerade as an owner. Removals can lack a valid owner entirely.
+local function ReconcileAll() Reconcile(nil); end
+local function PlayerChanged(playerID) Reconcile(playerID); end
+local function InfrastructureChanged(x, y, typeID, playerID) Reconcile(playerID); end
 function CSC_RefreshWonderServices() ReconcileAll(); end
-for _, name in ipairs({"WonderCompleted", "BuildingAddedToMap", "BuildingChanged", "BuildingRemovedFromMap", "CityTransfered", "CityRemovedFromMap", "ImprovementAddedToMap", "ImprovementChanged", "ImprovementRemovedFromMap", "ImprovementPillaged", "DistrictAddedToMap", "DistrictChanged", "DistrictRemovedFromMap", "CityTileOwnershipChanged", "CivicCompleted"}) do
+for _, name in ipairs({"WonderCompleted", "BuildingRemovedFromMap", "CityTransfered", "CityRemovedFromMap", "ImprovementRemovedFromMap", "ImprovementPillaged", "DistrictChanged", "DistrictRemovedFromMap", "CityTileOwnershipChanged"}) do
 	if Events[name] ~= nil then Events[name].Add(ReconcileAll); end
 end
+for _, name in ipairs({"BuildingAddedToMap", "BuildingChanged", "ImprovementAddedToMap", "ImprovementChanged"}) do
+	if Events[name] ~= nil then Events[name].Add(InfrastructureChanged); end
+end
+for _, name in ipairs({"DistrictAddedToMap", "CivicCompleted"}) do
+	if Events[name] ~= nil then Events[name].Add(PlayerChanged); end
+end
 -- No building grants/removals during client-local loading or script creation.
-if GameEvents and GameEvents.PlayerTurnStarted then GameEvents.PlayerTurnStarted.Add(ReconcileAll); end
+if GameEvents and GameEvents.PlayerTurnStarted then GameEvents.PlayerTurnStarted.Add(PlayerChanged); end
 if GameEvents and GameEvents.OnGameTurnStarted then GameEvents.OnGameTurnStarted.Add(ReconcileAll); end
