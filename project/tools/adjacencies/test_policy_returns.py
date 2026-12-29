@@ -150,7 +150,9 @@ def lua_checks(db, policy_rules):
         records = [dict(r) for r in db.execute('SELECT * FROM ' + table)]
         for index, record in enumerate(records):
             record['Index'] = index
-        lua.execute('GameInfo.' + table + '=info(' + lua_value(records) + ')')
+        # A full Lite database has more distinct modifier strings than one
+        # Lua 5.1 chunk can compile. Transfer rows without compiling literals.
+        lua.globals().GameInfo[table] = g.info(lua.table_from(records, recursive=True))
     # The generic world helper indexes Type keys; real GameInfo also indexes
     # the primary IDs used by modifier and requirement definitions.
     lua.execute('''

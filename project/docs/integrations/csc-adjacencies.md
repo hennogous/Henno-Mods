@@ -136,7 +136,23 @@ the AI's omitted conditions; native forecast and save behavior still need checki
   Mill rules instead have validated nonnegative maxima1/3 and `_STEP_n` flags.
 - The gameplay script refreshes relevant districts across alive major players.
   It clears removed/changed rules and writes only changed properties. City district
-  managers use `GetNumDistricts()/GetDistrictByIndex()`, not `Members()`.
+  managers use `GetNumDistricts()/GetDistrictByIndex()`.
+- **Local updates (29 December).** When all loaded rules have known local
+  dependencies, a resource event only checks resource rules on the source
+  tile and its neighbours. Building changes and district progress check all
+  rules in that same area, including incomplete districts. The lookup spans
+  city borders, uses current ownership and visibility, and sorts writes by
+  plot index and rule ID. Features, improvements and roads have no direct
+  source in this rule set. Their accompanying deposit, ownership or district
+  changes have separate events. The first update still reconciles the world.
+- Player and game turn starts, ownership changes, district addition/removal,
+  production, research, policies and city lifecycle retain full reconciliation.
+  Only a full pass replaces the previous district inventory. A failed lookup
+  or uncertain district transition falls back to it before local writes begin.
+  A new source, nonlocal building gate or wider band disables the shortcut
+  for the whole game until its dependencies are understood. Keep this default
+  when adding future rules. See the [five matched replays](../civ6-ai/core-performance-20261229.md)
+  and [local event tests](../../tools/adjacencies/test_event_refresh.py).
 - UI previews evaluate without writing gameplay properties. Unit-level reads
   use a bundled InGame UI bridge because native gameplay lacks `GetLevel()`.
 - Multiplayer hardening (20 October): mutation and stale-clear order is sorted;
