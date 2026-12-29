@@ -6,6 +6,9 @@ on:
       - main
     paths:
       - 'docs/**'
+      # The Astro Civilopedia cards read these mod inputs at build time (pedia.mjs).
+      - 'Civ Supply Chains/Text/CSC_*_TEXT.sql'
+      - 'Civ Supply Chains/ModSupport/ModSupport_LGD_TEXT.sql'
       - '.github/workflows/deploy.yml'
 
 permissions:
