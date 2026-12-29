@@ -52,6 +52,16 @@ local m_DeliveryEndpoints:table = {
 	"CSC_APOTHECARIES_HERBALIST",
 };
 
+-- Only the definitions are constant. Resolve their native indices and
+-- mirror names once, but read damage and Service status from the live city.
+local m_DeliveryMirrors:table = {};
+for _, endpoint in ipairs(m_DeliveryEndpoints) do
+	local producer = GameInfo.Buildings["BUILDING_" .. endpoint];
+	if producer then
+		table.insert(m_DeliveryMirrors, { Index = producer.Index, Key = endpoint .. "_PILLAGED_ART" });
+	end
+end
+
 -- Mirror modifier-adjusted gameplay properties into direct city properties for GamePropertyRanges/CITYPROP.
 -- Gameplay modifiers can increment/decrement the Source property, but art
 -- selection rules only need a stable binary "show the variant" flag. Keeping
@@ -62,14 +72,10 @@ function CSC_RefreshCityArtProperties(pCity)
 	-- Worked state covers the storage end. Check producer damage separately
 	-- even when no Service is active. Water Mill layouts never run a route.
 	local buildings = pCity:GetBuildings();
-	for _, endpoint in ipairs(m_DeliveryEndpoints) do
-		local producer = GameInfo.Buildings["BUILDING_" .. endpoint];
-		if producer ~= nil then
-			local stopped = buildings:HasBuilding(producer.Index) and buildings:IsPillaged(producer.Index) and 1 or 0;
-			local key = endpoint .. "_PILLAGED_ART";
-			if (pCity:GetProperty(key) or 0) ~= stopped then
-				pCity:SetProperty(key, stopped);
-			end
+	for _, mirror in ipairs(m_DeliveryMirrors) do
+		local stopped = buildings:HasBuilding(mirror.Index) and buildings:IsPillaged(mirror.Index) and 1 or 0;
+		if (pCity:GetProperty(mirror.Key) or 0) ~= stopped then
+			pCity:SetProperty(mirror.Key, stopped);
 		end
 	end
 
@@ -239,10 +245,6 @@ function CSC_OnCivicCompleted(iPlayerID, iCivicIndex, bCancelled)
 	CSC_OnPlayerRefreshEvent(iPlayerID);
 end
 
-function CSC_OnUnitOperationEvent(iPlayerID, iUnitID)
-	CSC_OnPlayerRefreshEvent(iPlayerID);
-end
-
 if GameEvents and GameEvents.PlayerTurnStarted then
 	GameEvents.PlayerTurnStarted.Add(CSC_OnPlayerTurnActivated);
 end
@@ -306,15 +308,9 @@ end
 if Events.CivicCompleted ~= nil then
 	Events.CivicCompleted.Add(CSC_OnCivicCompleted);
 end
-if Events.UnitOperationSegmentComplete ~= nil then
-	Events.UnitOperationSegmentComplete.Add(CSC_OnUnitOperationEvent);
-end
-if Events.UnitOperationDeactivated ~= nil then
-	Events.UnitOperationDeactivated.Add(CSC_OnUnitOperationEvent);
-end
-if Events.UnitOperationsCleared ~= nil then
-	Events.UnitOperationsCleared.Add(CSC_OnUnitOperationEvent);
-end
+-- Moving a unit does not change any art input. A Builder or raider can
+-- change a supplier, but its improvement and damage events identify the
+-- affected owner directly. Keep both turn checks for delayed SQL effects.
 -- GameEvents are guarded because their availability differs between frontend,
 -- gameplay, and expansion contexts. When present, they catch completed builds
 -- sooner than the broader city/plot refresh events.

@@ -121,9 +121,9 @@ class QARegressionTests(unittest.TestCase):
     def test_missing_real_ownership_event_is_rejected(self):
         source = (ROOT / 'Civ Supply Chains/Lua_UI/Adjacencies/CSC_AdjacencyGameplay.lua').read_text(encoding='utf-8')
         self.assertEqual(validate_ownership_event(source), [])
-        self.assertTrue(validate_ownership_event(source.replace("'CityTileOwnershipChanged'", "'PlotOwnershipChanged'")))
+        self.assertTrue(validate_ownership_event(source.replace("CityTileOwnershipChanged", "PlotOwnershipChanged")))
         self.assertTrue(validate_ownership_event(source.replace(
-            'Events[name].Add(CSC_RefreshAdjacencies)', 'Events[name].Add(buildingChanged)')))
+            'Events.CityTileOwnershipChanged.Add(tileChanged)', 'Events.CityTileOwnershipChanged.Add(ownerChanged)')))
 
 
 if __name__ == '__main__':

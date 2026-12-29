@@ -117,6 +117,53 @@ def world(reverse=False):
 
 
 class MultiplayerHardeningTests(unittest.TestCase):
+    def test_art_follows_supplier_events_and_delayed_effects_without_unit_operations(self):
+        lua = world()
+        load(lua, 'ArtProperties/CSC_ArtProperties.lua')
+        lua.execute('''
+            local key='CSC_TAILORS_STAGE_2_EFFECT_PRODUCTION'
+            trace={}
+            Events.UnitOperationSegmentComplete.Fire(0,0)
+            Events.UnitOperationDeactivated.Fire(0,0)
+            Events.UnitOperationsCleared.Fire(0,0)
+            assert(writes()=='')
+            Map.GetPlot(0,0).GetOwner=function() return 0 end
+            Events.ImprovementChanged.Fire(0,0,1,0)
+            assert(seller:GetProperty(key..'_ART')==1)
+            seller:SetProperty(key,0)
+            GameEvents.PlayerTurnStarted.Fire(0)
+            assert(seller:GetProperty(key..'_ART')==0)
+        ''')
+
+    def test_wonder_owner_refresh_retains_foreign_markers(self):
+        lua = world()
+        load(lua, 'WonderServices/CSC_WonderServicePlacement.lua')
+        lua.execute('''
+            local key='CSC_TAILORS_STAGE_4_SERVICE_BROADWAY_READY'
+            local host=Map.GetPlot(0,1)
+            Players[1]={GetID=function() return 1 end,
+                        GetCities=function() return {Members=function() return ipairs({}) end} end}
+            PlayerManager.GetAlive=function() return {Players[1],Players[0]} end
+            -- The first event on load must establish a complete snapshot.
+            GameEvents.PlayerTurnStarted.Fire(1)
+            assert(host:GetProperty(key)==1 and #placementCalls==1)
+            local old=Players[0].GetCities
+            Players[0].GetCities=function() error('unrelated owner visited') end
+            Events.ImprovementChanged.Fire(0,0,2,1)
+            GameEvents.PlayerTurnStarted.Fire(1)
+            Players[0].GetCities=old
+            assert(host:GetProperty(key)==1)
+            seller:SetProperty('CSC_TAILORS_FASHION_HOUSE_SUPPLIED',0)
+            Events.BuildingChanged.Fire(0,0,2,0)
+            assert(host:GetProperty(key)==0 and customer:GetProperty(key..'_ESTABLISHED')==1)
+            seller:SetProperty('CSC_TAILORS_FASHION_HOUSE_SUPPLIED',1)
+            Events.CivicCompleted.Fire(0)
+            assert(host:GetProperty(key)==1 and #placementCalls==1)
+            PlayerManager.GetAlive=function() return {Players[1]} end
+            Events.CityRemovedFromMap.Fire(0,customer:GetID())
+            assert(host:GetProperty(key)==0,'lost owner left an active Wonder marker')
+        ''')
+
     def routes(self, reverse=False):
         lua = world(reverse)
         load(lua, 'TradeRoutes/CSC_TradeRouteInteractions_Gameplay.lua')
@@ -320,7 +367,7 @@ class MultiplayerHardeningTests(unittest.TestCase):
                         GetX=function()return p.index;end,GetY=function()return 0;end,
                         IsComplete=function()return true;end};
                 end;
-                local city={GetDistricts=function()return {
+                local city={GetID=function()return 7;end,GetDistricts=function()return {
                     GetNumDistricts=function()return #districts;end,
                     GetDistrictByIndex=function(_,i)return districts[i+1];end};end};
                 PlayerManager.GetAliveMajors=function()return {{GetID=function()return 0;end,

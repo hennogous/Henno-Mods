@@ -42,6 +42,9 @@ def world(extra=''):
                         GetDistrictByIndex=function(_,i) return list[i+1] end}
             end
         end
+        -- The base fixture uses owner as city ID. We need two distinct
+        -- cities of the same owner to exercise the inventory check.
+        otherCity.GetID=function() return 1 end
         sitesFor(city,{far,a}); sitesFor(otherCity,{b})
         Cities={GetPlotPurchaseCity=function(p) if p==b then return otherCity end return city end}
         Events=setmetatable({},{__index=function(t,k)
@@ -79,6 +82,65 @@ def world(extra=''):
 
 
 class EventRefresh(unittest.TestCase):
+    def test_owner_event_footprint_and_border(self):
+        world().execute('''
+            local player1=Players[1]
+            local rival={owner=1,GetOwner=function() return 1 end,GetID=function() return 7 end}
+            sitesFor(rival,{minor})
+            player1.GetCities=function() return {Members=function() return ipairs({rival}) end} end
+            PlayerManager.GetAliveMajors=function() return {player1,Players[0]} end
+            deposit.resource=0
+            CSC_RefreshAdjacencies()
+            local function verify(n)
+                assert(calls==n,'expected '..n..' counts, got '..calls)
+                local before=#writes
+                CSC_RefreshAdjacencies()
+                assert(#writes==before,'full scan corrected an owner event')
+                calls=0; writes={}
+            end
+            calls=0; writes={}
+            for _,event in ipairs({'CityProductionCompleted','PlayerTurnStarted',
+                    'ResearchCompleted','CivicCompleted','GovernmentPolicyChanged','GovernmentChanged'}) do
+                Events[event].Fire(0); verify(6)
+                Events[event].Fire(1); verify(2)
+            end
+            local purchase=Cities.GetPlotPurchaseCity
+            Cities.GetPlotPurchaseCity=function(p) if p==minor then return rival end return purchase(p) end
+            deposit.owner=1
+            Events.CityTileOwnershipChanged.Fire(1,7,0,3)
+            assert(a.properties.CSC_ADJ_M_TOTAL==0 and b.properties.CSC_ADJ_M_TOTAL==0)
+            assert(minor.properties.CSC_ADJ_M_TOTAL==1)
+            verify(6)
+            -- A foundation outside the ring may be visible before Civ
+            -- announces that district. Initialise its zeroes immediately.
+            local newPlot=Map.GetPlot(5,4)
+            newPlot.district=0
+            newPlot.complete=false
+            sitesFor(city,{far,a,newPlot})
+            Events.CityTileOwnershipChanged.Fire(1,7,0,3)
+            assert(newPlot.properties.CSC_ADJ_M_TOTAL==0)
+            verify(8)
+            newPlot.district=-1
+            Events.CityTileOwnershipChanged.Fire(1,7,0,3)
+            verify(8)
+            Events.CityTileOwnershipChanged.Fire(1,99,0,3); verify(8)
+            Events.ResearchCompleted.Fire(nil); verify(8)
+            minor.complete=false
+            Events.BuildingConstructed.Fire(0)
+            assert(minor.properties.CSC_ADJ_M_TOTAL==0)
+            verify(6)
+            minor.complete=true
+            Events.BuildingConstructed.Fire(0); verify(8)
+            -- The player callback can precede the removal event.
+            minor.district=-1
+            Events.PlayerTurnStarted.Fire(1)
+            assert(minor.properties.CSC_ADJ_M_TOTAL==0)
+            verify(6)
+            minor.district=0
+            Events.BuildingConstructed.Fire(1)
+            verify(8)
+        ''')
+
     def test_shared_deposit_and_live_knowledge(self):
         world().execute('''
             deposit.resource=0
