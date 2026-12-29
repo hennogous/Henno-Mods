@@ -43,7 +43,15 @@ export function quarterArticle(q, html) {
     }
 
     const layout = $('<div class="rule-section"><div class="rule-text"></div></div>')
-    layout.prepend(panel)
+    const portraits =
+      i === 0 ? ["quarter"] : q.producers.filter((b) => b.i === i - 1).map((b) => b.key)
+    const pictures = portraits.map(
+      (key) =>
+        `<div class="portrait"><img src="${q.portrait(key)}" width="256" height="256" alt="${q.names[key]}"></div>`,
+    )
+    const factsColumn = $('<div class="rule-facts"></div>')
+    factsColumn.append('<div class="portraits">' + pictures.join("") + "</div>", panel)
+    layout.prepend(factsColumn)
     const rules = layout.find(".rule-text")
     const first = list.prev().is("p") && list.prev().prev().is("h2") ? list.prev() : list
     first.before(layout)

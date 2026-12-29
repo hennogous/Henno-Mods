@@ -12,10 +12,10 @@ const sources = [
   "design/supply-chain-framework",
   "design/social-classes",
   "design/materials",
-  "design/glossary",
   "quarters/bakers",
   "quarters/tailors",
   "quarters/apothecaries",
+  "Extras/glossary",
   "Extras/compatibility",
   "Extras/tailors-story",
   "Extras/tailors-map",
@@ -141,6 +141,7 @@ export const pages = documents.map(({ file, title, markdown, navTitle, anchor, p
     .filter((_, el) => $(el).text().trimStart().startsWith("Maintenance cost:"))
     .addClass("maintenance")
   if (badges.has(key)) $(".quarter-schematic").remove()
+  $(".quarter-schematic a").remove()
   const text = $.root()
     .text()
     .replace(/\s+/g, " ")
@@ -161,14 +162,6 @@ export const pages = documents.map(({ file, title, markdown, navTitle, anchor, p
       src = frame.attr("src")
     if (!/^static\/schematics\/[\w-]+\/$/.test(src)) throw Error("Unexpected schematic in " + file)
     frame.attr("src", base + src)
-    $(el)
-      .find("a")
-      .replaceWith(
-        '<div class="controls"><button type="button" class="expand">Expand diagram</button><a href="' +
-          base +
-          src +
-          '" target="_blank" rel="noopener">New tab ↗</a></div>',
-      )
   })
   return {
     id,

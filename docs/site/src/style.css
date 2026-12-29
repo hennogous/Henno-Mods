@@ -232,17 +232,6 @@ h3 {
 h3 {
   font-size: 24px;
 }
-.controls button {
-  font-weight: 600;
-  color: var(--link);
-  padding: 7px 14px;
-  border: 1px solid color-mix(in srgb, var(--link) 40%, transparent);
-  border-radius: 5px;
-  font-size: 15px;
-}
-.controls button:hover {
-  background: var(--dim);
-}
 .tabs {
   position: sticky;
   top: var(--bar);
@@ -304,44 +293,6 @@ iframe {
 /* Reserve the figure's space, but never paint the initial blank iframe. */
 .quarter-schematic iframe:not([data-ready]) {
   visibility: hidden;
-}
-.controls {
-  display: flex;
-  justify-content: end;
-  align-items: center;
-  gap: 20px;
-  margin-top: 8px;
-  font-size: 15px;
-}
-.controls a {
-  text-decoration: none;
-}
-.lock {
-  overflow: hidden;
-}
-.full {
-  position: fixed;
-  inset: 0;
-  z-index: 12;
-  margin: 0;
-  background: var(--light);
-  display: flex;
-  align-items: center;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  overflow: auto;
-}
-.full .controls {
-  position: sticky;
-  top: 0;
-  background: var(--light);
-  padding: 8px 18px;
-  margin: 0;
-  width: 100%;
-}
-.full iframe {
-  flex: none;
-  width: min(100%, calc((100dvh - 60px) * (var(--diagram-ratio, 2318 / 1725))));
 }
 .table {
   overflow: auto;
@@ -494,21 +445,6 @@ dialog small {
   }
   article {
     margin-top: 14px;
-  }
-  .full {
-    display: block;
-  }
-  .full iframe {
-    width: 900px;
-    direction: ltr;
-  }
-  .full .controls {
-    position: fixed;
-    left: 0;
-    direction: ltr;
-  }
-  .full {
-    padding-top: 60px;
   }
   .tabs {
     gap: 0 12px;

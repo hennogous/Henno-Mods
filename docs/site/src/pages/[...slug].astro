@@ -167,19 +167,48 @@ const accent = guide
               </h1>
             </div>
           )}
-          {p.sections.length > 0 && (
-            <nav class="tabs" aria-label="On this page">
-              <a class="active" href="#top">
-                Overview
+          {schematic ? (
+            <div class="tabs quarter-views" role="tablist" aria-label="Quarter view">
+              <a
+                id="schematic-tab"
+                href="#schematic"
+                role="tab"
+                aria-controls="schematic"
+                aria-selected="true"
+              >
+                Schematic
               </a>
-              {p.sections.map((s) => (
-                <a href={"#" + s.anchor}>{s.label}</a>
-              ))}
-            </nav>
+              <a
+                id="text-tab"
+                href="#full-text"
+                role="tab"
+                aria-controls="full-text"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Full text
+              </a>
+            </div>
+          ) : (
+            p.sections.length > 0 && (
+              <nav class="tabs" aria-label="On this page">
+                <a class="active" href="#top">
+                  Overview
+                </a>
+                {p.sections.map((s) => (
+                  <a href={"#" + s.anchor}>{s.label}</a>
+                ))}
+              </nav>
+            )
           )}
         </div>
         {schematic && <Schematic q={schematic} />}
-        <article class="reference">
+        <article
+          class="reference"
+          id={schematic ? "full-text" : undefined}
+          role={schematic ? "tabpanel" : undefined}
+          aria-labelledby={schematic ? "text-tab" : undefined}
+        >
           {(schematic || p.key === "materials") && (
             <Materials quarter={schematic ? p.key : undefined} />
           )}

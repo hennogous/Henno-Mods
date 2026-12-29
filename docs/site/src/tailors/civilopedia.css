@@ -371,7 +371,7 @@
   stroke-opacity: 0.58;
 }
 .civilopedia .schematic svg .medal {
-  fill: #ebd9ce;
+  fill: #dcc69d;
   stroke: var(--deep, #33124e);
   stroke-width: 3;
 }
@@ -808,6 +808,28 @@
 }
 .civilopedia .page-heading .tabs a {
   padding: 7px 0 6px;
+}
+.civilopedia .quarter-views a {
+  text-decoration: none;
+  min-width: 6em;
+  text-align: center;
+}
+.civilopedia .quarter-views a[aria-selected="true"] {
+  color: var(--link);
+  border-color: currentColor;
+}
+.civilopedia .quarter-views a:focus-visible {
+  outline-offset: -2px;
+}
+/* With no fragment, show just the drawing. A bookmarked heading inside
+   the text reveals its panel before the browser scrolls to the target. */
+#full-text:not(:target, :has(:target)),
+main:has(#full-text:target, #full-text :target) :is(#schematic, .layers) {
+  display: none;
+}
+#schematic,
+#full-text {
+  scroll-margin-top: var(--heading-offset, 180px);
 }
 .civilopedia .schematic {
   margin-top: 5px;

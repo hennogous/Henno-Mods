@@ -199,14 +199,14 @@ export function illustration(q, links) {
         part(
           "mills",
           panel(-115, 0, 230, 271, "policy") +
-            label(0, 112, "or", 22, "headline") +
+            label(48, 113, "or", 22, "headline") +
             yieldLayer(rule(-91, 211, 182)) +
             amount(0, 238, -makers[0].maintenance, "gold"),
         ) +
           q.first
             .map((m, i) => {
               const y = i ? 157 : 57
-              return part(m.key, buildingRow(0, y, m, 87, 27, m.title.split(" "), "headline"), [
+              return part(m.key, buildingRow(0, y, m, 83, 27, m.title.split(" "), "headline"), [
                 -108,
                 y - 46,
                 216,
@@ -327,6 +327,9 @@ export function illustration(q, links) {
       cx,
       0,
       '<g class="building-row">' +
+        (style === "headline"
+          ? `<circle class="medal" cx="${diameter / 2}" cy="${y}" r="${diameter / 2 + 3}"/>`
+          : "") +
         icon(diameter / 2, y, b.key, diameter) +
         '<g class="building-name">' +
         text +
@@ -445,6 +448,16 @@ export function illustration(q, links) {
       ? civic(266, 1512, "gunpowder", ["Gunpowder"])
       : civic(266, 1512, "divine", ["Divine Right"])
   }
+  function bottomBonus(id, x, outgoing, incoming) {
+    return part(
+      id,
+      band(x - 13, 1385, 90, outgoing, 85) +
+        band(x + 13, 1470, -90, incoming, 85) +
+        amount(x - 55, 1429, 1, outgoing, 22) +
+        amount(x + 55, 1429, 1, incoming, 22),
+      [x - 85, 1374, 170, 113],
+    )
+  }
   function south() {
     const southBuyer = buyers[2]
     const holy = mills
@@ -496,27 +509,19 @@ export function illustration(q, links) {
         })
         .join("") +
       '<path class="rule" d="M1456 1522v65"/>'
+    // On Bakers the Garden occupies the right side, so move both City
+    // Lights districts and their arrows under the Bakery as a single unit.
     return (
       holy +
       adjacencyLayer(
-        lights +
-          (mills ? [1370, 1545] : [1110, 1370, 1545])
-            .map((x) => {
-              const k = x === 1370 ? "production" : "gold"
-              return part(
-                x === 1110
-                  ? southBuyer.district + "Bonus"
-                  : x === 1370
-                    ? "ruralBonus"
-                    : "boroughBonus",
-                band(x - 13, 1385, 90, focus, 85) +
-                  band(x + 13, 1470, -90, k, 85) +
-                  amount(x - 55, 1429, 1, focus, 22) +
-                  amount(x + 55, 1429, 1, k, 22),
-                [x - 85, 1374, 170, 113],
-              )
-            })
-            .join(""),
+        (mills ? "" : bottomBonus(southBuyer.district + "Bonus", 1110, focus, "gold")) +
+          translate(
+            mills ? -601 : 0,
+            0,
+            lights +
+              bottomBonus("ruralBonus", 1370, focus, "production") +
+              bottomBonus("boroughBonus", 1545, focus, "gold"),
+          ),
       )
     )
   }
@@ -547,51 +552,71 @@ export function illustration(q, links) {
       )
     )
   }
-  // The three leisure venues share one unlock and one incoming sales stem.
-  // Keep each Service in its own district so its slot has an unambiguous owner.
+  // Urbanization points to the pair of venues above it and separately to
+  // the Garden. Each sale branches from the same Café transaction.
   function leisure() {
-    const frames = buyers
-      .slice(2)
+    const venues = buyers
+      .slice(2, 4)
       .map((b, i) => {
-        const y = [355, 930, 1325][i],
+        const y = 535 + i * 366,
           by = y + 76,
           dy = y + 271
         const names = i === 0 ? ["Entertainment", "Complex"] : [b.host]
         const lines = names
           .map((s, j) => label(2164, dy + (i === 0 ? -6 + j * 30 : 9), s, 25, "subtitle"))
           .join("")
+        const start = i === 0 ? "M1680 681H1689Q1717 681 1717 653V639" : "M1717 949"
         return (
           part(b.district, panel(1961, y, 319, 333)) +
           customerBox(b, 1987, by) +
           part(
             b.job[0],
             label(2121, y + 168, b.job[1], 25, "subtitle job-name") +
-              benefits(2121, y + 201, 2, "tourism", i === 2 ? "artist" : "engineer"),
+              benefits(2121, y + 201, 2, "tourism", "engineer"),
             [1970, y + 135, 300, 92],
           ) +
           part(b.district, icon(2026, dy, b.district, 77) + lines) +
           adjacencyLayer(sideBonus(b.district + "Bonus", 1877, dy, "culture", true)) +
           part(
             b.key + "Sale",
-            path(
-              ["M1680 681H1689Q1717 681 1717 653V459", "M1717 978", "M1717 1373"][i] +
-                `Q1717 ${by} 1745 ${by}H1983`,
-              "sale",
-              false,
-            ) + amount(1873, by + (i ? 39 : -35), "(n/5)", "culture", 25),
+            path(start + `Q1717 ${by} 1745 ${by}H1983`, "sale", false) +
+              amount(1873, by + (i ? 39 : -35), "(n/5)", "culture", 25),
           )
         )
       })
       .join("")
-    return (
-      frames +
-      civic(2121, 748, "urban", ["Urbanization"]) +
+    const garden = buyers[4]
+    // Centre the Conservatory on the shared Café sales stem. The civic
+    // connector makes the turn, with the Service on its horizontal leg.
+    const saleX = 1717
+    const gardenX = saleX - 291
+    const bottom =
+      part(garden.district, panel(saleX - 407, 1500, 566, 150)) +
       part(
-        "urban",
-        path("M2121 745V692", "service", false) +
-          path("M2121 873V926", "service", false) +
-          path("M2121 1267V1321", "service", false),
+        garden.district,
+        icon(gardenX - 54, 1575, garden.district, 79) +
+          label(gardenX + 49, 1569, "Garden", 26, "subtitle") +
+          label(gardenX + 49, 1599, "(Leugi)", 23, "subtitle"),
       ) +
+      adjacencyLayer(bottomBonus("gardenBonus", gardenX, "culture", "gold")) +
+      part(
+        garden.job[0],
+        path(`M2121 1437V1547Q2121 1575 2093 1575H${saleX + 137}`, "service", false) +
+          label(1994, 1546, garden.job[1], 26, "subtitle job-name") +
+          benefits(1994, 1615, 2, "tourism", "artist"),
+        [1878, 1500, 248, 151],
+      ) +
+      customerBox(garden, saleX - 267 / 2, 1575) +
+      part(
+        garden.key + "Sale",
+        path(`M${saleX} 949V1515`, "sale", false) +
+          amount(saleX - 86, 1460, "(n/5)", "culture", 25),
+      )
+    return (
+      venues +
+      bottom +
+      civic(2121, 1311, "urban", ["Urbanization"]) +
+      part("leisureUnlock", path("M2121 1307V1238", "service", false)) +
       part(
         "cafeSale",
         pair(1644, 631, "(n/5)", 24) + path("M1680 681H1577", "sale", false),
@@ -599,10 +624,9 @@ export function illustration(q, links) {
       ) +
       part(
         "wonderStem",
-        '<path class="line sale" d="M1680 681H1689Q1717 681 1717 709V978"/>',
-        [1705, 698, 25, 280],
-      ) +
-      part("lowerStem", '<path class="line sale" d="M1717 978V1373"/>', [1705, 978, 25, 395])
+        '<path class="line sale" d="M1680 681H1689Q1717 681 1717 709V949"/>',
+        [1705, 698, 25, 251],
+      )
     )
   }
   function east() {
@@ -678,8 +702,8 @@ export function illustration(q, links) {
   const caption = [
     [1166, 407],
     [444, 935],
-    [1870, mills ? 814 : apoth ? 935 : 1004],
-    [959, 1401],
+    [1870, mills ? 921 : apoth ? 935 : 1004],
+    [mills ? 1166 : 959, 1401],
   ]
     .map(([x, y]) => label(x, y, "Adjacent", 25, "muted"))
     .join("")
