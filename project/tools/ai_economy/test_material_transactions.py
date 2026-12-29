@@ -30,7 +30,7 @@ class MaterialTransactions(unittest.TestCase):
         # CL's resource-validity links load at9999. Resource tags alone are early.
         self.assertEqual(int(action['properties']['LoadOrder']),800010)
         self.assertEqual(action['files'],['Data/CSC_Q_ALL_MaterialHosts.sql'])
-        project=ET.parse(ROOT/'Civ Supply Chains/Civ Supply Chains.civ6proj')
+        project=ET.parse(ROOT/'Civ Supply Chains/CivSupplyChains.civ6proj')
         self.assertTrue(any(e.attrib.get('Include')=='Data\\CSC_Q_ALL_MaterialHosts.sql'for e in project.iter()))
 
     def setUp(self):

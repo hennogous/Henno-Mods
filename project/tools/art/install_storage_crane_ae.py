@@ -124,7 +124,7 @@ if args.install:
   if f'<m_EntryID text="{name}"' not in xml:add.append(f'    <Element>\n      <m_EntryID text="{name}" />\n      <m_ObjectName text="{name}" />\n    </Element>\n')
  if add:save(xlp,xml.replace('  </m_Entries>',''.join(add)+'  </m_Entries>').encode())
  assert all(e in xlp.read_text() for e in report['assets'])
- project=MOD/'Civ Supply Chains.civ6proj';xml=project.read_text(encoding='utf-8-sig');content=[]
+ project=MOD/'CivSupplyChains.civ6proj';xml=project.read_text(encoding='utf-8-sig');content=[]
  for p in payload:
   rel=str(p.relative_to(STAGE)).replace('/','\\')
   if f'Include="{rel}"' not in xml:content.append(f'    <Content Include="{rel}">\n      <SubType>Content</SubType>\n    </Content>\n')

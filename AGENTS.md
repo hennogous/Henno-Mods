@@ -4,7 +4,7 @@
 
 **Target:** Civ 6 10th anniversary release, October 2026. **Quality bar:** should feel like high-quality cut content — something that could have shipped with the game.
 
-**Design docs:** https://hennogous.github.io/Henno-Mods/ (canonical, living document) | **GitHub:** hennogous/Henno-Mods
+**Design docs:** https://hennogous.github.io/civsupplychains/ (canonical, living document) | **GitHub:** hennogous/civsupplychains
 
 ## Architecture reviews
 
@@ -94,7 +94,7 @@ Quarters: Bakers, Tailors, Apothecaries, Stonemasons, Carpenters, Blacksmiths, G
 
 The local ModBuddy solution workspace is `C:\Users\Shadow\Documents\Firaxis ModBuddy\Civilization VI\Henno Mods`.
 
-Taxes & Politics has its own private repository, `hennogous/TaxesPolitics`, checked out beside this workspace at `..\Taxes And Politics`. Its solution is `Taxes And Politics.civ6sln` and the project folder is `TaxesPolitics`. Keep the companion design and prototype there.
+Taxes & Politics has its own private repository, `hennogous/taxespolitics`, checked out beside this workspace at `..\Taxes And Politics`. Its solution is `TaxesPolitics.civ6sln` and the project folder is `TaxesPolitics`. Keep the companion design and prototype there.
 
 CSC mod content lives under `Civ Supply Chains/`:
 

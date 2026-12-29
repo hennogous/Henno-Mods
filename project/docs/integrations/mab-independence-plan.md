@@ -14,7 +14,7 @@ The fork repository has no `LICENSE` or `COPYING` file in the checked-out tree. 
 
 ## What CSC uses today
 
-**Entrypoints and load order.** `Civ Supply Chains.civ6proj` declares MAB mod ID `eaffc7c2-21d2-47e5-a060-ae55780d1337` as a hard dependency. MAB creates `Ruivo_New_Adjacency` and its support tables at load order `-1`, then generates modifiers very late (`1919810`). CSC's `CSC_Q_ALL.sql` defines `CSC_QuarterMaterialAdjacencyConfig` at `95`; the live Bakers, Tailors and optional ModSupport SQL supply `TypeTags`; `CSC_Ruivo_AdjacencyProcessor.sql` at `3000` writes rules to MAB's tables. The oddly named `CSC_MAB_DB_RingFix` action at `9999999` actually loads notifications' `CSC_UI_DB_Dynamic.sql`; it is not an adjacency fix and needs a name cleanup during migration.
+**Entrypoints and load order.** `CivSupplyChains.civ6proj` declares MAB mod ID `eaffc7c2-21d2-47e5-a060-ae55780d1337` as a hard dependency. MAB creates `Ruivo_New_Adjacency` and its support tables at load order `-1`, then generates modifiers very late (`1919810`). CSC's `CSC_Q_ALL.sql` defines `CSC_QuarterMaterialAdjacencyConfig` at `95`; the live Bakers, Tailors and optional ModSupport SQL supply `TypeTags`; `CSC_Ruivo_AdjacencyProcessor.sql` at `3000` writes rules to MAB's tables. The oddly named `CSC_MAB_DB_RingFix` action at `9999999` actually loads notifications' `CSC_UI_DB_Dynamic.sql`; it is not an adjacency fix and needs a name cleanup during migration.
 
 | CSC rule family | Current source and MAB behavior | First-release requirement |
 |---|---|---|

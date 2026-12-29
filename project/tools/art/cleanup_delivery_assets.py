@@ -124,7 +124,7 @@ def stage(out):
         e.find("m_ObjectName").set("text",name)
         entries.append(e)
     save(xlp,out/"staged/XLPs/CSC_Tilebases.xlp")
-    project=(MOD/"Civ Supply Chains.civ6proj").read_bytes()
+    project=(MOD/"CivSupplyChains.civ6proj").read_bytes()
     # Preserve generated action CDATA and unrelated project formatting exactly.
     def content(m):
         include=re.search(rb'Include="([^"]+)"',m.group(0)).group(1).decode().replace("\\","/")
@@ -139,7 +139,7 @@ def stage(out):
     if added:
         project=project.replace(b"  <Import Project=",("  <ItemGroup>\r\n"+"".join(added)+"  </ItemGroup>\r\n").encode()+b"  <Import Project=",1)
     E.fromstring(project)
-    (out/"staged/Civ Supply Chains.civ6proj").write_bytes(project)
+    (out/"staged/CivSupplyChains.civ6proj").write_bytes(project)
     # Check the resulting complete runtime graph, excluding historical tools/docs.
     effective={p.relative_to(MOD).as_posix():p for folder in ("Assets","Geometries","Animations","ArtDefs","XLPs")
                for p in (MOD/folder).glob("*") if p.is_file() and p.relative_to(MOD).as_posix() not in retire}

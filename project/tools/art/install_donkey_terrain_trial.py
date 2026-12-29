@@ -118,7 +118,7 @@ def install(out):
                            f'\t\t\t<m_ObjectName text="{name}"/>\r\n\t\t</Element>\r\n')
     xlp_new, count = re.subn(rb"(?m)^[ \t]*</m_Entries>", "".join(entries).encode()+b"\t</m_Entries>", xlp_raw)
     assert count == 1
-    project = MOD/"Civ Supply Chains.civ6proj"
+    project = MOD/"CivSupplyChains.civ6proj"
     project_raw = project.read_bytes()
     entries = []
     for p in payload:

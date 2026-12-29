@@ -446,7 +446,7 @@ def test_supply_chain_flows(runtime, game=None):
     assert float(params['SplineSegmentLength'].find('m_fValue').text) == 48
     assert float(params['SplineScrollSpeed'].find('m_fValue').text) == .11
     assert params['SplineTexture'].find('m_EntryName').get('text') == 'CSC_Lens_ConveyorWave'
-    assert 'CSC_QuarterFlowTrial' not in (mod/'Civ Supply Chains.civ6proj').read_text()
+    assert 'CSC_QuarterFlowTrial' not in (mod/'CivSupplyChains.civ6proj').read_text()
     from PIL import Image
     wave_texture=Image.open(mod/'Textures/CSC_Lens_ConveyorWave.dds').convert('RGBA')
     assert wave_texture.size==(128,256)

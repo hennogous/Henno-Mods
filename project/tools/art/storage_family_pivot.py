@@ -204,7 +204,7 @@ def install(out):
     for rel, digest in report["protected_hashes"].items():
         assert hashlib.sha256((MOD/rel).read_bytes()).hexdigest() == digest, rel
     xlp = MOD/"XLPs/CSC_Tilebases.xlp"
-    project = MOD/"Civ Supply Chains.civ6proj"
+    project = MOD/"CivSupplyChains.civ6proj"
     cache_path = Path(os.environ["APPDATA"])/"AssetCloud/mod-Civ Supply Chains-asset-deps.json"
     baseline = {p: p.read_bytes() for p in (xlp, project, cache_path)}
     entries = "".join(f'\t\t<Element>\r\n\t\t\t<m_EntryID text="{n}"/>\r\n'

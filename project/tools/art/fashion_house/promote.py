@@ -63,7 +63,7 @@ def install(source,backup):
                     tag.set('text',old.stem+'.fgx')
             data = ET.tostring(doc,encoding='utf-8',xml_declaration=True)
         files[old] = data
-    proj = MOD/'Civ Supply Chains.civ6proj'
+    proj = MOD/'CivSupplyChains.civ6proj'
     raw = proj.read_bytes()
     nl = b'\r\n' if b'\r\n' in raw else b'\n'
     anchor = b'    <Content Include="XLPs\\CSC_Tilebases.xlp">'

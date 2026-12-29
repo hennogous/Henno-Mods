@@ -94,7 +94,7 @@ stock trace SHA-256 is `c14daad7de831a85d55e297d54f3df6bf13df889aad0626d5cd4ab5e
 The reproducible PE audit
 reads the two hash-pinned DLLs and verifies the mapped section differences,
 entry prefixes and call displacements without loading either DLL.
-[PE audit script](https://github.com/hennogous/Henno-Mods/blob/main/project/tools/native_ai/late_placement/audit_xp2_hotfix.py)
+[PE audit script](https://github.com/hennogous/civsupplychains/blob/main/project/tools/native_ai/late_placement/audit_xp2_hotfix.py)
 
 ## The first CE replay stopped during load
 

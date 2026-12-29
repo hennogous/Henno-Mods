@@ -295,7 +295,7 @@ def main():
     source = json.loads((ROOT / "project/modbuddy/CivSupplyChains.actions.json").read_text(encoding="utf-8-sig"))
     criteria = {row["attributes"]["id"]: row for row in source["blocks"]["actionCriteria"]}
     assert "MoreLensesMod" not in criteria
-    project = ET.parse(MOD / "Civ Supply Chains.civ6proj")
+    project = ET.parse(MOD / "CivSupplyChains.civ6proj")
     contents = {row.attrib["Include"].replace("\\", "/") for row in project.findall(".//{*}Content")}
     # More Lenses consumes RGBA columns from gameplay Colors. UpdateColors targets
     # a different colour-manager schema and silently leaves these rows unavailable.
@@ -839,7 +839,7 @@ def test_placement(game, runtime, colors, more_lenses=None, deferred=False):
     assert fields["Material"].find("m_Value").get("text") == ""
     assert fields["Visible"].find("m_bValue").text == "false"
     assert all(row.text == "false" for row in art.findall(".//m_ReplaceMergedCollectionElements"))
-    project = ET.parse(MOD / "Civ Supply Chains.civ6proj")
+    project = ET.parse(MOD / "CivSupplyChains.civ6proj")
     assert any(row.get("Include") == "ArtDefs\\CSC_QuarterResourceBorders.artdef" for row in project.findall(".//{*}Content"))
     assert not any("CSC_Lenses.artdef" in row.get("Include", "") for row in project.findall(".//{*}Content"))
     spec = ET.fromstring((MOD / "Civ Supply Chains.Art.xml").read_text(encoding="utf-8-sig").replace("AssetObjects::", "AssetObjects.."))

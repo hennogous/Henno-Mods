@@ -40,7 +40,7 @@ def project_root() -> Path:
 
 
 def default_project_path() -> Path:
-    return project_root() / "Civ Supply Chains" / "Civ Supply Chains.civ6proj"
+    return project_root() / "Civ Supply Chains" / "CivSupplyChains.civ6proj"
 
 
 def default_json_path() -> Path:

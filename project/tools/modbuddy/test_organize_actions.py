@@ -68,7 +68,7 @@ class OrganizerTests(unittest.TestCase):
 
 class ShippingManifestTests(unittest.TestCase):
     def setUp(self):
-        self.project = ROOT / 'Civ Supply Chains/Civ Supply Chains.civ6proj'
+        self.project = ROOT / 'Civ Supply Chains/CivSupplyChains.civ6proj'
         self.manifest = json.loads((ROOT / 'project/modbuddy/CivSupplyChains.actions.json').read_text())
 
     def test_generated_project_matches_json_and_all_actions_are_sorted(self):

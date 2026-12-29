@@ -14,8 +14,8 @@ export function aiHandbookConfig(base: QuartzConfig): QuartzConfig {
         { Component: Component.Darkmode() }] }), Component.DesktopOnly(AIReaderNav())],
     right: [Component.DesktopOnly(Component.TableOfContents())],
     footer: Component.Footer({ links: {
-      "CSC documentation": "https://hennogous.github.io/Henno-Mods/",
-      "Source & evidence": "https://github.com/hennogous/Henno-Mods/tree/main/project/docs/civ6-ai",
+      "CSC documentation": "https://hennogous.github.io/civsupplychains/",
+      "Source & evidence": "https://github.com/hennogous/civsupplychains/tree/main/project/docs/civ6-ai",
     } }),
   }
   return {

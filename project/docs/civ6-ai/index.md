@@ -38,4 +38,4 @@ This is plain Markdown, committed and pushed with the code. Thread updates are
 the main progress narrative. The AI website was retired on 11 November 2026;
 reading or updating these docs requires no website build.
 
-[Maintenance](maintenance.md) Â· [CSC player documentation](https://hennogous.github.io/Henno-Mods/)
+[Maintenance](maintenance.md) Â· [CSC player documentation](https://hennogous.github.io/civsupplychains/)

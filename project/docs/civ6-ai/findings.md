@@ -440,8 +440,8 @@ CSC AI should use worthwhile, durable supply chains to support empire needs, pri
 
 **Limits:** District counts, subsidies, Service flags and isolated functioning chains do not establish the full objective. Sustained multi-map Basic/RH competence and net benefit remain unproved.
 
-- [Evidence: csc-ai-objectives.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-objectives.md)
-- [Evidence: csc-ai-progress-and-learnings-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-progress-and-learnings-20261101.md)
+- [Evidence: csc-ai-objectives.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-objectives.md)
+- [Evidence: csc-ai-progress-and-learnings-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-progress-and-learnings-20261101.md)
 
 ## AI-C002
 
@@ -455,10 +455,10 @@ The agreed baseline retains real CSC gameplay and only the shared resource-gener
 
 **Limits:** Historical tuned controls, saved-world counterfactuals and old resource-pass versions must retain their actual labels. Verify initial maps and loaded actions, not seeds alone.
 
-- [Evidence: csc-ai-benchmark-metrics-20261022.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-benchmark-metrics-20261022.md)
-- [Evidence: csc-ai-profiles.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-profiles.md)
+- [Evidence: csc-ai-benchmark-metrics-20261022.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-benchmark-metrics-20261022.md)
+- [Evidence: csc-ai-profiles.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-profiles.md)
 
-Related: [AI-C001](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c001).
+Related: [AI-C001](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c001).
 
 ## AI-C003
 
@@ -472,8 +472,8 @@ Five Standard-speed turn 200 games contained 175 major-city observations and 188
 
 **Limits:** Descriptive baselines are not causal tests. Owned plot-legal alternatives were scanned up to one turn earlier and did not establish affordability or complete production eligibility. Tailor Both-choice denominators were particularly small.
 
-- [Evidence: csc-ai-baseline-20261015.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-baseline-20261015.md)
-- [Evidence: csc-ai-paired-standard-20261016.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-paired-standard-20261016.md)
+- [Evidence: csc-ai-baseline-20261015.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-baseline-20261015.md)
+- [Evidence: csc-ai-paired-standard-20261016.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-paired-standard-20261016.md)
 
 ## AI-C004
 
@@ -487,11 +487,11 @@ Base can support Stage 2/3 Services; Both is especially valuable for Stage 4 pot
 
 **Limits:** A nonoperating full-supply commitment is not automatically zero return or waste. Structural links and Service properties are not logged monetary payments.
 
-- [Evidence: csc-ai-objectives.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-objectives.md)
-- [Evidence: csc-ai-customer-comparison-20261023.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-customer-comparison-20261023.md)
-- [Evidence: csc-future-economy-forecast-20261103.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
+- [Evidence: csc-ai-objectives.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-objectives.md)
+- [Evidence: csc-ai-customer-comparison-20261023.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-customer-comparison-20261023.md)
+- [Evidence: csc-future-economy-forecast-20261103.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
 
-Related: [AI-C001](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c001).
+Related: [AI-C001](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c001).
 
 ## AI-C005
 
@@ -505,10 +505,10 @@ Use fixed opportunity definitions, absolute operating counts and city/population
 
 **Limits:** Games are independent sampling units; five players from one map are not five worlds. Late investments are censored, zero opportunities are not zero success, and missing telemetry remains unknown.
 
-- [Evidence: csc-ai-benchmark-metrics-20261022.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-benchmark-metrics-20261022.md)
-- [Evidence: csc-ai-objectives.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-objectives.md)
+- [Evidence: csc-ai-benchmark-metrics-20261022.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-benchmark-metrics-20261022.md)
+- [Evidence: csc-ai-objectives.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-objectives.md)
 
-Related: [AI-C002](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c002), [AI-C004](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c004).
+Related: [AI-C002](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c002), [AI-C004](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c004).
 
 ## AI-C006
 
@@ -522,11 +522,11 @@ Fifteen paired native maps showed TAR Abundant mostly redistributing sites, whil
 
 **Limits:** Geographic counts precede ownership, city reach, visibility, research and complete legality. Fixed-landscape emulation does not reproduce all native RNG/start adjustment. Shared clusters are not independent investments, and map assistance is not AI competence.
 
-- [Evidence: csc-map-material-opportunities-20261016.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-map-material-opportunities-20261016.md)
-- [Evidence: csc-offline-abundance-study-20261016.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-offline-abundance-study-20261016.md)
-- [Evidence: csc-offline-generation-calibration-20261016.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-offline-generation-calibration-20261016.md)
-- [Evidence: csc-implemented-materials-native-20261016.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-implemented-materials-native-20261016.md)
-- [Evidence: csc-tailor-density-native-20261017.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-tailor-density-native-20261017.md)
+- [Evidence: csc-map-material-opportunities-20261016.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-map-material-opportunities-20261016.md)
+- [Evidence: csc-offline-abundance-study-20261016.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-offline-abundance-study-20261016.md)
+- [Evidence: csc-offline-generation-calibration-20261016.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-offline-generation-calibration-20261016.md)
+- [Evidence: csc-implemented-materials-native-20261016.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-implemented-materials-native-20261016.md)
+- [Evidence: csc-tailor-density-native-20261017.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-tailor-density-native-20261017.md)
 
 ## AI-C007
 
@@ -540,10 +540,10 @@ Placement v 1 increased Quarter/customer co-location without convincing mapped-m
 
 **Limits:** One seed and multiple changed inputs cannot isolate each cue or establish general superiority. Better placement still needs retained supply and development.
 
-- [Evidence: csc-ai-tuning-v1-20261017.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-tuning-v1-20261017.md)
-- [Evidence: csc-ai-native-bonus-river-20261017.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-native-bonus-river-20261017.md)
+- [Evidence: csc-ai-tuning-v1-20261017.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-tuning-v1-20261017.md)
+- [Evidence: csc-ai-native-bonus-river-20261017.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-native-bonus-river-20261017.md)
 
-Related: [AI-C006](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c006).
+Related: [AI-C006](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c006).
 
 ## AI-C008
 
@@ -557,11 +557,11 @@ The generic bonus-resource proxy changed native values and siting, but rewarded 
 
 **Limits:** Removing it is not itself proved to improve the economy. Broader guidance can incidentally help, so removal and exact-material replacement require their own outcome evidence.
 
-- [Evidence: csc-ai-density-v4-20261017-turn 250.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-density-v4-20261017-turn 250.md)
-- [Evidence: csc-ai-mechanism-tests-20261025-results.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-mechanism-tests-20261025-results.md)
-- [Evidence: csc-future-economy-forecast-20261103.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
+- [Evidence: csc-ai-density-v4-20261017-turn 250.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-density-v4-20261017-turn 250.md)
+- [Evidence: csc-ai-mechanism-tests-20261025-results.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-mechanism-tests-20261025-results.md)
+- [Evidence: csc-future-economy-forecast-20261103.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
 
-Related: [AI-C007](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c007).
+Related: [AI-C007](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c007).
 
 ## AI-C009
 
@@ -575,9 +575,9 @@ Synthetic feature markers reached prospective native previews but accumulated cl
 
 **Limits:** Preview recognition does not establish safe metadata or better natural choices. The tested class encodings failed multiple membership; do not infer arbitrary parser capabilities from a TEXT column.
 
-- [Evidence: csc-ai-markers-rejected-20261017.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-markers-rejected-20261017.md)
-- [Evidence: native-custom-resourceclass-probe-20261028.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/native-custom-resourceclass-probe-20261028.md)
-- [Evidence: native-resourceclass-multivalue-probe-20261028.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/native-resourceclass-multivalue-probe-20261028.md)
+- [Evidence: csc-ai-markers-rejected-20261017.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-markers-rejected-20261017.md)
+- [Evidence: native-custom-resourceclass-probe-20261028.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/native-custom-resourceclass-probe-20261028.md)
+- [Evidence: native-resourceclass-multivalue-probe-20261028.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/native-resourceclass-multivalue-probe-20261028.md)
 
 ## AI-C010
 
@@ -591,10 +591,10 @@ Ordinary native adjacency with dynamic private yields reaches district valuation
 
 **Limits:** Costs, time discount, competing land value and caches intervene. The two final observer diagnostics captured no target Quarter decision and closed after excessive callback fan-out; no calibrated placement benefit follows.
 
-- [Evidence: csc-native-quarter-placement-weights-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-native-quarter-placement-weights-20261101.md)
-- [Evidence: csc-native-quarter-placement-control-evidence-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-native-quarter-placement-control-evidence-20261101.md)
+- [Evidence: csc-native-quarter-placement-weights-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-native-quarter-placement-weights-20261101.md)
+- [Evidence: csc-native-quarter-placement-control-evidence-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-native-quarter-placement-control-evidence-20261101.md)
 
-Related: [AI-C008](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c008).
+Related: [AI-C008](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c008).
 
 ## AI-C011
 
@@ -608,11 +608,11 @@ The historical 90/900 package reached improvement density 7.76/city versus 5.22 
 
 **Limits:** Interrupted runs do not enter completed 250 comparisons. Combined settings and changed worlds do not identify a useful individual coefficient or prove sufficient workers for a particular job.
 
-- [Evidence: csc-ai-rh-builders-20261017-turn200.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-rh-builders-20261017-turn200.md)
-- [Evidence: csc-ai-rh-builders-20261017.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-rh-builders-20261017.md)
-- [Evidence: csc-ai-density-v4-20261017-turn 250.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-density-v4-20261017-turn 250.md)
-- [Evidence: csc-ai-native-builder-consumers-20261028.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-native-builder-consumers-20261028.md)
-- [Evidence: csc-ai-native-builder-priority-20261028.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-native-builder-priority-20261028.md)
+- [Evidence: csc-ai-rh-builders-20261017-turn200.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-rh-builders-20261017-turn200.md)
+- [Evidence: csc-ai-rh-builders-20261017.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-rh-builders-20261017.md)
+- [Evidence: csc-ai-density-v4-20261017-turn 250.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-density-v4-20261017-turn 250.md)
+- [Evidence: csc-ai-native-builder-consumers-20261028.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-native-builder-consumers-20261028.md)
+- [Evidence: csc-ai-native-builder-priority-20261028.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-native-builder-priority-20261028.md)
 
 ## AI-C012
 
@@ -626,8 +626,8 @@ Zero-turn readbacks showed one worker move to Flax with private+40, changing ord
 
 **Limits:** No direct conversion into money does not imply no economic effect. Older inert-output wording is superseded; all-owner diagnostic packages were not AI-only release candidates.
 
-- [Evidence: csc-ai-private-resource-citizen-effects-20261024.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-private-resource-citizen-effects-20261024.md)
-- [Evidence: csc-ai-resource-improvement-forecast75-results-20261024.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-resource-improvement-forecast75-results-20261024.md)
+- [Evidence: csc-ai-private-resource-citizen-effects-20261024.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-private-resource-citizen-effects-20261024.md)
+- [Evidence: csc-ai-resource-improvement-forecast75-results-20261024.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-resource-improvement-forecast75-results-20261024.md)
 
 ## AI-C013
 
@@ -641,9 +641,9 @@ Material-care v 1 stopped 170; v 2 ended after observer defeat 192 rather than 2
 
 **Limits:** Occupancy alone is not a confirmed harvest. Repairs do not prove incentive causality, and nodeSUCCESS is not operation/completion. Neither endpoint achieved the declared 225 test.
 
-- [Evidence: csc-ai-material-care-v1-20261023.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-material-care-v1-20261023.md)
-- [Evidence: csc-ai-material-care-decision-paths-20261023.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-material-care-decision-paths-20261023.md)
-- [Evidence: csc-ai-material-care-v2-terminal192-20261023.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-material-care-v2-terminal192-20261023.md)
+- [Evidence: csc-ai-material-care-v1-20261023.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-material-care-v1-20261023.md)
+- [Evidence: csc-ai-material-care-decision-paths-20261023.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-material-care-decision-paths-20261023.md)
+- [Evidence: csc-ai-material-care-v2-terminal192-20261023.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-material-care-v2-terminal192-20261023.md)
 
 ## AI-C014
 
@@ -657,7 +657,7 @@ The no-harvest rule prevented the raw control’s three losses through 75 and yi
 
 **Limits:** One world, shared private signals and subsidies; zero working Both producers. A player-wide legality restriction is not targeted care and was not promoted.
 
-- [Evidence: csc-ai-native-harvest-rule75-20261024.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-native-harvest-rule75-20261024.md)
+- [Evidence: csc-ai-native-harvest-rule75-20261024.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-native-harvest-rule75-20261024.md)
 
 ## AI-C015
 
@@ -671,10 +671,10 @@ Cattle 2533 changed from a Farm reservation/harvest in the raw control to a Past
 
 **Limits:** All-owner scope, whole-bundle/timing differences and divergent spending prevent isolated empire-benefit claims. The Farm poweroff left 45 research rows and other interval observations missing; its dense-observation pass stayed false. Preservation and repeated pillage remained problems.
 
-- [Evidence: csc-ai-pasture-forecast75-results-20261024.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-pasture-forecast75-results-20261024.md)
-- [Evidence: csc-ai-resource-farm150-test-20261024.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-resource-farm150-test-20261024.md)
+- [Evidence: csc-ai-pasture-forecast75-results-20261024.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-pasture-forecast75-results-20261024.md)
+- [Evidence: csc-ai-resource-farm150-test-20261024.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-resource-farm150-test-20261024.md)
 
-Related: [AI-C012](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c012).
+Related: [AI-C012](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c012).
 
 ## AI-C016
 
@@ -688,10 +688,10 @@ A planner falsely counted Silk retained under a City Center as future Plantation
 
 **Limits:** A globally valid improvement mapping plus owned/revealed/district-free resource does not prove current unlock, terrain legality, reachable Builder or eventual work. Fewer false starts is a quality fix, not a causal whole-mod victory.
 
-- [Evidence: csc-ai-resource-improvement-forecast75-results-20261024.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-resource-improvement-forecast75-results-20261024.md)
-- [Evidence: csc-ai-material-viability75-results-20261024.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-material-viability75-results-20261024.md)
+- [Evidence: csc-ai-resource-improvement-forecast75-results-20261024.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-resource-improvement-forecast75-results-20261024.md)
+- [Evidence: csc-ai-material-viability75-results-20261024.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-material-viability75-results-20261024.md)
 
-Related: [AI-C004](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c004).
+Related: [AI-C004](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c004).
 
 ## AI-C017
 
@@ -705,12 +705,12 @@ Honey became its city’s highest returned recommendation at 112/113 and stayed 
 
 **Limits:** No same-path positive control means a getter’s zero is inconclusive. UI, Gameplay, initialization phase and reload cannot be interchanged; recommendation is not admitted work or allocated capacity.
 
-- [Evidence: csc-ai-material-followthrough-20261031.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-material-followthrough-20261031.md)
-- [Evidence: csc-ai-material-recommendations-20261031.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-material-recommendations-20261031.md)
-- [Evidence: csc-ai-work-admission-20261031.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-work-admission-20261031.md)
-- [Evidence: csc-ai-acquisition-signal-delivery-20261024.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-acquisition-signal-delivery-20261024.md)
+- [Evidence: csc-ai-material-followthrough-20261031.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-material-followthrough-20261031.md)
+- [Evidence: csc-ai-material-recommendations-20261031.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-material-recommendations-20261031.md)
+- [Evidence: csc-ai-work-admission-20261031.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-work-admission-20261031.md)
+- [Evidence: csc-ai-acquisition-signal-delivery-20261024.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-acquisition-signal-delivery-20261024.md)
 
-Related: [AI-C015](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c015).
+Related: [AI-C015](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c015).
 
 ## AI-C018
 
@@ -724,9 +724,9 @@ Clean sham/stock-Naval/custom-CSC arms had 400 identical civic-history rows each
 
 **Limits:** The planned Culture-weight positive sample was unavailable, not a measured zero. These are bounded route nulls without a working positive control, not proof that all civic preferences fail. Failed research-clearing assumptions and residual lists remain documented.
 
-- [Evidence: csc-ai-clean-strategies-20261020.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-clean-strategies-20261020.md)
-- [Evidence: csc-real-strategy-research-review-20261020.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-real-strategy-research-review-20261020.md)
-- [Evidence: csc-ai-research-priorities-20261019.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-research-priorities-20261019.md)
+- [Evidence: csc-ai-clean-strategies-20261020.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-clean-strategies-20261020.md)
+- [Evidence: csc-real-strategy-research-review-20261020.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-real-strategy-research-review-20261020.md)
+- [Evidence: csc-ai-research-priorities-20261019.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-research-priorities-20261019.md)
 
 ## AI-C019
 
@@ -740,8 +740,8 @@ Trait-owned favoring raised a target civic score about 50% in the tested context
 
 **Limits:** The typed target came from an artificial prerequisite. Safe material-aware goal ownership, submission and complete withdrawal were not established. Callback tables lacked a player ID in the captured generic Lua-condition calls.
 
-- [Evidence: csc-native-civic-goals-findings-20261020.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-native-civic-goals-findings-20261020.md)
-- [Evidence: csc-civic-unlock-experiments-20261020.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-civic-unlock-experiments-20261020.md)
+- [Evidence: csc-native-civic-goals-findings-20261020.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-native-civic-goals-findings-20261020.md)
+- [Evidence: csc-civic-unlock-experiments-20261020.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-civic-unlock-experiments-20261020.md)
 
 ## AI-C020
 
@@ -755,8 +755,8 @@ A contradictory economically inactive CivicModifiers benefit plus private Yield 
 
 **Limits:** Diagnostic magnitudes are not recommended weights. UI/human effects, complete lifecycle and natural-game benefit were not release-qualified; repeated arbitrary flag or weight changes were stopped.
 
-- [Evidence: csc-research-influence-findings-20261021.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-research-influence-findings-20261021.md)
-- [Evidence: csc-civic-modifier-tests-20261020.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-civic-modifier-tests-20261020.md)
+- [Evidence: csc-research-influence-findings-20261021.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-research-influence-findings-20261021.md)
+- [Evidence: csc-civic-modifier-tests-20261020.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-civic-modifier-tests-20261020.md)
 
 ## AI-C021
 
@@ -770,10 +770,10 @@ Later natural guidance showed Germany’s Feudalism/Faires and Greece’s Urbani
 
 **Limits:** Twenty turns is an observed delay, not a universal cooldown or a complete lifecycle fix. Continued callbacks, adoption, preference application and score consumption remain distinct.
 
-- [Evidence: csc-ancient-guidance-three-games-results-20261021.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ancient-guidance-three-games-results-20261021.md)
-- [Evidence: csc-research-influence-findings-20261021.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-research-influence-findings-20261021.md)
+- [Evidence: csc-ancient-guidance-three-games-results-20261021.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ancient-guidance-three-games-results-20261021.md)
+- [Evidence: csc-research-influence-findings-20261021.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-research-influence-findings-20261021.md)
 
-Related: [AI-C020](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c020).
+Related: [AI-C020](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c020).
 
 ## AI-C022
 
@@ -787,11 +787,11 @@ Three Ancient candidates completed 3735 observations; all 15 AI completed five l
 
 **Limits:** Candidate/historical comparisons changed source and resource versions; the long pair’s OFF retained legacy guidance. Research gates often stopped being the endpoint bottleneck because materials, producers and venues did not align.
 
-- [Evidence: csc-ancient-guidance-three-games-results-20261021.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ancient-guidance-three-games-results-20261021.md)
-- [Evidence: csc-long-guidance-comparison-20261021.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-long-guidance-comparison-20261021.md)
-- [Evidence: csc-ai-fixed-research-20261019-comparison.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-fixed-research-20261019-comparison.md)
+- [Evidence: csc-ancient-guidance-three-games-results-20261021.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ancient-guidance-three-games-results-20261021.md)
+- [Evidence: csc-long-guidance-comparison-20261021.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-long-guidance-comparison-20261021.md)
+- [Evidence: csc-ai-fixed-research-20261019-comparison.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-fixed-research-20261019-comparison.md)
 
-Related: [AI-C018](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c018), [AI-C021](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c021).
+Related: [AI-C018](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c018), [AI-C021](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c021).
 
 ## AI-C023
 
@@ -805,8 +805,8 @@ Call Lua Function can compute a complex accessible-state condition and switch li
 
 **Limits:** An arbitrary numerical placement formula needs a separately proved consumer. UI previews and plot-property writers alone do not establish native hypothetical evaluation.
 
-- [Evidence: csc-future-economy-forecast-20261103.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
-- [Evidence: csc-ai-profile-source-audit-20261028.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-profile-source-audit-20261028.md)
+- [Evidence: csc-future-economy-forecast-20261103.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
+- [Evidence: csc-ai-profile-source-audit-20261028.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-profile-source-audit-20261028.md)
 
 Related: [AI-N034](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n034), [AI-N036](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n036).
 
@@ -822,9 +822,9 @@ A bounded trace captured a legal unbuilt Textile Workshop’s fresh NetValue and
 
 **Limits:** The OFF arm never ran. Delivery, consumption and one choice do not prove 80 caused that choice, completion or economic benefit. Today’s population/property-consumer source is not the historical package.
 
-- [Evidence: csc-ai-producer-decision-20261030.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-producer-decision-20261030.md)
-- [Evidence: csc-ai-producer-live-effect-20261029.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-producer-live-effect-20261029.md)
-- [Evidence: csc-future-economy-forecast-20261103.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
+- [Evidence: csc-ai-producer-decision-20261030.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-producer-decision-20261030.md)
+- [Evidence: csc-ai-producer-live-effect-20261029.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-producer-live-effect-20261029.md)
+- [Evidence: csc-future-economy-forecast-20261103.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
 
 ## AI-C025
 
@@ -838,8 +838,8 @@ The exact target district request was accepted 103/105 while Builder production 
 
 **Limits:** Priority, PresentValue, retained contract value, best-building fallback and final queue arbitration differ. No general finish-first override was proved.
 
-- [Evidence: csc-ai-foundation-observation-20261029.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-foundation-observation-20261029.md)
-- [Evidence: csc-ai-foundation-decision-path-20261029.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-foundation-decision-path-20261029.md)
+- [Evidence: csc-ai-foundation-observation-20261029.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-foundation-observation-20261029.md)
+- [Evidence: csc-ai-foundation-decision-path-20261029.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-foundation-decision-path-20261029.md)
 
 ## AI-C026
 
@@ -853,9 +853,9 @@ Twenty-seven CSC counterparts added to RH strategy Buildings lists had verified 
 
 **Limits:** These are route/context non-responses, not unsupported Buildings everywhere or proof that another Value increase would help. Specialization probes also lacked a responsive positive control.
 
-- [Evidence: csc-ai-rh5-parity-campaign-20261024.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-rh5-parity-campaign-20261024.md)
-- [Evidence: csc-ai-granary-priority-20261031.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-granary-priority-20261031.md)
-- [Evidence: csc-ai-mechanism-tests-20261025-results.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-mechanism-tests-20261025-results.md)
+- [Evidence: csc-ai-rh5-parity-campaign-20261024.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-rh5-parity-campaign-20261024.md)
+- [Evidence: csc-ai-granary-priority-20261031.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-granary-priority-20261031.md)
+- [Evidence: csc-ai-mechanism-tests-20261025-results.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-mechanism-tests-20261025-results.md)
 
 ## AI-C027
 
@@ -869,8 +869,8 @@ Direct trait binding delivered preference 1 in 20/20 captured evaluations and tw
 
 **Limits:** Instrumentation/recovery differences prevent isolated causality; Walls and military allocation changed. The wider gain was not free, and Choir lacked a full retained-chain material/effect census.
 
-- [Evidence: csc-ai-granary-direct-priority-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-granary-direct-priority-20261101.md)
-- [Evidence: csc-ai-granary-decision-20261031.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-granary-decision-20261031.md)
+- [Evidence: csc-ai-granary-direct-priority-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-granary-direct-priority-20261101.md)
+- [Evidence: csc-ai-granary-decision-20261031.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-granary-decision-20261031.md)
 
 ## AI-C028
 
@@ -884,10 +884,10 @@ All four selective-assisted sites had working Both and upstream producers at 150
 
 **Limits:** More Both starts alone would not address the diagnosed customer-path gap. Partial extraction/producer benefits do not require the full operating milestone, so these cases are not automatically zero-income.
 
-- [Evidence: csc-ai-paired-selective-chain-screen-results-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-paired-selective-chain-screen-results-20261101.md)
-- [Evidence: csc-ai-customer-comparison-20261023.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-customer-comparison-20261023.md)
+- [Evidence: csc-ai-paired-selective-chain-screen-results-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-paired-selective-chain-screen-results-20261101.md)
+- [Evidence: csc-ai-customer-comparison-20261023.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-customer-comparison-20261023.md)
 
-Related: [AI-C004](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c004).
+Related: [AI-C004](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c004).
 
 ## AI-C029
 
@@ -901,7 +901,7 @@ An existing Tailors Quarter supplies Workshop private 80 for BASE plus 40 with S
 
 **Limits:** Fact flags use mapped-resource presence, ownership, reveal and district-free checks, not full improvement buildability or Builder availability. Do not describe historical getter 80 as a run of the whole current source tree or evidence of complete native network simulation.
 
-- [Evidence: csc-future-economy-forecast-20261103.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
+- [Evidence: csc-future-economy-forecast-20261103.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
 
 Related: [AI-N031](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n031), [AI-N042](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n042).
 
@@ -917,7 +917,7 @@ Stage 3 per-population seller/customer consumers attach to City Centers; Lua com
 
 **Limits:** Native unsupported collections, omitted property gates and missing plot context prevent assuming faithful arbitrary future-chain forecasting. Missing material is not equivalent to no ordinary Stage 3 sales.
 
-- [Evidence: csc-future-economy-forecast-20261103.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
+- [Evidence: csc-future-economy-forecast-20261103.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
 
 Related: [AI-N032](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n032).
 
@@ -933,8 +933,8 @@ The initial four-foundation diagnostic observed all four selected and completed 
 
 **Limits:** Foundation insertion consumes land and district capacity and changes the AI’s remaining choices. It proves a construction route in cases, not optimal investment or chain success.
 
-- [Evidence: csc-ai-district-foundations-20261021.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-district-foundations-20261021.md)
-- [Evidence: csc-ai-foundation-handholding-breakdown-20261025.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-foundation-handholding-breakdown-20261025.md)
+- [Evidence: csc-ai-district-foundations-20261021.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-district-foundations-20261021.md)
+- [Evidence: csc-ai-foundation-handholding-breakdown-20261025.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-foundation-handholding-breakdown-20261025.md)
 
 ## AI-C032
 
@@ -948,11 +948,11 @@ A donated Both diagnostic verified 65 Gold in source/Sheep acquisitions, exact g
 
 **Limits:** This is not proved native AI PURCHASE behavior. A full-route gift or same-state affordability shadow is a mechanism diagnostic, not an untreated counterfactual or free-chain outcome.
 
-- [Evidence: csc-ai-donated-both-diagnostic-20261023.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-donated-both-diagnostic-20261023.md)
-- [Evidence: csc-ai-own-first-fresh-game-20261023.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-own-first-fresh-game-20261023.md)
-- [Evidence: csc-ai-profiles.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-profiles.md)
+- [Evidence: csc-ai-donated-both-diagnostic-20261023.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-donated-both-diagnostic-20261023.md)
+- [Evidence: csc-ai-own-first-fresh-game-20261023.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-own-first-fresh-game-20261023.md)
+- [Evidence: csc-ai-profiles.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-profiles.md)
 
-Related: [AI-C031](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c031).
+Related: [AI-C031](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c031).
 
 ## AI-C033
 
@@ -966,9 +966,9 @@ In the partial 175 cohort all 11 assisted foundations completed, while 64/65 nat
 
 **Limits:** Unassisted does not mean stock AI. Assistance preempted some Both choices, and cohort ages/opportunities differ; native-versus-assisted fractions are not causal treatment effects.
 
-- [Evidence: csc-ai-foundation-handholding-breakdown-20261025.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-foundation-handholding-breakdown-20261025.md)
+- [Evidence: csc-ai-foundation-handholding-breakdown-20261025.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-foundation-handholding-breakdown-20261025.md)
 
-Related: [AI-C031](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c031).
+Related: [AI-C031](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c031).
 
 ## AI-C034
 
@@ -982,7 +982,7 @@ All 11 assisted foundations completed with mean observed delay 21/median 20 vers
 
 **Limits:** The requested 200 endpoint was not completed. Observer defeat, unobserved later finance and changed cohorts prevent a full benchmark or isolated queue-priority efficacy claim.
 
-- [Evidence: csc-ai-foundation-priority200-20261025-results.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-foundation-priority200-20261025-results.md)
+- [Evidence: csc-ai-foundation-priority200-20261025-results.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-foundation-priority200-20261025-results.md)
 
 ## AI-C035
 
@@ -996,9 +996,9 @@ The selective candidate spent 195 Gold=81 own+114 subsidy versus 795=300+495, bu
 
 **Limits:** Savings 75.5% is not benefit, parity or proof of lower waste. Full-chain milestone spending is not total return accounting; materials/producers may already help. Construction cost was not monetized.
 
-- [Evidence: csc-ai-paired-selective-chain-screen-results-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-paired-selective-chain-screen-results-20261101.md)
+- [Evidence: csc-ai-paired-selective-chain-screen-results-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-paired-selective-chain-screen-results-20261101.md)
 
-Related: [AI-C028](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c028), [AI-C032](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c032).
+Related: [AI-C028](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c028), [AI-C032](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c032).
 
 ## AI-C036
 
@@ -1012,10 +1012,10 @@ V 2 admits credible Base through Both or trial realProduction+Gold>=4 and requir
 
 **Limits:** 200 Gold included 85 on a turn-149 commitment censored at 150. Sixteen errors and missing planner observations 11–14 kept the dense-observation pass false. An individual functioning chain did not establish overall improvement or Basic qualification.
 
-- [Evidence: csc-ai-customer-aware-planner-v2-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-20261101.md)
-- [Evidence: csc-ai-customer-aware-planner-v2-native-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
+- [Evidence: csc-ai-customer-aware-planner-v2-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-20261101.md)
+- [Evidence: csc-ai-customer-aware-planner-v2-native-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
 
-Related: [AI-C035](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c035).
+Related: [AI-C035](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c035).
 
 ## AI-C037
 
@@ -1029,11 +1029,11 @@ V 2 binds material/customer identities across purchases and protects essential f
 
 **Limits:** CanHaveDistrict does not prove future unlock/capacity legality. Unknown essential facts defer action; unknown secondary costs remain explicit rather than making every useful investment impossible. Future promises are not native site preferences or realized yields.
 
-- [Evidence: csc-ai-customer-aware-planner-v2-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-20261101.md)
-- [Evidence: csc-native-future-customer-legality-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-native-future-customer-legality-20261101.md)
-- [Evidence: csc-ai-selective-planner-20261031.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-selective-planner-20261031.md)
+- [Evidence: csc-ai-customer-aware-planner-v2-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-20261101.md)
+- [Evidence: csc-native-future-customer-legality-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-native-future-customer-legality-20261101.md)
+- [Evidence: csc-ai-selective-planner-20261031.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-selective-planner-20261031.md)
 
-Related: [AI-C036](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c036).
+Related: [AI-C036](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c036).
 
 ## AI-C038
 
@@ -1047,9 +1047,9 @@ Off means native CSC without CSC AI interventions, or RH alone when RH is active
 
 **Limits:** A historical profile status or manifest is not current installed-state proof. No sustained multi-map Basic/RH competence or parity was established, and old global Builder weights must not be silently shared into RH.
 
-- [Evidence: csc-ai-profiles.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-profiles.md)
-- [Evidence: csc-ai-objectives.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-objectives.md)
-- [Evidence: csc-ai-profile-source-audit-20261028.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-profile-source-audit-20261028.md)
+- [Evidence: csc-ai-profiles.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-profiles.md)
+- [Evidence: csc-ai-objectives.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-objectives.md)
+- [Evidence: csc-ai-profile-source-audit-20261028.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-profile-source-audit-20261028.md)
 
 ## AI-C039
 
@@ -1063,8 +1063,8 @@ The old 4.34 reference used improvement 90/globalBuilder 900. Reviewed 5.097 use
 
 **Limits:** Leader overrides, load order and activation gates matter. RH’s separate resource-improvement fallback is a stronger intervention, not proof of a native job dispatcher. Reference source is read-only; source declarations are not performance validation.
 
-- [Evidence: csc-rh-v5097-ai-review-20261018.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-rh-v5097-ai-review-20261018.md)
-- [Evidence: csc-ai-acquisition-signal-delivery-20261024.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-acquisition-signal-delivery-20261024.md)
+- [Evidence: csc-rh-v5097-ai-review-20261018.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-rh-v5097-ai-review-20261018.md)
+- [Evidence: csc-ai-acquisition-signal-delivery-20261024.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-acquisition-signal-delivery-20261024.md)
 
 ## AI-C040
 
@@ -1078,9 +1078,9 @@ AI+ led to RequiredCity=-1 and AddGoalTech civic payload wiring. Real Strategy s
 
 **Limits:** No arbitrary per-Quarter resource matcher or safe CSC Service-goal adapter emerged. Author-reported behavior remains separate from locally reproduced runtime results; civic preferences and ordinary yield percentages are not interchangeable units.
 
-- [Evidence: csc-aiplus-research-review-20261020.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-aiplus-research-review-20261020.md)
-- [Evidence: csc-real-strategy-research-review-20261020.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-real-strategy-research-review-20261020.md)
-- [Evidence: csc-rh-dynamic-research-followup-20261019.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-rh-dynamic-research-followup-20261019.md)
+- [Evidence: csc-aiplus-research-review-20261020.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-aiplus-research-review-20261020.md)
+- [Evidence: csc-real-strategy-research-review-20261020.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-real-strategy-research-review-20261020.md)
+- [Evidence: csc-rh-dynamic-research-followup-20261019.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-rh-dynamic-research-followup-20261019.md)
 
 ## AI-C041
 
@@ -1094,10 +1094,10 @@ V 6 reached 150 with 57 cities,55 completedQuarters,39 producers,21 Base,5 Both,
 
 **Limits:** Startup retries, same-world reloads and source candidates are not independent worlds. Later closures and the paused broad campaign override diary statements that say ACTIVE. Current source is not automatically the executed candidate.
 
-- [Evidence: csc-ai-rh5-parity-campaign-20261024.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-rh5-parity-campaign-20261024.md)
-- [Evidence: csc-ai-progress-and-learnings-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-progress-and-learnings-20261101.md)
+- [Evidence: csc-ai-rh5-parity-campaign-20261024.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-rh5-parity-campaign-20261024.md)
+- [Evidence: csc-ai-progress-and-learnings-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-progress-and-learnings-20261101.md)
 
-Related: [AI-C038](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c038), [AI-C039](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c039).
+Related: [AI-C038](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c038), [AI-C039](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c039).
 
 ## AI-C042
 
@@ -1111,9 +1111,9 @@ Loaded rows and empty modifier subject lists do not establish delivery. UI/Gamep
 
 **Limits:** Failed positive controls make route interpretation inconclusive. They do not prove a mechanism unsupported everywhere or justify arbitrary coefficient increases; isolate application before testing decisions.
 
-- [Evidence: csc-ai-acquisition-signal-delivery-20261024.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-acquisition-signal-delivery-20261024.md)
-- [Evidence: csc-ai-mechanism-tests-20261025-results.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-mechanism-tests-20261025-results.md)
-- [Evidence: csc-ai-producer-property-calibration-20261029.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-producer-property-calibration-20261029.md)
+- [Evidence: csc-ai-acquisition-signal-delivery-20261024.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-acquisition-signal-delivery-20261024.md)
+- [Evidence: csc-ai-mechanism-tests-20261025-results.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-mechanism-tests-20261025-results.md)
+- [Evidence: csc-ai-producer-property-calibration-20261029.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-producer-property-calibration-20261029.md)
 
 ## AI-C043
 
@@ -1127,9 +1127,9 @@ Same seeds do not guarantee identical resources/starts across builds. Saved-worl
 
 **Limits:** Never sum replays as independent outcomes, fill missing telemetry, compare historical pins against promoted source, or describe a post-closure repair as runtime validation. Cached advice, proposals and decisions have separate refresh timing.
 
-- [Evidence: csc-ai-benchmark-metrics-20261022.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-benchmark-metrics-20261022.md)
-- [Evidence: csc-ai-resource-farm150-test-20261024.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-resource-farm150-test-20261024.md)
-- [Evidence: csc-ai-customer-aware-planner-v2-native-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
+- [Evidence: csc-ai-benchmark-metrics-20261022.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-benchmark-metrics-20261022.md)
+- [Evidence: csc-ai-resource-farm150-test-20261024.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-resource-farm150-test-20261024.md)
+- [Evidence: csc-ai-customer-aware-planner-v2-native-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
 
 ## AI-C044
 
@@ -1143,10 +1143,10 @@ Disaster/diplomacy playback locks produced verified stalls; shipped UI release s
 
 **Limits:** A missing reply or vanished worker is not a cause diagnosis. Acknowledgment is not completed effect; ambiguous economy must not be resent. Repair reporting offline rather than rerunning worlds for missing fields.
 
-- [Evidence: csc-ai-dynamic-foundations-three-games-20261021.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-dynamic-foundations-three-games-20261021.md)
-- [Evidence: csc-ai-harness-performance-20261023.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-harness-performance-20261023.md)
-- [Evidence: csc-ui-exit-crash-20261031.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ui-exit-crash-20261031.md)
-- [Evidence: csc-shared-native-session-20261030.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-shared-native-session-20261030.md)
+- [Evidence: csc-ai-dynamic-foundations-three-games-20261021.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-dynamic-foundations-three-games-20261021.md)
+- [Evidence: csc-ai-harness-performance-20261023.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-harness-performance-20261023.md)
+- [Evidence: csc-ui-exit-crash-20261031.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ui-exit-crash-20261031.md)
+- [Evidence: csc-shared-native-session-20261030.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-shared-native-session-20261030.md)
 
 ## AI-C045
 
@@ -1160,8 +1160,8 @@ Two placement diagnostics produced 882774 and 294437 callbacks in one AI interva
 
 **Limits:** This is a measurement-budget failure, not AI blindness, a successful calibration or permission for a third retry. The broad optimisation campaign remains paused.
 
-- [Evidence: csc-native-quarter-placement-control-evidence-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-native-quarter-placement-control-evidence-20261101.md)
-- [Evidence: csc-native-quarter-placement-weights-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-native-quarter-placement-weights-20261101.md)
+- [Evidence: csc-native-quarter-placement-control-evidence-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-native-quarter-placement-control-evidence-20261101.md)
+- [Evidence: csc-native-quarter-placement-weights-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-native-quarter-placement-weights-20261101.md)
 
 ## AI-C046
 
@@ -1175,10 +1175,10 @@ PE checks, reference names, Ghidra and REA clarified consumers, ownership and si
 
 **Limits:** Names and historical layouts are leads. A scripted operation setter can mutate AI knowledge before invalid-ID validation, so invalid ID is not a safe no-effect control. No universal executor, complete reconstruction or token-savings gain was established.
 
-- [Evidence: csc-ai-rea-trial-20261030.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-rea-trial-20261030.md)
-- [Evidence: csc-ai-gamecore-symbol-resource-20261029.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-gamecore-symbol-resource-20261029.md)
-- [Evidence: csc-ai-native-material-job-feasibility-20261030.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-native-material-job-feasibility-20261030.md)
-- [Evidence: csc-ai-native-goal-roadmap-review-20261030.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-native-goal-roadmap-review-20261030.md)
+- [Evidence: csc-ai-rea-trial-20261030.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-rea-trial-20261030.md)
+- [Evidence: csc-ai-gamecore-symbol-resource-20261029.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-gamecore-symbol-resource-20261029.md)
+- [Evidence: csc-ai-native-material-job-feasibility-20261030.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-native-material-job-feasibility-20261030.md)
+- [Evidence: csc-ai-native-goal-roadmap-review-20261030.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-native-goal-roadmap-review-20261030.md)
 
 Related: [AI-N037](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n037), [AI-N039](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n039).
 
@@ -1194,11 +1194,11 @@ Useful acquisition, fresh value delivery, native selections, repairs, completion
 
 **Limits:** Old diaries may say ACTIVE or pending. Latest human stops, audit closures and paused campaigns prevail. These pages are knowledge, not active jobs, release qualification or authority to start a game/monitor.
 
-- [Evidence: csc-ai-progress-and-learnings-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-progress-and-learnings-20261101.md)
-- [Evidence: csc-ai-customer-aware-planner-v2-native-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
-- [Evidence: csc-native-quarter-placement-control-evidence-20261101.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-native-quarter-placement-control-evidence-20261101.md)
+- [Evidence: csc-ai-progress-and-learnings-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-progress-and-learnings-20261101.md)
+- [Evidence: csc-ai-customer-aware-planner-v2-native-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
+- [Evidence: csc-native-quarter-placement-control-evidence-20261101.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-native-quarter-placement-control-evidence-20261101.md)
 
-Related: [AI-C001](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c001), [AI-C035](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c035), [AI-C036](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c036), [AI-C041](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c041), [AI-C045](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c045).
+Related: [AI-C001](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c001), [AI-C035](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c035), [AI-C036](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c036), [AI-C041](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c041), [AI-C045](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c045).
 
 ## AI-C048
 
@@ -1212,9 +1212,9 @@ An independent Tailors review model evaluates 44 copied historical cases: six ne
 
 **Limits:** Partial review utility is not native Q8, actual profit, a bound on benefit or a deployed policy. Earlier treatments remain part of the captured worlds. Services, trade, specialists, growth, competing uses, queue delays and other effects remain unpriced; unsupported Quarters/integrations and native-overlap conversion need further work. Conditional future paths are not observed completions or permission to act.
 
-- [Evidence: csc-ai-site-evaluator-20261103.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-site-evaluator-20261103.md)
+- [Evidence: csc-ai-site-evaluator-20261103.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-site-evaluator-20261103.md)
 
-Related: [AI-N065](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n065), [AI-C001](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c001), [AI-C004](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c004), [AI-C016](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c016), [AI-C028](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c028), [AI-C030](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c030).
+Related: [AI-N065](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n065), [AI-C001](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c001), [AI-C004](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c004), [AI-C016](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c016), [AI-C028](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c028), [AI-C030](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c030).
 
 ## AI-C049
 
@@ -1228,9 +1228,9 @@ A fresh per-turn Bakers/Tailors policy reuses loaded adjacency rules, includes r
 
 **Limits:** No matched untreated control, caused-choice-change claim, release carrier, first-Mill construction incentive or economic-benefit proof. Other sites are not banned. Prior-scan adjacency is not exact construction-tick value. Conditional Mill bonus is not immediate income or a building grant. Removing a table entry does not roll back caches/requests. Timing is coarse, not a CPU benchmark.
 
-- [Evidence: csc-ai-adjacency-policy-20261103.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-adjacency-policy-20261103.md)
+- [Evidence: csc-ai-adjacency-policy-20261103.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-adjacency-policy-20261103.md)
 
-Related: [AI-C048](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c048), [AI-N064](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n064), [AI-N065](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n065), [AI-N006](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n006), [AI-N007](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n007), [AI-N061](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n061).
+Related: [AI-C048](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c048), [AI-N064](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n064), [AI-N065](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n065), [AI-N006](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n006), [AI-N007](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n007), [AI-N061](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n061).
 
 ## AI-C050
 
@@ -1244,9 +1244,9 @@ The v2 adjacency policy retains the best >=4 pair promotion and supplies graded 
 
 **Limits:** No matched untreated control or economic-benefit proof;23-to4 weak-foundation comparison is descriptive. Scanner parity is not full-world/RNG/cache/fractional-turn parity. Priority amounts are not calibrated utility. Native zero/invalid values and conservative floor remain protected. Exact early scanner-exclusion cause unrecorded. No request rollback, first-Mill incentive or release integration. No negative Best winner observed in this game, although static signed comparison allows one.
 
-- [Evidence: csc-ai-placement-penalties-20261103.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-placement-penalties-20261103.md)
+- [Evidence: csc-ai-placement-penalties-20261103.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-placement-penalties-20261103.md)
 
-Related: [AI-C048](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c048), [AI-N009](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n009), [AI-N061](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n061), [AI-C049](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c049), [AI-N006](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n006), [AI-N053](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n053).
+Related: [AI-C048](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c048), [AI-N009](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n009), [AI-N061](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n061), [AI-C049](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c049), [AI-N006](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n006), [AI-N053](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n053).
 
 ## AI-C051
 
@@ -1260,9 +1260,9 @@ Installed RH5.097 defines positive and negative district adjacencies using RH_YI
 
 **Limits:** Source establishes technique and intent, not measured runtime efficacy or the author's complete knowledge. Package absence cannot exclude external or unpublished tooling. Custom yield amounts and bias fields are not measured Q8 additions. Older public-source yield identifiers differ.
 
-- [Evidence: csc-rh-native-placement-method-review-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-rh-native-placement-method-review-20261104.md)
+- [Evidence: csc-rh-native-placement-method-review-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-rh-native-placement-method-review-20261104.md)
 
-Related: [AI-C039](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c039), [AI-N061](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n061), [AI-C050](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c050).
+Related: [AI-C039](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c039), [AI-N061](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n061), [AI-C050](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c050).
 
 ## AI-C052
 
@@ -1276,10 +1276,10 @@ The Lua port preserves the current best Production+Gold >=4 Bakers/Tailors promo
 
 **Limits:** Policy/intervention and diagnostic parity, not identical historical timing/outcomes or improved AI quality. Owned legal candidate scope and known native early-admission/retained-request gaps remain. Mill forecast is not a grant or building incentive.12 foundations/11 completions are observations, not caused completions or net benefit. No RH/multiplayer or stock-CE release claim.
 
-- [Evidence: csc-ce-policy-parity-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ce-policy-parity-20261104.md)
-- [Evidence: csc-ce-develop-port-20261105.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ce-develop-port-20261105.md)
+- [Evidence: csc-ce-policy-parity-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ce-policy-parity-20261104.md)
+- [Evidence: csc-ce-develop-port-20261105.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ce-develop-port-20261105.md)
 
-Related: [AI-C049](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c049), [AI-C050](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c050), [AI-C048](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c048), [AI-N072](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n072).
+Related: [AI-C049](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c049), [AI-C050](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c050), [AI-C048](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c048), [AI-N072](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n072).
 
 ## AI-C053
 
@@ -1293,11 +1293,11 @@ In a read-only recalculation of the archived weak-site world through81, Delhi's 
 
 **Limits:** Recalculation in a prior treated world, not historical86/89 replay or an untreated/control comparison. Whole modifier totals also contain1536/2048 unattributed Q8; smaller native/amenity/Service effects not fully itemized. No scoring repair, choice improvement, native-generation API, economic benefit or release/general compatibility established. Current district hook precedes this aggregation and an arbitrary counter-penalty can remove real later benefits.
 
-- [Evidence: csc-ai-bakers-forecast-components-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-forecast-components-20261104.md)
-- [Evidence: csc-ai-bakers-native-component-review-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-native-component-review-20261104.md)
-- [Evidence: csc-ai-bakers-gameplay-component-review-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-gameplay-component-review-20261104.md)
+- [Evidence: csc-ai-bakers-forecast-components-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-forecast-components-20261104.md)
+- [Evidence: csc-ai-bakers-native-component-review-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-native-component-review-20261104.md)
+- [Evidence: csc-ai-bakers-gameplay-component-review-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-gameplay-component-review-20261104.md)
 
-Related: [AI-C050](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c050), [AI-C052](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c052), [AI-N068](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n068), [AI-N030](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n030), [AI-N029](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n029), [AI-N055](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n055).
+Related: [AI-C050](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c050), [AI-C052](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c052), [AI-N068](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n068), [AI-N030](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n030), [AI-N029](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n029), [AI-N055](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n055).
 
 ## AI-C054
 
@@ -1311,10 +1311,10 @@ The current complete46-row bundled-adjacency inventory contains43 Boolean ring-o
 
 **Limits:** No smaller production compiler, install, live gameplay or changed AI result. Smaller magnitude does not restore omitted property gates. Bounds are per rule, not combined Quarter returns or population/Service/export systems. Future coefficients, sources, wider rings and optional definitions need reviewed bounds. Existing empire-wide Mill eligibility versus public local design is unresolved; scope/stacking/save migration not silently changed.
 
-- [Evidence: csc-ai-adjacency-simplification-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-adjacency-simplification-20261104.md)
-- [Evidence: csc-ai-adjacency-range-and-provenance-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-adjacency-range-and-provenance-20261104.md)
+- [Evidence: csc-ai-adjacency-simplification-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-adjacency-simplification-20261104.md)
+- [Evidence: csc-ai-adjacency-range-and-provenance-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-adjacency-range-and-provenance-20261104.md)
 
-Related: [AI-C049](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c049), [AI-N029](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n029), [AI-C055](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c055), [AI-C053](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c053).
+Related: [AI-C049](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c049), [AI-N029](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n029), [AI-C055](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c055), [AI-C053](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c053).
 
 ## AI-C055
 
@@ -1328,11 +1328,11 @@ Both Wind and Water consume all ten adjacency bits in the captured building fore
 
 **Limits:** No exact attribution of each readiness ETA; no universal claim Water cannot be built. Changing definition order does not repair the encoding leak. Smaller encodings contain magnitude but not condition errors. Native Self is an unconditional addition and AdjacentRiver a Boolean input, so no drop-in proof for own-hill/per-edge/building-gated replacement. Direct district-owned OWNER path zero forecast is scoped static evidence and needs gameplay qualification.
 
-- [Evidence: csc-ai-adjacency-simplification-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-adjacency-simplification-20261104.md)
-- [Evidence: csc-ai-mill-adjacency-native-options-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-mill-adjacency-native-options-20261104.md)
-- [Evidence: csc-ai-bakers-forecast-components-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-forecast-components-20261104.md)
+- [Evidence: csc-ai-adjacency-simplification-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-adjacency-simplification-20261104.md)
+- [Evidence: csc-ai-mill-adjacency-native-options-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-mill-adjacency-native-options-20261104.md)
+- [Evidence: csc-ai-bakers-forecast-components-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-forecast-components-20261104.md)
 
-Related: [AI-C054](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c054), [AI-N030](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n030), [AI-N068](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n068), [AI-C053](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c053), [AI-N055](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n055).
+Related: [AI-C054](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c054), [AI-N030](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n030), [AI-N068](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n068), [AI-C053](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c053), [AI-N055](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n055).
 
 ## AI-C056
 
@@ -1346,11 +1346,11 @@ The two Bakers Mill rules now explicitly use CITY_DISTRICTS and require a functi
 
 **Limits:** Initial implementation was offline-only with FireTuner kept open. The later focused AI-C058/AI-C059 study verifies20 native payout/locality cases and the smaller forecast graph, with one direct Quarter-repair failure retained. Normal production repair, old-save migration, decision causality and benefit remain unverified. Bounds reduce capacity but do not restore AI condition handling. UI exact location relies on validated OnePerCity/prerequisite semantics when its API lacks GetBuildingLocation.
 
-- [Evidence: csc-ai-local-mill-unit-steps-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-local-mill-unit-steps-20261104.md)
-- [Evidence: csc-ai-mab-building-owner-scope-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-mab-building-owner-scope-20261104.md)
-- [Evidence: csc-ce-develop-port-20261105.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ce-develop-port-20261105.md)
+- [Evidence: csc-ai-local-mill-unit-steps-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-local-mill-unit-steps-20261104.md)
+- [Evidence: csc-ai-mab-building-owner-scope-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-mab-building-owner-scope-20261104.md)
+- [Evidence: csc-ce-develop-port-20261105.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ce-develop-port-20261105.md)
 
-Related: [AI-C055](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c055), [AI-C052](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c052), [AI-C058](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c058), [AI-C059](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c059), [AI-C053](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c053), [AI-C054](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c054).
+Related: [AI-C055](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c055), [AI-C052](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c052), [AI-C058](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c058), [AI-C059](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c059), [AI-C053](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c053), [AI-C054](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c054).
 
 ## AI-C057
 
@@ -1364,12 +1364,12 @@ Bakers SQL grants complementary River/NoRiver markers. Water requires River and 
 
 **Limits:** Own zero applies to captured River flags, not every hidden building. Structural hidden Service income is not identified or a measured gameplay benefit. Prerequisite propagation is distinct from depth/ETA processing, whose exact effect remains unmeasured. No new native queue/UI legality test. Removing NoRiver alone leaves Wind canonicalization. Wind-anywhere/Water-only-river design and complementary presentation gates remain unchanged.
 
-- [Evidence: csc-ai-river-access-flags-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-river-access-flags-20261104.md)
-- [Evidence: csc-ai-bakers-forecast-components-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-forecast-components-20261104.md)
-- [Evidence: csc-ai-mill-adjacency-native-options-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-mill-adjacency-native-options-20261104.md)
-- [Evidence: csc-ai-mill-building-study-20261105.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-mill-building-study-20261105.md)
+- [Evidence: csc-ai-river-access-flags-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-river-access-flags-20261104.md)
+- [Evidence: csc-ai-bakers-forecast-components-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-forecast-components-20261104.md)
+- [Evidence: csc-ai-mill-adjacency-native-options-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-mill-adjacency-native-options-20261104.md)
+- [Evidence: csc-ai-mill-building-study-20261105.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-mill-building-study-20261105.md)
 
-Related: [AI-C056](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c056), [AI-N068](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n068), [AI-C053](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c053), [AI-C055](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c055).
+Related: [AI-C056](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c056), [AI-N068](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n068), [AI-C053](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c053), [AI-C055](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c055).
 
 ## AI-C058
 
@@ -1383,10 +1383,10 @@ Native fixture deltas confirm Wind0/1 on flat/hills and Water floor(edges/2) for
 
 **Limits:** Normal queued repair fails to recover an already affected diagnostic state; this does not prove that ordinary enemy/disaster pillage on a pristine normally constructed Quarter creates it. Direct Debug SetPillaged is not proven equivalent to normal pillage. No gameplay fix is claimed. Same-package reload preserves facts but does not validate old-MAB save migration. Forced inland Water tests effect, not availability. No economic benefit or full native Mill release qualification.
 
-- [Evidence: csc-ai-mill-building-study-20261105.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-mill-building-study-20261105.md)
-- [Evidence: csc-ai-local-mill-unit-steps-20261104.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-local-mill-unit-steps-20261104.md)
+- [Evidence: csc-ai-mill-building-study-20261105.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-mill-building-study-20261105.md)
+- [Evidence: csc-ai-local-mill-unit-steps-20261104.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-local-mill-unit-steps-20261104.md)
 
-Related: [AI-C059](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c059), [AI-N074](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n074), [AI-C056](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c056).
+Related: [AI-C059](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c059), [AI-N074](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n074), [AI-C056](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c056).
 
 ## AI-C059
 
@@ -1400,10 +1400,10 @@ The current one/three Mill roots replace the active ten-bit paths in native fore
 
 **Limits:** No general constant weights or clean rich/bare causal comparison; fixtures bypass normal development. Missing consumer means observed null collection Next or effect Analyze at these inspected paths, not universal absence from every AI subsystem. Zero handled Dockmaster is not proof of unsupported effect. Specialist/cost residual, hidden Service structural income and CityCenter population/export channels remain unresolved. No weights, policy or CE API changed.
 
-- [Evidence: csc-ai-mill-building-study-20261105.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-mill-building-study-20261105.md)
-- [Evidence: csc-ai-effect-coverage-map-20261105.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-effect-coverage-map-20261105.md)
+- [Evidence: csc-ai-mill-building-study-20261105.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-mill-building-study-20261105.md)
+- [Evidence: csc-ai-effect-coverage-map-20261105.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-effect-coverage-map-20261105.md)
 
-Related: [AI-C053](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c053), [AI-C055](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c055), [AI-C057](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c057), [AI-C058](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c058), [AI-C060](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c060), [AI-N074](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n074), [AI-C056](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c056).
+Related: [AI-C053](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c053), [AI-C055](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c055), [AI-C057](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c057), [AI-C058](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c058), [AI-C060](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c060), [AI-N074](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n074), [AI-C056](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c056).
 
 ## AI-C060
 
@@ -1417,9 +1417,9 @@ A single late write removes inapplicable Wind hill Production and Bakery/Café c
 
 **Limits:** This flat inland candidate and three admitted native building forecasts. The exact deductions are measured credits, not fixed weights for other cities. The correction does not establish river-Mill choice, external customer valuation, economic benefit, combination with the early adjacency priority, or a recurring CE transport.
 
-- [Evidence: csc-ai-late-placement-20261105.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-late-placement-20261105.md)
+- [Evidence: csc-ai-late-placement-20261105.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-late-placement-20261105.md)
 
-Related: [AI-C056](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c056), [AI-N076](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n076), [AI-N074](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n074), [AI-N075](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n075), [AI-C059](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c059).
+Related: [AI-C056](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c056), [AI-N076](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n076), [AI-N074](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n074), [AI-N075](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n075), [AI-C059](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c059).
 
 ## AI-C061
 
@@ -1433,9 +1433,9 @@ A functioning Boston Water Mill and adjacent Granary showed ordinary exchange yi
 
 **Limits:** Whole-building yield receipts on one chain, not an isolated measurement of every modifier, monetary transactions, or an active Storekeeper Service.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C059](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c059), [AI-C062](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c062), [AI-N086](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n086), [AI-N087](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n087).
+Related: [AI-C059](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c059), [AI-C062](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c062), [AI-N086](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n086), [AI-N087](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n087).
 
 ## AI-C062
 
@@ -1449,9 +1449,9 @@ Boston built the selected Quarter, kept and improved its only Base after a distr
 
 **Limits:** One controlled red-thread milestone. The actual city Growth percentage, a fully calibrated automatic policy, native bid magnitudes for buildings or research, broad material retention and a release carrier remain separate work.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-N085](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n085), [AI-C063](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c063), [AI-N083](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n083), [AI-N086](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n086), [AI-N088](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n088), [AI-C061](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c061).
+Related: [AI-N085](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n085), [AI-C063](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c063), [AI-N083](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n083), [AI-N086](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n086), [AI-N088](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n088), [AI-C061](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c061).
 
 ## AI-C063
 
@@ -1465,9 +1465,9 @@ The exact working Boston checkpoint retained the original Cattle Pasture, Water 
 
 **Limits:** A Crippling Blizzard was logged near both plots on turn 207. The initial run did not record the damage source for each plot. This branch stops short of the 150-turn target. AI-C064 covers a separate continuation.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-N088](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n088), [AI-C064](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c064), [AI-C062](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c062).
+Related: [AI-N088](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n088), [AI-C064](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c064), [AI-C062](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c062).
 
 ## AI-C064
 
@@ -1481,9 +1481,9 @@ The exact Boston Cattle Pasture, Quarter, Water Mill, Granary and active Storeke
 
 **Limits:** The earlier Boston blizzard did not recur in this continuation. This demonstrates duration in one established chain. Damage resilience, post-disaster repair, generalized bid calibration and causality of the playback divergence remain open.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C063](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c063), [AI-C062](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c062).
+Related: [AI-C063](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c063), [AI-C062](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c062).
 
 ## AI-C065
 
@@ -1497,9 +1497,9 @@ The control built Campus over Cattle. The main CSC publisher supplied finite dis
 
 **Limits:** The isolated study supplied original seat roles for this old save. The observed score count covers the full publication, and the comparison verifies one physical supplier outcome. The replay does not qualify normal-start role capture, destructive Builder work, general calibration or Workshop delivery.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C062](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c062), [AI-N086](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n086), [AI-N088](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n088), [AI-N090](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n090).
+Related: [AI-C062](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c062), [AI-N086](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n086), [AI-N088](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n088), [AI-N090](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n090).
 
 ## AI-C066
 
@@ -1513,9 +1513,9 @@ Both arms ran the same automatic district policy. Adding the Builder allowance k
 
 **Limits:** The saved fixture supplied original seat roles. It qualifies a forecast-stage intervention for one supplier. Safe alternative completion, already assigned work, normal starts, direct harvest routes and Workshop delivery remain open.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C065](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c065), [AI-N091](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n091), [AI-N092](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n092).
+Related: [AI-C065](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c065), [AI-N091](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n091), [AI-N092](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n092).
 
 ## AI-C067
 
@@ -1529,9 +1529,9 @@ Cattle remained available after the Pasture was destroyed, but the stock replay 
 
 **Limits:** The Wonder reservation identifies a competing claim. Its lifetime and causal impact on Builder assignment need a matched test. The occupied queue does not establish that an available Mill repair would lose a fresh production decision. No recovery intervention was tested.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C066](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c066), [AI-N093](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n093), [AI-C063](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c063).
+Related: [AI-C066](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c066), [AI-N093](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n093), [AI-C063](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c063).
 
 ## AI-C068
 
@@ -1545,9 +1545,9 @@ The main publisher protected critical supplier sites from new Wonder placement s
 
 **Limits:** Averted a newly selected Wonder claim in one replay. Safe alternative construction, cancellation of an existing claim and independent recovery of the Pasture or Mill remain unproven.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C065](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c065), [AI-C066](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c066), [AI-N094](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n094), [AI-C067](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c067).
+Related: [AI-C065](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c065), [AI-C066](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c066), [AI-N094](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n094), [AI-C067](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c067).
 
 ## AI-C069
 
@@ -1561,9 +1561,9 @@ The late Water Mill repair lost a queue slot to Encampment and executed when the
 
 **Limits:** Two states in the same world, one with controlled Mill damage. This does not establish general recovery across seeds, repaired Quarters or customers, nor supplier recovery after destruction.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C068](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c068), [AI-C067](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c067), [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-N094](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n094).
+Related: [AI-C068](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c068), [AI-C067](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c067), [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-N094](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n094).
 
 ## AI-C070
 
@@ -1577,9 +1577,9 @@ Boston retained a positive Pasture forecast while another ordinary improvement t
 
 **Limits:** One controlled supplier-loss scenario. Protection and a positive recovery preference need separate causal checks. The same fixture does not establish natural recovery or cross-seed reliability.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C066](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c066), [AI-C068](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c068), [AI-N096](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n096), [AI-C069](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c069).
+Related: [AI-C066](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c066), [AI-C068](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c068), [AI-N096](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n096), [AI-C069](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c069).
 
 ## AI-C071
 
@@ -1593,9 +1593,9 @@ The main CSC publisher enabled CE Builder protection on the exact missing suppli
 
 **Limits:** The CE receipts group writes by publication. They do not establish whether the relevant selector read that score before it committed or whether the job reused a prior location. Earlier protection and execution revalidation are separate questions.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C066](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c066), [AI-C070](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c070), [AI-N092](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n092), [AI-N096](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n096).
+Related: [AI-C066](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c066), [AI-C070](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c070), [AI-N092](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n092), [AI-N096](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n096).
 
 ## AI-C072
 
@@ -1609,9 +1609,9 @@ With protection live from turn 69, the relevant Farm selector read the ineligibl
 
 **Limits:** One controlled missing-Pasture fixture. Neither arm restored Storekeeper by 81. The turn-72 failure and this replay leave harvests already committed when protection begins unverified.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C066](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c066), [AI-C070](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c070), [AI-C071](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c071), [AI-N096](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n096).
+Related: [AI-C066](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c066), [AI-C070](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c070), [AI-C071](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c071), [AI-N096](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n096).
 
 ## AI-C073
 
@@ -1625,9 +1625,9 @@ With Builder protection held constant, a positive Pasture adjustment changed the
 
 **Limits:** One controlled missing-improvement fixture. The diagnostic adjustment still needs reusable CE and CSC integration. The study does not qualify fresh seeds, general Builder supply, or repair of a pillaged improvement.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C069](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c069), [AI-C071](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c071), [AI-C072](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c072), [AI-N092](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n092), [AI-N096](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n096).
+Related: [AI-C069](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c069), [AI-C071](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c071), [AI-C072](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c072), [AI-N092](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n092), [AI-N096](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n096).
 
 ## AI-C074
 
@@ -1641,9 +1641,9 @@ After the Irrigation tree had reserved the Cattle, rejecting the ready clearance
 
 **Limits:** One diagnostic fixture and one known Builder, plot and route. The replay verifies subsequent site access and output. It does not establish general cancellation semantics, cover other destructive operations, or ship a reusable CE execution guard.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C072](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c072), [AI-C073](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c073), [AI-C071](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c071), [AI-N097](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n097).
+Related: [AI-C072](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c072), [AI-C073](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c073), [AI-C071](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c071), [AI-N097](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n097).
 
 ## AI-C075
 
@@ -1657,9 +1657,9 @@ The main CSC gameplay publisher staged a compatible Pasture preference through C
 
 **Limits:** One controlled missing-Pasture fixture without Frida. Unique replacement and pillaged supplier branches still need runtime coverage. The samples do not establish cumulative duration or fresh-game reliability.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C069](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c069), [AI-C074](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c074), [AI-C073](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c073), [AI-N092](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n092).
+Related: [AI-C069](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c069), [AI-C074](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c074), [AI-C073](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c073), [AI-N092](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n092).
 
 ## AI-C076
 
@@ -1673,9 +1673,9 @@ The Wonder-protected continuation retained a viable Cattle deposit. Boston did n
 
 **Limits:** Single natural trajectory. The logs do not establish the Mill's value at each decision, or whether investment would have been preferable to late science and military commitments.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-N094](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n094), [AI-C068](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c068), [AI-C069](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c069), [AI-C075](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c075).
+Related: [AI-N094](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n094), [AI-C068](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c068), [AI-C069](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c069), [AI-C075](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c075).
 
 ## AI-C077
 
@@ -1689,9 +1689,9 @@ CSC published its protected supplier sites to the CE Clear Plot gate. After the 
 
 **Limits:** One observed Clear Plot harvest route. Feature removal, direct harvest and non-harvest improvement replacement still need separate coverage. No cumulative or fresh-game qualification.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C075](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c075), [AI-C076](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c076), [AI-C074](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c074), [AI-N097](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n097).
+Related: [AI-C075](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c075), [AI-C076](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c076), [AI-C074](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c074), [AI-N097](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n097).
 
 ## AI-C078
 
@@ -1705,9 +1705,9 @@ On the protected natural-damage branch, Boston's Mill passed six native building
 
 **Limits:** The Mill cache and the Academy's effective value are different stages. The trace did not measure the Mill's effective operand or the subsequent unit and project comparison, so it does not calibrate a repair bid or explain the fallback in full.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C069](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c069), [AI-C076](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c076), [AI-N094](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n094).
+Related: [AI-C069](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c069), [AI-C076](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c076), [AI-N094](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n094).
 
 ## AI-C079
 
@@ -1721,9 +1721,9 @@ In Boston's turn-261 replay the Mill lost the effective building comparison to M
 
 **Limits:** One comparison on one branch. The failed project's score does not calibrate repair benefit, and its rejection gate was not isolated.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C078](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c078), [AI-N098](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n098).
+Related: [AI-C078](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c078), [AI-N098](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n098).
 
 ## AI-C080
 
@@ -1737,9 +1737,9 @@ A +98304 Q8 diagnostic preference made the Water Mill the building winner. The p
 
 **Limits:** No Mill request or successful repair in this pass. The preference was a diagnostic register adjustment, not a calibrated CSC release policy. Filtering an unavailable project may admit an earlier contract before default building choice.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C079](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c079), [AI-N098](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n098).
+Related: [AI-C079](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c079), [AI-N098](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n098).
 
 ## AI-C081
 
@@ -1753,9 +1753,9 @@ The corrected normal-start CSC publisher delivered positive owned-site bids to C
 
 **Limits:** One start and short window. The bid reached a proposal, but no major-AI Bakers choice divergence, completion or active Storekeeper was observed by 45. No tile purchase was involved.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C061](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c061), [AI-N099](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n099).
+Related: [AI-C061](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c061), [AI-N099](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n099).
 
 ## AI-C082
 
@@ -1769,9 +1769,9 @@ Checking native CanAdvance before a project could take the lead let Boston choos
 
 **Limits:** Scoped diagnostic on one save. Both arms lacked a working Mill, Pasture and Storekeeper. This did not calibrate or ship a repair policy.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C080](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c080), [AI-C079](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c079).
+Related: [AI-C080](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c080), [AI-C079](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c079).
 
 ## AI-C083
 
@@ -1785,9 +1785,9 @@ Boston executed an existing Theater Square contract, then repaired its Water Mil
 
 **Limits:** One controlled loss with intact supply, customer and Feudalism. No calibrated repair bid, joint-damage result or duration after recovery was measured.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C080](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c080), [AI-C082](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c082).
+Related: [AI-C080](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c080), [AI-C082](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c082).
 
 ## AI-C084
 
@@ -1801,9 +1801,9 @@ At the turn-100 normal-start endpoint, Alexandria Troas had its Quarter, Water M
 
 **Limits:** No matched untuned arm to 100. The Builder logs establish competing work and scoring but not why the Pasture failed admission or whether a reachable Builder could execute it. No qualification claim.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C073](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c073), [AI-C081](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c081).
+Related: [AI-C073](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c073), [AI-C081](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c081).
 
 ## AI-C085
 
@@ -1817,9 +1817,9 @@ The native ordinary improvement selector chose another Pasture in all three open
 
 **Limits:** One save and bounded trace. No stronger bid or Builder assignment to the Bakers supplier was tested. Its Pasture and Storekeeper remained absent at the endpoint.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C073](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c073), [AI-C084](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c084).
+Related: [AI-C073](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c073), [AI-C084](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c084).
 
 ## AI-C086
 
@@ -1833,9 +1833,9 @@ An extra 6144 Q8 made the Bakers supplier win all three open Pasture comparisons
 
 **Limits:** A scoped diagnostic amount on one save. It establishes a choice and assignment effect, with movement, execution, payout and reusable calibration still open.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C085](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c085).
+Related: [AI-C085](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c085).
 
 ## AI-C087
 
@@ -1849,9 +1849,9 @@ On the same turn-112 save, the retained extra Pasture bid redirected the new ord
 
 **Limits:** Scoped diagnostic amount, one normal-start-derived chain, and a short Service window. This does not establish integrated use of the wider amount or qualify general play.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C086](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c086).
+Related: [AI-C086](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c086).
 
 ## AI-C088
 
@@ -1865,9 +1865,9 @@ The main CSC publisher and widened CE cap delivered a 14336 Q8 Pasture bid witho
 
 **Limits:** The save already carries the earlier diagnostic history. The wider cap and 56-unit ready-chain preference remain development calibration and need fresh-game, multi-chain and duration validation.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C087](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c087).
+Related: [AI-C087](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c087).
 
 ## AI-C089
 
@@ -1881,9 +1881,9 @@ In a normal-start game the integrated supplier preference reached native scoring
 
 **Limits:** One seed, one working chain and six active turns. No lower-cap or untuned arm to 125. It does not qualify duration, multi-chain performance or other maps.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C084](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c084), [AI-C088](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c088).
+Related: [AI-C084](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c084), [AI-C088](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c088).
 
 ## AI-C090
 
@@ -1897,9 +1897,9 @@ The Wind Mill passed native requirements and scored 93359 Q8 in the ordinary 0/0
 
 **Limits:** No score change. The two observed queue passes used existing offers, so these traces do not establish a Mill-versus-contract comparison. Melbourne did not construct the Mill by 134.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C078](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c078), [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-C089](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c089).
+Related: [AI-C078](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c078), [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-C089](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c089).
 
 ## AI-C091
 
@@ -1913,9 +1913,9 @@ A matched diagnostic made the eligible Wind Mill win the building nomination at 
 
 **Limits:** No observed Wind Mill production or Melbourne Service by 134. The interval ended while the Commercial Hub was in production, before the Wind Mill offer could compete at the next opening.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-N023](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n023), [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-C090](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c090).
+Related: [AI-N023](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n023), [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-C090](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c090).
 
 ## AI-C092
 
@@ -1929,9 +1929,9 @@ The nominated Mill offer refreshed from 93184 to 141617 Q8 and the native queue 
 
 **Limits:** One city and one pair of continuations. Exact unit and project gate operands were captured only in the control. The earlier nomination used a diagnostic adjustment whose amount has not been generalised.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-C091](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c091).
+Related: [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-C091](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c091).
 
 ## AI-C093
 
@@ -1945,9 +1945,9 @@ CSC published a bounded preference for the ready chain. CE increased the ordinar
 
 **Limits:** One saved city and a one-turn integrated payout window. The bounded 448-unit preference is an initial fixture calibration. Water Mill behavior, wider balance, mature-game overhead and fresh-start repeatability remain open.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-N020](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n020), [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-C092](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c092).
+Related: [AI-N020](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n020), [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-C092](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c092).
 
 ## AI-C094
 
@@ -1961,9 +1961,9 @@ Ancyra could build the Granary but it lost two ordinary comparisons to Castle. A
 
 **Limits:** One city and a short interval. The measured margins do not value the two-building investment or prove how a Granary offer would compete at another opening.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-N020](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n020), [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-N102](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n102), [AI-C093](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c093).
+Related: [AI-N020](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n020), [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-N102](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n102), [AI-C093](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c093).
 
 ## AI-C095
 
@@ -1977,9 +1977,9 @@ The legal Granary reached the ordinary nomination at 46458 Q8. Library won at 11
 
 **Limits:** One city and one ordinary comparison. The margin measures competition with Library here. It does not price the whole exchange or establish that a Granary offer would win production.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-N020](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n020), [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-C094](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c094).
+Related: [AI-N020](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n020), [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-C094](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c094).
 
 ## AI-C096
 
@@ -1993,9 +1993,9 @@ A one-shot preference increased the ordinary Granary comparison from 46458 to 12
 
 **Limits:** The Theater Square was still in progress at 164. No Granary completion, exchange or Service observed. The diagnostic crosses a measured gap and does not estimate a general preference.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C091](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c091), [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-C095](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c095).
+Related: [AI-C091](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c091), [AI-N025](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n025), [AI-C095](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c095).
 
 ## AI-C097
 
@@ -2009,9 +2009,9 @@ Trebizond purchased Granary contract 3238 on turn 164 without a further score ad
 
 **Limits:** One post-nomination case. The late endpoint cannot establish pre-damage exchange. The exact Gold cost and threshold operands were not captured.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-N103](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n103), [AI-C096](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c096).
+Related: [AI-N103](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n103), [AI-C096](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c096).
 
 ## AI-C098
 
@@ -2025,9 +2025,9 @@ CE logged the ready-chain Farm bid on Maize 2100, raising it from 58005 to 72341
 
 **Limits:** Development continuation, two measured turns in the new chain and no matched no-bid arm for Charleston. The observations do not establish the bid's causal margin or long-run qualification.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C088](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c088), [AI-C089](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c089).
+Related: [AI-C088](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c088), [AI-C089](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c089).
 
 ## AI-C099
 
@@ -2041,9 +2041,9 @@ After the native purchase, the Granary produced two Food against base one and th
 
 **Limits:** One working ordinary exchange snapshot. It does not establish Trebizond Storekeeper or a reusable bid amount.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C097](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c097).
+Related: [AI-C097](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c097).
 
 ## AI-C100
 
@@ -2057,9 +2057,9 @@ Four read-only BuildingValue calls admitted all four Granary-owned Mill yield ro
 
 **Limits:** One city's stream and an approximate marginal Food value. Production, Gold, future Storekeeper, other cities and a live unique replacement remain unpriced.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-N026](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n026), [AI-N076](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n076), [AI-C099](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c099).
+Related: [AI-N026](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n026), [AI-N076](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n076), [AI-C099](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c099).
 
 ## AI-C101
 
@@ -2073,9 +2073,9 @@ The clean CE replay logged the exact 4608 Q8 addition to Trebizond's Granary, fr
 
 **Limits:** One native comparison in one saved city. The policy delivered its Food term and preserved the competing choice. It has not yet changed an ordinary-start Granary selection or verified a live unique replacement.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C095](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c095), [AI-C100](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c100).
+Related: [AI-C095](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c095), [AI-C100](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c100).
 
 ## AI-C102
 
@@ -2089,9 +2089,9 @@ Same-player intrinsic yield references put one Production and one Gold at about 
 
 **Limits:** One player's strategic weights and one income window. The calibrated bid is a coarse preference for an existing working Mill, with no deferred benefit or live unique-replacement claim.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C099](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c099), [AI-C100](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c100).
+Related: [AI-C099](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c099), [AI-C100](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c100).
 
 ## AI-C103
 
@@ -2105,9 +2105,9 @@ The packaged CSC policy and reviewed CE changed Trebizond's Granary from 46458 t
 
 **Limits:** One saved city. This verifies delivery and the preserved choice at that opening. Native selection and resulting exchanges across ordinary starts still need evidence.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C101](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c101), [AI-C102](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c102).
+Related: [AI-C101](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c101), [AI-C102](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c102).
 
 ## AI-C104
 
@@ -2121,9 +2121,9 @@ Integrated CE applied the 448-point Wind Mill nomination preference in Melbourne
 
 **Limits:** No same-package no-bid arm for this run. The evidence establishes delivery, a purchase and realised Service, with no causal estimate or general calibration of 448 points.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C093](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c093), [AI-N103](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n103).
+Related: [AI-C093](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c093), [AI-N103](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n103).
 
 ## AI-C105
 
@@ -2137,9 +2137,9 @@ In an ordinary-start development game, Launceston bought a Water Mill on 181. Th
 
 **Limits:** One city and no matched no-bid arm. The sequence proves live delivery and follow-through. It cannot establish that the bid changed the winner. Activation was too late for 100 active turns by the endpoint.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C103](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c103), [AI-N103](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n103).
+Related: [AI-C103](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c103), [AI-N103](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n103).
 
 ## AI-C106
 
@@ -2153,9 +2153,9 @@ Heidelberg first operated Storekeeper on 178. It was inactive on 184–186. The 
 
 **Limits:** The damage source was not identified. This is a supplier repair through the ordinary AI and does not isolate a treatment effect or cover Mill or Granary damage.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C087](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c087), [AI-C088](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c088).
+Related: [AI-C087](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c087), [AI-C088](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c088).
 
 ## AI-C107
 
@@ -2169,9 +2169,9 @@ The native district policy deducted 24576 Q8 from Heidelberg's Dam on its only a
 
 **Limits:** No matched control or counterfactual ranking of other Dam sites. The finite deduction demonstrably allowed this loss. The evidence does not establish the next best site or the correct replacement policy.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C106](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c106).
+Related: [AI-C106](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c106).
 
 ## AI-C108
 
@@ -2185,9 +2185,9 @@ The integrated Builder preference raised Melbourne's exact Rice Farm candidate f
 
 **Limits:** No matched no-bid arm. The logs verify delivery, legal rebuild and restored Service. They do not identify the source of the loss or establish that the preference changed the job choice.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C104](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c104), [AI-C106](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c106).
+Related: [AI-C104](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c104), [AI-C106](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c106).
 
 ## AI-C109
 
@@ -2201,9 +2201,9 @@ A Lua regression fixture reproduced two identical 13312 Q8 nomination entries fo
 
 **Limits:** Offline packet evidence. Live shared-customer choice and the separate marginal value of a second Mill remain unmeasured.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C102](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c102).
+Related: [AI-C102](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c102).
 
 ## AI-C110
 
@@ -2217,9 +2217,9 @@ With the same seed and integrated 14336 Q8 supplier preference, the player 2 Qua
 
 **Limits:** Same setup is not a matched intervention. The successful branch proves repeat live follow-through, not that the preference changed native ranking. The turn-154 scope guard skipped the native observer because the supplier already worked.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C088](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c088).
+Related: [AI-C088](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c088).
 
 ## AI-C111
 
@@ -2233,9 +2233,9 @@ Eleven of 15 ordinary proposal checks in Alexandria Troas found an existing tree
 
 **Limits:** One successful branch. The trace does not isolate why the charged Builders were unavailable on 109, or explain the divergent original branch. It does not isolate the preference from the stock ranking.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C088](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c088), [AI-C110](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c110), [AI-N104](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n104).
+Related: [AI-C088](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c088), [AI-C110](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c110), [AI-N104](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n104).
 
 ## AI-C112
 
@@ -2249,9 +2249,9 @@ Seven opening forecasts credited +1 Production and +1 Gold to the legal unbuilt 
 
 **Limits:** One city's forecast. The estimate is approximate and no Food-only bid was applied. Supplier readiness, later Service and other cities' weights were not priced.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C099](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c099), [AI-C102](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c102), [AI-N026](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n026).
+Related: [AI-C099](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c099), [AI-C102](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c102), [AI-N026](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n026).
 
 ## AI-C113
 
@@ -2265,9 +2265,9 @@ The ordinary improvement tree selected a Farm on Melbourne's bare Rice, reserved
 
 **Limits:** Short window with native offer tracing scoped to Melbourne. It does not isolate the failed recruitment or show whether other cities revalidated and ranked the accepted offer when their queues reopened.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C111](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c111), [AI-C112](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c112), [AI-N104](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n104).
+Related: [AI-C111](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c111), [AI-C112](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c112), [AI-N104](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n104).
 
 ## AI-C114
 
@@ -2281,9 +2281,9 @@ Using the city's observed Food surplus, same-player Engineer weights and Mill in
 
 **Limits:** Sensitivity calculation for this fixture with no delays or costs, the Farm worked, and the observed pre-Farm surplus. The inactive Storekeeper roots did not return a native score. The result does not set a universal Mill preference or price a different city.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C112](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c112), [AI-C113](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c113), [AI-N105](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n105).
+Related: [AI-C112](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c112), [AI-C113](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c113), [AI-N105](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n105).
 
 ## AI-C115
 
@@ -2297,9 +2297,9 @@ All six Australian cities accepted the Rice Farm's Builder offer at 76800 Q8. It
 
 **Limits:** One diagnostic with the Rice Farm removed. The competing Builder was queued for Sydney's Farm but had not completed by the endpoint. The reason the nearby Builder was unavailable remains unresolved.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C113](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c113), [AI-C114](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c114), [AI-N004](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n004), [AI-N104](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n104).
+Related: [AI-C113](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c113), [AI-C114](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c114), [AI-N004](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n004), [AI-N104](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n104).
 
 ## AI-C116
 
@@ -2313,9 +2313,9 @@ Builder 2752514 repaired Sydney's Farm, then Canberra reassigned it and built an
 
 **Limits:** One shared-worker conflict. Establishes availability and execution in this fixture. It does not show how to reorder work across cities or establish the marginal value of another Builder.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C113](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c113), [AI-C115](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c115), [AI-N104](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n104).
+Related: [AI-C113](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c113), [AI-C115](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c115), [AI-N104](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n104).
 
 ## AI-C117
 
@@ -2329,9 +2329,9 @@ The closed turn-200 run recorded 69 active Storekeeper turns in Alexandria Troas
 
 **Limits:** Development repeat of the same seeds with divergent later decisions. Qualification still requires three chains each reaching 100 active turns. This run did not show Alexandria's repair or reproduce Heidelberg's Dam conflict.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C107](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c107), [AI-C110](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c110), [AI-C116](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c116).
+Related: [AI-C107](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c107), [AI-C110](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c110), [AI-C116](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c116).
 
 ## AI-C118
 
@@ -2345,9 +2345,9 @@ All ten observed building comparisons failed the Water Mill's requirements. Two 
 
 **Limits:** Shows the building requirement failure and absence of an observed Mill offer. Does not establish whether the Quarter can legally repair or whether stock AI values its repair against other districts.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C117](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c117), [AI-N107](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n107), [AI-C069](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c069).
+Related: [AI-C117](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c117), [AI-N107](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n107), [AI-C069](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c069).
 
 ## AI-C119
 
@@ -2361,9 +2361,9 @@ The existing Quarter passed the native build-operation check at turn 200. Twelve
 
 **Limits:** The effective turn-209 threshold remains unobserved. The repair score was below both winners independently of that threshold. Eventual stock recovery and the amount of any missing CSC benefit remain open.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C118](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c118), [AI-N107](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n107), [AI-N011](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n011).
+Related: [AI-C118](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c118), [AI-N107](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n107), [AI-N011](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n011).
 
 ## AI-C120
 
@@ -2377,9 +2377,9 @@ On turn 201 a separate native district tree decoded the pillaged Quarter, reserv
 
 **Limits:** The request value invalidates an ordinary-price comparison. The shared controller lost its tuner context on turn 202. Queue execution, native expiry and Service recovery were not established.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C119](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c119).
+Related: [AI-C119](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c119).
 
 ## AI-C121
 
@@ -2393,9 +2393,9 @@ The native plot getter returned 1445266 Q8. Zero trigger base and bonus left the
 
 **Limits:** One matched diagnostic. The Quarter repair succeeded while the Water Mill remained pillaged. This does not establish reusable admission, Mill repair or active Storekeeper.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C120](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c120), [AI-C119](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c119).
+Related: [AI-C120](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c120), [AI-C119](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c119).
 
 ## AI-C122
 
@@ -2409,9 +2409,9 @@ After the Quarter repair, the pillaged Water Mill passed the production and ordi
 
 **Limits:** One naturally damaged chain and a scoped Quarter admission diagnostic. Reusable CE delivery, restart-safe deduplication and ordinary-start qualification remain open.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C121](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c121), [AI-N107](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n107).
+Related: [AI-C121](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c121), [AI-N107](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n107).
 
 ## AI-C123
 
@@ -2425,9 +2425,9 @@ The integrated CSC publisher sent one repair identity. The separate CE dependenc
 
 **Limits:** Verifies one packaged development replay and duplicate handling within a single context. AI-C124 covers an active-repair reload. Ordinary-start qualification remains open.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C124](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c124), [AI-C121](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c121), [AI-C122](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c122).
+Related: [AI-C124](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c124), [AI-C121](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c121), [AI-C122](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c122).
 
 ## AI-C124
 
@@ -2441,9 +2441,9 @@ GameCore submitted Alexandria's Quarter repair as request 4421 on 201 and retain
 
 **Limits:** One outstanding native repair carried through a clean reload. Does not establish ordinary-start recovery rates, the eventual Mill repair in this arm or mature-empire overhead.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C123](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c123).
+Related: [AI-C123](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c123).
 
 ## AI-C125
 
@@ -2457,9 +2457,9 @@ The Wind Mill and Granary were legal in separate exact-source observations. Wall
 
 **Limits:** One city and window. The margins measure specific native competitors. A useful chain valuation still needs the timing and benefits of each candidate and its complement.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C094](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c094).
+Related: [AI-C094](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c094).
 
 ## AI-C126
 
@@ -2473,9 +2473,9 @@ All 247 interior turns were observed. Melbourne reached 132 active Storekeeper t
 
 **Limits:** One recurring development setup. Only one chain reached 100 active turns. The repeat observed supplier recovery and permanent loss, and did not exercise the new Quarter admission in ordinary play.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C106](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c106), [AI-C107](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c107), [AI-C123](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c123).
+Related: [AI-C106](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c106), [AI-C107](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c107), [AI-C123](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c123).
 
 ## AI-C127
 
@@ -2489,9 +2489,9 @@ Native UI checks admitted plots 1169 and 1317, with equal flood coverage. Plot 1
 
 **Limits:** One city, with equal flood prevention at completion and distinct underlying land values. AI-C128 records the alternative's threshold and the matched exclusion.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C107](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c107), [AI-C126](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c126), [AI-C128](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c128), [AI-N110](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n110).
+Related: [AI-C107](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c107), [AI-C126](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c126), [AI-C128](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c128), [AI-N110](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n110).
 
 ## AI-C128
 
@@ -2505,9 +2505,9 @@ A one-comparison diagnostic made the sole Maize plot ineligible without writing 
 
 **Limits:** One controlled comparison and short Service window. Harbor completion, later decisions, all other district consumers and reusable CE delivery remain separate checks.
 
-- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
+- [Evidence: csc-ai-bakers-natural-research-20261106.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-bakers-natural-research-20261106.md)
 
-Related: [AI-C127](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c127), [AI-N110](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n110).
+Related: [AI-C127](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c127), [AI-N110](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n110).
 
 ## AI-C129
 
@@ -2521,9 +2521,9 @@ The three turn-200 games had 6, 3 and 4 Bakers chains with at least one confirme
 
 **Limits:** Only one Bakers chain reached 100 cumulative active turns. AI-C130 adds the later matched baseline. Tailors Service properties and Bakers native effects are separate measures. The CE branch and any other placement paths require separate qualification.
 
-- [Evidence: csc-ai-integrated-stage-two-20261108.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-integrated-stage-two-20261108.md)
+- [Evidence: csc-ai-integrated-stage-two-20261108.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-integrated-stage-two-20261108.md)
 
-Related: [AI-C126](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c126), [AI-C128](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c128), [AI-C130](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c130).
+Related: [AI-C126](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c126), [AI-C128](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c128), [AI-C130](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c130).
 
 ## AI-C130
 
@@ -2537,9 +2537,9 @@ Three normal-start pairs yielded 2 Bakers chains and 94 confirmed chain-turns wi
 
 **Limits:** Three paired starts measure the combined tuning package. The comparison cannot assign an effect to an individual connector or explain the economic differences. Economy values are endpoint rates and stocks. Later-stage Services and Tailors lack an independent per-turn payout audit.
 
-- [Evidence: csc-ai-integrated-stage-two-20261108.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-integrated-stage-two-20261108.md)
+- [Evidence: csc-ai-integrated-stage-two-20261108.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-integrated-stage-two-20261108.md)
 
-Related: [AI-C129](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c129), [AI-C131](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c131).
+Related: [AI-C129](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c129), [AI-C131](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c131).
 
 ## AI-C131
 
@@ -2553,9 +2553,9 @@ Status: accepted. Evidence: runtime.
 
 **Limits:** Score samples cap at 64 edits per publication window. An observed edit does not prove a changed winner, and the lack of a sample does not establish an untouched choice. Endpoint materials may differ from those at placement.
 
-- [Evidence: csc-ai-integrated-stage-two-20261108.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-integrated-stage-two-20261108.md)
+- [Evidence: csc-ai-integrated-stage-two-20261108.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-integrated-stage-two-20261108.md)
 
-Related: [AI-C130](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c130).
+Related: [AI-C130](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c130).
 
 ## AI-C132
 
@@ -2569,9 +2569,9 @@ Relative to v2, the shared policy completed 13 versus 20 Bakers Quarters, with f
 
 **Limits:** The treatment changed weak-site scoring, customer placement bids and shared Stage 2 planning together. A published Harbor offer does not prove native selection or construction. Only Bakers had an independent per-turn Service effect audit.
 
-- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
+- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
 
-Related: [AI-C130](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c130), [AI-C131](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c131).
+Related: [AI-C130](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c130), [AI-C131](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c131).
 
 ## AI-C133
 
@@ -2585,9 +2585,9 @@ The matched Fractal replay observed native score writes for all 28 exact Harbor 
 
 **Limits:** A selector return does not prove construction or causation. No native repair offer or harvest rejection occurred in the replay. The Lighthouse result is specific to four windows, and it does not identify why the comparison did not run.
 
-- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
+- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
 
-Related: [AI-C132](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c132).
+Related: [AI-C132](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c132).
 
 ## AI-C134
 
@@ -2601,9 +2601,9 @@ Continuing Kőszeg from the archived turn-200 receipt save with the same package
 
 **Limits:** This shows delivery at an observed comparison and does not isolate a causal effect on the eventual city purchase. The original four windows had forecast exposure and zero ordinary writes. The separate Frida arm established call timing but interfered with the CE caller check.
 
-- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
+- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
 
-Related: [AI-C133](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c133), [AI-N111](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n111).
+Related: [AI-C133](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c133), [AI-N111](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n111).
 
 ## AI-C135
 
@@ -2617,9 +2617,9 @@ In a normal-start Fractal test of the revised CSC placement planner, a Tailors c
 
 **Limits:** The pending example establishes Lua publication. The bounded native samples do not identify a write or a winning placement for that exact offer. One seed did not exercise a strong Tailors offer and cannot qualify the placement policy.
 
-- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
+- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
 
-Related: [AI-C132](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c132), [AI-C133](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c133).
+Related: [AI-C132](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c132), [AI-C133](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c133).
 
 ## AI-C136
 
@@ -2633,9 +2633,9 @@ On the same 839 owned legal pairs from three turn-200 positions, the expanded cu
 
 **Limits:** The evidence establishes planner output on the loaded states. No game decision or placement was observed in either survey. The single future neighbor follows the heuristic's readiness and traversal ordering and need not maximize possible adjacency.
 
-- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
+- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
 
-Related: [AI-C135](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c135).
+Related: [AI-C135](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c135).
 
 ## AI-C137
 
@@ -2649,9 +2649,9 @@ Matched Aachen replays found that Tailors plot 1094 was 45056 Q8 higher at the o
 
 **Limits:** The effective reservation threshold was not resolved, the Encampment led by at least 803821 Q8, and no Tailors construction contract was observed in either arm. This demonstrates score delivery in this case, without a changed native choice or placement.
 
-- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
+- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
 
-Related: [AI-C136](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c136), [AI-N110](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n110).
+Related: [AI-C136](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c136), [AI-N110](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n110).
 
 ## AI-C138
 
@@ -2665,9 +2665,9 @@ Removing only the Bakers deduction on owned plot 472 raised its finished score b
 
 **Limits:** Neither plot contained a district at the ablation endpoint. Neither had viable owned Base supply there. The original frontier winner was outside the owned-site scanner. The evidence proves an individual site and request effect, without establishing better placement quality, Gold spending or reliable weak-site avoidance.
 
-- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
+- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
 
-Related: [AI-C137](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c137), [AI-N069](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n069), [AI-N110](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n110).
+Related: [AI-C137](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c137), [AI-N069](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n069), [AI-N110](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n110).
 
 ## AI-C139
 
@@ -2681,9 +2681,9 @@ A scoped entry lowered Nicopolis frontier plot 398 by 65536 Q8 before acquisitio
 
 **Limits:** Frontier enumeration is a conservative map candidate set that CE filters. Plot 401's full chain quality and eventual foundation were not established. The frontier policy leaves uncertain supply neutral and does not yet price missing customer footprints. The owned-site scan has separate purchase and visibility gaps.
 
-- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
+- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
 
-Related: [AI-C138](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c138), [AI-N069](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n069), [AI-N110](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n110).
+Related: [AI-C138](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c138), [AI-N069](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n069), [AI-N110](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n110).
 
 ## AI-C140
 
@@ -2697,9 +2697,9 @@ The integrated replay retained accepted plot-401 purchase request 4333 on turns 
 
 **Limits:** No positive purchase event validated the four command callbacks in this interval. This command-only observer did not identify an upstream gate; AI-C141 subsequently diagnoses the captured earmarked-funds obstacle. Plot 398's acquisition mechanism remains unresolved. Plot 401 has no known Base but still has unrevealed neighboring land; it is not a demonstrated good chain site. No Quarter foundation or Service benefit was established.
 
-- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
+- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
 
-Related: [AI-C139](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c139), [AI-N069](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n069).
+Related: [AI-C139](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c139), [AI-N069](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n069).
 
 ## AI-C141
 
@@ -2713,9 +2713,9 @@ Eleven targeted Economic attempts on turns 204–214 obtained a positive Nicopol
 
 **Limits:** Combined funds were also insufficient in the captured inputs, but that second native comparison follows the first failing gate. Actual treasury and income were not captured. No paid-command positive control, acquisition, Quarter foundation or improved chain was established. Economic's turn-214 attempt prevents treating that turn's Not Buying anything tree text as cancellation evidence.
 
-- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
+- [Evidence: csc-ai-shared-stage-two-fractal-20261108.md](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-shared-stage-two-fractal-20261108.md)
 
-Related: [AI-C140](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c140), [AI-N069](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n069), [AI-N113](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n113).
+Related: [AI-C140](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c140), [AI-N069](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n069), [AI-N113](https://github.com/hennogous/civ6-ai/blob/main/references/engine/findings.md#ai-n113).
 
 ## AI-C142
 

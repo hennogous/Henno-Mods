@@ -257,7 +257,7 @@ helpers before installation. Henno confirmed the repair; the fresh AE log record
 successful opens of `CSC_BAKERS_Wind_Mill` and `CSC_TAILORS_Storage_L` at 13:52:53
 and 13:53:16 local time on 12 October. Game/cooked-package validation is separate.
 
-From the Henno-Mods repository root, run with the copied revision folder as input:
+From the civsupplychains repository root, run with the copied revision folder as input:
 
 ```powershell
 python project/tools/blender/export_assets.py 'C:\path\to\revision-07-uniform-scale'

@@ -11,7 +11,7 @@ alone and zero with the original Lite rules.
 ## What changed when the Fashion House came earlier
 
 Both replays used the same T150 save on 131226137, player 3. The
-[integrated candidate](https://github.com/hennogous/Henno-Mods/commit/37dc67cd)
+[integrated candidate](https://github.com/hennogous/civsupplychains/commit/37dc67cd)
 kept the research weights. It also offered a producer forecast once
 the working Base and Specialty inputs and both customers were in place.
 

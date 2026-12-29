@@ -115,7 +115,7 @@ if args.install:
   save(xlp,xml.encode())
  registered={e.get('text') for e in E.parse(xlp).findall('.//m_EntryID')}
  assert set(names)<=registered,('Unregistered delivery assets',set(names)-registered)
- project=MOD/'Civ Supply Chains.civ6proj';xml=project.read_text(encoding='utf-8-sig');content=[]
+ project=MOD/'CivSupplyChains.civ6proj';xml=project.read_text(encoding='utf-8-sig');content=[]
  for p in payload:
   rel=str(p.relative_to(STAGE)).replace('/','\\')
   if f'Include="{rel}"' not in xml:content.append(f'    <Content Include="{rel}">\n      <SubType>Content</SubType>\n    </Content>\n')

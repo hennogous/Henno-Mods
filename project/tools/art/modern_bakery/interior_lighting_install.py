@@ -109,7 +109,7 @@ def publish():
   for name in (bp.name,'CSC_Atlas_Modern_E_BAKERS.png'):payload[src.parent/'textures'/name]=(O/'textures'/name).read_bytes()
   if src.stem=='CSC_Level_2_Modern':payload[src.with_suffix('.cn6')]=(O/'native/CSC_Level_2_Modern.cn6').read_bytes()
  # Add texture content entries without rewriting unrelated ModBuddy metadata.
- proj=MOD/'Civ Supply Chains.civ6proj';raw=proj.read_bytes();newline=b'\r\n' if b'\r\n' in raw else b'\n';lines=[]
+ proj=MOD/'CivSupplyChains.civ6proj';raw=proj.read_bytes();newline=b'\r\n' if b'\r\n' in raw else b'\n';lines=[]
  for ident in ('CSC_Atlas_E_BAKERS','CSC_Atlas_Modern_E_BAKERS'):
   for ext in ('dds','tex'):
    path='Textures\\'+ident+'.'+ext;assert path.encode() not in raw;lines.append('    <Content Include="'+path+'"><SubType>Content</SubType></Content>')

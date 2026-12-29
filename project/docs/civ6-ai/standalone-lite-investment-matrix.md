@@ -2,7 +2,7 @@
 
 ## Integrated standalone Lite, sea1
 
-The [pinned candidate](https://github.com/hennogous/Henno-Mods/commit/34588f49)
+The [pinned candidate](https://github.com/hennogous/civsupplychains/commit/34588f49)
 combines weighted prices, earlier terrain previews, the two-site rule,
 the lake check and the revised survey and terrain publication paths.
 All comparisons below use the same T1 opening within the native profiles
@@ -12,7 +12,7 @@ folder and `--arms stock current restore5 sea1 full`.
 
 ### Next integrated comparison, 17 December
 
-The [links1 pin](https://github.com/hennogous/Henno-Mods/commit/fe7d229e)
+The [links1 pin](https://github.com/hennogous/civsupplychains/commit/fe7d229e)
 combines earlier buyer forecasts, the consolidated player demand reader
 and lean1's grouped recovery prices. SQL and Lua are in the main mod.
 Keep the T250 controls, opening saves and the six-yield UI preview.
@@ -2851,8 +2851,8 @@ redirected testing to customer placement before the eighth game.
 | Profile | Treatment |
 |---|---|
 | Stock | CSC gameplay with no CSC guidance |
-| Previous Lite | [Cost-scaled Service research](https://github.com/hennogous/Henno-Mods/commit/c8da4da6) and earlier supplier protection |
-| Candidate | [restore5](https://github.com/hennogous/Henno-Mods/commit/8a5438b8), including the early buyer, Stage 4 pairs, Specialty ranking, no-Base penalty and conditional recovery |
+| Previous Lite | [Cost-scaled Service research](https://github.com/hennogous/civsupplychains/commit/c8da4da6) and earlier supplier protection |
+| Candidate | [restore5](https://github.com/hennogous/civsupplychains/commit/8a5438b8), including the early buyer, Stage 4 pairs, Specialty ranking, no-Base penalty and conditional recovery |
 | Full | Pinned Dev CE and the independent Full planner. Its managed bids cover Bakers and Tailors. The generic connectors also recognize Apothecaries. |
 
 Stock and Lite use the same T1 save per seed. Full requires a separate

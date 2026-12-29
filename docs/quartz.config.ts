@@ -14,7 +14,7 @@ const config: QuartzConfig = {
     enablePopovers: true,
     analytics: null,
     locale: "en-US",
-    baseUrl: process.env.CSC_PUBLIC_BASE_URL || "hennogous.github.io/Henno-Mods",
+    baseUrl: process.env.CSC_PUBLIC_BASE_URL || "hennogous.github.io/civsupplychains",
     ignorePatterns: ["private", "templates", ".obsidian"],
     defaultDateType: "modified",
     theme: {

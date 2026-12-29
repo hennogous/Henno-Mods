@@ -89,4 +89,4 @@ Evidence is under `Desktop/Codex/csc-ce-late-placement-20261105/run-03`.
 `ce-journal.json` has SHA-256
 `306c5486cbcd5caba4c326c1b21f6c707c4440f04ab68c13d77e9a9e5d9ea87a`.
 The command receipts, native AI log slices and `result.json` retain the complete
-decision evidence. [Early and late replay driver](https://github.com/hennogous/Henno-Mods/blob/main/project/tools/native_ai/late_placement/ce_replay.py)
+decision evidence. [Early and late replay driver](https://github.com/hennogous/civsupplychains/blob/main/project/tools/native_ai/late_placement/ce_replay.py)

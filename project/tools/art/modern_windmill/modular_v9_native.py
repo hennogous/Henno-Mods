@@ -32,7 +32,7 @@ def stage(out):
     for f in ('Assets','Geometries','Materials','Textures','CN6','XLPs'):(dst/f).mkdir(parents=True,exist_ok=True)
     # Frozen existing assembly/dependencies, with concurrent edit protection at publication.
     baseline={p.relative_to(MOD).as_posix():sha(p) for d in ('Assets','ArtDefs','XLPs') for p in (MOD/d).glob('*') if p.is_file()}
-    baseline['Civ Supply Chains.civ6proj']=sha(MOD/'Civ Supply Chains.civ6proj')
+    baseline['CivSupplyChains.civ6proj']=sha(MOD/'CivSupplyChains.civ6proj')
     dump(out/'baseline.json',baseline)
     for folder in ('Assets','Geometries','Materials','Textures'):
         for p in (MOD/folder).glob(OLD+'*'):
@@ -186,7 +186,7 @@ def publish(out):
     assert all(i.encode() not in raw for i in newids)
     insert=''.join(f'\n    <Element><m_EntryID text="{i}"/><m_ObjectName text="{i}"/></Element>' for i in newids)
     payload[xlp]=raw.replace(b'</m_Entries>',insert.encode()+b'\n  </m_Entries>');E.fromstring(payload[xlp])
-    project=MOD/'Civ Supply Chains.civ6proj';raw=project.read_bytes();newpaths=[p for p in payload if p.is_relative_to(MOD) and not p.exists()]
+    project=MOD/'CivSupplyChains.civ6proj';raw=project.read_bytes();newpaths=[p for p in payload if p.is_relative_to(MOD) and not p.exists()]
     xml='\n  <ItemGroup>\n'+''.join('    <Content Include="'+str(p.relative_to(MOD))+'"><SubType>Content</SubType></Content>\n' for p in newpaths)+'  </ItemGroup>\n'
     payload[project]=raw.replace(b'</Project>',xml.encode()+b'</Project>');E.fromstring(payload[project])
     rows=[];backup=out/'publication-backup';backup.mkdir(exist_ok=True)

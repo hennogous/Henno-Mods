@@ -106,7 +106,7 @@ The Lua bridge uses the `CSC_ArtProperties` AddGameplayScripts action, LoadOrder
 regenerate the ModBuddy `InGameActionData` inside:
 
 ```text
-Civ Supply Chains/Civ Supply Chains.civ6proj
+Civ Supply Chains/CivSupplyChains.civ6proj
 ```
 
 Do not maintain a tracked root `.modinfo`; the real `.modinfo` is generated into the built mod output and is not versioned here.

@@ -23,7 +23,7 @@ node project/tools/ai_knowledge/verify.mjs
 node project/tools/ai_knowledge/serve.mjs
 ```
 
-Use `--base-url=hennogous.github.io/Henno-Mods/ai` for the Pages build.
+Use `--base-url=hennogous.github.io/civsupplychains/ai` for the Pages build.
 The output is `docs/.ai-handbook/site/`, the content projection is
 `docs/.ai-handbook/content/`, and both are ignored. The generated evidence
 library includes original source text with historical-status banners, source

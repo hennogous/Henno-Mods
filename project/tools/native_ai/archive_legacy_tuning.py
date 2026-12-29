@@ -26,7 +26,7 @@ AI_ACTIONS = {
 }
 AI_CRITERIA = {'CSC_AI_Enabled', 'CSC_AI_RH_0', 'CSC_AI_RH_No_0'}
 METADATA = ('project/modbuddy/CivSupplyChains.actions.json',
-            'Civ Supply Chains/Civ Supply Chains.civ6proj',
+            'Civ Supply Chains/CivSupplyChains.civ6proj',
             'Civ Supply Chains/Settings/Settings.xml', 'Civ Supply Chains/Settings/Settings_Text.xml')
 SOURCE_EXTENSIONS = {'.py', '.lua', '.js', '.sql', '.json', '.md', '.xml', '.txt', '.ps1', '.java', '.bat', '.html'}
 SKIP_PARTS = {'__pycache__', '.git', 'node_modules', '.venv', 'venv', '.pytest_cache', '.cache'}

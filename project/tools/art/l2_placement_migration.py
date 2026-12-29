@@ -489,7 +489,7 @@ def install():
     artdef=MOD/'ArtDefs/CSC_Landmarks.artdef';artdef_raw=artdef.read_bytes()
     assert artdef_raw.count(b'<m_EntryName text="CSC_TEST_Tailor_Wrapper"/>')==1
     artdef_new=artdef_raw.replace(b'<m_EntryName text="CSC_TEST_Tailor_Wrapper"/>',b'<m_EntryName text="CSC_TAILORS_Tailor"/>')
-    project=MOD/'Civ Supply Chains.civ6proj';project_raw=project.read_bytes()
+    project=MOD/'CivSupplyChains.civ6proj';project_raw=project.read_bytes()
     project_new=project_raw
     newitems=[]
     for ext in ['fgx','geo']:

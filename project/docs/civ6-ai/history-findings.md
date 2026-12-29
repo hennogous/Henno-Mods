@@ -14,7 +14,7 @@ The confirmed CSC AI objective is competent, worthwhile supply-chain development
 
 **Limits:** The objective does not prescribe final coefficients or prove any tested package meets it.
 
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-objectives.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-objectives.md)
 - [Evidence](codex://threads/01a12a24-6714-7540-8d23-154b092106fe)
 
 ## AI-H002
@@ -29,9 +29,9 @@ The selective RH screen reduced acquisition spending 195 versus 795 Gold but rea
 
 **Limits:** One scenario, multiple changed inputs, cohort/age differences, observation gaps and late right-censored investment; partial benefits were not measured as causal profit.
 
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-paired-selective-chain-screen-results-20261101.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-progress-and-learnings-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-paired-selective-chain-screen-results-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-progress-and-learnings-20261101.md)
 
 ## AI-H003
 
@@ -45,10 +45,10 @@ Input loading, native value delivery, proposal, selection, execution, completion
 
 **Limits:** This is a measurement rule; it does not supply missing financial observations or causal estimates.
 
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-objectives.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-progress-and-learnings-20261101.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-paired-selective-chain-screen-results-20261101.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/civ6-industrial-zone-decision-boundary-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-objectives.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-progress-and-learnings-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-paired-selective-chain-screen-results-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/civ6-industrial-zone-decision-boundary-20261101.md)
 
 ## AI-H004
 
@@ -62,8 +62,8 @@ The broad optimisation campaign was paused; both November placement observers cl
 
 **Limits:** This records project research state, not a fresh process inventory or authorisation to launch tests.
 
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-native-quarter-placement-weights-20261101.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-native-quarter-placement-weights-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
 - [Evidence](codex://threads/01a12a24-6714-7540-8d23-154b092106fe)
 
 ## AI-H005
@@ -78,8 +78,8 @@ Dated reports and old automation messages preserve preparation, live, repair and
 
 **Limits:** A later date alone does not invalidate earlier evidence; corrections must identify the affected assertion or scope.
 
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-native-quarter-placement-weights-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-native-quarter-placement-weights-20261101.md)
 - [Evidence](codex://threads/01a12a24-6714-7540-8d23-154b092106fe)
 
 ## AI-H006
@@ -94,8 +94,8 @@ The prior PLAYER_PLOT_YIELDS city-iterator mapping was incorrect. PLAYER_PLOT_YI
 
 **Limits:** Not a universal zero-effect claim for placement-specific, nested, live gameplay or other contexts.
 
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-native-quarter-placement-weights-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-native-quarter-placement-weights-20261101.md)
 
 ## AI-H007
 
@@ -109,9 +109,9 @@ An ordinary custom yield can affect citizen allocation and economic output; hidi
 
 **Limits:** Does not claim every private signal leaks in every current profile or quantify each indirect economic effect.
 
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-private-resource-citizen-effects-20261024.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/civ6-district-choice-placement-and-incentives-20261103.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-tuning.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-private-resource-citizen-effects-20261024.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/civ6-district-choice-placement-and-incentives-20261103.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-tuning.md)
 
 ## AI-H008
 
@@ -125,8 +125,8 @@ Both unchanged-weight placement diagnostics stopped at turn 2 after callback vol
 
 **Limits:** Static score-route findings remain valid separately. A future observation requires affordable filtering and its own scoped protocol.
 
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-native-quarter-placement-control-evidence-20261101.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-native-quarter-placement-weights-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-native-quarter-placement-control-evidence-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-native-quarter-placement-weights-20261101.md)
 
 ## AI-H009
 
@@ -140,9 +140,9 @@ The customer-aware planner's future-customer bookkeeping does not prevent compet
 
 **Limits:** Does not establish that every future promise fails or that explicit native reservation is impossible through all interfaces.
 
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-20261101.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-progress-and-learnings-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-progress-and-learnings-20261101.md)
 
 ## AI-H010
 
@@ -156,8 +156,8 @@ The v2 report's pending cold-start validation was later superseded at the capabi
 
 **Limits:** Proves startup capability, not a positive planner candidate, useful placement decision capture or improved chain outcome.
 
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-native-quarter-placement-weights-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-native-quarter-placement-weights-20261101.md)
 
 ## AI-H011
 
@@ -171,10 +171,10 @@ Recovered names/layouts, current source and historical executed packages must re
 
 **Limits:** This practice cannot recover missing observations or prove instrumentation neutrality; unresolved context remains explicit.
 
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/integrations/csc-ai-progress-and-learnings-20261101.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-gamecore-symbol-resource-20261029.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/integrations/csc-ai-progress-and-learnings-20261101.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-gamecore-symbol-resource-20261029.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-future-economy-forecast-20261103.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/csc-ai-customer-aware-planner-v2-native-20261101.md)
 
 ## AI-H012
 
@@ -188,5 +188,5 @@ General author-defined district incentives still need policy, lifecycle and rele
 
 **Limits:** The fixed prototype does not establish a general numerical Lua callback, native generation tracking, arbitrary policy publication or release compatibility. Game delivery, changed choice, construction and economic benefit require distinct evidence.
 
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/civ6-district-choice-placement-and-incentives-20261103.md)
-- [Evidence](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/research/mods/civ6-district-score-prototype-20261103.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/civ6-district-choice-placement-and-incentives-20261103.md)
+- [Evidence](https://github.com/hennogous/civsupplychains/blob/main/project/docs/research/mods/civ6-district-score-prototype-20261103.md)

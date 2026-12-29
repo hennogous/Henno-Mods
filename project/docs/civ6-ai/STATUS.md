@@ -212,7 +212,7 @@ but lost the link when Heh changed hands. Seven of the next 22 Workshop
 decisions followed a customer plan with no visible site cue.
 
 `exchange15` includes the saved-plot review, the construction offer and
-the repair offer. The frozen tracing build matches [the main mod](https://github.com/hennogous/Henno-Mods/commit/2e07d422)
+the repair offer. The frozen tracing build matches [the main mod](https://github.com/hennogous/civsupplychains/commit/2e07d422)
 with Lua SHA-256 prefix `62ddfd2955da` and SQL `9133a53c0e68`.
 Retain `exchange12` for the individual mechanism tests.
 

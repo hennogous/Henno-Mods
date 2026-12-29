@@ -21,7 +21,12 @@ def freeze(repo, base, output, revision='HEAD',runtime_id='d0f3a2ab-4fa6-4a7a-bf
     commit=subprocess.check_output(['git','-C',str(repo),'rev-parse',revision]).decode().strip()
     def content(path):
         return subprocess.check_output(['git','-C',str(repo),'show',commit+':'+path])
-    source=content('Civ Supply Chains/Civ Supply Chains.civ6proj').decode('utf-8-sig')
+    # Historical comparisons may predate the ModBuddy project rename.
+    projects = subprocess.check_output(['git', '-C', str(repo), 'ls-tree', '--name-only', commit,
+                                        '--', 'Civ Supply Chains/CivSupplyChains.civ6proj',
+                                        'Civ Supply Chains/Civ Supply Chains.civ6proj']).decode().splitlines()
+    project_path, = projects
+    source=content(project_path).decode('utf-8-sig')
     document=ET.fromstring(source)
     paths=[row.attrib['Include'] for row in document.findall('.//{*}Content')]
     if len(paths)!=len({p.replace('\\','/').casefold() for p in paths}):
@@ -51,7 +56,7 @@ def freeze(repo, base, output, revision='HEAD',runtime_id='d0f3a2ab-4fa6-4a7a-bf
         DestinationFiles='$(BuildDir)\\Platforms\\%(_AcceptedArt.RecursiveDir)%(_AcceptedArt.Filename)%(_AcceptedArt.Extension)')
     ET.SubElement(target,'{'+ns+'}Copy',SourceFiles=str(base/'CSC/Civ_Supply_Chains.dep'),
         DestinationFolder='$(BuildDir)')
-    project=inputs/'Civ Supply Chains.civ6proj'
+    project=inputs/'CivSupplyChains.civ6proj'
     ET.register_namespace('',ns)
     ET.ElementTree(document).write(project,encoding='utf-8',xml_declaration=True)
     sdk=Path("C:/Program Files (x86)/Steam/steamapps/common/Sid Meier's Civilization VI SDK/ModBuddy/Extensions/Application")

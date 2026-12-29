@@ -270,7 +270,7 @@ def publish():
     assert all(sha(LIB/'Current'/p)==h for p,h in library_before.items())
     assert json.loads((LIB/'CURRENT.json').read_text())['release']=='2026-10-24_Shared_01_r044'
     retire=json.loads((OUT/'retire.json').read_text());newfiles={p.relative_to(OUT/'staged').as_posix():p for p in (OUT/'staged').rglob('*') if p.suffix in ['.ast','.geo','.fgx','.mtl','.tex','.dds']}
-    project=MOD/'Civ Supply Chains.civ6proj';project_before=project.read_bytes()
+    project=MOD/'CivSupplyChains.civ6proj';project_before=project.read_bytes()
     def strip(m):return b'' if m.group(1).decode().replace('\\','/') in retire else m.group(0)
     updated=re.sub(rb'(?m)^[ \t]*<Content\s+Include="([^"]+)"[^>]*(?:/>|>.*?</Content>)[ \t]*\r?\n',strip,project_before,flags=re.S)
     additions=[]

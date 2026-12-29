@@ -45,7 +45,7 @@ def prepare():
         if count:
             rel=p.relative_to(MOD).as_posix();data=E.tostring(root,encoding='UTF-8',xml_declaration=True,pretty_print=True)
             changes[rel]=data;(after/rel).write_bytes(data)
-    project=MOD/'Civ Supply Chains.civ6proj';raw=project.read_bytes();removed_content=[]
+    project=MOD/'CivSupplyChains.civ6proj';raw=project.read_bytes();removed_content=[]
     def replace(m):
         rel=m.group(1).decode().replace('\\','/')
         if rel in retire:removed_content.append(rel);return b''

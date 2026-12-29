@@ -87,7 +87,7 @@ planned_outputs:
 
 build_wiring:
   action_manifest: project/modbuddy/CivSupplyChains.actions.json
-  source_project: Civ Supply Chains/Civ Supply Chains.civ6proj
+  source_project: Civ Supply Chains/CivSupplyChains.civ6proj
   content_only:
     icons: Icons/CSC_TAILORS_ICONS.sql
     wonder_service_city_breakdown_lua: Lua_UI/WonderServices/CSC_WonderServiceCityBreakdown.lua

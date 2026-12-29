@@ -60,7 +60,7 @@ def main():
     values={'Guid':old.get('id'),'ModVersion':old.get('version')}
     for name in ('Name','Description','Teaser','Authors','SpecialThanks','CompatibleVersions'):
         values[name]=old.findtext('Properties/'+name) or ''
-    source=ET.parse(ROOT/'Civ Supply Chains/Civ Supply Chains.civ6proj').getroot()
+    source=ET.parse(ROOT/'Civ Supply Chains/CivSupplyChains.civ6proj').getroot()
     for name in ('AffectsSavedGames','SupportsSinglePlayer','SupportsMultiplayer','SupportsHotSeat','ModProperties','AssociationData'):
         values[name]=source.findtext('.//'+tag(name)) or ''
     criteria=copy.deepcopy(old.find('ActionCriteria'))

@@ -44,7 +44,7 @@ class Profiles(unittest.TestCase):
   self.assertIn('CSC_AI_RH_No_0',row['criteria']);self.assertEqual(criteria['CSC_AI_RH_1']['children'][0]['text'],registry['rh'][1]['modId'])
  def test_generation_idempotent_and_packaged_paths_exist(self):
   self.assertEqual(config.generate(DATA,REGISTRY),DATA)
-  project=E.parse(MOD/'Civ Supply Chains.civ6proj');content={r.get('Include').replace('\\','/')for r in project.findall('.//{*}Content')}
+  project=E.parse(MOD/'CivSupplyChains.civ6proj');content={r.get('Include').replace('\\','/')for r in project.findall('.//{*}Content')}
   for path in config.CONTENT:self.assertTrue((MOD/path).is_file(),path);self.assertIn(path,content)
  def test_RH_loads_after_reviewed_override_without_replacing_RH_reports(self):
   rh=next(a for a in active_actions(True,{REGISTRY['rh'][0]['modId']})if a['type']=='UpdateDatabase')

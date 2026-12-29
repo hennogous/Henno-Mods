@@ -14,5 +14,5 @@ class ForecastTests(unittest.TestCase):
  def test_real_economic_yields_and_unrelated_resources_are_unchanged(self):
   self.db.executescript(SQL.read_text());self.assertEqual(self.db.execute("SELECT * FROM Resource_YieldChanges WHERE YieldType<>'YIELD_CSC_AI_PLACEMENT'").fetchall(),[('WHEAT','YIELD_FOOD',2)]);self.assertFalse(self.db.execute("SELECT * FROM Resource_YieldChanges WHERE ResourceType='IRON'").fetchall())
  def test_not_registered_in_live_mod_manifest(self):
-  manifest=Path(__file__).resolve().parents[3]/'Civ Supply Chains/Civ Supply Chains.civ6proj';self.assertNotIn('material_resource_forecast.sql',manifest.read_text(encoding='utf-8-sig'))
+  manifest=Path(__file__).resolve().parents[3]/'Civ Supply Chains/CivSupplyChains.civ6proj';self.assertNotIn('material_resource_forecast.sql',manifest.read_text(encoding='utf-8-sig'))
 if __name__=='__main__':unittest.main()

@@ -17,7 +17,7 @@ from git_worker import SyncError, git, operate
 def bindings():
     play = Path.home() / "Play"
     shadow_skills = "C:/Users/Shadow/.agents/skills/"
-    specs = [{"name": "Henno-Mods", "github": "hennogous/Henno-Mods",
+    specs = [{"name": "civsupplychains", "github": "hennogous/civsupplychains",
               "branch": "main", "mac": str(play / "Henno-Mods"),
               "shadow": "C:/Users/Shadow/Documents/Firaxis ModBuddy/Civilization VI/Henno Mods"}]
     for name in ("civ-supply-chains", "civ6-art", "civ6-gameplay"):

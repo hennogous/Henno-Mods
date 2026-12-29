@@ -4,7 +4,7 @@
 
 
 Henno requested a review of the two new resources and an actual roadmap update.
-The [roadmap (historical)](https://github.com/hennogous/Henno-Mods/blob/819b67c/project/docs/integrations/csc-ai-roadmap.md) now has one governing sequence,
+The [roadmap (historical)](https://github.com/hennogous/civsupplychains/blob/819b67c/project/docs/integrations/csc-ai-roadmap.md) now has one governing sequence,
 explicit gates and historical records rather than several competing “current”
 instructions. This was an offline documentation review. No native session,
 source AI change, installed change, automation, goal or commit was made.

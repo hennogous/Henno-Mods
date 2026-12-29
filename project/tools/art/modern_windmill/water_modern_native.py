@@ -138,7 +138,7 @@ def publish(out):
     cook=json.loads((out/'cook-check/result.json').read_text());assert cook['exit_code']==0 and cook['blps']
     base=json.loads((out/'baseline.json').read_text());assert all(sha(Path(k))==v for k,v in base['sources'].items())
     assert all(sha(MOD/k)==v for k,v in base['runtime'].items()),'Concurrent runtime edit'
-    assert sha(MOD/'Civ Supply Chains.civ6proj')==base['project']
+    assert sha(MOD/'CivSupplyChains.civ6proj')==base['project']
     for kind,files in base['libraries'].items():assert all(sha(LIBS[kind]/k)==v for k,v in files.items())
     payload={}
     for ident,dest in DESTS.items():
@@ -154,7 +154,7 @@ def publish(out):
         payload[lib/'CURRENT.json']=json.dumps({'release':release,'current':'Current','snapshot':'Releases/'+release,'manifest':'Current/library.json'},indent=2).encode()
     for rel in checks['publish_files']:payload[MOD/rel]=(out/'staged'/rel).read_bytes()
     newpaths=[p for p in payload if p.is_relative_to(MOD) and not p.exists()]
-    project=MOD/'Civ Supply Chains.civ6proj';raw=project.read_bytes()
+    project=MOD/'CivSupplyChains.civ6proj';raw=project.read_bytes()
     insert='\n  <ItemGroup>\n'+''.join('    <Content Include="'+str(p.relative_to(MOD))+'"><SubType>Content</SubType></Content>\n' for p in newpaths)+'  </ItemGroup>\n'
     payload[project]=raw.replace(b'</Project>',insert.encode()+b'</Project>');E.fromstring(payload[project])
     backup=out/'publication-backup';backup.mkdir();rows=[]

@@ -124,7 +124,7 @@ All29,479 records across score/cache/winner/PV tracing reconstructed. [AI-N072](
 This restores the current bounded CSC policy and diagnostic capabilities without
 a Python/Frida policy worker. It does not establish identical historical outcomes
 or economic benefit; gameplay-event publication has different timing from the
-old inactive-boundary controller. [AI-C052](https://github.com/hennogous/Henno-Mods/blob/main/project/docs/civ6-ai/findings.md#ai-c052)
+old inactive-boundary controller. [AI-C052](https://github.com/hennogous/civsupplychains/blob/main/project/docs/civ6-ai/findings.md#ai-c052)
 
 The [parity report](../../../research/mods/csc-ce-policy-parity-20261104.md)
 preserves the first reporting failure and both transport corrections. The API

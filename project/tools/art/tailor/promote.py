@@ -13,7 +13,7 @@ def archive(out):
     files=[MOD/'Assets'/(A+s+'.ast') for s in ('','_2')]
     files.extend(MOD/'Geometries'/(k+ext) for k in kit for ext in ('.fgx','.geo'))
     files.extend(MOD/p.relative_to(out/'publish') for p in (out/'publish').glob('*/*') if p.is_file())
-    files.append(MOD/'Civ Supply Chains.civ6proj')
+    files.append(MOD/'CivSupplyChains.civ6proj')
     hashes={}
     for path in set(files):
         if not path.exists():continue
@@ -45,7 +45,7 @@ def archive(out):
 def deploy(out):
     staged=out/'publish'
     archive(out)
-    proj=MOD/'Civ Supply Chains.civ6proj'
+    proj=MOD/'CivSupplyChains.civ6proj'
     raw=proj.read_bytes()
     nl=b'\r\n' if b'\r\n' in raw else b'\n'
     rows=[]

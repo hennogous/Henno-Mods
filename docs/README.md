@@ -1,6 +1,6 @@
 # Civ Supply Chains player documentation
 
-The [public site](https://hennogous.github.io/Henno-Mods/) uses Astro.
+The [public site](https://hennogous.github.io/civsupplychains/) uses Astro.
 Edit Markdown in `content/`. The shared Civilopedia layout lives in `site/src/`.
 The retired Quartz sources below are outside the Pages build.
 
@@ -13,7 +13,7 @@ npm --prefix site ci
 npm run docs
 ```
 
-Open [the local site](http://127.0.0.1:4381/Henno-Mods/). The preview serves
+Open [the local site](http://127.0.0.1:4381/civsupplychains/). The preview serves
 the static build. Rebuild after edits with `npm --prefix site run build`.
 This also checks the generated pages, navigation, images, search index,
 feed, sitemap, draft exclusions and schematic links.

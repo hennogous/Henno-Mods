@@ -252,7 +252,7 @@ def main():
     for block in actions['blocks'].values():
         for action in block:
             assert not any('ToolTipLoader_CSCAdjacency' in name for name in action.get('files',[]))
-    assert 'ToolTipLoader_CSCAdjacency' not in (ROOT/'Civ Supply Chains/Civ Supply Chains.civ6proj').read_text(encoding='utf-8-sig')
+    assert 'ToolTipLoader_CSCAdjacency' not in (ROOT/'Civ Supply Chains/CivSupplyChains.civ6proj').read_text(encoding='utf-8-sig')
     customer_loader='Lua_UI/Adjacencies/ToolTipLoader_CSCQuarterCustomers.lua'
     assert any(customer_loader in action.get('files',[]) for action in actions['blocks']['inGameActions'])
     check_plot_yields(lua)

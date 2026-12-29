@@ -9,7 +9,7 @@ seeds were selected before map generation.
 
 ## Decision
 
-Keep standalone Lite [`supply1`](https://github.com/hennogous/Henno-Mods/commit/7d11e01e).
+Keep standalone Lite [`supply1`](https://github.com/hennogous/civsupplychains/commit/7d11e01e).
 All three matched games delivered more Service turns. Across the maps,
 **52 Quarters operated a Service, up from 44**, even though the AI founded
 seven fewer Quarters. Service turns rose 22% and output outside Storekeeper

@@ -151,7 +151,7 @@ def markdown(data):
         'report generator. Focused tests cover ordinary sales without Base, distinct customer branches, per-customer '
         'rounding, unworked supply, industry intensity, future investment costs/timing, footprint conflicts, '
         'retaining sunk benefits, missing repair/production data and all44 captured cases.', '',
-        'The tool produces JSON, this Markdown and an [interactive comparison](https://hennogous.github.io/Henno-Mods/ai/static/site-planner-review.html). The HTML selects '
+        'The tool produces JSON, this Markdown and an [interactive comparison](https://hennogous.github.io/civsupplychains/ai/static/site-planner-review.html). The HTML selects '
         'among27 evaluations computed by the same Python model; it does not implement a second scoring engine.', '',
         'The next review should decide which missing effects or assumptions can change a choice, then extend the '
         'mechanics coverage and collect the specific missing facts. Native utility conversion and deployment '

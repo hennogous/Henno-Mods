@@ -2,7 +2,7 @@
 
 Updated 17 November 2026.
 
-ModBuddy stores `ActionCriteriaData`, `FrontEndActionData`, and `InGameActionData` in `Civ Supply Chains/Civ Supply Chains.civ6proj` as minified XML inside CDATA. Editing those blocks directly is error-prone, especially when adding criteria or moving files between action types.
+ModBuddy stores `ActionCriteriaData`, `FrontEndActionData`, and `InGameActionData` in `Civ Supply Chains/CivSupplyChains.civ6proj` as minified XML inside CDATA. Editing those blocks directly is error-prone, especially when adding criteria or moving files between action types.
 
 Use the JSON mirror instead:
 
@@ -14,7 +14,10 @@ python project\tools\modbuddy\civ6proj_actions.py patch
 
 Default paths:
 
-- Project file: `Civ Supply Chains/Civ Supply Chains.civ6proj`
+- Project file: `Civ Supply Chains/CivSupplyChains.civ6proj`
+- Open `Civ Supply Chains/CivSupplyChains.civ6sln` in ModBuddy. The project
+  sets its output after the SDK import so builds still update the existing
+  `Mods/Civ Supply Chains/Civ Supply Chains.modinfo` installation.
 - JSON mirror: `project/modbuddy/CivSupplyChains.actions.json`
 
 ## Normal Edit Flow

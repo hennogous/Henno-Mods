@@ -86,7 +86,7 @@ def snapshot(out):
         MOD / "Assets/CSC_BAKERS_Storage_L.ast",
         MOD / "Assets/CSC_BAKERS_Classical_Base_03.ast",
         MOD / "XLPs/CSC_Tilebases.xlp",
-        MOD / "Civ Supply Chains.civ6proj",
+        MOD / "CivSupplyChains.civ6proj",
     ]
     for path in paths:
         target = backup / path.relative_to(MOD)
@@ -354,7 +354,7 @@ def install(out):
                  f'\t\t\t<m_ObjectName text="{DELIVERY}" />\r\n\t\t</Element>\r\n').encode()
         assert raw.count(b"</m_Entries>") == 1
         publish(xlp, re.sub(rb"(?m)^[ \t]*</m_Entries>", entry+b"\t</m_Entries>", raw))
-    project = MOD/"Civ Supply Chains.civ6proj"
+    project = MOD/"CivSupplyChains.civ6proj"
     raw = project.read_bytes()
     additions = []
     for p in payload:

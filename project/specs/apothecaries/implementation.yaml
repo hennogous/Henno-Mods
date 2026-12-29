@@ -109,7 +109,7 @@ planned_outputs:
   icon_package: Civ Supply Chains/XLPs/CSC_Icons.xlp
 build_wiring:
   action_manifest: project/modbuddy/CivSupplyChains.actions.json
-  source_project: Civ Supply Chains/Civ Supply Chains.civ6proj
+  source_project: Civ Supply Chains/CivSupplyChains.civ6proj
   content_only:
     icons: Icons/CSC_APOTHECARIES_ICONS.sql
     trade_route_state_ui: Lua_UI/TradeRoutes/CSC_TradeRouteInteractions.lua

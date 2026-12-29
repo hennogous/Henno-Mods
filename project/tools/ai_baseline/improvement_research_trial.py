@@ -15,7 +15,7 @@ class ResearchRunner(QuarterResourceRunner):
         return super().start_map(group,tar,resource,i,roster,resume or getattr(self,'resume_setup',False))
     def pin_sources(self):
         super().pin_sources();p=self.out/'tuning-source-hashes.json';pins=read(p)
-        for f in [Path(__file__),HERE/'improvement_research_analyze.py',HERE/'quarter_resource_job.py',ROOT/'project/modbuddy/CivSupplyChains.actions.json',ROOT/'Civ Supply Chains/Civ Supply Chains.civ6proj']:
+        for f in [Path(__file__),HERE/'improvement_research_analyze.py',HERE/'quarter_resource_job.py',ROOT/'project/modbuddy/CivSupplyChains.actions.json',ROOT/'Civ Supply Chains/CivSupplyChains.civ6proj']:
             pins[str(f)]=sha(f)
         write(p,pins)
     def archive_version(self):

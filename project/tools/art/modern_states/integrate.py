@@ -16,7 +16,7 @@ def run(cmd,log,cwd=None):
 def stage():
  for f in ('Assets','Geometries','Materials','Textures','CN6'): (DST/f).mkdir(parents=True,exist_ok=True)
  baseline={str(p.relative_to(MOD)):sha(p) for folder in ('Assets','ArtDefs','Geometries','Materials','Textures','XLPs') for p in (MOD/folder).glob('*') if p.is_file()}
- baseline['Civ Supply Chains.civ6proj']=sha(MOD/'Civ Supply Chains.civ6proj');dump(OUT/'baseline.json',baseline)
+ baseline['CivSupplyChains.civ6proj']=sha(MOD/'CivSupplyChains.civ6proj');dump(OUT/'baseline.json',baseline)
  authored=json.loads((OUT/'authoring.json').read_text())
  for base,(kind,rect) in authored['AO'].items():
   p=lib(kind)/'Current/textures'/(ao_name(kind)+'.png');old=Image.open(p).convert('RGB');new=old.copy();patch=Image.open(OUT/'bakes'/(base+'_CON+PIL.png')).convert('RGB');assert patch.size==(rect[2]-rect[0],rect[3]-rect[1]);new.paste(patch,rect[:2]);new.save(OUT/'textures'/p.name)
@@ -120,7 +120,7 @@ def publish():
   for rel,data in updates.items():payload[cur/rel]=data;payload[snap/rel]=data
   payload[library/'CURRENT.json']=json.dumps({'release':release,'current':'Current','snapshot':'Releases/'+release,'manifest':'Current/library.json'},indent=2).encode()
  for rel in checks['publish_files']:payload[MOD/rel]=(DST/rel).read_bytes()
- project=MOD/'Civ Supply Chains.civ6proj';raw=project.read_bytes();new=[p for p in payload if p.is_relative_to(MOD) and not p.exists()]
+ project=MOD/'CivSupplyChains.civ6proj';raw=project.read_bytes();new=[p for p in payload if p.is_relative_to(MOD) and not p.exists()]
  if new:
   insertion='\n  <ItemGroup>\n'+''.join('    <Content Include="'+str(p.relative_to(MOD))+'"><SubType>Content</SubType></Content>\n' for p in new)+'  </ItemGroup>\n';payload[project]=raw.replace(b'</Project>',insertion.encode()+b'</Project>');E.fromstring(payload[project])
  backup=OUT/'publication-backup';backup.mkdir(exist_ok=True);rows=[]

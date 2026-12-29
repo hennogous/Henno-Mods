@@ -24,7 +24,7 @@ def build(out):
     out.mkdir(parents=True,exist_ok=True)
     (out/'bakes').mkdir(exist_ok=True);(out/'models').mkdir(exist_ok=True)
     mod=ROOT/'Civ Supply Chains'
-    baseline={'sources':{str(p):sha(p) for p in (BASE_SOURCE,SILO_SOURCE,HIST_SOURCE)},'runtime':{str(p.relative_to(mod)):sha(p) for d in ('Assets','Geometries','Materials','Textures','ArtDefs','XLPs') for p in (mod/d).iterdir() if p.is_file()},'project':sha(mod/'Civ Supply Chains.civ6proj'),'libraries':{kind:{str(p.relative_to(lib)):sha(p) for p in lib.rglob('*') if p.is_file() and 'Releases' not in p.parts} for kind,lib in LIBS.items()}}
+    baseline={'sources':{str(p):sha(p) for p in (BASE_SOURCE,SILO_SOURCE,HIST_SOURCE)},'runtime':{str(p.relative_to(mod)):sha(p) for d in ('Assets','Geometries','Materials','Textures','ArtDefs','XLPs') for p in (mod/d).iterdir() if p.is_file()},'project':sha(mod/'CivSupplyChains.civ6proj'),'libraries':{kind:{str(p.relative_to(lib)):sha(p) for p in lib.rglob('*') if p.is_file() and 'Releases' not in p.parts} for kind,lib in LIBS.items()}}
     dump(out/'baseline.json',baseline)
     frame=Matrix.Rotation(math.radians(42.3),4,'Z')@Matrix.Translation(Vector((-101,-126,0)))
     water_frame=Matrix.Translation(Vector((-34,20.5,6.15)))

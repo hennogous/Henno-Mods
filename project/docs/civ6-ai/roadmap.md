@@ -355,7 +355,7 @@ The candidate increased customer completions from 18 to 24 but lost
 [the value and timing of a specific footprint](standalone-lite-customers.md#pricing-a-specific-footprint).
 Keep the remaining long games paused until the placement trials are reviewed.
 
-Pin standalone Lite at [the cost-scaled research build](https://github.com/hennogous/Henno-Mods/commit/c8da4da6)
+Pin standalone Lite at [the cost-scaled research build](https://github.com/hennogous/civsupplychains/commit/c8da4da6)
 with the three-Quarter gameplay package and policy fix. The supplier
 games predate that research change. Use them for diagnosis and obtain a
 matched current Lite control before attributing gains to new work.

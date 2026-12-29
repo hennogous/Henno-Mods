@@ -173,7 +173,7 @@ def finalize():
     xlp=parse(MOD/'XLPs/CSC_Tilebases.xlp');entries=xlp.find('m_Entries');removed=[e for e in entries if txt(e,'m_EntryID')==TOWER];assert len(removed)==1
     entries.remove(removed[0]);save(xlp,OUT/'staged/XLPs/CSC_Tilebases.xlp')
     retired=['Assets/'+TOWER+'.ast']+[f'Geometries/{TOWER}{suffix}{ext}' for suffix in ['', '_CON+PIL'] for ext in ['.geo','.fgx']]
-    project=MOD/'Civ Supply Chains.civ6proj';data=project.read_bytes();updated=data
+    project=MOD/'CivSupplyChains.civ6proj';data=project.read_bytes();updated=data
     for rel in retired:
         token=rel.replace('/','\\').encode();updated=re.sub(rb'[ \t]*<Content Include="'+re.escape(token)+rb'">.*?</Content>\s*',b'',updated,flags=re.S)
     additions=[]

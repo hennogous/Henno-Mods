@@ -43,7 +43,7 @@ payload[landmarks]=patched
 xlp=MOD/'XLPs/CSC_Tilebases.xlp';raw=xlp.read_bytes();assert NAME.encode() not in raw
 entry=f'<Element>\n      <m_EntryID text="{NAME}"/>\n      <m_ObjectName text="{NAME}"/>\n    </Element>\n  </m_Entries>'.encode()
 payload[xlp]=raw.replace(b'</m_Entries>',entry);E.fromstring(payload[xlp])
-project=MOD/'Civ Supply Chains.civ6proj';raw=project.read_bytes()
+project=MOD/'CivSupplyChains.civ6proj';raw=project.read_bytes()
 newfiles=[p for p in payload if p.is_relative_to(MOD) and not p.exists()]
 items='\n  <ItemGroup>\n'+''.join('    <Content Include="'+str(p.relative_to(MOD))+'">\n      <SubType>Content</SubType>\n    </Content>\n' for p in newfiles)+'  </ItemGroup>\n'
 payload[project]=raw.replace(b'</Project>',items.encode()+b'</Project>');E.fromstring(payload[project])

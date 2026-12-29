@@ -82,7 +82,7 @@ def main():
  data=generate(json.loads(mirror.read_text()),registry)
  tool=root/'project/tools/modbuddy/civ6proj_actions.py'
  spec=importlib.util.spec_from_file_location('civ6proj_actions',tool);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
- project=root/'Civ Supply Chains/Civ Supply Chains.civ6proj'
+ project=root/'Civ Supply Chains/CivSupplyChains.civ6proj'
  text=project.read_text(encoding='utf-8-sig');after=ensure_content(module.patch_project_text(text,data))
  mirror.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
  if after!=text:project.write_text(after,encoding='utf-8')

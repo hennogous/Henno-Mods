@@ -673,8 +673,8 @@ sites and stronger alternatives protected. Reuse this calculation only
 within one candidate comparison. A prerequisite such as a Shrine cannot
 promise a Temple's returns. The normal signed pattern, production and
 capacity checks still apply. The experiment used a city-specific
-[overlay](https://github.com/hennogous/Henno-Mods/blob/1ffdcd30/project/tools/native_ai/late_placement/lite_customer_price_trial.py).
-The [integrated code](https://github.com/hennogous/Henno-Mods/commit/94f456e1)
+[overlay](https://github.com/hennogous/civsupplychains/blob/1ffdcd30/project/tools/native_ai/late_placement/lite_customer_price_trial.py).
+The [integrated code](https://github.com/hennogous/civsupplychains/commit/94f456e1)
 repeated the outcome in `roxburgh-integrated-sale1` from the same
 T175 checkpoint. The T193 Hub request at 3,575 was followed by a
 second at 3,211 on T196. This second contract, 4244, won. Hub 688

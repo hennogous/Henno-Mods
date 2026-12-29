@@ -73,7 +73,7 @@ def prepare():
         assert before.count(b'<z>-3.128043</z>')==1
         changed=before.replace(b'<z>-3.128043</z>',b'<z>-0.136043</z>')
         (STAGE/'Assets'/p.name).write_bytes(changed)
-    project=MOD/'Civ Supply Chains.civ6proj';content=project.read_bytes();new=[]
+    project=MOD/'CivSupplyChains.civ6proj';content=project.read_bytes();new=[]
     for p in sorted(STAGE.rglob('*')):
         if p.suffix not in ['.ast','.geo','.fgx','.anm','.mtl','.dds','.tex']:continue
         rel=str(p.relative_to(STAGE));marker=('Include="'+rel+'"').encode()

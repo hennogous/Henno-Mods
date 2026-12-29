@@ -411,7 +411,7 @@ def _validate_resource_pedia_contract(root: Path) -> list[str]:
     manifest_path = root / "project/modbuddy/CivSupplyChains.actions.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     actions = {action["id"]: action for action in manifest["blocks"]["inGameActions"]}
-    project_text = (root / "Civ Supply Chains/Civ Supply Chains.civ6proj").read_text(encoding="utf-8-sig")
+    project_text = (root / "Civ Supply Chains/CivSupplyChains.civ6proj").read_text(encoding="utf-8-sig")
 
     localization_paths = {
         "project/localization/CSC_BAKERS_TEXT.md",

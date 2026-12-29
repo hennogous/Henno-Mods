@@ -39,7 +39,7 @@ def main():
  E.SubElement(project,tag('UsingTask'),{'TaskName':'Firaxis.VisualStudio.Tasks.Civ6.GenerateModInfo','AssemblyFile':"C:/Program Files (x86)/Steam/steamapps/common/Sid Meier's Civilization VI SDK/ModBuddy/Extensions/Application/Civ6.Tasks.dll"})
  props=E.SubElement(project,tag('PropertyGroup'));values={'Guid':old.get('id'),'ModVersion':old.get('version')}
  for name in ('Name','Description','Teaser','Authors','SpecialThanks','CompatibleVersions'):values[name]=old.findtext('Properties/'+name)or''
- source=E.parse(ROOT/'Civ Supply Chains/Civ Supply Chains.civ6proj').getroot()
+ source=E.parse(ROOT/'Civ Supply Chains/CivSupplyChains.civ6proj').getroot()
  for name in ('AffectsSavedGames','SupportsSinglePlayer','SupportsMultiplayer','SupportsHotSeat','ModProperties','AssociationData'):values[name]=source.findtext('.//'+tag(name))or''
  values.update(ActionCriteriaData=E.tostring(criteria,encoding='unicode'),FrontEndActionData=E.tostring(old.find('FrontEndActions'),encoding='unicode'),InGameActionData=E.tostring(ingame,encoding='unicode'))
  for k,v in values.items():E.SubElement(props,tag(k)).text=v

@@ -14,7 +14,7 @@ const server = http.createServer((req, res) => {
   let relative
   try { relative = decodeURIComponent(new URL(req.url, "http://localhost").pathname).replace(/^\/+/, "") }
   catch { res.writeHead(400).end(); return }
-  // Hosted-profile QA emits /Henno-Mods/ai resources. Serve that prefix locally
+  // Hosted-profile QA emits /civsupplychains/ai resources. Serve that prefix locally
   // too, so the same verified build can be read without a second compilation.
   const basePath = fs.existsSync(profilePath) ? JSON.parse(fs.readFileSync(profilePath, "utf8")).basePath.replace(/^\/+/, "") : ""
   if (basePath && (relative === basePath || relative.startsWith(basePath + "/"))) relative = relative.slice(basePath.length).replace(/^\/+/, "")

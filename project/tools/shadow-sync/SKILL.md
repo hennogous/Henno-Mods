@@ -1,6 +1,6 @@
 ---
 name: shadow-sync
-description: Sync Henno-Mods and the three Civ skill Git repos between Henno's Mac, Shadow and GitHub. Use for /shadow-sync, $shadow-sync, or an explicit request to sync these four repositories.
+description: Sync civsupplychains and the three Civ skill Git repos between Henno's Mac, Shadow and GitHub. Use for /shadow-sync, $shadow-sync, or an explicit request to sync these four repositories.
 ---
 
 # Shadow sync

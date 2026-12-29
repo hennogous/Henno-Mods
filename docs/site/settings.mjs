@@ -1,2 +1,2 @@
 export const site = "https://hennogous.github.io"
-export const base = "/Henno-Mods/"
+export const base = "/civsupplychains/"

@@ -15,7 +15,7 @@ def run(cmd,log,cwd=None):
 
 def stage():
  for folder in ('Assets','Geometries','Materials','Textures','CN6'):(D/folder).mkdir(parents=True,exist_ok=True)
- baseline={str(p.relative_to(MOD)):sha(p) for folder in ('Assets','ArtDefs','Geometries','Materials','Textures','XLPs') for p in (MOD/folder).glob('*') if p.is_file()};baseline['Civ Supply Chains.civ6proj']=sha(MOD/'Civ Supply Chains.civ6proj');dump(O/'baseline.json',baseline)
+ baseline={str(p.relative_to(MOD)):sha(p) for folder in ('Assets','ArtDefs','Geometries','Materials','Textures','XLPs') for p in (MOD/folder).glob('*') if p.is_file()};baseline['CivSupplyChains.civ6proj']=sha(MOD/'CivSupplyChains.civ6proj');dump(O/'baseline.json',baseline)
  old=Image.open(CUR/'textures/CSC_Atlas_Modern_AO.png').convert('RGB');new=old.copy();patch=Image.open(O/'bakes'/(ID+'.png')).convert('RGB');assert patch.size==(512,512);new.paste(patch,RECT[:2])
  plan=json.loads((CUR/'atlas-plan.json').read_text())
  for key,(page,r) in plan['AO_allocations'].items():
@@ -104,7 +104,7 @@ def publish():
  for rel,data in updates.items():payload[CUR/rel]=data;payload[snap/rel]=data
  payload[LIB/'CURRENT.json']=json.dumps({'release':release,'current':'Current','snapshot':'Releases/'+release,'manifest':'Current/library.json'},indent=2).encode()
  for rel in checks['publish_files']:payload[MOD/rel]=(D/rel).read_bytes()
- project=MOD/'Civ Supply Chains.civ6proj';new=[p for p in payload if p.is_relative_to(MOD) and not p.exists()]
+ project=MOD/'CivSupplyChains.civ6proj';new=[p for p in payload if p.is_relative_to(MOD) and not p.exists()]
  if new:
   insertion='\n  <ItemGroup>\n'+''.join('    <Content Include="'+str(p.relative_to(MOD))+'"><SubType>Content</SubType></Content>\n' for p in new)+'  </ItemGroup>\n';payload[project]=project.read_bytes().replace(b'</Project>',insertion.encode()+b'</Project>');E.fromstring(payload[project])
  backup=O/'publication-backup';backup.mkdir(exist_ok=True);rows=[]

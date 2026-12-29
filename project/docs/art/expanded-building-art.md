@@ -79,7 +79,7 @@ as demonstrated in the shipped Black Death scenario Landmarks ArtDef.
 
 ## Build in ModBuddy
 
-1. Reload `Civ Supply Chains/Henno Mods.civ6sln` if it was open during migration.
+1. Reload `Civ Supply Chains/CivSupplyChains.civ6sln` if it was open during migration.
 2. Build Civ Supply Chains normally.
 3. Restart Civilization VI before testing the new Lua action and art package.
 

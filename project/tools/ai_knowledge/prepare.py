@@ -101,7 +101,7 @@ def rewrite_links(body: str, original: Path, destination: Path,
             return label + " (local evidence reference)"
         if source.is_file():
             # Source code links remain source links, rather than copying packages.
-            return f"[{label}](https://github.com/hennogous/Henno-Mods/blob/main/{rel}{sep}{fragment})"
+            return f"[{label}](https://github.com/hennogous/civsupplychains/blob/main/{rel}{sep}{fragment})"
         if original.is_relative_to(KB):
             raise ValueError(f"Broken maintained link in {original.relative_to(KB)}: {target}")
         return label + " (historical local reference)"
@@ -164,7 +164,7 @@ def prepare(stage: Path, update_catalog: bool) -> dict:
                   "> This is an original source document. Its dated status, proposed next steps and live instructions are historical. "
                   "Use the [current handbook](/index) and [corrections](/topics/history/corrections-and-cautions) for reconciled understanding.\n\n")
         provenance = (f"Source: `{row['path']}` · normalized-text SHA-256 `{row['sha256']}` · "
-                      f"[Repository source](https://github.com/hennogous/Henno-Mods/blob/main/{row['path']})\n\n")
+                      f"[Repository source](https://github.com/hennogous/civsupplychains/blob/main/{row['path']})\n\n")
         for correction in corrections:
             if row["path"] in correction["affected_sources"]:
                 banner += (f"> [!important] {correction['id']} — later correction or qualification\n"
