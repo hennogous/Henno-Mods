@@ -1,4 +1,5 @@
 ---
+import Favicon from "../Favicon.astro"
 import { pages, framework } from "../content.mjs"
 import { site, base } from "../../settings.mjs"
 import "@fontsource-variable/source-serif-4"
@@ -64,7 +65,7 @@ const accent = guide
       title="Civ Supply Chains"
       href={base + "index.xml"}
     />
-    <link rel="icon" href={base + "images/supply-chains.svg"} />
+    <Favicon />
     <meta name="description" content={p.text.slice(0, 170)} />
     <script is:inline>
       document.documentElement.setAttribute(
