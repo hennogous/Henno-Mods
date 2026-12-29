@@ -1,10 +1,11 @@
 # Current CSC AI status
 
-**29 December — [Five performance replays](core-performance-20261229.md).**
-At T220–230 shared adjacency refreshes cost 9.4 s per simulated turn with
-guidance off and 13.3–14.6 s with Lite. The benchmark readers cost 0.14–0.20 s.
-Test local resource updates and rule-aware event filtering first. A diagnostic
-single-pass notification scan cut handler time 88%. Shipping code is unchanged.
+**29 December — [Local adjacency updates](core-performance-20261229.md).**
+All five T220–230 replays matched the original gameplay records, including
+314 Lite Service link-turns. Adjacency time dropped 77–83%. With observers,
+clean turn means fell from 17.48 to 11.66 seconds for stock CSC and
+27.30 to 18.13 for Lite. Uninterrupted Lite turns fell 24%. The notification
+experiment remains diagnostic. No AI tuning or gameplay values changed.
 
 **28 December — [Grand Eras, Online speed through T250](grand-eras-online-20261228.md).**
 Across two matched CSC pairs, Lite earned 6,285 Service turns versus 108

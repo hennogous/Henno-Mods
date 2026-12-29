@@ -1,11 +1,81 @@
 # CSC performance and autoplay handoffs, 29 December 2026
 
-**Optimise the shared adjacency refresh first.** On this late-game map it
-took 9.41–9.42 seconds per simulated turn with guidance off and 13.31–14.57
-with Lite. The benchmark readers took 0.135 and 0.197 seconds respectively.
-The same expensive refresh serves ordinary players and both AI profiles.
+**The local adjacency update cut handler time by 77–83%.** Five matched
+replays produced the same recorded gameplay as their originals. The Lite
+run with observers averaged 18.13 seconds per clean turn, down from 27.30.
+For uninterrupted turns it went from 23.41 to 17.88 seconds.
 
-## Five replays of T220–230
+## After the optimisation
+
+The [implementation](../../../Civ%20Supply%20Chains/Lua_UI/Adjacencies/CSC_AdjacencyGameplay.lua)
+in `3f712604` was the only file changed across the 887 files of each
+diagnostic package. The controller also ran a read-only audit outside the
+timed turns. Same T220 saves, seed, binary, Grand Eras v31, roster,
+observer settings and run order as below. Each pair matched all eight
+clean intervals. Times are seconds, original → local update.
+
+| Replay | Adjacency per turn | Mean clean turn | Uninterrupted | T220 load |
+|---|---:|---:|---:|---:|
+| Stock, observers | 9.41 → 1.89 | 17.48 → 11.66 | 13.77 → 11.32 | 174 → 142 |
+| Stock, clock | 9.42 → 1.87 | 17.24 → 11.21 | 13.47 → 10.92 | 176 → 133 |
+| Stock, single-pass notifications | 11.38 → 1.94 | 20.31 → 11.25 | 16.57 → 11.08 | 164 → 122 |
+| Lite, clock | 14.57 → 2.88 | 31.39 → 17.64 | 27.61 → 17.35 | 269 → 163 |
+| Lite, observers | 13.31 → 3.05 | 27.30 → 18.13 | 23.41 → 17.88 | 260 → 184 |
+
+With observers enabled the mean turn ending in a handoff fell from 28.62
+to 12.66 seconds for stock and 38.99 to 18.87 for Lite. Resource callbacks
+fell from 4.028 to 0.008 seconds per simulated turn in stock and from
+5.240 to 0.010 in Lite. The Lite readers themselves took 0.162 seconds.
+Uninterrupted intervals are a better guide to normal turn speed. Reload
+times also varied with content configuration and host load, including the
+art deployment in the original Lite clock run. These are short late-game
+replays on one seed. They do not measure fresh starts or a two-client game.
+
+### Gameplay checks
+
+- The complete T230 census matched the original in every pair, including
+  city population, production, food surplus, treasury, Quarters, materials
+  and buildings. Both observed runs matched their T225 census as well.
+  Their Quarter watcher records, including supplier losses, were identical.
+- All 314 recorded Lite Service link-turns matched by turn, owner, stage,
+  producer and recipient. Bakers contributed 194, Tailors 50 and
+  Apothecaries 70. Both stock observation windows had zero.
+- The [read-only audit](../../tools/adjacencies/replay_audit.lua) visited
+  every major district with a rule at T225 and T230. It recomputed the
+  values with the unchanged full evaluator and intercepted would-be writes
+  on a proxy. **Zero corrections** across 3,149 district visits, 9,040
+  rule evaluations and 91,176 property reads. Native yield sums for the
+  six standard yields also agreed across optimised repeats of each save
+  (stock 518 then 542, Lite 740 then 763). The original runs lacked this
+  last measurement. The independent before/after evidence comes from
+  census and observer records.
+- Five new offline tests check local vs full resolution, wrap, shared
+  deposits, minor civilisations, missing coordinates, completion, capture,
+  pillage, removal, guard recovery and broader rules. The policy suite
+  passed 383 gameplay/UI cases, plus 10 local Mill, 12 multiplayer
+  hardening and one policy cache test. Actual Lua 5.1 policy fixtures
+  now import large modifier tables directly to avoid compiler limits.
+
+### Scope and remaining work
+
+Neon recommended classifying source dependencies, narrowing tile updates
+and retaining global reconciliation. We kept progress checks even for
+incomplete foundations because neighbouring districts can already see
+them. Lifecycle and ownership changes retain a full sweep. Wider or
+unrecognised rule sets use the original full scans. No persistent geometry
+cache or notification change was needed. Production completion and
+player-turn reconciliation still cost time and guard against missed changes.
+The [integration notes](../integrations/csc-adjacencies.md) describe the
+fallbacks. Further work should measure these boundaries separately.
+
+Run [compare_adjacency_replays.py](../../tools/native_ai/late_placement/compare_adjacency_replays.py)
+with the original and optimised roots under `Desktop/Codex`, respectively
+`csc-core-performance-20261229` and `csc-adjacency-performance-20261229`.
+It checks the five protocols, common intervals, audits and per-run outcomes.
+Every session restored the same original 899-file user installation and
+mod preferences. The new listener is in source for the next normal build.
+
+## Original five replays of T220–230
 
 Times are seconds. Each row has eight clean intervals, six uninterrupted
 and two returning to the human seat. Load measures reloading the T220 save.
@@ -114,7 +184,7 @@ a feature, improvement or route. An event count describes what Civ sent
 to Lua. It does not count actual deposits destroyed or real losses to
 the economy.
 
-**First optimisation to test.** Check the loaded rule dependencies before
+**Original optimisation proposal, tested above.** Check the loaded rule dependencies before
 dispatching an event. For a resource change with valid coordinates, update
 the affected neighbouring Quarters' resource rules. Preserve visibility,
 ownership and cross-city checks. Skip unrelated feature, improvement and
