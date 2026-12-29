@@ -65,17 +65,32 @@ export function illustration(q, links) {
       `<rect class="panel ${kind}" width="${w}" height="${h}" rx="${simple ? 9 : 14}" fill="none"/>${simple ? "" : `<path class="rim ${kind}" d="${rim(7, 7, w - 14, h - 14, 10)}"/>`}`,
     )
   }
+  // Keep the improvements and their arrows fixed. Only the resource end
+  // grows, as far as the outer edge of the district boxes on that side.
+  function materialLayout(special) {
+    const resources = resourceList(special ? "specialty" : "base")
+    const standard = resources.filter((e) => !e.mod)
+    const mods = resources.filter((e) => e.mod)
+    const rows = mods.length > 8 ? [mods.slice(0, 8), mods.slice(8)] : [mods]
+    const columns = Math.max(standard.length, ...rows.map((row) => row.length))
+    const extra = columns > 5 ? Math.min(columns * 72 - 315, special ? 280 : 255) : 0
+    return { standard, rows, extra }
+  }
+  const baseLayout = materialLayout(false)
+  const specialtyLayout = materialLayout(true)
   function materials(special) {
-    const x = special ? 1356 : 318,
+    const layout = special ? specialtyLayout : baseLayout
+    const width = 644 + layout.extra
+    const x = special ? 1356 : 318 - layout.extra,
       split = special ? 1554 : 765,
       ix = special ? 1456 : 862
     const imps = q.improvements[+special]
     return (
-      panel(x, 59, 644, 260) +
-      label(x + 322, 104, special ? "Specialty materials" : "Base materials", 30, "headline") +
-      rule(x + 16, 118, 612) +
+      panel(x, 59, width, 260) +
+      label(x + width / 2, 104, special ? "Specialty materials" : "Base materials", 30, "headline") +
+      rule(x + 16, 118, width - 32) +
       `<path class="rule" d="M${split} 129V298"/>` +
-      resourceRows(special) +
+      resourceRows(special ? split : x, layout) +
       label(ix, 149, "Improvements", 23, "subtitle") +
       imps
         .map((k, i) =>
@@ -89,19 +104,14 @@ export function illustration(q, links) {
         .join("")
     )
   }
-  function resourceRows(special) {
-    const resources = resourceList(special ? "specialty" : "base")
-    const standard = resources.filter((e) => !e.mod),
-      mods = resources.filter((e) => e.mod)
-    const x = special ? 1554 : 318
-    // Split the largest mod sets across two rows. Source names remain in the tooltips.
-    const dense = mods.length > 8
+  function resourceRows(x, { standard, rows, extra }) {
+    const dense = rows.length > 1
     function row(entries, y) {
-      const spacing = Math.min(73, 315 / entries.length)
+      const spacing = Math.min(73, (315 + extra) / entries.length)
       return entries
         .map(({ id, key, title, animal }, i) => {
-          const cx = x + 276 + (i - (entries.length - 1) / 2) * spacing
-          const size = Math.min(spacing - 2, dense ? 39 : 66)
+          const cx = x + 276 + extra / 2 + (i - (entries.length - 1) / 2) * spacing
+          const size = Math.min(spacing - 2, dense ? 53 : 66)
           return (
             `<g data-resource="${id}" role="img" aria-label="${title}"><title>${title}</title>` +
             icon(cx, y, key, size) +
@@ -114,9 +124,9 @@ export function illustration(q, links) {
     return (
       label(x + 70, dense ? 160 : 181, "Standard", 24, "subtitle") +
       row(standard, dense ? 152 : 173) +
-      rule(x + 22, dense ? 182 : 215, 402) +
+      rule(x + 22, dense ? 182 : 215, 402 + extra) +
       label(x + 70, dense ? 254 : 269, "Mods", 25, "subtitle") +
-      (dense ? row(mods.slice(0, 8), 214) + row(mods.slice(8), 271) : row(mods, 261))
+      rows.map((entries, i) => row(entries, dense ? 214 + i * 57 : 261)).join("")
     )
   }
   function inputs() {
@@ -191,7 +201,7 @@ export function illustration(q, links) {
       x,
       y,
       panel(-115, 0, 230, 271, "policy") +
-        `<g class="producer-name"><circle cx="0" cy="72" r="59" class="medal"/>` +
+        '<g class="producer-name">' +
         icon(0, 72, m.key, 105) +
         lines
           .map((name, j) =>
@@ -341,9 +351,6 @@ export function illustration(q, links) {
       cx,
       0,
       '<g class="building-row">' +
-        (style === "headline"
-          ? `<circle class="medal" cx="${diameter / 2}" cy="${y}" r="${diameter / 2 + 3}"/>`
-          : "") +
         icon(diameter / 2, y, b.key, diameter) +
         '<g class="building-name">' +
         text +
@@ -432,10 +439,12 @@ export function illustration(q, links) {
   }
   function west() {
     const [light, market] = buyers
+    // Leave space below an extended Base panel by shortening the civic connector.
+    const offset = baseLayout.extra ? 14 : 0
     const harbor =
       civic(
         221,
-        321,
+        321 + offset,
         ...(mills
           ? ["feudal", ["Feudalism"]]
           : apoth
@@ -446,7 +455,7 @@ export function illustration(q, links) {
       part(
         light.job[0],
         '<path class="line service" d="M221 ' +
-          (apoth || mills ? 447 : 471) +
+          ((apoth || mills ? 447 : 471) + offset) +
           'V479"/>' +
           serviceName(221, 509, light.job) +
           (mills

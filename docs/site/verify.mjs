@@ -615,6 +615,10 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       $(".schematic [data-resource]").length,
       Object.values(design.materials).flat().length,
     )
+    // Even the three-row Apothecaries' panel has room for 50-unit icons.
+    for (const resource of $(".schematic [data-resource]").toArray()) {
+      assert(Number($(resource).find("image").attr("width")) >= 50, $(resource).attr("data-resource"))
+    }
     assert.equal($("dialog[data-building]").length, { tailors: 11, apothecaries: 8, bakers: 10 }[id])
     assert.equal(
       $(".schematic figcaption").text().trim(),
@@ -642,7 +646,11 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     assert.match(exchanges.first().text(), /Base Materials improvements/)
     assert.match(exchanges.last().text(), /Specialty Materials improvements/)
     assert.equal($(".layers input:checked").length, 3)
-    assert.equal($(".schematic circle.medal").length, id === "bakers" ? 4 : 3)
+    assert.equal($(".schematic :is(.producer-name, .building-row) circle").length, 0)
+    assert.equal(
+      $(".schematic .producer-name image, .mill-panel .building-row image").length,
+      id === "bakers" ? 4 : 3,
+    )
     assert.equal(
       $(".schematic .building-row").length,
       { tailors: 7, bakers: 7, apothecaries: 4 }[id],

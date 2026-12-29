@@ -381,11 +381,6 @@
   stroke: var(--glow, #ed79eb);
   stroke-opacity: 0.58;
 }
-.civilopedia .schematic svg .medal {
-  fill: #dcc69d;
-  stroke: var(--deep, #33124e);
-  stroke-width: 3;
-}
 .civilopedia
   .schematic
   svg
