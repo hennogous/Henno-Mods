@@ -270,7 +270,7 @@
 .civilopedia .schematic svg .panel.policy {
   stroke: #280d3f;
   stroke-width: 4;
-  fill: #48195f;
+  fill: color-mix(in srgb, #48195f 70%, white);
 }
 .civilopedia .schematic svg .rim.policy {
   stroke: #ed79eb;
@@ -292,7 +292,7 @@
   --trace-halo: #280d3f;
 }
 .civilopedia .schematic svg .quarter-fill {
-  fill: #52207b;
+  fill: color-mix(in srgb, #52207b 84%, white);
   fill-opacity: 0.39;
   stroke: #491562;
   stroke-width: 3;
@@ -357,11 +357,11 @@
   stroke: #ceba9680;
 }
 [saved-theme="dark"] .civilopedia .schematic svg .panel.policy {
-  fill: #31114b;
+  fill: color-mix(in srgb, #31114b 70%, white);
   stroke: #a553b5;
 }
 [saved-theme="dark"] .civilopedia .schematic svg .quarter-fill {
-  fill: #280d3f;
+  fill: color-mix(in srgb, #280d3f 90%, white);
   fill-opacity: 0.82;
   stroke: #ae6dbd;
 }
