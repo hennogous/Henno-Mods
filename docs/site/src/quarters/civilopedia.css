@@ -799,17 +799,54 @@
 .inline-image {
   --hairline: color-mix(in srgb, var(--rule) 75%, transparent);
   position: relative;
+}
+.reference .inline-image {
   float: right;
   width: calc(100% / 3);
   margin: 0.25em 0 0.75em clamp(14px, 2.2vw, 28px);
 }
-.inline-image img {
+.inline-image a {
+  display: block;
+  cursor: zoom-in;
+}
+.inline-image a:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: -5px;
+}
+.reference .inline-image img {
   display: block;
   width: 100%;
   height: auto;
 }
 .inline-image ~ :is(h2, h3) {
   clear: right;
+}
+#image-viewer {
+  width: max-content;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+#image-viewer::backdrop {
+  background: #070b13cf;
+}
+#image-viewer button {
+  display: flex;
+  margin: 0 0 8px auto;
+}
+#image-viewer .inline-image {
+  --hairline: #e1c78dbf;
+  margin: 0;
+}
+#image-viewer img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 76px);
 }
 .civilopedia .reference > h2 {
   font-size: clamp(22px, 2vw, 28px);

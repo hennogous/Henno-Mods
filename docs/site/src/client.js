@@ -97,6 +97,21 @@ function measureHeading() {
 measureHeading()
 new ResizeObserver(measureHeading).observe(heading)
 if (tabs.length) addEventListener("scroll", activeTab, { passive: true })
+const viewer = $("#image-viewer")
+if (viewer) {
+  for (const link of document.querySelectorAll(".inline-image > a")) {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      viewer.querySelector("figure").replaceChildren(link.querySelector("img").cloneNode())
+      viewer.showModal()
+    })
+  }
+  viewer.querySelector("button").onclick = () => viewer.close()
+  viewer.onclick = (event) => {
+    if (event.target === viewer) viewer.close()
+  }
+}
 const dlg = $("#finder"),
   query = $("#finder input"),
   results = $("#finder section")
@@ -135,7 +150,7 @@ results.addEventListener("click", (event) => {
 })
 $("#finder button").onclick = () => dlg.close()
 document.addEventListener("keydown", (e) => {
-  if (e.key === "/" && !dlg.open) {
+  if (e.key === "/" && !$("dialog[open]")) {
     e.preventDefault()
     $("#search").click()
   }

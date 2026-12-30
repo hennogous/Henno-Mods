@@ -1,4 +1,4 @@
-html:has(.building-card[open]) {
+html:has(.building-card[open], #image-viewer[open]) {
   overflow: hidden;
 }
 dialog.building-card,
@@ -157,7 +157,8 @@ dialog.building-card {
   letter-spacing: 0.015em;
   color: inherit;
 }
-.building-card .card-title button {
+.building-card .card-title button,
+#image-viewer button {
   height: 36px;
   width: 36px;
   padding: 0;
@@ -178,7 +179,8 @@ dialog.building-card {
 .building-card .card-title .back-card {
   background: #374952;
 }
-.building-card .card-title button:hover {
+.building-card .card-title button:hover,
+#image-viewer button:hover {
   filter: brightness(1.23);
 }
 .building-card .card-page a {

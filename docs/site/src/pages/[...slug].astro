@@ -249,6 +249,16 @@ const accent = { bakers: "#57751e", tailors: "#88378e", apothecaries: "#166887" 
         </footer>
       </main>
     </div>
+    {p.hasIllustrations && (
+      <dialog id="image-viewer" aria-label="Full-size image">
+        <button type="button" aria-label="Close image" autofocus>
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 4L16 16M16 4L4 16" />
+          </svg>
+        </button>
+        <figure class="inline-image"></figure>
+      </dialog>
+    )}
     <dialog id="finder">
       <div>
         <input aria-label="Search docs" placeholder="Search design docs…" type="search" />

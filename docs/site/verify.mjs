@@ -289,7 +289,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   }
   if (path === "") {
     assert.equal(sectionBar.length, 0, file)
-    const photo = $(".reference h2 + figure.inline-image > img")
+    const photo = $(".reference h2 + figure.inline-image > a > img")
     assert.equal(photo.attr("src"), base + "illustrations/tailors-plaza.webp")
     assert(photo.attr("alt").trim() && +photo.attr("width") > 0 && +photo.attr("height") > 0)
     assert(!fs.existsSync("dist/proposals"), "Retired proposals in the published site")
@@ -345,6 +345,13 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   assert.equal($('img[src*="CSC_TextIcons_"]').length, 0)
   assert.equal($("link[rel=canonical]").attr("href"), urlFor(path))
   assert(!/\{\{\w+\}\}|\[\[/.test($("article").text()), file + " has unresolved Markdown")
+  const illustrations = $(".reference figure.inline-image")
+  assert.equal($("#image-viewer").length, illustrations.length ? 1 : 0, file)
+  for (const figure of illustrations.toArray()) {
+    const link = $(figure).children('a[aria-controls="image-viewer"][aria-haspopup="dialog"]')
+    assert.equal(link.length, 1, file)
+    assert.equal(link.attr("href"), link.children("img").attr("src"), file)
+  }
   checkLinks($, file)
   assert.equal($("aside nav > details[open] > summary").length, 3)
   const extras = $("aside nav[aria-label=Extras] a")

@@ -136,8 +136,12 @@ async function frameIllustrations($, name) {
     if (!/^images\/[^/\\]+\.(?:webp|png|jpe?g)$/i.test(source)) continue
     const { width, height } = await sharp("../../design/" + source).metadata()
     illustrations.add(source)
-    img.attr({ src: base + "illustrations/" + encodeURIComponent(path.posix.basename(source)), width, height })
-    img.parent().replaceWith($('<figure class="inline-image"></figure>').append(img))
+    const src = base + "illustrations/" + encodeURIComponent(path.posix.basename(source))
+    img.attr({ src, width, height })
+    // Keep a direct link to the original for new tabs and readers without JavaScript.
+    const link = $('<a aria-haspopup="dialog" aria-controls="image-viewer"></a>').attr("href", src)
+    const paragraph = img.parent()
+    paragraph.replaceWith($('<figure class="inline-image"></figure>').append(link.append(img)))
   }
 }
 
@@ -223,6 +227,7 @@ for (const { file, name, title, markdown, navTitle, anchor, parent } of document
     sections,
     url: link(file),
     html: $.html(),
+    hasIllustrations: $("figure.inline-image").length > 0,
     text,
     icon: badges.get(key) ?? null,
     group: file.includes("/") ? file.split("/")[0] : "design",
