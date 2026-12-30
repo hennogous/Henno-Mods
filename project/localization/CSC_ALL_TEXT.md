@@ -29,7 +29,7 @@ Have a supplied Textile Workshop adjacent to a Lighthouse.
 With a steady supply of canvas, your sailmakers can fit out a fleet. Seasoned sailors are teaching a new generation how to handle those sails.
 
 ## LOC_CSC_GUILDS_TRIGGER
-Supply any 2 different trades (Mill, Textile Workshop or Herbalist) with [ICON_CSC_BASE] Base Materials.
+Have 2 different supplied Stage 2 supply chains.
 
 ## LOC_CSC_GUILDS_STORY
 As more workshops open, the masters of each trade meet to agree on standards for their goods and the training of apprentices.

@@ -13,7 +13,7 @@ VALUES  (   'en_US',    'LOC_CSC_ENGINEERING_TRIGGER',       'Build 2 Quarters.'
         (   'en_US',    'LOC_CSC_FEUDALISM_STORY',           'Farmers bring their grain to the lord''s mill and leave a share of the harvest in his granary. In return, they look to him for protection.'   ),
         (   'en_US',    'LOC_CSC_NAVAL_TRADITION_TRIGGER',   'Have a supplied Textile Workshop adjacent to a Lighthouse.'   ),
         (   'en_US',    'LOC_CSC_NAVAL_TRADITION_STORY',     'With a steady supply of canvas, your sailmakers can fit out a fleet. Seasoned sailors are teaching a new generation how to handle those sails.'   ),
-        (   'en_US',    'LOC_CSC_GUILDS_TRIGGER',            'Supply any 2 different trades (Mill, Textile Workshop or Herbalist) with [ICON_CSC_BASE] Base Materials.'   ),
+        (   'en_US',    'LOC_CSC_GUILDS_TRIGGER',            'Have 2 different supplied Stage 2 supply chains.'   ),
         (   'en_US',    'LOC_CSC_GUILDS_STORY',              'As more workshops open, the masters of each trade meet to agree on standards for their goods and the training of apprentices.'   ),
         (   'en_US',    'LOC_CSC_OPERA_BALLET_TRIGGER',      'Have a supplied Fashion House adjacent to an Amphitheater.'   ),
         (   'en_US',    'LOC_CSC_OPERA_BALLET_STORY',        'Your dressmakers have outfitted an entire company of dancers. A composer in the audience has begun writing music for their next performance.'   ),

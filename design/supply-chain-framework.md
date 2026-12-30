@@ -190,7 +190,7 @@ On the standard research trees, five boosts reward the industries you develop. Y
 |---|---|
 | Feudalism | A supplied Water Mill or Wind Mill adjacent to a Granary |
 | Naval Tradition | A supplied Textile Workshop adjacent to a Lighthouse |
-| Guilds | Two different trades supplied at the same time anywhere in your civilization. A Mill, a Textile Workshop and a Herbalist each represent one trade. Both kinds of Mill count as milling. |
+| Guilds | Two different supplied Stage 2 supply chains anywhere in your civilization. Water Mills and Wind Mills both count toward the Bakers' supply chain. |
 | Opera and Ballet | A supplied Fashion House adjacent to an Amphitheater |
 | Chemistry | A supplied Alchemist adjacent to a University |
 
