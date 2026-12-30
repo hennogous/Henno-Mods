@@ -54,9 +54,11 @@ Wang’s 1313 *Nong Shu* illustrates a geared watermill. The design rewards the 
 
 ### Kılıç Ali Pasha · Renaissance Great Admiral
 
-**Rebuild the Fleet** · Retire once in an owned Harbor without a military unit.
+**Rebuild the Fleet** · One retirement in a completed Harbor you own.
 
-> Gain a Caravel. All cities gain +20% Production toward Naval Melee units.
+> Retire in a Harbor with no naval units within 2 tiles to gain a Caravel. All cities gain +20% Production toward Naval Melee units.
+
+Measure from the Harbor. A ship on the district or in either of the first two rings blocks retirement, regardless of ownership or visibility. A ship three tiles away is clear. The button can therefore signal the presence of a hidden ship without identifying it. Great Admirals and embarked land units do not count as ships. The existing military stacking rule still applies on the spawn tile itself. When the area clears, the player must choose **Retire**.
 
 After Lepanto in 1571, Kılıç Ali oversaw the rebuilding of the Ottoman fleet through the winter and took the new fleet to sea in 1572. The Dockmaster connection is equipping a fleet at scale. The Caravel represents the era’s melee ship in Civ VI. The historical account describes galleys. [TDV İslâm Ansiklopedisi](https://islamansiklopedisi.org.tr/kilic-ali-pasa)
 
@@ -159,7 +161,7 @@ Follow the shipped `Base/Assets/Gameplay/Data/GreatPeople*.xml`, `GreatWorks.xml
 |---|---|
 | Wang · City Center district in tile | Three player-wide building yield changes using Leonardo’s Workshop pattern. Filter Granary subjects to Bakers’ cities. Use `BUILDING_GRANARY`, `BUILDING_CSC_BAKERS_WATER_MILL` and `BUILDING_CSC_BAKERS_WIND_MILL`. |
 | Bailly · Commercial Hub district in tile | Marco Polo’s capacity plus his two single-city incoming route modifiers. `FROM_OTHERS` gives the host Culture, `TO_OTHERS` gives the guest Food. Omit the Trader grant. |
-| Kılıç Ali · unit and player | Grant `UNIT_CARAVEL` on the Admiral’s tile with 0 experience and the normal unique override. Attach the permanent 20% `PROMOTION_CLASS_NAVAL_MELEE` production modifier to the player. |
+| Kılıç Ali · unit and player | Gate the native command with the Harbor, military stacking and missing-building checks described below. Grant `UNIT_CARAVEL` on the Admiral’s tile with 0 experience and the normal unique override. Attach the permanent 20% `PROMOTION_CLASS_NAVAL_MELEE` production modifier to the player. |
 | Sforza · Encampment district in tile | Use the single-city grant from Marco Polo with `UNIT_MEDIC`, amount 1. Check spawn with an occupied support slot and before unlock. |
 | Li · Campus district in tile | Bi Sheng’s specific Eureka pattern and Newton’s player-wide building pattern on `BUILDING_CSC_APOTHECARIES_HERBALIST`. |
 
@@ -207,7 +209,7 @@ Additional biographical references include [Chaucer’s narrative frame](https:/
 
 ## Checks and limitations
 
-Run `python project/tools/great_people/check.py <pre-change CSC DebugGameplay.sqlite>` and `python project/tools/great_people/check_routes.py <same snapshot>` with Lupa available for the latter. They use in-memory copies, temporary type IDs and simulated game objects. The checks cover twelve people, twenty action links, four aura links, six works, 53 text entries, ten DDS files, optional icon registration and gameplay load order. The route harness exercises both endpoints, the host and receiver, mixed owners, pillage and recovery, both ordinary Gold settings, SUIA metadata, activation cache invalidation and forecast streams. The SDK GenerateModInfo task ran in a separate staging directory. The live checks below use the installed cooked art and a fresh Firaxis manifest.
+Run `python project/tools/great_people/check.py <pre-change CSC DebugGameplay.sqlite>` and `python project/tools/great_people/check_routes.py <same snapshot>` with Lupa available for the latter. They use in-memory copies, temporary type IDs and simulated game objects. The checks cover twelve people, twenty action links, four aura links, six works, 55 text entries, ten DDS files, optional icon registration and gameplay load order. The route harness exercises both endpoints, the host and receiver, mixed owners, pillage and recovery, both ordinary Gold settings, SUIA metadata, activation cache invalidation and forecast streams. The SDK GenerateModInfo task ran in a separate staging directory. The live checks below use the installed cooked art and a fresh Firaxis manifest.
 
 The [international trade tests](../../tools/quarter_contracts/tests/test_international_trade_routes.py) exercise the real preview functions and selected Trader view with simulated native payouts. BTS discards its local cache when Bailly activates, even for a foreign player. The selected unit displays the origin’s yields. The host’s Culture belongs in BTS destination yields. No UI code awards yields. Confirm the engine supplies both native arrays in game.
 
@@ -227,6 +229,16 @@ FireTuner ran disposable Gathering Storm games with Rome on Standard speed, Pang
 | Evans | Steam Power received its Eureka. With both downstream buildings pillaged, both Water Mill conditions were unmet and the Mill dropped from 6 Production to 4. Repair restored 6. The Wind Mill city separately met the Café condition before the Bakery. |
 
 Each pioneer failed the native activation check on a mismatched district and passed on its own completed Quarter. The tests checked the UI controls and data through FireTuner. Visual inspection, complete AI games, the normal recruitment race, multiplayer, save and reload, and the optional mod combinations below remain separate checks.
+
+### Kılıç Ali’s retirement radius
+
+[CSC_KilicAli.lua](../../../Civ%20Supply%20Chains/Lua_UI/CSC_KilicAli.lua) tracks the Admiral by player and unit ID. While he stands in an owned Harbor or its replacement, the script checks the 19 hexes around that district for noncivilian sea units. A ship sets a hidden, free City Center building on that city. Moving clear or leaving the Harbor removes it. Movement and unit events update the check within the turn. The script reconstructs its local references from saved objects at load. It uses no UI selection or visibility data.
+
+The native `ActionRequiresMissingBuildingType` condition checks the marker before spending the charge. The existing rewards remain unconditional on success. The shared English failure message accepts the marker phrase as well as a building name such as Medieval Walls for James of St. George. Only the wording of that shared reason changes for other Great People.
+
+In a Gathering Storm DX11 game with Real Great People and Better Trade Screen, the native command and UnitPanel agreed for an empty Harbor and a Galley at distances 0, 1, 2 and 3. A foreign Frigate and a friendly Quadrireme each blocked at distance 2. Sending a blocked command preserved the Admiral and granted neither reward. Leaving and re-entering the Harbor cleared and restored the marker. Removing the last blocker enabled retirement that turn. With a Medic on the Harbor and a Galley three tiles away, retirement created one Caravel on the Harbor, left one player production modifier and cleared the marker.
+
+The in-game hex enumeration matched an independent full-map `Map.GetPlotDistance` check on even and odd rows and at the horizontal seam. Each test included the center, 6 neighbors and 12 second-ring plots. A separate Lua simulation with a replacement Harbor checked a ship on every one of those 19 plots and all 18 third-ring plots, including recovery from a saved marker. That simulation does not verify a real save/load cycle.
 
 ### Further coverage
 

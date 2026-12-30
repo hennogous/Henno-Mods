@@ -1264,6 +1264,16 @@
       },
       {
         "type": "AddGameplayScripts",
+        "id": "CSC_KilicAli",
+        "properties": {
+          "LoadOrder": "502"
+        },
+        "files": [
+          "Lua_UI/CSC_KilicAli.lua"
+        ]
+      },
+      {
+        "type": "AddGameplayScripts",
         "id": "CSC_Surgeon",
         "properties": {
           "LoadOrder": "502"

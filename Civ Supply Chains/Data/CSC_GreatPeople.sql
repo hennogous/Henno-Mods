@@ -62,6 +62,29 @@ FROM CSC_People ORDER BY Person;
 
 DROP TABLE CSC_People;
 
+-- A missing-building requirement blocks the native Retire command before
+-- spending the Admiral. The gameplay script mirrors nearby ships into this
+-- internal City Center flag. Neither reward needs a separate condition.
+INSERT INTO Types
+        (   Type,                                   Kind   )
+VALUES  (   'BUILDING_CSC_KILIC_ALI_NAVAL_PRESENCE',  'KIND_BUILDING'   );
+
+INSERT INTO Buildings
+        (   BuildingType,                             Name,                                            PrereqDistrict,          Cost,   InternalOnly   )
+VALUES  (   'BUILDING_CSC_KILIC_ALI_NAVAL_PRESENCE',  'LOC_BUILDING_CSC_KILIC_ALI_NAVAL_PRESENCE_NAME',  'DISTRICT_CITY_CENTER',  0,      1   );
+
+INSERT INTO Buildings_XP2
+        (   BuildingType,                             Pillage   )
+VALUES  (   'BUILDING_CSC_KILIC_ALI_NAVAL_PRESENCE',  0   );
+
+INSERT INTO CivilopediaPageExcludes
+        (   SectionId,    PageId   )
+VALUES  (   'BUILDINGS',  'BUILDING_CSC_KILIC_ALI_NAVAL_PRESENCE'   );
+
+UPDATE GreatPersonIndividuals
+SET ActionRequiresMissingBuildingType = 'BUILDING_CSC_KILIC_ALI_NAVAL_PRESENCE'
+WHERE GreatPersonIndividualType = 'GREAT_PERSON_INDIVIDUAL_CSC_KILIC_ALI';
+
 -- Keep the stock strength, movement, era filters and passive summaries.
 INSERT INTO GreatPersonIndividualBirthModifiers
         (   GreatPersonIndividualType,                       ModifierId   )

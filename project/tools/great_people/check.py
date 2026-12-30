@@ -27,7 +27,7 @@ def load_gameplay(source):
     finally:
         src.close()
     # Firaxis provides Make_Hash on insert. Surrogates check the schema only.
-    ids = iter(range(10**10, 10**10 + 18))
+    ids = iter(range(10**10, 10**10 + 19))
     db.create_function('Make_Hash', 1, lambda _: next(ids))
     q = db.execute
     # Older snapshots have a unique supply gate and five-bit-only projection.
@@ -114,6 +114,17 @@ def check(source):
                      WHERE GreatPersonIndividualType=?''',(GP+'KILIC_ALI',))) == {
         'MOD_CSC_GP_CARAVEL':'GREAT_PERSON_ACTION_ATTACHMENT_TARGET_UNIT_GREATPERSON',
         'MOD_CSC_GP_NAVAL_MELEE':'GREAT_PERSON_ACTION_ATTACHMENT_TARGET_PLAYER'}
+    # Radius must gate the native command itself. An effect-only condition
+    # would still let a player retire the unit for no reward.
+    blocker = 'BUILDING_CSC_KILIC_ALI_NAVAL_PRESENCE'
+    assert q('''SELECT ActionRequiresNoMilitaryUnit, ActionRequiresMissingBuildingType
+                FROM GreatPersonIndividuals WHERE GreatPersonIndividualType=?''',
+             (GP+'KILIC_ALI',)).fetchone() == (1, blocker)
+    assert q('''SELECT InternalOnly, Cost, Maintenance, Pillage FROM Buildings
+                JOIN Buildings_XP2 USING(BuildingType) WHERE BuildingType=?''',
+             (blocker,)).fetchone() == (1, 0, 0, 0)
+    assert q("SELECT 1 FROM CivilopediaPageExcludes WHERE SectionId='BUILDINGS' AND PageId=?",
+             (blocker,)).fetchone()
     flag = args('MOD_CSC_GP_GENROKU_ACTIVE')
     assert flag == {'Key':'CSC_GP_GENROKU_ACTIVE', 'Amount':'1'}
     assert q("""SELECT a.DomesticPlayerProperty FROM CSC_TradeRouteChannels a JOIN CSC_TradeRouteChannels b
@@ -152,7 +163,11 @@ def check(source):
     """)
     ui.executescript(script('Text/CSC_GreatPeople_TEXT.sql'))
     tags = dict(ui.execute("SELECT Tag,Text FROM LocalizedText WHERE Language='en_US'"))
-    assert len(tags) == 53
+    assert len(tags) == 55
+    # This shared Firaxis reason also takes real building names (James of St George).
+    reason = tags['LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_ON_MISSING_BUILDING']
+    assert reason.replace('{1_BuildingName}', tags['LOC_' + blocker + '_NAME']) == (
+        'Must be in a city with no naval units in the Harbor or within 2 tiles of it.')
     assert {tags[key] for key, in q("""SELECT ActionNameTextOverride FROM GreatPersonIndividuals
             WHERE GreatPersonIndividualType GLOB 'GREAT_PERSON_INDIVIDUAL_CSC_*'
               AND ActionRequiresCompletedDistrictType GLOB 'DISTRICT_CSC_*'""")} == {
@@ -174,6 +189,7 @@ def check(source):
     registered('Data/CSC_GreatPeople.sql', 'UpdateDatabase')
     registered('Text/CSC_GreatPeople_TEXT.sql', 'UpdateText')
     registered('Icons/CSC_GreatWorks.sql', 'UpdateIcons')
+    registered('Lua_UI/CSC_KilicAli.lua', 'AddGameplayScripts')
     registered('ModSupport/ModSupport_RGP.sql', 'UpdateIcons', True)
 
     def order(file):
@@ -209,7 +225,7 @@ def check(source):
             assert indices == set(range(x*y))
             sizes.add(size)
         assert sizes == ({160} if obj.startswith(GP) else {45,64,256})
-    print('PASS: 12 recruits, 20 actions, 4 aura links, 6 works, 53 text entries, 10 DDS files, RGP and 6T wiring')
+    print('PASS: 12 recruits, 20 actions, 4 aura links, 6 works, 55 text entries, 10 DDS files, RGP and 6T wiring')
 
 
 if __name__ == '__main__':
