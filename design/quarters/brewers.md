@@ -5,7 +5,7 @@ draft: true
 
 # 8. Brewers' Quarter
 
-![Brewers' Quarter](../images/Civ%20Modding%20Projects%20-%20Brewers'%20Quarter.jpg)
+![Brewers' Quarter](../archive/Civ%20Modding%20Projects%20-%20Brewers'%20Quarter.jpg)
 
 | | Standard game | Mods |
 |---|---|---|

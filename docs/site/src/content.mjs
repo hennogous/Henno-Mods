@@ -16,6 +16,7 @@ const sources = [
   "design/supply-chain-framework",
   "design/social-classes",
   "design/materials",
+  "design/gameplay-integrations",
   "quarters/bakers",
   "quarters/tailors",
   "quarters/apothecaries",
@@ -123,6 +124,7 @@ function withFigure(markdown, file) {
   return markdown.slice(0, start) + "\n\n" + frame + markdown.slice(start)
 }
 function wikiLink(_, key, label) {
+  if (/^https:\/\/[^\s<>]+$/.test(key)) return "[" + (label || key) + "](<" + key + ">)"
   const matches = files.includes(key) ? [key] : files.filter((f) => f.endsWith("/" + key))
   if (matches.length !== 1) throw Error("Missing or ambiguous wiki link " + key)
   return "[" + (label || key) + "](" + link(matches[0]) + ")"
@@ -182,9 +184,8 @@ for (const { file, name, title, markdown, navTitle, anchor, parent } of document
     const text = $(el).text(),
       anchor = slugger.slug(text)
     $(el).attr("id", anchor)
-    // Compatibility has many individual mods. Keep the chapter bar at the
-    // four main sections while preserving direct links to the subheadings.
-    if (key === "compatibility" && el.tagName === "h3") return
+    // Keep individual mods and groups of Great People out of the chapter bar.
+    if (["compatibility", "gameplay-integrations"].includes(key) && el.tagName === "h3") return
     sections.push({ anchor, label: text.replace(/^\d+\. /, "") })
   })
   if (key === "materials") {

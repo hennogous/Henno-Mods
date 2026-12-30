@@ -5,7 +5,7 @@ draft: true
 
 # 4. Stonemasons' Quarter
 
-![Stonemasons' Quarter](../images/Civ%20Modding%20Projects%20-%20Stonemasons'%20Quarter.jpg)
+![Stonemasons' Quarter](../archive/Civ%20Modding%20Projects%20-%20Stonemasons'%20Quarter.jpg)
 
 | | Standard game | Mods |
 |---|---|---|

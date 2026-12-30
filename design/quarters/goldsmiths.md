@@ -5,7 +5,7 @@ draft: true
 
 # 7. Goldsmiths' Quarter
 
-![Goldsmiths' Quarter](../images/Civ%20Modding%20Projects%20-%20Goldsmiths'%20Quarter.jpg)
+![Goldsmiths' Quarter](../archive/Civ%20Modding%20Projects%20-%20Goldsmiths'%20Quarter.jpg)
 
 | | Standard game | Mods |
 |---|---|---|

@@ -9,6 +9,7 @@ These Markdown files are the authoritative design. Edit them first. The YAML con
 | Framework, transactions and Stages 1–5 | [supply-chain-framework.md](supply-chain-framework.md) |
 | Social Classes | [social-classes.md](social-classes.md) |
 | Materials introduction and mod credits | [materials.md](materials.md) |
+| Pantheons, research boosts, policies, Great People and Historic Moments | [gameplay-integrations.md](gameplay-integrations.md) |
 | Materials, district rules, buildings and Services | [Bakers](quarters/bakers.md) · [Tailors](quarters/tailors.md) · [Apothecaries](quarters/apothecaries.md) |
 | Extras | [Glossary](extras/glossary.md) · [Compatibility](extras/compatibility.md) |
 
@@ -21,3 +22,5 @@ For an inline illustration, put the image in [images](images/) and give it a par
 A Quarter's introduction goes above the table. The table, section headings and everything below it are reviewed together because a sentence can change a placement rule. Keep the four numbered stages in order. When changing a rule, ask for a contract and implementation review. Changes to ordinary introductory prose can ship independently.
 
 The remaining five Quarter designs and the parked Extras stay unpublished. Only documents explicitly listed in [the site configuration](../docs/site/src/content.mjs) can become pages. [Build and validation instructions](../docs/README.md).
+
+The [original schematic images](archive/) are kept for reference. The site does not publish this archive. Use the current Markdown for gameplay rules.

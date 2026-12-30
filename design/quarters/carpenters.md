@@ -5,7 +5,7 @@ draft: true
 
 # 5. Carpenters' Quarter
 
-![Carpenters' Quarter](../images/Civ%20Modding%20Projects%20-%20Carpenters'%20Quarter.jpg)
+![Carpenters' Quarter](../archive/Civ%20Modding%20Projects%20-%20Carpenters'%20Quarter.jpg)
 
 | | Standard game | Mods |
 |---|---|---|

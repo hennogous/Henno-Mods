@@ -5,7 +5,7 @@ draft: true
 
 # 6. Blacksmiths' Quarter
 
-![Blacksmiths' Quarter](../images/Civ%20Modding%20Projects%20-%20Blacksmiths'%20Quarter.jpg)
+![Blacksmiths' Quarter](../archive/Civ%20Modding%20Projects%20-%20Blacksmiths'%20Quarter.jpg)
 
 | | Standard game | Mods |
 |---|---|---|

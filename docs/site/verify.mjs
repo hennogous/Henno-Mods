@@ -128,6 +128,13 @@ assert.equal(
   pages.findIndex((p) => p.id === framework + "/social-classes") + 1,
 )
 assert.equal(pages.find((p) => p.id === "design/materials").title, "Materials")
+const integrations = pages[pages.findIndex((p) => p.id === "design/materials") + 1]
+assert.equal(integrations.id, "design/gameplay-integrations")
+assert.equal(integrations.parent, undefined)
+assert(!fs.existsSync("dist/archive") && !fs.existsSync("dist/design/archive"))
+for (const name of fs.readdirSync("../../design/archive")) {
+  assert(!fs.existsSync("dist/illustrations/" + name), "Archived illustration published: " + name)
+}
 assert.deepEqual(
   pages.filter((p) => p.group === "quarters").map((p) => p.key),
   Object.keys(designs),

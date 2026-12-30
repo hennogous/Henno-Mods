@@ -59,7 +59,9 @@ The Quarter pages show the standard research tree. With [6T – Grand Eras](http
 
 The Grand Eras research trees show when each Service unlocks. The Dockmaster’s naval Production bonus also covers the added Post-Classical era.
 
-**Eurekas.** On the standard tree, building Ancient Walls boosts Construction and building two Quarters boosts Engineering. With Grand Eras, CSC leaves those boosts to Grand Eras. Building two Textile Workshops boosts Spinning Wheel when it would otherwise require the old Water Mill or lack a boost.
+**Eurekas and Inspirations.** Grand Eras keeps its own objectives for Construction and Engineering, as well as the five supply chain boosts in the [[design/gameplay-integrations|Gameplay Integrations preview]]. Building two Textile Workshops boosts Spinning Wheel when it would otherwise require the old Water Mill or lack a boost.
+
+**Great People.** In the preview, Li Shizhen grants the Eureka for Medicine instead of Chemistry, following the Pharmacologist’s unlock.
 
 ### City Lights
 
@@ -81,6 +83,7 @@ At Urbanization, or Conservation with Grand Eras, a Conservatory beside a locall
 
 | UI mod | What to look for |
 | --- | --- |
+| [Real Great People](https://steamcommunity.com/sharedfiles/filedetails/?id=900089445) | In the [[design/gameplay-integrations|Gameplay Integrations preview]], Infixo’s Great People screen and the Civilopedia show individual portraits for nine new recruits. Datini, Genroku and Evans currently use their Quarter emblems. You can recruit all twelve and use their abilities without this UI mod. |
 | [Detailed Map Tacks](https://steamcommunity.com/sharedfiles/filedetails/?id=2428969051) | District tacks include Quarter adjacencies. The Bakers’ forecast shows possible Mill bonuses separately until you build a Mill. Tacks do not predict building transactions or Services. |
 | [Sukritact’s More City and Unit Info Stack](https://steamcommunity.com/sharedfiles/filedetails/?id=2781905367) | The city panel lists active supply chain effects. Enable **Suppress supply chain notifications** to silence pop-ups while keeping this list. Notifications are on by default. |
 | [Sukritact’s Simple UI Adjustments](https://steamcommunity.com/sharedfiles/filedetails/?id=939149009) | Imported yields appear under **Outgoing Trade Routes** in the origin city. The destination’s Production and Gold stay with its buildings. Plot tooltips also show Services hosted by Wonders. |
