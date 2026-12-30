@@ -9,8 +9,7 @@ function updateThemeLabel() {
 updateThemeLabel()
 theme.onclick = () => {
   const t = root.getAttribute("saved-theme") === "dark" ? "light" : "dark"
-  const { edition } = root.dataset
-  localStorage.setItem(edition ? "theme-" + edition : "theme", t)
+  localStorage.setItem("theme", t)
   root.setAttribute("saved-theme", t)
   updateThemeLabel()
 }

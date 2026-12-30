@@ -42,7 +42,7 @@ dialog.building-card {
   position: relative;
 }
 /* Cut the paper itself away outside the four arcs of the frame. */
-:is(.building-card .entry, .stat-box) {
+:is(.building-card .entry, .stat-box, .inline-image) {
   --cut: transparent 11px, black 12px;
   mask:
     radial-gradient(circle at top left, var(--cut)) top left / 51% 51% no-repeat,
@@ -52,7 +52,7 @@ dialog.building-card {
 }
 /* Draw each concave corner in one pass. Stretched image slices left
    faint horizontal seams across the old transparent panels. */
-:is(.building-card .entry, .stat-box)::before {
+:is(.building-card .entry, .stat-box, .inline-image)::before {
   content: "";
   position: absolute;
   pointer-events: none;

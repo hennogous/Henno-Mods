@@ -5,6 +5,8 @@ title: Civ Supply Chains
 # Civ Supply Chains
 ## Mod Design Overview
 
+![Purple-roofed workshops around the fountain in the Tailors’ Quarter](images/tailors-plaza.webp)
+
 Sid Meier's Civilization VI has always been good at plotting out the overall arc of an empire's history, from Antiquity to the Information Age. What it lacks, to me, is a good vocabulary to tell the smaller stories that add all the immersive flavour along the way.
 
 For instance: improving a wheat resource on a tile gives all of the benefits of that decision at once, with the effect only visible as growth in the city. There are very few tools for the player to tell the story of what happens to the crops produced on that wheat farm, the effect on the local economy, until it ultimately leads to growth in the city. This is where games like the Anno series have a more complex, and in my opinion stronger, economic gameplay.

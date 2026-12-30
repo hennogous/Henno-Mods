@@ -2,7 +2,6 @@ import assert from "node:assert/strict"
 import fs from "node:fs"
 import { load } from "cheerio"
 import { base, site } from "./settings.mjs"
-import { editions } from "./src/proposals/editions.mjs"
 import { pages, designs, tailorsDesign, framework } from "./src/content.mjs"
 import { model } from "./src/quarters/quarters.mjs"
 import { annotate } from "./src/icons.mjs"
@@ -229,19 +228,6 @@ for (const file of fs.readdirSync("dist", { recursive: true })) {
     file,
   )
 }
-// Alternative designs must keep the original drawing, text and every dialog intact.
-const original = load(read("quarters/tailors/index.html"))
-for (const edition of editions) {
-  const file = edition.url.slice(base.length) + "index.html"
-  const $ = load(read(file))
-  checkLinks($, file)
-  assert.equal($("link[rel=canonical]").attr("href"), urlFor("quarters/tailors/"))
-  assert.equal($(".editions a[aria-current]").attr("href"), edition.url)
-  assert.equal($(".scene img").length, 1)
-  for (const selector of ["h1", "#schematic", ".building-card", "#full-text"]) {
-    assert.equal($(selector).toString(), original(selector).toString(), file + " " + selector)
-  }
-}
 const diagrams = new Set()
 for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   const file = path + "index.html"
@@ -303,6 +289,10 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   }
   if (path === "") {
     assert.equal(sectionBar.length, 0, file)
+    const photo = $(".reference h2 + figure.inline-image > img")
+    assert.equal(photo.attr("src"), base + "illustrations/tailors-plaza.webp")
+    assert(photo.attr("alt").trim() && +photo.attr("width") > 0 && +photo.attr("height") > 0)
+    assert(!fs.existsSync("dist/proposals"), "Retired proposals in the published site")
     for (const [industry, id] of Object.entries({
       Baking: "bakers",
       Textiles: "tailors",
@@ -356,7 +346,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   assert.equal($("link[rel=canonical]").attr("href"), urlFor(path))
   assert(!/\{\{\w+\}\}|\[\[/.test($("article").text()), file + " has unresolved Markdown")
   checkLinks($, file)
-  assert.equal($("aside nav > details[open] > summary").length, 4)
+  assert.equal($("aside nav > details[open] > summary").length, 3)
   const extras = $("aside nav[aria-label=Extras] a")
   assert.deepEqual(
     extras.toArray().map((el) => el.attribs.href),
@@ -466,7 +456,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         assert(fs.existsSync("dist/" + src.slice(base.length)), src)
       }
     }
-    assert.equal($("aside nav > details[open] > summary").length, 4)
+    assert.equal($("aside nav > details[open] > summary").length, 3)
     for (const [id, rules] of [
       ["workshop", "first"],
       ["tailor", "second"],

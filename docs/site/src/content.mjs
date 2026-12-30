@@ -1,4 +1,6 @@
 import fs from "node:fs"
+import path from "node:path"
+import sharp from "sharp"
 import { load } from "cheerio"
 import GithubSlugger from "github-slugger"
 import { decorate } from "./icons.mjs"
@@ -42,7 +44,7 @@ const documents = sources.flatMap((file) => {
   if (!match) throw Error("Missing frontmatter in " + file)
   const { title, draft } = parse(match[1])
   if (!title || draft) throw Error("Remove draft or untitled page from navigation: " + file)
-  const doc = { file, title: title.replaceAll("'", "’"), markdown: match[2] }
+  const doc = { file, name, title: title.replaceAll("'", "’"), markdown: match[2] }
   if (file === "design/social-classes")
     return { ...doc, file: framework + "/social-classes", parent: framework }
   if (file !== framework) return doc
@@ -62,6 +64,7 @@ const documents = sources.flatMap((file) => {
     if (!nested) section = chapter
     result.push({
       file: chapter,
+      name,
       title: heading.replace("Stage 2-4:", "Stages 2–4:").replace("4 - ", "4 – "),
       navTitle,
       anchor,
@@ -122,13 +125,31 @@ function wikiLink(_, key, label) {
   if (matches.length !== 1) throw Error("Missing or ambiguous wiki link " + key)
   return "[" + (label || key) + "](" + link(matches[0]) + ")"
 }
-export const pages = documents.map(({ file, title, markdown, navTitle, anchor, parent }) => {
+// Publish only artwork referenced by public Markdown. Resolve paths from the
+// source document, since one file can produce several nested site routes.
+export const illustrations = new Set()
+async function frameIllustrations($, name) {
+  for (const el of $("p > img:only-child").toArray()) {
+    const img = $(el)
+    if (img.parent().text().trim()) continue
+    const source = path.posix.join(path.posix.dirname(name), decodeURIComponent(img.attr("src")))
+    if (!/^images\/[^/\\]+\.(?:webp|png|jpe?g)$/i.test(source)) continue
+    const { width, height } = await sharp("../../design/" + source).metadata()
+    illustrations.add(source)
+    img.attr({ src: base + "illustrations/" + encodeURIComponent(path.posix.basename(source)), width, height })
+    img.parent().replaceWith($('<figure class="inline-image"></figure>').append(img))
+  }
+}
+
+export const pages = []
+for (const { file, name, title, markdown, navTitle, anchor, parent } of documents) {
   const id = slug(file),
     key = file.split("/").pop(),
     sections = []
   if (/\{\{\w+\}\}/.test(markdown)) throw Error("Use plain words for icons in " + file)
   const body = withFigure(markdown, file).replace(/\[\[([^|\]]+)(?:\|([^\]]+))?\]\]/g, wikiLink)
   const $ = load(marked.parse(body), null, false)
+  await frameIllustrations($, name)
   decorate(
     $,
     key,
@@ -192,7 +213,7 @@ export const pages = documents.map(({ file, title, markdown, navTitle, anchor, p
       .remove()
     table.remove()
   }
-  return {
+  pages.push({
     id,
     key,
     title,
@@ -205,5 +226,5 @@ export const pages = documents.map(({ file, title, markdown, navTitle, anchor, p
     text,
     icon: badges.get(key) ?? null,
     group: file.includes("/") ? file.split("/")[0] : "design",
-  }
-})
+  })
+}

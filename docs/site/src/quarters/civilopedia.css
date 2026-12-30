@@ -796,6 +796,21 @@
 .civilopedia .reference > :is(p, ul, ol) {
   max-width: none;
 }
+.inline-image {
+  --hairline: color-mix(in srgb, var(--rule) 75%, transparent);
+  position: relative;
+  float: right;
+  width: calc(100% / 3);
+  margin: 0.25em 0 0.75em clamp(14px, 2.2vw, 28px);
+}
+.inline-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.inline-image ~ :is(h2, h3) {
+  clear: right;
+}
 .civilopedia .reference > h2 {
   font-size: clamp(22px, 2vw, 28px);
   text-align: center;

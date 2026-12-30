@@ -2,7 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { load } from "cheerio"
 import sharp from "sharp"
-import { pages, designs, framework } from "./src/content.mjs"
+import { pages, designs, framework, illustrations } from "./src/content.mjs"
 import { base, iconUrl, site } from "./settings.mjs"
 
 function emit(file, data) {
@@ -10,6 +10,9 @@ function emit(file, data) {
   fs.mkdirSync(path.dirname(dest), { recursive: true })
   fs.writeFileSync(dest, data)
 }
+for (const source of illustrations)
+  emit("illustrations/" + path.basename(source), fs.readFileSync("../../design/" + source))
+
 // Use Astro's exact font URLs so embedded diagrams share the page's font cache.
 const sheet = "static/schematics/framework.css"
 let css = fs.readFileSync("assets/" + sheet, "utf8")
