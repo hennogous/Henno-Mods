@@ -676,12 +676,24 @@ def test_pin_controls(lua):
         assert(not quarter.Backing.hidden and quarter.Backing.texture=='CSC_QuarterLensBacking.dds')
         assert(quarter.ServiceIcon.hidden and not quarter.QuarterIcon.hidden)
         assert(quarter.ServiceButton.click==nil)
+        local report="Quarter report"
         CSC_QuarterTooltip={Format=function(snapshot,key,index)
             assert(snapshot.key==key and #snapshot.markers==3 and index==2)
-            return "Quarter report"
+            return report
         end}
         quarter.ServiceButton.hover()
         assert(quarter.ServiceButton.tooltip=="Quarter report")
+        -- RequestPolicyChanges can preserve the open lens and its markers.
+        -- Keep the same pin and force a second hover without publishing data.
+        for _,event in ipairs({"GovernmentPolicyChanged","GovernmentPolicyObsoleted","GovernmentChanged"}) do
+            local old=report
+            report=event
+            quarter.ServiceButton.hover()
+            assert(quarter.ServiceButton.tooltip==old)
+            Events[event]()
+            quarter.ServiceButton.hover()
+            assert(quarter.ServiceButton.tooltip==report)
+        end
         quarter.ServiceButton.select()
         assert(focus[#focus].index==2 and focus[#focus].isQuarter)
         assert(quarter.QuarterIcon.icon=='ICON_DISTRICT_CSC_BAKERS_QUARTER')
@@ -705,6 +717,8 @@ def test_pin_controls(lua):
         Events.LocalPlayerChanged();assert(#activePins()==0)
         Events.GameCoreEventPublishComplete.Remove(refreshOwner)
         local calls=pinCalls;shutdown();assert(pinCalls==calls)
+        assert(Events.GovernmentPolicyChanged.Count()==0 and Events.GovernmentPolicyObsoleted.Count()==0)
+        assert(Events.GovernmentChanged.Count()==0)
         assert(Events.GameCoreEventPublishComplete.Count()==0)
         assert(Events.LoadScreenClose.Count()==0)
         assert(LuaEvents.CSC_QuarterServicePins_Update.Count()==0)

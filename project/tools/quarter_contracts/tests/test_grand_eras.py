@@ -17,8 +17,13 @@ class GrandErasTests(unittest.TestCase):
     def test_conditional_actions(self):
         manifest = json.loads((ROOT / "project/modbuddy/CivSupplyChains.actions.json").read_text(encoding="utf-8"))
         actions = {a["id"]: a for a in manifest["blocks"]["inGameActions"]}
-        cards = actions["CSC_AdjacencyProcessor"]
-        self.assertIn("Data/CSC_Policies.sql", cards["files"])
+        # Civ can load Data/ before Lua_UI/ within a single action. On a
+        # fresh game the cards must read completed rules before compilation.
+        cards = actions["CSC_AdjacencyPolicies"]
+        self.assertEqual(cards["files"], ["Data/CSC_Policies.sql"])
+        self.assertEqual(cards["type"], "UpdateDatabase")
+        self.assertLess(int(actions["CSC_AdjacencyProcessor"]["properties"]["LoadOrder"]), int(cards["properties"]["LoadOrder"]))
+        self.assertLess(int(cards["properties"]["LoadOrder"]), int(actions["CSC_AdjacencyModifiers"]["properties"]["LoadOrder"]))
         self.assertLess(int(cards["properties"]["LoadOrder"]), int(actions["ModSupport_6T"]["properties"]["LoadOrder"]))
         for suffix, kind in [("", "UpdateDatabase"), ("_TEXT", "UpdateText")]:
             name = "ModSupport_6T" + suffix

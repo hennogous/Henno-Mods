@@ -1414,8 +1414,7 @@
           "LoadOrder": "3000"
         },
         "files": [
-          "Lua_UI/Adjacencies/CSC_AdjacencyProcessor.sql",
-          "Data/CSC_Policies.sql"
+          "Lua_UI/Adjacencies/CSC_AdjacencyProcessor.sql"
         ]
       },
       {
@@ -1443,6 +1442,16 @@
         ],
         "files": [
           "ModSupport/ModSupport_LGD_MC_MODE_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "CSC_AdjacencyPolicies",
+        "properties": {
+          "LoadOrder": "3500"
+        },
+        "files": [
+          "Data/CSC_Policies.sql"
         ]
       },
       {

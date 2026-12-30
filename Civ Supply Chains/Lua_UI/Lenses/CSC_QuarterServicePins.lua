@@ -160,6 +160,13 @@ local function OnUpdate(owner, key, markers, links)
     Draw()
 end
 
+-- A policy swap can leave the same pins on screen. Discard their formatted
+-- ledgers immediately so the next hover reads the newly active bonuses,
+-- even if the lens has not published another marker snapshot.
+local function OnPolicyChanged()
+    if owners.Lens then owners.Lens.tooltips = {} end
+end
+
 local function OnPlayerChanged()
     owners = {}
     if ExposedMembers then ExposedMembers.CSC_QuarterServicePins = {} end
@@ -187,12 +194,18 @@ end
 
 LuaEvents.CSC_QuarterServicePins_Update.Add(OnUpdate)
 Events.LocalPlayerChanged.Add(OnPlayerChanged)
+Events.GovernmentPolicyChanged.Add(OnPolicyChanged)
+Events.GovernmentPolicyObsoleted.Add(OnPolicyChanged)
+Events.GovernmentChanged.Add(OnPolicyChanged)
 Events.LoadScreenClose.Add(Initialize)
 ContextPtr:SetInitHandler(Initialize)
 ContextPtr:SetShutdown(function()
     shuttingDown = true
     LuaEvents.CSC_QuarterServicePins_Update.Remove(OnUpdate)
     Events.LocalPlayerChanged.Remove(OnPlayerChanged)
+    Events.GovernmentPolicyChanged.Remove(OnPolicyChanged)
+    Events.GovernmentPolicyObsoleted.Remove(OnPolicyChanged)
+    Events.GovernmentChanged.Remove(OnPolicyChanged)
     Events.LoadScreenClose.Remove(Initialize)
     -- The engine owns control destruction. No UI/native calls during teardown.
 end)
