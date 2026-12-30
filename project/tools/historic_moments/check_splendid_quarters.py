@@ -9,7 +9,7 @@ from lupa.lua51 import LuaRuntime
 
 MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
 SCRIPTS = MOD / "Lua_UI/HistoricMoments"
-KEY = "MOMENT_CSC_SPLENDID_BAKERS"
+QUARTERS = ("BAKERS", "TAILORS", "APOTHECARIES")
 
 
 def read(path):
@@ -23,40 +23,47 @@ def definitions(db):
     scratch.create_function("Make_Hash", 1, lambda text: zlib.crc32(text.encode()))
     for name in ("Types", "Moments", "Notifications", "OnTypeInsert"):
         scratch.execute(db.execute("SELECT sql FROM sqlite_master WHERE name=?", (name,)).fetchone()[0])
-    sql = read(MOD / "Data/CSC_Q_BAKERS.sql")
-    for stmt in re.findall(r"INSERT INTO (?:Types|Moments|Notifications)\s+[^;]*;", sql):
-        if "SPLENDID_BAKERS" in stmt:
-            scratch.execute(stmt)
     scratch.execute("CREATE TABLE LocalizedText(Language TEXT,Tag TEXT,Text TEXT,PRIMARY KEY(Language,Tag))")
-    scratch.executescript(read(MOD / "Text/CSC_BAKERS_TEXT.sql"))
-    moment = dict(scratch.execute("SELECT * FROM Moments WHERE MomentType=?", (KEY,)).fetchone())
-    assert (moment["EraScore"], moment["InterestLevel"]) == (2, 2)
-    assert (MOD / "Textures" / moment["BackgroundTexture"]).is_file()
-    assert scratch.execute("SELECT 1 FROM Notifications WHERE NotificationType='NOTIFICATION_CSC_SPLENDID_BAKERS'").fetchone()
-    types = dict(scratch.execute("SELECT Type,Kind FROM Types WHERE Type LIKE '%SPLENDID_BAKERS'"))
-    assert types == {KEY: 'KIND_MOMENT', 'NOTIFICATION_CSC_SPLENDID_BAKERS': 'KIND_NOTIFICATION'}
-    for kind in types.values():
-        assert db.execute("SELECT 1 FROM Kinds WHERE Kind=?", (kind,)).fetchone()
-    for tag in [moment[k] for k in ("Name", "Description", "InstanceDescription")] + [
-            "LOC_NOTIFICATION_CSC_SPLENDID_BAKERS_SUMMARY"]:
-        assert scratch.execute("SELECT Text FROM LocalizedText WHERE Tag=?", (tag,)).fetchone()[0]
-    return moment
+    moments = {}
+    for quarter in QUARTERS:
+        key = f"MOMENT_CSC_SPLENDID_{quarter}"
+        alert = f"NOTIFICATION_CSC_SPLENDID_{quarter}"
+        sql = read(MOD / f"Data/CSC_Q_{quarter}.sql")
+        for stmt in re.findall(r"INSERT (?:OR IGNORE )?INTO (?:Types|Moments|Notifications)\s+[^;]*;", sql):
+            if key in stmt or alert in stmt:
+                scratch.execute(stmt)
+        scratch.executescript(read(MOD / f"Text/CSC_{quarter}_TEXT.sql"))
+        row = dict(scratch.execute("SELECT * FROM Moments WHERE MomentType=?", (key,)).fetchone())
+        assert (row["EraScore"], row["InterestLevel"]) == (2, 2)
+        assert row["BackgroundTexture"] == f"Moment_CSC_Splendid{quarter.title()}.dds"
+        assert (MOD / "Textures" / row["BackgroundTexture"]).is_file()
+        assert scratch.execute("SELECT 1 FROM Notifications WHERE NotificationType=?", (alert,)).fetchone()
+        types = dict(scratch.execute("SELECT Type,Kind FROM Types WHERE Type IN (?, ?)", (key, alert)))
+        assert types == {key: "KIND_MOMENT", alert: "KIND_NOTIFICATION"}
+        for kind in types.values():
+            assert db.execute("SELECT 1 FROM Kinds WHERE Kind=?", (kind,)).fetchone()
+        for tag in [row[k] for k in ("Name", "Description", "InstanceDescription")] + [f"LOC_{alert}_SUMMARY"]:
+            assert scratch.execute("SELECT Text FROM LocalizedText WHERE Tag=?", (tag,)).fetchone()[0]
+        moments[quarter] = row
+    return moments
 
 
 def run(db, stock):
     lua = LuaRuntime()
     db.row_factory = sqlite3.Row
-    lua.globals().moment = lua.table_from(definitions(db))
+    lua.globals().definitions = lua.table_from(definitions(db), recursive=True)
     for name, query in {
-        "rules": "SELECT * FROM CSC_AdjacencyRules WHERE DistrictType='DISTRICT_CSC_BAKERS_QUARTER'",
-        "tags": "SELECT Type,Tag FROM TypeTags WHERE Tag LIKE 'CLASS_CSC_BAKERS_%'",
+        "rules": "SELECT * FROM CSC_AdjacencyRules WHERE DistrictType IN "
+                 "('DISTRICT_CSC_BAKERS_QUARTER','DISTRICT_CSC_TAILORS_QUARTER','DISTRICT_CSC_APOTHECARIES_QUARTER')",
+        "tags": "SELECT Type,Tag FROM TypeTags WHERE Tag LIKE 'CLASS_CSC_%'",
         "providers": "SELECT ProvideType FROM CSC_AdjacencyProviders",
     }.items():
         lua.globals()[name] = lua.table_from([lua.table_from(dict(r)) for r in db.execute(query)])
     print("PASS SQL, localization and illustration")
     lua.execute(read(Path(__file__).with_name("fixture.lua")))
     lua.execute(read(MOD / "Lua_UI/Adjacencies/CSC_AdjacencyCore.lua"))
-    gameplay = read(SCRIPTS / "CSC_SplendidBakers.lua")
+    lua.execute(read(SCRIPTS / "CSC_SplendidTypes.lua"))
+    gameplay = read(SCRIPTS / "CSC_SplendidQuarters.lua")
     lua.execute(gameplay)
     lua.execute("checkConstruction()")
     lua.execute(gameplay)

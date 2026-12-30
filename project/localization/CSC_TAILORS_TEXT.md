@@ -18,6 +18,20 @@ A district in your city specializing in tailoring.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Harbor, and +1 [ICON_Production] Production in return.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Commercial Hub, Holy Site and Theater Square, and +1 [ICON_Culture] Culture in return.
 
+### Historic Moment
+
+## LOC_MOMENT_CSC_SPLENDID_TAILORS
+Splendid Tailors' Quarter Completed
+
+## LOC_MOMENT_CSC_SPLENDID_TAILORS_DESCRIPTION
+Complete your civilization's first Tailors' Quarter with a starting adjacency bonus of at least +4 from [ICON_Production] Production and [ICON_Gold] Gold combined.
+
+## LOC_MOMENT_CSC_SPLENDID_TAILORS_INSTANCE_DESCRIPTION
+Bolts of cloth hang from the balconies of {1_CityName}. A visitor can tell which colors are in fashion before setting foot in the market.
+
+## LOC_NOTIFICATION_CSC_SPLENDID_TAILORS_SUMMARY
+The Tailors' Quarter in {1_CityName} earned +{2_Score} [ICON_GLORY_GOLDEN_AGE] Era Score. Select to view this Historic Moment.
+
 ## LOC_BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP_NAME
 Textile Workshop
 

@@ -24,6 +24,20 @@ A district in your city specializing in the preparation and sale of medicines.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Holy Site, and +1 [ICON_Faith] Faith in return.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Commercial Hub, Encampment and Campus, and +1 [ICON_Science] Science in return.
 
+### Historic Moment
+
+## LOC_MOMENT_CSC_SPLENDID_APOTHECARIES
+Splendid Apothecaries' Quarter Completed
+
+## LOC_MOMENT_CSC_SPLENDID_APOTHECARIES_DESCRIPTION
+Complete your civilization's first Apothecaries' Quarter with a starting adjacency bonus of at least +4 from [ICON_Production] Production and [ICON_Gold] Gold combined.
+
+## LOC_MOMENT_CSC_SPLENDID_APOTHECARIES_INSTANCE_DESCRIPTION
+At first light, the herb sellers of {1_CityName} lay out their bundles. By noon, the scent of crushed leaves fills every lane in the quarter.
+
+## LOC_NOTIFICATION_CSC_SPLENDID_APOTHECARIES_SUMMARY
+The Apothecaries' Quarter in {1_CityName} earned +{2_Score} [ICON_GLORY_GOLDEN_AGE] Era Score. Select to view this Historic Moment.
+
 ## LOC_BUILDING_CSC_APOTHECARIES_HERBALIST_NAME
 Herbalist
 

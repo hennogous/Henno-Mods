@@ -36,7 +36,9 @@ VALUES  (   'DISTRICT_CSC_APOTHECARIES_QUARTER',                'KIND_DISTRICT' 
         (   'NOTIFICATION_CSC_APOTHECARIES_EFFECT_NEW',         'KIND_NOTIFICATION'   ),
         (   'NOTIFICATION_CSC_APOTHECARIES_EFFECT_INCREASED',   'KIND_NOTIFICATION'   ),
         (   'NOTIFICATION_CSC_APOTHECARIES_EFFECT_DECREASED',   'KIND_NOTIFICATION'   ),
-        (   'NOTIFICATION_CSC_APOTHECARIES_EFFECT_REMOVED',     'KIND_NOTIFICATION'   );
+        (   'NOTIFICATION_CSC_APOTHECARIES_EFFECT_REMOVED',     'KIND_NOTIFICATION'   ),
+        (   'NOTIFICATION_CSC_SPLENDID_APOTHECARIES',           'KIND_NOTIFICATION'   ),
+        (   'MOMENT_CSC_SPLENDID_APOTHECARIES',                 'KIND_MOMENT'   );
 
 --========================================================================================================================--
 /*	2. RESOURCES */
@@ -1433,6 +1435,33 @@ DROP TABLE CSC_ApothecariesImportChannels;
 --========================================================================================================================--
 /*	7. UI AND ART */
 --========================================================================================================================--
+
+-- Gameplay scores the first qualifying completion. Interest 2 gives the
+-- timeline a large illustration and leaves opening it to the player.
+INSERT INTO Moments
+    (
+        MomentType,
+        Name,
+        Description,
+        InstanceDescription,
+        InterestLevel,
+        EraScore,
+        BackgroundTexture
+    )
+VALUES
+    (
+        'MOMENT_CSC_SPLENDID_APOTHECARIES',
+        'LOC_MOMENT_CSC_SPLENDID_APOTHECARIES',
+        'LOC_MOMENT_CSC_SPLENDID_APOTHECARIES_DESCRIPTION',
+        'LOC_MOMENT_CSC_SPLENDID_APOTHECARIES_INSTANCE_DESCRIPTION',
+        2,
+        2,
+        'Moment_CSC_SplendidApothecaries.dds'
+    );
+
+INSERT INTO Notifications
+        (   NotificationType,                           SeverityType,   Icon,                                        ExpiresEndOfTurn,   AutoNotify,   AutoActivate   )
+VALUES  (   'NOTIFICATION_CSC_SPLENDID_APOTHECARIES',   'MID',          'ICON_NOTIFICATION_PRIDE_MOMENT_RECORDED',   1,                  0,            0   );
 
 ----------------------------------------------------------------------------------------------------------------------------
 --	PresentationText

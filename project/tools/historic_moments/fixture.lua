@@ -11,17 +11,29 @@ local function rows(data)
     end
 end
 
+local moment = definitions.BAKERS
 local key = moment.MomentType
 local quarter = {DistrictType="DISTRICT_CSC_BAKERS_QUARTER", Index=8}
 GameInfo = {
-    Moments={[key]=moment, N={InterestLevel=3, BackgroundTexture="n.dds"}},
+    Moments={[key]=moment, N={InterestLevel=3, BackgroundTexture="n.dds", Description="Stock"}},
     Eras={[0]={Name="Ancient"}, [1]={Name="Classical"}},
     Districts={DISTRICT_CSC_BAKERS_QUARTER=quarter, [8]=quarter,
         [1]={DistrictType="DISTRICT_CITY_CENTER"}, [2]={DistrictType="DISTRICT_COMMERCIAL_HUB"}},
-    Resources={{ResourceType="RESOURCE_WHEAT"}, {ResourceType="RESOURCE_SUGAR"}},
+    Resources={{ResourceType="RESOURCE_WHEAT"}, {ResourceType="RESOURCE_SUGAR"},
+        {ResourceType="RESOURCE_COTTON"}, {ResourceType="RESOURCE_SILK"},
+        {ResourceType="RESOURCE_TEA"}, {ResourceType="RESOURCE_COPPER"}},
     Tags={}, TypeTags=rows(tags), CSC_AdjacencyProviders=rows(providers),
     CSC_AdjacencySources=rows({}), CSC_AdjacencyObjects=rows({}), CSC_AdjacencyRules=rows(rules)
 }
+for i,name in ipairs({"TAILORS","APOTHECARIES"}) do
+    local district={DistrictType="DISTRICT_CSC_"..name.."_QUARTER", Index=i+8}
+    GameInfo.Districts[district.DistrictType]=district
+    GameInfo.Districts[district.Index]=district
+    GameInfo.Moments[definitions[name].MomentType]=definitions[name]
+end
+for i,name in ipairs({"HARBOR","THEATER","HOLY_SITE","CAMPUS"}) do
+    GameInfo.Districts[i+2]={DistrictType="DISTRICT_"..name}
+end
 for _,tag in ipairs(tags) do
     GameInfo.Tags[tag.Tag] = {Vocabulary=tag.Type:match("^RESOURCE") and "RESOURCE_CLASS" or "DISTRICT_CLASS"}
 end
@@ -40,6 +52,8 @@ local function plot(i,r,d)
     }
 end
 local center=plot(0,nil,8)
+local edges=6 -- Bakers cannot earn Mill Production at construction.
+center.GetRiverCrossingCount=function() return edges end
 Map={GetPlot=function() return center end, GetAdjacentPlots=function() return ring end,
     GetPlotDistance=function() return 1 end}
 CityManager={GetDistrictAt=function() return site end}
@@ -66,12 +80,13 @@ Game={GetEras=function() return erasAPI end, GetCurrentGameTurn=function() retur
 ParameterTypes={MESSAGE="m", SUMMARY="s", LOCATION="loc"}
 local alerts=0
 local note="NOTIFICATION_CSC_SPLENDID_BAKERS"
+local expected=moment
 NotificationManager={SendNotification=function(p,id,data)
-    assert(id==note and p==0 and data.m==moment.Name and data.loc.x==0 and data.s)
+    assert(id==expected.MomentType:gsub("^MOMENT","NOTIFICATION") and p==0 and data.m==expected.Name and data.loc.x==0 and data.s)
     alerts=alerts+1
 end}
 Locale={Lookup=function(k,a,b,c)
-    if k==moment.InstanceDescription then return a end
+    if k:match("_INSTANCE_DESCRIPTION$") then return a end
     if k=="LOC_HISTORY_MOMENT_EFFECTS" then return c end
     return k
 end, ToUpper=function(s) return s end}
@@ -112,6 +127,41 @@ function checkReload()
     build(4)
     constructed(2,8,0,0)
     assert(scores[2]==0 and alerts==1)
+    owner=0
+    -- Earn the other two awards on the same turn in reverse registration order.
+    -- Each actual four-tile scene is also sufficient with no river.
+    for i=2,1,-1 do
+        local name=i==1 and "TAILORS" or "APOTHECARIES"
+        expected=definitions[name]
+        local marker="CSC_"..name.."_STARTING_ADJACENCY"
+        local kind=i+8
+        center=plot(0,nil,kind)
+        center.GetRiverCrossingCount=function() return edges end
+        local function newSite(n)
+            build(0)
+            ring={plot(1,2*i+1),plot(2,2*i+2),plot(3,nil,2*i+1)}
+            if n==4 then ring[4]=plot(4,nil,2*i+2) end
+        end
+        city.GetName=function() return i==1 and "y" or "z" end
+        edges=1
+        newSite(3)
+        constructed(0,kind,0,0)
+        edges=2
+        constructed(0,kind,0,0)
+        assert(site[marker]==3 and not Players[0][expected.MomentType])
+        newSite(3)
+        purchase(0,1,0,0,3,kind)
+        constructed(0,kind,0,0)
+        assert(site[marker]==4 and Players[0][expected.MomentType].EraScore==2)
+        owner=1
+        edges=0
+        newSite(4)
+        constructed(1,kind,0,0)
+        assert(site[marker]==4 and Players[1][expected.MomentType].EraScore==2)
+        owner=0
+    end
+    assert(scores[0]==6 and scores[1]==6 and alerts==3)
+    print("PASS three independent awards per major, +6 total, river pairs, both illustrated layouts")
     print("PASS script reload with retained properties, AI purchase +5, minor exclusion")
 end
 
@@ -146,8 +196,8 @@ history.GetAllMomentsData=function(self,p,i) assert(self==history and p==0 and i
 Game.GetHistoryManager=function() return history end
 local original=Game
 local onClick
-LuaEvents.CSC_ShowSplendidBakers=setmetatable({Add=function(f) onClick=f end},
-    {__call=function() onClick() end})
+LuaEvents.CSC_ShowSplendidQuarter=setmetatable({Add=function(f) onClick=f end},
+    {__call=function(_,id) onClick(id) end})
 RegisterHandlers=noop
 local dismissed=0
 MakeDefaultHandlers=function() return {TryDismiss=function() dismissed=dismissed+1 end} end
@@ -165,7 +215,9 @@ function checkTimeline()
     end
     local function check(expected,target,eraNames)
         texts,eras,textures,anim={},{},{},{}
-        if target=="click" then handlers.Activate(entry,3,true)
+        if type(target)=="string" then
+            local h=g_notificationHandlers["NOTIFICATION_CSC_SPLENDID_"..target]
+            h.Activate({m_PlayerID=0,m_kHandlers=h},3,true)
         elseif target then ShowNewTimelineMoment({momentID=target,showAnim=true})
         else ToggleHistoricMomentsScreen(false) end
         assert(Game==original and Game.GetHistoryManager()==history)
@@ -173,11 +225,15 @@ function checkTimeline()
         assert(table.concat(eras)==eraNames)
         assert(#textures==#texts)
         for i,name in ipairs(texts) do
-            assert(textures[i]==(name=="x" and moment.BackgroundTexture or "n.dds"))
+            local card=({x=moment,y=definitions.TAILORS,z=definitions.APOTHECARIES})[name]
+            assert(textures[i]==(card and card.BackgroundTexture or "n.dds"))
         end
         assert(table.concat(anim)==(target and expected:sub(-1) or ""))
     end
     native={row(0,6,"A"),row(1,7,"B"),row(2,12,"C")}
+    local tailors,apothecaries=definitions.TAILORS.MomentType,definitions.APOTHECARIES.MomentType
+    local second,third=Players[0][tailors],Players[0][apothecaries]
+    Players[0][tailors],Players[0][apothecaries]=nil,nil
     local award=Players[0][key]
     Players[0][key]=nil
     check("ABC",nil,"AncientClassical")
@@ -187,10 +243,21 @@ function checkTimeline()
     handlers.Activate(entry,3,false)
     handlers.Activate({m_PlayerID=1},3,true)
     assert(dismissed==0)
-    check("Ax","click","Ancient")
+    check("Ax","BAKERS","Ancient")
     assert(dismissed==1 and #native==3)
     check("AxBC",nil,"AncientClassical")
+    Players[0][tailors],Players[0][apothecaries]=second,third
+    check("AxyzBC",nil,"AncientClassical")
+    check("Ax","BAKERS","Ancient")
+    check("Axy","TAILORS","Ancient")
+    check("Axyz","APOTHECARIES","Ancient")
+    assert(dismissed==4 and #native==3)
+    second.Turn,second.GameEra=13,1
+    check("AxzBCy",nil,"AncientClassical")
+    check("AxzB",1,"Ancient")
     native={}
+    check("xzy",nil,"AncientClassical")
+    Players[0][tailors],Players[0][apothecaries]=nil,nil
     check("x",nil,"Ancient")
     local option=Options.GetUserOption
     Options.GetUserOption=function() error("simulate UI failure") end

@@ -2,46 +2,58 @@
 -- era headings, animation preference, end-game viewer and card layout intact.
 include("HistoricMoments");
 local stockDisplay = DisplayTimeline;
-local key = "MOMENT_CSC_SPLENDID_BAKERS";
-local info = GameInfo.Moments and GameInfo.Moments[key];
-if not stockDisplay or not info then return; end
+if not stockDisplay or not GameInfo.Moments then return; end
+include("CSC_SplendidTypes");
 
--- A display-only selection ID. Stock uses -1 for no selection and nonnegative
--- history IDs for real entries. Never send this value to the history manager.
-local cardID = -2;
-
-local function BakersCard(playerID)
-    if not playerID or playerID < 0 then return nil; end
-    local player = Players[playerID];
-    local award = player and player:GetProperty(key);
-    if not award then return nil; end
-    return {
-        ID = cardID, ActingPlayer = playerID, Type = key, ExtraData = {},
-        Turn = award.Turn, GameEra = award.GameEra, EraScore = award.EraScore,
-        InstanceDescription = Locale.Lookup(info.InstanceDescription, Locale.Lookup(award.CityName)),
-    };
+local function Before(a, b)
+    if a.Turn ~= b.Turn then return a.Turn < b.Turn; end
+    if a.GameEra ~= b.GameEra then return a.GameEra < b.GameEra; end
+    -- Keep native entries first on a shared turn. Order CSC ties by the
+    -- shared list so clicks select the same card after a save or reload.
+    return a.ID > b.ID;
 end
 
-local function WithBakers(rows, card)
-    -- Keep native order and IDs intact, including ties. Place our one card
-    -- after other entries from the same turn, before the next era's heading.
-    local result = {};
-    for _, row in ipairs(rows) do
-        if card and (row.Turn > card.Turn or
-            (row.Turn == card.Turn and row.GameEra > card.GameEra)) then
-            result[#result + 1] = card;
-            card = nil;
+local function Cards(playerID)
+    local player = playerID and playerID >= 0 and Players[playerID];
+    local cards = {};
+    if not player then return cards; end
+    for _, quarter in ipairs(CSC_SplendidQuarters) do
+        local award = player:GetProperty(quarter.Moment);
+        local info = GameInfo.Moments[quarter.Moment];
+        if award and info then
+            cards[#cards + 1] = {
+                ID = quarter.CardID, ActingPlayer = playerID, Type = quarter.Moment, ExtraData = {},
+                Turn = award.Turn, GameEra = award.GameEra, EraScore = award.EraScore,
+                InstanceDescription = Locale.Lookup(info.InstanceDescription, Locale.Lookup(award.CityName)),
+            };
         end
+    end
+    table.sort(cards, Before);
+    return cards;
+end
+
+local function WithQuarters(rows, cards, minimum)
+    -- Merge the sorted cards into a fresh array. Never sort or edit stock rows.
+    local result, i = {}, 1;
+    local function AddCard()
+        local card = cards[i];
+        if GameInfo.Moments[card.Type].InterestLevel >= minimum then
+            result[#result + 1] = card;
+        end
+        i = i + 1;
+    end
+    for _, row in ipairs(rows) do
+        while cards[i] and Before(cards[i], row) do AddCard(); end
         result[#result + 1] = row;
     end
-    if card then result[#result + 1] = card; end
+    while cards[i] do AddCard(); end
     return result;
 end
 
 function DisplayTimeline(showAnim)
     local playerID = Game.GetLocalPlayer();
-    local card = BakersCard(playerID);
-    if not card then return stockDisplay(showAnim); end
+    local cards = Cards(playerID);
+    if #cards == 0 then return stockDisplay(showAnim); end
 
     -- Firaxis keeps selection and scroll state local to the included file.
     -- Its display routine reads history exactly once. Shadow the context's
@@ -52,8 +64,8 @@ function DisplayTimeline(showAnim)
     local reader = {};
     function reader:GetAllMomentsData(owner, minimum)
         local rows = history:GetAllMomentsData(owner, minimum);
-        if owner == playerID and info.InterestLevel >= minimum then
-            return WithBakers(rows, card);
+        if owner == playerID then
+            return WithQuarters(rows, cards, minimum);
         end
         return rows;
     end
@@ -68,8 +80,11 @@ end
 
 -- Interest 2 is click-only. The ordinary notification never pretends that
 -- GameCore assigned a MomentID, so stock notification handling stays separate.
-LuaEvents.CSC_ShowSplendidBakers.Add(function()
-    if BakersCard(Game.GetLocalPlayer()) then
-        ShowNewTimelineMoment({ momentID = cardID, showAnim = true });
+LuaEvents.CSC_ShowSplendidQuarter.Add(function(moment)
+    for _, card in ipairs(Cards(Game.GetLocalPlayer())) do
+        if card.Type == moment then
+            ShowNewTimelineMoment({ momentID = card.ID, showAnim = true });
+            return;
+        end
     end
 end);

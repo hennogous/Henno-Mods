@@ -1057,6 +1057,7 @@
           "Lua_UI/Pedia/CivilopediaPage_CSC_QuarterDistricts.lua",
           "Lua_UI/Adjacencies/CSC_AdjacencyCore.lua",
           "Lua_UI/HistoricMoments/NotificationPanel_CSC_Moments.lua",
+          "Lua_UI/HistoricMoments/CSC_SplendidTypes.lua",
           "Lua_UI/Adjacencies/CSC_AdjacencyPresentation.lua",
           "Lua_UI/Adjacencies/CSC_StockAdjacencyBonusSupport.lua",
           "Lua_UI/Adjacencies/ToolTipLoader_CSCQuarterCustomers.lua",
@@ -1069,6 +1070,8 @@
           "Lua_UI/Lenses/CSC_QuarterTooltip.lua",
           "Textures/CSC_ServiceMedallionGray.dds",
           "Textures/Moment_CSC_SplendidBakers.dds",
+          "Textures/Moment_CSC_SplendidTailors.dds",
+          "Textures/Moment_CSC_SplendidApothecaries.dds",
           "Textures/CSC_ServiceMedallion.dds",
           "Textures/CSC_QuarterLensBacking.dds",
           "Textures/CSC_QuarterLensBackingGray.dds",
@@ -1166,12 +1169,12 @@
       },
       {
         "type": "AddGameplayScripts",
-        "id": "CSC_SplendidBakers",
+        "id": "CSC_SplendidQuarters",
         "properties": {
           "LoadOrder": "501"
         },
         "files": [
-          "Lua_UI/HistoricMoments/CSC_SplendidBakers.lua"
+          "Lua_UI/HistoricMoments/CSC_SplendidQuarters.lua"
         ]
       },
       {
