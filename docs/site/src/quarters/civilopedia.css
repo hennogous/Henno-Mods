@@ -911,6 +911,14 @@
 .building-card[data-person] .facts .stat-box h3 {
   font-size: 17px;
 }
+.building-card[data-person] .facts .stat-box h3:only-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+.building-card[data-person] .item small {
+  display: block;
+}
 .building-card .works {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

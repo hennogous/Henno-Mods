@@ -349,9 +349,22 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       const row = $(button).closest("li")
       assert.equal(card.find(".card-title h2").text(), row.find("strong").first().text())
       assert.equal(card.find(".portrait img").attr("src"), row.children("img").attr("src"))
+      const district = row.find("strong").eq(1).text()
+      const destination = card.find(".facts .stat-group")
+      assert.equal(destination.length, district ? 1 : 0)
+      if (district) {
+        assert.equal(destination.find("h4").text(), "Destination")
+        assert(destination.find(".item").text().trim().startsWith(district))
+        assert.equal(destination.find("img").length, 1)
+        assert.doesNotMatch(card.find(".chapters").text(), /(?:Activate|Retire) in an? /)
+      }
       assert.equal(card.find(".chapter").last().find("p").length, 2)
       assert(card.find(".chapter h3").toArray().some(el => $(el).text() === "Supply Chains"))
     }
+    assert.equal($("dialog[data-person] .facts h4").length, 8)
+    assert.match($("#card-kilic-ali .facts").text(), /without a military unit/)
+    assert.match($("#card-kilic-ali .chapter").first().text(), /Gain a Caravel/)
+    assert.match($("#card-sforza .chapter").first().text(), /Gain a Medic/)
     assert.equal($("dialog[data-person] .works a[aria-controls=image-viewer]").length, 6)
     assert.equal($(".moment > a > img[alt]").length, 7)
   }

@@ -1,7 +1,7 @@
 ---
 import { readFileSync } from "node:fs"
 import { base, iconUrl } from "../settings.mjs"
-import { connections, designs } from "./content.mjs"
+import { connections } from "./content.mjs"
 import PediaCard from "./quarters/PediaCard.astro"
 
 const source = "../../project/localization/CSC_GreatPeople_TEXT.md"
@@ -28,7 +28,7 @@ const cards = Astro.props.people.map(person => {
 })
 ---
 
-{cards.map(({ key, name, portrait, role, quarters, action, ability, connection, history, works }) => (
+{cards.map(({ key, name, portrait, role, destination, action, ability, connection, history, works }) => (
   <PediaCard id={key} title={name} data-person={key}>
     <div class="facts">
       <div class="portrait">
@@ -36,12 +36,22 @@ const cards = Astro.props.people.map(person => {
       </div>
       <div class="stat-box">
         <h3 set:html={role} />
-        {quarters.map(id => (
-          <a class="item" href={base + "quarters/" + id + "/"}>
-            <img loading="lazy" src={iconUrl(id)} width="38" height="38" alt="" />
-            {designs[id].quarterName}
-          </a>
-        ))}
+        {destination && (
+          <div class="stat-group">
+            <h4>Destination</h4>
+            <div class="item">
+              <img loading="lazy" src={iconUrl(destination.icon)} width="38" height="38" alt="" />
+              {destination.quarter ? (
+                <a href={base + "quarters/" + destination.quarter + "/"}>{destination.name}</a>
+              ) : (
+                <div>
+                  {destination.name}
+                  {destination.condition && <small>{destination.condition}</small>}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
     <div class="chapters">

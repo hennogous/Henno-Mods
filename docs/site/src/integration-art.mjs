@@ -2,18 +2,45 @@ import { base } from "../settings.mjs"
 
 // Match by name, never by list position. The article owns the wording and order.
 const portraits = {
-  "Francesco di Marco Datini": ["datini", "tailors"],
-  "Yaezakiya Genroku": ["genroku", "apothecaries"],
-  "Oliver Evans": ["evans", "bakers"],
-  "Wang Zhen": ["wang-zhen", "bakers"],
-  "Harry Bailly": ["bailly", "bakers"],
-  "Li Shizhen": ["li-shizhen", "apothecaries"],
-  "Kılıç Ali Pasha": ["kilic-ali", "tailors"],
-  "Caterina Sforza": ["sforza", "apothecaries"],
-  "Lydia of Thyatira": ["lydia", "tailors"],
-  Jianzhen: ["jianzhen", "apothecaries"],
-  "Giuseppe Arcimboldo": ["arcimboldo", "tailors", "bakers"],
-  "Tōshūsai Sharaku": ["sharaku", "tailors"],
+  "Francesco di Marco Datini": "datini",
+  "Yaezakiya Genroku": "genroku",
+  "Oliver Evans": "evans",
+  "Wang Zhen": "wang-zhen",
+  "Harry Bailly": "bailly",
+  "Li Shizhen": "li-shizhen",
+  "Kılıç Ali Pasha": "kilic-ali",
+  "Caterina Sforza": "sforza",
+  "Lydia of Thyatira": "lydia",
+  Jianzhen: "jianzhen",
+  "Giuseppe Arcimboldo": "arcimboldo",
+  "Tōshūsai Sharaku": "sharaku",
+}
+
+const districtIcons = {
+  "City Center": "city",
+  "Commercial Hub": "hub",
+  Campus: "campus",
+  Harbor: "harbor",
+  Encampment: "encampment",
+}
+
+// Separate the roster's activation clause from the effect on the card.
+// Great Artists and Great Prophets have no fixed CSC destination.
+function cardDetails(html, designs) {
+  const clause = /^(?:Activate|Retire) in an? <strong>([^<]+)<\/strong>( without a military unit)?(\. | to gain )/
+  const match = html.match(clause)
+  if (!match) {
+    if (/^(Activate|Retire)\b/.test(html)) throw Error("Unrecognized Great Person destination: " + html)
+    return { ability: html }
+  }
+  const [prefix, name, condition, ending] = match
+  const quarter = Object.values(designs).find((q) => q.quarterName === name)
+  const icon = quarter?.key ?? districtIcons[name]
+  if (!icon) throw Error("Missing destination icon for " + name)
+  return {
+    destination: { name, icon, quarter: quarter?.key, condition: condition?.trim() },
+    ability: (ending === " to gain " ? "Gain " : "") + html.slice(prefix.length),
+  }
 }
 
 export function illustrateIntegrations($, designs) {
@@ -41,15 +68,15 @@ export function illustrateIntegrations($, designs) {
     const row = $(item)
     const name = row.children("strong").first().text()
     if (!portraits[name]) throw Error("No portrait mapped for " + name)
-    const [key, ...quarters] = portraits[name]
+    const key = portraits[name]
     const portrait = image(key, 160).attr("loading", "lazy")
     const role = row.children("em").first().html()
-    // Keep activation conditions and yields identical in the list and the card.
+    // Keep the full instruction in the roster.
     const details = row.clone()
     details.children("strong").first().remove()
     details.children("em").first().remove()
     details.children("br").remove()
-    people.push({ key, name, role, quarters, portrait: portrait.attr("src"), ability: details.html().trim() })
+    people.push({ key, name, role, portrait: portrait.attr("src"), ...cardDetails(details.html().trim(), designs) })
     row.wrapInner("<div></div>").prepend(portrait)
     row.append($('<button type="button" class="read-person" aria-haspopup="dialog"></button>')
       .attr({ "aria-controls": "card-" + key, "aria-label": "Read more about " + name }))
