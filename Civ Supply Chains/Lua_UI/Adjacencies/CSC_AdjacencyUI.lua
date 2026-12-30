@@ -8,6 +8,10 @@ ExposedMembers.CSC_Adjacency.GetUnitLevel = function(playerID,unitID)
 end;
 
 ExposedMembers.CSC_Adjacency.IsSinglePlayer = function()
+    -- On a save reload, Gameplay can still see this callback while the UI
+    -- has no GameConfiguration. Defer Lite's first review until LoadScreenClose
+    -- or the next turn. Never carry a session verdict over from the last game.
+    if not GameConfiguration then return false; end
     return type(GameConfiguration.IsAnyMultiplayer) == 'function'
         and type(GameConfiguration.IsHotseat) == 'function'
         and GameConfiguration.IsAnyMultiplayer() == false

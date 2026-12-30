@@ -1,5 +1,14 @@
 # Current CSC AI status
 
+**30 December — Lite startup on save reload.**
+Two in-session reloads logged an error in `CSC_AdjacencyUI.IsSinglePlayer`
+when Lite called its first review before the UI had `GameConfiguration`.
+The turn and load callbacks had already registered. The bridge now returns
+false while configuration is absent, leaving saved site restoration pending
+for the first confirmed single-player review. The Lua 5.1 regression in
+`test_lite_reload.py` reproduced the original error and verified retry,
+one-time restoration and multiplayer exclusion. Live reload QA remains open.
+
 **29 December — [Core gameplay and Lite](core-performance-20261229.md#second-pass-on-core-gameplay-and-lite).**
 All five matched replays agreed, including 314 Lite Service link-turns.
 Observed Lite turns fell from 17.08 to 15.42 seconds. With the observers
