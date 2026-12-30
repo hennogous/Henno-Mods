@@ -31,10 +31,6 @@ Benefits to specialists or Patricians from government types and policies
    * Don't require adjacent materials for some rewards
    * Reduced climate impact
 
-## Pantheons & Beliefs
-
-E.g. +1 Faith to Bakers' Quarter specialty materials
-
 ## Great People
 
 Add new ones, with effects that boost their Quarters

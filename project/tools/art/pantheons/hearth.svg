@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="silver" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="4" y2="60">
+ <stop stop-color="#9caab5"/><stop offset=".50" stop-color="#d9dfe3"/><stop offset="1" stop-color="#d9dfe3"/>
+</linearGradient>
+<filter id="halo" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.55"/></filter>
+<g id="mark" fill="url(#silver)"><path d="M37 4C35 12 48 13 47 24Q51 22 50 16C61 29 54 39 48 42Q53 42 56 39C53 50 42 55 31 58Q35 53 33 47Q32 44 29 45L25 46Q22 46 22.4 42.8L21.5 40.7L22.5 39.6L20.8 38.6L21.5 36.3L19.2 35.6Q18 35 19.2 33.6L23.1 28.5Q23.2 18 30 14C28 19 29 20 30 21Q30 11 37 4Z M24 28L30.2 26L25.5 30.5Z M39 21C48 34 31 32 39 47C36 34 52 33 39 21Z" fill-rule="evenodd"/>
+<path transform="translate(-1 0)" d="M29 60Q13 51 12 32L13.5 32Q15 48 29 57Z M13 33Q7 27 12 20Q16 25 13 33Z M13 39Q6 38 5 29Q12 32 13 39Z M14 40Q12 34 17 29Q20 35 14 40Z M17 47Q8 47 6 39Q14 40 17 47Z M19 48Q14 44 18.5 38Q22 43 19 48Z M24 54Q16 57 11 50Q18 48 24 54Z M26 54Q21.5 54 22.5 48Q28 49 26 54Z"/></g>
+</defs>
+<g fill="#c6d6df" opacity=".27"><path transform="rotate(0 32 32)" d="M32 0 Q36 12 41.8 18 L54 10 L46 22.2 Q52 28 64 32 L56 32 Q40 25 32 8Z"/><path transform="rotate(90 32 32)" d="M32 0 Q36 12 41.8 18 L54 10 L46 22.2 Q52 28 64 32 L56 32 Q40 25 32 8Z"/><path transform="rotate(180 32 32)" d="M32 0 Q36 12 41.8 18 L54 10 L46 22.2 Q52 28 64 32 L56 32 Q40 25 32 8Z"/><path transform="rotate(270 32 32)" d="M32 0 Q36 12 41.8 18 L54 10 L46 22.2 Q52 28 64 32 L56 32 Q40 25 32 8Z"/></g>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#mark" filter="url(#halo)" opacity=".55"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#mark"/>
+</svg>

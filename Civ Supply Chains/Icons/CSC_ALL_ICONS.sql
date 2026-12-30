@@ -11,6 +11,21 @@
 --	IconTextureAtlases
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+-- The chooser and Religion screen request these sizes by belief ID.
+-- Atlas order follows project/tools/art/pantheons/build.cjs.
+INSERT OR IGNORE INTO IconTextureAtlases
+        (   Name,                         IconSize,   IconsPerRow,   IconsPerColumn,   Filename   )
+VALUES  (   'ICON_ATLAS_CSC_PANTHEONS',   32,         2,             2,                'CSC_Pantheons_32.dds'   ),
+        (   'ICON_ATLAS_CSC_PANTHEONS',   50,         2,             2,                'CSC_Pantheons_50.dds'   ),
+        (   'ICON_ATLAS_CSC_PANTHEONS',   64,         2,             2,                'CSC_Pantheons_64.dds'   ),
+        (   'ICON_ATLAS_CSC_PANTHEONS',   256,        2,             2,                'CSC_Pantheons_256.dds'   );
+
+INSERT OR IGNORE INTO IconDefinitions
+        (   Name,                             Atlas,                        'Index'   )
+VALUES  (   'ICON_BELIEF_CSC_BAKERS',         'ICON_ATLAS_CSC_PANTHEONS',   0   ),
+        (   'ICON_BELIEF_CSC_TAILORS',        'ICON_ATLAS_CSC_PANTHEONS',   1   ),
+        (   'ICON_BELIEF_CSC_APOTHECARIES',   'ICON_ATLAS_CSC_PANTHEONS',   2   );
+
 INSERT OR IGNORE INTO IconTextureAtlases
         (   Name,                                     IconSize,   IconsPerRow,   IconsPerColumn,   Filename   )
 VALUES  (   'ICON_ATLAS_CSC_EFFECTS_NOTIFICATIONS',   100,        8,             8,                'CSC_Effect_Notifications_100'   ),
