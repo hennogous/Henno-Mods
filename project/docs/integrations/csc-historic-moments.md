@@ -45,7 +45,7 @@ Encode shading, object groups and height in separate channels. Trace silhouettes
 
 ## Editable artwork
 
-The original approved Bakers' master remains in `Desktop/Working Files/2D Art/Quarters/Bakers/Historic Moments`. The Stage 2 review masters are in `Desktop/Codex/CSC-Historic-Moments/Stage2/<QUARTER>`. Each folder includes the packed Blender scene, editable PSD, render inputs and placement audit. The reopened scenes matched all 88 Bakers', 110 Tailors' and 99 Apothecaries' mesh placements. The audit also checks the road coordinates, UVs and atlas assignments and confirms that all seven guide hexes are hidden.
+The [illustration workflow](../art/splendid-quarter-illustrations.md) covers the editable files, exact conversion commands and a new Quarter walkthrough. The approved Stage 2 sources live under `Desktop/Working Files/2D Art/Quarters/<Name>/Historic Moments/Splendid`. The previous Bakers' version remains one level above. Reopening the scenes verified 88, 110 and 99 saved mesh placements respectively, plus road coordinates, UVs, atlas assignments and hidden guides. The saved render inputs reproduced all three layered PSDs and game textures byte for byte.
 
 ## Verification
 
