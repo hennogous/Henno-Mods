@@ -31,3 +31,5 @@ Pillaging and restoring the inputs gave no duplicate awards. All four related Se
 The reload also logged a separate startup error in unchanged code. CSC_AI_Lite.lua:5753 called advance → singlePlayer → CSC_AdjacencyUI.lua:11, which indexed a nil GameConfiguration. The boost listener still awarded both Byzantine Inspirations. Investigate separately. No visual layout, purchase, next-turn, multiplayer or Grand Eras checks in this run.
 
 Local test evidence is in Desktop/Codex/CSC-Selective-Boosts-20261230/live. The initial GameCore progress probe used a UI-only getter. The corrected checks read cultural progress in PlotInfo. See results.json, a31–a34, afterReload, crossResult, sameResult and reload-Lua.log.
+
+The second return to menu timed out after the reload. The process remained unresponsive and was stopped after checking its recorded identity. Cause unknown. The original 907 package files and 22 autosave files matched their hashes after restoration. A fresh DX11 menu restored all 144 mod entries and auto-start, then exited with code 0. See restore/session-closed.json. The manual fixture save is in the test evidence folder.
