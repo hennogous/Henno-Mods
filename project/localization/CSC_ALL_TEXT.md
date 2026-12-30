@@ -86,6 +86,20 @@ Pharmacopoeias
 ## LOC_POLICY_CSC_PHARMACOPOEIAS_DESCRIPTION
 +100% Apothecaries' Quarter adjacency bonuses.
 
+### Historic Moments
+
+## LOC_MOMENT_CSC_FIRST_SERVICE
+First Service Established
+
+## LOC_MOMENT_CSC_FIRST_SERVICE_DESCRIPTION
+Activate your civilization's first Service in any Quarter.
+
+## LOC_MOMENT_CSC_FIRST_SERVICE_INSTANCE_DESCRIPTION
+A bell rings in {1_CityName}. The clerk opens a fresh ledger and writes in the name of the first customer.
+
+## LOC_NOTIFICATION_CSC_FIRST_SERVICE_SUMMARY
+Your civilization's first Service is now active in {1_CityName}. +{2_Score} [ICON_GLORY_GOLDEN_AGE] Era Score. Select to view this Historic Moment.
+
 ### Shared Class Names
 
 ## LOC_CLASS_CSC_BASE_NAME

@@ -179,6 +179,11 @@ end
 for _, name in ipairs({"DistrictAddedToMap", "CivicCompleted"}) do
 	if Events[name] ~= nil then Events[name].Add(PlayerChanged); end
 end
+-- Restore Wonder readiness on repair before the city Service refresh runs.
+-- Pillage toggles need not emit BuildingChanged.
+if GameEvents and GameEvents.BuildingPillageStateChanged then
+    GameEvents.BuildingPillageStateChanged.Add(PlayerChanged);
+end
 -- No building grants/removals during client-local loading or script creation.
 if GameEvents and GameEvents.PlayerTurnStarted then GameEvents.PlayerTurnStarted.Add(PlayerChanged); end
 if GameEvents and GameEvents.OnGameTurnStarted then GameEvents.OnGameTurnStarted.Add(ReconcileAll); end

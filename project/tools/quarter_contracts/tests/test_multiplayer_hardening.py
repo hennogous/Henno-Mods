@@ -135,6 +135,27 @@ class MultiplayerHardeningTests(unittest.TestCase):
             assert(seller:GetProperty(key..'_ART')==0)
         ''')
 
+    def test_wonder_service_ready_on_repair_before_city_refresh(self):
+        lua = world()
+        load(lua, 'WonderServices/CSC_WonderServicePlacement.lua')
+        lua.execute('''
+            local key='CSC_TAILORS_STAGE_4_SERVICE_BROADWAY_READY'
+            local building=GameInfo.Buildings.BUILDING_CSC_TAILORS_FASHION_HOUSE.Index
+            local host=Map.GetPlot(0,1)
+            Events.WonderCompleted.Fire()
+            assert(host:GetProperty(key)==1)
+            local observed
+            GameEvents.BuildingPillageStateChanged.Add(function()
+                observed=host:GetProperty(key)
+            end)
+            for _,damaged in ipairs({true,false}) do
+                seller.pillagedBuildings[building]=damaged
+                GameEvents.BuildingPillageStateChanged.Fire(0,seller:GetID(),building,damaged)
+                assert(observed==(damaged and 0 or 1))
+            end
+            assert(#placementCalls==1)
+        ''')
+
     def test_wonder_owner_refresh_retains_foreign_markers(self):
         lua = world()
         load(lua, 'WonderServices/CSC_WonderServicePlacement.lua')

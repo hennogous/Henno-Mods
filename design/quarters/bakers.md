@@ -24,6 +24,8 @@ Italicized materials require **Include animal resources**.
    * +1 Production from each adjacent Rural Community, and +1 Food in return.
    * +1 Gold from each adjacent Urban Borough, and +1 Food in return.
 
+**Splendid Bakers' Quarter** earns you +2 Era Score the first time you complete a Bakers' Quarter with at least +4 Production and Gold adjacency combined. A Quarter that starts at +3 and improves later doesn't qualify. You can still earn the Historic Moment in another city.
+
 ## 1. Materials
 
 * Base Materials improvements: +1 Production and +1 Gold from each adjacent Water Mill or Wind Mill, and +1 Food in return.
