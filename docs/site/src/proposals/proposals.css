@@ -104,13 +104,6 @@ html[data-edition]
   :is(h2, h3) {
   scroll-margin-top: calc(var(--bar) + 10px);
 }
-html[data-edition="civilopedia"]
-  .civilopedia
-  main:has(#full-text:target, #full-text :target)
-  #full-text
-  :is(h2, h3) {
-  scroll-margin-top: var(--heading-offset);
-}
 @media (min-width: 941px) {
   html[data-edition="civilopedia"],
   html[data-edition="pattern-book"] {
@@ -188,12 +181,17 @@ html[data-edition="civilopedia"] {
     position: relative;
     top: 0;
   }
-  .civilopedia main:has(#full-text:target, #full-text :target) .page-heading {
-    position: sticky;
-    top: var(--bar);
-  }
-  .civilopedia main:has(#full-text:target, #full-text :target) .scene {
-    display: none;
+  /* Let the plaza scroll away when a pinned banner would crowd the article. */
+  @media (min-height: 700px) {
+    .civilopedia main:has(#full-text:target, #full-text :target) {
+      .page-heading {
+        position: sticky;
+        top: var(--bar);
+      }
+      #full-text :is(h2, h3) {
+        scroll-margin-top: var(--heading-offset);
+      }
+    }
   }
   .civilopedia .schematic {
     max-width: clamp(920px, calc((100dvh - 142px) * 1.38), 1170px);
