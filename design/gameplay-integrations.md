@@ -9,15 +9,13 @@ What does a Cotton Plantation have to do with building a navy? Put a [[quarters/
 
 ## Pantheons
 
-Before you settle on a Pantheon, have a look at the [[design/materials|materials]] around your cities. In a city following one of these Pantheons, each tile with a Base or Specialty Material for the chosen Quarter gains **+1 Faith**. You can work the tile for Faith before you improve it or build the Quarter.
+In a city following one of these Pantheons, each tile with a Base or Specialty Material for the chosen Quarter gains **+1 Faith**. You can work the tile for Faith before you improve it or build the Quarter. See [[design/materials|Materials]] for the full list of resources that qualify for each Quarter.
 
-| Pantheon | Quarter | Examples |
-| --- | --- | --- |
-| **Lady of the Hearth** | [[quarters/bakers|Bakers’ Quarter]] | Wheat, Rice and Sugar |
-| **Threads of Fate** | [[quarters/tailors|Tailors’ Quarter]] | Cotton, Dyes and Silk |
-| **Balm of the Gods** | [[quarters/apothecaries|Apothecaries’ Quarter]] | Incense, Tea and Mercury |
-
-Tea, for instance, is a Specialty Material for a Café and a Base Material for an Herbalist. Either Lady of the Hearth or Balm of the Gods will give you Faith from that tile.
+| Pantheon | Quarter |
+| --- | --- |
+| **Lady of the Hearth** | [[quarters/bakers|Bakers’ Quarter]] |
+| **Threads of Fate** | [[quarters/tailors|Tailors’ Quarter]] |
+| **Balm of the Gods** | [[quarters/apothecaries|Apothecaries’ Quarter]] |
 
 ## Eurekas and Inspirations
 

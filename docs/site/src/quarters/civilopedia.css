@@ -843,10 +843,13 @@
 .pantheons img {
   width: 74px;
   height: auto;
-  padding: 7px;
+  padding: 10px;
   margin-bottom: 6px;
-  background: radial-gradient(#385478, #10243b 70%);
-  border: 3px ridge #c9ab73;
+  /* Keep the brass bevel concentric, including at the smaller mobile size. */
+  background: radial-gradient(circle closest-side,
+    #385478, #10243b calc(100% - 5px),
+    #624424 calc(100% - 4px), #e2bc78 calc(100% - 3px),
+    #f6dda0 calc(100% - 2px), #a87b41 calc(100% - 1px), #54361c);
   border-radius: 50%;
   box-shadow: 0 2px 4px #1a0d0640;
 }
@@ -917,16 +920,23 @@
   }
   .pantheons .stat-box {
     grid-template-columns: auto 1fr;
+    grid-template-rows: 1fr 1fr;
     justify-items: start;
     text-align: left;
     padding: 14px;
     gap: 2px 14px;
   }
   .pantheons img {
-    grid-row: span 3;
+    grid-row: span 2;
     align-self: center;
     width: 64px;
     margin: 0;
+  }
+  .pantheons span:first-of-type {
+    align-self: end;
+  }
+  .pantheons strong {
+    font-size: clamp(16px, 5vw, 19px);
   }
   .great-people li {
     display: flow-root;
