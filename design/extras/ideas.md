@@ -35,8 +35,6 @@ Benefits to specialists or Patricians from government types and policies
 
 Add new ones, with effects that boost their Quarters
 
-## Eurekas & Inspirations
-
 ## City States
 
 1 envoy boost, 3 envoy boosts, etc.

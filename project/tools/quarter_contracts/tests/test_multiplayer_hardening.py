@@ -170,6 +170,87 @@ class MultiplayerHardeningTests(unittest.TestCase):
         load(lua, 'TradeRoutes/CSC_TradeRouteInteractions.lua')
         return lua
 
+    def test_grand_eras_route_discoveries(self):
+        lua = world()
+        lua.execute("""
+            local rows={
+                {TechnologyType='TECH_6T_REFRIGERATION', TriggerDescription='LOC_CSC_6T_REFRIGERATION_TRIGGER'},
+                {CivicType='CIVIC_6T_CONSUMERISM', TriggerDescription='LOC_CSC_6T_CONSUMERISM_TRIGGER'}
+            }
+            for _,r in ipairs(rows) do r.BoostClass='BOOST_TRIGGER_NONE_LATE_GAME_CRITICAL_TECH' end
+            GameInfo.Boosts=function()
+                local i=0
+                return function() i=i+1 return rows[i] end
+            end
+            GameInfo.Technologies={TECH_6T_REFRIGERATION={Index=17}}
+            GameInfo.Civics.CIVIC_6T_CONSUMERISM={Index=18}
+            -- The two importers have the same local ID in different empires.
+            foreign=addCity(6,10);foreign.owner=1;foreign.id=2
+            Players[1]={GetID=function()return 1 end}
+            grants={}
+            function owner(id,cities)
+                local player=Players[id]
+                player.GetCities=function()return {Members=function()return ipairs(cities)end}end
+                player.IsMajor=function()return true end
+                player.IsAlive=function()return true end
+                local function research(index)
+                    local key=id..'/'..index
+                    return {
+                        HasTech=function()return false end, HasCivic=function()return false end,
+                        HasBoostBeenTriggered=function()return grants[key]end,
+                        TriggerBoost=function(_,i,source)
+                            assert(i==index and source==0 and not grants[key])
+                            grants[key]=true
+                        end
+                    }
+                end
+                local culture,tech=research(18),research(17)
+                player.GetCulture=function()return culture end
+                player.GetTechs=function()return tech end
+            end
+            owner(0,{seller,customer});owner(1,{foreign})
+            PlayerManager.GetAlive=function()return {Players[1],Players[0]}end
+            seller.properties.CSC_TAILORS_TAILOR_SUPPLIED=0
+            seller.properties.CSC_TAILORS_FASHION_HOUSE_SUPPLIED=0
+            seller.properties.CSC_BAKERS_CAFE_SUPPLIED=1
+            seller.properties.CSC_BAKERS_BAKERY_SUPPLIED=1
+            customer.routes[2]=customer.routes[1]
+        """)
+        load(lua, 'TradeRoutes/CSC_TradeRouteInteractions_Gameplay.lua')
+        load(lua, 'TradeRoutes/CSC_TradeRouteInteractions.lua')
+        lua.execute("""
+            function refresh() CSC_RefreshBakersTradeRouteProperties();deliver() end
+            refresh()
+            assert(seller:GetProperty('CSC_BAKERS_IMPORTING_CITIES')==1 and next(grants)==nil)
+            -- Moving the route cannot pool a past customer with the current one.
+            foreign.routes={customer.routes[1]};customer.routes={};refresh()
+            assert(next(grants)==nil)
+            addDistrict(customer,'DISTRICT_CSC_BAKERS_QUARTER',4,4)
+            customer.routes={foreign.routes[1]};refresh()
+            assert(next(grants)==nil)
+            customer.districts={}
+            seller.properties.CSC_BAKERS_CAFE_SUPPLIED=0
+            seller.properties.CSC_BAKERS_BAKERY_SUPPLIED=0
+            Events.ImprovementChanged.Fire(8,10);routeUpdate(0);deliver()
+            assert(seller:GetProperty('CSC_BAKERS_IMPORTING_CITIES')==0 and next(grants)==nil)
+            seller.properties.CSC_BAKERS_CAFE_SUPPLIED=1
+            seller.properties.CSC_BAKERS_BAKERY_SUPPLIED=1
+            Events.ImprovementChanged.Fire(8,10);routeUpdate(0)
+            assert(next(grants)==nil)
+            local stale=queue[#queue]
+            deliver()
+            assert(grants['0/17'] and not grants['1/17'] and not grants['0/18'] and not grants['1/18'])
+            -- Remove domestic demand. The foreign city now imports two
+            -- different chains from just one destination, on one route.
+            customer.routes={};seller.properties.CSC_TAILORS_TAILOR_SUPPLIED=1
+            Events.ImprovementAddedToMap.Fire(10,10);routeUpdate(0);deliver()
+            assert(grants['1/18'] and not grants['0/18'])
+            seller.properties.CSC_TAILORS_TAILOR_SUPPLIED=0;refresh()
+            seller.properties.CSC_TAILORS_TAILOR_SUPPLIED=1;customer.routes={foreign.routes[1]};refresh()
+            assert(grants['0/18'] and not grants['1/17'])
+            GameEvents.CSC_SetBakersTradeRouteProperties.Fire(stale.sender,stale.params)
+        """)
+
     def test_delivery_damage_is_local_to_the_producer_and_city(self):
         lua = world()
         lua.execute('''

@@ -22,7 +22,7 @@ Balm of the Gods
 ## LOC_BELIEF_CSC_APOTHECARIES_DESCRIPTION
 +1 [ICON_Faith] Faith from tiles with [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials for the Apothecaries' Quarter.
 
-### Eurekas
+### Eurekas and Inspirations
 
 ## LOC_CSC_ENGINEERING_TRIGGER
 Build 2 Quarters.
@@ -35,6 +35,36 @@ Build Ancient Walls.
 
 ## LOC_CSC_CONSTRUCTION_STORY
 Building your city's walls has taught your masons how to lay foundations that can bear the weight of much larger structures.
+
+## LOC_CSC_FEUDALISM_TRIGGER
+Have a supplied Water Mill or Wind Mill adjacent to a Granary.
+
+## LOC_CSC_FEUDALISM_STORY
+Farmers bring their grain to the lord's mill and leave a share of the harvest in his granary. In return, they look to him for protection.
+
+## LOC_CSC_NAVAL_TRADITION_TRIGGER
+Have a supplied Textile Workshop adjacent to a Lighthouse.
+
+## LOC_CSC_NAVAL_TRADITION_STORY
+With a steady supply of canvas, your sailmakers can fit out a fleet. Seasoned sailors are teaching a new generation how to handle those sails.
+
+## LOC_CSC_GUILDS_TRIGGER
+Have 2 different supplied Stage 2 supply chains.
+
+## LOC_CSC_GUILDS_STORY
+As more workshops open, the masters of each trade meet to agree on standards for their goods and the training of apprentices.
+
+## LOC_CSC_OPERA_BALLET_TRIGGER
+Have a supplied Fashion House adjacent to an Amphitheater.
+
+## LOC_CSC_OPERA_BALLET_STORY
+Your dressmakers have outfitted an entire company of dancers. A composer in the audience has begun writing music for their next performance.
+
+## LOC_CSC_CHEMISTRY_TRIGGER
+Have a supplied Alchemist adjacent to a University.
+
+## LOC_CSC_CHEMISTRY_STORY
+Your alchemists have opened their workshops to university scholars. By weighing each ingredient and repeating the experiments, they can now predict how substances will react.
 
 ### Economic Policies
 

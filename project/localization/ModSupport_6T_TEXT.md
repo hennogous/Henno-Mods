@@ -31,3 +31,21 @@ Build 2 Textile Workshops.
 
 ## LOC_CSC_6T_SPINNING_WHEEL_STORY
 Your weavers can use more thread than hand spinners can supply. A wheel keeps the spindle turning and speeds up the work.
+
+## LOC_CSC_6T_ALCHEMY_TRIGGER
+Have a supplied Herbalist adjacent to an improved [ICON_CSC_SPEC] Specialty Material.
+
+## LOC_CSC_6T_ALCHEMY_STORY
+Your herbalists have begun grinding minerals into fine powders to mix with their remedies. What other secrets lie hidden in the earth?
+
+## LOC_CSC_6T_REFRIGERATION_TRIGGER
+Supply 2 different cities with food from the same Bakers' Quarter through Trade Routes.
+
+## LOC_CSC_6T_REFRIGERATION_STORY
+Your bakers now send food to markets far from home. Traders are experimenting with ice to keep their cargo fresh on the journey.
+
+## LOC_CSC_6T_CONSUMERISM_TRIGGER
+Have a city import goods from 2 different supply chains through Trade Routes.
+
+## LOC_CSC_6T_CONSUMERISM_STORY
+New goods fill the shops each time a caravan arrives. For many of your citizens, shopping has become a pastime in its own right.

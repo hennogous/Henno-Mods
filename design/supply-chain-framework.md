@@ -189,6 +189,22 @@ Gameplay-wise, Services normally grant a Citizen slot in specialist-capable host
 
 Alternate Quarter-building art follows the same activation conditions as the related Service: the appropriate era unlock, the required adjacent improved Material supply, and an eligible adjacent customer. It illustrates the visible impact of the industry that enabled the Service, or the changed activity around the Quarter once that Service relationship is in place; it is not a visual indicator for every ordinary adjacent-building transaction.
 
+**Eurekas and Inspirations**
+
+On the standard research trees, five boosts reward the industries you develop. You can earn them before any related Service opens. For instance, once your Textile Workshop supplies sailcloth to a Lighthouse, you gain the Inspiration for Naval Tradition. Completing the civic lets the Harbor establish a Dockmaster if the supply chain is still working.
+
+| Research | What earns the boost |
+|---|---|
+| Feudalism | A supplied Water Mill or Wind Mill adjacent to a Granary |
+| Naval Tradition | A supplied Textile Workshop adjacent to a Lighthouse |
+| Guilds | Two different supplied Stage 2 supply chains anywhere in your civilization. Water Mills and Wind Mills both count toward the Bakers' supply chain. |
+| Opera and Ballet | A supplied Fashion House adjacent to an Amphitheater |
+| Chemistry | A supplied Alchemist adjacent to a University |
+
+Each producer needs an adjacent improved Base Material. The Fashion House and Alchemist also need an adjacent improved Specialty Material. For Guilds, the producers can be in different cities and need no adjacent customers. Once earned, the boost survives a break in supply.
+
+These objectives replace the usual ones. You can still research every technology and civic without building a Quarter. [[Extras/compatibility|Grand Eras]] shares the Feudalism, Guilds and Opera and Ballet objectives and has its own set of Eurekas and Inspirations.
+
 ---
 
 This diagram brings the five supply chain stages together. It shows what each participant receives, from the first improved resource to the customers who support local [[social-classes|Service Providers]].

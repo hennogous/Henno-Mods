@@ -80,11 +80,30 @@ function R.FamilyStates(definitions,origin,destination,quarter)
     return states[3]==true,states[4]==true
 end
 
+-- Only the live scanner and synchronized receiver bind research. Previews
+-- and AI projections never register or grant a discovery. Respect other
+-- mods replacing a 6T objective, including the Brewery alternative.
+function R.BindResearch(definitions,info)
+    if not info.Boosts then return end
+    for row in info.Boosts()do
+        if row.BoostClass=='BOOST_TRIGGER_NONE_LATE_GAME_CRITICAL_TECH' then
+            if row.TechnologyType=='TECH_6T_REFRIGERATION' and row.TriggerDescription=='LOC_CSC_6T_REFRIGERATION_TRIGGER' then
+                definitions.refrigeration=info.Technologies[row.TechnologyType].Index
+            elseif row.CivicType=='CIVIC_6T_CONSUMERISM' and row.TriggerDescription=='LOC_CSC_6T_CONSUMERISM_TRIGGER' then
+                definitions.consumerism=info.Civics[row.CivicType].Index
+            end
+        end
+    end
+end
+
 -- Protocol fields are generated from the same channel relationships. The one
 -- historical Quarter flag remains for existing SQL/save consumers. Sorting is
 -- the deterministic mutation/publication order shared by UI and gameplay.
 function R.Fields(definitions)
     local result={{'HasBakersQuarter','CSC_HAS_BAKERS_QUARTER'}}
+    if definitions.refrigeration then
+        result[#result+1]={'BakersImportingCities','CSC_BAKERS_IMPORTING_CITIES'}
+    end
     for _,channel in ipairs(definitions.channels)do
         result[#result+1]={channel.importField,channel.importProperty,true}
         result[#result+1]={channel.exportField,channel.exportProperty,true}
@@ -94,6 +113,7 @@ end
 
 function R.Accumulate(routes,cities,definitions)
     local counts={}
+    local importers=definitions.refrigeration and {}
     for key,city in pairs(cities)do
         if key~=R.CityKey(city.player,city.city)then return nil,'Route endpoint identity mismatch'end
         counts[key]={player=city.player,city=city.city,channels={}}
@@ -108,6 +128,17 @@ function R.Accumulate(routes,cities,definitions)
                 local o=counts[route.origin].channels[channel.id]
                 local d=counts[route.destination].channels[channel.id]
                 o.ORIGIN=o.ORIGIN+1;d.DESTINATION=d.DESTINATION+1
+                -- Food flows back to the Trader's origin. Both buildings can
+                -- serve it on one route. Count the (player,city) key once.
+                if importers and channel.quarter=='BAKERS' then
+                    local seen=importers[route.destination] or {}
+                    importers[route.destination]=seen
+                    if not seen[route.origin] then
+                        seen[route.origin]=true
+                        local supplier=counts[route.destination]
+                        supplier.bakersImporters=(supplier.bakersImporters or 0)+1
+                    end
+                end
             end end
         end
     end

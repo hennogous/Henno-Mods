@@ -1167,6 +1167,16 @@
         ]
       },
       {
+        "type": "AddGameplayScripts",
+        "id": "CSC_ResearchBoosts",
+        "properties": {
+          "LoadOrder": "501"
+        },
+        "files": [
+          "Lua_UI/CSC_ResearchBoosts.lua"
+        ]
+      },
+      {
         "type": "AddUserInterfaces",
         "id": "CSC_AdjacencyNativeReads",
         "properties": {
@@ -1423,6 +1433,19 @@
       },
       {
         "type": "UpdateDatabase",
+        "id": "CSC_StandardResearchObjectives",
+        "properties": {
+          "LoadOrder": "2600"
+        },
+        "criteria": [
+          "NoGrandEras"
+        ],
+        "files": [
+          "Data/CSC_StandardResearchBoosts.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
         "id": "CSC_AdjacencyProcessor",
         "properties": {
           "LoadOrder": "3000"
@@ -1526,6 +1549,16 @@
         ],
         "files": [
           "ModSupport/ModSupport_6T.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "CSC_ResearchObjectives",
+        "properties": {
+          "LoadOrder": "16010"
+        },
+        "files": [
+          "Data/CSC_ResearchBoosts.sql"
         ]
       },
       {

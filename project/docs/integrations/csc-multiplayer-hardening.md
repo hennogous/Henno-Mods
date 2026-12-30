@@ -33,8 +33,12 @@ The host is checked afresh on each pass, and `MultiplayerHostMigrated` requests 
 new scan. There is no persistent host lock to strand after migration.
 
 UI events coalesce into one scan on the next `ContextPtr:SetUpdate` callback.
-`CityPropertyChanged` catches changes to SQL supply properties; route, city,
-building, research and load events also schedule refreshes. Outstanding requests
+Supply can change without a `CityPropertyChanged` event. In a DX11 Grand
+Eras game, repairing a Farm raised `ImprovementChanged` and establishing
+a Plantation raised `ImprovementAddedToMap`. Both immediately changed the
+native supply properties. The scanner listens for improvement changes,
+placement, removal and tile ownership alongside route, city, building,
+research and load events. Outstanding requests
 cause a fresh scan once per UI second until the properties agree. There is no
 continuous full scan once state agrees.
 
@@ -43,8 +47,12 @@ All mutations still travel through `UI.RequestPlayerOperation` with
 
 ### Snapshot validation and acknowledgement
 
-The version-2 payload contains the game turn, city owner/ID/coordinates, nine
-raw route fields and the city's saved `CSC_TRADE_ROUTE_REVISION`.
+The version-2 payload contains the game turn, city owner/ID/coordinates,
+the Bakers' Quarter flag, import and export counts for each registered
+channel, and the city's saved `CSC_TRADE_ROUTE_REVISION`. When CSC owns
+Grand Eras' Refrigeration objective, both ends also bind
+`BakersImportingCities`. Each supplier counts distinct Trader origins
+by player and city ID across all eligible Bakers' channels.
 
 The gameplay receiver, `CSC_SetBakersTradeRouteProperties`, checks the entire
 payload before the first write:
@@ -53,7 +61,8 @@ payload before the first write:
 - Identity/coordinate/revision values are bounded nonnegative integers.
 - The city still exists at that coordinate with the same owner and city ID.
 - The saved revision matches the request's expected revision.
-- Every route count is a bounded nonnegative integer; the Quarter flag is 0/1.
+- Every route count is a bounded nonnegative integer. The Quarter flag is 0/1.
+- The distinct buyer count cannot exceed total eligible Bakers' exports.
 
 It then mirrors fields to plot/city in fixed order, derives the existing export
 bits from raw counts, and increments the city revision **last**. Supplied bit
@@ -61,6 +70,13 @@ fields are ignored. Duplicate and superseded requests cannot reapply old state.
 An in-flight change that was not yet represented in the accepted snapshot is
 corrected by the host's fresh retry, rather than replaying a cached payload.
 The existing 1/2/4/8/16 encoding and gameplay amounts are preserved.
+
+After accepting the snapshot, gameplay checks Grand Eras research for that
+city's owner. Refrigeration requires two different buyers. Consumerism uses
+the existing import counts and requires two different Quarter keys at one
+origin. One route can deliver both chains. Neither objective accumulates
+partial credit across snapshots. Native research state prevents duplicate
+grants after a retry, repair or reload.
 
 Host election is a **UI submission** decision. The synchronized receiver does not
 consult local Network/UI state, which could differ while clients load/migrate.
