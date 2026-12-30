@@ -37,19 +37,22 @@ local calculationCache = nil;
 local registered = {};
 for link in GameInfo.PolicyModifiers() do registered[link.PolicyType .. ':' .. link.ModifierId] = true; end
 for _,rule in ipairs(A.Rules) do
-    if rule.ModifierOwner == 'PolicyModifiers' and rule.ProvideType == 'SelfBonus'
-        and rule.AdjacencyType == 'FROM_RINGS_CAO_DISTRICT' then
+    local card = A.QuarterCards[rule.ID];
+    if card or (rule.ModifierOwner == 'PolicyModifiers' and rule.ProvideType == 'SelfBonus'
+        and rule.AdjacencyType == 'FROM_RINGS_CAO_DISTRICT') then
+        local policy = card and card.PolicyType or rule.WhoIsTheOwner;
+        local idStem = card and rule.ID .. '_' .. policy or rule.ID;
         -- Forecast the whole return once. Direct steps may start above
         -- one for a fractional rate. Generic rules can still use wrappers.
         -- Match exact registered IDs, leaving all other mod/vanilla effects alone.
         local first = true;
-        local direct = A.PolicySteps and A.PolicySteps[rule.ID];
+        local direct = A.PolicySteps and A.PolicySteps[idStem];
         for _,step in ipairs(direct and {1,2,3,4,5,6} or A.Bits) do
-            local id = direct and 'MOD_CSC_ADJ_' .. rule.ID .. '_NEIGHBOR_' .. step
+            local id = direct and 'MOD_CSC_ADJ_' .. idStem .. '_NEIGHBOR_' .. step
                 or 'ATTACH_MOD_CSC_ADJ_' .. rule.ID .. '_' .. step;
-            if registered[rule.WhoIsTheOwner .. ':' .. id] then
+            if registered[policy .. ':' .. id] then
                 attachments[id] = {Rule=rule, First=first};
-                policies[rule.WhoIsTheOwner] = true;
+                policies[policy] = true;
                 first = false;
             end
         end
@@ -62,9 +65,14 @@ local function Forecast(rule, playerID, cityID)
     -- Hypothetical card impact must work for unslotted and already slotted cards.
     -- Bypass ONLY the active-card gate; shared eligibility and source counting
     -- retain ownership, rings, yield rounding/caps and unique-district matching.
-    local hypothetical = {};
-    for key,value in pairs(rule) do hypothetical[key] = value; end
-    hypothetical.ModifierOwner = 'DistrictModifiers';
+    local hypothetical = rule;
+    if rule.ModifierOwner == 'PolicyModifiers' then
+        -- Quarter cards already reference the base rule. In particular a
+        -- Bakers' terrain forecast still requires a functioning local Mill.
+        hypothetical = {};
+        for key,value in pairs(rule) do hypothetical[key] = value; end
+        hypothetical.ModifierOwner = 'DistrictModifiers';
+    end
     local total = 0;
     for _,city in player:GetCities():Members() do
         if cityID == nil or city:GetID() == cityID then

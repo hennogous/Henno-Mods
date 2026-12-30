@@ -1414,7 +1414,8 @@
           "LoadOrder": "3000"
         },
         "files": [
-          "Lua_UI/Adjacencies/CSC_AdjacencyProcessor.sql"
+          "Lua_UI/Adjacencies/CSC_AdjacencyProcessor.sql",
+          "Data/CSC_Policies.sql"
         ]
       },
       {

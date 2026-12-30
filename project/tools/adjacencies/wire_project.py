@@ -17,7 +17,7 @@ def main():
     def add(kind,key,order,files):
         actions.append({'type':kind,'id':key,'properties':{'LoadOrder':str(order)},'files':files})
     add('UpdateDatabase','CSC_AdjacencySchema',90,[BASE+'CSC_AdjacencySchema.sql',BASE+'CSC_AdjacencySources.sql'])
-    add('UpdateDatabase','CSC_AdjacencyProcessor',3000,[BASE+'CSC_AdjacencyProcessor.sql'])
+    add('UpdateDatabase','CSC_AdjacencyProcessor',3000,[BASE+'CSC_AdjacencyProcessor.sql','Data/CSC_Policies.sql'])
     add('UpdateDatabase','CSC_AdjacencyModifiers',4000,[BASE+'CSC_AdjacencyModifiers.sql'])
     add('UpdateText','CSC_AdjacencyText',4000,['Text/CSC_ADJACENCY_TEXT.sql','Text/CSC_ADJACENCY_SOURCES_TEXT.sql'])
     add('ImportFiles','CSC_AdjacencyModules',490,[BASE+'CSC_AdjacencyCore.lua',BASE+'CSC_AdjacencyPresentation.lua',

@@ -142,7 +142,7 @@ function A.Preview(districtType, plot, city)
     for _,rule in ipairs(A.ByDistrict[districtType] or {}) do
         if A.Eligible(rule,city,playerID) then
             local count = A.Count(rule,plot,city,playerID);
-            local amount = A.Amount(rule,count);
+            local amount = A.WithQuarterPolicy(rule,A.Amount(rule,count),playerID);
             if amount ~= 0 then
                 local key = rule.ProvideType .. ':' .. rule.YieldType;
                 totals[key] = totals[key] or {Rule=rule,Amount=0};
@@ -223,7 +223,7 @@ function A.MillPlacementText(plot, city, playerID)
     for _,rule in ipairs(A.ByDistrict.DISTRICT_CSC_BAKERS_QUARTER or {}) do
         if A.UnitSteps[rule.ID] and not A.Eligible(rule,city,playerID) then
             local count = A.Count(rule,plot,city,playerID);
-            local amount = A.Amount(rule,count);
+            local amount = A.WithQuarterPolicy(rule,A.Amount(rule,count),playerID);
             if amount > 0 then
                 local value = A.AmountText(rule,amount);
                 local terrainIcon = '[ICON_CSC_MILL_RIVER]';

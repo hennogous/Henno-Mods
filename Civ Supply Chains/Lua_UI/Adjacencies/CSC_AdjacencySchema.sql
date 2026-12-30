@@ -30,6 +30,12 @@ CREATE TABLE IF NOT EXISTS CSC_AdjacencyRules (
     Only TEXT NOT NULL DEFAULT 'Human&AI',
     FreeCompose INTEGER NOT NULL DEFAULT 0
 );
+-- A Quarter card doubles the listed base rules on the Quarter itself.
+-- SQL payouts, placement previews and report estimates share this mapping.
+CREATE TABLE IF NOT EXISTS CSC_QuarterAdjacencyCards (
+    RuleId TEXT PRIMARY KEY REFERENCES CSC_AdjacencyRules (ID),
+    PolicyType TEXT NOT NULL REFERENCES Policies (PolicyType)
+);
 CREATE TABLE IF NOT EXISTS CSC_AdjacencyObjects (
     CustomAdjacentObject TEXT PRIMARY KEY, Name TEXT, ArtdefOverlayEntry TEXT
 );

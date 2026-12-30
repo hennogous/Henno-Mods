@@ -20,6 +20,14 @@ In order to simplify gameplay with this mod later on, especially for the AI, a l
 
 Adjacencies from specific resources employ a custom adjacency system that allows for more granular control of adjacencies.
 
+Three Economic policies each double the Production and Gold adjacency bonuses earned by one type of Quarter in all your cities.
+
+* **Assize of Bread** unlocks at Feudalism alongside the Storekeeper. It doubles Bakers' Quarter adjacency bonuses, including the terrain bonus from a working Water Mill or Wind Mill.
+* **Cloth Halls** unlocks alongside the Tailor at Guilds (Estates with Grand Eras). It doubles Tailors' Quarter adjacency bonuses.
+* **Pharmacopoeias** unlocks at The Enlightenment and doubles Apothecaries' Quarter adjacency bonuses.
+
+For example, a Tailors' Quarter earning 2 Production and 1 Gold from adjacency earns 4 Production and 2 Gold with Cloth Halls. An adjacent Commercial Hub still receives 1 Culture from the Quarter. Slot Town Charters to double the Hub's bonus as well.
+
 This adjacency-driven configuration then sets up the more detailed transactions between supply chain actors that unfold as the player progresses through the build trees of the respective districts, as well as the tech / civic trees. Decisions in the middle part of the gameplay of the mod (stages 2-5) are therefore mostly driven by opportunity cost, prioritisation of further investment in Quarters, along with specialist management, rather than detailed micro-management of transactions for each Quarter in a potentially wide empire.
 
 The mod introduces the concept of a transaction as an atomic pattern for the yields provided by an interaction between adjacent actors in a supply chain, and is an abstract modelling of the concepts of Supply, Demand and Payment.

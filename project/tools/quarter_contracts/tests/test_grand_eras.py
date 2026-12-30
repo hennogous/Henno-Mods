@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 import sys
 import unittest
+import zlib
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "project/tools/quarter_contracts"))
@@ -16,6 +17,9 @@ class GrandErasTests(unittest.TestCase):
     def test_conditional_actions(self):
         manifest = json.loads((ROOT / "project/modbuddy/CivSupplyChains.actions.json").read_text(encoding="utf-8"))
         actions = {a["id"]: a for a in manifest["blocks"]["inGameActions"]}
+        cards = actions["CSC_AdjacencyProcessor"]
+        self.assertIn("Data/CSC_Policies.sql", cards["files"])
+        self.assertLess(int(cards["properties"]["LoadOrder"]), int(actions["ModSupport_6T"]["properties"]["LoadOrder"]))
         for suffix, kind in [("", "UpdateDatabase"), ("_TEXT", "UpdateText")]:
             name = "ModSupport_6T" + suffix
             action = actions[name]
@@ -171,7 +175,21 @@ class GrandErasTests(unittest.TestCase):
             DELETE FROM ModifierArguments WHERE ModifierId GLOB 'MOD_CSC_TAILORS_*DOCKMASTER*6T_POST_CLASSICAL_*';
             DELETE FROM Modifiers WHERE ModifierId GLOB 'MOD_CSC_TAILORS_*DOCKMASTER*6T_POST_CLASSICAL_*';
         """)
+        # Replay the base cards even when this snapshot already contains 6T.
+        db.create_function("Make_Hash", 1, lambda value: zlib.crc32(value.encode()))
+        expected = {
+            "POLICY_CSC_ASSIZE_OF_BREAD": "CIVIC_FEUDALISM",
+            "POLICY_CSC_CLOTH_HALLS": "CIVIC_GUILDS",
+            "POLICY_CSC_PHARMACOPOEIAS": "CIVIC_THE_ENLIGHTENMENT",
+        }
+        db.executemany("DELETE FROM Policies WHERE PolicyType=?", [(card,) for card in expected])
+        for path in ("Lua_UI/Adjacencies/CSC_AdjacencySchema.sql", "Data/CSC_Policies.sql"):
+            db.executescript((ROOT / "Civ Supply Chains" / path).read_text(encoding="utf-8-sig"))
+        unlocks = "SELECT PolicyType,PrereqCivic FROM Policies WHERE PolicyType IN (?,?,?) AND PrereqTech IS NULL"
+        self.assertEqual(dict(db.execute(unlocks, tuple(expected))), expected)
         db.executescript((ROOT / "Civ Supply Chains/ModSupport/ModSupport_6T.sql").read_text(encoding="utf-8-sig"))
+        expected["POLICY_CSC_CLOTH_HALLS"] = "CIVIC_6T_ESTATES"
+        self.assertEqual(dict(db.execute(unlocks, tuple(expected))), expected)
         for name, tech, civic in [
             ("BAKERS_BAKERY", None, "CIVIC_6T_MERCHANT_LEAGUES"),
             ("TAILORS_TAILOR", None, "CIVIC_6T_ESTATES"),

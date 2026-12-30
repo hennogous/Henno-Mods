@@ -173,7 +173,20 @@ the AI's omitted conditions; native forecast and save behavior still need checki
 
 ### Policy cards and unified placement totals — 20 October 2026
 
-Quarter SQL declares `CSC_QuarterPolicyAdjacencyConfig` rows. The late processor
+**Quarter cards.** At load order 3000, `Data/CSC_Policies.sql` follows the
+adjacency processor in the same action. It registers Assize of Bread at Feudalism,
+Cloth Halls at Guilds and Pharmacopoeias at The Enlightenment. At 16000,
+Grand Eras moves only Cloth Halls to Estates alongside the Tailor.
+The policy file maps each receiving Quarter's bounded
+base rules to its Economic card in `CSC_QuarterAdjacencyCards`. The 4000
+compiler pays a second copy from the base rule's existing `_TOTAL` count.
+River segments round down in pairs before doubling. The Wind Mill checks
+one tile. Both Mill counts depend on the functioning building in that city.
+No card changes the stored base amount, transactions or AI placement yields.
+Placement, map tacks and the Quarter lens apply the active card once to the
+rounded amount. BRS estimates one extra copy regardless of slot state.
+
+**Customer cards.** Quarter SQL declares `CSC_QuarterPolicyAdjacencyConfig` rows. The late processor
 copies each matching customer return into a policy-owned `SelfBonus` rule,
 retaining its actual yield, rings, ownership and direct unique replacements.
 Since 13 December 2026, the card pays its share directly to the receiving

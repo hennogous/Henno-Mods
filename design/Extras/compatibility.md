@@ -44,10 +44,10 @@ This optional game mode makes improved materials more valuable. An Industry doub
 
 The Quarter pages show the standard research tree. With [6T – Grand Eras](https://steamcommunity.com/sharedfiles/filedetails/?id=2769967307), use these unlocks instead. Construction costs, building prerequisites and local supply requirements stay the same.
 
-| Building or Service | Standard unlock | Grand Eras unlock |
+| Building, Service or policy | Standard unlock | Grand Eras unlock |
 | --- | --- | --- |
 | Bakery | Guilds | Merchant Leagues |
-| Tailor | Guilds | Estates |
+| Tailor and Cloth Halls | Guilds | Estates |
 | Herbalist | Irrigation | Calendar |
 | Apothecary | Guilds | Monasticism |
 | Alchemist | The Enlightenment | Alchemy |

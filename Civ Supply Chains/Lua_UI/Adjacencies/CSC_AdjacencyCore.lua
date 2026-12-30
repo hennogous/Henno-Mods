@@ -445,6 +445,17 @@ function A.Amount(rule, count)
     return math.max(-A.Limit,math.min(A.Limit,raw)),raw;
 end
 
+-- Display the extra payment after rounding the original source. Leave
+-- gameplay properties at base value: the slotted card pays the other half
+-- directly, and an unslotted card's estimate needs that same base amount.
+function A.WithQuarterPolicy(rule, amount, playerID)
+    local card = A.QuarterCards[rule.ID];
+    if amount ~= 0 and card and Players[playerID]:GetCulture():IsPolicyActive(card.Index) then
+        return amount * 2;
+    end
+    return amount;
+end
+
 function A.Write(plot, rule, count)
     -- These names are the contract with CSC_AdjacencyModifiers.sql. Bits carry
     -- magnitude; SQL gives each bit modifier the sign of the rule's YieldChange.
@@ -479,6 +490,12 @@ function A.Initialize()
     A.Rules={}; A.ByDistrict={}; A.Tags={}; A.Objects={}; A.SourceInfo={}; A.Providers={}; A.UnitSteps={};
     -- Follow the bindings actually loaded, including unique districts.
     -- Unrelated policy rules can still use the generic compiler.
+    A.QuarterCards={};
+    if GameInfo.CSC_QuarterAdjacencyCards then
+        for link in GameInfo.CSC_QuarterAdjacencyCards() do
+            A.QuarterCards[link.RuleId]=row('Policies',link.PolicyType);
+        end
+    end
     A.PolicySteps={};
     if GameInfo.PolicyModifiers then
         for link in GameInfo.PolicyModifiers() do
