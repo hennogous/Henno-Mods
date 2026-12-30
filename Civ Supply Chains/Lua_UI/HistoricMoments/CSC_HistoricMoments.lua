@@ -3,7 +3,7 @@
 include("HistoricMoments");
 local stockDisplay = DisplayTimeline;
 if not stockDisplay or not GameInfo.Moments then return; end
-include("CSC_SplendidTypes");
+include("CSC_MomentTypes");
 
 local function Before(a, b)
     if a.Turn ~= b.Turn then return a.Turn < b.Turn; end
@@ -17,7 +17,7 @@ local function Cards(playerID)
     local player = playerID and playerID >= 0 and Players[playerID];
     local cards = {};
     if not player then return cards; end
-    for _, quarter in ipairs(CSC_SplendidQuarters) do
+    for _, quarter in ipairs(CSC_QuarterMoments) do
         local award = player:GetProperty(quarter.Moment);
         local info = GameInfo.Moments[quarter.Moment];
         if award and info then
@@ -80,7 +80,7 @@ end
 
 -- Interest 2 is click-only. The ordinary notification never pretends that
 -- GameCore assigned a MomentID, so stock notification handling stays separate.
-LuaEvents.CSC_ShowSplendidQuarter.Add(function(moment)
+LuaEvents.CSC_ShowQuarterMoment.Add(function(moment)
     for _, card in ipairs(Cards(Game.GetLocalPlayer())) do
         if card.Type == moment then
             ShowNewTimelineMoment({ momentID = card.ID, showAnim = true });

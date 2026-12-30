@@ -1,5 +1,5 @@
 -- Extend the stock panel independently of CSC's optional Service alerts.
-include("CSC_SplendidTypes");
+include("CSC_MomentTypes");
 local register = RegisterHandlers;
 
 local function RegisterMoment(quarter)
@@ -7,7 +7,7 @@ local function RegisterMoment(quarter)
     handlers.AddSound = "ALERT_POSITIVE";
     handlers.Activate = function(entry, notificationID, activatedByUser)
         if entry and activatedByUser and entry.m_PlayerID == Game.GetLocalPlayer() then
-            LuaEvents.CSC_ShowSplendidQuarter(quarter.Moment);
+            LuaEvents.CSC_ShowQuarterMoment(quarter.Moment);
             entry.m_kHandlers.TryDismiss(entry);
         end
     end
@@ -16,7 +16,7 @@ end
 
 function RegisterHandlers()
     register();
-    for _, quarter in ipairs(CSC_SplendidQuarters) do
+    for _, quarter in ipairs(CSC_QuarterMoments) do
         RegisterMoment(quarter);
     end
 end

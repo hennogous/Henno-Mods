@@ -5,45 +5,30 @@
 --=================================================================================================================
 print("CSC Art Properties - Gameplay Script loaded!");
 
+-- Only synchronized city refreshes see the live, SQL-gated Services.
+-- The mirror also works in contexts where Era Score is unavailable.
+local checkThriving;
+if Game and Game.GetEras and GameInfo.Moments then
+	include("CSC_MomentAwards");
+	checkThriving = CSC_CheckThrivingQuarter;
+end
+
 local m_CityArtProperties:table = {
-	-- Source properties come from SQL's complete Service requirements. Lua only
-	-- mirrors them into binary ArtDef flags; keep eligibility logic on the SQL side.
-	{
-		Source = "CSC_BAKERS_STAGE_2_EFFECT_GROWTH",
-		Art = "CSC_BAKERS_STAGE_2_EFFECT_GROWTH_ART",
-	},
-	{
-		Source = "CSC_BAKERS_STAGE_3_EFFECT_HOUSING",
-		Art = "CSC_BAKERS_STAGE_3_EFFECT_HOUSING_ART",
-	},
-	{
-		Source = "CSC_BAKERS_STAGE_4_EFFECT_TOURISM",
-		Art = "CSC_BAKERS_STAGE_4_EFFECT_TOURISM_ART",
-	},
-	{
-		Source = "CSC_TAILORS_STAGE_2_EFFECT_PRODUCTION",
-		Art = "CSC_TAILORS_STAGE_2_EFFECT_PRODUCTION_ART",
-	},
-	{
-		Source = "CSC_TAILORS_STAGE_3_EFFECT_FAITH",
-		Art = "CSC_TAILORS_STAGE_3_EFFECT_FAITH_ART",
-	},
-	{
-		Source = "CSC_TAILORS_STAGE_4_EFFECT_TOURISM",
-		Art = "CSC_TAILORS_STAGE_4_EFFECT_TOURISM_ART",
-	},
-	{
-		Source = "CSC_APOTHECARIES_STAGE_2_EFFECT_FAITH",
-		Art = "CSC_APOTHECARIES_STAGE_2_EFFECT_FAITH_ART",
-	},
-	{
-		Source = "CSC_APOTHECARIES_STAGE_3_EFFECT_HEALING",
-		Art = "CSC_APOTHECARIES_STAGE_3_EFFECT_HEALING_ART",
-	},
-	{
-		Source = "CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE",
-		Art = "CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE_ART",
-	},
+	{ Quarter = "BAKERS", Stages = {
+		[2] = { Source = "CSC_BAKERS_STAGE_2_EFFECT_GROWTH", Art = "CSC_BAKERS_STAGE_2_EFFECT_GROWTH_ART" },
+		[3] = { Source = "CSC_BAKERS_STAGE_3_EFFECT_HOUSING", Art = "CSC_BAKERS_STAGE_3_EFFECT_HOUSING_ART" },
+		[4] = { Source = "CSC_BAKERS_STAGE_4_EFFECT_TOURISM", Art = "CSC_BAKERS_STAGE_4_EFFECT_TOURISM_ART" },
+	} },
+	{ Quarter = "TAILORS", Stages = {
+		[2] = { Source = "CSC_TAILORS_STAGE_2_EFFECT_PRODUCTION", Art = "CSC_TAILORS_STAGE_2_EFFECT_PRODUCTION_ART" },
+		[3] = { Source = "CSC_TAILORS_STAGE_3_EFFECT_FAITH", Art = "CSC_TAILORS_STAGE_3_EFFECT_FAITH_ART" },
+		[4] = { Source = "CSC_TAILORS_STAGE_4_EFFECT_TOURISM", Art = "CSC_TAILORS_STAGE_4_EFFECT_TOURISM_ART" },
+	} },
+	{ Quarter = "APOTHECARIES", Stages = {
+		[2] = { Source = "CSC_APOTHECARIES_STAGE_2_EFFECT_FAITH", Art = "CSC_APOTHECARIES_STAGE_2_EFFECT_FAITH_ART" },
+		[3] = { Source = "CSC_APOTHECARIES_STAGE_3_EFFECT_HEALING", Art = "CSC_APOTHECARIES_STAGE_3_EFFECT_HEALING_ART" },
+		[4] = { Source = "CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE", Art = "CSC_APOTHECARIES_STAGE_4_EFFECT_SCIENCE_ART" },
+	} },
 };
 
 local m_DeliveryEndpoints:table = {
@@ -79,15 +64,21 @@ function CSC_RefreshCityArtProperties(pCity)
 		end
 	end
 
-	for _, property in ipairs(m_CityArtProperties) do
-		local sourceValue = pCity:GetProperty(property.Source) or 0;
-		local artValue = 0;
-		if sourceValue > 0 then
-			artValue = 1;
+	-- Read each stage once. Several customers for one stage still only
+	-- count once. Never combine earlier activations, cities or Quarter types.
+	for _, group in ipairs(m_CityArtProperties) do
+		local thriving = true;
+		for stage = 2, 4 do
+			local property = group.Stages[stage];
+			local active = (pCity:GetProperty(property.Source) or 0) > 0;
+			local artValue = active and 1 or 0;
+			thriving = thriving and active;
+			if (pCity:GetProperty(property.Art) or 0) ~= artValue then
+				pCity:SetProperty(property.Art, artValue);
+			end
 		end
-
-		if (pCity:GetProperty(property.Art) or 0) ~= artValue then
-			pCity:SetProperty(property.Art, artValue);
+		if thriving and checkThriving then
+			checkThriving(group.Quarter, pCity);
 		end
 	end
 end
@@ -308,6 +299,15 @@ end
 if Events.CivicCompleted ~= nil then
 	Events.CivicCompleted.Add(CSC_OnCivicCompleted);
 end
+-- Research can unlock Apothecaries mid-turn. A completed Wonder can serve
+-- a Fashion House across a city boundary. Register after Wonder placement
+-- (504) so its ready properties are available on shared events.
+if Events.ResearchCompleted then
+	Events.ResearchCompleted.Add(CSC_OnPlayerRefreshEvent);
+end
+if Events.WonderCompleted then
+	Events.WonderCompleted.Add(CSC_RefreshAllArtProperties);
+end
 -- Moving a unit does not change any art input. A Builder or raider can
 -- change a supplier, but its improvement and damage events identify the
 -- affected owner directly. Keep both turn checks for delayed SQL effects.
@@ -319,9 +319,10 @@ if GameEvents ~= nil and GameEvents.BuildingConstructed ~= nil then
 end
 -- BuildingChanged does not fire for a pillage toggle. This gameplay event
 -- supplies player, city, building and damage flag after the modifiers update.
--- Re-read the city on both damage and repair, including the Service mirrors.
+-- A repaired customer can restore a Service in a different city. Refresh
+-- all of this player's producers in city ID order, as for construction.
 if GameEvents ~= nil and GameEvents.BuildingPillageStateChanged ~= nil then
-	GameEvents.BuildingPillageStateChanged.Add(CSC_RefreshCityArtPropertiesByID);
+	GameEvents.BuildingPillageStateChanged.Add(CSC_OnPlayerRefreshEvent);
 end
 if GameEvents ~= nil and GameEvents.OnImprovementPillaged ~= nil then
 	GameEvents.OnImprovementPillaged.Add(CSC_OnImprovementPillaged);

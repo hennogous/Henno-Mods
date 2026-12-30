@@ -47,7 +47,7 @@ For a geometry edit, render the edited scene at 1824 × 1328 using the saved Raw
 
 ## Adapt a scene for another Quarter
 
-1. Check the Quarter SQL for two valid material tiles and two customer districts. Check eligibility at completion, resource visibility and the illustrated +4 with the adjacency evaluator. Pick a plausible unlock era. Consult `CSC_Landmarks.artdef` for the worked base with only its first building. Use the normal building AST, with no active Service. See the [placement table and camera](../integrations/csc-historic-moments.md#illustration-workflow).
+1. Check the Quarter SQL for two valid material tiles and two customer districts. Check eligibility at completion, resource visibility and the illustrated +4 with the adjacency evaluator. Pick a plausible unlock era. Consult `CSC_Landmarks.artdef` for the worked base with only its first building. Use the normal building AST, with no active Service. See the [placement table and camera](../integrations/csc-historic-moments.md#splendid-illustration-workflow).
 2. Copy the nearest approved recipe into an empty trial. Bakers uses Ancient roads, Tailors uses mixed Classical and Ancient roads. Update the collection labels and output names in `seven.py`, `audit.py` and `pack.cjs`. Replace neighbour calls to `place()`, small props and tree choices with examples appropriate for the new site. Keep the two front tiles open. Check the actual tree names on the new base before using the random tree picker.
 3. Prepare the two current ASTs with the repo renderer, base first. Use a fresh cache. For example, after defining the variables above, run the following from the repo root with a **trial copy** of the Tailors recipe in `$scene`.
 

@@ -1,4 +1,8 @@
-# Splendid Quarter Historic Moments
+# Quarter Historic Moments
+
+The six independent Moments offer each major civilization up to 15 Era Score. A Quarter can earn either award without the other.
+
+## Splendid Quarters
 
 Each major civilization earns 2 Era Score for its first Bakers', Tailors' and Apothecaries' Quarter completed with at least +4 Production and Gold adjacency combined. The three awards are independent, for 6 points in total. A site that falls short at completion leaves the award available elsewhere.
 
@@ -10,18 +14,33 @@ Each major civilization earns 2 Era Score for its first Bakers', Tailors' and Ap
 
 With the adjacent tiles owned and materials visible, each illustration shows a possible +2 Production and +2 Gold. Yields returned to neighbouring districts and projected building bonuses are excluded. The same illustration serves all completions of that type.
 
+## Thriving Quarters
+
+Each major civilization earns 3 Era Score the first time a single Quarter has an active Service at each of Stages 2, 3 and 4. Each type pays once, for 9 points across the three Quarters. Completion, material supply alone, three customers of one stage or activity spread across different cities do not qualify. There is no adjacency threshold for this award.
+
+| Quarter | Stage 2 | Stage 3 | Stage 4 examples |
+|---|---|---|---|
+| Bakers' | Storekeeper | Innkeeper | Groundskeeper or Ride Technician |
+| Tailors' | Dockmaster | Sacristan | Stage Manager or a Wonder performance Service |
+| Apothecaries' | Incense Bearer | Surgeon | Pharmacologist |
+
+The trigger uses a snapshot of the three positive SQL source properties for that producer city. Each city has at most one district of each Quarter type. Customers can be in other cities. Use the existing Service requirement sets for alternative and modded customers. Keep eligibility changes in SQL. The art flags and the permanent record of a Wonder Service having existed cannot establish activity.
+
+The first synchronized refresh observing a qualifying district pays its current owner, including after a transfer or on an existing save with no award record. A subsequent loss, repair, rename or reload cannot pay that player again. If native modifiers settle after an event, the next refresh can record the award later. A Service present only between two refreshes may be missed. Do not write from local loading callbacks.
+
 ## Gameplay and display
 
-- Each Quarter's `Data/CSC_Q_<QUARTER>.sql` defines the Moment and its notification. The `Moments` row supplies the score and illustration. Author English text in `project/localization/CSC_<QUARTER>_TEXT.md`.
-- `Lua_UI/HistoricMoments/CSC_SplendidTypes.lua` lists the participating Quarters in display order. Gameplay, the notification panel and the timeline share this list.
+- Each Quarter's `Data/CSC_Q_<QUARTER>.sql` defines both Moments and their notifications. The `Moments` row supplies the score and illustration. Author English text in `project/localization/CSC_<QUARTER>_TEXT.md`.
+- `Lua_UI/HistoricMoments/CSC_MomentTypes.lua` lists the participating Quarters in display order. Gameplay, the notification panel and the timeline share this list.
 - `CSC_SplendidQuarters.lua` listens for construction and district purchases. It uses the shared adjacency evaluator directly so the order of the adjacency publisher and construction callback cannot change the result. The district property `CSC_<QUARTER>_STARTING_ADJACENCY` records hits and misses. There is no map scan on load or retroactive award.
-- The player property `MOMENT_CSC_SPLENDID_<QUARTER>` preserves the original city name, turn, game era and award. Only gameplay calls `ChangePlayerEraScore`. AI majors receive the same award. Humans also get a clickable notification independent of Service alerts.
+- `Lua_UI/ArtProperties/CSC_ArtProperties.lua` checks the same three source values it mirrors, once per Quarter in each live city refresh. It registers at 505 after Wonder placement at 504. Research completion covers Apothecaries' technology gates. Wonder completion refreshes all players. Damage and repair refresh the owner’s cities in ID order so a cross-city customer can restore a Service. Both turn checks cover delayed changes.
+- `CSC_MomentAwards.lua` checks the producer tile, district and owner for Thriving and handles the shared award. The player property `MOMENT_CSC_<SPLENDID or THRIVING>_<QUARTER>` preserves the original city name, turn, game era and award. Only gameplay calls `ChangePlayerEraScore`. AI majors receive the same award. Humans also get a clickable notification independent of Service alerts.
 - `NotificationPanel_CSC_Moments.lua` uses the stock panel's wildcard include. `CSC_HistoricMoments.lua` includes the Gathering Storm script and merges saved records during the local player's timeline read. It restores the context's Game binding before rendering or on error. Keep negative selection IDs local to the screen. Native Moments precede CSC cards on the same turn in the same era. CSC ties follow the shared list.
 - The illustrations are loose 456 × 332 RGBA DDS files imported with shared modules. The stock screen supplies frame, caption, year and score.
 
 This implementation needs no Community Extension. A direct score change creates no native history record. History exports, other trackers and effects triggered by a native Moment may omit it. No extra Taj Mahal point is added by CSC. A competing `ReplaceUIScript` for `HistoricMoments` can displace the timeline integration while gameplay still awards the score.
 
-## Illustration workflow
+## Splendid illustration workflow
 
 The stock Commercial Hub illustration uses the Bank as a landmark. Give each Quarter a recognizable silhouette by including its standard Stage 2 building. The player still earns the Moment at district completion. No building or active Service is required.
 
@@ -47,6 +66,12 @@ Encode shading, object groups and height in separate channels. Trace silhouettes
 
 The [illustration workflow](../art/splendid-quarter-illustrations.md) covers the editable files, exact conversion commands and a new Quarter walkthrough. The approved Stage 2 sources live under `Desktop/Working Files/2D Art/Quarters/<Name>/Historic Moments/Splendid`. The previous Bakers' version remains one level above. Reopening the scenes verified 88, 110 and 99 saved mesh placements respectively, plus road coordinates, UVs, atlas assignments and hidden guides. The saved render inputs reproduced all three layered PSDs and game textures byte for byte.
 
+## Thriving illustration workflow
+
+Use the active Worked layout in `CSC_Landmarks.artdef` with all three expanded buildings at their saved origin. Bakers uses Classical Base 10 with Wind Mill, Bakery and Cafe. Tailors uses Classical Base 06 with Textile Workshop, Tailor and Fashion House. Apothecaries uses Classical Base 06 with Herbalist, Apothecary and Alchemist. Select the `_2` variant of each building. Preserve the fountain and the 52 Worked decals in `CSC_ALL_Classical_Base_05_Road_Decals`.
+
+Use the same data render and PSD conversion as Splendid. Move closer to the three buildings and omit neighbouring districts. Use scale 0.544, a 90.619 mm lens, 34.5° elevation, −8° azimuth and lens shifts of (−112.8/456, 9/456). Keep the original camera distance, lateral offset and roll. The centre projects to (232, 175). Check all six ground corners separately from the slightly offset Pantry mesh hub. Match the surrounding wash and taper the rays into the paper.
+
 ## Verification
 
 Run the following with Python and Lupa installed, using a Gathering Storm debug database from a CSC game. The check reads schemas and actual adjacency rules, runs SQLite changes in memory and drives the installed timeline Lua with simulated controls and events.
@@ -63,3 +88,6 @@ Offline tests passed on 30 December 2026. A separate SDK build produced all 11 A
 3. Save, reload, rename the city and complete a +5 site. Expect one original card and no second payment. On a fresh player check a district purchase as the first qualifying completion.
 4. Complete all three types for the same player, including two in one turn. Check the three notifications select their respective cards and the combined award is +6. For Tailors and Apothecaries compare +3 beside one river edge with +3 beside two. Only the second qualifies.
 5. Check an AI major independently, then check Taj Mahal, the era breakdown, the end-game viewer and compatibility with other timeline mods. Check synchronized score and local-only display on two clients before claiming multiplayer coverage.
+6. With all three buildings, interrupt one stage as another starts. Split the stages between two cities and try multiple Stage 4 customers. Expect no Thriving award until one producer has all three Services at once. Check +3 without a Splendid award, repair and repeat in another city. Check the original card after a save and reload.
+7. Test a customer across a city boundary, both Mill types, a Fashion House beside a newly completed performance Wonder, and an Alchemist activated by Chemistry. Check the turn and city, especially when an event and the native property refresh occur at different times. Transfer a functioning Quarter to a major without that award and check its first qualifying refresh.
+8. Complete both sets and verify six independently selectable cards and +15. The offline fixture exercises the actual timeline Lua with simulated controls and active Service properties. It cannot verify native event timing or rendered notifications.

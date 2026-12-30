@@ -1,7 +1,7 @@
 -- Only synchronized gameplay can award Era Score. The timeline reads the
 -- saved player record and never has to reconstruct a city's old neighbours.
 if not Game.GetEras or not GameInfo.Moments then return; end
-include("CSC_SplendidTypes");
+include("CSC_MomentAwards");
 local byDistrict = {};
 for _, quarter in ipairs(CSC_SplendidQuarters) do
     local district = GameInfo.Districts[quarter.DistrictType];
@@ -52,30 +52,7 @@ local function OnConstructed(playerID, districtType, x, y)
     district:SetProperty(evaluated, total);
     if total < 4 then return; end
 
-    local eras = Game.GetEras();
-    if not eras or not eras.ChangePlayerEraScore then
-        print("CSC Splendid Quarters: Era Score is unavailable");
-        return;
-    end
-    -- Store the original city name key, turn and award before sending the
-    -- notification. A rename, capture or reload must not change the story.
-    local definition = GameInfo.Moments[quarter.Moment];
-    local award = {
-        CityName = city:GetName(), Turn = Game.GetCurrentGameTurn(),
-        GameEra = eras:GetCurrentEra(), EraScore = definition.EraScore,
-    };
-    player:SetProperty(quarter.Moment, award);
-    eras:ChangePlayerEraScore(playerID, award.EraScore);
-
-    if player:IsHuman() then
-        local data = {};
-        data[ParameterTypes.MESSAGE] = Locale.Lookup(definition.Name);
-        data[ParameterTypes.SUMMARY] = Locale.Lookup(quarter.Summary,
-            Locale.Lookup(award.CityName), award.EraScore);
-        data[ParameterTypes.LOCATION] = { x = x, y = y };
-        data.AlwaysUnique = true;
-        NotificationManager.SendNotification(playerID, quarter.Notification, data);
-    end
+    CSC_AwardQuarterMoment(quarter, city, x, y);
 end
 
 -- The construction signal supplies a district TYPE. DistrictAddedToMap also

@@ -24,7 +24,7 @@ A district in your city specializing in the preparation and sale of medicines.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Holy Site, and +1 [ICON_Faith] Faith in return.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Commercial Hub, Encampment and Campus, and +1 [ICON_Science] Science in return.
 
-### Historic Moment
+### Historic Moments
 
 ## LOC_MOMENT_CSC_SPLENDID_APOTHECARIES
 Splendid Apothecaries' Quarter Completed
@@ -37,6 +37,18 @@ At first light, the herb sellers of {1_CityName} lay out their bundles. By noon,
 
 ## LOC_NOTIFICATION_CSC_SPLENDID_APOTHECARIES_SUMMARY
 The Apothecaries' Quarter in {1_CityName} earned +{2_Score} [ICON_GLORY_GOLDEN_AGE] Era Score. Select to view this Historic Moment.
+
+## LOC_MOMENT_CSC_THRIVING_APOTHECARIES
+Thriving Apothecaries' Quarter
+
+## LOC_MOMENT_CSC_THRIVING_APOTHECARIES_DESCRIPTION
+For the first time, have Stage 2, 3 and 4 Services active at the same time in a single Apothecaries' Quarter.
+
+## LOC_MOMENT_CSC_THRIVING_APOTHECARIES_INSTANCE_DESCRIPTION
+Three bundles leave the herb garden in {1_CityName}. One is burned as incense, one goes to the surgeon for poultices, and the university takes the last for study.
+
+## LOC_NOTIFICATION_CSC_THRIVING_APOTHECARIES_SUMMARY
+All three stages of the Apothecaries' Quarter in {1_CityName} are providing Services. +{2_Score} [ICON_GLORY_GOLDEN_AGE] Era Score. Select to view this Historic Moment.
 
 ## LOC_BUILDING_CSC_APOTHECARIES_HERBALIST_NAME
 Herbalist

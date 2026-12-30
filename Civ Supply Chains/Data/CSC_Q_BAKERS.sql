@@ -47,7 +47,9 @@ VALUES  (   'NOTIFICATION_CSC_BAKERS_EFFECT_NEW',         'KIND_NOTIFICATION'   
         (   'NOTIFICATION_CSC_BAKERS_EFFECT_DECREASED',   'KIND_NOTIFICATION'   ),
         (   'NOTIFICATION_CSC_BAKERS_EFFECT_REMOVED',     'KIND_NOTIFICATION'   ),
         (   'NOTIFICATION_CSC_SPLENDID_BAKERS',           'KIND_NOTIFICATION'   ),
-        (   'MOMENT_CSC_SPLENDID_BAKERS',                 'KIND_MOMENT'   );
+        (   'MOMENT_CSC_SPLENDID_BAKERS',                 'KIND_MOMENT'   ),
+        (   'NOTIFICATION_CSC_THRIVING_BAKERS',           'KIND_NOTIFICATION'   ),
+        (   'MOMENT_CSC_THRIVING_BAKERS',                 'KIND_MOMENT'   );
 
 
 
@@ -1729,7 +1731,7 @@ DROP TABLE CSC_BakersImportChannels;
 /*	7. UI AND ART */
 --========================================================================================================================--
 
--- Gameplay scores the first qualifying completion. Interest 2 gives the
+-- Score completion and concurrent Services separately. Interest 2 gives the
 -- timeline a large illustration and leaves opening it to the player.
 INSERT INTO Moments
     (
@@ -1750,11 +1752,21 @@ VALUES
         2,
         2,
         'Moment_CSC_SplendidBakers.dds'
+    ),
+    (
+        'MOMENT_CSC_THRIVING_BAKERS',
+        'LOC_MOMENT_CSC_THRIVING_BAKERS',
+        'LOC_MOMENT_CSC_THRIVING_BAKERS_DESCRIPTION',
+        'LOC_MOMENT_CSC_THRIVING_BAKERS_INSTANCE_DESCRIPTION',
+        2,
+        3,
+        'Moment_CSC_ThrivingBakers.dds'
     );
 
 INSERT INTO Notifications
         (   NotificationType,                     SeverityType,   Icon,                                        ExpiresEndOfTurn,   AutoNotify,   AutoActivate   )
-VALUES  (   'NOTIFICATION_CSC_SPLENDID_BAKERS',   'MID',          'ICON_NOTIFICATION_PRIDE_MOMENT_RECORDED',   1,                  0,            0   );
+VALUES  (   'NOTIFICATION_CSC_SPLENDID_BAKERS',   'MID',          'ICON_NOTIFICATION_PRIDE_MOMENT_RECORDED',   1,                  0,            0   ),
+        (   'NOTIFICATION_CSC_THRIVING_BAKERS',   'MID',          'ICON_NOTIFICATION_PRIDE_MOMENT_RECORDED',   1,                  0,            0   );
 
 ----------------------------------------------------------------------------------------------------------------------------
 --	PresentationText

@@ -165,9 +165,100 @@ function checkReload()
     print("PASS script reload with retained properties, AI purchase +5, minor exclusion")
 end
 
+-- Simulate SQL property changes, including multiple customers for one stage.
+-- Use the real city refresh callbacks and the same marker for save/reload.
+GameInfo.Buildings = {}
+for _, row in pairs(definitions) do GameInfo.Moments[row.MomentType]=row end
+local research, wonder, repair
+GameEvents.BuildingPillageStateChanged={Add=function(f) repair=f end}
+Events.ResearchCompleted={Add=function(f) research=f end}
+Events.WonderCompleted={Add=function(f) wonder=f end}
+local function serviceCity(id,label)
+    local districts={
+        HasDistrict=function(_,kind) return center:GetDistrictType()==kind end,
+        GetDistrict=function() return site end,
+        GetDistrictLocation=function() return 0,0 end
+    }
+    return properties({
+        GetID=function() return id end, GetName=function() return label end,
+        GetOwner=city.GetOwner, GetDistricts=function() return districts end,
+        GetBuildings=function() return {} end,
+    })
+end
+local shops={"THRIVING_BAKERS","THRIVING_TAILORS","THRIVING_APOTHECARIES"}
+local records={}
+local first,second
+function checkServices()
+    assert(#CSC_QuarterMoments==6)
+    local ids={}
+    for _,card in ipairs(CSC_QuarterMoments) do
+        assert(card.CardID < -1 and not ids[card.CardID])
+        ids[card.CardID]=true
+    end
+    Players[0].GetID=function() return 0 end
+    Players[0].GetCities=function() return {Members=function() return ipairs({second,first}) end} end
+    PlayerManager={GetAlive=function() return {Players[0]} end}
+    for i,group in ipairs(serviceKeys) do
+        local stage2,stage3,stage4=unpack(group)
+        expected=definitions[shops[i]]
+        local marker=expected.MomentType
+        local before=scores[0]
+        center=plot(0,nil,7+i)
+        build(0)
+        first=serviceCity(1,({"u","v","w"})[i])
+        second=serviceCity(2,"late")
+        first[stage2],first[stage3],second[stage4]=2,1,1
+        first[serviceKeys[i%3+1][3]]=1
+        first[stage4.."_ART"]=1
+        CSC_RefreshPlayerArtProperties(0)
+        assert(first[stage4.."_ART"]==0 and scores[0]==before)
+        first[stage3],first[stage4]=0,1
+        CSC_RefreshCityArtProperties(first)
+        assert(not Players[0][marker])
+        first[stage3]=1
+        pillaged=true
+        CSC_RefreshCityArtProperties(first)
+        pillaged=false
+        complete=false
+        CSC_RefreshCityArtProperties(first)
+        complete=true
+        assert(scores[0]==before)
+        second[stage2],second[stage3]=1,1
+        -- Reverse city enumeration. The earlier city ID always owns the story.
+        if i==2 then wonder(17,18) elseif i==3 then research(0,51)
+        else repair(0,2,123,false) end -- repaired customer belongs to the later city
+        local award=Players[0][marker]
+        assert(award.CityName==first:GetName() and award.EraScore==3 and award.Turn==6)
+        assert(scores[0]==before+3 and alerts==3+i)
+        first[stage2]=0
+        CSC_RefreshCityArtProperties(first)
+        first[stage2]=1
+        CSC_RefreshPlayerArtProperties(0)
+        assert(scores[0]==before+3 and alerts==3+i)
+        owner=2
+        CSC_RefreshCityArtProperties(first)
+        assert(scores[2]==0 and not Players[2][marker])
+        owner=1
+        Players[1][definitions[({"BAKERS","TAILORS","APOTHECARIES"})[i]].MomentType]=nil
+        CSC_RefreshCityArtProperties(first)
+        assert(scores[1]==before+3 and alerts==3+i)
+        owner=0
+        records[i]=award
+    end
+    assert(scores[0]==15 and scores[1]==15 and alerts==6)
+    print("PASS single Quarter, simultaneous Services, no stale art, damaged district, city order, Wonder and research callbacks, AI and minor")
+end
+
+function checkServiceReload()
+    CSC_RefreshPlayerArtProperties(0)
+    assert(scores[0]==15 and alerts==6)
+    for _,key in ipairs(shops) do Players[0][definitions[key].MomentType]=nil end
+    print("PASS persistent service awards after refresh script reload")
+end
+
 -- Drive the installed screen through its public entry points. The history
 -- stand-in deliberately has no GetMomentData for the CSC notification.
-local native, texts, eras, textures, anim
+local native, texts, eras, textures, anim, effects
 function HasCapability() return false end
 table.count=function(t) return #t end
 MomentDataTypes=setmetatable({}, {__index=function(_,k) return k end})
@@ -176,7 +267,7 @@ local function control(k) return setmetatable({
     GetSizeX=function() return 20 end,
     SetText=function(_,s)
         if k=="Description" then texts[#texts+1]=s end
-        if k=="Effect" then assert(s=="+2") end
+        if k=="Effect" then effects[#effects+1]=s end
         if k=="EraTitle" then eras[#eras+1]=s end
     end,
     SetTexture=function(_,s) if k=="Root" then textures[#textures+1]=s end end,
@@ -196,7 +287,7 @@ history.GetAllMomentsData=function(self,p,i) assert(self==history and p==0 and i
 Game.GetHistoryManager=function() return history end
 local original=Game
 local onClick
-LuaEvents.CSC_ShowSplendidQuarter=setmetatable({Add=function(f) onClick=f end},
+LuaEvents.CSC_ShowQuarterMoment=setmetatable({Add=function(f) onClick=f end},
     {__call=function(_,id) onClick(id) end})
 RegisterHandlers=noop
 local dismissed=0
@@ -214,9 +305,9 @@ function checkTimeline()
             Turn=t,EraScore=2,InstanceDescription=name,ExtraData={}}
     end
     local function check(expected,target,eraNames)
-        texts,eras,textures,anim={},{},{},{}
+        texts,eras,textures,anim,effects={},{},{},{},{}
         if type(target)=="string" then
-            local h=g_notificationHandlers["NOTIFICATION_CSC_SPLENDID_"..target]
+            local h=g_notificationHandlers["NOTIFICATION_CSC_"..(target:match("^THRIVING_") and target or "SPLENDID_"..target)]
             h.Activate({m_PlayerID=0,m_kHandlers=h},3,true)
         elseif target then ShowNewTimelineMoment({momentID=target,showAnim=true})
         else ToggleHistoricMomentsScreen(false) end
@@ -225,7 +316,9 @@ function checkTimeline()
         assert(table.concat(eras)==eraNames)
         assert(#textures==#texts)
         for i,name in ipairs(texts) do
-            local card=({x=moment,y=definitions.TAILORS,z=definitions.APOTHECARIES})[name]
+            local card=({x=moment,y=definitions.TAILORS,z=definitions.APOTHECARIES,
+                u=definitions.THRIVING_BAKERS,v=definitions.THRIVING_TAILORS,w=definitions.THRIVING_APOTHECARIES})[name]
+            assert(effects[i]=="+"..(card and card.EraScore or 2))
             assert(textures[i]==(card and card.BackgroundTexture or "n.dds"))
         end
         assert(table.concat(anim)==(target and expected:sub(-1) or ""))
@@ -252,6 +345,14 @@ function checkTimeline()
     check("Axy","TAILORS","Ancient")
     check("Axyz","APOTHECARIES","Ancient")
     assert(dismissed==4 and #native==3)
+    for i,k in ipairs(shops) do Players[0][definitions[k].MomentType]=records[i] end
+    check("AxyzuvwBC",nil,"AncientClassical")
+    check("Axyzu","THRIVING_BAKERS","Ancient")
+    check("Axyzuv","THRIVING_TAILORS","Ancient")
+    check("Axyzuvw","THRIVING_APOTHECARIES","Ancient")
+    assert(dismissed==7 and #native==3)
+    for _,k in ipairs(shops) do Players[0][definitions[k].MomentType]=nil end
+    print("PASS all six cards, same turn and individual Service notification selection")
     second.Turn,second.GameEra=13,1
     check("AxzBCy",nil,"AncientClassical")
     check("AxzB",1,"Ancient")

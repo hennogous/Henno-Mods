@@ -18,7 +18,7 @@ A district in your city specializing in baking.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] City Center and Commercial Hub, and +1 [ICON_Food] Food in return.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Entertainment Complex and Water Park, and +1 [ICON_Culture] Culture in return.
 
-### Historic Moment
+### Historic Moments
 
 ## LOC_MOMENT_CSC_SPLENDID_BAKERS
 Splendid Bakers' Quarter Completed
@@ -31,6 +31,18 @@ The grain carts reach {1_CityName} before dawn. By the time the market opens, th
 
 ## LOC_NOTIFICATION_CSC_SPLENDID_BAKERS_SUMMARY
 The Bakers' Quarter in {1_CityName} earned +{2_Score} [ICON_GLORY_GOLDEN_AGE] Era Score. Select to view this Historic Moment.
+
+## LOC_MOMENT_CSC_THRIVING_BAKERS
+Thriving Bakers' Quarter
+
+## LOC_MOMENT_CSC_THRIVING_BAKERS_DESCRIPTION
+For the first time, have Stage 2, 3 and 4 Services active at the same time in a single Bakers' Quarter.
+
+## LOC_MOMENT_CSC_THRIVING_BAKERS_INSTANCE_DESCRIPTION
+At dawn the storekeeper in {1_CityName} weighs out the grain. By noon the innkeeper is slicing fresh bread and the café is filling baskets for the afternoon crowds.
+
+## LOC_NOTIFICATION_CSC_THRIVING_BAKERS_SUMMARY
+All three stages of the Bakers' Quarter in {1_CityName} are providing Services. +{2_Score} [ICON_GLORY_GOLDEN_AGE] Era Score. Select to view this Historic Moment.
 
 ### Bakers' Adjacencies
 

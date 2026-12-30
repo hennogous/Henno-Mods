@@ -26,26 +26,50 @@ def definitions(db):
     scratch.execute("CREATE TABLE LocalizedText(Language TEXT,Tag TEXT,Text TEXT,PRIMARY KEY(Language,Tag))")
     moments = {}
     for quarter in QUARTERS:
-        key = f"MOMENT_CSC_SPLENDID_{quarter}"
-        alert = f"NOTIFICATION_CSC_SPLENDID_{quarter}"
+        keys = [f"CSC_{series}_{quarter}" for series in ("SPLENDID", "THRIVING")]
         sql = read(MOD / f"Data/CSC_Q_{quarter}.sql")
         for stmt in re.findall(r"INSERT (?:OR IGNORE )?INTO (?:Types|Moments|Notifications)\s+[^;]*;", sql):
-            if key in stmt or alert in stmt:
+            if any(key in stmt for key in keys):
                 scratch.execute(stmt)
         scratch.executescript(read(MOD / f"Text/CSC_{quarter}_TEXT.sql"))
-        row = dict(scratch.execute("SELECT * FROM Moments WHERE MomentType=?", (key,)).fetchone())
-        assert (row["EraScore"], row["InterestLevel"]) == (2, 2)
-        assert row["BackgroundTexture"] == f"Moment_CSC_Splendid{quarter.title()}.dds"
-        assert (MOD / "Textures" / row["BackgroundTexture"]).is_file()
-        assert scratch.execute("SELECT 1 FROM Notifications WHERE NotificationType=?", (alert,)).fetchone()
-        types = dict(scratch.execute("SELECT Type,Kind FROM Types WHERE Type IN (?, ?)", (key, alert)))
-        assert types == {key: "KIND_MOMENT", alert: "KIND_NOTIFICATION"}
-        for kind in types.values():
-            assert db.execute("SELECT 1 FROM Kinds WHERE Kind=?", (kind,)).fetchone()
-        for tag in [row[k] for k in ("Name", "Description", "InstanceDescription")] + [f"LOC_{alert}_SUMMARY"]:
-            assert scratch.execute("SELECT Text FROM LocalizedText WHERE Tag=?", (tag,)).fetchone()[0]
-        moments[quarter] = row
+        for series, score in (("Splendid", 2), ("Thriving", 3)):
+            suffix = f"CSC_{series.upper()}_{quarter}"
+            key, alert = "MOMENT_" + suffix, "NOTIFICATION_" + suffix
+            row = dict(scratch.execute("SELECT * FROM Moments WHERE MomentType=?", (key,)).fetchone())
+            assert (row["EraScore"], row["InterestLevel"]) == (score, 2)
+            assert row["BackgroundTexture"] == f"Moment_CSC_{series}{quarter.title()}.dds"
+            assert (MOD / "Textures" / row["BackgroundTexture"]).is_file()
+            assert scratch.execute("SELECT 1 FROM Notifications WHERE NotificationType=?", (alert,)).fetchone()
+            types = dict(scratch.execute("SELECT Type,Kind FROM Types WHERE Type IN (?, ?)", (key, alert)))
+            assert types == {key: "KIND_MOMENT", alert: "KIND_NOTIFICATION"}
+            for kind in types.values():
+                assert db.execute("SELECT 1 FROM Kinds WHERE Kind=?", (kind,)).fetchone()
+            for tag in [row[k] for k in ("Name", "Description", "InstanceDescription")] + [f"LOC_{alert}_SUMMARY"]:
+                assert scratch.execute("SELECT Text FROM LocalizedText WHERE Tag=?", (tag,)).fetchone()[0]
+            moments[quarter if series == "Splendid" else "THRIVING_" + quarter] = row
     return moments
+
+
+def service_keys(db):
+    """Read the real gated producer properties, independently of Lua's art table."""
+    groups = []
+    for quarter in QUARTERS:
+        prefix = "" if quarter == "BAKERS" else quarter + "_"
+        keys = []
+        for stage in range(2, 5):
+            rows = db.execute("""
+                SELECT DISTINCT a.Value FROM ModifierArguments a
+                JOIN Modifiers m USING (ModifierId)
+                JOIN BuildingModifiers b USING (ModifierId)
+                WHERE m.ModifierType = 'MODIFIER_SINGLE_CITY_ADJUST_PROPERTY'
+                  AND m.OwnerRequirementSetId = ? AND a.Name = 'Key'
+                  AND a.Value GLOB ? AND b.BuildingType GLOB ?
+            """, (f"REQSET_CSC_{prefix}STAGE_{stage}_EFFECT_PREREQ",
+                  f"CSC_{quarter}_STAGE_{stage}_EFFECT_*", f"BUILDING_CSC_{quarter}_*")).fetchall()
+            assert len(rows) == 1, (quarter, stage, rows)
+            keys.append(rows[0][0])
+        groups.append(keys)
+    return groups
 
 
 def run(db, stock):
@@ -59,15 +83,23 @@ def run(db, stock):
         "providers": "SELECT ProvideType FROM CSC_AdjacencyProviders",
     }.items():
         lua.globals()[name] = lua.table_from([lua.table_from(dict(r)) for r in db.execute(query)])
-    print("PASS SQL, localization and illustration")
+    lua.globals().serviceKeys = lua.table_from(service_keys(db), recursive=True)
+    print("PASS SQL, localization, illustrations and nine Service gates")
     lua.execute(read(Path(__file__).with_name("fixture.lua")))
     lua.execute(read(MOD / "Lua_UI/Adjacencies/CSC_AdjacencyCore.lua"))
-    lua.execute(read(SCRIPTS / "CSC_SplendidTypes.lua"))
+    lua.execute(read(SCRIPTS / "CSC_MomentTypes.lua"))
+    lua.execute(read(SCRIPTS / "CSC_MomentAwards.lua"))
     gameplay = read(SCRIPTS / "CSC_SplendidQuarters.lua")
     lua.execute(gameplay)
     lua.execute("checkConstruction()")
     lua.execute(gameplay)
     lua.execute("checkReload()")
+    refresh = read(MOD / "Lua_UI/ArtProperties/CSC_ArtProperties.lua")
+    refresh = re.sub(r":\s*(?:table|number|string|boolean)\b", "", refresh)
+    lua.execute(refresh)
+    lua.execute("checkServices()")
+    lua.execute(refresh)
+    lua.execute("checkServiceReload()")
     # Firaxis extends Lua 5.1 with optional type annotations.
     lua.execute(re.sub(r":\s*(?:table|number|string|boolean)\b", "", read(stock)))
     lua.execute(read(SCRIPTS / "CSC_HistoricMoments.lua"))

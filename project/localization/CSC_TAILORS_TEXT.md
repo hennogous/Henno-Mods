@@ -18,7 +18,7 @@ A district in your city specializing in tailoring.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Harbor, and +1 [ICON_Production] Production in return.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Commercial Hub, Holy Site and Theater Square, and +1 [ICON_Culture] Culture in return.
 
-### Historic Moment
+### Historic Moments
 
 ## LOC_MOMENT_CSC_SPLENDID_TAILORS
 Splendid Tailors' Quarter Completed
@@ -31,6 +31,18 @@ Bolts of cloth hang from the balconies of {1_CityName}. A visitor can tell which
 
 ## LOC_NOTIFICATION_CSC_SPLENDID_TAILORS_SUMMARY
 The Tailors' Quarter in {1_CityName} earned +{2_Score} [ICON_GLORY_GOLDEN_AGE] Era Score. Select to view this Historic Moment.
+
+## LOC_MOMENT_CSC_THRIVING_TAILORS
+Thriving Tailors' Quarter
+
+## LOC_MOMENT_CSC_THRIVING_TAILORS_DESCRIPTION
+For the first time, have Stage 2, 3 and 4 Services active at the same time in a single Tailors' Quarter.
+
+## LOC_MOMENT_CSC_THRIVING_TAILORS_INSTANCE_DESCRIPTION
+A bolt of cloth comes ashore in {1_CityName}. The sacristan has ordered new vestments, and the performers need their costumes by opening night.
+
+## LOC_NOTIFICATION_CSC_THRIVING_TAILORS_SUMMARY
+All three stages of the Tailors' Quarter in {1_CityName} are providing Services. +{2_Score} [ICON_GLORY_GOLDEN_AGE] Era Score. Select to view this Historic Moment.
 
 ## LOC_BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP_NAME
 Textile Workshop

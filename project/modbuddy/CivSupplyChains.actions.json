@@ -1057,7 +1057,8 @@
           "Lua_UI/Pedia/CivilopediaPage_CSC_QuarterDistricts.lua",
           "Lua_UI/Adjacencies/CSC_AdjacencyCore.lua",
           "Lua_UI/HistoricMoments/NotificationPanel_CSC_Moments.lua",
-          "Lua_UI/HistoricMoments/CSC_SplendidTypes.lua",
+          "Lua_UI/HistoricMoments/CSC_MomentTypes.lua",
+          "Lua_UI/HistoricMoments/CSC_MomentAwards.lua",
           "Lua_UI/Adjacencies/CSC_AdjacencyPresentation.lua",
           "Lua_UI/Adjacencies/CSC_StockAdjacencyBonusSupport.lua",
           "Lua_UI/Adjacencies/ToolTipLoader_CSCQuarterCustomers.lua",
@@ -1072,6 +1073,9 @@
           "Textures/Moment_CSC_SplendidBakers.dds",
           "Textures/Moment_CSC_SplendidTailors.dds",
           "Textures/Moment_CSC_SplendidApothecaries.dds",
+          "Textures/Moment_CSC_ThrivingBakers.dds",
+          "Textures/Moment_CSC_ThrivingTailors.dds",
+          "Textures/Moment_CSC_ThrivingApothecaries.dds",
           "Textures/CSC_ServiceMedallion.dds",
           "Textures/CSC_QuarterLensBacking.dds",
           "Textures/CSC_QuarterLensBackingGray.dds",
@@ -1148,7 +1152,7 @@
         "type": "AddGameplayScripts",
         "id": "CSC_ArtProperties",
         "properties": {
-          "LoadOrder": "501"
+          "LoadOrder": "505"
         },
         "files": [
           "Lua_UI/ArtProperties/CSC_ArtProperties.lua"

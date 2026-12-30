@@ -42,7 +42,9 @@ VALUES  (   'DISTRICT_CSC_TAILORS_QUARTER',                                     
         (   'NOTIFICATION_CSC_TAILORS_EFFECT_DECREASED',                         'KIND_NOTIFICATION'   ),
         (   'NOTIFICATION_CSC_TAILORS_EFFECT_REMOVED',                           'KIND_NOTIFICATION'   ),
         (   'NOTIFICATION_CSC_SPLENDID_TAILORS',                                 'KIND_NOTIFICATION'   ),
-        (   'MOMENT_CSC_SPLENDID_TAILORS',                                       'KIND_MOMENT'   );
+        (   'MOMENT_CSC_SPLENDID_TAILORS',                                       'KIND_MOMENT'   ),
+        (   'NOTIFICATION_CSC_THRIVING_TAILORS',                                 'KIND_NOTIFICATION'   ),
+        (   'MOMENT_CSC_THRIVING_TAILORS',                                       'KIND_MOMENT'   );
 
 ----------------------------------------------------------------------------------------------------------------------------
 --	DynamicModifiers
@@ -1807,7 +1809,7 @@ DROP TABLE CSC_TailorsImportChannels;
 /*	7. UI AND ART */
 --========================================================================================================================--
 
--- Gameplay scores the first qualifying completion. Interest 2 gives the
+-- Score completion and concurrent Services separately. Interest 2 gives the
 -- timeline a large illustration and leaves opening it to the player.
 INSERT INTO Moments
     (
@@ -1828,11 +1830,21 @@ VALUES
         2,
         2,
         'Moment_CSC_SplendidTailors.dds'
+    ),
+    (
+        'MOMENT_CSC_THRIVING_TAILORS',
+        'LOC_MOMENT_CSC_THRIVING_TAILORS',
+        'LOC_MOMENT_CSC_THRIVING_TAILORS_DESCRIPTION',
+        'LOC_MOMENT_CSC_THRIVING_TAILORS_INSTANCE_DESCRIPTION',
+        2,
+        3,
+        'Moment_CSC_ThrivingTailors.dds'
     );
 
 INSERT INTO Notifications
         (   NotificationType,                      SeverityType,   Icon,                                        ExpiresEndOfTurn,   AutoNotify,   AutoActivate   )
-VALUES  (   'NOTIFICATION_CSC_SPLENDID_TAILORS',   'MID',          'ICON_NOTIFICATION_PRIDE_MOMENT_RECORDED',   1,                  0,            0   );
+VALUES  (   'NOTIFICATION_CSC_SPLENDID_TAILORS',   'MID',          'ICON_NOTIFICATION_PRIDE_MOMENT_RECORDED',   1,                  0,            0   ),
+        (   'NOTIFICATION_CSC_THRIVING_TAILORS',   'MID',          'ICON_NOTIFICATION_PRIDE_MOMENT_RECORDED',   1,                  0,            0   );
 
 ----------------------------------------------------------------------------------------------------------------------------
 --	PresentationText
