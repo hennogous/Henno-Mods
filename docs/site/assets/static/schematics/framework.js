@@ -246,11 +246,13 @@ function service(id, seller, x, y, points) {
     arrow(points, plum, true, 4)
   })
 }
+const routeSize = 142
+const specialistHeight = simple ? 94 : 148
 function specialists(x, y, which) {
   group("specialists", () => {
-    const height = simple ? 94 : 148
-    const top = y - height / 2
-    box(x - 81, top, 162, height, "none", "none", 2, 9)
+    const width = simple ? routeSize : 162
+    const top = y - specialistHeight / 2
+    box(x - width / 2, top, width, specialistHeight, "none", "none", 2, 9)
     ic(x, top + 28, "citizen", 36)
     text(x, top + 68, "Specialists", 20)
     if (which !== "third") amount(x, y + (which ? 33 : 22), 2, "main")
@@ -263,7 +265,7 @@ function specialists(x, y, which) {
 }
 function route(x, y, paths) {
   group("routes", () => {
-    box(x - 71, y - 71, 142, 142, "none", "none", 2, 9)
+    box(x - routeSize / 2, y - routeSize / 2, routeSize, routeSize, "none", "none", 2, 9)
     ic(x, y - 21, "trader", 65)
     linesAt(x, y + 35, ["Incoming", "trade routes"], 17)
   })
@@ -342,7 +344,8 @@ function full(rate, five) {
   links.push(["quarter", "river"], ["stage1", "base", "spec"])
   node("first", firstX, 433, 192, 182)
   node("third", thirdX, 433, 192, 182)
-  node("second", firstX, 734, 192, 182)
+  const consumerY = 734, consumerHeight = 182
+  node("second", firstX, consumerY, 192, consumerHeight)
   vertical("base", "first", firstX, 182, 338)
   vertical("spec", "third", thirdX, 182, 338)
   vertical("first", "second", firstX, 528, 639, 1, -1)
@@ -351,7 +354,7 @@ function full(rate, five) {
   customer("market", 145, 756, 242, 156)
   customer("sales4", 1455, 455, 242, 190)
   sale("first", "sales2", 498, 270, 433, 1, "thematic")
-  sale("second", "market", 498, 270, 734, rate)
+  sale("second", "market", 498, 270, consumerY, rate)
   sale("third", "sales4", 1135, 1330, 433, five, "thematic")
   horizontalBonus("sales2", 517, -1, "thematic")
   horizontalBonus("market", 806, -1, "main")
@@ -364,11 +367,13 @@ function full(rate, five) {
     [1455, 595],
     [1455, 554],
   ])
-  route(821, 583, [
+  const middleX = 821
+  route(middleX, 583, [
     ["second", [697, 683], [750, 635], 714, 598, 773, 695],
     ["third", [931, 490], [893, 534], 906, 462, 949, 567],
   ])
-  specialists(821, 797)
+  // Align the overview bottoms. The detailed figure needs room for yield labels.
+  specialists(middleX, simple ? consumerY + (consumerHeight - specialistHeight) / 2 : 797)
   customer("sales3", 535, 1070, 280, 134)
   connect("secondSale", "sales3", ["second", "sales3"], () => {
     elbow([
