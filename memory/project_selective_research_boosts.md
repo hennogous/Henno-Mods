@@ -13,3 +13,21 @@ Use the review branch package with existing cooked art in a fresh DX11 Gathering
 3. Give a Textile Workshop its last input beside a Lighthouse. Check Naval Tradition. Also test a customer in another city of the same player.
 4. Put a Fashion House beside an Amphitheater and an Alchemist beside a University. With only Base Materials neither should qualify. Add the right improved Specialty Material to each and check Opera and Ballet and Chemistry independently.
 5. Check purchase, repair, the next turn and save/reload for missed or duplicate awards. Check a separate Grand Eras game for the absence of both new actions. Do not mix the review installation with other worktrees during the check.
+
+## Live results at cb784aab, 30 December 2026
+
+DX11 Gathering Storm, only CSC plus official content, Tiny Continents, game seed 18122601 and map seed 18122602. FireTuner established controlled positions on turn 1 and granted prerequisite research. Brazil started at zero on all five targets. No boosts were manually granted. Both tree contexts returned the expected objectives and 40% rows. Each award produced one native notification with source 0 and its own localized story.
+
+| Target | Control and final change | Observed progress / displayed cost |
+|---|---|---|
+| Feudalism | Six Farms gave no boost. Added a Granary next to Recife's supplied Wind Mill. | 143 / 360 |
+| Guilds | Two Wind Mills failed. Pillaged both suppliers, supplied a Herbalist in São Paulo, then repaired Recife's Rice Farm. | 200 / 504 |
+| Naval Tradition | Lighthouse and Textile Workshop waited for Salvador's Cotton Plantation. | 104 / 264 |
+| Opera and Ballet | That Cotton left the Fashion House and Amphitheater short of specialty supply. Added Dyes. | 382 / 960 |
+| Chemistry | Alchemist and University failed with Incense alone and with Copper alone. Repairing Incense completed the pair. | 655 / 1644 |
+
+Pillaging and restoring the inputs gave no duplicate awards. All four related Service source properties stayed at zero until research completion, then became one. Reloading the earlier turn-1 save restored the five exact progress amounts and boost flags, with all targets still unresearched. After reload, Byzantine Nicaea's supplied Textile Workshop earned Naval Tradition when Constantinople completed an adjacent Lighthouse. Adding a working Wind Mill in Nicaea earned Guilds there too.
+
+The reload also logged a separate startup error in unchanged code. CSC_AI_Lite.lua:5753 called advance → singlePlayer → CSC_AdjacencyUI.lua:11, which indexed a nil GameConfiguration. The boost listener still awarded both Byzantine Inspirations. Investigate separately. No visual layout, purchase, next-turn, multiplayer or Grand Eras checks in this run.
+
+Local test evidence is in Desktop/Codex/CSC-Selective-Boosts-20261230/live. The initial GameCore progress probe used a UI-only getter. The corrected checks read cultural progress in PlotInfo. See results.json, a31–a34, afterReload, crossResult, sameResult and reload-Lua.log.
