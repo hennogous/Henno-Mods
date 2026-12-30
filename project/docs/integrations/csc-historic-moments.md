@@ -23,9 +23,19 @@ This implementation needs no Community Extension. A direct score change creates 
 
 ## Illustration workflow
 
-Start Splendid illustrations in Blender with the saved Worked Quarter at completion. Preserve the Asset Editor placement of the well, buildings and props. The normal building render omits terrain decals. Load the base's separate road meshes and UVs with their atlas as well. Project the decals onto the ground and hide the Pantry Hex guides from the camera.
+The stock Commercial Hub illustration uses the Bank as a landmark. Give each Quarter a recognizable silhouette by including its standard Stage 2 building. The player still earns the Moment at district completion. No building or active Service is required.
 
-The three scenes use the corresponding `CSC_<QUARTER>_Ancient_Base_01.ast` with `CSC_ALL_Ancient_Base_Road_Decals` and the alpha of `Decals_Parts_Ancient_01_B`. Place the two material tiles on the flanks and the two customers behind the Quarter. Keep the foreground open so the road layout reads clearly. The neighbouring buildings use SDK models placed for the composition. Small supporting details like the boat, silk rack and mining tools were modelled for this view.
+In Blender, assemble the two Worked assets at their shared tile origin. Preserve the Asset Editor positions of all buildings, the well and props. Use the Wind Mill for the dry Wheat site. The same card also covers riverside completions.
+
+| Quarter | Base AST | Standard building AST | Road meshes |
+|---|---|---|---|
+| Bakers' | `CSC_BAKERS_Ancient_Base_02` | `CSC_BAKERS_Wind_Mill` | 28 Ancient |
+| Tailors' | `CSC_TAILORS_Classical_Base_02` | `CSC_TAILORS_Textile_Workshop` | 28 Ancient and 13 Classical |
+| Apothecaries' | `CSC_APOTHECARIES_Ancient_Base_02` | `CSC_APOTHECARIES_Herbalist` | 28 Ancient |
+
+The normal building render omits terrain decals. Load `CSC_ALL_Ancient_Base_Road_Decals` for the Ancient bases or `CSC_ALL_Classical_Base_02_Road_Decals` for Tailors. Use each mesh's saved UVs and the alpha of the atlas specified by its Worked material. The Classical set uses both `Decals_Parts_Ancient_01_B` and `Decals_Parts_Classical_01_B`. Project the decals onto the ground and hide the Pantry Hex guides from the camera.
+
+Place the two material tiles on the flanks and the two customers behind the Quarter. Keep the foreground open so the road layout reads clearly. The neighbouring buildings use SDK models placed for the composition. Small supporting details like the boat, silk rack and mining tools were modelled for this view.
 
 Render at 1824 × 1328. The perspective camera approximates the six visible corners of `Moment_DistrictBuilt_Commercial.dds`. At 456 × 332 the central hex spans 230 × 163 pixels, with a front width of 230 pixels and a rear width of 201. This taper comes from the camera. The district geometry keeps its original proportions.
 
@@ -35,7 +45,7 @@ Encode shading, object groups and height in separate channels. Trace silhouettes
 
 ## Editable artwork
 
-The approved Bakers' master and its processing inputs are in `Desktop/Working Files/2D Art/Quarters/Bakers/Historic Moments`. The two additional scenes were checked against 79 Tailors' and 97 Apothecaries' saved mesh placements, plus the 28 shared road and dirt decals for each. The seven guide hexes are excluded from both renders.
+The original approved Bakers' master remains in `Desktop/Working Files/2D Art/Quarters/Bakers/Historic Moments`. The Stage 2 review masters are in `Desktop/Codex/CSC-Historic-Moments/Stage2/<QUARTER>`. Each folder includes the packed Blender scene, editable PSD, render inputs and placement audit. The reopened scenes matched all 88 Bakers', 110 Tailors' and 99 Apothecaries' mesh placements. The audit also checks the road coordinates, UVs and atlas assignments and confirms that all seven guide hexes are hidden.
 
 ## Verification
 
