@@ -1,0 +1,97 @@
+---
+import { existsSync, readFileSync } from "node:fs"
+import { base, iconUrl } from "../settings.mjs"
+import { designs } from "./content.mjs"
+import PediaCard from "./quarters/PediaCard.astro"
+
+// Use the mod's English text once the Great People branch lands. Until then,
+// Pages builds from a verbatim copy without requiring a second checkout.
+const source = "../../project/localization/CSC_GreatPeople_TEXT.md"
+function sections(path: string) {
+  const parts = readFileSync(path, "utf8").replaceAll("\r", "").split(/^## (.+)\n/gm)
+  const result = new Map<string, string>()
+  for (let i = 1; i < parts.length; i += 2) result.set(parts[i], parts[i + 1].trim())
+  return result
+}
+const english = sections(existsSync(source) ? source : "src/CSC_GreatPeople_TEXT.md")
+const connections = sections("../../design/great-people.md")
+const prefix = "LOC_GREAT_PERSON_INDIVIDUAL_CSC_"
+const ids = new Map([...english].filter(([tag]) => tag.startsWith(prefix) && tag.endsWith("_NAME"))
+  .map(([tag, name]) => [name, tag.slice(prefix.length, -5)] as const))
+const cards = Astro.props.people.map(person => {
+  const id = ids.get(person.name)
+  const connection = connections.get(person.name)
+  const history = [1, 2].map(n => english.get("LOC_PEDIA_GREATPEOPLE_PAGE_GREAT_PERSON_INDIVIDUAL_CSC_" + id + "_CHAPTER_HISTORY_PARA_" + n))
+  if (!id || !connection || !history.every(Boolean)) throw Error("Incomplete Civilopedia entry for " + person.name)
+  const works = [1, 2, 3].flatMap(n => {
+    const title = english.get("LOC_GREATWORK_CSC_" + id + "_" + n + "_NAME")
+    return title ? [{ title, src: base + "images/integrations/" + person.key + "-" + n + ".webp" }] : []
+  })
+  return { ...person, history, connection, works, action: english.get("LOC_CSC_GP_" + id + "_ACTION") }
+})
+---
+
+{cards.map(({ key, name, portrait, role, quarters, action, ability, connection, history, works }) => (
+  <PediaCard id={key} title={name} data-person={key}>
+    <div class="facts">
+      <div class="portrait">
+        <img loading="lazy" src={portrait} width="160" height="160" alt="" />
+      </div>
+      <div class="stat-box">
+        <h3 set:html={role} />
+        {quarters.map(id => (
+          <a class="item" href={base + "quarters/" + id + "/"}>
+            <img loading="lazy" src={iconUrl(id)} width="38" height="38" alt="" />
+            {designs[id].quarterName}
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="chapters">
+      {works.length ? (
+        <div class="chapter">
+          <h3>Great Works</h3>
+          <div class="works">
+            {works.map(({ title, src }) => (
+              <div>
+                <figure class="inline-image">
+                  <a href={src} aria-haspopup="dialog" aria-controls="image-viewer">
+                    <img loading="lazy" src={src} alt={title} />
+                  </a>
+                </figure>
+                <em>{title}</em>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : ability && (
+        <div class="chapter">
+          <h3>{action || "Ability"}</h3>
+          <p set:html={ability} />
+        </div>
+      )}
+      <div class="chapter">
+        <h3>Supply Chains</h3>
+        <p>{connection}</p>
+      </div>
+      <div class="chapter">
+        <h3>Historical Context</h3>
+        {history.map(paragraph => <p>{paragraph}</p>)}
+      </div>
+    </div>
+  </PediaCard>
+))}
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".read-person")) {
+    const card = document.getElementById(button.getAttribute("aria-controls")!) as HTMLDialogElement
+    button.addEventListener("click", () => {
+      card.showModal()
+      card.querySelector(".card-scroll")!.scrollTop = 0
+    })
+    card.querySelector(".close-card")!.addEventListener("click", () => card.close())
+    card.addEventListener("click", e => {
+      if (e.target === card) card.close()
+    })
+  }
+</script>

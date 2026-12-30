@@ -328,7 +328,24 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     const art = $(".reference img[src*='/images/integrations/']")
     assert.equal(new Set(art.toArray().map((el) => el.attribs.src)).size, 22)
     assert.equal($(".pantheons > li > img").length, 3)
+    for (const { key, quarterName } of Object.values(designs)) {
+      const card = $('.pantheons img[src$="/pantheon-' + key + '.webp"]').parent()
+      assert.equal(card.find("a").text(), quarterName + " materials")
+      assert.equal(card.find("a").attr("href"), base + "design/materials/#" + key)
+      assert.equal(catalogue(".quarter-materials h2#" + key).length, 1)
+    }
     assert.equal($(".great-people > li > img").length, 12)
+    assert.equal($(".great-people .read-person").length, 12)
+    assert.equal($("dialog[data-person]").length, 12)
+    for (const button of $(".read-person").toArray()) {
+      const card = $("#" + button.attribs["aria-controls"])
+      const row = $(button).closest("li")
+      assert.equal(card.find(".card-title h2").text(), row.find("strong").first().text())
+      assert.equal(card.find(".portrait img").attr("src"), row.children("img").attr("src"))
+      assert.equal(card.find(".chapter").last().find("p").length, 2)
+      assert(card.find(".chapter h3").toArray().some(el => $(el).text() === "Supply Chains"))
+    }
+    assert.equal($("dialog[data-person] .works a[aria-controls=image-viewer]").length, 6)
     assert.equal($(".moment > a > img[alt]").length, 7)
   }
   if (path === "design/materials/") {

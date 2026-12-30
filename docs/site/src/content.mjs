@@ -126,9 +126,11 @@ function withFigure(markdown, file) {
 }
 function wikiLink(_, key, label) {
   if (/^https:\/\/[^\s<>]+$/.test(key)) return "[" + (label || key) + "](<" + key + ">)"
-  const matches = files.includes(key) ? [key] : files.filter((f) => f.endsWith("/" + key))
+  const [page, anchor] = key.split("#", 2)
+  const matches = files.includes(page) ? [page] : files.filter((f) => f.endsWith("/" + page))
   if (matches.length !== 1) throw Error("Missing or ambiguous wiki link " + key)
-  return "[" + (label || key) + "](" + link(matches[0]) + ")"
+  const fragment = anchor ? "#" + encodeURIComponent(anchor) : ""
+  return "[" + (label || key) + "](" + link(matches[0]) + fragment + ")"
 }
 // Publish only artwork referenced by public Markdown. Resolve paths from the
 // source document, since one file can produce several nested site routes.
@@ -196,7 +198,7 @@ for (const { file, name, title, markdown, navTitle, anchor, parent } of document
     sections[0].label = "Mod sources"
     sections.unshift(...rows)
   }
-  if (key === "gameplay-integrations") illustrateIntegrations($, designs)
+  const people = key === "gameplay-integrations" ? illustrateIntegrations($, designs) : undefined
   // Keep the full-size image accessible in new tabs and without JavaScript.
   $("figure.inline-image > img").each((_, el) => {
     const link = $('<a aria-haspopup="dialog" aria-controls="image-viewer"></a>')
@@ -226,6 +228,7 @@ for (const { file, name, title, markdown, navTitle, anchor, parent } of document
       .remove()
     table.remove()
   }
+  if (people) $(".read-person").text("Read more")
   pages.push({
     id,
     key,
@@ -234,6 +237,7 @@ for (const { file, name, title, markdown, navTitle, anchor, parent } of document
     navTitle,
     parent,
     sections,
+    people,
     url: link(file),
     html: $.html(),
     hasIllustrations: $("figure.inline-image").length > 0,

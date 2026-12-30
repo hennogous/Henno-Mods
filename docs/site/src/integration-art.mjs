@@ -2,18 +2,18 @@ import { base } from "../settings.mjs"
 
 // Match by name, never by list position. The article owns the wording and order.
 const portraits = {
-  "Francesco di Marco Datini": "datini",
-  "Yaezakiya Genroku": "genroku",
-  "Oliver Evans": "evans",
-  "Wang Zhen": "wang-zhen",
-  "Harry Bailly": "bailly",
-  "Li Shizhen": "li-shizhen",
-  "Kılıç Ali Pasha": "kilic-ali",
-  "Caterina Sforza": "sforza",
-  "Lydia of Thyatira": "lydia",
-  Jianzhen: "jianzhen",
-  "Giuseppe Arcimboldo": "arcimboldo",
-  "Tōshūsai Sharaku": "sharaku",
+  "Francesco di Marco Datini": ["datini", "tailors"],
+  "Yaezakiya Genroku": ["genroku", "apothecaries"],
+  "Oliver Evans": ["evans", "bakers"],
+  "Wang Zhen": ["wang-zhen", "bakers"],
+  "Harry Bailly": ["bailly", "bakers"],
+  "Li Shizhen": ["li-shizhen", "apothecaries"],
+  "Kılıç Ali Pasha": ["kilic-ali", "tailors"],
+  "Caterina Sforza": ["sforza", "apothecaries"],
+  "Lydia of Thyatira": ["lydia", "tailors"],
+  Jianzhen: ["jianzhen", "apothecaries"],
+  "Giuseppe Arcimboldo": ["arcimboldo", "tailors", "bakers"],
+  "Tōshūsai Sharaku": ["sharaku", "tailors"],
 }
 
 export function illustrateIntegrations($, designs) {
@@ -27,7 +27,7 @@ export function illustrateIntegrations($, designs) {
   const beliefs = $('<ul class="pantheons"></ul>')
   table.find("tbody tr").each((_, row) => {
     const cells = $(row).children("td")
-    const quarter = cells.eq(1).find("a").attr("href").split("/").at(-2)
+    const quarter = cells.eq(1).find("a").attr("href")?.split("#")[1]
     if (!designs[quarter]) throw Error("Unknown Pantheon Quarter: " + quarter)
     const card = $('<li class="stat-box"></li>').append(image("pantheon-" + quarter, 256))
     for (const cell of cells) card.append($("<span></span>").append($(cell).contents()))
@@ -35,12 +35,24 @@ export function illustrateIntegrations($, designs) {
   })
   table.replaceWith(beliefs)
 
+  const people = []
   const lists = $("#great-people").nextUntil("h2", "ul").addClass("great-people")
   lists.children("li").each((_, item) => {
     const row = $(item)
     const name = row.children("strong").first().text()
     if (!portraits[name]) throw Error("No portrait mapped for " + name)
-    row.wrapInner("<div></div>").prepend(image(portraits[name], 160).attr("loading", "lazy"))
+    const [key, ...quarters] = portraits[name]
+    const portrait = image(key, 160).attr("loading", "lazy")
+    const role = row.children("em").first().html()
+    // Keep activation conditions and yields identical in the list and the card.
+    const details = row.clone()
+    details.children("strong").first().remove()
+    details.children("em").first().remove()
+    details.children("br").remove()
+    people.push({ key, name, role, quarters, portrait: portrait.attr("src"), ability: details.html().trim() })
+    row.wrapInner("<div></div>").prepend(portrait)
+    row.append($('<button type="button" class="read-person" aria-haspopup="dialog"></button>')
+      .attr({ "aria-controls": "card-" + key, "aria-label": "Read more about " + name }))
   })
 
   const moment = (key, title) =>
@@ -58,4 +70,5 @@ export function illustrateIntegrations($, designs) {
     }
     $("#" + kind + "-quarter").next("p").after(group)
   }
+  return people
 }

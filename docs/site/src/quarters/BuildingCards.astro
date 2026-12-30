@@ -8,7 +8,7 @@ const y = (n: string, k: string) =>
   `<span class="yield-token" title="${capitalize(k)}">${n}${icon(k, "y-icon")}<span class="visually-hidden"> ${capitalize(k)}</span></span>`
 const pair = (n: number | string) => y("+" + n, "production") + y("+" + n, "gold")
 
-import "./building-cards.css"
+import PediaCard from "./PediaCard.astro"
 
 // When the yield name is already in the sentence, read it only once.
 const labeled = (amount: string | number, key: string) =>
@@ -85,32 +85,13 @@ const serviceCards = buyers.filter((b) => b.job).map((service) => ({
 ---
 
 {[...cards, ...serviceCards].map(({ key, title, producer, host, i, service, services, rows }) => (
-  <dialog
-    class="building-card"
-    id={"card-" + key}
+  <PediaCard
+    id={key}
+    title={title}
+    subtitle={!producer && host}
     data-building={service ? undefined : key}
     data-service={service?.job[0]}
-    aria-labelledby={"name-" + key}
   >
-    <article class="entry">
-      <div class="card-title">
-        <button type="button" class="back-card" aria-label="Previous card" hidden>
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M17 10H3M9 4L3 10L9 16" />
-          </svg>
-        </button>
-        <div>
-          <h2 id={"name-" + key}>{title}</h2>
-          {!producer && host && <span>{host}</span>}
-        </div>
-        <button class="close-card" type="button" aria-label="Close card" autofocus>
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M4 4L16 16M16 4L4 16" />
-          </svg>
-        </button>
-      </div>
-      <div class="card-scroll" tabindex="0" role="region" aria-labelledby={"name-" + key}>
-        <div class="card-page">
           <div class="facts">
             <div class="portrait">
               {service ? (
@@ -394,11 +375,7 @@ const serviceCards = buyers.filter((b) => b.job).map((service) => ({
               <small class="ordinary">Building sales work without local supply.</small>
             </div>
           )}
-        </div>
-        <div class="compass" aria-hidden="true"></div>
-      </div>
-    </article>
-  </dialog>
+  </PediaCard>
 ))}
 <script>
   const figure = document.querySelector(".civilopedia .schematic figure")

@@ -41,6 +41,12 @@ await atlas(people, "CSC_RGP160", 160, 3, [
   "li-shizhen", "arcimboldo", "sharaku",
   "datini", "genroku", "evans",
 ])
+for (const artist of ["arcimboldo", "sharaku"]) {
+  for (const n of [1, 2, 3]) {
+    const work = decode(people, "CSC_" + artist.toUpperCase() + "_" + n)
+    await save(sharp(work), artist + "-" + n)
+  }
+}
 await save(sharp(decode(moments, "Moment_CSC_FirstService")), "first-service")
 for (const kind of ["Splendid", "Thriving"]) {
   for (const quarter of quarters) {

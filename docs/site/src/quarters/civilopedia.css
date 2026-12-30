@@ -864,7 +864,7 @@
 }
 .great-people li {
   display: grid;
-  grid-template-columns: clamp(68px, 8vw, 100px) 1fr;
+  grid-template-columns: clamp(68px, 8vw, 100px) 1fr auto;
   gap: clamp(12px, 2vw, 25px);
   align-items: center;
   padding-block: 13px;
@@ -883,6 +883,49 @@
   margin-left: 0.6em;
   color: var(--subtitle);
   font: 500 0.95em/1.5 "Source Sans 3 Variable", sans-serif;
+}
+.read-person {
+  color: var(--link);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 6px 12px;
+  background: color-mix(in srgb, var(--panel) 45%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.read-person:hover,
+.read-person:focus-visible {
+  background: var(--panel);
+  border-color: var(--link);
+}
+.building-card[data-person] .portrait {
+  max-width: 205px;
+}
+.building-card[data-person] .portrait img {
+  max-width: 160px;
+}
+.building-card[data-person] .facts .stat-box h3 {
+  font-size: 17px;
+}
+.building-card .works {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  font-size: 14px;
+  text-align: center;
+  text-wrap: balance;
+}
+.works .inline-image {
+  margin: 0 0 6px;
+}
+.works .inline-image a,
+.works .inline-image img {
+  display: block;
+  width: 100%;
+}
+.works .inline-image img {
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
 }
 .moment-series {
   display: grid;
@@ -920,16 +963,16 @@
   }
   .pantheons .stat-box {
     grid-template-columns: auto 1fr;
-    grid-template-rows: 1fr 1fr;
     justify-items: start;
     text-align: left;
-    padding: 14px;
-    gap: 2px 14px;
+    padding: 14px clamp(10px, 10vw - 22px, 14px);
+    gap: 2px clamp(8px, 10vw - 24px, 14px);
+    font-size: clamp(14px, 5vw - 2px, 16px);
   }
   .pantheons img {
     grid-row: span 2;
     align-self: center;
-    width: 64px;
+    width: clamp(56px, 20vw - 8px, 64px);
     margin: 0;
   }
   .pantheons span:first-of-type {
@@ -940,6 +983,10 @@
   }
   .great-people li {
     display: flow-root;
+  }
+  .read-person {
+    display: block;
+    margin: 8px 0 0 auto;
   }
   .great-people li > img {
     float: left;

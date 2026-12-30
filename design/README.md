@@ -10,6 +10,7 @@ These Markdown files are the authoritative design. Edit them first. The YAML con
 | Social Classes | [social-classes.md](social-classes.md) |
 | Materials introduction and mod credits | [materials.md](materials.md) |
 | Pantheons, research boosts, policies, Great People and Historic Moments | [gameplay-integrations.md](gameplay-integrations.md) |
+| Supply Chains section of the Great People cards | [great-people.md](great-people.md) |
 | Materials, district rules, buildings and Services | [Bakers](quarters/bakers.md) · [Tailors](quarters/tailors.md) · [Apothecaries](quarters/apothecaries.md) |
 | Extras | [Glossary](extras/glossary.md) · [Compatibility](extras/compatibility.md) |
 
