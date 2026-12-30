@@ -11,6 +11,21 @@
 --	IconTextureAtlases
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+-- PantheonChooser asks for 64px. The Quarter atlases already supply the
+-- 32, 50 and 256px sizes used elsewhere. These loose DDS files contain the
+-- existing 64px cells from mip level 2 of the matching 256px Quarter sheets.
+INSERT OR IGNORE INTO IconTextureAtlases
+        (   Name,                            IconSize,   IconsPerRow,   IconsPerColumn,   Filename   )
+VALUES  (   'ICON_ATLAS_CSC_BAKERS',         64,         4,             4,                'CSC_BAKERS_64.dds'   ),
+        (   'ICON_ATLAS_CSC_TAILORS',        64,         4,             4,                'CSC_TAILORS_64.dds'   ),
+        (   'ICON_ATLAS_CSC_APOTHECARIES',   64,         4,             4,                'CSC_APOTHECARIES_64.dds'   );
+
+INSERT OR IGNORE INTO IconDefinitions
+        (   Name,                             Atlas,                           'Index'   )
+VALUES  (   'ICON_BELIEF_CSC_BAKERS',         'ICON_ATLAS_CSC_BAKERS',         0   ),
+        (   'ICON_BELIEF_CSC_TAILORS',        'ICON_ATLAS_CSC_TAILORS',        0   ),
+        (   'ICON_BELIEF_CSC_APOTHECARIES',   'ICON_ATLAS_CSC_APOTHECARIES',   0   );
+
 INSERT OR IGNORE INTO IconTextureAtlases
         (   Name,                                     IconSize,   IconsPerRow,   IconsPerColumn,   Filename   )
 VALUES  (   'ICON_ATLAS_CSC_EFFECTS_NOTIFICATIONS',   100,        8,             8,                'CSC_Effect_Notifications_100'   ),

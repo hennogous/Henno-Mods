@@ -2,6 +2,26 @@
 output: Civ Supply Chains/Text/CSC_ALL_TEXT.sql
 language: en_US
 
+### Pantheons
+
+## LOC_BELIEF_CSC_BAKERS_NAME
+Lady of the Hearth
+
+## LOC_BELIEF_CSC_BAKERS_DESCRIPTION
++1 [ICON_Faith] Faith from tiles with [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials for the Bakers' Quarter.
+
+## LOC_BELIEF_CSC_TAILORS_NAME
+Threads of Fate
+
+## LOC_BELIEF_CSC_TAILORS_DESCRIPTION
++1 [ICON_Faith] Faith from tiles with [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials for the Tailors' Quarter.
+
+## LOC_BELIEF_CSC_APOTHECARIES_NAME
+Balm of the Gods
+
+## LOC_BELIEF_CSC_APOTHECARIES_DESCRIPTION
++1 [ICON_Faith] Faith from tiles with [ICON_CSC_BASE] Base or [ICON_CSC_SPEC] Specialty Materials for the Apothecaries' Quarter.
+
 ### Eurekas
 
 ## LOC_CSC_ENGINEERING_TRIGGER

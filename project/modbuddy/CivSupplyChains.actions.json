@@ -1070,6 +1070,9 @@
           "Textures/CSC_ServiceMedallion.dds",
           "Textures/CSC_QuarterLensBacking.dds",
           "Textures/CSC_QuarterLensBackingGray.dds",
+          "Textures/CSC_BAKERS_64.dds",
+          "Textures/CSC_TAILORS_64.dds",
+          "Textures/CSC_APOTHECARIES_64.dds",
           "Lua_UI/TradeRoutes/CSC_TradeRouteCore.lua",
           "Lua_UI/TradeRoutes/CSC_TradeRouteFacts.lua"
         ],
@@ -1405,6 +1408,16 @@
         },
         "files": [
           "ModSupport/ModSupport_SO_APOTHECARIES.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "CSC_Pantheons",
+        "properties": {
+          "LoadOrder": "2600"
+        },
+        "files": [
+          "Data/CSC_Pantheons.sql"
         ]
       },
       {
