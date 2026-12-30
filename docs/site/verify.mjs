@@ -120,7 +120,7 @@ function checkLinks($, file) {
   }
 }
 assert.deepEqual(
-  pages.filter((p) => p.group === "Extras").map((p) => p.key),
+  pages.filter((p) => p.group === "extras").map((p) => p.key),
   ["glossary", "compatibility"],
 )
 assert.equal(
@@ -134,7 +134,18 @@ assert.equal(integrations.parent, undefined)
 assert.deepEqual(integrations.sections.map(s => s.anchor), [
   "pantheons", "eurekas-and-inspirations", "economic-policies", "great-people", "historic-moments",
 ])
-const compatibility = load(read("Extras/compatibility/index.html"))
+const oldExtras = ["reference"]
+if (!fs.existsSync("dist/INDEX.HTML")) oldExtras.push("Extras")
+for (const folder of oldExtras) {
+  for (const key of ["", "glossary/", "compatibility/"]) {
+    const redirect = load(read(folder + "/" + key + "index.html"))
+    const target = "extras/" + key
+    assert.equal(redirect("link[rel=canonical]").attr("href"), urlFor(target))
+    assert.equal(redirect("a").attr("href"), base + target)
+    assert(redirect("script").text().includes("+location.search+location.hash"))
+  }
+}
+const compatibility = load(read("extras/compatibility/index.html"))
 const grandEras = compatibility("#grand-eras").nextUntil("h3").text()
 for (const name of ["Alchemy", "Spinning Wheel", "Refrigeration", "Consumerism", "Cloth Halls", "Li Shizhen"])
   assert(grandEras.includes(name), "Missing Grand Eras rule for " + name)
@@ -146,7 +157,7 @@ assert.deepEqual(
   pages.filter((p) => p.group === "quarters").map((p) => p.key),
   Object.keys(designs),
 )
-for (const old of ["quarters", "Extras/materials", "reference/materials"]) {
+for (const old of ["quarters", "extras/materials", "reference/materials"]) {
   for (const suffix of [".html", "/index.html"]) {
     const redirect = load(read(old + suffix))
     assert.equal(redirect("link[rel=canonical]").attr("href"), urlFor("design/materials/"))
@@ -154,11 +165,11 @@ for (const old of ["quarters", "Extras/materials", "reference/materials"]) {
 }
 for (const suffix of [".html", "/index.html"]) {
   const page = load(read("design/glossary" + suffix))
-  assert.equal(page("link[rel=canonical]").attr("href"), urlFor("Extras/glossary/"))
+  assert.equal(page("link[rel=canonical]").attr("href"), urlFor("extras/glossary/"))
 }
 const catalogue = load(read("design/materials/index.html"))
 for (const view of ["schematic", "civilopedia", "design", "atlas", "ledger", "cards"]) {
-  for (const folder of ["Extras", "reference"]) {
+  for (const folder of ["extras", "reference"]) {
     for (const suffix of [".html", "/index.html"]) {
       const redirect = load(read(folder + "/tailors-" + view + suffix))
       assert.equal(redirect("link[rel=canonical]").attr("href"), urlFor("quarters/tailors/"))
@@ -244,9 +255,10 @@ for (const file of fs.readdirSync("dist", { recursive: true })) {
   )
 }
 const diagrams = new Set()
-for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
+for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
   const file = path + "index.html"
   const $ = load(read(file))
+  assert.equal($('a[href^="' + base + 'Extras/"]').length, 0, file)
   assert.equal($("h1").length, 1, file)
   assert.equal($(".brand img").attr("src"), base + "images/supply-chains.svg")
   assert.deepEqual(
@@ -327,7 +339,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       )
     }
   }
-  if (path === "Extras/compatibility/") {
+  if (path === "extras/compatibility/") {
     assert.deepEqual(
       $(".tabs a")
         .toArray()
@@ -416,7 +428,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
   const extras = $("aside nav[aria-label=Extras] a")
   assert.deepEqual(
     extras.toArray().map((el) => el.attribs.href),
-    [base + "Extras/glossary/", base + "Extras/compatibility/"],
+    [base + "extras/glossary/", base + "extras/compatibility/"],
   )
   const links = JSON.parse($(".schematic figure svg").attr("data-graph") || "null")
   const connections = (id, opts) => related(links, id, opts)
@@ -971,7 +983,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       ),
       base + path,
     )
-  if (path === "Extras/glossary/") assert($("article p > strong").length >= 25)
+  if (path === "extras/glossary/") assert($("article p > strong").length >= 25)
   const expected = [
     "",
     "materials-extraction/",
@@ -998,10 +1010,10 @@ for (const name of ["base", "specialty", "sales", "goods"])
   assert(fs.existsSync("dist/images/materials/" + name + ".svg"))
 for (const draft of [
   "ai",
-  "Extras/ideas",
+  "extras/ideas",
   "reference/ideas",
   ...["story", "map", "sales"].flatMap((view) => [
-    "Extras/tailors-" + view,
+    "extras/tailors-" + view,
     "reference/tailors-" + view,
   ]),
   "quarters/blacksmiths",

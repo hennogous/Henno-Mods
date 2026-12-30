@@ -51,7 +51,7 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 * Standard game bonus resources in scope have mostly been classified as Base Materials, while standard game luxury resources can be either a Base Material or a Specialty Material, depending on their role in the specific supply chain (see [[design/materials|Materials]] for the resources each Quarter uses).
    * Some resources may be a Base Material in one supply chain, and a Specialty Material in another.
    * Standard game luxuries retain their standard Amenity effects, with Quarters offering supplementary local / regional amenities to provide further happiness management options.
-* When the Monopolies & Corporations game mode is enabled, a mod setting becomes available that removes city-wide bonuses from Industry and Corporations improvements, as these bonuses are replaced by the effects of the Quarters.
+* When the Monopolies & Corporations game mode is enabled, a mod setting becomes available (on by default) that removes city-wide bonuses from Industry and Corporations improvements, as these bonuses are replaced by the effects of the Quarters.
    * With this setting enabled, Industries and Corporations now serve as highly productive and profitable sources of Base and Specialty Materials to Quarters instead.
    * Tourism from resource Monopolies remains unchanged by this mod, regardless of whether the resource is used by a Quarter or not.
 * Stages 2 and 3 need an adjacent improved Base Material for supply. Stage 4 also needs an adjacent improved Specialty Material.

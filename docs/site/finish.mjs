@@ -137,11 +137,18 @@ ${tabIcons}
 <meta http-equiv="refresh" content="0;url=${url}"><a href="${url}">Continue to the design docs</a></html>`,
   )
 }
+// Pages can serve both spellings. On a case-insensitive disk an Extras/
+// redirect would overwrite the real extras/ page and redirect to itself.
+const legacyFolders = ["reference"]
+if (!fs.existsSync("dist/INDEX.HTML")) legacyFolders.push("Extras")
+for (const folder of legacyFolders) redirect(folder + "/index.html", base + "extras/")
 for (const p of pages) {
   if (p.id && p.id !== "design") redirect(p.id + ".html", p.url)
-  if (p.group === "Extras") {
-    redirect("reference/" + p.key + "/index.html", p.url)
-    redirect("reference/" + p.key + ".html", p.url)
+  if (p.group === "extras") {
+    for (const folder of legacyFolders) {
+      redirect(folder + "/" + p.key + "/index.html", p.url)
+      redirect(folder + "/" + p.key + ".html", p.url)
+    }
   }
 }
 for (const suffix of [".html", "/index.html"])
@@ -151,14 +158,14 @@ for (const key of ["transactions", "social-classes"]) {
     redirect("design/" + key + suffix, base + framework + "/" + key + "/")
 }
 for (const suffix of [".html", "/index.html"])
-  redirect("design/glossary" + suffix, base + "Extras/glossary/")
-redirect("reference/index.html", base + "Extras/")
+  redirect("design/glossary" + suffix, base + "extras/glossary/")
 // Materials now includes the retired Quarter overview's introduction.
-for (const old of ["quarters", "Extras/materials", "reference/materials"]) {
+const extrasFolders = ["extras", ...legacyFolders]
+for (const old of ["quarters", ...extrasFolders.map((folder) => folder + "/materials")]) {
   for (const suffix of [".html", "/index.html"]) redirect(old + suffix, base + "design/materials/")
 }
 for (const view of ["schematic", "civilopedia", "design", "atlas", "ledger", "cards"]) {
-  for (const folder of ["Extras", "reference"]) {
+  for (const folder of extrasFolders) {
     const path = folder + "/tailors-" + view
     redirect(path + "/index.html", base + "quarters/tailors/")
     redirect(path + ".html", base + "quarters/tailors/")

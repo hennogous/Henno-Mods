@@ -21,8 +21,8 @@ const sources = [
   "quarters/bakers",
   "quarters/tailors",
   "quarters/apothecaries",
-  "Extras/glossary",
-  "Extras/compatibility",
+  "extras/glossary",
+  "extras/compatibility",
   // Keep the Tailors story, map and sales tools in source for later.
 ]
 const slug = (file) => file.replace(/(^|\/)index$/, "")
@@ -55,9 +55,7 @@ export const connections = new Map(notes.split(/^### /m).slice(1).map((part) => 
   return [name, lines.join("\n").trim()]
 }))
 const documents = sources.flatMap((file) => {
-  // Keep the published /Extras/ URLs while reading the lowercase source folder.
-  const name =
-    file === "design/index" ? "goals" : file.replace(/^design\//, "").replace(/^Extras\//, "extras/")
+  const name = file === "design/index" ? "goals" : file.replace(/^design\//, "")
   const source = fs.readFileSync("../../design/" + name + ".md", "utf8").replace(/\r/g, "")
   const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
   if (!match) throw Error("Missing frontmatter in " + file)
@@ -72,7 +70,7 @@ const documents = sources.flatMap((file) => {
       ...gameplay("historic-moments", "Historic Moments"), "---", credit.slice(credit.indexOf("\n")),
     ].map((text) => text.trim()).filter(Boolean).join("\n\n")
   }
-  if (file === "Extras/compatibility") {
+  if (file === "extras/compatibility") {
     doc.markdown = doc.markdown.replace("<!-- Grand Eras objectives from gameplay/boosts.md -->",
       grandEras.slice(grandEras.indexOf("\n")).trim())
   }
@@ -111,7 +109,7 @@ const files = documents.map((doc) => doc.file)
 
 // Guilds has three different replacements. Index the published compatibility
 // table by what it unlocks, never by the standard research name alone.
-const compatibility = documents.find((doc) => doc.file === "Extras/compatibility")
+const compatibility = documents.find((doc) => doc.file === "extras/compatibility")
 const research = marked.lexer(compatibility.markdown).find(
   (token) => token.type === "table" && token.header[2]?.text === "Grand Eras unlock",
 )

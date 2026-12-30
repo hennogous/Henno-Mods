@@ -8,7 +8,7 @@ const { view } = Astro.props
 const detail = topics()
 const styles = { atlas: "City atlas", ledger: "Trade ledger", cards: "Building cards" }
 const display = { atlas, ledger, cards }[view]
-const root = base + "Extras/tailors-"
+const root = base + "extras/tailors-"
 ---
 
 <article class="overview" data-format={view}>

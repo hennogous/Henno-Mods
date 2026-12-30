@@ -88,7 +88,7 @@ export function catalog() {
  <p>Choose a fibre, a finish for the Fashion House, and the person who will put them to work.</p>
  ${swatches("base")}${swatches("specialty")}${sourceNote}
  <h3>Six Services</h3>${destinations(buyers.filter((b) => b.job))}
- <h3>Other journeys</h3><div class="links">${go("story-market", "Market day")}${go("story-cloth", "Two orders at the loom")}${go("story-routes", "The travelling merchant")}<a href="${base}Extras/tailors-story/">Follow the cloth ↗</a></div>`
+ <h3>Other journeys</h3><div class="links">${go("story-market", "Market day")}${go("story-cloth", "Two orders at the loom")}${go("story-routes", "The travelling merchant")}<a href="${base}extras/tailors-story/">Follow the cloth ↗</a></div>`
 }
 export function outcome(b) {
   if (!b.job) return `<p>The Market buys clothing. This sale has no associated Service.</p>`
