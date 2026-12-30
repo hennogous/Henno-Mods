@@ -898,8 +898,17 @@
   background: var(--panel);
   border-color: var(--link);
 }
+.building-card[data-person] {
+  --person-frame-width: 205px;
+}
 .building-card[data-person] .portrait {
-  max-width: 205px;
+  max-width: var(--person-frame-width);
+}
+@media (width > 850px) {
+  .building-card[data-person] .facts {
+    width: var(--person-frame-width);
+    justify-self: center;
+  }
 }
 .building-card[data-person] .portrait img {
   max-width: 160px;
