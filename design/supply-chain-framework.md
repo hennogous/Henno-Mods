@@ -16,6 +16,8 @@ Everything you see in the schematic below will make sense in a while, and this s
 
 ## Adjacencies & Transactions
 
+### Adjacencies
+
 In order to simplify gameplay with this mod later on, many strategic decisions have been frontloaded into the placement of Quarters. This is the main reason for the extensive use of adjacencies to guide players to place their Quarters adjacent to resources that feed the supply chain (stage 1), as well as the districts with which each Quarter later interacts.
 
 > [!TIP]

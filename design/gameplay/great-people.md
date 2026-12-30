@@ -25,7 +25,7 @@ Activate each Pioneer in a completed Quarter you own. No active Service is requi
 ### On campaign
 
 * **Kılıç Ali Pasha** *Renaissance Great Admiral*\
-  Retire in a **Harbor** without a military unit to gain a Caravel. All cities gain +20% Production toward Naval Melee units.
+  Retire in a **Harbor** with no naval units within 2 tiles to gain a Caravel. All cities gain +20% Production toward Naval Melee units.
 * **Caterina Sforza** *Renaissance Great General*\
   Retire in an **Encampment** to gain a Medic in this city, even before you unlock the unit.
 

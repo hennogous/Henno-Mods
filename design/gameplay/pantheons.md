@@ -1,6 +1,6 @@
 ## Pantheons
 
-**+1 Faith** from tiles with Base or Specialty Materials for the corresponding Quarter. The city must follow the Pantheon. Neither an improvement nor a Quarter is required. Each tile receives the bonus once.
+**+1 Faith** from tiles with Base or Specialty Materials for the corresponding Quarter.
 
 | Pantheon | Qualifying materials |
 | --- | --- |
