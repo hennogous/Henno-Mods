@@ -59,7 +59,7 @@ The Quarter pages show the standard research tree. With [6T – Grand Eras](http
 
 The Grand Eras research trees show when each Service unlocks. The Dockmaster’s naval Production bonus also covers the added Post-Classical era.
 
-**Eurekas.** On the standard tree, building Ancient Walls boosts Construction and building two Quarters boosts Engineering. With Grand Eras, CSC leaves those boosts to Grand Eras. Building two Textile Workshops boosts Spinning Wheel when it would otherwise require the old Water Mill or lack a boost.
+**Eurekas and Inspirations.** On the standard tree, building Ancient Walls boosts Construction and building two Quarters boosts Engineering. Five more boosts reward [[design/supply-chain-framework/services|working supply chains]]. Grand Eras keeps its own objectives for all seven. Building two Textile Workshops boosts Spinning Wheel when it would otherwise require the old Water Mill or lack a boost.
 
 ### City Lights
 

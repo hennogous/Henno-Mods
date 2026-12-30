@@ -42,8 +42,6 @@ E.g. +1 Faith to Bakers' Quarter specialty materials
 
 Add new ones, with effects that boost their Quarters
 
-## Eurekas & Inspirations
-
 ## City States
 
 1 envoy boost, 3 envoy boosts, etc.

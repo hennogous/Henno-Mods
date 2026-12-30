@@ -1163,6 +1163,19 @@
         ]
       },
       {
+        "type": "AddGameplayScripts",
+        "id": "CSC_ResearchBoosts",
+        "properties": {
+          "LoadOrder": "501"
+        },
+        "criteria": [
+          "NoGrandEras"
+        ],
+        "files": [
+          "Lua_UI/CSC_ResearchBoosts.lua"
+        ]
+      },
+      {
         "type": "AddUserInterfaces",
         "id": "CSC_AdjacencyNativeReads",
         "properties": {
@@ -1405,6 +1418,19 @@
         },
         "files": [
           "ModSupport/ModSupport_SO_APOTHECARIES.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "CSC_ResearchObjectives",
+        "properties": {
+          "LoadOrder": "2600"
+        },
+        "criteria": [
+          "NoGrandEras"
+        ],
+        "files": [
+          "Data/CSC_ResearchBoosts.sql"
         ]
       },
       {
