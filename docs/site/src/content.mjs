@@ -38,7 +38,9 @@ const chapters = {
   "stage-5-services": ["services"],
 }
 const documents = sources.flatMap((file) => {
-  const name = file === "design/index" ? "goals" : file.replace(/^design\//, "")
+  // Keep the published /Extras/ URLs while reading the lowercase source folder.
+  const name =
+    file === "design/index" ? "goals" : file.replace(/^design\//, "").replace(/^Extras\//, "extras/")
   const source = fs.readFileSync("../../design/" + name + ".md", "utf8").replace(/\r/g, "")
   const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
   if (!match) throw Error("Missing frontmatter in " + file)

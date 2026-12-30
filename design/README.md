@@ -10,7 +10,7 @@ These Markdown files are the authoritative design. Edit them first. The YAML con
 | Social Classes | [social-classes.md](social-classes.md) |
 | Materials introduction and mod credits | [materials.md](materials.md) |
 | Materials, district rules, buildings and Services | [Bakers](quarters/bakers.md) · [Tailors](quarters/tailors.md) · [Apothecaries](quarters/apothecaries.md) |
-| Extras | [Glossary](Extras/glossary.md) · [Compatibility](Extras/compatibility.md) |
+| Extras | [Glossary](extras/glossary.md) · [Compatibility](extras/compatibility.md) |
 
 Write ordinary gameplay terms such as **+1 Production**, **+0.1 Food per Citizen** and **Base Materials**. Astro supplies the icons and diagrams. Keep numeric effects and their conditions in the bullets. Give both sides of each transaction, the recipient and the city whose population matters. Keep exceptions indented below the rule they modify.
 
