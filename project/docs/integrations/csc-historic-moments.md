@@ -67,7 +67,7 @@ Render at 1824 × 1328. The perspective camera approximates the six visible corn
 
 The Blender camera uses a 36 mm horizontal sensor, 55.72 mm lens, 40.45° elevation, −4.4° azimuth from south and 0.73° camera roll. Start 2110 units from the origin along the view axis. Offset the camera 200 units along its local X axis and set lens shifts to (−70.9/456, 30/456). The origin projects to (232, 196) in the final image, measured from the top left.
 
-Encode shading, object groups and height in separate channels. Trace silhouettes, roof folds and street margins from those passes. Keep hatching and light rays outside the projected central hex and ink the main buildings more strongly. Apply the result through the supplied HistoricMomentCheatTemplate PSD art mask. Warm both the brown ink and the illuminated parchment. Compare the DDS with the stock illustration on a shared parchment backing at 456 × 332. Keep the original template, Blender working file and editable illustration outside the mod.
+Encode shading, object groups and height in separate channels. Trace silhouettes, roof folds and street margins from those passes. Keep hatching and light rays outside the projected central hex and ink the main buildings more strongly. Apply the result through the supplied HistoricMomentCheatTemplate PSD art mask. Apply the [shared cooler ink and local shadows](../art/historic-moment-ink.md) while preserving the original light mask. Compare the DDS with the stock illustration on a shared parchment backing at 456 × 332. Keep the original template, Blender working file and editable illustration outside the mod.
 
 ## Editable artwork
 

@@ -8,6 +8,8 @@ Henno approved the Thriving close-ups with all three expanded buildings. Their [
 
 Henno approved the shared First Service illustration with broken ink and paper grain. The [Working Files masters and grit recipe](../project/docs/art/first-service-illustration.md) reproduce both finishes from the saved pass or a fresh Blender render. The approved pass raised fine-detail contrast by 19.98%.
 
-[Live no-CE results](../project/docs/integrations/historic-moments-playtest-20261230.md) at `14831b7a`. All seven awards and selections passed, +17 persisted. Repair can defer Thriving to the next refresh. Two same-process loads reported an AI Lite startup error in the adjacency UI. Check these independently. The art comparison favours testing deeper local shadows before a global colour change. No art adjustment requested yet.
+[Live no-CE results](../project/docs/integrations/historic-moments-playtest-20261230.md) at `14831b7a`. All seven awards and selections passed, +17 persisted. Repair can defer Thriving to the next refresh. Two same-process loads reported an AI Lite startup error in the adjacency UI. Check these independently. The original playtest predates the colour update.
 
 Temporary replay inputs for the open repair and reload checks are under `Desktop/Codex/CSC-Historic-Moments/Live/Checkpoints`. The two test packages were retired.
+
+Henno approved the cooler Splendid Bakers’ trial for all seven illustrations. The [ink recipe and comparison](../project/docs/art/historic-moment-ink.md) apply to the current Working Files masters and review branch. First Service keeps the earlier grain settings. The rebuild script also verifies the original and grain-only versions. The updated art has passed offline and package checks. Live visual review remains open.

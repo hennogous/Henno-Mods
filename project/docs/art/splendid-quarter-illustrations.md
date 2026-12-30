@@ -2,6 +2,8 @@
 
 Each illustration shows why the site could earn +4. The central Quarter has a recognizable Stage 2 building, two neighbouring materials and two neighbouring customers. The building is an artistic choice. The award still checks the district at completion.
 
+Apply the [approved ink and shadow treatment](historic-moment-ink.md) to all new plates. Preserve the centre light when adjusting the buildings.
+
 ## Editable originals
 
 Use `Desktop/Working Files/2D Art/Quarters/<Name>/Historic Moments/Splendid/` with Bakers, Tailors or Apothecaries. The earlier Bakers files one directory above are the version without the Wind Mill. Keep the approved folders intact and work in fresh copies. Only the DDS belongs in the mod.

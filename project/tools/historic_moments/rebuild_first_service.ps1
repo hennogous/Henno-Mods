@@ -1,4 +1,4 @@
-# Rebuild the two First Service plates in an empty trial. Never write into the masters.
+# Rebuild the original, grain-only and current First Service plates in an empty trial. Never write into the masters.
 [CmdletBinding()]
 param(
     [string]$Source,
@@ -32,19 +32,22 @@ if ($Render) {
 & ffmpeg -loglevel error -i $scene -f rawvideo -pix_fmt rgb24 "$trial/scene.rgb"
 if ($LASTEXITCODE) { throw 'Could not decode the data render' }
 
-# Reuse one render for both finishes. Keep the two layered PSDs separate.
-foreach ($finish in 'Original','Approved') {
+# Compare grain and colour separately on the same render.
+foreach ($finish in 'Original','Grit','Approved') {
     $folder = (New-Item -ItemType Directory -Path "$trial/$finish").FullName
     Copy-Item -LiteralPath "$trial/scene.rgb" -Destination $folder
     Push-Location -LiteralPath $folder
     try {
-        if ($finish -eq 'Original') {
-            & node "$Source/ink.cjs" 0
-        } else {
-            & node "$Source/ink.cjs"
+        $inkArgs = @()
+        $packArgs = @("$Source/HistoricMomentCheatTemplate.psd", '1')
+        if ($finish -ne 'Approved') {
+            $strength = if ($finish -eq 'Original') { '0' } else { '0.906' }
+            $inkArgs = @($strength, '--legacy')
+            $packArgs += '--legacy'
         }
+        & node "$Source/ink.cjs" @inkArgs
         if ($LASTEXITCODE) { throw "Ink conversion failed for $finish" }
-        & node "$Source/pack.cjs" "$Source/HistoricMomentCheatTemplate.psd" 1
+        & node "$Source/pack.cjs" @packArgs
         if ($LASTEXITCODE) { throw "PSD and DDS conversion failed for $finish" }
         & ffmpeg -loglevel error -i Moment_CSC_FirstService.dds FirstService.png
         if ($LASTEXITCODE) { throw "Texture decoding failed for $finish" }
@@ -52,19 +55,23 @@ foreach ($finish in 'Original','Approved') {
 }
 
 # Measure raw artwork, not the proofs composited on parchment.
-Push-Location -LiteralPath "$trial/Approved"
-try {
-    New-Item -ItemType Directory -Path Grain | Out-Null
-    Copy-Item -LiteralPath "$trial/Original/FirstService.rgba" -Destination Grain/Before.rgba
-    Copy-Item -LiteralPath "$Source/Grain/Stock.rgba" -Destination Grain
-    & node "$Source/measure.cjs"
-    if ($LASTEXITCODE) { throw 'Contrast measurement failed' }
-} finally { Pop-Location }
+foreach ($finish in 'Grit','Approved') {
+    Push-Location -LiteralPath "$trial/$finish"
+    try {
+        New-Item -ItemType Directory -Path Grain | Out-Null
+        Copy-Item -LiteralPath "$trial/Original/FirstService.rgba" -Destination Grain/Before.rgba
+        Copy-Item -LiteralPath "$Source/Grain/Stock.rgba" -Destination Grain
+        Write-Output "$finish compared with Original"
+        & node "$Source/measure.cjs"
+        if ($LASTEXITCODE) { throw 'Contrast measurement failed' }
+    } finally { Pop-Location }
+}
 
 # Known SHA-256 values of the original and approved game textures.
 $checks = @{
     'Original/Moment_CSC_FirstService.dds' = '155AEC028866FBAC712C65C939EA2B90AAABBD78718BB16C2E7BFC40C929D34D'
-    'Approved/Moment_CSC_FirstService.dds' = '7EF45851F33B0E6B7927A844F062727C863114384D6590BF63183E9BFD6D4B69'
+    'Approved/Moment_CSC_FirstService.dds' = '33316D90E9990261808AF65987C8DD5171B5CFC798D88DCA58371F926B20835B'
+    'Grit/Moment_CSC_FirstService.dds' = '7EF45851F33B0E6B7927A844F062727C863114384D6590BF63183E9BFD6D4B69'
     'Approved/First Service.psd' = (Get-FileHash -LiteralPath "$Source/First Service.psd").Hash
     'Original/FirstService.rgba' = (Get-FileHash -LiteralPath "$Source/Grain/Before.rgba").Hash
     'Approved/FirstService.rgba' = (Get-FileHash -LiteralPath "$Source/FirstService.rgba").Hash
@@ -74,4 +81,4 @@ foreach ($file in $checks.Keys) {
         throw "$file differs from the reference. Check the saved render, any manual edits and the Blender version."
     }
 }
-Write-Output 'Verified both DDS files, both RGBA buffers and the approved layered PSD.'
+Write-Output 'Verified all three DDS files, both RGBA buffers and the approved layered PSD.'

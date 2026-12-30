@@ -1,6 +1,6 @@
 # Thriving Quarter artwork
 
-Open `Desktop/Working Files/2D Art/Quarters/<Name>/Historic Moments/Thriving/`. The approved artwork matches review revision `dd93a095`. Each folder contains 18 files, including the editable `<Name>-Thriving.blend`, layered `Thriving <Name>.psd`, template, proofs and inputs. Keep the approved originals intact. Work from a copy in a fresh trial directory.
+Open `Desktop/Working Files/2D Art/Quarters/<Name>/Historic Moments/Thriving/`. The composition comes from `dd93a095`. The current master uses the [cooler ink and deeper shadows](historic-moment-ink.md) approved for Splendid Bakers’. Each folder contains 18 files, including the editable `<Name>-Thriving.blend`, layered `Thriving <Name>.psd`, template, proofs and inputs. Keep the approved originals intact. Work from a copy in a fresh trial directory.
 
 ## How this view differs from Splendid
 
