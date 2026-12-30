@@ -1168,16 +1168,6 @@
       },
       {
         "type": "AddGameplayScripts",
-        "id": "CSC_ArtProperties",
-        "properties": {
-          "LoadOrder": "505"
-        },
-        "files": [
-          "Lua_UI/ArtProperties/CSC_ArtProperties.lua"
-        ]
-      },
-      {
-        "type": "AddGameplayScripts",
         "id": "CSC_EngineeringEureka",
         "properties": {
           "LoadOrder": "501"
@@ -1383,6 +1373,16 @@
         ]
       },
       {
+        "type": "AddGameplayScripts",
+        "id": "CSC_ArtProperties",
+        "properties": {
+          "LoadOrder": "505"
+        },
+        "files": [
+          "Lua_UI/ArtProperties/CSC_ArtProperties.lua"
+        ]
+      },
+      {
         "type": "ReplaceUIScript",
         "id": "CSC_QuarterPlacementOverlay",
         "properties": {
@@ -1445,6 +1445,16 @@
       },
       {
         "type": "UpdateDatabase",
+        "id": "CSC_GreatPeople",
+        "properties": {
+          "LoadOrder": "2400"
+        },
+        "files": [
+          "Data/CSC_GreatPeople.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
         "id": "CSC_BuildingTransactionProcessor",
         "properties": {
           "LoadOrder": "2500"
@@ -1464,6 +1474,29 @@
         },
         "files": [
           "ModSupport/ModSupport_SO_APOTHECARIES.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "CSC_Pantheons",
+        "properties": {
+          "LoadOrder": "2600"
+        },
+        "files": [
+          "Data/CSC_Pantheons.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "CSC_StandardResearchObjectives",
+        "properties": {
+          "LoadOrder": "2600"
+        },
+        "criteria": [
+          "NoGrandEras"
+        ],
+        "files": [
+          "Data/CSC_StandardResearchBoosts.sql"
         ]
       },
       {
@@ -1498,16 +1531,6 @@
         ]
       },
       {
-        "type": "UpdateDatabase",
-        "id": "CSC_GreatPeople",
-        "properties": {
-          "LoadOrder": "2700"
-        },
-        "files": [
-          "Data/CSC_GreatPeople.sql"
-        ]
-      },
-      {
         "type": "UpdateIcons",
         "id": "CSC_GreatWorks_Icons",
         "properties": {
@@ -1538,29 +1561,6 @@
         },
         "files": [
           "Text/CSC_GreatPeople_TEXT.sql"
-        ]
-      },
-      {
-        "type": "UpdateDatabase",
-        "id": "CSC_Pantheons",
-        "properties": {
-          "LoadOrder": "2600"
-        },
-        "files": [
-          "Data/CSC_Pantheons.sql"
-        ]
-      },
-      {
-        "type": "UpdateDatabase",
-        "id": "CSC_StandardResearchObjectives",
-        "properties": {
-          "LoadOrder": "2600"
-        },
-        "criteria": [
-          "NoGrandEras"
-        ],
-        "files": [
-          "Data/CSC_StandardResearchBoosts.sql"
         ]
       },
       {
@@ -1671,16 +1671,6 @@
         ]
       },
       {
-        "type": "UpdateDatabase",
-        "id": "CSC_ResearchObjectives",
-        "properties": {
-          "LoadOrder": "16010"
-        },
-        "files": [
-          "Data/CSC_ResearchBoosts.sql"
-        ]
-      },
-      {
         "type": "UpdateText",
         "id": "ModSupport_6T_TEXT",
         "properties": {
@@ -1691,6 +1681,16 @@
         ],
         "files": [
           "ModSupport/ModSupport_6T_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "CSC_ResearchObjectives",
+        "properties": {
+          "LoadOrder": "16010"
+        },
+        "files": [
+          "Data/CSC_ResearchBoosts.sql"
         ]
       },
       {

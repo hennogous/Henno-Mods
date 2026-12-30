@@ -21,13 +21,7 @@ In order to simplify gameplay with this mod later on, many strategic decisions h
 > [!TIP]
 > Adjacencies from specific resources employ a custom adjacency system that allows for more granular control of adjacencies. This system is based on Ruivo's excellent [[https://steamcommunity.com/workshop/filedetails/?id=3429735059|Modular Adjacency Bonuses]] mod, so a big thanks to them for their support and excellent work!
 
-Three Economic policies each double the Production and Gold adjacency bonuses earned by one type of Quarter in all your cities.
-
-* **Assize of Bread** unlocks at Feudalism alongside the Storekeeper. It doubles Bakers' Quarter adjacency bonuses, including the terrain bonus from a working Water Mill or Wind Mill.
-* **Cloth Halls** unlocks alongside the Tailor at Guilds (Estates with Grand Eras). It doubles Tailors' Quarter adjacency bonuses.
-* **Pharmacopoeias** unlocks at The Enlightenment and doubles Apothecaries' Quarter adjacency bonuses.
-
-For example, a Tailors' Quarter earning 2 Production and 1 Gold from adjacency earns 4 Production and 2 Gold with Cloth Halls. An adjacent Commercial Hub still receives 1 Culture from the Quarter. Slot Town Charters to double the Hub's bonus as well.
+[[design/gameplay-integrations#economic-policies|Economic policies]] can double a Quarter’s adjacency bonuses. Returns to adjacent districts follow the receiving district’s policies.
 
 This adjacency-driven configuration then sets up the more detailed transactions between supply chain actors that unfold as the player progresses through the build trees of the respective districts, as well as the tech / civic trees. Decisions in the middle part of the gameplay of the mod (stages 2-5) are therefore mostly driven by opportunity cost, prioritisation of further investment in Quarters, along with specialist management, rather than detailed micro-management of transactions for each Quarter in a potentially wide empire.
 
@@ -189,21 +183,7 @@ Gameplay-wise, Services normally grant a Citizen slot in specialist-capable host
 
 Alternate Quarter-building art follows the same activation conditions as the related Service: the appropriate era unlock, the required adjacent improved Material supply, and an eligible adjacent customer. It illustrates the visible impact of the industry that enabled the Service, or the changed activity around the Quarter once that Service relationship is in place; it is not a visual indicator for every ordinary adjacent-building transaction.
 
-**Eurekas and Inspirations**
-
-On the standard research trees, five boosts reward the industries you develop. You can earn them before any related Service opens. For instance, once your Textile Workshop supplies sailcloth to a Lighthouse, you gain the Inspiration for Naval Tradition. Completing the civic lets the Harbor establish a Dockmaster if the supply chain is still working.
-
-| Research | What earns the boost |
-|---|---|
-| Feudalism | A supplied Water Mill or Wind Mill adjacent to a Granary |
-| Naval Tradition | A supplied Textile Workshop adjacent to a Lighthouse |
-| Guilds | Two different supplied Stage 2 supply chains anywhere in your civilization. Water Mills and Wind Mills both count toward the Bakers' supply chain. |
-| Opera and Ballet | A supplied Fashion House adjacent to an Amphitheater |
-| Chemistry | A supplied Alchemist adjacent to a University |
-
-Each producer needs an adjacent improved Base Material. The Fashion House and Alchemist also need an adjacent improved Specialty Material. For Guilds, the producers can be in different cities and need no adjacent customers. Once earned, the boost survives a break in supply.
-
-These objectives replace the usual ones. You can still research every technology and civic without building a Quarter. [[Extras/compatibility|Grand Eras]] shares the Feudalism, Guilds and Opera and Ballet objectives and has its own set of Eurekas and Inspirations.
+You can earn [[design/gameplay-integrations#eurekas-and-inspirations|Eurekas and Inspirations]] from supplied buildings before their Services unlock.
 
 ---
 

@@ -1,0 +1,32 @@
+source: design/gameplay/boosts.md
+reviewed_sha256: 3495e5b7d005cadf19a161953999596d59b7e8faeb0fc946e61d9d454e019ad3
+# Entries refer to the final target, after any Grand Eras tree migration.
+standard:
+  TECH_CONSTRUCTION: {building: WALLS, count: 1}
+  TECH_ENGINEERING: {completed_quarters: 2}
+  CIVIC_NAVAL_TRADITION:
+    producers: [TAILORS_TEXTILE_WORKSHOP]
+    requirements: [TAILORS_ADJ_PLOT_HAS_IMPROVED_BASE, TAILORS_HAS_ADJ_STAGE_2_SERVICE_CUSTOMER]
+  TECH_CHEMISTRY:
+    producers: [APOTHECARIES_ALCHEMIST]
+    requirements: [APOTHECARIES_STAGE_4_SUPPLY_PREREQ, APOTHECARIES_HAS_ADJ_STAGE_4_SERVICE_CUSTOMER]
+both:
+  CIVIC_FEUDALISM:
+    producers: [BAKERS_WATER_MILL, BAKERS_WIND_MILL]
+    requirements: [BAKERS_ADJ_PLOT_HAS_IMPROVED_BASE, BAKERS_HAS_ADJ_STAGE_2_SERVICE_CUSTOMER]
+  CIVIC_GUILDS:
+    distinct_chains: 2
+    stage_2:
+      BAKERS: [WATER_MILL, WIND_MILL]
+      TAILORS: [TEXTILE_WORKSHOP]
+      APOTHECARIES: [HERBALIST]
+  CIVIC_OPERA_BALLET:
+    producers: [TAILORS_FASHION_HOUSE]
+    requirements: [TAILORS_STAGE_4_SUPPLY_PREREQ, BOOST_ADJ_AMPHITHEATER]
+grand_eras:
+  TECH_6T_SPINNING_WHEEL: {building: CSC_TAILORS_TEXTILE_WORKSHOP, count: 2}
+  TECH_6T_ALCHEMY:
+    producers: [APOTHECARIES_HERBALIST]
+    requirements: [APOTHECARIES_STAGE_4_SUPPLY_PREREQ]
+  TECH_6T_REFRIGERATION: {distinct_bakers_importers: 2}
+  CIVIC_6T_CONSUMERISM: {distinct_imported_chains: 2}

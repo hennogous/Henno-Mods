@@ -11,11 +11,19 @@ on:
       # The build checks Quarter contracts and English descriptions against
       # the mod. Keep those inputs in sync even for source-only pushes.
       - 'project/tools/quarter_contracts/**'
+      - 'project/tools/gameplay_contracts/**'
+      - 'project/tools/modbuddy/**'
+      - 'project/tools/transactions/*fixture.py'
       - 'project/tools/localization/**'
       - 'project/localization/**'
       - 'project/modbuddy/CivSupplyChains.actions.json'
       - 'Civ Supply Chains/CivSupplyChains.civ6proj'
-      - 'Civ Supply Chains/Data/CSC_Q_*.sql'
+      - 'Civ Supply Chains/Data/CSC_*.sql'
+      - 'Civ Supply Chains/Lua_UI/Adjacencies/*.sql'
+      - 'Civ Supply Chains/Lua_UI/HistoricMoments/*.lua'
+      - 'Civ Supply Chains/Lua_UI/ArtProperties/CSC_ArtProperties.lua'
+      - 'Civ Supply Chains/Lua_UI/TradeRoutes/*.lua'
+      - 'Civ Supply Chains/Lua_UI/CSC_*.lua'
       - 'Civ Supply Chains/ModSupport/*.sql'
       - 'Civ Supply Chains/Text/CSC_*_TEXT.sql'
       - '.github/workflows/deploy.yml'
@@ -44,7 +52,12 @@ jobs:
           python-version: '3.12'
       - name: Check design contracts and localized gameplay
         run: |
-          python -m pip install PyYAML==6.0.3 jsonschema==4.26.0
+          python -m pip install PyYAML==6.0.3 jsonschema==4.26.0 lupa==2.6
+          python -m unittest discover -s project/tools/modbuddy -p test_organize_actions.py
+          python project/tools/gameplay_contracts/validate.py
+          python -m unittest discover -s project/tools/gameplay_contracts
+          python -m unittest discover -s project/tools/quarter_contracts/tests -p test_research_boosts.py -k test_gameplay_awards
+          python -m unittest discover -s project/tools/quarter_contracts/tests -p test_multiplayer_hardening.py -k test_grand_eras_route_discoveries
           python project/tools/localization/loc_md_to_sql.py --check
           python project/tools/quarter_contracts/validate_quarter.py tailors
           python project/tools/quarter_contracts/validate_quarter.py apothecaries

@@ -9,12 +9,13 @@ These Markdown files are the authoritative design. Edit them first. The YAML con
 | Framework, transactions and Stages 1–5 | [supply-chain-framework.md](supply-chain-framework.md) |
 | Social Classes | [social-classes.md](social-classes.md) |
 | Materials introduction and mod credits | [materials.md](materials.md) |
-| Pantheons, research boosts, policies, Great People and Historic Moments | [gameplay-integrations.md](gameplay-integrations.md) |
-| Supply Chains section of the Great People cards | [great-people.md](great-people.md) |
+| Gameplay Integrations | [Pantheons](gameplay/pantheons.md) · [Boosts including Grand Eras](gameplay/boosts.md) · [Policies](gameplay/policies.md) · [Great People and their card notes](gameplay/great-people.md) · [Historic Moments](gameplay/historic-moments.md) |
 | Materials, district rules, buildings and Services | [Bakers](quarters/bakers.md) · [Tailors](quarters/tailors.md) · [Apothecaries](quarters/apothecaries.md) |
 | Extras | [Glossary](extras/glossary.md) · [Compatibility](extras/compatibility.md) |
 
 Write ordinary gameplay terms such as **+1 Production**, **+0.1 Food per Citizen** and **Base Materials**. Astro supplies the icons and diagrams. Keep numeric effects and their conditions in the bullets. Give both sides of each transaction, the recipient and the city whose population matters. Keep exceptions indented below the rule they modify.
+
+The five [gameplay designs](gameplay/) supply the Gameplay Integrations page, the Grand Eras objectives in Compatibility and the Great People cards. Keep the section headings in place. Follow the [gameplay contract workflow](../project/tools/gameplay_contracts/README.md) when changing a rule.
 
 Each Quarter owns its materials table. Italics mark resources that require **Include animal resources**. Use a slash between mod codes for a material with several providers. The combined Materials page uses those same rows.
 

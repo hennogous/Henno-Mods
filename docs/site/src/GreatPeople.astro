@@ -1,11 +1,9 @@
 ---
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { base, iconUrl } from "../settings.mjs"
-import { designs } from "./content.mjs"
+import { connections, designs } from "./content.mjs"
 import PediaCard from "./quarters/PediaCard.astro"
 
-// Use the mod's English text once the Great People branch lands. Until then,
-// Pages builds from a verbatim copy without requiring a second checkout.
 const source = "../../project/localization/CSC_GreatPeople_TEXT.md"
 function sections(path: string) {
   const parts = readFileSync(path, "utf8").replaceAll("\r", "").split(/^## (.+)\n/gm)
@@ -13,8 +11,7 @@ function sections(path: string) {
   for (let i = 1; i < parts.length; i += 2) result.set(parts[i], parts[i + 1].trim())
   return result
 }
-const english = sections(existsSync(source) ? source : "src/CSC_GreatPeople_TEXT.md")
-const connections = sections("../../design/great-people.md")
+const english = sections(source)
 const prefix = "LOC_GREAT_PERSON_INDIVIDUAL_CSC_"
 const ids = new Map([...english].filter(([tag]) => tag.startsWith(prefix) && tag.endsWith("_NAME"))
   .map(([tag, name]) => [name, tag.slice(prefix.length, -5)] as const))

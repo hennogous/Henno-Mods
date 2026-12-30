@@ -1,0 +1,51 @@
+-- Small inputs representing the game before CSC actions run. Use the same
+-- tables for all five features, so duplicated IDs fail during integration.
+CREATE TABLE Types(Type PRIMARY KEY, Kind);
+CREATE TABLE Buildings(BuildingType PRIMARY KEY, PrereqCivic, PrereqTech, Description);
+CREATE TABLE Districts(DistrictType PRIMARY KEY);
+CREATE TABLE BuildingModifiers(BuildingType, ModifierId, PRIMARY KEY(BuildingType, ModifierId));
+CREATE TABLE DistrictModifiers(DistrictType, ModifierId);
+CREATE TABLE Modifiers(ModifierId PRIMARY KEY, ModifierType, OwnerRequirementSetId, SubjectRequirementSetId, RunOnce, Permanent);
+CREATE TABLE ModifierArguments(ModifierId, Name, Value, PRIMARY KEY(ModifierId, Name));
+CREATE TABLE Requirements(RequirementId PRIMARY KEY, RequirementType);
+CREATE TABLE RequirementArguments(RequirementId, Name, Value, PRIMARY KEY(RequirementId, Name));
+CREATE TABLE RequirementSets(RequirementSetId PRIMARY KEY, RequirementSetType);
+CREATE TABLE RequirementSetRequirements(RequirementSetId, RequirementId, PRIMARY KEY(RequirementSetId, RequirementId));
+CREATE TABLE Beliefs(BeliefType PRIMARY KEY, Name, Description, BeliefClassType);
+CREATE TABLE BeliefModifiers(BeliefType, ModifierId);
+CREATE TABLE Policies(PolicyType PRIMARY KEY, Name, Description, PrereqCivic, GovernmentSlotType);
+CREATE TABLE PolicyModifiers(PolicyType, ModifierId);
+CREATE TABLE CSC_QuarterAdjacencyCards(RuleId PRIMARY KEY, PolicyType);
+CREATE TABLE CSC_AdjacencyRules(ID PRIMARY KEY, DistrictType, ProvideType, ModifierOwner,
+    AdjacencyType, MinRings, MaxRings, Rings, YieldType, YieldChange);
+CREATE TABLE CSC_AdjacencyUnitSteps(ID PRIMARY KEY);
+CREATE TABLE CSC_AdjacencyPolicyReturns(ID, PolicyType, YieldType, YieldChange, ReturnId, MaxCount);
+CREATE TABLE CSC_AdjacencyBits(Bit);
+CREATE TABLE Moments(MomentType PRIMARY KEY, Name, Description, InstanceDescription, InterestLevel, EraScore, BackgroundTexture);
+CREATE TABLE Notifications(NotificationType PRIMARY KEY, SeverityType, Icon, ExpiresEndOfTurn, AutoNotify, AutoActivate);
+CREATE TABLE GreatPersonIndividuals(GreatPersonIndividualType PRIMARY KEY, Name, GreatPersonClassType,
+    EraType, Gender, ActionCharges, ActionRequiresOwnedTile, ActionRequiresCompletedDistrictType,
+    ActionNameTextOverride, ActionEffectTextOverride, AreaHighlightRadius, ActionRequiresNoMilitaryUnit);
+CREATE TABLE GreatPersonIndividualBirthModifiers(GreatPersonIndividualType, ModifierId);
+CREATE TABLE GreatPersonIndividualActionModifiers(GreatPersonIndividualType, ModifierId, AttachmentTargetType);
+CREATE TABLE GreatWorks(GreatWorkType PRIMARY KEY, GreatWorkObjectType, GreatPersonIndividualType, Name, Image, Tourism);
+CREATE TABLE GreatWork_YieldChanges(GreatWorkType, YieldType, YieldChange);
+CREATE TABLE CSC_TradeRouteChannels(ChannelId PRIMARY KEY, QuarterKey, ProducerBuildingType, SupplyModifierId,
+    RequireProducerBuilding, ImportField, ExportField, ImportProperty, ExportProperty, DomesticPlayerProperty, MaxBit);
+CREATE TABLE CSC_TradeRoutePayoutBindings(ChannelId, LegKey, Recipient, ModifierId);
+CREATE TABLE CSC_TradeRouteCounterBits(Bit);
+INSERT INTO CSC_TradeRouteCounterBits VALUES (1), (2), (4), (8), (16), (32), (64), (128), (256), (512), (1024), (2048), (4096);
+INSERT INTO CSC_TradeRouteChannels(ChannelId, QuarterKey, ProducerBuildingType, SupplyModifierId, RequireProducerBuilding)
+VALUES ('APOTHECARIES_APOTHECARY','APOTHECARIES','BUILDING_CSC_APOTHECARIES_APOTHECARY','MEDICINE_SUPPLY',1);
+CREATE TABLE CivicSpecialUnlockables(Unlockable PRIMARY KEY, PrereqCivic, Description, Background, Icon, Civilopedia);
+CREATE TABLE TechSpecialUnlockables(Unlockable PRIMARY KEY, PrereqTech, Description, Background, Icon, Civilopedia);
+CREATE TABLE Boosts(TechnologyType, CivicType, Boost DEFAULT 40, BoostClass, TriggerDescription, TriggerLongDescription,
+    BuildingType, NumItems DEFAULT 1, ImprovementType, Unit1Type, RequirementSetId, BoostingCivicType);
+INSERT INTO Boosts(CivicType,BoostClass,TriggerDescription,NumItems,BuildingType,ImprovementType,Unit1Type) VALUES
+ ('CIVIC_FEUDALISM','BOOST_TRIGGER_HAVE_X_IMPROVEMENTS','LOC_BOOST_TRIGGER_FEUDALISM',6,NULL,'IMPROVEMENT_FARM',NULL),
+ ('CIVIC_GUILDS','BOOST_TRIGGER_HAVE_X_BUILDINGS','LOC_BOOST_TRIGGER_GUILDS',2,'BUILDING_MARKET',NULL,NULL),
+ ('CIVIC_OPERA_BALLET','BOOST_TRIGGER_HAVE_X_BUILDINGS','LOC_BOOST_TRIGGER_OPERA_BALLET',1,'BUILDING_MUSEUM_ART',NULL,NULL),
+ ('CIVIC_NAVAL_TRADITION','BOOST_TRIGGER_KILL_WITH','LOC_BOOST_TRIGGER_NAVAL_TRADITION',1,NULL,NULL,'UNIT_QUADRIREME');
+INSERT INTO Boosts(TechnologyType,BoostClass,TriggerDescription,NumItems,BuildingType) VALUES
+ ('TECH_ENGINEERING','BOOST_TRIGGER_CONSTRUCT_BUILDING','LOC_BOOST_TRIGGER_ENGINEERING',1,'BUILDING_WALLS'),
+ ('TECH_CHEMISTRY','BOOST_TRIGGER_HAVE_ALLIANCE_LEVEL_X','LOC_BOOST_TRIGGER_CHEMISTRY',2,NULL);

@@ -131,6 +131,13 @@ assert.equal(pages.find((p) => p.id === "design/materials").title, "Materials")
 const integrations = pages[pages.findIndex((p) => p.id === "design/materials") + 1]
 assert.equal(integrations.id, "design/gameplay-integrations")
 assert.equal(integrations.parent, undefined)
+assert.deepEqual(integrations.sections.map(s => s.anchor), [
+  "pantheons", "eurekas-and-inspirations", "economic-policies", "great-people", "historic-moments",
+])
+const compatibility = load(read("Extras/compatibility/index.html"))
+const grandEras = compatibility("#grand-eras").nextUntil("h3").text()
+for (const name of ["Alchemy", "Spinning Wheel", "Refrigeration", "Consumerism", "Cloth Halls", "Li Shizhen"])
+  assert(grandEras.includes(name), "Missing Grand Eras rule for " + name)
 assert(!fs.existsSync("dist/archive") && !fs.existsSync("dist/design/archive"))
 for (const name of fs.readdirSync("../../design/archive")) {
   assert(!fs.existsSync("dist/illustrations/" + name), "Archived illustration published: " + name)

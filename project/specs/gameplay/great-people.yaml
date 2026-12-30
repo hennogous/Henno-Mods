@@ -1,0 +1,88 @@
+source: design/gameplay/great-people.md
+reviewed_sha256: 79fe66a4f8faca0f55e8eafe58fc929e28926e0718e3493f62bb9c2310b5619e
+# District gates are for activation. Base class actions have no CSC gate.
+people:
+  FRANCESCO_DATINI:
+    name: Francesco di Marco Datini
+    era: MEDIEVAL
+    class: MERCHANT
+    district: CSC_TAILORS_QUARTER
+    effects: [GREATPERSON_EXTRA_TRADE_ROUTE_CAPACITY, DATINI_PRODUCTION]
+  YAEZAKIYA_GENROKU:
+    name: Yaezakiya Genroku
+    era: RENAISSANCE
+    class: MERCHANT
+    district: CSC_APOTHECARIES_QUARTER
+    effects: [GREATPERSON_GOLD_SMALL, GENROKU_ACTIVE]
+  OLIVER_EVANS:
+    name: Oliver Evans
+    era: INDUSTRIAL
+    class: ENGINEER
+    district: CSC_BAKERS_QUARTER
+    effects: [EVANS_STEAM, EVANS_WATER_BAKERY, EVANS_WIND_BAKERY, EVANS_WATER_CAFE, EVANS_WIND_CAFE]
+  WANG_ZHEN:
+    name: Wang Zhen
+    era: MEDIEVAL
+    class: ENGINEER
+    district: CITY_CENTER
+    effects: [GRANARY, WATER_MILL, WIND_MILL]
+  HARRY_BAILLY:
+    name: Harry Bailly
+    era: MEDIEVAL
+    class: MERCHANT
+    district: COMMERCIAL_HUB
+    effects: [BAILLY_CAPACITY, BAILLY_GUEST, BAILLY_HOST]
+  LI_SHIZHEN:
+    name: Li Shizhen
+    era: RENAISSANCE
+    class: SCIENTIST
+    district: CAMPUS
+    effects: [LI_EUREKA, HERBALIST]
+  KILIC_ALI:
+    name: Kılıç Ali Pasha
+    era: RENAISSANCE
+    class: ADMIRAL
+    district: HARBOR
+    no_military_unit: true
+    effects: [CARAVEL, NAVAL_MELEE]
+  CATERINA_SFORZA:
+    name: Caterina Sforza
+    era: RENAISSANCE
+    class: GENERAL
+    district: ENCAMPMENT
+    effects: [MEDIC]
+  LYDIA: {name: Lydia of Thyatira, era: CLASSICAL, class: PROPHET}
+  JIANZHEN: {name: Jianzhen, era: MEDIEVAL, class: PROPHET}
+  ARCIMBOLDO:
+    name: Giuseppe Arcimboldo
+    era: RENAISSANCE
+    class: ARTIST
+    works: [Spring, Summer, Autumn]
+  SHARAKU:
+    name: Tōshūsai Sharaku
+    era: INDUSTRIAL
+    class: ARTIST
+    works: [Segawa Tomisaburō II as Yadorigi, Ichikawa Ebizō IV as Takemura Sadanojō, Ichikawa Komazō III as Shiga Daishichi]
+portraits: {culture: 3, tourism: 2}
+grand_eras: {LI_EUREKA: TECH_6T_MEDICINE}
+domestic_medicine: {producer: APOTHECARIES_APOTHECARY, origin: SCIENCE, destination: GOLD, amount: 1}
+# Native action targets and arguments, with the MOD_CSC_GP_ prefix omitted.
+effects:
+  DATINI_PRODUCTION: {type: SINGLE_CITY_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL, target: CITY, YieldType: YIELD_PRODUCTION, Amount: 1}
+  GENROKU_ACTIVE: {type: PLAYER_ADJUST_PROPERTY, target: PLAYER, Key: CSC_GP_GENROKU_ACTIVE, Amount: 1}
+  EVANS_STEAM: {type: PLAYER_GRANT_SPECIFIC_TECH_BOOST, target: PLAYER, TechType: TECH_STEAM_POWER}
+  EVANS_WATER_BAKERY: {building: CSC_BAKERS_WATER_MILL, requires: EVANS_BAKERY, target: PLAYER, YieldType: YIELD_PRODUCTION, Amount: 1}
+  EVANS_WIND_BAKERY: {building: CSC_BAKERS_WIND_MILL, requires: EVANS_BAKERY, target: PLAYER, YieldType: YIELD_PRODUCTION, Amount: 1}
+  EVANS_WATER_CAFE: {building: CSC_BAKERS_WATER_MILL, requires: EVANS_CAFE, target: PLAYER, YieldType: YIELD_PRODUCTION, Amount: 1}
+  EVANS_WIND_CAFE: {building: CSC_BAKERS_WIND_MILL, requires: EVANS_CAFE, target: PLAYER, YieldType: YIELD_PRODUCTION, Amount: 1}
+  GRANARY: {building: GRANARY, requires: BAKERS_CITY, YieldType: YIELD_FOOD, Amount: 1}
+  WATER_MILL: {building: CSC_BAKERS_WATER_MILL, YieldType: YIELD_PRODUCTION, Amount: 1}
+  WIND_MILL: {building: CSC_BAKERS_WIND_MILL, YieldType: YIELD_PRODUCTION, Amount: 1}
+  BAILLY_CAPACITY: {type: PLAYER_ADJUST_TRADE_ROUTE_CAPACITY, Amount: 1}
+  BAILLY_GUEST: {type: SINGLE_CITY_ADJUST_TRADE_ROUTE_YIELD_TO_OTHERS, YieldType: YIELD_FOOD, Amount: 1}
+  BAILLY_HOST: {type: SINGLE_CITY_ADJUST_TRADE_ROUTE_YIELD_FROM_OTHERS, YieldType: YIELD_CULTURE, Amount: 1}
+  CARAVEL: {type: PLAYER_UNIT_GRANT_UNIT_WITH_EXPERIENCE, target: UNIT_GREATPERSON, UnitType: UNIT_CARAVEL, Experience: 0, UniqueOverride: 1}
+  NAVAL_MELEE: {type: PLAYER_CITIES_ADJUST_MILITARY_UNITS_PRODUCTION, target: PLAYER, PromotionClass: PROMOTION_CLASS_NAVAL_MELEE, Amount: 20}
+  MEDIC: {type: SINGLE_CITY_GRANT_UNIT_IN_CITY, UnitType: UNIT_MEDIC, Amount: 1}
+  LI_EUREKA: {type: PLAYER_GRANT_SPECIFIC_TECH_BOOST, TechType: TECH_CHEMISTRY}
+  HERBALIST: {building: CSC_APOTHECARIES_HERBALIST, YieldType: YIELD_SCIENCE, Amount: 2}

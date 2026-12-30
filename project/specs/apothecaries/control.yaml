@@ -8,7 +8,8 @@ locked_sources:
 - path: Civ Supply Chains/Data/CSC_Q_BAKERS.sql
   role: gameplay_reference_core
   # 29 Dec: city-local Quarter construction replaces empire-wide copy scaling.
-  sha256: dc9d6248b8fd70d85b3cc90a495b1139e9835d37c8da7af3b9b997fe44755fbc
+  # Splendid and Thriving Bakers’ Quarter Moments and notifications.
+  sha256: fbf65363b236de1d299ad83b6c2c5623566772dc2ab86e28153e8aa0827db5c8
 - path: Civ Supply Chains/Data/CSC_Q_BAKERS_GOLD.sql
   role: gameplay_reference_gold
   sha256: 7f7ebba6cdce3d80272b84cad585aa3901212a8ce420fc9f9bced112d8d87955
@@ -20,7 +21,8 @@ locked_sources:
   sha256: a094f999d54d1250ac15284dde611a13b3ae4af6c7e94515548e3dbc13f53b16
 - path: project/localization/CSC_BAKERS_TEXT.md
   role: localization_reference
-  sha256: 00e2212cfc532d28180400a090fc367b247ce96e3952f2baf509c3b65080a1d8
+  # Splendid and Thriving Bakers’ Quarter Moments and notifications.
+  sha256: 5b96a71c6b98bf8655cee8ca8abd88ea898855bfd746c4743c2b8e571f365e67
 contract_approvals:
   design_transcription:
     path: project/specs/apothecaries/design.yaml

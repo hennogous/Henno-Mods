@@ -31,7 +31,7 @@ Shared rendering lives in [site/src/quarters](site/src/quarters/). The Markdown 
 
 ## Icon artwork
 
-The Great People cards take their gameplay descriptions from the roster in [Gameplay Integrations](../design/gameplay-integrations.md) and their selection notes from [Great People](../design/great-people.md). The biographies, Pioneer ability names and artwork titles use the English Civilopedia localization. Until the Great People branch lands, the site carries a copy at `site/src/CSC_GreatPeople_TEXT.md`. Once `project/localization/CSC_GreatPeople_TEXT.md` exists it takes precedence and the copy can be removed.
+The [five gameplay designs](../design/gameplay/) supply Gameplay Integrations. Its original Markdown file now holds just the page title. Astro inserts the Grand Eras section from boosts.md in Compatibility and the Supply Chains notes from great-people.md in the cards. The cards use the mod’s [English Civilopedia localization](../project/localization/CSC_GreatPeople_TEXT.md) for biographies, Pioneer ability names and artwork titles. See [gameplay validation](../project/tools/gameplay_contracts/README.md).
 
 The Gameplay Integrations page uses lossless WebP exports of the mod's Pantheon, Real Great People and Historic Moment textures. To refresh them, run `node export-integration-art.mjs "<pantheons>" "<great-people>" "<moments>"` in `docs/site` with FFmpeg on the path. Each argument points at the relevant checkout’s `Civ Supply Chains` folder. Use the same folder three times once all the textures are together. Check the atlas slot order against the icon SQL before exporting. Commit the WebP files in `assets/images/integrations/` so Pages can build independently of the mod worktrees.
 

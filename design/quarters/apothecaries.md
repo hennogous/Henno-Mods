@@ -26,8 +26,6 @@ Italicized materials require **Include animal resources**.
    * +1 Production from each adjacent Rural Community, and +1 Science in return.
    * +1 Gold from each adjacent Urban Borough, and +1 Science in return.
 
-**Splendid Apothecaries' Quarter** earns you +2 Era Score the first time you complete a Apothecaries' Quarter with at least +4 Production and Gold adjacency combined. Each pair of adjacent River segments counts toward the total. If one site falls short at completion, another city can still earn the Historic Moment.
-
 ## 1. Materials
 
 * Base Materials improvements: +1 Production and +1 Gold from each adjacent Herbalist, and +1 Science in return.

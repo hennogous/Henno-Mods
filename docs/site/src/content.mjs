@@ -39,6 +39,21 @@ const chapters = {
   "stage-4---specialty-goods-building": ["stage-4", "Stage 4 · Specialty goods"],
   "stage-5-services": ["services"],
 }
+// Each integration has one authoring file. Route the separately headed
+// sections to their existing locations without indexing the cards twice.
+function gameplay(name, ...headings) {
+  const parts = fs.readFileSync("../../design/gameplay/" + name + ".md", "utf8")
+    .replaceAll("\r", "").trim().split(/(?=^## )/m)
+  if (parts.length !== headings.length || parts.some((s, i) => !s.startsWith("## " + headings[i] + "\n")))
+    throw Error("Check section headings in design/gameplay/" + name + ".md")
+  return parts
+}
+const [boosts, grandEras] = gameplay("boosts", "Eurekas and Inspirations", "Grand Eras")
+const [roster, notes, credit] = gameplay("great-people", "Great People", "Supply Chains", "Portrait credit")
+export const connections = new Map(notes.split(/^### /m).slice(1).map((part) => {
+  const [name, ...lines] = part.trim().split("\n")
+  return [name, lines.join("\n").trim()]
+}))
 const documents = sources.flatMap((file) => {
   // Keep the published /Extras/ URLs while reading the lowercase source folder.
   const name =
@@ -49,6 +64,18 @@ const documents = sources.flatMap((file) => {
   const { title, draft } = parse(match[1])
   if (!title || draft) throw Error("Remove draft or untitled page from navigation: " + file)
   const doc = { file, name, title: title.replaceAll("'", "’"), markdown: match[2] }
+  if (file === "design/gameplay-integrations") {
+    doc.markdown = [
+      doc.markdown,
+      ...gameplay("pantheons", "Pantheons"), boosts,
+      ...gameplay("policies", "Economic policies"), roster,
+      ...gameplay("historic-moments", "Historic Moments"), "---", credit.slice(credit.indexOf("\n")),
+    ].map((text) => text.trim()).filter(Boolean).join("\n\n")
+  }
+  if (file === "Extras/compatibility") {
+    doc.markdown = doc.markdown.replace("<!-- Grand Eras objectives from gameplay/boosts.md -->",
+      grandEras.slice(grandEras.indexOf("\n")).trim())
+  }
   if (file === "design/social-classes")
     return { ...doc, file: framework + "/social-classes", parent: framework }
   if (file !== framework) return doc
