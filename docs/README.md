@@ -31,4 +31,6 @@ Shared rendering lives in [site/src/quarters](site/src/quarters/). The Markdown 
 
 ## Icon artwork
 
+The Gameplay Integrations page uses lossless WebP exports of the mod's Pantheon, Real Great People and Historic Moment textures. To refresh them, run `node export-integration-art.mjs "<pantheons>" "<great-people>" "<moments>"` in `docs/site` with FFmpeg on the path. Each argument points at the relevant checkout’s `Civ Supply Chains` folder. Use the same folder three times once all the textures are together. Check the atlas slot order against the icon SQL before exporting. Commit the WebP files in `assets/images/integrations/` so Pages can build independently of the mod worktrees.
+
 Keep the original PNGs in each Quarter’s folder under `site/assets/images/`. The build gives each `quarter.png` its own URL and shares other icons by filename across diagrams, cards and articles. If two files with the same name differ, give the distinct artwork its own name and update its references. The build checks for conflicts. The original PNG URLs remain available for older links.

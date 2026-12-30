@@ -29,7 +29,7 @@ On the standard trees, seven research objectives change. Two reward construction
 | Engineering | Complete two Quarters. They can be of the same type. |
 | Feudalism | Supply a Water Mill or Wind Mill next to a Granary. |
 | Naval Tradition | Supply a Textile Workshop next to a Lighthouse. |
-| Guilds | Supply two different Stage 2 industries at the same time, anywhere in your empire. |
+| Guilds | Supply two different Stage 2 supply chains at the same time, anywhere in your empire. |
 | Opera and Ballet | Supply a Fashion House next to an Amphitheater. |
 | Chemistry | Supply an Alchemist next to a University. |
 
@@ -59,15 +59,21 @@ Twelve new Great People join the usual competition in seven existing classes. An
 
 Each Pioneer needs a completed Quarter of the right type in your territory. Send Datini to the city where your Traders set out for foreign markets. Genroku and Evans spread their benefits across your empire.
 
-* **Francesco di Marco Datini** · Medieval Great Merchant. Activate in a **Tailors’ Quarter** to gain 1 Trade Route capacity. Every international Trade Route you send from this city gives it +1 Production.
-* **Yaezakiya Genroku** · Renaissance Great Merchant. Activate in an **Apothecaries’ Quarter** for 200 Gold on Standard speed. Across your empire, each domestic Trade Route importing medicines from a supplied Apothecary gives the origin an extra +1 Science and the destination +1 Gold. The origin must lack an Apothecaries’ Quarter. An Alchemist alone cannot supply this bonus.
-* **Oliver Evans** · Industrial Great Engineer. Activate in a **Bakers’ Quarter** for the Eureka for Steam Power. In every city, a Water Mill or Wind Mill gains +1 Production for a functioning Bakery and another +1 Production for a functioning Café in its Quarter.
+* **Francesco di Marco Datini** *Medieval Great Merchant*\
+  Activate in a **Tailors’ Quarter** to gain 1 Trade Route capacity. Every international Trade Route you send from this city gives it +1 Production.
+* **Yaezakiya Genroku** *Renaissance Great Merchant*\
+  Activate in an **Apothecaries’ Quarter** for 200 Gold on Standard speed. Across your empire, each domestic Trade Route importing medicines from a supplied Apothecary gives the origin an extra +1 Science and the destination +1 Gold. The origin must lack an Apothecaries’ Quarter. An Alchemist alone cannot supply this bonus.
+* **Oliver Evans** *Industrial Great Engineer*\
+  Activate in a **Bakers’ Quarter** for the Eureka for Steam Power. In every city, a Water Mill or Wind Mill gains +1 Production for a functioning Bakery and another +1 Production for a functioning Café in its Quarter.
 
 ### In the city
 
-* **Wang Zhen** · Medieval Great Engineer. Activate in a **City Center**. Granaries in cities with a Bakers’ Quarter gain +1 Food. Water Mills and Wind Mills gain +1 Production.
-* **Harry Bailly** · Medieval Great Merchant. Activate in a **Commercial Hub** to gain 1 Trade Route capacity. Each international Trade Route arriving here gives this city +1 Culture and the origin city +1 Food.
-* **Li Shizhen** · Renaissance Great Scientist. Activate in a **Campus** for the Eureka for Chemistry. Each Herbalist in your empire gains +2 Science.
+* **Wang Zhen** *Medieval Great Engineer*\
+  Activate in a **City Center**. Granaries in cities with a Bakers’ Quarter gain +1 Food. Water Mills and Wind Mills gain +1 Production.
+* **Harry Bailly** *Medieval Great Merchant*\
+  Activate in a **Commercial Hub** to gain 1 Trade Route capacity. Each international Trade Route arriving here gives this city +1 Culture and the origin city +1 Food.
+* **Li Shizhen** *Renaissance Great Scientist*\
+  Activate in a **Campus** for the Eureka for Chemistry. Each Herbalist in your empire gains +2 Science.
 
 > [!TIP]
 > Harry Bailly’s visitors can eat at the local Bakery too. If a foreign city without a Bakers’ Quarter sends a Trader to Harry’s city and the Bakery is supplied, the visitors take home +2 Food and +1 Amenity. Their host earns +1 Culture, +1 Production and +1 Gold from the two effects combined.
@@ -76,25 +82,43 @@ Each Pioneer needs a completed Quarter of the right type in your territory. Send
 
 While in command, Kılıç Ali Pasha leads naval units and Caterina Sforza leads land units. Friendly Renaissance and Industrial units of the appropriate type within two tiles gain +5 Combat Strength and +1 Movement. Retiring the commander ends that bonus.
 
-* **Kılıç Ali Pasha** · Great Admiral. Retire in a **Harbor** free of military units to gain a Caravel. All your cities gain +20% Production toward Naval Melee units.
-* **Caterina Sforza** · Great General. Retire in an **Encampment** to gain a Medic in that city, even before you unlock the unit.
+* **Kılıç Ali Pasha** *Great Admiral*\
+  Retire in a **Harbor** free of military units to gain a Caravel. All your cities gain +20% Production toward Naval Melee units.
+* **Caterina Sforza** *Great General*\
+  Retire in an **Encampment** to gain a Medic in that city, even before you unlock the unit.
 
 ### Faith and the arts
 
-**Lydia of Thyatira**, a dealer in purple cloth, and **Jianzhen**, a monk who carried medicines and aromatics to Japan, join the Classical and Medieval Great Prophet pools respectively. They found religions under the usual rules. The number of available religions stays the same.
+The two new Great Prophets found religions under the usual rules. The number of available religions stays the same.
 
-Two Great Artists bring six new Portraits, each worth +3 Culture and +2 Tourism. In the Renaissance, **Giuseppe Arcimboldo** turns flowers, fruit and vegetables into faces in *Spring*, *Summer* and *Autumn*. In the Industrial Era, **Tōshūsai Sharaku** captures three Kabuki actors in costume.
+* **Lydia of Thyatira** *Classical Great Prophet*\
+  A dealer in purple cloth, Lydia opened her home in Philippi to a community of believers.
+* **Jianzhen** *Medieval Great Prophet*\
+  The monk carried medicines and aromatic substances to Japan.
+
+Two Great Artists bring six new Portraits, each worth +3 Culture and +2 Tourism.
+
+* **Giuseppe Arcimboldo** *Renaissance Great Artist*\
+  Flowers, fruit and vegetables become faces in *Spring*, *Summer* and *Autumn*.
+* **Tōshūsai Sharaku** *Industrial Great Artist*\
+  His three prints capture Kabuki actors in costume.
 
 ## Historic Moments
 
 You can earn up to **17 Era Score** across seven illustrated Historic Moments. Each civilization keeps its own record. The Taj Mahal gives no extra Era Score for these Moments.
 
-| Historic Moment | Era Score | How to earn it |
-| --- | --- | --- |
-| **Splendid Quarter** | +2 per Quarter type | Complete a Quarter with at least +4 Production and Gold adjacency combined. |
-| **First Service** | +2 once per civilization | Establish your first active Service from any Quarter. |
-| **Thriving Quarter** | +3 per Quarter type | Have a single Quarter support an active Service at each of Stages 2, 3 and 4 at the same time. |
+### First Service
+
+Earn **+2 Era Score** once per civilization when you establish your first active Service. The Dockmaster at the Harbor could be the first, but a Storekeeper at a Granary or an Incense Bearer at a Shrine counts just as much.
+
+### Splendid Quarter
+
+Earn **+2 Era Score per Quarter type** when you complete a Quarter with at least +4 Production and Gold adjacency combined.
 
 **Splendid** rewards the site at the moment you finish the district. A Tailors’ Quarter beside Cotton, Silk, a Harbor and a Theater Square can start at +2 Production and +2 Gold. River segments count in pairs for Tailors and Apothecaries. A future Mill bonus or a yield you give a neighbor doesn’t count. If the site falls short, you can try again in another city.
 
-**Thriving** rewards what you do with the site afterwards. Remember the Dockmaster buying sailcloth? The Tailor in that same Quarter could be making vestments for a Sacristan at a neighboring Temple, while the Fashion House makes costumes for a Stage Manager at the Amphitheater. Keep all three Services active together and you’ll see a Thriving Tailors’ Quarter on your timeline. Even a Quarter that missed out on Splendid can earn it.
+### Thriving Quarter
+
+Earn **+3 Era Score per Quarter type** when a single Quarter supports an active Service at each of Stages 2, 3 and 4 at the same time.
+
+Remember the Dockmaster buying sailcloth? The Tailor in that same Quarter could be making vestments for a Sacristan at a neighboring Temple, while the Fashion House makes costumes for a Stage Manager at the Amphitheater. Keep all three Services active together and you’ll see a Thriving Tailors’ Quarter on your timeline. Even a Quarter that missed out on Splendid can earn it.

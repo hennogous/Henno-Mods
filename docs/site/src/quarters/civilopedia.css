@@ -821,6 +821,141 @@
 .inline-image ~ :is(h2, h3) {
   clear: right;
 }
+.reference .pantheons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 0;
+  margin-block: 1.4em;
+}
+.pantheons .stat-box {
+  --hairline: var(--line);
+  --wash: color-mix(in srgb, var(--rule) 7%, transparent);
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+  padding: 19px 8px;
+  margin: 0;
+  gap: 4px;
+  line-height: 1.35;
+  font-size: 16px;
+}
+.pantheons img {
+  width: 74px;
+  height: auto;
+  padding: 7px;
+  margin-bottom: 6px;
+  background: radial-gradient(#385478, #10243b 70%);
+  border: 3px ridge #c9ab73;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px #1a0d0640;
+}
+.pantheons strong,
+.great-people li > div > strong:first-child {
+  color: var(--headline);
+  font: 650 19px/1.35 var(--serif);
+}
+.great-people {
+  list-style: none;
+  padding: 0;
+}
+.great-people li {
+  display: grid;
+  grid-template-columns: clamp(68px, 8vw, 100px) 1fr;
+  gap: clamp(12px, 2vw, 25px);
+  align-items: center;
+  padding-block: 13px;
+  margin: 0;
+}
+.great-people li + li {
+  border-top: 1px solid var(--line);
+}
+.great-people li > img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 2px #27190838);
+}
+.great-people strong:first-child + em {
+  display: inline-block;
+  margin-left: 0.6em;
+  color: var(--subtitle);
+  font: 500 0.95em/1.5 "Source Sans 3 Variable", sans-serif;
+}
+.moment-series {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.reference .inline-image.moment {
+  mask: none;
+  max-width: 210px;
+  margin-top: -2.7em;
+}
+.reference .moment-series .moment {
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+.reference .inline-image.moment::before {
+  content: none;
+}
+.moment figcaption {
+  font: 600 16px/1.35 var(--serif);
+  color: var(--subtitle);
+  text-align: center;
+  margin-top: 5px;
+}
+.moment a:hover {
+  filter: brightness(1.07);
+}
+#image-viewer .inline-image:has(img[src*="/integrations/"]) {
+  background: var(--paper-grain), #deca9e;
+}
+@media (max-width: 700px) {
+  .reference .pantheons {
+    grid-template-columns: 1fr;
+  }
+  .pantheons .stat-box {
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    text-align: left;
+    padding: 14px;
+    gap: 2px 14px;
+  }
+  .pantheons img {
+    grid-row: span 3;
+    align-self: center;
+    width: 64px;
+    margin: 0;
+  }
+  .great-people li {
+    display: flow-root;
+  }
+  .great-people li > img {
+    float: left;
+    width: 76px;
+    margin: 0 12px 4px 0;
+  }
+  .great-people strong:first-child {
+    display: block;
+  }
+  .great-people strong:first-child + em {
+    margin-left: 0;
+    font-size: 15px;
+  }
+  .reference .inline-image.moment {
+    margin-top: 0;
+  }
+  .moment-series {
+    gap: 5px;
+  }
+  .moment figcaption {
+    font-size: clamp(12px, 3.2vw, 15px);
+  }
+  .moment figcaption span {
+    display: block;
+  }
+}
 #image-viewer {
   width: max-content;
   max-width: none;

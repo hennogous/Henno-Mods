@@ -4,6 +4,7 @@ import sharp from "sharp"
 import { load } from "cheerio"
 import GithubSlugger from "github-slugger"
 import { decorate } from "./icons.mjs"
+import { illustrateIntegrations } from "./integration-art.mjs"
 import { quarterDesign } from "./quarters/design.mjs"
 import { marked } from "marked"
 import { parse } from "yaml"
@@ -142,10 +143,8 @@ async function frameIllustrations($, name) {
     illustrations.add(source)
     const src = base + "illustrations/" + encodeURIComponent(path.posix.basename(source))
     img.attr({ src, width, height })
-    // Keep a direct link to the original for new tabs and readers without JavaScript.
-    const link = $('<a aria-haspopup="dialog" aria-controls="image-viewer"></a>').attr("href", src)
     const paragraph = img.parent()
-    paragraph.replaceWith($('<figure class="inline-image"></figure>').append(link.append(img)))
+    paragraph.replaceWith($('<figure class="inline-image"></figure>').append(img))
   }
 }
 
@@ -174,6 +173,7 @@ for (const { file, name, title, markdown, navTitle, anchor, parent } of document
     if (!first.html().trim()) first.remove()
     const note = $('<div class="stat-box good-to-know" role="note"><div></div></div>')
     note.children().append(quote.contents())
+    note.find('a[href^="https://"]').attr({ target: "_blank", rel: "noopener noreferrer" })
     quote.replaceWith(note)
   })
   // The layout owns the title. Keep legacy fragment links for duplicate H1s.
@@ -196,6 +196,12 @@ for (const { file, name, title, markdown, navTitle, anchor, parent } of document
     sections[0].label = "Mod sources"
     sections.unshift(...rows)
   }
+  if (key === "gameplay-integrations") illustrateIntegrations($, designs)
+  // Keep the full-size image accessible in new tabs and without JavaScript.
+  $("figure.inline-image > img").each((_, el) => {
+    const link = $('<a aria-haspopup="dialog" aria-controls="image-viewer"></a>')
+    $(el).wrap(link.attr("href", $(el).attr("src")))
+  })
   $("table").wrap('<div class="table"></div>')
   $("li")
     .filter((_, el) => $(el).text().trimStart().startsWith("Maintenance cost:"))

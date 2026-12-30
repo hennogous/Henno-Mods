@@ -214,6 +214,9 @@ for (const term of [
 assert(!transactionText.includes("Back to"))
 assert(!transactionText.includes("[!TIP]"))
 const transactions = load(read(framework + "/transactions/index.html"))
+const ruivo = transactions('.good-to-know a[href*="3429735059"]')
+assert.equal(ruivo.attr("target"), "_blank")
+assert(ruivo.attr("rel").includes("noopener"))
 const paymentNote = transactions('.reference .good-to-know.stat-box[role="note"]').filter((_, el) =>
   transactions(el).text().includes("Taxes & Politics"),
 )
@@ -320,6 +323,13 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
         .map((el) => $(el).text().trim()),
       ["Setup & multiplayer", "Gameplay", "UI", "AI"],
     )
+  }
+  if (path === "design/gameplay-integrations/") {
+    const art = $(".reference img[src*='/images/integrations/']")
+    assert.equal(new Set(art.toArray().map((el) => el.attribs.src)).size, 22)
+    assert.equal($(".pantheons > li > img").length, 3)
+    assert.equal($(".great-people > li > img").length, 12)
+    assert.equal($(".moment > a > img[alt]").length, 7)
   }
   if (path === "design/materials/") {
     const counts = Object.values(designs).flatMap(({ cells }) => cells.map((items) => items.length))
