@@ -129,7 +129,17 @@ const serviceCards = buyers.filter((b) => b.job).map((service) => ({
                 <h3>Requirements</h3>
                 <div class="stat-group">
                   <h4>{makers[i].technology ? "Technology" : "Civic"}</h4>
-                  <div data-grand-eras={makers[i].grandService?.name}>{makers[i].civic}</div>
+                  <div class="item">
+                    <img
+                      loading="lazy"
+                      src={q.src(makers[i].unlockIcon)}
+                      data-grand-eras={makers[i].grandService?.art}
+                      alt=""
+                      width="50"
+                      height="50"
+                    />
+                    <span data-grand-eras={makers[i].grandService?.name}>{makers[i].civic}</span>
+                  </div>
                 </div>
                 <div class="stat-group">
                   <h4>{service.district ? "Customer building" : "Wonder"}</h4>

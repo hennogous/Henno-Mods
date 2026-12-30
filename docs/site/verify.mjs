@@ -278,6 +278,13 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       assert.equal(card.length, 1, icon)
       assert.equal(card.find("h2").text(), $(job).text())
       assert.equal(card.find(".portrait .job-icon").attr("src"), icon)
+      const unlock = card.find(".stat-group").first().find(".item")
+      const research = unlock.find("img")
+      assert.equal(research.length, 1, key)
+      const ticket = $('.schematic figure image[href="' + research.attr("src") + '"]').parent()
+      assert.equal(ticket.length, 1, key)
+      assert.equal(ticket.find(".civic-name").toArray().map(el => $(el).text()).join(" "), unlock.text().trim(), key)
+      assert.equal(research.attr("data-grand-eras"), ticket.find("image").attr("data-grand-eras"), key)
       assert($(`.service-list a[href="#card-service-${key}"] img[src="${icon}"]`).length, icon)
       assert.deepEqual(
         card

@@ -397,11 +397,9 @@ export function illustration(q, links) {
       )
     )
   }
-  function civic(x, y, key, lines) {
-    const maker = makers.find((m) => m.civic === lines.join(" "))
-    if (!maker || (maker.grandService && lines.length !== 1))
-      throw Error("Review civic artwork for " + key)
-    const alternate = maker.grandService
+  function civic(x, y, { unlockIcon: key, civic: name, grandService: alternate }) {
+    const lines = ["faires", "naval", "opera"].includes(key) ? name.split(/ (?=\S+$)/) : [name]
+    if (alternate && lines.length !== 1) throw Error("Review Grand Eras line breaks for " + key)
     return part(
       key,
       panel(x - 90, y, 180, lines.length === 1 ? 122 : 147, "civic") +
@@ -444,7 +442,7 @@ export function illustration(q, links) {
   }
   function innkeeper() {
     return (
-      civic(221, 1465, "faires", ["Medieval", "Faires"]) +
+      civic(221, 1465, makers[1]) +
       part(
         "inn",
         path("M221 1310V1240", "service", false) +
@@ -460,15 +458,7 @@ export function illustration(q, links) {
     // Leave space below an extended Base panel by shortening the civic connector.
     const offset = baseLayout.extra ? 14 : 0
     const harbor =
-      civic(
-        221,
-        321 + offset,
-        ...(mills
-          ? ["feudal", ["Feudalism"]]
-          : apoth
-            ? ["mysticism", ["Mysticism"]]
-            : ["naval", ["Naval", "Tradition"]]),
-      ) +
+      civic(221, 321 + offset, makers[0]) +
       district(light, 63, 600) +
       part(
         light.job[0],
@@ -511,11 +501,6 @@ export function illustration(q, links) {
       )
     )
   }
-  function southUnlock() {
-    return apoth
-      ? civic(266, 1512, "gunpowder", ["Gunpowder"])
-      : civic(266, 1512, "divine", ["Divine Right"])
-  }
   function bottomBonus(id, x, outgoing, incoming) {
     return part(
       id,
@@ -544,7 +529,7 @@ export function illustration(q, links) {
             amount(775, 1460, perCitizen, makers[1].to, 25),
           [700, 1266, 167, 232],
         ) +
-        southUnlock() +
+        civic(266, 1512, makers[1]) +
         part(
           southBuyer.job[0],
           path("M359 1575H716", "service", false) +
@@ -599,7 +584,7 @@ export function illustration(q, links) {
     const university = buyers[3]
     return (
       district(university, 1961, top) +
-      civic(2121, top + 387, "chemistry", ["Chemistry"]) +
+      civic(2121, top + 387, makers[2]) +
       part(
         "pharmacologist",
         path(`M2121 ${top + 285}v-24`, "service", false) +
@@ -679,7 +664,7 @@ export function illustration(q, links) {
     return (
       venues +
       bottom +
-      civic(2121, 1285, "urban", ["Urbanization"]) +
+      civic(2121, 1285, makers[2]) +
       sharedUnlock("leisureUnlock", 1281, venueTop[1] + 244 + serviceHeight + 4, bonus("zoo")) +
       part(
         "cafeSale",
@@ -702,7 +687,7 @@ export function illustration(q, links) {
     const [upper, lower] = saleRows.map((y) => y - 28)
     const square =
       district(amph, 1961, 415) +
-      civic(2121, 802, "opera", ["Opera and", "Ballet"]) +
+      civic(2121, 802, makers[2]) +
       sharedUnlock("wonderUnlock", 952, wonderTop[0] - 6, bonus("bolshoi")) +
       part(
         "stage",

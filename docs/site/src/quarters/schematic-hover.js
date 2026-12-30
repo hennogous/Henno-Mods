@@ -33,11 +33,6 @@ export function graph({ id, first, makers, buyers, mills }) {
     specialMode: ["specialSupply", specialty],
   }
   const services = []
-  const unlocks = {
-    bakers: ["feudal", "faires", "urban"],
-    apothecaries: ["mysticism", "gunpowder", "chemistry"],
-    tailors: ["naval", "divine", "opera"],
-  }[id]
   for (const b of buyers) {
     if (b.district) exchanges.push(["quarter", b.district + "Bonus", b.district])
     const row = b.i ? [makers[b.i].key] : [...suppliers]
@@ -51,7 +46,7 @@ export function graph({ id, first, makers, buyers, mills }) {
     row.push(...branches, b.key)
     if (b.job) {
       const service = !b.district ? "wonderUnlock" : b.key === "amphitheater" ? "stage" : b.job[0]
-      row.push(unlocks[b.i], service)
+      row.push(makers[b.i].unlockIcon, service)
       if (mills && b.i === 2 && b.district !== "garden") row.push("leisureUnlock")
       services.push(service)
       if (b.district) context[service] = [b.district]

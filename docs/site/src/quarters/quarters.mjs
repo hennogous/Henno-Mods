@@ -45,6 +45,19 @@ const layouts = {
     improvements: [["plantation", "camp", "boats"], ["mine"]],
   },
 }
+// The card, diagram and hover graph share a stable icon key. Grand Eras
+// swaps the displayed art without changing the Service's connections.
+const serviceIcons = {
+  CIVIC_FEUDALISM: "feudal",
+  CIVIC_MEDIEVAL_FAIRES: "faires",
+  CIVIC_URBANIZATION: "urban",
+  CIVIC_NAVAL_TRADITION: "naval",
+  CIVIC_DIVINE_RIGHT: "divine",
+  CIVIC_OPERA_BALLET: "opera",
+  CIVIC_MYSTICISM: "mysticism",
+  TECH_GUNPOWDER: "gunpowder",
+  TECH_CHEMISTRY: "chemistry",
+}
 const titleCase = (key) =>
   key
     .toLowerCase()
@@ -109,6 +122,7 @@ export function model(id) {
     const entries = rules[["first", "second", "third"][i]]
     const sale = b.effects.find((e) => e.customers)
     const service = b.effects.find((e) => e.unlock)
+    if (!serviceIcons[service.unlock]) throw Error("Missing Service unlock art for " + service.unlock)
     const worker = b.effects.find((e) => e.citizen_yields)
     const amenity = b.effects.find((e) => e.city_amenities || e.amenities)
     const [[receipt, rate]] = Object.entries(
@@ -129,6 +143,7 @@ export function model(id) {
       interval: sale.population_interval,
       customers: sale.customers,
       service,
+      unlockIcon: serviceIcons[service.unlock],
       civic: unlockName(service.unlock),
       technology: service.unlock.startsWith("TECH_"),
       unlock: b.prerequisite && unlockName(b.prerequisite),
