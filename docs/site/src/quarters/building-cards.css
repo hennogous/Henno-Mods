@@ -666,9 +666,11 @@ dialog.building-card {
 }
 /* Match the Quarter lens pin's 256/383 artwork and 6px vertical offset. */
 :is(.building-card, .rule-services) .job-icon,
+.pantheons img,
 .good-to-know {
   --service-medallion: url("./ui/CSC_ServiceMedallion.webp") center / contain no-repeat;
 }
+.pantheons img,
 :is(.building-card, .rule-services) .job-icon {
   background: var(--service-medallion);
 }

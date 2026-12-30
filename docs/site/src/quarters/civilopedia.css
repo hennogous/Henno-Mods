@@ -841,17 +841,12 @@
   font-size: 16px;
 }
 .pantheons img {
-  width: 74px;
+  --badge-size: 88px;
+  width: var(--badge-size);
   height: auto;
-  padding: 10px;
-  margin-bottom: 6px;
-  /* Keep the brass bevel concentric, including at the smaller mobile size. */
-  background: radial-gradient(circle closest-side,
-    #385478, #10243b calc(100% - 5px),
-    #624424 calc(100% - 4px), #e2bc78 calc(100% - 3px),
-    #f6dda0 calc(100% - 2px), #a87b41 calc(100% - 1px), #54361c);
-  border-radius: 50%;
-  box-shadow: 0 2px 4px #1a0d0640;
+  /* Match the tip's 56% pictogram inside the medallion's transparent edges. */
+  padding: calc(var(--badge-size) * 0.22);
+  margin-bottom: 2px;
 }
 .pantheons strong,
 .great-people li > div > strong:first-child {
@@ -981,7 +976,7 @@
   .pantheons img {
     grid-row: span 2;
     align-self: center;
-    width: clamp(56px, 20vw - 8px, 64px);
+    --badge-size: clamp(56px, 20vw - 8px, 64px);
     margin: 0;
   }
   .pantheons span:first-of-type {
