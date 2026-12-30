@@ -107,6 +107,25 @@ const documents = sources.flatMap((file) => {
 })
 const files = documents.map((doc) => doc.file)
 
+// Guilds has three different replacements. Index the published compatibility
+// table by what it unlocks, never by the standard research name alone.
+const compatibility = documents.find((doc) => doc.file === "Extras/compatibility")
+const research = marked.lexer(compatibility.markdown).find(
+  (token) => token.type === "table" && token.header[2]?.text === "Grand Eras unlock",
+)
+if (!research) throw Error("Missing Grand Eras unlock table in design/extras/compatibility.md")
+export const grandEraUnlocks = new Map()
+for (const [subjects, standard, replacement] of research.rows) {
+  if (!/^[A-Za-z ]+$/.test(replacement.text))
+    throw Error("Check Grand Eras research name and artwork for " + replacement.text)
+  const unlock = {
+    standard: standard.text,
+    name: replacement.text,
+    art: base + "images/grand-eras/" + replacement.text.replaceAll(" ", "-") + ".webp",
+  }
+  for (const name of subjects.text.split(/, | and /)) grandEraUnlocks.set(name, unlock)
+}
+
 export const designs = Object.fromEntries(
   documents
     .filter(({ file }) => file.startsWith("quarters/"))

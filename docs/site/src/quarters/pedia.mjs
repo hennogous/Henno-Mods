@@ -173,11 +173,17 @@ export function pedia(q) {
     ]
   }
 
+  function serviceResearch(maker) {
+    const name = inline(maker.civic)
+    return maker.grandService
+      ? `<span data-grand-eras="${maker.grandService.name}">${name}</span>`
+      : name
+  }
   function serviceBody(services, linkCards = false) {
-    const key = makers[services[0].i].key
-    const rule = makers[services[0].i].rules.find((r) => /^At /.test(r.text ?? r))
+    const maker = makers[services[0].i]
+    const { key, civic } = maker
+    const rule = maker.rules.find((r) => /^At /.test(r.text ?? r))
     if (!rule) throw Error("Missing Service rule for " + key)
-    const civic = makers[services[0].i].civic
     const bullets = (rule.children ?? [rule.slice(("At " + civic + ", ").length)]).filter((text) =>
       services.some((b) => text.includes(b.job[1])),
     )
@@ -199,7 +205,7 @@ export function pedia(q) {
         : badge
       return "<li>" + linkedBadge + "<span>" + keepAmounts(line) + "</span></li>"
     })
-    return "<p>At " + inline(civic) + ':</p><ul class="service-list">' + rows.join("") + "</ul>"
+    return "<p>At " + serviceResearch(maker) + ':</p><ul class="service-list">' + rows.join("") + "</ul>"
   }
 
   function chapter(prefix, id, narrative = false) {
@@ -226,16 +232,25 @@ export function pedia(q) {
     const prefix = "LOC_PEDIA_BUILDINGS_PAGE_" + id + "_CHAPTER_"
     if (resolve("LOC_" + id + "_NAME") !== customer.job[1])
       throw Error("Service mismatch for " + id)
+    const maker = makers[customer.i]
+    const description = resolve("LOC_" + id + "_DESCRIPTION")
+    if (maker.grandService && !description.startsWith("At " + maker.civic + ","))
+      throw Error("Check Service unlock in " + id)
     return [
       {
         heading: "Description",
-        paragraphs: resolve("LOC_" + id + "_DESCRIPTION").split(/(?:\[NEWLINE\])+/),
+        paragraphs: description.split(/(?:\[NEWLINE\])+/),
       },
       chapter(prefix, "CSCHAIN"),
       chapter(prefix, "HISTORY"),
     ].map(({ heading, paragraphs }) => ({
       heading,
-      body: paragraphs.map((p) => "<p>" + references(keepAmounts(inline(p))) + "</p>").join(""),
+      body: paragraphs.map((p) => {
+        let body = references(keepAmounts(inline(p)))
+        if (heading === "Description" && maker.grandService)
+          body = body.replace("At " + maker.civic + ",", "At " + serviceResearch(maker) + ",")
+        return "<p>" + body + "</p>"
+      }).join(""),
     }))
   }
 

@@ -38,7 +38,9 @@ export function quarterArticle(q, html) {
         continue
       }
       const term = label === "Costs" ? "Cost" : label.replace(/:$/, "")
-      panel.find("dl").append(`<div><dt>${term}</dt><dd>${value}</dd></div>`)
+      const alternate = label === "Unlocks at" && q.makers[i - 1]?.grandBuilding
+      const alt = alternate ? ` data-grand-eras="${alternate.name}"` : ""
+      panel.find("dl").append(`<div><dt>${term}</dt><dd${alt}>${value}</dd></div>`)
       row.remove()
     }
 

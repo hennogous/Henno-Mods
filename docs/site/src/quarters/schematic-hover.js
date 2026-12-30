@@ -94,6 +94,7 @@ export function watchSchematic(svg) {
   const settings = svg.closest("main").querySelector(".layers")
   const layers = { transactions: true, adjacencies: true, yields: true }
   settings?.addEventListener("change", ({ target }) => {
+    if (!Object.hasOwn(layers, target.name)) return
     layers[target.name] = target.checked
     svg.classList.toggle("hide-" + target.name, !target.checked)
     show()

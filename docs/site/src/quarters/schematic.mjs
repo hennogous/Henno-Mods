@@ -9,10 +9,12 @@ export function illustration(q, links) {
   const bonus = (key) => buyers.find((b) => b.key === key).benefit
   const apoth = q.id === "apothecaries"
   // All dimensions, including labels and arrowheads, scale with the viewBox.
-  const label = (x, y, s, size = 26, style = "") =>
-    `<text x="${x}" y="${y}" font-size="${size}" class="${style}">${s}</text>`
-  const icon = (x, y, k, d) =>
-    `<image x="${x - d / 2}" y="${y - d / 2}" width="${d}" height="${d}" href="${q.src(k)}"/>`
+  const label = (x, y, s, size = 26, style = "", alternate) =>
+    `<text x="${x}" y="${y}" font-size="${size}" class="${style}"` +
+    (alternate ? ` data-grand-eras="${alternate}"` : "") + `>${s}</text>`
+  const icon = (x, y, k, d, alternate) =>
+    `<image x="${x - d / 2}" y="${y - d / 2}" width="${d}" height="${d}" href="${q.src(k)}"` +
+    (alternate ? ` data-grand-eras="${alternate}"` : "") + "/>"
   const translate = (x, y, s) => `<g transform="translate(${x} ${y})">${s}</g>`
   // Match the lens badge in the building cards. Centre the whole pair using
   // its rendered SVG bounds, including the actual width of the serif name.
@@ -396,13 +398,17 @@ export function illustration(q, links) {
     )
   }
   function civic(x, y, key, lines) {
-    if (!makers.some((m) => m.civic === lines.join(" ")))
+    const maker = makers.find((m) => m.civic === lines.join(" "))
+    if (!maker || (maker.grandService && lines.length !== 1))
       throw Error("Review civic artwork for " + key)
+    const alternate = maker.grandService
     return part(
       key,
       panel(x - 90, y, 180, lines.length === 1 ? 122 : 147, "civic") +
-        icon(x, y + 42, key, 58) +
-        lines.map((s, i) => label(x, y + 100 + i * 28, s, 25, "headline civic-name")).join(""),
+        icon(x, y + 42, key, 58, alternate?.art) +
+        lines.map((s, i) =>
+          label(x, y + 100 + i * 28, s, 25, "headline civic-name", alternate?.name),
+        ).join(""),
     )
   }
   // A +1 and its icon span 59 drawing units. Keep a 13-unit gap, allowing

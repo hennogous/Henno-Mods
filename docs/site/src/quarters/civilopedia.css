@@ -150,9 +150,11 @@
   filter: brightness(2.6);
 }
 .civilopedia .schematic {
+  position: relative;
+  padding-top: 32px;
   width: 100%;
   /* Fit the drawing between the title and footer with room for its caption. */
-  max-width: clamp(790px, calc((100dvh - 267px) * 1.39), 1270px);
+  max-width: clamp(790px, calc((100dvh - 299px) * 1.39), 1270px);
   margin: 0 auto auto;
 }
 .civilopedia .schematic figcaption {
@@ -215,7 +217,7 @@
   align-items: center;
   gap: 20px;
   text-align: center;
-  width: min(100% - 88px, 720px);
+  width: min(100%, 720px);
   margin: 0 auto;
   font: 720 clamp(23px, 2.3vw, 34px)/1.14 var(--serif);
   font-variant: small-caps;
@@ -610,6 +612,18 @@
   top: 0;
   z-index: 2;
 }
+.civilopedia .research-mode {
+  position: absolute;
+  top: 0;
+  right: 48px;
+  line-height: 38px;
+  color: var(--subtitle);
+  font-size: 15px;
+  font-weight: 650;
+}
+.civilopedia .layers summary::-webkit-details-marker {
+  display: none;
+}
 .civilopedia .layers summary {
   display: grid;
   place-items: center;
@@ -634,7 +648,7 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  min-width: 185px;
+  min-width: 204px;
   padding: 10px 14px;
   border: 1px solid #c79962;
   background: linear-gradient(#243b52, #102138);
@@ -662,6 +676,10 @@
   width: 17px;
   height: 17px;
   margin: 0;
+}
+.civilopedia .layer-menu label:last-child {
+  border-top: 1px solid #caac7766;
+  padding-top: 5px;
 }
 /* Hide the arrows, their amounts and their transparent hover targets together. */
 .civilopedia .hide-transactions .transaction-layer,
@@ -1103,7 +1121,7 @@
 /* With no fragment, show just the drawing. A bookmarked heading inside
    the text reveals its panel before the browser scrolls to the target. */
 #full-text:not(:target, :has(:target)),
-main:has(#full-text:target, #full-text :target) :is(#schematic, .layers) {
+main:has(#full-text:target, #full-text :target) #schematic {
   display: none;
 }
 #schematic,

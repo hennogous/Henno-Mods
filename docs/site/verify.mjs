@@ -806,7 +806,43 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     assert.equal(exchanges.length, 2)
     assert.match(exchanges.first().text(), /Base Materials improvements/)
     assert.match(exchanges.last().text(), /Specialty Materials improvements/)
-    assert.equal($(".layers input:checked").length, 3)
+    assert.equal($(".page-heading .layers").length, 0)
+    assert.equal($("#schematic .layers input:checked").length, 3)
+    assert.equal($('#schematic .layers input[name="grand-eras"]:not(:checked)').length, 1)
+    // Test the published markup independently of the compatibility table parser.
+    // These are the changed building and Service unlocks in ModSupport_6T.sql.
+    const [buildings, jobs] = {
+      bakers: [{ bakery: "Merchant Leagues" }, { Conservation: ["grounds", "ride", "hort"] }],
+      tailors: [{ tailor: "Estates" }, { Patronage: ["sacristan"] }],
+      apothecaries: [
+        { herbalist: "Calendar", apothecary: "Monasticism", alchemist: "Alchemy" },
+        { Consecration: ["bearer"], "Metal Casting": ["surgeon"], Medicine: ["pharmacologist"] },
+      ],
+    }[id]
+    for (const [building, name] of Object.entries(buildings)) {
+      const req = $("#card-" + building + " .prereqs")
+      assert.equal(req.find("span[data-grand-eras]").attr("data-grand-eras"), name)
+      assert.equal($("#full-text dd[data-grand-eras='" + name + "']").length, 1)
+      if (building === "alchemist")
+        assert.equal(req.find("h4[data-grand-eras]").attr("data-grand-eras"), "Technology")
+    }
+    for (const [name, badges] of Object.entries(jobs)) {
+      const selector = '[data-grand-eras="' + name + '"]'
+      assert.equal($(".schematic .civic-name" + selector).length, 1)
+      assert.equal($("#full-text .rule-services " + selector).length, 1)
+      assert.equal($("dialog[data-building] .chapter " + selector).length, badges.length + 1)
+      for (const badge of badges) {
+        const card = $("#card-service-" + badge)
+        assert.equal(card.find(".facts " + selector).length, 1)
+        assert.equal(card.find(".chapter " + selector).length, 1)
+      }
+    }
+    for (const name of [...Object.values(buildings), ...Object.keys(jobs)]) {
+      const art = base + "images/grand-eras/" + name.replaceAll(" ", "-") + ".webp"
+      const tag = name in jobs ? ".schematic image" : ".prereqs img"
+      assert.equal($(tag + '[data-grand-eras="' + art + '"]').length, 1)
+      assert(fs.existsSync("dist/" + art.slice(base.length)), art)
+    }
     assert.equal($(".schematic :is(.producer-name, .building-row) circle").length, 0)
     assert.equal(
       $(".schematic .producer-name image, .mill-panel .building-row image").length,

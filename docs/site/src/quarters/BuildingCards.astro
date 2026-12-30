@@ -129,7 +129,7 @@ const serviceCards = buyers.filter((b) => b.job).map((service) => ({
                 <h3>Requirements</h3>
                 <div class="stat-group">
                   <h4>{makers[i].technology ? "Technology" : "Civic"}</h4>
-                  <div>{makers[i].civic}</div>
+                  <div data-grand-eras={makers[i].grandService?.name}>{makers[i].civic}</div>
                 </div>
                 <div class="stat-group">
                   <h4>{service.district ? "Customer building" : "Wonder"}</h4>
@@ -205,10 +205,12 @@ const serviceCards = buyers.filter((b) => b.job).map((service) => ({
                     <Fragment set:html={icon("quarter")} />
                     {host}
                   </a>
-                  <h4>{producer.technologyRequired ? "Technology" : "Civic"}</h4>
+                  <h4 data-grand-eras={producer.grandBuilding?.name === "Alchemy" ? "Technology" : undefined}>
+                    {producer.technologyRequired ? "Technology" : "Civic"}
+                  </h4>
                   <div class="item">
-                    <img loading="lazy" src={q.unlockArt(producer.unlock)} alt="" width="50" height="50" />
-                    {producer.unlock}
+                    <img loading="lazy" src={q.unlockArt(producer.unlock)} data-grand-eras={producer.grandBuilding?.art} alt="" width="50" height="50" />
+                    <span data-grand-eras={producer.grandBuilding?.name}>{producer.unlock}</span>
                   </div>
                   {q.mills && i === 0 && (
                     <Fragment>

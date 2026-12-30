@@ -42,7 +42,7 @@ This optional game mode makes improved materials more valuable. An Industry doub
 
 ### Grand Eras
 
-The Quarter pages show the standard research tree. With [6T – Grand Eras](https://steamcommunity.com/sharedfiles/filedetails/?id=2769967307), use these unlocks instead. Construction costs, building prerequisites and local supply requirements stay the same.
+Enable [6T – Grand Eras](https://steamcommunity.com/sharedfiles/filedetails/?id=2769967307) in the schematic settings to see JNR’s research tree on the Quarter pages. Construction costs, building prerequisites and local supply requirements stay the same.
 
 | Building, Service or policy | Standard unlock | Grand Eras unlock |
 | --- | --- | --- |

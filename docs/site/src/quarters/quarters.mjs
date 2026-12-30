@@ -1,4 +1,4 @@
-import { designs } from "../content.mjs"
+import { designs, grandEraUnlocks } from "../content.mjs"
 import { base, iconUrl } from "../../settings.mjs"
 
 // Visual order, artwork keys, and district labels belong to the drawing.
@@ -54,6 +54,12 @@ const titleCase = (key) =>
 function unlockName(id) {
   if (id === "CIVIC_OPERA_BALLET") return "Opera and Ballet"
   return titleCase(id.replace(/^(CIVIC|TECH)_/, ""))
+}
+function grandEras(subject, standard) {
+  const replacement = grandEraUnlocks.get(subject)
+  if (replacement && replacement.standard !== standard)
+    throw Error("Check the Grand Eras compatibility row for " + subject)
+  return replacement
 }
 const yieldKey = (name) => name.replace(/^YIELD_/, "").toLowerCase()
 
@@ -127,6 +133,7 @@ export function model(id) {
       technology: service.unlock.startsWith("TECH_"),
       unlock: b.prerequisite && unlockName(b.prerequisite),
       technologyRequired: b.prerequisite?.startsWith("TECH_"),
+      grandBuilding: b.prerequisite && grandEras(b.name, unlockName(b.prerequisite)),
       maintenance: b.maintenance_gold,
       cost: b.cost,
       slots: worker?.citizen_slots,
@@ -159,6 +166,14 @@ export function model(id) {
   })
   if (buyers.length !== makers.flatMap((m) => m.customers).length)
     throw Error("Missing customer artwork for " + id)
+  // A single connector serves all the Services of a stage, including the Garden.
+  for (const maker of makers) {
+    const jobs = buyers.filter((b) => b.i === maker.i && b.job)
+    const unlocks = jobs.map((b) => grandEras(b.job[1], maker.civic))
+    if (new Set(unlocks.map((u) => u?.name)).size > 1)
+      throw Error("Split the Grand Eras Service connector for " + maker.title)
+    maker.grandService = unlocks[0]
+  }
   // Alternative mills share one exchange on the schematic. Each has a separate
   // requirement, terrain condition, history and card, never two simultaneous sales.
   const mills = !!spec.buildings[0].alternatives

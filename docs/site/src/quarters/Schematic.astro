@@ -15,6 +15,40 @@ const arrows = {
 ---
 
 <div class="schematic" id="schematic" role="tabpanel" aria-labelledby="schematic-tab">
+  <details class="layers">
+    <summary aria-label="Schematic settings" title="Schematic settings">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M10 2h4l.6 2.6 1.8.8 2.3-1.5 2.8 2.9-1.5 2.3.8 1.8 2.2.5v3.2l-2.2.5-.8 1.8 1.5 2.3-2.8 2.9-2.3-1.5-1.8.8L14 24h-4l-.6-2.6-1.8-.8-2.3 1.5-2.8-2.9L4 16.9l-.8-1.8-2.2-.5v-3.2l2.2-.5.8-1.8-1.5-2.3 2.8-2.9 2.3 1.5 1.8-.8Z"
+          transform="translate(0 -1)"
+        />
+        <circle cx="12" cy="12" r="3.8" />
+      </svg>
+    </summary>
+    <div class="layer-menu">
+      <strong>Schematic settings</strong>
+      <label>
+        <input type="checkbox" name="transactions" checked autocomplete="off" /> Transactions
+      </label>
+      <label>
+        <input type="checkbox" name="adjacencies" checked autocomplete="off" /> Adjacencies
+      </label>
+      <label>
+        <input type="checkbox" name="yields" checked autocomplete="off" /> Yields
+      </label>
+      <label>
+        <input type="checkbox" name="grand-eras" autocomplete="off" /> 6T – Grand Eras
+      </label>
+    </div>
+  </details>
+  <span class="research-mode" hidden>6T – Grand Eras</span>
   <figure>
     <svg
       role="group"
@@ -56,7 +90,7 @@ const arrows = {
   .schematic figure {
     margin: 0;
   }
-  .schematic svg {
+  .schematic figure svg {
     display: block;
     width: 100%;
     pointer-events: none;
@@ -168,9 +202,45 @@ const arrows = {
   const diagram = document.querySelector<SVGSVGElement>(".civilopedia .schematic figure svg")
   if (diagram) watchSchematic(diagram)
 
-  const layers = document.querySelector<HTMLDetailsElement>(".schematic-heading .layers")
+  const layers = document.querySelector<HTMLDetailsElement>(".schematic .layers")
   if (layers) {
     const summary = layers.querySelector("summary")!
+    const option = layers.querySelector<HTMLInputElement>('[name="grand-eras"]')!
+    const mode = document.querySelector<HTMLElement>(".research-mode")!
+    // Keep the original text and image URLs so switching trees never rebuilds
+    // a card or loses the hover targets, history, or keyboard focus.
+    const changes = Array.from(document.querySelectorAll("main [data-grand-eras]"), (el) => {
+      const attr = el.localName === "image" ? "href" : el.localName === "img" ? "src" : null
+      const original = attr ? el.getAttribute(attr)! : el.textContent!
+      const alternate = el.getAttribute("data-grand-eras")!
+      return (enabled: boolean) => {
+        const value = enabled ? alternate : original
+        if (attr) el.setAttribute(attr, value)
+        else el.textContent = value
+      }
+    })
+    function syncResearch() {
+      mode.hidden = !option.checked
+      changes.forEach((apply) => apply(option.checked))
+    }
+    // Keep the player's research tree while comparing Quarters in this tab.
+    const key = "csc-grand-eras"
+    function restoreResearch() {
+      try {
+        option.checked = sessionStorage.getItem(key) === "true"
+      } catch {
+        // Storage is optional. The toggle still works on this page.
+      }
+      if (mode.hidden === option.checked) syncResearch()
+    }
+    restoreResearch()
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) restoreResearch()
+    })
+    option.addEventListener("change", () => {
+      syncResearch()
+      try { sessionStorage.setItem(key, String(option.checked)) } catch {}
+    })
     document.addEventListener("click", (event) => {
       if (!layers.contains(event.target as Node)) layers.open = false
     })
