@@ -2,7 +2,6 @@
 title: Civ Supply Chains
 ---
 
-# Civ Supply Chains
 ## Mod Design Overview
 
 ![Purple-roofed workshops around the fountain in the Tailors’ Quarter](images/tailors-plaza.webp)

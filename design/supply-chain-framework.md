@@ -21,11 +21,13 @@ Everything you see in the schematic below will make sense in a while, and this s
 In order to simplify gameplay with this mod later on, many strategic decisions have been frontloaded into the placement of Quarters. This is the main reason for the extensive use of adjacencies to guide players to place their Quarters adjacent to resources that feed the supply chain (stage 1), as well as the districts with which each Quarter later interacts.
 
 > [!TIP]
-> Adjacencies from specific resources employ a custom adjacency system that allows for more granular control of adjacencies. This system is based on Ruivo's excellent [[https://steamcommunity.com/workshop/filedetails/?id=3429735059|Modular Adjacency Bonuses]] mod, so a big thanks to them for their support and excellent work!
+> Adjacencies from specific resources employ a custom adjacency system that allows for more granular control of adjacencies than what the standard game allows. This system is based on Ruivo's excellent [[https://steamcommunity.com/workshop/filedetails/?id=3429735059|Modular Adjacency Bonuses]] mod, so a big thanks to them for their support and excellent work!
 
 [[design/gameplay-integrations#economic-policies|Economic policies]] can double a Quarter’s adjacency bonuses. Returns to adjacent districts follow the receiving district’s policies.
 
 This adjacency-driven configuration then sets up the more detailed transactions between supply chain actors that unfold as the player progresses through the build trees of the respective districts, as well as the tech / civic trees. Decisions in the middle part of the gameplay of the mod (stages 2-5) are therefore mostly driven by opportunity cost, prioritisation of further investment in Quarters, along with specialist management, rather than detailed micro-management of transactions for each Quarter in a potentially wide empire.
+
+### Transactions
 
 The mod introduces the concept of a transaction as an atomic pattern for the yields provided by an interaction between adjacent actors in a supply chain, and is an abstract modelling of the concepts of Supply, Demand and Payment.
 
@@ -94,7 +96,7 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 
    Adjacent buildings can trade without improved materials. Stage 2 buildings buy from adjacent Base Materials improvements. Stage 4 buildings buy from adjacent Specialty Materials improvements.
 
-### Stage 2 – Intermediary goods building
+## Stage 2 – Intermediary goods building
 
 Procures various Base Materials from stage 1 suppliers and processes those into intermediary goods (e.g. flour, textiles) to sell to customers. These customers could be both downstream actors in its supply chain for further processing (stages 3 and 4), as well as consumers for direct use.
 
@@ -114,7 +116,7 @@ Procures various Base Materials from stage 1 suppliers and processes those into 
       * The Service grants its benefit and adds one Citizen slot unless the host is the City Center.
       * The Service also provides +1 Great Person point per turn of the relevant type.
 
-### Stage 3 – Consumer goods building
+## Stage 3 – Consumer goods building
 
 Procures intermediary goods from a stage 2 supplier in the Quarter, and processes those into consumer goods (e.g. Bakery, Tailor, Carpenter) ready for sale to the general city population.
 
@@ -141,7 +143,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
    * +1 Production and +1 Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 Amenity to the origin city in return, if the stage 3 building is locally supplied and the origin city does not have a Quarter of this type.
       * Trade routes allow sales even without an adjacent customer building.
 
-### Stage 4 - Specialty goods building
+## Stage 4 - Specialty goods building
 
 Procures intermediary goods from a stage 2 supplier in the Quarter and various Specialty Materials from stage 1 suppliers, and transforms them into specialty goods (e.g. Café, Fashion House, Luthier) for sale to select customers.
 

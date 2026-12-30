@@ -18,6 +18,7 @@ class DesignSourceTests(unittest.TestCase):
             text = "Introduction\n\n| Base Materials | *Sheep* |\n* +1 Culture\n   * On Hills\n"
             original = digest(text)
             self.assertEqual(original, digest(text.replace("Introduction", "New opening")))
+            self.assertEqual(original, digest("### Overview\n" + text.replace("* +1", "### Benefits\n\n* +1")))
             self.assertEqual(original, digest(text.replace("Sheep", "Wool (Sheep)")))
             for old, new in [("*Sheep*", "Sheep"), ("Sheep", "Cattle"), ("+1", "+2"),
                              ("Culture", "Food"), ("   *", "*"), ("Hills", "River")]:

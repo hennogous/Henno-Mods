@@ -27,7 +27,7 @@ const districtIcons = {
 // Separate the roster's activation clause from the effect on the card.
 // Great Artists and Great Prophets have no fixed CSC destination.
 function cardDetails(html, designs) {
-  const clause = /^(?:Activate|Retire) in an? <strong>([^<]+)<\/strong>( without a military unit)?(\. | to gain )/
+  const clause = /^(?:Activate|Retire) in an? <strong>([^<]+)<\/strong>([^.]*?)(\. | to gain )/
   const match = html.match(clause)
   if (!match) {
     if (/^(Activate|Retire)\b/.test(html)) throw Error("Unrecognized Great Person destination: " + html)

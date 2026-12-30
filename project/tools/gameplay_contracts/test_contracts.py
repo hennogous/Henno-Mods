@@ -3,6 +3,7 @@ import sqlite3
 import unittest
 
 import yaml
+from lupa.lua51 import LuaRuntime
 
 import validate as v
 
@@ -43,10 +44,55 @@ class ContractTests(unittest.TestCase):
         self.rejects("historic-moments", """UPDATE Moments SET EraScore=2
             WHERE MomentType='MOMENT_CSC_THRIVING_APOTHECARIES'""", "Era Score")
 
-    def test_design_review_boundary(self):
-        md = v.read(v.ROOT / "design/gameplay/great-people.md")
-        self.assertNotEqual(v.digest(md), v.digest(md.replace("200 Gold", "250 Gold")))
-        self.assertEqual(v.digest(md), v.digest(md + "\nAdditional portrait credit."))
+    def test_editorial_changes_and_gameplay_values(self):
+        spec = yaml.safe_load(v.read(v.SPECS / "great-people.yaml"))
+        md = v.read(v.ROOT / spec["source"])
+        loc = v.localized()
+        edited = md.replace("200 Gold", "**200 Gold**").replace(
+            "## Great People\n", "## Great People\n\n### The roster\n\nAn introduction.\n")
+        v.people(self.db, spec, edited, loc, True)
+        for before, after in [("200 Gold", "250 Gold"), ("+20% Production", "+20% Science"),
+                              ("2 tiles", "3 tiles"), ("no naval units", "naval units")]:
+            with self.subTest(before=before), self.assertRaises(ValueError):
+                v.people(self.db, spec, md.replace(before, after), loc, True)
+
+    def test_admiral_cannot_bypass_naval_exclusion(self):
+        self.rejects("great-people", """UPDATE GreatPersonIndividuals SET ActionRequiresMissingBuildingType=NULL
+            WHERE GreatPersonIndividualType='GREAT_PERSON_INDIVIDUAL_CSC_KILIC_ALI'""", "naval exclusion")
+
+    def test_admiral_radius(self):
+        # Exercise the actual Lua predicate with axial hex coordinates. Supply
+        # only the lookup and event APIs needed to load it and query one ship.
+        lua = LuaRuntime()
+        lua.execute("""
+            local function empty() return {} end
+            local function events() return {Add=empty} end
+            Events=setmetatable({}, {__index=events})
+            GameEvents=Events
+            PlayerManager={GetAliveMajors=empty}
+            local ids=setmetatable({}, {__index=function() return {Index=1} end})
+            GameInfo={Districts=ids, Buildings=ids, GreatPersonIndividuals=ids,
+                DistrictReplaces=function() return next,{} end, Units={
+                    {Domain='DOMAIN_SEA'}, {Domain='DOMAIN_LAND'},
+                    {Domain='DOMAIN_SEA',FormationClass='FORMATION_CLASS_CIVILIAN'}}}
+            center={GetX=function() return 0 end, GetY=function() return 0 end}
+            Map={GetPlotXYWithRangeCheck=function(x,y,dx,dy,limit)
+                if math.max(math.abs(dx),math.abs(dy),math.abs(dx+dy)) <= limit then
+                    return {x=x+dx,y=y+dy}
+                end
+            end}
+            Units={GetUnitsInPlot=function(tile)
+                if tile.x==shipX and tile.y==shipY then return {{GetType=function() return kind end}} end
+            end}
+        """)
+        blocked = lua.execute(v.read(v.MOD / "Lua_UI/CSC_KilicAli.lua") +
+            "\nreturn function(x,y,k) shipX,shipY,kind=x,y,k return hasShip(center) end")
+        radius = yaml.safe_load(v.read(v.SPECS / "great-people.yaml"))["people"]["KILIC_ALI"]["clear_naval_radius"]
+        for x in range(-radius-1, radius+2):
+            for y in range(-radius-1, radius+2):
+                self.assertEqual(blocked(x, y, 1), max(abs(x), abs(y), abs(x+y)) <= radius, (x, y))
+        self.assertFalse(blocked(0, 0, 2))
+        self.assertFalse(blocked(0, 0, 3))
 
 
 if __name__ == "__main__":

@@ -801,7 +801,7 @@
   max-width: 1250px;
   margin: 0 auto 9px;
 }
-.civilopedia main :is(h1, h2, h3, [id^="source-"], .quarter-schematic) {
+.civilopedia main :is(h1, h2, h3, h4, [id^="source-"], .quarter-schematic) {
   scroll-margin-top: var(--heading-offset, 180px);
 }
 .civilopedia .page-heading .intro {

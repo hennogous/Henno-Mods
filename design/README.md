@@ -15,13 +15,19 @@ These Markdown files are the authoritative design. Edit them first. The YAML con
 
 Write ordinary gameplay terms such as **+1 Production**, **+0.1 Food per Citizen** and **Base Materials**. Astro supplies the icons and diagrams. Keep numeric effects and their conditions in the bullets. Give both sides of each transaction, the recipient and the city whose population matters. Keep exceptions indented below the rule they modify.
 
-The five [gameplay designs](gameplay/) supply the Gameplay Integrations page, the Grand Eras objectives in Compatibility and the Great People cards. Keep the section headings in place. Follow the [gameplay contract workflow](../project/tools/gameplay_contracts/README.md) when changing a rule.
+## Headings and publishing
+
+Use `### Adjacencies` for a section on the current page and `#### Examples` for a smaller heading inside it. In the Framework, only the seven registered `##` chapter titles start pages. Stages 2–4 still appear under Quarters in the sidebar. A new heading does not create a new URL unless you also register a route in [the site configuration](../docs/site/src/content.mjs). Leave a blank line on each side of a heading and keep related bullets together.
+
+Push edits to `main` to build and publish. [GitHub Actions](https://github.com/hennogous/civsupplychains/actions/workflows/deploy.yml) shows the results. A failed check leaves the previous site live.
+
+The five [gameplay designs](gameplay/) supply the Gameplay Integrations page, the Grand Eras objectives in Compatibility and the Great People cards. Keep the named sections, table columns, roster entries and Great Person note headings in place. You can edit the surrounding prose without updating a checksum. Follow the [gameplay contract workflow](../project/tools/gameplay_contracts/README.md) when changing a rule.
 
 Each Quarter owns its materials table. Italics mark resources that require **Include animal resources**. Use a slash between mod codes for a material with several providers. The combined Materials page uses those same rows.
 
 For an inline illustration, put the image in [images](images/) and give it a paragraph of its own just before the text that should wrap around it. Use ordinary Markdown with a relative path, such as `![Tailors’ Quarter](images/tailors-plaza.webp)` on the Overview page or `![Tailors’ Quarter](../images/tailors-plaza.webp)` in a Quarter article. The framed image fills the text column in mobile portrait view. In landscape and on desktop it occupies the right third of the column.
 
-A Quarter's introduction goes above the table. The table, section headings and everything below it are reviewed together because a sentence can change a placement rule. Keep the four numbered stages in order. When changing a rule, ask for a contract and implementation review. Changes to ordinary introductory prose can ship independently.
+A Quarter's introduction goes above the table. Keep the four numbered sections in order. The table and gameplay rules below it remain subject to contract and localization checks. Introductory prose and optional subheadings can change independently.
 
 The remaining five Quarter designs and the parked Extras stay unpublished. Only documents explicitly listed in [the site configuration](../docs/site/src/content.mjs) can become pages. [Build and validation instructions](../docs/README.md).
 

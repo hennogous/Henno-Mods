@@ -7,12 +7,14 @@ import re
 def design_digest(path: Path) -> str:
     """Ignore editorial front matter and introductions before the materials table.
 
-    The table starts the design. Keep every subsequent line including headings,
+    The table starts the design. Keep numbered stage headings, rules,
     indented exceptions, eligibility italics and the Mills' placement paragraph.
     Never silently skip a gameplay list placed before the table.
     """
     text = path.read_text(encoding="utf-8-sig")
     body = re.sub(r"\A---\n.*?\n---\n", "", text, count=1, flags=re.S)
+    # Optional on-page headings do not change a rule or its stage.
+    body = re.sub(r"(?m)^#{3,6}[ \t]+.*$", "", body)
     start = re.search(r"(?m)^[ \t]*(?:\||#|[-*+] |\d+\. )", body)
     if not start or not start[0].lstrip().startswith("|"):
         raise ValueError(f"{path}: expected the materials table before the rules")

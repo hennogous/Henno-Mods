@@ -1,5 +1,4 @@
 source: design/gameplay/policies.md
-reviewed_sha256: e0f123ebe5a978f7cf1d15f58642389b169030741ae644fe1f86ccdc00ce27f8
 slot: ECONOMIC
 adjacency_percent: 100
 yields: [PRODUCTION, GOLD]

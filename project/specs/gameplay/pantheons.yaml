@@ -1,5 +1,4 @@
 source: design/gameplay/pantheons.md
-reviewed_sha256: c75245b716357c3d7493920bb9d229acf81698c00849f30f25129025d2fa67aa
 faith_per_tile: 1
 materials: [BASE, SPEC]
 beliefs:

@@ -78,33 +78,35 @@ const documents = sources.flatMap((file) => {
   }
   if (file === "design/social-classes")
     return { ...doc, file: framework + "/social-classes", parent: framework }
-  if (file !== framework) return doc
-  const [intro, ...parts] = doc.markdown.split(/^(#{2,3}) (.+)$/m)
+  return file === framework ? frameworkPages(doc) : doc
+})
+
+export function frameworkPages(doc) {
+  // Only the registered H2s start pages. Sidebar nesting is independent
+  // of Markdown depth, so authors can use H3s anywhere within a page.
+  const [intro, ...parts] = doc.markdown.split(/^## (.+)$/m)
   const result = [{ ...doc, markdown: intro }]
-  const slugger = new GithubSlugger()
-  // Nest ### pages under the preceding ## page without changing their public URLs.
-  let section
-  for (let i = 0; i < parts.length; i += 3) {
-    const nested = parts[i] === "###"
-    const heading = parts[i + 1]
-    const anchor = slugger.slug(heading)
-    if (!chapters[anchor]) throw Error("Missing Framework route for " + heading)
-    if (nested && !section) throw Error("Missing Framework parent for " + heading)
+  for (let i = 0; i < parts.length; i += 2) {
+    const heading = parts[i]
+    const anchor = new GithubSlugger().slug(heading)
+    if (!Object.hasOwn(chapters, anchor)) {
+      result.at(-1).markdown += "## " + heading + parts[i + 1]
+      continue
+    }
     const [path, navTitle] = chapters[anchor]
     const chapter = framework + "/" + path
-    if (!nested) section = chapter
     result.push({
       file: chapter,
-      name,
+      name: doc.name,
       title: heading.replace("Stage 2-4:", "Stages 2–4:").replace("4 - ", "4 – "),
       navTitle,
       anchor,
-      parent: nested ? section : framework,
-      markdown: parts[i + 2],
+      parent: path.startsWith("stage-") ? framework + "/quarters" : framework,
+      markdown: parts[i + 1],
     })
   }
   return result
-})
+}
 const files = documents.map((doc) => doc.file)
 
 // Guilds has three different replacements. Index the published compatibility
@@ -228,12 +230,12 @@ for (const { file, name, title, markdown, navTitle, anchor, parent } of document
   const slugger = new GithubSlugger()
   const titleAnchor = anchor ?? ($("h1").length ? slugger.slug($("h1").first().text()) : undefined)
   $("h1").first().remove()
-  $("h2,h3").each((_, el) => {
+  $("h2,h3,h4").each((_, el) => {
     const text = $(el).text(),
       anchor = slugger.slug(text)
     $(el).attr("id", anchor)
     // Keep individual mods and groups of Great People out of the chapter bar.
-    if (["compatibility", "gameplay-integrations"].includes(key) && el.tagName === "h3") return
+    if (el.tagName === "h4" || (["compatibility", "gameplay-integrations"].includes(key) && el.tagName === "h3")) return
     sections.push({ anchor, label: text.replace(/^\d+\. /, "") })
   })
   if (key === "materials") {

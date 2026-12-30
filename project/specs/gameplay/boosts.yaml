@@ -1,5 +1,4 @@
 source: design/gameplay/boosts.md
-reviewed_sha256: 3495e5b7d005cadf19a161953999596d59b7e8faeb0fc946e61d9d454e019ad3
 # Entries refer to the final target, after any Grand Eras tree migration.
 standard:
   TECH_CONSTRUCTION: {building: WALLS, count: 1}

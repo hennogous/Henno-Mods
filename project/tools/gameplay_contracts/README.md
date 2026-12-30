@@ -5,7 +5,7 @@ Edit the five files in [design/gameplay](../../../design/gameplay/) first. Astro
 ## Reviewing a change
 
 1. Edit the appropriate Markdown. Keep the existing headings for Astro. The Grand Eras section in `boosts.md` appears on Compatibility. The Supply Chains section of `great-people.md` supplies the notes in the cards. Biographies and work titles come from the mod’s English localization.
-2. Review the rule, conditions and exceptions against the corresponding YAML and update its typed values. The validator reports a normalized digest when the design changes. After review, put the new digest in `reviewed_sha256`. Blank lines, trailing whitespace, Great People selection notes and the portrait credit do not require a new digest. Do not copy a digest to silence a gameplay mismatch.
+2. Keep editorial changes in Markdown. When a rule changes, review its conditions and exceptions against the corresponding YAML and update its typed values. The validator checks mechanics directly and requires no prose checksum.
 3. Update SQL, Lua, action registrations and English localization as needed. When adding a new mechanic, extend its validator and add a failing example. Run the focused check, then the whole set from the repository root.
 
 ```powershell
@@ -29,7 +29,7 @@ The optional feature argument accepts `pantheons`, `boosts`, `policies`, `great-
 | Great People | Class, era, activation, grants, targets, local building conditions, Medicine override, domestic payments and six Portraits |
 | Historic Moments | Seven registrations, per-type scores, completion threshold, simultaneous Services and total Era Score |
 
-The SQLite fixture supplies representative game inputs, including the Apothecary channel and adjacency rules. For Quarter SQL it executes the Moment registrations. For adjacency SQL it runs the policy payout pass. It does not simulate the complete game. Text checks compare selected mechanics and localization, while the review digest protects conditions only described in prose. The Lua regression covers domestic medicine alongside a Grand Eras food exporter.
+The SQLite fixture supplies representative game inputs, including the Apothecary channel and adjacency rules. For Quarter SQL it executes the Moment registrations. For adjacency SQL it runs the policy payout pass. It does not simulate the complete game. The text checks compare selected quantities, yields, targets and named prerequisites against localization. Review changes in meaning, especially exceptions and who receives a yield, because matching terms alone cannot establish that two sentences mean the same thing. The Lua tests cover domestic medicine, Grand Eras food exporters and Kılıç Ali’s naval exclusion radius.
 
 ## Wider checks on a modding machine
 

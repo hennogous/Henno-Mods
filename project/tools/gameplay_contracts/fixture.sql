@@ -1,7 +1,10 @@
 -- Small inputs representing the game before CSC actions run. Use the same
 -- tables for all five features, so duplicated IDs fail during integration.
 CREATE TABLE Types(Type PRIMARY KEY, Kind);
-CREATE TABLE Buildings(BuildingType PRIMARY KEY, PrereqCivic, PrereqTech, Description);
+CREATE TABLE Buildings(BuildingType PRIMARY KEY, PrereqCivic, PrereqTech, Description,
+    Name, PrereqDistrict, Cost, InternalOnly);
+CREATE TABLE Buildings_XP2(BuildingType PRIMARY KEY, Pillage);
+CREATE TABLE CivilopediaPageExcludes(SectionId, PageId, PRIMARY KEY(SectionId, PageId));
 CREATE TABLE Districts(DistrictType PRIMARY KEY);
 CREATE TABLE BuildingModifiers(BuildingType, ModifierId, PRIMARY KEY(BuildingType, ModifierId));
 CREATE TABLE DistrictModifiers(DistrictType, ModifierId);
@@ -25,7 +28,8 @@ CREATE TABLE Moments(MomentType PRIMARY KEY, Name, Description, InstanceDescript
 CREATE TABLE Notifications(NotificationType PRIMARY KEY, SeverityType, Icon, ExpiresEndOfTurn, AutoNotify, AutoActivate);
 CREATE TABLE GreatPersonIndividuals(GreatPersonIndividualType PRIMARY KEY, Name, GreatPersonClassType,
     EraType, Gender, ActionCharges, ActionRequiresOwnedTile, ActionRequiresCompletedDistrictType,
-    ActionNameTextOverride, ActionEffectTextOverride, AreaHighlightRadius, ActionRequiresNoMilitaryUnit);
+    ActionNameTextOverride, ActionEffectTextOverride, AreaHighlightRadius, ActionRequiresNoMilitaryUnit,
+    ActionRequiresMissingBuildingType);
 CREATE TABLE GreatPersonIndividualBirthModifiers(GreatPersonIndividualType, ModifierId);
 CREATE TABLE GreatPersonIndividualActionModifiers(GreatPersonIndividualType, ModifierId, AttachmentTargetType);
 CREATE TABLE GreatWorks(GreatWorkType PRIMARY KEY, GreatWorkObjectType, GreatPersonIndividualType, Name, Image, Tourism);

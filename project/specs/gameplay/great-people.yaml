@@ -1,5 +1,4 @@
 source: design/gameplay/great-people.md
-reviewed_sha256: 79fe66a4f8faca0f55e8eafe58fc929e28926e0718e3493f62bb9c2310b5619e
 # District gates are for activation. Base class actions have no CSC gate.
 people:
   FRANCESCO_DATINI:
@@ -44,6 +43,7 @@ people:
     class: ADMIRAL
     district: HARBOR
     no_military_unit: true
+    clear_naval_radius: 2
     effects: [CARAVEL, NAVAL_MELEE]
   CATERINA_SFORZA:
     name: Caterina Sforza

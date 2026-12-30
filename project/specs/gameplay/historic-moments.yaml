@@ -1,5 +1,4 @@
 source: design/gameplay/historic-moments.md
-reviewed_sha256: 472f7b80e9e3937476fd6cd3223cfde248b39d762277a5dae6f7db98a30edd01
 quarters: [BAKERS, TAILORS, APOTHECARIES]
 first_service: {score: 2, scope: civilization}
 splendid: {score: 2, scope: quarter_type, minimum_at_completion: 4, yields: [PRODUCTION, GOLD]}

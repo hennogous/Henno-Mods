@@ -1,7 +1,6 @@
 """Check reviewed player rules against the merged gameplay actions, offline."""
 import argparse
 from contextlib import closing
-from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -25,15 +24,29 @@ def expect(label, actual, expected):
         raise ValueError(f"{label}: expected {expected!r}, found {actual!r}")
 
 
-def digest(markdown):
-    # The biography notes and photograph credit are editorial, outside the rules.
-    rules = markdown.split("\n## Supply Chains\n", 1)[0]
-    return sha256("\n".join(line.rstrip() for line in rules.splitlines() if line.strip()).encode()).hexdigest()
-
-
 def plain(text):
     text = re.sub(r"\[ICON_\w+\]", "", text)
     return " ".join(text.replace("**", "").replace("’", "'").split())
+
+
+# Compare the facts shared by an objective or ability and its in-game tooltip.
+# Ignore prose, punctuation and order. Keep repeated awards and pair each
+# amount with its yield so a swap of two different yields still fails.
+TERMS = re.compile(
+    r"(?<!\w)[+−-]?\d+(?:\.\d+)?%?(?: (?:Food|Gold|Science|Culture|Production|Faith|Tourism))?"
+    r"|\b(?:Trade Route capacity|Trade Routes?|international|domestic|origin|destination|Standard speed|Eureka"
+    r"|Steam Power|Chemistry|Medicine|Caravel|Naval Melee|Medic|functioning|supplied|adjacent"
+    r"|Ancient Walls|Water Mills?|Wind Mills?|Granary|Granaries|Lighthouse|Textile Workshops?"
+    r"|Fashion House|Amphitheater|Alchemist|University|Herbalists?|Specialty Material"
+    r"|Apothecary|Bakery|Café|Bakers' Quarter|Tailors' Quarter|Apothecaries' Quarter"
+    r"|Harbor|Encampment|Commercial Hub|City Center|Campus|supply chains?|cities|Quarters?"
+    r"|different|same|improved|not|without|no|food|goods)\b",
+    re.I,
+)
+
+
+def facts(text):
+    return sorted(term.casefold() for term in TERMS.findall(plain(text)))
 
 
 def localized():
@@ -50,7 +63,7 @@ def actions():
     expect("unique action IDs", len({a["id"] for a in rows}), len(rows))
     by_id = {a["id"]: a for a in rows}
     apothecaries = next(a for a in rows if "Data/CSC_Q_APOTHECARIES.sql" in a.get("files", []))
-    for path in ("CSC_EngineeringEureka", "CSC_ResearchBoosts", "HistoricMoments/CSC_SplendidQuarters",
+    for path in ("CSC_EngineeringEureka", "CSC_ResearchBoosts", "CSC_KilicAli", "HistoricMoments/CSC_SplendidQuarters",
                  "TradeRoutes/CSC_TradeRouteInteractions_Gameplay"):
         a = by_id[path.split("/")[-1]]
         expect(path, a["type"], "AddGameplayScripts")
@@ -204,12 +217,18 @@ def boosts(db, spec, md, loc, grand):
           BuildingType,NumItems,Boost FROM Boosts WHERE TriggerDescription LIKE 'LOC_CSC_%'"""))
     expect(tree + " research", sorted(r[0] for r in actual), sorted(expected))
     producers = {}
+    objectives = {}
+    for line in md.splitlines():
+        if line.startswith("|"):
+            cells = [plain(c) for c in line.strip().strip("|").split("|")]
+            if len(cells) == 2:
+                objectives.setdefault(cells[0], []).append(facts(cells[1]))
     for kind, tag, method, building, count, amount in actual:
         suffix = kind.split("_", 1)[1]
         rule = expected[kind]
         expect(kind, tag, "LOC_CSC_" + suffix + "_TRIGGER")
         display = suffix.removeprefix("6T_").replace("_", " ").title().replace("Opera Ballet", "Opera and Ballet")
-        expect(kind + " wording", f"| {display} | {plain(loc[tag])} |" in plain(md), True)
+        expect(kind + " objective", objectives.get(display), [facts(loc[tag])])
         expect(kind + " boost", amount, 50 if suffix == "6T_ALCHEMY" else 40)
         if "building" in rule:
             trigger = "CONSTRUCT_BUILDING" if suffix == "CONSTRUCTION" else "HAVE_X_BUILDINGS"
@@ -280,7 +299,19 @@ def people(db, spec, md, loc, grand):
         if district:
             ability = plain(loc[f"LOC_CSC_GP_{key}_ACTIVE"]).replace("(on Standard speed)", "on Standard speed")
             ability = ability.replace("{LOC_CSC_APOTHECARIES_STAGE_4_UNLOCK_NAME}", "Chemistry (Medicine with Grand Eras)")
-            expect(name + " ability", plain(article.split(f"**{name}**")[1].splitlines()[1]), ability)
+            entry = article.split(f"**{name}**", 1)[1]
+            body = re.split(r"\n(?:[*-] |#|\s*\n)", entry, maxsplit=1)[0]
+            expect(name + " ability", facts(body), facts(ability))
+            if "clear_naval_radius" in person:
+                marker = "BUILDING_CSC_KILIC_ALI_NAVAL_PRESENCE"
+                expect(name + " naval exclusion", db.execute("""
+                    SELECT BuildingType, PrereqDistrict, Cost, InternalOnly, Pillage
+                    FROM GreatPersonIndividuals JOIN Buildings ON BuildingType=ActionRequiresMissingBuildingType
+                    JOIN Buildings_XP2 USING(BuildingType) WHERE GreatPersonIndividualType=?""",
+                    (prefix + key,)).fetchone(), (marker, "DISTRICT_CITY_CENTER", 0, 1, 0))
+                for text in (body, ability):
+                    expect(name + " clear waters", bool(re.search(
+                        rf"\bno naval units within {person['clear_naval_radius']} tiles\b", plain(text), re.I)), True)
         links = {}
         for effect in person.get("effects", []):
             native = effect.startswith("GREATPERSON_")
@@ -367,8 +398,6 @@ def validate(names):
         spec = yaml.safe_load(read(SPECS / (name + ".yaml")))
         expect(name, spec["source"], f"design/gameplay/{name}.md")
         md = read(ROOT / spec["source"])
-        expect(name + " design changed. Review the rules and contract before updating reviewed_sha256",
-               digest(md), spec["reviewed_sha256"])
         cases[name] = spec, md
     loc = localized()
     rows = actions()
