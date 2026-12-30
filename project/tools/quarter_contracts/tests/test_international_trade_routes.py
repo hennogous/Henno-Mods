@@ -19,7 +19,7 @@ class InternationalTradeTests(unittest.TestCase):
         import sys
         sys.path.insert(0,str(ROOT/'project/tools/transactions'))
         from route_fixture import bind
-        bind(self.lua)
+        bind(self.lua, database=getattr(self, 'route_database', None))
         self.lua.execute('''
             seller.owner=1;
             localSeller=addCity(12,10);foreignOrigin=addCity(13,10);foreignOrigin.owner=1;
@@ -106,6 +106,66 @@ class InternationalTradeTests(unittest.TestCase):
             self.assertIn('+2 [ICON_Culture]', lua.eval('ot[CULTURE_INDEX]'))
             self.assertIn('+4 [ICON_Gold]', lua.eval('dt[GOLD_INDEX]'))
             self.assertIn('4 [ICON_Amenities]', lua.eval('ot[FAITH_INDEX]'))
+
+    def test_bailly_native_yields_and_flat_quarter_imports_are_each_counted_once(self):
+        # The fixture stands in for Marco Polo's native international channels.
+        # Execute both real BTS getters, their cache callback and the active panel.
+        lua = self.lua
+        load(lua, 'TradeRoutes/CSC_BTS_TradeRoutePreviewSupport.lua')
+        lua.execute("""
+            GameInfo.Yields={}
+            for i,name in ipairs({'FOOD','PRODUCTION','GOLD','SCIENCE','CULTURE','FAITH'}) do
+                local info={Index=i-1, Name=name, YieldType='YIELD_'..name, IconString='[ICON_'..name..']'}
+                GameInfo.Yields[i-1]=info
+                GameInfo.Yields[info.YieldType]=info
+            end
+            GameInfo.GreatPersonIndividuals={GREAT_PERSON_INDIVIDUAL_CSC_HARRY_BAILLY={Index=92,Hash=-123}}
+            Events.UnitGreatPersonActivated={Add=function(f) activated=f end}
+            m_Cache={stale=true}
+            Game.GetTradeManager=function()return setmetatable({}, {__index=function(_,method)
+                return function(_,a,_,b)
+                    local y={0,0,0,0,0,0}
+                    if a~=b and method=='CalculateOriginYieldsFromModifiers' then y[1]=1 end
+                    if a~=b and method=='CalculateDestinationYieldsFromModifiers' then y[5]=1 end
+                    return y
+                end
+            end})end
+            GetDestinationCityName=function()return 'Destination' end
+            CSC_BTS_FormatSignedTooltipAmount=tostring
+            Players[0].GetTrade=function()return {GetInternationalYieldModifier=function()return 1 end} end
+            Players[1].GetTrade=Players[0].GetTrade
+        """)
+        root = ROOT / 'Civ Supply Chains/Lua_UI/TradeRoutes'
+        bts = (root / 'TradeSupport.lua').read_text(encoding='utf-8-sig')
+        lua.execute(bts[bts.index('local cscActivationPending'):bts.index('function GetRouteKey(')])
+        lua.execute('activated(1,1,1,90)')
+        self.assertTrue(lua.eval('m_Cache.stale'))
+        for identity in (92, -123):
+            lua.execute(f'm_Cache.stale=true; activated(1,1,1,{identity})')
+            self.assertIsNone(lua.eval('m_Cache.stale'))
+        lua.execute(source_lua(bts[bts.index('function GetYieldsForOriginCity('):bts.index('function GetYieldForOriginCity(')]))
+        for route, bonus in [('domestic', 0), ('international', 1)]:
+            lua.execute(f'oy=GetYieldsForOriginCity({route},true,false); dy=GetYieldsForDestinationCity({route},true,false)')
+            self.assertEqual(lua.eval('oy[FOOD_INDEX]'), 2 + bonus)
+            self.assertEqual(lua.eval('dy[CULTURE_INDEX]'), bonus)
+            self.assertEqual(lua.eval('oy[CULTURE_INDEX]'), 2)
+        panel = (root / 'UnitPanel.lua').read_text(encoding='utf-8-sig')
+        lua.execute(source_lua(panel[:panel.index('local ANIMATION_SPEED')] +
+                               panel[panel.index('function TradeUnitView('):panel.index('function AddTradeResourceEntry(')]))
+        lua.execute("""
+            Game.GetLocalPlayer=function()return 0 end
+            Round=function(v)return v end
+            Controls={TradeResourceList={DestroyAllChildren=function()end},
+                TradeYieldGrid={SetHide=function()end},TradeUnitContainer={SetHide=function()end}}
+            shown={}
+            AddTradeResourceEntry=function(info,value) shown[info.YieldType]=value end
+            AddTradeIconEntry=function()end
+            international.TraderUnitID=1234
+            international.OriginYields={{YieldIndex=0,Amount=1}}
+            TradeUnitView({IsTradeUnit=true,UnitID=1234})
+        """)
+        self.assertEqual(lua.eval('shown.YIELD_FOOD'), 3)
+        self.assertEqual(lua.eval('shown.YIELD_CULTURE'), 2)
 
     def test_unit_panel_and_preview_keep_origin_exclusions_for_foreign_routes(self):
         lua = self.lua

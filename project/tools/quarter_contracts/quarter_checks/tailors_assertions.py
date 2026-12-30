@@ -1364,7 +1364,7 @@ def _validate_trade_route_yield_presentation(
             )
 
     # Compare the projection with all loaded native origin payouts, including
-    # other Quarters sharing the reader. Each channel has five independent bits.
+    # other Quarters and all counter widths sharing the reader.
     missing = connection.execute("""
         SELECT P.ModifierId FROM CSC_TradeRoutePayouts P
         JOIN CSC_TradeRouteChannels C USING (ChannelId)

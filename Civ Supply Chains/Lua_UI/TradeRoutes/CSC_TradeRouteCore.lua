@@ -22,7 +22,15 @@ function R.ReadDefinitions(info)
         local channel={id=row.ChannelId,quarter=row.QuarterKey,producer=row.ProducerBuildingType,
             requireProducer=row.RequireProducerBuilding==1 or row.RequireProducerBuilding==true,
             importField=row.ImportField,exportField=row.ExportField,
+            domesticProperty=row.DomesticPlayerProperty,bits={},
             importProperty=row.ImportProperty,exportProperty=row.ExportProperty,requirements={},legs={},payouts={}}
+        local maxBit=row.MaxBit or 16
+        if maxBit~=16 and maxBit~=4096 then return nil,'Unknown route counter width: '..channel.id end
+        local bit=1
+        while bit<=maxBit do
+            channel.bits[#channel.bits+1]=bit
+            bit=bit*2
+        end
         result.channels[#result.channels+1]=channel;result.byId[channel.id]=channel
     end
     if #result.channels==0 then return nil,'No route channels'end
@@ -58,9 +66,9 @@ function R.ReadDefinitions(info)
         local count=0
         for _,leg in pairs(channel.legs)do
             count=count+1
-            for _,bit in ipairs({1,2,4,8,16})do if not leg.bits[bit]then return nil,'Missing native route bit: '..channel.id end end
+            for _,bit in ipairs(channel.bits)do if not leg.bits[bit]then return nil,'Missing native route bit: '..channel.id end end
         end
-        if count==0 or #channel.payouts~=5*count then return nil,'Incomplete native route payouts: '..channel.id end
+        if count==0 or #channel.payouts~=#channel.bits*count then return nil,'Incomplete native route payouts: '..channel.id end
         table.sort(channel.payouts,function(a,b)return a.leg<b.leg or a.leg==b.leg and a.bit<b.bit end)
     end
     return result
@@ -68,6 +76,11 @@ end
 
 function R.Eligible(channel,origin,destination)
     if not origin or not destination or(origin.quarters or{})[channel.district]then return false end
+    -- Check ownership before aggregation. Ordinary medicine and foreign
+    -- routes still use their original channels. Forecasts copy this same
+    -- observed player flag, so no prospective recruitment is priced.
+    if channel.domesticProperty and (origin.player==nil or origin.player~=destination.player or
+        (tonumber((origin.properties or{})[channel.domesticProperty])or 0)<=0)then return false end
     local supplied=tonumber((destination.properties or{})[channel.supplyProperty])or 0
     return supplied>0 and(not channel.requireProducer or(destination.buildings or{})[channel.producer]==true)
 end
@@ -105,8 +118,8 @@ function R.Fields(definitions)
         result[#result+1]={'BakersImportingCities','CSC_BAKERS_IMPORTING_CITIES'}
     end
     for _,channel in ipairs(definitions.channels)do
-        result[#result+1]={channel.importField,channel.importProperty,true}
-        result[#result+1]={channel.exportField,channel.exportProperty,true}
+        result[#result+1]={channel.importField,channel.importProperty,channel.bits}
+        result[#result+1]={channel.exportField,channel.exportProperty,channel.bits}
     end
     return result
 end
@@ -139,14 +152,17 @@ function R.Accumulate(routes,cities,definitions)
                         supplier.bakersImporters=(supplier.bakersImporters or 0)+1
                     end
                 end
+                if channel.domesticProperty and math.max(o.ORIGIN,d.DESTINATION)>=2*channel.bits[#channel.bits]then
+                    return nil,'Domestic route counter overflow: '..channel.id
+                end
             end end
         end
     end
     return counts
 end
 
--- Counts remain complete integers. Evaluate their actual five bits instead of
--- clamping31 or multiplying by a copied unit rate:32 wraps to0 in current SQL.
+-- Evaluate the actual payout rows. Legacy counters still wrap at 32.
+-- The domestic medicine bonus covers the entire 4096-route scan budget.
 -- Destination building yields require an intact receiving building even when
 -- a Bakers supplied-property observation alone permits the origin's imports.
 function R.EvaluateBits(channel,count,recipient,city)

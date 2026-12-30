@@ -22,6 +22,8 @@ INSERT INTO CSC_TradeReadBits VALUES (1);
 INSERT INTO CSC_TradeReadBits SELECT Bit FROM CSC_RouteStackBits;
 INSERT INTO CSC_TradeReadChecks
 SELECT COUNT(*) = 5 AND MIN(Bit) = 1 AND MAX(Bit) = 16 FROM CSC_TradeReadBits;
+INSERT INTO CSC_TradeReadChecks
+SELECT COUNT(*) = 5 FROM CSC_TradeReadBits JOIN CSC_TradeRouteCounterBits USING (Bit);
 
 DELETE FROM CSC_TradeRoutePayouts;
 DELETE FROM CSC_TradeRouteChannelFacts;
@@ -91,8 +93,7 @@ SELECT NOT EXISTS (
 );
 
 -- Bit1 is the unsuffixed native modifier; the four companions carry their own
--- real amounts. Reading all five preserves compatibility edits to an individual
--- bit and the receiver's existing modulo32 encoding; no clamp is introduced.
+-- real amounts. Read every declared bit, including Genroku's wider count.
 CREATE TEMP VIEW CSC_TradeReadPayouts AS
 SELECT B.ChannelId, B.LegKey, B.Recipient, X.Bit,
        CASE WHEN X.Bit = 1 THEN B.ModifierId ELSE B.ModifierId || '_BIT_' || X.Bit END AS ModifierId,
@@ -103,7 +104,7 @@ SELECT B.ChannelId, B.LegKey, B.Recipient, X.Bit,
        M.ModifierType, M.OwnerRequirementSetId, M.SubjectRequirementSetId
 FROM CSC_TradeRoutePayoutBindings B
 JOIN CSC_TradeRouteChannels C USING (ChannelId)
-CROSS JOIN CSC_TradeReadBits X
+JOIN CSC_TradeRouteCounterBits X ON X.Bit <= C.MaxBit
 LEFT JOIN Modifiers M ON M.ModifierId = CASE WHEN X.Bit = 1 THEN B.ModifierId ELSE B.ModifierId || '_BIT_' || X.Bit END
     AND M.RunOnce = 0 AND M.Permanent = 0 AND M.NewOnly = 0 AND COALESCE(M.Repeatable, 0) = 0
     AND M.OwnerStackLimit IS NULL AND M.SubjectStackLimit IS NULL
@@ -154,7 +155,9 @@ SELECT
         BuildingType
 FROM CSC_TradeReadPayouts;
 INSERT INTO CSC_TradeReadChecks
-SELECT COUNT(*) = (SELECT COUNT(*) * 5 FROM CSC_TradeRoutePayoutBindings) FROM CSC_TradeRoutePayouts;
+SELECT COUNT(*) = (SELECT SUM(CASE WHEN C.MaxBit = 16 THEN 5 ELSE 13 END)
+                   FROM CSC_TradeRoutePayoutBindings B JOIN CSC_TradeRouteChannels C USING (ChannelId))
+FROM CSC_TradeRoutePayouts;
 
 DROP VIEW CSC_TradeReadPayouts;
 DROP VIEW CSC_TradeReadSupply;
