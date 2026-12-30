@@ -6,4 +6,6 @@ Henno approved the three Splendid illustrations with the standard Stage 2 buildi
 
 Henno approved the Thriving close-ups with all three expanded buildings. Their [Working Files masters and rebuild steps](../project/docs/art/thriving-quarter-illustrations.md) are verified. See the [integration notes and live checklist](../project/docs/integrations/csc-historic-moments.md).
 
-First Service is one shared +2 award. The original counter scene, editable PSD, recipe and proof are under `Desktop/Codex/CSC-Historic-Moments/FirstService` for review. Promote the editable sources after approval. Keep the approved Thriving and Splendid originals intact.
+Henno approved the shared First Service illustration with broken ink and paper grain. The [Working Files masters and grit recipe](../project/docs/art/first-service-illustration.md) reproduce both finishes from the saved pass or a fresh Blender render. The approved pass raised fine-detail contrast by 19.98%.
+
+The isolated test build at `Desktop/Codex/CSC-Historic-Moments/Playtest-14831b7a/package` matches game inputs at `14831b7a`. All seven cards passed offline checks. The [live checklist](../project/docs/integrations/csc-historic-moments.md#first-in-game-pass) starts with a fresh Gathering Storm game without CE. Wait for clearance after AI benchmarking before deploying. Retire this temporary build after testing.

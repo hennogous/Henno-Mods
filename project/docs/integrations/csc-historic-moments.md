@@ -83,7 +83,7 @@ Use the same data render and PSD conversion as Splendid. Move closer to the thre
 
 ## First Service illustration
 
-The shared card uses an original Blender still life of a counter bell and order book. Bread, cloth and herbs connect the same picture to any of the three Quarters. Model the counter in `counter.py` or edit the packed `First Service.blend`. The orthographic camera spans 456 units. Render 1824 × 1328 using Raw colour. Red holds illumination, green identifies the materials and blue records camera depth. This scene uses depth instead of the district plates' world height. `ink.cjs` draws edges, reflections, paper shading and two ringing arcs beside the plunger. Realign the arcs if the bell moves. Convert the render with the same template, mask and pack script conventions as the Quarter illustrations. Only `Moment_CSC_FirstService.dds` ships.
+See the [First Service masters, rebuild instructions and texture measurements](../art/first-service-illustration.md). The bell and order book belong to a single shared illustration. The Blender pass stores camera depth in the blue channel where the Quarter renders use world height. Keep the two ink recipes separate.
 
 ## Verification
 
@@ -95,6 +95,25 @@ python project/tools/modbuddy/civ6proj_actions.py check
 ```
 
 Offline tests passed on 30 December 2026. A separate SDK build produced all 11 ArtDefs and 15 platform BLPs. The packaged scripts, SQL and DDS matched the source. Live verification remains open.
+
+### First in-game pass
+
+Start a fresh Gathering Storm game with the Community Extension disabled. Record CSC awards separately from any native Era Score changes. Keep a save before the first Service so you can also try simultaneous activation.
+
+For the second Bakers’ site, leave room next to the Quarter for a City Center with a Granary, a Commercial Hub with a Market and an Entertainment Complex with a Zoo. Supply the Mill with improved base materials and the Café with specialty materials. Check each Service is running before reading the score.
+
+| Action | CSC change | Running total |
+|---|---:|---:|
+| Complete a +3 Bakers’ Quarter and improve it to +4 later | 0 | 0 |
+| Complete another Bakers’ Quarter at +4 | +2 | 2 |
+| Activate the Storekeeper alone | +2 | 4 |
+| Restart the Storekeeper and activate the Innkeeper | 0 | 4 |
+| Keep both active and add a Groundskeeper in the same Quarter | +3 | 7 |
+| Earn Splendid and Thriving for Tailors and Apothecaries | +10 | 17 |
+
+Open each notification and check the illustration, city, turn and score. Save and reload, then check that the timeline still has seven distinct CSC cards. From the earlier save, activate all three stages together for the first time. Expect +5 with First Service before Thriving.
+
+### Additional checks
 
 1. With the Community Extension disabled, finish a +3 site, improve it to +4 and repair it. Expect zero score changes. Capture a completed site and check again.
 2. Complete a fresh +4 site. Check a single +2 change, the correct city and turn, a visible notification icon and no forced popup. Click and inspect the card, illustration and score. Reopen the timeline from the toolbar with native entries before and after the card.
