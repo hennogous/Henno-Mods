@@ -1,3 +1,7 @@
+-- Datini portrait adapted from Burkhard Mücke’s photograph of Buti’s portrait.
+-- Cropped, masked, scaled and toned. Source and adaptation under CC BY-SA 4.0.
+-- https://commons.wikimedia.org/wiki/File:Portr%C3%A4t_des_Francesco_di_Marco_Datini%2C_Lodovico_Buti%2C_Prato_1588.jpg
+-- https://creativecommons.org/licenses/by-sa/4.0/
 -- Infixo's popup and Civilopedia both request ICON_ + individual type
 -- at 160. Only load with Real Great People. No replacement popup is needed.
 INSERT INTO IconTextureAtlases
@@ -15,7 +19,6 @@ VALUES  (   'ICON_GREAT_PERSON_INDIVIDUAL_CSC_LYDIA',             'ICON_ATLAS_CS
         (   'ICON_GREAT_PERSON_INDIVIDUAL_CSC_LI_SHIZHEN',        'ICON_ATLAS_CSC_RGP',   6   ),
         (   'ICON_GREAT_PERSON_INDIVIDUAL_CSC_ARCIMBOLDO',        'ICON_ATLAS_CSC_RGP',   7   ),
         (   'ICON_GREAT_PERSON_INDIVIDUAL_CSC_SHARAKU',           'ICON_ATLAS_CSC_RGP',   8   ),
-        -- Row four uses Quarter emblems pending the separate portrait review.
         (   'ICON_GREAT_PERSON_INDIVIDUAL_CSC_FRANCESCO_DATINI',  'ICON_ATLAS_CSC_RGP',   9   ),
         (   'ICON_GREAT_PERSON_INDIVIDUAL_CSC_YAEZAKIYA_GENROKU','ICON_ATLAS_CSC_RGP',   10  ),
         (   'ICON_GREAT_PERSON_INDIVIDUAL_CSC_OLIVER_EVANS',      'ICON_ATLAS_CSC_RGP',   11  );

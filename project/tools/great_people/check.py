@@ -108,6 +108,12 @@ def check(source):
                     WHERE m.ModifierId=? AND m.RunOnce=0 AND r.RequirementType='REQUIREMENT_CITY_HAS_BUILDING'
                     AND m.ModifierType='MODIFIER_PLAYER_CITIES_ADJUST_BUILDING_YIELD_CHANGE'""",(mid,))) == {
                         'BuildingType':'BUILDING_CSC_BAKERS_'+partner, 'MustBeFunctioning':'1'}
+    # A modifier attached to the retiring Admiral vanishes with the unit.
+    assert dict(q('''SELECT ModifierId, AttachmentTargetType
+                     FROM GreatPersonIndividualActionModifiers
+                     WHERE GreatPersonIndividualType=?''',(GP+'KILIC_ALI',))) == {
+        'MOD_CSC_GP_CARAVEL':'GREAT_PERSON_ACTION_ATTACHMENT_TARGET_UNIT_GREATPERSON',
+        'MOD_CSC_GP_NAVAL_MELEE':'GREAT_PERSON_ACTION_ATTACHMENT_TARGET_PLAYER'}
     flag = args('MOD_CSC_GP_GENROKU_ACTIVE')
     assert flag == {'Key':'CSC_GP_GENROKU_ACTIVE', 'Amount':'1'}
     assert q("""SELECT a.DomesticPlayerProperty FROM CSC_TradeRouteChannels a JOIN CSC_TradeRouteChannels b

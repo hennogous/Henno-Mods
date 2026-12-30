@@ -103,8 +103,10 @@ function A.New(info,definitions)
             -- One permanent modifier on the activating player applies to
             -- existing and future suppliers. Never infer it from recruitment.
             if channel.domesticProperty then
+                local read=ExposedMembers and ExposedMembers.CSC_ReadDomesticRouteGate
                 local owner=Players[result.player]
-                result.properties[channel.domesticProperty]=owner and owner:GetProperty(channel.domesticProperty)or 0
+                result.properties[channel.domesticProperty]=read and read(result.player,channel.id)
+                    or (owner and owner:GetProperty(channel.domesticProperty)) or 0
             end
             result.counts[channel.importProperty]=city:GetProperty(channel.importProperty)or 0
             result.counts[channel.exportProperty]=city:GetProperty(channel.exportProperty)or 0

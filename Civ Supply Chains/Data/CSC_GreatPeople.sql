@@ -134,8 +134,8 @@ VALUES  (   'MOD_CSC_GP_GRANARY',           'BuildingType',     'BUILDING_GRANAR
         (   'MOD_CSC_GP_HERBALIST',         'YieldType',        'YIELD_SCIENCE'   ),
         (   'MOD_CSC_GP_HERBALIST',         'Amount',           2   );
 
--- Attach city benefits to the target district. Themistocles' naval effects
--- attach to the Admiral himself so the ship appears on the retirement tile.
+-- The Caravel uses the Admiral's retirement tile. Attach ongoing naval
+-- production to the player so the modifier survives removal of the Admiral.
 INSERT INTO GreatPersonIndividualActionModifiers
         (   GreatPersonIndividualType,                       ModifierId,                     AttachmentTargetType   )
 VALUES  (   'GREAT_PERSON_INDIVIDUAL_CSC_WANG_ZHEN',         'MOD_CSC_GP_GRANARY',           'GREAT_PERSON_ACTION_ATTACHMENT_TARGET_DISTRICT_IN_TILE'   ),
@@ -145,7 +145,7 @@ VALUES  (   'GREAT_PERSON_INDIVIDUAL_CSC_WANG_ZHEN',         'MOD_CSC_GP_GRANARY
         (   'GREAT_PERSON_INDIVIDUAL_CSC_HARRY_BAILLY',      'MOD_CSC_GP_BAILLY_GUEST',      'GREAT_PERSON_ACTION_ATTACHMENT_TARGET_DISTRICT_IN_TILE'   ),
         (   'GREAT_PERSON_INDIVIDUAL_CSC_HARRY_BAILLY',      'MOD_CSC_GP_BAILLY_HOST',       'GREAT_PERSON_ACTION_ATTACHMENT_TARGET_DISTRICT_IN_TILE'   ),
         (   'GREAT_PERSON_INDIVIDUAL_CSC_KILIC_ALI',         'MOD_CSC_GP_CARAVEL',           'GREAT_PERSON_ACTION_ATTACHMENT_TARGET_UNIT_GREATPERSON'   ),
-        (   'GREAT_PERSON_INDIVIDUAL_CSC_KILIC_ALI',         'MOD_CSC_GP_NAVAL_MELEE',       'GREAT_PERSON_ACTION_ATTACHMENT_TARGET_UNIT_GREATPERSON'   ),
+        (   'GREAT_PERSON_INDIVIDUAL_CSC_KILIC_ALI',         'MOD_CSC_GP_NAVAL_MELEE',       'GREAT_PERSON_ACTION_ATTACHMENT_TARGET_PLAYER'   ),
         (   'GREAT_PERSON_INDIVIDUAL_CSC_CATERINA_SFORZA',   'MOD_CSC_GP_MEDIC',             'GREAT_PERSON_ACTION_ATTACHMENT_TARGET_DISTRICT_IN_TILE'   ),
         (   'GREAT_PERSON_INDIVIDUAL_CSC_LI_SHIZHEN',        'MOD_CSC_GP_LI_EUREKA',         'GREAT_PERSON_ACTION_ATTACHMENT_TARGET_DISTRICT_IN_TILE'   ),
         (   'GREAT_PERSON_INDIVIDUAL_CSC_LI_SHIZHEN',        'MOD_CSC_GP_HERBALIST',         'GREAT_PERSON_ACTION_ATTACHMENT_TARGET_DISTRICT_IN_TILE'   );

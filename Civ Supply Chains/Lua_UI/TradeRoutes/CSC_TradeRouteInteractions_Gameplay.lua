@@ -8,6 +8,17 @@ include("CSC_TradeRouteCore");
 local definitions,problem=CSC_TradeRouteCore.ReadDefinitions(GameInfo);
 if not definitions then print('CSC_ROUTE_RECEIVER_UNAVAILABLE '..tostring(problem));return;end
 local FIELDS=CSC_TradeRouteCore.Fields(definitions);
+
+-- A modifier-backed player property can be present in Gameplay while the UI
+-- copy still returns nil. Read only the declared domestic gate in its owning
+-- context. The host still sends the ordinary synchronized route snapshot.
+ExposedMembers = ExposedMembers or {};
+function ExposedMembers.CSC_ReadDomesticRouteGate(playerID, channelID)
+    local channel = definitions.byId[channelID];
+    local player = Players[playerID];
+    if not channel or not channel.domesticProperty or not player then return 0; end
+    return player:GetProperty(channel.domesticProperty) or 0;
+end
 local function integer(value)
     return type(value) == "number" and value >= 0 and value <= 2147483647 and value == math.floor(value);
 end

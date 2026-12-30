@@ -1,6 +1,6 @@
 # Great People for Quarter Services and Supply Chain Pioneers
 
-**Review implementation · 30 December 2026** · Twelve recruits in seven existing classes on `codex/quarter-great-people`. The three pioneer portraits and live qualification are pending. [Gameplay](../../../Civ%20Supply%20Chains/Data/CSC_GreatPeople.sql) · [Civilopedia source](../../localization/CSC_GreatPeople_TEXT.md)
+**Review implementation · 30 December 2026** · Twelve recruits in seven existing classes on `codex/quarter-great-people`. All twelve portraits are integrated. See the live checks below. [Gameplay](../../../Civ%20Supply%20Chains/Data/CSC_GreatPeople.sql) · [Civilopedia source](../../localization/CSC_GreatPeople_TEXT.md)
 
 The most distinctive recruit is **Harry Bailly**. Let players turn a busy Commercial Hub into an inn where foreign visitors leave stories and take home a meal. A well-placed Bakery can already feed the same visitors. The two effects work together, and each keeps its own conditions.
 
@@ -134,7 +134,7 @@ Datini’s [merchant network](https://travelerslab.research.wesleyan.edu/letters
 
 [Genroku’s traditional role](https://kotobank.jp/word/%E5%85%AB%E9%87%8D%E5%B4%8E%E5%B1%8B%E6%BA%90%E5%85%AD-1116150) was selling medicine on the road. Credit the later replenishment and payment practice to [Toyama’s merchants collectively](https://www.toyama-kusuri.jp/ja/history/index.html). The initial cash uses Jakob Fugger’s speed-scaled grant. Four routes yield an additional 4 Science and 4 Gold each turn, compared with Li’s 8 Science from four Herbalists.
 
-The player modifier sets `CSC_GP_GENROKU_ACTIVE`. The shared route reader checks the flag and same-owner endpoints before counting a separate `GP_GENROKU` transaction. It shares the Apothecary’s Stage 3 producer, supply and origin exclusion. A non-pillaged foundation already blocks imports. When both the Apothecary and Alchemist supply the route, standard CSC bonuses including Genroku total 3 Science and 2 Amenities at origin, 2 Production and 3 Gold at destination. An Alchemist alone earns no pioneer bonus. His 1 Gold is independent of optional ordinary export Gold.
+The player modifier sets `CSC_GP_GENROKU_ACTIVE`. The gameplay receiver exposes a read-only lookup for declared domestic gates because the live UI player returned nil after activation. The shared route reader checks the flag and same-owner endpoints before counting a separate `GP_GENROKU` transaction. It shares the Apothecary’s Stage 3 producer, supply and origin exclusion. A non-pillaged foundation already blocks imports. When both the Apothecary and Alchemist supply the route, standard CSC bonuses including Genroku total 3 Science and 2 Amenities at origin, 2 Production and 3 Gold at destination. An Alchemist alone earns no pioneer bonus. His 1 Gold is independent of optional ordinary export Gold.
 
 Schema loads at 94, Apothecaries at 100, recruits at 2700 and the route reader at 9999000. The host counts eligible routes and the synchronized gameplay receiver derives plot and city bits. Existing channels keep their five bits. The new counter includes bit 4096 for the full route scan budget. SUIA reads the paid origin Science bits. The shared arithmetic also feeds AI forecasts, BTS and the selected Trader, which only shows origin rewards. Datini’s Production comes from native arrays. BTS clears interim previews again when core events finish publishing.
 
@@ -159,7 +159,7 @@ Follow the shipped `Base/Assets/Gameplay/Data/GreatPeople*.xml`, `GreatWorks.xml
 |---|---|
 | Wang · City Center district in tile | Three player-wide building yield changes using Leonardo’s Workshop pattern. Filter Granary subjects to Bakers’ cities. Use `BUILDING_GRANARY`, `BUILDING_CSC_BAKERS_WATER_MILL` and `BUILDING_CSC_BAKERS_WIND_MILL`. |
 | Bailly · Commercial Hub district in tile | Marco Polo’s capacity plus his two single-city incoming route modifiers. `FROM_OTHERS` gives the host Culture, `TO_OTHERS` gives the guest Food. Omit the Trader grant. |
-| Kılıç Ali · Great Person unit | Follow Gathering Storm Themistocles. Use `UNIT_CARAVEL`, experience 0, normal unique override and `PROMOTION_CLASS_NAVAL_MELEE` at 20. |
+| Kılıç Ali · unit and player | Grant `UNIT_CARAVEL` on the Admiral’s tile with 0 experience and the normal unique override. Attach the permanent 20% `PROMOTION_CLASS_NAVAL_MELEE` production modifier to the player. |
 | Sforza · Encampment district in tile | Use the single-city grant from Marco Polo with `UNIT_MEDIC`, amount 1. Check spawn with an occupied support slot and before unlock. |
 | Li · Campus district in tile | Bi Sheng’s specific Eureka pattern and Newton’s player-wide building pattern on `BUILDING_CSC_APOTHECARIES_HERBALIST`. |
 
@@ -171,7 +171,7 @@ Follow the shipped `Base/Assets/Gameplay/Data/GreatPeople*.xml`, `GreatWorks.xml
 
 **[Infixo’s Real Great People 5.0.1](https://steamcommunity.com/sharedfiles/filedetails/?id=900089445).** The installed mod ID is `6a18ae19-df93-4322-a3d5-33c5a5087b36`. Use a single optional `ModInUse` criterion for the portrait imports and icon registrations. The installed `UI/greatpeoplepopup.lua` and `UI/civilopediapage_greatperson.lua` look for `ICON_` followed by the full individual ID at size 160. CSC packs twelve 160 × 160 cells in a single 480 × 640 DDS atlas. For example, `ICON_GREAT_PERSON_INDIVIDUAL_CSC_HARRY_BAILLY`. Check the 40 px overview rendering too. Missing entries fall back to generic art. Leave the Workshop files and popup untouched. Test [Plati’s Stylish replacement](https://steamcommunity.com/sharedfiles/filedetails/?id=2383232087) with Infixo’s UI as well. Its installed files replace artwork and do not supply that popup themselves.
 
-**Approved portraits in the first three rows.** Lydia, Jianzhen, Kılıç Ali and Arcimboldo use cutouts from the historical images linked below. The other five use processed ImageGen studies. Caterina and Li follow historical depictions, while Wang Zhen, Harry Bailly and Sharaku have imagined faces. Each portrait has its own print treatment and shares a light sepia palette with the RGP references. The atlas follows [ModSupport_RGP.sql](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RGP.sql) index order. The six Great Works retain the public-domain reproductions linked above.
+**Approved portraits.** Lydia, Jianzhen, Kılıç Ali, Arcimboldo, Datini and Evans use cutouts from the historical images linked below. The other six use processed ImageGen studies. Caterina and Li follow historical depictions, while Wang Zhen, Harry Bailly, Genroku and Sharaku have imagined faces. Each portrait has its own print treatment and shares a light sepia palette with the RGP references. The atlas follows [ModSupport_RGP.sql](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RGP.sql) index order. The six Great Works retain the public-domain reproductions linked above.
 
 | Index | Source and interpretation |
 |---|---|
@@ -180,15 +180,15 @@ Follow the shipped `Base/Assets/Gameplay/Data/GreatPeople*.xml`, `GreatWorks.xml
 | 2 | Wang Zhen · imagined Yuan scholar in a folded cloth cap |
 | 3 | Harry Bailly · imagined medieval innkeeper inspired by Chaucer’s Host |
 | 4 | Kılıç Ali · [Johannes Lewenklau’s 1586 manuscript](https://commons.wikimedia.org/wiki/File:Ali_Kilic_Pasha.jpg) |
-| 5 | Caterina Sforza · stippled study based on the [portrait medal, NGA](https://www.nga.gov/artworks/44840-caterina-sforza-riario-1463-1509-countess-forli-and-imola-obverse) |
+| 5 | Caterina Sforza · sketched profile based on the [portrait medal, NGA](https://www.nga.gov/artworks/44840-caterina-sforza-riario-1463-1509-countess-forli-and-imola-obverse) |
 | 6 | Li Shizhen · ink study based on a [traditional portrait, unknown artist](https://commons.wikimedia.org/wiki/File:Li_Shizhen_portrait.jpg) of uncertain date |
 | 7 | Arcimboldo · [self-portrait](https://commons.wikimedia.org/wiki/File:Giuseppe_Arcimboldo.jpg) |
 | 8 | Sharaku · imagined Edo print designer, with no features borrowed from the actors portrayed in the prints |
-| 9 | Datini · Tailors’ emblem pending portrait review |
-| 10 | Genroku · Apothecaries’ emblem pending portrait review |
-| 11 | Evans · Bakers’ emblem pending portrait review |
+| 9 | Datini · Ludovico Buti’s 1588 portrait, [photograph by Burkhard Mücke](https://commons.wikimedia.org/wiki/File:Portr%C3%A4t_des_Francesco_di_Marco_Datini%2C_Lodovico_Buti%2C_Prato_1588.jpg). Cropped, masked, scaled and toned. Photograph and adapted portrait under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). |
+| 10 | Genroku · imagined merchant. [Toyama Municipal Folk Museum](https://www.city.toyama.toyama.jp/etc/muse/kikakuhaku/list/h24/2405/2405.html) lists a portrait held by Myōkokuji. Its leaflet shows other merchants and informed the dress only. |
+| 11 | Evans · [W. G. Jackman engraving](https://commons.wikimedia.org/wiki/File:Oliver_Evans_%28Engraving_by_W.G.Jackman%2C_cropped%29.jpg), Smithsonian Libraries, public domain |
 
-The packer uses the Quarter emblems until individual square PNGs named `FRANCESCO_DATINI.png`, `YAEZAKIYA_GENROKU.png` and `OLIVER_EVANS.png` are available in the staged portraits folder. Preserve the approved first nine cells.
+Wang, Bailly and Sforza use lighter broken ink and graphite contours. The packer requires all twelve square cutouts. Include the Datini credit and licence with distributions.
 
 **Texture export.** The approved masters and their processing recipe live under `Desktop/Working Files/2D Art/GreatPeople` on Shadow. To reproduce the atlas from the source images, run the following from the repository root in PowerShell 7 on Windows. Set `$stage` to a fresh folder under `Desktop/Codex` and `$texconv` to the DirectXTex executable.
 
@@ -197,20 +197,38 @@ $masters = "$HOME/Desktop/Working Files/2D Art/GreatPeople"
 New-Item -ItemType Directory -Force -Path "$stage/png" | Out-Null
 Copy-Item -Path "$masters/png/*.png" -Destination "$stage/png"
 & "$masters/prepare_portraits.ps1" -Sources "$masters/sources" -Studies "$masters/studies" -Output "$stage/portraits"
+& "$masters/prepare_pioneers.ps1" -Sources "$masters/sources" -Studies "$masters/studies" -Output "$stage/portraits"
 ./project/tools/great_people/pack_art.ps1 -ArtRoot $stage -Texconv $texconv
 ```
 
-For a straight repack, copy the approved `portraits` folder into staging in place of running `prepare_portraits.ps1`. The packer places each 156 px cutout in a 160 px cell with a two-pixel gutter. It uses `--ignore-srgb` to preserve display-ready colour and checks dimensions and all pixel channels against the PNGs. For portrait-only changes, copy just `$stage/dds/CSC_RGP160.dds` into `Civ Supply Chains/Textures`.
+For a straight repack, copy the approved `portraits` folder into staging in place of both preparation scripts. The packer places each 156 px cutout in a 160 px cell with a two-pixel gutter. It uses `--ignore-srgb` to preserve display-ready colour and checks dimensions and all pixel channels against the PNGs. For portrait-only changes, copy just `$stage/dds/CSC_RGP160.dds` into `Civ Supply Chains/Textures`.
 
 Additional biographical references include [Chaucer’s narrative frame](https://chaucer.fas.harvard.edu/summary-framing-narrative), [Wang’s printing work](https://www.ahjd.gov.cn/News/show/1644423.html) and [the defense of Ravaldino](https://www.visitromagna.it/en/culture/cesare-borgia-and-caterina-sforza).
 
 ## Checks and limitations
 
-Run `python project/tools/great_people/check.py <pre-change CSC DebugGameplay.sqlite>` and `python project/tools/great_people/check_routes.py <same snapshot>` with Lupa available for the latter. They use in-memory copies, temporary type IDs and simulated game objects. The checks cover twelve people, twenty action links, four aura links, six works, 53 text entries, ten DDS files, optional icon registration and gameplay load order. The route harness exercises both endpoints, the host and receiver, mixed owners, pillage and recovery, both ordinary Gold settings, SUIA metadata, activation cache invalidation and forecast streams. The SDK GenerateModInfo task ran in a separate staging directory. No full cook, install or game launch.
+Run `python project/tools/great_people/check.py <pre-change CSC DebugGameplay.sqlite>` and `python project/tools/great_people/check_routes.py <same snapshot>` with Lupa available for the latter. They use in-memory copies, temporary type IDs and simulated game objects. The checks cover twelve people, twenty action links, four aura links, six works, 53 text entries, ten DDS files, optional icon registration and gameplay load order. The route harness exercises both endpoints, the host and receiver, mixed owners, pillage and recovery, both ordinary Gold settings, SUIA metadata, activation cache invalidation and forecast streams. The SDK GenerateModInfo task ran in a separate staging directory. The live checks below use the installed cooked art and a fresh Firaxis manifest.
 
 The [international trade tests](../../tools/quarter_contracts/tests/test_international_trade_routes.py) exercise the real preview functions and selected Trader view with simulated native payouts. BTS discards its local cache when Bailly activates, even for a foreign player. The selected unit displays the origin’s yields. The host’s Culture belongs in BTS destination yields. No UI code awards yields. Confirm the engine supplies both native arrays in game.
 
-Before acceptance, test the following in a fresh game.
+### DX11 checks on 30 December 2026
+
+FireTuner ran disposable Gathering Storm games with Rome on Standard speed, Pangaea, Small, map seed 314159 and game seed 911417. Optional mods were CSC, Real Great People (900089445) and Better Trade Screen (873246701). The test used the Firaxis manifest and existing cooked art. The Tuner created specific individuals, districts and buildings on eligible plots. The tests used native activation commands, real museum slots and a real domestic route. They bypassed the normal points race and restored movement between artist charges. An initial run lost its DX11 device. The remaining probes ran in fresh sessions.
+
+| Check | Live observation |
+|---|---|
+| RGP and Civilopedia | The RGP planner control accepted each icon at 160 and 40 px. All twelve atlas coordinates, localized names and both history paragraphs per person resolved. The RGP effect helper returned summaries for all eight active effects. |
+| Arcimboldo and Sharaku | Each produced their three distinct works in a Museum of Art. All six work icons resolved at 45, 64 and 256 px. |
+| Lydia and Jianzhen | Both spent their Holy Site charge after a pantheon. Rome founded Buddhism with Jianzhen and Catholicism with Lydia in separate games. |
+| Wang Zhen and Li Shizhen | One city with a Granary, Water Mill and Herbalist gained 1 Food, 1 Production and 2 Science. Chemistry received its Eureka. |
+| Sforza and Kılıç Ali | The combat and movement auras each had a matching target. The Musketman and Frigate lost their extra movement on retirement and a Medic and Caravel appeared. Attaching naval production to the Admiral lost the modifier at retirement. With the player attachment a Galley at 4 base Production dropped from 17 to 14 turns. Its displayed progress over five turns was 4, 9, 14, 19, 23 and the modifier remained active. |
+| Datini and Bailly | Both capacity gains applied. BTS and native international preview arrays agreed on 1 Production only from Datini’s city. A foreign visitor gained 1 Food and the host gained 1 Culture after Bailly. |
+| Genroku | 200 Gold. The UI player reported nil even when Gameplay reported 1. The route reader now checks the gameplay value. With a supplied Apothecary simulated through its supply property, BTS showed 2 Science at origin and 2 Gold at destination including ordinary trade. Both Genroku counters became 1 and both modifiers had subjects. The selected Trader panel rendered 2 Science. Removing supply cleared the counters and the preview and panel bonuses. |
+| Evans | Steam Power received its Eureka. With both downstream buildings pillaged, both Water Mill conditions were unmet and the Mill dropped from 6 Production to 4. Repair restored 6. The Wind Mill city separately met the Café condition before the Bakery. |
+
+Each pioneer failed the native activation check on a mismatched district and passed on its own completed Quarter. The tests checked the UI controls and data through FireTuner. Visual inspection, complete AI games, the normal recruitment race, multiplayer, save and reload, and the optional mod combinations below remain separate checks.
+
+### Further coverage
 
 - Recruit each pioneer with and without their Quarter. Verify the AI finds a legal target. Check Datini’s production in only the chosen city and Genroku’s player flag across city transfer, loss of the original Quarter, save and reload. Check active routes and new previews against native yields and test Genroku with only an Alchemist. Verify the four Evans building combinations, including pillaged and repaired buildings.
 

@@ -1,6 +1,6 @@
 # Build the review textures outside the project. Inputs are the six approved
 # showcase PNGs and three GreatWorks PNG atlases in png/, and square portrait
-# cutouts in portraits/. Only the pioneers allow missing portrait inputs.
+# cutouts in portraits/. All twelve approved cutouts are required.
 # Use PowerShell 7 on Windows.
 param(
     [Parameter(Mandatory)][string]$ArtRoot,
@@ -21,10 +21,6 @@ $ids = @(
     'LI_SHIZHEN', 'ARCIMBOLDO', 'SHARAKU',
     'FRANCESCO_DATINI', 'YAEZAKIYA_GENROKU', 'OLIVER_EVANS'
 )
-# Use the existing district emblem (cell 0) only for pending pioneer art.
-# A reviewed square master takes precedence without changing the icon index.
-$emblems = @{FRANCESCO_DATINI='TAILORS'; YAEZAKIYA_GENROKU='APOTHECARIES'; OLIVER_EVANS='BAKERS'}
-$textures = Join-Path $PSScriptRoot '../../../Civ Supply Chains/Textures'
 $atlas = [Drawing.Bitmap]::new(480, 640)
 $g = [Drawing.Graphics]::FromImage($atlas)
 try {
@@ -33,24 +29,12 @@ try {
     for ($i = 0; $i -lt $ids.Count; $i++) {
         $id = $ids[$i]
         $file = Join-Path $portraits "$id.png"
-        $emblem = $emblems.ContainsKey($id) -and !(Test-Path -LiteralPath $file)
-        if ($emblem) {
-            $stem = 'CSC_' + $emblems[$id] + '_256'
-            & $Texconv -nologo -y -ft png --ignore-srgb -o $png (Join-Path $textures "$stem.dds")
-            if ($LASTEXITCODE -ne 0) { throw "Cannot decode $stem" }
-            $file = Join-Path $png "$stem.png"
-        }
         $source = [Drawing.Image]::FromFile($file)
         try {
             if ($source.Width -ne $source.Height) { throw "Non-square portrait $id" }
             $x = ($i % 3) * 160 + 2
             $y = [int][Math]::Floor($i / 3) * 160 + 2
-            if ($emblem) {
-                if ($source.Width -ne 1024) { throw "Unexpected district atlas $stem" }
-                $g.DrawImage($source,[Drawing.Rectangle]::new($x,$y,156,156),0,0,256,256,[Drawing.GraphicsUnit]::Pixel)
-            } else {
-                $g.DrawImage($source, $x, $y, 156, 156)
-            }
+            $g.DrawImage($source, $x, $y, 156, 156)
         } finally {
             $source.Dispose()
         }

@@ -41,6 +41,15 @@ def check_routes(db, ordinary_gold):
         refresh()
         assert((customer:GetProperty('CSC_GP_GENROKU_IMPORT') or 0)==0)
         active=1
+        -- The live UI player returned nil after the native modifier fired.
+        -- Keep the gameplay reader separate from that stale UI projection.
+        local gate=assert(ExposedMembers.CSC_ReadDomesticRouteGate)
+        assert(gate(0,'GP_GENROKU')==1 and gate(1,'GP_GENROKU')==0)
+        ExposedMembers.CSC_ReadDomesticRouteGate=function(id,channel)
+            if id==0 and channel=='GP_GENROKU' then return active end
+            return 0
+        end
+        Players[0].GetProperty=function()return nil end
         Events.UnitGreatPersonActivated.Fire(0,11,22,33)
         routeUpdate(0)
         deliver()
