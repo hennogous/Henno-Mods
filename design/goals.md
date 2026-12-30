@@ -18,6 +18,7 @@ There are a number of principles and objectives I've tried to keep in mind when 
 * **Meaningful Investment**: Ensure that developing supply chains is a valuable strategic choice with clear opportunity costs, offering significant benefits regardless of victory type or empire expansion style (tall vs. wide).
 * **Engaging Decisions**: Provide sufficient depth and detail to engage players who enjoy economic optimization, without being strictly necessary for success. Provide players with sufficient information when making strategic decisions that will significantly impact the performance of a Quarter, and allow the rest of the supply chain's narrative to unfold through the build tree and technology / civic trees.
 * **Strategic Placement**: Require thoughtful placement of Quarters, balancing proximity to input materials with proximity to sales opportunities.
+* **Intentional Choices**: Promote player agency by linking various benefits primarily to active choices (e.g., policies, governor assignments and promotions, specialist management) rather than granting them automatically upon construction.
 
 ## Clarity & Accessibility
 
