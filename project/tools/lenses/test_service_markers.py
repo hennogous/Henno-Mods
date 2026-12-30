@@ -241,6 +241,7 @@ def test_quarter_tooltip(runtime):
             DISTRICT_COMMERCIAL_HUB={{ID='OUT',ProvideType='SelfBonus',YieldType=food,
                 CustomAdjacentObject=quarterType,AdjacencyType='FROM_RINGS_CAO_DISTRICT'}},
         }}
+        CSC_Adjacency.WithQuarterPolicy=function(_,amount) return quarterCard and 2*amount or amount end
         CSC_Adjacency.ResourceVisible=function() return true end
         CSC_Adjacency.HasTag=function(tag,resource) return tag=='CLASS_CSC_BAKERS_BASE' and resource=='RESOURCE_WHEAT' end
         local function city(id,pop,building,index)
@@ -354,6 +355,10 @@ def test_quarter_tooltip(runtime):
         assert(not text:find("Hidden ",1,true),text)
         assert(text:find("Bakers' Quarter",1,true),text)
         assert(text:find("2 [ICON_Food] Food[NEWLINE]2 [ICON_Production] Production[NEWLINE]4 [ICON_Gold] Gold",1,true),text)
+        quarterCard=true
+        local boosted=CSC_QuarterTooltip.Format(tooltipSnapshot,'BAKERS',0)
+        assert(boosted:find("2 [ICON_Food] Food[NEWLINE]4 [ICON_Production] Production[NEWLINE]8 [ICON_Gold] Gold",1,true),boosted)
+        quarterCard=false
         assert(text:find("4.5 [ICON_Food] Food[NEWLINE]4 [ICON_Production] Production[NEWLINE]5 [ICON_Gold] Gold",1,true),text)
         local _, serviceCount=text:gsub("%[ICON_Bullet%] Innkeeper","")
         assert(serviceCount==1 and not text:find("Storekeeper",1,true),text)
@@ -671,12 +676,24 @@ def test_pin_controls(lua):
         assert(not quarter.Backing.hidden and quarter.Backing.texture=='CSC_QuarterLensBacking.dds')
         assert(quarter.ServiceIcon.hidden and not quarter.QuarterIcon.hidden)
         assert(quarter.ServiceButton.click==nil)
+        local report="Quarter report"
         CSC_QuarterTooltip={Format=function(snapshot,key,index)
             assert(snapshot.key==key and #snapshot.markers==3 and index==2)
-            return "Quarter report"
+            return report
         end}
         quarter.ServiceButton.hover()
         assert(quarter.ServiceButton.tooltip=="Quarter report")
+        -- RequestPolicyChanges can preserve the open lens and its markers.
+        -- Keep the same pin and force a second hover without publishing data.
+        for _,event in ipairs({"GovernmentPolicyChanged","GovernmentPolicyObsoleted","GovernmentChanged"}) do
+            local old=report
+            report=event
+            quarter.ServiceButton.hover()
+            assert(quarter.ServiceButton.tooltip==old)
+            Events[event]()
+            quarter.ServiceButton.hover()
+            assert(quarter.ServiceButton.tooltip==report)
+        end
         quarter.ServiceButton.select()
         assert(focus[#focus].index==2 and focus[#focus].isQuarter)
         assert(quarter.QuarterIcon.icon=='ICON_DISTRICT_CSC_BAKERS_QUARTER')
@@ -700,6 +717,8 @@ def test_pin_controls(lua):
         Events.LocalPlayerChanged();assert(#activePins()==0)
         Events.GameCoreEventPublishComplete.Remove(refreshOwner)
         local calls=pinCalls;shutdown();assert(pinCalls==calls)
+        assert(Events.GovernmentPolicyChanged.Count()==0 and Events.GovernmentPolicyObsoleted.Count()==0)
+        assert(Events.GovernmentChanged.Count()==0)
         assert(Events.GameCoreEventPublishComplete.Count()==0)
         assert(Events.LoadScreenClose.Count()==0)
         assert(LuaEvents.CSC_QuarterServicePins_Update.Count()==0)

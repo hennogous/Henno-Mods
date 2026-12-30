@@ -86,7 +86,7 @@ function GetBonusYields(playerID, pin)
         -- Add it after DMT's adjacency multipliers and mirrored yields.
         if rule.ProvideType == 'SelfBonus' and A.Eligible(rule, city, playerID) then
             local count = A.Count(rule, plot, city, playerID, project);
-            local amount = A.Amount(rule, count);
+            local amount = A.WithQuarterPolicy(rule, A.Amount(rule, count), playerID);
             if amount ~= 0 then
                 yields[rule.YieldType] = (yields[rule.YieldType] or 0) + amount;
                 lines[#lines+1] = A.PreviewLine(rule, amount, count);

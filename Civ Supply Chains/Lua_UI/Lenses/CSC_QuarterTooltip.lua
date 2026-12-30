@@ -76,7 +76,7 @@ local function ReadAdjacencies(plot, city, district)
         for _, rule in ipairs(A.ByDistrict[district.DistrictType] or {}) do
             if rule.ProvideType == "SelfBonus" then
                 local amount = plot:GetProperty("CSC_ADJ_" .. rule.ID .. "_ENCODED_AMOUNT") or 0
-                Add(totals, rule.YieldType, amount)
+                Add(totals, rule.YieldType, A.WithQuarterPolicy(rule, amount, city:GetOwner()))
             end
         end
     end

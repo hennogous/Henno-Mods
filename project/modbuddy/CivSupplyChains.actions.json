@@ -1446,6 +1446,16 @@
       },
       {
         "type": "UpdateDatabase",
+        "id": "CSC_AdjacencyPolicies",
+        "properties": {
+          "LoadOrder": "3500"
+        },
+        "files": [
+          "Data/CSC_Policies.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
         "id": "CSC_AdjacencyModifiers",
         "properties": {
           "LoadOrder": "4000"

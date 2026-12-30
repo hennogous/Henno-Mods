@@ -133,7 +133,7 @@ WHERE EXISTS (
 -- The old attach chain created children even on unrelated districts
 -- whenever a wildcard slot changed (see the T181 replay).
 CREATE TEMP TABLE CSC_AdjacencyPolicyReturns AS
-SELECT P.ID, P.WhoIsTheOwner AS PolicyType, P.YieldType, P.YieldChange, R.ID AS ReturnId
+SELECT P.ID, P.WhoIsTheOwner AS PolicyType, P.YieldType, P.YieldChange, R.ID AS ReturnId, 6 AS MaxCount
 FROM CSC_AdjacencyRules AS P
 JOIN CSC_AdjacencyRules AS R ON P.ID = R.ID || '_' || P.WhoIsTheOwner
     AND R.ModifierOwner = 'DistrictModifiers' AND R.DistrictType = P.DistrictType
@@ -253,6 +253,15 @@ INSERT OR IGNORE INTO GovernorPromotionModifiers
 SELECT WhoIsTheOwner,'ATTACH_' || ModifierId FROM CSC_AdjacencyCompile WHERE ModifierOwner='GovernorPromotionModifiers';
 DROP TABLE CSC_AdjacencyCompile;
 
+-- Quarter cards use the same direct payment as customer cards. Read the
+-- base rule's _TOTAL, which gameplay already clears for an absent or
+-- pillaged Mill. No new plot properties or policy-owned child effects.
+INSERT INTO CSC_AdjacencyPolicyReturns
+        (   ID,   PolicyType,   YieldType,   YieldChange,   ReturnId,   MaxCount   )
+SELECT R.ID || '_' || C.PolicyType, C.PolicyType, R.YieldType, R.YieldChange, R.ID,
+       CASE WHEN COALESCE(R.MaxRings, R.Rings) = 0 THEN 1 ELSE 6 END
+FROM CSC_QuarterAdjacencyCards AS C JOIN CSC_AdjacencyRules AS R ON R.ID = C.RuleId;
+
 -- Each step pays the difference between successive rounded totals.
 -- For +2 per neighbor the six steps each pay +2. For +0.5 only the
 -- second, fourth and sixth steps pay. Match A.Amount's signed cap.
@@ -261,7 +270,8 @@ WITH Neighbors(N) AS (VALUES (1),(2),(3),(4),(5),(6))
 SELECT P.*, N, 'MOD_CSC_ADJ_' || P.ID || '_NEIGHBOR_' || N AS ModifierId,
     MAX(-1023, MIN(1023, CAST(N * P.YieldChange AS INTEGER))) -
     MAX(-1023, MIN(1023, CAST((N - 1) * P.YieldChange AS INTEGER))) AS Amount
-FROM CSC_AdjacencyPolicyReturns AS P CROSS JOIN Neighbors;
+FROM CSC_AdjacencyPolicyReturns AS P CROSS JOIN Neighbors
+WHERE N <= P.MaxCount;
 
 -- Retire only old bindings for converted rules when rebuilding a cache.
 -- Keep other mods' policies and the ordinary district returns untouched.

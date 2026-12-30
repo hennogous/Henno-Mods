@@ -5,7 +5,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from test_policy_returns import database
+from test_policy_returns import CARDS, database
 from test_parity import CODE, TESTS, lua_value, untype
 
 
@@ -95,7 +95,8 @@ def run(args):
     lua = LuaRuntime(unpack_returned_tuples=True)
     lua.execute((TESTS / 'world.lua').read_text())
     g = lua.globals()
-    for name in ('Districts', 'Policies', 'TypeTags', 'CSC_AdjacencyRules', 'CSC_AdjacencyProviders', 'CSC_AdjacencySources', 'CSC_AdjacencyObjects', 'PolicyModifiers'):
+    for name in ('Districts', 'Policies', 'TypeTags', 'CSC_AdjacencyRules', 'CSC_AdjacencyProviders', 'CSC_AdjacencySources', 'CSC_AdjacencyObjects', 'PolicyModifiers',
+                 'Tags', 'Buildings', 'CSC_AdjacencyUnitSteps', 'CSC_QuarterAdjacencyCards'):
         rows = [dict(row) for row in db.execute('SELECT * FROM ' + name)]
         for i, row in enumerate(rows): row['Index'] = i
         lua.execute('GameInfo.' + name + '=info(' + lua_value(rows) + ')')
@@ -116,7 +117,10 @@ def run(args):
             return manager;
         end;
         city.GetID=function() return 7 end;
-        Players[0].GetCulture=function() return {IsPolicyActive=function() return active end} end;
+        Players[0].GetCulture=function() return {
+            IsPolicyActive=function() return active end,
+            HasCivic=function() return discoveredCivic end
+        } end;
         function DecodeModifier(id, ...)
             vanillaCalls=vanillaCalls+1;
             if attachmentMode and id ~= 'FIXTURE_LEAF' then
@@ -181,6 +185,30 @@ def run(args):
             for direction in range(count): g.Map.GetAdjacentPlot(g.center.x,g.center.y,direction).owner = 1
             assert g.CalculateModifierEffect('Policy', rule['WhoIsTheOwner'], 0, None, None)[1][kind] == 0
             cases += 1
+    # Forecast one copy, including the local Mill only while it works.
+    lua.execute("""
+        city.GetBuildings=function() return {
+            HasBuilding=function(_,i) return i==GameInfo.Buildings.BUILDING_CSC_BAKERS_WATER_MILL.Index end,
+            IsPillaged=function() return damaged end
+        } end
+    """)
+    for district, card in CARDS.items():
+        if not g.GameInfo.Districts[district]:
+            continue
+        lua.execute("""
+            resetWorld(); pillaged=false
+            for _,p in ipairs(world) do p.district=-1; p.owner=0; p.resource=-1; p.complete=true end
+            center.riverCount=5
+            Map.GetAdjacentPlot(center.x,center.y,0).district=GameInfo.Districts.DISTRICT_COMMERCIAL_HUB.Index
+        """)
+        g.center.district = g.GameInfo.Districts[district].Index
+        for active in (False, True):
+            for damaged in (False, True):
+                g.active, g.damaged = active, damaged
+                _, impact, _, unknown = g.ExposedMembers.RMA.CalculateModifierEffect('Policy', card, 0, None, None)
+                assert impact.GOLD == 1 and not unknown
+                assert impact.PRODUCTION == (0 if damaged and 'BAKERS' in district else 2)
+                cases += 1
     # Mixed Quarter yields must share the ordinary EPC summary, with Food
     # visible even though this installed RMA formatter skips zero-index yields.
     lua.execute("""
@@ -232,6 +260,14 @@ def run(args):
             end
         ''')
         g.loadRenderer(untype(renderer))
+        # RMA catches failures and falls back to the original decoder. A
+        # successful render alone could otherwise hide a missing estimate.
+        original = g.vanillaCalls
+        for card in CARDS.values():
+            if g.GameInfo.Policies[card]:
+                g.epcEnv.m_kPolicyCatalogData[card] = g.GameInfo.Policies[card]
+                g.epcEnv.RealizePolicyCard(g.epcCard, card)
+        assert g.vanillaCalls == original
         g.epcEnv.RealizePolicyCard(g.epcCard,'POLICY_ECONOMIC_UNION')
     # A bad optional forecast must not abort EPC's RealizePolicyCard before it
     # stores the card instance. Clear/retry the fault to prove cache cleanup.

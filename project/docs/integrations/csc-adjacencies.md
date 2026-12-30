@@ -173,7 +173,54 @@ the AI's omitted conditions; native forecast and save behavior still need checki
 
 ### Policy cards and unified placement totals — 20 October 2026
 
-Quarter SQL declares `CSC_QuarterPolicyAdjacencyConfig` rows. The late processor
+**Quarter cards.** Give `Data/CSC_Policies.sql` its own database action
+at 3500, between rule generation at 3000 and modifier compilation at 4000.
+In the first live run Civ loaded the policy file first within a shared
+action, despite the order in the manifest. All three cards could be slotted
+but none had any modifiers. A replay against an already populated database
+can mask this failure. The file registers Assize of Bread at Feudalism,
+Cloth Halls at Guilds and Pharmacopoeias at The Enlightenment. At 16000,
+Grand Eras moves only Cloth Halls to Estates alongside the Tailor.
+The policy file maps each receiving Quarter's bounded
+base rules to its Economic card in `CSC_QuarterAdjacencyCards`. The 4000
+compiler pays a second copy from the base rule's existing `_TOTAL` count.
+River segments round down in pairs before doubling. The Wind Mill checks
+one tile. Both Mill counts depend on the functioning building in that city.
+No card changes the stored base amount, transactions or AI placement yields.
+Placement, map tacks and the Quarter lens apply the active card once to the
+rounded amount. BRS estimates one extra copy regardless of slot state.
+Policy and government changes clear the pin's formatted text cache.
+The next hover reads the current card even if the open lens keeps the
+same marker snapshot.
+
+**Live regression, 30 December 2026.** On DX11 with Gathering Storm, CSC
+and official content, the first build (`9c0dede4`) registered zero policy
+effects. The corrected build loaded 13 source mappings and 64 active-card
+modifier bindings. For a fresh test, check the actual order in `Modding.log`
+and count `PolicyModifiers` for each policy in `DebugGameplay.sqlite`.
+Optional integrations can add sources.
+
+On turn 1 of a disposable game, FireTuner placed all three Quarters next
+to the same Commercial Hub, each with a matching improved resource.
+Bakers also had a working Wind Mill on hills. Each lens stayed open through
+two calls to the Government screen's `RequestPolicyChanges` API, first
+equipping the corresponding card and then replacing it with God King.
+The same pin's mouse-enter callback was invoked at each step. The test
+copy displayed the button's tooltip text in a fixed native tooltip grid
+for screenshots. It did not clear the cache or compute any display values.
+
+| Card | Plot | Production before / active / removed | Gold before / active / removed | Hub return shown throughout |
+|---|---:|---|---|---|
+| Assize of Bread | 1313 | 2 / 4 / 2 | 1 / 2 / 1 | 1 Food |
+| Cloth Halls | 1254 | 1 / 2 / 1 | 1 / 2 / 1 | 1 Culture |
+| Pharmacopoeias | 1193 | 1 / 2 / 1 | 1 / 2 / 1 | 1 Science |
+
+The ledger matched the district's `GetAdjacencyYield` for Production and
+Gold at every step. Removal restored the entire original tooltip string.
+The other Quarters and Hub kept their yields. This checks re-hover with
+an unchanged pin, not continuous repaint beneath a stationary pointer.
+
+**Customer cards.** Quarter SQL declares `CSC_QuarterPolicyAdjacencyConfig` rows. The late processor
 copies each matching customer return into a policy-owned `SelfBonus` rule,
 retaining its actual yield, rings, ownership and direct unique replacements.
 Since 13 December 2026, the card pays its share directly to the receiving

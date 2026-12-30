@@ -29,8 +29,11 @@ An optional Quarter estimate must not prevent opening the Government screen.
 
 ## Calculation boundary
 
-CSC matches the exact registered modifier IDs for each card. Six possible
-neighbor counts represent one customer return. Forecast the whole amount
+CSC matches the exact registered modifier IDs for each card. The three
+Quarter policies use the base rules listed in `CSC_QuarterAdjacencyCards`.
+Forecast each source once at its ordinary rate, retaining local Mill
+eligibility even if the player already has the policy active. For customer
+districts, six possible neighbor counts represent one customer return. Forecast the whole amount
 on the first registered step and zero on its siblings. This also handles
 fractional rates where some steps contribute zero. Only the active-policy
 gate is bypassed. Ownership, rings,
