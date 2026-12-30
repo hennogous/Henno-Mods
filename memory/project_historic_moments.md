@@ -4,4 +4,4 @@
 
 Henno approved the three Splendid illustrations with the standard Stage 2 building, warm paper, sparse neighbours and Commercial Hub perspective. Use the [Working Files masters and rebuild steps](../project/docs/art/splendid-quarter-illustrations.md). The older Bakers files one level above the Splendid folder omit the mill.
 
-Thriving is the proposed name for the +3 concurrent Stage 2–4 Service set. Its close-ups use the expanded buildings. Review files are in `Desktop/Codex/CSC-Historic-Moments/Thriving/<QUARTER>`. Keep these separate from the approved masters pending visual review. See the [integration notes and live checklist](../project/docs/integrations/csc-historic-moments.md). The single first-Service award (+2 once per player) is a separate proposal.
+Henno approved the Thriving close-ups with all three expanded buildings. Their [Working Files masters and rebuild steps](../project/docs/art/thriving-quarter-illustrations.md) are verified. See the [integration notes and live checklist](../project/docs/integrations/csc-historic-moments.md).

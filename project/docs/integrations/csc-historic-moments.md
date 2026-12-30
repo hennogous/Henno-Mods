@@ -68,6 +68,8 @@ The [illustration workflow](../art/splendid-quarter-illustrations.md) covers the
 
 ## Thriving illustration workflow
 
+The [Thriving artwork guide](../art/thriving-quarter-illustrations.md) identifies the approved Working Files masters, the four AST inputs for each illustration, and the verification and conversion commands.
+
 Use the active Worked layout in `CSC_Landmarks.artdef` with all three expanded buildings at their saved origin. Bakers uses Classical Base 10 with Wind Mill, Bakery and Cafe. Tailors uses Classical Base 06 with Textile Workshop, Tailor and Fashion House. Apothecaries uses Classical Base 06 with Herbalist, Apothecary and Alchemist. Select the `_2` variant of each building. Preserve the fountain and the 52 Worked decals in `CSC_ALL_Classical_Base_05_Road_Decals`.
 
 Use the same data render and PSD conversion as Splendid. Move closer to the three buildings and omit neighbouring districts. Use scale 0.544, a 90.619 mm lens, 34.5° elevation, −8° azimuth and lens shifts of (−112.8/456, 9/456). Keep the original camera distance, lateral offset and roll. The centre projects to (232, 175). Check all six ground corners separately from the slightly offset Pantry mesh hub. Match the surrounding wash and taper the rays into the paper.
