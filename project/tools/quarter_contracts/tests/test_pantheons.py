@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import sqlite3
+import struct
 import sys
 import unittest
 
@@ -12,6 +13,39 @@ from quarter_checks.tailors_assertions import _runtime_database
 
 
 class PantheonTests(unittest.TestCase):
+    def test_pantheon_icons(self):
+        mod = ROOT / "Civ Supply Chains"
+        manifest = json.loads((ROOT / "project/modbuddy/CivSupplyChains.actions.json").read_text(encoding="utf-8"))
+        actions = manifest["blocks"]["inGameActions"]
+        imports = {f for a in actions if a["type"] == "ImportFiles" for f in a["files"]}
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE IconTextureAtlases(Name,IconSize,IconsPerRow,IconsPerColumn,Filename,Baseline);
+            CREATE TABLE IconDefinitions(Name PRIMARY KEY,Atlas,"Index");
+        """)
+        db.executescript((mod / "Icons/CSC_ALL_ICONS.sql").read_text(encoding="utf-8-sig"))
+        for index, quarter in enumerate(("BAKERS", "TAILORS", "APOTHECARIES")):
+            rows = db.execute("""
+                SELECT a.IconSize, a.Filename, a.IconsPerRow, a.IconsPerColumn, d."Index"
+                FROM IconDefinitions d JOIN IconTextureAtlases a ON d.Atlas=a.Name
+                WHERE d.Name=?
+            """, ("ICON_BELIEF_CSC_" + quarter,)).fetchall()
+            self.assertCountEqual([row[0] for row in rows], [32, 50, 64, 256])
+            for size, name, cols, row_count, cell in rows:
+                self.assertEqual(cell, index)
+                self.assertIn("Textures/" + name, imports)
+                data = (mod / "Textures" / name).read_bytes()
+                self.assertEqual(data[:4], b"DDS ")
+                width = cols * size
+                self.assertEqual(struct.unpack_from("<II", data, 12), (size * row_count, width))
+                self.assertEqual(len(data), 128 + width * size * row_count * 4)
+                # Check that the selected RGBA cell has visible ink and a transparent surround.
+                x, y = cell % cols * size, cell // cols * size
+                alpha = data[131::4]
+                pixels = b"".join(alpha[i * width + x:i * width + x + size] for i in range(y, y + size))
+                self.assertEqual((min(pixels), max(pixels)), (0, 255))
+
     def test_loads_after_material_requirements(self):
         manifest = json.loads((ROOT / "project/modbuddy/CivSupplyChains.actions.json").read_text(encoding="utf-8"))
         actions = {a["id"]: a for a in manifest["blocks"]["inGameActions"]}
