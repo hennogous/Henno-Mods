@@ -94,7 +94,7 @@ python project/tools/historic_moments/check_splendid_quarters.py "<cache>/DebugG
 python project/tools/modbuddy/civ6proj_actions.py check
 ```
 
-Offline tests passed on 30 December 2026. A separate SDK build produced all 11 ArtDefs and 15 platform BLPs. The packaged scripts, SQL and DDS matched the source. Live verification remains open.
+Offline tests passed on 30 December 2026. A separate SDK build produced all 11 ArtDefs and 15 platform BLPs. The packaged scripts, SQL and DDS matched the source. See the [DX11 playtest and remaining checks](historic-moments-playtest-20261230.md) for all seven awards, save persistence, repair timing and the artwork comparison.
 
 ### First in-game pass
 
