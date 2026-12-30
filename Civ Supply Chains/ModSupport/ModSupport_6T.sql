@@ -26,6 +26,10 @@ WHERE RequirementId = 'REQ_CSC_APOTHECARIES_PLAYER_HAS_GUNPOWDER' AND Name = 'Te
 UPDATE RequirementArguments SET Value = 'TECH_6T_MEDICINE'
 WHERE RequirementId = 'REQ_CSC_APOTHECARIES_PLAYER_HAS_CHEMISTRY' AND Name = 'TechnologyType';
 
+-- Li's action and its shared unlock label follow the Pharmacologist.
+UPDATE ModifierArguments SET Value = 'TECH_6T_MEDICINE'
+WHERE ModifierId = 'MOD_CSC_GP_LI_EUREKA' AND Name = 'TechType';
+
 -- Removing the vanilla Water Mill can cascade away the Construction boost
 -- before 6T moves it to Spinning Wheel. Leave Construction and any surviving
 -- third-party objective alone. A surviving vanilla mill objective becomes

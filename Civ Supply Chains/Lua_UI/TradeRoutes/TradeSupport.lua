@@ -728,6 +728,18 @@ function CacheEmpty()
     end
 end
 
+-- Each BTS context has its own cache, including on-demand rows populated
+-- before CacheRoutesInfo stamps TurnBuilt. A foreign player can activate
+-- Bailly after a preview. Rebuild from native modifiers on the next read.
+-- Never add a second Food/Culture pair in the flat Quarter preview.
+local function CSC_BTS_OnGreatPersonActivated(owner, unitID, classID, individualID)
+    local bailly = GameInfo.GreatPersonIndividuals["GREAT_PERSON_INDIVIDUAL_CSC_HARRY_BAILLY"];
+    if bailly and (individualID == bailly.Index or individualID == bailly.Hash) then
+        m_Cache = {};
+    end
+end
+Events.UnitGreatPersonActivated.Add(CSC_BTS_OnGreatPersonActivated);
+
 function GetRouteKey(routeInfo, forceUpdate:boolean)
     if forceUpdate == nil then
         forceUpdate = false

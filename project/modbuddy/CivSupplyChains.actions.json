@@ -164,6 +164,18 @@
       {
         "tag": "Criteria",
         "attributes": {
+          "id": "ModSupport_RGP"
+        },
+        "children": [
+          {
+            "tag": "ModInUse",
+            "text": "6a18ae19-df93-4322-a3d5-33c5a5087b36"
+          }
+        ]
+      },
+      {
+        "tag": "Criteria",
+        "attributes": {
           "id": "ModSupport_6T"
         },
         "children": [
@@ -1405,6 +1417,80 @@
         },
         "files": [
           "ModSupport/ModSupport_SO_APOTHECARIES.sql"
+        ]
+      },
+      {
+        "type": "ImportFiles",
+        "id": "CSC_GreatWorks_Art",
+        "properties": {
+          "LoadOrder": "2700"
+        },
+        "files": [
+          "Textures/CSC_GreatWorks45.dds",
+          "Textures/CSC_GreatWorks64.dds",
+          "Textures/CSC_GreatWorks256.dds",
+          "Textures/CSC_ARCIMBOLDO_1.dds",
+          "Textures/CSC_ARCIMBOLDO_2.dds",
+          "Textures/CSC_ARCIMBOLDO_3.dds",
+          "Textures/CSC_SHARAKU_1.dds",
+          "Textures/CSC_SHARAKU_2.dds",
+          "Textures/CSC_SHARAKU_3.dds"
+        ]
+      },
+      {
+        "type": "ImportFiles",
+        "id": "ModSupport_RGP_Art",
+        "properties": {
+          "LoadOrder": "2700"
+        },
+        "criteria": [
+          "ModSupport_RGP"
+        ],
+        "files": [
+          "Textures/CSC_RGP160.dds"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "CSC_GreatPeople",
+        "properties": {
+          "LoadOrder": "2700"
+        },
+        "files": [
+          "Data/CSC_GreatPeople.sql"
+        ]
+      },
+      {
+        "type": "UpdateIcons",
+        "id": "CSC_GreatWorks_Icons",
+        "properties": {
+          "LoadOrder": "2700"
+        },
+        "files": [
+          "Icons/CSC_GreatWorks.sql"
+        ]
+      },
+      {
+        "type": "UpdateIcons",
+        "id": "ModSupport_RGP_Icons",
+        "properties": {
+          "LoadOrder": "2700"
+        },
+        "criteria": [
+          "ModSupport_RGP"
+        ],
+        "files": [
+          "ModSupport/ModSupport_RGP.sql"
+        ]
+      },
+      {
+        "type": "UpdateText",
+        "id": "CSC_GreatPeople_TEXT",
+        "properties": {
+          "LoadOrder": "2700"
+        },
+        "files": [
+          "Text/CSC_GreatPeople_TEXT.sql"
         ]
       },
       {

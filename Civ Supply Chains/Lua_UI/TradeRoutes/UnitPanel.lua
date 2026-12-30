@@ -1652,6 +1652,9 @@ function TradeUnitView( viewData:table )
 				if viewData.UnitID == route.TraderUnitID then
 					Controls.TradeResourceList:DestroyAllChildren();
 
+					-- OriginYields already includes Bailly’s visiting Trader Food.
+					-- The host Culture belongs to the destination in BTS. Only
+					-- the separate Quarter supply yields need adding below.
 					-- Accumulate first, then render in the same broad order BTS uses:
 					-- Food, Production, Gold, Science, Culture, Faith. The base game used
 					-- pairs(route.OriginYields), which can produce odd ordering once CSC
