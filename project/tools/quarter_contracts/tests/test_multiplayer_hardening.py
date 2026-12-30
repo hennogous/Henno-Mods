@@ -229,14 +229,21 @@ class MultiplayerHardeningTests(unittest.TestCase):
             customer.routes={foreign.routes[1]};refresh()
             assert(next(grants)==nil)
             customer.districts={}
-            CSC_RefreshBakersTradeRouteProperties()
+            seller.properties.CSC_BAKERS_CAFE_SUPPLIED=0
+            seller.properties.CSC_BAKERS_BAKERY_SUPPLIED=0
+            Events.ImprovementChanged.Fire(8,10);routeUpdate(0);deliver()
+            assert(seller:GetProperty('CSC_BAKERS_IMPORTING_CITIES')==0 and next(grants)==nil)
+            seller.properties.CSC_BAKERS_CAFE_SUPPLIED=1
+            seller.properties.CSC_BAKERS_BAKERY_SUPPLIED=1
+            Events.ImprovementChanged.Fire(8,10);routeUpdate(0)
             assert(next(grants)==nil)
             local stale=queue[#queue]
             deliver()
             assert(grants['0/17'] and not grants['1/17'] and not grants['0/18'] and not grants['1/18'])
             -- Remove domestic demand. The foreign city now imports two
             -- different chains from just one destination, on one route.
-            customer.routes={};seller.properties.CSC_TAILORS_TAILOR_SUPPLIED=1;refresh()
+            customer.routes={};seller.properties.CSC_TAILORS_TAILOR_SUPPLIED=1
+            Events.ImprovementAddedToMap.Fire(10,10);routeUpdate(0);deliver()
             assert(grants['1/18'] and not grants['0/18'])
             seller.properties.CSC_TAILORS_TAILOR_SUPPLIED=0;refresh()
             seller.properties.CSC_TAILORS_TAILOR_SUPPLIED=1;customer.routes={foreign.routes[1]};refresh()

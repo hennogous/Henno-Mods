@@ -147,7 +147,12 @@ end
 if Events.MultiplayerHostMigrated ~= nil then
 	Events.MultiplayerHostMigrated.Add(CSC_OnBakersRouteRefreshEvent);
 end
-for _, name in ipairs({"CityPropertyChanged", "ResearchCompleted", "CivicCompleted"}) do
+-- SQL supply modifiers can change without a CityPropertyChanged event.
+-- Recheck active routes after the improvement batch settles, so pillage,
+-- repair and newly improved inputs affect both deliveries and discoveries.
+for _, name in ipairs({"CityPropertyChanged", "ResearchCompleted", "CivicCompleted",
+    "ImprovementAddedToMap", "ImprovementChanged", "ImprovementRemovedFromMap",
+    "CityTileOwnershipChanged"}) do
 	if Events[name] then Events[name].Add(CSC_OnBakersRouteRefreshEvent); end
 end
 
