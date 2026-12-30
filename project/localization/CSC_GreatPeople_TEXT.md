@@ -93,7 +93,13 @@ Geoffrey Chaucer gave the Host of The Canterbury Tales a name his London readers
 Kılıç Ali Pasha
 
 ## LOC_CSC_GP_KILIC_ALI_ACTIVE
-Retire in a Harbor without a military unit to gain a Caravel. All cities gain +20% [ICON_Production] Production toward Naval Melee units.
+Retire in a Harbor with no naval units within 2 tiles to gain a Caravel. All cities gain +20% [ICON_Production] Production toward Naval Melee units.
+
+## LOC_BUILDING_CSC_KILIC_ALI_NAVAL_PRESENCE_NAME
+naval units in the Harbor or within 2 tiles of it
+
+## LOC_UNITCOMMAND_ACTIVATE_GREAT_PERSON_REQUIRES_ON_MISSING_BUILDING
+Must be in a city with no {1_BuildingName}.
 
 ## LOC_PEDIA_GREATPEOPLE_PAGE_GREAT_PERSON_INDIVIDUAL_CSC_KILIC_ALI_CHAPTER_HISTORY_PARA_1
 When the Ottoman fleet suffered a devastating defeat at Lepanto in October 1571, one of its commanders brought a portion of his ships home. Known until then as Uluç Ali, he received command of the fleet and a new name, Kılıç Ali. His first task was to find himself a fleet to command.
