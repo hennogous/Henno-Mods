@@ -1,6 +1,6 @@
-# Great People for Quarter Services
+# Great People for Quarter Services and Supply Chain Pioneers
 
-**Review implementation · 30 December 2026** · Nine recruits in seven existing classes on `codex/quarter-great-people`. Art and live qualification are pending. [Gameplay](../../../Civ%20Supply%20Chains/Data/CSC_GreatPeople.sql) · [Civilopedia source](../../localization/CSC_GreatPeople_TEXT.md)
+**Review implementation · 30 December 2026** · Twelve recruits in seven existing classes on `codex/quarter-great-people`. The three pioneer portraits and live qualification are pending. [Gameplay](../../../Civ%20Supply%20Chains/Data/CSC_GreatPeople.sql) · [Civilopedia source](../../localization/CSC_GreatPeople_TEXT.md)
 
 The most distinctive recruit is **Harry Bailly**. Let players turn a busy Commercial Hub into an inn where foreign visitors leave stories and take home a meal. A well-placed Bakery can already feed the same visitors. The two effects work together, and each keeps its own conditions.
 
@@ -22,9 +22,9 @@ The current [Bakers](../../../design/quarters/bakers.md), [Tailors](../../../des
 
 The other five Quarters have no registered Service point classes yet. Revisit this list when they do. There is no current Writer or Musician award, even at Broadway or the Sydney Opera House.
 
-All recruits enter ordinary competition for their class and era. Any civilization normally eligible for the class can recruit them. No Quarter check on recruitment or activation, extra point income, special cost, guaranteed appearance or forced placement in the queue. An additional choice can displace an existing favorite in a given game. Check that effect in small pools before adding more. Two Prophets distinguish the textile and aromatic traditions without adding religions.
+All recruits enter ordinary competition for their class and era. Any civilization normally eligible for the class can recruit them. Recruitment has no Quarter requirement, extra point income, special cost or guaranteed appearance. An additional choice can displace an existing favorite in a given game. Check that effect in small pools before adding more. Two Prophets distinguish the textile and aromatic traditions without adding religions.
 
-**Activation limits.** Use owned, completed customer districts for all five one-off abilities. The engine’s individual schema can require a district or a missing building. It has no affirmative active-Service predicate. [Supply loss can leave a Service building behind](../quarters/apothecaries-review.md). Testing the effect after the player spends a charge can waste the unit. A UI check would bypass AI players. No workaround or extra hidden buildings are installed. The two Prophets and two Artists retain normal class targeting.
+**Activation limits.** The five Service-themed one-off abilities use customer districts. The three Supply Chain Pioneers each require their own completed Quarter on an owned tile. The engine’s individual schema can require a district or a missing building. It has no affirmative active-Service predicate. [Supply loss can leave a Service building behind](../quarters/apothecaries-review.md). Testing the effect after the player spends a charge can waste the unit. A UI check would bypass AI players. No workaround or extra hidden buildings are installed. The two Prophets and two Artists retain normal class targeting.
 
 ## Recruitment cards and balance
 
@@ -118,13 +118,39 @@ The monk arrived in Japan in 753 to transmit Buddhist precepts. The Kyoto Nation
 
 **Why these two use the same action.** Like Simon Peter and Bodhidharma, both are historical names for the existing founding action. No unique belief, additional founder, relic or yield. The stock Standard map allows five Great Prophets, with one per eligible player. Jianzhen may never appear if all are claimed early. The class represents religious leadership in Civ VI. Neither biography should claim the figure originated the faith.
 
+## Supply Chain Pioneers
+
+The three pioneers enter the existing pools and each have one activation charge. Players can use a completed Quarter before constructing its first building. The player retains empire-wide benefits if the activation city changes hands.
+
+### Francesco di Marco Datini · Medieval Great Merchant
+
+**The Prato Ledger** · Activate in a Tailors’ Quarter. Gain one Trade Route capacity. International Trade Routes from this city yield +1 Production here.
+
+Datini’s [merchant network](https://travelerslab.research.wesleyan.edu/letters-of-the-datini-company/) sourced wool abroad for Tuscan workshops. [Cloth samples survive among the letters](https://www.persee.fr/doc/mefr_1123-9883_1991_num_103_1_3158). Production represents procurement without changing local supplies or unlocking Services. Four outbound international routes give +4 Production before modifiers. This is half the Sukiennice’s per-route bonus. Unlike Bailly, Datini rewards the player who sends the Trader. Attach the continuing native route bonus to the city and the capacity to the player. No free Trader.
+
+### Yaezakiya Genroku · Renaissance Great Merchant
+
+**Use First, Pay Later** · Activate in an Apothecaries’ Quarter. Gain 200 Gold on Standard speed. Each of your domestic routes importing from a supplied Apothecary gives the origin +1 Science and the destination +1 Gold.
+
+[Genroku’s traditional role](https://kotobank.jp/word/%E5%85%AB%E9%87%8D%E5%B4%8E%E5%B1%8B%E6%BA%90%E5%85%AD-1116150) was selling medicine on the road. Credit the later replenishment and payment practice to [Toyama’s merchants collectively](https://www.toyama-kusuri.jp/ja/history/index.html). The initial cash uses Jakob Fugger’s speed-scaled grant. Four routes yield an additional 4 Science and 4 Gold each turn, compared with Li’s 8 Science from four Herbalists.
+
+The player modifier sets `CSC_GP_GENROKU_ACTIVE`. The shared route reader checks the flag and same-owner endpoints before counting a separate `GP_GENROKU` transaction. It shares the Apothecary’s Stage 3 producer, supply and origin exclusion. A non-pillaged foundation already blocks imports. When both the Apothecary and Alchemist supply the route, standard CSC bonuses including Genroku total 3 Science and 2 Amenities at origin, 2 Production and 3 Gold at destination. An Alchemist alone earns no pioneer bonus. His 1 Gold is independent of optional ordinary export Gold.
+
+Schema loads at 94, Apothecaries at 100, recruits at 2700 and the route reader at 9999000. The host counts eligible routes and the synchronized gameplay receiver derives plot and city bits. Existing channels keep their five bits. The new counter includes bit 4096 for the full route scan budget. SUIA reads the paid origin Science bits. The shared arithmetic also feeds AI forecasts, BTS and the selected Trader, which only shows origin rewards. Datini’s Production comes from native arrays. BTS clears interim previews again when core events finish publishing.
+
+### Oliver Evans · Industrial Great Engineer
+
+**The Automated Mill** · Activate in a Bakers’ Quarter. Trigger the Steam Power Eureka. Each functioning Bakery and Café adds 1 Production to its Quarter’s Mill.
+
+[Evans’s machinery](https://www.mountvernon.org/the-estate-gardens/gristmill/oliver-evans-systems) connected successive milling operations. Four permanent city modifiers cover the two Mill choices and two independent downstream buildings. A Café can precede a Bakery. Targeting the Mill keeps Production local. Four complete chains give +8 Production, comparable to James Watt’s +2 per Factory. Check repeat activations with the Mausoleum, including Wang’s separate +1 per Mill. There is no second Eureka for an already boosted technology.
+
 ## Implementation handoff
 
 ### Gameplay and localization
 
 Follow the shipped `Base/Assets/Gameplay/Data/GreatPeople*.xml`, `GreatWorks.xml`, the Expansion2 Admiral overrides and the Babylon additions as examples. Babylon is a reference only. Use existing CSC project registration and localization generation. Keep optional patches in ModSupport.
 
-1. Register nine `GREAT_PERSON_INDIVIDUAL_CSC_*` entries in `Types` with `KIND_GREAT_PERSON_INDIVIDUAL`. Add `GreatPersonIndividuals` rows with class, era, gender, name, charges and targeting. Use 1 for the five active abilities. Both Prophets and both Artists use **0** ordinary action charges. Their actions come from the Prophet unit and linked Great Works respectively.
+1. Register twelve `GREAT_PERSON_INDIVIDUAL_CSC_*` entries in `Types` with `KIND_GREAT_PERSON_INDIVIDUAL`. Add `GreatPersonIndividuals` rows with class, era, gender, name, charges and targeting. Use 1 for the eight active abilities. Both Prophets and both Artists use **0** ordinary action charges. Their actions come from the Prophet unit and linked Great Works respectively.
 2. In `GreatPersonIndividualBirthModifiers`, reuse the matching Renaissance land and sea strength and movement pairs, radius 2. Use the stock retirement label. In `GreatPersonIndividualActionModifiers` attach the effects below. Preserve the relevant original modifier’s permanence and run-once settings. Use CSC IDs for new definitions, with `Modifiers`, `ModifierArguments` and summary strings or a combined `ActionEffectTextOverride`. Static amount changes should never alter a Firaxis definition.
 3. Register six `KIND_GREATWORK` entries. Use `GreatWorks` with `GREATWORKOBJECT_PORTRAIT`, the respective artist’s individual ID, localized name, image and Tourism 2. Give each a `GreatWork_YieldChanges` row for 3 Culture. Reuse normal Great Work creation, slot rules and trading.
 4. Register gameplay via `UpdateDatabase`, names, action text, Great Work titles and biographies via `UpdateText`, and art via `UpdateIcons` and texture imports. Add actions to the authored [project action manifest](../../modbuddy/CivSupplyChains.actions.json) and use the existing project sync workflow. Follow `LOC_PEDIA_GREATPEOPLE_PAGE_GREAT_PERSON_INDIVIDUAL_CSC_<ID>_CHAPTER_HISTORY_PARA_1` for the first biography paragraph. Check recruitment and Pedia summaries separately. No new class, unit model, district, custom recruitment script or native hook is expected.
@@ -139,13 +165,13 @@ Follow the shipped `Base/Assets/Gameplay/Data/GreatPeople*.xml`, `GreatWorks.xml
 
 ### Art and optional compatibility
 
-**Stock UI.** The standard recruitment popup uses a generic class icon. The stock Civilopedia uses the class unit portrait. Existing unit models and class art cover all nine. Sharaku’s prints and Arcimboldo’s paintings are required even with no UI mods installed.
+**Stock UI.** The standard recruitment popup uses a generic class icon. The stock Civilopedia uses the class unit portrait. Existing unit models and class art cover all twelve. Sharaku’s prints and Arcimboldo’s paintings are required even with no UI mods installed.
 
 **Great Works.** Six full showcase textures preserve each work’s vertical composition. Six thumbnails appear in 45, 64 and 256 px atlases. For `GREATWORK_CSC_SHARAKU_1`, register `ICON_GREATWORK_CSC_SHARAKU_1` and ship the standalone texture as `CSC_SHARAKU_1.dds`. The shipped `Base/Assets/UI/GreatWorkShowcase.lua` derives the texture name by stripping `GREATWORK_`. Setting the database Image field alone will not display it. Check the 467 px showcase height adjustment and inspect any 256 px fog variants needed by enabled UI replacements.
 
-**[Infixo’s Real Great People 5.0.1](https://steamcommunity.com/sharedfiles/filedetails/?id=900089445).** The installed mod ID is `6a18ae19-df93-4322-a3d5-33c5a5087b36`. Use a single optional `ModInUse` criterion for the portrait imports and icon registrations. The installed `UI/greatpeoplepopup.lua` and `UI/civilopediapage_greatperson.lua` look for `ICON_` followed by the full individual ID at size 160. CSC packs nine 160 × 160 cells in a single 480 × 480 DDS atlas. For example, `ICON_GREAT_PERSON_INDIVIDUAL_CSC_HARRY_BAILLY`. Check the 40 px overview rendering too. Missing entries fall back to generic art. Leave the Workshop files and popup untouched. Test [Plati’s Stylish replacement](https://steamcommunity.com/sharedfiles/filedetails/?id=2383232087) with Infixo’s UI as well. Its installed files replace artwork and do not supply that popup themselves.
+**[Infixo’s Real Great People 5.0.1](https://steamcommunity.com/sharedfiles/filedetails/?id=900089445).** The installed mod ID is `6a18ae19-df93-4322-a3d5-33c5a5087b36`. Use a single optional `ModInUse` criterion for the portrait imports and icon registrations. The installed `UI/greatpeoplepopup.lua` and `UI/civilopediapage_greatperson.lua` look for `ICON_` followed by the full individual ID at size 160. CSC packs twelve 160 × 160 cells in a single 480 × 640 DDS atlas. For example, `ICON_GREAT_PERSON_INDIVIDUAL_CSC_HARRY_BAILLY`. Check the 40 px overview rendering too. Missing entries fall back to generic art. Leave the Workshop files and popup untouched. Test [Plati’s Stylish replacement](https://steamcommunity.com/sharedfiles/filedetails/?id=2383232087) with Infixo’s UI as well. Its installed files replace artwork and do not supply that popup themselves.
 
-**Approved portrait set.** Lydia, Jianzhen, Kılıç Ali and Arcimboldo use cutouts from the historical images linked below. The other five use processed ImageGen studies. Caterina and Li follow historical depictions, while Wang Zhen, Harry Bailly and Sharaku have imagined faces. Each portrait has its own print treatment and shares a light sepia palette with the RGP references. The atlas follows [ModSupport_RGP.sql](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RGP.sql) index order. The six Great Works retain the public-domain reproductions linked above.
+**Approved portraits in the first three rows.** Lydia, Jianzhen, Kılıç Ali and Arcimboldo use cutouts from the historical images linked below. The other five use processed ImageGen studies. Caterina and Li follow historical depictions, while Wang Zhen, Harry Bailly and Sharaku have imagined faces. Each portrait has its own print treatment and shares a light sepia palette with the RGP references. The atlas follows [ModSupport_RGP.sql](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RGP.sql) index order. The six Great Works retain the public-domain reproductions linked above.
 
 | Index | Source and interpretation |
 |---|---|
@@ -158,6 +184,11 @@ Follow the shipped `Base/Assets/Gameplay/Data/GreatPeople*.xml`, `GreatWorks.xml
 | 6 | Li Shizhen · ink study based on a [traditional portrait, unknown artist](https://commons.wikimedia.org/wiki/File:Li_Shizhen_portrait.jpg) of uncertain date |
 | 7 | Arcimboldo · [self-portrait](https://commons.wikimedia.org/wiki/File:Giuseppe_Arcimboldo.jpg) |
 | 8 | Sharaku · imagined Edo print designer, with no features borrowed from the actors portrayed in the prints |
+| 9 | Datini · Tailors’ emblem pending portrait review |
+| 10 | Genroku · Apothecaries’ emblem pending portrait review |
+| 11 | Evans · Bakers’ emblem pending portrait review |
+
+The packer uses the Quarter emblems until individual square PNGs named `FRANCESCO_DATINI.png`, `YAEZAKIYA_GENROKU.png` and `OLIVER_EVANS.png` are available in the staged portraits folder. Preserve the approved first nine cells.
 
 **Texture export.** The approved masters and their processing recipe live under `Desktop/Working Files/2D Art/GreatPeople` on Shadow. To reproduce the atlas from the source images, run the following from the repository root in PowerShell 7 on Windows. Set `$stage` to a fresh folder under `Desktop/Codex` and `$texconv` to the DirectXTex executable.
 
@@ -175,11 +206,13 @@ Additional biographical references include [Chaucer’s narrative frame](https:/
 
 ## Checks and limitations
 
-Run `python project/tools/great_people/check.py <pre-change CSC DebugGameplay.sqlite>`. On 30 December an in-memory copy of Shadow’s modded database accepted the gameplay SQL with foreign keys enabled and temporary IDs in place of game hashes. It checked the nine people, eleven action links, four aura links, six works, 38 text entries, ten DDS files and project actions. The SDK GenerateModInfo task produced the expected Great People actions in a separate staging directory. No full cook or install.
+Run `python project/tools/great_people/check.py <pre-change CSC DebugGameplay.sqlite>` and `python project/tools/great_people/check_routes.py <same snapshot>` with Lupa available for the latter. They use in-memory copies, temporary type IDs and simulated game objects. The checks cover twelve people, twenty action links, four aura links, six works, 53 text entries, ten DDS files, optional icon registration and gameplay load order. The route harness exercises both endpoints, the host and receiver, mixed owners, pillage and recovery, both ordinary Gold settings, SUIA metadata, activation cache invalidation and forecast streams. The SDK GenerateModInfo task ran in a separate staging directory. No full cook, install or game launch.
 
 The [international trade tests](../../tools/quarter_contracts/tests/test_international_trade_routes.py) exercise the real preview functions and selected Trader view with simulated native payouts. BTS discards its local cache when Bailly activates, even for a foreign player. The selected unit displays the origin’s yields. The host’s Culture belongs in BTS destination yields. No UI code awards yields. Confirm the engine supplies both native arrays in game.
 
 Before acceptance, test the following in a fresh game.
+
+- Recruit each pioneer with and without their Quarter. Verify the AI finds a legal target. Check Datini’s production in only the chosen city and Genroku’s player flag across city transfer, loss of the original Quarter, save and reload. Check active routes and new previews against native yields and test Genroku with only an Alchemist. Verify the four Evans building combinations, including pillaged and repaired buildings.
 
 - Compare unmodified Gathering Storm plus CSC with Grand Eras, Garden, Real Great People and the Stylish combination. Confirm era placements, point pools, Prophet cap, legal targets, AI activation and no extra dependency.
 - Count both endpoints of foreign and domestic routes with zero, one and several visitors, with and without a qualifying Bakery. Recheck on reroute, capture and reload.

@@ -730,15 +730,36 @@ end
 
 -- Each BTS context has its own cache, including on-demand rows populated
 -- before CacheRoutesInfo stamps TurnBuilt. A foreign player can activate
--- Bailly after a preview. Rebuild from native modifiers on the next read.
--- Never add a second Food/Culture pair in the flat Quarter preview.
+-- Bailly after a preview. Datini uses native origin Production. Genroku's
+-- two flat amounts come from the shared Quarter reader after activation.
+local cscActivationPending = false;
 local function CSC_BTS_OnGreatPersonActivated(owner, unitID, classID, individualID)
-    local bailly = GameInfo.GreatPersonIndividuals["GREAT_PERSON_INDIVIDUAL_CSC_HARRY_BAILLY"];
-    if bailly and (individualID == bailly.Index or individualID == bailly.Hash) then
-        m_Cache = {};
+    for _,id in ipairs({"HARRY_BAILLY","FRANCESCO_DATINI","YAEZAKIYA_GENROKU"}) do
+        local person = GameInfo.GreatPersonIndividuals["GREAT_PERSON_INDIVIDUAL_CSC_"..id];
+        if person and individualID ~= nil and (individualID == person.Index or individualID == person.Hash) then
+            m_Cache = {};
+            cscActivationPending = true;
+            return;
+        end
     end
 end
 Events.UnitGreatPersonActivated.Add(CSC_BTS_OnGreatPersonActivated);
+-- An open chooser can repopulate during the activation callback, before
+-- native yields and player properties are published. Discard just that
+-- interim cache, even on clients without PlayerPropertyChanged.
+if Events.GameCoreEventPublishComplete then
+    Events.GameCoreEventPublishComplete.Add(function()
+        if cscActivationPending then
+            cscActivationPending = false;
+            m_Cache = {};
+        end
+    end);
+end
+if Events.PlayerPropertyChanged then
+    Events.PlayerPropertyChanged.Add(function(_,key)
+        if key == "CSC_GP_GENROKU_ACTIVE" then m_Cache = {}; end
+    end);
+end
 
 function GetRouteKey(routeInfo, forceUpdate:boolean)
     if forceUpdate == nil then

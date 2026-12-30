@@ -100,6 +100,12 @@ function A.New(info,definitions)
             result.buildings[channel.producer]=producer and buildings and buildings:HasBuilding(producer.Index)
                 and(not buildings.IsPillaged or not buildings:IsPillaged(producer.Index))or false
             result.properties[channel.supplyProperty]=city:GetProperty(channel.supplyProperty)or 0
+            -- One permanent modifier on the activating player applies to
+            -- existing and future suppliers. Never infer it from recruitment.
+            if channel.domesticProperty then
+                local owner=Players[result.player]
+                result.properties[channel.domesticProperty]=owner and owner:GetProperty(channel.domesticProperty)or 0
+            end
             result.counts[channel.importProperty]=city:GetProperty(channel.importProperty)or 0
             result.counts[channel.exportProperty]=city:GetProperty(channel.exportProperty)or 0
         end

@@ -49,7 +49,7 @@ local function matches(state)
         local value=state[field[1]]
         if(plot:GetProperty(field[2])or 0)~=value then return false end
         if field[3]then
-            for _,bit in ipairs({1,2,4,8,16})do
+            for _,bit in ipairs(field[3])do
                 if(plot:GetProperty(field[2]..'_BIT_'..bit)or 0)~=math.floor(value/bit)%2 then return false end
             end
         end
@@ -145,8 +145,15 @@ end
 if Events.MultiplayerHostMigrated ~= nil then
 	Events.MultiplayerHostMigrated.Add(CSC_OnBakersRouteRefreshEvent);
 end
-for _, name in ipairs({"CityPropertyChanged", "ResearchCompleted", "CivicCompleted"}) do
+-- Refresh already running routes after Genroku's retirement. Scan on the
+-- next update after the native player modifier batch has settled.
+for _, name in ipairs({"CityPropertyChanged", "ResearchCompleted", "CivicCompleted", "UnitGreatPersonActivated"}) do
 	if Events[name] then Events[name].Add(CSC_OnBakersRouteRefreshEvent); end
+end
+if Events.PlayerPropertyChanged then
+    Events.PlayerPropertyChanged.Add(function(_,key)
+        if key=="CSC_GP_GENROKU_ACTIVE" then CSC_OnBakersRouteRefreshEvent() end
+    end)
 end
 
 -- Loading only asks the authority to send network operations; it never invokes

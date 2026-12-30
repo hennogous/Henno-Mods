@@ -23,8 +23,15 @@ class ConsolidatedSourceTests(unittest.TestCase):
             try:
                 for table in reference['tables']:
                     with self.subTest(config=key, table=table):
-                        rows = sorted((dict(row) for row in db.execute('SELECT * FROM ' + table)),
-                                      key=lambda row: json.dumps(row, sort_keys=True))
+                        rows = [dict(row) for row in db.execute('SELECT * FROM ' + table)]
+                        if table == 'CSC_TradeRouteChannels':
+                            # The frozen two-Quarter catalogue predates the pioneer
+                            # columns. Verify their old-channel semantics separately
+                            # and retain the original digest for every other field.
+                            for row in rows:
+                                self.assertIsNone(row.pop('DomesticPlayerProperty'))
+                                self.assertEqual(row.pop('MaxBit'), 16)
+                        rows.sort(key=lambda row: json.dumps(row, sort_keys=True))
                         digest = hashlib.sha256(json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
                         self.assertEqual(len(rows), reference['cases'][key][table]['rows'])
                         self.assertEqual(digest, reference['cases'][key][table]['sha256'])

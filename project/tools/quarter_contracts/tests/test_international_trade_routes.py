@@ -19,7 +19,7 @@ class InternationalTradeTests(unittest.TestCase):
         import sys
         sys.path.insert(0,str(ROOT/'project/tools/transactions'))
         from route_fixture import bind
-        bind(self.lua)
+        bind(self.lua, database=getattr(self, 'route_database', None))
         self.lua.execute('''
             seller.owner=1;
             localSeller=addCity(12,10);foreignOrigin=addCity(13,10);foreignOrigin.owner=1;
@@ -137,7 +137,7 @@ class InternationalTradeTests(unittest.TestCase):
         """)
         root = ROOT / 'Civ Supply Chains/Lua_UI/TradeRoutes'
         bts = (root / 'TradeSupport.lua').read_text(encoding='utf-8-sig')
-        lua.execute(bts[bts.index('local function CSC_BTS_OnGreatPersonActivated'):bts.index('function GetRouteKey(')])
+        lua.execute(bts[bts.index('local cscActivationPending'):bts.index('function GetRouteKey(')])
         lua.execute('activated(1,1,1,90)')
         self.assertTrue(lua.eval('m_Cache.stale'))
         for identity in (92, -123):

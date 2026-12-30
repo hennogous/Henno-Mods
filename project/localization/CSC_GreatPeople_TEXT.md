@@ -2,6 +2,51 @@
 output: Civ Supply Chains/Text/CSC_GreatPeople_TEXT.sql
 language: en_US
 
+## LOC_GREAT_PERSON_INDIVIDUAL_CSC_FRANCESCO_DATINI_NAME
+Francesco di Marco Datini
+
+## LOC_CSC_GP_FRANCESCO_DATINI_ACTION
+The Prato Ledger
+
+## LOC_CSC_GP_FRANCESCO_DATINI_ACTIVE
+Activate in a Tailors’ Quarter. Gain 1 [ICON_TradeRoute] Trade Route capacity. International Trade Routes from this city provide +1 [ICON_Production] Production to this city.
+
+## LOC_PEDIA_GREATPEOPLE_PAGE_GREAT_PERSON_INDIVIDUAL_CSC_FRANCESCO_DATINI_CHAPTER_HISTORY_PARA_1
+What shade of red did a customer in Barcelona have in mind? A merchant could try to put it into words, or he could tuck a scrap of cloth into a letter. A few such samples still survive among the papers of Francesco di Marco Datini, the fourteenth-century merchant of Prato.
+
+## LOC_PEDIA_GREATPEOPLE_PAGE_GREAT_PERSON_INDIVIDUAL_CSC_FRANCESCO_DATINI_CHAPTER_HISTORY_PARA_2
+Datini’s companies brought wool from Spain and England to the cloth makers of Tuscany. In Prato, his partners organized the work of turning fleeces into cloth. Between one shipment and the next, letters traveled among offices in Florence, Avignon, Barcelona and other trading cities. The archive in Prato preserves more than a hundred thousand of them.
+
+## LOC_GREAT_PERSON_INDIVIDUAL_CSC_YAEZAKIYA_GENROKU_NAME
+Yaezakiya Genroku
+
+## LOC_CSC_GP_YAEZAKIYA_GENROKU_ACTION
+Use First, Pay Later
+
+## LOC_CSC_GP_YAEZAKIYA_GENROKU_ACTIVE
+Activate in an Apothecaries’ Quarter. Gain 200 [ICON_Gold] Gold (on Standard speed). For each of your domestic Trade Routes importing medicines from a supplied Apothecary, the origin gains +1 [ICON_Science] Science and the destination gains +1 [ICON_Gold] Gold.
+
+## LOC_PEDIA_GREATPEOPLE_PAGE_GREAT_PERSON_INDIVIDUAL_CSC_YAEZAKIYA_GENROKU_CHAPTER_HISTORY_PARA_1
+In the late seventeenth century, the lord of Toyama encouraged local merchants to make and sell a remedy called hangontan. Accounts of the early trade name Yaezakiya Genroku among the first to take it on the road. He worked for the drug merchant Matsuiya Gen’emon, and tradition traces the sellers’ early journeys to western Japan.
+
+## LOC_PEDIA_GREATPEOPLE_PAGE_GREAT_PERSON_INDIVIDUAL_CSC_YAEZAKIYA_GENROKU_CHAPTER_HISTORY_PARA_2
+The traveling merchants of Toyama came to be known for an unusual way of doing business. On a first visit, a seller left a selection of medicines with a family. When he came back, he collected payment only for what the family had used and replenished its stock. A ledger told him what to bring on his next journey. The family could keep medicines on hand even when cash was scarce.
+
+## LOC_GREAT_PERSON_INDIVIDUAL_CSC_OLIVER_EVANS_NAME
+Oliver Evans
+
+## LOC_CSC_GP_OLIVER_EVANS_ACTION
+The Automated Mill
+
+## LOC_CSC_GP_OLIVER_EVANS_ACTIVE
+Activate in a Bakers’ Quarter. Triggers the Eureka for Steam Power. In all your cities, Water Mills and Wind Mills gain +1 [ICON_Production] Production for a functioning Bakery and +1 [ICON_Production] Production for a functioning Café in their Quarter.
+
+## LOC_PEDIA_GREATPEOPLE_PAGE_GREAT_PERSON_INDIVIDUAL_CSC_OLIVER_EVANS_CHAPTER_HISTORY_PARA_1
+A waterwheel could turn a pair of millstones all day, but who would carry the meal upstairs to cool? In the 1780s the American inventor Oliver Evans put the wheel to work on that problem too. A procession of small buckets on an endless belt carried the meal up to the drying floor. There a mechanical rake known as the “hopper boy” spread it out to cool.
+
+## LOC_PEDIA_GREATPEOPLE_PAGE_GREAT_PERSON_INDIVIDUAL_CSC_OLIVER_EVANS_CHAPTER_HISTORY_PARA_2
+With chutes to carry material down and screw conveyors to move it across a floor, Evans connected the separate operations of a flour mill. George Washington adopted the system at Mount Vernon in 1791. Four years later Evans published a guide for millers and millwrights, giving readers far beyond Delaware a chance to follow the grain through his machinery.
+
 ## LOC_GREAT_PERSON_INDIVIDUAL_CSC_LYDIA_NAME
 Lydia of Thyatira
 

@@ -280,13 +280,22 @@ CREATE TABLE IF NOT EXISTS CSC_TradeRouteChannels
     ChannelId TEXT PRIMARY KEY,
     QuarterKey TEXT NOT NULL,
     ProducerBuildingType TEXT NOT NULL,
-    SupplyModifierId TEXT NOT NULL UNIQUE,
+    -- Multiple payouts may use one producer's exact supply test.
+    SupplyModifierId TEXT NOT NULL,
     RequireProducerBuilding INTEGER NOT NULL CHECK (RequireProducerBuilding IN (0, 1)),
     ImportField TEXT NOT NULL UNIQUE,
     ExportField TEXT NOT NULL UNIQUE,
     ImportProperty TEXT NOT NULL UNIQUE,
-    ExportProperty TEXT NOT NULL UNIQUE
+    ExportProperty TEXT NOT NULL UNIQUE,
+    DomesticPlayerProperty TEXT,
+    MaxBit INTEGER NOT NULL DEFAULT 16 CHECK (MaxBit IN (16, 4096))
     );
+
+-- Ordinary channels retain their five native bits. Genroku's domestic
+-- network extends the counter without changing any existing payout.
+CREATE TABLE IF NOT EXISTS CSC_TradeRouteCounterBits (Bit INTEGER PRIMARY KEY);
+INSERT OR IGNORE INTO CSC_TradeRouteCounterBits (Bit)
+VALUES (1), (2), (4), (8), (16), (32), (64), (128), (256), (512), (1024), (2048), (4096);
 
 CREATE TABLE IF NOT EXISTS CSC_TradeRoutePayoutBindings
     (
@@ -320,7 +329,7 @@ CREATE TABLE IF NOT EXISTS CSC_TradeRoutePayouts
     ChannelId TEXT NOT NULL,
     LegKey TEXT NOT NULL,
     Recipient TEXT NOT NULL,
-    Bit INTEGER NOT NULL CHECK (Bit IN (1, 2, 4, 8, 16)),
+    Bit INTEGER NOT NULL REFERENCES CSC_TradeRouteCounterBits (Bit),
     ModifierId TEXT NOT NULL UNIQUE,
     YieldType TEXT NOT NULL,
     Amount REAL NOT NULL,
