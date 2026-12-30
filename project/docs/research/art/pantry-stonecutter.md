@@ -84,7 +84,9 @@ Independent review of the first pass identified roof competition, ambiguous carg
 
 ## Local evidence and next test
 
-The review folder on Shadow is `Desktop/Codex/CSC-Pantry-Study-20261219`. Open `review.html` for the comparisons. The source inventory and hashes are in `jobs.json` and `inputs.json`, with measurements in `assets.csv` and `groups.csv`. The scripts and checkpoint are beside them. Extracted SDK data and study renders remain local.
+The parked studies on Shadow are in `Desktop/Working Files/3D Art/STONEMASONS/Stonecutter/Studies`. Keep the three folders together. The original concept and neighbours are in `CSC-Stonecutter-20261218`. The first five exploratory revisions were retired. In `CSC-Pantry-Study-20261219`, open `review.html` for the comparisons. The source inventory and hashes are in `jobs.json` and `inputs.json`, with measurements in `assets.csv` and `groups.csv`. The scripts and checkpoint are beside them. Extracted SDK data and study renders remain local.
+
+The original checkpoints describe the December trials. For a new run, copy the three sibling folders to a fresh directory under `Desktop/Codex` first. Some scripts write beside their inputs. See the [modelling toolkit](../../../tools/blender/csc_model/README.md#rebuild-on-shadow) for the current reference paths.
 
 Keep this a separate study. A next trial on a different occupation should reuse the panel code and material method, changing the main outline and the working opening. Compare at vanilla max zoom before making this a new default. Production still requires agreed asset identities, final maps and pivots, state work, rigging, CN6 and FGX checks, AE assembly, cooking and game review. No existing placements or mod assets were changed.
 
@@ -105,7 +107,7 @@ The trial keeps the crane, bench, stock and ground footprint at their previous
 scale. The hall now has a timber loft with painted louvres and a deeper portal.
 The visual priority is a legible roof and working entrance at gameplay size.
 
-Local review on Shadow is in `Desktop/Codex/CSC-Stonecutter-Height-20261219`.
+The height comparison is in the sibling `CSC-Stonecutter-Height-20261219` folder.
 Open `review.html` to switch among all three studies. The rebuilt hall
 uses 904 vertices. The standard scene totals **1,810 vertices and 1,024
 triangles** and the expanded scene **2,050 vertices and 1,152 triangles**.

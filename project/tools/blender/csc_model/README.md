@@ -114,11 +114,13 @@ same camera. For quick iterations add `--draft` and inspect the PNGs
 directly. Draft mode still saves both states and runs the placement checks.
 Build directories must be new. Keep output under Desktop/Codex.
 
+The parked Stonecutter studies live together on Shadow. Set
+`$studies = "$HOME\Desktop\Working Files\3D Art\STONEMASONS\Stonecutter\Studies"`.
 To reproduce the original height study omit `--ground` and use `--legacy-stonecutter` with
-`--reference "$HOME\Desktop\Codex\CSC-Stonecutter-Height-20261219\hero"`.
+`--reference "$studies\CSC-Stonecutter-Height-20261219\hero"`.
 Its B/N/H maps live in sibling `skin3`. To regenerate the stage, run
 `stage.py` with the Blender flags below followed by `--`, the earlier
-`CSC-Stonecutter-20261218\concept\Stonecutter.blend` and a new stage filename.
+`"$studies\CSC-Stonecutter-20261218\concept\Stonecutter.blend"` and a new stage filename.
 Use that study's `neighbours.blend` unchanged. The stage helper appends only
 the specified context collections, cameras and world.
 

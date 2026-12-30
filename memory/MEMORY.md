@@ -1,3 +1,9 @@
+# [Workspace handoff and cleanup](feedback_workspace_lifecycle.md)
+
+Use Desktop/Codex for active trials, promote accepted editable sources to
+Working Files, and integrate mod inputs in the Git repository. Retire old
+builds after testing and restoration. Protect active work and tools.
+
 # Shared Civ VI skills
 
 On Shadow, use the Git checkouts under `C:\Users\Shadow\.agents\skills`.

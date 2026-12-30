@@ -156,9 +156,14 @@ Documentation outside the mod content tree is split by audience:
 
 ## Desktop Working Locations
 
-- **Codex outputs** = `C:\Users\Shadow\Desktop\Codex\` — put assistant-generated art trials, review packages, build logs, export contracts, snapshots, and other temporary output here. Keep `project/` for source tools and durable documentation; pass explicit output paths when a tool would otherwise write generated files there.
+Henno's workspace convention (30 December 2026) follows the life of a change.
 
-- **Working Files** = `C:\Users\Shadow\Desktop\Working Files\` — active art assets, screenshots, VS Code workspace. Subdirs: `3D Art`, `Docs`, `Icons` (Buildings/Effects/GreatWorks/Quarters/Resources/StrategicView), `Pantry Exports`, `Screenshots`, `Textures`
+1. **Develop and test in `Desktop\Codex`.** This is temporary space for active work. Put trials, previews, staged exports, builds, logs and short-lived rollback copies here. Pass explicit output paths. Retire superseded runs and old builds when the work is finished. Record the Git revision and any necessary build instructions so we can rebuild from source.
+2. **Promote accepted editable sources to `Desktop\Working Files`.** This is Henno's long-term authoring workspace. Use the existing `3D Art` and `2D Art` folders for masters, paintings, external textures, rigs and the inputs needed to edit them again. Preserve Henno's edits. Verify the promoted files and their links before removing the trial. A master must remain usable after the Codex copy disappears.
+3. **Integrate what ships in the Henno Mods repository.** Put the mod's authored gameplay, registrations and build inputs in `Civ Supply Chains/`. Preserve the existing rules for tracked cooked assets. Keep reusable project tools and durable documentation in `project/`. Git holds the history. Avoid retaining old build directories as an archive.
+
+Before cleaning up, check for active experiments, current replay inputs, user saves, unpromoted work and tool dependencies. Existing exceptions under `Desktop\Codex` include Git checkouts and worktrees, Dev CE, the reference browser and configured development tools. Protect those in place until deliberately migrated. See [workspace handoff and cleanup](memory/feedback_workspace_lifecycle.md).
+
 - **Modding Resources** = `C:\Users\Shadow\Desktop\Modding Resources\` — reference PDFs, tech/civic tree PNGs, ERD, MC_MasterTemplate, tutorial docs
 - **Ruivo's Mod / MAB** = `C:\Users\Shadow\Documents\My Games\Sid Meier's Civilization VI\Mods\NEW_ADJACENCY_BONUS_BY_RUIVO` — read-only reference for CSC's bundled replacement, local git repo. Ruivo's tutorial: `!参考性文件(reference_folder)\Modular_Adjacency_Bonus_Tutorial-by_Ruivo.md` in that folder. Historical schema reference: `project/docs/integrations/MAB_MANUAL.md`
 - **CivAssetForge** = `C:\Users\Shadow\Desktop\Working Files\Tools\CivAssetForge` — purpose-built replacement for the Civ6 Asset Editor, built for CSC. Local git repo, also at `https://github.com/hennogous/CivAssetForge`. Prototype viewer (FGX → Three.js) is working; Electron app to follow. Plan: `PLAN.md` in the repo root.
