@@ -145,7 +145,7 @@ Follow the shipped `Base/Assets/Gameplay/Data/GreatPeople*.xml`, `GreatWorks.xml
 
 **[Infixo’s Real Great People 5.0.1](https://steamcommunity.com/sharedfiles/filedetails/?id=900089445).** The installed mod ID is `6a18ae19-df93-4322-a3d5-33c5a5087b36`. Use a single optional `ModInUse` criterion for the portrait imports and icon registrations. The installed `UI/greatpeoplepopup.lua` and `UI/civilopediapage_greatperson.lua` look for `ICON_` followed by the full individual ID at size 160. CSC packs nine 160 × 160 cells in a single 480 × 480 DDS atlas. For example, `ICON_GREAT_PERSON_INDIVIDUAL_CSC_HARRY_BAILLY`. Check the 40 px overview rendering too. Missing entries fall back to generic art. Leave the Workshop files and popup untouched. Test [Plati’s Stylish replacement](https://steamcommunity.com/sharedfiles/filedetails/?id=2383232087) with Infixo’s UI as well. Its installed files replace artwork and do not supply that popup themselves.
 
-**Review art.** The six Great Works retain the public-domain reproductions linked above. Built-in ImageGen produced the nine transparent sepia portraits in [ModSupport_RGP.sql](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RGP.sql) index order. Six adapt historical depictions with varying degrees of interpretation. Wang Zhen, Harry Bailly and Sharaku have imagined faces. Treat all nine as illustrations. The installed RGP portraits served as style references only.
+**Approved portrait set.** Lydia, Jianzhen, Kılıç Ali and Arcimboldo use cutouts from the historical images linked below. The other five use processed ImageGen studies. Caterina and Li follow historical depictions, while Wang Zhen, Harry Bailly and Sharaku have imagined faces. Each portrait has its own print treatment and shares a light sepia palette with the RGP references. The atlas follows [ModSupport_RGP.sql](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RGP.sql) index order. The six Great Works retain the public-domain reproductions linked above.
 
 | Index | Source and interpretation |
 |---|---|
@@ -154,12 +154,22 @@ Follow the shipped `Base/Assets/Gameplay/Data/GreatPeople*.xml`, `GreatWorks.xml
 | 2 | Wang Zhen · imagined Yuan scholar in a folded cloth cap |
 | 3 | Harry Bailly · imagined medieval innkeeper inspired by Chaucer’s Host |
 | 4 | Kılıç Ali · [Johannes Lewenklau’s 1586 manuscript](https://commons.wikimedia.org/wiki/File:Ali_Kilic_Pasha.jpg) |
-| 5 | Sforza · profile interpreted from the [portrait medal, NGA](https://www.nga.gov/artworks/44840-caterina-sforza-riario-1463-1509-countess-forli-and-imola-obverse) |
-| 6 | Li · [traditional portrait, unknown artist](https://commons.wikimedia.org/wiki/File:Li_Shizhen_portrait.jpg), identity and date merit review |
+| 5 | Caterina Sforza · stippled study based on the [portrait medal, NGA](https://www.nga.gov/artworks/44840-caterina-sforza-riario-1463-1509-countess-forli-and-imola-obverse) |
+| 6 | Li Shizhen · ink study based on a [traditional portrait, unknown artist](https://commons.wikimedia.org/wiki/File:Li_Shizhen_portrait.jpg) of uncertain date |
 | 7 | Arcimboldo · [self-portrait](https://commons.wikimedia.org/wiki/File:Giuseppe_Arcimboldo.jpg) |
 | 8 | Sharaku · imagined Edo print designer, with no features borrowed from the actors portrayed in the prints |
 
-**Texture export.** From the repository root in PowerShell 7 on Windows, run `./project/tools/great_people/pack_art.ps1 -ArtRoot $stage -Texconv $texconv`. Supply the six showcase PNGs and three Great Works atlases under `$stage/png` using the DDS stems. Place the nine square transparent PNGs under `$stage/portraits` using the script’s IDs. The script rebuilds the 160 px portrait atlas and writes ten DDS files under `$stage/dds`. The inputs already contain display-ready colour. Use `--ignore-srgb` to prevent texconv from darkening tagged PNGs during conversion to BGRA. The script verifies dimensions and every pixel including alpha before the files are copied into `Civ Supply Chains/Textures`.
+**Texture export.** The approved masters and their processing recipe live under `Desktop/Working Files/2D Art/GreatPeople` on Shadow. To reproduce the atlas from the source images, run the following from the repository root in PowerShell 7 on Windows. Set `$stage` to a fresh folder under `Desktop/Codex` and `$texconv` to the DirectXTex executable.
+
+```powershell
+$masters = "$HOME/Desktop/Working Files/2D Art/GreatPeople"
+New-Item -ItemType Directory -Force -Path "$stage/png" | Out-Null
+Copy-Item -Path "$masters/png/*.png" -Destination "$stage/png"
+& "$masters/prepare_portraits.ps1" -Sources "$masters/sources" -Studies "$masters/studies" -Output "$stage/portraits"
+./project/tools/great_people/pack_art.ps1 -ArtRoot $stage -Texconv $texconv
+```
+
+For a straight repack, copy the approved `portraits` folder into staging in place of running `prepare_portraits.ps1`. The packer places each 156 px cutout in a 160 px cell with a two-pixel gutter. It uses `--ignore-srgb` to preserve display-ready colour and checks dimensions and all pixel channels against the PNGs. For portrait-only changes, copy just `$stage/dds/CSC_RGP160.dds` into `Civ Supply Chains/Textures`.
 
 Additional biographical references include [Chaucer’s narrative frame](https://chaucer.fas.harvard.edu/summary-framing-narrative), [Wang’s printing work](https://www.ahjd.gov.cn/News/show/1644423.html) and [the defense of Ravaldino](https://www.visitromagna.it/en/culture/cesare-borgia-and-caterina-sforza).
 
