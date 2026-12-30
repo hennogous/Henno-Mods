@@ -16,9 +16,10 @@ Everything you see in the schematic below will make sense in a while, and this s
 
 ## Adjacencies & Transactions
 
-In order to simplify gameplay with this mod later on, especially for the AI, a lot of strategic decisions have been frontloaded into the placement of Quarters. This is the main reason for the extensive use of adjacencies to guide players to place their Quarters adjacent to resources that feed the supply chain (stage 1), as well as the districts with which each Quarter later interacts.
+In order to simplify gameplay with this mod later on, many strategic decisions have been frontloaded into the placement of Quarters. This is the main reason for the extensive use of adjacencies to guide players to place their Quarters adjacent to resources that feed the supply chain (stage 1), as well as the districts with which each Quarter later interacts.
 
-Adjacencies from specific resources employ a custom adjacency system that allows for more granular control of adjacencies.
+> [!TIP]
+> Adjacencies from specific resources employ a custom adjacency system that allows for more granular control of adjacencies. This system is based on Ruivo's excellent [[https://steamcommunity.com/workshop/filedetails/?id=3429735059|Modular Adjacency Bonuses]] mod, so a big thanks to them for their excellent work!
 
 This adjacency-driven configuration then sets up the more detailed transactions between supply chain actors that unfold as the player progresses through the build trees of the respective districts, as well as the tech / civic trees. Decisions in the middle part of the gameplay of the mod (stages 2-5) are therefore mostly driven by opportunity cost, prioritisation of further investment in Quarters, along with specialist management, rather than detailed micro-management of transactions for each Quarter in a potentially wide empire.
 
@@ -35,9 +36,7 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 **Payment** for provided Supply is implemented as a Gold yield bonus to the Seller.
 
 > [!TIP]
-> When playing with the **Taxes & Politics mod**, this automatic payment element is replaced by a player-driven Taxation concept.
-
-The ratio between Demand, Supply and Payment is used to represent some economic principles, e.g. the relative value of consumer goods vs specialty goods.
+> In my upcoming **Taxes & Politics mod**, this automatic payment element will be replaced by player-driven Taxation policies.
 
 ## Stage 1: Materials extraction
 

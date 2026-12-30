@@ -5,7 +5,7 @@ title: Gameplay Integrations
 What does a Cotton Plantation have to do with building a navy? Put a [[quarters/tailors|Tailors’ Quarter]] between the Plantation and a Harbor. Once the Textile Workshop starts supplying sailcloth to the Lighthouse, you earn the Inspiration for Naval Tradition. Finish the civic and the Harbor can put a Dockmaster to work. Now the same Cotton that helped you learn how to run a fleet helps you build one.
 
 > [!TIP]
-> This is a preview of the gameplay additions currently under review. The examples use the standard research trees. See [[Extras/compatibility|Compatibility]] for Grand Eras and Real Great People.
+> The examples use the standard research trees. See [[Extras/compatibility|Compatibility]] for details on Grand Eras and Real Great People.
 
 ## Pantheons
 

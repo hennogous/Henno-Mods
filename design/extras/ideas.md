@@ -17,12 +17,9 @@ Benefits to specialists or Patricians from government types and policies
 
 ## Policies
 
-* +100% Bakers' Quarter adjacency bonuses
-* +100% Tailors' Quarter adjacency bonuses
 * +100% Craftsmen's Quarter adjacency bonuses
 * +100% Brewers' Quarter adjacency bonuses
 * +100% Non-alcoholic Beverage Industry adjacency bonuses
-* +100% Apothecaries' Quarter adjacency bonuses
 * +100% Jewelers' Quarter adjacency bonuses
 * Extra amenities
 * Great Person Points from specialists
