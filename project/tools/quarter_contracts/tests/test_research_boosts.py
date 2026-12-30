@@ -1,4 +1,4 @@
-"""Standard-tree research objectives. Native eligibility still needs a game."""
+"""Standard and Grand Eras research objectives. Native eligibility still needs a game."""
 import json
 from pathlib import Path
 import sqlite3
@@ -13,17 +13,21 @@ from quarter_checks.tailors_assertions import _runtime_database
 
 
 class ResearchBoostTests(unittest.TestCase):
-    def test_standard_tree_only(self):
+    def test_tree_selection(self):
         manifest = json.loads((ROOT / "project/modbuddy/CivSupplyChains.actions.json").read_text(encoding="utf-8"))
         actions = {a["id"]: a for a in manifest["blocks"]["inGameActions"]}
+        standard = actions["CSC_StandardResearchObjectives"]
+        self.assertEqual(standard["criteria"], ["NoGrandEras"])
+        self.assertEqual(standard["files"], ["Data/CSC_StandardResearchBoosts.sql"])
         for key, path in (("CSC_ResearchObjectives", "Data/CSC_ResearchBoosts.sql"),
                           ("CSC_ResearchBoosts", "Lua_UI/CSC_ResearchBoosts.lua")):
-            self.assertEqual(actions[key]["criteria"], ["NoGrandEras"])
+            self.assertFalse(actions[key].get("criteria"))
             self.assertEqual(actions[key]["files"], [path])
-        self.assertGreater(int(actions["CSC_ResearchObjectives"]["properties"]["LoadOrder"]),
-                           int(actions["CSC_BuildingTransactionProcessor"]["properties"]["LoadOrder"]))
+        for key in ("CSC_BuildingTransactionProcessor", "ModSupport_6T", "CSC_StandardResearchObjectives"):
+            self.assertGreater(int(actions["CSC_ResearchObjectives"]["properties"]["LoadOrder"]),
+                               int(actions[key]["properties"]["LoadOrder"]))
 
-    def test_native_requirements_and_objective_ownership(self):
+    def clean_snapshot(self):
         path = _runtime_database()
         if not path.is_file():
             self.skipTest("Set CSC_GAMEPLAY_DATABASE to a standard-tree CSC snapshot")
@@ -48,7 +52,76 @@ class ResearchBoostTests(unittest.TestCase):
             DELETE FROM Requirements WHERE RequirementId='REQ_CSC_BOOST_ADJ_AMPHITHEATER';
             PRAGMA foreign_keys=ON;
         """)
-        script = (MOD / "Data/CSC_ResearchBoosts.sql").read_text(encoding="utf-8-sig")
+        db.executescript("""
+            UPDATE Boosts SET TriggerDescription='LOC_BOOST_TRIGGER_NAVAL_TRADITION',
+                BoostClass='BOOST_TRIGGER_KILL_WITH', Unit1Type='UNIT_QUADRIREME' WHERE CivicType='CIVIC_NAVAL_TRADITION';
+            UPDATE Boosts SET TriggerDescription='LOC_BOOST_TRIGGER_CHEMISTRY',
+                BoostClass='BOOST_TRIGGER_HAVE_ALLIANCE_LEVEL_X', NumItems=2 WHERE TechnologyType='TECH_CHEMISTRY';
+            UPDATE Boosts SET TriggerDescription='LOC_BOOST_TRIGGER_FEUDALISM',
+                BoostClass='BOOST_TRIGGER_HAVE_X_IMPROVEMENTS', ImprovementType='IMPROVEMENT_FARM',
+                NumItems=6 WHERE CivicType='CIVIC_FEUDALISM';
+            UPDATE Boosts SET TriggerDescription='LOC_BOOST_TRIGGER_GUILDS',
+                BoostClass='BOOST_TRIGGER_HAVE_X_BUILDINGS', BuildingType='BUILDING_MARKET',
+                NumItems=2 WHERE CivicType='CIVIC_GUILDS';
+            UPDATE Boosts SET TriggerDescription='LOC_BOOST_TRIGGER_OPERA_BALLET',
+                BoostClass='BOOST_TRIGGER_HAVE_X_BUILDINGS', BuildingType='BUILDING_MUSEUM_ART',
+                NumItems=1 WHERE CivicType='CIVIC_OPERA_BALLET';
+        """)
+        return db
+
+    def test_grand_eras_objectives(self):
+        db = self.clean_snapshot()
+        q = db.execute
+        # Mirror 6T Core's boost migration without requiring a Workshop install.
+        db.executescript("""
+            PRAGMA foreign_keys=OFF;
+            CREATE TABLE IF NOT EXISTS CivicSpecialUnlockables
+                (Unlockable PRIMARY KEY, PrereqCivic, Description, Background, Icon, Civilopedia);
+            CREATE TABLE IF NOT EXISTS TechSpecialUnlockables
+                (Unlockable PRIMARY KEY, PrereqTech, Description, Background, Icon, Civilopedia);
+            UPDATE Boosts SET TechnologyType='TECH_6T_PHYSICS' WHERE TechnologyType='TECH_CHEMISTRY';
+            INSERT INTO Boosts (TechnologyType,Boost,BoostClass,TriggerDescription,TriggerLongDescription,BoostingCivicType)
+            VALUES ('TECH_6T_ALCHEMY',50,'BOOST_TRIGGER_CULTURVATE_CIVIC','LOC_BOOST_TRIGGER_6T_ALCHEMY','old','CIVIC_DIVINE_RIGHT'),
+                   ('TECH_6T_REFRIGERATION',40,'BOOST_TRIGGER_CULTURVATE_CIVIC','LOC_BOOST_TRIGGER_6T_REFRIGERATION','old','CIVIC_PROFESSIONAL_SPORTS'),
+                   ('TECH_CHEMISTRY',40,'BOOST_TRIGGER_NONE_LATE_GAME_CRITICAL_TECH','steal','old',NULL);
+            INSERT INTO Boosts (CivicType,Boost,BoostClass,TriggerDescription,TriggerLongDescription,BuildingType,NumItems)
+            VALUES ('CIVIC_6T_CONSUMERISM',40,'BOOST_TRIGGER_HAVE_X_BUILDINGS','LOC_BOOST_TRIGGER_6T_CONSUMERISM','old','BUILDING_SEAPORT',2);
+        """)
+        script = (MOD / "ModSupport/ModSupport_6T.sql").read_text(encoding="utf-8-sig")
+        script += "\n" + (MOD / "Data/CSC_ResearchBoosts.sql").read_text(encoding="utf-8-sig")
+        db.executescript("""SAVEPOINT other;
+            UPDATE Boosts SET TriggerDescription='LOC_BOOST_TRIGGER_6T_REFRIGERATION_BREWERY'
+                WHERE TechnologyType='TECH_6T_REFRIGERATION';
+            UPDATE Boosts SET NumItems=3 WHERE CivicType='CIVIC_6T_CONSUMERISM';
+            UPDATE Boosts SET BoostingCivicType='CIVIC_FEUDALISM' WHERE TechnologyType='TECH_6T_ALCHEMY';
+        """ + script)
+        self.assertEqual(q("SELECT COUNT(*) FROM Boosts WHERE TriggerDescription GLOB 'LOC_CSC_6T_*'").fetchone(), (1,))
+        q("ROLLBACK TO other")
+        q("RELEASE other")
+        db.executescript(script)
+        text = effective_text(text_actions(ROOT), {"ModSupport_6T"})
+        for name in ("FEUDALISM", "GUILDS", "OPERA_BALLET", "6T_CONSUMERISM", "6T_ALCHEMY", "6T_REFRIGERATION", "6T_SPINNING_WHEEL"):
+            tech = name in ("6T_ALCHEMY", "6T_REFRIGERATION", "6T_SPINNING_WHEEL")
+            kind = ("TECH_" if tech else "CIVIC_") + name
+            row = q("""SELECT TriggerDescription,TriggerLongDescription,BoostClass,BoostingCivicType,BuildingType,
+                       ImprovementType,NumItems,Boost FROM Boosts WHERE COALESCE(CivicType,TechnologyType)=?""", (kind,)).fetchone()
+            self.assertEqual(row[:2], (f"LOC_CSC_{name}_TRIGGER", f"LOC_CSC_{name}_STORY"))
+            self.assertTrue(text[row[0]] and text[row[1]])
+            if name == "6T_SPINNING_WHEEL":
+                self.assertEqual(row[2:], ("BOOST_TRIGGER_HAVE_X_BUILDINGS", None, "BUILDING_CSC_TAILORS_TEXTILE_WORKSHOP", None, 2, 40))
+            else:
+                self.assertEqual(row[2:], ("BOOST_TRIGGER_NONE_LATE_GAME_CRITICAL_TECH", None, None, None, 1, 50 if name=="6T_ALCHEMY" else 40))
+        self.assertEqual(q("SELECT Unit1Type FROM Boosts WHERE CivicType='CIVIC_NAVAL_TRADITION'").fetchone(), ("UNIT_QUADRIREME",))
+        self.assertEqual(q("SELECT TriggerDescription FROM Boosts WHERE TechnologyType='TECH_CHEMISTRY'").fetchone(), ("steal",))
+        self.assertEqual(q("""SELECT BuildingType,OwnerRequirementSetId FROM BuildingModifiers JOIN Modifiers USING(ModifierId)
+            WHERE ModifierId IN ('MOD_CSC_BOOST_6T_ALCHEMY','MOD_CSC_BOOST_CHEMISTRY','MOD_CSC_BOOST_NAVAL_TRADITION')""").fetchall(),
+            [("BUILDING_CSC_APOTHECARIES_HERBALIST","REQSET_CSC_APOTHECARIES_STAGE_4_SUPPLY_PREREQ")])
+
+    def test_native_requirements_and_objective_ownership(self):
+        db = self.clean_snapshot()
+        q = db.execute
+        script = (MOD / "Data/CSC_StandardResearchBoosts.sql").read_text(encoding="utf-8-sig")
+        script += "\n" + (MOD / "Data/CSC_ResearchBoosts.sql").read_text(encoding="utf-8-sig")
         # Preserve a modified objective even when the class and building match.
         q("UPDATE Boosts SET TriggerDescription='custom' WHERE CivicType='CIVIC_GUILDS'")
         db.executescript("SAVEPOINT custom_objective;\n" + script)
@@ -144,6 +217,12 @@ class ResearchBoostTests(unittest.TestCase):
                 GetCities=function() return {Members=function() return ipairs({a,b}) end} end}}
             function tick() GameEvents.PlayerTurnStarted.fire(7) end
             function override() rows[2].TriggerDescription='OTHER' end
+            function grandEras()
+                rows[5].TechnologyType='TECH_6T_ALCHEMY'
+                rows[5].TriggerDescription='LOC_CSC_6T_ALCHEMY_TRIGGER'
+                GameInfo.Technologies.TECH_6T_ALCHEMY={Index=5}
+                grants={} earned={[3]=true} finished={[1]=true,[4]=true}
+            end
         """)
         script = (MOD / "Lua_UI/CSC_ResearchBoosts.lua").read_text(encoding="utf-8-sig")
         lua.execute(script)
@@ -164,3 +243,7 @@ class ResearchBoostTests(unittest.TestCase):
         """)
         lua.execute(script)
         lua.execute("tick() assert(table.concat(grants,',')=='3')")
+
+        lua.execute("grandEras()")
+        lua.execute(script)
+        lua.execute("tick() assert(#grants==0) a.CSC_BOOST_6T_ALCHEMY=1 tick() tick() assert(#grants==1 and grants[1]==5)")

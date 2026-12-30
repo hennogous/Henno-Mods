@@ -167,6 +167,9 @@ class GrandErasTests(unittest.TestCase):
             DELETE FROM CivicSpecialUnlockables WHERE Unlockable GLOB 'BUILDING_CSC_*';
             DELETE FROM TechSpecialUnlockables WHERE Unlockable GLOB 'BUILDING_CSC_*';
             DELETE FROM Boosts WHERE TechnologyType='TECH_6T_SPINNING_WHEEL';
+            DELETE FROM BuildingModifiers WHERE ModifierId='MOD_CSC_BOOST_6T_ALCHEMY';
+            DELETE FROM ModifierArguments WHERE ModifierId='MOD_CSC_BOOST_6T_ALCHEMY';
+            DELETE FROM Modifiers WHERE ModifierId='MOD_CSC_BOOST_6T_ALCHEMY';
             DELETE FROM BuildingModifiers WHERE ModifierId GLOB 'MOD_CSC_TAILORS_*DOCKMASTER*6T_POST_CLASSICAL_*';
             DELETE FROM ModifierArguments WHERE ModifierId GLOB 'MOD_CSC_TAILORS_*DOCKMASTER*6T_POST_CLASSICAL_*';
             DELETE FROM Modifiers WHERE ModifierId GLOB 'MOD_CSC_TAILORS_*DOCKMASTER*6T_POST_CLASSICAL_*';

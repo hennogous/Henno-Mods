@@ -59,7 +59,24 @@ The Quarter pages show the standard research tree. With [6T – Grand Eras](http
 
 The Grand Eras research trees show when each Service unlocks. The Dockmaster’s naval Production bonus also covers the added Post-Classical era.
 
-**Eurekas and Inspirations.** On the standard tree, building Ancient Walls boosts Construction and building two Quarters boosts Engineering. Five more boosts reward [[design/supply-chain-framework/services|working supply chains]]. Grand Eras keeps its own objectives for all seven. Building two Textile Workshops boosts Spinning Wheel when it would otherwise require the old Water Mill or lack a boost.
+**Eurekas and Inspirations**
+
+Grand Eras shares three [[design/supply-chain-framework/services|supply chain objectives]] with the standard game and adds four of its own.
+
+| Research | What earns the boost |
+|---|---|
+| Feudalism | Have a supplied Water Mill or Wind Mill adjacent to a Granary. |
+| Alchemy | Have a supplied Herbalist adjacent to an improved Specialty Material. |
+| Spinning Wheel | Build 2 Textile Workshops. |
+| Guilds | Have 2 different supplied Stage 2 supply chains. |
+| Opera and Ballet | Have a supplied Fashion House adjacent to an Amphitheater. |
+| Refrigeration | Supply 2 different cities with food from the same Bakers' Quarter through Trade Routes. |
+| Consumerism | Have a city import goods from 2 different supply chains through Trade Routes. |
+
+Trade Routes bring goods back to the city that sends the Trader. Both domestic and international routes count. The deliveries must be active at the same time.
+
+* **Refrigeration** rewards the supplier. Two cities must send Traders to the same city with a supplied Bakery or Café. A city buying from both buildings counts once.
+* **Consumerism** rewards the buyer. A city can import from two supply chains on one route or several. For example, a city without a Bakers' or Tailors' Quarter can send a Trader to a city with a supplied Bakery and Tailor.
 
 ### City Lights
 

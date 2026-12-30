@@ -1,11 +1,9 @@
--- Standard tree only. Match the shipped objectives before handing them to
--- CSC_ResearchBoosts.lua. Preserve BoostID and Boost so the engine still owns
--- percentages, one-time awards, other boost sources and notifications.
+-- Shared objectives run after both trees finish assigning their boosts.
+-- Match the original objectives and preserve native boost amounts and IDs.
 UPDATE Boosts
 SET BoostClass = 'BOOST_TRIGGER_NONE_LATE_GAME_CRITICAL_TECH',
     TriggerDescription = 'LOC_CSC_' || SUBSTR(CivicType, 7) || '_TRIGGER',
     TriggerLongDescription = 'LOC_CSC_' || SUBSTR(CivicType, 7) || '_STORY',
-    Unit1Type = NULL,
     BuildingType = NULL,
     ImprovementType = NULL,
     NumItems = 1
@@ -14,21 +12,11 @@ WHERE TriggerDescription = 'LOC_BOOST_TRIGGER_' || SUBSTR(CivicType, 7)
     AND (
         (CivicType = 'CIVIC_FEUDALISM' AND BoostClass = 'BOOST_TRIGGER_HAVE_X_IMPROVEMENTS'
             AND ImprovementType = 'IMPROVEMENT_FARM' AND NumItems = 6)
-        OR (CivicType = 'CIVIC_NAVAL_TRADITION' AND BoostClass = 'BOOST_TRIGGER_KILL_WITH'
-            AND Unit1Type = 'UNIT_QUADRIREME')
         OR (CivicType = 'CIVIC_GUILDS' AND BoostClass = 'BOOST_TRIGGER_HAVE_X_BUILDINGS'
             AND BuildingType = 'BUILDING_MARKET' AND NumItems = 2)
         OR (CivicType = 'CIVIC_OPERA_BALLET' AND BoostClass = 'BOOST_TRIGGER_HAVE_X_BUILDINGS'
             AND BuildingType = 'BUILDING_MUSEUM_ART' AND NumItems = 1)
     );
-
-UPDATE Boosts
-SET BoostClass = 'BOOST_TRIGGER_NONE_LATE_GAME_CRITICAL_TECH',
-    TriggerDescription = 'LOC_CSC_CHEMISTRY_TRIGGER',
-    TriggerLongDescription = 'LOC_CSC_CHEMISTRY_STORY',
-    NumItems = 1
-WHERE TechnologyType = 'TECH_CHEMISTRY' AND BoostClass = 'BOOST_TRIGGER_HAVE_ALLIANCE_LEVEL_X'
-    AND TriggerDescription = 'LOC_BOOST_TRIGGER_CHEMISTRY' AND NumItems = 2 AND RequirementSetId IS NULL;
 
 -- Each property belongs to the producer's city. Test the same supply and
 -- customer requirements as its Service, before the research gate. For Opera
@@ -44,7 +32,7 @@ VALUES  (   'REQ_CSC_BOOST_ADJ_AMPHITHEATER',   'CollectionType',     'COLLECTIO
         (   'REQ_CSC_BOOST_ADJ_AMPHITHEATER',   'RequirementSetId',   'REQSET_CSC_TAILORS_ADJ_THEATER_AMPHITHEATER'   );
 
 -- Guilds counts trades across the empire without requiring customers. Either
--- Mill can supply the milling flag. The other four flags each describe one
+-- Mill can supply the milling flag. The other flags each describe one
 -- complete relationship, so different cities cannot pool partial conditions.
 CREATE TEMP TABLE CSC_ResearchProducers (Objective TEXT, Producer TEXT);
 
@@ -92,6 +80,15 @@ SELECT DISTINCT 'MOD_CSC_BOOST_' || Objective, 'Amount', 1 FROM CSC_ResearchProd
 
 INSERT INTO BuildingModifiers
         (   BuildingType,   ModifierId   )
-SELECT 'BUILDING_CSC_' || Producer, 'MOD_CSC_BOOST_' || Objective FROM CSC_ResearchProducers;
+SELECT 'BUILDING_CSC_' || Producer, 'MOD_CSC_BOOST_' || Objective
+FROM CSC_ResearchProducers
+-- Attach only active objectives. In particular, skip the two standard-only
+-- checks on Grand Eras and avoid polling displaced third-party objectives.
+WHERE EXISTS (
+    SELECT 1 FROM Boosts
+    WHERE TriggerDescription = 'LOC_CSC_' ||
+        CASE WHEN Objective GLOB 'GUILDS_*' THEN 'GUILDS' ELSE Objective END || '_TRIGGER'
+        AND BoostClass = 'BOOST_TRIGGER_NONE_LATE_GAME_CRITICAL_TECH'
+);
 
 DROP TABLE CSC_ResearchProducers;

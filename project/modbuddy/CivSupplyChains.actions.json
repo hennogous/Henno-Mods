@@ -1168,9 +1168,6 @@
         "properties": {
           "LoadOrder": "501"
         },
-        "criteria": [
-          "NoGrandEras"
-        ],
         "files": [
           "Lua_UI/CSC_ResearchBoosts.lua"
         ]
@@ -1422,7 +1419,7 @@
       },
       {
         "type": "UpdateDatabase",
-        "id": "CSC_ResearchObjectives",
+        "id": "CSC_StandardResearchObjectives",
         "properties": {
           "LoadOrder": "2600"
         },
@@ -1430,7 +1427,7 @@
           "NoGrandEras"
         ],
         "files": [
-          "Data/CSC_ResearchBoosts.sql"
+          "Data/CSC_StandardResearchBoosts.sql"
         ]
       },
       {
@@ -1528,6 +1525,16 @@
         ],
         "files": [
           "ModSupport/ModSupport_6T.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "CSC_ResearchObjectives",
+        "properties": {
+          "LoadOrder": "16010"
+        },
+        "files": [
+          "Data/CSC_ResearchBoosts.sql"
         ]
       },
       {

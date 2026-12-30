@@ -23,6 +23,8 @@ register("NAVAL_TRADITION");
 register("GUILDS");
 register("OPERA_BALLET");
 register("CHEMISTRY", true);
+register("6T_ALCHEMY", true);
+-- Route objectives are checked when the synchronized city snapshot is accepted.
 if #objectives == 0 then return; end
 
 local function qualifies(cities, name)

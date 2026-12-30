@@ -9,6 +9,7 @@ local R=CSC_TradeRouteCore
 local definitions,problem=R.ReadDefinitions(GameInfo)
 if not definitions then print('CSC_ROUTE_CAPABILITY_UNAVAILABLE '..tostring(problem));return end
 local reader=CSC_TradeRouteFacts.New(GameInfo,definitions)
+R.BindResearch(definitions,GameInfo)
 local fields=R.Fields(definitions)
 local m_HasPendingRequests=false
 local m_RefreshRequested=false
@@ -76,6 +77,7 @@ function CSC_RefreshBakersTradeRouteProperties()
         local state={Version=2,Turn=facts.turn,CityPlayerID=city.player,CityID=city.city,
             Revision=city.revision,CityX=city.x,CityY=city.y,HasBakersQuarter=0,
             OnStart='CSC_SetBakersTradeRouteProperties'}
+        if definitions.refrigeration then state.BakersImportingCities=counts[key].bakersImporters or 0 end
         for _,channel in ipairs(definitions.channels)do
             local count=counts[key].channels[channel.id]
             state[channel.importField]=count.ORIGIN;state[channel.exportField]=count.DESTINATION

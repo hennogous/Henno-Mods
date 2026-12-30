@@ -196,7 +196,7 @@ On the standard research trees, five boosts reward the industries you develop. Y
 
 Each producer needs an adjacent improved Base Material. The Fashion House and Alchemist also need an adjacent improved Specialty Material. For Guilds, the producers can be in different cities and need no adjacent customers. Once earned, the boost survives a break in supply.
 
-These objectives replace the usual ones. You can still research every technology and civic without building a Quarter. Grand Eras keeps its own objectives for all five.
+These objectives replace the usual ones. You can still research every technology and civic without building a Quarter. [[Extras/compatibility|Grand Eras]] shares the Feudalism, Guilds and Opera and Ballet objectives and has its own set of Eurekas and Inspirations.
 
 ---
 
