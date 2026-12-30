@@ -1056,6 +1056,7 @@
           "Lua_UI/ToolTipLoader_CSCQuarterConstruction.lua",
           "Lua_UI/Pedia/CivilopediaPage_CSC_QuarterDistricts.lua",
           "Lua_UI/Adjacencies/CSC_AdjacencyCore.lua",
+          "Lua_UI/HistoricMoments/NotificationPanel_CSC_Moments.lua",
           "Lua_UI/Adjacencies/CSC_AdjacencyPresentation.lua",
           "Lua_UI/Adjacencies/CSC_StockAdjacencyBonusSupport.lua",
           "Lua_UI/Adjacencies/ToolTipLoader_CSCQuarterCustomers.lua",
@@ -1067,6 +1068,7 @@
           "Lua_UI/Lenses/CSC_BakersPlacementTerrain.lua",
           "Lua_UI/Lenses/CSC_QuarterTooltip.lua",
           "Textures/CSC_ServiceMedallionGray.dds",
+          "Textures/Moment_CSC_SplendidBakers.dds",
           "Textures/CSC_ServiceMedallion.dds",
           "Textures/CSC_QuarterLensBacking.dds",
           "Textures/CSC_QuarterLensBackingGray.dds",
@@ -1160,6 +1162,16 @@
         ],
         "files": [
           "Lua_UI/CSC_EngineeringEureka.lua"
+        ]
+      },
+      {
+        "type": "AddGameplayScripts",
+        "id": "CSC_SplendidBakers",
+        "properties": {
+          "LoadOrder": "501"
+        },
+        "files": [
+          "Lua_UI/HistoricMoments/CSC_SplendidBakers.lua"
         ]
       },
       {
@@ -1297,6 +1309,18 @@
         },
         "files": [
           "Lua_UI/WonderServices/CSC_WonderServiceCityBreakdown.xml"
+        ]
+      },
+      {
+        "type": "ReplaceUIScript",
+        "id": "CSC_HistoricMoments",
+        "properties": {
+          "LoadOrder": "504",
+          "LuaContext": "HistoricMoments",
+          "LuaReplace": "Lua_UI/HistoricMoments/CSC_HistoricMoments.lua"
+        },
+        "criteria": [
+          "Expansion1or2"
         ]
       },
       {

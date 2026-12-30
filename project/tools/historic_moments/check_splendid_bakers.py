@@ -1,0 +1,77 @@
+"""Offline CSC regression using Lupa, a CSC debug DB and the installed Gathering Storm UI."""
+import argparse
+from pathlib import Path
+import re
+import sqlite3
+import zlib
+
+from lupa.lua51 import LuaRuntime
+
+MOD = Path(__file__).resolve().parents[3] / "Civ Supply Chains"
+SCRIPTS = MOD / "Lua_UI/HistoricMoments"
+KEY = "MOMENT_CSC_SPLENDID_BAKERS"
+
+
+def read(path):
+    return path.read_text(encoding="utf-8-sig")
+
+
+def definitions(db):
+    # Use the installed schema and type trigger, without modifying a running game or its cache.
+    scratch = sqlite3.connect(":memory:")
+    scratch.row_factory = sqlite3.Row
+    scratch.create_function("Make_Hash", 1, lambda text: zlib.crc32(text.encode()))
+    for name in ("Types", "Moments", "Notifications", "OnTypeInsert"):
+        scratch.execute(db.execute("SELECT sql FROM sqlite_master WHERE name=?", (name,)).fetchone()[0])
+    sql = read(MOD / "Data/CSC_Q_BAKERS.sql")
+    for stmt in re.findall(r"INSERT INTO (?:Types|Moments|Notifications)\s+[^;]*;", sql):
+        if "SPLENDID_BAKERS" in stmt:
+            scratch.execute(stmt)
+    scratch.execute("CREATE TABLE LocalizedText(Language TEXT,Tag TEXT,Text TEXT,PRIMARY KEY(Language,Tag))")
+    scratch.executescript(read(MOD / "Text/CSC_BAKERS_TEXT.sql"))
+    moment = dict(scratch.execute("SELECT * FROM Moments WHERE MomentType=?", (KEY,)).fetchone())
+    assert (moment["EraScore"], moment["InterestLevel"]) == (2, 2)
+    assert (MOD / "Textures" / moment["BackgroundTexture"]).is_file()
+    assert scratch.execute("SELECT 1 FROM Notifications WHERE NotificationType='NOTIFICATION_CSC_SPLENDID_BAKERS'").fetchone()
+    types = dict(scratch.execute("SELECT Type,Kind FROM Types WHERE Type LIKE '%SPLENDID_BAKERS'"))
+    assert types == {KEY: 'KIND_MOMENT', 'NOTIFICATION_CSC_SPLENDID_BAKERS': 'KIND_NOTIFICATION'}
+    for kind in types.values():
+        assert db.execute("SELECT 1 FROM Kinds WHERE Kind=?", (kind,)).fetchone()
+    for tag in [moment[k] for k in ("Name", "Description", "InstanceDescription")] + [
+            "LOC_NOTIFICATION_CSC_SPLENDID_BAKERS_SUMMARY"]:
+        assert scratch.execute("SELECT Text FROM LocalizedText WHERE Tag=?", (tag,)).fetchone()[0]
+    return moment
+
+
+def run(db, stock):
+    lua = LuaRuntime()
+    db.row_factory = sqlite3.Row
+    lua.globals().moment = lua.table_from(definitions(db))
+    for name, query in {
+        "rules": "SELECT * FROM CSC_AdjacencyRules WHERE DistrictType='DISTRICT_CSC_BAKERS_QUARTER'",
+        "tags": "SELECT Type,Tag FROM TypeTags WHERE Tag LIKE 'CLASS_CSC_BAKERS_%'",
+        "providers": "SELECT ProvideType FROM CSC_AdjacencyProviders",
+    }.items():
+        lua.globals()[name] = lua.table_from([lua.table_from(dict(r)) for r in db.execute(query)])
+    print("PASS SQL, localization and illustration")
+    lua.execute(read(Path(__file__).with_name("fixture.lua")))
+    lua.execute(read(MOD / "Lua_UI/Adjacencies/CSC_AdjacencyCore.lua"))
+    gameplay = read(SCRIPTS / "CSC_SplendidBakers.lua")
+    lua.execute(gameplay)
+    lua.execute("checkConstruction()")
+    lua.execute(gameplay)
+    lua.execute("checkReload()")
+    # Firaxis extends Lua 5.1 with optional type annotations.
+    lua.execute(re.sub(r":\s*(?:table|number|string|boolean)\b", "", read(stock)))
+    lua.execute(read(SCRIPTS / "CSC_HistoricMoments.lua"))
+    lua.execute(read(SCRIPTS / "NotificationPanel_CSC_Moments.lua"))
+    lua.execute("checkTimeline()")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("database", type=Path, help="DebugGameplay.sqlite from a CSC game")
+    parser.add_argument("timeline", type=Path, help="DLC/Expansion2/UI/Additions/HistoricMoments.lua")
+    args = parser.parse_args()
+    with sqlite3.connect(args.database.resolve().as_uri() + "?mode=ro&immutable=1", uri=True) as db:
+        run(db, args.timeline)

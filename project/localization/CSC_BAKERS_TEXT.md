@@ -18,6 +18,20 @@ A district in your city specializing in baking.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] City Center and Commercial Hub, and +1 [ICON_Food] Food in return.
 - +1 [ICON_Gold] Gold from each adjacent [ICON_CSC_SALES] Entertainment Complex and Water Park, and +1 [ICON_Culture] Culture in return.
 
+### Historic Moment
+
+## LOC_MOMENT_CSC_SPLENDID_BAKERS
+Splendid Bakers' Quarter Completed
+
+## LOC_MOMENT_CSC_SPLENDID_BAKERS_DESCRIPTION
+Complete your civilization's first Bakers' Quarter with a starting adjacency bonus of at least +4 from [ICON_Production] Production and [ICON_Gold] Gold combined.
+
+## LOC_MOMENT_CSC_SPLENDID_BAKERS_INSTANCE_DESCRIPTION
+The grain carts reach {1_CityName} before dawn. By the time the market opens, the bakers have sold their first batch of loaves.
+
+## LOC_NOTIFICATION_CSC_SPLENDID_BAKERS_SUMMARY
+The Bakers' Quarter in {1_CityName} earned +{2_Score} [ICON_GLORY_GOLDEN_AGE] Era Score. Select to view this Historic Moment.
+
 ### Bakers' Adjacencies
 
 ## LOC_CSC_CITY_CENTER_GOLD_TO_BAKERS
