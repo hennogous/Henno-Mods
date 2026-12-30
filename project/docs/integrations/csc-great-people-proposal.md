@@ -145,19 +145,21 @@ Follow the shipped `Base/Assets/Gameplay/Data/GreatPeople*.xml`, `GreatWorks.xml
 
 **[Infixo’s Real Great People 5.0.1](https://steamcommunity.com/sharedfiles/filedetails/?id=900089445).** The installed mod ID is `6a18ae19-df93-4322-a3d5-33c5a5087b36`. Use a single optional `ModInUse` criterion for the portrait imports and icon registrations. The installed `UI/greatpeoplepopup.lua` and `UI/civilopediapage_greatperson.lua` look for `ICON_` followed by the full individual ID at size 160. CSC packs nine 160 × 160 cells in a single 480 × 480 DDS atlas. For example, `ICON_GREAT_PERSON_INDIVIDUAL_CSC_HARRY_BAILLY`. Check the 40 px overview rendering too. Missing entries fall back to generic art. Leave the Workshop files and popup untouched. Test [Plati’s Stylish replacement](https://steamcommunity.com/sharedfiles/filedetails/?id=2383232087) with Infixo’s UI as well. Its installed files replace artwork and do not supply that popup themselves.
 
-**Review art.** The six art reproductions linked above are marked public domain by the Met and Wikimedia Commons. The RGP sheet follows the index order in [ModSupport_RGP.sql](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RGP.sql). Each cell uses a historical image. No generated faces. Review these as provisional visual identifications. Keep the distinction between the figure and the work associated with them.
+**Review art.** The six Great Works retain the public-domain reproductions linked above. Built-in ImageGen produced the nine transparent sepia portraits in [ModSupport_RGP.sql](../../../Civ%20Supply%20Chains/ModSupport/ModSupport_RGP.sql) index order. Six adapt historical depictions with varying degrees of interpretation. Wang Zhen, Harry Bailly and Sharaku have imagined faces. Treat all nine as illustrations. The installed RGP portraits served as style references only.
 
 | Index | Source and interpretation |
 |---|---|
 | 0 | Lydia · [Russian icon](https://commons.wikimedia.org/wiki/File:Lidia.jpg), later religious representation |
 | 1 | Jianzhen · [Ogawa Kazumasa’s 1888–89 photograph](https://commons.wikimedia.org/wiki/File:Priest_Ganjin_at_Toshodaiji.jpg) of the temple sculpture |
-| 2 | Wang · [mill illustration in the Nong Shu](https://commons.wikimedia.org/wiki/File:水磨.jpg) |
-| 3 | Bailly · [later engraving of the Tabard](https://commons.wikimedia.org/wiki/File:Tabard_inn_mid19th.jpg), a reference to Chaucer’s Host |
+| 2 | Wang Zhen · imagined Yuan scholar in a folded cloth cap |
+| 3 | Harry Bailly · imagined medieval innkeeper inspired by Chaucer’s Host |
 | 4 | Kılıç Ali · [Johannes Lewenklau’s 1586 manuscript](https://commons.wikimedia.org/wiki/File:Ali_Kilic_Pasha.jpg) |
-| 5 | Sforza · [portrait medal, NGA](https://www.nga.gov/artworks/44840-caterina-sforza-riario-1463-1509-countess-forli-and-imola-obverse) |
+| 5 | Sforza · profile interpreted from the [portrait medal, NGA](https://www.nga.gov/artworks/44840-caterina-sforza-riario-1463-1509-countess-forli-and-imola-obverse) |
 | 6 | Li · [traditional portrait, unknown artist](https://commons.wikimedia.org/wiki/File:Li_Shizhen_portrait.jpg), identity and date merit review |
 | 7 | Arcimboldo · [self-portrait](https://commons.wikimedia.org/wiki/File:Giuseppe_Arcimboldo.jpg) |
-| 8 | Sharaku · [signature on a print](https://commons.wikimedia.org/wiki/File:Tōshūsai_Sharaku_ga.jpg), avoiding attribution of an actor’s face to the artist |
+| 8 | Sharaku · imagined Edo print designer, with no features borrowed from the actors portrayed in the prints |
+
+**Texture export.** From the repository root in PowerShell 7 on Windows, run `./project/tools/great_people/pack_art.ps1 -ArtRoot $stage -Texconv $texconv`. Supply the six showcase PNGs and three Great Works atlases under `$stage/png` using the DDS stems. Place the nine square transparent PNGs under `$stage/portraits` using the script’s IDs. The script rebuilds the 160 px portrait atlas and writes ten DDS files under `$stage/dds`. The inputs already contain display-ready colour. Use `--ignore-srgb` to prevent texconv from darkening tagged PNGs during conversion to BGRA. The script verifies dimensions and every pixel including alpha before the files are copied into `Civ Supply Chains/Textures`.
 
 Additional biographical references include [Chaucer’s narrative frame](https://chaucer.fas.harvard.edu/summary-framing-narrative), [Wang’s printing work](https://www.ahjd.gov.cn/News/show/1644423.html) and [the defense of Ravaldino](https://www.visitromagna.it/en/culture/cesare-borgia-and-caterina-sforza).
 
@@ -173,4 +175,4 @@ Before acceptance, test the following in a fresh game.
 - Count both endpoints of foreign and domestic routes with zero, one and several visitors, with and without a qualifying Bakery. Recheck on reroute, capture and reload.
 - Check existing, newly built, pillaged and repaired buildings, both Mills, Mausoleum extra charges, a previously boosted Chemistry and Medicine under Grand Eras.
 - Compare both military auras before and after retirement. Try occupied tiles, a unique Caravel replacement, Dockmaster stacking, Medic upkeep and the Surgeon overlap.
-- Create, inspect, move and trade all three prints. Compare a same-artist museum against a properly themed one. Check recruitment, overview, history, Civilopedia, showcase and gallery at normal and small sizes. Verify fallbacks with the portrait pack absent.
+- Create, inspect, move and trade all six works. Compare a same-artist museum against a properly themed one. Check recruitment, overview, history, Civilopedia, showcase and gallery at normal and small sizes. Verify fallbacks with the portrait pack absent.
