@@ -789,7 +789,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
       { tailors: 11, apothecaries: 8, bakers: 10 }[id],
     )
     assert.equal(
-      $(".schematic figcaption").text().trim(),
+      $(".schematic figcaption .schematic-hint").text().trim(),
       "Hover to focus. Click for more details.",
     )
     assert.equal($(".schematic button").length, 0)
@@ -814,7 +814,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "Extras/"]) {
     assert.match(exchanges.first().text(), /Base Materials improvements/)
     assert.match(exchanges.last().text(), /Specialty Materials improvements/)
     assert.equal($(".page-heading .layers").length, 0)
-    assert.equal($("#schematic .layers input:checked").length, 3)
+    assert.equal($("#schematic figcaption .layers input:checked").length, 3)
     assert.equal($('#schematic .layers input[name="grand-eras"]:not(:checked)').length, 1)
     // Test the published markup independently of the compatibility table parser.
     // These are the changed building and Service unlocks in ModSupport_6T.sql.

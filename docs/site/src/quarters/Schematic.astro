@@ -15,40 +15,6 @@ const arrows = {
 ---
 
 <div class="schematic" id="schematic" role="tabpanel" aria-labelledby="schematic-tab">
-  <details class="layers">
-    <summary aria-label="Schematic settings" title="Schematic settings">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path
-          d="M10 2h4l.6 2.6 1.8.8 2.3-1.5 2.8 2.9-1.5 2.3.8 1.8 2.2.5v3.2l-2.2.5-.8 1.8 1.5 2.3-2.8 2.9-2.3-1.5-1.8.8L14 24h-4l-.6-2.6-1.8-.8-2.3 1.5-2.8-2.9L4 16.9l-.8-1.8-2.2-.5v-3.2l2.2-.5.8-1.8-1.5-2.3 2.8-2.9 2.3 1.5 1.8-.8Z"
-          transform="translate(0 -1)"
-        />
-        <circle cx="12" cy="12" r="3.8" />
-      </svg>
-    </summary>
-    <div class="layer-menu">
-      <strong>Schematic settings</strong>
-      <label>
-        <input type="checkbox" name="transactions" checked autocomplete="off" /> Transactions
-      </label>
-      <label>
-        <input type="checkbox" name="adjacencies" checked autocomplete="off" /> Adjacencies
-      </label>
-      <label>
-        <input type="checkbox" name="yields" checked autocomplete="off" /> Yields
-      </label>
-      <label>
-        <input type="checkbox" name="grand-eras" autocomplete="off" /> 6T – Grand Eras
-      </label>
-    </div>
-  </details>
-  <span class="research-mode" hidden>6T – Grand Eras</span>
   <figure>
     <svg
       role="group"
@@ -82,7 +48,43 @@ const arrows = {
       </defs>
       <Fragment set:html={illustration(q, links)} />
     </svg>
-    <figcaption>Hover to focus. Click for more details.</figcaption>
+    <figcaption>
+      <span class="research-mode" hidden>6T<span> – Grand Eras</span></span>
+      <span class="schematic-hint">Hover to focus. Click for more details.</span>
+      <details class="layers">
+        <summary aria-label="Schematic settings" title="Schematic settings">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M10 2h4l.6 2.6 1.8.8 2.3-1.5 2.8 2.9-1.5 2.3.8 1.8 2.2.5v3.2l-2.2.5-.8 1.8 1.5 2.3-2.8 2.9-2.3-1.5-1.8.8L14 24h-4l-.6-2.6-1.8-.8-2.3 1.5-2.8-2.9L4 16.9l-.8-1.8-2.2-.5v-3.2l2.2-.5.8-1.8-1.5-2.3 2.8-2.9 2.3 1.5 1.8-.8Z"
+              transform="translate(0 -1)"
+            />
+            <circle cx="12" cy="12" r="3.8" />
+          </svg>
+        </summary>
+        <div class="layer-menu">
+          <strong>Schematic settings</strong>
+          <label>
+            <input type="checkbox" name="transactions" checked autocomplete="off" /> Transactions
+          </label>
+          <label>
+            <input type="checkbox" name="adjacencies" checked autocomplete="off" /> Adjacencies
+          </label>
+          <label>
+            <input type="checkbox" name="yields" checked autocomplete="off" /> Yields
+          </label>
+          <label>
+            <input type="checkbox" name="grand-eras" autocomplete="off" /> 6T – Grand Eras
+          </label>
+        </div>
+      </details>
+    </figcaption>
   </figure>
 </div>
 <BuildingCards q={q} />
@@ -90,7 +92,7 @@ const arrows = {
   .schematic figure {
     margin: 0;
   }
-  .schematic figure svg {
+  .schematic figure > svg {
     display: block;
     width: 100%;
     user-select: none;
@@ -198,7 +200,7 @@ const arrows = {
 </style>
 <script>
   import { watchSchematic } from "./schematic-hover.js"
-  const diagram = document.querySelector<SVGSVGElement>(".civilopedia .schematic figure svg")
+  const diagram = document.querySelector<SVGSVGElement>(".civilopedia .schematic svg[data-graph]")
   if (diagram) watchSchematic(diagram)
 
   const layers = document.querySelector<HTMLDetailsElement>(".schematic .layers")

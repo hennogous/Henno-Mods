@@ -150,25 +150,33 @@
   filter: brightness(2.6);
 }
 .civilopedia .schematic {
-  position: relative;
-  padding-top: 32px;
   width: 100%;
   /* Fit the drawing between the title and footer with room for its caption. */
-  max-width: clamp(790px, calc((100dvh - 299px) * 1.39), 1270px);
+  max-width: clamp(790px, calc((100dvh - 285px) * 1.39), 1270px);
   margin: 0 auto auto;
 }
 .civilopedia .schematic figcaption {
+  display: grid;
+  grid-template-columns: minmax(42px, 1fr) auto minmax(42px, 1fr);
+  align-items: center;
   font-size: 14px;
   text-align: center;
   color: var(--muted);
-  margin: 0 4px 5px;
+  margin-bottom: 5px;
 }
-.civilopedia .schematic figure svg {
+.civilopedia .schematic-hint {
+  grid-column: 2;
+  text-wrap: balance;
+}
+.civilopedia .schematic figure > svg {
   margin-block: -1% -1.5%;
 }
 @media (max-width: 700px) {
-  .civilopedia .schematic figure svg {
+  .civilopedia .schematic figure > svg {
     margin: 8px 0;
+  }
+  .civilopedia .research-mode span {
+    display: none;
   }
 }
 .civilopedia footer {
@@ -607,16 +615,14 @@
   align-items: center;
 }
 .civilopedia .layers {
-  position: absolute;
-  right: 0;
-  top: 0;
+  position: relative;
+  grid-column: 3;
+  justify-self: end;
   z-index: 2;
 }
 .civilopedia .research-mode {
-  position: absolute;
-  top: 0;
-  right: 48px;
-  line-height: 38px;
+  grid-column: 1;
+  justify-self: start;
   color: var(--subtitle);
   font-size: 15px;
   font-weight: 650;
@@ -646,7 +652,7 @@
 }
 .civilopedia .layer-menu {
   position: absolute;
-  top: calc(100% + 6px);
+  bottom: calc(100% + 6px);
   right: 0;
   min-width: 204px;
   padding: 10px 14px;
