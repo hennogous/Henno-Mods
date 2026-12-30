@@ -6,11 +6,11 @@ CREATE TEMP TABLE CSC_QuarterCards (
     PrereqCivic TEXT NOT NULL
 );
 
--- Share the standard unlocks of the Storekeeper, Tailor and Alchemist.
+-- Medieval Faires links Cloth Halls to trade and leaves Guilds for Journeymen.
 INSERT INTO CSC_QuarterCards
         (   PolicyType,                     DistrictType,                          PrereqCivic   )
 VALUES  (   'POLICY_CSC_ASSIZE_OF_BREAD',   'DISTRICT_CSC_BAKERS_QUARTER',         'CIVIC_FEUDALISM'   ),
-        (   'POLICY_CSC_CLOTH_HALLS',       'DISTRICT_CSC_TAILORS_QUARTER',        'CIVIC_GUILDS'   ),
+        (   'POLICY_CSC_CLOTH_HALLS',       'DISTRICT_CSC_TAILORS_QUARTER',        'CIVIC_MEDIEVAL_FAIRES'   ),
         (   'POLICY_CSC_PHARMACOPOEIAS',    'DISTRICT_CSC_APOTHECARIES_QUARTER',   'CIVIC_THE_ENLIGHTENMENT'   );
 
 INSERT OR IGNORE INTO Types
@@ -41,3 +41,32 @@ WHERE R.ProvideType = 'SelfBonus'
                 AND R.MinRings = 1 AND COALESCE(R.MaxRings, R.Rings) = 1))));
 
 DROP TABLE CSC_QuarterCards;
+
+-- Industry-wide cards. Register before tree integrations. Effects are built
+-- separately after other mods have registered their units and industries.
+CREATE TEMP TABLE CSC_IndustryCards (
+    Card TEXT PRIMARY KEY,
+    Civic TEXT NOT NULL,
+    Slot TEXT NOT NULL
+);
+
+INSERT INTO CSC_IndustryCards
+        (   Card,                   Civic,                      Slot   )
+VALUES  (   'RURAL_CRAFTS',         'CIVIC_EARLY_EMPIRE',       'SLOT_ECONOMIC'   ),
+        (   'MARKET_RIGHTS',        'CIVIC_MEDIEVAL_FAIRES',    'SLOT_ECONOMIC'   ),
+        (   'JOURNEYMEN',           'CIVIC_GUILDS',             'SLOT_ECONOMIC'   ),
+        (   'ARMY_COMMISSARIAT',    'CIVIC_MERCANTILISM',       'SLOT_MILITARY'   ),
+        (   'EXPORT_BOUNTIES',      'CIVIC_COLONIALISM',        'SLOT_ECONOMIC'   ),
+        (   'GREAT_EXHIBITIONS',    'CIVIC_CULTURAL_HERITAGE',  'SLOT_ECONOMIC'   );
+
+INSERT OR IGNORE INTO Types
+        (   Type,   Kind   )
+SELECT 'POLICY_CSC_' || Card, 'KIND_POLICY' FROM CSC_IndustryCards;
+
+INSERT OR IGNORE INTO Policies
+        (   PolicyType,   Name,   Description,   PrereqCivic,   GovernmentSlotType   )
+SELECT 'POLICY_CSC_' || Card, 'LOC_POLICY_CSC_' || Card || '_NAME',
+       'LOC_POLICY_CSC_' || Card || '_DESCRIPTION', Civic, Slot
+FROM CSC_IndustryCards;
+
+DROP TABLE CSC_IndustryCards;

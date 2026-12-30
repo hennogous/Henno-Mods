@@ -241,6 +241,11 @@ def test_quarter_tooltip(runtime):
             DISTRICT_COMMERCIAL_HUB={{ID='OUT',ProvideType='SelfBonus',YieldType=food,
                 CustomAdjacentObject=quarterType,AdjacencyType='FROM_RINGS_CAO_DISTRICT'}},
         }}
+        GameInfo.Policies={POLICY_CSC_RURAL_CRAFTS={Index=1}, POLICY_CSC_JOURNEYMEN={Index=2},
+            POLICY_CSC_EXPORT_BOUNTIES={Index=3}}
+        GameInfo.CSC_MaterialTransactionBindings=rows({
+            {TransactionId='WHEAT',LegKey='RETURN_PRODUCTION_ORDINARY',RootModifierId=payProd..'_ATTACH'}})
+        GameInfo.Modifiers.MOD_CSC_CARD_CRAFT_WHEAT_1={}
         CSC_Adjacency.WithQuarterPolicy=function(_,amount) return quarterCard and 2*amount or amount end
         CSC_Adjacency.ResourceVisible=function() return true end
         CSC_Adjacency.HasTag=function(tag,resource) return tag=='CLASS_CSC_BAKERS_BASE' and resource=='RESOURCE_WHEAT' end
@@ -250,6 +255,7 @@ def test_quarter_tooltip(runtime):
                 GetPopulation=function() return pop end,
                 GetProperty=function(_,key)
                     if key=='CSC_BAKERS_BAKERY_SUPPLIED' then return 1 end
+                    if id==1 and key=='CSC_FOREIGN_SALES_BAKERS' then return 2 end
                     if id==1 and key=='CSC_TAILORS_FASHION_HOUSE_SERVICE_ELIGIBLE' then return 1 end
                     if id==1 and (key=='CSC_BAKERS_STAGE_3_EFFECT_HOUSING_ART' or key=='CSC_BAKERS_STAGE_2_EFFECT_GROWTH') then
                         return 1
@@ -351,7 +357,19 @@ def test_quarter_tooltip(runtime):
     root = Path(__file__).resolve().parents[3]
     lua.execute((root / 'Civ Supply Chains/Lua_UI/Lenses/CSC_QuarterTooltip.lua').read_text())
     lua.execute('''
+        Players[0].GetCulture=function()return {IsPolicyActive=function(_,n)return card==n end}end
         local text=CSC_QuarterTooltip.Format(tooltipSnapshot,'BAKERS',0)
+        card=1
+        local rural=CSC_QuarterTooltip.Format(tooltipSnapshot,'BAKERS',0)
+        assert(rural:find('6 [ICON_Production] Production[NEWLINE]5 [ICON_Gold] Gold',1,true),rural)
+        card=2
+        local workers=CSC_QuarterTooltip.Format(tooltipSnapshot,'BAKERS',0)
+        assert(workers:find('4 [ICON_Production] Production[NEWLINE]2 [ICON_Gold] Gold',1,true),workers)
+        card=3
+        local exports=CSC_QuarterTooltip.Format(tooltipSnapshot,'BAKERS',0)
+        assert(exports:find('11 [ICON_Gold] Gold',1,true),exports)
+        card=nil
+        assert(CSC_QuarterTooltip.Format(tooltipSnapshot,'BAKERS',0)==text)
         assert(not text:find("Hidden ",1,true),text)
         assert(text:find("Bakers' Quarter",1,true),text)
         assert(text:find("2 [ICON_Food] Food[NEWLINE]2 [ICON_Production] Production[NEWLINE]4 [ICON_Gold] Gold",1,true),text)

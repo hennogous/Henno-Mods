@@ -221,6 +221,19 @@ class PopulationCatalogue(unittest.TestCase):
             with self.subTest(case=key):
                 db=compile_catalogue(gold=gold=='1',lgd=lgd=='1')
                 result=run_world(db,GAMEPLAY.read_text(encoding='utf-8'),int(pop),scenario,unique=='1',lgd=='1')
+                # Market Rights adds one independent plot fact. Check it
+                # explicitly before comparing every pre-policy property
+                # with the unchanged reference, including damage and capture.
+                for phase, cities in result.items():
+                    for index, city in enumerate(cities):
+                        kinds = 2 if index == 2 else 0  # two Bakeries and one Tailor
+                        if phase == "after":
+                            if scenario in ("partner_buildings_pillaged", "source_district_pillaged",
+                                            "source_building_pillaged", "capture", "remove"):
+                                kinds = 0
+                            elif scenario == "same_city_market" and index == 0:
+                                kinds = 1
+                        self.assertEqual(city["plot"].pop("CSC_MARKET_GOODS", 0), kinds)
                 self.assertEqual(digest(result),sha)
                 db.close()
 

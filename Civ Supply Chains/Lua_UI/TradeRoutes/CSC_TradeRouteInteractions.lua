@@ -77,6 +77,13 @@ function CSC_RefreshBakersTradeRouteProperties()
         local state={Version=2,Turn=facts.turn,CityPlayerID=city.player,CityID=city.city,
             Revision=city.revision,CityX=city.x,CityY=city.y,HasBakersQuarter=0,
             OnStart='CSC_SetBakersTradeRouteProperties'}
+        if definitions.exportCard then
+            state.ArmyGoods=counts[key].armyGoods
+            state.ForeignSales=counts[key].foreignSales
+            for _,industry in ipairs(definitions.industries)do
+                state['ForeignSales_'..industry]=counts[key].salesByQuarter[industry] or 0
+            end
+        end
         if definitions.refrigeration then state.BakersImportingCities=counts[key].bakersImporters or 0 end
         for _,channel in ipairs(definitions.channels)do
             local count=counts[key].channels[channel.id]

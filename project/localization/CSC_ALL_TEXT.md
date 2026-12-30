@@ -86,6 +86,44 @@ Pharmacopoeias
 ## LOC_POLICY_CSC_PHARMACOPOEIAS_DESCRIPTION
 +100% Apothecaries' Quarter adjacency bonuses.
 
+## LOC_POLICY_CSC_RURAL_CRAFTS_NAME
+Rural Crafts
+
+## LOC_POLICY_CSC_RURAL_CRAFTS_DESCRIPTION
++1 [ICON_Production] Production for each sale of [ICON_CSC_BASE] Base Materials to a Quarter.
+
+## LOC_POLICY_CSC_MARKET_RIGHTS_NAME
+Market Rights
+
+## LOC_POLICY_CSC_MARKET_RIGHTS_DESCRIPTION
+Markets provide +1 [ICON_Amenities] Amenity for each different type of consumer goods purchased from adjacent Quarters (up to +3).
+
+## LOC_POLICY_CSC_JOURNEYMEN_NAME
+Journeymen
+
+## LOC_POLICY_CSC_JOURNEYMEN_DESCRIPTION
++2 [ICON_Production] Production and +1 [ICON_Gold] Gold per Citizen working in a Quarter.
+
+## LOC_POLICY_CSC_EXPORT_BOUNTIES_NAME
+Export Bounties
+
+## LOC_POLICY_CSC_EXPORT_BOUNTIES_DESCRIPTION
++3 [ICON_Gold] Gold for each sale of consumer or specialty goods through an incoming international [ICON_TradeRoute] Trade Route.
+
+## LOC_POLICY_CSC_GREAT_EXHIBITIONS_NAME
+Great Exhibitions
+
+## LOC_POLICY_CSC_GREAT_EXHIBITIONS_DESCRIPTION
++6 [ICON_Tourism] Tourism from each specialty goods building supporting at least one active Service.
+
+### Military Policies
+
+## LOC_POLICY_CSC_ARMY_COMMISSARIAT_NAME
+Army Commissariat
+
+## LOC_POLICY_CSC_ARMY_COMMISSARIAT_DESCRIPTION
++10% [ICON_Production] Production toward land combat units for each different type of consumer goods supplied locally or imported through domestic [ICON_TradeRoute] Trade Routes (up to +30%).
+
 ### Historic Moments
 
 ## LOC_MOMENT_CSC_FIRST_SERVICE

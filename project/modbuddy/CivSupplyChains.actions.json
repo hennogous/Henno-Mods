@@ -1909,6 +1909,16 @@
       },
       {
         "type": "UpdateDatabase",
+        "id": "CSC_IndustryPolicyEffects",
+        "properties": {
+          "LoadOrder": "9998000"
+        },
+        "files": [
+          "Data/CSC_IndustryPolicyEffects.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
         "id": "CSC_TradeRouteProcessor",
         "properties": {
           "LoadOrder": "9999000"

@@ -53,6 +53,35 @@ end
 local income=R.Nominal(D,a,b,'DESTINATION');assert(income.YIELD_PRODUCTION==4)''')
             self.assertEqual(vm.eval("R.Nominal(D,city(1,1),city(1,2),'DESTINATION').YIELD_GOLD or 0"),4 if gold else 0)
 
+    def test_policy_goods_follow_destination_ownership_and_distinct_industries(self):
+        self.vm().execute('''
+D.exportCard=100
+local buyer,home,foreign=city(1,1),city(1,2),city(2,2)
+buyer.properties={}
+local cities={['1:1']=buyer,['1:2']=home,['2:2']=foreign}
+local domestic={origin='1:1',destination='1:2'}
+local international={origin='1:1',destination='2:2'}
+local function count(routes)return assert(R.Accumulate(routes,cities,D))end
+local s=count({international})
+assert(s['1:1'].armyGoods==0 and s['2:2'].foreignSales==4)
+assert(s['1:2'].armyGoods==2 and s['1:2'].foreignSales==0)
+foreign.bounties=true
+assert(R.Nominal(D,buyer,foreign,'DESTINATION').YIELD_GOLD==16)
+assert(R.Nominal(D,buyer,home,'DESTINATION').YIELD_GOLD==4)
+assert(amount(R.Economy(s,cities,D,2),2,'YIELD_GOLD')==16)
+local flows=assert(R.Forecast({cities=cities,routes={international}},D,2,10))
+assert(amount(flows,2,'YIELD_GOLD')==16)
+for _,flow in ipairs(flows)do assert(flow.finish==1) end
+s=count({domestic,domestic,international})
+assert(s['1:1'].armyGoods==2 and s['2:2'].foreignSales==4)
+home.buildings.BUILDING_CSC_BAKERS_BAKERY=false
+assert(count({domestic})['1:1'].armyGoods==1)
+buyer.quarters.DISTRICT_CSC_TAILORS_QUARTER=true
+s=count({domestic,international})
+assert(s['1:1'].armyGoods==0 and s['2:2'].foreignSales==2)
+assert(count({})['2:2'].foreignSales==0)
+''')
+
     def test_scanner_source_asymmetry_and_origin_quarter_flags_are_preserved(self):
         self.vm().execute('''
 local a,b=city(1,1),city(2,2)

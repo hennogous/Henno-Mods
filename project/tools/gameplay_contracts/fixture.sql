@@ -16,7 +16,18 @@ CREATE TABLE RequirementSets(RequirementSetId PRIMARY KEY, RequirementSetType);
 CREATE TABLE RequirementSetRequirements(RequirementSetId, RequirementId, PRIMARY KEY(RequirementSetId, RequirementId));
 CREATE TABLE Beliefs(BeliefType PRIMARY KEY, Name, Description, BeliefClassType);
 CREATE TABLE BeliefModifiers(BeliefType, ModifierId);
-CREATE TABLE Policies(PolicyType PRIMARY KEY, Name, Description, PrereqCivic, GovernmentSlotType);
+CREATE TABLE Policies(PolicyType PRIMARY KEY, Name, Description, PrereqCivic, PrereqTech, GovernmentSlotType);
+CREATE TABLE Units(UnitType PRIMARY KEY, Domain, FormationClass, CanTrain);
+INSERT INTO Units VALUES ('UNIT_WARRIOR','DOMAIN_LAND','FORMATION_CLASS_LAND_COMBAT',1),
+    ('UNIT_BUILDER','DOMAIN_LAND','FORMATION_CLASS_CIVILIAN',1),
+    ('UNIT_GALLEY','DOMAIN_SEA','FORMATION_CLASS_NAVAL',1);
+CREATE TABLE CSC_QuarterFlowBuildings(QuarterKey,Stage,BuildingType);
+CREATE TABLE CSC_MaterialTransactions(TransactionId,ProducerBuildingType);
+CREATE TABLE CSC_MaterialTransactionBindings(TransactionId,LegKey,SubjectRequirementSetId);
+INSERT INTO CSC_QuarterFlowBuildings VALUES ('BAKERS',2,'MILL'),('BAKERS',4,'CAFE');
+INSERT INTO CSC_MaterialTransactions VALUES ('BASE','MILL'),('SPEC','CAFE');
+INSERT INTO CSC_MaterialTransactionBindings VALUES ('BASE','RETURN_PRODUCTION_ORDINARY','BASE_REQ'),
+    ('BASE','RETURN_PRODUCTION_INDUSTRY','BASE_REQ'),('SPEC','RETURN_PRODUCTION_ORDINARY','SPEC_REQ');
 CREATE TABLE PolicyModifiers(PolicyType, ModifierId);
 CREATE TABLE CSC_QuarterAdjacencyCards(RuleId PRIMARY KEY, PolicyType);
 CREATE TABLE CSC_AdjacencyRules(ID PRIMARY KEY, DistrictType, ProvideType, ModifierOwner,

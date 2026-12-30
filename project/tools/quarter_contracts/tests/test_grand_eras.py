@@ -186,17 +186,25 @@ class GrandErasTests(unittest.TestCase):
         # Replay the base cards even when this snapshot already contains 6T.
         db.create_function("Make_Hash", 1, lambda value: zlib.crc32(value.encode()))
         expected = {
+            "POLICY_CSC_RURAL_CRAFTS": "CIVIC_EARLY_EMPIRE",
+            "POLICY_CSC_MARKET_RIGHTS": "CIVIC_MEDIEVAL_FAIRES",
+            "POLICY_CSC_JOURNEYMEN": "CIVIC_GUILDS",
+            "POLICY_CSC_ARMY_COMMISSARIAT": "CIVIC_MERCANTILISM",
+            "POLICY_CSC_EXPORT_BOUNTIES": "CIVIC_COLONIALISM",
+            "POLICY_CSC_GREAT_EXHIBITIONS": "CIVIC_CULTURAL_HERITAGE",
             "POLICY_CSC_ASSIZE_OF_BREAD": "CIVIC_FEUDALISM",
-            "POLICY_CSC_CLOTH_HALLS": "CIVIC_GUILDS",
+            "POLICY_CSC_CLOTH_HALLS": "CIVIC_MEDIEVAL_FAIRES",
             "POLICY_CSC_PHARMACOPOEIAS": "CIVIC_THE_ENLIGHTENMENT",
         }
         db.executemany("DELETE FROM Policies WHERE PolicyType=?", [(card,) for card in expected])
         for path in ("Lua_UI/Adjacencies/CSC_AdjacencySchema.sql", "Data/CSC_Policies.sql"):
             db.executescript((ROOT / "Civ Supply Chains" / path).read_text(encoding="utf-8-sig"))
-        unlocks = "SELECT PolicyType,PrereqCivic FROM Policies WHERE PolicyType IN (?,?,?) AND PrereqTech IS NULL"
+        unlocks = """SELECT PolicyType,COALESCE(PrereqCivic,PrereqTech) FROM Policies
+            WHERE PolicyType IN (?,?,?,?,?,?,?,?,?) AND (PrereqCivic IS NULL) != (PrereqTech IS NULL)"""
         self.assertEqual(dict(db.execute(unlocks, tuple(expected))), expected)
         db.executescript((ROOT / "Civ Supply Chains/ModSupport/ModSupport_6T.sql").read_text(encoding="utf-8-sig"))
         expected["POLICY_CSC_CLOTH_HALLS"] = "CIVIC_6T_ESTATES"
+        expected["POLICY_CSC_MARKET_RIGHTS"] = "CIVIC_6T_MERCHANT_LEAGUES"
         self.assertEqual(dict(db.execute(unlocks, tuple(expected))), expected)
         for name, tech, civic in [
             ("BAKERS_BAKERY", None, "CIVIC_6T_MERCHANT_LEAGUES"),

@@ -18,6 +18,12 @@ function R.ReadDefinitions(info)
         if not info[name]then return nil,'Route definition table unavailable: '..name end
     end
     local result={channels={},byId={}}
+    -- Old fixtures and packages without the economic cards retain their
+    -- original snapshot schema. Both contexts read the same loaded policies.
+    if info.Policies and info.Policies.POLICY_CSC_EXPORT_BOUNTIES then
+        result.exportCard=info.Policies.POLICY_CSC_EXPORT_BOUNTIES.Index
+        result.industries={}
+    end
     for row in info.CSC_TradeRouteChannels()do
         local channel={id=row.ChannelId,quarter=row.QuarterKey,producer=row.ProducerBuildingType,
             requireProducer=row.RequireProducerBuilding==1 or row.RequireProducerBuilding==true,
@@ -71,6 +77,15 @@ function R.ReadDefinitions(info)
         if count==0 or #channel.payouts~=#channel.bits*count then return nil,'Incomplete native route payouts: '..channel.id end
         table.sort(channel.payouts,function(a,b)return a.leg<b.leg or a.leg==b.leg and a.bit<b.bit end)
     end
+    if result.industries then
+        local seen={}
+        for _,channel in ipairs(result.channels)do
+            if not channel.domesticProperty and not seen[channel.quarter] then
+                seen[channel.quarter]=true
+                result.industries[#result.industries+1]=channel.quarter
+            end
+        end
+    end
     return result
 end
 
@@ -114,6 +129,15 @@ end
 -- the deterministic mutation/publication order shared by UI and gameplay.
 function R.Fields(definitions)
     local result={{'HasBakersQuarter','CSC_HAS_BAKERS_QUARTER'}}
+    if definitions.exportCard then
+        result[#result+1]={'ArmyGoods','CSC_ARMY_GOODS'}
+        -- Keep the attribution for the individual Quarter ledger. Only the
+        -- combined count drives native city income.
+        for _,key in ipairs(definitions.industries)do
+            result[#result+1]={'ForeignSales_'..key,'CSC_FOREIGN_SALES_'..key}
+        end
+        result[#result+1]={'ForeignSales','CSC_FOREIGN_SALES',{1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32768,65536}}
+    end
     if definitions.refrigeration then
         result[#result+1]={'BakersImportingCities','CSC_BAKERS_IMPORTING_CITIES'}
     end
@@ -124,12 +148,26 @@ function R.Fields(definitions)
     return result
 end
 
+-- Only ordinary sales count. Genroku's medicine bonus is not another sale.
+local function sold(channel,destination)
+    return not channel.domesticProperty and (destination.buildings or {})[channel.producer]
+end
+
 function R.Accumulate(routes,cities,definitions)
     local counts={}
     local importers=definitions.refrigeration and {}
     for key,city in pairs(cities)do
         if key~=R.CityKey(city.player,city.city)then return nil,'Route endpoint identity mismatch'end
         counts[key]={player=city.player,city=city.city,channels={}}
+        if definitions.exportCard then
+            local state=counts[key]
+            state.goods={};state.foreignSales=0;state.salesByQuarter={}
+            for _,channel in ipairs(definitions.channels)do
+                if channel.stage==3 and sold(channel,city) and (tonumber(city.properties[channel.supplyProperty]) or 0)>0 then
+                    state.goods[channel.quarter]=true
+                end
+            end
+        end
         for _,channel in ipairs(definitions.channels)do counts[key].channels[channel.id]={ORIGIN=0,DESTINATION=0}end
     end
     for _,route in ipairs(routes)do
@@ -141,6 +179,17 @@ function R.Accumulate(routes,cities,definitions)
                 local o=counts[route.origin].channels[channel.id]
                 local d=counts[route.destination].channels[channel.id]
                 o.ORIGIN=o.ORIGIN+1;d.DESTINATION=d.DESTINATION+1
+                if definitions.exportCard and sold(channel,destination) then
+                    if origin.player~=destination.player then
+                        local supplier=counts[route.destination]
+                        supplier.foreignSales=supplier.foreignSales+1
+                        d.foreign=(d.foreign or 0)+1
+                        local sales=supplier.salesByQuarter
+                        sales[channel.quarter]=(sales[channel.quarter] or 0)+1
+                    elseif channel.stage==3 then
+                        counts[route.origin].goods[channel.quarter]=true
+                    end
+                end
                 -- Food flows back to the Trader's origin. Both buildings can
                 -- serve it on one route. Count the (player,city) key once.
                 if importers and channel.quarter=='BAKERS' then
@@ -156,6 +205,14 @@ function R.Accumulate(routes,cities,definitions)
                     return nil,'Domestic route counter overflow: '..channel.id
                 end
             end end
+        end
+    end
+    if definitions.exportCard then
+        for _,state in pairs(counts)do
+            local kinds=0
+            for _ in pairs(state.goods)do kinds=kinds+1 end
+            state.armyGoods=math.min(3,kinds)
+            state.goods=nil
         end
     end
     return counts
@@ -183,6 +240,9 @@ function R.Nominal(definitions,origin,destination,recipient)
     local amounts={}
     for _,channel in ipairs(definitions.channels)do if R.Eligible(channel,origin,destination)then
         local city=recipient=='ORIGIN'and origin or destination
+        if recipient=='DESTINATION' and destination.bounties and origin.player~=destination.player and sold(channel,destination) then
+            amounts.YIELD_GOLD=(amounts.YIELD_GOLD or 0)+3
+        end
         for yield,amount in pairs(R.EvaluateBits(channel,1,recipient,city))do amounts[yield]=(amounts[yield]or 0)+amount end
     end end
     return amounts
@@ -196,6 +256,11 @@ function R.Economy(counts,cities,definitions,player)
             for _,recipient in ipairs({'ORIGIN','DESTINATION'})do
                 local amounts,error=R.EvaluateBits(channel,values[recipient],recipient,cities[key])
                 if not amounts then return nil,error end
+                -- Keep export Gold in its original goods channel so the
+                -- forecast stops at that channel's observation boundary.
+                if recipient=='DESTINATION' and cities[key].bounties and values.foreign then
+                    amounts.YIELD_GOLD=(amounts.YIELD_GOLD or 0)+3*values.foreign
+                end
                 for yield,amount in pairs(amounts)do if amount~=0 then
                     streams[#streams+1]={id='route:'..key..':'..channel.id..':'..recipient..':'..yield,
                         player=state.player,city=state.city,channel=channel.id,recipient=recipient,yield=yield,amount=amount}
@@ -311,7 +376,9 @@ function R.Forecast(world,definitions,player,horizon)
     if not coverage then return nil,error end
     local cities,events,times={}, {},{[0]=true,[horizon]=true}
     for key,source in pairs(world.cities)do
-        local city={player=source.player,city=source.city}
+        -- Hold the observed seller policy fixed over the same valuation
+        -- window as the other live facts. Never predict a policy switch.
+        local city={player=source.player,city=source.city,bounties=source.bounties}
         for _,field in ipairs({'quarters','buildings','properties'})do
             city[field]={};for k,v in pairs(source[field]or{})do city[field][k]=v end
         end

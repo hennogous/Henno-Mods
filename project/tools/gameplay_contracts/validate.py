@@ -111,6 +111,7 @@ def populate(db, grand, rows):
         "Data/CSC_Eurekas.sql": ["NoGrandEras"],
         "Data/CSC_StandardResearchBoosts.sql": ["NoGrandEras"],
         "Data/CSC_ResearchBoosts.sql": [], "Data/CSC_Policies.sql": [],
+        "Data/CSC_IndustryPolicyEffects.sql": [],
         "Data/CSC_GreatPeople.sql": [], "Data/CSC_FirstService.sql": [],
         "Data/CSC_Pantheons.sql": [], "ModSupport/ModSupport_6T.sql": ["ModSupport_6T"],
         "Lua_UI/Adjacencies/CSC_AdjacencyModifiers.sql": [],
@@ -177,8 +178,42 @@ def pantheons(db, spec, md, loc, grand):
 
 def policies(db, spec, md, loc, grand):
     expect("policy Quarters", sorted(c["quarter"] for c in spec["cards"].values()), sorted(QUARTERS))
-    expect("economic cards", set(values(db, "SELECT PolicyType FROM Policies")),
-           {"POLICY_CSC_" + k for k in spec["cards"]})
+    expect("policy cards", set(values(db, "SELECT PolicyType FROM Policies")),
+           {"POLICY_CSC_" + k for k in (*spec["cards"], *spec["industry"])})
+    industry = spec["industry"]
+    for key, card in industry.items():
+        policy = "POLICY_CSC_" + key
+        unlock = card.get("grand_eras", card["unlock"]) if grand else card["unlock"]
+        slot = "SLOT_" + card.get("slot", "ECONOMIC")
+        expect(policy, list(db.execute("""SELECT COALESCE(PrereqCivic,PrereqTech),GovernmentSlotType
+            FROM Policies WHERE PolicyType=? AND (PrereqCivic IS NULL) != (PrereqTech IS NULL)""", (policy,))),
+            [(unlock, slot)])
+        name = loc["LOC_" + policy + "_NAME"]
+        row = next(line for line in md.splitlines() if "**" + name + "**" in line)
+        expect(name, unlock.split("_", 1)[1].removeprefix("6T_").replace("_", " ").title() in row, True)
+        expect(name + " description", bool(loc["LOC_" + policy + "_DESCRIPTION"]), True)
+        actual = {}
+        for modifier in values(db, "SELECT ModifierId FROM PolicyModifiers WHERE PolicyType=?", policy):
+            payout = args(db, modifier)
+            if "ModifierId" in payout:
+                payout = args(db, payout["ModifierId"])
+            actual[modifier.removeprefix("MOD_CSC_CARD_")] = (int(payout["Amount"]), payout.get("YieldType"))
+        if key == "RURAL_CRAFTS":
+            expected = {f"CRAFT_BASE_{n}": (card["production"], "YIELD_PRODUCTION") for n in range(1, 7)}
+        elif key == "JOURNEYMEN":
+            expected = {f"WORKER_YIELD_{y.upper()}_{1<<i}": (card[y] * (1<<i), "YIELD_" + y.upper())
+                        for y in ("production", "gold") for i in range(8)}
+        elif key == "MARKET_RIGHTS":
+            expected = {f"MARKET_{n+1}": (card["amenities"], None) for n in range(card["cap"])}
+        elif key == "ARMY_COMMISSARIAT":
+            expected = {f"ARMY_{n+1}_UNIT_WARRIOR": (card["percent"], None) for n in range(card["cap"])}
+        elif key == "EXPORT_BOUNTIES":
+            expected = {f"EXPORT_{1<<i}": (card["gold"] * (1<<i), "YIELD_GOLD") for i in range(17)}
+        elif key == "GREAT_EXHIBITIONS":
+            expected = {"EXHIBITION": (card["tourism"], None)}
+        else:
+            raise ValueError(f"Unknown policy {key}")
+        expect(policy + " payouts", actual, expected)
     for key, card in spec["cards"].items():
         policy = "POLICY_CSC_" + key
         q = card["quarter"]

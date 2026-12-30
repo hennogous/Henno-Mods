@@ -66,7 +66,7 @@ const documents = sources.flatMap((file) => {
     doc.markdown = [
       doc.markdown,
       ...gameplay("pantheons", "Pantheons"), boosts,
-      ...gameplay("policies", "Economic policies"), roster,
+      ...gameplay("policies", "Economic policies", "Military policies"), roster,
       ...gameplay("historic-moments", "Historic Moments"), "---", credit.slice(credit.indexOf("\n")),
     ].map((text) => text.trim()).filter(Boolean).join("\n\n")
   }

@@ -47,6 +47,94 @@ for _, endpoint in ipairs(m_DeliveryEndpoints) do
 	end
 end
 
+-- The same synchronized refresh sees the exact Stage 4 activation and
+-- damaged producers. Publish these on the Quarter tile for native policies.
+-- The policy flags never depend on the cosmetic variant or a local UI.
+local quarterPlots = {};
+if GameInfo.CSC_QuarterFlowBuildings then
+	for row in GameInfo.CSC_QuarterFlowBuildings() do
+		if row.Stage == 2 then
+			local building = GameInfo.Buildings[row.BuildingType];
+			local district = GameInfo.Districts[building.PrereqDistrict];
+			local entry = quarterPlots[row.QuarterKey] or { district = district.Index, producers = {} };
+			entry.producers[#entry.producers+1] = { index = building.Index, key = row.BuildingType .. "_CSC_ACTIVE", buyers = row.BuildingType .. "_CSC_BUYERS" };
+			quarterPlots[row.QuarterKey] = entry;
+		end
+	end
+	for _, entry in pairs(quarterPlots) do
+		table.sort(entry.producers, function(a,b) return a.index < b.index; end);
+	end
+end
+
+local function setFact(plot, key, value)
+	if (plot:GetProperty(key) or 0) ~= value then plot:SetProperty(key, value); end
+end
+
+-- Recount from the seller, so one improvement may serve several Quarters
+-- even across a city boundary. Only adjacent tiles can change. Let SQL
+-- match the material class and optional integrations on the seller.
+local function refreshSeller(plot, entry)
+	if not plot then return; end
+	local owner = plot:GetOwner();
+	for _, producer in ipairs(entry.producers) do
+		local count = 0;
+		if owner >= 0 and plot:GetImprovementType() >= 0 and not plot:IsImprovementPillaged() then
+			for direction = 0, 5 do
+				local site = Map.GetAdjacentPlot(plot:GetX(), plot:GetY(), direction);
+				if site and site:GetOwner() == owner and site:GetDistrictType() == entry.district
+					and site:GetProperty(producer.key) == 1 then count = count + 1; end
+			end
+		end
+		setFact(plot, producer.buyers, count);
+	end
+end
+
+local function refreshSuppliers(plot, entry)
+	for direction = 0, 5 do
+		refreshSeller(Map.GetAdjacentPlot(plot:GetX(), plot:GetY(), direction), entry);
+	end
+end
+
+local function publishQuarter(city, group, workersOnly)
+	local entry = quarterPlots[group.Quarter];
+	if not entry then return; end
+	local districts = city:GetDistricts();
+	if not districts:HasDistrict(entry.district) then return; end
+	local x,y = districts:GetDistrictLocation(entry.district);
+	local plot = Map.GetPlot(x,y);
+	if not plot then return; end
+	-- Gameplay exposes damage on the district instance. The UI collection's
+	-- IsPillaged(index) method does not exist in this context.
+	local district = districts:GetDistrictByType(entry.district);
+	local intact = district and district:IsComplete() and not district:IsPillaged();
+	local count = intact and plot:GetWorkerCount() or 0;
+	if (plot:GetProperty("CSC_QUARTER_WORKERS") or 0) ~= count then
+		for _, bit in ipairs({1,2,4,8,16,32,64,128}) do
+			setFact(plot, "CSC_QUARTER_WORKERS_BIT_" .. bit, math.floor(count / bit) % 2);
+		end
+		setFact(plot, "CSC_QUARTER_WORKERS", count);
+	end
+	if workersOnly then return; end
+	local buildings = city:GetBuildings();
+	for _, producer in ipairs(entry.producers) do
+		local active = intact and buildings:HasBuilding(producer.index) and not buildings:IsPillaged(producer.index);
+		setFact(plot, producer.key, active and 1 or 0);
+	end
+	refreshSuppliers(plot, entry);
+	local service = (city:GetProperty(group.Stages[4].Source) or 0) > 0;
+	setFact(plot, "CSC_SPECIALTY_SERVICE", intact and service and 1 or 0);
+end
+
+if Events.CityWorkerChanged then
+	Events.CityWorkerChanged.Add(function(playerID, cityID)
+		local player = Players[playerID];
+		local city = player and player:GetCities():FindID(cityID);
+		if city then
+			for _, group in ipairs(m_CityArtProperties) do publishQuarter(city, group, true); end
+		end
+	end);
+end
+
 -- Mirror modifier-adjusted gameplay properties into direct city properties for GamePropertyRanges/CITYPROP.
 -- Gameplay modifiers can increment/decrement the Source property, but art
 -- selection rules only need a stable binary "show the variant" flag. Keeping
@@ -67,6 +155,7 @@ function CSC_RefreshCityArtProperties(pCity)
 	-- Read each stage once. Several customers for one stage still only
 	-- count once. Never combine earlier activations, cities or Quarter types.
 	for _, group in ipairs(m_CityArtProperties) do
+		publishQuarter(pCity, group, false);
 		local activeStages = 0;
 		for stage = 2, 4 do
 			local property = group.Stages[stage];
@@ -261,7 +350,22 @@ if Events.DistrictAddedToMap ~= nil then
 	Events.DistrictAddedToMap.Add(CSC_OnDistrictEvent);
 end
 if Events.DistrictRemovedFromMap ~= nil then
-	Events.DistrictRemovedFromMap.Add(CSC_OnDistrictEvent);
+	Events.DistrictRemovedFromMap.Add(function(owner, districtID, cityID, x, y)
+		local plot = x and y and Map.GetPlot(x, y);
+		if plot then
+			for _, group in ipairs(m_CityArtProperties) do
+				local entry = quarterPlots[group.Quarter];
+				if entry then
+					for _, producer in ipairs(entry.producers) do setFact(plot, producer.key, 0); end
+					refreshSuppliers(plot, entry);
+				end
+			end
+			setFact(plot, "CSC_SPECIALTY_SERVICE", 0);
+			for _, bit in ipairs({1,2,4,8,16,32,64,128}) do setFact(plot, "CSC_QUARTER_WORKERS_BIT_" .. bit, 0); end
+			setFact(plot, "CSC_QUARTER_WORKERS", 0);
+		end
+		CSC_OnDistrictEvent(owner, districtID, cityID, x, y);
+	end);
 end
 if Events.DistrictPillaged ~= nil then
 	Events.DistrictPillaged.Add(CSC_OnDistrictPillaged);

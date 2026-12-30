@@ -27,6 +27,11 @@ local function Add(totals, yield, amount)
     totals[yield] = (totals[yield] or 0) + amount
 end
 
+local function Active(city, key)
+    local card = GameInfo.Policies and GameInfo.Policies["POLICY_CSC_" .. key]
+    return card and Players[city:GetOwner()]:GetCulture():IsPolicyActive(card.Index)
+end
+
 local function Working(plot, city)
     local districts = city and city:GetDistricts()
     local kind, index = plot:GetDistrictType(), plot:GetIndex()
@@ -275,6 +280,14 @@ local function AdjacentPayments()
         modifierArgs[row.ModifierId] = modifierArgs[row.ModifierId] or {}
         modifierArgs[row.ModifierId][row.Name] = row.Value
     end
+    local rural = {}
+    if GameInfo.CSC_MaterialTransactionBindings then
+        for binding in GameInfo.CSC_MaterialTransactionBindings() do
+            if binding.LegKey == "RETURN_PRODUCTION_ORDINARY" and GameInfo.Modifiers["MOD_CSC_CARD_CRAFT_" .. binding.TransactionId .. "_1"] then
+                rural[binding.RootModifierId] = true
+            end
+        end
+    end
     for row in GameInfo.BuildingModifiers() do
         local building = GameInfo.Buildings[row.BuildingType]
         local wrapper = GameInfo.Modifiers[row.ModifierId]
@@ -290,7 +303,7 @@ local function AdjacentPayments()
             if child and child.ModifierType == leafType
                 and not child.OwnerRequirementSetId and not child.SubjectRequirementSetId
                 and set and set.RequirementSetType == "REQUIREMENTSET_TEST_ALL" then
-                local rule = {}
+                local rule = {rural = rural[row.ModifierId]}
                 local adjacent, supported = false, true
                 for _, id in ipairs(requirements[setID] or {}) do
                     local requirement = GameInfo.Requirements[id]
@@ -371,7 +384,10 @@ local function ReadAdjacentPayments(totals, plot, city, payments)
             for _, neighbor in ipairs(neighbors) do
                 if neighbor:GetOwner() == owner then
                     for _, rule in ipairs(rules) do
-                        if MatchesPayment(rule, neighbor, owner) then Add(totals, rule.yield, rule.amount) end
+                        if MatchesPayment(rule, neighbor, owner) then
+                            Add(totals, rule.yield, rule.amount)
+                            if rule.rural and Active(city, "RURAL_CRAFTS") then Add(totals, "YIELD_PRODUCTION", 1) end
+                        end
                     end
                 end
             end
@@ -583,6 +599,15 @@ function T.Format(snapshot, key, index)
     local transactions, amenities = Transactions(snapshot, key, plot, district, city)
     local specialists, workers = {}, plot:GetWorkerCount()
     for yield in GameInfo.Yields() do specialists[yield.YieldType] = plot:GetYield(yield.Index) * workers end
+    -- These policy effects are district yields. Attribute them to their
+    -- source rather than multiplying them by workers or adjacency cards.
+    if workers > 0 and Active(city, "JOURNEYMEN") then
+        Add(specialists, "YIELD_PRODUCTION", workers * 2)
+        Add(specialists, "YIELD_GOLD", workers)
+    end
+    if Active(city, "EXPORT_BOUNTIES") then
+        Add(transactions, "YIELD_GOLD", 3 * (city:GetProperty("CSC_FOREIGN_SALES_" .. key) or 0))
+    end
     local maintenance = district.Maintenance or 0
     amenities = amenities + (district.Entertainment or 0)
     local buildings = city:GetBuildings()

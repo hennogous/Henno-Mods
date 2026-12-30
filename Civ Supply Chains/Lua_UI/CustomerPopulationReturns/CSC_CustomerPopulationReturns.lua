@@ -271,6 +271,7 @@ local function CSC_LoadStage3Transactions()
 			table.insert(transactions, {
 				Id = row.TransactionId,
 				SellerDistrictIndex = sellerDistrict.Index,
+				Market = row.CustomerBuildingType == "BUILDING_MARKET",
 				SellerBuildingIndex = sellerBuilding.Index,
 				CustomerDistrictIndexes = customerDistricts,
 				CustomerBuildingIndexes = customerBuildings,
@@ -435,6 +436,7 @@ local function CSC_CreateReturnStates(ownerID)
 						Stage3PopulationByProperty = {},
 						Stage3TargetYieldByProperty = {},
 						Stage3TransactionsSeen = {},
+						MarketIndustries = {},
 
 						Stage4Returns = {},
 					};
@@ -504,6 +506,11 @@ local function CSC_MarkStage3CustomerTransaction(cityStates, sellerRecord, pCust
 	sellerState.Stage3PopulationByProperty[populationProperty] =
 		(sellerState.Stage3PopulationByProperty[populationProperty] or 0) + customerPopulation;
 	local customerKey = CSC_GetCityStateKey(pCustomerCity:GetOwner(), pCustomerCity:GetID());
+	-- Market Rights follows ordinary purchases, including unique Markets and
+	-- cross-city neighbors. Two sellers of the same goods count only once.
+	if transaction.Market and cityStates[customerKey] then
+		cityStates[customerKey].MarketIndustries[transaction.SellerDistrictIndex] = true;
+	end
 	for _, output in ipairs(transaction.Outputs) do
 		local recipient = output.Recipient == "SOURCE" and sellerState or cityStates[customerKey];
 		if recipient then
@@ -584,6 +591,9 @@ local function CSC_WriteReturnState(cityState)
 
 	local pCityCenterPlot = Map.GetPlot(pCity:GetX(), pCity:GetY());
 	local cityPopulation = pCity:GetPopulation() or 0;
+	local kinds = 0;
+	for _ in pairs(cityState.MarketIndustries) do kinds = kinds + 1; end
+	CSC_SetPropertyIfChanged(pCityCenterPlot, "CSC_MARKET_GOODS", math.min(3, kinds));
 	for _, propertyName in ipairs(stage3Populations) do
 		local population = cityState.Stage3PopulationByProperty[propertyName] or 0;
 		CSC_SetPropertyIfChanged(pCityCenterPlot, propertyName, population);
@@ -654,6 +664,9 @@ if Events.BuildingAddedToMap ~= nil then
 end
 if Events.BuildingChanged ~= nil then
 	Events.BuildingChanged.Add(CSC_OnCustomerPopulationBuildingEvent);
+end
+if GameEvents and GameEvents.BuildingPillageStateChanged then
+	GameEvents.BuildingPillageStateChanged.Add(CSC_OnCustomerPopulationCityRefresh);
 end
 if Events.BuildingRemovedFromMap ~= nil then
 	Events.BuildingRemovedFromMap.Add(CSC_OnCustomerPopulationPlotRefresh);

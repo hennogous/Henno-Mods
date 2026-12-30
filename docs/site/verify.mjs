@@ -132,7 +132,7 @@ const integrations = pages[pages.findIndex((p) => p.id === "design/materials") +
 assert.equal(integrations.id, "design/gameplay-integrations")
 assert.equal(integrations.parent, undefined)
 assert.deepEqual(integrations.sections.map(s => s.anchor), [
-  "pantheons", "eurekas-and-inspirations", "economic-policies", "great-people", "historic-moments",
+  "pantheons", "eurekas-and-inspirations", "economic-policies", "military-policies", "great-people", "historic-moments",
 ])
 const oldExtras = ["reference"]
 if (!fs.existsSync("dist/INDEX.HTML")) oldExtras.push("Extras")
