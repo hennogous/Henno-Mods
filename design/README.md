@@ -19,7 +19,7 @@ The five [gameplay designs](gameplay/) supply the Gameplay Integrations page, th
 
 Each Quarter owns its materials table. Italics mark resources that require **Include animal resources**. Use a slash between mod codes for a material with several providers. The combined Materials page uses those same rows.
 
-For an inline illustration, put the image in [images](images/) and give it a paragraph of its own just before the text that should wrap around it. Use ordinary Markdown with a relative path, such as `![Tailors’ Quarter](images/tailors-plaza.webp)` on the Overview page or `![Tailors’ Quarter](../images/tailors-plaza.webp)` in a Quarter article. The site adds the frame and aligns the image to the right.
+For an inline illustration, put the image in [images](images/) and give it a paragraph of its own just before the text that should wrap around it. Use ordinary Markdown with a relative path, such as `![Tailors’ Quarter](images/tailors-plaza.webp)` on the Overview page or `![Tailors’ Quarter](../images/tailors-plaza.webp)` in a Quarter article. The framed image fills the text column in mobile portrait view. In landscape and on desktop it occupies the right third of the column.
 
 A Quarter's introduction goes above the table. The table, section headings and everything below it are reviewed together because a sentence can change a placement rule. Keep the four numbered stages in order. When changing a rule, ask for a contract and implementation review. Changes to ordinary introductory prose can ship independently.
 

@@ -805,6 +805,13 @@
   width: calc(100% / 3);
   margin: 0.25em 0 0.75em clamp(14px, 2.2vw, 28px);
 }
+@media (max-width: 940px) and (orientation: portrait) {
+  .reference .inline-image:not(.moment) {
+    float: none;
+    width: 100%;
+    margin: 0 0 1em;
+  }
+}
 .inline-image a {
   display: block;
   cursor: zoom-in;
