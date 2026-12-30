@@ -25,19 +25,26 @@ def definitions(db):
         scratch.execute(db.execute("SELECT sql FROM sqlite_master WHERE name=?", (name,)).fetchone()[0])
     scratch.execute("CREATE TABLE LocalizedText(Language TEXT,Tag TEXT,Text TEXT,PRIMARY KEY(Language,Tag))")
     moments = {}
-    for quarter in QUARTERS:
-        keys = [f"CSC_{series}_{quarter}" for series in ("SPLENDID", "THRIVING")]
-        sql = read(MOD / f"Data/CSC_Q_{quarter}.sql")
+    for quarter in (*QUARTERS, "ALL"):
+        if quarter == "ALL":
+            files = ("CSC_FirstService", "CSC_ALL_TEXT")
+            cards = [("FIRST_SERVICE", "FirstService", 2, "FIRST_SERVICE")]
+        else:
+            files = (f"CSC_Q_{quarter}", f"CSC_{quarter}_TEXT")
+            cards = [
+                (f"SPLENDID_{quarter}", f"Splendid{quarter.title()}", 2, quarter),
+                (f"THRIVING_{quarter}", f"Thriving{quarter.title()}", 3, f"THRIVING_{quarter}"),
+            ]
+        sql = read(MOD / f"Data/{files[0]}.sql")
         for stmt in re.findall(r"INSERT (?:OR IGNORE )?INTO (?:Types|Moments|Notifications)\s+[^;]*;", sql):
-            if any(key in stmt for key in keys):
+            if any(f"CSC_{card[0]}" in stmt for card in cards):
                 scratch.execute(stmt)
-        scratch.executescript(read(MOD / f"Text/CSC_{quarter}_TEXT.sql"))
-        for series, score in (("Splendid", 2), ("Thriving", 3)):
-            suffix = f"CSC_{series.upper()}_{quarter}"
-            key, alert = "MOMENT_" + suffix, "NOTIFICATION_" + suffix
+        scratch.executescript(read(MOD / f"Text/{files[1]}.sql"))
+        for suffix, texture, score, label in cards:
+            key, alert = f"MOMENT_CSC_{suffix}", f"NOTIFICATION_CSC_{suffix}"
             row = dict(scratch.execute("SELECT * FROM Moments WHERE MomentType=?", (key,)).fetchone())
             assert (row["EraScore"], row["InterestLevel"]) == (score, 2)
-            assert row["BackgroundTexture"] == f"Moment_CSC_{series}{quarter.title()}.dds"
+            assert row["BackgroundTexture"] == f"Moment_CSC_{texture}.dds"
             assert (MOD / "Textures" / row["BackgroundTexture"]).is_file()
             assert scratch.execute("SELECT 1 FROM Notifications WHERE NotificationType=?", (alert,)).fetchone()
             types = dict(scratch.execute("SELECT Type,Kind FROM Types WHERE Type IN (?, ?)", (key, alert)))
@@ -46,7 +53,7 @@ def definitions(db):
                 assert db.execute("SELECT 1 FROM Kinds WHERE Kind=?", (kind,)).fetchone()
             for tag in [row[k] for k in ("Name", "Description", "InstanceDescription")] + [f"LOC_{alert}_SUMMARY"]:
                 assert scratch.execute("SELECT Text FROM LocalizedText WHERE Tag=?", (tag,)).fetchone()[0]
-            moments[quarter if series == "Splendid" else "THRIVING_" + quarter] = row
+            moments[label] = row
     return moments
 
 

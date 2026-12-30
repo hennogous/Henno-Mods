@@ -1,6 +1,12 @@
 # Quarter Historic Moments
 
-The six independent Moments offer each major civilization up to 15 Era Score. A Quarter can earn either award without the other.
+The seven Moments offer each major civilization up to 17 Era Score. First Service pays 2 once across the empire. Splendid pays 2 per Quarter type and Thriving pays 3 per type. Extending both sets to all eight Quarters would offer 42 in total.
+
+## First Service
+
+A major civilization earns 2 Era Score for its first active CSC Service at any of Stages 2, 3 or 4 in any supported Quarter. One active source is sufficient. Building completion, spare capacity, stored art flags and a customer without an operating producer do not qualify. The story records the producer city. Changing stage, Quarter, customer, city or owner never resets a player's record.
+
+First Service and Thriving share the synchronized snapshot and district validation described below. An initial snapshot with all three stages pays both awards (+5). The timeline lists First Service before Thriving for the same turn and era. Splendid remains independent. On older saves with no record, the first observed qualifying state counts. The script cannot recover past activations that ended before installation.
 
 ## Splendid Quarters
 
@@ -30,11 +36,12 @@ The first synchronized refresh observing a qualifying district pays its current 
 
 ## Gameplay and display
 
+- `Data/CSC_FirstService.sql` registers one shared Moment and notification in `CSC_Q_ALL_Definitions`. The English source is `project/localization/CSC_ALL_TEXT.md`. The single saved player property is `MOMENT_CSC_FIRST_SERVICE`.
 - Each Quarter's `Data/CSC_Q_<QUARTER>.sql` defines both Moments and their notifications. The `Moments` row supplies the score and illustration. Author English text in `project/localization/CSC_<QUARTER>_TEXT.md`.
 - `Lua_UI/HistoricMoments/CSC_MomentTypes.lua` lists the participating Quarters in display order. Gameplay, the notification panel and the timeline share this list.
 - `CSC_SplendidQuarters.lua` listens for construction and district purchases. It uses the shared adjacency evaluator directly so the order of the adjacency publisher and construction callback cannot change the result. The district property `CSC_<QUARTER>_STARTING_ADJACENCY` records hits and misses. There is no map scan on load or retroactive award.
 - `Lua_UI/ArtProperties/CSC_ArtProperties.lua` checks the same three source values it mirrors, once per Quarter in each live city refresh. It registers at 505 after Wonder placement at 504. Research completion covers Apothecaries' technology gates. Wonder completion refreshes all players. Damage and repair refresh the owner’s cities in ID order so a cross-city customer can restore a Service. Both turn checks cover delayed changes.
-- `CSC_MomentAwards.lua` checks the producer tile, district and owner for Thriving and handles the shared award. The player property `MOMENT_CSC_<SPLENDID or THRIVING>_<QUARTER>` preserves the original city name, turn, game era and award. Only gameplay calls `ChangePlayerEraScore`. AI majors receive the same award. Humans also get a clickable notification independent of Service alerts.
+- `CSC_MomentAwards.lua` checks the producer tile, district and owner for both Service awards and handles the shared award. Each record, including the per-type properties `MOMENT_CSC_SPLENDID_<QUARTER>` and `MOMENT_CSC_THRIVING_<QUARTER>`, preserves the original city name, turn, game era and award. Only gameplay calls `ChangePlayerEraScore`. AI majors receive the same award. Humans also get a clickable notification independent of Service alerts.
 - `NotificationPanel_CSC_Moments.lua` uses the stock panel's wildcard include. `CSC_HistoricMoments.lua` includes the Gathering Storm script and merges saved records during the local player's timeline read. It restores the context's Game binding before rendering or on error. Keep negative selection IDs local to the screen. Native Moments precede CSC cards on the same turn in the same era. CSC ties follow the shared list.
 - The illustrations are loose 456 × 332 RGBA DDS files imported with shared modules. The stock screen supplies frame, caption, year and score.
 
@@ -74,6 +81,10 @@ Use the active Worked layout in `CSC_Landmarks.artdef` with all three expanded b
 
 Use the same data render and PSD conversion as Splendid. Move closer to the three buildings and omit neighbouring districts. Use scale 0.544, a 90.619 mm lens, 34.5° elevation, −8° azimuth and lens shifts of (−112.8/456, 9/456). Keep the original camera distance, lateral offset and roll. The centre projects to (232, 175). Check all six ground corners separately from the slightly offset Pantry mesh hub. Match the surrounding wash and taper the rays into the paper.
 
+## First Service illustration
+
+The shared card uses an original Blender still life of a counter bell and order book. Bread, cloth and herbs connect the same picture to any of the three Quarters. Model the counter in `counter.py` or edit the packed `First Service.blend`. The orthographic camera spans 456 units. Render 1824 × 1328 using Raw colour. Red holds illumination, green identifies the materials and blue records camera depth. This scene uses depth instead of the district plates' world height. `ink.cjs` draws edges, reflections, paper shading and two ringing arcs beside the plunger. Realign the arcs if the bell moves. Convert the render with the same template, mask and pack script conventions as the Quarter illustrations. Only `Moment_CSC_FirstService.dds` ships.
+
 ## Verification
 
 Run the following with Python and Lupa installed, using a Gathering Storm debug database from a CSC game. The check reads schemas and actual adjacency rules, runs SQLite changes in memory and drives the installed timeline Lua with simulated controls and events.
@@ -92,4 +103,9 @@ Offline tests passed on 30 December 2026. A separate SDK build produced all 11 A
 5. Check an AI major independently, then check Taj Mahal, the era breakdown, the end-game viewer and compatibility with other timeline mods. Check synchronized score and local-only display on two clients before claiming multiplayer coverage.
 6. With all three buildings, interrupt one stage as another starts. Split the stages between two cities and try multiple Stage 4 customers. Expect no Thriving award until one producer has all three Services at once. Check +3 without a Splendid award, repair and repeat in another city. Check the original card after a save and reload.
 7. Test a customer across a city boundary, both Mill types, a Fashion House beside a newly completed performance Wonder, and an Alchemist activated by Chemistry. Check the turn and city, especially when an event and the native property refresh occur at different times. Transfer a functioning Quarter to a major without that award and check its first qualifying refresh.
-8. Complete both sets and verify six independently selectable cards and +15. The offline fixture exercises the actual timeline Lua with simulated controls and active Service properties. It cannot verify native event timing or rendered notifications.
+8. Complete both sets and First Service. Verify seven independently selectable cards and +17. The offline fixture exercises the actual timeline Lua with simulated controls and active Service properties. It cannot verify native event timing or rendered notifications.
+9. Activate only one Service on a fresh major. Check +2 and exactly one First Service notification. Stop and restart it, then use a different city and Quarter. Check no second payment. Repeat with a different stage first, including a Wonder customer. On a fresh player with three stages newly active together check +5 and both cards in order.
+
+## Isolated build
+
+Use the review branch at the revision under test. Run the SDK ModBuddy MSBuild target on `Civ Supply Chains/CivSupplyChains.civ6proj` with `/t:Build`. Set `Civ6_UserPath` to an empty trial user directory and set `BuildDir`, `OutputDir` and `ModInfoPath` to a separate trial package and its modinfo. Use the SDK's ModBuddy extensions, Cooker executable, game and SDK Assets roots. Check that the generated modinfo imports all seven textures and registers the shared SQL file exactly once. Compare the packaged SQL, Lua, text and DDS bytes with the checkout before retiring the build. Do not deploy to an active benchmark game.

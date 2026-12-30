@@ -7,10 +7,10 @@ print("CSC Art Properties - Gameplay Script loaded!");
 
 -- Only synchronized city refreshes see the live, SQL-gated Services.
 -- The mirror also works in contexts where Era Score is unavailable.
-local checkThriving;
+local checkServices;
 if Game and Game.GetEras and GameInfo.Moments then
 	include("CSC_MomentAwards");
-	checkThriving = CSC_CheckThrivingQuarter;
+	checkServices = CSC_CheckServiceMoments;
 end
 
 local m_CityArtProperties:table = {
@@ -67,18 +67,18 @@ function CSC_RefreshCityArtProperties(pCity)
 	-- Read each stage once. Several customers for one stage still only
 	-- count once. Never combine earlier activations, cities or Quarter types.
 	for _, group in ipairs(m_CityArtProperties) do
-		local thriving = true;
+		local activeStages = 0;
 		for stage = 2, 4 do
 			local property = group.Stages[stage];
 			local active = (pCity:GetProperty(property.Source) or 0) > 0;
 			local artValue = active and 1 or 0;
-			thriving = thriving and active;
+			if active then activeStages = activeStages + 1; end
 			if (pCity:GetProperty(property.Art) or 0) ~= artValue then
 				pCity:SetProperty(property.Art, artValue);
 			end
 		end
-		if thriving and checkThriving then
-			checkThriving(group.Quarter, pCity);
+		if activeStages > 0 and checkServices then
+			checkServices(group.Quarter, pCity, activeStages == 3);
 		end
 	end
 end

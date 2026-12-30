@@ -188,8 +188,52 @@ end
 local shops={"THRIVING_BAKERS","THRIVING_TAILORS","THRIVING_APOTHECARIES"}
 local records={}
 local first,second
+local serviceRecord
+local serviceKey=definitions.FIRST_SERVICE.MomentType
+local function checkFirstService()
+    -- Give every supported stage a fresh major. A single positive source,
+    -- even with several customers, is sufficient. Stale mirrors never count.
+    for i,group in ipairs(serviceKeys) do
+        center=plot(0,nil,7+i)
+        build(0)
+        for stage,source in ipairs(group) do
+            owner=3+(i-1)*3+stage
+            Players[owner]=properties({IsMajor=function() return true end,IsHuman=function() return false end})
+            scores[owner]=0
+            local producer=serviceCity(1,"a")
+            producer[source.."_ART"]=1
+            CSC_RefreshCityArtProperties(producer)
+            producer[source]=2
+            pillaged=true
+            CSC_RefreshCityArtProperties(producer)
+            pillaged=false
+            complete=false
+            CSC_RefreshCityArtProperties(producer)
+            complete=true
+            assert(scores[owner]==0 and not Players[owner][serviceKey])
+            CSC_RefreshCityArtProperties(producer)
+            producer[source]=0
+            CSC_RefreshCityArtProperties(producer)
+            producer[source]=1
+            CSC_RefreshCityArtProperties(producer)
+            assert(scores[owner]==2 and Players[owner][serviceKey].CityName=="a")
+        end
+    end
+    -- Reversed city iteration. First Service belongs to the lower city ID.
+    owner=0
+    expected=definitions.FIRST_SERVICE
+    first,second=serviceCity(1,"f"),serviceCity(2,"late")
+    first[serviceKeys[3][2]]=1
+    second[serviceKeys[3][1]]=1
+    CSC_RefreshPlayerArtProperties(0)
+    serviceRecord=Players[0][serviceKey]
+    assert(serviceRecord.CityName=="f" and serviceRecord.EraScore==2 and serviceRecord.Turn==6)
+    assert(scores[0]==8 and alerts==4 and not Players[1][serviceKey])
+    print("PASS first Service for each of nine stage and Quarter pairs, single payment, city order and reactivation")
+end
+
 function checkServices()
-    assert(#CSC_QuarterMoments==6)
+    assert(#CSC_QuarterMoments==7)
     local ids={}
     for _,card in ipairs(CSC_QuarterMoments) do
         assert(card.CardID < -1 and not ids[card.CardID])
@@ -198,6 +242,7 @@ function checkServices()
     Players[0].GetID=function() return 0 end
     Players[0].GetCities=function() return {Members=function() return ipairs({second,first}) end} end
     PlayerManager={GetAlive=function() return {Players[0]} end}
+    checkFirstService()
     for i,group in ipairs(serviceKeys) do
         local stage2,stage3,stage4=unpack(group)
         expected=definitions[shops[i]]
@@ -229,29 +274,32 @@ function checkServices()
         else repair(0,2,123,false) end -- repaired customer belongs to the later city
         local award=Players[0][marker]
         assert(award.CityName==first:GetName() and award.EraScore==3 and award.Turn==6)
-        assert(scores[0]==before+3 and alerts==3+i)
+        assert(scores[0]==before+3 and alerts==4+i)
         first[stage2]=0
         CSC_RefreshCityArtProperties(first)
         first[stage2]=1
         CSC_RefreshPlayerArtProperties(0)
-        assert(scores[0]==before+3 and alerts==3+i)
+        assert(scores[0]==before+3 and alerts==4+i)
         owner=2
         CSC_RefreshCityArtProperties(first)
-        assert(scores[2]==0 and not Players[2][marker])
+        assert(scores[2]==0 and not Players[2][marker] and not Players[2][serviceKey])
         owner=1
         Players[1][definitions[({"BAKERS","TAILORS","APOTHECARIES"})[i]].MomentType]=nil
         CSC_RefreshCityArtProperties(first)
-        assert(scores[1]==before+3 and alerts==3+i)
+        -- This major's first snapshot already has all stages. Both pay.
+        assert(scores[1]==before+3 and alerts==4+i)
+        assert(Players[1][serviceKey].CityName=="u" and Players[1][marker].EraScore==3)
         owner=0
         records[i]=award
     end
-    assert(scores[0]==15 and scores[1]==15 and alerts==6)
+    assert(scores[0]==17 and scores[1]==17 and alerts==7)
     print("PASS single Quarter, simultaneous Services, no stale art, damaged district, city order, Wonder and research callbacks, AI and minor")
 end
 
 function checkServiceReload()
     CSC_RefreshPlayerArtProperties(0)
-    assert(scores[0]==15 and alerts==6)
+    assert(scores[0]==17 and alerts==7 and Players[0][serviceKey]==serviceRecord)
+    Players[0][serviceKey]=nil
     for _,key in ipairs(shops) do Players[0][definitions[key].MomentType]=nil end
     print("PASS persistent service awards after refresh script reload")
 end
@@ -307,7 +355,7 @@ function checkTimeline()
     local function check(expected,target,eraNames)
         texts,eras,textures,anim,effects={},{},{},{},{}
         if type(target)=="string" then
-            local h=g_notificationHandlers["NOTIFICATION_CSC_"..(target:match("^THRIVING_") and target or "SPLENDID_"..target)]
+            local h=g_notificationHandlers["NOTIFICATION_CSC_"..((target=="FIRST_SERVICE" or target:match("^THRIVING_")) and target or "SPLENDID_"..target)]
             h.Activate({m_PlayerID=0,m_kHandlers=h},3,true)
         elseif target then ShowNewTimelineMoment({momentID=target,showAnim=true})
         else ToggleHistoricMomentsScreen(false) end
@@ -316,7 +364,7 @@ function checkTimeline()
         assert(table.concat(eras)==eraNames)
         assert(#textures==#texts)
         for i,name in ipairs(texts) do
-            local card=({x=moment,y=definitions.TAILORS,z=definitions.APOTHECARIES,
+            local card=({f=definitions.FIRST_SERVICE,x=moment,y=definitions.TAILORS,z=definitions.APOTHECARIES,
                 u=definitions.THRIVING_BAKERS,v=definitions.THRIVING_TAILORS,w=definitions.THRIVING_APOTHECARIES})[name]
             assert(effects[i]=="+"..(card and card.EraScore or 2))
             assert(textures[i]==(card and card.BackgroundTexture or "n.dds"))
@@ -346,13 +394,19 @@ function checkTimeline()
     check("Axyz","APOTHECARIES","Ancient")
     assert(dismissed==4 and #native==3)
     for i,k in ipairs(shops) do Players[0][definitions[k].MomentType]=records[i] end
-    check("AxyzuvwBC",nil,"AncientClassical")
-    check("Axyzu","THRIVING_BAKERS","Ancient")
-    check("Axyzuv","THRIVING_TAILORS","Ancient")
-    check("Axyzuvw","THRIVING_APOTHECARIES","Ancient")
-    assert(dismissed==7 and #native==3)
+    Players[0][serviceKey]=serviceRecord
+    check("AxyzfuvwBC",nil,"AncientClassical")
+    check("Axyzf","FIRST_SERVICE","Ancient")
+    check("Axyzfu","THRIVING_BAKERS","Ancient")
+    check("Axyzfuv","THRIVING_TAILORS","Ancient")
+    check("Axyzfuvw","THRIVING_APOTHECARIES","Ancient")
+    assert(dismissed==8 and #native==3)
     for _,k in ipairs(shops) do Players[0][definitions[k].MomentType]=nil end
-    print("PASS all six cards, same turn and individual Service notification selection")
+    for _,k in ipairs({key,tailors,apothecaries}) do Players[0][k]=nil end
+    check("Af","FIRST_SERVICE","Ancient")
+    Players[0][serviceKey]=nil
+    Players[0][key],Players[0][tailors],Players[0][apothecaries]=award,second,third
+    print("PASS all seven cards, same turn, First Service alone and individual notification selection")
     second.Turn,second.GameEra=13,1
     check("AxzBCy",nil,"AncientClassical")
     check("AxzB",1,"Ancient")

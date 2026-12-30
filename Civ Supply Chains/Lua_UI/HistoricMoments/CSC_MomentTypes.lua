@@ -7,9 +7,10 @@ CSC_ThrivingQuarters = {};
 local quarters = {"BAKERS", "TAILORS", "APOTHECARIES"};
 
 local function Register(series, quarter)
-    local suffix = "CSC_" .. series .. "_" .. quarter;
+    local suffix = "CSC_" .. series;
+    if quarter then suffix = suffix .. "_" .. quarter; end
     local card = {
-        DistrictType = "DISTRICT_CSC_" .. quarter .. "_QUARTER",
+        DistrictType = quarter and "DISTRICT_CSC_" .. quarter .. "_QUARTER",
         Moment = "MOMENT_" .. suffix,
         Notification = DB.MakeHash("NOTIFICATION_" .. suffix),
         Summary = "LOC_NOTIFICATION_" .. suffix .. "_SUMMARY",
@@ -24,6 +25,9 @@ for index, quarter in ipairs(quarters) do
     card.Evaluated = "CSC_" .. quarter .. "_STARTING_ADJACENCY";
     CSC_SplendidQuarters[index] = card;
 end
+-- A first activation may also complete the trio. Put the shared milestone
+-- before Thriving on that turn. Only Moment types persist in saved games.
+CSC_FirstService = Register("FIRST_SERVICE");
 for _, quarter in ipairs(quarters) do
     CSC_ThrivingQuarters[quarter] = Register("THRIVING", quarter);
 end

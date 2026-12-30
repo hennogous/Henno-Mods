@@ -647,6 +647,7 @@
           "LoadOrder": "100"
         },
         "files": [
+          "Data/CSC_FirstService.sql",
           "Data/CSC_Q_BAKERS.sql",
           "Data/CSC_Q_TAILORS.sql",
           "Data/CSC_Q_APOTHECARIES.sql"
@@ -1073,6 +1074,7 @@
           "Textures/Moment_CSC_SplendidBakers.dds",
           "Textures/Moment_CSC_SplendidTailors.dds",
           "Textures/Moment_CSC_SplendidApothecaries.dds",
+          "Textures/Moment_CSC_FirstService.dds",
           "Textures/Moment_CSC_ThrivingBakers.dds",
           "Textures/Moment_CSC_ThrivingTailors.dds",
           "Textures/Moment_CSC_ThrivingApothecaries.dds",

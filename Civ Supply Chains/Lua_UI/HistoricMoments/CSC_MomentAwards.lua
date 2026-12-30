@@ -1,4 +1,4 @@
--- Gameplay only. Both milestones use the same persistent per-major record.
+-- Gameplay only. All milestones use the same persistent per-major record.
 include("CSC_MomentTypes");
 
 function CSC_AwardQuarterMoment(quarter, city, x, y)
@@ -33,11 +33,16 @@ end
 
 -- Called with a fresh city snapshot. A city has at most one district of each
 -- Quarter type. Customers can live elsewhere, so locate the producer's tile.
-function CSC_CheckThrivingQuarter(name, city)
+function CSC_CheckServiceMoments(name, city, thriving)
     local quarter = CSC_ThrivingQuarters[name];
     if not quarter then return; end
     local player = Players[city:GetOwner()];
-    if not player or player:GetProperty(quarter.Moment) then return; end
+    if not player or not player:IsMajor() then return; end
+    -- The caller saw at least one active stage. Most refreshes after the
+    -- first award can skip the district lookup altogether.
+    local first = not player:GetProperty(CSC_FirstService.Moment);
+    local trio = thriving and not player:GetProperty(quarter.Moment);
+    if not first and not trio then return; end
     local info = GameInfo.Districts[quarter.DistrictType];
     local districts = city:GetDistricts();
     if not info or not districts or not districts:HasDistrict(info.Index) then return; end
@@ -47,5 +52,6 @@ function CSC_CheckThrivingQuarter(name, city)
     if not x or not y or x < 0 or y < 0 then return; end
     local plot = Map.GetPlot(x, y);
     if not plot or plot:GetOwner() ~= city:GetOwner() or plot:GetDistrictType() ~= info.Index then return; end
-    CSC_AwardQuarterMoment(quarter, city, x, y);
+    if first then CSC_AwardQuarterMoment(CSC_FirstService, city, x, y); end
+    if trio then CSC_AwardQuarterMoment(quarter, city, x, y); end
 end
