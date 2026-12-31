@@ -1,6 +1,42 @@
 # Quarter emissive atlases and reusable interiors
 
-## Worked night lighting, 29 December 2026
+## Worked lanterns
+
+**Night-only lighting, 31 December 2026.** All three historical Quarters
+use the game's night threshold. Keep the following element under
+`m_CookParams/m_Values` in both `FX_CSC_Lamp.ast` and `FX_CSC_Mill.ast`.
+Firaxis uses this setting on the VFX assets `FX_Light_Airport_Tower.ast`
+and `FXm_GodRays_Night.ast` in the Pantry. Cook `CSC_VFX` for this change.
+The particle binaries and staggered building timelines stay unchanged.
+
+```xml
+<Element class="AssetObjects..StringValue">
+    <m_Value text="Night"/>
+    <m_ParamName text="TimeOfDay"/>
+</Element>
+```
+
+In the Bakers DX11 test, the noon and 15:00 readings matched the control
+within one luma unit on the Café wall, Bakery plaster and flour sacks.
+Keeping the same buildings on screen through midnight and back to noon
+showed the light switching on and off. Across seven midnight frames the
+sacks ranged from 164 to 184 and the Café wall from 190 to 200. A patch
+of distant grass varied by less than one unit. The game controls the
+transition. The test did not determine the exact switching minute.
+
+**Original daylight check, 31 December 2026.** Without that setting both
+particle presets cast warm light at noon and 15:00. The Worked timeline
+starts the effect.
+The night settings on the analytical presets do not apply to these effects.
+Check the surfaces beside the lantern separately from the tiny emissive wick.
+
+On DX11 at maximum vanilla zoom, a temporary build used the same standard
+Bakers meshes, materials and smoke in both variants. The control omitted
+only the four lantern effects on the Wind Mill, Bakery and Café. At noon,
+mean screenshot luma on the Café wall rose from 91 to 121 with the effect
+enabled, and the flour sacks rose from 104 to 119 (three frames per state,
+0–255 scale). The same Café patch rose from 76 to 194 at midnight.
+These measurements describe the rendered image, not GPU cost.
 
 The historical art uses six oil lanterns for a complete Bakers' Quarter
 and five each for Tailors and Apothecaries. These counts describe the
