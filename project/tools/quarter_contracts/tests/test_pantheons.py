@@ -99,7 +99,32 @@ class PantheonTests(unittest.TestCase):
                     LEFT JOIN RequirementArguments a ON a.RequirementId=r.RequirementId AND a.Name='Tag'
                     WHERE s.RequirementSetId=?
                 """, rows[0]).fetchall()
-                self.assertCountEqual(tags, [
+                expected = [
                     ("REQUIREMENTSET_TEST_ANY", "REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES", 0,
                      f"CLASS_CSC_{quarter}_{kind}") for kind in ("BASE", "SPEC")
-                ])
+                ]
+                if quarter == "APOTHECARIES" and db.execute("""
+                    SELECT 1 FROM RequirementArguments
+                    WHERE RequirementId='REQ_CSC_APOTHECARIES_PLOT_HAS_MATERIAL_BASE'
+                      AND Name='RequirementSetId' AND Value='REQSET_CSC_APOTHECARIES_BASE_OR_KELP'
+                """).fetchone():
+                    # The same single Faith grant accepts tagged resources
+                    # and Kelp through the nested Oceans material selector.
+                    expected[0] = ("REQUIREMENTSET_TEST_ANY", "REQUIREMENT_REQUIREMENTSET_IS_MET", 0, None)
+                    alternatives = db.execute("""
+                        SELECT s.RequirementSetType, r.RequirementType, r.Inverse, a.Name, a.Value
+                        FROM RequirementSetRequirements outer_gate
+                        JOIN RequirementArguments link USING (RequirementId)
+                        JOIN RequirementSets s ON s.RequirementSetId=link.Value
+                        JOIN RequirementSetRequirements child ON child.RequirementSetId=s.RequirementSetId
+                        JOIN Requirements r ON r.RequirementId=child.RequirementId
+                        JOIN RequirementArguments a ON a.RequirementId=r.RequirementId
+                        WHERE outer_gate.RequirementSetId=? AND link.Name='RequirementSetId'
+                    """, rows[0]).fetchall()
+                    self.assertCountEqual(alternatives, [
+                        ("REQUIREMENTSET_TEST_ANY", "REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES", 0,
+                         "Tag", "CLASS_CSC_APOTHECARIES_BASE"),
+                        ("REQUIREMENTSET_TEST_ANY", "REQUIREMENT_PLOT_FEATURE_TYPE_MATCHES", 0,
+                         "FeatureType", "FEATURE_SUK_KELP"),
+                    ])
+                self.assertCountEqual(tags, expected)

@@ -317,11 +317,122 @@ outside the Quarter ring. Numbers below are Production/Gold.
   Production. At nine and thirteen it earned 2.2. Damaging the Bakery
   removed these sales and one Amenity from each Market. Both recovered.
 
+## Oceans mode and the trade reader, fixed in d1af4c2f
+
+Used the same seeds with the compatibility stack, plus MCUIS, CIVITAS
+and Wetlands. Enabled the Oceans game mode, animals, additional Quarter
+resources and notification suppression. Disabled removal of unused
+resources. The capital was at 1398.
+
+On the earlier package the trade reader rejected the Base tag OR Kelp
+feature requirement. The supply check stopped SQL execution before the
+first payout. All seven channels lost their payout data. The receiver,
+UnitPanel, TradeOverview, TradeRouteChooser and route capability script
+reported a missing Alchemist bit. The updated reader accepts a single
+positive tag or a positive tag paired with a feature in a two-member ANY
+set. The native supply property still decides eligibility. Both the
+failed database replay and the fresh game produced 10 supply rows and
+146 payout rows. The five errors disappeared. The regression runs the
+compatibility patch before re-reading payouts, with and without Gold and
+M&C. It also checks inverse, ALL, extra member and extra argument failures.
+
+### Materials and Services
+
+Six legal Apothecaries' sites used Fishing Boats and Mines. Production
+is district adjacency before adding buildings. Science is the Herbalist's
+material income before Li Shizhen. The flags are for Apothecary and
+Alchemist after constructing both.
+
+| City, Quarter | Improved plots | Production | Science | Supplied |
+|---|---|---:|---:|---|
+| 1582, 1642 | Fish in Kelp 1643, Mercury 1641 | 2 | 1 | yes, yes |
+| 186, 126 | Sponge 65, Copper 66 | 2 | 1 | yes, yes |
+| 887, 826 | Fish 827, Gold 766 | 1 | 0 | no, no |
+| 786, 726 | Oceans Coral 665, Gold 727 | 2 | 1 | yes, yes |
+| 494, 434 | Fish in Kelp 374, Oceans Coral 435 | 3 | 2 | yes, no |
+| 443, 383 | Fish in Kelp 323, Gold 382 | 2 | 1 | yes, yes |
+
+* The third adjacency at 434 came from a second owned Kelp at 433
+  without an improvement. Pillaging 374 then 435 and repairing in the
+  same order gave Herbalist Science of 2, 1, 0, 1 and 2. Only zero
+  disabled the Apothecary. Each qualifying boat gained 1 Production
+  and 1 Gold. Plain Fish gained neither.
+* Balm of the Gods gave 1 Faith to all twelve material plots including
+  unimproved Kelp 433 and excluding plain Fish 827. Bare Reef 495
+  stayed at zero.
+* After Consecration, Shrines at 185 and 442 gained Incense Bearer.
+  At 886 beside plain Fish there was no grant. Pillaging the two
+  suppliers left the permanent slot buildings intact. The Faith bonus
+  and both Service pins disappeared and returned on repair. Six Quarter
+  pins stayed visible. The suppressed notification context was absent.
+  MCUIS registered 15 icons. Its city query returned the Incense Bearer
+  tooltip in 443, cleared it on pillage and restored it on repair.
+
+### International trade and Great People
+
+* Sent a Trader from 1398 to 1582. Pillaging 1643 disabled both imports.
+  Repairing it with Mercury still damaged restored just the Apothecary.
+  Repairing Mercury restored both. Origin Amenities read 5, 3, 4 and 5.
+  Each active seller gained 1 Production and 1 Gold for this route.
+* Activated Genroku at 1642, Bailly at 1522 and Li Shizhen at 444. Gold
+  rose by 200, route capacity by one, and Herbalist Science by two.
+  Medicine was unboosted before activation and boosted afterwards.
+* Verified a Settler could found at 1759 and created the foreign city
+  with the game API. Gave player 1 Foreign Trade and a Trader. The AI
+  sent it to 1582. Its native route showed 1 Food at origin and 1 Culture
+  at destination. Both were zero on the domestic route. Both cities
+  imported two goods and each seller received two payments. Only 1398
+  received Genroku's import and 1582 had one Genroku export. Pillaging
+  1643 removed all four sales and the Genroku pair. Bailly's native
+  yields continued. Repair restored the sales and the domestic pair.
+* Lydia at 185 and Jianzhen at 442 both passed the native found-religion
+  operation and were consumed. This checks the operation on injected
+  Prophets, not recruitment or completing two religions.
+
+### Kılıç Ali
+
+At Harbor 1583 a Galley three tiles away allowed retirement. One at
+distance two blocked it for either owner and displayed the exclusion
+reason. Removal cleared the marker. Retirement on turn three gave
+one Caravel. No Dockmaster or naval policy was active.
+
+| City | Unit | City Production | Progress on turns 2, 3, 4, 5 |
+|---|---|---:|---|
+| 1582 | Galley | 10.80078125 | 10, 21, 34, 47 |
+| 494 | Galley | 14 | 12, 26, 43, 60 |
+| 443 | Quadrireme | 12 | 10, 22, 34, 46 |
+
+The two melee increases agree with 20% including turn rounding.
+The ranged control gained 12 on all three turns.
+
+### Reload and regression checks
+
+On returning to the main menu, the load API returned immediately for
+the autosave path. A byte-identical copy under Single loaded turn eight.
+The six supply pairs, two routes, Bailly yields, Genroku pair and
+Medicine boost matched the readings before reload. Rural Crafts added
+one Production to each sampled qualifying boat, including those on
+Kelp, Coral and Sponge. Plain Fish was unchanged. Replacing the policy
+with God King reversed each gain.
+
+The Oceans snapshot exposed two test setup assumptions. The isolated
+Tailors replay regenerated a direct tag alongside a stale nested
+argument. The pantheon test expected direct tags for every material.
+The replay now removes that later replacement before recompilation.
+The pantheon test checks both arms of the actual nested condition.
+The Quarter, adjacency and transaction suites passed 359 tests and
+1,769 subtests. Two standard-tree boost tests skipped under Grand Eras.
+The separate Mill suite was outside this count.
+
+Both Oceans sessions exited normally. Verified restoration of 144 mod
+preferences, 946 installed files and six original autosave files.
+The trial save copy and new turn autosaves were moved out of Single.
+
 ## Remaining coverage
 
 Track the Storekeeper defect separately from passing supply flags.
 Outstanding cases include multiple Wonders in one city, radius and stacking
 controls, eligibility through ordinary construction, unique replacements,
-capture, Bailly's foreign route, isolated naval production, the remaining
-Great Person effects, compatibility and map options, UI updates, AI play and
+capture, isolated Dockmaster production, Great Person recruitment,
+compatibility and map options, UI updates, AI play and
 two-client synchronization. Keep offline checks distinct from live evidence.

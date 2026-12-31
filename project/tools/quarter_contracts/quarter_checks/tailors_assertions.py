@@ -113,6 +113,15 @@ def _load_phase_database(root: Path) -> tuple[sqlite3.Connection | None, list[st
         ),
     )
     _clean_quarter_rows(connection, "TAILORS")
+    # This fixture replays the shared transaction compiler before ModSupport.
+    # It regenerates every material tag, including Apothecaries. A snapshot
+    # taken after Oceans also has the later nested-set argument on that ID.
+    # Remove just that replacement in the copy so the tag has one argument.
+    connection.execute("""
+        DELETE FROM RequirementArguments
+        WHERE RequirementId='REQ_CSC_APOTHECARIES_PLOT_HAS_MATERIAL_BASE'
+          AND Name='RequirementSetId' AND Value='REQSET_CSC_APOTHECARIES_BASE_OR_KELP'
+    """)
     helper_columns = {
         row[1] for row in connection.execute('PRAGMA table_info("CSC_AbilityAttachModifiers")')
     }
