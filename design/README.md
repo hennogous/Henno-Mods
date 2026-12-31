@@ -22,6 +22,10 @@ Place `<!-- gallery: extraction -->` on a line of its own between paragraphs to 
 
 Keep one full-size WebP per photo in `images/`. Its filename without the extension is its key. Edit the thumbnail label, alt text and expanded caption in the same JSON file. An optional `crop` gives the thumbnail’s left, top, width and height in pixels of the full image. The build makes 640 × 360 thumbnails. To reuse a photo with a different label or caption, use an object with `id`, `label` and `caption` in the group, as in `classes`.
 
+Under `galleries`, add, remove or reorder photos in any Quarter or building group. For example, `"tailors/quarter": ["tailors-night", "tailors-day"]` shows two images in that order on the Quarter card and at the top of Full text. Three images give the first one a larger frame. Set an automatic group to `[]` or remove its entry to hide it. Groups referenced explicitly in Markdown need at least one photo.
+
+The Mill cards use `bakers/water` and `bakers/wind` separately. Edit `bakers/mills` for their shared Full text section. Other producer buildings share one group between their card and Full text. Customer buildings show their group on the card only.
+
 ## Headings and publishing
 
 Use `### Adjacencies` for a section on the current page and `#### Examples` for a smaller heading inside it. In the Framework, only the seven registered `##` chapter titles start pages. Stages 2–4 still appear under Quarters in the sidebar. A new heading does not create a new URL unless you also register a route in [the site configuration](../docs/site/src/content.mjs). Leave a blank line on each side of a heading and keep related bullets together.

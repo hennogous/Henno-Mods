@@ -4,6 +4,7 @@ import { load } from "cheerio"
 import { base, site } from "./settings.mjs"
 import { pages, designs, tailorsDesign, framework, frameworkPages } from "./src/content.mjs"
 import { model } from "./src/quarters/quarters.mjs"
+import { galleries } from "./src/screenshots.mjs"
 import { annotate } from "./src/icons.mjs"
 import { evaluate } from "./src/quarters/map.js"
 import { sale } from "./src/quarters/shared.js"
@@ -417,7 +418,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
   assert.equal($("link[rel=canonical]").attr("href"), urlFor(path))
   assert(!/\{\{\w+\}\}|\[\[/.test($("article").text()), file + " has unresolved Markdown")
   const illustrations = $(".reference figure.inline-image, .building-card .game-shots figure")
-  assert.equal($("#image-viewer").length, illustrations.length ? 1 : 0, file)
+  assert.equal($("#image-viewer").length, illustrations.length || $("#schematic").length ? 1 : 0, file)
   for (const figure of illustrations.toArray()) {
     const link = $(figure).children('a[aria-controls="image-viewer"][aria-haspopup="dialog"]')
     assert.equal(link.length, 1, file)
@@ -902,18 +903,29 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       assert.match(note.text(), /Industry ×2.*Corporation ×3/s)
       assert.equal(note.find("img").length, 2)
     }
-    const shots = (selector) => $(selector).find(".game-shots a").toArray().map(a => $(a).attr("href"))
-    const hero = shots("#full-text").slice(0, 3)
-    const photo = name => base + "screenshots/" + name + ".webp"
-    assert.deepEqual(hero, ["day", "night", "lens"].map(type => photo(id + "-" + type)))
-    for (const { key } of model(id).producers) {
-      const expected = ["", "-service", "-sprite"].map(suffix => photo(key + suffix))
-      assert.deepEqual(shots("#card-" + key), expected)
-      for (const src of expected) assert(shots("#full-text").includes(src), src)
+    // Verify placement and the editor's chosen order, including the independent
+    // combined Mills article and the two individual Mill cards.
+    function checkGallery(group, key) {
+      const name = id + "/" + key
+      const items = galleries[name] ?? []
+      assert.equal(group.length, items.length ? 1 : 0, name)
+      if (!items.length) return
+      assert.equal(group.attr("data-gallery"), name)
+      const expected = items.map(item => {
+        const photo = typeof item === "string" ? item : item.id
+        return base + "screenshots/" + photo + ".webp"
+      })
+      assert.deepEqual(group.find("a").toArray().map(a => $(a).attr("href")), expected, name)
     }
+    const automatic = '.game-shots[data-gallery*="/"]'
+    checkGallery($("#full-text").children().first().filter(automatic), "quarter")
+    const stages = $("#full-text > .rule-section").slice(1)
+    for (const { key, i } of model(id).makers)
+      checkGallery(stages.eq(i).next(automatic), key)
     for (const el of $(".building-card").toArray()) {
       const building = $(el).attr("data-building")
       const key = $(el).attr("id")
+      checkGallery($(el).find(".card-page > .game-shots"), key.slice("card-".length))
       if (building) assert(parts.has(building), building)
       assert(!/\[ICON_|\[NEWLINE\]|\{LOC_|\{\{|undefined|NaN/.test($(el).text()), key)
       if (building && building !== "quarter")

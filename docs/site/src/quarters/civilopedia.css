@@ -1070,7 +1070,7 @@
   max-width: 640px;
   margin-inline: auto;
 }
-.game-shots[data-gallery$="/mills"] { grid-template-columns: repeat(3, 1fr) }
+.game-shots.mill-scenes { grid-template-columns: repeat(3, 1fr) }
 .game-shots.quarter-scenes {
   grid-template-columns: 2fr 1fr;
   align-items: stretch;

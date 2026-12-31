@@ -60,7 +60,11 @@ export function quarterArticle(q, html) {
     const rules = layout.find(".rule-text")
     const first = list.prev().is("p") && list.prev().prev().is("h2") ? list.prev() : list
     first.before(layout)
-    if (i > 0) layout.after(gallery(q.id + "/" + (portraits.length > 1 ? "mills" : portraits[0])))
+    if (i > 0) {
+      const photos = gallery(q.id + "/" + q.makers[i - 1].key)
+      // Inserting an empty fragment breaks Cheerio's nextAll() traversal below.
+      if (photos) layout.after(photos)
+    }
     if (!first.is("ul")) rules.append(first)
     if (list.children("li").length) {
       rules.append(list)
