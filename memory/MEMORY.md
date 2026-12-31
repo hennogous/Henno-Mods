@@ -1,5 +1,10 @@
 # [Gameplay QA, 31 December](../project/docs/workflows/gameplay-qa-20261231.md)
 
+Henno prioritises ordinary play before the edge cases. Storekeeper gets
++1 Food on the Granary in addition to the adjacent exchange. Keep the
+Engineer point. Use both ProductionPanel CanProduce tests for unlocks.
+An ownership transfer can leave negative Stage 4 income after reload.
+
 Follow the coverage record for cases still open. Check Service pins after
 reload with the lens open and verify the host and supplier separately.
 Wait for Wonder popups to close and allow a turn for remote Amenities.

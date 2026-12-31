@@ -60,7 +60,7 @@ six buyers. The QA regression database also clears old Bakers M&C rows
 before replaying the source in memory (`e407cc89`). Previously all 14
 material regression tests failed during setup after an M&C game.
 
-### Storekeeper growth, open
+### Storekeeper growth, original behavior
 
 Measure `city:GetGrowth():GetOtherGrowthModifier()` in PlotInfo after
 each operation. Remove and restore the only Base improvement while
@@ -74,7 +74,7 @@ The overall modifier also changed. The error persisted into the next turn.
 An experimental Amount of 10.15625 in the native growth modifier reached
 the game database and the live modifier definition but still produced
 25/256, 24/256, 23/256 and 22/256 on successive activations. The control
-stayed at 25/256. Keep the published 10 until a reversible fix is proven.
+stayed at 25/256. We rejected this change.
 Gross Food and surplus growth have different effects on play.
 
 The turn-four save retained 21/256, 21/256 and 24/256 in the three
@@ -428,11 +428,163 @@ Both Oceans sessions exited normally. Verified restoration of 144 mod
 preferences, 946 installed files and six original autosave files.
 The trial save copy and new turn autosaves were moved out of Single.
 
-## Remaining coverage
+## Standard rules and Storekeeper comparison
 
-Track the Storekeeper defect separately from passing supply flags.
-Outstanding cases include multiple Wonders in one city, radius and stacking
-controls, eligibility through ordinary construction, unique replacements,
-capture, isolated Dockmaster production, Great Person recruitment,
-compatibility and map options, UI updates, AI play and
-two-client synchronization. Keep offline checks distinct from live evidence.
+Used the original five-city setup with M&C on the standard research
+tree. Both runs used d1af4c2f. The trial package changed the two
+Storekeeper growth effects to single-city +1 Food. A temporary center
+plot requirement disabled that one yield to measure the control with
+the same buildings and working citizens. The other run loaded the
+unmodified package. Read the growth panel's Food surplus, Housing,
+Amenities, current Food, threshold, overall multiplier and turns.
+
+The three cities each ran at populations 3 through 13, 16 and 20.
+All 39 control and original city states matched on population, Food,
+surplus, Housing, stored Food, threshold and Amenities. The extra Food
+changed surplus by exactly one. In 18 cases the two bonuses gave the
+same growth forecast, 11 favoured Food, and 10 had no growth with
+either bonus. This sample includes deliberately constrained cities.
+It is not a forecast of the average benefit in a campaign.
+
+| City | Population | Surplus before bonus | No bonus, turns | +10% growth | +1 Food |
+|---|---:|---:|---:|---:|---:|
+| 1496 | 5 | 10.51 | 5 | 5 | 4 |
+| 709 | 5 | 15.51 | 3 | 3 | 3 |
+| 1642 | 8 | 10.81 | 28 | 26 | 26 |
+| 1496 | 9 | 5.91 | 29 | 27 | 25 |
+| 1496 | 10 | 4.02 | 96 | 88 | 77 |
+| 1496 | 12 | 0.22 | 2,224 | 1,977 | 387 |
+
+After four pillage and repair cycles on Bananas 1376 and Maize 589,
+both trial cities regained their initial Food surplus and growth
+multiplier every time. Rice 1521 stayed intact. The original effect's
+loss is recorded above. Excluded 15 further pairs with Bakery and Café
+damaged because the runs differed by one Amenity. The trial alone
+showed the extra Food can reduce a deficit and turn zero surplus positive.
+
+After repairs, a separate turn at population five started with no
+stored Food. Amounts stored with growth versus Food were 9.73 vs 10.20
+in 1496, 16.22 vs 16.20 in 709 and 12.33 vs 12.60 in 1642. The Amenity
+counts differed by one but both runs had the same happiness multiplier.
+The faster displayed result at low surplus is a real balance change.
+
+Henno chose +1 Food on the Granary while supplied. The trial above
+measured a city grant. Check the actual building breakdown independently
+and preserve the separate adjacent Mill exchange and Engineer point.
+The preceding run restored all 946 original files, six autosaves and
+the initial mod preferences. Both transfer saves are outside Single.
+
+### Map, regional Amenities and Dockmaster
+
+* The default additional-resource pass recorded 13 additions. The
+  quantity and type of every deposit matched the audit on turn two.
+  The standard-tree run passed 374 tests and 1,773 subtests across
+  Quarter, adjacency, transaction and gameplay integration suites.
+* Settled eight more cities. Read remote Amenities after the next turn.
+  At 1611, six tiles from Café 1435, the count fell from 1 to 0 on
+  damage and recovered to 1. At seven tiles 1428 stayed at zero.
+  At 1219, six tiles from both 1577 and 1582, the count was 2, then
+  1 with either producer pillaged and 2 after repair. Cities 948 and
+  594 lost one each from damage to either Fashion House 833 or Café 649.
+  Neither reached 763. All eight cities returned to their initial counts.
+* Without Kılıç Ali or naval policies, Caravel progress at 834 on turns
+  three through eight was 41, 64, 83, 104, 124 and 150. The corresponding
+  city Production before each transition was 19.22, 19.22, 17.22, 20.22
+  and 22.22. The Lighthouse was damaged on turns four and six. This
+  agrees with 20% only when active. With a functioning Lighthouse, an
+  Ironclad gained 23 then 24 at 23.22 then 24.22 Production.
+
+## Standard rules with CSC alone
+
+The `standard` session used the same five sites, Gathering Storm and
+the d1af4c2f gameplay package without optional mods or M&C. Found cities
+with Settlers and check the production panel's two separate tests.
+`CanProduce(hash,true)` determines visibility. The enabled check
+`CanProduce(hash,false,true)` alone also succeeds for a hidden Sewer.
+Request legal builds with the native city operation. Use FinishProgress
+only after reading back the exact item at the head of the queue.
+
+* All five Quarter plots were legal at population one. The cities
+  rejected production before Craftsmanship and accepted it afterward
+  at 60 Production. Completed a Water Mill, two Wind Mills, a Herbalist
+  and a Textile Workshop after the relevant techs. Repeat the initial
+  tech visibility checks using both flags on the next build.
+* Improved the five Base and five Specialty resources. At ten citizens
+  the Guilds unlock exposed the three 160-cost building types. Humanism
+  exposed the Fashion House while the Café and Alchemist still needed
+  The Enlightenment. All five Stage 4 buildings cost 250. Completed
+  every Quarter building and all 15 host buildings via production,
+  including the prerequisite buildings for the Temple, Armory, University
+  and Zoos. Host districts used legal accelerated placement.
+* Checked the hidden buildings before and after each group of unlocks.
+  At full supply all 15 were present on the expected plots. All ten
+  district Service names appeared across 15 establishment notifications
+  with no unresolved braces. Three Thriving moments and First Service
+  registered. Using the native Manage Citizen command, worked two slots
+  per Quarter. Each worker plot reported 3 Food and 1 Culture for Bakers,
+  3 Culture and 3 Gold for Tailors or 3 Science and 3 Gold for Apothecaries.
+  All ten workers remained after the first turn.
+* On turn two the five cities all reported the same consumer/specialty
+  supply pairs. Pillaging Base gave 0/0, Specialty 1/0, Stage 2 alone
+  1/1, Stage 3 alone 0/1 and Stage 4 alone 1/0. All five repairs
+  returned all cities to 1/1 with the same Service locations, building
+  yields, plot Production and Gold and Housing. After Stage 4 repair
+  city 1516 briefly showed two entertainment Amenities instead of three.
+  The subsequent sample after the next repair was three.
+
+## Remaining coverage by phase
+
+**First pass.** Complete the Mill and early technology visibility checks,
+Storekeeper implementation and recovery, research, service loss, trade,
+notification, lens, city, recruitment and Civilopedia paths on standard
+rules. Check the normal AI opening.
+
+**Second pass.** Track ownership transitions, multiple Wonders in one
+city, the remaining unique replacements, unusual combinations of mods,
+nondefault map options, AI planner combinations, hotseat and two-client
+synchronization separately. Keep offline checks distinct from live evidence.
+
+### Open second-pass defect — Stage 4 income after transfer
+
+Use the standard-tree M&C run above. At turn ten transfer 834 from
+Brazil to Byzantium by gift, then recapture with a native melee attack
+and keep the city. The city ID changed from 196610 to 131073 to
+983042. The Workshop, Tailor, Fashion House and the three Service
+locations survived. Removing Cotton 893 cleared both supply flags
+and all three Service badges, and restoring it brought them back.
+
+* With the Amphitheater intact and nine citizens, the Fashion House
+  showed −1 Production and −1 Gold instead of +1 each. At eight
+  citizens the next turn the amounts were unchanged. Both city and
+  center plot reported the correct one-stack bit. Pillaging the
+  Amphitheater changed both payouts to −2 and repairing it restored
+  −1. City Production remained 14.859375 and Gold 20.109375. The
+  production breakdown omitted the Fashion House.
+* Gift 1516 to Korea. The Campus became a Seowon with the University
+  and Pharmacologist at 1576. Both Alchemist returns were zero instead
+  of two at population 12. Pillaging the University gave −2, with
+  zero again on repair. Both cities retained the discrepancy when
+  reloading turn eleven. Check a single transfer and active modifiers
+  during building recreation before attributing this to the Lua writer.
+* In the control gift of 1496 to Byzantium, Street Carnival and Zoo
+  disappeared. A legal Hippodrome at 1436 with an Arena and Zoo
+  restored the Service there. The Café returned 1 Production and
+  1 Gold at seven citizens, zero with the Zoo damaged, and 1 on repair.
+  The lost original district is a difference between the cases.
+
+### Independent review notes
+
+Gemini 4 Neon (`gemini-4-neon`) found no reliable standalone correction
+to the native percentage. It recommended retaining 10 pending a design
+decision. The decimal test and vanilla policy support this conclusion
+without proving the engine's exact conversion. Usage was 94.17 s,
+16.50735 AI credits, 60,740 input tokens (37,990 cached, 0 cache writes)
+and 6,075 output (4,676 reasoning).
+
+For transfers the same model suggested comparing a native yield attached
+to the receiving building with a City Center attachment and a player
+trait. Verify those lifetimes before moving any bindings. The observed
+bits already matched, so there is no evidence for a compensating Lua
+writer. Other payment ladders still need independent controls. Usage was
+201.52 s, 52.27848 AI credits, 527,657 input tokens (449,732 cached,
+0 cache writes) and 14,770 output (10,668 reasoning).
