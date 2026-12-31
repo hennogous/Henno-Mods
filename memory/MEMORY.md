@@ -1,3 +1,7 @@
+# [Economic policies and Governors, 1 January](../project/docs/workflows/economic-policies-20270101.md)
+
+Use the eight Economic cards and three additive Governor effects in design/gameplay/policies.md. Liang changes purchases only. Test promotion in place as well as reassignment. Preserve local supply for Services and exports and leave transaction Gold rates to Taxes & Politics.
+
 # [Gameplay QA, 31 December](../project/docs/workflows/gameplay-qa-20261231.md)
 
 Henno prioritises ordinary play before the edge cases. He approved flour

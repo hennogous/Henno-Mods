@@ -77,13 +77,6 @@ function CSC_RefreshBakersTradeRouteProperties()
         local state={Version=2,Turn=facts.turn,CityPlayerID=city.player,CityID=city.city,
             Revision=city.revision,CityX=city.x,CityY=city.y,HasBakersQuarter=0,
             OnStart='CSC_SetBakersTradeRouteProperties'}
-        if definitions.exportCard then
-            state.ArmyGoods=counts[key].armyGoods
-            state.ForeignSales=counts[key].foreignSales
-            for _,industry in ipairs(definitions.industries)do
-                state['ForeignSales_'..industry]=counts[key].salesByQuarter[industry] or 0
-            end
-        end
         if definitions.refrigeration then state.BakersImportingCities=counts[key].bakersImporters or 0 end
         for _,channel in ipairs(definitions.channels)do
             local count=counts[key].channels[channel.id]
@@ -159,7 +152,8 @@ end
 -- SQL supply modifiers can change without a CityPropertyChanged event.
 -- Recheck active routes after the improvement batch settles, so pillage,
 -- repair and newly improved inputs affect both deliveries and discoveries.
-for _, name in ipairs({"CityPropertyChanged", "ResearchCompleted", "CivicCompleted",
+for _, name in ipairs({"GovernmentPolicyChanged", "GovernmentPolicyObsoleted", "GovernmentChanged",
+    "CityPropertyChanged", "ResearchCompleted", "CivicCompleted",
     "ImprovementAddedToMap", "ImprovementChanged", "ImprovementRemovedFromMap",
     "CityTileOwnershipChanged", "UnitGreatPersonActivated"}) do
 	if Events[name] then Events[name].Add(CSC_OnBakersRouteRefreshEvent); end

@@ -339,7 +339,7 @@ Trade routes: Consumer goods
 Trade routes: Specialty goods
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SALES_CHAPTER_SPECIALTYTRADE_PARA_1
-- [ICON_Bullet] +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming [ICON_TradeRoute] Trade Route, and +1 of the Quarter's main yield and +1 [ICON_Amenities] Amenity to the origin city in return, if the specialty goods building is locally supplied and the origin city does not have a Quarter of this type.
+- [ICON_Bullet] +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from each incoming [ICON_TradeRoute] Trade Route, and +1 of the Quarter's main yield and +1 [ICON_Amenities] Amenity to the origin city in return, if the specialty goods building is locally supplied and the origin city does not have a Quarter of this type. With National Market, domestic routes can import specialty goods even if the origin has this Quarter.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_SERVICES_CHAPTER_CONTENT_TITLE
 Services

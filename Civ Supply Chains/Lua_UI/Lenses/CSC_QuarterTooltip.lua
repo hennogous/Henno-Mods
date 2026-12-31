@@ -378,19 +378,24 @@ local function ReadAdjacentPayments(totals, plot, city, payments)
     local buildings = city:GetBuildings()
     local neighbors = Map.GetAdjacentPlots(plot:GetX(), plot:GetY())
     local owner = city:GetOwner()
+    local remote = plot:GetProperty("CSC_PUTTING_OUT") == 1 and A.PlotsInBand(plot, 2, 2) or {}
     for _, index in ipairs(buildings:GetBuildingsAtLocation(plot:GetIndex())) do
         local rules = payments[index]
         if rules and buildings:HasBuilding(index) and not buildings:IsPillaged(index) then
-            for _, neighbor in ipairs(neighbors) do
-                if neighbor:GetOwner() == owner then
-                    for _, rule in ipairs(rules) do
-                        if MatchesPayment(rule, neighbor, owner) then
-                            Add(totals, rule.yield, rule.amount)
-                            if rule.rural and Active(city, "RURAL_CRAFTS") then Add(totals, "YIELD_PRODUCTION", 1) end
+            local function paymentsAt(sites, materialsOnly)
+                for _, neighbor in ipairs(sites) do
+                    if neighbor:GetOwner() == owner then
+                        for _, rule in ipairs(rules) do
+                            if (not materialsOnly or rule.tag) and MatchesPayment(rule, neighbor, owner) then
+                                Add(totals, rule.yield, rule.amount)
+                                if rule.rural and Active(city, "RURAL_CRAFTS") then Add(totals, "YIELD_PRODUCTION", 1) end
+                            end
                         end
                     end
                 end
             end
+            paymentsAt(neighbors, false)
+            paymentsAt(remote, true)
         end
     end
 end
@@ -605,8 +610,13 @@ function T.Format(snapshot, key, index)
         Add(specialists, "YIELD_PRODUCTION", workers * 2)
         Add(specialists, "YIELD_GOLD", workers)
     end
-    if Active(city, "EXPORT_BOUNTIES") then
-        Add(transactions, "YIELD_GOLD", 3 * (city:GetProperty("CSC_FOREIGN_SALES_" .. key) or 0))
+    Add(transactions, "YIELD_PRODUCTION", 2 * (plot:GetProperty("CSC_INTERNAL_SALES") or 0))
+    if Active(city, "INDUSTRIAL_SCHOOLS") then
+        for row in GameInfo.CSC_MaterialTransactionYields() do
+            if row.LegKey == "INPUT_ORDINARY" then
+                Add(transactions, row.YieldType, plot:GetProperty(row.TransactionId .. "_INPUT") or 0)
+            end
+        end
     end
     local maintenance = district.Maintenance or 0
     amenities = amenities + (district.Entertainment or 0)

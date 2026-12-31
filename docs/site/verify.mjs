@@ -133,7 +133,7 @@ const integrations = pages[pages.findIndex((p) => p.id === "design/materials") +
 assert.equal(integrations.id, "design/gameplay-integrations")
 assert.equal(integrations.parent, undefined)
 assert.deepEqual(integrations.sections.map(s => s.anchor), [
-  "pantheons", "eurekas-and-inspirations", "economic-policies", "military-policies", "great-people", "historic-moments",
+  "pantheons", "eurekas-and-inspirations", "economic-policies", "governor-promotions", "great-people", "historic-moments",
 ])
 const oldExtras = ["reference"]
 if (!fs.existsSync("dist/INDEX.HTML")) oldExtras.push("Extras")
@@ -148,7 +148,7 @@ for (const folder of oldExtras) {
 }
 const compatibility = load(read("extras/compatibility/index.html"))
 const grandEras = compatibility("#grand-eras").nextUntil("h3").text()
-for (const name of ["Alchemy", "Spinning Wheel", "Refrigeration", "Consumerism", "Cloth Halls", "Li Shizhen"])
+for (const name of ["Alchemy", "Spinning Wheel", "Refrigeration", "Consumerism", "Market Rights", "Li Shizhen"])
   assert(grandEras.includes(name), "Missing Grand Eras rule for " + name)
 assert(!fs.existsSync("dist/archive") && !fs.existsSync("dist/design/archive"))
 for (const name of fs.readdirSync("../../design/archive")) {

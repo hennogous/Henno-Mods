@@ -9,10 +9,6 @@ UPDATE Buildings SET PrereqTech = 'TECH_6T_CALENDAR' WHERE BuildingType = 'BUILD
 UPDATE Buildings SET PrereqTech = NULL, PrereqCivic = 'CIVIC_6T_MONASTICISM' WHERE BuildingType = 'BUILDING_CSC_APOTHECARIES_APOTHECARY';
 UPDATE Buildings SET PrereqTech = 'TECH_6T_ALCHEMY', PrereqCivic = NULL WHERE BuildingType = 'BUILDING_CSC_APOTHECARIES_ALCHEMIST';
 
--- Cloth Halls follows the Tailor. Pharmacopoeias stays at The Enlightenment
--- even though the Alchemist moves onto the technology tree.
-UPDATE Policies SET PrereqCivic = 'CIVIC_6T_ESTATES' WHERE PolicyType = 'POLICY_CSC_CLOTH_HALLS';
-
 -- Merchant Leagues opens the Bakery and its Market trade. Journeymen
 -- stays at Guilds, after both Merchant Leagues and Estates.
 UPDATE Policies SET PrereqCivic = 'CIVIC_6T_MERCHANT_LEAGUES' WHERE PolicyType = 'POLICY_CSC_MARKET_RIGHTS';

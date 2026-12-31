@@ -12,18 +12,6 @@ from pathlib import Path
 from test_parity import CODE, ROOT, TESTS, lua_value, untype
 
 
-CARDS = {
-    'DISTRICT_CSC_BAKERS_QUARTER': 'POLICY_CSC_ASSIZE_OF_BREAD',
-    'DISTRICT_CSC_TAILORS_QUARTER': 'POLICY_CSC_CLOTH_HALLS',
-    'DISTRICT_CSC_APOTHECARIES_QUARTER': 'POLICY_CSC_PHARMACOPOEIAS',
-}
-STANDARD_UNLOCKS = {
-    'POLICY_CSC_ASSIZE_OF_BREAD': 'CIVIC_FEUDALISM',
-    'POLICY_CSC_CLOTH_HALLS': 'CIVIC_MEDIEVAL_FAIRES',
-    'POLICY_CSC_PHARMACOPOEIAS': 'CIVIC_THE_ENLIGHTENMENT',
-}
-
-
 def compile_cards(db):
     db.executescript((CODE / 'CSC_AdjacencyProcessor.sql').read_text(encoding='utf-8-sig'))
     db.executescript((ROOT / 'Civ Supply Chains/Data/CSC_Policies.sql').read_text(encoding='utf-8-sig'))
@@ -31,35 +19,9 @@ def compile_cards(db):
 
 
 def check_cards(db):
-    # Follow the same direct policy -> district -> plot property path as
-    # Civ. No effect should pay on a reciprocal district or a transaction.
-    for district, card in CARDS.items():
-        if not db.execute('SELECT 1 FROM Districts WHERE DistrictType=?', (district,)).fetchone():
-            assert not db.execute('SELECT 1 FROM Policies WHERE PolicyType=?', (card,)).fetchone()
-            continue
-        row = db.execute('''SELECT Kind, PrereqCivic, GovernmentSlotType, Name, Description
-            FROM Policies JOIN Types ON Type=PolicyType WHERE PolicyType=?''', (card,)).fetchone()
-        assert tuple(row) == ('KIND_POLICY', STANDARD_UNLOCKS[card], 'SLOT_ECONOMIC', 'LOC_'+card+'_NAME', 'LOC_'+card+'_DESCRIPTION')
-        sources = list(db.execute("SELECT * FROM CSC_AdjacencyRules WHERE DistrictType=? AND ProvideType='SelfBonus'", (district,)))
-        assert {r['ID'] for r in sources} == {r[0] for r in db.execute(
-            'SELECT RuleId FROM CSC_QuarterAdjacencyCards WHERE PolicyType=?', (card,))}
-        steps = list(db.execute('''
-            SELECT K.Value, CAST(N.Value AS INT), CAST(A.Value AS INT), Y.Value
-            FROM PolicyModifiers P JOIN Modifiers M USING(ModifierId)
-            JOIN ModifierArguments A ON A.ModifierId=M.ModifierId AND A.Name='Amount'
-            JOIN ModifierArguments Y ON Y.ModifierId=M.ModifierId AND Y.Name='YieldType'
-            JOIN RequirementSetRequirements S ON S.RequirementSetId=M.SubjectRequirementSetId
-            JOIN RequirementArguments K ON K.RequirementId=S.RequirementId AND K.Name='PropertyName'
-            JOIN RequirementArguments N ON N.RequirementId=S.RequirementId AND N.Name='PropertyMinimum'
-            WHERE P.PolicyType=? AND M.ModifierType='MODIFIER_CSC_ADJ_ProvideToADJ'
-        ''', (card,)))
-        assert len(steps) == db.execute('SELECT COUNT(*) FROM PolicyModifiers WHERE PolicyType=?', (card,)).fetchone()[0]
-        assert {s[0] for s in steps} == {'CSC_ADJ_'+r['ID']+'_TOTAL' for r in sources}
-        for rule in sources:
-            payouts = [(n, a, y) for key, n, a, y in steps if key == 'CSC_ADJ_'+rule['ID']+'_TOTAL']
-            assert all(y == rule['YieldType'] for _, _, y in payouts)
-            for count in range(2 if rule['Rings'] == 0 else 7):
-                assert sum(a for n, a, _ in payouts if n <= count) == int(count * rule['YieldChange']), rule['ID']
+    assert not db.execute("SELECT RuleId FROM CSC_QuarterAdjacencyCards").fetchall()
+    assert not db.execute("""SELECT 1 FROM PolicyModifiers WHERE PolicyType LIKE 'POLICY_CSC_%'
+        AND ModifierId GLOB 'MOD_CSC_ADJ_*_NEIGHBOR_*'""").fetchall()
 
 
 EXPECTED = {
@@ -99,10 +61,6 @@ def database(source):
         original.backup(db)
     db.row_factory = sqlite3.Row
     db.create_function('Make_Hash', 1, lambda value: zlib.crc32(value.encode()))
-    # A cached Grand Eras game may already have moved Cloth Halls to Estates.
-    # Rebuild the three standard definitions in the in-memory copy first.
-    db.execute('PRAGMA foreign_keys=OFF')
-    db.executemany('DELETE FROM Policies WHERE PolicyType=?', [(card,) for card in CARDS.values()])
     db.commit()
     db.execute('PRAGMA foreign_keys=ON')
     old_violations = {tuple(r) for r in db.execute('PRAGMA foreign_key_check')}
@@ -111,6 +69,11 @@ def database(source):
     native = [tuple(r) for r in db.execute(unrelated)]
     for name in ('Schema', 'Sources'):
         db.executescript((CODE / f'CSC_Adjacency{name}.sql').read_text(encoding='utf-8-sig'))
+    # Frozen caches can still contain the retired Quarter cards. Reset only
+    # their compiled links in this disposable database before replaying SQL.
+    retired = ("POLICY_CSC_ASSIZE_OF_BREAD", "POLICY_CSC_CLOTH_HALLS", "POLICY_CSC_PHARMACOPOEIAS")
+    for table in ("CSC_QuarterAdjacencyCards", "PolicyModifiers"):
+        db.execute(f"DELETE FROM {table} WHERE PolicyType IN (?,?,?)", retired)
     policy_declarations(db)
     configs = {tuple(r) for r in db.execute('SELECT QuarterKey,DistrictType,PolicyType FROM CSC_QuarterPolicyAdjacencyConfig')}
     expected_configs = set(EXPECTED)
@@ -303,7 +266,7 @@ def lua_checks(db, policy_rules):
             cases += 1
     include('AdjacencyBonusSupport')
     materials = {'BAKERS': 'RESOURCE_WHEAT', 'TAILORS': 'RESOURCE_COTTON', 'APOTHECARIES': 'RESOURCE_COCOA'}
-    for district, card in CARDS.items():
+    for district in ("DISTRICT_CSC_"+q+"_QUARTER" for q in materials):
         if not g.GameInfo.Districts[district]:
             continue
         g.prepare(district, 'DISTRICT_COMMERCIAL_HUB', 2)
@@ -311,7 +274,7 @@ def lua_checks(db, policy_rules):
         quarter = district.split('_')[2]
         g.GameInfo.Resources[3] = lua.table_from({'ResourceType': materials[quarter]})
         g.Map.GetAdjacentPlot(g.center.x, g.center.y, 2).resource = 3
-        for policy, owner, multiplier in ((card, 1, 1), ('POLICY_TOWN_CHARTERS', 0, 1), (card, 0, 2), (None, 0, 1)):
+        for policy, owner, multiplier in (('POLICY_TOWN_CHARTERS', 1, 1), ('POLICY_TOWN_CHARTERS', 0, 1), (None, 0, 1)):
             lua.execute('activePolicies={}')
             if policy:
                 g.setPolicy(policy, owner)

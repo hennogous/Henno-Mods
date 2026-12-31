@@ -97,7 +97,6 @@ local income=R.Nominal(D,a,b,'DESTINATION');assert(income.YIELD_PRODUCTION==4)''
         self.vm().execute('''
 local d=D
 d.refrigeration=1
-d.exportCard=100
 local n=0
 for _,mill in ipairs({'WATER','WIND'})do
 for _,f in ipairs({0,1})do
@@ -107,13 +106,13 @@ for _,same in ipairs({0,1})do
 for _,bread in ipairs({0,1})do
 for _,cafe in ipairs({0,1})do
 local a={player=0,city=101,properties={},buildings={},quarters={DISTRICT_CSC_BAKERS_QUARTER=same==1}}
-local b={player=f,city=102,properties={CSC_BAKERS_STAGE_2_EFFECT_GROWTH=active,CSC_BAKERS_BAKERY_SUPPLIED=bread,CSC_BAKERS_CAFE_SUPPLIED=cafe},buildings={['BUILDING_CSC_BAKERS_'..mill..'_MILL']=intact==1,BUILDING_CSC_BAKERS_BAKERY=bread==1,BUILDING_CSC_BAKERS_CAFE=cafe==1},quarters={},bounties=true}
+local b={player=f,city=102,properties={CSC_BAKERS_STAGE_2_EFFECT_GROWTH=active,CSC_BAKERS_BAKERY_SUPPLIED=bread,CSC_BAKERS_CAFE_SUPPLIED=cafe},buildings={['BUILDING_CSC_BAKERS_'..mill..'_MILL']=intact==1,BUILDING_CSC_BAKERS_BAKERY=bread==1,BUILDING_CSC_BAKERS_CAFE=cafe==1},quarters={},nationalMarket=true}
 local ok=active*intact*(1-same)
 local goods=(bread+cafe)*(1-same)
 local aa=R.Nominal(d,a,b,'ORIGIN')
 local bb=R.Nominal(d,a,b,'DESTINATION')
 assert((aa.YIELD_FOOD or 0)==ok+goods and (aa.AMENITY or 0)==goods)
-assert((bb.YIELD_PRODUCTION or 0)==ok+goods and (bb.YIELD_GOLD or 0)==ok+goods+3*f*goods)
+assert((bb.YIELD_PRODUCTION or 0)==ok+goods and (bb.YIELD_GOLD or 0)==ok+goods)
 local x,y=R.CityKey(0,101),R.CityKey(f,102)
 local routes={}
 for i=1,31 do
@@ -128,8 +127,6 @@ for i=1,31 do
   imports=imports+c
  end end
  assert(imports==ok*i)
- assert(counts[y].foreignSales==goods*f*i)
- assert(counts[x].armyGoods==bread*(1-same)*(1-f))
  assert((counts[y].bakersImporters or 0)==(goods>0 and 1 or 0))
  n=n+1
 end
@@ -137,33 +134,31 @@ end end end end end end end
 assert(n==3968)
 ''')
 
-    def test_policy_goods_follow_destination_ownership_and_distinct_industries(self):
+    def test_national_market_is_a_domestic_specialty_exception(self):
         self.vm().execute('''
-D.exportCard=100
 local buyer,home,foreign=city(1,1),city(1,2),city(2,2)
 buyer.properties={}
 local cities={['1:1']=buyer,['1:2']=home,['2:2']=foreign}
 local domestic={origin='1:1',destination='1:2'}
 local international={origin='1:1',destination='2:2'}
-local function count(routes)return assert(R.Accumulate(routes,cities,D))end
-local s=count({international})
-assert(s['1:1'].armyGoods==0 and s['2:2'].foreignSales==4)
-assert(s['1:2'].armyGoods==2 and s['1:2'].foreignSales==0)
-foreign.bounties=true
-assert(R.Nominal(D,buyer,foreign,'DESTINATION').YIELD_GOLD==16)
-assert(R.Nominal(D,buyer,home,'DESTINATION').YIELD_GOLD==4)
-assert(amount(R.Economy(s,cities,D,2),2,'YIELD_GOLD')==16)
-local flows=assert(R.Forecast({cities=cities,routes={international}},D,2,10))
-assert(amount(flows,2,'YIELD_GOLD')==16)
-for _,flow in ipairs(flows)do assert(flow.finish==1) end
-s=count({domestic,domestic,international})
-assert(s['1:1'].armyGoods==2 and s['2:2'].foreignSales==4)
-home.buildings.BUILDING_CSC_BAKERS_BAKERY=false
-assert(count({domestic})['1:1'].armyGoods==1)
+buyer.quarters.DISTRICT_CSC_BAKERS_QUARTER=true
 buyer.quarters.DISTRICT_CSC_TAILORS_QUARTER=true
-s=count({domestic,international})
-assert(s['1:1'].armyGoods==0 and s['2:2'].foreignSales==2)
-assert(count({})['2:2'].foreignSales==0)
+for _,enabled in ipairs({false,true,false})do
+ buyer.nationalMarket=enabled
+ local totals=assert(R.Accumulate({domestic,international},cities,D))
+ local expected=enabled and 2 or 0
+ assert((R.Nominal(D,buyer,home,'DESTINATION').YIELD_GOLD or 0)==expected)
+ assert((R.Nominal(D,buyer,foreign,'DESTINATION').YIELD_GOLD or 0)==0)
+ for _,ch in ipairs(D.channels)do
+  local n=ch.stage==4 and enabled and 1 or 0
+  assert(totals['1:1'].channels[ch.id].ORIGIN==n)
+  assert(totals['1:2'].channels[ch.id].DESTINATION==n)
+  assert(totals['2:2'].channels[ch.id].DESTINATION==0)
+ end
+end
+buyer.nationalMarket=true
+home.properties.CSC_BAKERS_CAFE_SUPPLIED=0
+assert(R.Nominal(D,buyer,home,'DESTINATION').YIELD_GOLD==1)
 ''')
 
     def test_scanner_source_asymmetry_and_origin_quarter_flags_are_preserved(self):

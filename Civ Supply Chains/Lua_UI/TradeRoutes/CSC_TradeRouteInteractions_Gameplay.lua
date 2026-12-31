@@ -79,15 +79,6 @@ function CSC_SetBakersTradeRouteProperties(senderID, parameters)
         if not integer(value) or (field[1] == "HasBakersQuarter" and value > 1) then return; end
         if field[3] and #field[3] > 5 and value >= 2 * field[3][#field[3]] then return; end
     end
-    if definitions.exportCard then
-        local sales=0;
-        for _, channel in ipairs(definitions.channels) do
-            if channel.stage ~= 2 and not channel.domesticProperty then sales=sales+parameters[channel.exportField]; end
-        end
-        local total=0;
-        for _,key in ipairs(definitions.industries) do total=total+parameters['ForeignSales_'..key]; end
-        if parameters.ArmyGoods > 3 or parameters.ForeignSales > sales or parameters.ForeignSales ~= total then return; end
-    end
     if definitions.refrigeration then
         local exports = 0;
         for _, channel in ipairs(definitions.channels) do

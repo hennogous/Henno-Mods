@@ -58,7 +58,7 @@ A Cotton tile can help a Tailors’ Quarter before it has a Plantation. To see w
 
 **Customer city** — The city that owns the purchasing building or Wonder. Its population determines both sides of a population-based sale. Count each customer separately.
 
-**Incoming trade route** — A route ending in the Quarter’s city. A supplied stage 3 or 4 building can sell to the origin city if that city lacks the same type of Quarter. The origin receives the main yield and an Amenity for each eligible sale. Under the same origin restriction, a Mill with an active Storekeeper can also export flour for +1 Food at the origin. Flour grants no Amenity.
+**Incoming trade route** — A route ending in the Quarter’s city. A supplied stage 3 or 4 building can sell to the origin city if that city lacks the same type of Quarter. National Market lets domestic routes import specialty goods despite a matching Quarter. The origin receives the main yield and an Amenity for each eligible sale. Under the same origin restriction, a Mill with an active Storekeeper can also export flour for +1 Food at the origin. Flour grants no Amenity.
 
 ## People and Services
 

@@ -21,7 +21,7 @@ class InternationalTradeTests(unittest.TestCase):
         from route_fixture import bind
         bind(self.lua, database=getattr(self, 'route_database', None))
         self.lua.execute('''
-            GameInfo.Policies={POLICY_CSC_EXPORT_BOUNTIES={Index=100}};
+            GameInfo.Policies={POLICY_CSC_NATIONAL_MARKET={Index=100}};
             seller.owner=1;
             localSeller=addCity(12,10);foreignOrigin=addCity(13,10);foreignOrigin.owner=1;
             function supply(c)
@@ -38,7 +38,7 @@ class InternationalTradeTests(unittest.TestCase):
             function player(id)
                 return {GetID=function()return id;end,
                     GetCulture=function()return {IsPolicyActive=function(_,card)
-                        return card==100 and exporter==id end}end,
+                        return card==100 and cardOwner==id end}end,
                     GetTrade=function()return {GetInternationalYieldModifier=function()return 2;end};end,
                     GetCities=function()
                         return {FindID=function(_,cityID)
@@ -62,32 +62,17 @@ class InternationalTradeTests(unittest.TestCase):
         load(self.lua, 'TradeRoutes/CSC_TradeRouteInteractions_Gameplay.lua')
         load(self.lua, 'TradeRoutes/CSC_TradeRouteInteractions.lua')
 
-    def test_industry_cards_use_distinct_goods_and_the_sellers_policy(self):
+    def test_national_market_is_domestic_specialty_only_and_reversible(self):
         lua = self.lua
-        lua.execute('Events.TradeRouteActivityChanged.Fire();routeUpdate(0);deliver()')
-        self.assertEqual(lua.eval("customer:GetProperty('CSC_ARMY_GOODS')"), 2)
-        self.assertEqual(lua.eval("foreignOrigin:GetProperty('CSC_ARMY_GOODS') or 0"), 0)
-        self.assertEqual(lua.eval("localSeller:GetProperty('CSC_FOREIGN_SALES')"), 4)
-        self.assertEqual(lua.eval("seller:GetProperty('CSC_FOREIGN_SALES_BIT_4')"), 1)
-        self.assertEqual(lua.eval("seller:GetProperty('CSC_FOREIGN_SALES_TAILORS')"), 2)
-        load(lua, 'TradeRoutes/CSC_BTS_TradeRoutePreviewSupport.lua')
-        lua.execute('''
-            FOOD_INDEX=0;PRODUCTION_INDEX=1;GOLD_INDEX=2;SCIENCE_INDEX=3;CULTURE_INDEX=4;FAITH_INDEX=5
-            function preview(owner,route)
-                exporter=owner
-                local yields={}
-                CSC_BTS_ApplyBakersTradeRoutePreview(route,yields,nil,false,'Destination')
-                return yields[GOLD_INDEX]
-            end
-        ''')
-        self.assertEqual(lua.eval('preview(1,international)'),16)
-        self.assertEqual(lua.eval('preview(0,international)'),4)
-        self.assertEqual(lua.eval('preview(0,domestic)'),4)
-        lua.execute('customer.routes={international};Events.TradeRouteActivityChanged.Fire();routeUpdate(0);deliver()')
-        self.assertEqual(lua.eval("customer:GetProperty('CSC_ARMY_GOODS')"),0)
-        lua.execute('customer.routes={};Events.TradeRouteActivityChanged.Fire();routeUpdate(0);deliver()')
-        self.assertEqual(lua.eval("seller:GetProperty('CSC_FOREIGN_SALES')"),0)
-        self.assertEqual(lua.eval("seller:GetProperty('CSC_FOREIGN_SALES_BIT_4')"),0)
+        lua.execute("addDistrict(customer,'DISTRICT_CSC_BAKERS_QUARTER',1,0)")
+        for owner, expected in ((1, 0), (0, 1), (None, 0)):
+            lua.globals().cardOwner = owner
+            lua.execute('Events.TradeRouteActivityChanged.Fire();routeUpdate(0);deliver()')
+            for city, name, amount in [
+                ('customer', 'IMPORT_CONSUMER', 0), ('customer', 'IMPORT_SPECIALTY', expected),
+                ('seller', 'EXPORT_CAFE', 0), ('localSeller', 'EXPORT_CAFE', 1 + expected),
+            ]:
+                self.assertEqual(lua.eval(f"{city}:GetProperty('CSC_BAKERS_{name}_ROUTE') or 0"), amount)
 
     def test_cross_owner_routes_pay_both_players_and_stack_with_domestic_routes(self):
         lua = self.lua

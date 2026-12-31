@@ -68,35 +68,17 @@ Your alchemists have opened their workshops to university scholars. By weighing 
 
 ### Economic Policies
 
-## LOC_POLICY_CSC_ASSIZE_OF_BREAD_NAME
-Assize of Bread
+## LOC_POLICY_CSC_GUILD_CHARTERS_NAME
+Guild Charters
 
-## LOC_POLICY_CSC_ASSIZE_OF_BREAD_DESCRIPTION
-+100% Bakers' Quarter adjacency bonuses.
-
-## LOC_POLICY_CSC_CLOTH_HALLS_NAME
-Cloth Halls
-
-## LOC_POLICY_CSC_CLOTH_HALLS_DESCRIPTION
-+100% Tailors' Quarter adjacency bonuses.
-
-## LOC_POLICY_CSC_PHARMACOPOEIAS_NAME
-Pharmacopoeias
-
-## LOC_POLICY_CSC_PHARMACOPOEIAS_DESCRIPTION
-+100% Apothecaries' Quarter adjacency bonuses.
+## LOC_POLICY_CSC_GUILD_CHARTERS_DESCRIPTION
++20% [ICON_Production] Production towards Quarters and their buildings.
 
 ## LOC_POLICY_CSC_RURAL_CRAFTS_NAME
 Rural Crafts
 
 ## LOC_POLICY_CSC_RURAL_CRAFTS_DESCRIPTION
-+1 [ICON_Production] Production for each sale of [ICON_CSC_BASE] Base Materials to a Quarter.
-
-## LOC_POLICY_CSC_MARKET_RIGHTS_NAME
-Market Rights
-
-## LOC_POLICY_CSC_MARKET_RIGHTS_DESCRIPTION
-Markets provide +1 [ICON_Amenities] Amenity for each different type of consumer goods purchased from adjacent Quarters (up to +3).
+Materials improvements gain +1 [ICON_Production] Production per sale to a Quarter.
 
 ## LOC_POLICY_CSC_JOURNEYMEN_NAME
 Journeymen
@@ -104,25 +86,35 @@ Journeymen
 ## LOC_POLICY_CSC_JOURNEYMEN_DESCRIPTION
 +2 [ICON_Production] Production and +1 [ICON_Gold] Gold per Citizen working in a Quarter.
 
-## LOC_POLICY_CSC_EXPORT_BOUNTIES_NAME
-Export Bounties
+## LOC_POLICY_CSC_MARKET_RIGHTS_NAME
+Market Rights
 
-## LOC_POLICY_CSC_EXPORT_BOUNTIES_DESCRIPTION
-+3 [ICON_Gold] Gold for each sale of consumer or specialty goods through an incoming international [ICON_TradeRoute] Trade Route.
+## LOC_POLICY_CSC_MARKET_RIGHTS_DESCRIPTION
+Markets provide +1 [ICON_Amenities] Amenity per adjacent Quarter selling them consumer goods (up to +3).
+
+## LOC_POLICY_CSC_INDUSTRIAL_SCHOOLS_NAME
+Industrial Schools
+
+## LOC_POLICY_CSC_INDUSTRIAL_SCHOOLS_DESCRIPTION
+Quarter buildings gain +1 of their Quarter’s main yield per Materials purchase.
+
+## LOC_POLICY_CSC_NATIONAL_MARKET_NAME
+National Market
+
+## LOC_POLICY_CSC_NATIONAL_MARKET_DESCRIPTION
+Domestic [ICON_TradeRoute] Trade Routes can import specialty goods even when the origin city has the corresponding Quarter.
+
+## LOC_POLICY_CSC_MECHANICS_INSTITUTES_NAME
+Mechanics’ Institutes
+
+## LOC_POLICY_CSC_MECHANICS_INSTITUTES_DESCRIPTION
++2 [ICON_Science] Science per district hosting at least one active Service.
 
 ## LOC_POLICY_CSC_GREAT_EXHIBITIONS_NAME
 Great Exhibitions
 
 ## LOC_POLICY_CSC_GREAT_EXHIBITIONS_DESCRIPTION
-+6 [ICON_Tourism] Tourism from each specialty goods building supporting at least one active Service.
-
-### Military Policies
-
-## LOC_POLICY_CSC_ARMY_COMMISSARIAT_NAME
-Army Commissariat
-
-## LOC_POLICY_CSC_ARMY_COMMISSARIAT_DESCRIPTION
-+10% [ICON_Production] Production toward land combat units for each different type of consumer goods supplied locally or imported through domestic [ICON_TradeRoute] Trade Routes (up to +30%).
++3 [ICON_Tourism] Tourism per active Service.
 
 ### Historic Moments
 
@@ -154,3 +146,14 @@ Grapes
 
 ## LOC_CSC_AI_PLACEMENT_NAME
 Supply Chain Planning
+
+## Governor promotion additions
+mode: raw
+
+-- Retain the localized promotion and any wording from earlier integrations.
+UPDATE LocalizedText SET Text = Text || '[NEWLINE][NEWLINE]Putting-Out System allows Quarter buildings in this city to buy Materials from up to two tiles away. Services and exports still require adjacent Materials.'
+WHERE Language = 'en_US' AND Tag = 'LOC_GOVERNOR_PROMOTION_ZONING_COMMISSIONER_DESCRIPTION';
+UPDATE LocalizedText SET Text = Text || '[NEWLINE][NEWLINE]Division of Labour gives Stage 2 buildings +2 [ICON_Production] Production per sale within their own Quarter.'
+WHERE Language = 'en_US' AND Tag = 'LOC_GOVERNOR_PROMOTION_RESOURCE_MANAGER_INDUSTRIALIST_DESCRIPTION';
+UPDATE LocalizedText SET Text = Text || '[NEWLINE][NEWLINE]Court Patronage doubles the yields customers in this city receive from specialty goods purchases.'
+WHERE Language = 'en_US' AND Tag = 'LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION';

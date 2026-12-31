@@ -28,9 +28,9 @@ class ContractTests(unittest.TestCase):
         self.rejects("pantheons", """UPDATE RequirementSets SET RequirementSetType='REQUIREMENTSET_TEST_ALL'
             WHERE RequirementSetId='REQSET_CSC_BAKERS_PANTHEON_MATERIAL'""", "Lady of the Hearth")
 
-    def test_policy_checks_rounded_steps(self):
+    def test_policy_checks_specialty_input_rate(self):
         self.rejects("policies", """UPDATE ModifierArguments SET Value=2 WHERE Name='Amount'
-            AND ModifierId LIKE '%TAILORS_RIVER%NEIGHBOR_2'""", "CLOTH_HALLS extra yields")
+            AND ModifierId = 'MOD_CSC_CARD_SCHOOL_SPEC_1'""", "INDUSTRIAL_SCHOOLS payouts")
 
     def test_grand_eras_does_not_use_standard_boost(self):
         self.rejects("boosts", """UPDATE Boosts SET NumItems=1

@@ -405,7 +405,10 @@ local function CSC_ScanStage4Transactions(cityStates, stateKeys)
 						local quantity = math.floor((partner.City:GetPopulation() or 0) / transaction.Step) * transaction.Amount;
 						for _, output in ipairs(transaction.Outputs) do
 							local recipient = output.Recipient == "SOURCE" and seller or partner;
-							recipient.Stage4Returns[output.Property] = (recipient.Stage4Returns[output.Property] or 0) + quantity;
+							-- Court Patronage follows the venue across city borders.
+							-- Multiplying quantity upstream would also pay the seller.
+							local patronage = output.Recipient == "PARTNER" and (partner.City:GetProperty("CSC_COURT_PATRONAGE") or 0) > 0;
+							recipient.Stage4Returns[output.Property] = (recipient.Stage4Returns[output.Property] or 0) + quantity * (patronage and 2 or 1);
 						end
 					end
 				end
@@ -436,7 +439,7 @@ local function CSC_CreateReturnStates(ownerID)
 						Stage3PopulationByProperty = {},
 						Stage3TargetYieldByProperty = {},
 						Stage3TransactionsSeen = {},
-						MarketIndustries = {},
+						MarketSuppliers = {},
 
 						Stage4Returns = {},
 					};
@@ -507,9 +510,9 @@ local function CSC_MarkStage3CustomerTransaction(cityStates, sellerRecord, pCust
 		(sellerState.Stage3PopulationByProperty[populationProperty] or 0) + customerPopulation;
 	local customerKey = CSC_GetCityStateKey(pCustomerCity:GetOwner(), pCustomerCity:GetID());
 	-- Market Rights follows ordinary purchases, including unique Markets and
-	-- cross-city neighbors. Two sellers of the same goods count only once.
+	-- cross-city neighbors. Each adjacent Quarter counts once, including repeat goods.
 	if transaction.Market and cityStates[customerKey] then
-		cityStates[customerKey].MarketIndustries[transaction.SellerDistrictIndex] = true;
+		cityStates[customerKey].MarketSuppliers[sellerState.City:GetID() .. ":" .. transaction.SellerDistrictIndex] = true;
 	end
 	for _, output in ipairs(transaction.Outputs) do
 		local recipient = output.Recipient == "SOURCE" and sellerState or cityStates[customerKey];
@@ -592,7 +595,7 @@ local function CSC_WriteReturnState(cityState)
 	local pCityCenterPlot = Map.GetPlot(pCity:GetX(), pCity:GetY());
 	local cityPopulation = pCity:GetPopulation() or 0;
 	local kinds = 0;
-	for _ in pairs(cityState.MarketIndustries) do kinds = kinds + 1; end
+	for _ in pairs(cityState.MarketSuppliers) do kinds = kinds + 1; end
 	CSC_SetPropertyIfChanged(pCityCenterPlot, "CSC_MARKET_GOODS", math.min(3, kinds));
 	for _, propertyName in ipairs(stage3Populations) do
 		local population = cityState.Stage3PopulationByProperty[propertyName] or 0;
@@ -703,6 +706,10 @@ end
 
 -- Saved properties remain intact during local loading/rejoining. The next
 -- synchronized turn or relevant gameplay change recomputes them on every peer.
+
+for _, name in ipairs({"GovernorAssigned", "GovernorChanged", "GovernorPromoted", "GovernorEstablished", "GovernorEjected"}) do
+    if Events[name] then Events[name].Add(CSC_RefreshCustomerPopulationReturns); end
+end
 
 --=================================================================================================================
 --=================================================================================================================

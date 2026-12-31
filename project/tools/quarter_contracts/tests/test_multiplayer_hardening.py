@@ -117,6 +117,103 @@ def world(reverse=False):
 
 
 class MultiplayerHardeningTests(unittest.TestCase):
+    def test_service_cards_distinguish_occupations_districts_and_wonders(self):
+        lua = world()
+        lua.execute('''
+            include=function()end
+            GameInfo.CSC_MaterialTransactions=fixtureInfo({})
+            GameInfo.CSC_QuarterWonderServices=fixtureInfo({{ActivationProperty='WONDER_READY'}})
+            GameInfo.Buildings=fixtureInfo({
+                {BuildingType='BUILDING_CSC_A_SERVICE',PrereqDistrict='DISTRICT_HOLY_SITE'},
+                {BuildingType='BUILDING_CSC_B_SERVICE',PrereqDistrict='DISTRICT_HOLY_SITE'},
+                {BuildingType='BUILDING_CSC_C_SERVICE',PrereqDistrict='DISTRICT_WONDER'},
+            })
+        ''')
+        load(lua, 'ArtProperties/CSC_ArtProperties.lua')
+        lua.execute('''
+            local host=customer.properties
+            local function check(districts,services)
+                CSC_RefreshCityArtProperties(customer)
+                assert((customer.center:GetProperty('CSC_SERVICE_HOSTS') or 0)==districts)
+                assert((customer.center:GetProperty('CSC_ACTIVE_SERVICES') or 0)==services)
+                assert((customer.center:GetProperty('CSC_ACTIVE_SERVICES_BIT_2') or 0)==math.floor(services/2))
+            end
+            -- Two sources for one occupation still count once.
+            host.CSC_HOST_BUILDING_CSC_A_SERVICE=2
+            check(1,1)
+            host.CSC_HOST_BUILDING_CSC_B_SERVICE=1
+            check(1,2)
+            host.CSC_HOST_BUILDING_CSC_C_SERVICE=1
+            host.WONDER_READY=1
+            check(1,3)
+            host.CSC_HOST_BUILDING_CSC_A_SERVICE=0
+            host.CSC_HOST_BUILDING_CSC_B_SERVICE=0
+            check(0,1)
+            host.WONDER_READY=0
+            check(0,0)
+        ''')
+
+    def test_removing_liangs_quarter_clears_distant_sales_for_the_correct_industry(self):
+        lua = world()
+        lua.execute('''
+            GameInfo.Buildings.BUILDING_CSC_BAKERS_CAFE.PrereqDistrict='DISTRICT_CSC_BAKERS_QUARTER'
+            GameInfo.Buildings.BUILDING_CSC_TAILORS_FASHION_HOUSE.PrereqDistrict='DISTRICT_CSC_TAILORS_QUARTER'
+            GameInfo.CSC_QuarterFlowBuildings=fixtureInfo({
+                {QuarterKey='BAKERS', Stage=4, BuildingType='BUILDING_CSC_BAKERS_CAFE'},
+                {QuarterKey='TAILORS', Stage=4, BuildingType='BUILDING_CSC_TAILORS_FASHION_HOUSE'},
+            })
+            local districts=seller:GetDistricts()
+            districts.GetDistrictByType=function(_,i)
+                local d=districts:GetDistrict(i)
+                d.IsComplete=function()return true end
+                return d
+            end
+            seller.GetDistricts=function()return districts end
+            site=Map.GetPlot(0,0)
+            site.GetOwner=function()return 0 end
+            site.GetDistrictType=function()return seller.districts[5] and 5 or -1 end
+            site.GetWorkerCount=function()return 0 end
+            supplier=Map.GetPlot(2,0)
+            supplier.GetOwner=site.GetOwner
+            supplier.GetImprovementType=function()return 1 end
+            supplier.IsImprovementPillaged=function()return false end
+            Map.GetAdjacentPlot=function()return nil end
+            CSC_Adjacency={PlotsInBand=function(p,min,max)
+                assert(p==site and min==2 and max==2)
+                return {supplier}
+            end}
+        ''')
+        load(lua, 'ArtProperties/CSC_ArtProperties.lua')
+        lua.execute('''
+            local buyers='BUILDING_CSC_TAILORS_FASHION_HOUSE_CSC_BUYERS'
+            seller.properties.CSC_PUTTING_OUT=1
+            Events.GovernorPromoted.Fire(0)
+            assert(supplier:GetProperty(buyers)==1)
+            assert(supplier:GetProperty(buyers..'_REMOTE')==site:GetIndex())
+            seller.districts[5]=nil
+            Events.DistrictRemovedFromMap.Fire(0,5,9,0,0)
+            assert(site:GetProperty('CSC_PUTTING_OUT')==0)
+            assert(supplier:GetProperty(buyers)==0)
+            assert(supplier:GetProperty(buyers..'_REMOTE')==-1)
+        ''')
+
+    def test_patronage_follows_the_customer_only(self):
+        lua = world()
+        load(lua, 'CustomerPopulationReturns/CSC_CustomerPopulationReturns.lua')
+        lua.execute('''
+            local function check(factor)
+                Events.GovernorChanged.Fire(0)
+                assert(customer:GetProperty('CSC_TAILORS_STAGE_4_AMPHITHEATER_CULTURE_RETURN')==2*factor)
+                assert(seller:GetProperty('CSC_TAILORS_STAGE_4_FASHION_HOUSE_RETURN')==4)
+            end
+            check(1)
+            customer.properties.CSC_COURT_PATRONAGE=1
+            check(2)
+            customer.properties.CSC_COURT_PATRONAGE=0
+            seller.properties.CSC_COURT_PATRONAGE=1
+            check(1)
+        ''')
+
     def test_pillage_refreshes_the_defenders_other_cities_after_sql_settles(self):
         lua = world()
         lua.execute('''

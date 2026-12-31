@@ -25,24 +25,22 @@ VALUES  (   'en_US',    'LOC_BELIEF_CSC_BAKERS_NAME',                          '
         (   'en_US',    'LOC_CSC_OPERA_BALLET_STORY',                          'Your dressmakers have outfitted an entire company of dancers. A composer in the audience has begun writing music for their next performance.'   ),
         (   'en_US',    'LOC_CSC_CHEMISTRY_TRIGGER',                           'Have a supplied Alchemist adjacent to a University.'   ),
         (   'en_US',    'LOC_CSC_CHEMISTRY_STORY',                             'Your alchemists have opened their workshops to university scholars. By weighing each ingredient and repeating the experiments, they can now predict how substances will react.'   ),
-        (   'en_US',    'LOC_POLICY_CSC_ASSIZE_OF_BREAD_NAME',                 'Assize of Bread'   ),
-        (   'en_US',    'LOC_POLICY_CSC_ASSIZE_OF_BREAD_DESCRIPTION',          '+100% Bakers'' Quarter adjacency bonuses.'   ),
-        (   'en_US',    'LOC_POLICY_CSC_CLOTH_HALLS_NAME',                     'Cloth Halls'   ),
-        (   'en_US',    'LOC_POLICY_CSC_CLOTH_HALLS_DESCRIPTION',              '+100% Tailors'' Quarter adjacency bonuses.'   ),
-        (   'en_US',    'LOC_POLICY_CSC_PHARMACOPOEIAS_NAME',                  'Pharmacopoeias'   ),
-        (   'en_US',    'LOC_POLICY_CSC_PHARMACOPOEIAS_DESCRIPTION',           '+100% Apothecaries'' Quarter adjacency bonuses.'   ),
+        (   'en_US',    'LOC_POLICY_CSC_GUILD_CHARTERS_NAME',                  'Guild Charters'   ),
+        (   'en_US',    'LOC_POLICY_CSC_GUILD_CHARTERS_DESCRIPTION',           '+20% [ICON_Production] Production towards Quarters and their buildings.'   ),
         (   'en_US',    'LOC_POLICY_CSC_RURAL_CRAFTS_NAME',                    'Rural Crafts'   ),
-        (   'en_US',    'LOC_POLICY_CSC_RURAL_CRAFTS_DESCRIPTION',             '+1 [ICON_Production] Production for each sale of [ICON_CSC_BASE] Base Materials to a Quarter.'   ),
-        (   'en_US',    'LOC_POLICY_CSC_MARKET_RIGHTS_NAME',                   'Market Rights'   ),
-        (   'en_US',    'LOC_POLICY_CSC_MARKET_RIGHTS_DESCRIPTION',            'Markets provide +1 [ICON_Amenities] Amenity for each different type of consumer goods purchased from adjacent Quarters (up to +3).'   ),
+        (   'en_US',    'LOC_POLICY_CSC_RURAL_CRAFTS_DESCRIPTION',             'Materials improvements gain +1 [ICON_Production] Production per sale to a Quarter.'   ),
         (   'en_US',    'LOC_POLICY_CSC_JOURNEYMEN_NAME',                      'Journeymen'   ),
         (   'en_US',    'LOC_POLICY_CSC_JOURNEYMEN_DESCRIPTION',               '+2 [ICON_Production] Production and +1 [ICON_Gold] Gold per Citizen working in a Quarter.'   ),
-        (   'en_US',    'LOC_POLICY_CSC_EXPORT_BOUNTIES_NAME',                 'Export Bounties'   ),
-        (   'en_US',    'LOC_POLICY_CSC_EXPORT_BOUNTIES_DESCRIPTION',          '+3 [ICON_Gold] Gold for each sale of consumer or specialty goods through an incoming international [ICON_TradeRoute] Trade Route.'   ),
+        (   'en_US',    'LOC_POLICY_CSC_MARKET_RIGHTS_NAME',                   'Market Rights'   ),
+        (   'en_US',    'LOC_POLICY_CSC_MARKET_RIGHTS_DESCRIPTION',            'Markets provide +1 [ICON_Amenities] Amenity per adjacent Quarter selling them consumer goods (up to +3).'   ),
+        (   'en_US',    'LOC_POLICY_CSC_INDUSTRIAL_SCHOOLS_NAME',              'Industrial Schools'   ),
+        (   'en_US',    'LOC_POLICY_CSC_INDUSTRIAL_SCHOOLS_DESCRIPTION',       'Quarter buildings gain +1 of their Quarter’s main yield per Materials purchase.'   ),
+        (   'en_US',    'LOC_POLICY_CSC_NATIONAL_MARKET_NAME',                 'National Market'   ),
+        (   'en_US',    'LOC_POLICY_CSC_NATIONAL_MARKET_DESCRIPTION',          'Domestic [ICON_TradeRoute] Trade Routes can import specialty goods even when the origin city has the corresponding Quarter.'   ),
+        (   'en_US',    'LOC_POLICY_CSC_MECHANICS_INSTITUTES_NAME',            'Mechanics’ Institutes'   ),
+        (   'en_US',    'LOC_POLICY_CSC_MECHANICS_INSTITUTES_DESCRIPTION',     '+2 [ICON_Science] Science per district hosting at least one active Service.'   ),
         (   'en_US',    'LOC_POLICY_CSC_GREAT_EXHIBITIONS_NAME',               'Great Exhibitions'   ),
-        (   'en_US',    'LOC_POLICY_CSC_GREAT_EXHIBITIONS_DESCRIPTION',        '+6 [ICON_Tourism] Tourism from each specialty goods building supporting at least one active Service.'   ),
-        (   'en_US',    'LOC_POLICY_CSC_ARMY_COMMISSARIAT_NAME',               'Army Commissariat'   ),
-        (   'en_US',    'LOC_POLICY_CSC_ARMY_COMMISSARIAT_DESCRIPTION',        '+10% [ICON_Production] Production toward land combat units for each different type of consumer goods supplied locally or imported through domestic [ICON_TradeRoute] Trade Routes (up to +30%).'   ),
+        (   'en_US',    'LOC_POLICY_CSC_GREAT_EXHIBITIONS_DESCRIPTION',        '+3 [ICON_Tourism] Tourism per active Service.'   ),
         (   'en_US',    'LOC_MOMENT_CSC_FIRST_SERVICE',                        'First Service Established'   ),
         (   'en_US',    'LOC_MOMENT_CSC_FIRST_SERVICE_DESCRIPTION',            'Activate your civilization''s first Service in any Quarter.'   ),
         (   'en_US',    'LOC_MOMENT_CSC_FIRST_SERVICE_INSTANCE_DESCRIPTION',   'A bell rings in {1_CityName}. The clerk opens a fresh ledger and writes in the name of the first customer.'   ),
@@ -52,3 +50,12 @@ VALUES  (   'en_US',    'LOC_BELIEF_CSC_BAKERS_NAME',                          '
         (   'en_US',    'LOC_CLASS_CSC_SALES_NAME',                            '[ICON_CSC_SALES] Sales'   ),
         (   'en_US',    'LOC_RESOURCE_WINE_NAME',                              'Grapes'   ),
         (   'en_US',    'LOC_CSC_AI_PLACEMENT_NAME',                           'Supply Chain Planning'   );
+
+-- Governor promotion additions
+-- Retain the localized promotion and any wording from earlier integrations.
+UPDATE LocalizedText SET Text = Text || '[NEWLINE][NEWLINE]Putting-Out System allows Quarter buildings in this city to buy Materials from up to two tiles away. Services and exports still require adjacent Materials.'
+WHERE Language = 'en_US' AND Tag = 'LOC_GOVERNOR_PROMOTION_ZONING_COMMISSIONER_DESCRIPTION';
+UPDATE LocalizedText SET Text = Text || '[NEWLINE][NEWLINE]Division of Labour gives Stage 2 buildings +2 [ICON_Production] Production per sale within their own Quarter.'
+WHERE Language = 'en_US' AND Tag = 'LOC_GOVERNOR_PROMOTION_RESOURCE_MANAGER_INDUSTRIALIST_DESCRIPTION';
+UPDATE LocalizedText SET Text = Text || '[NEWLINE][NEWLINE]Court Patronage doubles the yields customers in this city receive from specialty goods purchases.'
+WHERE Language = 'en_US' AND Tag = 'LOC_GOVERNOR_PROMOTION_MERCHANT_TAX_COLLECTOR_DESCRIPTION';

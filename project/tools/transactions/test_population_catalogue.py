@@ -226,14 +226,16 @@ class PopulationCatalogue(unittest.TestCase):
                 # with the unchanged reference, including damage and capture.
                 for phase, cities in result.items():
                     for index, city in enumerate(cities):
-                        kinds = 2 if index == 2 else 0  # two Bakeries and one Tailor
+                        suppliers = 3 if index == 2 else 0  # two Bakeries and one Tailor
                         if phase == "after":
                             if scenario in ("partner_buildings_pillaged", "source_district_pillaged",
                                             "source_building_pillaged", "capture", "remove"):
-                                kinds = 0
+                                suppliers = 0
+                            elif scenario == "one_supplier_removed" and index == 2:
+                                suppliers = 2
                             elif scenario == "same_city_market" and index == 0:
-                                kinds = 1
-                        self.assertEqual(city["plot"].pop("CSC_MARKET_GOODS", 0), kinds)
+                                suppliers = 1
+                        self.assertEqual(city["plot"].pop("CSC_MARKET_GOODS", 0), suppliers)
                 self.assertEqual(digest(result),sha)
                 db.close()
 

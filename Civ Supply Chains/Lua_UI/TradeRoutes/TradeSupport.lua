@@ -81,6 +81,15 @@ ScoreFunctionByID[SORT_BY_ID.DESTINATION_NAME]    = function(a) return GetDestin
 local m_LocalPlayerRunningRoutes    :table  = {};   -- Tracks local players active routes (turns remaining)
 local m_TradersAutomatedSettings    :table  = {};   -- Tracks traders, and if they are automated
 local m_Cache                       :table  = {};   -- Cache for all route info
+-- National Market can change a route between two openings in the same turn.
+-- Drop the per-route yields too, since the preview can read them before sorting.
+local function CSC_ResetPolicyRouteCache()
+    m_Cache = {};
+end
+for _, name in ipairs({"GovernmentPolicyChanged", "GovernmentPolicyObsoleted", "GovernmentChanged"}) do
+    if Events and Events[name] then Events[name].Add(CSC_ResetPolicyRouteCache); end
+end
+
 local m_lastEraKnown                :number = -1;   -- Saves the last known era to detect an era change
 
 local m_TradeRouteLens:number = UILens.CreateLensLayerHash("TradeRoutes");

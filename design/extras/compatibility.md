@@ -49,7 +49,6 @@ Enable [6T – Grand Eras](https://steamcommunity.com/sharedfiles/filedetails/?i
 | Bakery | Guilds | Merchant Leagues |
 | Market Rights | Medieval Faires | Merchant Leagues |
 | Tailor | Guilds | Estates |
-| Cloth Halls | Medieval Faires | Estates |
 | Herbalist | Irrigation | Calendar |
 | Apothecary | Guilds | Monasticism |
 | Alchemist | The Enlightenment | Alchemy |
@@ -59,7 +58,7 @@ Enable [6T – Grand Eras](https://steamcommunity.com/sharedfiles/filedetails/?i
 | Surgeon | Gunpowder | Metal Casting |
 | Pharmacologist | Chemistry | Medicine |
 
-**Policies.** In the standard game, Medieval Faires unlocks both Market Rights and Cloth Halls. Grand Eras pairs **Market Rights** with the Bakery at Merchant Leagues and **Cloth Halls** with the Tailor at Estates. Both civics lead to Guilds, where **Journeymen** unlocks on both trees. All other [[design/gameplay-integrations#economic-policies|supply chain policies]] keep their standard civic.
+**Policies.** Grand Eras pairs **Market Rights** with the Bakery at Merchant Leagues. The Tailor unlocks at Estates. Both civics lead to Guilds, where **Journeymen** unlocks on both trees. All other [[design/gameplay-integrations#economic-policies|economic policies]] keep their standard civics.
 
 The Grand Eras research trees show when each Service unlocks. The Dockmaster’s naval Production bonus also covers the added Post-Classical era.
 

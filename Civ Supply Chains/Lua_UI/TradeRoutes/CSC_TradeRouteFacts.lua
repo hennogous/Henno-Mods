@@ -85,9 +85,9 @@ function A.New(info,definitions)
             revision=city:GetProperty('CSC_TRADE_ROUTE_REVISION')or 0,
             quarters={},properties={},buildings={},counts={}}
         result.key=assert(R.CityKey(result.player,result.city))
-        if definitions.exportCard then
+        if definitions.nationalMarket then
             local player=Players[result.player]
-            result.bounties=player and player:GetCulture():IsPolicyActive(definitions.exportCard)
+            result.nationalMarket=player and player:GetCulture():IsPolicyActive(definitions.nationalMarket)
         end
         local districts,buildings=city:GetDistricts(),city:GetBuildings()
         for _,channel in ipairs(definitions.channels)do

@@ -23,14 +23,21 @@ INSERT INTO Units VALUES ('UNIT_WARRIOR','DOMAIN_LAND','FORMATION_CLASS_LAND_COM
     ('UNIT_GALLEY','DOMAIN_SEA','FORMATION_CLASS_NAVAL',1);
 CREATE TABLE CSC_QuarterFlowBuildings(QuarterKey,Stage,BuildingType);
 CREATE TABLE CSC_MaterialTransactions(TransactionId,ProducerBuildingType);
-CREATE TABLE CSC_MaterialTransactionBindings(TransactionId,LegKey,SubjectRequirementSetId);
+CREATE TABLE CSC_MaterialTransactionBindings(TransactionId,LegKey,SubjectRequirementSetId,RootModifierId,ChildModifierId);
+CREATE TABLE CSC_MaterialTransactionYields(TransactionId,LegKey,YieldType,Recipient);
+CREATE TABLE GovernorPromotionModifiers(GovernorPromotionType,ModifierId);
+CREATE TABLE ImprovementModifiers(ImprovementType,ModifierId);
+CREATE TABLE TraitModifiers(TraitType,ModifierId);
+INSERT INTO CSC_MaterialTransactionYields VALUES
+    ('GRAIN','INPUT_ORDINARY','YIELD_FOOD','PRODUCER'),('FIBRE','INPUT_ORDINARY','YIELD_CULTURE','PRODUCER'),
+    ('HERBS','INPUT_ORDINARY','YIELD_SCIENCE','PRODUCER'),('SPEC','INPUT_ORDINARY','YIELD_FOOD','PRODUCER');
 INSERT INTO CSC_QuarterFlowBuildings VALUES
     ('BAKERS',2,'MILL'), ('TAILORS',2,'WORKSHOP'), ('APOTHECARIES',2,'HERBALIST'), ('BAKERS',4,'CAFE');
 INSERT INTO CSC_MaterialTransactions VALUES
     ('GRAIN','MILL'), ('FIBRE','WORKSHOP'), ('HERBS','HERBALIST'), ('SPEC','CAFE');
-INSERT INTO CSC_MaterialTransactionBindings
+INSERT INTO CSC_MaterialTransactionBindings(TransactionId,LegKey,SubjectRequirementSetId)
 SELECT TransactionId, 'RETURN_PRODUCTION_ORDINARY', TransactionId || '_REQ' FROM CSC_MaterialTransactions;
-INSERT INTO CSC_MaterialTransactionBindings VALUES ('GRAIN','RETURN_PRODUCTION_INDUSTRY','GRAIN_REQ');
+INSERT INTO CSC_MaterialTransactionBindings(TransactionId,LegKey,SubjectRequirementSetId) VALUES ('GRAIN','RETURN_PRODUCTION_INDUSTRY','GRAIN_REQ');
 -- Material transactions originate at buildings. Rural Crafts originates
 -- at the player. Exercise both shared and Quarter-specific adjacency IDs.
 INSERT INTO Requirements VALUES

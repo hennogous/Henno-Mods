@@ -27,7 +27,7 @@ In order to simplify gameplay with this mod later on, many strategic decisions h
 > [!TIP]
 > Adjacencies from specific resources employ a custom adjacency system that allows for more granular control of adjacencies than what the standard game allows. This system is based on Ruivo's excellent [[https://steamcommunity.com/workshop/filedetails/?id=3429735059|Modular Adjacency Bonuses]] mod, so a big thanks to them for their support and excellent work!
 
-[[design/gameplay-integrations#economic-policies|Economic policies]] can double a Quarter’s adjacency bonuses. Returns to adjacent districts follow the receiving district’s policies.
+Policies such as Town Charters can double the adjacency bonuses a district receives from Quarters. See [[design/gameplay-integrations#economic-policies|economic policies]] and [[design/gameplay-integrations#governor-promotions|Governor promotions]] for ways to change production, purchases and trade.
 
 This adjacency-driven configuration then sets up the more detailed transactions between supply chain actors that unfold as the player progresses through the build trees of the respective districts, as well as the tech / civic trees. Decisions in the middle part of the gameplay of the mod (stages 2-5) are therefore mostly driven by opportunity cost, prioritisation of further investment in Quarters, along with specialist management, rather than detailed micro-management of transactions for each Quarter in a potentially wide empire.
 
@@ -113,7 +113,7 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 
 2. Transactions between actors (suppliers, processors and customers) in the supply chain are then used as the basis for more detailed relationships, and are generally implemented as yields on adjacent buildings that are part of the transaction.
 
-   Adjacent buildings can trade without improved materials. Stage 2 buildings buy from adjacent Base Materials improvements. Stage 4 buildings buy from adjacent Specialty Materials improvements.
+   Adjacent buildings can trade without improved materials. Stage 2 buildings buy from adjacent Base Materials improvements. Stage 4 buildings buy from adjacent Specialty Materials improvements. Liang’s Zoning Commissioner extends both purchases to two tiles. The requirements for local supply stay the same.
 
 <!-- gallery: placement -->
 
@@ -205,7 +205,7 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various S
       * The Service grants its benefit and adds one Citizen slot unless the host is a Wonder.
       * The Service also provides +1 Great Person point per turn of the relevant type.
 
-   * +1 Production and +1 Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 Amenity to the origin city in return, if the stage 4 building is locally supplied and the origin city does not have a Quarter of this type.
+   * +1 Production and +1 Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 Amenity to the origin city in return, if the stage 4 building is locally supplied and the origin city does not have a Quarter of this type. National Market lifts the origin restriction for domestic specialty goods imports.
       * Trade routes allow sales even without an adjacent customer building.
 
 <!-- gallery: specialty -->

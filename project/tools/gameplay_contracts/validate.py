@@ -191,9 +191,11 @@ def pantheons(db, spec, md, loc, grand):
 
 
 def policies(db, spec, md, loc, grand):
-    expect("policy Quarters", sorted(c["quarter"] for c in spec["cards"].values()), sorted(QUARTERS))
+    expect("promotion benefits", dict(db.execute("""SELECT GovernorPromotionType,Value
+        FROM GovernorPromotionModifiers JOIN ModifierArguments USING(ModifierId) WHERE Name='Key'""")),
+        {"GOVERNOR_PROMOTION_" + k: v for k,v in spec["governors"].items()})
     expect("policy cards", set(values(db, "SELECT PolicyType FROM Policies")),
-           {"POLICY_CSC_" + k for k in (*spec["cards"], *spec["industry"])})
+           {"POLICY_CSC_" + k for k in spec["industry"]})
     industry = spec["industry"]
     for key, card in industry.items():
         policy = "POLICY_CSC_" + key
@@ -203,7 +205,7 @@ def policies(db, spec, md, loc, grand):
             FROM Policies WHERE PolicyType=? AND (PrereqCivic IS NULL) != (PrereqTech IS NULL)""", (policy,))),
             [(unlock, slot)])
         name = loc["LOC_" + policy + "_NAME"]
-        row = next(line for line in md.splitlines() if "**" + name + "**" in line)
+        row = next(line for line in md.splitlines() if line.startswith("| **" + name + "**"))
         expect(name, unlock.split("_", 1)[1].removeprefix("6T_").replace("_", " ").title() in row, True)
         expect(name + " description", bool(loc["LOC_" + policy + "_DESCRIPTION"]), True)
         actual = {}
@@ -214,8 +216,8 @@ def policies(db, spec, md, loc, grand):
             actual[modifier.removeprefix("MOD_CSC_CARD_")] = (int(payout["Amount"]), payout.get("YieldType"))
         if key == "RURAL_CRAFTS":
             expected = {}
-            for material, buyer in [("GRAIN", "MILL"), ("FIBRE", "WORKSHOP"), ("HERBS", "HERBALIST")]:
-                for n in range(1, 7):
+            for material, buyer in [("GRAIN", "MILL"), ("FIBRE", "WORKSHOP"), ("HERBS", "HERBALIST"), ("SPEC", "CAFE")]:
+                for n in range(1, 8):
                     step = f"CRAFT_{material}_{n}"
                     expected[step] = (card["production"], "YIELD_PRODUCTION")
                     gates = values(db, """SELECT RequirementId FROM Modifiers
@@ -228,44 +230,24 @@ def policies(db, spec, md, loc, grand):
                         for y in ("production", "gold") for i in range(8)}
         elif key == "MARKET_RIGHTS":
             expected = {f"MARKET_{n+1}": (card["amenities"], None) for n in range(card["cap"])}
-        elif key == "ARMY_COMMISSARIAT":
-            expected = {f"ARMY_{n+1}_UNIT_WARRIOR": (card["percent"], None) for n in range(card["cap"])}
-        elif key == "EXPORT_BOUNTIES":
-            expected = {f"EXPORT_{1<<i}": (card["gold"] * (1<<i), "YIELD_GOLD") for i in range(17)}
+        elif key == "GUILD_CHARTERS":
+            expected = {f"GUILD_{kind}_DISTRICT_CSC_{q}_QUARTER": (card["percent"], None)
+                        for q in QUARTERS for kind in ("BUILDING","DISTRICT")}
+        elif key == "INDUSTRIAL_SCHOOLS":
+            expected = {f"SCHOOL_{material}_{1<<i}": (card["main"] * (1<<i), y)
+                        for material, y in db.execute("SELECT TransactionId,YieldType FROM CSC_MaterialTransactionYields")
+                        for i in range(5)}
+        elif key == "NATIONAL_MARKET":
+            # Eligibility lives in the common route evaluator. No additive payments.
+            expected = {}
         elif key == "GREAT_EXHIBITIONS":
-            expected = {"EXHIBITION": (card["tourism"], None)}
+            expected = {f"EXHIBITION_{1<<i}": (card["tourism"] * (1<<i), None) for i in range(8)}
+        elif key == "MECHANICS_INSTITUTES":
+            expected = {f"INSTITUTE_{1<<i}": (card["science"] * (1<<i), "YIELD_SCIENCE") for i in range(8)}
         else:
             raise ValueError(f"Unknown policy {key}")
         expect(policy + " payouts", actual, expected)
-    for key, card in spec["cards"].items():
-        policy = "POLICY_CSC_" + key
-        q = card["quarter"]
-        civic = card.get("grand_eras", card["civic"]) if grand else card["civic"]
-        expect(policy, list(db.execute("SELECT PrereqCivic,GovernmentSlotType FROM Policies WHERE PolicyType=?",
-                                       (policy,))), [("CIVIC_" + civic, "SLOT_" + spec["slot"])])
-        row = next(line for line in md.splitlines() if "**" + loc["LOC_" + policy + "_NAME"] + "**" in line)
-        expect(policy + " localization", plain(loc["LOC_" + policy + "_DESCRIPTION"]),
-               f"+{spec['adjacency_percent']}% {q.title()}' Quarter adjacency bonuses.")
-        expect(policy, civic.removeprefix("6T_").replace("_", " ").title() in row, True)
-        expect(policy, f"+{spec['adjacency_percent']}% {q.title()}’ Quarter" in row, True)
-        actual = list(db.execute("""SELECT K.Value,N.Value,Y.Value,A.Value FROM PolicyModifiers
-            JOIN Modifiers USING(ModifierId)
-            JOIN RequirementSetRequirements ON RequirementSetId=SubjectRequirementSetId
-            JOIN RequirementArguments K USING(RequirementId)
-            JOIN RequirementArguments N USING(RequirementId)
-            JOIN ModifierArguments A USING(ModifierId) JOIN ModifierArguments Y USING(ModifierId)
-            WHERE PolicyType=? AND K.Name='PropertyName' AND N.Name='PropertyMinimum'
-            AND A.Name='Amount' AND Y.Name='YieldType'""", (policy,)))
-        expected = []
-        for rule, y, rate, rings in db.execute("""SELECT ID,YieldType,YieldChange,Rings FROM CSC_AdjacencyRules
-                WHERE DistrictType=? AND ProvideType='SelfBonus'""", (f"DISTRICT_CSC_{q}_QUARTER",)):
-            if y.removeprefix("YIELD_") not in spec["yields"]:
-                continue
-            for n in range(1, 7 if rings else 2):
-                delta = (int(n * rate) - int((n - 1) * rate)) * spec["adjacency_percent"] / 100
-                if delta:
-                    expected.append(("CSC_ADJ_" + rule + "_TOTAL", n, y, delta))
-        expect(policy + " extra yields", sorted(actual), sorted(expected))
+    expect("no industry adjacency cards", values(db, "SELECT RuleId FROM CSC_QuarterAdjacencyCards"), [])
 
 
 def boosts(db, spec, md, loc, grand, extended=False):

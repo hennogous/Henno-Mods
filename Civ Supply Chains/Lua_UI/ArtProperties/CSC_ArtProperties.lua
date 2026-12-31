@@ -50,14 +50,32 @@ end
 -- The same synchronized refresh sees the exact Stage 4 activation and
 -- damaged producers. Publish these on the Quarter tile for native policies.
 -- The policy flags never depend on the cosmetic variant or a local UI.
-local quarterPlots = {};
+local quarterPlots, inputs, hosts = {}, {}, {};
+if GameInfo.CSC_MaterialTransactions then
+    include("CSC_AdjacencyCore");
+    for row in GameInfo.CSC_MaterialTransactions() do
+        inputs[row.ProducerBuildingType] = row.TransactionId .. "_INPUT";
+    end
+    for row in GameInfo.Buildings() do
+        if row.BuildingType:find("^BUILDING_CSC_.*SERVICE") and row.PrereqDistrict and row.PrereqDistrict ~= "DISTRICT_WONDER" then
+            hosts[#hosts+1] = { key = "CSC_HOST_" .. row.BuildingType, district = row.PrereqDistrict };
+        end
+    end
+    for row in GameInfo.CSC_QuarterWonderServices() do
+        hosts[#hosts+1] = { key = row.ActivationProperty };
+    end
+end
 if GameInfo.CSC_QuarterFlowBuildings then
 	for row in GameInfo.CSC_QuarterFlowBuildings() do
-		if row.Stage == 2 then
+		if row.Stage >= 2 then
 			local building = GameInfo.Buildings[row.BuildingType];
 			local district = GameInfo.Districts[building.PrereqDistrict];
-			local entry = quarterPlots[row.QuarterKey] or { district = district.Index, producers = {} };
-			entry.producers[#entry.producers+1] = { index = building.Index, key = row.BuildingType .. "_CSC_ACTIVE", buyers = row.BuildingType .. "_CSC_BUYERS" };
+			local entry = quarterPlots[row.QuarterKey] or { district = district.Index, producers = {}, customers = {} };
+			if row.Stage == 2 or row.Stage == 4 then
+                entry.producers[#entry.producers+1] = { index = building.Index, key = row.BuildingType .. "_CSC_ACTIVE",
+                    stage = row.Stage, input = inputs[row.BuildingType], buyers = row.BuildingType .. "_CSC_BUYERS" };
+            end
+            if row.Stage == 3 or row.Stage == 4 then entry.customers[#entry.customers+1] = building.Index; end
 			quarterPlots[row.QuarterKey] = entry;
 		end
 	end
@@ -70,29 +88,80 @@ local function setFact(plot, key, value)
 	if (plot:GetProperty(key) or 0) ~= value then plot:SetProperty(key, value); end
 end
 
--- Recount from the seller, so one improvement may serve several Quarters
--- even across a city boundary. Only adjacent tiles can change. Let SQL
--- match the material class and optional integrations on the seller.
-local function refreshSeller(plot, entry)
-	if not plot then return; end
-	local owner = plot:GetOwner();
-	for _, producer in ipairs(entry.producers) do
-		local count = 0;
-		if owner >= 0 and plot:GetImprovementType() >= 0 and not plot:IsImprovementPillaged() then
-			for direction = 0, 5 do
-				local site = Map.GetAdjacentPlot(plot:GetX(), plot:GetY(), direction);
-				if site and site:GetOwner() == owner and site:GetDistrictType() == entry.district
-					and site:GetProperty(producer.key) == 1 then count = count + 1; end
-			end
-		end
-		setFact(plot, producer.buyers, count);
-	end
+-- Count distinct occupations at their customer. A second supplier can
+-- increment a native property without adding another Service of that type.
+local function bits(plot, key, amount, upper)
+    if (plot:GetProperty(key) or 0) == amount then return; end
+    local bit = 1;
+    while bit <= upper do
+        setFact(plot, key .. "_BIT_" .. bit, math.floor(amount / bit) % 2);
+        bit = bit * 2;
+    end
+    setFact(plot, key, amount);
 end
 
-local function refreshSuppliers(plot, entry)
-	for direction = 0, 5 do
-		refreshSeller(Map.GetAdjacentPlot(plot:GetX(), plot:GetY(), direction), entry);
-	end
+local function publishServices(city)
+    if #hosts == 0 then return; end
+    local seen, services, districts = {}, 0, 0;
+    for _, host in ipairs(hosts) do
+        if (city:GetProperty(host.key) or 0) > 0 then
+            services = services + 1;
+            if host.district and not seen[host.district] then
+                seen[host.district] = true;
+                districts = districts + 1;
+            end
+        end
+    end
+    local center = Map.GetPlot(city:GetX(), city:GetY());
+    if center then
+        bits(center, "CSC_ACTIVE_SERVICES", services, 128);
+        bits(center, "CSC_SERVICE_HOSTS", districts, 128);
+    end
+end
+
+-- Keep the distant buyer separate. At most one city per player has Liang.
+-- Remove her old contribution before publishing a different purchasing city.
+local function refreshSeller(plot, entry, distant, remove)
+    if not plot then return; end
+    local owner = plot:GetOwner();
+    for _, producer in ipairs(entry.producers) do
+        local count = 0;
+        local key = producer.buyers .. "_REMOTE";
+        if distant then
+            if remove then
+                if plot:GetProperty(key) == distant:GetIndex() then setFact(plot, key, -1); end
+            else
+                setFact(plot, key, distant:GetIndex());
+            end
+        end
+        if owner >= 0 and plot:GetImprovementType() >= 0 and not plot:IsImprovementPillaged() then
+            for direction = 0, 5 do
+                local site = Map.GetAdjacentPlot(plot:GetX(), plot:GetY(), direction);
+                if site and site:GetOwner() == owner and site:GetDistrictType() == entry.district
+                    and site:GetProperty(producer.key) == 1 then count = count + 1; end
+            end
+            local index = plot:GetProperty(key);
+            local remote = index and index >= 0 and Map.GetPlotByIndex(index);
+            if remote and remote:GetOwner() == owner and remote:GetDistrictType() == entry.district
+                and remote:GetProperty("CSC_PUTTING_OUT") == 1 and remote:GetProperty(producer.key) == 1 then count = count + 1; end
+        end
+        setFact(plot, producer.buyers, count);
+    end
+end
+
+local function refreshSuppliers(plot, entry, extended, wasExtended)
+    for direction = 0, 5 do
+        refreshSeller(Map.GetAdjacentPlot(plot:GetX(), plot:GetY(), direction), entry);
+    end
+    local before = wasExtended or plot:GetProperty("CSC_PUTTING_OUT") == 1;
+    if before or extended then
+        setFact(plot, "CSC_PUTTING_OUT", extended and 1 or 0);
+        for _, seller in ipairs(CSC_Adjacency.PlotsInBand(plot, 2, 2)) do
+            if seller:GetOwner() == plot:GetOwner() or before then
+                refreshSeller(seller, entry, plot, not extended or seller:GetOwner() ~= plot:GetOwner());
+            end
+        end
+    end
 end
 
 local function publishQuarter(city, group, workersOnly)
@@ -116,13 +185,28 @@ local function publishQuarter(city, group, workersOnly)
 	end
 	if workersOnly then return; end
 	local buildings = city:GetBuildings();
-	for _, producer in ipairs(entry.producers) do
-		local active = intact and buildings:HasBuilding(producer.index) and not buildings:IsPillaged(producer.index);
-		setFact(plot, producer.key, active and 1 or 0);
-	end
-	refreshSuppliers(plot, entry);
-	local service = (city:GetProperty(group.Stages[4].Source) or 0) > 0;
-	setFact(plot, "CSC_SPECIALTY_SERVICE", intact and service and 1 or 0);
+    local processor, sales = false, 0;
+    local extended = intact and (city:GetProperty("CSC_PUTTING_OUT") or 0) > 0;
+    -- The plot gate changes both sides of the distance-two exchange.
+    -- Read the resulting buyer counters only after native modifiers settle.
+    for _, producer in ipairs(entry.producers) do
+        local active = intact and buildings:HasBuilding(producer.index) and not buildings:IsPillaged(producer.index);
+        setFact(plot, producer.key, active and 1 or 0);
+        if active and producer.stage == 2 then processor = true; end
+    end
+    refreshSuppliers(plot, entry, extended);
+    for _, producer in ipairs(entry.producers) do
+        if producer.input then
+            local purchases = plot:GetProperty(producer.key) == 1 and city:GetProperty(producer.input) or 0;
+            bits(plot, producer.input, purchases, 16);
+        end
+    end
+    if processor and (city:GetProperty("CSC_DIVISION_OF_LABOUR") or 0) > 0 then
+        for _, buyer in ipairs(entry.customers) do
+            if buildings:HasBuilding(buyer) and not buildings:IsPillaged(buyer) then sales = sales + 1; end
+        end
+    end
+    setFact(plot, "CSC_INTERNAL_SALES", sales);
 end
 
 if Events.CityWorkerChanged then
@@ -152,6 +236,7 @@ function CSC_RefreshCityArtProperties(pCity)
 		end
 	end
 
+	publishServices(pCity);
 	-- Read each stage once. Several customers for one stage still only
 	-- count once. Never combine earlier activations, cities or Quarter types.
 	for _, group in ipairs(m_CityArtProperties) do
@@ -353,14 +438,20 @@ if Events.DistrictRemovedFromMap ~= nil then
 	Events.DistrictRemovedFromMap.Add(function(owner, districtID, cityID, x, y)
 		local plot = x and y and Map.GetPlot(x, y);
 		if plot then
+			-- Removal has already lost the district type. Keep the old reach
+			-- for every industry, even after the first clears the shared flag.
+			local wasExtended = plot:GetProperty("CSC_PUTTING_OUT") == 1;
 			for _, group in ipairs(m_CityArtProperties) do
 				local entry = quarterPlots[group.Quarter];
 				if entry then
-					for _, producer in ipairs(entry.producers) do setFact(plot, producer.key, 0); end
-					refreshSuppliers(plot, entry);
+					for _, producer in ipairs(entry.producers) do
+                        setFact(plot, producer.key, 0);
+                        if producer.input then bits(plot, producer.input, 0, 16); end
+                    end
+					refreshSuppliers(plot, entry, false, wasExtended);
 				end
 			end
-			setFact(plot, "CSC_SPECIALTY_SERVICE", 0);
+			setFact(plot, "CSC_INTERNAL_SALES", 0);
 			for _, bit in ipairs({1,2,4,8,16,32,64,128}) do setFact(plot, "CSC_QUARTER_WORKERS_BIT_" .. bit, 0); end
 			setFact(plot, "CSC_QUARTER_WORKERS", 0);
 		end
@@ -446,6 +537,10 @@ if GameEvents ~= nil and GameEvents.OnImprovementPillaged ~= nil then
 	GameEvents.OnImprovementPillaged.Add(CSC_OnImprovementPillaged);
 end
 -- Do not write persistent properties from client-local loading callbacks.
+
+for _, name in ipairs({"GovernorAssigned", "GovernorChanged", "GovernorPromoted", "GovernorEstablished", "GovernorEjected"}) do
+    if Events[name] then Events[name].Add(CSC_RefreshAllArtProperties); end
+end
 
 --=================================================================================================================
 --=================================================================================================================

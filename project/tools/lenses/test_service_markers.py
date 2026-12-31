@@ -242,7 +242,8 @@ def test_quarter_tooltip(runtime):
                 CustomAdjacentObject=quarterType,AdjacencyType='FROM_RINGS_CAO_DISTRICT'}},
         }}
         GameInfo.Policies={POLICY_CSC_RURAL_CRAFTS={Index=1}, POLICY_CSC_JOURNEYMEN={Index=2},
-            POLICY_CSC_EXPORT_BOUNTIES={Index=3}}
+            POLICY_CSC_INDUSTRIAL_SCHOOLS={Index=3}}
+        GameInfo.CSC_MaterialTransactionYields=rows({{TransactionId='WHEAT',LegKey='INPUT_ORDINARY',YieldType=food}})
         GameInfo.CSC_MaterialTransactionBindings=rows({
             {TransactionId='WHEAT',LegKey='RETURN_PRODUCTION_ORDINARY',RootModifierId=payProd..'_ATTACH'}})
         GameInfo.Modifiers.MOD_CSC_CARD_CRAFT_WHEAT_1={}
@@ -255,7 +256,6 @@ def test_quarter_tooltip(runtime):
                 GetPopulation=function() return pop end,
                 GetProperty=function(_,key)
                     if key=='CSC_BAKERS_BAKERY_SUPPLIED' then return 1 end
-                    if id==1 and key=='CSC_FOREIGN_SALES_BAKERS' then return 2 end
                     if id==1 and key=='CSC_TAILORS_FASHION_HOUSE_SERVICE_ELIGIBLE' then return 1 end
                     if id==1 and (key=='CSC_BAKERS_STAGE_3_EFFECT_HOUSING_ART' or key=='CSC_BAKERS_STAGE_2_EFFECT_GROWTH') then
                         return 1
@@ -283,7 +283,7 @@ def test_quarter_tooltip(runtime):
             return {
                 GetIndex=function() return index end,GetX=function() return index end,GetY=function() return 0 end,
                 GetDistrictType=function() return kind end,GetDistrictID=function() return 50+index end,
-                GetOwner=function() return props.owner or 0 end,GetProperty=function(_,key) return props[key] end,
+                GetOwner=function() return props.owner or 0 end,GetProperty=function(_,key) if key=="WHEAT_INPUT" then return 2 end return props[key] end,
                 GetImprovementType=function() return props.improvement or -1 end,
                 GetResourceType=function() return props.resource or -1 end,
                 IsImprovementPillaged=function() return props.pillaged==true end,
@@ -366,8 +366,8 @@ def test_quarter_tooltip(runtime):
         local workers=CSC_QuarterTooltip.Format(tooltipSnapshot,'BAKERS',0)
         assert(workers:find('4 [ICON_Production] Production[NEWLINE]2 [ICON_Gold] Gold',1,true),workers)
         card=3
-        local exports=CSC_QuarterTooltip.Format(tooltipSnapshot,'BAKERS',0)
-        assert(exports:find('11 [ICON_Gold] Gold',1,true),exports)
+        local schools=CSC_QuarterTooltip.Format(tooltipSnapshot,'BAKERS',0)
+        assert(schools~=text and schools:find('5 [ICON_Gold] Gold',1,true),schools)
         card=nil
         assert(CSC_QuarterTooltip.Format(tooltipSnapshot,'BAKERS',0)==text)
         assert(not text:find("Hidden ",1,true),text)
