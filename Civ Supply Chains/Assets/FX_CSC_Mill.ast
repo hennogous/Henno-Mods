@@ -69,6 +69,10 @@
 				<m_fValue>0.000000</m_fValue>
 				<m_ParamName text="SoftParticles_FadeBias"/>
 			</Element>
+			<Element class="AssetObjects..StringValue">
+				<m_Value text="Night"/>
+				<m_ParamName text="TimeOfDay"/>
+			</Element>
 		</m_Values>
 	</m_CookParams>
 	<m_Version>

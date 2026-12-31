@@ -1,4 +1,25 @@
-# Quarter oil lanterns, 29 December 2026
+# Quarter oil lanterns
+
+## 31 December 2026
+
+Installed night-only lighting for all three Quarters. The Windows and MacOS
+CSC_VFX cooks matched the tested Windows package byte for byte (SHA256
+starts 37ede5f8fac6b2f8). All 30 event definitions use one of the two
+night-only VFX assets. See project/docs/art/quarter-emissive-atlases.md.
+Desktop/Codex/NightLantern-20261231/game holds the Bakers DX11 frames.
+Only the trial used the Service variants as unlit controls. The installed
+production tilebases, lights and manifest stayed unchanged.
+
+Before the fix, confirmed daylight spill from both production particle
+presets on DX11. See project/docs/art/quarter-emissive-atlases.md. The
+isolated Bakers test at Desktop/Codex/Daylight-20261231 used standard for
+effects on and matched geometry without the four test effects for Service.
+The storage and sculpture lamps remained enabled in both. The h12 and h15
+pairs are the clearest daylight comparisons. Moving shadows affected h09.
+In the 770 × 610 vanilla crops, sample the Café wall at [598,211,608,225)
+and flour sacks at [409,414,421,421) using Rec. 709 luma weights.
+
+## 29 December 2026
 
 The staggered version is in main. Desktop/Codex/Quarters-lanterns-70 contains the verified Windows and MacOS build, installed.json and the pre-install package backup. Rebuild from the repository. Do not run any earlier trial install, rollback or game-close script. The other agent owns the game. Henno plans to check timing later. See project/docs/art/quarter-emissive-atlases.md for active presets, coverage and timings.
 
