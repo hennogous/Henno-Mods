@@ -109,9 +109,7 @@ for (const name of [
 }
 emit(
   "search.json",
-  JSON.stringify(
-    pages.map(({ url, title, text, icon }) => ({ url, title, text, hasFullText: !!icon })),
-  ),
+  JSON.stringify(pages.map(({ url, title, text }) => ({ url, title, text }))),
 )
 const xml = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
 const header = '<?xml version="1.0" encoding="UTF-8"?>'

@@ -815,9 +815,12 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
     const views = $(".quarter-views [role=tab]")
     assert.deepEqual(
       views.toArray().map((el) => $(el).text().trim()),
-      ["Schematic", "Full text"],
+      ["Full text", "Schematic"],
     )
+    assert.equal(views.first().attr("href"), "#full-text")
     assert.equal(views.first().attr("aria-selected"), "true")
+    assert.equal(views.last().attr("href"), "#schematic")
+    assert.equal(views.last().attr("aria-selected"), "false")
     for (const view of views.toArray())
       assert.equal($($(view).attr("href")).attr("aria-labelledby"), $(view).attr("id"))
     const book = $("#full-text > .materials-book")

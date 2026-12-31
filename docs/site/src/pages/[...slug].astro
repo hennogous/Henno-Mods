@@ -193,23 +193,23 @@ const accent = { bakers: "#57751e", tailors: "#88378e", apothecaries: "#166887" 
           {schematic ? (
             <div class="tabs quarter-views" role="tablist" aria-label="Quarter view">
               <a
-                id="schematic-tab"
-                href="#schematic"
-                role="tab"
-                aria-controls="schematic"
-                aria-selected="true"
-              >
-                Schematic
-              </a>
-              <a
                 id="text-tab"
                 href="#full-text"
                 role="tab"
                 aria-controls="full-text"
+                aria-selected="true"
+              >
+                Full text
+              </a>
+              <a
+                id="schematic-tab"
+                href="#schematic"
+                role="tab"
+                aria-controls="schematic"
                 aria-selected="false"
                 tabindex="-1"
               >
-                Full text
+                Schematic
               </a>
             </div>
           ) : (
