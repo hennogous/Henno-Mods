@@ -860,7 +860,7 @@ return cases and 140 report/card cases with the installed renderers.
 
 ## Remaining coverage by phase
 
-**First pass.** Check active UI integrations.
+**First pass.** Recheck the UI integrations on the final payment rules.
 The normal timeline has yet to offer either CSC Prophet.
 
 **Second pass.** Track ownership transitions, multiple Wonders in one
@@ -868,7 +868,7 @@ city, the remaining unique replacements, unusual combinations of mods,
 nondefault map options, AI planner combinations, hotseat and two-client
 synchronization separately. Keep offline checks distinct from live evidence.
 
-### Open second-pass defect — Stage 4 income after transfer
+### Building payments after transfer
 
 Use the standard-tree M&C run above. At turn ten transfer 834 from
 Brazil to Byzantium by gift, then recapture with a native melee attack
@@ -923,6 +923,57 @@ requirements. Checked the loaded database before proceeding.
   during building recreation with an explicit recipient prerequisite.
   No trial binding shipped. Verified clean exit, the 946 installed files,
   144 preference entries and the original six autosave files.
+
+#### Recipient checks
+
+The `gate` package added a city-has-building requirement to Production
+only, retaining the original City Center owner and using Gold as the
+control. Gifted 834 and 1516 at nine population with active sales.
+Both routes ended. The Fashion House and Alchemist each showed
+1 Production and −1 Gold. Damage to their partner buildings changed
+these to 0 and −2, with 1 and −1 on repair. Tailor and Apothecary
+export income was 0 and −1. Recapturing 834 gave 1 and 0, with
+0 and −1 on Amphitheater damage. This isolates an activation problem
+when a payment bit survives longer than the old city's buildings.
+
+The `guard` build added the requirement to both yields, to the
+population payments for customer buildings and to Genroku's sale.
+No new Lua state. The original property still controls payment. A
+recipient must also exist in the city. The live M&C database had 253
+such requirement sets for 15 recipients, no new gates on imports and
+176 route payment rows.
+
+* With ten citizens each of the three specialty sellers earned 2/2,
+  then 3/3 after sales. At nine citizens, Tailors and Apothecaries
+  showed 2/2 each before the gifts. After transfer, the Fashion House
+  and Alchemist returned 1/1 and both consumer sellers returned 0/0.
+  Damage to each partner gave 0/0, and repair restored 1/1. The
+  Seowon's University returned to 5 Science.
+* Recaptured 834 with a native melee attack and chose Keep. At six
+  population the Fashion House still gave 1/1. Damage and queued
+  repair of the Amphitheater, then of the Fashion House, each gave
+  0/0 and 1/1. Amphitheater Culture changed from 4 to 3 to 4 during
+  the Fashion House test. At turn four, populations 5 and 8, both
+  sellers still showed 1/1.
+* After a menu reload of that turn, both 1/1 returns, the Amphitheater
+  and University yields, and all 15 Service locations matched. In a
+  separate scripted owner change after the attack, 1496 lost its Street
+  Carnival and Zoo. Water Mill income fell from 4/4 to 3/3, Bakery
+  from 1/1 to 0/0 and Café from 3/3 to 0/0. Transfers here used
+  `CityManager.TransferCity` with BY_GIFT to exercise the lifecycle.
+  Only the recapture used a normal attack and Keep decision.
+* Recompiling the original change on an already populated database
+  failed the one-requirement check. Updated validation to handle
+  the recipient and bit together, including the late route reader.
+  Replayed on the `guard` database and checked identical rows in all
+  nine native and route tables compared. Tested corrupt recipients
+  and missing links. The sixteen reduced native catalogue variants
+  differed from 3b362f28 only by the new requirements, arguments and
+  links. The suite passed 368 tests and 1,780 subtests.
+* Both runs exited normally and restored the original CSC package,
+  mod preferences and autosaves. The reload copy was moved back to
+  the QA folder after use. This verifies new transfers. Recovery of
+  income already lost in an older save has not been demonstrated.
 
 ### Independent review notes
 

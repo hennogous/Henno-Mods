@@ -1,7 +1,8 @@
 -- Shared ordinary-economy compiler: Quarter declarations -> native gameplay
 -- modifiers/requirements and derived partner registries. Runs at load2500 after
 -- core, Gold, M&C and supported venue declarations. No CE dependency or turn loop.
--- Sections run in dependency order: materials, fixed buildings, population.
+-- Sections run in dependency order: materials, fixed buildings, population,
+-- then recipient checks for population and trade payments to buildings.
 -- Native IDs stay stable; INSERT/UPDATE preserves shared Service references.
 -- Edit economic terms in Quarter SQL, not in these common implementation rules.
 
@@ -472,38 +473,6 @@ SELECT CASE WHEN NOT EXISTS (
         WHERE B.TransactionId = Y.TransactionId AND B.LegKey = Y.LegKey))
 ) THEN 1 ELSE 0 END;
 
-INSERT INTO CSC_TransactionContractCheck
-        (   Valid   )
-SELECT CASE WHEN NOT EXISTS (
-    SELECT 1 FROM CSC_BuildingTransactionBindings B
-    JOIN CSC_BuildingTransactionYields Y ON Y.TransactionId = B.TransactionId AND Y.LegKey = B.LegKey
-    JOIN CSC_BuildingTransactions T ON T.TransactionId = B.TransactionId
-    JOIN CSC_Stage4StackBits Bits ON B.BindingKind = 'BUILDING_STACK_BITS' OR Bits.Bit <= 16384
-    WHERE (B.BindingKind = 'CITY_RATE_BITS') <> (T.QuantityKind = 'PARTNER_POPULATION')
-        OR NOT EXISTS (SELECT 1 FROM DistrictModifiers D
-            WHERE D.DistrictType = 'DISTRICT_CITY_CENTER' AND D.ModifierId = B.ModifierPrefix || Bits.Bit)
-        OR NOT EXISTS (SELECT 1 FROM Modifiers M
-            WHERE M.ModifierId = B.ModifierPrefix || Bits.Bit
-                AND M.ModifierType = CASE B.BindingKind WHEN 'CITY_RATE_BITS'
-                    THEN 'MODIFIER_SINGLE_CITY_ADJUST_CITY_YIELD_PER_POPULATION' ELSE 'MODIFIER_BUILDING_YIELD_CHANGE' END
-                AND M.OwnerRequirementSetId IS NULL AND M.SubjectRequirementSetId = B.RequirementSetPrefix || Bits.Bit)
-        OR NOT EXISTS (SELECT 1 FROM RequirementSets R
-            WHERE R.RequirementSetId = B.RequirementSetPrefix || Bits.Bit AND R.RequirementSetType = 'REQUIREMENTSET_TEST_ALL')
-        OR (SELECT COUNT(*) FROM RequirementSetRequirements R
-            WHERE R.RequirementSetId = B.RequirementSetPrefix || Bits.Bit) <> 1
-        OR NOT EXISTS (
-            SELECT 1 FROM RequirementSetRequirements S
-            JOIN Requirements R ON R.RequirementId = S.RequirementId
-            JOIN RequirementArguments P ON P.RequirementId = R.RequirementId AND P.Name = 'PropertyName'
-            JOIN RequirementArguments V ON V.RequirementId = R.RequirementId AND V.Name = 'PropertyMinimum'
-            WHERE S.RequirementSetId = B.RequirementSetPrefix || Bits.Bit
-                AND R.RequirementType = 'REQUIREMENT_PLOT_PROPERTY_MATCHES' AND R.Inverse = 0
-                AND P.Value = Y.AmountProperty || '_BIT_' || Bits.Bit AND CAST(V.Value AS REAL) = 1.0
-        )
-) THEN 1 ELSE 0 END;
-
-DROP TABLE CSC_TransactionContractCheck;
-
 -- Compatibility read-model for existing Stage3 gameplay/UI/census consumers.
 -- Its rows are generated, never separately authored. Shared Production/Gold
 -- properties select the Production leg once, avoiding doubled quantities.
@@ -602,4 +571,98 @@ INSERT OR REPLACE INTO ModifierArguments
         (   ModifierId,   Name,   Value   )
 SELECT ModifierId, Name, Value FROM CSC_TransactionNativeArguments;
 
+-- On transfer, the City Center can read the previous owner's active plot
+-- bits before the recipient building exists. Deactivating that payment
+-- later subtracts a yield the new building never received. Wait for the
+-- actual recipient on both sides of Stage 4 and on destination sales.
+-- City rates and imports have no building recipient and keep their gates.
+-- Gold and Production can share a bit set. Collapse identical pairs and
+-- reject a set pointing at two buildings rather than requiring both.
+CREATE TEMP TABLE CSC_PaymentRecipients
+    (
+    RequirementSetId TEXT PRIMARY KEY NOT NULL,
+    BuildingType TEXT NOT NULL
+    );
+
+INSERT INTO CSC_PaymentRecipients
+        (   RequirementSetId,   BuildingType   )
+SELECT M.SubjectRequirementSetId, A.Value
+FROM CSC_TransactionNativeArguments A
+JOIN Modifiers M USING (ModifierId)
+WHERE A.Name = 'BuildingType'
+UNION
+SELECT M.SubjectRequirementSetId, C.ProducerBuildingType
+FROM CSC_TradeRoutePayoutBindings B
+JOIN CSC_TradeRouteChannels C USING (ChannelId)
+JOIN CSC_TradeRouteCounterBits X ON X.Bit <= C.MaxBit
+JOIN Modifiers M ON M.ModifierId = CASE WHEN X.Bit = 1 THEN B.ModifierId ELSE B.ModifierId || '_BIT_' || X.Bit END
+WHERE B.Recipient = 'DESTINATION';
+
+INSERT OR IGNORE INTO Requirements
+        (   RequirementId,   RequirementType   )
+SELECT DISTINCT 'REQ_CSC_PAYMENT_HAS_' || BuildingType, 'REQUIREMENT_CITY_HAS_BUILDING'
+FROM CSC_PaymentRecipients;
+
+INSERT OR IGNORE INTO RequirementArguments
+        (   RequirementId,   Name,   Value   )
+SELECT DISTINCT 'REQ_CSC_PAYMENT_HAS_' || BuildingType, 'BuildingType', BuildingType
+FROM CSC_PaymentRecipients;
+
+INSERT OR IGNORE INTO RequirementSetRequirements
+        (   RequirementSetId,   RequirementId   )
+SELECT RequirementSetId, 'REQ_CSC_PAYMENT_HAS_' || BuildingType
+FROM CSC_PaymentRecipients;
+
+-- The compiler also runs against existing native rows in regression
+-- databases. Reuse identical requirements and reject conflicting identities.
+INSERT INTO CSC_TransactionContractCheck
+        (   Valid   )
+SELECT NOT EXISTS (
+    SELECT 1 FROM CSC_PaymentRecipients P
+    WHERE NOT EXISTS (
+        SELECT 1 FROM RequirementSetRequirements L
+        JOIN Requirements R USING (RequirementId)
+        JOIN RequirementArguments A USING (RequirementId)
+        WHERE L.RequirementSetId = P.RequirementSetId
+            AND R.RequirementId = 'REQ_CSC_PAYMENT_HAS_' || P.BuildingType
+            AND R.RequirementType = 'REQUIREMENT_CITY_HAS_BUILDING' AND R.Inverse = 0
+            AND A.Name = 'BuildingType' AND A.Value = P.BuildingType
+            AND (SELECT COUNT(*) FROM RequirementArguments X WHERE X.RequirementId = R.RequirementId) = 1
+    )
+);
+
+INSERT INTO CSC_TransactionContractCheck
+        (   Valid   )
+SELECT CASE WHEN NOT EXISTS (
+    SELECT 1 FROM CSC_BuildingTransactionBindings B
+    JOIN CSC_BuildingTransactionYields Y ON Y.TransactionId = B.TransactionId AND Y.LegKey = B.LegKey
+    JOIN CSC_BuildingTransactions T ON T.TransactionId = B.TransactionId
+    JOIN CSC_Stage4StackBits Bits ON B.BindingKind = 'BUILDING_STACK_BITS' OR Bits.Bit <= 16384
+    WHERE (B.BindingKind = 'CITY_RATE_BITS') <> (T.QuantityKind = 'PARTNER_POPULATION')
+        OR NOT EXISTS (SELECT 1 FROM DistrictModifiers D
+            WHERE D.DistrictType = 'DISTRICT_CITY_CENTER' AND D.ModifierId = B.ModifierPrefix || Bits.Bit)
+        OR NOT EXISTS (SELECT 1 FROM Modifiers M
+            WHERE M.ModifierId = B.ModifierPrefix || Bits.Bit
+                AND M.ModifierType = CASE B.BindingKind WHEN 'CITY_RATE_BITS'
+                    THEN 'MODIFIER_SINGLE_CITY_ADJUST_CITY_YIELD_PER_POPULATION' ELSE 'MODIFIER_BUILDING_YIELD_CHANGE' END
+                AND M.OwnerRequirementSetId IS NULL AND M.SubjectRequirementSetId = B.RequirementSetPrefix || Bits.Bit)
+        OR NOT EXISTS (SELECT 1 FROM RequirementSets R
+            WHERE R.RequirementSetId = B.RequirementSetPrefix || Bits.Bit AND R.RequirementSetType = 'REQUIREMENTSET_TEST_ALL')
+        OR (SELECT COUNT(*) FROM RequirementSetRequirements R
+            WHERE R.RequirementSetId = B.RequirementSetPrefix || Bits.Bit)
+                <> CASE B.BindingKind WHEN 'BUILDING_STACK_BITS' THEN 2 ELSE 1 END
+        OR NOT EXISTS (
+            SELECT 1 FROM RequirementSetRequirements S
+            JOIN Requirements R ON R.RequirementId = S.RequirementId
+            JOIN RequirementArguments P ON P.RequirementId = R.RequirementId AND P.Name = 'PropertyName'
+            JOIN RequirementArguments V ON V.RequirementId = R.RequirementId AND V.Name = 'PropertyMinimum'
+            WHERE S.RequirementSetId = B.RequirementSetPrefix || Bits.Bit
+                AND R.RequirementType = 'REQUIREMENT_PLOT_PROPERTY_MATCHES' AND R.Inverse = 0
+                AND P.Value = Y.AmountProperty || '_BIT_' || Bits.Bit AND CAST(V.Value AS REAL) = 1.0
+        )
+) THEN 1 ELSE 0 END;
+
+DROP TABLE CSC_TransactionContractCheck;
+
+DROP TABLE CSC_PaymentRecipients;
 DROP TABLE CSC_TransactionNativeArguments;

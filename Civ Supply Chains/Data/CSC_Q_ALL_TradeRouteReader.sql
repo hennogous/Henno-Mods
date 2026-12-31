@@ -165,6 +165,17 @@ SELECT NOT EXISTS (
         OR NOT EXISTS (SELECT 1 FROM DistrictModifiers D WHERE D.DistrictType = 'DISTRICT_CITY_CENTER' AND D.ModifierId = P.ModifierId)
         OR (P.Recipient = 'ORIGIN' AND (P.ModifierType NOT IN ('MODIFIER_SINGLE_CITY_ADJUST_YIELD_CHANGE', 'MODIFIER_CSC_SINGLE_CITY_ADJUST_IMPORT_AMENITY') OR P.BuildingType IS NOT NULL))
         OR (P.Recipient = 'DESTINATION' AND (P.ModifierType <> 'MODIFIER_BUILDING_YIELD_CHANGE' OR P.BuildingType IS NULL OR P.BuildingType <> C.ProducerBuildingType))
+        -- Destination bits wait for the seller during city recreation.
+        -- Require exactly the working recipient plus the original bit check.
+        OR (P.Recipient = 'DESTINATION' AND NOT EXISTS (
+            SELECT 1 FROM RequirementSetRequirements L
+            JOIN Requirements R USING (RequirementId)
+            JOIN RequirementArguments A USING (RequirementId)
+            WHERE L.RequirementSetId = P.SubjectRequirementSetId
+                AND R.RequirementType = 'REQUIREMENT_CITY_HAS_BUILDING' AND R.Inverse = 0
+                AND A.Name = 'BuildingType' AND A.Value = P.BuildingType
+                AND (SELECT COUNT(*) FROM RequirementArguments X WHERE X.RequirementId = R.RequirementId) = 1
+        ))
         OR NOT EXISTS (
             SELECT 1 FROM RequirementSets S
             JOIN RequirementSetRequirements L USING (RequirementSetId)
@@ -174,7 +185,8 @@ SELECT NOT EXISTS (
             WHERE S.RequirementSetId = P.SubjectRequirementSetId AND S.RequirementSetType = 'REQUIREMENTSET_TEST_ALL'
                 AND R.RequirementType = 'REQUIREMENT_PLOT_PROPERTY_MATCHES' AND R.Inverse = 0
                 AND N.Value = P.BitProperty AND CAST(V.Value AS REAL) = 1
-                AND (SELECT COUNT(*) FROM RequirementSetRequirements X WHERE X.RequirementSetId = S.RequirementSetId) = 1
+                AND (SELECT COUNT(*) FROM RequirementSetRequirements X WHERE X.RequirementSetId = S.RequirementSetId)
+                    = CASE P.Recipient WHEN 'DESTINATION' THEN 2 ELSE 1 END
                 AND (SELECT COUNT(*) FROM RequirementArguments X WHERE X.RequirementId = R.RequirementId) = 2
         )
 );

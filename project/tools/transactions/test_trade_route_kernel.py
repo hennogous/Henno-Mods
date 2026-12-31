@@ -8,6 +8,30 @@ from route_fixture import bind
 
 
 class Routes(unittest.TestCase):
+    def test_only_destination_bits_require_the_actual_exporting_building(self):
+        for gold in (False,True):
+            db=compile_catalogue(gold=gold)
+            rows=db.execute("""
+                SELECT P.Recipient, P.BuildingType, A.Value
+                FROM CSC_TradeRoutePayouts P JOIN Modifiers M USING (ModifierId)
+                LEFT JOIN RequirementSetRequirements L ON L.RequirementSetId=M.SubjectRequirementSetId
+                    AND L.RequirementId GLOB 'REQ_CSC_PAYMENT_HAS_*'
+                LEFT JOIN RequirementArguments A ON A.RequirementId=L.RequirementId AND A.Name='BuildingType'
+            """).fetchall()
+            self.assertEqual(len(rows),110 if gold else 80)
+            for recipient,building,required in rows:
+                self.assertEqual(required,building if recipient=='DESTINATION' else None)
+            for corrupt in (
+                "DELETE FROM RequirementSetRequirements WHERE RequirementId='REQ_CSC_PAYMENT_HAS_BUILDING_CSC_BAKERS_WATER_MILL'",
+                "UPDATE RequirementArguments SET Value='BUILDING_CSC_BAKERS_BAKERY' WHERE RequirementId='REQ_CSC_PAYMENT_HAS_BUILDING_CSC_BAKERS_WATER_MILL'",
+            ):
+                bad=compile_catalogue(gold=gold)
+                self.assertGreater(bad.execute(corrupt).rowcount,0)
+                with self.assertRaises(sqlite3.IntegrityError):
+                    bad.executescript((MOD/'Data/CSC_Q_ALL_TradeRouteReader.sql').read_text())
+                bad.close()
+            db.close()
+
     def test_route_projection_and_shared_imports_load_after_gameplay_bindings(self):
         path=MOD.parent/'project/modbuddy/CivSupplyChains.actions.json'
         actions={a['id']:a for a in json.loads(path.read_text())['blocks']['inGameActions']}

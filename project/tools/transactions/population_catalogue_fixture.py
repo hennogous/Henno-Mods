@@ -171,6 +171,22 @@ def legacy_reference_graph(db,scope='population'):
     retains every native column for current comparisons and live qualification.
     """
     result=graph(db,scope)
+    if scope=='population':
+        # The frozen population graph predates the transfer fix. Verify
+        # every new link against its actual building argument before
+        # comparing the historical bit wiring. The full graph keeps both.
+        expected={(r[0], 'REQ_CSC_PAYMENT_HAS_'+r[1]) for r in db.execute("""
+            SELECT M.SubjectRequirementSetId, A.Value
+            FROM CSC_BuildingTransactionBindings B
+            CROSS JOIN CSC_Stage4StackBits X
+            JOIN Modifiers M ON M.ModifierId=B.ModifierPrefix || X.Bit
+            JOIN ModifierArguments A ON A.ModifierId=M.ModifierId AND A.Name='BuildingType'
+            WHERE B.BindingKind='BUILDING_STACK_BITS'
+        """) if matches_population(r[0])}
+        links=result['RequirementSetRequirements']
+        added={tuple(r) for r in links if r[1].startswith('REQ_CSC_PAYMENT_HAS_')}
+        assert added==expected and added, (added-expected,expected-added)
+        result['RequirementSetRequirements']=[r for r in links if tuple(r) not in added]
     columns=[r[1]for r in db.execute('PRAGMA table_info(Modifiers)')]
     original=('ModifierId','ModifierType','OwnerRequirementSetId','SubjectRequirementSetId',
               'RunOnce','Permanent','OwnerStackLimit','SubjectStackLimit')

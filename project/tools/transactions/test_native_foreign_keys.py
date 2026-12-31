@@ -42,6 +42,32 @@ def native_keys(db):
 
 
 class NativeForeignKeys(unittest.TestCase):
+    def test_building_payment_guards_survive_recompile_and_reject_wrong_recipients(self):
+        db=compile_catalogue()
+        native_keys(db)
+        db.executescript(SQL)
+        rows=db.execute("""
+            SELECT DISTINCT B.BindingKind, A.Value, G.Value
+            FROM CSC_BuildingTransactionBindings B
+            CROSS JOIN CSC_Stage4StackBits X
+            JOIN Modifiers M ON M.ModifierId=B.ModifierPrefix || X.Bit
+            LEFT JOIN ModifierArguments A ON A.ModifierId=M.ModifierId AND A.Name='BuildingType'
+            LEFT JOIN RequirementSetRequirements L ON L.RequirementSetId=M.SubjectRequirementSetId
+                AND L.RequirementId GLOB 'REQ_CSC_PAYMENT_HAS_*'
+            LEFT JOIN RequirementArguments G ON G.RequirementId=L.RequirementId AND G.Name='BuildingType'
+        """).fetchall()
+        self.assertIn(('CITY_RATE_BITS',None,None),list(map(tuple,rows)))
+        for kind,building,guard in rows:
+            if kind=='BUILDING_STACK_BITS':
+                self.assertIsNotNone(building)
+                self.assertEqual(guard,building)
+        changed=db.execute("""UPDATE RequirementArguments SET Value='BUILDING_ZOO'
+            WHERE RequirementId='REQ_CSC_PAYMENT_HAS_BUILDING_AMPHITHEATER' AND Name='BuildingType'""")
+        self.assertEqual(changed.rowcount,1)
+        with self.assertRaises(sqlite3.IntegrityError):
+            db.executescript(SQL)
+        db.close()
+
     def test_shared_requirements_preserve_service_siblings_and_their_attachments(self):
         db=compile_catalogue()
         db.execute("INSERT INTO Modifiers(ModifierId,ModifierType,SubjectRequirementSetId) VALUES('MOD_CSC_TEST_SERVICE','TEST_EFFECT','REQSET_CSC_ADJ_CITY_CENTER_GRANARY')")

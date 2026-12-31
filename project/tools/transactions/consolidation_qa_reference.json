@@ -1,5 +1,5 @@
 {
-  "description": "Storekeeper flour export contract, 31 Dec 2026. All sixteen native catalogues compared with 6c296bbe. Only the two Mill channels, their payments and the Storekeeper effect/Engineer attachments changed.",
+  "description": "Transfer-safe building payouts, 31 Dec 2026. All sixteen native catalogues compared with 3b362f28. Only recipient building requirements, arguments and membership links changed.",
   "tables": [
     "BuildingModifiers",
     "CSC_BuildingTransactionBindings",
@@ -114,20 +114,20 @@
         "sha256": "b403e0f3df781c1cbfca57dc0958b3eb227d3e829e1a8af9a0b664e9434abbfd"
       },
       "RequirementArguments": {
-        "rows": 682,
-        "sha256": "13608ffcb134cda668305cc2ded18a067f9ab3b510a49565b383b0d26130cbc9"
+        "rows": 694,
+        "sha256": "9864f9f7c365926caecd378dedf119c54a61302d82cfb2edda741524cc60bc6c"
       },
       "RequirementSetRequirements": {
-        "rows": 391,
-        "sha256": "be4777832e42e439b12a304483180e166b3a4e31a702066176e75401d5f82055"
+        "rows": 581,
+        "sha256": "d919653817258905a0d3ff29bf9f7394d807dd706ff230af750ec6b160a67e6f"
       },
       "RequirementSets": {
         "rows": 342,
         "sha256": "afd8d9cb0af8634f743f56933c3833481a06e5d92804fa8efaca76f93572dec5"
       },
       "Requirements": {
-        "rows": 356,
-        "sha256": "c45be331ec6a948ceb0029e1623bd2dac5235b167965fa9e2416534c8052e694"
+        "rows": 368,
+        "sha256": "1d4d057342e77190f42877aa68e87b46a7b67c185e5f075f91bc6281abfef91d"
       }
     },
     "0:0:0:1": {
@@ -216,20 +216,20 @@
         "sha256": "b403e0f3df781c1cbfca57dc0958b3eb227d3e829e1a8af9a0b664e9434abbfd"
       },
       "RequirementArguments": {
-        "rows": 682,
-        "sha256": "13608ffcb134cda668305cc2ded18a067f9ab3b510a49565b383b0d26130cbc9"
+        "rows": 694,
+        "sha256": "9864f9f7c365926caecd378dedf119c54a61302d82cfb2edda741524cc60bc6c"
       },
       "RequirementSetRequirements": {
-        "rows": 391,
-        "sha256": "be4777832e42e439b12a304483180e166b3a4e31a702066176e75401d5f82055"
+        "rows": 581,
+        "sha256": "d919653817258905a0d3ff29bf9f7394d807dd706ff230af750ec6b160a67e6f"
       },
       "RequirementSets": {
         "rows": 342,
         "sha256": "afd8d9cb0af8634f743f56933c3833481a06e5d92804fa8efaca76f93572dec5"
       },
       "Requirements": {
-        "rows": 356,
-        "sha256": "c45be331ec6a948ceb0029e1623bd2dac5235b167965fa9e2416534c8052e694"
+        "rows": 368,
+        "sha256": "1d4d057342e77190f42877aa68e87b46a7b67c185e5f075f91bc6281abfef91d"
       }
     },
     "0:0:1:0": {
@@ -318,20 +318,20 @@
         "sha256": "005524ded4e54dc74ab48b4a627ba3a21433b3d070d07621a79c7b854f8e0ab6"
       },
       "RequirementArguments": {
-        "rows": 686,
-        "sha256": "1781fa55e9b6f2bceafcda80d38e3c025f1a943008a5ffca38895645ed8fb8eb"
+        "rows": 698,
+        "sha256": "da9526e80db04e2cacb85782e784b1b7c6e3cccb95b05292f363b638ce327eb0"
       },
       "RequirementSetRequirements": {
-        "rows": 415,
-        "sha256": "c2f4b52ae8b930c0c9ae85c62e4d662d6df7d3f88d8637303ff10c8211368e72"
+        "rows": 605,
+        "sha256": "10f920edc001d65dbc5d36880603707fd6508a618e0788e448cf9ea4662f0f46"
       },
       "RequirementSets": {
         "rows": 350,
         "sha256": "5a5dceca347aa7171b475f1219ab0959ca192f3b5e9175190ae3efd5e8a29383"
       },
       "Requirements": {
-        "rows": 360,
-        "sha256": "fbba046fafd92962ddb296c46015f9a56230f6c65a62d67c71a2a508b8b3edb0"
+        "rows": 372,
+        "sha256": "c257524b0b72954b132e3eaa3df82875d7c0b96dd026e9e17df255d259eaa591"
       }
     },
     "0:0:1:1": {
@@ -420,20 +420,20 @@
         "sha256": "005524ded4e54dc74ab48b4a627ba3a21433b3d070d07621a79c7b854f8e0ab6"
       },
       "RequirementArguments": {
-        "rows": 686,
-        "sha256": "1781fa55e9b6f2bceafcda80d38e3c025f1a943008a5ffca38895645ed8fb8eb"
+        "rows": 698,
+        "sha256": "da9526e80db04e2cacb85782e784b1b7c6e3cccb95b05292f363b638ce327eb0"
       },
       "RequirementSetRequirements": {
-        "rows": 415,
-        "sha256": "c2f4b52ae8b930c0c9ae85c62e4d662d6df7d3f88d8637303ff10c8211368e72"
+        "rows": 605,
+        "sha256": "10f920edc001d65dbc5d36880603707fd6508a618e0788e448cf9ea4662f0f46"
       },
       "RequirementSets": {
         "rows": 350,
         "sha256": "5a5dceca347aa7171b475f1219ab0959ca192f3b5e9175190ae3efd5e8a29383"
       },
       "Requirements": {
-        "rows": 360,
-        "sha256": "fbba046fafd92962ddb296c46015f9a56230f6c65a62d67c71a2a508b8b3edb0"
+        "rows": 372,
+        "sha256": "c257524b0b72954b132e3eaa3df82875d7c0b96dd026e9e17df255d259eaa591"
       }
     },
     "0:1:0:0": {
@@ -522,20 +522,20 @@
         "sha256": "fa5c7340fb435dfc9f9c20e6a069f49c33bbce4ffb38d63ec60b31907b8f0372"
       },
       "RequirementArguments": {
-        "rows": 727,
-        "sha256": "2ac2276735bfc171828c821244fd925120c255e5f6c1dc66868d1b6526eb1fe5"
+        "rows": 740,
+        "sha256": "8ef1d740a3f9e4401049d93c42dd6fb42c4ee0c7efe02ac903ec885d1a5995a5"
       },
       "RequirementSetRequirements": {
-        "rows": 417,
-        "sha256": "e3fdb918139785461f9a1346a41dc38b9f6efa0d63574a0b8c6f4d29283315d4"
+        "rows": 627,
+        "sha256": "5b720c8d6aa94d52eaa1a09468aaf5afe94fa9beae785913887511654b45631a"
       },
       "RequirementSets": {
         "rows": 364,
         "sha256": "e75c8323c3226a9e3280f1c070c485937d31b5784d883d722911f2919347df85"
       },
       "Requirements": {
-        "rows": 379,
-        "sha256": "bcf4207f8c0a0deb84c2344556cc71fd883c0ead0a7e3e5e333ab41c470181ab"
+        "rows": 392,
+        "sha256": "875c21b8cc673ebb2816ba3ac69396a1375a2080eb9a93479e6377a7a01d511b"
       }
     },
     "0:1:0:1": {
@@ -624,20 +624,20 @@
         "sha256": "fa5c7340fb435dfc9f9c20e6a069f49c33bbce4ffb38d63ec60b31907b8f0372"
       },
       "RequirementArguments": {
-        "rows": 727,
-        "sha256": "2ac2276735bfc171828c821244fd925120c255e5f6c1dc66868d1b6526eb1fe5"
+        "rows": 740,
+        "sha256": "8ef1d740a3f9e4401049d93c42dd6fb42c4ee0c7efe02ac903ec885d1a5995a5"
       },
       "RequirementSetRequirements": {
-        "rows": 417,
-        "sha256": "e3fdb918139785461f9a1346a41dc38b9f6efa0d63574a0b8c6f4d29283315d4"
+        "rows": 627,
+        "sha256": "5b720c8d6aa94d52eaa1a09468aaf5afe94fa9beae785913887511654b45631a"
       },
       "RequirementSets": {
         "rows": 364,
         "sha256": "e75c8323c3226a9e3280f1c070c485937d31b5784d883d722911f2919347df85"
       },
       "Requirements": {
-        "rows": 379,
-        "sha256": "bcf4207f8c0a0deb84c2344556cc71fd883c0ead0a7e3e5e333ab41c470181ab"
+        "rows": 392,
+        "sha256": "875c21b8cc673ebb2816ba3ac69396a1375a2080eb9a93479e6377a7a01d511b"
       }
     },
     "0:1:1:0": {
@@ -726,20 +726,20 @@
         "sha256": "99ec3db62bb29daec870ebcf50ac30b943cfe19f3e9b578dd862cec14ac3d6bc"
       },
       "RequirementArguments": {
-        "rows": 731,
-        "sha256": "25e20139c9ea2c1abe53f9840e933e0a5688e6a0101d3e4f9c40f18a2f1308d9"
+        "rows": 744,
+        "sha256": "8f77162c3db65f476a21cff41497aade0fb829c39e23bbd4608ef41e24a7fc9a"
       },
       "RequirementSetRequirements": {
-        "rows": 441,
-        "sha256": "977134b15f99200fbebef23f5f8bb27c1cfa03f8a54ef746cd6bcc141449618e"
+        "rows": 651,
+        "sha256": "9376f4e84cb2b6ba4b6dd0023d9902d2620c875ca17f9ba97542840dc21c0e26"
       },
       "RequirementSets": {
         "rows": 372,
         "sha256": "53eff0fe00687280894bcc72aa74287f7443cdd01c46cc05b1e94813bdda4c20"
       },
       "Requirements": {
-        "rows": 383,
-        "sha256": "6c0424f3c76025cf2cba1b04c95d9d4b6c614cf97a99311905f118db1840d14a"
+        "rows": 396,
+        "sha256": "4dec7ba263b2c1b52d899aa78486ac556796b0a5a943ebb746558a48c800fdc6"
       }
     },
     "0:1:1:1": {
@@ -828,20 +828,20 @@
         "sha256": "99ec3db62bb29daec870ebcf50ac30b943cfe19f3e9b578dd862cec14ac3d6bc"
       },
       "RequirementArguments": {
-        "rows": 731,
-        "sha256": "25e20139c9ea2c1abe53f9840e933e0a5688e6a0101d3e4f9c40f18a2f1308d9"
+        "rows": 744,
+        "sha256": "8f77162c3db65f476a21cff41497aade0fb829c39e23bbd4608ef41e24a7fc9a"
       },
       "RequirementSetRequirements": {
-        "rows": 441,
-        "sha256": "977134b15f99200fbebef23f5f8bb27c1cfa03f8a54ef746cd6bcc141449618e"
+        "rows": 651,
+        "sha256": "9376f4e84cb2b6ba4b6dd0023d9902d2620c875ca17f9ba97542840dc21c0e26"
       },
       "RequirementSets": {
         "rows": 372,
         "sha256": "53eff0fe00687280894bcc72aa74287f7443cdd01c46cc05b1e94813bdda4c20"
       },
       "Requirements": {
-        "rows": 383,
-        "sha256": "6c0424f3c76025cf2cba1b04c95d9d4b6c614cf97a99311905f118db1840d14a"
+        "rows": 396,
+        "sha256": "4dec7ba263b2c1b52d899aa78486ac556796b0a5a943ebb746558a48c800fdc6"
       }
     },
     "1:0:0:0": {
@@ -930,20 +930,20 @@
         "sha256": "be37caa9332947fa8a2437ec211e582e42d82ff118a22fda77ecb1373997a957"
       },
       "RequirementArguments": {
-        "rows": 682,
-        "sha256": "13608ffcb134cda668305cc2ded18a067f9ab3b510a49565b383b0d26130cbc9"
+        "rows": 694,
+        "sha256": "9864f9f7c365926caecd378dedf119c54a61302d82cfb2edda741524cc60bc6c"
       },
       "RequirementSetRequirements": {
-        "rows": 391,
-        "sha256": "be4777832e42e439b12a304483180e166b3a4e31a702066176e75401d5f82055"
+        "rows": 581,
+        "sha256": "d919653817258905a0d3ff29bf9f7394d807dd706ff230af750ec6b160a67e6f"
       },
       "RequirementSets": {
         "rows": 342,
         "sha256": "afd8d9cb0af8634f743f56933c3833481a06e5d92804fa8efaca76f93572dec5"
       },
       "Requirements": {
-        "rows": 356,
-        "sha256": "c45be331ec6a948ceb0029e1623bd2dac5235b167965fa9e2416534c8052e694"
+        "rows": 368,
+        "sha256": "1d4d057342e77190f42877aa68e87b46a7b67c185e5f075f91bc6281abfef91d"
       }
     },
     "1:0:0:1": {
@@ -1032,20 +1032,20 @@
         "sha256": "be37caa9332947fa8a2437ec211e582e42d82ff118a22fda77ecb1373997a957"
       },
       "RequirementArguments": {
-        "rows": 682,
-        "sha256": "13608ffcb134cda668305cc2ded18a067f9ab3b510a49565b383b0d26130cbc9"
+        "rows": 694,
+        "sha256": "9864f9f7c365926caecd378dedf119c54a61302d82cfb2edda741524cc60bc6c"
       },
       "RequirementSetRequirements": {
-        "rows": 391,
-        "sha256": "be4777832e42e439b12a304483180e166b3a4e31a702066176e75401d5f82055"
+        "rows": 581,
+        "sha256": "d919653817258905a0d3ff29bf9f7394d807dd706ff230af750ec6b160a67e6f"
       },
       "RequirementSets": {
         "rows": 342,
         "sha256": "afd8d9cb0af8634f743f56933c3833481a06e5d92804fa8efaca76f93572dec5"
       },
       "Requirements": {
-        "rows": 356,
-        "sha256": "c45be331ec6a948ceb0029e1623bd2dac5235b167965fa9e2416534c8052e694"
+        "rows": 368,
+        "sha256": "1d4d057342e77190f42877aa68e87b46a7b67c185e5f075f91bc6281abfef91d"
       }
     },
     "1:0:1:0": {
@@ -1134,20 +1134,20 @@
         "sha256": "8262a73b528243a8dccaafa80b17b0b837abd016da32755009f21e6c3f2e6a52"
       },
       "RequirementArguments": {
-        "rows": 686,
-        "sha256": "1781fa55e9b6f2bceafcda80d38e3c025f1a943008a5ffca38895645ed8fb8eb"
+        "rows": 698,
+        "sha256": "da9526e80db04e2cacb85782e784b1b7c6e3cccb95b05292f363b638ce327eb0"
       },
       "RequirementSetRequirements": {
-        "rows": 415,
-        "sha256": "c2f4b52ae8b930c0c9ae85c62e4d662d6df7d3f88d8637303ff10c8211368e72"
+        "rows": 605,
+        "sha256": "10f920edc001d65dbc5d36880603707fd6508a618e0788e448cf9ea4662f0f46"
       },
       "RequirementSets": {
         "rows": 350,
         "sha256": "5a5dceca347aa7171b475f1219ab0959ca192f3b5e9175190ae3efd5e8a29383"
       },
       "Requirements": {
-        "rows": 360,
-        "sha256": "fbba046fafd92962ddb296c46015f9a56230f6c65a62d67c71a2a508b8b3edb0"
+        "rows": 372,
+        "sha256": "c257524b0b72954b132e3eaa3df82875d7c0b96dd026e9e17df255d259eaa591"
       }
     },
     "1:0:1:1": {
@@ -1236,20 +1236,20 @@
         "sha256": "8262a73b528243a8dccaafa80b17b0b837abd016da32755009f21e6c3f2e6a52"
       },
       "RequirementArguments": {
-        "rows": 686,
-        "sha256": "1781fa55e9b6f2bceafcda80d38e3c025f1a943008a5ffca38895645ed8fb8eb"
+        "rows": 698,
+        "sha256": "da9526e80db04e2cacb85782e784b1b7c6e3cccb95b05292f363b638ce327eb0"
       },
       "RequirementSetRequirements": {
-        "rows": 415,
-        "sha256": "c2f4b52ae8b930c0c9ae85c62e4d662d6df7d3f88d8637303ff10c8211368e72"
+        "rows": 605,
+        "sha256": "10f920edc001d65dbc5d36880603707fd6508a618e0788e448cf9ea4662f0f46"
       },
       "RequirementSets": {
         "rows": 350,
         "sha256": "5a5dceca347aa7171b475f1219ab0959ca192f3b5e9175190ae3efd5e8a29383"
       },
       "Requirements": {
-        "rows": 360,
-        "sha256": "fbba046fafd92962ddb296c46015f9a56230f6c65a62d67c71a2a508b8b3edb0"
+        "rows": 372,
+        "sha256": "c257524b0b72954b132e3eaa3df82875d7c0b96dd026e9e17df255d259eaa591"
       }
     },
     "1:1:0:0": {
@@ -1338,20 +1338,20 @@
         "sha256": "37704bd07a7b4484b2997367c8a72fb5f567f6addd9329e33c7fbc722ad1b6d2"
       },
       "RequirementArguments": {
-        "rows": 727,
-        "sha256": "2ac2276735bfc171828c821244fd925120c255e5f6c1dc66868d1b6526eb1fe5"
+        "rows": 740,
+        "sha256": "8ef1d740a3f9e4401049d93c42dd6fb42c4ee0c7efe02ac903ec885d1a5995a5"
       },
       "RequirementSetRequirements": {
-        "rows": 417,
-        "sha256": "e3fdb918139785461f9a1346a41dc38b9f6efa0d63574a0b8c6f4d29283315d4"
+        "rows": 627,
+        "sha256": "5b720c8d6aa94d52eaa1a09468aaf5afe94fa9beae785913887511654b45631a"
       },
       "RequirementSets": {
         "rows": 364,
         "sha256": "e75c8323c3226a9e3280f1c070c485937d31b5784d883d722911f2919347df85"
       },
       "Requirements": {
-        "rows": 379,
-        "sha256": "bcf4207f8c0a0deb84c2344556cc71fd883c0ead0a7e3e5e333ab41c470181ab"
+        "rows": 392,
+        "sha256": "875c21b8cc673ebb2816ba3ac69396a1375a2080eb9a93479e6377a7a01d511b"
       }
     },
     "1:1:0:1": {
@@ -1440,20 +1440,20 @@
         "sha256": "37704bd07a7b4484b2997367c8a72fb5f567f6addd9329e33c7fbc722ad1b6d2"
       },
       "RequirementArguments": {
-        "rows": 727,
-        "sha256": "2ac2276735bfc171828c821244fd925120c255e5f6c1dc66868d1b6526eb1fe5"
+        "rows": 740,
+        "sha256": "8ef1d740a3f9e4401049d93c42dd6fb42c4ee0c7efe02ac903ec885d1a5995a5"
       },
       "RequirementSetRequirements": {
-        "rows": 417,
-        "sha256": "e3fdb918139785461f9a1346a41dc38b9f6efa0d63574a0b8c6f4d29283315d4"
+        "rows": 627,
+        "sha256": "5b720c8d6aa94d52eaa1a09468aaf5afe94fa9beae785913887511654b45631a"
       },
       "RequirementSets": {
         "rows": 364,
         "sha256": "e75c8323c3226a9e3280f1c070c485937d31b5784d883d722911f2919347df85"
       },
       "Requirements": {
-        "rows": 379,
-        "sha256": "bcf4207f8c0a0deb84c2344556cc71fd883c0ead0a7e3e5e333ab41c470181ab"
+        "rows": 392,
+        "sha256": "875c21b8cc673ebb2816ba3ac69396a1375a2080eb9a93479e6377a7a01d511b"
       }
     },
     "1:1:1:0": {
@@ -1542,20 +1542,20 @@
         "sha256": "3228801ddc266177fe9f12632f8f554fcc0b36dd3c61080324a8eb9a066ff3b7"
       },
       "RequirementArguments": {
-        "rows": 731,
-        "sha256": "25e20139c9ea2c1abe53f9840e933e0a5688e6a0101d3e4f9c40f18a2f1308d9"
+        "rows": 744,
+        "sha256": "8f77162c3db65f476a21cff41497aade0fb829c39e23bbd4608ef41e24a7fc9a"
       },
       "RequirementSetRequirements": {
-        "rows": 441,
-        "sha256": "977134b15f99200fbebef23f5f8bb27c1cfa03f8a54ef746cd6bcc141449618e"
+        "rows": 651,
+        "sha256": "9376f4e84cb2b6ba4b6dd0023d9902d2620c875ca17f9ba97542840dc21c0e26"
       },
       "RequirementSets": {
         "rows": 372,
         "sha256": "53eff0fe00687280894bcc72aa74287f7443cdd01c46cc05b1e94813bdda4c20"
       },
       "Requirements": {
-        "rows": 383,
-        "sha256": "6c0424f3c76025cf2cba1b04c95d9d4b6c614cf97a99311905f118db1840d14a"
+        "rows": 396,
+        "sha256": "4dec7ba263b2c1b52d899aa78486ac556796b0a5a943ebb746558a48c800fdc6"
       }
     },
     "1:1:1:1": {
@@ -1644,20 +1644,20 @@
         "sha256": "3228801ddc266177fe9f12632f8f554fcc0b36dd3c61080324a8eb9a066ff3b7"
       },
       "RequirementArguments": {
-        "rows": 731,
-        "sha256": "25e20139c9ea2c1abe53f9840e933e0a5688e6a0101d3e4f9c40f18a2f1308d9"
+        "rows": 744,
+        "sha256": "8f77162c3db65f476a21cff41497aade0fb829c39e23bbd4608ef41e24a7fc9a"
       },
       "RequirementSetRequirements": {
-        "rows": 441,
-        "sha256": "977134b15f99200fbebef23f5f8bb27c1cfa03f8a54ef746cd6bcc141449618e"
+        "rows": 651,
+        "sha256": "9376f4e84cb2b6ba4b6dd0023d9902d2620c875ca17f9ba97542840dc21c0e26"
       },
       "RequirementSets": {
         "rows": 372,
         "sha256": "53eff0fe00687280894bcc72aa74287f7443cdd01c46cc05b1e94813bdda4c20"
       },
       "Requirements": {
-        "rows": 383,
-        "sha256": "6c0424f3c76025cf2cba1b04c95d9d4b6c614cf97a99311905f118db1840d14a"
+        "rows": 396,
+        "sha256": "4dec7ba263b2c1b52d899aa78486ac556796b0a5a943ebb746558a48c800fdc6"
       }
     }
   }
