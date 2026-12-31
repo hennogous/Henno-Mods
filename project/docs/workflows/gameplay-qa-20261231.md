@@ -949,14 +949,42 @@ passed again. The combined gameplay contract, ModBuddy, localization,
 Great People and Historic Moments test selection passed 24 tests and
 198 subtests. The generated localization SQL matched its source.
 
+### Oceans with the final payment checks
+
+The `finocean` run used the same six [Oceans sites](#materials-and-services)
+without City Lights, Better Trade Screen or Extended Policy Cards.
+With Oceans mode enabled, the gameplay database contained 176 route
+payment rows and 273 checks on 16 recipient buildings, including 20
+for Leugi's Conservatory. No foreign key failures or gameplay SQL errors.
+The Quarter, adjacency and transaction suites passed 366 tests and
+1,780 subtests. Two standard-tree checks were skipped on Grand Eras.
+
+Compared five full snapshots of the six suppliers and the buyer to
+the earlier Oceans run. All matched. On the route from 1398 to 1582,
+the buyer's Science and Amenities went from 4.890625 and 5 to 2.44921875
+and 3 with both supplies lost, then 3.79296875 and 4 with just medicines,
+then back to 4.890625 and 5. The plain Fish control never supplied a
+producer. The Kelp and Coral pair at 494 still supplied only Stage 3.
+
+The timeline offered Zoroaster. Created Jianzhen at Holy Site 442 and
+repeated the Lydia test, including the two beliefs on the resulting
+religion. Verified the original 946 package files, 144 mod preferences
+and six autosave files after exit.
+
 ## Remaining coverage by phase
 
-**First pass.** The normal timeline has yet to offer either CSC Prophet.
+The first pass covered the three playable chains, the five gameplay
+integrations and the standard single-player paths above. The evidence
+spans several builds. It does not certify every code path on one build.
 
-**Second pass.** Track ownership transitions, multiple Wonders in one
-city, the remaining unique replacements, unusual combinations of mods,
-nondefault map options, AI planner combinations, hotseat and two-client
-synchronization separately. Keep offline checks distinct from live evidence.
+| Second pass | What still needs direct evidence |
+|---|---|
+| Recruitment | Both CSC Prophets appeared through the creation API. Neither has appeared as the native offer. |
+| Optional buildings | Legal City Lights Trading Post supply, multiple Wonder hosts in one city and further unique district or building replacements. |
+| UI | Wonder plot details and panel ordering, changes during an open panel, and the remaining optional UI combinations. |
+| Transitions | Further ownership changes, saves from earlier builds, repeated damage and recovery under combined effects. |
+| Configuration and AI | Additional map scripts and resource settings, combined mods and planner settings beyond the runs recorded here. |
+| Multiplayer | Hotseat and synchronization between two independent clients. The latter requires a second client. |
 
 ### Building payments after transfer
 
