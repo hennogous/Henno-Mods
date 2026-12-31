@@ -14,7 +14,12 @@ local reconciled = false;
 -- retains the full event behaviour, including events normally irrelevant to CSC.
 local localRules = true;
 local resourceRules = {};
+local stepBuildings = {};
 local function classify(rule)
+    if rule.ModifierOwner == 'BuildingModifiers' and A.UnitSteps[rule.ID] then
+        local building = GameInfo.Buildings[rule.WhoIsTheOwner];
+        if building then stepBuildings[building.Index] = true; end
+    end
     local source = rule.AdjacencyType;
     local localSource = source == 'FROM_RIVER_CROSSING'
         or (source == 'FROM_RINGS_CAO_TERRAIN_SETS' and rule.CustomAdjacentObject == 'IsHills')
@@ -203,6 +208,13 @@ local function ownerChanged(playerID)
     guarded(refreshOwner,playerID);
 end
 
+-- DX11 can clear a repaired Mill's pillage flag with only this update.
+-- It also fires while production is in progress. Filter by the building
+-- index, then let the usual eligibility check read the live damage state.
+local function productionUpdated(playerID,cityID,itemIndex)
+    if stepBuildings[itemIndex] then ownerChanged(playerID); end
+end
+
 local function refreshBorder(playerID,cityID,x,y)
     -- Ownership can arrive before the district event. At T224 a new
     -- Apothecaries' Quarter already existed outside the changed tile's
@@ -268,6 +280,7 @@ for _,name in ipairs({
     if Events[name] then Events[name].Add(otherMapChange); end
 end
 if Events.CityTileOwnershipChanged then Events.CityTileOwnershipChanged.Add(tileChanged); end
+if Events.CityProductionUpdated then Events.CityProductionUpdated.Add(productionUpdated); end
 for _,name in ipairs({
     'CityProductionCompleted','ResearchCompleted','CivicCompleted','GovernmentPolicyChanged',
     'GovernmentPolicyObsoleted','GovernmentChanged'

@@ -802,6 +802,62 @@ import. The selected Trader calculation gave 3 Food and 2 Amenities.
 At ten citizens the Café showed 3 Production and 3 Gold. No delay
 reproduced on this ordinary build or the Grand Eras repair.
 
+## City tooltips, policy cards and portraits
+
+The `interface` run used the shipping files from 3b362f28 with Better
+Report Screen, Extended Policy Cards, Simple UI Adjustments, MCUIS,
+Detailed Map Tacks, Better Trade Screen and Infixo's Real Great People.
+The map and city indices matched the five-city comparison.
+
+* Selected the actual origin cities. Read the yield callback arguments
+  supplied by the city panel and ran the installed Suk tooltip handler
+  on those controls. Food for 1311 and 834 moved from 3 under Modifiers
+  and 2 under Outgoing Trade Routes to one route line of 5 each.
+  Damaging the Water Mill changed the line for 1311 to 4, and repair
+  restored 5. Culture in 709 and Science in 1642 each gained a route
+  line of 2. At 1496 both Production and Gold still listed Water Mill
+  4, Bakery 1 and Café 2. These are building totals including sales.
+* Opened the Government screen and read the actual policy card controls.
+  Cloth Halls and Pharmacopoeias each displayed 2 Production and 3 Gold,
+  matching the report API and the districts. Assize of Bread displayed
+  9/9 and the report agreed. The districts summed to 8/9 immediately
+  after repair. The missing Production was at Water Mill 1435.
+* Navigated to all twelve CSC Great Person pages with Real Great People.
+  Each returned the requested page ID and a distinct position in
+  CSC_RGP160.dds at 160. Back and forward returned the expected pages.
+  This checked the native UI data and controls, without visual inspection.
+* Verified exit, 946 installed files, 144 preference entries and the
+  original six autosave files.
+
+### Mill adjacency after repair
+
+Reproduced after both accelerated and ordinary repair. With three
+river crossings, 1435 dropped from 3 to 2 Production on pillage.
+On the ordinary repair from turn two to four, the building became
+eligible at turn four. Its matching count was 3 but the plot still
+stored 0 and its first step was off. An explicit reconciliation
+restored the missing Production in the accelerated control. Wind Mill
+649 also showed a matching hill with a stale zero after accelerated
+repair. Mill exports recovered independently.
+
+The Water Mill trace showed `CityProductionUpdated(0,131073,146,0,65535)`
+both during repair and at completion. Only the latter saw a working
+building. No subsequent BuildingChanged or CityProductionCompleted
+arrived before the player's turn. Re-evaluate the owner's districts on
+production updates for registered step buildings. Ignore other indices.
+
+The `gate` package included this Lua fix and a separate experiment
+on the building payments described below. Pillaged the Water Mill
+at 1435 and Wind Mill at 649 on turn two. Each district fell from
+3 to 2 Production. Queued both repairs and ended the turn normally.
+On turn three each district was back to 3, with the three-crossing
+and one-hill counts stored and both first steps enabled. Empire
+Bakers totals were 9/9, 7/9, 9/9. Repeating the accelerated repairs
+also restored both immediately. Offline on the shipping database,
+366 tests and 1,780 subtests passed including the event regression.
+The separate Mill runner passed 10 tests. Policy checks passed 395
+return cases and 140 report/card cases with the installed renderers.
+
 ## Remaining coverage by phase
 
 **First pass.** Check active UI integrations.

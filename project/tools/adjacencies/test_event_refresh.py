@@ -212,6 +212,17 @@ class EventRefresh(unittest.TestCase):
             assert(b.properties.CSC_ADJ_W_STEP_1==0)
             otherCity.pillaged=false; Events.BuildingChanged.Fire(b.x,b.y,2); check()
             assert(b.properties.CSC_ADJ_W_STEP_1==1)
+            -- A normal repair on DX11 delivered only CityProductionUpdated
+            -- after the pillage flag cleared. Replay progress, then completion.
+            otherCity.pillaged=true; Events.BuildingChanged.Fire(b.x,b.y,2); check()
+            Events.CityProductionUpdated.Fire(0,1,7,0,65535)
+            assert(calls==0 and #writes==0,'unrelated production refreshed adjacencies')
+            Events.CityProductionUpdated.Fire(0,1,2,0,65535); check()
+            assert(b.properties.CSC_ADJ_W_STEP_1==0)
+            otherCity.pillaged=false
+            Events.CityProductionUpdated.Fire(0,1,2,0,65535)
+            assert(b.properties.CSC_ADJ_W_STEP_1==1,'repaired Mill missing its step')
+            check()
             otherCity.mill=false; Events.BuildingRemovedFromMap.Fire(b.x,b.y); check()
             assert(b.properties.CSC_ADJ_W_STEP_1==0)
         ''')

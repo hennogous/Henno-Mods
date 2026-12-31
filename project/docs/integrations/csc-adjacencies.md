@@ -147,6 +147,10 @@ the AI's omitted conditions; native forecast and save behavior still need checki
   changes have separate events. The first update still reconciles the world.
 - Player turn starts, production completion, research, civics and policy
   events refresh the owner's empire, including exchanges across cities.
+  Mill repairs can end with only `CityProductionUpdated` after the pillage
+  flag clears. Match its third argument against the building indices from
+  unit-step rules, then read the live building state. The same event also
+  fires during progress, so it cannot establish that a repair succeeded.
   An ownership event checks the changed tile and its neighbours on both
   sides of the border. First compare city IDs and district counts against
   the last full inventory. Civ can expose a distant new foundation here
