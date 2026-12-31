@@ -11,3 +11,8 @@ plot 1300 restored both Wind Mill returns with the same added Rice. All
 seven pairs passed after purchase. Use settlement or native purchases,
 check child subjects and read the plot in PlotInfo. Use pairs for sparse
 GetOwnedPlots. Membership alone does not establish payout.
+
+The [M&C replay](../project/docs/workflows/gameplay-qa.md#industry-and-corporation-scaling)
+passed all five eligible producers at +1/+2/+3 for all three yields. The Wind
+and Water Mills stayed at +1 on Rice. No base luxury qualified for Bakers in this mod set.
+Use PlotInfo for GetBuildingYield and subtract the unimproved baseline.

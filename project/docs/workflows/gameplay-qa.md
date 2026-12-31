@@ -69,6 +69,48 @@ post-purchase values after a second removal and restoration.
 This tests ordinary improvements on turn one. Capture, save/reload and
 Industry or Corporation scaling were outside this comparison.
 
+## Industry and Corporation scaling
+
+On 31 December 2026 a second DX11 game used the same seeds, CSC `4dad3b99`,
+BBG 7.5.1, Monopolies & Corporations and the default removal of passive
+M&C city bonuses. All five eligible producers passed. Each number below is
+the increase **in each of three yields**. The worked plot gains Production
+and Gold, and the building gains the listed yield.
+
+| Producer | Material and plot | Building yield | Ordinary | Industry | Corporation |
+| --- | --- | --- | ---: | ---: | ---: |
+| Café | Wine 500 | Food | +1 | +2 | +3 |
+| Textile Workshop | Cotton 1660 | Culture | +1 | +2 | +3 |
+| Fashion House | Silk 1267 | Culture | +1 | +2 | +3 |
+| Herbalist | Cocoa 1013 | Science | +1 | +2 | +3 |
+| Alchemist | Silver 370 | Science | +1 | +2 | +3 |
+
+The loaded database had no Bakers' base material among the valid Industry
+resources. The Wind Mill and Water Mill stayed at +1 in each yield on Rice
+Farms 1300 and 1843 throughout. Both failed the Industry eligibility check
+as expected. This run gives no evidence for modded luxury mill inputs.
+
+To repeat the check, buy the test plots normally. Record the building yield
+with the resource unimproved. Use a Mine for Silver and Plantations for the
+other four luxuries. Improve two additional copies of each luxury away from
+the Quarters. Check `ImprovementBuilder.CanHaveImprovement` before using
+`ImprovementBuilder.SetImprovementType` to upgrade each original plot in
+place, first to an Industry and then a Corporation.
+
+* At each tier, hold the improvement fixed and remove and restore the
+  producer. Use the difference in UI plot yields to exclude the improvement's
+  own output. Verify the worker in gameplay.
+* In `PlotInfo`, compare `city:GetBuildingYield(buildingIndex, yieldType)`
+  with the unimproved baseline. Stage 4 buildings already had one yield.
+  For instance, the Café showed 1, 2, 3 and 4 Food across the four states.
+* All seven producers recovered their exact payouts after each restoration.
+  Clearing the improvements at the end restored every original plot and
+  building value with the resources still present.
+
+This turn-one test accelerated unlocks, population, construction and
+improvement placement. It checked the transactions, leaving unit build
+actions, Great Merchant consumption, capture and save/reload untested.
+
 ## October regression runner
 
 The live QA runner is `project/tools/qa/smoke.py`. It drives Civ through the native
