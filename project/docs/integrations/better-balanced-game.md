@@ -54,10 +54,10 @@ forwarded them to the original controls.
 
 In both the combined game and the CSC-only control, a worked Rice Farm on
 plot 1300 adjacent to the Wind Mill on 1301 showed 4 Food, 0 Production
-and 0 Gold through `Plot:GetYield`. The two CSC attachment modifiers were
-active and targeted the Farm. Investigate the final tile returns separately
-before claiming the Farm received either bonus. The Bakery supply check
-worked in both configurations.
+and 0 Gold through `Plot:GetYield`. Both setups used WorldBuilder to assign
+the plot. On the [normal purchase replay](../workflows/gameplay-qa.md#material-plot-returns)
+the same Rice Farm went from 4 Food to 4 Food, 1 Production and 1 Gold
+when the Wind Mill opened. This resolves the original fixture discrepancy.
 
 With and without CSC, BBG registered `lua/BBG_Expanded/Thule.lua` without
 the corresponding improvement. Line 37 failed looking up

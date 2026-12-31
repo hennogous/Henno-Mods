@@ -1,3 +1,10 @@
+# [Material plot QA](../project/docs/workflows/gameplay-qa.md#material-plot-returns)
+
+For tile bonuses use settlement or normal purchase. WorldBuilder ownership
+can leave a worked improvement without a yield target. Check the child
+modifier's subjects and UI plot deltas. All seven ordinary producer returns
+passed after purchase on 31 December 2026.
+
 # [Workspace handoff and cleanup](feedback_workspace_lifecycle.md)
 
 Use Desktop/Codex for active trials, promote accepted editable sources to

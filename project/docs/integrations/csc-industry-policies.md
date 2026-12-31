@@ -26,10 +26,10 @@ accepts a technology prerequisite, but both final trees use civics.
 
 * One Wheat Farm earned 2 Production without Rural Crafts and 3 with it.
   Mill pillage reduced this to 1, repair restored 3 and removal restored 2.
-  Gold remained 1 while the Mill functioned. Use a tile in the city's
-  `GetOwnedPlots()` list. Tiles forced through WorldBuilder reported the
-  correct owner and working city but were missing from this list, and
-  failed to receive even the ordinary material payouts.
+  Gold remained 1 while the Mill functioned. Use a normally acquired tile.
+  The original `ipairs` check could miss outer plots in the sparse
+  `GetOwnedPlots()` table. Even a listed plot can lack a payout target
+  after a WorldBuilder grant. See [material plot QA](../workflows/gameplay-qa.md#material-plot-returns).
 * Three Quarter workers added 6 Production and 3 Gold. Three types of
   Market purchases raised Amenities from 7 to 10.
 * With three types of local goods and no staffed Quarters, Infantry fell

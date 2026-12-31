@@ -5,8 +5,9 @@ See [integration and three DX11 tests](../project/docs/integrations/better-balan
 The selected Trader panel passed both a real Bakery supply off/on cycle and
 Amani's establishment in Kumasi. BBG alone reproduced the Thule script error.
 
-Separate CSC follow-up for a future material investigation. Recheck the
-Wind Mill's final Production and Gold on the adjacent Rice Farm, including
-actual city income. Both CSC-only and combined games reported zero for those
-two plot yields with active attachments. Do not infer the final payout
-from the attachment subject or the Bakery supply property.
+Resolved in the [seven-producer replay](../project/docs/workflows/gameplay-qa.md#material-plot-returns).
+WorldBuilder ownership caused the missing tile bonuses. Normal purchase of
+plot 1300 restored both Wind Mill returns with the same added Rice. All
+seven pairs passed after purchase. Use settlement or native purchases,
+check child subjects and read the plot in PlotInfo. Use pairs for sparse
+GetOwnedPlots. Membership alone does not establish payout.

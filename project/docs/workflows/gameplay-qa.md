@@ -1,15 +1,79 @@
 # Automated gameplay QA
 
-> **Terrain review / testing deferred (15 October 2026):** Henno observed test
+> **Historical terrain review (15 October 2026):** Henno observed test
 > placements in ocean areas. The old fixed-coordinate/terrain-forcing fixtures
 > are not valid gameplay acceptance evidence. Do not resume an old run as a
-> terrain-validated test. Henno is testing manually now; do not launch, mutate,
-> advance or automate Civ until he resumes automated testing.
+> terrain-validated test. The regression runner below was deferred at that time.
 
+## Material plot returns
+
+**Use a tile acquired through settlement or normal purchase.** A direct
+`WorldBuilder.CityManager():SetPlotOwner` grant can leave a worked improvement
+without a target for its Production and Gold bonuses. This can happen on a
+resource generated with the map. Conversely, Rice added with
+`ResourceBuilder.SetResourceType` on a normally purchased plot paid both
+bonuses. Check how the city acquired the tile before changing gameplay SQL.
+
+1. Pick a legal improvement and an adjacent legal Quarter site. For outer
+   plots, use `CityManager.RequestCommand` in the UI with
+   `CityCommandTypes.PURCHASE`, `PARAM_PLOT_PURCHASE=true`, `PARAM_X` and
+   `PARAM_Y`. Check `CanStartCommand` first and verify the purchase in a
+   separate read. Let any natural wonder popup finish before reading the UI.
+2. Record the acquisition method. Ownership, a working Citizen, a supplied
+   building and an active attachment can all coexist with zero plot returns.
+   In gameplay, iterate `city:GetOwnedPlots()` with `pairs`. The table can
+   skip keys between rings, so `ipairs` can miss purchased plots too.
+   Both purchase and WorldBuilder tiles appeared with `pairs` in this test.
+3. In `PlotInfo`, compare `Plot:GetYield` for Production and Gold with the
+   producer absent, present and removed again. Keep the improvement in place.
+   Inspect `GameEffects.GetModifierSubjects` on each **child** with type
+   `MODIFIER_SINGLE_PLOT_ADJUST_PLOT_YIELDS`. The building's attachment
+   selects the improvement. The child needs a plot yield object to pay it.
+   [Earlier engine investigation](../research/mods/csc-material-transaction-catalogue-20261116.md)
+   explains why direct grants can skip that object.
+4. For city income, check workers and city yields in gameplay separately.
+   Gameplay plot reads can omit modifier yields, and UI worker counts can
+   lag a purchase. City totals can also reflect amenities and local exchanges.
+   Isolate the material bonus with the UI plot comparison.
+
+### Matched test on 31 December 2026
+
+DX11 FireTuner, Gathering Storm, CSC `c3a769f3` and BBG 7.5.1, Tiny
+Continents, game seed 18122601 and map seed 18122602. Native settlements
+and purchases with accelerated unlocks, improvements and construction.
+Plot numbers identify this run only. Revalidate each site on a new map.
+
+| Producer | Quarter plot | Settlement or purchase | WorldBuilder grant, then purchase |
+| --- | ---: | --- | --- |
+| Wind Mill | 1301 | Rice 1300 | Bananas 1242 |
+| Water Mill | 1903 | Rice 1843 | Rice 1844 |
+| Textile Workshop | 1870 | Flax 1930 | Flax 1871 |
+| Herbalist | 953 | Cocoa 1013 | Coffee 1014 |
+| Café | 439 | Wine 500 | Wine 440 |
+| Fashion House | 1328 | Silk 1267 | Dyes 1329 |
+| Alchemist | 128 | Copper 188 | Copper 129 |
+
+With the producer added, all seven normally acquired plots gained **+1
+Production and +1 Gold**. All seven direct grants gained zero despite
+workers on all 14 tiles. Each child was active, with one subject on a
+normal tile and zero on a direct grant.
+
+In the disposable game, releasing the seven grants and purchasing the same
+tiles preserved their resources and improvements. All 28 children then
+had one subject each. Removing and restoring the producers gave the exact
++1/+1 difference on all 14 plots. Compare against the purchased baseline
+because acquisition can change other tile yields too. With both tiles worked,
+all seven cities' gameplay Production and Gold returned to their original
+post-purchase values after a second removal and restoration.
+
+This tests ordinary improvements on turn one. Capture, save/reload and
+Industry or Corporation scaling were outside this comparison.
+
+## October regression runner
 
 The live QA runner is `project/tools/qa/smoke.py`. It drives Civ through the native
-FireTuner bridge; Computer Use is reserved for UI barriers the native path cannot
-handle. Tests run in disposable games. They do not change Quarter acceptance gates.
+FireTuner bridge. On Shadow, leave any required desktop interaction to Henno.
+Tests run in disposable games. They do not change Quarter acceptance gates.
 
 **15 October 2026 trial:** native auto-start and material stacking passed. A real
 tile-purchase event reproduced a stale adjacency bonus; gameplay fixes were
