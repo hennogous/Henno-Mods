@@ -980,11 +980,48 @@ spans several builds. It does not certify every code path on one build.
 | Second pass | What still needs direct evidence |
 |---|---|
 | Recruitment | Both CSC Prophets appeared through the creation API. Neither has appeared as the native offer. |
-| Optional buildings | Legal City Lights Trading Post supply, multiple Wonder hosts in one city and further unique district or building replacements. |
-| UI | Wonder plot details and panel ordering, changes during an open panel, and the remaining optional UI combinations. |
+| Optional buildings | Multiple Wonder hosts in one city and further unique district or building replacements. |
+| UI | Stock Wonder details and ordering with multiple Services, and remaining optional UI combinations. |
 | Transitions | Further ownership changes, saves from earlier builds, repeated damage and recovery under combined effects. |
 | Configuration and AI | Additional map scripts and resource settings, combined mods and planner settings beyond the runs recorded here. |
 | Multiplayer | Hotseat and synchronization between two independent clients. The latter requires a second client. |
+
+### City Lights and Wonder Services on an older save
+
+Loaded a disposable copy of the combined turn-nine save from
+`e407cc89` with the original 17 companion mods and the gameplay
+package from `542d47e7`. All three Wonder locations and flags,
+the seven boosts, six Portraits and four domestic routes survived.
+This tests one specific upgrade. It cannot establish general
+compatibility with earlier saves.
+
+* With Simple UI Adjustments, called the plot tooltip's normal
+  `FetchData`, `FetchAdditionalData` and `GetDetails` sequence.
+  Bolshoi, Broadway and Sydney each returned one header and the
+  correct Ballet Dancer, Musical Actor or Opera Singer. The control
+  at 1434 had neither. Switching the open Buildings panel between
+  the cities gave a Wonder at sort key 100 and its own Service at
+  101, 102 or 103. The control cleared the visible rows.
+* Pillaging the three Specialty improvements disabled each host
+  after the gameplay callback. Wonder Tourism fell from 6/5/4 to
+  4/3/2. All three names remained visible, as intended for persistent
+  Services. Repair restored the flags and 6/5/4 Tourism.
+* Used the existing Borough at 1972 in city 1971. Bought 1909,
+  placed eligible Wine and built both Gold buildings in the Borough.
+  The Trading Post was still illegal on Woods. A Builder cleared the
+  Woods and the operation became legal. Built Bakers at 1970,
+  adjacent to farmed Wheat 1910. Queued and accelerated the Wind
+  Mill and Café. Replenished the Builder's movement and used its
+  normal build operation for the Trading Post.
+* Café Food went from 1 to 2 on construction, to 1 with the Post
+  pillaged and back to 2 after repair. With the Post intact, damaging
+  just the Café took the Wine tile from 2 Production and 5 Gold to
+  1 and 4. Repair restored both. This isolates the reciprocal payment
+  from the Trading Post's own Gold.
+
+The temporary load copy was removed from Single after loading.
+Verified normal exit and restoration of all 946 installed files,
+144 mod preferences and six autosave files.
 
 ### Building payments after transfer
 
