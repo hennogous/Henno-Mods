@@ -24,6 +24,24 @@ class ConsolidatedSourceTests(unittest.TestCase):
                 for table in reference['tables']:
                     with self.subTest(config=key, table=table):
                         rows = [dict(row) for row in db.execute('SELECT * FROM ' + table)]
+                        if table in ('Modifiers', 'ModifierArguments'):
+                            # Verify both Granary payments before projecting the
+                            # two changed leaves onto the frozen growth baseline.
+                            for mill in ('WATER', 'WIND'):
+                                leaf = 'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_' + mill
+                                found = [r for r in rows if r['ModifierId'] == leaf]
+                                if table == 'Modifiers':
+                                    self.assertEqual(len(found), 1)
+                                    self.assertEqual(found[0]['ModifierType'], 'MODIFIER_BUILDING_YIELD_CHANGE')
+                                    found[0]['ModifierType'] = 'MODIFIER_SINGLE_CITY_ADJUST_CITY_GROWTH'
+                                else:
+                                    self.assertCountEqual([(r['Name'], r['Value']) for r in found], [
+                                        ('Amount', '1'), ('YieldType', 'YIELD_FOOD'), ('BuildingType', 'BUILDING_GRANARY')])
+                                    for row in found:
+                                        if row['Name'] == 'Amount':
+                                            row['Value'] = '10'
+                                        else:
+                                            rows.remove(row)
                         if table == 'CSC_TradeRouteChannels':
                             # The frozen two-Quarter catalogue predates the pioneer
                             # columns. Verify their old-channel semantics separately

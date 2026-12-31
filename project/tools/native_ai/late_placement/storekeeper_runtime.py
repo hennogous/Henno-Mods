@@ -1,4 +1,4 @@
-"""Count only sampled Storekeeper turns with a native attachment and growth recipient."""
+"""Count only sampled Storekeeper turns with a native attachment and Service recipient."""
 
 import argparse
 from collections import defaultdict
@@ -8,7 +8,7 @@ import re
 
 
 ATTACH = 'MOD_CSC_BAKERS_STAGE_2_EFFECT_ATTACH_CITY_'
-GROWTH = 'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_'
+EFFECT = 'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_'
 MILLS = {'WATER', 'WIND'}
 
 
@@ -22,7 +22,7 @@ def district_object(value):
 
 def confirmed_chains(instances, subjects):
     anchors = defaultdict(set)
-    growth = defaultdict(set)
+    effects = defaultdict(set)
     for modifier, (definition, active, count, owner) in instances.items():
         recipients = subjects.get(modifier, ())
         if len(recipients) != count or len(set(recipients)) != count:
@@ -35,17 +35,17 @@ def confirmed_chains(instances, subjects):
                 customer = district_object(subject)
                 if customer[1] == source[1]:
                     anchors[definition[len(ATTACH):], customer].add(source[1:])
-        elif definition.startswith(GROWTH) and definition[len(GROWTH):] in MILLS:
+        elif definition.startswith(EFFECT) and definition[len(EFFECT):] in MILLS:
             customer = district_object(owner)
             if len(recipients) == 1 and district_object(recipients[0]) == customer:
-                growth[definition[len(GROWTH):], customer].add(modifier)
+                effects[definition[len(EFFECT):], customer].add(modifier)
 
     # A recipient may get the same effect from two Quarters. Count the
     # sources only if there are enough independently active effect copies
     # to match every observed attachment for that recipient and Mill type.
     confirmed, ambiguous = set(), set()
     for key, sources in anchors.items():
-        copies = len(growth[key])
+        copies = len(effects[key])
         if copies == len(sources):
             confirmed.update(sources)
         elif copies:

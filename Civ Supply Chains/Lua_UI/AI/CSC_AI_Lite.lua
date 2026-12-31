@@ -2387,7 +2387,7 @@ do
             EFFECT_ADJUST_BUILDING_HOUSING='HOUSING'}
         local stages,roots,children,wanted,args={},{},{},{},{}
         for row in GameInfo.CSC_QuarterFlowBuildings()do stages[row.BuildingType]=row end
-        local wonderByProperty,serviceByGate={},{}
+        local wonderByProperty,serviceByGate,serviceLeaf={},{},{}
         if GameInfo.CSC_QuarterWonderServices then
             for row in GameInfo.CSC_QuarterWonderServices()do wonderByProperty[row.ActivationProperty]=row end
         end
@@ -2401,6 +2401,7 @@ do
                 local modifier=GameInfo.Modifiers[anchor.ModifierId]
                 if modifier and anchor.AbilityIconTarget then
                     local key=serviceGate(anchor.NotificationQuarter,modifier)
+                    serviceLeaf[anchor.ModifierId]=anchor.AbilityEffectModifierId
                     local previous=serviceByGate[key]
                     if previous==nil then serviceByGate[key]=anchor.AbilityIconTarget
                     elseif previous~=anchor.AbilityIconTarget then serviceByGate[key]=false end
@@ -2419,7 +2420,13 @@ do
                 local definition=modifier and GameInfo.DynamicModifiers[modifier.ModifierType]
                 if not definition then break end
                 path[#path+1]=modifier;wanted[id]=true
-                if kinds[definition.EffectType]then
+                -- Storekeeper and the ordinary Granary exchange both pay Food.
+                -- Only follow the exact Service child to avoid counting the
+                -- exchange again in the investment and research forecasts.
+                if definition.EffectType=='EFFECT_ADJUST_BUILDING_YIELD_CHANGE'
+                    and serviceLeaf[root.ModifierId]==id then
+                    paths[#paths+1]={root=root,path=path,kind='YIELD_FOOD',leaf=id};break
+                elseif kinds[definition.EffectType]then
                     paths[#paths+1]={root=root,path=path,kind=kinds[definition.EffectType],leaf=id};break
                 elseif definition.EffectType=='EFFECT_ATTACH_MODIFIER'and children[id]then id=children[id]
                 else break end
@@ -2547,6 +2554,10 @@ do
             local shape=#p.path==2 and rootType.CollectionType=='COLLECTION_PLAYER_DISTRICTS'
                 and leafType.CollectionType=='COLLECTION_OWNER'and not leaf.OwnerRequirementSetId
             if next(owner.buildings)or next(subject.civics)or next(subject.techs)or next(subject.tags)then shape=false end
+            if p.kind=='YIELD_FOOD'then
+                -- Unknown recipients or other yields must not receive a Food bid.
+                if a.YieldType~='YIELD_FOOD'or not subject.buildings[a.BuildingType]then shape=false end
+            end
             local recipient=(buyerCount==1 and not subject.wonder)or(buyerCount==0 and subject.wonder)
             if shape and amount and amount>0 and root.OwnerRequirementSetId and not owner.unknown and not subject.unknown
                 and recipient and leaf.SubjectRequirementSetId==nil then

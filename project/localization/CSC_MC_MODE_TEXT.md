@@ -13,7 +13,7 @@ tags: LOC_BUILDING_CSC_BAKERS_WATER_MILL_DESCRIPTION, LOC_BUILDING_CSC_BAKERS_WI
 - All three yields increase to +2 for an Industry or +3 for a Corporation.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Bakery and Café, providing +1 [ICON_Food] Food to each in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from an adjacent Granary, and +1 [ICON_Food] Food in return.
-- At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: +10% growth in the city and +1 [ICON_GreatEngineer] Great Engineer point per turn.
+- At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: an extra +1 [ICON_Food] Food to the Granary and +1 [ICON_GreatEngineer] Great Engineer point per turn.
 
 ## LOC_BUILDING_CSC_BAKERS_CAFE_DESCRIPTION
 mode: update

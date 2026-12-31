@@ -467,8 +467,8 @@ export function illustration(q, links) {
           'V479"/>' +
           serviceName(221, 509, light.job) +
           (mills
-            ? yieldLayer(label(177, 547, "+" + light.benefit.value, 25)) +
-              amount(302, 539, light.benefit.points, light.benefit.person, 25)
+            ? amount(180, 539, light.benefit.value, light.benefit.icon, 25) +
+              amount(262, 539, light.benefit.points, light.benefit.person, 25)
             : benefits(221, 537, light.benefit) +
               (apoth
                 ? ""

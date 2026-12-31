@@ -102,7 +102,7 @@ Water Mill
 - +1 [ICON_Food] Food from each adjacent [ICON_CSC_BASE] Base Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Bakery and Café, providing +1 [ICON_Food] Food to each in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from an adjacent Granary, and +1 [ICON_Food] Food in return.
-- At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: +10% growth in the city and +1 [ICON_GreatEngineer] Great Engineer point per turn.
+- At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: an extra +1 [ICON_Food] Food to the Granary and +1 [ICON_GreatEngineer] Great Engineer point per turn.
 
 ## LOC_BUILDING_CSC_BAKERS_WIND_MILL_NAME
 Wind Mill
@@ -112,7 +112,7 @@ Wind Mill
 - +1 [ICON_Food] Food from each adjacent [ICON_CSC_BASE] Base Materials improvement, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from the local Bakery and Café, providing +1 [ICON_Food] Food to each in return.
 - +1 [ICON_Production] Production and +1 [ICON_Gold] Gold from an adjacent Granary, and +1 [ICON_Food] Food in return.
-- At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: +10% growth in the city and +1 [ICON_GreatEngineer] Great Engineer point per turn.
+- At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: an extra +1 [ICON_Food] Food to the Granary and +1 [ICON_GreatEngineer] Great Engineer point per turn.
 
 ## LOC_BUILDING_CSC_BAKERS_BAKERY_NAME
 Bakery
@@ -139,7 +139,7 @@ Café
 Storekeeper
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_DESCRIPTION
-At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: +10% growth in the city and +1 [ICON_GreatEngineer] Great Engineer point per turn.
+At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: an extra +1 [ICON_Food] Food to the Granary and +1 [ICON_GreatEngineer] Great Engineer point per turn.
 
 ## LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME
 Innkeeper
@@ -160,46 +160,46 @@ Ride Technician
 At {LOC_CSC_BAKERS_STAGE_4_UNLOCK_NAME}, a Ferris Wheel adjacent to a supplied Café establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_4_SERVICE_WATER_NAME} service in the Water Park: +2 [ICON_Tourism] Tourism and +1 [ICON_GreatEngineer] Great Engineer point from each adjacent supplied Café, and +1 [ICON_Citizen] Citizen slot in the Water Park.
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WATER
-- {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME}: {1_TotalAmount}% growth and {2_TotalStack} [ICON_GreatEngineer] Great Engineer {3_TotalStackCount : plural 1?point; other?points;}.
+- {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME}: {1_TotalAmount} [ICON_Food] Food to the Granary and {2_TotalStack} [ICON_GreatEngineer] Great Engineer {3_TotalStackCount : plural 1?point; other?points;}.
 - Supply Chain: supplied Water Mill [ICON_ARROW] adjacent Granary.
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WATER_NEW
-a new {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: {1_NewAmount}% growth and {2_NewStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+a new {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: {1_NewAmount} [ICON_Food] Food to the Granary and {2_NewStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WATER_INCREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service increased: {1_IncreaseAmount}% growth and {2_IncreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service increased: {1_IncreaseAmount} [ICON_Food] Food to the Granary and {2_IncreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WATER_DECREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service decreased: {1_DecreaseAmount}% growth and {2_DecreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service decreased: {1_DecreaseAmount} [ICON_Food] Food to the Granary and {2_DecreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WATER_REMOVED
-{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} effects deactivated: {1_LostAmount}% growth and {2_LostStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}. The established service remains
+{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} effects deactivated: {1_LostAmount} [ICON_Food] Food to the Granary and {2_LostStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}. The established service remains
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WIND
-- {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME}: {1_TotalAmount}% growth and {2_TotalStack} [ICON_GreatEngineer] Great Engineer {3_TotalStackCount : plural 1?point; other?points;}.
+- {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME}: {1_TotalAmount} [ICON_Food] Food to the Granary and {2_TotalStack} [ICON_GreatEngineer] Great Engineer {3_TotalStackCount : plural 1?point; other?points;}.
 - Supply Chain: supplied Wind Mill [ICON_ARROW] adjacent Granary.
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WIND_NEW
-a new {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: {1_NewAmount}% growth and {2_NewStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+a new {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service: {1_NewAmount} [ICON_Food] Food to the Granary and {2_NewStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WIND_INCREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service increased: {1_IncreaseAmount}% growth and {2_IncreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service increased: {1_IncreaseAmount} [ICON_Food] Food to the Granary and {2_IncreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WIND_DECREASED
-{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service decreased: {1_DecreaseAmount}% growth and {2_DecreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
+{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service decreased: {1_DecreaseAmount} [ICON_Food] Food to the Granary and {2_DecreasedStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WIND_REMOVED
-{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} effects deactivated: {1_LostAmount}% growth and {2_LostStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}. The established service remains
+{LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} effects deactivated: {1_LostAmount} [ICON_Food] Food to the Granary and {2_LostStack} [ICON_GreatEngineer] Great Engineer {3_StackCount : plural 1?point; other?points;}. The established service remains
 
 ## LOC_CSC_BAKERS_STAGE_2_EFFECT
 +1 [ICON_Food] Food from an adjacent Water Mill or Wind Mill, and +1 [ICON_Production] Production and +1 [ICON_Gold] Gold in return.
 
-At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: +10% growth in the city and +1 [ICON_GreatEngineer] Great Engineer point per turn.
+At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: an extra +1 [ICON_Food] Food to the Granary and +1 [ICON_GreatEngineer] Great Engineer point per turn.
 
 ## LOC_CSC_BAKERS_STAGE_2_CIVIC
 text-prefix: [NEWLINE][NEWLINE]
 
-- A Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: +10% growth in the city and +1 [ICON_GreatEngineer] Great Engineer point per turn.
+- A Granary adjacent to a supplied Water Mill or Wind Mill establishes a {LOC_BUILDING_CSC_BAKERS_STAGE_2_SERVICE_NAME} service in the City Center: an extra +1 [ICON_Food] Food to the Granary and +1 [ICON_GreatEngineer] Great Engineer point per turn.
 
 ## LOC_CSC_BAKERS_STAGE_3_EFFECT_DESCRIPTION
 - {LOC_BUILDING_CSC_BAKERS_STAGE_3_SERVICE_NAME}: {1_TotalAmount} [ICON_Housing] Housing and {2_TotalStack} [ICON_GreatMerchant] Great Merchant {3_TotalStackCount : plural 1?point; other?points;}.

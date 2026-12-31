@@ -516,7 +516,9 @@ VALUES  (   'BUILDING_CSC_BAKERS_BAKERY',                  'YIELD_FOOD',      2 
 -- Ordinary exchange attachments are generated from the declarations below.
 -- A Service has its own material/civic/customer gates in section 6; those gates
 -- do not restrict an ordinary building sale unless its declaration says so.
--- Stage 2: Storekeeper growth at Granaries; Stage 3: Innkeeper Housing at Markets.
+-- Retain the GROWTH identifiers for the existing Service, art properties and probes.
+-- Its Food is separate from the unconditional Mill exchange with the Granary.
+-- Stage 2: Storekeeper Food at Granaries; Stage 3: Innkeeper Housing at Markets.
 -- Stage 4: Tourism, a specialist slot and Great Engineer points at supplied venues.
 
 INSERT INTO BuildingModifiers
@@ -1157,9 +1159,9 @@ INSERT OR IGNORE INTO Modifiers
 VALUES  (   'MOD_CSC_BAKERS_RIVER_ACCESS_FLAG',                     'MODIFIER_SINGLE_CITY_GRANT_BUILDING_IN_CITY_IGNORE',    NULL,                                              'REQSET_CSC_PLOT_ADJ_TO_RIVER'   ),
         (   'MOD_CSC_BAKERS_NO_RIVER_ACCESS_FLAG',                  'MODIFIER_SINGLE_CITY_GRANT_BUILDING_IN_CITY_IGNORE',    NULL,                                              'REQSET_CSC_PLOT_NOT_ADJ_TO_RIVER'   ),
         (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_ATTACH_CITY_WATER',      'MODIFIER_CSC_PLAYER_DISTRICTS_ATTACH_MODIFIER',         'REQSET_CSC_STAGE_2_EFFECT_PREREQ',                'REQSET_CSC_ADJ_CITY_CENTER_GRANARY'   ),
-        (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WATER',           'MODIFIER_SINGLE_CITY_ADJUST_CITY_GROWTH',               NULL,                                              NULL   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WATER',           'MODIFIER_BUILDING_YIELD_CHANGE',                        NULL,                                              NULL   ),
         (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_ATTACH_CITY_WIND',       'MODIFIER_CSC_PLAYER_DISTRICTS_ATTACH_MODIFIER',         'REQSET_CSC_STAGE_2_EFFECT_PREREQ',                'REQSET_CSC_ADJ_CITY_CENTER_GRANARY'   ),
-        (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WIND',            'MODIFIER_SINGLE_CITY_ADJUST_CITY_GROWTH',               NULL,                                              NULL   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WIND',            'MODIFIER_BUILDING_YIELD_CHANGE',                        NULL,                                              NULL   ),
         (   'MOD_CSC_BAKERS_STAGE_2_SERVICE_ATTACH_CITY',           'MODIFIER_CSC_PLAYER_DISTRICTS_ATTACH_MODIFIER',         'REQSET_CSC_STAGE_2_EFFECT_PREREQ',                'REQSET_CSC_ADJ_CITY_CENTER_GRANARY'   ),
         (   'MOD_CSC_BAKERS_STAGE_2_SERVICE_GRANT',                 'MODIFIER_SINGLE_CITY_GRANT_BUILDING_IN_CITY_IGNORE',    NULL,                                              NULL   ),
         (   'MOD_CSC_BAKERS_STAGE_2_GPP_ATTACH_CITY',               'MODIFIER_CSC_PLAYER_DISTRICTS_ATTACH_MODIFIER',         'REQSET_CSC_STAGE_2_EFFECT_PREREQ',                'REQSET_CSC_ADJ_CITY_CENTER_GRANARY'   ),
@@ -1239,9 +1241,13 @@ INSERT OR IGNORE INTO ModifierArguments
 VALUES  (   'MOD_CSC_BAKERS_RIVER_ACCESS_FLAG',                     'BuildingType',           'BUILDING_CSC_BAKERS_RIVER_ACCESS'   ),
         (   'MOD_CSC_BAKERS_NO_RIVER_ACCESS_FLAG',                  'BuildingType',           'BUILDING_CSC_BAKERS_NO_RIVER_ACCESS'   ),
         (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_ATTACH_CITY_WATER',      'ModifierId',             'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WATER'   ),
-        (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WATER',           'Amount',                 10   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WATER',           'BuildingType',           'BUILDING_GRANARY'   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WATER',           'YieldType',              'YIELD_FOOD'   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WATER',           'Amount',                 1   ),
         (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_ATTACH_CITY_WIND',       'ModifierId',             'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WIND'   ),
-        (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WIND',            'Amount',                 10   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WIND',            'BuildingType',           'BUILDING_GRANARY'   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WIND',            'YieldType',              'YIELD_FOOD'   ),
+        (   'MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WIND',            'Amount',                 1   ),
         (   'MOD_CSC_BAKERS_STAGE_2_SERVICE_ATTACH_CITY',           'ModifierId',             'MOD_CSC_BAKERS_STAGE_2_SERVICE_GRANT'   ),
         (   'MOD_CSC_BAKERS_STAGE_2_SERVICE_GRANT',                 'BuildingType',           'BUILDING_CSC_BAKERS_STAGE_2_SERVICE'   ),
         (   'MOD_CSC_BAKERS_STAGE_2_GPP_ATTACH_CITY',               'ModifierId',             'MOD_CSC_BAKERS_STAGE_2+4_GPP'   ),

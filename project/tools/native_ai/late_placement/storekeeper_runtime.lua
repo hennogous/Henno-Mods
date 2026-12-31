@@ -1,6 +1,6 @@
 -- Read exact Storekeeper modifier instances from a UI context. The producer
--- property alone cannot identify the native growth recipient or prove that
--- the growth effect itself is active. Keep both the attach and effect rows
+-- property alone cannot identify the native Service recipient or prove that
+-- the Food effect itself is active. Keep both the attach and effect rows
 -- so the source and the recipient can be reconciled on a real save.
 local tracked = {
     MOD_CSC_BAKERS_STAGE_2_EFFECT_ATTACH_CITY_WATER = true,

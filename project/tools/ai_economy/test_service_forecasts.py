@@ -448,6 +448,29 @@ local c=CSC_AI_EconomyFacts.ServiceCatalogue()
 assert(not c.byProducer.PRODUCER and #c.omissions==1)
 ''')
 
+    def test_flat_food_service_requires_its_own_anchor_and_matching_customer(self):
+        for child, buyer, admitted in (("LEAF", "BUYER", True), ("OTHER", "BUYER", False),
+                                       ("LEAF", "OTHER", False)):
+            vm = self.vm()
+            vm.globals().child, vm.globals().buyer = child, buyer
+            vm.execute("""
+GameInfo.DynamicModifiers.GPP.EffectType='EFFECT_ADJUST_BUILDING_YIELD_CHANGE'
+GameInfo.CSC_AbilityAttachModifiers=info({{ModifierId='ROOT',AbilityIconTarget='SERVICE',
+    NotificationQuarter='NEW_FAMILY',AbilityEffectModifierId=child}})
+local rows={}
+for r in GameInfo.ModifierArguments()do rows[#rows+1]=r end
+rows[#rows+1]={ModifierId='LEAF',Name='YieldType',Value='YIELD_FOOD'}
+rows[#rows+1]={ModifierId='LEAF',Name='BuildingType',Value=buyer}
+GameInfo.ModifierArguments=info(rows)
+local customer={type='BUYER',stage=3,city=5,plot=20,complete=true}
+local snapshot={cities={[5]={}},serviceKinds={YIELD_FOOD=true}}
+records=CSC_AI_EconomyFacts.ServiceRecords({third={type='PRODUCER'},customers={customer}},
+    {base='MODDED_BASE'},snapshot,function()return 0 end)
+""")
+            self.assertEqual(vm.eval("#records"), int(admitted))
+            if admitted:
+                self.assertTrue(vm.eval("records[1].known and records[1].kind=='YIELD_FOOD' and records[1].amount==3"))
+
     def test_percentage_service_keeps_native_current_output_cap(self):
         self.vm().execute('''
 GameInfo.DynamicModifiers.GPP.EffectType='EFFECT_ADJUST_CITY_YIELD_MODIFIER'

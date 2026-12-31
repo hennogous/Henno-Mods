@@ -562,7 +562,7 @@ def test_pin_controls(lua):
             local values={key};for _,value in ipairs({...}) do values[#values+1]=tostring(value) end
             local text=table.concat(values,'|')
             if key=='LOC_CSC_BAKERS_STAGE_2_EFFECT_DESCRIPTION_WATER' then
-                text='Miller: '..text..'[NEWLINE]Supply Chain: Water Mill [ICON_ARROW] Granary.'
+                text='Storekeeper: '..text..'[NEWLINE]Supply Chain: Water Mill [ICON_ARROW] Granary.'
             end
             return text
         end
@@ -607,8 +607,8 @@ def test_pin_controls(lua):
         local pin=pinAt(0)
         assert(icon.make and pin.ServiceIcon.icon==icon.art)
         assert(not pin.ServiceIcon.hidden and pin.ServiceIcon.size==256 and pin.ServiceButton.tooltip==icon.tooltip)
-        local benefit='Miller: '..row.AbilityDesc..'|+30|+3|3'
-        local secondBenefit='Miller: '..row.AbilityDesc..'|+10|+1|1'
+        local benefit='Storekeeper: '..row.AbilityDesc..'|+3|+3|3'
+        local secondBenefit='Storekeeper: '..row.AbilityDesc..'|+1|+1|1'
         local details='Supply Chain: Water Mill [ICON_ARROW] Granary.'
         assert(icon.tooltip==benefit..'[NEWLINE]'..details,icon.tooltip)
         local focus={}
@@ -637,7 +637,7 @@ def test_pin_controls(lua):
         assert(pinCreates==2 and pinReleases==0) -- Stable instances.
         -- Current effect updates without recreating the pin or reopening lens.
         effects[2].active=false;Events.GameCoreEventPublishComplete()
-        assert(pinAt(0)==pin and pin.ServiceButton.tooltip=='Miller: '..row.AbilityDesc..'|+20|+2|2[NEWLINE]'..details)
+        assert(pinAt(0)==pin and pin.ServiceButton.tooltip=='Storekeeper: '..row.AbilityDesc..'|+2|+2|2[NEWLINE]'..details)
         -- Exact district subject loss removes the pin, even though another
         -- district in that same city still has a current active Service.
         pin.ServiceButton.select()

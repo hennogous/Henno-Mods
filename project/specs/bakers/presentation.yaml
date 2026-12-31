@@ -22,7 +22,7 @@ buildings:
         service_name: Storekeeper
         required_customer: BUILDING_GRANARY
         effects:
-          city_growth_percent: 10
+          granary_food: 1
           great_person_points: {GREAT_PERSON_CLASS_ENGINEER: 1}
   - stage: 3
     name: Bakery

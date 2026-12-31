@@ -23,6 +23,29 @@ def transactions(db):
 
 
 class FixedTransactions(unittest.TestCase):
+    def test_storekeeper_adds_food_to_the_granary_beyond_the_mill_exchange(self):
+        for mc in (False, True):
+            db = compile_catalogue(mc=mc)
+            self.addCleanup(db.close)
+            for mill in ("WATER", "WIND"):
+                with self.subTest(mc=mc, mill=mill):
+                    root = "MOD_CSC_BAKERS_STAGE_2_EFFECT_ATTACH_CITY_" + mill
+                    leaf, gate, buyer, kind = db.execute("""
+                        SELECT a.Value, m.OwnerRequirementSetId, m.SubjectRequirementSetId, c.ModifierType
+                        FROM Modifiers m JOIN ModifierArguments a USING (ModifierId)
+                        JOIN Modifiers c ON c.ModifierId=a.Value
+                        WHERE m.ModifierId=? AND a.Name='ModifierId'""", (root,)).fetchone()
+                    self.assertEqual((gate, buyer, kind), ("REQSET_CSC_STAGE_2_EFFECT_PREREQ",
+                        "REQSET_CSC_ADJ_CITY_CENTER_GRANARY", "MODIFIER_BUILDING_YIELD_CHANGE"))
+                    args = dict(db.execute("SELECT Name, Value FROM ModifierArguments WHERE ModifierId=?", (leaf,)))
+                    self.assertEqual(args.pop("BuildingType"), "BUILDING_GRANARY")
+                    self.assertEqual(args.pop("YieldType"), "YIELD_FOOD")
+                    self.assertEqual(int(args.pop("Amount")), 1)
+                    self.assertFalse(args)
+                    exchange = transactions(db)["BUILDING_CSC_BAKERS_" + mill + "_MILL:BUILDING_GRANARY"]
+                    self.assertEqual([x["amount"] for x in exchange["legs"]
+                                      if x["recipient"] == "PARTNER" and x["yield"] == "YIELD_FOOD"], [1])
+
     def model(self,db):
         vm=LuaRuntime();vm.execute((MOD/'Lua_UI/AI/CSC_AI_EconomyModel.lua').read_text())
         vm.execute('TX='+lua(transactions(db))+'''
