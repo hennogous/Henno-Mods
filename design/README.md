@@ -16,6 +16,10 @@ These Markdown files are the authoritative design. Edit them first. The YAML con
 
 Write ordinary gameplay terms such as **+1 Production**, **+0.1 Food per Citizen** and **Base Materials**. Astro supplies the icons and diagrams. Keep numeric effects and their conditions in the bullets. Give both sides of each transaction, the recipient and the city whose population matters. Keep exceptions indented below the rule they modify.
 
+## Framework schematics
+
+To move a diagram, cut and paste its marker (for example, `<!-- schematic: framework -->`) in [supply-chain-framework.md](supply-chain-framework.md). You can move it within a chapter or to another chapter. Give it its own unindented line with a blank line on either side. Keep one marker each for `framework`, `extraction`, `intermediary`, `consumer`, `specialty` and `services`. Gallery markers with the same names control screenshots independently.
+
 ## In-game screenshots
 
 Place `<!-- gallery: extraction -->` on a line of its own between paragraphs to show a group of images. Use the group names in [screenshots.json](images/screenshots.json). The Quarter and building groups appear automatically in the full text and on their cards.

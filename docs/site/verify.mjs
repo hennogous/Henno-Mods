@@ -1017,18 +1017,8 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       base + path,
     )
   if (path === "extras/glossary/") assert($("article p > strong").length >= 25)
-  const expected = [
-    "",
-    "materials-extraction/",
-    "stage-2/",
-    "stage-3/",
-    "stage-4/",
-    "services/",
-  ].some((s) => path === framework + "/" + s)
-    ? 1
-    : 0
-  assert.equal($("iframe").length, expected, file)
   $("iframe").each((_, el) => {
+    assert(path.startsWith(framework + "/"), "Unexpected diagram in " + file)
     const src = $(el).attr("src")
     assert.equal($(el).siblings("a,button,.controls").length, 0)
     const frame = src.slice(base.length) + "index.html"
@@ -1036,11 +1026,12 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
     assert.equal(diagram("link[rel=stylesheet]").attr("href"), "../framework.css")
     assert.equal(diagram("dialog").length, 0)
     checkLinks(diagram, frame)
+    assert(!diagrams.has(frame), "Duplicate schematic in " + file + ": " + src)
     diagrams.add(frame)
   })
 }
 for (const name of ["base", "specialty", "sales", "goods"])
-  assert(fs.existsSync("dist/images/materials/" + name + ".svg"))
+  assert(fs.existsSync("dist/images/materials/" + name + ".webp"))
 for (const draft of [
   "ai",
   "extras/ideas",
@@ -1058,7 +1049,11 @@ for (const draft of [
   for (const file of [draft + "/index.html", draft + ".html"])
     assert(!fs.existsSync("dist/" + file), "Draft in build: " + file)
 }
-assert.equal(diagrams.size, 6)
+// The six diagrams can move independently between Framework chapters.
+for (const suffix of ["", "-materials", "-intermediary", "-consumer", "-specialty", "-details"]) {
+  const frame = "static/schematics/framework" + suffix + "/index.html"
+  assert(diagrams.has(frame), "Missing Framework schematic: " + frame)
+}
 // Every neighboring resource gives adjacency, even before improvement.
 // Losing just Silk must leave the Workshop and Tailor supplied.
 const full = [2, 2, 2, 2, 2, 2]

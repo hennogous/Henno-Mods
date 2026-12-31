@@ -140,37 +140,23 @@ export const tailorsDesign = designs.tailors
 const badges = new Map(Object.keys(designs).map((id) => [id, iconUrl(id)]))
 export const textIcons = Object.fromEntries(
   Object.entries({ base: "base", spec: "specialty", sales: "sales", goods: "goods" }).map(
-    ([key, file]) => [key, base + "images/materials/" + file + ".svg"],
+    ([key, file]) => [key, base + "images/materials/" + file + ".webp"],
   ),
 )
-// Put a figure after the introduction or between the overview and
-// exchange lists. Keep paths, titles and aspect ratios out of the prose.
+// Markdown controls placement. Keep artwork paths, titles and aspect ratios here.
 const figures = {
-  "": ["", "Supply Chain Framework", "1600 / 1160"],
-  "materials-extraction": ["-materials", "Stage 1", "1460 / 860"],
-  "stage-2": ["-intermediary", "Stage 2", "1520 / 980"],
-  "stage-3": ["-consumer", "Stage 3", "1520 / 1000"],
-  "stage-4": ["-specialty", "Stage 4", "1520 / 1000"],
+  framework: ["", "Supply Chain Framework", "1600 / 1160"],
+  extraction: ["-materials", "Stage 1", "1460 / 860"],
+  intermediary: ["-intermediary", "Stage 2", "1520 / 980"],
+  consumer: ["-consumer", "Stage 3", "1520 / 1000"],
+  specialty: ["-specialty", "Stage 4", "1520 / 1000"],
   services: ["-details", "Supply Chain Framework details", "1600 / 1160"],
 }
-function withFigure(markdown, file) {
-  const part = file === framework ? "" : file.slice(framework.length + 1)
-  if (!file.startsWith(framework) || !Object.hasOwn(figures, part)) return markdown
-  const [suffix, title, size] = figures[part]
-  const frame =
-    '<div class="quarter-schematic" style="--diagram-ratio: ' +
-    size +
-    '"><iframe title="Interactive ' +
-    title +
-    '" src="' +
-    base +
-    "static/schematics/framework" +
-    suffix +
-    '/" allowfullscreen></iframe></div>'
-  if (!part.startsWith("stage-")) return markdown.trimEnd() + "\n\n" + frame
-  const start = markdown.indexOf("\n\n* ", markdown.indexOf("\n* ") + 1)
-  if (start < 0) throw Error("Missing exchange list on " + file)
-  return markdown.slice(0, start) + "\n\n" + frame + markdown.slice(start)
+function schematic(id, file) {
+  if (!Object.hasOwn(figures, id)) throw Error("Unknown schematic " + id + " in " + file)
+  const [suffix, title, size] = figures[id]
+  const src = base + "static/schematics/framework" + suffix + "/"
+  return `<div class="quarter-schematic" style="--diagram-ratio: ${size}"><iframe title="Interactive ${title}" src="${src}" allowfullscreen></iframe></div>`
 }
 function wikiLink(_, key, label) {
   if (/^https:\/\/[^\s<>]+$/.test(key)) return "[" + (label || key) + "](<" + key + ">)"
@@ -204,7 +190,7 @@ for (const { file, name, title, markdown, navTitle, anchor, parent } of document
     key = file.split("/").pop(),
     sections = []
   if (/\{\{\w+\}\}/.test(markdown)) throw Error("Use plain words for icons in " + file)
-  const body = withFigure(markdown, file).replace(/\[\[([^|\]]+)(?:\|([^\]]+))?\]\]/g, wikiLink)
+  const body = markdown.replace(/\[\[([^|\]]+)(?:\|([^\]]+))?\]\]/g, wikiLink)
   const $ = load(marked.parse(body), null, false)
   await frameIllustrations($, name)
   decorate(
@@ -251,8 +237,10 @@ for (const { file, name, title, markdown, navTitle, anchor, parent } of document
   // Place photos after text processing so captions and labels never become rules.
   $.root().contents().each((_, node) => {
     if (node.type !== "comment") return
-    const id = node.data.trim().match(/^gallery: ([a-z0-9-]+)$/)?.[1]
-    if (id) $(node).replaceWith(gallery(id, true))
+    const marker = node.data.trim().match(/^(gallery|schematic):\s*([a-z0-9-]+)$/)
+    if (!marker) return
+    const [, kind, id] = marker
+    $(node).replaceWith(kind === "gallery" ? gallery(id, true) : schematic(id, file))
   })
   // Keep the full-size image accessible in new tabs and without JavaScript.
   $("figure.inline-image > img").each((_, el) => {

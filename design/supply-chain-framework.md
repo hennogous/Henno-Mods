@@ -16,6 +16,8 @@ Each industry supply chain follows a structured progression with 5 distinct stag
 
 Everything you see in the schematic below will make sense in a while, and this structure is the basis for understanding the mechanics of the entire mod. While there are some thematic variations in how this framework is implemented, it's about 80% consistent across the 8 Quarters.
 
+<!-- schematic: framework -->
+
 ## Adjacencies & Transactions
 
 ### Adjacencies
@@ -70,10 +72,12 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 ### Monopolies & Corporations
 
 * When the Monopolies & Corporations game mode is enabled, a mod setting becomes available (on by default) that removes city-wide bonuses from Industry and Corporations improvements, as these bonuses are replaced by the effects of the Quarters.
-   * With this setting enabled, Industries and Corporations now serve as highly productive and profitable sources of Base and Specialty Materials to Quarters instead: all three yields from transactions with Materials improvements increase to +2 for an Industry or +3 for a Corporation.
-   * Tourism from resource Monopolies remains unchanged by this mod, regardless of whether the resource is used by a Quarter or not.
+* With this setting enabled, Industries and Corporations now serve as highly productive and profitable sources of Base and Specialty Materials to Quarters instead: all three yields from transactions with Materials improvements increase to +2 for an Industry or +3 for a Corporation.
+* Tourism from resource Monopolies remains unchanged by this mod, regardless of whether the resource is used by a Quarter or not.
 
 <!-- gallery: extraction -->
+
+<!-- schematic: extraction -->
 
 ## Stage 2-4: Quarters
 
@@ -119,6 +123,8 @@ Procures various Base Materials from stage 1 suppliers and processes those into 
 * Low construction and maintenance cost
 * Provide flat yields from transactions with other supply chain actors, and are designed to support smaller cities by exploiting resources on the map, benefiting wide play.
 
+<!-- schematic: intermediary -->
+
 * +1 of the Quarter's main yield from each adjacent Base Materials improvement in this supply chain, and +1 Production and +1 Gold in return.
    * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 
@@ -143,6 +149,8 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
 * Requires a stage 2 (intermediary goods) building in the Quarter.
 * Medium construction and maintenance cost.
 * These buildings provide the dual benefit of a minor flat yield, as well as a yield that scales with each Citizen in the city, good for growing cities.
+
+<!-- schematic: consumer -->
 
 * +1 of the Quarter's main yield from the local stage 2 building, and +1 Production and +1 Gold in return.
 
@@ -175,6 +183,8 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various S
 * This means that there is a fork in the progression tree for supply chain stages, with a stage 3 building not being required for a stage 4 building.
 * Scaling yields that support tall play and large cities.
 * High construction and maintenance cost.
+
+<!-- schematic: specialty -->
 
 * Purchases inputs from two sources:
    * +1 of the Quarter's main yield from the local stage 2 building, and +1 Production and +1 Gold in return.
@@ -219,3 +229,5 @@ You can earn [[design/gameplay-integrations#eurekas-and-inspirations|Eurekas and
 ---
 
 This diagram brings the five supply chain stages together. It shows what each participant receives, from the first improved resource to the customers who support local [[social-classes|Service Providers]].
+
+<!-- schematic: services -->

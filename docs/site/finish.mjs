@@ -2,7 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { load } from "cheerio"
 import sharp from "sharp"
-import { pages, designs, framework, illustrations } from "./src/content.mjs"
+import { pages, designs, framework, illustrations, textIcons } from "./src/content.mjs"
 import { screenshots } from "./src/screenshots.mjs"
 import { base, iconUrl, site } from "./settings.mjs"
 
@@ -42,6 +42,21 @@ for (const font of ["source-sans-3", "source-serif-4"]) {
   css = css.replace("./" + stem + "woff2", base + "_astro/" + bundled)
 }
 emit(sheet, css)
+
+// Match the 16px square and baseline of Housing, Amenities and Citizen in
+// FontIcons.dds. Downsample the 72px drawing without its 8px SVG margins.
+for (const url of Object.values(textIcons)) {
+  const file = url.slice(base.length)
+  const icon = await sharp("assets/" + file.replace(/\.webp$/, ".svg"))
+    .extract({ left: 8, top: 8, width: 72, height: 72 })
+    .resize(16, 16, { kernel: sharp.kernel.mitchell })
+    .extend({ top: 4, bottom: 2, left: 3, right: 3, background: "transparent" })
+    // Soften the flat vector highlights and dark fill, preserving alpha.
+    .linear([0.85, 0.85, 0.85, 1], [16, 16, 16, 0])
+    .webp({ lossless: true })
+    .toBuffer()
+  emit(file, icon)
+}
 
 // Identical art across Quarters gets one cacheable URL. Catch accidental
 // reuse of an icon name before publishing a different Quarter's artwork.
