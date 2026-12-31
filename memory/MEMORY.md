@@ -5,14 +5,22 @@ exports to replace the extra Granary Food in 6c296bbe. Each eligible
 incoming Trader gives the Mill 1 Production and 1 Gold and receives
 1 Food at origin. Keep the ordinary Granary exchange and Engineer point.
 Use both ProductionPanel CanProduce tests for unlocks.
-An ownership transfer can leave negative Stage 4 income after reload.
+Recipient checks in 542d47e7 protect new transfers and recaptures.
+Loading a pre-fix save does not repair income already lost. Even a
+rebuilt Fashion House retained the old deficit in the turn 11 copy.
+Use 3ebc61a6 or later for immediate Service art and Great Exhibitions
+updates after a real Pillage operation. A direct damage toggle has
+different event timing.
 
 Follow the coverage record for cases still open. Check Service pins after
 reload with the lens open and verify the host and supplier separately.
 Wait for Wonder popups to close and allow a turn for remote Amenities.
 In FireTuner pass the Great Person class index to GetPointsPerTurn.
 Colonial Offices reproduced Storekeeper's growth loss without changing
-any CSC supply. Keep the published 10 until a reversible fix is proven.
+any CSC supply. Flour exports in 3b362f28 supersede the growth bonus
+and the temporary Granary change. All twelve Great People have been
+recruited. Keep multiplayer open. The local hotseat run disabled the
+FireTuner listener and Shadow has no paired client.
 
 # [Material plot QA](../project/docs/workflows/gameplay-qa.md#material-plot-returns)
 

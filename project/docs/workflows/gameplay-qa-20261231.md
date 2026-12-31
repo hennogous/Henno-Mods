@@ -977,13 +977,13 @@ The first pass covered the three playable chains, the five gameplay
 integrations and the standard single-player paths above. The evidence
 spans several builds. It does not certify every code path on one build.
 
-| Second pass | What still needs direct evidence |
+| Second pass | Evidence and remaining checks |
 |---|---|
-| Recruitment | All twelve CSC Great People recruited through the native timeline across multiple games. |
+| Recruitment | All twelve CSC Great People were recruited through the native timeline across multiple games. Jianzhen also founded a religion. |
 | Optional buildings | Seven unique customer buildings and nine unique districts checked below. Direct construction by the receiving civilization is separate from conversion on transfer. |
 | UI | Remaining optional UI combinations and changes between local players. |
-| Transitions | Further ownership changes, saves from earlier builds, repeated damage and recovery under combined effects. |
-| Configuration and AI | Additional map scripts and resource settings, combined mods and planner settings beyond the runs recorded here. |
+| Transitions | New transfers, recapture and tornado recovery passed. Pre-fix income losses persist. Other disaster types and later storm movement have separate damage paths. |
+| Configuration and AI | Both RomanHoliday planner settings and Abundant generation passed in the runs below. Other map scripts and combinations remain open. |
 | Multiplayer | Hotseat and synchronization between two independent clients. The latter requires a second client. |
 
 ### Lydia and six unique customer buildings
@@ -1128,6 +1128,105 @@ the end of the earlier run, including the Observatory's lower payments.
 All 38 added deposits still matched. The one-time map flag was set and
 there were no new placement messages. AI Lite logged standalone startup
 and Lua logged no runtime error.
+
+### RomanHoliday with the district planner disabled
+
+The `off` session used 3ebc61a6 with the same four Workshop subscriptions
+as [the enabled run](#grand-eras-and-flour-exports). Set RomanHoliday's
+`RH_AI_CONFIG_MP_COMPAT` to 3 in a single-player game. Verified the
+setting, the compatibility marker, absence of `RH_MICRO_DPLAN_NUDGE`,
+an empty `CSC_AI_LiteProfile` on turns one and two, and no startup line
+for either Lite profile. No foreign key failures or gameplay SQL errors.
+Calendar and Merchant Leagues remained the relevant unlocks.
+
+* Settled the same five producer cities plus buyers 646 and 1552 via
+  native commands. Repeated the four routes. Compared all eight city
+  rows and seven Better Trade Screen rows both before and after
+  Feudalism. All 30 rows matched the enabled run. Turn two still had
+  four flour imports, Water Mill at 2/2 and Wind Mills at 3/3 and 2/2.
+* Called the installed ProductionPanel tooltip handlers. Each first
+  Quarter in 1122 showed no penalty. In 1496, with the Bakers' Quarter
+  complete, both remaining tooltips showed −33%. Starting the Tailors'
+  Quarter at 1436 did not increase the penalty. Completing it changed
+  the Apothecaries' Quarter to −50%. Selecting the capital and returning
+  restored the respective messages. The listed district cost was 60.
+  The foundation at 1497 retained −50%. After completion none of the
+  three showed a new-construction warning. Base-value requests omitted
+  the live city penalty.
+* The customer adjacency callback returned three Quarter lines for the
+  Commercial Hub, two for the Holy Site, one each for Campus, Harbor,
+  Encampment, Theater Square, Entertainment Complex and Water Park,
+  and none for the Industrial Zone.
+* The stock city data lists River access with the Water Mill at 1496
+  and No river access with the Wind Mill at 709. Checked three river
+  crossings at 1435 and none at 649 or 1582. Each had only the applicable
+  flag. Both definitions require purchase and have no purchase yield.
+  While intact, the production panel excludes them even when the queue
+  reports the opposite flag as eligible. No layout change was made.
+
+### Muted notifications with Sukritact's city panel
+
+The `silent` session used CSC and Workshop 2781905367 on the standard
+tree. Confirmed `CSC_SUPPRESS_SUPPLY_CHAIN_NOTIFICATIONS` was true,
+`Suk_MCUIS` was present and the `CSC_UI_Notifications` context was
+absent. The stock panel lacked WoodBacking. CSC attached the icon
+container to MainPanel. Read the actual root visibility, queried rows
+and child tooltips.
+
+* With Feudalism, the Granary at 1496 showed one Storekeeper from
+  the Water Mill. Damage to Plantation 1376 hid the container and
+  returned zero icons. Repair showed one again. Switching to capital
+  1311 hid it and returning to 1496 restored it. Hidden roots retain
+  pooled children, so counting child controls alone gives a false
+  positive.
+* With all five chains supplied, the five producer cities had three
+  icons each and the capital had none. Checked both Mills, both
+  entertainment venues and the three Services of each other Quarter.
+  All eleven distinct modifier icons returned localized text.
+* Captured each right-click callback through the installed MCUIS
+  requested-icon event with a probe frame. Invoking each handler
+  opened the matching native Buildings page. Read the current page
+  ID and title, closed the screen and verified reset cleared the
+  callback. Both Storekeeper variants opened the same page. This
+  exercises event handling and navigation. Pointer hit areas and
+  rendered layout still need a visual check.
+
+### Tornado damage and recovery
+
+Used the Firaxis Random Events panel operation in `silent`. Selected
+Tornado Outbreak by index and verified each target in
+`RandomEvent_Terrains`. These are three deliberately triggered
+first impacts on turn one. Native damage selected the affected tiles
+and buildings. Every repair had to pass the build operation and both
+production checks before accelerated completion.
+
+* **Tailors, 834.** An outbreak at 774 hit the Theater Square,
+  Amphitheater, Quarter and all three producers. All three source and
+  art pairs and the specialty flag cleared. Repaired the Quarter,
+  Workshop, Tailor, Fashion House, Theater Square and Amphitheater.
+  The first two Services returned separately. The last required the
+  Amphitheater. With the disaster popup still open the UI showed two
+  damaged districts, and the final art and specialty flags lagged.
+  Closing the popup restored the three badges, matching flags and
+  2 Production and 2 Gold at population ten. Closed the popup before
+  issuing any more repair orders.
+* **Bakers, 709.** At 650 the Street Carnival, Arena and Zoo were
+  damaged. The Storekeeper and Innkeeper stayed active. Groundskeeper
+  and both Café payments disappeared. District and Arena repair alone
+  left Stage 4 off. Repairing the Zoo restored three badges and 2/2.
+* **Apothecaries, 1516.** The outbreak at 1517 damaged the Shrine,
+  Quarter and three producers. Population fell to nine. Spices at
+  1578 lost the Plantation entirely. The Copper Mine survived. Even
+  after all five repairs the panel correctly hid all three badges.
+  The University exchange paid 1/1 independently of supply. A Builder
+  passed the native improvement check and replanted Spices. All three
+  badges returned. All fifteen Service sources matched their active
+  art flags and all five Quarter specialty flags were on.
+
+The same-tick reads inside the damage and completion calls sometimes
+precede the final property update. Check again after playback and
+popup dismissal. The observations above cover the settled state. No
+manual Service refresh was used.
 
 ### City Lights and Wonder Services on an older save
 
@@ -1332,10 +1431,69 @@ such requirement sets for 15 recipients, no new gates on imports and
   links. The suite passed 368 tests and 1,780 subtests.
 * Both runs exited normally and restored the original CSC package,
   mod preferences and autosaves. The reload copy was moved back to
-  the QA folder after use. This verifies new transfers. Recovery of
-  income already lost in an older save has not been demonstrated.
+  the QA folder after use. This verifies new transfers.
 
-### Independent review notes
+#### Existing losses in a pre-fix save
+
+Loaded a disposable copy of the original `rate/AutoSave_0011.Civ6Save`
+via the main menu with the recipient checks installed. The Fashion
+House and Alchemist still had a two-point deficit in each yield. The
+Café in the control city paid correctly. Below, each number is both
+the Production and the Gold read from the respective building.
+
+| State in the copied game | Café | Fashion House | Alchemist |
+|---|---:|---:|---:|
+| Loaded at populations 7, 8 and 11 | 1 | −1 | 0 |
+| Zoo, Amphitheater and University damaged | 0 | −2 | −2 |
+| Customers repaired | 1 | −1 | 0 |
+| Populations 7, 10 and 9 | 1 | 0 | −1 |
+| Original populations restored | 1 | −1 | 0 |
+| Producers damaged | 0 | 0 | 0 |
+| Producers repaired | 1 | −1 | 0 |
+
+As a diagnostic, removed the Fashion House in FireTuner and rebuilt
+it through a legal city build order with accelerated completion. Its
+return was still −1 for both yields. City totals were still 14.859375
+Production and 20.109375 Gold. Evidence is in `legacy`, from `before`
+through `pay`. Only the test copy was changed. No reliable marker
+distinguishes all affected cities or the size of earlier losses. Avoid
+blanket compensation. To avoid a known past loss, start from before
+the affected transfer with the fix installed.
+
+## Source coverage index
+
+This index maps the 51 Lua files in the tested package manifest to the
+observations above. Names omit the Lua extension. Rows include shared
+helpers used by the named feature. The tests exercise feature paths and
+do not measure line or branch coverage. Visual layout, other clients and
+mutually exclusive mod setups have separate limits.
+
+Compared the 51 distinct names below to the manifest. No missing or
+extra Lua names. The manifest also references 112 SQL files including
+conditional support and localized text. Compared those 163 files to
+`84db712c`. Only `Text/CSC_QUARTERS_TEXT.sql` differed after the
+concurrent Civilopedia introduction change. The automated rerun passed
+370 tests and 1,780 subtests. The standalone lens entry point passed
+244 plot classifications and its panel, pin, readiness and flow checks
+with the installed game and More Lenses scripts.
+
+| Packaged sources | What was exercised |
+|---|---|
+| `CSC_MaterialMap`, `CSC_MaterialMapCore`, `CSC_MaterialMapDefinitions` | Generation on and off, Abundant deposits and one-time initialization on reload. |
+| `CSC_BakersPlacementTerrain`, `PlotInfo_CSC_QuarterPlacement`, `ToolTipLoader_CSCQuarterConstruction` | River and hill cases, native placement and eligibility checks, production text with zero to two completed Quarters. |
+| `CSC_AdjacencyCore`, `CSC_AdjacencyGameplay`, `CSC_AdjacencyPresentation`, `CSC_AdjacencyUI`, `AdjacencyBonusSupport`, `CSC_StockAdjacencyBonusSupport`, `CSC_DetailedMapTacks`, `ToolTipLoader_CSCQuarterCustomers` | Placement, customer lines, reciprocal yields, policies, Mill repair and map tack forecasts. Forecast tests include offline controls. |
+| `CSC_CustomerPopulationReturns`, `CSC_ArtProperties`, `CSC_Surgeon` | Per-citizen returns, stacked customers, damage and repair, specialist counts, Service flags, healing and ownership changes. |
+| `CSC_TradeRouteCore`, `CSC_TradeRouteFacts`, `CSC_TradeRouteInteractions`, `CSC_TradeRouteInteractions_Gameplay` | Local supply, accepted and rejected routes, multiple sellers and buyers, exports, imports, Amenities and reload. |
+| `TradeRouteChooser`, `TradeSupport`, `UnitPanel`, `CSC_BBG_UnitPanel`, `CSC_BTS_TradeRoutePreviewSupport`, `Suk_YieldTT` | Native and optional previews, active Trader, BBG panel, BTS, city yield breakdown. |
+| `CSC_EngineeringEureka`, `CSC_ResearchBoosts`, `CSC_KilicAli`, `CSC_PolicyCardEstimates` | Objectives on both trees, Great Admiral action, economic cards and policy estimates. |
+| `CSC_HistoricMoments`, `CSC_MomentAwards`, `CSC_MomentTypes`, `CSC_SplendidQuarters`, `NotificationPanel_CSC_Moments` | Seven awards, Taj Mahal, repeat triggers and reload. Timeline selection and notifications include offline fixture checks. |
+| `CSC_QuarterLensSupport`, `CSC_QuarterServicePins`, `CSC_QuarterTooltip`, `CSC_SupplyChainsLensPanel` | Classification, projected placement, material flow, pin removal, restored pins and More Lenses callbacks. |
+| `CSC_WonderServicePlacement`, `CSC_WonderServiceCityBreakdown`, `CSC_WonderServicePlotTooltip_Base`, `CSC_WonderServicePlotTooltip_Suk` | Three Wonder hosts, two in one city, panel switching, pillage and reload. See the named UI checks for which tooltips were read directly. |
+| `CSC_ServicePresentation`, `CSC_UI_Notifications`, `NotificationPanel_CSC_UI`, `Suk_MCUIS_CSC`, `Suk_MCUIS_CityPanelFix` | Establishment, interruption, restoration, stack text and the independent notification option. Loading an add-on alone does not establish correct panel behavior. |
+| `CivilopediaPage_CSC_QuarterDistricts` | Page IDs, localized titles, history navigation and optional Great Person portraits. |
+| `CSC_AI_Lite` | Standalone, Workshop planner enabled and Workshop planner disabled. These runs do not establish strength or online AI guidance. |
+
+## Independent review notes
 
 Gemini 4 Neon (`gemini-4-neon`) found no reliable standalone correction
 to the native percentage. It recommended retaining 10 pending a design
