@@ -590,6 +590,30 @@ notification rows resolve to 1. No test-only supply gate is installed.
   The pin at 1496 named the extra Food, Granary, Great Engineer point
   and Water Mill. Turn two showed all eight imports and six Engineer
   points. The Granaries stayed at 3 Food with no growth drift.
+* The direct load from the auto directory returned to the menu.
+  Loaded a byte-identical copy in Single instead. All 15 Service sites,
+  eight route imports, six Engineer points, 12 Bakers lens markers and
+  the three city Food/surplus/other growth readings matched turn two.
+  Pillaging Bananas and Maize together left two Engineer points, six
+  markers and four imports. Repair restored every count and Food reading.
+  AI Lite logged standalone startup on both loads without a runtime
+  error or local cue fault. This covers startup, not every saved plan.
+  The original 946 files, 144 mod entries, auto-start setting and six
+  autosave files were verified after the trial. Moved both the test save
+  and regenerated autosave to the QA directory.
+
+### Standalone AI opening
+
+The `opening` run used the same package and standard map, with 60
+turns of native autoplay and no city, resource, technology or point
+grants. Read snapshots at turns 14, 27, 38, 48, 55 and 61. At 38 player
+3 had started Bakers in the city at 734. At 61 native district reads
+confirmed completed Bakers at 734 and 1155 with 1 Production / 1 Gold
+and 2 Production / 1 Gold respectively. Bakers at 1069 and Tailors
+at 1541 and 551 were under construction. No completed producer or
+Apothecaries site was observed yet. No runtime error or Lite cue fault
+was logged. Player 0 was the autoplay return seat. Construction is
+evidence of game decisions, not attribution to a particular AI bid.
 * Reconciled the Bakers design hash and Tailors reference hashes after
   checking the only changed rule and the unchanged material list.
   The original transaction graph hashes remain frozen. Check the exact
@@ -600,11 +624,49 @@ notification rows resolve to 1. No test-only supply gate is installed.
   14 and 6. The native PlotInfo lens runner, localization check and
   Astro build with all three schematic checks passed.
 
+## Flour export trial
+
+The separate `flour` package used the same standard map. It kept the
+ordinary Granary exchange and the Engineer point. The extra Food from
+6c296bbe was removed. The trial used the existing Storekeeper supply
+property and one trade channel per Mill, each with a working producer
+check. This section records the experiment only.
+
+* Sent Traders from 1311 to 1496, 834 to 709 and 1516 to 1642 using
+  MAKE_TRADE_ROUTE. Before Feudalism each Mill paid 1 Production and
+  1 Gold and the Granary gave 2 Food. All three Mills rose to 2/2 on
+  the civic. All three origins gained a flour import. At 1311 Food
+  went from 5 to 6. The selected Trader calculation gave 1 Food and
+  zero Amenities for all three pairs. The Bakers-to-Bakers preview
+  returned zero. The game did not offer that fourth route.
+* Damaging the Bananas and Maize cut the Engineer rate from 3 to 1
+  and stopped both flour flows. Rice continued. Repair restored all
+  three. Repeated separately with the two Granaries and the two Mills,
+  using native repair orders. The Granaries stayed at 2 Food in the
+  intact state. The rates returned to 3 each time.
+* Adding Bakery took 1311 to 7 Food. Adding Café without Specialty
+  left 7. Improving the Specialty took it to 8. The route preview
+  now showed 3 Food and 2 Amenities. Removing the Granary took away
+  one import and one Food with both finished goods still delivered.
+  A second domestic Trader from 1552 took the Water Mill at 1496
+  from 4/4 to 5/5, Bakery and Café each from 1/1 to 2/2.
+* Validated both additional settlement sites with the native Settler
+  operation. Set up foreign trade, contact and visibility for the
+  foreign city at 646. The AI sent its own Trader to 709 by turn four.
+  On turn five the Wind Mill sold to both 834 and 646. On Granary
+  damage and repair, Food at 646 went 8 → 7 → 8, Amenities stayed
+  at 4 and the Mill went 5/5 → 2/2 → 5/5 including its own local
+  Granary exchange. Bakery and Café held at 2/2 throughout.
+* Separately, the trial database and Lua route calculator passed
+  3,968 simulated combinations, including both producers, 1–31
+  routes, origin exclusions, supply, damage, policy counts and
+  finished goods. Saved the four extra test autosaves separately
+  and verified the original package, settings and autosaves.
+
 ## Remaining coverage by phase
 
-**First pass.** Recheck trade, lens, city and reload paths with the
-Granary revision. Check the normal AI opening and remaining ordinary
-research and recruitment cases.
+**First pass.** Continue the ordinary research and recruitment cases.
+Recheck the player surfaces and reload for any replacement trade rule.
 
 **Second pass.** Track ownership transitions, multiple Wonders in one
 city, the remaining unique replacements, unusual combinations of mods,
@@ -655,3 +717,12 @@ bits already matched, so there is no evidence for a compensating Lua
 writer. Other payment ladders still need independent controls. Usage was
 201.52 s, 52.27848 AI credits, 527,657 input tokens (449,732 cached,
 0 cache writes) and 14,770 output (10,668 reasoning).
+
+For the flour trial Gemini 4 Neon (`gemini-4-neon`) recommended two
+channels using the existing Service property, producer checks, narrow
+reader validation and exclusion from finished-goods policy counts.
+Check preview invalidation and forecasts separately. Removing the
+effect attachments outright would also remove a presentation anchor,
+so the trial kept those links. Usage was 92.22 s, 26.776185 AI credits,
+204,352 input tokens (155,619 cached, 0 cache writes) and 6,548 output
+(3,695 reasoning).
