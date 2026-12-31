@@ -1066,6 +1066,25 @@ Confirmed 6/5/4 → 4/3/2 → 6/5/4 Wonder Tourism again. No Lua runtime
 errors. The stock and Simple UI replays used the same panel file,
 SHA-256 `cb90acb38ba9f03322508859c89502f66916c7255cc6bb1c560cb24d0c0ca532`.
 
+### Hotseat limit on Shadow
+
+The local lobby accepted two human seats and two computer players.
+After hosting, FireTuner no longer exposed a listener for the game
+process. No gameplay or player handoff was observed. The session
+controller timed out trying to reconnect. Avoid repeating this procedure
+unattended on Shadow.
+
+Stopped only the verified disposable lobby process after confirming
+the logs and save files were unchanged. Restored the original package
+after exit. A fresh DX11 main menu restored and verified the original
+144 mod entries and auto-start off. That session exited normally.
+Compared all 946 installed files, six Single autosave files and 24
+Multi autosave files against their original hashes. All matched.
+
+The separate multiplayer hardening and AI reload checks passed 18 tests
+and 15 subtests, including simulated hotseat sender changes. Live
+hotseat and two-client synchronization remain open.
+
 ### Building payments after transfer
 
 Use the standard-tree M&C run above. At turn ten transfer 834 from
