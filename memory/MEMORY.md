@@ -1,3 +1,12 @@
+# [Gameplay QA, 31 December](../project/docs/workflows/gameplay-qa-20261231.md)
+
+Follow the coverage record for cases still open. Check Service pins after
+reload with the lens open and verify the host and supplier separately.
+Wait for Wonder popups to close and allow a turn for remote Amenities.
+In FireTuner pass the Great Person class index to GetPointsPerTurn.
+Colonial Offices reproduced Storekeeper's growth loss without changing
+any CSC supply. Keep the published 10 until a reversible fix is proven.
+
 # [Material plot QA](../project/docs/workflows/gameplay-qa.md#material-plot-returns)
 
 For tile bonuses use settlement or normal purchase. WorldBuilder ownership

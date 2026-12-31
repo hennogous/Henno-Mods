@@ -1,0 +1,261 @@
+# Gameplay QA, 31 December 2026
+
+This is a running coverage record. The public rules in [design](../../../design/README.md)
+define the expected results. A passing row covers the named cases only.
+
+## Reproduce the five-city comparison
+
+Use the [FireTuner workflow](gameplay-qa.md) with a fresh main gameplay
+package, DX11, Gathering Storm, Brazil, Tiny Continents, four players, three
+city-states, game seed 18122601 and map seed 18122602. Start with CSC and
+official content. Repeat with Monopolies & Corporations and removal of
+passive city bonuses. The controls used revision `611b79c7`. The policy
+replay used the fix in `2363b0db` and a separate, rejected Storekeeper
+experiment described below.
+
+Found the capital at 1311. These are **observed** plot indices. Revalidate
+terrain, ownership, resources, district and improvement eligibility each
+time. Use Settlers and the normal city purchase operation. The tests
+accelerated population, research, resource placement on eligible plots,
+construction and improvement changes. They did not terraform the sites.
+
+| City | Quarter | Base | Specialty | Stage 2, 3 and 4 customers |
+|---|---|---|---|---|
+| 1496 | Water Mill 1435 | Bananas 1376 | Cocoa 1375 | Granary 1496, Market 1434, Zoo 1436 |
+| 834 | Tailors 833 | Cotton 893 | Silver 894 | Lighthouse 832, Temple 773, Amphitheater 774 |
+| 1516 | Apothecaries 1577 | Spices 1578 | Copper 1636 | Shrine 1517, Armory 1637, University 1576 |
+| 709 | Wind Mill 649 | Maize 589 | Wine 708 | Granary 709, Market 588, Zoo 650 |
+| 1642 | Wind Mill 1582 | Rice 1521 | Wine 1581 | Granary 1642, Market 1522, Ferris Wheel 1583 |
+
+Use separate commands for setup and inspection. City and UI state can
+settle at different times. Check actual ownership after purchases and
+wait for the natural wonder popup to finish. Read Great Person rates by
+class **Index** after the turn rolls over. The first turn returned zero
+even for vanilla districts. A diagnostic using a class hash interrupted
+the initial session. The subsequent M&C runs used indices.
+
+## Confirmed defects
+
+### Rural Crafts, fixed in 2363b0db
+
+With one intact buyer, the card should add one Production per plot.
+The activation flag and buyer count were both 1 on all five sites. On
+the first build, the three Mills worked but the Workshop and Herbalist
+gained nothing. Their gates still required adjacency to the owner of the
+policy. The generator excluded only the shared Bakers requirement ID.
+Filtering by requirement type keeps the material test and the buyer count.
+
+| Plot | No card | Old card | Fixed card |
+|---|---:|---:|---:|
+| Bananas | 3 | 4 | 4 |
+| Cotton | 2 | 2 | 3 |
+| Spices | 3 | 3 | 4 |
+| Maize | 2 | 3 | 3 |
+| Rice | 1 | 2 | 2 |
+
+These are UI plot Production values. With the new card active, Cotton
+and Spices Corporations lost exactly one Production each on unslotting.
+The gameplay contract now checks the actual gate members for one through
+six buyers. The QA regression database also clears old Bakers M&C rows
+before replaying the source in memory (`e407cc89`). Previously all 14
+material regression tests failed during setup after an M&C game.
+
+### Storekeeper growth, open
+
+Measure `city:GetGrowth():GetOtherGrowthModifier()` in PlotInfo after
+each operation. Remove and restore the only Base improvement while
+leaving the Granary, Mill and Specialty improvement intact. On the first
+activation the native growth effect adds 25/256. Removal subtracts 26/256.
+Each full cycle therefore costs the city 1/256 of its growth rate, or
+0.390625 percentage points. Both Mill types reproduce it. Four more cycles
+reduced 24/256 to 20/256 while the untouched third Mill stayed at 24/256.
+The overall modifier also changed. The error persisted into the next turn.
+
+An experimental Amount of 10.15625 in the native growth modifier reached
+the game database and the live modifier definition but still produced
+25/256, 24/256, 23/256 and 22/256 on successive activations. The control
+stayed at 25/256. Keep the published 10 until a reversible fix is proven.
+Gross Food and surplus growth have different effects on play.
+
+The turn-four save retained 21/256, 21/256 and 24/256 in the three
+Mill cities on reload. No additional loss occurred on this reload.
+The game's UI exposes a getter. No corresponding gameplay setter was
+available. The observed rounding is consistent with integer percentage
+handling. The exact native conversion has not been traced.
+
+The combined game below supplied a control using the base game's Colonial
+Offices card. Slot it in Classical Republic, replace it with Charismatic
+Leader and repeat. At 1576, 306 and 442, all on continent 27 without
+Mills, the readings in 256ths were 0, 38, -1, 37 and -2. The Water Mill
+at 670 went from 25 to 63 to 24 to 62 to 23. The capital on continent
+41 stayed at 0 and the Wind Mill at 1609 stayed at 25. This reproduces
+the loss without any change to a CSC supply chain.
+
+### Stale Service badges after reload, fixed in a8efecc4
+
+Load the combined game below. Open Apothecaries, focus on the
+Pharmacologist at 705 and remove the Gold Mine at 825. The capital lost
+the Alchemist import and the supplier flag became zero, but the lens
+continued to advertise the Service. A forced refresh removed the badge.
+Restoring the Mine left the badge missing until another forced refresh.
+The visible panel belonged to a hidden context. Showing it restored
+refresh callbacks but also revealed more than 40 updates in a second.
+
+The fix shows the context at attachment and coalesces known changes.
+Unclassified GameCore publishes check for silent damage at most once
+per second. On a fresh launch with the same turn-nine save, both Mine
+removal and Alchemist pillage changed the observed pin set from
+704/705/764/765 to 704/764/765. Both repairs restored 705. Four idle
+seconds produced four updates. Closing cleared the pins and modal lens.
+These are live UI event results. No screen captures or desktop input
+were used.
+
+## Live coverage
+
+| Area | Observed |
+|---|---|
+| Adjacency | All five Quarters reached 2 Production and 3 Gold before Mills. A Water Mill on three river edges and both hill Wind Mills added 1 Production each. Checked reciprocal yields including Brazil's Street Carnival and Copacabana. |
+| Construction | The river site offered both Mills, the dry sites only Wind. After either Mill, neither alternative was available. All five Stage 4 buildings were built before Stage 3. Accelerated placement does not prove every production prerequisite. |
+| Transactions | At 13 population each Stage 2 seller reached 3 Production and 3 Gold with its two local buyers and one outside customer. Stage 3 population Production read 0.4, 0.5, 0.9, 1, 1.3 and 5.5 at 4, 5, 9, 10, 13 and 55 citizens. Stage 4 seller Production and Gold and customer yield increments were 0, 1, 1, 2, 2 and 11. |
+| Materials | See the [matched ordinary and M&C checks](gameplay-qa.md#material-plot-returns). In this run upgraded Cocoa, Cotton, Spices and Wine in place. The Stage 2 inputs rose from 1 to 2 to 3, and Café Food from 2 to 3 to 4 including the local Mill. Silver in the Cotton city was ineligible for a second Industry. |
+| Services | No grants before unlock. All 15 host locations matched. Losing Specialty disabled just Stage 4. Losing Base disabled all three. Supply and art flags recovered on replacement. Housing, Tourism, Faith and Science followed their gates. A damaged Warrior in the Surgeon city went from 50 to 40 damage and the control stayed at 50. |
+| Great Person points | Across supplied, unsupplied and restored turns the deltas were 6 Engineer, 3 Merchant, 2 Prophet and 1 each General, Admiral, Scientist and Artist. All seven rates recovered exactly. |
+| Research and Moments | All seven standard boosts triggered, including Engineering from two Bakers' Quarters and Guilds across cities. All three Splendid records appeared. First Service and all three Thriving records appeared after the unlocks. |
+| Domestic trade | Four native routes, 1311 to 1496, 834 to 709, 709 to 834 and 1642 to 1516. Each imported both stages. Specialty loss removed just that channel, Base loss cleared both, restoration recovered all eight sales. Confirmed seller payouts, origin Amenities and Genroku's extra Science and Gold. |
+| Policies | All three adjacency cards doubled their own Quarter values. Market Rights added one Amenity at each bread Market. Great Exhibitions gave 6 Tourism per active producer. Journeymen gave 4 Production and 2 Gold at two workers and zero at empty sites. Army Commissariat counts rose from one to two for distinct domestic goods. |
+| Great People | Activated all three Pioneers, Wang Zhen, Harry Bailly, Li Shizhen, Kılıç Ali Pasha and Caterina Sforza. Combined observations included +2 route capacity, +200 Gold, Steam Power Eureka, +1 Granary Food, +3 Mill Production, +2 Herbalist Science, one Caravel and one Medic. Chemistry was already boosted. |
+| Pantheons | Founded Threads of Fate through the player operation. Cotton and Silver gained one Faith each. All eight other test plots stayed unchanged. |
+| Reload and damage | Reloaded turn four via the main menu. All 15 Service buildings remained at the same locations and all seven awards retained their original turn and 17 points in total. All four routes still imported both stages. Pillaging Stage 3 removed only the consumer channels, pillaging Stage 4 removed only the specialty channels, and each repair restored all eight sales. |
+
+Pillaging Stage 2 alone stopped that building's own exchange and Service.
+The intact downstream buildings still traded with improved materials
+present. This follows the material-based [local supply definition](../../../design/extras/glossary.md).
+The local input from the damaged producer itself disappeared.
+
+The offline run passed 270 tests plus 1,057 subtests in the Quarter and
+adjacency suites, 10 separately invoked local Mill tests, and all 12
+standard, Grand Eras and Extended Eras gameplay contract checks. The
+Great People and timeline simulations are additional checks. Their
+simulated cases do not count as in-game evidence.
+
+## Combined compatibility game
+
+Used `e407cc89` and the same seeds, with animal resources on, map
+assistance off, removal of unused resources on and no M&C. The selected
+content changed map generation. The capital was at 1183. Enabled Grand
+Eras, Extended Eras, Garden District, City Lights, Resourceful 2, Latin
+American Resources, Cannabis and Hemp, Sukritact's Resources and Oceans,
+Truly Abundant Resources, More Lenses, Better Trade Screen, Better Report
+Screen, Extended Policy Cards, Detailed Map Tacks, Real Great People and
+Sukritact's Simple UI Adjustments. Oceans was installed and enabled but
+its separate game mode was off. No Kelp existed in this game. Loading a
+mod does not verify its UI.
+
+| City | Quarter | Improved Base and Specialty | Related plots |
+|---|---|---|---|
+| 1609 | Wind Mill 1669 | Cattle 1670, Honey 1729 | Market 1730, Garden 1610 |
+| 824 | Apothecaries 765 | Aloe 766, Gold 825 | Armory 704, University 705, Shrine 764 |
+| 953 | Tailors 894 | Llamas 833, Dyes 954 | Rural Community 895, Theater 893 |
+| 1971 | Tailors 1911 | Bamboo 1851, Cashmere 1852 | Temple 1912, Urban Borough 1972 |
+| 670 | Water Mill 669 | Cattle 668, Maple 730 | Rural Community 729, Garden 610 |
+| 1576 | Tailors 1575 | Sheep 1574, Gold 1515 | Temple 1634, Theater 1635, Lighthouse 1514 |
+| 1902 | Tailors 1901 | Hemp 1842, Silver 1841 | Theater 1961, Bolshoi 1962 |
+| 306 | Tailors 305 | Bamboo 366, Dyes 365 | Theater 245, Broadway 246 |
+| 442 | Tailors 382 | Sheep 381, Silver 441 | Harbor 321, Sydney 322 |
+| 1496 | Tailors 1435 | Sheep 1436, Dyes 1376 | Theater 1495, empty 1434 |
+
+### Materials, research and Services
+
+* Lady of the Hearth added one Faith each to both Cattle, Honey and Maple.
+  The other eight plots in the first six cities did not change. Used a
+  Camp on Honey. The native improvement check rejected a City Lights
+  Trading Post there, so its supply behavior is still untested.
+* Both Rural Communities gave 1 Production and received Food or Culture.
+  The Borough gave 1 Gold and received Culture. Both Gardens added Gold.
+  The Garden at 610 returned 1 Culture, while 1610 had 2 Culture in total.
+* All seven Grand Eras boosts started false. One Workshop and a Herbalist
+  with improved Gold alone gave none. The second Workshop and the Aloe
+  Plantation triggered Spinning Wheel and Alchemy. Cattle beside the Mill
+  with Granary triggered Feudalism and Guilds. The Amphitheater and
+  supplied Fashion House triggered Opera and Ballet.
+* The Conservatories had no Service at Urbanization. At Conservation both
+  gained the Garden Service and 2 Tourism. Removing Honey or Cattle stopped
+  Tourism and kept the Service building. Restoring supply recovered 2.
+  Checked Pharmacologist at Medicine and the remaining hosts after
+  Consecration, Patronage, Metal Casting and the shared unlocks.
+* With the Café at 669 pillaged the city at 306 lost one entertainment
+  Amenity at exactly six tiles. Pillaging the Fashion House at 1911 cost
+  the city at 1609 one at five tiles. Repair restored both. Wait for the
+  next turn to read remote values. The first immediate sample showed
+  only local losses. This supplies a legal six-tile Café control for the
+  [October finding](tailors-qa-report-20261015.md#additional-findings-requiring-validation).
+
+### Routes and policy delivery
+
+* Sent 1971 to 1609 and 1183 to 824. Both imported two stages. Neither
+  Refrigeration nor Consumerism triggered until 1183 also sent to 1609.
+  The Café gained 1 Production per route. A third route from 1183 to 953
+  brought Army Commissariat to three and all six imports to one each.
+* Called the loaded Better Trade Screen preview in TradeRouteChooser.
+  It reported two Food, Science or Culture and two Amenities for Bakers,
+  Apothecaries or Tailors respectively and two Production and two Gold
+  to the seller. The same-Quarter and no-producer previews were empty.
+* Datini's outgoing route from 1576 to 1337 gave 1 Production. Gave
+  player 1 Foreign Trade and a Trader. The AI chose the reverse route.
+  Each of its two purchases gave one Production and one Gold to its seller.
+  Export Bounties gave 6 additional city centre Gold, zero on unslotting,
+  6 on reslotting, 3 with Fashion House pillaged, zero with both sellers
+  damaged and 6 after repair. Both routes and their payments disappeared
+  when 1337 became a Free City.
+* On turns four to five Catapult progress rose from 16 to 36 at 1183
+  and 15 to 36 at 1496. Without Army Commissariat progress rose by 15
+  and 19 respectively the next turn. City Production stayed 15.598 and
+  19. At 1576 Caravel progress rose by 28 with a damaged Lighthouse
+  and by 32 on the next turn after repair. A Dockmaster effect targeted
+  one city and Kılıç Ali's melee effect targeted eleven. Other modifiers
+  were present. These samples do not isolate each naval percentage.
+
+### Wonders and Great Works
+
+Queued legal Wonders through the normal city operation and accelerated
+completion with `FinishProgress`. Broadway finished before its Quarter.
+Bolshoi and Sydney finished after theirs. Wait for each Wonder popup to
+close before sampling. The three persistent buildings matched their exact
+hosts. The control at 1434 had none. Removing either input turned off the
+host flags and lost 2 Tourism per Wonder. The original plots and effects
+recovered. At 13 and 9 population the two sellers with Amphitheaters plus
+Wonders earned 4 and 2 Production. Sydney alone paid 2 and 1. Removing
+Specialty supply at both Gardens and the three Wonder sites disabled
+seven Services including two Amphitheaters. Artist points fell from 23
+to 16 per turn and recovered to 23.
+
+Arcimboldo and Sharaku each created three distinct Portraits over three
+turns. Each Art Museum reported Culture and Tourism totals of 3 and 2,
+then 4 and 3, then 5 and 4 with repeated works by its one artist.
+
+After a turn-nine save and menu reload, all three host indices, their
+activation flags, the seven boosts, six works and four surviving domestic
+routes matched. The capital still imported all six goods. The foreign
+routes had already ended before saving.
+
+Against this game's database, offline checks passed for 395 policy return
+cases, 140 policy estimates with the installed report and policy mods, and
+the lens suite with and without the installed More Lenses callbacks.
+
+In game, the loaded report API estimated Production and Gold of 7/5,
+18/10 and 2/3 for Assize of Bread, Cloth Halls and Pharmacopoeias. These
+matched sums of the ten actual Quarter yields. Detailed Map Tacks
+reported 3/3 and 4/2 at the two Mill sites, 3/1 at Tailors 894 and 2/3
+at Apothecaries 765. Plot 1434 had only a grey possible Water Mill bonus.
+The native icon lookup resolved twelve distinct positions at size 160
+in the Real Great People atlas.
+
+## Remaining coverage
+
+Track the Storekeeper defect separately from passing supply flags.
+Outstanding cases include unequal populations and shared customers,
+multiple Wonders in one city, multiple suppliers, radius and stacking
+controls, eligibility through ordinary construction, unique replacements,
+capture, Bailly's foreign route, isolated naval production, the remaining
+Great Person effects, pantheons, compatibility and map options, UI updates, AI play and
+two-client synchronization. Keep offline checks distinct from live evidence.

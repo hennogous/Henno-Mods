@@ -1,5 +1,9 @@
 # Automated gameplay QA
 
+See the [31 December gameplay coverage record](gameplay-qa-20261231.md)
+for the five-city comparison, Rural Crafts fix, Storekeeper growth drift,
+and results across supply loss, repair and reload.
+
 > **Historical terrain review (15 October 2026):** Henno observed test
 > placements in ocean areas. The old fixed-coordinate/terrain-forcing fixtures
 > are not valid gameplay acceptance evidence. Do not resume an old run as a
