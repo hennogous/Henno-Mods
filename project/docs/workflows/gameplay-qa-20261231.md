@@ -250,12 +250,78 @@ at Apothecaries 765. Plot 1434 had only a grey possible Water Mill bonus.
 The native icon lookup resolved twelve distinct positions at size 160
 in the Real Great People atlas.
 
+## Babylon, BBG 7.5.1 and M&C
+
+Used the lens fix, the same seeds, Hammurabi and the local 7.5.1 tag.
+Kept passive M&C bonuses, enabled additional resources and suppressed
+CSC notifications. The notification context was absent and the lens
+continued to show live Services. Map generation logged four Flax and
+four Cotton additions. The combined game with assistance off logged
+no additions. The gameplay database had no foreign key errors.
+The [known BBG Thule error](../integrations/better-balanced-game.md)
+also occurred here. This is separate from CSC gameplay.
+
+Founded Balm of the Gods. Both Cocoa plots, both Copper plots, Spices,
+Mercury and Iron went from zero to one Faith each. Sugar, Flax, Rice,
+the shared Flax Farm and Horses stayed at zero. This includes improved
+and unimproved plots.
+
+### Construction and trade
+
+Use the city build operation and accelerate the current item only after
+checking its identity. Read the improved material Farm and a second Farm
+outside the Quarter ring. Numbers below are Production/Gold.
+
+| City, Mill | Material | Control | Initial | First completion | Second completion |
+|---|---|---|---|---|---|
+| 671, Water 611 | Wheat 550 | 732 | 1/0, 0/0 | Mill 2/1, 0/0 | Palgum 3/1, 1/0 |
+| 1720, Wind 1780 | Rice 1781 | 1659 | 0/0, 0/0 | Mill 1/1, 0/0 | Palgum 2/1, 1/0 |
+| 894, Wind 895 | Wheat 835 | 953 | 1/0, 1/0 | Palgum 2/0, 2/0 | Mill 3/1, 2/0 |
+
+* Both orders allowed Palgum alongside the Quarter. The Palgum had its
+  Farm attachment, zero Housing and no river restriction. Neither CSC
+  Mill had a BBG attachment. Built the Café before the Bakery in 1720
+  and after it in 671 and 894. Upgrading Sugar 551, Wine 1840 and Cocoa
+  955 to Industries and then Corporations took each Café from 2 Food
+  to 3 to 4. At 671 Housing went from 8 to 11 to 14.
+* For 1397 to 671 the native route had 2 Food and 2 Production. Observed
+  the live UnitPanel render calls. Food and extra Amenities changed
+  from 4/2 to 3/1 to 2/0 and back to 4/2 through Café damage, Bakery
+  damage and repairs. Production stayed at 2.
+* Assigned Amani to Nazca 909 on turn two and sent a Trader from 671.
+  Turns two through six showed only 3 Gold. On turns seven and eight,
+  the established governor added 2 Food and 2 Production in the panel.
+* Queued five Quarters using eligible sites. Listed costs were all 60
+  including the third Quarter in 249. From turn nine to ten it added 6
+  progress at 12.35 city Production. The second Quarter in 1609 added 5
+  at 6.59. Earlier city overflow precludes a full cost comparison here.
+
+### Shared suppliers and unequal customer populations
+
+* Markets at 1611 and 310 each began in a city of 13. Mills at 1671 and
+  1610 shared the Rice Farm at 1670. Mill 371 and Textile Workshop 309
+  shared the Flax Farm at 370. Both Farms showed 2 Production and 2 Gold
+  without Rural Crafts and 4 Production and 2 Gold with it.
+* Two supplied Bakeries beside 1611 provided one Market Rights Amenity
+  and 4 Housing. Removing one Bakery left one Amenity and 2 Housing.
+  Removing both cleared both effects. The Innkeeper badge correctly
+  reflected two sources, one, none and two again on repair. A native
+  Builder removed the Rice Farm and rebuilt it on the next turn. Both
+  sources lost and recovered their Housing and material payments.
+* At four Market citizens each Bakery earned 0.4 Production and the
+  customer received 0.8 Food. The remote seller had nine citizens.
+  Damaging the customer removed both trades. Repairs restored them.
+* Market 310 bought bread and clothing for two Amenities, then added
+  medicines from 250 for three. Bakery 371 also sold to Market 311 in
+  its own city. At populations four and five the Bakery earned 0.9
+  Production. At nine and thirteen it earned 2.2. Damaging the Bakery
+  removed these sales and one Amenity from each Market. Both recovered.
+
 ## Remaining coverage
 
 Track the Storekeeper defect separately from passing supply flags.
-Outstanding cases include unequal populations and shared customers,
-multiple Wonders in one city, multiple suppliers, radius and stacking
+Outstanding cases include multiple Wonders in one city, radius and stacking
 controls, eligibility through ordinary construction, unique replacements,
 capture, Bailly's foreign route, isolated naval production, the remaining
-Great Person effects, pantheons, compatibility and map options, UI updates, AI play and
+Great Person effects, compatibility and map options, UI updates, AI play and
 two-client synchronization. Keep offline checks distinct from live evidence.
