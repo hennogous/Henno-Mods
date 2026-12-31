@@ -24,10 +24,27 @@ INSERT INTO Units VALUES ('UNIT_WARRIOR','DOMAIN_LAND','FORMATION_CLASS_LAND_COM
 CREATE TABLE CSC_QuarterFlowBuildings(QuarterKey,Stage,BuildingType);
 CREATE TABLE CSC_MaterialTransactions(TransactionId,ProducerBuildingType);
 CREATE TABLE CSC_MaterialTransactionBindings(TransactionId,LegKey,SubjectRequirementSetId);
-INSERT INTO CSC_QuarterFlowBuildings VALUES ('BAKERS',2,'MILL'),('BAKERS',4,'CAFE');
-INSERT INTO CSC_MaterialTransactions VALUES ('BASE','MILL'),('SPEC','CAFE');
-INSERT INTO CSC_MaterialTransactionBindings VALUES ('BASE','RETURN_PRODUCTION_ORDINARY','BASE_REQ'),
-    ('BASE','RETURN_PRODUCTION_INDUSTRY','BASE_REQ'),('SPEC','RETURN_PRODUCTION_ORDINARY','SPEC_REQ');
+INSERT INTO CSC_QuarterFlowBuildings VALUES
+    ('BAKERS',2,'MILL'), ('TAILORS',2,'WORKSHOP'), ('APOTHECARIES',2,'HERBALIST'), ('BAKERS',4,'CAFE');
+INSERT INTO CSC_MaterialTransactions VALUES
+    ('GRAIN','MILL'), ('FIBRE','WORKSHOP'), ('HERBS','HERBALIST'), ('SPEC','CAFE');
+INSERT INTO CSC_MaterialTransactionBindings
+SELECT TransactionId, 'RETURN_PRODUCTION_ORDINARY', TransactionId || '_REQ' FROM CSC_MaterialTransactions;
+INSERT INTO CSC_MaterialTransactionBindings VALUES ('GRAIN','RETURN_PRODUCTION_INDUSTRY','GRAIN_REQ');
+-- Material transactions originate at buildings. Rural Crafts originates
+-- at the player. Exercise both shared and Quarter-specific adjacency IDs.
+INSERT INTO Requirements VALUES
+    ('REQ_CSC_PLOT_ADJ_TO_OWNER', 'REQUIREMENT_PLOT_ADJACENT_TO_OWNER'),
+    ('REQ_CSC_TAILORS_PLOT_ADJ_TO_OWNER', 'REQUIREMENT_PLOT_ADJACENT_TO_OWNER'),
+    ('REQ_CSC_APOTHECARIES_PLOT_ADJ_TO_OWNER', 'REQUIREMENT_PLOT_ADJACENT_TO_OWNER');
+INSERT INTO Requirements
+SELECT TransactionId || '_MATERIAL', 'REQUIREMENT_REQUIREMENTSET_IS_MET' FROM CSC_MaterialTransactions;
+INSERT INTO RequirementSetRequirements
+SELECT TransactionId || '_REQ', TransactionId || '_MATERIAL' FROM CSC_MaterialTransactions;
+INSERT INTO RequirementSetRequirements VALUES
+    ('GRAIN_REQ','REQ_CSC_PLOT_ADJ_TO_OWNER'),
+    ('FIBRE_REQ','REQ_CSC_TAILORS_PLOT_ADJ_TO_OWNER'),
+    ('HERBS_REQ','REQ_CSC_APOTHECARIES_PLOT_ADJ_TO_OWNER');
 CREATE TABLE PolicyModifiers(PolicyType, ModifierId);
 CREATE TABLE CSC_QuarterAdjacencyCards(RuleId PRIMARY KEY, PolicyType);
 CREATE TABLE CSC_AdjacencyRules(ID PRIMARY KEY, DistrictType, ProvideType, ModifierOwner,

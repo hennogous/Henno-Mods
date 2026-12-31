@@ -94,13 +94,16 @@ SELECT 'REQSET_' || Gate, 'REQ_' || Gate FROM CSC_CardGates;
 
 -- The count already encodes adjacency, producer ownership and damage.
 -- Preserve the transaction's resource requirements at the selling plot.
+-- The card belongs to the player, so it has no building plot to test
+-- adjacency against. Quarter files use different IDs for that same test.
 INSERT OR IGNORE INTO RequirementSetRequirements
         (   RequirementSetId,   RequirementId   )
 SELECT 'REQSET_' || G.Gate, R.RequirementId
 FROM CSC_CraftSellers AS S
 JOIN CSC_CardGates AS G ON G.Property = S.ProducerBuildingType || '_CSC_BUYERS'
 JOIN RequirementSetRequirements AS R ON R.RequirementSetId = S.SubjectRequirementSetId
-WHERE R.RequirementId <> 'REQ_CSC_PLOT_ADJ_TO_OWNER';
+JOIN Requirements AS Q ON Q.RequirementId = R.RequirementId
+WHERE Q.RequirementType <> 'REQUIREMENT_PLOT_ADJACENT_TO_OWNER';
 DROP TABLE CSC_CraftSellers;
 
 INSERT INTO Modifiers

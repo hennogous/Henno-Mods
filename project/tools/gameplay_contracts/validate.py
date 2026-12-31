@@ -213,7 +213,16 @@ def policies(db, spec, md, loc, grand):
                 payout = args(db, payout["ModifierId"])
             actual[modifier.removeprefix("MOD_CSC_CARD_")] = (int(payout["Amount"]), payout.get("YieldType"))
         if key == "RURAL_CRAFTS":
-            expected = {f"CRAFT_BASE_{n}": (card["production"], "YIELD_PRODUCTION") for n in range(1, 7)}
+            expected = {}
+            for material, buyer in [("GRAIN", "MILL"), ("FIBRE", "WORKSHOP"), ("HERBS", "HERBALIST")]:
+                for n in range(1, 7):
+                    step = f"CRAFT_{material}_{n}"
+                    expected[step] = (card["production"], "YIELD_PRODUCTION")
+                    gates = values(db, """SELECT RequirementId FROM Modifiers
+                        JOIN RequirementSetRequirements ON RequirementSetId=SubjectRequirementSetId
+                        WHERE ModifierId=?""", "MOD_CSC_CARD_" + step)
+                    expect(step + " seller requirements", set(gates),
+                           {material + "_MATERIAL", f"REQ_CSC_CARD_{buyer}_CSC_BUYERS_{n}"})
         elif key == "JOURNEYMEN":
             expected = {f"WORKER_YIELD_{y.upper()}_{1<<i}": (card[y] * (1<<i), "YIELD_" + y.upper())
                         for y in ("production", "gold") for i in range(8)}
