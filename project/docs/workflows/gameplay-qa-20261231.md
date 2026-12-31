@@ -979,12 +979,59 @@ spans several builds. It does not certify every code path on one build.
 
 | Second pass | What still needs direct evidence |
 |---|---|
-| Recruitment | Both CSC Prophets appeared through the creation API. Neither has appeared as the native offer. |
-| Optional buildings | Further unique district or building replacements. |
+| Recruitment | Eleven of twelve recruited from the timeline. Jianzhen founded a religion after creation via the API. His timeline offer remains open. |
+| Optional buildings | Marae, other unique districts and the timing of the Service art properties after damage to a customer building. |
 | UI | Remaining optional UI combinations and changes between local players. |
 | Transitions | Further ownership changes, saves from earlier builds, repeated damage and recovery under combined effects. |
 | Configuration and AI | Additional map scripts and resource settings, combined mods and planner settings beyond the runs recorded here. |
 | Multiplayer | Hotseat and synchronization between two independent clients. The latter requires a second client. |
+
+### Lydia and six unique customer buildings
+
+The `unique` session ran DX11 with CSC alone and the gameplay files from
+895be41b. Standard Pangaea used map seed 18122602 and game seed 18122612.
+Trajan faced Harald Hardrada, Jayavarman, Kupe, Saladin, João III,
+Jadwiga and Matthias Corvinus in that order.
+
+Lydia appeared on the opening timeline. Raised Prophet points to 60
+and recruited her through the player operation. Points fell to zero.
+She could not found a religion at 3306. After selecting a pantheon and
+moving to Holy Site 3474, the normal founding operation consumed her.
+Confirmed Buddhism with Divine Inspiration and Pilgrimage.
+
+Checked all 21 district placements and accelerated construction in seven
+Roman cities. Granted the relevant research to the receiving players.
+On turn three, six had capitals. Used `BY_GIFT` to transfer one city to
+each. All six replacement buildings appeared in place of the ordinary
+building and the Service locations matched their pre-transfer plots.
+Kupe had no capital yet. The Amphitheater remained a Roman control.
+
+| Customer after transfer | Observed payment while active |
+|---|---|
+| Stave Church and Prasat | Each Tailor counted ten citizens. The return and Culture amounts were both 26 in Q8 units. |
+| Sukiennice | The Bakery counted ten citizens. The return and Food amounts were both 26 in Q8 units. |
+| Madrasa and Navigation School | Each Alchemist earned 2 Production and 2 Gold. The buildings yielded 7 and 6 Science respectively. |
+| Thermal Bath | The Café earned 2 Production and 2 Gold. The Bath showed 2 Culture and 2 Tourism at its plot. |
+
+Toggled building pillage with FireTuner, first on the customers and
+then separately on the producers. Both interruptions zeroed the Stage 3
+payment amounts and Stage 4 seller returns. With producers damaged the
+Madrasa and Navigation School gave 5 and 4 Science. After each recovery
+all seven building readouts and city totals for Production, Gold, Culture,
+Food, Faith and Science matched the initial readings exactly.
+
+One follow-up remains. The first GameCore sample of the seven Service
+art properties still read 1 after customer damage and 0 after repair.
+They read 0 and 1 during the subsequent producer cycle. Check again
+after a settled callback and inspect the art mirror before diagnosing
+a visible defect. The payment and city yield comparisons above are
+independent of these properties.
+
+Paused after turn three. Civ VI exited with code 0. The autosave guard
+flagged the two additional turns. Verified their sizes and timestamps,
+moved the test saves into the QA folder and restored the original tree.
+All six Single autosave files, 946 installed files, 144 mod preferences
+and auto-start off matched the original baseline.
 
 ### City Lights and Wonder Services on an older save
 
