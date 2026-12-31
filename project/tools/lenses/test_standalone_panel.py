@@ -83,7 +83,10 @@ def test_supply_chains_panel(runtime, colors, more_lenses=None, install_more=Non
             menuStack=control(); menuPanel=control(); menuChooser=control(); hud=control(); nativeModal=control(); nativeButton=control(); nativeTitle=control(); nativeKeyPanel=control()
             root=control(); editContainer=control(); edit=control(); root.children={editContainer}; editContainer.children={edit}
             menuReady=false
+            contextHidden=true
             ContextPtr={SetInitHandler=function(_,fn) init=fn end,SetShutdown=function(_,fn) shutdown=fn end,
+                IsHidden=function() return contextHidden end,
+                SetHide=function(_,hidden) contextHidden=hidden end,
                 SetInputHandler=function(_,fn) input=fn end,
                 SetRefreshHandler=function(_,fn) inputRefresh=fn end,
                 SetUpdate=function(_,fn) frameUpdate=fn end, ClearUpdate=function() frameUpdate=nil end,
@@ -167,6 +170,8 @@ def test_supply_chains_panel(runtime, colors, more_lenses=None, install_more=Non
             -- named enum it represents in the native build.
             extraMapModes={[12]=true,[13]=true,[14]=true,[15]=true,[372882022]=true}
             UI.GetInterfaceMode=function() return mode end
+            elapsed=0
+            UI.GetElapsedTime=function() return elapsed end
             modeNotifications={}
             function deliverMode(old,new)
                 -- Native minimap hides its chooser on the modal exit, even
@@ -361,7 +366,17 @@ def test_supply_chains_panel(runtime, colors, more_lenses=None, install_more=Non
             assert(prepares==0) -- Focus and activation repaint reuse current world data.
             Events.LensLayerOn('MapLabels_Deserts')
             assert(manualVisible()) -- Labels are not a lens switch.
+            -- After loading a save, the UI can leave only the parent
+            -- context hidden. Reopening must resume its refresh callbacks.
+            contextHidden=true
+            LuaEvents.CSC_SupplyChainsLens_OpenPanel('TAILORS')
+            assert(not contextHidden)
+            if frameUpdate then frameUpdate() end
+            inputRefresh()
+            for i=1,60 do Events.GameCoreEventPublishComplete() end
+            assert(not refreshPending and prepares==0)
             world[2].pillaged=true
+            Events.ImprovementRemovedFromMap()
             Events.GameCoreEventPublishComplete(); Events.GameCoreEventPublishComplete()
             assert(prepares==0 and refreshPending)
             inputRefresh()
@@ -410,7 +425,10 @@ def test_supply_chains_panel(runtime, colors, more_lenses=None, install_more=Non
             assert(not fillContains(UI.GetColorValue('COLOR_CSC_LENS_BASE_IMPROVED'),1))
             assert(fillContains(UI.GetColorValue('COLOR_CSC_LENS_BASE_UNIMPROVED'),1))
             assert(not fillContains(UI.GetColorValue('COLOR_CSC_LENS_IGNORE'),1))
-            world[2].pillaged=false; Events.GameCoreEventPublishComplete(); inputRefresh()
+            -- Building pillage/repair may publish with no map event.
+            world[2].pillaged=false
+            elapsed=elapsed+1
+            Events.GameCoreEventPublishComplete(); assert(refreshPending); inputRefresh()
             -- Native Religion and Loyalty may already own the grayscale when
             -- the shared carrier hands control over to them.
             for _,layer in ipairs({'Hex_Coloring_Religion','Cultural_Identity_Lens'}) do

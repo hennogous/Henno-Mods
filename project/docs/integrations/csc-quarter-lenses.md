@@ -626,11 +626,18 @@ Providers come from the City Lights adjacency tags. They have a static lens
 highlight and use the existing Goods art for placement adjacency. Lens
 animations represent transactions.
 
-The manual lens reads each Quarter on first open. GameCore publishes coalesce
-into one UI refresh. Map changes and unclassified publishes invalidate the
-map snapshots. Name, population and policy updates can refresh Service
-medallions alone. A single active-modifier read is shared across Quarter
-snapshots until the next publish.
+The manual lens reads each Quarter on first open. On DX11 a save reload can
+leave the Lua context hidden even when the reparented controls are visible.
+Attach shows the context so that deferred refresh and activation callbacks
+run. Map events invalidate the map snapshots on the next GameCore publish.
+Name, population and policy updates can refresh Service medallions alone.
+A single active-modifier read is shared across Quarter snapshots until
+invalidation.
+
+The engine also publishes on idle frames. While the lens is open, check
+for silent changes such as building pillage at most once per second on
+these publishes. Only the UI uses this timer. Close discards pending
+refreshes and subsequent publishes evict old snapshots without scanning.
 
 The lens caches each Service's chain with its Quarter snapshot. A single shade
 layer covers unrelated and unfocused Quarter tiles. The background assignment

@@ -15,6 +15,7 @@ local lensFocus = nil
 local quarterData = {}
 local serviceEffects, serviceRevision = nil, 0
 local mapDirty, servicesDirty, refreshQueued = false, false, false
+local nextMapCheck = 0
 -- Mirror the native radio value while its control and callback owner are live.
 -- SetCheck fires native/Lua callbacks even for a redundant false assignment;
 -- never initiate that callback path while the UI context is being destroyed.
@@ -252,9 +253,10 @@ local function MarkServicesDirty() servicesDirty = true end
 local mapEvents = {
     "PlotVisibilityChanged", "CityTileOwnershipChanged", "CityAddedToMap", "CityRemovedFromMap", "CityTransfered",
     "ResourceAddedToMap", "ResourceChanged", "ResourceRemovedFromMap",
-    "ImprovementAddedToMap", "ImprovementChanged", "ImprovementRemovedFromMap",
+    "ImprovementAddedToMap", "ImprovementChanged", "ImprovementRemovedFromMap", "ImprovementPillaged",
     "DistrictAddedToMap", "DistrictBuildProgressChanged", "DistrictPillaged", "DistrictRemovedFromMap",
-    "BuildingAddedToMap", "BuildingChanged", "BuildingRemovedFromMap", "TechCompleted", "CivicCompleted",
+    "BuildingAddedToMap", "BuildingChanged", "BuildingRemovedFromMap", "BuildingPillaged",
+    "TechCompleted", "CivicCompleted", "LocalPlayerTurnBegin",
 }
 local serviceEvents = {"CityNameChanged", "CityPopulationChanged", "GovernmentPolicyChanged"}
 
@@ -268,10 +270,21 @@ local function BindInvalidationEvents(method)
 end
 
 local function OnGameCorePublish()
-    -- Unknown publications can change visibility, supply or readiness too.
-    Invalidate(mapDirty or not servicesDirty)
+    if not active then
+        if next(quarterData) then Invalidate(true) end
+        mapDirty, servicesDirty = false, false
+        return
+    end
+    -- DX11 publishes even on idle frames. Rebuild immediately for known
+    -- changes, but bound the fallback for silent changes (e.g. building
+    -- pillage) to one scan per second while open. This clock is UI-only.
+    local now = UI.GetElapsedTime()
+    if not mapDirty and not servicesDirty and now < nextMapCheck then return end
+    local full = mapDirty or now >= nextMapCheck
+    if full then nextMapCheck = now + 1 end
+    Invalidate(full)
     mapDirty, servicesDirty = false, false
-    if active and not refreshQueued then
+    if not refreshQueued then
         refreshQueued = true
         ContextPtr:RequestRefresh()
     end
@@ -335,6 +348,10 @@ end
 
 local function Attach()
     if shuttingDown or selected == nil or Game.GetLocalPlayer() == -1 then return false end
+    -- After a save reload the reparented controls can be visible while
+    -- their Lua context remains hidden. Hidden contexts receive events
+    -- but never run the deferred refresh or the activation frame.
+    if ContextPtr:IsHidden() then ContextPtr:SetHide(false) end
     local stack = ContextPtr:LookUpControl("/InGame/MinimapPanel/LensToggleStack")
     local panel = ContextPtr:LookUpControl("/InGame/MinimapPanel/LensPanel")
     local hud = ContextPtr:LookUpControl("/InGame/HUD")
@@ -413,6 +430,7 @@ local function Open(key)
     -- Native mode/layer cleanup may run synchronously during the mode change.
     -- Publish ownership only after that cleanup has completed.
     active = true
+    nextMapCheck = UI.GetElapsedTime() + 1
     SetEntryChecked(true, "open")
     SelectQuarter(key or selected)
     ShowLensControls()
