@@ -64,10 +64,14 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 > [!TIP]
 > A "supplied Bakery" is therefore a Bakery that has an improved Wheat Farm adjacent to it. Since the Water Mill / Wind Mill is a prerequisite for constructing the Bakery, this will result in a fully functioning chain from Wheat Farm, to Mill, to Bakery.
 
+<!-- gallery: extraction -->
+
 #### Transactions
 
 * Base Materials improvements: +1 Production and +1 Gold from each adjacent stage 2 building, and +1 of the Quarter's main yield in return.
 * Specialty Materials improvements: +1 Production and +1 Gold from each adjacent stage 4 building, and +1 of the Quarter's main yield in return.
+
+<!-- schematic: extraction -->
 
 ### Monopolies & Corporations
 
@@ -75,9 +79,7 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 * With this setting enabled, Industries and Corporations now serve as highly productive and profitable sources of Base and Specialty Materials to Quarters instead: all three yields from transactions with Materials improvements increase to +2 for an Industry or +3 for a Corporation.
 * Tourism from resource Monopolies remains unchanged by this mod, regardless of whether the resource is used by a Quarter or not.
 
-<!-- gallery: extraction -->
 
-<!-- schematic: extraction -->
 
 ## Stage 2-4: Quarters
 
