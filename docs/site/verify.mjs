@@ -147,6 +147,11 @@ for (const folder of oldExtras) {
   }
 }
 const compatibility = load(read("extras/compatibility/index.html"))
+// Check the full markup, including gallery captions and alternate text.
+for (const path of ["extras/compatibility", "design/gameplay-integrations"]) {
+  assert.doesNotMatch(read(path + "/index.html"), /Assize of Bread|Cloth Halls|Pharmacopoeias|Export Bounties|Army Commissariat/i)
+}
+assert.match(read("design/supply-chain-framework/stage-4/index.html"), /National Market/)
 const grandEras = compatibility("#grand-eras").nextUntil("h3").text()
 for (const name of ["Alchemy", "Spinning Wheel", "Refrigeration", "Consumerism", "Market Rights", "Li Shizhen"])
   assert(grandEras.includes(name), "Missing Grand Eras rule for " + name)
