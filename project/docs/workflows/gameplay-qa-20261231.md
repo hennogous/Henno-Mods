@@ -980,8 +980,8 @@ spans several builds. It does not certify every code path on one build.
 | Second pass | What still needs direct evidence |
 |---|---|
 | Recruitment | Both CSC Prophets appeared through the creation API. Neither has appeared as the native offer. |
-| Optional buildings | Multiple Wonder hosts in one city and further unique district or building replacements. |
-| UI | Stock Wonder details and ordering with multiple Services, and remaining optional UI combinations. |
+| Optional buildings | Further unique district or building replacements. |
+| UI | Remaining optional UI combinations and changes between local players. |
 | Transitions | Further ownership changes, saves from earlier builds, repeated damage and recovery under combined effects. |
 | Configuration and AI | Additional map scripts and resource settings, combined mods and planner settings beyond the runs recorded here. |
 | Multiplayer | Hotseat and synchronization between two independent clients. The latter requires a second client. |
@@ -1022,6 +1022,49 @@ compatibility with earlier saves.
 The temporary load copy was removed from Single after loading.
 Verified normal exit and restoration of all 946 installed files,
 144 mod preferences and six autosave files.
+
+### Stock Buildings panel with two Wonders
+
+CSC alone, game seed 18122607, map seed 18122602, Mongolia. Founded
+835 with a Settler and bought the additional plots. Built the Theater
+Square at 833 and Tailors at 894. Supplied the Textile Workshop and
+Fashion House with Cotton 953 and Dyes 954. At 11 population, the
+Amphitheater, Bolshoi 834 and Broadway 893 took Fashion House Production
+and Gold from 2 each to 4, then 6. Both Wonder placements passed the
+native checks. Used queued construction with accelerated progress.
+
+Opening Buildings raised a Lua error at line 117 of the original
+`CSC_WonderServiceCityBreakdown.lua`. Stock Wonder rows are Grids and
+have no `SetVoid1`. The two performer rows were hidden, even though
+they appeared in plot tooltips. Simple UI Adjustments uses buttons.
+The first fix sorted controls locally and restored both rows on open.
+Pillaging Dyes with the panel open exposed a second issue. The panel
+rebuilt its own rows after the performers, leaving both performers at
+the top. Observed the native live city data event on repair.
+
+The revised panel also queues its refresh after those native rebuilds.
+Replayed the same turn-one save. Read the actual visible labels in
+order. Bolshoi Theatre, Ballet Dancer, Broadway and Musical Actor
+stayed together through Dyes pillage and repair, four switches between
+the capital and 835, and completion of Writing. The capital cleared all
+four rows. Tourism at Theater, Bolshoi and Broadway went from 2/4/4
+to 0/2/2 and back to 2/4/4. The Fashion House retained 6/6 throughout.
+Both plot tooltips retained one matching performer. No Lua runtime
+errors on this replay. Verified restoration after each stock run.
+
+The Lua regression in `project/tools/adjacencies/test_wonder_panel.py`
+reproduced both failures against the original and intermediate files.
+It reverses host order, rebuilds native rows, reuses hidden controls and
+checks event cleanup. The revised Quarter, transaction and adjacency
+selection passed 369 tests and 1,780 subtests.
+
+Repeated with Simple UI Adjustments and the same combined save. Each
+of Bolshoi, Broadway and Sydney had exactly two visible rows, its own
+name followed by the performer. The control had zero. Returning to
+Broadway, both rows stayed ordered across supply loss and repair.
+Confirmed 6/5/4 → 4/3/2 → 6/5/4 Wonder Tourism again. No Lua runtime
+errors. The stock and Simple UI replays used the same panel file,
+SHA-256 `cb90acb38ba9f03322508859c89502f66916c7255cc6bb1c560cb24d0c0ca532`.
 
 ### Building payments after transfer
 

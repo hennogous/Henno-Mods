@@ -85,7 +85,7 @@ local function FindWonderByPlot(wonders:table, plotIndex:number)
     return nil, -1;
 end
 
-local function ConfigureServiceRow(instance:table, pCity:table, service:table, displayName:string, tooltip:string, sortKey:number)
+local function ConfigureServiceRow(instance:table, pCity:table, service:table, displayName:string, tooltip:string)
     local pBuildings:table = pCity:GetBuildings();
     local name:string = displayName;
 
@@ -93,7 +93,6 @@ local function ConfigureServiceRow(instance:table, pCity:table, service:table, d
         name = name .. PILLAGED_ICON;
     end
 
-    instance.Top:SetVoid1(sortKey);
     instance.BuildingName:SetText(name);
     instance.Icon:SetIcon('ICON_' .. service.BuildingType);
     instance.Top:SetToolTipString(tooltip);
@@ -112,43 +111,48 @@ local function Render()
 
     m_ServiceIM:ResetInstances();
 
-    local children:table = m_WondersStack:GetChildren();
-    for index, child in ipairs(children) do
-        child:SetVoid1(100000 + index);
-    end
-
+    -- Stock Wonder rows are Grids without SetVoid1. Simple UI uses buttons
+    -- whose callback data belongs to that mod. Keep the order local to this
+    -- refresh and ignore hidden rows left in either instance pool.
     local visibleChildren:table = {};
-    for _, child in ipairs(children) do
+    for _, child in ipairs(m_WondersStack:GetChildren()) do
         if not child:IsHidden() then
             table.insert(visibleChildren, child);
         end
     end
 
     local wonders:table = CollectCompletedWonders(pCity);
-    -- Leave gaps between native Wonder sort keys so Service rows can sit under
-    -- their actual host without rebuilding or replacing the native Wonder rows.
-    for index = 1, math.min(#wonders, #visibleChildren) do
-        visibleChildren[index]:SetVoid1(index * 100);
-    end
-
+    local serviceRows:table = {};
     local pBuildings:table = pCity:GetBuildings();
-    for pairIndex, pair in ipairs(SERVICE_HOSTS) do
+    for _, pair in ipairs(SERVICE_HOSTS) do
         local service:table = GameInfo.Buildings[pair.ServiceType];
         if service ~= nil and pBuildings:HasBuilding(service.Index) then
             local servicePlot:number = FindServicePlot(pCity, service.BuildingType);
             local actualWonder:table, actualIndex:number = FindWonderByPlot(wonders, servicePlot);
-            if actualWonder ~= nil then
+            if actualWonder ~= nil and visibleChildren[actualIndex] ~= nil then
+                local instance:table = m_ServiceIM:GetInstance();
                 ConfigureServiceRow(
-                    m_ServiceIM:GetInstance(), pCity, service,
+                    instance, pCity, service,
                     Locale.Lookup(service.Name),
-                    ToolTipHelper.GetBuildingToolTip(service.Hash, pCity:GetOwner(), pCity),
-                    actualIndex * 100 + pairIndex
+                    ToolTipHelper.GetBuildingToolTip(service.Hash, pCity:GetOwner(), pCity)
                 );
+                serviceRows[actualIndex] = instance.Top;
             end
         end
     end
 
-    m_WondersStack:SortChildren(function(a, b) return a:GetVoid1() < b:GetVoid1(); end);
+    -- SortChildren passes fresh Lua wrappers for the same controls. They
+    -- compare equal but cannot be used interchangeably as table keys.
+    local function RowOrder(control:table)
+        for index, host in ipairs(visibleChildren) do
+            if control == host then return index * 2; end
+            if control == serviceRows[index] then return index * 2 + 1; end
+        end
+        return math.huge;
+    end
+    if next(serviceRows) ~= nil then
+        m_WondersStack:SortChildren(function(a, b) return RowOrder(a) < RowOrder(b); end);
+    end
     m_WondersStack:CalculateSize();
     m_WondersStack:ReprocessAnchoring();
 end
@@ -164,11 +168,22 @@ local function OnSukWonders(_, data:table)
     QueueRender(data ~= nil and data.City or nil);
 end
 
-local function OnCityPanelOverviewOpened()
-    QueueRender(UI.GetHeadSelectedCity());
+-- The stock panel rebuilds its Wonder instances while the same city stays
+-- selected. Reinsert our rows after that rebuild, including supply changes.
+local function OnLiveCityDataChanged(data:table, isSelected:boolean)
+    if isSelected then
+        QueueRender(data and data.City);
+    end
 end
 
-local function OnCitySelectionChanged()
+local function OnPlayerDataChanged(playerID:number)
+    local city:table = UI.GetHeadSelectedCity();
+    if city and city:GetOwner() == playerID then
+        QueueRender(city);
+    end
+end
+
+local function OnSelectedCityChanged()
     QueueRender(UI.GetHeadSelectedCity());
 end
 
@@ -187,8 +202,14 @@ local function OnInit()
     m_ServiceIM.m_ParentControl = m_WondersStack;
     ContextPtr:SetRefreshHandler(Render);
     LuaEvents.Suk_CityPanelOverview_Wonders.Add(OnSukWonders);
-    LuaEvents.CityPanelOverview_Opened.Add(OnCityPanelOverviewOpened);
-    Events.CitySelectionChanged.Add(OnCitySelectionChanged);
+    LuaEvents.CityPanelOverview_Opened.Add(OnSelectedCityChanged);
+    LuaEvents.CityPanel_LiveCityDataChanged.Add(OnLiveCityDataChanged);
+    Events.CitySelectionChanged.Add(OnSelectedCityChanged);
+    Events.ResearchCompleted.Add(OnPlayerDataChanged);
+    Events.GovernmentPolicyChanged.Add(OnPlayerDataChanged);
+    Events.GovernmentPolicyObsoleted.Add(OnPlayerDataChanged);
+    Events.GreatWorkCreated.Add(OnPlayerDataChanged);
+    Events.GreatWorkMoved.Add(OnPlayerDataChanged);
     print('CSC Wonder Services: City Breakdown UI loaded');
 end
 
@@ -197,8 +218,14 @@ local function OnShutdown()
         Events.LoadScreenClose.Remove(OnInit);
     end
     LuaEvents.Suk_CityPanelOverview_Wonders.Remove(OnSukWonders);
-    LuaEvents.CityPanelOverview_Opened.Remove(OnCityPanelOverviewOpened);
-    Events.CitySelectionChanged.Remove(OnCitySelectionChanged);
+    LuaEvents.CityPanelOverview_Opened.Remove(OnSelectedCityChanged);
+    LuaEvents.CityPanel_LiveCityDataChanged.Remove(OnLiveCityDataChanged);
+    Events.CitySelectionChanged.Remove(OnSelectedCityChanged);
+    Events.ResearchCompleted.Remove(OnPlayerDataChanged);
+    Events.GovernmentPolicyChanged.Remove(OnPlayerDataChanged);
+    Events.GovernmentPolicyObsoleted.Remove(OnPlayerDataChanged);
+    Events.GreatWorkCreated.Remove(OnPlayerDataChanged);
+    Events.GreatWorkMoved.Remove(OnPlayerDataChanged);
     m_ServiceIM:DestroyInstances();
 end
 
