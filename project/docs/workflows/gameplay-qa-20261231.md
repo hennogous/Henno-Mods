@@ -980,7 +980,7 @@ spans several builds. It does not certify every code path on one build.
 | Second pass | Evidence and remaining checks |
 |---|---|
 | Recruitment | All twelve CSC Great People were recruited through the native timeline across multiple games. Jianzhen also founded a religion. |
-| Optional buildings | Seven unique customer buildings and nine unique districts checked below. Direct construction by the receiving civilization is separate from conversion on transfer. |
+| Optional buildings | Seven unique customer buildings and nine unique districts checked both by conversion and by eligible creation under the receiving civilization. |
 | UI | Remaining optional UI combinations and changes between local players. |
 | Transitions | New transfers, recapture and tornado recovery passed. Pre-fix income losses persist. Other disaster types and later storm movement have separate damage paths. |
 | Configuration and AI | Both RomanHoliday planner settings and Abundant generation passed in the runs below. Other map scripts and combinations remain open. |
@@ -1031,6 +1031,47 @@ flagged the two additional turns. Verified their sizes and timestamps,
 moved the test saves into the QA folder and restored the original tree.
 All six Single autosave files, 946 installed files, 144 mod preferences
 and auto-start off matched the original baseline.
+
+#### Building the unique customers after transfer
+
+The `owner` run repeated the seven sites on Pangaea. Left the test
+customers absent. Rome completed all 21 producers and seven supporting
+buildings using city orders. On turn three, six recipients had capitals.
+Gave each its test city, with neither the ordinary customer nor its
+replacement present. Each unique building passed both production tests
+and its ordinary equivalent was unavailable. Used the receiving city's
+native build queue to create the eligible unique building on its host.
+
+The Stave Church, Prasat, Madrasa, Navigation School, Sukiennice and
+Thermal Bath all activated the right Services. Compared `owner/services`
+and `owner/payment` against `unique/aftertx` and `unique/paytx` for
+these six cities. All twelve rows matched. At turn ten both university
+replacements had nine citizens instead of ten and their Alchemists
+had stepped down from 2/2 to 1/1.
+
+Rome could build the Amphitheater and could not build the Marae at 449.
+Kupe had a capital by turn ten. After the gift of 450 the choices
+reversed. Creating the Marae at 449 activated the Stage Manager there.
+At ten citizens, the Fashion House paid 2 Production and 2 Gold and
+the Marae reported 2 Culture and 2 Tourism. All seven unique customers
+were present and all seven Service locations were correct.
+
+#### Purchased materials beside completed Quarters
+
+Repeated [CSC-QA-001](tailors-qa-fixes-20261015.md) in `owner` on
+natural terrain. The extra cities were founded by Settlers at 897
+and 960. Both new Quarters passed placement and production checks.
+The existing Bakers' Quarter at 3075 was the third control. Every
+resource passed the native placement check. For each test, read
+district Production with the resource on an unowned plot, bought
+that plot by city command, verified ownership and read Production
+again on the same turn. No improvement or manual refresh was needed.
+
+| Quarter plot | Material purchased | Production before and after |
+|---|---|---|
+| 813, Tailors | Flax 814, then Dyes 730 | 1 → 2 → 3 |
+| 959, Apothecaries | Tobacco 1043, then Spices 958 | 1 → 2 → 3 |
+| 3075, Bakers | Tea 3076 | 2 → 3 |
 
 ### Service state after native pillage, fixed in 3ebc61a6
 
@@ -1128,6 +1169,26 @@ the end of the earlier run, including the Observatory's lower payments.
 All 38 added deposits still matched. The one-time map flag was set and
 there were no new placement messages. AI Lite logged standalone startup
 and Lua logged no runtime error.
+
+#### Building the unique districts after transfer
+
+Repeated the Medieval setup in `direct` with the same nine sites. This
+time Rome placed only the nine Quarters and completed their 27 producers
+through eligible build orders. The customer sites were empty before
+and after the turn 137 gifts. Each recipient had a capital.
+
+All nine plots passed `CanHaveDistrict` for their actual owners. Both
+production checks passed for the unique district in each city. The
+ordinary district was unavailable. Used the native build queue in
+FireTuner to place and complete each unique district for its owner,
+then checked and created the nine first buildings and four successors
+on their respective plots. This tests eligible construction under the
+owning civilization. No AI decision or player click is implied.
+
+Compared `direct/services` with `med/all9` and `direct/payment` with
+`med/afterpay`. All 18 rows matched exactly, including population,
+customer type and plot, source and art values, Production, Gold,
+customer yields and Tourism. No conversion was involved in this run.
 
 ### RomanHoliday with the district planner disabled
 
@@ -1227,6 +1288,45 @@ The same-tick reads inside the damage and completion calls sometimes
 precede the final property update. Check again after playback and
 popup dismissal. The observations above cover the settled state. No
 manual Service refresh was used.
+
+### Conservatory with Monopolies and Oceans
+
+The `coverage` run used the standard tree with CSC, Garden District,
+Resourceful 2, Sukritact's Oceans, CIVITAS Resources Expanded, Wetlands
+and RomanHoliday 5. Confirmed both game modes active, animal resources
+on, removal of passive M&C bonuses on and removal of unused resources
+off. Confirmed the live Café description included the Conservatory,
+Industry and Corporation and no unresolved localization key.
+
+Settled 855 and purchased Wine plot 853. The Wind Mill and Café at 854
+and Pavilion and Conservatory at 794 passed production checks. The
+Base plot was Rice 914. Improved the two additional Wine plots 856
+and 795 outside the Quarter's adjacency. Both upgrades at 853 passed
+the native improvement check. At eleven citizens the Café received
+2 Production and 2 Gold from the Conservatory throughout.
+
+| Wine at 853 | Café Food | Conservatory Culture | Tourism at 794 | Active Service |
+|---|---:|---:|---:|---|
+| Plantation | 2 | 2 | 2 | Yes |
+| Industry | 3 | 2 | 2 | Yes |
+| Corporation | 4 | 2 | 2 | Yes |
+| Pillaged Corporation | 1 | 2 | 0 | No |
+| Repaired Corporation | 4 | 2 | 2 | Yes |
+
+The established Service stayed at 794. The source, art and specialty
+flags switched together. The Civilopedia material paragraph listed
+Coral once with the Oceans icon and listed Kelp. The active resource
+catalogue included Sukritact's Coral only. The removed Resourceful 2
+Coral still had type tags. No duplicate resource or chapter line was
+observed. Confirmed Peat, Opal and Plums mappings for parked chains.
+
+The database passed the foreign key check. Both private planning yields
+were in `RHAITags`, the planner marker was 1 and the Workshop profile
+started. The gameplay log contained one missing-table error. Workshop
+3840533557 queries `RH_LPL_Races` inside a protected call in
+`core/Strategies/m01/m03/m47/RH_m105.lua`, line 267. No CSC code
+issued that query. Left the Workshop installation untouched. No Lua
+runtime error was logged in this run.
 
 ### City Lights and Wonder Services on an older save
 
@@ -1477,6 +1577,15 @@ concurrent Civilopedia introduction change. The automated rerun passed
 244 plot classifications and its panel, pin, readiness and flow checks
 with the installed game and More Lenses scripts.
 
+Matched the manifest's SQL paths to actual `Loading` lines in the saved
+Modding logs. Across `bbg751`, `combined`, `fixed`, `gran`, `live`,
+`opening`, `repeat` and `standard` the union was 96 files. The
+`coverage` run added eleven paths across CIVITAS, Wetlands, Oceans,
+Resourceful 2, Garden District and RomanHoliday. The five remaining
+files were precisely the parked Quarter definitions. This establishes
+load history for 107 of 107 active SQL paths across revisions. It
+does not prove every conditional row or text variant executed.
+
 | Packaged sources | What was exercised |
 |---|---|
 | `CSC_MaterialMap`, `CSC_MaterialMapCore`, `CSC_MaterialMapDefinitions` | Generation on and off, Abundant deposits and one-time initialization on reload. |
@@ -1492,6 +1601,24 @@ with the installed game and More Lenses scripts.
 | `CSC_ServicePresentation`, `CSC_UI_Notifications`, `NotificationPanel_CSC_UI`, `Suk_MCUIS_CSC`, `Suk_MCUIS_CityPanelFix` | Establishment, interruption, restoration, stack text and the independent notification option. Loading an add-on alone does not establish correct panel behavior. |
 | `CivilopediaPage_CSC_QuarterDistricts` | Page IDs, localized titles, history navigation and optional Great Person portraits. |
 | `CSC_AI_Lite` | Standalone, Workshop planner enabled and Workshop planner disabled. These runs do not establish strength or online AI guidance. |
+
+## Restoration after the second pass
+
+The resumed run used `return3` as its starting snapshot. Compared
+`return3`, `pillage`, `med`, `ml`, `off`, `legacy`, `silent`,
+`direct`, `owner` and `coverage`. All ten sessions started with the
+same 946 installed CSC file hashes, 144 mod preferences, auto-start
+disabled and the same six autosave files. All ten games exited with
+code zero and verified the preferences before closing.
+
+On runs with extra turns the single-turn restore guard flagged the
+additional saves. The outer restore script checked their hashes after
+shutdown, retained the generated turns in the QA directory and
+restored the originals. All ten autosave checks passed. The final
+installation and autosave tree matched the starting hashes. No test
+BBG installation, temporary single-player load copies or running Civ
+process remained. The tested build is in Git. The installed package
+is the one present before the run.
 
 ## Independent review notes
 
