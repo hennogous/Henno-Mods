@@ -83,7 +83,9 @@ At Urbanization, or Conservation with Grand Eras, a Conservatory beside a locall
 
 ## UI
 
-**Supply Chains lens.** Open the lens menu or hold **Q** and press **1** for Bakers, **2** for Tailors or **3** for Apothecaries. Select a Quarter or Service icon to focus on its connections. The lens works with the standard menu and [More Lenses](https://steamcommunity.com/sharedfiles/filedetails/?id=871712879).
+**[[design/user-interface|Supply Chains lens]].** Open the lens menu or hold **Q** and press **1** for Bakers, **2** for Tailors or **3** for Apothecaries. Select a Quarter or Service icon to focus on its connections. The lens works with the standard menu and [More Lenses](https://steamcommunity.com/sharedfiles/filedetails/?id=871712879).
+
+<!-- gallery: interface -->
 
 | UI mod | What to look for |
 | --- | --- |
@@ -93,6 +95,8 @@ At Urbanization, or Conservation with Grand Eras, a Conservatory beside a locall
 | [Sukritact’s Simple UI Adjustments](https://steamcommunity.com/sharedfiles/filedetails/?id=939149009) | Imported yields appear under **Outgoing Trade Routes** in the origin city. The destination’s Production and Gold stay with its buildings. Plot tooltips also show Services hosted by Wonders. |
 | [Better Trade Screen](https://steamcommunity.com/sharedfiles/filedetails/?id=873246701) | Route previews and the trade overview include eligible imports, exports and Amenities on domestic and international routes. The selected Trader panel also shows CSC effects. |
 | [Better Report Screen](https://steamcommunity.com/sharedfiles/filedetails/?id=1312585482) and [Extended Policy Cards](https://steamcommunity.com/sharedfiles/filedetails/?id=2266952591) | Better Report Screen calculates the extra Quarter yields from district adjacency policies. Extended Policy Cards uses those estimates on the cards themselves. |
+
+<!-- gallery: trade -->
 
 Other mods that replace the same placement panels, trade screens or tooltips may hide parts of the display. If a preview is missing, check the city’s actual yields before assuming the exchange has stopped.
 

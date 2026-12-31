@@ -10,6 +10,8 @@ Each industry supply chain follows a structured progression with 5 distinct stag
 4. [[stage-4|Specialty goods production]]
 5. [[services|Services]]
 
+<!-- gallery: framework -->
+
 *Don't panic.*
 
 Everything you see in the schematic below will make sense in a while, and this structure is the basis for understanding the mechanics of the entire mod. While there are some thematic variations in how this framework is implemented, it's about 80% consistent across the 8 Quarters.
@@ -26,6 +28,8 @@ In order to simplify gameplay with this mod later on, many strategic decisions h
 [[design/gameplay-integrations#economic-policies|Economic policies]] can double a Quarter’s adjacency bonuses. Returns to adjacent districts follow the receiving district’s policies.
 
 This adjacency-driven configuration then sets up the more detailed transactions between supply chain actors that unfold as the player progresses through the build trees of the respective districts, as well as the tech / civic trees. Decisions in the middle part of the gameplay of the mod (stages 2-5) are therefore mostly driven by opportunity cost, prioritisation of further investment in Quarters, along with specialist management, rather than detailed micro-management of transactions for each Quarter in a potentially wide empire.
+
+<!-- gallery: adjacency -->
 
 ### Transactions
 
@@ -62,11 +66,13 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 * Specialty Materials improvements: +1 Production and +1 Gold from each adjacent stage 4 building, and +1 of the Quarter's main yield in return.
    * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 
+<!-- gallery: extraction -->
+
 ## Stage 2-4: Quarters
 
 * Stages 2, 3 and 4 of supply chains are implemented as buildings inside of 8 new districts called Quarters, each dedicated to the goods supply chain of a specific industry, e.g. Baking or Textiles.
 * All Quarters unlock at Craftsmanship and have a maintenance cost of 1 Gold.
-* Each city can build one Quarter of each type. Each Quarter uses a district slot.
+* Each city can build one Quarter of each type, each Quarter uses a district slot.
 * On Standard speed, the first Quarter in each city costs 60 Production. Each additional Quarter in that city takes about 30 more Production to build than the previous one, before other bonuses.
    * Only the number of Quarters in that city matters. The game era, build order and Quarters in other cities have no effect.
    * The city builds each additional Quarter more slowly. The listed cost stays the same, as do purchase prices in Gold or Faith.
@@ -96,6 +102,8 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 
    Adjacent buildings can trade without improved materials. Stage 2 buildings buy from adjacent Base Materials improvements. Stage 4 buildings buy from adjacent Specialty Materials improvements.
 
+<!-- gallery: placement -->
+
 ## Stage 2 – Intermediary goods building
 
 Procures various Base Materials from stage 1 suppliers and processes those into intermediary goods (e.g. flour, textiles) to sell to customers. These customers could be both downstream actors in its supply chain for further processing (stages 3 and 4), as well as consumers for direct use.
@@ -116,6 +124,8 @@ Procures various Base Materials from stage 1 suppliers and processes those into 
       * The Service grants its benefit and adds one Citizen slot unless the host is the City Center.
       * The Service also provides +1 Great Person point per turn of the relevant type.
 
+<!-- gallery: intermediary -->
+
 ## Stage 3 – Consumer goods building
 
 Procures intermediary goods from a stage 2 supplier in the Quarter, and processes those into consumer goods (e.g. Bakery, Tailor, Carpenter) ready for sale to the general city population.
@@ -131,6 +141,8 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
    * Processing the intermediary goods supplied by the stage 2 building at a cost of 2 Gold per turn in maintenance.
    * Adding +1 Citizen slot, and granting +2 of the main yield of the Quarter (supply) to Citizens in the Quarter.
 
+<!-- gallery: consumer -->
+
 * Every stage 3 building sells consumer goods to the Market. Some also supply other customers, such as the Temple or Armory.
 
    * +0.1 Production and +0.1 Gold from each adjacent Market or other eligible customer building per Citizen in its city, and +0.1 of the Quarter's main yield per Citizen to that city in return.
@@ -142,6 +154,8 @@ Procures intermediary goods from a stage 2 supplier in the Quarter, and processe
 
    * +1 Production and +1 Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 Amenity to the origin city in return, if the stage 3 building is locally supplied and the origin city does not have a Quarter of this type.
       * Trade routes allow sales even without an adjacent customer building.
+
+<!-- gallery: market-routes -->
 
 ## Stage 4 - Specialty goods building
 
@@ -173,6 +187,8 @@ Procures intermediary goods from a stage 2 supplier in the Quarter and various S
    * +1 Production and +1 Gold from each incoming trade route, and +1 of the Quarter's main yield and +1 Amenity to the origin city in return, if the stage 4 building is locally supplied and the origin city does not have a Quarter of this type.
       * Trade routes allow sales even without an adjacent customer building.
 
+<!-- gallery: specialty -->
+
 ## Stage 5: Services
 
 Services are the capstones of well-planned supply chains and represent how a stable goods economy enables a service economy. Services are implemented as an invisible building granted in the adjacent customer district once the appropriate supplier, customer, era unlock, and material-supply requirements are all met.
@@ -186,6 +202,8 @@ The customer building defines the destination and theme of the Service, while th
 Gameplay-wise, Services normally grant a Citizen slot in specialist-capable host districts and apply the value created by the completed supply chain: growth, housing, tourism, or another thematic effect. This keeps the chain readable: goods create recurring customers, recurring customers create local occupations, and those occupations expand the city's specialist capacity where the game supports it.
 
 Alternate Quarter-building art follows the same activation conditions as the related Service: the appropriate era unlock, the required adjacent improved Material supply, and an eligible adjacent customer. It illustrates the visible impact of the industry that enabled the Service, or the changed activity around the Quarter once that Service relationship is in place; it is not a visual indicator for every ordinary adjacent-building transaction.
+
+<!-- gallery: services -->
 
 You can earn [[design/gameplay-integrations#eurekas-and-inspirations|Eurekas and Inspirations]] from supplied buildings before their Services unlock.
 

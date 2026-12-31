@@ -1056,6 +1056,78 @@
     display: block;
   }
 }
+/* Let a single example sit in the prose. Sets of photos share the
+   indented frame used by the rest of the Civilopedia. */
+.game-shots {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  grid-column: 1 / -1;
+  gap: clamp(8px, 1.2vw, 16px);
+  margin: 1.25rem 0 1.75rem;
+}
+.game-shots:has(> :only-child) {
+  max-width: 640px;
+  margin-inline: auto;
+}
+.game-shots[data-gallery$="/mills"] { grid-template-columns: repeat(3, 1fr) }
+.game-shots.quarter-scenes {
+  grid-template-columns: 2fr 1fr;
+  align-items: stretch;
+}
+.quarter-scenes > :first-child { grid-row: span 2 }
+.game-shots figure.inline-image,
+.reference .game-shots figure.inline-image:not(.moment) {
+  float: none;
+  width: 100%;
+  margin: 0;
+  background: #101921;
+}
+.game-shots .inline-image > a,
+.building-card .game-shots .inline-image > a {
+  display: block;
+  height: 100%;
+}
+.game-shots figure.inline-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.game-shots span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2em 12px 10px;
+  color: #fff5dc;
+  text-shadow: 0 1px 3px #000;
+  background: linear-gradient(transparent, #07111bda);
+  text-align: center;
+  font: 600 16px/1.2 "Source Sans 3 Variable", sans-serif;
+}
+.game-shots a:hover img { filter: brightness(1.09) }
+.game-shots .inline-image::before { z-index: 1 }
+@media (max-width: 650px) {
+  .game-shots, .game-shots[data-gallery] { grid-template-columns: 1fr 1fr }
+  .game-shots > :first-child:nth-last-child(odd) { grid-column: span 2; grid-row: auto }
+  .game-shots span { font-size: 14px; padding: 18px 8px 7px }
+}
+#image-caption {
+  color: #fff4d9;
+  width: 0;
+  min-width: 100%;
+  text-wrap: pretty;
+  text-shadow: 0 1px 3px #000;
+  font-size: clamp(15px, 1.3vw, 18px);
+  line-height: 1.35;
+  margin: 0;
+  padding: 10px max(0px, (100% - 78ch) / 2) 0;
+  text-align: center;
+  overflow-y: auto;
+  max-height: 25dvh;
+}
+#image-viewer:has(#image-caption:not([hidden])) img {
+  max-height: calc(75dvh - 78px);
+}
 #image-viewer {
   width: max-content;
   max-width: none;
@@ -1066,12 +1138,20 @@
   overflow: visible;
 }
 #image-viewer::backdrop {
-  background: #070b13cf;
+  background: #070b13ef;
 }
-#image-viewer button {
+.photo-controls {
   display: flex;
-  margin: 0 0 8px auto;
+  align-items: center;
+  margin-bottom: 8px;
+  color: #fff4d9;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
 }
+#image-viewer button:not([hidden]) { display: flex }
+#image-viewer button[autofocus] { margin-left: auto }
+#image-viewer button[data-step] { background: #173952 }
+#image-viewer button[hidden] { display: none }
 #image-viewer .inline-image {
   --hairline: #e1c78dbf;
   margin: 0;

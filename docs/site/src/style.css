@@ -343,7 +343,7 @@ dialog {
 dialog::backdrop {
   background: #07191db3;
 }
-dialog > div {
+#finder > div {
   display: flex;
   align-items: center;
   background: var(--panel);

@@ -1,5 +1,7 @@
 ---
 import { pedia } from "./pedia.mjs"
+import { gallery } from "../screenshots.mjs"
+import PediaCard from "./PediaCard.astro"
 const { q } = Astro.props
 const { buyers, makers, producers, transfers, names, icon, resourceList, first } = q
 const { chapters, quarterFacts, serviceChapters } = pedia(q)
@@ -7,8 +9,6 @@ const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1)
 const y = (n: string, k: string) =>
   `<span class="yield-token" title="${capitalize(k)}">${n}${icon(k, "y-icon")}<span class="visually-hidden"> ${capitalize(k)}</span></span>`
 const pair = (n: number | string) => y("+" + n, "production") + y("+" + n, "gold")
-
-import PediaCard from "./PediaCard.astro"
 
 // When the yield name is already in the sentence, read it only once.
 const labeled = (amount: string | number, key: string) =>
@@ -387,6 +387,7 @@ const serviceCards = buyers.filter((b) => b.job).map((service) => ({
               <small class="ordinary">Building sales work without local supply.</small>
             </div>
           )}
+          <Fragment set:html={gallery(q.id + "/" + key)} />
   </PediaCard>
 ))}
 <script>

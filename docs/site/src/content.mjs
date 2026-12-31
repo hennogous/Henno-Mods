@@ -3,6 +3,7 @@ import path from "node:path"
 import sharp from "sharp"
 import { load } from "cheerio"
 import GithubSlugger from "github-slugger"
+import { gallery } from "./screenshots.mjs"
 import { decorate } from "./icons.mjs"
 import { illustrateIntegrations } from "./integration-art.mjs"
 import { quarterDesign } from "./quarters/design.mjs"
@@ -18,6 +19,7 @@ const sources = [
   "design/social-classes",
   "design/materials",
   "design/gameplay-integrations",
+  "design/user-interface",
   "quarters/bakers",
   "quarters/tailors",
   "quarters/apothecaries",
@@ -245,6 +247,12 @@ for (const { file, name, title, markdown, navTitle, anchor, parent } of document
     sections.unshift(...rows)
   }
   const people = key === "gameplay-integrations" ? illustrateIntegrations($, designs) : undefined
+  // Place photos after text processing so captions and labels never become rules.
+  $.root().contents().each((_, node) => {
+    if (node.type !== "comment") return
+    const id = node.data.trim().match(/^gallery: ([a-z0-9-]+)$/)?.[1]
+    if (id) $(node).replaceWith(gallery(id, true))
+  })
   // Keep the full-size image accessible in new tabs and without JavaScript.
   $("figure.inline-image > img").each((_, el) => {
     const link = $('<a aria-haspopup="dialog" aria-controls="image-viewer"></a>')

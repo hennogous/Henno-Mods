@@ -3,6 +3,7 @@ import path from "node:path"
 import { load } from "cheerio"
 import sharp from "sharp"
 import { pages, designs, framework, illustrations } from "./src/content.mjs"
+import { screenshots } from "./src/screenshots.mjs"
 import { base, iconUrl, site } from "./settings.mjs"
 
 function emit(file, data) {
@@ -12,6 +13,23 @@ function emit(file, data) {
 }
 for (const source of illustrations)
   emit("illustrations/" + path.basename(source), fs.readFileSync("../../design/" + source))
+
+// Keep only the compressed master. A UI close-up can show a specific panel
+// in the thumbnail and still open the surrounding map at full resolution.
+for (const [id, { crop }] of Object.entries(screenshots)) {
+  const file = "screenshots/" + id
+  const source = fs.readFileSync("../../design/images/" + id + ".webp")
+  emit(file + ".webp", source)
+  const thumb = sharp(source)
+  if (crop) {
+    const [left, top, width, height] = crop
+    const size = await thumb.metadata()
+    if (left < 0 || top < 0 || left + width > size.width || top + height > size.height)
+      throw Error("Thumbnail crop outside " + id)
+    thumb.extract({ left, top, width, height })
+  }
+  emit(file + "-thumb.webp", await thumb.resize(640, 360).webp({ quality: 85 }).toBuffer())
+}
 
 // Use Astro's exact font URLs so embedded diagrams share the page's font cache.
 const sheet = "static/schematics/framework.css"

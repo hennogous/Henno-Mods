@@ -416,12 +416,16 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
   assert.equal($('img[src*="CSC_TextIcons_"]').length, 0)
   assert.equal($("link[rel=canonical]").attr("href"), urlFor(path))
   assert(!/\{\{\w+\}\}|\[\[/.test($("article").text()), file + " has unresolved Markdown")
-  const illustrations = $(".reference figure.inline-image")
+  const illustrations = $(".reference figure.inline-image, .building-card .game-shots figure")
   assert.equal($("#image-viewer").length, illustrations.length ? 1 : 0, file)
   for (const figure of illustrations.toArray()) {
     const link = $(figure).children('a[aria-controls="image-viewer"][aria-haspopup="dialog"]')
     assert.equal(link.length, 1, file)
-    assert.equal(link.attr("href"), link.children("img").attr("src"), file)
+    if (link.attr("data-caption")) {
+      assert.match(link.attr("href"), /screenshots\/[a-z0-9-]+\.webp$/)
+      assert.equal(link.children("img").attr("loading"), "lazy")
+      assert.notEqual(link.attr("href"), link.children("img").attr("src"))
+    } else assert.equal(link.attr("href"), link.children("img").attr("src"), file)
   }
   checkLinks($, file)
   assert.equal($("aside nav > details[open] > summary").length, 3)
@@ -502,7 +506,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       const card = $("#card-" + id)
       assert(card.find(".exchange[data-partner]").length)
       assert.equal(card.find(".transactions h3").text(), "Transaction Ledger")
-      assert.equal(card.find(".card-page > .transactions:last-child").length, 1)
+      assert(card.find(".card-page").children().not(".game-shots").last().is(".transactions"))
       assert.equal(
         card.find(".facts .portrait img").attr("src"),
         base + "images/tailors/portraits/" + id + ".webp",
@@ -898,6 +902,15 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       assert.match(note.text(), /Industry ×2.*Corporation ×3/s)
       assert.equal(note.find("img").length, 2)
     }
+    const shots = (selector) => $(selector).find(".game-shots a").toArray().map(a => $(a).attr("href"))
+    const hero = shots("#full-text").slice(0, 3)
+    const photo = name => base + "screenshots/" + name + ".webp"
+    assert.deepEqual(hero, ["day", "night", "lens"].map(type => photo(id + "-" + type)))
+    for (const { key } of model(id).producers) {
+      const expected = ["", "-service", "-sprite"].map(suffix => photo(key + suffix))
+      assert.deepEqual(shots("#card-" + key), expected)
+      for (const src of expected) assert(shots("#full-text").includes(src), src)
+    }
     for (const el of $(".building-card").toArray()) {
       const building = $(el).attr("data-building")
       const key = $(el).attr("id")
@@ -906,6 +919,7 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
       if (building && building !== "quarter")
         assert($(el).find(".transactions .exchange[data-partner]").length, key)
       for (const a of $(el).find("a").toArray()) {
+        if ($(a).closest(".game-shots").length) continue // Validated with the article photos.
         const href = $(a).attr("href")
         assert(
           href.startsWith("#card-") && href !== "#" + key && $(href).is("dialog.building-card"),

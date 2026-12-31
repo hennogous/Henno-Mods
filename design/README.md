@@ -11,9 +11,16 @@ These Markdown files are the authoritative design. Edit them first. The YAML con
 | Materials introduction and mod credits | [materials.md](materials.md) |
 | Gameplay Integrations | [Pantheons](gameplay/pantheons.md) · [Boosts including Grand Eras](gameplay/boosts.md) · [Policies](gameplay/policies.md) · [Great People and their card notes](gameplay/great-people.md) · [Historic Moments](gameplay/historic-moments.md) |
 | Materials, district rules, buildings and Services | [Bakers](quarters/bakers.md) · [Tailors](quarters/tailors.md) · [Apothecaries](quarters/apothecaries.md) |
+| Lenses and city panels | [User Interface](user-interface.md) |
 | Extras | [Glossary](extras/glossary.md) · [Compatibility](extras/compatibility.md) |
 
 Write ordinary gameplay terms such as **+1 Production**, **+0.1 Food per Citizen** and **Base Materials**. Astro supplies the icons and diagrams. Keep numeric effects and their conditions in the bullets. Give both sides of each transaction, the recipient and the city whose population matters. Keep exceptions indented below the rule they modify.
+
+## In-game screenshots
+
+Place `<!-- gallery: extraction -->` on a line of its own between paragraphs to show a group of images. Use the group names in [screenshots.json](images/screenshots.json). The Quarter and building groups appear automatically in the full text and on their cards.
+
+Keep one full-size WebP per photo in `images/`. Its filename without the extension is its key. Edit the thumbnail label, alt text and expanded caption in the same JSON file. An optional `crop` gives the thumbnail’s left, top, width and height in pixels of the full image. The build makes 640 × 360 thumbnails. To reuse a photo with a different label or caption, use an object with `id`, `label` and `caption` in the group, as in `classes`.
 
 ## Headings and publishing
 

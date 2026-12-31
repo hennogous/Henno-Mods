@@ -27,6 +27,8 @@ The development of Quarters and their respective supply chains is a key enabler 
 * In gameplay terms, Services usually add a Citizen slot to the host district and provide the value created by the completed chain: growth, housing, tourism, or another appropriate yield/effect.
 * Conceptually, Service Providers sit between regular Specialists and elites. They are not simply assigned labour inside a district; they are durable professions created by recurring trade between districts.
 
+<!-- gallery: classes -->
+
 **3. Nobility**
 * The local nobility and upper class, acting as patrons and investors in local industries.
 * Keep an eye out for the upcoming Taxes & Politics mod that will implement this social class and much more!

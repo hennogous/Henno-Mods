@@ -1,4 +1,5 @@
 import { load } from "cheerio"
+import { gallery } from "../screenshots.mjs"
 import { pedia } from "./pedia.mjs"
 
 // The leading facts end at maintenance. Quarter adjacency rules follow
@@ -59,6 +60,7 @@ export function quarterArticle(q, html) {
     const rules = layout.find(".rule-text")
     const first = list.prev().is("p") && list.prev().prev().is("h2") ? list.prev() : list
     first.before(layout)
+    if (i > 0) layout.after(gallery(q.id + "/" + (portraits.length > 1 ? "mills" : portraits[0])))
     if (!first.is("ul")) rules.append(first)
     if (list.children("li").length) {
       rules.append(list)
@@ -87,7 +89,7 @@ export function quarterArticle(q, html) {
   const materials = $('h2[id="1-materials"]')
   if (materials.length !== 1) throw Error("Missing Materials heading for " + q.id)
   return {
-    intro: $.html(materials.prevAll().addBack()),
+    intro: gallery(q.id + "/quarter") + $.html(materials.prevAll().addBack()),
     details: $.html(materials.nextAll()),
   }
 }

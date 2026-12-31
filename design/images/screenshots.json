@@ -1,0 +1,813 @@
+{
+  "photos": {
+    "bakers-day": {
+      "label": "Porto Alegre",
+      "alt": "Porto Alegre and its Bakers’ Quarter in daylight",
+      "caption": "Follow the river from the City Center to the Water Mill. The Rice Farm is just downstream, the Cocoa Plantation is on the left and the Zoo is across the water."
+    },
+    "bakers-night": {
+      "label": "After dark",
+      "alt": "Porto Alegre at night",
+      "caption": "The lights of the Street Carnival come on across the river from the Café. The Zoo here supports a Groundskeeper.",
+      "crop": [
+        252,
+        160,
+        1440,
+        810
+      ]
+    },
+    "bakers-lens": {
+      "label": "Supply Chains lens",
+      "alt": "Highlighted materials and customers around Porto Alegre",
+      "caption": "Rice supplies the Water Mill and Cocoa supplies the Café. The Storekeeper is in the City Center and the Groundskeeper is at the Street Carnival.",
+      "crop": [
+        754,
+        252,
+        1392,
+        783
+      ]
+    },
+    "tailors-day": {
+      "label": "Recife",
+      "alt": "Recife and its Tailors’ Quarter in daylight",
+      "caption": "Cotton grows to the left of the Textile Workshop. Across the road, the Dyes Plantation supplies the Fashion House. The Harbor and Theater Square both border the Quarter."
+    },
+    "tailors-night": {
+      "label": "After dark",
+      "alt": "Recife at night",
+      "caption": "The lights along Recife’s waterfront mark the Harbor. Look inland for the purple roofs between the Lighthouse and Amphitheater.",
+      "crop": [
+        252,
+        160,
+        1440,
+        810
+      ]
+    },
+    "tailors-lens": {
+      "label": "Supply Chains lens",
+      "alt": "Highlighted materials and customers around Recife",
+      "caption": "Follow the white chevrons from Cotton and Dyes. The Dockmaster’s badge is over the Harbor and the Stage Manager’s is over the Theater Square.",
+      "crop": [
+        746,
+        290,
+        1376,
+        774
+      ]
+    },
+    "apothecaries-day": {
+      "label": "Salvador da Bahia",
+      "alt": "Salvador da Bahia and its Apothecaries’ Quarter in daylight",
+      "caption": "The blue roofs between the Holy Site, Encampment and Campus belong to the Apothecaries’ Quarter. Look for the Copper Mine above it and the Cocoa Plantation below."
+    },
+    "apothecaries-night": {
+      "label": "After dark",
+      "alt": "Salvador da Bahia at night",
+      "caption": "The blue roofs of the Quarter catch the evening light. Across the road, the Encampment houses the Surgeon supported by the Apothecary.",
+      "crop": [
+        252,
+        160,
+        1440,
+        810
+      ]
+    },
+    "apothecaries-lens": {
+      "label": "Supply Chains lens",
+      "alt": "Highlighted materials and customers around Salvador da Bahia",
+      "caption": "The Apothecaries use Cocoa as a Base Material and Copper as a Specialty Material. Three badges mark the Incense Bearer, Surgeon and Pharmacologist.",
+      "crop": [
+        746,
+        290,
+        1376,
+        774
+      ]
+    },
+    "wind": {
+      "label": "Wind Mill",
+      "alt": "Wind Mill before the Service unlocks",
+      "caption": "The Wind Mill stands on the Hills between Rio’s Wheat Farm and the Granary in the City Center.",
+      "crop": [
+        528,
+        277,
+        704,
+        396
+      ]
+    },
+    "wind-service": {
+      "label": "Storekeeper",
+      "alt": "Wind Mill with the Storekeeper Service active",
+      "caption": "The Wind Mill’s roof brightens when the supplied Mill supports a Storekeeper at the Granary. Look for the sails at the front of the Quarter.",
+      "crop": [
+        168,
+        107,
+        704,
+        396
+      ]
+    },
+    "wind-sprite": {
+      "label": "Strategic View",
+      "alt": "Wind Mill sprite and adjacent tiles in Strategic View",
+      "caption": "The Wind Mill’s sails stand out beside the Market, with a Wheat Farm just below.",
+      "crop": [
+        420,
+        227,
+        720,
+        405
+      ]
+    },
+    "water": {
+      "label": "Water Mill",
+      "alt": "Water Mill before the Service unlocks",
+      "caption": "Look for the wheel on the near bank. The Rice Farm is just beyond the bend and the City Center lies upstream.",
+      "crop": [
+        573,
+        325,
+        704,
+        396
+      ]
+    },
+    "water-service": {
+      "label": "Storekeeper",
+      "alt": "Water Mill with the Storekeeper Service active",
+      "caption": "The brighter roof above the wheel marks the Storekeeper at the Granary. The Bakery across the square still has its ordinary roof.",
+      "crop": [
+        168,
+        107,
+        704,
+        396
+      ]
+    },
+    "water-sprite": {
+      "label": "Strategic View",
+      "alt": "Water Mill sprite and adjacent tiles in Strategic View",
+      "caption": "The wheel sits beside the river. The windmill silhouette in the middle of the tile is the emblem of the Bakers’ Quarter.",
+      "crop": [
+        588,
+        345,
+        640,
+        360
+      ]
+    },
+    "bakery": {
+      "label": "Bakery",
+      "alt": "Bakery before the Service unlocks",
+      "caption": "The Bakery sits to the left of the Wind Mill. The Market on the next tile buys its bread.",
+      "crop": [
+        323,
+        211,
+        704,
+        396
+      ]
+    },
+    "bakery-service": {
+      "label": "Innkeeper",
+      "alt": "Bakery with the Innkeeper Service active",
+      "caption": "The brighter green roof on the left marks the Bakery that supports an Innkeeper at Rio’s Market.",
+      "crop": [
+        168,
+        107,
+        704,
+        396
+      ]
+    },
+    "bakery-sprite": {
+      "label": "Strategic View",
+      "alt": "Bakery sprite and adjacent tiles in Strategic View",
+      "caption": "The Bakery’s stepped storefront now marks the Quarter between the Market and the Wheat Farm.",
+      "crop": [
+        420,
+        227,
+        720,
+        405
+      ]
+    },
+    "cafe": {
+      "label": "Café",
+      "alt": "Café before the Service unlocks",
+      "caption": "Look behind the Water Mill for the Café. The mill supplies flour and the Plantation to the left supplies Cocoa.",
+      "crop": [
+        568,
+        142,
+        704,
+        396
+      ]
+    },
+    "cafe-service": {
+      "label": "Groundskeeper",
+      "alt": "Café with the Groundskeeper Service active",
+      "caption": "Across the river from the Zoo, the Café’s brighter green roof signals an active Groundskeeper. Compare it with the darker Bakery on the left.",
+      "crop": [
+        168,
+        107,
+        704,
+        396
+      ]
+    },
+    "cafe-sprite": {
+      "label": "Strategic View",
+      "alt": "Café sprite and adjacent tiles in Strategic View",
+      "caption": "The Café stands beside the Water Mill between the Cocoa Plantation and the Street Carnival.",
+      "crop": [
+        420,
+        227,
+        720,
+        405
+      ]
+    },
+    "workshop": {
+      "label": "Textile Workshop",
+      "alt": "Textile Workshop before the Service unlocks",
+      "caption": "A Cotton Plantation supplies the Textile Workshop on Recife’s waterfront. Its first customer is the Lighthouse behind it.",
+      "crop": [
+        508,
+        291,
+        704,
+        396
+      ]
+    },
+    "workshop-service": {
+      "label": "Dockmaster",
+      "alt": "Textile Workshop with the Dockmaster Service active",
+      "caption": "The purple roof at the front brightens as the Textile Workshop supports a Dockmaster in the Harbor.",
+      "crop": [
+        168,
+        107,
+        704,
+        396
+      ]
+    },
+    "workshop-sprite": {
+      "label": "Strategic View",
+      "alt": "Textile Workshop sprite and adjacent tiles in Strategic View",
+      "caption": "The Textile Workshop sits between the Cotton Plantation and Recife, one tile from the Lighthouse.",
+      "crop": [
+        420,
+        227,
+        720,
+        405
+      ]
+    },
+    "tailor": {
+      "label": "Tailor",
+      "alt": "Tailor before the Service unlocks",
+      "caption": "The Tailor works to the left of the Textile Workshop. Recife has Cotton, but no adjacent Temple.",
+      "crop": [
+        328,
+        211,
+        704,
+        396
+      ]
+    },
+    "tailor-service": {
+      "label": "Sacristan",
+      "alt": "Tailor with the Sacristan Service active",
+      "caption": "In Campinas, the brighter roof on the left identifies the Tailor supplying the Temple. The Sacristan works in the Holy Site across the road.",
+      "crop": [
+        168,
+        107,
+        704,
+        396
+      ]
+    },
+    "tailor-sprite": {
+      "label": "Strategic View",
+      "alt": "Tailor sprite and adjacent tiles in Strategic View",
+      "caption": "The Tailor replaces the Workshop as the face of Recife’s Quarter in Strategic View.",
+      "crop": [
+        420,
+        227,
+        720,
+        405
+      ]
+    },
+    "fashion": {
+      "label": "Fashion House",
+      "alt": "Fashion House before the Service unlocks",
+      "caption": "The Fashion House overlooks the Dyes Plantation. Its nearest customer is the Amphitheater on the left.",
+      "crop": [
+        598,
+        151,
+        704,
+        396
+      ]
+    },
+    "fashion-service": {
+      "label": "Stage Manager",
+      "alt": "Fashion House with the Stage Manager Service active",
+      "caption": "The brighter roof at the back of the Quarter marks the Fashion House supporting a Stage Manager. The Tailor on the left still has a dark roof.",
+      "crop": [
+        168,
+        107,
+        704,
+        396
+      ]
+    },
+    "fashion-sprite": {
+      "label": "Strategic View",
+      "alt": "Fashion House sprite and adjacent tiles in Strategic View",
+      "caption": "The rounded façade of the Fashion House sits between the Dyes Plantation and the Harbor.",
+      "crop": [
+        420,
+        227,
+        720,
+        405
+      ]
+    },
+    "herbalist": {
+      "label": "Herbalist",
+      "alt": "Herbalist before the Service unlocks",
+      "caption": "The Herbalist’s stalls face the road between the Cocoa Plantation and the Holy Site.",
+      "crop": [
+        498,
+        291,
+        704,
+        396
+      ]
+    },
+    "herbalist-service": {
+      "label": "Incense Bearer",
+      "alt": "Herbalist with the Incense Bearer Service active",
+      "caption": "Look for the blue roof over the striped awning. The supplied Herbalist now supports an Incense Bearer at the Shrine.",
+      "crop": [
+        168,
+        107,
+        704,
+        396
+      ]
+    },
+    "herbalist-sprite": {
+      "label": "Strategic View",
+      "alt": "Herbalist sprite and adjacent tiles in Strategic View",
+      "caption": "The Herbalist’s stalls face the Encampment. The Shrine is one tile to the left.",
+      "crop": [
+        420,
+        227,
+        720,
+        405
+      ]
+    },
+    "apothecary": {
+      "label": "Apothecary",
+      "alt": "Apothecary before the Service unlocks",
+      "caption": "The Apothecary occupies the left side of the square, beside the road to the Encampment.",
+      "crop": [
+        328,
+        219,
+        704,
+        396
+      ]
+    },
+    "apothecary-service": {
+      "label": "Surgeon",
+      "alt": "Apothecary with the Surgeon Service active",
+      "caption": "The bright blue roof nearest the Encampment belongs to the Apothecary. Its medicines support a Surgeon at the Armory.",
+      "crop": [
+        168,
+        107,
+        704,
+        396
+      ]
+    },
+    "apothecary-sprite": {
+      "label": "Strategic View",
+      "alt": "Apothecary sprite and adjacent tiles in Strategic View",
+      "caption": "The Apothecary stands just above the Armory, with the Cocoa Plantation to its right.",
+      "crop": [
+        420,
+        227,
+        720,
+        405
+      ]
+    },
+    "alchemist": {
+      "label": "Alchemist",
+      "alt": "Alchemist before the Service unlocks",
+      "caption": "The Alchemist’s chimney rises above the square. Copper comes from the Mine behind it, and the University lies to the right.",
+      "crop": [
+        588,
+        148,
+        704,
+        396
+      ]
+    },
+    "alchemist-service": {
+      "label": "Pharmacologist",
+      "alt": "Alchemist with the Pharmacologist Service active",
+      "caption": "The Alchemist’s roof brightens when the University gains a Pharmacologist. All three suppliers in this Quarter now support Services.",
+      "crop": [
+        168,
+        107,
+        704,
+        396
+      ]
+    },
+    "alchemist-sprite": {
+      "label": "Strategic View",
+      "alt": "Alchemist sprite and adjacent tiles in Strategic View",
+      "caption": "The Alchemist’s copper vessels are visible between the Mine and the University.",
+      "crop": [
+        420,
+        227,
+        720,
+        405
+      ]
+    },
+    "wheat-before": {
+      "label": "Before the Wind Mill",
+      "alt": "São Paulo’s Wheat Farm tooltip before the Mill opens",
+      "caption": "The worked Wheat Farm on these Plains produces 3 Food and 1 Production. The Granary is in the City Center above the Quarter and the Market is to the right.",
+      "crop": [
+        60,
+        118,
+        1024,
+        576
+      ]
+    },
+    "wheat-after": {
+      "label": "With the Wind Mill",
+      "alt": "The same Farm now shows 3 Food, 2 Production and 1 Gold",
+      "caption": "The Farm gains 1 Production from demand and 1 Gold in payment. The Wind Mill receives 1 Food from the Farm.",
+      "crop": [
+        60,
+        118,
+        1024,
+        576
+      ]
+    },
+    "recife-adjacency": {
+      "label": "Cotton and Dyes",
+      "alt": "Recife’s Quarter tooltip showing 2 Production and 2 Gold",
+      "caption": "Cotton and Dyes each give the Tailors’ Quarter 1 Production. The Harbor and Theater Square each give it 1 Gold.",
+      "crop": [
+        466,
+        163,
+        1024,
+        576
+      ]
+    },
+    "rio-adjacency": {
+      "label": "A Mill on Hills",
+      "alt": "District tooltip for Rio’s Bakers’ Quarter on Plains Hills",
+      "caption": "One Citizen works here as a Specialist, yielding 2 Food. The Quarter gets 2 Production from Wheat and Bananas, another 1 from the Wind Mill on Hills, and 2 Gold from the City Center and Commercial Hub.",
+      "crop": [
+        212,
+        0,
+        1248,
+        702
+      ]
+    },
+    "rio-lens": {
+      "label": "Market and Granary",
+      "alt": "Rio’s lens with two suppliers and two Service badges",
+      "caption": "Follow the chevrons from Wheat and Bananas to the Bakers’ Quarter. The Granary hosts a Storekeeper and the Market hosts an Innkeeper.",
+      "crop": [
+        746,
+        290,
+        1376,
+        774
+      ]
+    },
+    "bakers-region": {
+      "label": "Two Bakers’ Quarters",
+      "alt": "Bakers’ lens covering Rio and Porto Alegre with its menu and key",
+      "caption": "Choose Bakers’ Quarter under Supply Chains. The warm tiles mark Materials and the yellow tiles mark customers. Both cities have active Services.",
+      "crop": [
+        0,
+        125,
+        2224,
+        1251
+      ]
+    },
+    "rio-focus": {
+      "label": "Focus on Rio",
+      "alt": "Rio’s suppliers and customers highlighted below a dimmed Porto Alegre",
+      "caption": "Select Rio’s Quarter icon. Porto Alegre fades into the background, leaving the connections to Rio’s Mill and Bakery in view.",
+      "crop": [
+        746,
+        188,
+        1440,
+        810
+      ]
+    },
+    "campus-focus": {
+      "label": "Focus on a Service",
+      "alt": "White chevrons linking the Cocoa Plantation and Copper Mine to the Quarter and Campus",
+      "caption": "Select the Pharmacologist at the University. The lens traces both inputs to the Alchemist and the sale to the Campus. The Holy Site and Encampment fade.",
+      "crop": [
+        746,
+        290,
+        1376,
+        774
+      ]
+    },
+    "recife-sales": {
+      "label": "Sales in Recife",
+      "alt": "City Details listing the Textile Workshop, Fashion House, Lighthouse and Amphitheater",
+      "caption": "In a city of 12 Citizens the Amphitheater buys two lots of specialty goods. The Fashion House earns 2 Production and 2 Gold. The Amphitheater’s total includes 2 Culture from the sale.",
+      "crop": [
+        0,
+        552,
+        832,
+        468
+      ]
+    },
+    "porto-sales": {
+      "label": "Before the route",
+      "alt": "City Details showing the Bakery and Café before a Trader arrives",
+      "caption": "Porto Alegre has 14 Citizens. The Café earns 2 Production and 2 Gold from the Zoo, one of each for every 5 Citizens. Its 2 Food comes from the Water Mill and Cocoa.",
+      "crop": [
+        0,
+        552,
+        848,
+        477
+      ]
+    },
+    "porto-exports": {
+      "label": "With the route",
+      "alt": "City Details showing new Production and Gold for the Bakery and Café",
+      "caption": "A Trader arrives from Salvador da Bahia. The Bakery and Café each gain 1 Production and 1 Gold. The Café now shows 3 of each, including its sales to the Zoo.",
+      "crop": [
+        0,
+        552,
+        848,
+        477
+      ]
+    },
+    "salvador-services": {
+      "label": "Services in City Details",
+      "alt": "City Details and the three Service icons next to Salvador’s city panel",
+      "caption": "City Details lists the Incense Bearer below the Shrine, the Pharmacologist below the University and the Surgeon below the Armory. The three icons beside the city panel are Sukritact’s More City and Unit Info Stack.",
+      "crop": [
+        0,
+        567,
+        784,
+        441
+      ]
+    },
+    "salvador-routes": {
+      "label": "Choosing a destination",
+      "alt": "Better Trade Screen previews two Amenities from Porto Alegre and one from Rio",
+      "caption": "Salvador da Bahia has no Bakers’ Quarter. A route to Rio imports goods from a Bakery. Porto Alegre has a Bakery and a Café, so the route brings home 2 Amenities instead of 1.",
+      "crop": [
+        0,
+        373,
+        800,
+        450
+      ]
+    },
+    "trade-report": {
+      "label": "Trade overview",
+      "alt": "Active route to Porto Alegre in Better Trade Screen",
+      "caption": "In My Routes, the upper line shows the yields and Amenities for Salvador da Bahia. The lower line shows Porto Alegre’s 2 Production and 2 Gold from the incoming route.",
+      "crop": [
+        1150,
+        144,
+        784,
+        441
+      ]
+    },
+    "li-shizhen": {
+      "label": "Real Great People",
+      "alt": "Li Shizhen’s portrait and ability in the Civilopedia",
+      "caption": "With Real Great People enabled, Li Shizhen’s portrait appears beside his ability and historical context in the Civilopedia.",
+      "crop": [
+        1060,
+        327,
+        464,
+        261
+      ]
+    },
+    "campinas": {
+      "label": "A Temple customer",
+      "alt": "Campinas with a Holy Site and Tailors’ Quarter beside two Plantations",
+      "caption": "The Temple to the left buys garments from the Tailor. Cotton below the Quarter supplies the Textile Workshop. The pink roof points to the active Sacristan.",
+      "crop": [
+        302,
+        182,
+        1056,
+        594
+      ]
+    },
+    "rio-market": {
+      "label": "A Market customer",
+      "alt": "Market next to Rio’s Bakery and Wind Mill",
+      "caption": "Follow the road west from the Bakery to Rio’s Market. The Bakery’s bright green roof tells you an Innkeeper is active in the Commercial Hub.",
+      "crop": [
+        140,
+        155,
+        1072,
+        603
+      ]
+    },
+    "trader": {
+      "label": "Selected Trader",
+      "alt": "Trader panel showing Food, Production and two Amenities for Salvador da Bahia",
+      "caption": "Select the Trader on the road to Porto Alegre. At the bottom right, the Trader panel shows the route’s total return to Salvador da Bahia, including both imported Amenities.",
+      "crop": [
+        1264,
+        966,
+        736,
+        414
+      ]
+    }
+  },
+  "galleries": {
+    "bakers/quarter": [
+      "bakers-day",
+      "bakers-night",
+      "bakers-lens"
+    ],
+    "tailors/quarter": [
+      "tailors-day",
+      "tailors-night",
+      "tailors-lens"
+    ],
+    "apothecaries/quarter": [
+      "apothecaries-day",
+      "apothecaries-night",
+      "apothecaries-lens"
+    ],
+    "bakers/wind": [
+      "wind",
+      "wind-service",
+      "wind-sprite"
+    ],
+    "bakers/water": [
+      "water",
+      "water-service",
+      "water-sprite"
+    ],
+    "bakers/bakery": [
+      "bakery",
+      "bakery-service",
+      "bakery-sprite"
+    ],
+    "bakers/cafe": [
+      "cafe",
+      "cafe-service",
+      "cafe-sprite"
+    ],
+    "tailors/workshop": [
+      "workshop",
+      "workshop-service",
+      "workshop-sprite"
+    ],
+    "tailors/tailor": [
+      "tailor",
+      "tailor-service",
+      "tailor-sprite"
+    ],
+    "tailors/fashion": [
+      "fashion",
+      "fashion-service",
+      "fashion-sprite"
+    ],
+    "apothecaries/herbalist": [
+      "herbalist",
+      "herbalist-service",
+      "herbalist-sprite"
+    ],
+    "apothecaries/apothecary": [
+      "apothecary",
+      "apothecary-service",
+      "apothecary-sprite"
+    ],
+    "apothecaries/alchemist": [
+      "alchemist",
+      "alchemist-service",
+      "alchemist-sprite"
+    ],
+    "bakers/mills": [
+      "water",
+      "water-service",
+      "water-sprite",
+      "wind",
+      "wind-service",
+      "wind-sprite"
+    ],
+    "framework": [
+      "bakers-day",
+      "bakers-lens"
+    ],
+    "adjacency": [
+      "recife-adjacency",
+      "tailors-lens"
+    ],
+    "extraction": [
+      "wheat-before",
+      "wheat-after"
+    ],
+    "placement": [
+      "rio-adjacency",
+      "rio-lens"
+    ],
+    "intermediary": [
+      "workshop",
+      "workshop-service",
+      "tailors-lens"
+    ],
+    "consumer": [
+      "rio-market",
+      "campinas"
+    ],
+    "specialty": [
+      "tailors-day",
+      "recife-sales"
+    ],
+    "services": [
+      "alchemist",
+      "alchemist-service",
+      "campus-focus"
+    ],
+    "lenses": [
+      "bakers-region",
+      "rio-focus"
+    ],
+    "connections": [
+      "apothecaries-lens",
+      "campus-focus"
+    ],
+    "buildings": [
+      "apothecaries-day",
+      "salvador-services"
+    ],
+    "exports": [
+      "porto-sales",
+      "salvador-routes",
+      "porto-exports"
+    ],
+    "interface": [
+      "tailors-lens",
+      {
+        "id": "salvador-services",
+        "label": "City info stack"
+      },
+      "li-shizhen"
+    ],
+    "trade": [
+      "salvador-routes",
+      "trader",
+      "trade-report"
+    ],
+    "bakers/market": [
+      "rio-market",
+      "rio-lens"
+    ],
+    "bakers/granary": [
+      "wheat-after",
+      "rio-lens"
+    ],
+    "bakers/zoo": [
+      "bakers-day",
+      "bakers-lens",
+      "porto-sales"
+    ],
+    "tailors/lighthouse": [
+      "tailors-day",
+      "tailors-lens"
+    ],
+    "tailors/temple": [
+      "campinas",
+      "tailor-service"
+    ],
+    "tailors/amphitheater": [
+      "tailors-day",
+      "recife-sales"
+    ],
+    "apothecaries/university": [
+      "campus-focus",
+      "apothecaries-day",
+      "salvador-services"
+    ],
+    "apothecaries/armory": [
+      "apothecaries-day",
+      "apothecaries-lens",
+      "salvador-services"
+    ],
+    "apothecaries/shrine": [
+      "apothecaries-day",
+      "apothecaries-lens",
+      "salvador-services"
+    ],
+    "classes": [
+      {
+        "id": "wheat-before",
+        "label": "Worker",
+        "caption": "The last line of the Farm tooltip tells you that one Citizen works this Wheat tile."
+      },
+      {
+        "id": "rio-adjacency",
+        "label": "Specialist",
+        "caption": "One Citizen works in the Bakers’ Quarter. The tooltip lists the Specialist’s 2 Food separately from the district’s adjacency bonuses."
+      },
+      {
+        "id": "salvador-services",
+        "label": "Service Providers",
+        "caption": "Look under the Shrine, University and Armory in City Details. Each hosts a Service supported by a different building in the Apothecaries’ Quarter."
+      }
+    ],
+    "market-routes": [
+      "salvador-routes",
+      "porto-exports"
+    ]
+  }
+}

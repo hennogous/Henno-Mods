@@ -99,15 +99,58 @@ new ResizeObserver(measureHeading).observe(heading)
 if (tabs.length) addEventListener("scroll", activeTab, { passive: true })
 const viewer = $("#image-viewer")
 if (viewer) {
+  const caption = $("#image-caption")
+  const steps = viewer.querySelectorAll("[data-step]")
+  const position = viewer.querySelector(".photo-controls span")
+  let group, index
+  function display(link) {
+    const preview = link.querySelector("img")
+    const figure = viewer.querySelector("figure")
+    const photo = new Image()
+    photo.alt = preview.alt
+    // Keep the frame visible on slow connections. A late image must never
+    // replace a newer selection after rapid navigation.
+    function showPreview() {
+      const copy = preview.cloneNode()
+      copy.loading = "eager"
+      figure.replaceChildren(copy)
+    }
+    if (!viewer.open) showPreview()
+    photo.onload = () => {
+      if (group[index] === link) figure.replaceChildren(photo)
+    }
+    photo.onerror = () => {
+      if (group[index] === link) showPreview()
+    }
+    photo.src = link.href
+    caption.textContent = link.dataset.caption || ""
+    caption.hidden = !caption.textContent
+    caption.scrollTop = 0
+    position.textContent = group.length > 1 ? (index + 1) + " / " + group.length : ""
+    for (const step of steps) step.hidden = group.length === 1
+    viewer.setAttribute("aria-label", photo.alt || "Full-size image")
+  }
   for (const link of document.querySelectorAll(".inline-image > a")) {
     link.addEventListener("click", (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
       event.preventDefault()
-      viewer.querySelector("figure").replaceChildren(link.querySelector("img").cloneNode())
+      group = Array.from(link.closest(".game-shots")?.querySelectorAll("a") || [link])
+      index = group.indexOf(link)
+      display(link)
       viewer.showModal()
     })
   }
-  viewer.querySelector("button").onclick = () => viewer.close()
+  function stepBy(offset) {
+    index = (index + offset + group.length) % group.length
+    display(group[index])
+  }
+  for (const step of steps) step.onclick = () => stepBy(Number(step.dataset.step))
+  viewer.addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key) || group.length < 2) return
+    event.preventDefault()
+    stepBy(event.key === "ArrowRight" ? 1 : -1)
+  })
+  viewer.querySelector("[autofocus]").onclick = () => viewer.close()
   viewer.onclick = (event) => {
     if (event.target === viewer) viewer.close()
   }
