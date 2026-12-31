@@ -1204,10 +1204,10 @@
 .civilopedia .quarter-views a:focus-visible {
   outline-offset: -2px;
 }
-/* With no fragment, show just the drawing. A bookmarked heading inside
-   the text reveals its panel before the browser scrolls to the target. */
-#full-text:not(:target, :has(:target)),
-main:has(#full-text:target, #full-text :target) #schematic {
+/* Show Full text on entry, including incoming links to article headings.
+   Only a direct link to the schematic or one of its parts selects the drawing. */
+#schematic:not(:target, :has(:target)),
+main:has(#schematic:target, #schematic :target) #full-text {
   display: none;
 }
 #schematic,

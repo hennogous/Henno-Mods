@@ -21,16 +21,18 @@ Civ Supply Chains
 Introduction
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTRODUCTION_CHAPTER_CONTENT_PARA_1
-Sid Meier's Civilization VI has always been good at plotting out the overall arc of an empire's history, from Antiquity to the Information Age. What it lacks though, is a good vocabulary to tell the smaller stories that add all the immersive flavour along the way.
+Sid Meier's Civilization VI is great at plotting out the overall arc of an empire's history, from Antiquity to the Information Age. What it lacks though, is a good vocabulary to tell the smaller stories that add all the immersive flavour along the way.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTRODUCTION_CHAPTER_CONTENT_PARA_2
-For instance: improving a wheat resource on a tile gives all of the benefits of that decision at once, with the effect only visible as growth in the city. There are very few tools for the player to tell the story of what happens to the crops produced on that wheat farm, the effect on the local economy, until it ultimately leads to growth in the city. This is where games like the Anno series have a more complex, and in my opinion stronger, economic gameplay.
+For instance: improving a wheat resource on a tile gives all of the benefits of that decision at once, with the effect only visible as growth in the city. There are very few tools for the player to tell the story of what happens to the crops produced on that wheat farm, the effect on the local economy, until it ultimately leads to growth in the city. This is where games like the Anno series have a more complex economic gameplay.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTRODUCTION_CHAPTER_CONTENT_PARA_3
-This mod grows the just-one-more-turn feeling of Civ with a toolbox for telling many more small stories. A local forest turning into ships for exploring the globe, and even string instruments in the Bolshoi Theater. Or a cotton plantation and some gold thread driving a thriving textiles industry leading to some very well-dressed opera singers!
+This mod grows the just-one-more-turn feeling of Civ with a toolbox for telling many more small stories. A local forest turning into ships for exploring the globe, and even string instruments in the Bolshoi Theater. Or a cotton plantation and some gold thread driving a thriving textiles industry supplying the local clergy with vestments.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTRODUCTION_CHAPTER_CONTENT_PARA_4
-In a sense, the mod is inspired by the Industry and Corporations concept in the Monopolies & Corporations (M&C) game mode, which is optional but recommended when playing with this mod. The mod however reworks some concepts and goes to a deeper level of complexity by introducing structured supply chains in Quarter districts for 8 industries:
+In a sense, the mod is inspired by the Industry and Corporations concepts in the Monopolies & Corporations (M&C) game mode, which is optional but recommended when playing with this mod. The mod however reworks some concepts and goes to a deeper level of complexity by introducing structured supply chains in Quarter districts for 8 industries:
+
+## LOC_PEDIA_CONCEPTS_PAGE_CSC_INTRODUCTION_CHAPTER_CONTENT_PARA_5
 - [ICON_Bullet] Baking (implemented)
 - [ICON_Bullet] Textiles (implemented)
 - [ICON_Bullet] Medicine (implemented)
@@ -54,9 +56,6 @@ Each industry supply chain follows a structured progression with 5 distinct stag
 - 5. Goods sales
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_FRAMEWORK_CHAPTER_CONTENT_PARA_3
-Don't panic.
-
-## LOC_PEDIA_CONCEPTS_PAGE_CSC_FRAMEWORK_CHAPTER_CONTENT_PARA_4
 This structure is the basis for understanding the mechanics of the entire mod. While there are some thematic variations in how this framework is implemented, it's about 80% consistent across the 8 Quarters.
 
 ## LOC_PEDIA_CONCEPTS_PAGE_CSC_FRAMEWORK_CHAPTER_STRATEGY_TITLE

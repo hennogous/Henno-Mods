@@ -40,13 +40,13 @@ const views = [...document.querySelectorAll(".quarter-views a")]
 if (views.length) {
   function syncView() {
     // During initial navigation the URL can precede the browser's :target update.
-    const full = $("#full-text").contains(document.getElementById(location.hash.slice(1)))
+    const schematic = $("#schematic").contains(document.getElementById(location.hash.slice(1)))
     for (const tab of views) {
-      const current = tab.hash === (full ? "#full-text" : "#schematic")
+      const current = tab.hash === (schematic ? "#schematic" : "#full-text")
       tab.setAttribute("aria-selected", String(current))
       tab.tabIndex = current ? 0 : -1
     }
-    if (full) $(".layers").open = false
+    if (!schematic) $(".layers").open = false
   }
   syncView()
   addEventListener("hashchange", syncView)
@@ -166,11 +166,7 @@ query.oninput = () => {
     const pos = d.text.toLowerCase().indexOf(term)
     if (pos < 0 && !d.title.toLowerCase().includes(term)) continue
     const a = document.createElement("a")
-    a.href =
-      d.url +
-      (d.hasFullText && term && pos >= 0 && !d.title.toLowerCase().includes(term)
-        ? "#full-text"
-        : "")
+    a.href = d.url
     a.innerText = d.title
     if (term && pos >= 0) {
       const s = document.createElement("small")
