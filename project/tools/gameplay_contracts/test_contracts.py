@@ -36,6 +36,25 @@ class ContractTests(unittest.TestCase):
         self.rejects("boosts", """UPDATE Boosts SET NumItems=1
             WHERE TechnologyType='TECH_6T_SPINNING_WHEEL'""", "SPINNING_WHEEL")
 
+    def test_extended_eras_restores_only_the_csc_spinning_wheel_amount(self):
+        spec = yaml.safe_load(v.read(v.SPECS / "boosts.yaml"))
+        md = v.read(v.ROOT / spec["source"])
+        loc = v.localized()
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        v.populate(db, True, v.actions(), extended=True)
+        v.boosts(db, spec, md, loc, True, extended=True)
+        db.execute("UPDATE Boosts SET Boost=40 WHERE TechnologyType='TECH_6T_SPINNING_WHEEL'")
+        with self.assertRaisesRegex(ValueError, "SPINNING_WHEEL boost"):
+            v.boosts(db, spec, md, loc, True, extended=True)
+
+        patch = v.read(v.MOD / "ModSupport/ModSupport_6T_ExtendedEras.sql")
+        db.execute("UPDATE Boosts SET TriggerDescription='custom' WHERE TechnologyType='TECH_6T_SPINNING_WHEEL'")
+        db.execute("UPDATE Boosts SET Boost=40 WHERE TechnologyType='TECH_6T_ALCHEMY'")
+        before = db.execute("SELECT * FROM Boosts ORDER BY rowid").fetchall()
+        db.executescript(patch)
+        self.assertEqual(db.execute("SELECT * FROM Boosts ORDER BY rowid").fetchall(), before)
+
     def test_li_follows_pharmacologist(self):
         self.rejects("great-people", """UPDATE ModifierArguments SET Value='TECH_CHEMISTRY'
             WHERE ModifierId='MOD_CSC_GP_LI_EUREKA'""", "LI_EUREKA")

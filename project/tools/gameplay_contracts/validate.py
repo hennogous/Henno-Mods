@@ -59,6 +59,9 @@ def localized():
 
 def actions():
     manifest = json.loads(read(ROOT / "project/modbuddy/CivSupplyChains.actions.json"))
+    criteria = {c["attributes"]["id"]: c["children"] for c in manifest["blocks"]["actionCriteria"]}
+    expect("Extended Eras mod", criteria["ModSupport_ExtendedEras"],
+           [{"tag": "ModInUse", "text": "9388ec5d-e6c3-4314-95d4-ffa47046947d"}])
     rows = manifest["blocks"]["inGameActions"]
     expect("unique action IDs", len({a["id"] for a in rows}), len(rows))
     by_id = {a["id"]: a for a in rows}
@@ -74,7 +77,7 @@ def actions():
     for sequence in [
         ("CSC_BuildingTransactionProcessor", "CSC_Pantheons"),
         ("CSC_AdjacencyProcessor", "CSC_AdjacencyPolicies", "CSC_AdjacencyModifiers"),
-        ("CSC_AdjacencyPolicies", "ModSupport_6T", "CSC_ResearchObjectives"),
+        ("CSC_AdjacencyPolicies", "ModSupport_6T", "ModSupport_6T_ExtendedEras", "CSC_ResearchObjectives"),
         (apothecaries["id"], "CSC_GreatPeople", "CSC_BuildingTransactionProcessor", "ModSupport_6T", "CSC_TradeRouteProcessor"),
         ("CSC_StandardResearchObjectives", "CSC_ResearchObjectives"),
     ]:
@@ -83,7 +86,7 @@ def actions():
     return sorted(rows, key=lambda a: order.get(a["id"], 0))
 
 
-def populate(db, grand, rows):
+def populate(db, grand, rows, extended=False):
     db.executescript(read(HERE / "fixture.sql"))
     if grand:
         db.executescript(read(HERE / "grand_eras.sql"))
@@ -114,18 +117,29 @@ def populate(db, grand, rows):
         "Data/CSC_IndustryPolicyEffects.sql": [],
         "Data/CSC_GreatPeople.sql": [], "Data/CSC_FirstService.sql": [],
         "Data/CSC_Pantheons.sql": [], "ModSupport/ModSupport_6T.sql": ["ModSupport_6T"],
+        "ModSupport/ModSupport_6T_ExtendedEras.sql": ["ModSupport_6T", "ModSupport_ExtendedEras"],
         "Lua_UI/Adjacencies/CSC_AdjacencyModifiers.sql": [],
         **{f"Data/CSC_Q_{q}.sql": [] for q in QUARTERS},
     }
     loaded = set()
+    enabled = {"ModSupport_6T" if grand else "NoGrandEras"}
+    if extended:
+        enabled.add("ModSupport_ExtendedEras")
+    # Replay the last external boost update before CSC restores Spinning Wheel.
+    # Grand Eras reapplies Extended Eras' percentage after migrating its tree.
+    reset_order = 14000 if grand else 999
+    pending_reset = extended
     for action in rows:
+        if pending_reset and int(action["properties"]["LoadOrder"]) > reset_order:
+            db.execute("UPDATE Boosts SET Boost = 25")
+            pending_reset = False
         for path in action.get("files", []):
             if path not in required or action["type"] != "UpdateDatabase":
                 continue
             expect(path + " criteria", action.get("criteria", []), required[path])
             expect(path + " duplicate", path in loaded, False)
             loaded.add(path)
-            if required[path] and (grand != (required[path] == ["ModSupport_6T"])):
+            if not enabled.issuperset(required[path]):
                 continue
             sql = read(MOD / path)
             # Project just the Moment inserts and the final policy payout
@@ -245,7 +259,7 @@ def policies(db, spec, md, loc, grand):
         expect(policy + " extra yields", sorted(actual), sorted(expected))
 
 
-def boosts(db, spec, md, loc, grand):
+def boosts(db, spec, md, loc, grand, extended=False):
     tree = "grand_eras" if grand else "standard"
     expected = spec["both"] | spec[tree]
     actual = list(db.execute("""SELECT COALESCE(TechnologyType,CivicType),TriggerDescription,BoostClass,
@@ -264,7 +278,8 @@ def boosts(db, spec, md, loc, grand):
         expect(kind, tag, "LOC_CSC_" + suffix + "_TRIGGER")
         display = suffix.removeprefix("6T_").replace("_", " ").title().replace("Opera Ballet", "Opera and Ballet")
         expect(kind + " objective", objectives.get(display), [facts(loc[tag])])
-        expect(kind + " boost", amount, 50 if suffix == "6T_ALCHEMY" else 40)
+        default = 50 if suffix == "6T_ALCHEMY" else 40
+        expect(kind + " boost", amount, spec["extended_eras_percent"] if extended else default)
         if "building" in rule:
             trigger = "CONSTRUCT_BUILDING" if suffix == "CONSTRUCTION" else "HAVE_X_BUILDINGS"
             expect(kind, (method, building, count), ("BOOST_TRIGGER_" + trigger, "BUILDING_" + rule["building"], rule["count"]))
@@ -446,6 +461,11 @@ def validate(names):
                 except (ValueError, KeyError, TypeError, IndexError, sqlite3.Error, StopIteration) as error:
                     raise ValueError(f"{name} ({tree}): {error}") from error
                 print(f"PASS {tree}: {name}")
+        if "boosts" in cases:
+            with closing(sqlite3.connect(":memory:")) as db:
+                populate(db, grand, rows, extended=True)
+                boosts(db, *cases["boosts"], loc, grand, extended=True)
+                print(f"PASS {tree} + Extended Eras: boosts")
 
 
 if __name__ == "__main__":

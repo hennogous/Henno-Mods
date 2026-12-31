@@ -17,7 +17,7 @@ python project/tools/localization/loc_md_to_sql.py --check
 python -m unittest discover -s project/tools/modbuddy -p test_organize_actions.py
 ```
 
-The optional feature argument accepts `pantheons`, `boosts`, `policies`, `great-people` or `historic-moments`. Each run loads all five integrations into two fresh in-memory SQLite databases, using the mod’s database action order and criteria. No game installation is needed for these checks.
+The optional feature argument accepts `pantheons`, `boosts`, `policies`, `great-people` or `historic-moments`. Each run loads all five integrations on the standard and Grand Eras trees in fresh in-memory SQLite databases, using the mod’s database action order and criteria. Boost checks repeat both trees with Extended Eras enabled. No game installation is needed for these checks.
 
 ## Coverage
 

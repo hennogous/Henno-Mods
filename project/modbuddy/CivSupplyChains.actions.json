@@ -188,6 +188,18 @@
       {
         "tag": "Criteria",
         "attributes": {
+          "id": "ModSupport_ExtendedEras"
+        },
+        "children": [
+          {
+            "tag": "ModInUse",
+            "text": "9388ec5d-e6c3-4314-95d4-ffa47046947d"
+          }
+        ]
+      },
+      {
+        "tag": "Criteria",
+        "attributes": {
           "id": "NoGrandEras"
         },
         "children": [
@@ -1691,6 +1703,20 @@
         ],
         "files": [
           "ModSupport/ModSupport_6T_TEXT.sql"
+        ]
+      },
+      {
+        "type": "UpdateDatabase",
+        "id": "ModSupport_6T_ExtendedEras",
+        "properties": {
+          "LoadOrder": "16005"
+        },
+        "criteria": [
+          "ModSupport_6T",
+          "ModSupport_ExtendedEras"
+        ],
+        "files": [
+          "ModSupport/ModSupport_6T_ExtendedEras.sql"
         ]
       },
       {

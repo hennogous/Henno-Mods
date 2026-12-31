@@ -67,6 +67,12 @@ The Grand Eras research trees show when each Service unlocks. The Dockmaster’s
 
 **Great People.** Li Shizhen grants the Eureka for Medicine instead of Chemistry, following the Pharmacologist’s unlock.
 
+### Extended Eras
+
+[Extended Eras](https://steamcommunity.com/sharedfiles/filedetails/?id=2123444827) slows research without increasing the Production cost of Quarter buildings. You have more time to develop each stage of a supply chain before the next one unlocks.
+
+Extended Eras sets the base value of Eurekas and Inspirations to **25%** of the research cost. If you also use Grand Eras, build 2 Textile Workshops to earn the 25% Eureka for Spinning Wheel.
+
 ### City Lights
 
 [City Lights](https://steamcommunity.com/sharedfiles/filedetails/?id=2190389813) adds two district exchanges to all three Quarters. Each adjacent Rural Community gives the Quarter +1 Production. Each adjacent Urban Borough gives it +1 Gold. In return, either district receives +1 of the Quarter’s main yield — Food from Bakers, Culture from Tailors or Science from Apothecaries.
