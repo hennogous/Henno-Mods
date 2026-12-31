@@ -50,21 +50,26 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 
 ## Stage 1: Materials extraction
 
+### Resources & Improvements
+
 * Stage 1 of supply chains consist of standard game improvements (e.g. Wheat Farms, Cotton Plantations and Lumber Mills) that extract Materials from resources or features on the map, and sell them as inputs to stage 2 and 4 buildings.
 * Materials mapped to supply chains are classified as either Base Materials or Specialty Materials.
 * Standard game bonus resources in scope have mostly been classified as Base Materials, while standard game luxury resources can be either a Base Material or a Specialty Material, depending on their role in the specific supply chain (see [[design/materials|Materials]] for the resources each Quarter uses).
    * Some resources may be a Base Material in one supply chain, and a Specialty Material in another.
    * Standard game luxuries retain their standard Amenity effects, with Quarters offering supplementary local / regional amenities to provide further happiness management options.
-* When the Monopolies & Corporations game mode is enabled, a mod setting becomes available (on by default) that removes city-wide bonuses from Industry and Corporations improvements, as these bonuses are replaced by the effects of the Quarters.
-   * With this setting enabled, Industries and Corporations now serve as highly productive and profitable sources of Base and Specialty Materials to Quarters instead.
-   * Tourism from resource Monopolies remains unchanged by this mod, regardless of whether the resource is used by a Quarter or not.
 * Stages 2 and 3 need an adjacent improved Base Material for supply. Stage 4 also needs an adjacent improved Specialty Material.
    * E.g. a "supplied Bakery" is a Bakery that has an improved Wheat Farm adjacent to it. Since the Water Mill / Wind Mill is a prerequisite for constructing the Bakery, this will result in a fully functioning chain from Wheat Farm, to Mill, to Bakery.
 
+#### Transactions
+
 * Base Materials improvements: +1 Production and +1 Gold from each adjacent stage 2 building, and +1 of the Quarter's main yield in return.
-   * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
 * Specialty Materials improvements: +1 Production and +1 Gold from each adjacent stage 4 building, and +1 of the Quarter's main yield in return.
-   * In Monopolies & Corporations, all three yields increase to +2 for an Industry or +3 for a Corporation.
+
+### Monopolies & Corporations
+
+* When the Monopolies & Corporations game mode is enabled, a mod setting becomes available (on by default) that removes city-wide bonuses from Industry and Corporations improvements, as these bonuses are replaced by the effects of the Quarters.
+   * With this setting enabled, Industries and Corporations now serve as highly productive and profitable sources of Base and Specialty Materials to Quarters instead: all three yields from transactions with Materials improvements increase to +2 for an Industry or +3 for a Corporation.
+   * Tourism from resource Monopolies remains unchanged by this mod, regardless of whether the resource is used by a Quarter or not.
 
 <!-- gallery: extraction -->
 

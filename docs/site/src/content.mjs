@@ -226,9 +226,10 @@ for (const { file, name, title, markdown, navTitle, anchor, parent } of document
     note.find('a[href^="https://"]').attr({ target: "_blank", rel: "noopener noreferrer" })
     quote.replaceWith(note)
   })
-  // The layout owns the title. Keep legacy fragment links for duplicate H1s.
+  // Keep fragment links to the old overview subheading and any duplicate H1s.
   const slugger = new GithubSlugger()
-  const titleAnchor = anchor ?? ($("h1").length ? slugger.slug($("h1").first().text()) : undefined)
+  const heading = id ? $("h1").first().text() : title
+  const titleAnchor = anchor ?? (heading ? slugger.slug(heading) : undefined)
   $("h1").first().remove()
   $("h2,h3,h4").each((_, el) => {
     const text = $(el).text(),
