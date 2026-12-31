@@ -789,9 +789,22 @@ with two standard-tree skips.
   selected standalone 0. Verified normal exit and restoration of 946
   package files, 144 preference entries and six original autosave files.
 
+## Ordinary first Café completion
+
+The `transfer` run used the standard M&C fixture and the local
+attachment experiment below. No Bakers code was modified. Queued
+the first Café at 1496 on turn one, with 1311 already buying from
+the Water Mill and Bakery. Left the 250 Production build in the
+native queue. The route survived all twelve turn changes. At turn
+12 the building was still absent. At turn 13 both UI and GameCore
+reported a supplied Café with one export. The capital had a specialty
+import. The selected Trader calculation gave 3 Food and 2 Amenities.
+At ten citizens the Café showed 3 Production and 3 Gold. No delay
+reproduced on this ordinary build or the Grand Eras repair.
+
 ## Remaining coverage by phase
 
-**First pass.** Check natural Café completion and active UI integrations.
+**First pass.** Check active UI integrations.
 The normal timeline has yet to offer either CSC Prophet.
 
 **Second pass.** Track ownership transitions, multiple Wonders in one
@@ -826,6 +839,34 @@ and all three Service badges, and restoring it brought them back.
   restored the Service there. The Café returned 1 Production and
   1 Gold at seven citizens, zero with the Zoo damaged, and 1 on repair.
   The lost original district is a difference between the cases.
+
+#### Matched attachment experiment
+
+In the private `transfer` package only, compared Production to the
+unchanged City Center Gold rule on turn 13. Moved the 20 Fashion House
+Production bits to the major leader trait with a player-cities effect
+and the 20 Alchemist bits to the Alchemist building. Kept their plot
+requirements. Checked the loaded database before proceeding.
+
+* With ten citizens and no buyer route the Fashion House paid 2/2,
+  then 0/0 on Amphitheater damage and 2/2 on repair. The Alchemist
+  paid 0/2, 0/0, 0/2. Reject the building attachment as tested.
+* With nine citizens and no buyer route the Fashion House paid 1/1.
+  Gift 834 once. Both active effects listed the new owner's subjects
+  and the one-stack bit was set. Payments fell to 0/0, then −1/−1
+  on Amphitheater damage and 0/0 on repair. Changing the attachment
+  to the player failed to fix the transfer.
+* Gift 1516 with a buyer at 1642. The route was lost. The Apothecary
+  and Alchemist each showed −1/−1. University damage changed the
+  Alchemist to −1/−2 and repair restored −1/−1. Include export payouts
+  in the next test even for sellers with no population payment.
+* Damage both partners again, verify both bits clear, then gift both
+  cities back. Sellers started at zero. Repair through the native build
+  queue restored the expected 1/1 at the Fashion House and the same
+  0/1 as the experimental Alchemist without an export. Check activation
+  during building recreation with an explicit recipient prerequisite.
+  No trial binding shipped. Verified clean exit, the 946 installed files,
+  144 preference entries and the original six autosave files.
 
 ### Independent review notes
 
