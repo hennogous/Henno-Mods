@@ -386,7 +386,11 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                     self.assertTrue(text.startswith("At "))
                     clause = text.split(", ", 1)[1]
                     if center:
-                        self.assertTrue(clause.endswith("Great Engineer point per turn."))
+                        self.assertIn("+1 [ICON_GreatEngineer] Great Engineer point per turn", clause)
+                        self.assertIn("lets the Mill export flour", clause)
+                        self.assertIn("without a Bakers’ Quarter", clause)
+                        self.assertIn("Mill +1 [ICON_Production] Production and +1 [ICON_Gold] Gold", clause)
+                        self.assertTrue(clause.endswith("origin receives +1 [ICON_Food] Food."))
                         self.assertNotIn("from each", clause)
                     elif not wonder:
                         district = clause.split(" service in the ")[-1].split(":")[0]
@@ -472,7 +476,10 @@ class BuildingDescriptionVariantTests(unittest.TestCase):
                             self.assertEqual(lines.count(totals), int(source == mode))
                             if source == mode:
                                 self.assertEqual(lines[lines.index(exchange) + 1], totals)
-                            if building in processors:
+                            if building in ("WATER_MILL", "WIND_MILL"):
+                                self.assertIn("incoming trade route", text)
+                                self.assertIn("export flour", text)
+                            elif building in processors:
                                 self.assertNotIn("trade route", text.lower())
 
     def test_cafe_effective_text_in_all_mode_and_garden_combinations(self):

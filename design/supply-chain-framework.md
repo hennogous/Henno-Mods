@@ -124,6 +124,8 @@ Procures various Base Materials from stage 1 suppliers and processes those into 
       * The Service grants its benefit and adds one Citizen slot unless the host is the City Center.
       * The Service also provides +1 Great Person point per turn of the relevant type.
 
+A [[quarters/bakers|Storekeeper]] also lets the Mill sell flour to incoming domestic and international Traders from cities without a Bakers’ Quarter. Each sale gives the Mill +1 Production and +1 Gold and the origin city +1 Food. Flour is an intermediary good. It provides no Amenity and does not count towards policies or research objectives for finished goods.
+
 <!-- gallery: intermediary -->
 
 ## Stage 3 – Consumer goods building

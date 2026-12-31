@@ -663,10 +663,90 @@ check. This section records the experiment only.
   finished goods. Saved the four extra test autosaves separately
   and verified the original package, settings and autosaves.
 
+## Native recruitment on the standard tree
+
+The `people` game used the Granary build with no other gameplay mods.
+Built the five Quarters and their Stage 2 buildings, the Harbor, Campus,
+Encampment and additional customer districts. Granted Great Person points
+and requested RECRUIT_GREAT_PERSON only for eligible timeline entries.
+Removed non-CSC controls after recruitment to keep the test cities clear.
+Ten CSC individuals arrived through the timeline, including both Artists
+and all three Pioneers. John the Baptist was the Prophet on offer.
+
+* Li Shizhen, Caterina Sforza and Harry Bailly were ineligible at their
+  starting City Centers. Moved them to Campus 1576, Encampment 1637
+  and Commercial Hub 1434. All became eligible. Kılıç Ali could retire
+  immediately at Harbor 832. Chemistry went from unboosted to boosted,
+  Herbalist Science from 1 to 3 and capacity from 4 to 5. A Caravel
+  appeared at 832 and a Medic at 1516. All four effects held on turn four.
+* Oliver Evans transferred to 709. His activation failed the Quarter
+  check there and succeeded at 649. Steam Power went from unboosted
+  to boosted. Three Mills with Granaries showed 1 Production before
+  the later producers, 3 with Bakery and 5 with both producers by
+  the next turn. The immediate post-Café sample still read 3. Damaging
+  a Bakery or Café gave 4 at that Mill and native repair gave 5.
+* Balm of the Gods gave a Faith on Cocoa, Silver, Spices and Copper.
+  The second reading on turn four matched. Verified return of the
+  original installation, mod preferences and autosaves after exit.
+
+## Adopted Storekeeper rule
+
+Henno chose flour exports in place of the extra Granary Food. The
+ordinary Granary exchange and Engineer point remain. The shipping
+source keeps a distinct Engineer attachment for each Mill so the
+notification and preview identify the correct producer. The live
+property retains its historical GROWTH name. Its value is a Service
+flag. No growth modifier consumes it.
+
+* The `store` run used the actual source and a fresh DX11 game.
+  The loaded database had 176 route payment rows, including the 30
+  new Mill rows. Both preview anchors resolved to their respective
+  Engineer effect with amount 1. Each of the 16 test catalogues was
+  compared with the 6c296bbe package before updating the reference.
+  Rows outside the two flour channels and Storekeeper attachments
+  were unchanged. The Gold companion owns the optional Gold leg.
+* Repeated the three domestic routes, civic unlock, two damaged Base
+  plots, Granary and Mill damage and native repairs. Engineer points
+  returned from 1 to 3 each time. The Water Mill route at 1311 paid
+  5 → 6 Food on unlock, then 7 with bread, 8 with cake, 7 during
+  Granary damage and 8 on repair. The selected Trader calculation
+  returned 1 Food without Amenities and then 3 Food with 2 Amenities.
+  The Bakers-to-Bakers preview stayed zero. The active lens returned
+  all three City Center markers and three suppliers.
+* Added the second Water Mill customer at 1552. On turn two the AI
+  sent its Trader from 646 to the Wind Mill at 709. Both Mills now
+  had two incoming routes and returned 5 Production and 5 Gold.
+  The control Mill at 1642 had one and returned 4 of each.
+* Reloaded a separate copy of the turn-two save through the main
+  menu. Both two-Trader Mills retained 5/5. Pillaging both Granaries
+  left 2/2 on each Mill. Their two Bakery and two Café exports each
+  continued. The foreign buyer at 646 went from 7 to 6 Food and
+  back to 7 on repair with 4 Amenities throughout. The open Bakers
+  lens lost just the two affected City Center markers. Repair restored
+  both markers, the Engineer rate and Food readings.
+* The origin at 1311 started its own Bakers' Quarter at 1252 using
+  the normal production order. The running Trader lost all three
+  imports on foundation. After completion the selected Trader still
+  showed 0 Food and 0 Amenities. The other route from 1552 kept all
+  three imports, and the Water Mill dropped from 5/5 to 4/4.
+* The shipping database run passed 377 tests and 1,780 subtests.
+  The overlapping economics suite passed 354 tests and 767 subtests.
+  Two subsequent targeted tests with two subtests each exercised civic
+  refresh on a running route and AI forecasts with and without a
+  Storekeeper. The latter prices observed flour sales and supply loss.
+  It does not predict new Services from a Base improvement alone.
+  The Lite suite passed 328 tests and 58 subtests. The native lens
+  runner, localization consistency check and Astro verification passed,
+  including the new flour path on the Bakers schematic.
+* After the second exit, verified all 946 original installed files,
+  mod preferences and six autosave files. Kept the QA load copy and
+  regenerated autosave outside the player save folder.
+
 ## Remaining coverage by phase
 
-**First pass.** Continue the ordinary research and recruitment cases.
-Recheck the player surfaces and reload for any replacement trade rule.
+**First pass.** Recheck the new route rule with Better Trade Screen
+and Grand Eras. Verify the current AI pairing.
+The normal timeline has yet to offer either CSC Prophet.
 
 **Second pass.** Track ownership transitions, multiple Wonders in one
 city, the remaining unique replacements, unusual combinations of mods,

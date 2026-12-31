@@ -348,5 +348,31 @@ VALUES  (   'CSC_BAKERS_WATER_MILL_BASE',   'RETURN_GOLD_ORDINARY',   'REQSET_CS
 
 INSERT INTO CSC_TradeRoutePayoutBindings
         (   ChannelId,         LegKey,          Recipient,       ModifierId   )
-VALUES  (   'BAKERS_BAKERY',   'EXPORT_GOLD',   'DESTINATION',   'MOD_CSC_BAKERS_EXPORT_BAKERY_GOLD'   ),
+VALUES  (   'BAKERS_FLOUR_WATER',   'EXPORT_GOLD',   'DESTINATION',   'MOD_CSC_BAKERS_FLOUR_WATER_EXPORT_GOLD'   ),
+        (   'BAKERS_FLOUR_WIND',    'EXPORT_GOLD',   'DESTINATION',   'MOD_CSC_BAKERS_FLOUR_WIND_EXPORT_GOLD'   ),
+        (   'BAKERS_BAKERY',   'EXPORT_GOLD',   'DESTINATION',   'MOD_CSC_BAKERS_EXPORT_BAKERY_GOLD'   ),
         (   'BAKERS_CAFE',     'EXPORT_GOLD',   'DESTINATION',   'MOD_CSC_BAKERS_EXPORT_CAFE_GOLD'   );
+
+-- Match the Mill's Production bit, including its city-center requirement.
+-- The optional Gold leg uses the same building and count.
+CREATE TEMP TABLE CSC_BakersFlourGold AS
+SELECT B.ModifierId || CASE WHEN X.Bit = 1 THEN '' ELSE '_BIT_' || X.Bit END AS ModifierId,
+       'REQSET_' || C.ExportProperty || '_BIT_' || X.Bit AS Gate,
+       C.ProducerBuildingType AS BuildingType, X.Bit AS Amount
+FROM CSC_TradeRoutePayoutBindings B
+JOIN CSC_TradeRouteChannels C USING (ChannelId)
+JOIN CSC_TradeRouteCounterBits X ON X.Bit <= C.MaxBit
+WHERE B.ChannelId IN ('BAKERS_FLOUR_WATER', 'BAKERS_FLOUR_WIND') AND B.LegKey = 'EXPORT_GOLD';
+
+INSERT INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+SELECT ModifierId, 'MODIFIER_BUILDING_YIELD_CHANGE', Gate FROM CSC_BakersFlourGold;
+
+INSERT INTO ModifierArguments (ModifierId, Name, Value)
+SELECT ModifierId, 'YieldType', 'YIELD_GOLD' FROM CSC_BakersFlourGold
+UNION ALL SELECT ModifierId, 'Amount', Amount FROM CSC_BakersFlourGold
+UNION ALL SELECT ModifierId, 'BuildingType', BuildingType FROM CSC_BakersFlourGold;
+
+INSERT INTO DistrictModifiers (DistrictType, ModifierId)
+SELECT 'DISTRICT_CITY_CENTER', ModifierId FROM CSC_BakersFlourGold;
+
+DROP TABLE CSC_BakersFlourGold;

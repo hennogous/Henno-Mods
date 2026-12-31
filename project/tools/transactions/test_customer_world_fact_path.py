@@ -262,6 +262,39 @@ end
 assert(foodBefore==2 and foodAfter==1 and loss==-1)
 ''')
 
+    def test_only_observed_storekeepers_can_sell_flour_in_a_supplier_forecast(self):
+        for active in (0, 1):
+            with self.subTest(active=active):
+                vm = world()
+                vm.globals().active = active
+                vm.execute('''
+local D=assert(CSC_TradeRouteCore.ReadDefinitions(GameInfo))
+local flour=D.byId.BAKERS_FLOUR_WIND
+for id,c in pairs(CITIES)do local owner=id
+ c.GetProperty=function(_,key)
+  if owner==1 and key==flour.supplyProperty then return active end
+  if owner==3 and key==flour.importProperty then return active end
+  return 0
+ end
+end
+CITIES[3].GetTrade=function()return{GetOutgoingRoutes=function()return{
+ {OriginCityPlayer=1,OriginCityID=3,DestinationCityPlayer=1,DestinationCityID=1,TraderUnitPlayer=1,TraderUnitID=10}}
+end}end
+UnitOperationTypes={MAKE_TRADE_ROUTE=0x8374d954,PARAM_TURN=0xa783eab4}
+player.GetUnits=function()return{FindID=function()return{
+ GetOperationType=function()return 0x8374d954 end,GetOperationParameter=function()return 20 end}end}end
+local b,a=assert(snapshot().CustomerWorld(1,GameInfo.Districts.DISTRICT_COMMERCIAL_HUB.Index,4))
+local q=assert(CSC_AI_EconomyModel.JointCustomerForecast(b,a,price))
+local function food(world)
+ local sum=0
+ for _,f in ipairs(world.streams)do
+  if f.id:find('BAKERS_FLOUR_',1,true) and f.city==3 and f.yield=='YIELD_FOOD'then sum=sum+f.amount end
+ end
+ return sum
+end
+assert(food(q.before)==active and food(q.after)==0,food(q.before)..'/'..food(q.after))
+''')
+
     def test_out_of_horizon_customer_receiving_income_never_reaches_price(self):
         world().execute('''
 local old=ui.GetEconomyCityNumber

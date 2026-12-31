@@ -148,9 +148,10 @@ function R.Fields(definitions)
     return result
 end
 
--- Only ordinary sales count. Genroku's medicine bonus is not another sale.
+-- Only finished goods count for export policies. Flour is an intermediate
+-- input and Genroku's medicine bonus accompanies an existing sale.
 local function sold(channel,destination)
-    return not channel.domesticProperty and (destination.buildings or {})[channel.producer]
+    return channel.stage ~= 2 and not channel.domesticProperty and (destination.buildings or {})[channel.producer]
 end
 
 function R.Accumulate(routes,cities,definitions)
@@ -192,7 +193,7 @@ function R.Accumulate(routes,cities,definitions)
                 end
                 -- Food flows back to the Trader's origin. Both buildings can
                 -- serve it on one route. Count the (player,city) key once.
-                if importers and channel.quarter=='BAKERS' then
+                if importers and channel.stage ~= 2 and channel.quarter=='BAKERS' then
                     local seen=importers[route.destination] or {}
                     importers[route.destination]=seen
                     if not seen[route.origin] then

@@ -16,6 +16,39 @@ class QuarterRouteTests(unittest.TestCase):
         load(lua, 'TradeRoutes/CSC_TradeRouteInteractions.lua')
         return lua
 
+    def test_storekeeper_refreshes_one_mill_on_a_running_route(self):
+        for mill, other in (("WATER", "WIND"), ("WIND", "WATER")):
+            with self.subTest(mill=mill):
+                lua = self.routes()
+                lua.globals().mill, lua.globals().other = mill, other
+                lua.execute('''
+                    local key='BUILDING_CSC_BAKERS_'..mill..'_MILL'
+                    GameInfo.Buildings[key]={Index=301,BuildingType=key}
+                    addBuilding(seller,key)
+                    customer.routes={{DestinationCityPlayer=0,DestinationCityID=9}}
+                    local function verify(n)
+                        routeUpdate(0);deliver()
+                        for city,side in pairs({[customer]='IMPORT',[seller]='EXPORT'}) do
+                            local stem='CSC_BAKERS_'..side..'_FLOUR_'
+                            local plot=Map.GetPlot(city:GetX(),city:GetY())
+                            for _,obj in ipairs({city,plot}) do
+                                assert((obj:GetProperty(stem..mill..'_ROUTE') or 0)==n)
+                                assert((obj:GetProperty(stem..mill..'_ROUTE_BIT_1') or 0)==n)
+                                assert((obj:GetProperty(stem..other..'_ROUTE') or 0)==0)
+                            end
+                        end
+                    end
+                    Events.TradeRouteActivityChanged.Fire();verify(0)
+                    seller.properties.CSC_BAKERS_STAGE_2_EFFECT_GROWTH=1
+                    Events.CivicCompleted.Fire();verify(1)
+                    seller.pillagedBuildings[301]=true
+                    Events.CityPropertyChanged.Fire();verify(0)
+                    seller.pillagedBuildings[301]=false
+                    Events.CityPropertyChanged.Fire();verify(1)
+                    customer.routes={}
+                    Events.TradeRouteActivityChanged.Fire();verify(0)
+                ''')
+
     def test_distinct_destinations_stack_and_supply_loss_removes_one_route(self):
         lua = self.routes()
         lua.execute('''

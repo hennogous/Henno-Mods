@@ -111,12 +111,30 @@ WHERE CAST(N.Value AS INTEGER) = N.Value AND CAST(N.Value AS INTEGER) > 0
 INSERT INTO CSC_TradeRouteSupplyRequirements
         (   ChannelId,   RequirementId,   MaterialClass,   MinimumCount   )
 SELECT ChannelId, RequirementId, MaterialClass, CAST(MinimumCount AS INTEGER) FROM CSC_TradeReadSupply;
+-- A Storekeeper gates flour with the same Service property used by art.
+-- Expose only physical inputs as material requirements. Validate the two
+-- additional gates explicitly so a missing civic or host cannot silently
+-- turn a Mill into an ordinary exporter. All other gates must parse as before.
 INSERT INTO CSC_TradeReadChecks
 SELECT NOT EXISTS (
-    SELECT 1 FROM CSC_TradeRouteChannels C JOIN Modifiers M ON M.ModifierId = C.SupplyModifierId
+    SELECT 1 FROM CSC_TradeRouteChannels C
+    JOIN Modifiers M ON M.ModifierId = C.SupplyModifierId
+    JOIN CSC_TradeRouteChannelFacts F USING (ChannelId)
     WHERE (SELECT COUNT(*) FROM CSC_TradeRouteSupplyRequirements R WHERE R.ChannelId = C.ChannelId) = 0
-        OR (SELECT COUNT(*) FROM CSC_TradeRouteSupplyRequirements R WHERE R.ChannelId = C.ChannelId)
-            <> (SELECT COUNT(*) FROM RequirementSetRequirements S WHERE S.RequirementSetId = M.OwnerRequirementSetId)
+        OR (SELECT COUNT(*) FROM RequirementSetRequirements S WHERE S.RequirementSetId = M.OwnerRequirementSetId)
+            <> (SELECT COUNT(*) FROM CSC_TradeRouteSupplyRequirements R WHERE R.ChannelId = C.ChannelId)
+               + CASE WHEN F.ProducerStage = 2 THEN 2 ELSE 0 END
+        OR (F.ProducerStage = 2 AND (
+            C.SupplyModifierId <> 'MOD_CSC_BAKERS_STAGE_2_PROP' OR C.RequireProducerBuilding <> 1
+            OR M.OwnerRequirementSetId <> 'REQSET_CSC_STAGE_2_EFFECT_PREREQ'
+            OR (SELECT COUNT(*) FROM RequirementSetRequirements S
+                JOIN Requirements R USING (RequirementId)
+                WHERE S.RequirementSetId = M.OwnerRequirementSetId AND R.Inverse = 0
+                    AND ((R.RequirementId = 'REQ_CSC_STAGE_2_EFFECT_TECH_OR_CIVIC'
+                            AND R.RequirementType = 'REQUIREMENT_PLAYER_HAS_CIVIC')
+                        OR (R.RequirementId = 'REQ_CSC_BAKERS_HAS_ADJ_STAGE_2_SERVICE_CUSTOMER'
+                            AND R.RequirementType = 'REQUIREMENT_COLLECTION_COUNT_ATLEAST'))) <> 2
+        ))
 );
 
 -- Bit1 is the unsuffixed native modifier; the four companions carry their own

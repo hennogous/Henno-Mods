@@ -37,7 +37,7 @@ function F.ServiceCatalogue()
         EFFECT_ADJUST_BUILDING_HOUSING='HOUSING'}
     local stages,roots,children,wanted,args={},{},{},{},{}
     for row in GameInfo.CSC_QuarterFlowBuildings()do stages[row.BuildingType]=row end
-    local wonderByProperty,serviceByGate,serviceLeaf={},{},{}
+    local wonderByProperty,serviceByGate={},{}
     if GameInfo.CSC_QuarterWonderServices then
         for row in GameInfo.CSC_QuarterWonderServices()do wonderByProperty[row.ActivationProperty]=row end
     end
@@ -51,7 +51,6 @@ function F.ServiceCatalogue()
             local modifier=GameInfo.Modifiers[anchor.ModifierId]
             if modifier and anchor.AbilityIconTarget then
                 local key=serviceGate(anchor.NotificationQuarter,modifier)
-                serviceLeaf[anchor.ModifierId]=anchor.AbilityEffectModifierId
                 local previous=serviceByGate[key]
                 if previous==nil then serviceByGate[key]=anchor.AbilityIconTarget
                 elseif previous~=anchor.AbilityIconTarget then serviceByGate[key]=false end
@@ -70,13 +69,7 @@ function F.ServiceCatalogue()
             local definition=modifier and GameInfo.DynamicModifiers[modifier.ModifierType]
             if not definition then break end
             path[#path+1]=modifier;wanted[id]=true
-            -- Storekeeper and the ordinary Granary exchange both pay Food.
-            -- Only follow the exact Service child to avoid counting the
-            -- exchange again in the investment and research forecasts.
-            if definition.EffectType=='EFFECT_ADJUST_BUILDING_YIELD_CHANGE'
-                and serviceLeaf[root.ModifierId]==id then
-                paths[#paths+1]={root=root,path=path,kind='YIELD_FOOD',leaf=id};break
-            elseif kinds[definition.EffectType]then
+            if kinds[definition.EffectType]then
                 paths[#paths+1]={root=root,path=path,kind=kinds[definition.EffectType],leaf=id};break
             elseif definition.EffectType=='EFFECT_ATTACH_MODIFIER'and children[id]then id=children[id]
             else break end
@@ -204,10 +197,6 @@ function F.ServiceCatalogue()
         local shape=#p.path==2 and rootType.CollectionType=='COLLECTION_PLAYER_DISTRICTS'
             and leafType.CollectionType=='COLLECTION_OWNER'and not leaf.OwnerRequirementSetId
         if next(owner.buildings)or next(subject.civics)or next(subject.techs)or next(subject.tags)then shape=false end
-        if p.kind=='YIELD_FOOD'then
-            -- Unknown recipients or other yields must not receive a Food bid.
-            if a.YieldType~='YIELD_FOOD'or not subject.buildings[a.BuildingType]then shape=false end
-        end
         local recipient=(buyerCount==1 and not subject.wonder)or(buyerCount==0 and subject.wonder)
         if shape and amount and amount>0 and root.OwnerRequirementSetId and not owner.unknown and not subject.unknown
             and recipient and leaf.SubjectRequirementSetId==nil then
@@ -1052,24 +1041,30 @@ function F.New(player,placement,ui,context)
                 end
             end
             for _,channel in ipairs(base.definitions.channels)do if channel.quarter==profile.key then
-                local ready=R.SupplyReady(channel,suppliers)
+                -- Flour needs a working Mill, Feudalism and an adjacent
+                -- Granary. An improved Base alone cannot predict a Service.
+                -- Only reprice a currently observed export if a footprint
+                -- removes its supply. Avoid scheduling a second Mill.
                 local presentProducer=endpoint.buildings[channel.producer]==true
-                local investment=not presentProducer and cityKey..':'..channel.producer or nil
-                -- Destruction is an explicit footprint event. Coverage expiry
-                -- never enters this path. Other/future suppliers can restore
-                -- the property later if their actual native counts suffice.
-                if footprint and (endpoint.properties[channel.supplyProperty]or 0)>0
-                    and ready>(footprint.ready or 0)then
-                    trade.changes[#trade.changes+1]={ready=footprint.ready or 0,city=cityKey,
-                        field='properties',key=channel.supplyProperty,value=0}
-                end
-                if finite(ready)then
-                    trade.plannedChanges[#trade.plannedChanges+1]={ready=ready,city=cityKey,field='properties',
-                        key=channel.supplyProperty,value=1,investmentKey=investment}
-                end
-                if not presentProducer then
-                    trade.plannedChanges[#trade.plannedChanges+1]={city=cityKey,field='buildings',
-                        key=channel.producer,value=true,investmentKey=investment}
+                if channel.stage~=2 or (presentProducer and (endpoint.properties[channel.supplyProperty]or 0)>0)then
+                    local ready=R.SupplyReady(channel,suppliers)
+                    local investment=not presentProducer and cityKey..':'..channel.producer or nil
+                    -- Destruction is an explicit footprint event. Coverage expiry
+                    -- never enters this path. Other/future suppliers can restore
+                    -- the property later if their actual native counts suffice.
+                    if footprint and (endpoint.properties[channel.supplyProperty]or 0)>0
+                        and ready>(footprint.ready or 0)then
+                        trade.changes[#trade.changes+1]={ready=footprint.ready or 0,city=cityKey,
+                            field='properties',key=channel.supplyProperty,value=0}
+                    end
+                    if finite(ready)then
+                        trade.plannedChanges[#trade.plannedChanges+1]={ready=ready,city=cityKey,field='properties',
+                            key=channel.supplyProperty,value=1,investmentKey=investment}
+                    end
+                    if not presentProducer then
+                        trade.plannedChanges[#trade.plannedChanges+1]={city=cityKey,field='buildings',
+                            key=channel.producer,value=true,investmentKey=investment}
+                    end
                 end
             end end
         end
@@ -1226,9 +1221,7 @@ function F.New(player,placement,ui,context)
         customer.districtType=host and F.DistrictFamily(host.type)
         customer.serviceActive=profile.service and type(buyer.object.GetProperty)=='function'
             and(buyer.object:GetProperty(profile.service.property)or 0)>0 or false
-        -- The Granary earns flat Food even when its city is starving.
-        customer.serviceInputKnown=profile.key=='BAKERS'
-            or profile.key=='TAILORS'and buyer.navalProduction~=nil
+        customer.serviceInputKnown=profile.key=='TAILORS'and buyer.navalProduction~=nil
         customer.yield=stage==2 and(profile.key=='BAKERS'and'YIELD_FOOD'or'YIELD_PRODUCTION')
             or stage==4 and'YIELD_CULTURE'or families[profile.key].yield
         local seller=((c.stages[profile.key]or{})[3]or{})[1]
@@ -1792,15 +1785,14 @@ function F.New(player,placement,ui,context)
             maintenance=profile.district.Maintenance or 0,existing=exists,materialYield=family.yield,
             direct={},suppliers={},customers={},seconds={},omissions={
                 'Future worker assignments and unplanned routes are not projected; Service coverage is decision-specific'}}
-        if context and context.nativeSite and profile.service and profile.service.civic then
-            -- The legacy GROWTH id now carries Food units. Fail closed if
-            -- the relevant definition is missing in this loaded ruleset.
-            local amount
-            if profile.key=='BAKERS'then amount=c.amounts.MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WATER
-            elseif profile.key=='TAILORS'then amount=c.amounts.MOD_CSC_TAILORS_DOCKMASTER_EFFECT_ANCIENT_NAVAL_MELEE end
+        -- This site score prices direct city effects only. A Storekeeper's
+        -- Food goes to a Trader's origin. The route model accounts for live
+        -- deliveries and the Service catalogue reads the Engineer point.
+        if context and context.nativeSite and profile.key=='TAILORS'and profile.service and profile.service.civic then
+            local amount=c.amounts.MOD_CSC_TAILORS_DOCKMASTER_EFFECT_ANCIENT_NAVAL_MELEE
             local last=GameInfo.Eras and GameInfo.Eras.ERA_RENAISSANCE
-            if amount and(profile.key=='BAKERS'or last and player:GetEra()<=last.Index)then
-                site.service={kind=profile.key=='BAKERS'and'YIELD_FOOD'or'NAVAL_PRODUCTION_PERCENT',amount=amount,
+            if amount and last and player:GetEra()<=last.Index then
+                site.service={kind='NAVAL_PRODUCTION_PERCENT',amount=amount,
                     unlock=research('civic',profile.service.civic),property=profile.service.property}
             end
         end

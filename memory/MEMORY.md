@@ -1,9 +1,10 @@
 # [Gameplay QA, 31 December](../project/docs/workflows/gameplay-qa-20261231.md)
 
-Henno prioritises ordinary play before the edge cases. 6c296bbe adds
-1 Granary Food to Storekeeper. The separate flour export trial passed
-both Mills and mixed incoming Traders. Keep the ordinary Granary exchange
-and Engineer point. Use both ProductionPanel CanProduce tests for unlocks.
+Henno prioritises ordinary play before the edge cases. He approved flour
+exports to replace the extra Granary Food in 6c296bbe. Each eligible
+incoming Trader gives the Mill 1 Production and 1 Gold and receives
+1 Food at origin. Keep the ordinary Granary exchange and Engineer point.
+Use both ProductionPanel CanProduce tests for unlocks.
 An ownership transfer can leave negative Stage 4 income after reload.
 
 Follow the coverage record for cases still open. Check Service pins after

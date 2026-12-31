@@ -45,7 +45,7 @@ The Water Mill has moved from the City Center to the Bakers' Quarter, and is onl
    * All three yields increase to +2 for an Industry or +3 for a Corporation.
 * +1 Production and +1 Gold from the local Bakery and Café, providing +1 Food to each in return.
 * +1 Production and +1 Gold from an adjacent Granary, and +1 Food in return.
-* At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a Storekeeper service in the City Center: an extra +1 Food to the Granary and +1 Great Engineer point per turn.
+* At Feudalism, a Granary adjacent to a supplied Water Mill or Wind Mill establishes a Storekeeper service in the City Center. The Storekeeper grants +1 Great Engineer point per turn and lets the Mill export flour. Each incoming trade route from a city without a Bakers’ Quarter gives the Mill +1 Production and +1 Gold. The origin receives +1 Food.
 
 ## 3. Bakery
 

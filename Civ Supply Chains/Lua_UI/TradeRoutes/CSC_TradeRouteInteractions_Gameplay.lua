@@ -45,7 +45,8 @@ local function checkResearch(state)
     if not civic then return; end
     local first;
     for _, channel in ipairs(definitions.channels) do
-        if state[channel.importField] > 0 then
+        -- Consumerism and Refrigeration require finished goods.
+        if channel.stage ~= 2 and state[channel.importField] > 0 then
             -- Stage 3 and Stage 4 of the same chain are one trade.
             if first and first ~= channel.quarter then
                 local culture = player:GetCulture();
@@ -81,7 +82,7 @@ function CSC_SetBakersTradeRouteProperties(senderID, parameters)
     if definitions.exportCard then
         local sales=0;
         for _, channel in ipairs(definitions.channels) do
-            if not channel.domesticProperty then sales=sales+parameters[channel.exportField]; end
+            if channel.stage ~= 2 and not channel.domesticProperty then sales=sales+parameters[channel.exportField]; end
         end
         local total=0;
         for _,key in ipairs(definitions.industries) do total=total+parameters['ForeignSales_'..key]; end
@@ -90,7 +91,7 @@ function CSC_SetBakersTradeRouteProperties(senderID, parameters)
     if definitions.refrigeration then
         local exports = 0;
         for _, channel in ipairs(definitions.channels) do
-            if channel.quarter == "BAKERS" then exports = exports + parameters[channel.exportField]; end
+            if channel.stage ~= 2 and channel.quarter == "BAKERS" then exports = exports + parameters[channel.exportField]; end
         end
         if parameters.BakersImportingCities > exports then return; end
     end

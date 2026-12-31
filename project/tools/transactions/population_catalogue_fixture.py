@@ -127,7 +127,10 @@ CREATE TABLE RequirementArguments(RequirementId TEXT,Name TEXT,Value TEXT,PRIMAR
         # import tables still execute with all their dependent SELECTs in order.
         for s in statements(text):
             table=re.match(r'INSERT(?: OR IGNORE)? INTO (\w+)',s)
-            if ('CSC_BakersStage4CultureBuildings'in s or
+            # Flour payout generators join their channel declarations. Run
+            # those in source order, including the optional Gold companion.
+            if ('CSC_BakersStage4CultureBuildings'in s or 'CSC_BakersFlour' in s or
+                (table and table[1].startswith('CSC_TradeRoute') and not reference) or
                 re.search(r'CSC_(?:Bakers|Tailors)Import(?:Channels|Effects)\b',s)or
                 (table and table[1]in (NATIVE|{'ImprovementModifiers'}))or
                 (table and table[1]in names|{'Building_CitizenYieldChanges'})):
@@ -141,7 +144,7 @@ CREATE TABLE RequirementArguments(RequirementId TEXT,Name TEXT,Value TEXT,PRIMAR
             *[f for f in files if '_MC_MODE'in f or f.startswith('ModSupport/')]]
         for relative in declarations:
             for s in statements((source/relative).read_text(encoding='utf-8-sig')):
-                if re.match(r'INSERT(?: OR IGNORE)? INTO CSC_(?:BuildingTransaction|MaterialTransaction|TradeRoute)\w*\b',s):
+                if re.match(r'INSERT(?: OR IGNORE)? INTO CSC_(?:BuildingTransaction|MaterialTransaction)\w*\b',s):
                     db.executescript(s)
         processors=('CSC_Q_ALL_TransactionProcessor.sql','CSC_Q_ALL_TradeRouteReader.sql')if consolidated else(
             'CSC_MaterialTransactionProcessor.sql','CSC_FixedBuildingTransactionProcessor.sql',

@@ -5,8 +5,8 @@
 local tracked = {
     MOD_CSC_BAKERS_STAGE_2_EFFECT_ATTACH_CITY_WATER = true,
     MOD_CSC_BAKERS_STAGE_2_EFFECT_ATTACH_CITY_WIND = true,
-    MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WATER = true,
-    MOD_CSC_BAKERS_STAGE_2_EFFECT_GROWTH_WIND = true,
+    MOD_CSC_BAKERS_STAGE_2_ENGINEER_WATER = true,
+    MOD_CSC_BAKERS_STAGE_2_ENGINEER_WIND = true,
 }
 local effects = assert(GameEffects, "Storekeeper runtime probe needs the UI effect API")
 

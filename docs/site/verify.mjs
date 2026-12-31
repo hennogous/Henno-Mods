@@ -929,6 +929,13 @@ for (const path of [...pages.map((p) => p.url.slice(base.length)), "extras/"]) {
     }
     if (id === "bakers") {
       assert(connections("water").has("river") && !connections("wind").has("river"))
+      const flour = $(".schematic [data-part=flourTrade]")
+      assert.equal(flour.find(".line.trade").length, 1)
+      assert.equal(flour.find(".value").length, 3)
+      for (const key of ["water", "wind", "store", "routes"]) {
+        assert(connections(key).has("flourTrade"))
+      }
+      assert(!connections("bakery").has("flourTrade"))
       for (const key of ["zoo", "wheel", "conservatory"]) {
         const branch = connections(key)
         assert(branch.has("urban") && branch.has("cafeSale"))

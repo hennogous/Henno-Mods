@@ -80,7 +80,7 @@ function serviceBenefits(effects) {
   const [[type, points]] = Object.entries(effects.great_person_points)
   const person = type.replace("GREAT_PERSON_CLASS_", "").toLowerCase()
   const options = [
-    ["granary_food", "food", ""],
+    ["flour_export_food_at_origin", "food", ""],
     ["naval_unit_production_percent", "production", "%"],
     ["city_faith_percent", "faith", "%"],
     ["city_science_percent", "science", "%"],

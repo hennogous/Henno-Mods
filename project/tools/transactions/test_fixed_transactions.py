@@ -23,7 +23,7 @@ def transactions(db):
 
 
 class FixedTransactions(unittest.TestCase):
-    def test_storekeeper_adds_food_to_the_granary_beyond_the_mill_exchange(self):
+    def test_storekeeper_keeps_engineer_point_and_ordinary_granary_exchange(self):
         for mc in (False, True):
             db = compile_catalogue(mc=mc)
             self.addCleanup(db.close)
@@ -36,10 +36,9 @@ class FixedTransactions(unittest.TestCase):
                         JOIN Modifiers c ON c.ModifierId=a.Value
                         WHERE m.ModifierId=? AND a.Name='ModifierId'""", (root,)).fetchone()
                     self.assertEqual((gate, buyer, kind), ("REQSET_CSC_STAGE_2_EFFECT_PREREQ",
-                        "REQSET_CSC_ADJ_CITY_CENTER_GRANARY", "MODIFIER_BUILDING_YIELD_CHANGE"))
+                        "REQSET_CSC_ADJ_CITY_CENTER_GRANARY", "MODIFIER_PLAYER_DISTRICT_ADJUST_GREAT_PERSON_POINTS"))
                     args = dict(db.execute("SELECT Name, Value FROM ModifierArguments WHERE ModifierId=?", (leaf,)))
-                    self.assertEqual(args.pop("BuildingType"), "BUILDING_GRANARY")
-                    self.assertEqual(args.pop("YieldType"), "YIELD_FOOD")
+                    self.assertEqual(args.pop("GreatPersonClassType"), "GREAT_PERSON_CLASS_ENGINEER")
                     self.assertEqual(int(args.pop("Amount")), 1)
                     self.assertFalse(args)
                     exchange = transactions(db)["BUILDING_CSC_BAKERS_" + mill + "_MILL:BUILDING_GRANARY"]

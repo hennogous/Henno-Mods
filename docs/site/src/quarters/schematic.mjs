@@ -273,6 +273,17 @@ export function illustration(q, links) {
           label(1156, 915, "Trade routes", 22) +
           label(1156, 943, "to the city", 22),
       ) +
+      (mills
+        ? part(
+            "flourTrade",
+            path("M976 797L1080 849", "trade") +
+              pair(1028, 765, 1, 24) +
+              amount(1029, 863, 1, focus, 24) +
+              label(1156, 757, "Flour", 22) +
+              label(1156, 785, "With Storekeeper", 19, "muted"),
+            [977, 727, 268, 74],
+          )
+        : "") +
       part(
         makers[2].key + "Trade",
         path("M1234 813L1335 752", "trade") +
@@ -468,12 +479,13 @@ export function illustration(q, links) {
           serviceName(221, 509, light.job) +
           (mills
             ? amount(180, 539, light.benefit.value, light.benefit.icon, 25) +
-              amount(262, 539, light.benefit.points, light.benefit.person, 25)
+              amount(262, 539, light.benefit.points, light.benefit.person, 25) +
+              yieldLayer(label(221, 574, "Food per flour export at origin", 19, "muted"))
             : benefits(221, 537, light.benefit) +
               (apoth
                 ? ""
                 : yieldLayer(label(221, 574, "Naval units through Renaissance", 20, "muted")))) +
-          path("M221 " + (apoth || mills ? 565 : 583) + "V620", "service", false),
+          path("M221 " + (apoth ? 565 : 583) + "V620", "service", false),
         [39, 470, 352, 123],
       ) +
       part(

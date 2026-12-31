@@ -29,7 +29,10 @@ class Routes(unittest.TestCase):
 R=CSC_TradeRouteCore;D=assert(R.ReadDefinitions(GameInfo))
 function city(player,id)
  local c={player=player,city=id,quarters={},properties={},buildings={}}
- for _,channel in ipairs(D.channels)do c.properties[channel.supplyProperty]=1;c.buildings[channel.producer]=true end
+ -- Ordinary finished goods without an active Storekeeper.
+ for _,channel in ipairs(D.channels)do if channel.stage~=2 then
+  c.properties[channel.supplyProperty]=1;c.buildings[channel.producer]=true
+ end end
  return c
 end
 function amount(streams,id,yield)
@@ -41,17 +44,74 @@ end
         return vm
 
     def test_all_bit_rows_and_gold_companion_are_read_without_native_changes(self):
-        for gold,expected in ((True,80),(False,60)):
+        for gold,expected in ((True,110),(False,80)):
             db=compile_catalogue(gold=gold)
             before=graph(db,'all_csc')
             db.executescript((MOD/'Data/CSC_Q_ALL_TradeRouteReader.sql').read_text())
             self.assertEqual(before,graph(db,'all_csc'))
             self.assertEqual(db.execute('SELECT COUNT(*) FROM CSC_TradeRoutePayouts').fetchone()[0],expected)
-            self.assertEqual(db.execute('SELECT COUNT(*) FROM CSC_TradeRouteSupplyRequirements').fetchone()[0],6)
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM CSC_TradeRouteSupplyRequirements').fetchone()[0],8)
             vm=self.vm(database=db)
             vm.execute('''local a,b=city(1,1),city(1,2)
 local income=R.Nominal(D,a,b,'DESTINATION');assert(income.YIELD_PRODUCTION==4)''')
             self.assertEqual(vm.eval("R.Nominal(D,city(1,1),city(1,2),'DESTINATION').YIELD_GOLD or 0"),4 if gold else 0)
+
+    def test_storekeeper_requires_both_service_gates_and_its_own_mill(self):
+        for mutation in (
+            "DELETE FROM RequirementSetRequirements WHERE RequirementId='REQ_CSC_STAGE_2_EFFECT_TECH_OR_CIVIC'",
+            "DELETE FROM RequirementSetRequirements WHERE RequirementId='REQ_CSC_BAKERS_HAS_ADJ_STAGE_2_SERVICE_CUSTOMER'",
+            "UPDATE CSC_TradeRouteChannels SET RequireProducerBuilding=0 WHERE ChannelId='BAKERS_FLOUR_WIND'",
+        ):
+            with self.subTest(mutation=mutation):
+                db = compile_catalogue()
+                self.addCleanup(db.close)
+                db.execute(mutation)
+                with self.assertRaises(sqlite3.IntegrityError):
+                    db.executescript((MOD/'Data/CSC_Q_ALL_TradeRouteReader.sql').read_text())
+
+    def test_flour_stacks_but_does_not_count_as_finished_goods(self):
+        self.vm().execute('''
+local d=D
+d.refrigeration=1
+d.exportCard=100
+local n=0
+for _,mill in ipairs({'WATER','WIND'})do
+for _,f in ipairs({0,1})do
+for _,active in ipairs({0,1})do
+for _,intact in ipairs({0,1})do
+for _,same in ipairs({0,1})do
+for _,bread in ipairs({0,1})do
+for _,cafe in ipairs({0,1})do
+local a={player=0,city=101,properties={},buildings={},quarters={DISTRICT_CSC_BAKERS_QUARTER=same==1}}
+local b={player=f,city=102,properties={CSC_BAKERS_STAGE_2_EFFECT_GROWTH=active,CSC_BAKERS_BAKERY_SUPPLIED=bread,CSC_BAKERS_CAFE_SUPPLIED=cafe},buildings={['BUILDING_CSC_BAKERS_'..mill..'_MILL']=intact==1,BUILDING_CSC_BAKERS_BAKERY=bread==1,BUILDING_CSC_BAKERS_CAFE=cafe==1},quarters={},bounties=true}
+local ok=active*intact*(1-same)
+local goods=(bread+cafe)*(1-same)
+local aa=R.Nominal(d,a,b,'ORIGIN')
+local bb=R.Nominal(d,a,b,'DESTINATION')
+assert((aa.YIELD_FOOD or 0)==ok+goods and (aa.AMENITY or 0)==goods)
+assert((bb.YIELD_PRODUCTION or 0)==ok+goods and (bb.YIELD_GOLD or 0)==ok+goods+3*f*goods)
+local x,y=R.CityKey(0,101),R.CityKey(f,102)
+local routes={}
+for i=1,31 do
+ routes[i]={origin=x,destination=y}
+ local counts=assert(R.Accumulate(routes,{[x]=a,[y]=b},d))
+ local imports=0
+ for _,channel in ipairs(d.channels)do if channel.stage==2 then
+  local c=counts[x].channels[channel.id].ORIGIN
+  assert(c==counts[y].channels[channel.id].DESTINATION)
+  local p=R.EvaluateBits(channel,c,'ORIGIN',a);local q=R.EvaluateBits(channel,c,'DESTINATION',b)
+  assert((p.YIELD_FOOD or 0)==c and (q.YIELD_GOLD or 0)==c and (q.YIELD_PRODUCTION or 0)==c and not p.AMENITY)
+  imports=imports+c
+ end end
+ assert(imports==ok*i)
+ assert(counts[y].foreignSales==goods*f*i)
+ assert(counts[x].armyGoods==bread*(1-same)*(1-f))
+ assert((counts[y].bakersImporters or 0)==(goods>0 and 1 or 0))
+ n=n+1
+end
+end end end end end end end
+assert(n==3968)
+''')
 
     def test_policy_goods_follow_destination_ownership_and_distinct_industries(self):
         self.vm().execute('''

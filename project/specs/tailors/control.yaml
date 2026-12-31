@@ -11,11 +11,11 @@ locked_sources:
     # Reviewed 17 November: shared SQL cleanup and seven-section reorganization; full database parity.
     # 29 Dec: city-local Quarter construction replaces empire-wide copy scaling.
     # Splendid and Thriving Bakers’ Quarter Moments and notifications.
-    # 31 Dec: Storekeeper adds Food to the Granary at Feudalism.
-    sha256: 19b21971f41fd33b4acc13ff4e9e73c1b9f608f41d091402d875530644a92e28
+    # 31 Dec: Storekeeper enables flour sales at Feudalism.
+    sha256: 0f30f8a3fe83a2c0cb27bcc8ea966a2a9605ae17d0c9b2c6e01751dd6c6100dd
   - path: Civ Supply Chains/Data/CSC_Q_BAKERS_GOLD.sql
     role: gameplay_reference_gold
-    sha256: 7f7ebba6cdce3d80272b84cad585aa3901212a8ce420fc9f9bced112d8d87955
+    sha256: aa5ecf1cf0cc4e4381135814f13ab4228bed9c6ccfd3e4ff3a0a6a29fa2c428f
   - path: Civ Supply Chains/Data/CSC_Q_BAKERS_MC_MODE.sql
     role: gameplay_reference_monopolies
     sha256: cd5a6368b714aa5b330e82db2b1f9e108240d169cd8235382bc8f150082e4775
@@ -26,8 +26,8 @@ locked_sources:
     role: localization_reference
     # Reviewed against the public Quarter gameplay bullets and conditional variants.
     # Splendid and Thriving Bakers’ Quarter Moments and notifications.
-    # 31 Dec: Mill descriptions and Service notifications name Granary Food.
-    sha256: dddf534940115ecb13049e29770cb491fe16b36dff27d78f7b29a71b8924e00b
+    # 31 Dec: Mill descriptions and Service notifications describe flour exports.
+    sha256: 04d3a0ac4a301d3abac871c700ae34bb517f18321019137de7e77ecb6838b8bf
 
 contract_approvals:
   design_transcription:
