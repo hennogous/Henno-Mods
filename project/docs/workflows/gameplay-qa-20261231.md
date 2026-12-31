@@ -531,13 +531,80 @@ only after reading back the exact item at the head of the queue.
   yields, plot Production and Gold and Housing. After Stage 4 repair
   city 1516 briefly showed two entertainment Amenities instead of three.
   The subsequent sample after the next repair was three.
+* Seeded 500 Great Merchant and 500 Great Engineer points. The normal
+  recruit operation selected Wang Zhen and Francesco Datini when each
+  reached the head of the timeline. Both arrived with one charge.
+  At 834 Datini's activation returned the missing Tailors' Quarter
+  reason. Moving to 833 enabled it and route capacity went from 4 to 5.
+  Wang Zhen activated at 709. All three Granaries rose from 2 to 3 Food
+  and their Mills from 3 to 4 Production. This was the old Storekeeper
+  build. The harness restored all 946 installed files, original mod
+  preferences and six autosave files after exit.
+
+## Granary change, 6c296bbe
+
+The `gran` run starts from the same standard setup. The original
+modifier IDs and art properties still contain GROWTH. The two effects
+now specify BUILDING_GRANARY, YIELD_FOOD and Amount 1. Both Service
+notification rows resolve to 1. No test-only supply gate is installed.
+
+* With both ProductionPanel checks, all four early building types
+  started hidden. Irrigation enabled the Herbalist, Construction the
+  Textile Workshop and Engineering the riverside Water Mill only.
+  Machinery then enabled Wind on all three Bakers sites. All cost 80.
+  Completing either Mill excluded both choices.
+* With improved Base and before Feudalism, the Granaries at 1496, 709
+  and 1642 each gave 2 Food. All three gave 3 at Feudalism, including
+  the city Food breakdown. Total city Food went from 8/11/11 to
+  9/12/12 and surplus from 6/9/9 to 7/10/10.
+* Pillage Bananas and Maize together and repair. Across four cycles
+  Granary yields were 2/2/3 when damaged and 3/3/3 on recovery. Surplus
+  always recovered to 7/10/10. OtherGrowthModifier stayed at zero.
+  Messages included the signed Food delta at the Granary and Engineer
+  point. Counted 11 establishments including 8 restorations, and 8
+  interruptions. Pillaging both Granaries instead left 0/0/3. Pillaging
+  both Mills left 1/1/3. Each pair cut the calculated Engineer points
+  from three to one. Repair through normal build orders returned all
+  three points and the expected 3/3/3 Food.
+* Opened the Storekeeper via OpenCivilopedia. The game returned the
+  correct visible page, title and target. Searched and navigated to
+  all 51 identifiers (3 Quarters, 10 producers, 13 Services, 12 Great
+  People, 9 policies, 3 beliefs and Flax). Verified current page IDs
+  and nonempty localized titles, then back and forward. This tests UI
+  state, without a visual layout check.
+* Reversed the construction order. All five Stage 4 buildings were
+  offered and completed before Guilds and Stage 3. The University
+  stayed out of the queue until Education. Three Bakers venues and
+  the Amphitheater had active Stage 4 Services without Stage 3. The
+  Alchemist was supplied but had no Pharmacologist until the University
+  was built. All 15 Services were then present. The CityPanelOverview
+  data returned 3 Food on the Granary and all 30 producer and Service
+  tooltips were populated without unresolved localization keys or AI
+  yields. The two river eligibility flags also have their own labeled
+  entries and registered icons. Check whether these are intended to
+  appear as buildings when reviewing the city layout.
+* Repeated the four domestic routes from the first run. Removing the
+  Base improvement at 1376 while the Bakers lens was open cut the 12
+  markers to 9, the two import flags at 1311 to zero and the calculated
+  Engineer points from 6 to 4. Restoration reversed all three changes.
+  The pin at 1496 named the extra Food, Granary, Great Engineer point
+  and Water Mill. Turn two showed all eight imports and six Engineer
+  points. The Granaries stayed at 3 Food with no growth drift.
+* Reconciled the Bakers design hash and Tailors reference hashes after
+  checking the only changed rule and the unchanged material list.
+  The original transaction graph hashes remain frozen. Check the exact
+  new arguments before comparing with the historical projection.
+  On the new gameplay database 375 tests and 1,777 subtests passed.
+  Separate overlapping AI and transaction suites passed 353 tests
+  and 764 subtests, the Lite suite 328 and 58, and observation tests
+  14 and 6. The native PlotInfo lens runner, localization check and
+  Astro build with all three schematic checks passed.
 
 ## Remaining coverage by phase
 
-**First pass.** Complete the Mill and early technology visibility checks,
-Storekeeper implementation and recovery, research, service loss, trade,
-notification, lens, city, recruitment and Civilopedia paths on standard
-rules. Check the normal AI opening.
+**First pass.** Recheck trade, lens, city and reload paths with the
+Granary revision. Check the normal AI opening and remaining ordinary
+research and recruitment cases.
 
 **Second pass.** Track ownership transitions, multiple Wonders in one
 city, the remaining unique replacements, unusual combinations of mods,

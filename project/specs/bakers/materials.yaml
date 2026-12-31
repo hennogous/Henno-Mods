@@ -2,7 +2,7 @@ schema_version: 1
 quarter: bakers
 scope: materials_only
 canonical_source: design/quarters/bakers.md
-canonical_source_sha256: 905d23e0195e0cee98b5654b5864e74e49518e36ea6ed7e417a418be964300ed
+canonical_source_sha256: 8f8abbd5fc5c471596a75326efe9c2d4d5621d1ce1c498a8c5fc8d0deb07dcb7
 transcription_rule: Literal transcription of the canonical materials table; not a full Quarter phase contract.
 identity:
   name: Bakers' Quarter
