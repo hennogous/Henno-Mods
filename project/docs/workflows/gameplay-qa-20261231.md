@@ -980,7 +980,7 @@ spans several builds. It does not certify every code path on one build.
 | Second pass | What still needs direct evidence |
 |---|---|
 | Recruitment | Eleven of twelve recruited from the timeline. Jianzhen founded a religion after creation via the API. His timeline offer remains open. |
-| Optional buildings | Marae, other unique districts and the timing of the Service art properties after damage to a customer building. |
+| Optional buildings | The seven unique customer buildings have direct checks. Further unique districts remain. |
 | UI | Remaining optional UI combinations and changes between local players. |
 | Transitions | Further ownership changes, saves from earlier builds, repeated damage and recovery under combined effects. |
 | Configuration and AI | Additional map scripts and resource settings, combined mods and planner settings beyond the runs recorded here. |
@@ -1020,18 +1020,59 @@ Madrasa and Navigation School gave 5 and 4 Science. After each recovery
 all seven building readouts and city totals for Production, Gold, Culture,
 Food, Faith and Science matched the initial readings exactly.
 
-One follow-up remains. The first GameCore sample of the seven Service
+The first GameCore sample of the seven Service
 art properties still read 1 after customer damage and 0 after repair.
-They read 0 and 1 during the subsequent producer cycle. Check again
-after a settled callback and inspect the art mirror before diagnosing
-a visible defect. The payment and city yield comparisons above are
-independent of these properties.
+They read 0 and 1 during the subsequent producer cycle.
+The payment and city yield comparisons above
+are independent of these properties. See the follow-up below.
 
 Paused after turn three. Civ VI exited with code 0. The autosave guard
 flagged the two additional turns. Verified their sizes and timestamps,
 moved the test saves into the QA folder and restored the original tree.
 All six Single autosave files, 946 installed files, 144 mod preferences
 and auto-start off matched the original baseline.
+
+### Service state after native pillage
+
+Loaded the `unique` turn-three save before transfer with CSC alone on
+DX11. In `return3` the local Amphitheater at 449 supported a Fashion
+House with 2 Production and 2 Gold. Great Exhibitions gave the Quarter
+6 Tourism. Direct damage zeroed both payments. The SQL Service source
+fell to zero while the art property and `CSC_SPECIALTY_SERVICE` remained
+1. The extra 6 Tourism persisted. A queued repair refreshed both flags.
+
+* Reproduced the stale flags with the actual Pillage operation against
+  the Madrasa at 3018 and Navigation School at 473. The damage callback
+  saw a pillaged customer but a positive SQL source. In the subsequent
+  gameplay `UnitOperationStarted` callback the source was already zero.
+  Refreshing the defender's cities here covers producers across a city
+  border. Filter on Pillage before resolving the unit or visiting cities.
+* Tested the callback in the running session against a Thermal Bath,
+  Stave Church, Prasat and Sukiennice. Each lost the correct Service.
+  Stage 3 damage left the separate Stage 4 flag at 1. Kupe founded his
+  capital by turn 12. Giving him city 450 converted the Amphitheater
+  to a Marae. With nine citizens the Fashion House kept 1 Production
+  and 1 Gold and the Marae plot kept 2 Tourism. Pillaging it dropped
+  these to zero and cleared both flags. Direct repair restored the
+  yields. All seven flags matched their sources on turn 13.
+* Repeated from the same save with the packaged fix in `pillage`.
+  Six native unit operations against six different civilizations cleared
+  the affected art properties immediately, including both failed cases.
+  Only the three Stage 4 targets lost their specialty flags. The intact
+  Fashion House in city 450 retained 2/2 and its Quarter retained 6 Tourism.
+  The AI Horseman at 449 did not pillage. For a separate local policy
+  control, damaged the Amphitheater via FireTuner and called the same
+  owner refresh after SQL settled. Tourism went from 6 to 0. Repair
+  was unavailable under the enemy unit. Removing that fixture unit and
+  finishing the native repair restored 6 Tourism, 2/2 and both flags.
+* A direct `SetPillaged` call bypasses the unit operation. Its flags
+  can still lag until a gameplay refresh. Damage from disasters and the
+  rendered appearance have not been verified by this test.
+* The simulated cross-city pillage regression failed before the change
+  and passed after it. The Quarter, transaction and adjacency suites
+  passed 370 tests and 1,780 subtests on the `guard` database, with ten
+  Mill tests run through their standalone entry point. The twelve
+  gameplay contract checks and the Historic Moments fixture passed.
 
 ### City Lights and Wonder Services on an older save
 

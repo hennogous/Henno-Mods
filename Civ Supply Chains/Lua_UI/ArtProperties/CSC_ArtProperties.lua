@@ -421,13 +421,27 @@ end
 if GameEvents ~= nil and GameEvents.BuildingConstructed ~= nil then
 	GameEvents.BuildingConstructed.Add(CSC_OnBuildingConstructed);
 end
--- BuildingChanged does not fire for a pillage toggle. This gameplay event
--- supplies player, city, building and damage flag after the modifiers update.
--- A repaired customer can restore a Service in a different city. Refresh
--- all of this player's producers in city ID order, as for construction.
+-- Keep the early damage refresh for building state. Queued repairs also
+-- refresh on CityProductionUpdated after Service modifiers have settled.
 if GameEvents ~= nil and GameEvents.BuildingPillageStateChanged ~= nil then
 	GameEvents.BuildingPillageStateChanged.Add(CSC_OnPlayerRefreshEvent);
 end
+
+-- The pillage callback sees the damaged building before SQL has removed
+-- its Service. The subsequent synchronized operation event sees the final
+-- modifiers. A customer can serve producers in other cities of its owner.
+local function refreshAfterPillage(playerID, unitID, operation)
+	if operation ~= UnitOperationTypes.PILLAGE then return; end
+	local unit = UnitManager.GetUnit(playerID, unitID);
+	if not unit then return; end
+	local plot = Map.GetPlot(unit:GetX(), unit:GetY());
+	if plot then CSC_RefreshPlayerArtProperties(plot:GetOwner()); end
+end
+
+if Events.UnitOperationStarted and UnitOperationTypes and UnitOperationTypes.PILLAGE then
+	Events.UnitOperationStarted.Add(refreshAfterPillage);
+end
+
 if GameEvents ~= nil and GameEvents.OnImprovementPillaged ~= nil then
 	GameEvents.OnImprovementPillaged.Add(CSC_OnImprovementPillaged);
 end

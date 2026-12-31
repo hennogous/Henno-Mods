@@ -117,6 +117,40 @@ def world(reverse=False):
 
 
 class MultiplayerHardeningTests(unittest.TestCase):
+    def test_pillage_refreshes_the_defenders_other_cities_after_sql_settles(self):
+        lua = world()
+        lua.execute('''
+            UnitOperationTypes={PILLAGE=1216730916}
+            local unit={GetX=function() return 1 end,GetY=function() return 0 end}
+            UnitManager={GetUnit=function(pid,id)
+                assert(pid==1)
+                if id==42 then return unit end
+            end}
+            Map.GetPlot(1,0).GetOwner=function() return 0 end
+        ''')
+        load(lua, 'ArtProperties/CSC_ArtProperties.lua')
+        lua.execute('''
+            local key='CSC_TAILORS_STAGE_4_EFFECT_TOURISM'
+            seller.properties[key]=1
+            -- The customer is in a different city. During this callback the
+            -- native modifier still reports the Service as active.
+            GameEvents.BuildingPillageStateChanged.Fire(0,2,13,true)
+            assert(seller:GetProperty(key..'_ART')==1)
+            seller.properties[key]=0
+            trace={}
+            Events.UnitOperationStarted.Fire(0,42,123)
+            Events.UnitOperationStarted.Fire(1,41,UnitOperationTypes.PILLAGE)
+            assert(writes()=='')
+            Events.UnitOperationStarted.Fire(1,42,UnitOperationTypes.PILLAGE)
+            assert(seller:GetProperty(key..'_ART')==0)
+            trace={}
+            Events.UnitOperationStarted.Fire(1,42,UnitOperationTypes.PILLAGE)
+            assert(writes()=='')
+            seller.properties[key]=1
+            Events.CityProductionUpdated.Fire(0,2,13,0,65535)
+            assert(seller:GetProperty(key..'_ART')==1)
+        ''')
+
     def test_art_follows_supplier_events_and_delayed_effects_without_unit_operations(self):
         lua = world()
         load(lua, 'ArtProperties/CSC_ArtProperties.lua')
