@@ -41,6 +41,16 @@ class QARegressionTests(unittest.TestCase):
             self.assertIsNotNone(self.db.execute(
                 'SELECT 1 FROM Improvements WHERE ImprovementType=?', (improvement,),
             ).fetchone())
+        # A cache from an M&C game already contains the Bakers layer. Remove
+        # just its mode declarations in this private copy so both cache modes
+        # exercise the current source, including its duplicate checks.
+        self.db.execute("""DELETE FROM ImprovementModifiers
+            WHERE ImprovementType IN ('IMPROVEMENT_INDUSTRY', 'IMPROVEMENT_CORPORATION')
+              AND ModifierId GLOB 'MOD_CSC_BAKERS_*'""")
+        for table in ('CSC_MaterialTransactionGateBindings', 'CSC_MaterialTransactionBindings',
+                      'CSC_MaterialTransactionYields'):
+            self.db.execute(f"""DELETE FROM {table} WHERE TransactionId GLOB 'CSC_BAKERS_*'
+                AND (LegKey GLOB '*_INDUSTRY' OR LegKey GLOB '*_CORPORATION')""")
         for name in ('CSC_Q_BAKERS_MC_MODE.sql', 'CSC_Q_BAKERS_MC_MODE_GOLD.sql'):
             self.db.executescript((ROOT / 'Civ Supply Chains/Data' / name).read_text(encoding='utf-8-sig'))
         # Mode files author transactions; materialize their native graph after
