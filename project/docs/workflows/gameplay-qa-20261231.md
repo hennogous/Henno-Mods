@@ -979,8 +979,8 @@ spans several builds. It does not certify every code path on one build.
 
 | Second pass | What still needs direct evidence |
 |---|---|
-| Recruitment | Eleven of twelve recruited from the timeline. Jianzhen founded a religion after creation via the API. His timeline offer remains open. |
-| Optional buildings | The seven unique customer buildings have direct checks. Further unique districts remain. |
+| Recruitment | All twelve CSC Great People recruited through the native timeline across multiple games. |
+| Optional buildings | Seven unique customer buildings and nine unique districts checked below. Direct construction by the receiving civilization is separate from conversion on transfer. |
 | UI | Remaining optional UI combinations and changes between local players. |
 | Transitions | Further ownership changes, saves from earlier builds, repeated damage and recovery under combined effects. |
 | Configuration and AI | Additional map scripts and resource settings, combined mods and planner settings beyond the runs recorded here. |
@@ -1032,7 +1032,7 @@ moved the test saves into the QA folder and restored the original tree.
 All six Single autosave files, 946 installed files, 144 mod preferences
 and auto-start off matched the original baseline.
 
-### Service state after native pillage
+### Service state after native pillage, fixed in 3ebc61a6
 
 Loaded the `unique` turn-three save before transfer with CSC alone on
 DX11. In `return3` the local Amphitheater at 449 supported a Fashion
@@ -1073,6 +1073,61 @@ fell to zero while the art property and `CSC_SPECIALTY_SERVICE` remained
   passed 370 tests and 1,780 subtests on the `guard` database, with ten
   Mill tests run through their standalone entry point. The twelve
   gameplay contract checks and the Historic Moments fixture passed.
+
+### Medieval start, Jianzhen and nine unique districts
+
+The `med` game used the gameplay files from 3ebc61a6 with CSC alone on
+DX11. Large Continents, Abundant resources (3), map seed 18122616,
+game seed 18122615, ten majors, three city-states. Before adding any
+test resources, compared the generation log with the actual deposits.
+All 38 plot indices were distinct and matched their logged resources.
+There were 15 Flax, 15 Cotton, three Silver, three Silk and two Dyes.
+
+The timeline opened with Adi Shankara on turn 136, then Bodhidharma
+and Jianzhen. Accelerated Prophet points for Greece and Russia in
+sequence. On turn 137 raised Rome from 3 to the displayed 120 points.
+Recruiting Jianzhen through the player operation spent all 120 points.
+He could not found a religion at 4106. A move to Holy Site 3915 cost
+one movement point. Founding remained unavailable until Rome adopted
+Balm of the Gods on turn 138. The founding operation consumed Jianzhen
+and granted two beliefs. Verified Buddhism, Divine Inspiration and
+Pilgrimage, completing timeline recruitment for all twelve individuals.
+
+Settled nine additional cities by native operations, purchased tiles and
+checked all 18 district placements. Accelerated 40 eligible building
+orders, including all three producers at every site. Each recipient had
+a capital and the required research before the turn 138 gifts. Every
+listed district converted and retained its Service on the same plot.
+
+| City | Replacement | Host plot | Service |
+|---|---|---:|---|
+| 1317 | Acropolis | 1221 | Stage Manager |
+| 4106 | Lavra | 3915 | Incense Bearer |
+| 719 | Royal Navy Dockyard | 717 | Dockmaster |
+| 1513 | Ikanda | 1321 | Surgeon |
+| 1722 | Cothon | 1627 | Dockmaster |
+| 2294 | Suguba | 2295 | Innkeeper |
+| 2000 | Observatory | 1905 | Pharmacologist |
+| 936 | Thành | 934 | Surgeon |
+| 3536 | Hippodrome | 3727 | Groundskeeper |
+
+Pillaging the nine Specialty improvements disabled only the three
+Stage 4 Services. Damaging the Base improvements disabled all nine.
+Restoring only Specialty left all nine off. Restoring Base brought
+back all nine. The SQL sources and mirrored art flags agreed at each
+step. Ordinary customer payments continued through supply loss.
+All nine final building readings, plot Tourism, Service locations and
+six Stage 3 amounts matched the post-transfer baseline. On turn 139,
+the Observatory city fell from ten to nine citizens. The Alchemist
+changed from 2/2 to 1/1 and the University from 6 to 5 Science.
+
+The `ml` session reloaded the turn 139 autosave in a fresh DX11 process.
+Compared the 15 GameCore rows (nine cities and six payment properties)
+and 13 UI rows (nine buildings and four religion readings). All matched
+the end of the earlier run, including the Observatory's lower payments.
+All 38 added deposits still matched. The one-time map flag was set and
+there were no new placement messages. AI Lite logged standalone startup
+and Lua logged no runtime error.
 
 ### City Lights and Wonder Services on an older save
 
