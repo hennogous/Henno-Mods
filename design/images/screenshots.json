@@ -565,6 +565,17 @@
         441
       ]
     },
+    "policy-cards": {
+      "label": "Extended Policy Cards",
+      "alt": "Government screen showing estimated Production and Gold for Cloth Halls, Assize of Bread and Pharmacopoeias",
+      "caption": "The figures at the bottom of each card show the extra yields you would gain per turn. In this empire, Assize of Bread adds 7 Production and 5 Gold across all Bakers’ Quarters.",
+      "crop": [
+        0,
+        690,
+        420,
+        236
+      ]
+    },
     "li-shizhen": {
       "label": "Real Great People",
       "alt": "Li Shizhen’s portrait and ability in the Civilopedia",
@@ -743,10 +754,11 @@
       },
       "li-shizhen"
     ],
-    "trade": [
+    "trade-and-policies": [
       "salvador-routes",
       "trader",
-      "trade-report"
+      "trade-report",
+      "policy-cards"
     ],
     "bakers/market": [
       "rio-market",

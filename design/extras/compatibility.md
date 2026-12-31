@@ -96,7 +96,7 @@ At Urbanization, or Conservation with Grand Eras, a Conservatory beside a locall
 | [Better Trade Screen](https://steamcommunity.com/sharedfiles/filedetails/?id=873246701) | Route previews and the trade overview include eligible imports, exports and Amenities on domestic and international routes. The selected Trader panel also shows CSC effects. |
 | [Better Report Screen](https://steamcommunity.com/sharedfiles/filedetails/?id=1312585482) and [Extended Policy Cards](https://steamcommunity.com/sharedfiles/filedetails/?id=2266952591) | Better Report Screen calculates the extra Quarter yields from district adjacency policies. Extended Policy Cards uses those estimates on the cards themselves. |
 
-<!-- gallery: trade -->
+<!-- gallery: trade-and-policies -->
 
 Other mods that replace the same placement panels, trade screens or tooltips may hide parts of the display. If a preview is missing, check the city’s actual yields before assuming the exchange has stopped.
 
