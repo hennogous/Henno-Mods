@@ -57,8 +57,10 @@ The mod introduces the concept of a transaction as an atomic pattern for the yie
 * Standard game bonus resources in scope have mostly been classified as Base Materials, while standard game luxury resources can be either a Base Material or a Specialty Material, depending on their role in the specific supply chain (see [[design/materials|Materials]] for the resources each Quarter uses).
    * Some resources may be a Base Material in one supply chain, and a Specialty Material in another.
    * Standard game luxuries retain their standard Amenity effects, with Quarters offering supplementary local / regional amenities to provide further happiness management options.
-* Stages 2 and 3 need an adjacent improved Base Material for supply. Stage 4 also needs an adjacent improved Specialty Material.
-   * E.g. a "supplied Bakery" is a Bakery that has an improved Wheat Farm adjacent to it. Since the Water Mill / Wind Mill is a prerequisite for constructing the Bakery, this will result in a fully functioning chain from Wheat Farm, to Mill, to Bakery.
+* Some supply chain effects require that the buildings have their own local supply of Materials in order to act as reliable goods producer. Stages 2 and 3 need an adjacent improved Base Material to count as supplied, while a Stage 4 also needs an adjacent improved Specialty Material.
+
+> [!TIP]
+> A "supplied Bakery" is therefore a Bakery that has an improved Wheat Farm adjacent to it. Since the Water Mill / Wind Mill is a prerequisite for constructing the Bakery, this will result in a fully functioning chain from Wheat Farm, to Mill, to Bakery.
 
 #### Transactions
 
