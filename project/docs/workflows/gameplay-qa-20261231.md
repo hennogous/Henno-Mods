@@ -742,10 +742,56 @@ flag. No growth modifier consumes it.
   mod preferences and six autosave files. Kept the QA load copy and
   regenerated autosave outside the player save folder.
 
+## Grand Eras and flour exports
+
+The `rhai` game used the same shipping files as 3b362f28 with Grand
+Eras, Extended Eras, Better Trade Screen and RomanHoliday's AI Rework
+v5.229 Beta. The selected capital changed to 1122. Used the same
+five legal Quarter sites and two more native Settler checks at 646
+and 1552. Confirmed Calendar on the Herbalist and Merchant Leagues
+on the Bakery. The live database had 176 route payment rows. The
+offline suite on this database passed 377 tests and 1,784 subtests
+with two standard-tree skips.
+
+* Sent 646 and 834 to Wind Mill 709, 1516 to Wind Mill 1642 and
+  1552 to Water Mill 1496. No flour before Feudalism. On unlock
+  the two buyers at 709 paid the Mill 2 Production and 2 Gold
+  in addition to the local 1/1 exchange. Better Trade Screen showed
+  1 Food, no Amenity and 1 Production and 1 Gold at the destination.
+  Mill damage cleared both sides. Repair restored both. Refrigeration
+  remained locked until both cities bought bread from this same city.
+* With the Bakery and Café at 709 damaged, 646 imported flour from
+  709 and clothing from 834. Consumerism was still unboosted after
+  the turn change. Repairing the Bakery triggered Consumerism and
+  took Army Commissariat from one to two types of consumer goods.
+* **Timing observation.** After accelerating three Cafés to completion
+  on turn one, GameCore reported a supplied Café while the UI still
+  read a missing property and counted just flour and bread. After
+  the turn advanced, both undamaged cities had the missing channel.
+  To check normal completion, queued repair of Café 709 on turn two
+  and left all four turns of production to the game. The route from
+  834 had ended by turn five. At turn six, 646 still imported all
+  three goods from 709. The chooser, overview and selected Trader
+  calculations showed 3 Food and 2 Amenities. Both Better Trade Screen
+  contexts reported 3 Production and 3 Gold for the three sellers and
+  no sale between two Bakers cities. Recheck a natural first build
+  separately from a repair before attributing the delay to CSC.
+* The active Lite profile was Workshop 1 and the Lua log recorded
+  `CSC_LITE_WORKSHOP_START`. Ran 45 turns of native autoplay from
+  this modified turn-six position. Player 1 had a Bakers' Quarter
+  under construction at 551 by turn 41. It was still incomplete at
+  turn 51. The fixture did not grant that city any construction.
+  This is narrower evidence than the standalone opening above.
+* Offline, replayed profile selection on copies of this game's
+  GlobalParameters and Strategies. Setting RH_DPLAN_ENABLED to zero
+  or removing RH_MICRO_DPLAN_NUDGE suppressed the Workshop profile
+  without enabling the standalone one. Removing the mod marker
+  selected standalone 0. Verified normal exit and restoration of 946
+  package files, 144 preference entries and six original autosave files.
+
 ## Remaining coverage by phase
 
-**First pass.** Recheck the new route rule with Better Trade Screen
-and Grand Eras. Verify the current AI pairing.
+**First pass.** Check natural Café completion and active UI integrations.
 The normal timeline has yet to offer either CSC Prophet.
 
 **Second pass.** Track ownership transitions, multiple Wonders in one
