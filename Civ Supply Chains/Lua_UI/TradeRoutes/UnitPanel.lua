@@ -1654,7 +1654,7 @@ function TradeUnitView( viewData:table )
 
 					-- OriginYields already includes Bailly’s visiting Trader Food.
 					-- The host Culture belongs to the destination in BTS. Only
-					-- the separate Quarter supply yields need adding below.
+					-- separate city payouts need adding below.
 					-- Accumulate first, then render in the same broad order BTS uses:
 					-- Food, Production, Gold, Science, Culture, Faith. The base game used
 					-- pairs(route.OriginYields), which can produce odd ordering once CSC
@@ -1674,6 +1674,9 @@ function TradeUnitView( viewData:table )
 					if destinationPlayer ~= nil then
 						local destinationCities:table = destinationPlayer:GetCities();
 						local destinationCity:table = destinationCities:FindID(route.DestinationCityID);
+                        if destinationCity and CSC_UnitPanel_AddMessengerYields then
+                            CSC_UnitPanel_AddMessengerYields(destinationCity, originYieldValues);
+                        end
 						local amounts:table=CSC_UnitPanel_GetQuarterTradeRouteAmounts(city,destinationCity);
                         for yieldType,amount in pairs(amounts) do
                             local definition:table=GameInfo.Yields[yieldType];

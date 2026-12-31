@@ -73,6 +73,12 @@ The Grand Eras research trees show when each Service unlocks. The Dockmaster’s
 
 Extended Eras sets the base value of Eurekas and Inspirations to **25%** of the research cost. If you also use Grand Eras, build 2 Textile Workshops to earn the 25% Eureka for Spinning Wheel.
 
+### Better Balanced Game
+
+With [Better Balanced Game 7.5.1](https://github.com/CivilizationVIBetterBalancedGame/BetterBalancedGame/releases/tag/7.5.1), build a Water Mill or Wind Mill in the [[quarters/bakers|Bakers’ Quarter]]. Both use CSC’s supply chain rules. Neither gives BBG’s citywide Production bonus to Farms or Terrace Farms. Babylon’s Palgum keeps its BBG bonuses.
+
+Select a Trader to see Quarter deliveries alongside the route’s regular yields. On routes to a city-state where your Amani is established, the panel includes her +2 Food and +2 Production.
+
 ### City Lights
 
 [City Lights](https://steamcommunity.com/sharedfiles/filedetails/?id=2190389813) adds two district exchanges to all three Quarters. Each adjacent Rural Community gives the Quarter +1 Production. Each adjacent Urban Borough gives it +1 Gold. In return, either district receives +1 of the Quarter’s main yield — Food from Bakers, Culture from Tailors or Science from Apothecaries.

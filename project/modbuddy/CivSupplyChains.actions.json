@@ -6,6 +6,18 @@
       {
         "tag": "Criteria",
         "attributes": {
+          "id": "BetterBalancedGameMod"
+        },
+        "children": [
+          {
+            "tag": "ModInUse",
+            "text": "cb84075d-5007-4207-b662-c35a5f7be260"
+          }
+        ]
+      },
+      {
+        "tag": "Criteria",
+        "attributes": {
           "id": "DetailedMapTacksMod"
         },
         "children": [
@@ -1730,6 +1742,19 @@
         ]
       },
       {
+        "type": "UpdateDatabase",
+        "id": "CSC_BBG_Mills",
+        "properties": {
+          "LoadOrder": "16020"
+        },
+        "criteria": [
+          "BetterBalancedGameMod"
+        ],
+        "files": [
+          "ModSupport/ModSupport_BBG.sql"
+        ]
+      },
+      {
         "type": "ImportFiles",
         "id": "CSC_UnitPanelTradeRouteSupport",
         "properties": {
@@ -1737,6 +1762,18 @@
         },
         "files": [
           "Lua_UI/TradeRoutes/UnitPanel.lua"
+        ]
+      },
+      {
+        "type": "ReplaceUIScript",
+        "id": "CSC_BBG_UnitPanel",
+        "properties": {
+          "LoadOrder": "50002",
+          "LuaContext": "UnitPanel",
+          "LuaReplace": "ModSupport/CSC_BBG_UnitPanel.lua"
+        },
+        "criteria": [
+          "BetterBalancedGameMod"
         ]
       },
       {
