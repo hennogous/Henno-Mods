@@ -909,10 +909,49 @@ checks. The Great People runner now accepts the full loaded database.
 It verified 12 recruits, 20 actions, four auras, six works, 55 text entries
 and ten DDS files. The route runner passed with and without ordinary Gold.
 
+### Taj Mahal and the seven Historic Moments
+
+Used the final package with the same seven UI mods in two fresh
+games. In each, Brazil built the Taj Mahal on 1252 before placing
+the Quarters. Used eligible build requests and accelerated the
+queued production. Read the actual score with
+`Game.GetEras():GetPlayerCurrentScore(0)` in PlotInfo and compared it
+with the saved CSC Moment records. Sampled each award separately
+from the research and other construction that also earned Era Score.
+
+* With the ten resources in place but the neighboring customer
+  districts still absent, completing five Quarters left the score at
+  20. Adding the districts later gave no Splendid awards. Connecting
+  the first supplier took 29 to 31. Once all the hosts were ready,
+  reconnecting one supplier at a time gave 59 → 62 → 65 → 68 → 68 →
+  68. Disconnecting all five and restoring them kept the score at 68.
+  The four CSC records accounted for 11 points.
+* With the districts already present, the first Bakers, Tailors and
+  Apothecaries sites each recorded 5 starting adjacency. Finishing
+  all five Quarters took 34 to 40. There were three Splendid awards
+  worth two points each, including just one for the three Bakers sites.
+  First Service raised 46 to 48. With the hosts ready, the five
+  supplier changes gave 65 → 68 → 71 → 74 → 74 → 74. Repeating the
+  loss and restoration kept 74. The seven CSC records accounted for
+  exactly 17 points with the Taj Mahal built.
+
+The second game also checked Lydia at Holy Site 773. John the Baptist
+was the native offer. After founding Balm of the Gods, created Lydia
+with the Great People API, requested the eligible Found Religion
+operation and verified she was consumed. The player received two belief
+choices. The normal player operations founded Buddhism and added
+Divine Inspiration and Pilgrimage. Checked both beliefs on the founded
+religion. Both test sessions closed normally and restored the original
+installation, mod preferences and autosaves.
+
+All twelve standard, Grand Eras and Extended Eras contract checks
+passed again. The combined gameplay contract, ModBuddy, localization,
+Great People and Historic Moments test selection passed 24 tests and
+198 subtests. The generated localization SQL matched its source.
+
 ## Remaining coverage by phase
 
-**First pass.** Isolate Taj Mahal scoring from unrelated unlocks.
-The normal timeline has yet to offer either CSC Prophet.
+**First pass.** The normal timeline has yet to offer either CSC Prophet.
 
 **Second pass.** Track ownership transitions, multiple Wonders in one
 city, the remaining unique replacements, unusual combinations of mods,
