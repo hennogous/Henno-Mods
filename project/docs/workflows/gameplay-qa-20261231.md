@@ -3,6 +3,28 @@
 This is a running coverage record. The public rules in [design](../../../design/README.md)
 define the expected results. A passing row covers the named cases only.
 
+## Standard play at a glance
+
+The loaded database contains three Quarter districts. The manifest parks
+Blacksmiths, Brewers, Carpenters, Goldsmiths and Stonemasons in
+`CSC_ParkedQuarters`. They have no playable district in these runs.
+The tests below span revisions. Later fixes and retests supersede the
+earlier observations for the changed mechanics.
+
+| Playable chain | In-game checks | Additional checks |
+|---|---|---|
+| [Bakers](../../../design/quarters/bakers.md) | Water and Wind Mills, Bakery, Café, local customers, bread, cake and Storekeeper flour | Mills at river and hill sites, Zoo and Ferris Wheel, Granary, Market, shared materials, first build and repair |
+| [Tailors](../../../design/quarters/tailors.md) | Textile Workshop, Tailor, Fashion House, supply loss, domestic and international trade | Dockmaster, Temple, Amphitheater, three Wonder hosts, gift, recapture and reload |
+| [Apothecaries](../../../design/quarters/apothecaries.md) | Herbalist, Apothecary, Alchemist, supply loss, domestic and international trade | Shrine, Surgeon healing control, Pharmacologist, Seowon, Kelp, Genroku and transfer |
+
+| Shared area | Evidence in this record |
+|---|---|
+| Construction, specialists, boosts, Historic Moments, Pantheons, policies and Great People | [Live coverage](#live-coverage), [standard rules](#standard-rules-with-csc-alone), [recruitment](#native-recruitment-on-the-standard-tree) |
+| Map and resource options, optional gameplay mods and game modes | [Combined game](#combined-compatibility-game), [BBG](#babylon-bbg-751-and-mc), [Oceans](#oceans-mode-and-the-trade-reader-fixed-in-d1af4c2f) |
+| Trade previews, routes, lens and Services | [Storekeeper](#adopted-storekeeper-rule), [Grand Eras](#grand-eras-and-flour-exports), [UI controls](#city-tooltips-policy-cards-and-portraits) |
+| AI decisions | [Standalone opening](#standalone-ai-opening), [RomanHoliday pairing](#grand-eras-and-flour-exports) |
+| Ownership, interrupted payments, recovery and limits | [Transfer tests](#building-payments-after-transfer), [outstanding coverage](#remaining-coverage-by-phase) |
+
 ## Reproduce the five-city comparison
 
 Use the [FireTuner workflow](gameplay-qa.md) with a fresh main gameplay
@@ -858,9 +880,38 @@ also restored both immediately. Offline on the shipping database,
 The separate Mill runner passed 10 tests. Policy checks passed 395
 return cases and 140 report/card cases with the installed renderers.
 
+## Fresh build from 542d47e7
+
+The `finalui` run repeated the seven-mod UI setup. The gameplay
+database contained 176 route payment rows, 253 payment recipient
+links and zero foreign key violations. The 53 tooltip entries broke
+down as 20 Food, 10 Culture and 23 Science. Repeated the six city
+tooltip checks above. Assize of Bread and the actual Bakers districts
+now agreed at 9/9, 7/9 with both Mills damaged and 9/9 immediately
+after queued repairs. Cloth Halls and Pharmacopoeias each stayed at
+2/3. The report API matched the repaired values.
+
+Created Genroku at 1577 and activated him through the eligible native
+command. The treasury rose by 200 Gold. On the route from 1642 to
+1516, origin Science rose from 8.3984375 to 9.59765625 after modifiers.
+Apothecary Gold rose from 1 to 2. Pillaging the Apothecary removed
+both Gold and the Genroku import. Repair restored both. Transferring
+1516 to Korea removed both payments again, with 0 Gold on the Apothecary
+and 1 each Production and Gold on the Alchemist. Verified normal exit
+and the original package, mod preferences and autosaves.
+
+Additional overlapping offline checks on the `guard` database passed
+357 tests and 769 subtests for AI economy and transactions. Used the
+lens runner directly with the installed PlotInfo and More Lenses files.
+It passed 244 plot classifications plus panel, placement and flow tests.
+The Historic Moments runner passed the seven-card timeline and trigger
+checks. The Great People runner now accepts the full loaded database.
+It verified 12 recruits, 20 actions, four auras, six works, 55 text entries
+and ten DDS files. The route runner passed with and without ordinary Gold.
+
 ## Remaining coverage by phase
 
-**First pass.** Recheck the UI integrations on the final payment rules.
+**First pass.** Isolate Taj Mahal scoring from unrelated unlocks.
 The normal timeline has yet to offer either CSC Prophet.
 
 **Second pass.** Track ownership transitions, multiple Wonders in one

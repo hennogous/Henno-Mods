@@ -1,4 +1,4 @@
-"""Check the twelve CSC Great People against a loaded, pre-change CSC database.
+"""Check the twelve CSC Great People in a loaded CSC database.
 
 Usage: python project/tools/great_people/check.py path/to/DebugGameplay.sqlite
 The source is opened read-only. This checks data and assets, never native effects.
@@ -26,10 +26,21 @@ def load_gameplay(source):
         src.backup(db)
     finally:
         src.close()
+    q = db.execute
+    loaded = q("SELECT COUNT(*) FROM GreatPersonIndividuals WHERE GreatPersonIndividualType GLOB ?",
+               (GP + '*',)).fetchone()[0]
+    if loaded:
+        # Inspect actual game rows, including their recipient requirements.
+        # Replaying the person declarations here would duplicate the people
+        # and could hide a missing attachment or a partial native load.
+        assert loaded == 12, f'Incomplete CSC Great People load ({loaded}/12)'
+        db.execute('PRAGMA foreign_keys = ON')
+        db.executescript(script('Data/CSC_Q_ALL_TradeRouteReader.sql'))
+        db.executescript(script('ModSupport/ModSupport_SUIA.sql'))
+        return db
     # Firaxis provides Make_Hash on insert. Surrogates check the schema only.
     ids = iter(range(10**10, 10**10 + 19))
     db.create_function('Make_Hash', 1, lambda _: next(ids))
-    q = db.execute
     # Older snapshots have a unique supply gate and five-bit-only projection.
     # Recreate the two affected tables in memory with the shipping schema.
     # A real game creates them from scratch before loading the Quarters.
@@ -42,8 +53,10 @@ def load_gameplay(source):
     q(f'INSERT INTO CSC_TradeRouteChannels ({columns}) SELECT * FROM saved_channels')
     db.commit()
     q('PRAGMA foreign_keys = ON')
-    assert not q("SELECT 1 FROM GreatPersonIndividuals WHERE GreatPersonIndividualType GLOB ?", (GP + '*',)).fetchone(), 'Use a pre-change snapshot'
     db.executescript(script('Data/CSC_GreatPeople.sql'))
+    # Match the game's load order. This adds the seller prerequisites
+    # for Genroku and the ordinary sales before the late reader runs.
+    db.executescript(script('Data/CSC_Q_ALL_TransactionProcessor.sql'))
     db.executescript(script('Data/CSC_Q_ALL_TradeRouteReader.sql'))
     db.executescript(script('ModSupport/ModSupport_SUIA.sql'))
     return db
@@ -196,7 +209,8 @@ def check(source):
         return int(items[file]['properties']['LoadOrder'])
 
     assert (order('Data/CSC_Q_ALL_Schema.sql') < order('Data/CSC_Q_APOTHECARIES.sql')
-            < order('Data/CSC_GreatPeople.sql') < order('Data/CSC_Q_ALL_TradeRouteReader.sql')
+            < order('Data/CSC_GreatPeople.sql') < order('Data/CSC_Q_ALL_TransactionProcessor.sql')
+            < order('Data/CSC_Q_ALL_TradeRouteReader.sql')
             < order('ModSupport/ModSupport_SUIA.sql'))
 
     def dimensions(filename):
