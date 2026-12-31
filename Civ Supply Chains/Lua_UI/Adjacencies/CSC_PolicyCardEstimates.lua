@@ -76,12 +76,12 @@ local function Forecast(rule, playerID, cityID)
     local total = 0;
     for _,city in player:GetCities():Members() do
         if cityID == nil or city:GetID() == cityID then
-            local districts = city:GetDistricts();
-            for index=0,districts:GetNumDistricts()-1 do
-                local district = districts:GetDistrictByIndex(index);
+            -- UI exposes district objects through Members. Indexed access
+            -- only exists in gameplay and would force the vanilla fallback.
+            for _,district in city:GetDistricts():Members() do
                 local definition = GameInfo.Districts[district:GetType()];
                 if definition and definition.DistrictType == rule.DistrictType
-                    and district:IsComplete() and not districts:IsPillaged(district:GetType())
+                    and district:IsComplete() and not district:IsPillaged()
                     and A.Eligible(hypothetical,city,playerID) then
                     local plot = Map.GetPlot(district:GetX(),district:GetY());
                     if plot then total = total + A.Amount(rule,A.Count(rule,plot,city,playerID)); end

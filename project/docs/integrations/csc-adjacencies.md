@@ -576,4 +576,6 @@ Tailors Culture, and check missing-player and unrelated-modifier passthrough.
 All pass offline. Separate-context lifecycle tests now cover immediate, delayed
 and missing APIs, duplicate events and failure recovery; EPC's actual card
 renderer also runs with stand-in controls. ModBuddy action round-trip and 11
-packaging tests pass. Native EPC/BRS screen review after rebuild remains pending.
+packaging tests pass. On 31 December 2026 the native Government screen showed
+all three CSC estimates with EPC and BRS enabled. The [adapter notes](csc-policy-card-estimates.md)
+cover the UI district iterator and live results.

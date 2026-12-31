@@ -67,7 +67,22 @@ formatting. Separate Lua contexts verify immediate/delayed/missing API behavior,
 original table/functions, unrelated passthrough and duplicate-event handling.
 An injected forecast failure verifies recovery. EPC's actual card renderer also
 returns successfully for normal and failing forecasts with stand-in controls.
-Native Government-screen opening/animation is the remaining in-game check.
+
+### Live Government screen check, 31 December 2026
+
+The Government screen opened, but two Quarter cards were blank. Six forecasts
+fell back to BRS because the UI district collection lacks gameplay’s
+`GetDistrictByIndex`. The forecast now iterates `city:GetDistricts():Members()`
+and checks completion and pillage on each district. The UI fixture withholds
+indexed access. This reproduced the failure on the old adapter and passed 140
+cases after the change, including the three Quarter policies.
+
+In the DX11 Brazil test with BRS and EPC, the Government screen displayed
+Assize of Bread (+7 Production, +5 Gold), Cloth Halls (+2 Production, +2 Gold)
+and Pharmacopoeias (+1 Production, +2 Gold). The exposed calculator also returned
+nonzero results for Aesthetics, Naval Infrastructure, Scripture and Town
+Charters. No forecast errors appeared in the new log. These amounts depend on
+the test cities. The separate BRS report screen was not inspected.
 
 Run `project/tools/adjacencies/test_policy_card_estimates.py` with `--database`,
 `--dependencies`, `--analyser` and optional `--epc` paths. These read installed

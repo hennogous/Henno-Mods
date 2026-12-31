@@ -112,9 +112,26 @@ def run(args):
         Players[0].GetCities=function() return {Members=function() local done=false; return function() if not done then done=true; return 1,city end end end} end;
         local getDistricts=city.GetDistricts;
         city.GetDistricts=function(self)
-            local manager=getDistricts(self);
-            manager.IsPillaged=function() return pillaged end;
-            return manager;
+            -- UI offers Members and type lookups. Keep gameplay-only indexed
+            -- access private to the fixture so a bad UI call fails here.
+            local gameplay=getDistricts(self);
+            local members={};
+            for i=0,gameplay:GetNumDistricts()-1 do
+                local d=gameplay:GetDistrictByIndex(i);
+                d.IsPillaged=function() return pillaged end;
+                table.insert(members,d);
+            end
+            return {
+                GetNumDistricts=function() return #members end,
+                Members=function() return ipairs(members) end,
+                IsPillaged=function() return pillaged end,
+                IsComplete=function(_,kind)
+                    for _,d in ipairs(members) do
+                        if d:GetType()==kind then return d:IsComplete() end
+                    end
+                    return false
+                end
+            };
         end;
         city.GetID=function() return 7 end;
         Players[0].GetCulture=function() return {
