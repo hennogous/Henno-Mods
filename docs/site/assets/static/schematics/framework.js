@@ -428,6 +428,8 @@ function materialsView() {
   node("third", 1080, 620)
   vertical("base", "first", 430, 281, 529)
   vertical("spec", "third", 1080, 281, 529)
+  // Stage 4 needs both materials for supply, but only buys Specialty Materials directly.
+  extras.third = "base"
   text(730, 400, "Adjacent", 26, "#999")
   group("legend", () => {
     ic(646, 673, "main", 31)
