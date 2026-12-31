@@ -11,6 +11,21 @@ sys.path.insert(0, str(ROOT / "project/tools/quarter_contracts"))
 from quarter_checks import apothecaries_assertions as checks
 
 
+class OceansTests(unittest.TestCase):
+    def test_feature_supply_and_trade_reader(self):
+        if not checks._runtime_database().is_file():
+            self.skipTest("Set CSC_GAMEPLAY_DATABASE to a Gathering Storm gameplay snapshot")
+        for mode in (False, True):
+            for gold in (False, True):
+                with self.subTest(mode=mode, gold=gold):
+                    db = sqlite3.connect(":memory:")
+                    try:
+                        checks.replay(ROOT, db, mode, gold)
+                        checks.check_kelp(ROOT, db, lambda label, a, b: self.assertEqual(a, b, label))
+                    finally:
+                        db.close()
+
+
 class ApothecariesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

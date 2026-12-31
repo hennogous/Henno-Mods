@@ -65,6 +65,7 @@ def compile_catalogue(*,gold=True,lgd=True,reference=None,uniques=False,mc=False
     db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
     db.executescript('''
 CREATE TABLE Buildings(BuildingType TEXT PRIMARY KEY, PrereqDistrict TEXT, IsWonder INTEGER DEFAULT 0);
+CREATE TABLE Features(FeatureType TEXT PRIMARY KEY);
 CREATE TABLE BuildingReplaces(CivUniqueBuildingType TEXT, ReplacesBuildingType TEXT);
 CREATE TABLE Building_CitizenYieldChanges(BuildingType TEXT,YieldType TEXT,YieldChange INTEGER,PRIMARY KEY(BuildingType,YieldType));
 CREATE TABLE ImprovementModifiers(ImprovementType TEXT, ModifierId TEXT, UNIQUE(ImprovementType,ModifierId));

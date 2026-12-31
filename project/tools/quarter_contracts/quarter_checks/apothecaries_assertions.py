@@ -61,8 +61,36 @@ def check_kelp(root, db, expect):
     # This runs last, after ordinary resource-only checks, on the in-memory copy.
     db.execute("INSERT OR IGNORE INTO Features(FeatureType,Name) VALUES ('FEATURE_SUK_KELP','Kelp')")
     db.execute("INSERT OR IGNORE INTO Resource_ValidFeatures VALUES ('RESOURCE_FISH','FEATURE_SUK_KELP')")
+    def projection():
+        return {table: set(db.execute("SELECT * FROM " + table)) for table in (
+            "CSC_TradeRouteSupplyRequirements", "CSC_TradeRoutePayouts")}
+
+    before = projection()
     patch = root / "Civ Supply Chains/ModSupport/ModSupport_SO_APOTHECARIES.sql"
     db.executescript(patch.read_text(encoding="utf-8-sig"))
+    # In game this reader runs after compatibility patches. An unrecognised
+    # material gate aborts all channels before any payout rows are written.
+    reader = (root / "Civ Supply Chains/Data/CSC_Q_ALL_TradeRouteReader.sql").read_text(encoding="utf-8-sig")
+    db.executescript(reader)
+    expect("Oceans trade supply and payouts", projection(), before)
+    for mutation in (
+        "UPDATE Requirements SET Inverse=1 WHERE RequirementId='REQ_CSC_APOTHECARIES_KELP'",
+        "UPDATE RequirementSets SET RequirementSetType='REQUIREMENTSET_TEST_ALL' "
+        "WHERE RequirementSetId='REQSET_CSC_APOTHECARIES_BASE_OR_KELP'",
+        "INSERT INTO RequirementSetRequirements VALUES "
+        "('REQSET_CSC_APOTHECARIES_BASE_OR_KELP','REQ_CSC_APOTHECARIES_PLOT_HAS_MATERIAL_SPEC')",
+        "INSERT INTO RequirementArguments (RequirementId,Name,Value) VALUES "
+        "('REQ_CSC_APOTHECARIES_BASE_RESOURCE','Extra',1)",
+    ):
+        try:
+            db.executescript("BEGIN; " + mutation + ";\n" + reader)
+        except sqlite3.IntegrityError as error:
+            if str(error) not in ("CHECK constraint failed: Valid = 1", "CHECK constraint failed: CSC_TradeReadChecks"):
+                raise
+        else:
+            expect("Oceans reader rejected " + mutation, False, True)
+        finally:
+            db.rollback()
     expect("Oceans feature adjacency", db.execute("""
         SELECT YieldChange, MustOwn FROM CSC_AdjacencyRules WHERE DistrictType=?
         AND AdjacencyType='FROM_RINGS_CAO_FEATURE' AND CustomAdjacentObject='FEATURE_SUK_KELP'

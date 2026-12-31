@@ -48,13 +48,43 @@ WHERE CAST(V.Value AS REAL) > 0 AND TRIM(A.Value) <> '';
 INSERT INTO CSC_TradeReadChecks
 SELECT (SELECT COUNT(*) FROM CSC_TradeRouteChannelFacts) = COUNT(*) FROM CSC_TradeRouteChannels;
 
--- Supported supplied-property template: AND of improvement-count requirements.
--- Each collection is owned improvements, filtered by adjacency to its owner
--- and one gameplay material tag. It has no worker, legal-input-host, civic or
--- functioning-Quarter gate. Keep the actual count/tag, not a Base/Spec default.
+-- A compatibility patch may extend a material class with one feature.
+-- Accept only a positive (resource tag OR feature) pair. Keep it as one
+-- class: native supply counts an improvement once even if both arms match.
+-- Actual route eligibility reads the native property, never the tag alone.
+CREATE TEMP VIEW CSC_TradeReadMaterials AS
+SELECT R.RequirementId, A.Value AS MaterialClass
+FROM Requirements R
+JOIN RequirementArguments A USING (RequirementId)
+WHERE R.RequirementType = 'REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES' AND R.Inverse = 0
+    AND A.Name = 'Tag'
+    AND (SELECT COUNT(*) FROM RequirementArguments X WHERE X.RequirementId = R.RequirementId) = 1
+UNION ALL
+SELECT R.RequirementId, T.Value
+FROM Requirements R
+JOIN RequirementArguments A USING (RequirementId)
+JOIN RequirementSets S ON S.RequirementSetId = A.Value AND S.RequirementSetType = 'REQUIREMENTSET_TEST_ANY'
+JOIN RequirementSetRequirements L ON L.RequirementSetId = S.RequirementSetId
+JOIN Requirements B ON B.RequirementId = L.RequirementId
+    AND B.RequirementType = 'REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES' AND B.Inverse = 0
+JOIN RequirementArguments T ON T.RequirementId = B.RequirementId AND T.Name = 'Tag'
+JOIN RequirementSetRequirements K ON K.RequirementSetId = S.RequirementSetId
+JOIN Requirements F ON F.RequirementId = K.RequirementId
+    AND F.RequirementType = 'REQUIREMENT_PLOT_FEATURE_TYPE_MATCHES' AND F.Inverse = 0
+JOIN RequirementArguments P ON P.RequirementId = F.RequirementId AND P.Name = 'FeatureType'
+JOIN Features H ON H.FeatureType = P.Value
+WHERE R.RequirementType = 'REQUIREMENT_REQUIREMENTSET_IS_MET' AND R.Inverse = 0
+    AND A.Name = 'RequirementSetId'
+    AND EXISTS (SELECT 1 FROM CSC_MaterialTransactions M WHERE M.MaterialClass = T.Value)
+    AND (SELECT COUNT(*) FROM RequirementSetRequirements X WHERE X.RequirementSetId = S.RequirementSetId) = 2
+    AND (SELECT COUNT(*) FROM RequirementArguments X WHERE X.RequirementId = R.RequirementId) = 1
+    AND (SELECT COUNT(*) FROM RequirementArguments X WHERE X.RequirementId = B.RequirementId) = 1
+    AND (SELECT COUNT(*) FROM RequirementArguments X WHERE X.RequirementId = F.RequirementId) = 1;
+
+-- AND of improvement counts, each filtered by adjacency and one material.
 CREATE TEMP VIEW CSC_TradeReadSupply AS
 SELECT C.ChannelId, R.RequirementId, N.Value AS MinimumCount,
-       S.RequirementSetId AS FilterSet, T.Value AS MaterialClass
+       S.RequirementSetId AS FilterSet, Q.MaterialClass
 FROM CSC_TradeRouteChannels C
 JOIN Modifiers M ON M.ModifierId = C.SupplyModifierId
 JOIN RequirementSets O ON O.RequirementSetId = M.OwnerRequirementSetId
@@ -68,12 +98,9 @@ JOIN RequirementArguments N ON N.RequirementId = R.RequirementId AND N.Name = 'C
 JOIN RequirementArguments I ON I.RequirementId = R.RequirementId AND I.Name = 'RequirementSetId'
 JOIN RequirementSets S ON S.RequirementSetId = I.Value AND S.RequirementSetType = 'REQUIREMENTSET_TEST_ALL'
 JOIN RequirementSetRequirements F ON F.RequirementSetId = S.RequirementSetId
-JOIN Requirements Q ON Q.RequirementId = F.RequirementId
-    AND Q.RequirementType = 'REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES' AND Q.Inverse = 0
-JOIN RequirementArguments T ON T.RequirementId = Q.RequirementId AND T.Name = 'Tag'
+JOIN CSC_TradeReadMaterials Q ON Q.RequirementId = F.RequirementId
 WHERE CAST(N.Value AS INTEGER) = N.Value AND CAST(N.Value AS INTEGER) > 0
     AND (SELECT COUNT(*) FROM RequirementArguments A WHERE A.RequirementId = R.RequirementId) = 3
-    AND (SELECT COUNT(*) FROM RequirementArguments A WHERE A.RequirementId = Q.RequirementId) = 1
     AND (SELECT COUNT(*) FROM RequirementSetRequirements A WHERE A.RequirementSetId = S.RequirementSetId) = 2
     AND EXISTS (
         SELECT 1 FROM RequirementSetRequirements A JOIN Requirements B USING (RequirementId)
@@ -161,6 +188,7 @@ FROM CSC_TradeRoutePayouts;
 
 DROP VIEW CSC_TradeReadPayouts;
 DROP VIEW CSC_TradeReadSupply;
+DROP VIEW CSC_TradeReadMaterials;
 DROP TABLE CSC_TradeReadBits;
 DROP TABLE CSC_TradeReadRoles;
 DROP TABLE CSC_TradeReadChecks;
